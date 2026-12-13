@@ -1,0 +1,63 @@
+name: Windows x64 DEV
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Build and test
+        run: |
+          cmake -S . -B build -A x64
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+          ctest --test-dir build -C Release --output-on-failure
+      - name: Portable package
+        run: |
+          mkdir dist
+          Copy-Item build/Release/Stromscript.exe,START.txt,fonts/OFL.txt,licenses/* dist
+          windeployqt --release --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --translations de dist/Stromscript.exe
+          if ($LASTEXITCODE) { exit 1 }
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          if (!$crt) { throw 'MSVC runtime missing' }
+          Copy-Item "$($crt.FullName)/*.dll" dist
+          $zip = "STROMSCRIPT-v0.1-DEV-Windows-x64.zip"
+          Compress-Archive dist/* $zip
+          Expand-Archive $zip verify
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
+          $p = Start-Process verify/Stromscript.exe -ArgumentList '--smoke-test' -PassThru
+          if (!$p.WaitForExit(20000) -or $p.ExitCode -ne 0) { throw 'Start failed' }
+          "$( (Get-FileHash $zip).Hash.ToLower() )  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-x64-DEV
+          path: STROMSCRIPT-*.zip*
+  prerelease:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Windows-x64-DEV
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c *.sha256
+          gh release create v0.1-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.1 DEV – Windows x64" --notes "Entwicklungsversion. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip*
+          gh release download v0.1-DEV --repo "$GITHUB_REPOSITORY" --dir check
+          cd check && sha256sum -c *.sha256
