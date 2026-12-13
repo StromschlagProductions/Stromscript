@@ -38,3 +38,19 @@ Bildschirmaufnahmen unter bilder zeigen echte Qt-Fenster unter Linux mit synthet
 Zwölf Qt-Testeinträge bestanden einschließlich Einrichtung, Abschluss und tatsächlicher Fensteraufnahmen. Keine fehlgeschlagenen oder übersprungenen Tests im erfolgreichen Lauf. Zehn Fachroutinen sind enthalten. Das Langskript hatte 230 Seiten. Ein Lauf ergab 275 ms Aufbau, 1208 ms für 101 Scrollschritte und 1057 ms für 100 simulierte Eingaben mit Ereignisverarbeitung. Einzelmessungen sind keine garantierten Latenzen am Arbeitsplatz.
 
 Die PDF-Datei wurde mit pdftotext ausgelesen. Zwei Seiten, die Zuordnung der letzten Szenennummer zur Überschrift und Koordinaten innerhalb der Seitengrenzen wurden geprüft. pdfinfo meldet das übliche gerundete Qt-PDF-Seitenmaß von 595 × 842 Punkt. pdffonts bestätigt eingebettete Courier-Prime-Schriften mit Unicode-Zuordnung. Die Rasteransicht und die Qt-Fensteransicht wurden visuell verglichen. Kein privates Schrift- oder Skriptmaterial wurde verwendet.
+
+## Windows-Auslieferung bestätigt
+
+[GitHub Actions 49164916890](https://github.com/StromschlagProductions/Stromscript/actions/runs/49164916890) ist erfolgreich. Das Windows-x64-Paket wurde gebaut und getestet, mit Qt einschließlich PrintSupport und MSVC-Laufzeit verpackt, entpackt und mit bereinigtem Suchpfad gestartet. Die deutsche Beschriftung der Abbrechen-Schaltfläche wurde im Starttest geprüft. Der zweite Qt-Testlauf erzeugte Fensteraufnahmen und Beispiel.pdf unter Windows.
+
+[DEV-Prerelease v0.2-DEV](https://github.com/StromschlagProductions/Stromscript/releases/tag/v0.2-DEV) basiert auf Commit 22bc5e651cda3b434877eba131e01f54a05b2bd6.
+
+ZIP und Windows-Beispiel-PDF wurden erneut heruntergeladen. Die SHA256-Datei bestätigt das ZIP, und unzip meldet ein fehlerfreies Archiv. Die Windows-PDF enthält zwei A4-Seiten, eingebettete Courier-Prime-Schriften und die letzte Szenennummer auf derselben Seite wie MORGENGRAUEN.
+
+SHA256 des ZIPs
+
+```text
+eafe4aa1918cc41734c6132514561fe11ed9093fe4361c2233bf785bbe4284e0
+```
+
+Die Cloud-Installations- und Startanweisungen sind erneut getestet und als Konfigurationsentwurf gespeichert. Die Veröffentlichung dieser Umgebung ist davon getrennt und wurde nicht ausgeführt.
