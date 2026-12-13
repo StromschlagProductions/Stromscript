@@ -1,18 +1,22 @@
-# Entwicklungsschritte
+# Gemeinsame Roadmap
 
-1. **0.1 DEV erproben.** Tastaturfluss auf deutscher Windows-Tastatur, Absturzwiederherstellung, längere Sitzungen und Darstellungsgrößen im Alltag prüfen. Rückmeldungen vor Funktionsausbau priorisieren.
-2. **Layout stabilisieren.** Profilwechsel und maßhaltigen Zoom ohne Umbruchverschiebungen testen. Private Referenzdateien nur bei lokaler Freigabe lesend vergleichen. Rollen und Dialoganfänge gemeinsam umbrechen. Erst dann Druck, PDF und Titelblatt ergänzen.
-3. **Produktionsunterlagen ableiten.** Szenenbesetzung, Rollenverwaltung, Takes und Sprecherunterlagen auf den stabilen IDs aufbauen. Import gegen synthetische Dateien und unveränderte Originale testen.
-4. **Sprach- und Zeitwerkzeuge.** Offline-Wörterbücher und kalibrierbare Laufzeiten evaluieren. Dramaturgie und lokale KI bleiben getrennt zuschaltbar.
+## Aktuelle Priorität
 
-[Verbindliche Perspektive](MASTERPLAN.md)
+0.3 konzentriert Desktop und Web auf STUDIO GREY, Lesbarkeit, klassisches Layout, Tastaturfluss, Zoom, Navigation und zuverlässige Ausgabe. Große neue Module sind eingefroren. Weitere Entwicklung folgt Praxistests mit dem Hauptanwender.
 
-## Verbindliche Erweiterungen ab 0.2
+## Erhaltene Produktperspektive
 
-- **LIVE DICTATION.** Optionale lokale deutsche Spracherkennung mit Whisper oder whisper.cpp. In das geöffnete Skript diktieren. Zifferntasten wählen bereits aus der Szene bekannte Rollen. Keine erneute Rollen- oder Szenenanlage. TalkingDraft dient als funktionale Referenz.
-- **WEB EDITION.** Separater Entwicklungsbereich. Gemeinsame Format-, Layout-, Tastatur-, Nummerierungs- und Zeitverträge stehen in SHARED_CONTRACTS.md. Keine unkoordinierten Änderungen.
-- **GOOGLE DRIVE SYNC.** Optionaler gemeinsamer Dokumentstand, automatische Übertragung, Konflikterkennung und sichere lokale Offline-Kopie. Keine Voraussetzung für Schreiben.
-- **GIT BACKUP.** Optionales separates privates GitHub-Repository mit Historie, Sitzungsendsicherung und regelmäßigen Sicherungen. Private Skripte niemals im öffentlichen Entwicklungsrepository.
-- **DRAMATURGY.** Optionale Erzählmodelle mit Zeitbezug auf Live Timeline. Inhaltliche Hinweise auch ohne Zielspielzeit. Keine Beat-Pflicht und keine manuelle Spannungspflege. Semantische KI erst später.
-- Titelblatt-Editor, Fade-In-Import, Offline-Rechtschreibprüfung, persönliche und Projektwörterbücher sowie Thesaurus und frei konfigurierbare Nachschlagewerke bleiben vorgesehen.
-- Produktionsnummern fixieren, Sprecher-Sammelexport und Kalibrierungsoberfläche ergänzen.
+| Bereich | Geplante Inhalte |
+|---|---|
+| CLASSIC WRITING | Fade-In-Import, Fountain, FDX, deutsche Offline-Rechtschreibprüfung, persönliche und Projektwörterbücher, Thesaurus und konfigurierbare Nachschlagewerke, Titelblattgestaltung, Typewriter-Modus |
+| CONNECTED WRITING | Optionale Google-Drive-Synchronisation, private GitHub-Sicherung, Versionshistorie, Konflikterkennung und lokale Offline-Kopie |
+| PRODUCTION TOOLS | Sprecherunterlagen und Sammelausgabe, Besetzungsmatrix, Dialog-Editor, Nachaufnahme-Berichte, fixierbare Take-Nummern, Begleitblätter und rollenbezogene Szenenauswahl |
+| LIVE TIMELINE | Empirische Kalibrierung anhand realer Produktionen, unabhängige Testdaten, kumulierte Zwischenpositionen und Stilunterschiede |
+| DRAMATURGY | Optionale Erzählmodelle und zeitliche oder rein inhaltliche Orientierung, ohne Beat-Pflicht oder manuelle Spannungsbewertung |
+| SCRIPT REVIEW | Private Lektoratsfreigaben, Kommentare, Änderungsvorschläge und Fassungsvergleich |
+| LIVE DICTATION | Lokale deutsche Spracherkennung, vorzugsweise Whisper/whisper.cpp, Rollenwechsel per Zifferntasten aus der bestehenden Szene |
+| CO-AUTHOR | GEORGE für Stoff, Geschichte, Figuren, Mythologie und Mystery. STEVEN für Regie, Inszenierung, akustisches Erzählen und Produktion |
+
+GEORGE und STEVEN sollen auf eigener STORYFORGE-Forschung und einer gemeinsamen narrativen Wissensbibliothek aufbauen. Web bietet später regelbasierte Funktionen und vorbereitete Wissensimpulse ohne Sprachmodell. Desktop kann optional lokale Ollama-Modelle nutzen. Keine kostenpflichtige KI-Abhängigkeit, keine Voraussetzung für das Schreiben und keine ungefragte Übermittlung privater Texte.
+
+Die bestehende Vision für Rollenverwaltung, Szenenbesetzung, Skriptausgabe, Titelblatt, Austauschformate und persönliche Layoutprofile bleibt in MASTERPLAN.md erhalten. Künftige Module werden erst nach ausreichender Erprobung des Schreibgefühls wieder aufgenommen.

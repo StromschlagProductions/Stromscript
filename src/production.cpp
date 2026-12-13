@@ -1,4 +1,5 @@
 #include "production.h"
+#include "contracts.h"
 #include <QPdfWriter>
 #include <cmath>
 namespace {
@@ -26,6 +27,7 @@ QJsonObject Profile::json() const {
           {"compact", compact},
           {"cast", cast},
           {"takesLeft", takesLeft},
+          {"takePosition", takePosition},
           {"heading", heading}};
 }
 Profile Profile::fromJson(QJsonObject o) {
@@ -47,24 +49,22 @@ Profile Profile::fromJson(QJsonObject o) {
   p.compact = o["compact"].toBool();
   p.cast = o["cast"].toBool();
   p.takesLeft = o["takesLeft"].toBool();
+  p.takePosition = o["takePosition"].toString(
+      o.contains("takesLeft") ? (p.takesLeft ? "left" : "right") : "both");
+  if (!o.contains("takePosition") &&
+      (p.name == "CALVARIA Classic" || p.name == "Hybrid"))
+    p.takePosition = "both";
+  if (!QStringList({"left", "right", "both", "hidden"})
+           .contains(p.takePosition))
+    p.takePosition = "both";
+
   return p;
 }
 Profile Profile::preset(int n) {
-  Profile p;
-  if (n == 1) {
-    p.name = "KADAITCHA Compact";
-    p.bottom = 22.5;
-    p.compact = true;
-    p.role = 0;
-    p.dialogLeft = 20;
-    p.dialogRight = 0;
-    p.directionLeft = p.directionRight = 20;
-    p.takesLeft = true;
-  }
-  if (n == 2)
-    p.name = "Hybrid";
-  return p;
+  return Profile::fromJson(
+      studioContract()["profiles"].toArray().at(qBound(0, n, 2)).toObject());
 }
+
 QString clockText(double x) {
   int s = qMax(0, int(std::floor(x + .5)));
   return QString("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QChar('0'));
@@ -217,8 +217,7 @@ QTextBlockFormat paragraphStyle(Kind k, const Profile &p, QString id) {
            ? 1
            : 0) *
       16 * 1.15);
-  if (k == Scene && p.cast)
-    f.setBottomMargin(19);
+
   f.setLineHeight(16, QTextBlockFormat::FixedHeight);
   f.setNonBreakableLines(k == Role || k == Scene || k == Direction);
   if (k == Scene && p.compact)
@@ -332,6 +331,7 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
       }
     }
   }
+  prepareCast(d.get(), s, p);
   paginate(d.get(), p);
   return d;
 }
@@ -361,21 +361,27 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
                         10 * unitsPerMm, 20),
                  Qt::AlignLeft, QString::number(a.sceneNumber[i]));
       if (profile.cast) {
-        p.save();
-        QFont f = d->defaultFont();
-        f.setPixelSize(12);
-        p.setFont(f);
-        p.drawText(QPointF(profile.left * unitsPerMm, r.bottom() + 13),
-                   a.cast[i].join(", "));
-        p.restore();
+        auto lines =
+            castLines(a.cast[i].join(", "),
+                      (210 - profile.left - profile.right) * unitsPerMm,
+                      d->defaultFont());
+        for (int n = 0; n < lines.size(); ++n)
+          p.drawText(QRectF(profile.left * unitsPerMm, r.bottom() + n * 16,
+                            (210 - profile.left - profile.right) * unitsPerMm,
+                            16),
+                     Qt::AlignRight | Qt::AlignTop, lines[n]);
       }
     }
-    if (a.takeNumber[i])
-      p.drawText(QRectF((profile.takesLeft ? profile.left - 12
-                                           : 210 - profile.right + 3) *
-                            unitsPerMm,
-                        r.top(), 10 * unitsPerMm, 20),
-                 Qt::AlignLeft, QString::number(a.takeNumber[i]));
+    if (a.takeNumber[i]) {
+      if (profile.takePosition == "left" || profile.takePosition == "both")
+        p.drawText(QRectF((profile.left - 12) * unitsPerMm, r.top(),
+                          10 * unitsPerMm, 20),
+                   Qt::AlignLeft, QString::number(a.takeNumber[i]));
+      if (profile.takePosition == "right" || profile.takePosition == "both")
+        p.drawText(QRectF((210 - profile.right + 3) * unitsPerMm, r.top(),
+                          10 * unitsPerMm, 20),
+                   Qt::AlignLeft, QString::number(a.takeNumber[i]));
+    }
   }
 }
 bool exportPdf(const Script &s, const Profile &profile, const QString &file,
@@ -425,4 +431,45 @@ bool exportPdf(const Script &s, const Profile &profile, const QString &file,
     painter.restore();
   }
   return painter.end();
+}
+
+QStringList castLines(const QString &text, double width, const QFont &font) {
+  QStringList out;
+  if (text.isEmpty())
+    return out;
+  QTextLayout layout(text.toUpper(), font);
+  QTextOption option;
+  option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+  layout.setTextOption(option);
+  layout.beginLayout();
+  while (true) {
+    auto line = layout.createLine();
+    if (!line.isValid())
+      break;
+    line.setLineWidth(width);
+    out << text.toUpper().mid(line.textStart(), line.textLength()).trimmed();
+  }
+  layout.endLayout();
+  return out;
+}
+void prepareCast(QTextDocument *d, const Script &s, const Profile &p) {
+  Analysis a(s);
+  int i = 0;
+  for (auto b = d->begin(); b.isValid() && i < s.blocks.size();
+       b = b.next(), ++i)
+    if (s.blocks[i].kind == Scene) {
+      double margin = p.cast ? castLines(a.cast[i].join(", "),
+                                         (210 - p.left - p.right) * unitsPerMm,
+                                         d->defaultFont())
+                                       .size() *
+                                   16
+                             : 0;
+      if (margin > 0 && b.next().isValid())
+        margin += b.next().blockFormat().topMargin();
+      if (b.blockFormat().bottomMargin() != margin) {
+        auto f = b.blockFormat();
+        f.setBottomMargin(margin);
+        QTextCursor(b).setBlockFormat(f);
+      }
+    }
 }

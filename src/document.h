@@ -18,21 +18,25 @@ struct Rule {
   QString label;
   Kind enter, tab;
 };
-inline const Rule rules[Count] = {{"Szenenüberschrift", Action, Action},
+inline const Rule rules[Count] = {{"Szene", Atmosphere, Atmosphere},
                                   {"Handlung", Role, Role},
-                                  {"Rollenname", Dialogue, Dialogue},
+                                  {"Rolle", Dialogue, Dialogue},
                                   {"Dialog", Role, Direction},
-                                  {"Sprecher-Regie", Dialogue, Atmosphere},
-                                  {"Atmosphäre", Action, Sound},
-                                  {"Geräusch", Action, Music},
-                                  {"Musik", Action, Scene},
-                                  {"Übergang", Scene, Note},
-                                  {"Notiz", Action, Scene}};
+                                  {"Regie", Dialogue, Scene},
+                                  {"Atmo", Role, Sound},
+                                  {"SFX", Role, Music},
+                                  {"Musik", Role, Role},
+                                  {"Übergang", Scene, Scene},
+                                  {"Notiz", Role, Scene}};
 inline QString uid() {
   return QUuid::createUuid().toString(QUuid::WithoutBraces);
 }
 inline QString key(QString s) {
-  return s.simplified().normalized(QString::NormalizationForm_C).toCaseFolded();
+  return s.simplified()
+      .normalized(QString::NormalizationForm_C)
+      .toLower()
+      .toUpper()
+      .normalized(QString::NormalizationForm_C);
 }
 struct Run {
   QString text;

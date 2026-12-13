@@ -1,4 +1,5 @@
 #include "editor.h"
+#include "contracts.h"
 namespace {
 const QString mime = "application/x-stromscript-v1";
 QTextCharFormat character(const Run &r) {
@@ -112,6 +113,7 @@ void Editor::reflow() {
       f.clearProperty(QTextFormat::UserProperty + 3);
       QTextCursor(b).setBlockFormat(f);
     }
+  prepareCast(document(), snapshot(), profile);
   paginate(document(), profile);
   c.endEditBlock();
   document()->setModified(modified);
@@ -329,7 +331,10 @@ void Editor::keyPressEvent(QKeyEvent *e) {
   }
   if (k == Qt::Key_Tab || k == Qt::Key_Backtab) {
     auto type = kind(c.block());
-    change(k == Qt::Key_Tab ? rules[type].tab : Kind((type + 7) % 8));
+    change(k == Qt::Key_Tab ? rules[type].tab
+                            : writingKinds().at((writingKinds().indexOf(type) +
+                                                 writingKinds().size() - 1) %
+                                                writingKinds().size()));
     return;
   }
   if (enter) {

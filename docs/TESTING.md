@@ -40,3 +40,23 @@ production prüft A4, CALVARIA-Einzüge, Anzeige-Großschreibung, Take- und Szen
 pageChains prüft 100 aufeinanderfolgende Rollen-/Regie-/Dialoggruppen an den tatsächlichen Textzeilen im paginierten Dokument. longScript verwendet weiterhin 4.600 synthetische Absätze. screenshots erzeugt zusätzlich Beispiel.pdf und die KADAITCHA-Ansicht. Der Windows-Workflow wiederholt die Tests mit Fensteraufnahmen und veröffentlicht das synthetische PDF.
 
 Die Linux-Prüfung benötigt keine HOME-Umleitung mehr. Die Tests legen eigene XDG-Testordner in /tmp an. Für den Starttest kann unter dieser Cloud XDG_CONFIG_HOME und XDG_DATA_HOME auf schreibbare Ordner unter /tmp gesetzt werden. Ein sichtbarer Hardware-Druck und praktische Windows-DPI-/Druckertests sind weiterhin manuell auszuführen.
+
+## Gemeinsame Prüfung 0.3
+
+Vor der Überarbeitung liefen die bestehenden Qt-Tests und acht Chromium-Szenarien erfolgreich.
+
+Die Qt-Routine unifiedContract prüft dieselben Namen, UI-IDs und Übergänge wie shared/studio.json, die Spielzeitreferenz aus shared/fixtures und den verlustfreien Profilwechsel. Playwright unified.spec.ts prüft diese Verträge sowie die Browseransicht und PDF-Nummern.
+
+Vergleichsaufnahmen erstellen
+
+```sh
+source /workspace/strom-tools/env.sh
+mkdir -p docs/bilder03
+STROM_SHOTS="$PWD/docs/bilder03" build-cloud/writing_tests -platform offscreen
+cd web
+STROM_SHOTS="$PWD/../docs/bilder03" CHROMIUM_PATH=/usr/bin/chromium npm test -- --project chromium
+```
+
+Beide Vergleichsaufnahmen verwenden 1600 × 1000 Pixel, 150 %, CALVARIA, die erste Szene und shared/fixtures/studio-v1.json. Weitere Aufnahmen zeigen Fokus und alternative Profile. Aufnahmeroutinen verändern nur synthetische Testdateien.
+
+Die vollständige Browserprüfung läuft in CI mit Chromium und WebKit. Lokal kann ein vorhandenes Chromium über CHROMIUM_PATH verwendet werden. Für npm auf dieser Cloud den schreibbaren Cache mit npm ci --cache /workspace/npm-cache verwenden. Der Produktions-Offlinecheck benötigt einen laufenden Vite-Preview auf Port 5174 und scripts/check-offline.mjs. Dieser lokale HTTP-Server ist ausschließlich Testwerkzeug, keine Windows-Laufzeitabhängigkeit.

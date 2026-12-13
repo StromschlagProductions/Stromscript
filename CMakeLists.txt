@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Stromscript VERSION 0.2 LANGUAGES CXX)
+project(Stromscript VERSION 0.3 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 if(MSVC)
@@ -20,3 +20,18 @@ target_link_libraries(writing_tests PRIVATE studio Qt6::Test)
 add_test(NAME writing COMMAND writing_tests -platform offscreen)
 
 qt_add_resources(studio branding PREFIX "/" FILES assets/stromschlag-audio-logo-white.png)
+
+qt_add_resources(studio contracts PREFIX "/" FILES shared/studio.json shared/fixtures/studio-v1.json shared/fixtures/timeline-v1.json)
+
+qt_add_resources(studio studioicons PREFIX "/" FILES
+ shared/icons/new.svg
+ shared/icons/open.svg
+ shared/icons/save.svg
+ shared/icons/undo.svg
+ shared/icons/redo.svg
+ shared/icons/print.svg
+ shared/icons/pdf.svg
+ shared/icons/focus.svg
+ shared/icons/bold.svg
+ shared/icons/italic.svg
+ shared/icons/search.svg)

@@ -1,0 +1,116 @@
+{
+  "version": 3,
+  "uiKinds": [
+    0,
+    5,
+    6,
+    7,
+    2,
+    3,
+    4
+  ],
+  "labels": [
+    "Szene",
+    "Handlung",
+    "Rolle",
+    "Dialog",
+    "Regie",
+    "Atmo",
+    "SFX",
+    "Musik",
+    "Übergang",
+    "Notiz"
+  ],
+  "enter": [
+    5,
+    2,
+    3,
+    2,
+    3,
+    2,
+    2,
+    2,
+    0,
+    2
+  ],
+  "tab": [
+    5,
+    2,
+    3,
+    4,
+    0,
+    6,
+    7,
+    2,
+    0,
+    0
+  ],
+  "colors": {
+    "workspace": "#d4d5d7",
+    "chrome": "#f4f4f5",
+    "sidebar": "#ededee",
+    "ink": "#292a2d",
+    "muted": "#66686d",
+    "selection": "#d9dce0"
+  },
+  "profiles": [
+    {
+      "name": "CALVARIA Classic",
+      "top": 24.8,
+      "bottom": 22.6,
+      "left": 29.9,
+      "right": 29.9,
+      "role": 63.5,
+      "dialogLeft": 33,
+      "dialogRight": 25.4,
+      "directionLeft": 50,
+      "directionRight": 30,
+      "compact": false,
+      "cast": true,
+      "takePosition": "both"
+    },
+    {
+      "name": "KADAITCHA Compact",
+      "top": 24.8,
+      "bottom": 22.5,
+      "left": 29.9,
+      "right": 29.9,
+      "role": 0,
+      "dialogLeft": 20,
+      "dialogRight": 0,
+      "directionLeft": 20,
+      "directionRight": 20,
+      "compact": true,
+      "cast": true,
+      "takePosition": "left"
+    },
+    {
+      "name": "Hybrid",
+      "top": 24.8,
+      "bottom": 22.6,
+      "left": 29.9,
+      "right": 29.9,
+      "role": 63.5,
+      "dialogLeft": 33,
+      "dialogRight": 25.4,
+      "directionLeft": 50,
+      "directionRight": 30,
+      "compact": false,
+      "cast": true,
+      "takePosition": "both"
+    }
+  ],
+  "icons": {
+    "new": "M5 3h14v18H5z M9 12h6 M12 9v6",
+    "open": "M3 8V5h7l3 3 M3 8h18v12H3z",
+    "save": "M4 3h16v18H4z M8 3v6h8V3 M8 21v-7h8v7",
+    "undo": "M5 13V5 M5 13h7 M5 13a7 7 0 0 1 14 0",
+    "redo": "M19 13V5 M19 13h-7 M19 13a7 7 0 0 0-14 0",
+    "print": "M3 8h18v10H3z M7 8V3h10v5 M7 14h10v7H7z",
+    "pdf": "M5 3h10l4 4v14H5z M15 3v5h4 M8 13h8 M8 17h6",
+    "focus": "M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6",
+    "bold": "M7 3h6a4 4 0 0 1 0 8H7z M7 11h7a5 5 0 0 1 0 10H7z",
+    "italic": "M10 3h9 M5 21h9 M15 3 9 21",
+    "search": "M16 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14 14l7 7"
+  }
+}

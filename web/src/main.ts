@@ -4,6 +4,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { get, set } from "idb-keyval";
 import {
   kinds,
+  uiKinds,
   newId,
   speakers,
   next,
@@ -18,9 +19,8 @@ import { refine, derived } from "./refinement";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.2 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${kinds
-  .slice(0, 8)
-  .map((k, i) => `<option value="${i}">${k}</option>`)
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.3 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
+  .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
   )}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,application/json" hidden>`;
@@ -140,7 +140,12 @@ const keys = Extension.create({
       },
       "Shift-Tab": () => {
         type(
-          (Math.min(editor.state.selection.$from.parent.attrs.kind, 8) + 7) % 8,
+          uiKinds[
+            (uiKinds.indexOf(editor.state.selection.$from.parent.attrs.kind) +
+              uiKinds.length -
+              1) %
+              uiKinds.length
+          ],
         );
         return true;
       },
@@ -172,10 +177,10 @@ const keys = Extension.create({
         return true;
       },
       ...Object.fromEntries(
-        kinds.slice(0, 8).map((_, i) => [
+        uiKinds.map((kind, i) => [
           `Mod-${(i + 1) % 10}`,
           () => {
-            type(i);
+            type(kind);
             return true;
           },
         ]),
@@ -252,7 +257,7 @@ function refresh() {
   const { $from } = editor.state.selection;
   const kind = $from.parent.attrs.kind;
   select.querySelector("option[data-legacy]")?.remove();
-  if (kind >= 8) {
+  if (!uiKinds.includes(kind)) {
     const option = document.createElement("option");
     option.value = String(kind);
     option.textContent = kinds[kind] + " (Altbestand)";
@@ -264,12 +269,16 @@ function refresh() {
   const before: string[] = [],
     after: string[] = [];
   let inScene: string[] = [];
+  let activeSceneButton: HTMLButtonElement | undefined;
+  let sceneIndex = 0;
   const scenes = document.querySelector("#scenes")!;
   scenes.replaceChildren();
   editor.state.doc.forEach((node, pos) => {
     if (node.attrs.kind === 0) {
       const b = document.createElement("button");
       b.textContent = node.textContent || "Neue Szene";
+      b.dataset.number = String(++sceneIndex).padStart(2, "0");
+      if (pos < $from.pos) activeSceneButton = b;
       b.onclick = () =>
         editor
           .chain()
@@ -302,6 +311,7 @@ function refresh() {
     suggestionIndex,
     Math.max(0, candidates.length - 1),
   );
+  activeSceneButton?.setAttribute("aria-current", "true");
   document.querySelector("#hint")!.textContent =
     candidates.length && !dismissed
       ? `${candidates[suggestionIndex]} · Tab übernimmt · Pfeile wählen · Esc verwirft`

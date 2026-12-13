@@ -4,6 +4,7 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { get, set } from "idb-keyval";
 import { fromEditor, speakers, type Document } from "./model";
 import { analyze, clock, text } from "./production";
+import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
 const profiles = {
   classic: "CALVARIA Classic",
@@ -28,7 +29,7 @@ export const derived = Extension.create({
                 attrs["data-number"] = String(a.sceneNumber[index]);
                 attrs["data-cast"] = a.cast[index].join(", ");
                 if (attrs["data-cast"])
-                  attrs.style = `margin-bottom:${Math.ceil(attrs["data-cast"].length / 70) * 12}pt`;
+                  attrs.style = `margin-bottom:${Math.max(1, Math.ceil(attrs["data-cast"].length / 62)) * 12}pt`;
               }
               if (a.takeNumber[index])
                 attrs["data-take"] = String(a.takeNumber[index]);
@@ -50,6 +51,7 @@ export function download(data: BlobPart, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export function refine(editor: Editor, persist: () => unknown) {
+  let takePosition = "both";
   let zoom = 150,
     profile: Profile = "classic",
     fontBytes: ArrayBuffer | undefined,
@@ -62,37 +64,164 @@ export function refine(editor: Editor, persist: () => unknown) {
     .map(([v, n]) => `<option value="${v}">${n}</option>`)
     .join(
       "",
-    )}</select></label><label>Überschrift <select id="heading-font"><option value="">Helvetica</option></select></label><button id="font-import" title="Persönliche TTF- oder OTF-Datei nur lokal laden">Schrift laden …</button><button id="preview">Seitenansicht</button><button id="pdf">PDF ↓</button><button id="reports">Rollen & Berichte</button><label class="zoom"><button id="zoom-out" aria-label="Verkleinern">−</button><input id="zoom" aria-label="Zoom in Prozent" type="number" min="50" max="300" step="10" value="150"> % <button id="zoom-in" aria-label="Vergrößern">+</button></label><input id="font-file" type="file" accept=".ttf,.otf" hidden>`;
+    )}</select></label><label>Überschrift <select id="heading-font"><option value="">Courier Prime</option></select></label><button id="font-import" title="Persönliche TTF- oder OTF-Datei nur lokal laden">Schrift laden …</button><button id="preview">Seitenansicht</button><button id="pdf">PDF ↓</button><button id="reports">Rollen & Berichte</button><label class="zoom"><button id="zoom-out" aria-label="Verkleinern">−</button><input id="zoom" aria-label="Zoom in Prozent" type="number" min="50" max="300" step="10" value="150"> % <button id="zoom-in" aria-label="Vergrößern">+</button></label><input id="font-file" type="file" accept=".ttf,.otf" hidden>`;
   const quick = document.createElement("div");
   quick.className = "quick-tools";
-  const icons: Record<string, string> = {
-    new: "M4 3h10v14H4z M9 7v6 M6 10h6",
-    open: "M2 5h6l2 2h7v10H2z",
-    save: "M9 2v10 M5 8l4 4 4-4 M3 14v3h12v-3",
-    undo: "M6 4L2 8l4 4 M2 8h9a5 5 0 0 1 0 10",
-    redo: "M12 4l4 4-4 4 M16 8H7a5 5 0 0 0 0 10",
-  };
+  const icons: Record<string, string> = studio.icons;
   for (const [id, title] of [
     ["new", "Neu"],
     ["open", "Öffnen"],
     ["save", "Exportieren"],
     ["undo", "Rückgängig"],
     ["redo", "Wiederholen"],
+    ["bold", "Fett"],
+    ["italic", "Kursiv"],
+    ["print", "Drucken / PDF"],
+    ["focus", "Fokusmodus"],
   ]) {
     const button = document.createElement("button");
     button.title = title;
     button.setAttribute("aria-label", title);
-    button.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
     button.onclick = () => document.getElementById(id)!.click();
     quick.append(button);
   }
   tools.prepend(quick);
   document.querySelector("header")!.after(tools);
+  const pdfButton = document.getElementById("pdf")!;
+  pdfButton.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+    studio.icons.pdf +
+    '"/></svg>';
+  pdfButton.title = "PDF exportieren";
+  pdfButton.setAttribute("aria-label", "PDF exportieren");
+  quick.append(pdfButton);
+  const profileLabel = document.getElementById("profile")!.closest("label")!;
+  profileLabel.childNodes.forEach((n) => {
+    if (n.nodeType === Node.TEXT_NODE) n.textContent = "";
+  });
+
   const logo = document.createElement("img");
   logo.src = `${import.meta.env.BASE_URL}logo.png`;
   logo.alt = "Stromschlag Audio";
   logo.className = "brand-logo";
   document.querySelector("header strong")!.prepend(logo);
+  const brand = document.querySelector("header strong")!;
+  tools.prepend(brand);
+  tools
+    .querySelector(".quick-tools")!
+    .after(document.querySelector("header label")!);
+  document.querySelector("header label")?.childNodes.forEach((n) => {
+    if (n.nodeType === Node.TEXT_NODE) n.textContent = "";
+  });
+  const zoomControl = tools.querySelector(".zoom")!;
+  document.querySelector("footer")!.append(zoomControl);
+  const extra = document.createElement("details");
+  extra.innerHTML = "<summary>Werkzeuge</summary>";
+  document.querySelector("nav")!.append(extra);
+  for (const id of ["preview", "reports", "font-import"])
+    extra.append(document.getElementById(id)!);
+  const headingLabel = document
+    .getElementById("heading-font")!
+    .closest("label")!;
+  extra.append(headingLabel);
+  const toggle = document.createElement("button");
+  toggle.id = "cast-toggle";
+  toggle.textContent = "Szenenbesetzung umschalten";
+  toggle.onclick = () => {
+    document.body.dataset.cast =
+      document.body.dataset.cast === "hidden" ? "visible" : "hidden";
+    settings();
+  };
+  extra.append(toggle);
+  const take = document.createElement("select");
+  take.id = "take-position";
+  take.setAttribute("aria-label", "Take-Nummern");
+  for (const [v, t] of [
+    ["both", "Takes beidseitig"],
+    ["left", "Takes links"],
+    ["right", "Takes rechts"],
+    ["hidden", "Takes ausgeblendet"],
+  ])
+    take.add(new Option(t, v));
+  take.onchange = () => {
+    takePosition = take.value;
+    document.body.dataset.takePosition = takePosition;
+    value<HTMLSelectElement>("take-position").value = takePosition;
+    settings();
+  };
+  extra.append(take);
+  document
+    .querySelectorAll<HTMLDetailsElement>("nav details")
+    .forEach((details) => {
+      const menu = document.createElement("div");
+      menu.className = "menu-items";
+      [...details.children]
+        .filter((el) => el.tagName !== "SUMMARY")
+        .forEach((el) => menu.append(el));
+      details.append(menu);
+      details.addEventListener("click", (event) => {
+        if ((event.target as Element).closest("button")) details.open = false;
+        if ((event.target as Element).closest("summary"))
+          document
+            .querySelectorAll<HTMLDetailsElement>("nav details")
+            .forEach((other) => {
+              if (other !== details) other.open = false;
+            });
+      });
+    });
+  const sidebar = document.querySelector("aside")!;
+  document.querySelector("main")!.after(sidebar);
+  const handle = document.createElement("div");
+  handle.className = "sidebar-handle";
+  handle.role = "separator";
+  handle.tabIndex = 0;
+  handle.setAttribute("aria-label", "Breite der Szenenleiste");
+  sidebar.prepend(handle);
+  function width(n: number) {
+    const value = Math.max(160, Math.min(420, n));
+    document.documentElement.style.setProperty("--sidebar-width", value + "px");
+    localStorage.setItem("stromscript-sidebar-width", String(value));
+  }
+  width(Number(localStorage.getItem("stromscript-sidebar-width")) || 224);
+  handle.onpointerdown = (e) => {
+    handle.setPointerCapture(e.pointerId);
+  };
+  handle.onpointermove = (e) => {
+    if (handle.hasPointerCapture(e.pointerId)) width(innerWidth - e.clientX);
+  };
+  handle.onkeydown = (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      width(
+        sidebar.getBoundingClientRect().width +
+          (e.key === "ArrowLeft" ? 10 : -10),
+      );
+    }
+  };
+  const observer = new ResizeObserver(() => reserveCast());
+  observer.observe(document.querySelector("#paper")!);
+  function reserveCast() {
+    document
+      .querySelectorAll<HTMLElement>(".tiptap p[data-cast]")
+      .forEach((el) => {
+        const cast = el.dataset.cast ?? "";
+        if (!cast || document.body.dataset.cast === "hidden") {
+          el.style.marginBottom = "0px";
+          return;
+        }
+        const measure = document.createElement("div");
+        measure.textContent = cast;
+        measure.style.cssText =
+          "position:absolute;visibility:hidden;width:" +
+          el.clientWidth +
+          "px;font:16px/16px 'Courier Prime';white-space:normal;overflow-wrap:anywhere";
+        document.body.append(measure);
+        el.style.marginBottom = measure.offsetHeight + "px";
+        measure.remove();
+      });
+  }
+
   const timeline = document.createElement("span");
   timeline.id = "timeline";
   timeline.title =
@@ -111,11 +240,14 @@ export function refine(editor: Editor, persist: () => unknown) {
       zoom,
       profile,
       font: value<HTMLSelectElement>("heading-font").value,
+      cast: document.body.dataset.cast !== "hidden",
+      takePosition: document.body.dataset.takePosition ?? "both",
     }).catch(() => {
       timeline.title = "Ansichtseinstellung konnte nicht gespeichert werden.";
     });
   function apply() {
     document.body.dataset.profile = profile;
+    document.body.dataset.takePosition = takePosition;
     document.documentElement.style.setProperty(
       "--view-zoom",
       String(zoom / 100),
@@ -125,6 +257,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   value<HTMLSelectElement>("profile").onchange = (e) => {
     profile = (e.target as HTMLSelectElement).value as Profile;
+    takePosition = profile === "compact" ? "left" : "both";
     apply();
   };
   function changeZoom(n: number) {
@@ -188,7 +321,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     fontBytes = f?.bytes;
     document.documentElement.style.setProperty(
       "--heading-font",
-      f ? `LocalHeading${selected}` : "Helvetica, Arial, sans-serif",
+      f ? `LocalHeading${selected}` : "Courier Prime",
     );
     settings();
   }
@@ -196,7 +329,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   async function produce(d = fromEditor(editor.getJSON()), highlight?: string) {
     try {
       const { output } = await import("./output");
-      return await output(d, profile, fontBytes, highlight);
+      return await output(d, profile, fontBytes, highlight, {
+        cast: document.body.dataset.cast !== "hidden",
+        takePosition: document.body.dataset.takePosition,
+      });
     } catch (e) {
       alert(`Ausgabe fehlgeschlagen: ${(e as Error).message}`);
     }
@@ -333,6 +469,10 @@ export function refine(editor: Editor, persist: () => unknown) {
       }
       const saved = await get("stromscript-view-02");
       if (saved) {
+        document.body.dataset.cast =
+          saved.cast === false ? "hidden" : "visible";
+        takePosition =
+          saved.takePosition ?? (saved.profile === "compact" ? "left" : "both");
         zoom = Math.max(50, Math.min(300, Number(saved.zoom) || 150));
         if (saved.profile in profiles) profile = saved.profile;
         value<HTMLSelectElement>("profile").value = profile;
@@ -340,6 +480,12 @@ export function refine(editor: Editor, persist: () => unknown) {
         chooseFont();
       }
       apply();
+      if (saved) {
+        document.body.dataset.cast =
+          saved.cast === false ? "hidden" : "visible";
+        document.body.dataset.takePosition = takePosition;
+      }
+      reserveCast();
     } catch {
       apply();
     }
@@ -350,6 +496,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     const d = fromEditor(editor.getJSON()),
       a = analyze(d);
     const block = editor.state.selection.$from.index(0);
+    reserveCast();
     timeline.textContent = `Spielposition ≈ ${clock(a.at(block, editor.state.selection.$from.parentOffset))} | Skript ≈ ${clock(a.total)}`;
   };
 }

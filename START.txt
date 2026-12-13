@@ -1,4 +1,4 @@
-STROMSCRIPT 0.2 DEV – Audio Drama Writing Studio
+STROMSCRIPT 0.3 DEV – Audio Drama Writing Studio
 Stromschlag Productions
 
 Das ZIP vollständig entpacken und Stromscript.exe starten. Windows x64.
@@ -8,7 +8,7 @@ Szenentitel schreiben, Enter, Handlung schreiben, Enter.
 Namen eingeben, Enter, Dialog schreiben, Enter. Zweite Rolle ebenso.
 Pfeiltasten wählen eine Rolle. Tab übernimmt sie, Enter im leeren Feld
 übernimmt und beginnt den Dialog. Einfach tippen für eine eigene Rolle.
-Strg+1 bis Strg+8 wählen das Element. Umschalt+Enter bricht die Zeile um.
+Strg+1 bis Strg+7 wählen das Element. Umschalt+Enter bricht die Zeile um.
 F6 schaltet die Szenenliste um, F11 den Fokusmodus. Strg+S speichert.
 Datei > Sicherung öffnen lädt eine lokale Sicherung als neues Dokument.
 
@@ -33,3 +33,13 @@ Der Zoom vergrößert ausschließlich die Ansicht. Strg+Mausrad,
 Plus/Minus und die Prozentanzeige stehen zur Verfügung.
 Die Live-Spielzeit ist eine vorläufige, nicht kalibrierte Schätzung.
 Musik, Atmo und Geräusche werden nicht pauschal zur Sprache addiert.
+
+
+0.3 · Gemeinsame Gestaltung
+Szene → Enter → Atmo schreiben → Enter → Rolle → Enter → Dialog.
+Tab bietet die Alternativen SFX, Musik und Regie.
+Die rechte Szenenleiste lässt sich am linken Rand breiter oder schmaler ziehen.
+CALVARIA zeigt Takes links und rechts. Im eigenen Profil können sie links,
+rechts, beidseitig oder ausgeblendet gesetzt werden.
+Die Besetzung ist rechtsbündig und mehrzeilig in Courier Prime 12 pt.
+Die Gestaltung und Übergangsregeln sind vorläufig für weitere Praxistests.

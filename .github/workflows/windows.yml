@@ -44,7 +44,7 @@ jobs:
           $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
           if (!$crt) { throw 'MSVC runtime missing' }
           Copy-Item "$($crt.FullName)/*.dll" dist
-          $zip = "STROMSCRIPT-v0.2-DEV-Windows-x64.zip"
+          $zip = "STROMSCRIPT-v0.3-DEV-Windows-x64.zip"
           Compress-Archive dist/* $zip
           Expand-Archive $zip verify
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -78,6 +78,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c *.sha256
-          gh release create v0.2-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.2 DEV – Classic Refinement & Live Timeline" --notes "Entwicklungsversion mit CALVARIA-Layout, Nummerierung, PDF und vorläufiger Live-Spielzeit. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf
-          gh release download v0.2-DEV --repo "$GITHUB_REPOSITORY" --dir check
+          gh release create v0.3-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.3 DEV – Unified Development & Studio Grey" --notes "Gemeinsame STUDIO-GREY-Arbeitsgrundlage mit korrigierter Nummerierung und Besetzung. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf previews/Desktop.png
+          gh release download v0.3-DEV --repo "$GITHUB_REPOSITORY" --dir check
           cd check && sha256sum -c *.sha256

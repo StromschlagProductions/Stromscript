@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { type Document } from "./model";
+import studio from "../../shared/studio.json" with { type: "json" };
 import { analyze, text } from "./production";
 export type Profile = "classic" | "compact" | "hybrid";
 export const profiles = {
@@ -22,6 +23,7 @@ export async function output(
   profile: Profile,
   headingFont?: ArrayBuffer,
   highlight?: string,
+  options: { cast?: boolean; takePosition?: string } = {},
 ) {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -40,16 +42,20 @@ export async function output(
     fonts[key] = await pdf.embedFont(await r.arrayBuffer(), { subset: true });
   }
   fonts.heading =
-    profile === "hybrid" && headingFont
+    (profile === "hybrid" || profile === "compact") && headingFont
       ? await pdf.embedFont(headingFont, { subset: true })
-      : await pdf.embedFont(StandardFonts.HelveticaBold);
+      : profile === "compact"
+        ? fonts.regular
+        : fonts.bold;
+  const layout =
+    studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];
   const mm = 72 / 25.4,
     W = 210 * mm,
     H = 297 * mm,
-    left = 29.9 * mm,
-    right = W - 29.9 * mm,
-    top = 24.8 * mm,
-    bottom = H - 22.6 * mm;
+    left = layout.left * mm,
+    right = W - layout.right * mm,
+    top = layout.top * mm,
+    bottom = H - layout.bottom * mm;
   const a = analyze(d),
     placements: Placement[] = [];
   let page = 0,
@@ -109,36 +115,27 @@ export async function output(
     const boldRole = !!highlight && active === highlight;
     const l =
       b.kind === 2
-        ? profile === "compact"
-          ? 0
-          : 63.5
+        ? layout.role
         : b.kind === 3
-          ? profile === "compact"
-            ? 20
-            : 33
+          ? layout.dialogLeft
           : b.kind === 4
-            ? profile === "compact"
-              ? 20
-              : 50
+            ? layout.directionLeft
             : 0;
     const r =
       b.kind === 3
-        ? profile === "compact"
-          ? 0
-          : 25.4
+        ? layout.dialogRight
         : b.kind === 4
-          ? profile === "compact"
-            ? 20
-            : 30
+          ? layout.directionRight
           : 0;
-    const size = 12;
+    const size =
+      b.kind === 0 && (profile === "compact" || profile === "hybrid") ? 14 : 12;
     const parts = b.runs.map((run) => ({
       text: [0, 2].includes(b.kind) ? run[0].toLocaleUpperCase("de") : run[0],
       font:
-        profile === "hybrid" && b.kind === 0
+        (profile === "hybrid" || profile === "compact") && b.kind === 0
           ? "heading"
           : (run[1] ||
-            b.kind === 0 ||
+            (b.kind === 0 && profile !== "compact") ||
             (profile === "compact" && b.kind === 2) ||
             boldRole
               ? "bold"
@@ -147,15 +144,19 @@ export async function output(
     const content = lines(parts, right - left - (l + r) * mm, size);
     if (!content.length) content.push([]);
     const cast =
-      b.kind === 0 && a.cast[i].length
+      b.kind === 0 && a.cast[i].length && options.cast !== false
         ? lines(
             [{ text: a.cast[i].join(", "), font: "regular" }],
             right - left,
-            9,
+            12,
           )
         : [];
     const space =
-      (b.kind === 0 ? 2 : [1, 2, 5, 6, 7].includes(b.kind) ? 1 : 0) * 12 * 1.15;
+      i === 0
+        ? 0
+        : (b.kind === 0 ? 2 : [1, 2, 5, 6, 7].includes(b.kind) ? 1 : 0) *
+          12 *
+          1.15;
     return {
       b,
       i,
@@ -169,6 +170,10 @@ export async function output(
   });
   for (let k = 0; k < prepared.length; k++) {
     const p = prepared[k];
+    if (profile === "compact" && p.b.kind === 0 && k > 0) {
+      page++;
+      y = top;
+    }
     let keep = p.height;
     if ([0, 2, 4].includes(p.b.kind)) {
       for (let j = k + 1; j < prepared.length; j++) {
@@ -190,11 +195,13 @@ export async function output(
       }
       if (first) {
         if (p.b.kind === 0) push(left - 12 * mm, String(a.sceneNumber[p.i]));
-        if (a.takeNumber[p.i])
-          push(
-            profile === "compact" ? left - 12 * mm : right + 3 * mm,
-            String(a.takeNumber[p.i]),
-          );
+        if (a.takeNumber[p.i]) {
+          const position = options.takePosition ?? layout.takePosition;
+          if (position === "left" || position === "both")
+            push(left - 12 * mm, String(a.takeNumber[p.i]));
+          if (position === "right" || position === "both")
+            push(right + 3 * mm, String(a.takeNumber[p.i]));
+        }
         first = false;
       }
       let x = left + p.l * mm;
@@ -209,9 +216,9 @@ export async function output(
         page++;
         y = top;
       }
-      let x = left;
+      let x = right - line.reduce((n, span) => n + span.width, 0);
       for (const span of line) {
-        push(x, span.text, span.font, 9);
+        push(x, span.text, span.font, 12);
         x += span.width;
       }
       y += 12;

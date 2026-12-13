@@ -17,3 +17,13 @@ Der Editor lebt in einem QGraphicsProxyWidget. QGraphicsView skaliert das komple
 PDF und Druck verwenden eine Projektion derselben Absatzstile und Umbruchregeln. PDF zeichnet Text über QPdfWriter bei 1200 dpi mit skalierter logischer 96-dpi-Geometrie. Seitenzahlen, Szenen- und Take-Nummern sowie optionale Besetzung sind separate gezeichnete Ableitungen. Sie sind durchsuchbarer Text. Nummern folgen der ersten sichtbaren Textzeile, damit sie an Seitengrenzen nicht getrennt stehen.
 
 Die angenommene Fade-In-Abstandsinterpretation benötigt weiterhin einen Vergleich mit einer freigegebenen Referenz-PDF. Für sehr lange Überschriften oder eine Besetzung über eine Zeile bestehen noch Grenzen. Mehrseitige Dialoge werden aufgeteilt, Fortsetzungsmarker sind offen.
+
+## Gemeinsames Produkt ab 0.3
+
+Die Implementierungen bleiben technisch getrennt. Web nutzt Tiptap / ProseMirror für Eingabe und Undo, IndexedDB für lokale Sicherungen sowie pdf-lib mit fontkit für Ausgabe. Desktop bleibt bei Qt Widgets und QPdfWriter.
+
+shared/studio.json wird in C++ als Ressource geladen und in TypeScript importiert. Die Profile, UI-Typen und Übergänge werden gegen dieselbe Datei geprüft. Dieselben SVG-Pfade versorgen beide Werkzeugleisten. Das versionierte Dokument und die Ableitungen bleiben unabhängig von der Oberfläche. Beide Tests verwenden dieselben JSON-Fixtures.
+
+Die Besetzungszeilen verwenden Courier Prime 12 pt. Qt vermisst sie mit QTextLayout und reserviert den Absatzabstand vor der Paginierung. Web vermisst die Editorzeilen mit dem Browser und die Ausgabetexte mit den eingebetteten Schriftmetriken. Der Umbruchplan der Web-Seitenansicht ist identisch mit ihrem PDF. Für Desktop ist die vorhandene Qt-Projektion zuständig. Für beide gemeinsam gelten die Profilgeometrie und die Layoutregeln, keine unbelegte Garantie identischer Umbrüche zwischen verschiedenen Engines.
+
+Das Weblayout bleibt beim Schreiben fortlaufend. Ein Wechsel zu einem vollständig paginierten Browsereditor wäre eine eigene technische Änderung und ist in dieser Feintuning-Stufe nicht vorgesehen.

@@ -1,3 +1,4 @@
+#include "contracts.h"
 #include "window.h"
 #include <QtTest>
 class Writing : public QObject {
@@ -26,7 +27,7 @@ private slots:
   void flow() {
     Editor e;
     line(e, "NACHT");
-    QCOMPARE(Editor::kind(e.textCursor().block()), Action);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Atmosphere);
     line(e, "Wind");
     QCOMPARE(Editor::kind(e.textCursor().block()), Role);
     line(e, "DARIUS");
@@ -60,7 +61,7 @@ private slots:
   void editing() {
     Editor e;
     press(e);
-    QCOMPARE(Editor::kind(e.textCursor().block()), Action);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Atmosphere);
     e.insertPlainText("abcdef");
     auto c = e.textCursor();
     c.setPosition(2);
@@ -307,6 +308,61 @@ private slots:
     QCOMPARE(read.blocks[read.blocks.size() - 2].text(), QString("Alte Notiz"));
     QCOMPARE(read.speakers, encoded.speakers);
   }
+  void unifiedContract() {
+    QCOMPARE(key(" Straße "), QString("STRASSE"));
+    auto spec = studioContract();
+    auto labels = spec["labels"].toArray(), enter = spec["enter"].toArray(),
+         tab = spec["tab"].toArray();
+    for (int k = 0; k < Count; k++) {
+      QCOMPARE(rules[k].label, labels[k].toString());
+      QCOMPARE(int(rules[k].enter), enter[k].toInt());
+      QCOMPARE(int(rules[k].tab), tab[k].toInt());
+    }
+    QCOMPARE(writingKinds(), QList<Kind>({Scene, Atmosphere, Sound, Music, Role,
+                                          Dialogue, Direction}));
+    Script s;
+    QFile golden(":/shared/fixtures/timeline-v1.json");
+    QVERIFY(golden.open(QIODevice::ReadOnly));
+    QVERIFY(s.parse(golden.readAll()).isEmpty());
+    Analysis a(s);
+    QVERIFY(qAbs(a.total - 6.15) < 1e-10);
+    QFile visual(":/shared/fixtures/studio-v1.json");
+    QVERIFY(visual.open(QIODevice::ReadOnly));
+    QVERIFY(s.parse(visual.readAll()).isEmpty());
+    auto p = Profile::preset(0);
+    QCOMPARE(p.takePosition, QString("both"));
+    QCOMPARE(Profile::preset(1).takePosition, QString("left"));
+    QString castText = "ALEXANDER, BARBARA, CAROLINE, DANIEL, ELISABETH, "
+                       "FRIEDRICH, GABRIELE, HEINRICH, ISABELLA, JOHANNES";
+    QVERIFY(castLines(castText, 150 * unitsPerMm, QFont("Courier Prime", 12))
+                .size() > 1);
+    Script many;
+    many.blocks.append(Paragraph{Scene, uid(), {{"BESETZUNG"}}});
+    for (auto name : QStringList({"ALEXANDER", "BARBARA", "CAROLINE", "DANIEL",
+                                  "ELISABETH", "FRIEDRICH", "GABRIELE",
+                                  "HEINRICH", "ISABELLA", "JOHANNES"})) {
+      many.blocks.append(Paragraph{Role, uid(), {{name}}});
+      many.blocks.append(Paragraph{Dialogue, uid(), {{"Ja."}}});
+    }
+    auto projected = outputDocument(many, p);
+    QVERIFY(projected->begin().blockFormat().bottomMargin() > 16);
+    Editor multiline;
+    multiline.restore(many);
+    multiline.applyProfile(p);
+    QCOMPARE(multiline.document()->begin().blockFormat().bottomMargin(),
+             projected->begin().blockFormat().bottomMargin());
+    auto shotDir = qEnvironmentVariable("STROM_SHOTS");
+    if (!shotDir.isEmpty())
+      QVERIFY(exportPdf(many, p, shotDir + "/Besetzung.pdf"));
+    Editor e;
+    e.restore(s);
+    auto bytes = e.snapshot().json();
+    for (auto position : {"left", "right", "both", "hidden"}) {
+      p.takePosition = position;
+      e.applyProfile(p);
+      QCOMPARE(e.snapshot().json(), bytes);
+    }
+  }
   void pageChains() {
     Script s;
     for (int i = 0; i < 100; i++) {
@@ -366,55 +422,29 @@ private slots:
     if (dir.isEmpty())
       return;
     Window w;
-    w.resize(1200, 900);
+    w.resize(1600, 1000);
     w.show();
     auto &e = *w.edit;
     Script s;
-    auto add = [&](Kind k, QString text) {
-      s.blocks.append(Paragraph{k, uid(), {{text}}});
-    };
-    add(Scene, "LEUCHTTURM – NACHT");
-    add(Action, "Regen schlägt gegen das Glas. In der Ferne ein einzelner "
-                "Glockenschlag.");
-    add(Atmosphere, "ATMO: Brandung, Wind im Treppenhaus.");
-    add(Role, "MARA");
-    add(Direction, "(flüsternd)");
-    add(Dialogue, "Hörst du das?");
-    add(Role, "JONAS");
-    add(Dialogue, "Die Glocke. Sie schlägt jede Nacht um drei.");
-    add(Role, "MARA");
-    add(Dialogue, "Aber heute kommt der Klang von unten.");
-    add(Sound, "GERÄUSCH: Ein Schlüssel dreht sich im Schloss.");
-    add(Role, "JONAS");
-    add(Dialogue, "Da ist seit Jahren niemand mehr gewesen.");
-    add(Role, "");
-    add(Scene, "TREPPENHAUS");
-    add(Action, "Zwei Paar Schritte auf den Stufen. Mara bleibt stehen.");
-    add(Role, "MARA");
-    add(Dialogue, "Die Tür steht offen.");
-    add(Role, "JONAS");
-    add(Direction, "(außer Atem)");
-    add(Dialogue, "Warte. Lass mich vorgehen.");
-    add(Sound, "GERÄUSCH: Das Knarren der Tür wird vom Sturm verschluckt.");
-    add(Scene, "AN DER MOLE");
-    add(Action, "Die See schlägt über die Kaimauer.");
-    add(Role, "MARA");
-    add(Dialogue, "Siehst du das Boot?");
-    add(Scene, "FUNKRAUM");
-    add(Atmosphere, "ATMO: Statisches Rauschen.");
-    add(Scene, "MORGENGRAUEN");
+    QFile fixture(":/shared/fixtures/studio-v1.json");
+    QVERIFY(fixture.open(QIODevice::ReadOnly));
+    QVERIFY(s.parse(fixture.readAll()).isEmpty());
     e.restore(s);
     auto profile = editProfile();
     e.applyProfile(profile);
     QVERIFY(exportPdf(s, profile, dir + "/Beispiel.pdf"));
-    e.setTextCursor(QTextCursor(e.document()->findBlockByNumber(13)));
+    e.setTextCursor(QTextCursor(e.document()->findBlockByNumber(0)));
     w.indexScenes();
     QTest::qWait(200);
     auto shot = [&](QString name) {
       QApplication::processEvents();
       QVERIFY(w.grab().save(dir + "/" + name + ".png"));
     };
-    shot("Schreibansicht");
+    auto zoom03 = w.findChild<QSpinBox *>();
+    QVERIFY(zoom03);
+    zoom03->setValue(150);
+    e.verticalScrollBar()->setValue(0);
+    shot("Desktop");
     e.suggest();
     shot("Rollen");
     e.dismiss();

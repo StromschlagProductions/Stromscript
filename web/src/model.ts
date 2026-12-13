@@ -1,17 +1,8 @@
-export const kinds = [
-  "Szene",
-  "Handlung",
-  "Rolle",
-  "Dialog",
-  "Sprecher-Regie",
-  "Atmo",
-  "Geräusch",
-  "Musik",
-  "Übergang",
-  "Notiz",
-];
-export const next = [1, 2, 3, 2, 3, 1, 1, 1, 0, 1];
-export const tabNext = [1, 2, 3, 4, 5, 6, 7, 0, 0, 0];
+import studio from "../../shared/studio.json" with { type: "json" };
+export const kinds = studio.labels;
+export const uiKinds = studio.uiKinds;
+export const next = studio.enter;
+export const tabNext = studio.tab;
 export const normalize = (s: string) =>
   s
     .normalize("NFC")
@@ -46,6 +37,7 @@ export function validate(data: unknown): Document {
     d.blocks.length > 100000
   )
     throw Error("Unbekanntes Dokumentformat.");
+  const roleNames = new Map<string, string>();
   const ids = new Set<string>(),
     roles = new Map<string, string>();
   for (const b of d.blocks) {
@@ -62,6 +54,7 @@ export function validate(data: unknown): Document {
           !Array.isArray(r) ||
           r.length !== 3 ||
           typeof r[0] !== "string" ||
+          /[\n\r\u2029]/.test(r[0]) ||
           typeof r[1] !== "boolean" ||
           typeof r[2] !== "boolean",
       )
@@ -72,7 +65,10 @@ export function validate(data: unknown): Document {
       const name = normalize(b.runs.map((r) => r[0]).join(""));
       if (!uuid(b.role) || (roles.has(name) && roles.get(name) !== b.role))
         throw Error("Ungültige Rollenreferenz.");
+      if (roleNames.has(b.role!) && roleNames.get(b.role!) !== name)
+        throw Error("Mehrdeutige Rollenreferenz.");
       roles.set(name, b.role!);
+      roleNames.set(b.role!, name);
     }
   }
   if (

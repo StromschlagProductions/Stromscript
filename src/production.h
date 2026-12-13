@@ -6,7 +6,8 @@ struct Profile {
   double top = 24.8, bottom = 22.6, left = 29.9, right = 29.9;
   double role = 63.5, dialogLeft = 33, dialogRight = 25.4, directionLeft = 50,
          directionRight = 30;
-  bool compact = false, cast = false, takesLeft = false;
+  bool compact = false, cast = true, takesLeft = false;
+  QString takePosition = "both";
   QString heading;
   QJsonObject json() const;
   static Profile fromJson(QJsonObject o);
@@ -39,3 +40,6 @@ bool exportPdf(const Script &s, const Profile &p, const QString &file,
                QString role = {}, QSet<int> scenes = {});
 std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
                                               QString role = {});
+
+QStringList castLines(const QString &text, double width, const QFont &font);
+void prepareCast(QTextDocument *d, const Script &s, const Profile &p);

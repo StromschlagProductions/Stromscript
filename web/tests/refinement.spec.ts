@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 const fixtureData = JSON.parse(
   readFileSync(
-    new URL("../docs/contracts/fixture-v1.json", import.meta.url),
+    new URL("../../shared/fixtures/timeline-v1.json", import.meta.url),
     "utf8",
   ),
 );
@@ -45,7 +45,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   page,
 }, info) => {
   await open(page, fixture());
-  await expect(page.locator("[data-number]")).toHaveCount(2);
+  await expect(page.locator(".tiptap [data-number]")).toHaveCount(2);
   await expect(page.locator("[data-take]")).toHaveCount(3);
   await expect(page.locator("[data-cast]").first()).toHaveAttribute(
     "data-cast",
@@ -68,6 +68,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await page.locator("#zoom").press("Tab");
   await page.locator("main").evaluate((el) => (el.scrollTop = 0));
   await page.screenshot({ path: info.outputPath("classic-02.png") });
+  await page.getByText("Werkzeuge", { exact: true }).click();
   await page.locator("#reports").click();
   await expect(
     page.getByRole("cell", { name: "MARA", exact: true }),
@@ -76,6 +77,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await page.getByLabel("Sprecher für MARA").press("Tab");
   await page.locator("#close-dialog").click();
   await page.reload();
+  await page.getByText("Werkzeuge", { exact: true }).click();
   await page.locator("#reports").click();
   await expect(page.getByLabel("Sprecher für MARA")).toHaveValue("Teststimme");
 });
@@ -87,7 +89,8 @@ test("A4-Vorschau, PDF und alte Typen bleiben lesbar", async ({ page }) => {
     runs: [["Alte Notiz", false, true]],
   });
   await open(page, d);
-  await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
+  await expect(page.locator("#kind option:not([disabled])")).toHaveCount(7);
+  await page.getByText("Werkzeuge", { exact: true }).click();
   await page.locator("#preview").click();
   await expect(page.locator(".output-page")).toHaveCount(1);
   await expect(page.locator(".output-page")).toContainText("MARA, JONAS");

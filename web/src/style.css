@@ -598,3 +598,71 @@ dialog h2 {
 body[data-profile="compact"] .tiptap p[data-kind="4"] {
   margin-right: 20mm;
 }
+
+/* STUDIO GREY 0.3 shared visual reference */
+:root {--sidebar-width:224px}
+body{background:#d4d5d7;color:#292a2d;font:14px system-ui}
+header{height:34px;min-height:34px;padding:0 12px;gap:0;background:#f4f4f5;border:0}
+nav{height:34px;gap:0;align-items:center}
+summary{padding:7px 11px;font-size:14px}
+details[open]{top:0;background:#f4f4f5;z-index:20}
+details[open] summary{padding:7px 11px}
+details button,details label,details select{display:block;width:220px;padding:10px;text-align:left;background:#f4f4f5}
+.refinement{height:56px;min-height:56px;padding:8px 14px;gap:12px;flex-wrap:nowrap;background:#f4f4f5;border:0;font-size:14px}
+.refinement strong{display:flex;align-items:center;font-size:13px;font-weight:600;letter-spacing:2px;white-space:nowrap;margin-right:8px}
+.refinement small{display:none}
+.brand-logo{width:26px;height:26px;margin-right:10px}
+button,select{border-radius:4px;background:#fafafa;border-color:#d2d3d5}
+button:hover{background:#d9dce0}
+.refinement button{height:38px;min-width:36px;border:0;background:transparent}
+.refinement select{font-size:14px;padding:8px 12px;min-width:140px}
+.quick-tools{border:0;gap:4px;padding:0}
+.quick-tools svg{width:22px;height:22px;stroke-width:1.5}
+.quick-tools button{padding:7px}
+#font-import,#preview,#reports{font-size:14px}
+main{width:calc(100% - var(--sidebar-width));height:calc(100dvh - 122px);padding:16px 24px 0;gap:0;background:#d4d5d7;overflow:auto}
+#paper{box-shadow:none;margin:0 auto}
+aside{position:fixed;right:0;top:90px;bottom:32px;width:var(--sidebar-width);background:#ededee;padding:0;overflow:auto;border:0}
+aside h2{padding:18px 15px;margin:0;font-size:12px;letter-spacing:2px;font-weight:600;color:#66686d}
+#scenes button{font-size:14px;padding:13px 15px;border:0;border-radius:0;background:transparent}
+#scenes button.active{background:#d9dce0;color:#292a2d}
+.sidebar-handle{position:absolute;top:0;bottom:0;left:0;width:5px;cursor:col-resize;touch-action:none}
+footer{height:32px;min-height:32px;padding:3px 14px;gap:16px;background:#f4f4f5;color:#44464b;font-size:12px;flex-wrap:nowrap}
+footer .zoom{order:10;margin-left:12px!important;font-size:12px;gap:4px}
+footer .zoom button{padding:2px 6px;border:0;background:transparent}
+#zoom{width:62px;padding:3px;border-radius:3px}
+#hint{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notice{display:none}
+.focus main{width:100%;height:100dvh;padding-top:16px}
+.focus footer{display:none}
+.no-nav main{width:100%}
+.focus aside,.no-nav aside{display:none}
+.tiptap p[data-cast]:not([data-cast=""])::after{font:12pt/12pt "Courier Prime";text-align:right;text-transform:uppercase;left:0;right:0;white-space:normal;overflow-wrap:anywhere}
+body[data-cast="hidden"] .tiptap p[data-cast]::after{display:none}
+.tiptap p[data-take]::before{left:auto;right:calc(100% + 3mm)}
+.tiptap p[data-take]::after{content:attr(data-take);position:absolute;left:calc(100% + 3mm);font-weight:normal}
+body[data-profile="compact"] .tiptap p[data-take]::before{left:auto;right:calc(100% + 3mm)}
+body[data-take-position="left"] .tiptap p[data-take]::after,body[data-take-position="hidden"] .tiptap p[data-take]::after{display:none}
+body[data-take-position="right"] .tiptap p[data-take]::before,body[data-take-position="hidden"] .tiptap p[data-take]::before{display:none}
+body[data-profile="compact"] .tiptap p[data-kind="0"]{font-size:14pt;font-weight:normal}
+@media(max-width:1000px){.refinement{gap:4px}.refinement strong{font-size:11px;letter-spacing:1px}.brand-logo{width:24px;height:24px}.refinement select{min-width:100px}}
+@media(max-width:700px){aside{display:none}main{width:100%}.refinement strong{display:none}#hint{display:none}.refinement{overflow-x:auto}#timeline{font-size:10px}}
+nav details,nav details[open]{position:relative;top:auto;background:transparent;box-shadow:none}
+nav details .menu-items{display:none;position:absolute;left:0;top:100%;background:#f4f4f5;box-shadow:0 6px 20px #0002;padding:6px;min-width:220px}
+nav details[open] .menu-items{display:block}
+nav .menu-items label{margin:0}
+:root{--role-left:63.5mm}
+body[data-profile="compact"]{--role-left:0mm}
+.tiptap p[data-take]::before,body[data-profile="compact"] .tiptap p[data-take]::before{left:calc(-1 * var(--role-left) - 12mm);right:auto}
+.tiptap p:first-child{margin-top:0}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+.refinement{height:68px;min-height:68px}
+main{height:calc(100dvh - 134px)}
+aside{top:102px}
+#scenes button{display:flex;gap:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0}
+#scenes button::before{content:attr(data-number);font-size:12px;color:#66686d;flex-shrink:0}
+#scenes button[aria-current="true"]{background:#d9dce0}
+body[data-profile="compact"] .tiptap p[data-kind="0"],body[data-profile="hybrid"] .tiptap p[data-kind="0"]{font-family:var(--heading-font,"Courier Prime");font-size:14pt}
+/* Avoid collapsing the cast reserve with the following element's own spacing. */
+.tiptap{display:flex;flex-direction:column}

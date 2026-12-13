@@ -1,34 +1,40 @@
-# STROMSCRIPT · 0.2 DEV
+# STROMSCRIPT · 0.3 DEV
 Audio Drama Writing Studio von Stromschlag Productions
 
-Ein lokaler Hörspieleditor für Windows x64. Mit dem Szenentitel beginnen und mit Enter über Handlung und Rolle zum ersten Dialog wechseln. Tab übernimmt Vorschläge. F11 blendet die Arbeitsoberfläche aus.
+Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.
 
-[Startanleitung](START.txt) · [Schreibregeln](docs/EDITOR_BEHAVIOR.md) · [Bauen und testen](docs/TESTING.md) · [Entwicklungsauftrag](docs/AUFTRAG.md)
+- Desktop für Windows x64 nutzt C++17, Qt 6 Widgets und CMake.
+- Web nutzt TypeScript, Tiptap / ProseMirror und Vite. Es bleibt dieselbe Implementierung aus der bisherigen Webentwicklung.
+- shared enthält gemeinsame Regeln, Layoutprofile, Symbole und synthetische Referenzdokumente.
+- docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
+- .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-## Entwicklung
+[Windows-Prereleases](https://github.com/StromschlagProductions/Stromscript/releases) · [Web](http://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
-C++17, Qt 6.5 oder neuer mit Widgets und Test, CMake ab 3.21. Qt muss für CMake auffindbar sein.
+## Schreiben und Gestaltung
+
+STUDIO GREY ist die gemeinsame Arbeitsgrundlage für das nächste Feintuning. Standardzoom 150 %. Die sieben regulären Elemente sind Szene, Atmo, SFX, Musik, Rolle, Dialog und Regie. Szene → Enter → Atmo schreiben → Enter → Rolle → Enter → Dialog. Tab wechselt das Element oder übernimmt einen Rollenvorschlag. Die Regeln sind vorläufig. Frühere Handlung-, Übergang- und Notizabsätze bleiben erhalten.
+
+CALVARIA setzt Take-Nummern links und rechts. KADAITCHA verwendet die linke Seite. Die Szenenbesetzung ist optional, rechtsbündig und mehrzeilig in Courier Prime 12 pt. Ein Layoutwechsel ändert keine Skriptinhalte.
+
+[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder03/) · [Ergebnisbericht](docs/ERGEBNIS_03.md)
+
+## Entwickeln und prüfen
+
+Qt 6.5 oder neuer mit Widgets, PrintSupport und Test, CMake ab 3.21.
 
 ```sh
 cmake -S . -B build
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
+cd web
+npm ci
+npm run build
+npm test
 ```
 
-Qt wird dynamisch eingebunden (LGPLv3). [Courier Prime](https://github.com/google/fonts/tree/main/ofl/courierprime) ist mit allen vier unveränderten Schnitten eingebettet ([SIL OFL 1.1](fonts/OFL.txt)). Die beigefügten Lizenztexte gelten für Drittkomponenten. Die allgemeine Lizenzentscheidung für STROMSCRIPT steht aus.
+Playwright benötigt Chromium und WebKit. Die Cloud-Befehle und die Prüfung beider Programme stehen in [TESTING.md](docs/TESTING.md).
 
-## Einblicke
+[Anforderungen](docs/REQUIREMENTS.md) · [Roadmap](docs/ROADMAP.md) · [Architektur](docs/ARCHITECTURE.md) · [Dokumentformat](docs/FILE_FORMAT.md) · [Schreibregeln](docs/EDITOR_BEHAVIOR.md) · [Spielzeitmodell](docs/LIVE_TIMELINE.md)
 
-![Schreibansicht](docs/bilder/Schreibansicht.png)
-
-[Rollenvorschläge](docs/bilder/Rollen.png) · [Szenen](docs/bilder/Navigator.png) · [Fokus](docs/bilder/Fokus.png) · [Layout](docs/bilder/Layout.png)
-
-[Anforderungen](docs/REQUIREMENTS.md) · [Architektur](docs/ARCHITECTURE.md) · [Dateiformat](docs/FILE_FORMAT.md) · [UX](docs/UX_PRINCIPLES.md) · [Masterplan](docs/MASTERPLAN.md) · [Roadmap](docs/ROADMAP.md) · [Ergebnis](docs/ERGEBNIS.md)
-
-## 0.2 DEV · Classic Refinement & Live Timeline
-
-CALVARIA-Einzüge, Layoutprofile, automatische Szenen- und Take-Nummern, Szenenbesetzung, reiner Ansichtszoom, Druck und PDF sowie erste Produktionsberichte ergänzen den Editor.
-
-Die Live-Spielzeit ist vorläufig und unkalibriert. [Formel und Referenzvektor](docs/LIVE_TIMELINE.md) · [gemeinsame Verträge](docs/SHARED_CONTRACTS.md) · [Bericht 0.2](docs/ERGEBNIS_02.md) · [Beispiel-PDF](docs/bilder/Beispiel.pdf)
-
-Der Download steht bei den GitHub-Prereleases. Die Software ist eine Entwicklungsversion.
+Qt wird dynamisch unter LGPLv3 eingebunden. Die vier unveränderten Courier-Prime-Schnitte stehen unter SIL OFL 1.1. Die allgemeine Lizenzentscheidung für STROMSCRIPT bleibt dem Inhaber vorbehalten.

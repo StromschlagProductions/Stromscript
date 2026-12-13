@@ -17,6 +17,7 @@ protected:
 
 private:
   QSettings settings;
+  QSplitter *splitter;
   QString path, query;
   QComboBox *element;
   QComboBox *profileSelector = nullptr;

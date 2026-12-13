@@ -1,9 +1,12 @@
 name: STROMSCRIPT Web
 on:
   push:
-    branches: [dev/web-0.1]
-    paths: ['web/**', '.github/workflows/web-pages.yml']
+    branches: [main]
+    paths: ['web/**', 'shared/**', '.github/workflows/web-pages.yml']
   workflow_dispatch:
+concurrency:
+  group: stromscript-pages
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -23,6 +26,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm test
+        env:
+          STROM_SHOTS: ${{ github.workspace }}/web/previews
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Web-03-comparison
+          path: web/previews/*
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

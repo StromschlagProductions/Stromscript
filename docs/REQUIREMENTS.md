@@ -12,3 +12,16 @@
 | Bereitstellung | DEV-Prerelease, ZIP, Prüfsumme und erneuter Download | Windows-Workflow |
 
 Die Auslieferung ist eine Entwicklungsversion. Manuelle Grenzen stehen im [Bericht](ERGEBNIS.md). Die spätere Produktvision ist im [Masterplan](MASTERPLAN.md) festgehalten.
+
+## Abnahme 0.3 · gemeinsames Produkt
+
+- Desktop und Web werden von main mit gemeinsamer Dokumentation, Roadmap, Anforderungen, Designreferenz, Verträgen und Testdaten entwickelt.
+- STUDIO GREY priorisiert Schreibgefühl und Lesbarkeit. Neue große Module bleiben eingefroren.
+- Standard 150 %, weiße Seiten, Courier Prime, einheitliche Symbole und kleines Originalbranding.
+- Rechte Navigation ist schmal, ausblendbar und breitenverstellbar.
+- CALVARIA-Takes links und rechts, KADAITCHA links, eigene Positionswahl einschließlich ausgeblendet.
+- Besetzung ist optional, rechtsbündig, groß, 12 pt und mehrzeilig. Editor und jeweilige PDF-Ausgabe reservieren denselben Platz.
+- Sieben reguläre Elemente gemäß EDITOR_BEHAVIOR.md. Alle alten Typen und Dokumentinhalte erhalten.
+- Bestehende Funktionen, Speicherformat und Spielzeitvertrag bleiben testbar.
+- Identisches synthetisches Skript in vergleichbaren Laufzeitaufnahmen beider Programme. Windows-Paket, Web-Deployment und Beispiel-PDF nur nach erfolgreicher Prüfung.
+- Keine endgültige Designfreigabe. Mehrstündiger Schreibkomfort benötigt praktische Rückmeldung.

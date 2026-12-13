@@ -1,4 +1,5 @@
 #include "window.h"
+#include "contracts.h"
 #include <QtPrintSupport>
 namespace {
 QString folder() {
@@ -12,23 +13,26 @@ const QString filter = "Stromscript (*.stromscript)";
 } // namespace
 Window::Window() {
   resize(1190, 850);
+  QFont ui("sans-serif");
+  ui.setPixelSize(14);
+  setFont(ui);
   setStyleSheet(R"(
- QMainWindow, #desk {background:#dfe3e6}
- QMenuBar,QMenu,QToolBar,QStatusBar {background:#fafbfc;color:#28343a}
- QMenuBar {padding:3px}
- QMenuBar::item {padding:4px 9px}
- QMenuBar::item:selected,QMenu::item:selected,QToolButton:hover {background:#dfeeed;color:#164e50}
- QToolBar {spacing:5px;padding:5px 12px;border-top:1px solid #e1e4e6;border-bottom:1px solid #c9cfd2}
- QToolButton {padding:5px 9px;border:0;border-radius:3px;color:#25333a}
- QToolBar::separator {background:#d7dcde;width:1px;margin:4px 6px}
- QComboBox {background:white;color:#24343a;padding:4px 9px;border:1px solid #d5dadc;border-radius:3px}
- QStatusBar {padding:2px 14px;font-size:12px}
- QStatusBar::item {border:0}
- #scenes {background:#f7f8f9;border:none;color:#414c53;outline:none;font-size:13px}
- #scenes::item {padding:12px 8px;border-left:3px solid transparent}
- #scenes::item:selected {background:#dcebea;color:#125a57;border-left:3px solid #327871}
- #navigator {background:#f7f8f9}
- #heading {padding:19px 13px;color:#536266;font-size:11px;font-weight:bold;letter-spacing:2px}
+ QMainWindow,#desk {background:#d4d5d7;color:#292a2d}
+ QMenuBar,QMenu,QToolBar,QStatusBar {background:#f4f4f5;color:#292a2d}
+ QMenuBar {padding:4px 12px}
+ QMenuBar::item {padding:5px 11px}
+ QMenuBar::item:selected,QMenu::item:selected,QToolButton:hover {background:#d9dce0}
+ QToolBar {spacing:4px;padding:8px 14px;border:0}
+ QToolButton {padding:7px;border:0;border-radius:4px;min-width:24px;min-height:24px}
+ QToolBar::separator {width:12px}
+ QComboBox {background:#fafafa;color:#292a2d;padding:7px 12px;border:1px solid #d2d3d5;border-radius:4px;min-height:18px}
+ QStatusBar {padding:3px 14px;font-size:12px} QStatusBar::item {border:0}
+ #scenes {background:#ededee;border:0;color:#44464b;outline:none}
+ #scenes::item {padding:13px 15px}
+ #scenes::item:selected {background:#d9dce0;color:#292a2d}
+ #navigator {background:#ededee}
+ #heading {padding:18px 15px;color:#66686d;font-size:12px;font-weight:600;letter-spacing:2px}
+ QSplitter::handle {background:#d4d5d7;width:5px}
  )");
   auto desk = new QWidget;
   desk->setObjectName("desk");
@@ -36,17 +40,22 @@ Window::Window() {
   auto layout = new QHBoxLayout(desk);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
+  splitter = new QSplitter;
+  splitter->setObjectName("workspace-splitter");
+  layout->addWidget(splitter);
   edit = new Editor;
-  auto page = new QHBoxLayout;
-  page->setContentsMargins(14, 18, 14, 0);
+  auto pageHost = new QWidget;
+  auto page = new QHBoxLayout(pageHost);
+  page->setContentsMargins(24, 16, 24, 0);
   canvas = new ZoomView(edit);
   canvas->zoomChanged = [this](int v) { setZoom(v); };
   edit->zoomHandler = canvas->zoomChanged;
   page->addWidget(canvas);
-  layout->addLayout(page, 1);
+  splitter->addWidget(pageHost);
   auto panel = new QWidget;
   panel->setObjectName("navigator");
-  panel->setFixedWidth(235);
+  panel->setMinimumWidth(160);
+  panel->setMaximumWidth(420);
   auto column = new QVBoxLayout(panel);
   column->setContentsMargins(0, 0, 0, 0);
   column->setSpacing(0);
@@ -57,7 +66,11 @@ Window::Window() {
   scenes->setObjectName("scenes");
   scenes->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   column->addWidget(scenes);
-  layout->addWidget(panel);
+  splitter->addWidget(panel);
+  splitter->setStretchFactor(0, 1);
+  splitter->setStretchFactor(1, 0);
+  splitter->setSizes({1100, 224});
+  splitter->restoreState(settings.value("splitter03").toByteArray());
   connect(scenes, &QListWidget::itemClicked, this,
           [this] { navigate(scenes->currentRow()); });
   connect(scenes, &QListWidget::itemActivated, this,
@@ -76,10 +89,10 @@ Window::Window() {
   auto brand = new QLabel;
   brand->setPixmap(
       QPixmap(":/assets/stromschlag-audio-logo-white.png")
-          .scaled(100, 30, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-  brand->setStyleSheet("background:#fafbfc;padding:4px");
+          .scaled(26, 26, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+  brand->setStyleSheet("background:#f4f4f5;padding:0");
   bar->addWidget(brand);
-  auto wordmark = new QLabel("  STROMSCRIPT  ");
+  auto wordmark = new QLabel("  STROMSCRIPT    ");
   wordmark->setStyleSheet("font-weight:600;letter-spacing:2px;color:#303034");
   bar->addWidget(wordmark);
   bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
@@ -129,14 +142,17 @@ Window::Window() {
   auto doc = menu("&Dokument");
   bar->addSeparator();
   element = new QComboBox;
-  for (int i = 0; i < 8; i++) {
-    element->addItem(rules[i].label);
-    action(doc, rules[i].label, QString("Ctrl+%1").arg((i + 1) % 10),
-           [this, i] { edit->change(Kind(i)); });
+  element->setMinimumWidth(140);
+  auto kinds = writingKinds();
+  for (int n = 0; n < kinds.size(); ++n) {
+    auto k = kinds[n];
+    element->addItem(rules[k].label, int(k));
+    action(doc, rules[k].label, QString("Ctrl+%1").arg(n + 1),
+           [this, k] { edit->change(k); });
   }
   bar->addWidget(element);
   connect(element, &QComboBox::activated, this,
-          [this](int i) { edit->change(Kind(i)); });
+          [this](int i) { edit->change(Kind(element->itemData(i).toInt())); });
   auto format = menu("&Format");
   for (bool b : {true, false}) {
     auto a = action(format, b ? "Fett" : "Kursiv",
@@ -216,7 +232,7 @@ Window::Window() {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.2 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.3 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime (SIL "
@@ -280,7 +296,18 @@ Window::Window() {
   for (auto a : bar->actions())
     if (icons.contains(a->text())) {
       QString symbol = icons[a->text()];
-      QIcon icon = QIcon::fromTheme(symbol);
+      const QMap<QString, QString> files = {{"Neu", "new"},
+                                            {"Öffnen", "open"},
+                                            {"Speichern", "save"},
+                                            {"Rückgängig", "undo"},
+                                            {"Wiederholen", "redo"},
+                                            {"Drucken …", "print"},
+                                            {"PDF exportieren …", "pdf"},
+                                            {"Fokus", "focus"},
+                                            {"Fett", "bold"},
+                                            {"Kursiv", "italic"},
+                                            {"Suchen …", "search"}};
+      QIcon icon(":/shared/icons/" + files.value(a->text()) + ".svg");
       if (icon.isNull()) {
         QPixmap pix(24, 24);
         pix.fill(Qt::transparent);
@@ -352,7 +379,7 @@ Window::Window() {
 void Window::title() {
   setWindowTitle(
       (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.2 DEV");
+      "[*] — STROMSCRIPT 0.3 DEV");
   setWindowModified(edit->document()->isModified());
 }
 void Window::search() {
@@ -390,7 +417,7 @@ void Window::setZoom(int v) {
 
 void Window::updateState() {
   auto c = edit->textCursor();
-  element->setCurrentIndex(Editor::kind(c.block()));
+  element->setCurrentIndex(element->findData(int(Editor::kind(c.block()))));
   int i = scenes->count() - 1;
   while (i >= 0 && scenes->item(i)->data(Qt::UserRole).toInt() > c.position())
     --i;
@@ -531,6 +558,7 @@ void Window::closeEvent(QCloseEvent *e) {
   }
   settings.setValue("geometry", saveGeometry());
   settings.setValue("zoom02", zoom);
+  settings.setValue("splitter03", splitter->saveState());
   settings.setValue("profile", edit->profile.json());
   settings.setValue("navigator", nav->isChecked());
   e->accept();
@@ -707,9 +735,11 @@ void Window::profileOptions() {
     inputs << input;
     l->addRow(field.first, input);
   }
-  auto left = new QCheckBox("Take-Nummer links");
-  left->setChecked(p.takesLeft);
-  l->addRow(left);
+  auto positions = new QComboBox;
+  positions->addItems({"Beidseitig", "Links", "Rechts", "Ausgeblendet"});
+  QStringList values = {"both", "left", "right", "hidden"};
+  positions->setCurrentIndex(values.indexOf(p.takePosition));
+  l->addRow("Take-Nummern", positions);
   auto buttons =
       new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
   l->addRow(buttons);
@@ -720,7 +750,7 @@ void Window::profileOptions() {
   for (int i = 0; i < fields.size(); ++i)
     *fields[i].second = inputs[i]->value();
   p.name = name->text();
-  p.takesLeft = left->isChecked();
+  p.takePosition = values[positions->currentIndex()];
   if (p.left + p.right +
           qMax(p.role, qMax(p.dialogLeft + p.dialogRight,
                             p.directionLeft + p.directionRight)) >

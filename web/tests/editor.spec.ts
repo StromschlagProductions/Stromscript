@@ -8,7 +8,7 @@ test("Schreibfluss, Vorschläge, Undo und Wiederherstellung", async ({
   const editor = page.locator(field);
   await editor.pressSequentially("AM BAHNHOF");
   await editor.press("Enter");
-  await expect(page.locator("#kind")).toHaveValue("1");
+  await expect(page.locator("#kind")).toHaveValue("5");
   await editor.pressSequentially("Eine Tür knarrt.");
   await editor.press("Enter");
   await editor.pressSequentially("IDA");
@@ -38,7 +38,7 @@ test("Präfix bleibt neue Rolle, Typwechsel und Fokus", async ({ page }) => {
   const e = page.locator(field);
   await e.pressSequentially("TEST");
   await e.press("Enter");
-  await e.press("Tab");
+  await e.press("Control+5");
   await e.pressSequentially("ANNA");
   await e.press("Enter");
   await e.pressSequentially("Hallo");
