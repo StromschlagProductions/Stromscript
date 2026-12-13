@@ -55,7 +55,7 @@ export function analyze(d: Document) {
       )
         if (d.blocks[j].kind === 3 && text(d.blocks[j]).trim()) spoken = true;
       if (normalize(s) && spoken) {
-        const role = normalize(s);
+        const role = s.trim().replace(/\s+/g, " ").toLocaleUpperCase("de");
         takes.push({
           block: i,
           scene,
@@ -68,8 +68,8 @@ export function analyze(d: Document) {
         active = takes.length - 1;
         takeNumber[i] = takes.length;
         if (head >= 0 && !cast[head].includes(role)) cast[head].push(role);
-        if (last && last !== role) duration[i] = 0.4;
-        last = role;
+        if (last && last !== normalize(role)) duration[i] = 0.4;
+        last = normalize(role);
       }
     } else if (b.kind === 3 && active >= 0) {
       const seconds = speechTime(s);

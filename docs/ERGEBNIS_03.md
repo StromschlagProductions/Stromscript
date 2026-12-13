@@ -15,7 +15,7 @@ Ein Auftrag auf main kann jetzt beide Anwendungen weiterentwickeln. Gemeinsame D
 - Optionale Szenenbesetzung rechtsbündig, groß, Courier Prime 12 pt und mehrzeilig. Editor und jeweilige Ausgabe reservieren den nötigen Platz.
 - Sieben reguläre Elemente und gemeinsame vorläufige Enter-/Tab-Regeln. Handlung, Übergang und Notiz bleiben in alten Dokumenten erhalten.
 - Gemeinsame Layoutprofile, Tastaturdefinitionen, Referenzdaten, Roadmap, Anforderungen und Designreferenz.
-- Gemeinsame deutsche Namensnormalisierung und strengere Browservalidierung für mehrdeutige Rollenreferenzen sowie unerlaubte Absatztrenner in Textläufen.
+- Gemeinsame deutsche Namensnormalisierung, Erhalt bestehender UUID-Aliasse und getrennter ß-/ss-Rollen sowie Prüfung unerlaubter Absatztrenner in Textläufen.
 
 Keine der eingefrorenen großen Funktionsgruppen wurde implementiert. Die vorhandenen Rollenberichte, lokalen Sicherungen, Schriftimporte, Spielzeitberechnung, Zoom, Fokus und Ausgaben bleiben erhalten.
 

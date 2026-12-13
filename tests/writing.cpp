@@ -309,11 +309,42 @@ private slots:
     QCOMPARE(read.speakers, encoded.speakers);
   }
   void unifiedContract() {
-    QCOMPARE(key(" Straße "), QString("STRASSE"));
+    QCOMPARE(key(" Straße "), QString("straße"));
 #ifdef Q_OS_WIN
     Window appearance;
-    QVERIFY(QFontInfo(appearance.font()).family().startsWith("Segoe UI"));
+    QCOMPARE(appearance.edit->document()->defaultFont().family(),
+             QString("Courier Prime"));
+    QVERIFY(
+        QFontInfo(appearance.QWidget::font()).family().startsWith("Segoe UI"));
 #endif
+    QFile compatibility(":/shared/fixtures/legacy-roles-v1.json");
+    QVERIFY(compatibility.open(QIODevice::ReadOnly));
+    Script compatible;
+    QVERIFY(compatible.parse(compatibility.readAll()).isEmpty());
+    Editor compatibilityEditor;
+    compatibilityEditor.restore(compatible);
+    QCOMPARE(compatibilityEditor.snapshot().json(), compatible.json());
+    Window legacyWindow;
+    Script legacyAction;
+    legacyAction.blocks = {Paragraph{Action, uid(), {{"Alte Handlung"}}}};
+    legacyWindow.edit->restore(legacyAction);
+    legacyWindow.indexScenes();
+    QCOMPARE(legacyWindow.findChildren<QComboBox *>().first()->currentText(),
+             QString("Handlung (Altbestand)"));
+    Script legacyAliases;
+    legacyAliases.blocks = {Paragraph{Role, uid(), {{"Straße"}}},
+                            Paragraph{Dialogue, uid(), {{"Ja."}}},
+                            Paragraph{Role, uid(), {{"STRASSE"}}},
+                            Paragraph{Dialogue, uid(), {{"Nein."}}}};
+    legacyAliases.roles[key("Straße")] = uid();
+    legacyAliases.roles[key("STRASSE")] = legacyAliases.roles[key("Straße")];
+    Script aliasRead;
+    QVERIFY(aliasRead.parse(legacyAliases.json()).isEmpty());
+    Editor aliasEditor;
+    aliasEditor.restore(aliasRead);
+    QCOMPARE(aliasEditor.snapshot().json(), legacyAliases.json());
+    legacyAliases.roles[key("STRASSE")] = uid();
+    QVERIFY(aliasRead.parse(legacyAliases.json()).isEmpty());
     auto spec = studioContract();
     auto labels = spec["labels"].toArray(), enter = spec["enter"].toArray(),
          tab = spec["tab"].toArray();

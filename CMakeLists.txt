@@ -21,7 +21,7 @@ add_test(NAME writing COMMAND writing_tests -platform offscreen)
 
 qt_add_resources(studio branding PREFIX "/" FILES assets/stromschlag-audio-logo-white.png)
 
-qt_add_resources(studio contracts PREFIX "/" FILES shared/studio.json shared/fixtures/studio-v1.json shared/fixtures/timeline-v1.json)
+qt_add_resources(studio contracts PREFIX "/" FILES shared/studio.json shared/fixtures/studio-v1.json shared/fixtures/timeline-v1.json shared/fixtures/legacy-roles-v1.json)
 
 qt_add_resources(studio studioicons PREFIX "/" FILES
  shared/icons/new.svg

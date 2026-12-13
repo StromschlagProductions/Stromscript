@@ -9,7 +9,7 @@ export const normalize = (s: string) =>
     .trim()
     .replace(/\s+/g, " ")
     .toLocaleLowerCase("de")
-    .toLocaleUpperCase("de")
+    .replace(/ς/g, "σ")
     .normalize("NFC");
 export interface Block {
   id: string;
@@ -37,7 +37,7 @@ export function validate(data: unknown): Document {
     d.blocks.length > 100000
   )
     throw Error("Unbekanntes Dokumentformat.");
-  const roleNames = new Map<string, string>();
+
   const ids = new Set<string>(),
     roles = new Map<string, string>();
   for (const b of d.blocks) {
@@ -65,10 +65,7 @@ export function validate(data: unknown): Document {
       const name = normalize(b.runs.map((r) => r[0]).join(""));
       if (!uuid(b.role) || (roles.has(name) && roles.get(name) !== b.role))
         throw Error("Ungültige Rollenreferenz.");
-      if (roleNames.has(b.role!) && roleNames.get(b.role!) !== name)
-        throw Error("Mehrdeutige Rollenreferenz.");
       roles.set(name, b.role!);
-      roleNames.set(b.role!, name);
     }
   }
   if (

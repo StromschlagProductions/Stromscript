@@ -18,7 +18,7 @@ PDF und Bildschirm teilen Absatzformatierung und Paginierung. Ein PDF-Rollenberi
 
 Die organisatorische Trennung endet. shared/studio.json ist für beide Implementierungen verbindlich. Die früheren Formulierungen über eine getrennte Webentwicklung sind historisch. Die numerischen Element-IDs und das Dateiformat bleiben unverändert.
 
-Der Rollenvergleich ist NFC, vereinheitlichte Zwischenräume, Kleinschreibung und anschließende Großschreibung. Die geprüfte deutsche Referenz „ Straße “ wird STRASSE. Ursprüngliche Texte und Rollen-UUIDs bleiben erhalten. Seltene Unicode-Fälle außerhalb der deutschen Referenzen benötigen weiterhin gemeinsame Tests.
+Der Rollenvergleich verwendet NFC, vereinheitlichte Zwischenräume und einfache Unicode-Fallfaltung. Die geprüfte deutsche Referenz „ Straße “ wird straße. Darstellung und Identität sind getrennt. Bestehende UUID-Aliasse aus der bisherigen Web-Version bleiben erhalten, ebenso getrennte ß-/ss-Rollen aus Desktop-Dateien. Ursprüngliche Texte und Rollen-UUIDs bleiben erhalten. Seltene Unicode-Fälle außerhalb der deutschen Referenzen benötigen weiterhin gemeinsame Tests.
 
 takePosition ersetzt die bisherige boolesche Positionswahl mit left, right, both oder hidden. CALVARIA und Hybrid verwenden both, KADAITCHA left. Alte benannte Standardprofile werden entsprechend aktualisiert. Die bisherige takesLeft-Eigenschaft bleibt als lesbare Altinformation erhalten.
 

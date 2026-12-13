@@ -296,15 +296,26 @@ function refresh() {
       } else if (pos > $from.before()) after.push(node.textContent);
     }
   });
-  const recent = [...new Set(inScene.slice().reverse().map(normalize))];
+  const uniqueNames = (items: string[]) => {
+    const seen = new Set<string>();
+    return items
+      .map((n) => n.trim().replace(/\s+/g, " "))
+      .filter((n) => {
+        const key = normalize(n);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  };
+  const recent = uniqueNames(inScene.slice().reverse());
   const preferred =
     recent.length > 1 ? [recent[1], recent[0], ...recent.slice(2)] : recent;
   const names = [...preferred, ...before.slice().reverse(), ...after];
   const prefix = normalize($from.parent.textContent);
   candidates =
     kind === 2 && $from.parentOffset === $from.parent.content.size
-      ? [...new Set(names.map(normalize))].filter(
-          (n) => n.startsWith(prefix) && n !== prefix,
+      ? uniqueNames(names).filter(
+          (n) => normalize(n).startsWith(prefix) && normalize(n) !== prefix,
         )
       : [];
   suggestionIndex = Math.min(
@@ -314,7 +325,7 @@ function refresh() {
   activeSceneButton?.setAttribute("aria-current", "true");
   document.querySelector("#hint")!.textContent =
     candidates.length && !dismissed
-      ? `${candidates[suggestionIndex]} · Tab übernimmt · Pfeile wählen · Esc verwirft`
+      ? `${candidates[suggestionIndex].toLocaleUpperCase("de")} · Tab übernimmt · Pfeile wählen · Esc verwirft`
       : "Enter: nächstes Element · Tab: Elementwechsel";
 }
 select.onchange = () => type(Number(select.value));

@@ -53,6 +53,9 @@ void loadFonts() {
 #endif
 }
 Editor::Editor(QWidget *parent) : QTextEdit(parent) {
+  QFont scriptFont("Courier Prime");
+  scriptFont.setPixelSize(16);
+  setFont(scriptFont);
   setAcceptRichText(false);
   highlighter = new ScriptStyle(document());
   setFrameShape(QFrame::NoFrame);

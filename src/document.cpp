@@ -40,7 +40,7 @@ QString Script::parse(const QByteArray &bytes) {
     return "Unbekanntes Dateiformat oder inkompatible Version.";
   Script next;
   QSet<QString> ids;
-  QHash<QString, QString> names;
+
   const QString bad = "Beschädigte Skriptstruktur.";
   for (auto v : obj["blocks"].toArray()) {
     auto row = v.toObject();
@@ -64,11 +64,9 @@ QString Script::parse(const QByteArray &bytes) {
     auto name = key(b.text());
     if (k == Role && !name.isEmpty()) {
       auto rid = row["role"].toString();
-      if (QUuid(rid).isNull() || next.roles.value(name, rid) != rid ||
-          names.value(rid, name) != name)
+      if (QUuid(rid).isNull() || next.roles.value(name, rid) != rid)
         return bad;
       next.roles[name] = rid;
-      names[rid] = name;
     }
     next.blocks.append(b);
   }

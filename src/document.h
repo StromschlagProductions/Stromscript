@@ -32,11 +32,7 @@ inline QString uid() {
   return QUuid::createUuid().toString(QUuid::WithoutBraces);
 }
 inline QString key(QString s) {
-  return s.simplified()
-      .normalized(QString::NormalizationForm_C)
-      .toLower()
-      .toUpper()
-      .normalized(QString::NormalizationForm_C);
+  return s.simplified().normalized(QString::NormalizationForm_C).toCaseFolded();
 }
 struct Run {
   QString text;

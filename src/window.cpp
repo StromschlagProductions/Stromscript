@@ -420,7 +420,18 @@ void Window::setZoom(int v) {
 
 void Window::updateState() {
   auto c = edit->textCursor();
-  element->setCurrentIndex(element->findData(int(Editor::kind(c.block()))));
+  while (element->count() > writingKinds().size())
+    element->removeItem(element->count() - 1);
+  auto currentKind = Editor::kind(c.block());
+  int currentTypeIndex = element->findData(int(currentKind));
+  if (currentTypeIndex < 0) {
+    element->addItem(rules[currentKind].label + " (Altbestand)",
+                     int(currentKind));
+    currentTypeIndex = element->count() - 1;
+    if (auto model = qobject_cast<QStandardItemModel *>(element->model()))
+      model->item(currentTypeIndex)->setEnabled(false);
+  }
+  element->setCurrentIndex(currentTypeIndex);
   int i = scenes->count() - 1;
   while (i >= 0 && scenes->item(i)->data(Qt::UserRole).toInt() > c.position())
     --i;

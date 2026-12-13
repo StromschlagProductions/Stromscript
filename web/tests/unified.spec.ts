@@ -26,7 +26,19 @@ test("Gemeinsamer Vertrag und verlustfreier Formataustausch", () => {
     runs: [["Alte Handlung", true, true]],
   });
   expect(fromEditor(toEditor(validate(legacy))).blocks).toEqual(legacy.blocks);
-  expect(normalize(" Straße ")).toBe("STRASSE");
+  expect(normalize(" Straße ")).toBe("straße");
+  const compatibility = JSON.parse(
+    readFileSync("../shared/fixtures/legacy-roles-v1.json", "utf8"),
+  );
+  expect(fromEditor(toEditor(validate(compatibility))).blocks).toEqual(
+    compatibility.blocks,
+  );
+  const aliases = structuredClone(fixture);
+  aliases.blocks[3].runs = [["Straße", false, false]];
+  aliases.blocks[6].runs = [["STRASSE", false, false]];
+  aliases.blocks[6].role = aliases.blocks[3].role;
+  expect(() => validate(aliases)).not.toThrow();
+  expect(fromEditor(toEditor(aliases)).blocks).toEqual(aliases.blocks);
   expect(analyze(fixture).takes).toHaveLength(5);
 });
 test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
