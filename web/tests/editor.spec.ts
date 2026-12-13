@@ -73,13 +73,11 @@ test("Dateiimport, Format und Export", async ({ page }) => {
       },
     ],
   };
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "Test.stromscript",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(doc)),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "Test.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
   await expect(page.locator(field)).toContainText("Eine Straße.");
   await expect(page.locator(field + " em").first()).toBeVisible();
   await page.getByText("Datei", { exact: true }).click();
@@ -112,13 +110,11 @@ test("umfangreiches Skript und Aufnahme", async ({ page }, info) => {
       ],
     })),
   };
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "Last.stromscript",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(doc)),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "Last.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
   await expect(page.locator(field + " p")).toHaveCount(1200);
   await page.locator(field).press("Control+End");
   await page.locator(field).pressSequentially(" ENDE");

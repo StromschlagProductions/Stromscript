@@ -4,6 +4,8 @@ import StarterKit from "@tiptap/starter-kit";
 import { get, set } from "idb-keyval";
 import {
   kinds,
+  newId,
+  speakers,
   next,
   tabNext,
   normalize,
@@ -12,9 +14,16 @@ import {
   fromEditor,
 } from "./model";
 import "./style.css";
+import { refine, derived } from "./refinement";
+let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.1 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${kinds.map((k, i) => `<option value="${i}">${k}</option>`).join("")}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,application/json" hidden>`;
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.2 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${kinds
+  .slice(0, 8)
+  .map((k, i) => `<option value="${i}">${k}</option>`)
+  .join(
+    "",
+  )}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,application/json" hidden>`;
 const status = document.querySelector("#status")!;
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
 let dirty = false,
@@ -36,7 +45,7 @@ const attrs = Extension.create({
             if (node.type.name === "paragraph") {
               let id = node.attrs.id;
               if (!id || seen.has(id)) {
-                id = crypto.randomUUID();
+                id = newId();
                 tr.setNodeMarkup(pos, undefined, { ...node.attrs, id });
               }
               seen.add(id);
@@ -113,7 +122,7 @@ const keys = Extension.create({
           .splitBlock()
           .updateAttributes("paragraph", {
             kind: end ? next[kind] : kind,
-            id: crypto.randomUUID(),
+            id: newId(),
             role: null,
           })
           .run();
@@ -130,7 +139,9 @@ const keys = Extension.create({
         return true;
       },
       "Shift-Tab": () => {
-        type((editor.state.selection.$from.parent.attrs.kind + 9) % 10);
+        type(
+          (Math.min(editor.state.selection.$from.parent.attrs.kind, 8) + 7) % 8,
+        );
         return true;
       },
       Escape: () => {
@@ -161,7 +172,7 @@ const keys = Extension.create({
         return true;
       },
       ...Object.fromEntries(
-        kinds.map((_, i) => [
+        kinds.slice(0, 8).map((_, i) => [
           `Mod-${(i + 1) % 10}`,
           () => {
             type(i);
@@ -191,12 +202,11 @@ const editor: Editor = new Editor({
     }),
     attrs,
     keys,
+    derived,
   ],
   content: {
     type: "doc",
-    content: [
-      { type: "paragraph", attrs: { kind: 0, id: crypto.randomUUID() } },
-    ],
+    content: [{ type: "paragraph", attrs: { kind: 0, id: newId() } }],
   },
   editorProps: {
     attributes: {
@@ -238,8 +248,18 @@ function persist() {
   return saving;
 }
 function refresh() {
+  updateRefinement?.();
   const { $from } = editor.state.selection;
   const kind = $from.parent.attrs.kind;
+  select.querySelector("option[data-legacy]")?.remove();
+  if (kind >= 8) {
+    const option = document.createElement("option");
+    option.value = String(kind);
+    option.textContent = kinds[kind] + " (Altbestand)";
+    option.disabled = true;
+    option.dataset.legacy = "true";
+    select.append(option);
+  }
   select.value = String(kind);
   const before: string[] = [],
     after: string[] = [];
@@ -314,11 +334,10 @@ bind("save", () => {
 });
 bind("new", () => {
   if (!confirm("Neues Skript? Das aktuelle Skript vorher exportieren.")) return;
+  Object.keys(speakers).forEach((key) => delete speakers[key]);
   editor.commands.setContent({
     type: "doc",
-    content: [
-      { type: "paragraph", attrs: { kind: 0, id: crypto.randomUUID() } },
-    ],
+    content: [{ type: "paragraph", attrs: { kind: 0, id: newId() } }],
   });
   void persist();
   editor.commands.focus();
@@ -374,6 +393,7 @@ try {
 } catch {
   status.textContent = "Lokale Sicherung nicht lesbar – bitte Datei öffnen";
 }
+updateRefinement = refine(editor, persist);
 editor.setEditable(true, false);
 refresh();
 editor.commands.focus();

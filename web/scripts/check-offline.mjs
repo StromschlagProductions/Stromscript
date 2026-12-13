@@ -35,6 +35,9 @@ await page.waitForFunction(
 );
 if (!(await page.locator(".tiptap").textContent()).includes("Grüße"))
   throw Error("offline recovery failed");
+const offlinePDF = page.waitForEvent("download");
+await page.locator("#pdf").click();
+await offlinePDF;
 await context.setOffline(false);
 await page.locator(".tiptap").press("Enter");
 await page.locator(".tiptap").pressSequentially("Draußen rauscht der Regen.");

@@ -4,16 +4,22 @@ export const kinds = [
   "Rolle",
   "Dialog",
   "Sprecher-Regie",
-  "Atmosphäre",
+  "Atmo",
   "Geräusch",
   "Musik",
   "Übergang",
   "Notiz",
 ];
 export const next = [1, 2, 3, 2, 3, 1, 1, 1, 0, 1];
-export const tabNext = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+export const tabNext = [1, 2, 3, 4, 5, 6, 7, 0, 0, 0];
 export const normalize = (s: string) =>
-  s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleUpperCase("de");
+  s
+    .normalize("NFC")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("de")
+    .toLocaleUpperCase("de")
+    .normalize("NFC");
 export interface Block {
   id: string;
   kind: number;
@@ -24,6 +30,7 @@ export interface Document {
   format: "stromscript";
   version: 1;
   blocks: Block[];
+  speakers?: Record<string, string>;
 }
 const uuid = (s: unknown) =>
   typeof s === "string" &&
@@ -68,10 +75,22 @@ export function validate(data: unknown): Document {
       roles.set(name, b.role!);
     }
   }
+  if (
+    "speakers" in d &&
+    (!d.speakers ||
+      typeof d.speakers !== "object" ||
+      Array.isArray(d.speakers) ||
+      Object.entries(d.speakers).some(
+        ([id, name]) => !uuid(id) || typeof name !== "string",
+      ))
+  )
+    throw Error("Ungültige Sprecherzuordnung.");
   return d;
 }
+export let speakers: Record<string, string> = {};
 const roleIds = new Map<string, string>();
 export function toEditor(d: Document) {
+  speakers = { ...d.speakers };
   roleIds.clear();
   for (const b of d.blocks)
     if (b.kind === 2 && b.role)
@@ -84,33 +103,31 @@ export function toEditor(d: Document) {
       content: b.runs
         .filter((r) => r[0])
         .flatMap((r) =>
-          r[0]
-            .split("\u2028")
-            .flatMap((t, i) => [
-              ...(i
-                ? [
-                    {
-                      type: "hardBreak",
-                      marks: [
-                        ...(r[1] ? [{ type: "bold" }] : []),
-                        ...(r[2] ? [{ type: "italic" }] : []),
-                      ],
-                    },
-                  ]
-                : []),
-              ...(t
-                ? [
-                    {
-                      type: "text",
-                      text: t,
-                      marks: [
-                        ...(r[1] ? [{ type: "bold" }] : []),
-                        ...(r[2] ? [{ type: "italic" }] : []),
-                      ],
-                    },
-                  ]
-                : []),
-            ]),
+          r[0].split("\u2028").flatMap((t, i) => [
+            ...(i
+              ? [
+                  {
+                    type: "hardBreak",
+                    marks: [
+                      ...(r[1] ? [{ type: "bold" }] : []),
+                      ...(r[2] ? [{ type: "italic" }] : []),
+                    ],
+                  },
+                ]
+              : []),
+            ...(t
+              ? [
+                  {
+                    type: "text",
+                    text: t,
+                    marks: [
+                      ...(r[1] ? [{ type: "bold" }] : []),
+                      ...(r[2] ? [{ type: "italic" }] : []),
+                    ],
+                  },
+                ]
+              : []),
+          ]),
         ),
     })),
   };
@@ -120,6 +137,7 @@ export function fromEditor(json: any): Document {
   return {
     format: "stromscript",
     version: 1,
+    ...(Object.keys(speakers).length ? { speakers: { ...speakers } } : {}),
     blocks: json.content.map((b: any) => {
       const runs: [string, boolean, boolean][] = (b.content ?? []).map(
         (n: any) => [
@@ -130,7 +148,7 @@ export function fromEditor(json: any): Document {
       );
       const name = normalize(runs.map((r) => r[0]).join(""));
       if (b.attrs.kind === 2 && name && !roles.has(name))
-        roles.set(name, crypto.randomUUID());
+        roles.set(name, newId());
       const merged: typeof runs = [];
       for (const r of runs) {
         const last = merged.at(-1);
@@ -138,11 +156,21 @@ export function fromEditor(json: any): Document {
         else merged.push(r);
       }
       return {
-        id: b.attrs.id ?? crypto.randomUUID(),
+        id: b.attrs.id ?? newId(),
         kind: b.attrs.kind ?? 0,
         ...(b.attrs.kind === 2 && name ? { role: roles.get(name) } : {}),
         runs: merged,
       };
     }),
   };
+}
+
+// getRandomValues is also available on legacy HTTP Pages origins.
+export function newId() {
+  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
+    (
+      Number(c) ^
+      (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))
+    ).toString(16),
+  );
 }
