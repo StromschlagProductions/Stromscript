@@ -17,7 +17,12 @@ target_link_libraries(Stromscript PRIVATE studio)
 enable_testing()
 add_executable(writing_tests tests/writing.cpp)
 target_link_libraries(writing_tests PRIVATE studio Qt6::Test)
-add_test(NAME writing COMMAND writing_tests -platform offscreen)
+if(WIN32)
+  set(STROM_TEST_PLATFORM windows)
+else()
+  set(STROM_TEST_PLATFORM offscreen)
+endif()
+add_test(NAME writing COMMAND writing_tests -platform ${STROM_TEST_PLATFORM})
 
 qt_add_resources(studio branding PREFIX "/" FILES assets/stromschlag-audio-logo-white.png)
 
