@@ -120,7 +120,8 @@ private slots:
     w.focusMode();
     w.focusMode();
     QCOMPARE(e.textCursor().position(), pos);
-    QVERIFY(w.backup().isEmpty());
+    auto error = w.backup();
+    QVERIFY2(error.isEmpty(), qPrintable(w.recovery + error));
     Script copy;
     QVERIFY(copy.load(w.recovery).isEmpty());
     QCOMPARE(copy.json(), e.snapshot().json());
@@ -131,7 +132,7 @@ private slots:
     e.resize(820, 700);
     e.show();
     Script s;
-    for (int i = 0; i < 3200; i++)
+    for (int i = 0; i < 4600; i++)
       s.blocks.append(
           Paragraph{i % 20 ? Dialogue : Scene,
                     uid(),
@@ -186,12 +187,21 @@ private slots:
     add(Role, "JONAS");
     add(Dialogue, "Da ist seit Jahren niemand mehr gewesen.");
     add(Role, "");
-    for (auto name :
-         {"TREPPENHAUS", "AN DER MOLE", "FUNKRAUM", "MORGENGRAUEN"}) {
-      add(Scene, name);
-      for (int i = 0; i < 9; i++)
-        add(Action, "Das Wasser steigt. Schritte auf der Treppe.");
-    }
+    add(Scene, "TREPPENHAUS");
+    add(Action, "Zwei Paar Schritte auf den Stufen. Mara bleibt stehen.");
+    add(Role, "MARA");
+    add(Dialogue, "Die Tür steht offen.");
+    add(Role, "JONAS");
+    add(Direction, "(außer Atem)");
+    add(Dialogue, "Warte. Lass mich vorgehen.");
+    add(Sound, "GERÄUSCH: Das Knarren der Tür wird vom Sturm verschluckt.");
+    add(Scene, "AN DER MOLE");
+    add(Action, "Die See schlägt über die Kaimauer.");
+    add(Role, "MARA");
+    add(Dialogue, "Siehst du das Boot?");
+    add(Scene, "FUNKRAUM");
+    add(Atmosphere, "ATMO: Statisches Rauschen.");
+    add(Scene, "MORGENGRAUEN");
     e.restore(s);
     e.setTextCursor(QTextCursor(e.document()->findBlockByNumber(13)));
     w.indexScenes();
@@ -204,8 +214,14 @@ private slots:
     e.suggest();
     shot("Rollen");
     e.dismiss();
+    w.navigate(1);
+    shot("Navigator");
+    w.navigate(0);
     w.focusMode();
     shot("Fokus");
+    w.resize(980, 1180);
+    QTest::qWait(100);
+    shot("Layout");
   }
 };
 QTEST_MAIN(Writing)

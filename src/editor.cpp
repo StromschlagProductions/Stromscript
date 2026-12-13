@@ -96,13 +96,16 @@ void Editor::emphasis(bool bold) {
   mergeCurrentCharFormat(f);
 }
 void Editor::restore(const Script &s) {
+  dismiss();
   setUndoRedoEnabled(false);
   clear();
+  document()->setDocumentMargin(24 * mm);
   roles = s.roles;
   QTextCursor c(document());
   auto rows = s.blocks;
   if (rows.isEmpty())
     rows.append(Paragraph{});
+  c.beginEditBlock();
   bool first = true;
   for (auto &b : std::as_const(rows)) {
     if (first)
@@ -119,6 +122,7 @@ void Editor::restore(const Script &s) {
       c.insertText(r.text, f);
     }
   }
+  c.endEditBlock();
   setUndoRedoEnabled(true);
   moveCursor(QTextCursor::Start);
   document()->setModified(false);
@@ -151,7 +155,7 @@ void Editor::scale(int percent) {
   QFont font("Courier Prime");
   font.setPixelSize(qRound(16 * zoom / 100.));
   document()->setDefaultFont(font);
-  document()->setDocumentMargin(24 * mm * zoom / 100.);
+
   setLineWrapColumnOrWidth(qRound(210 * mm * zoom / 100.));
   paper();
   ensureCursorVisible();
