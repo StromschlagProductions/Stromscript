@@ -32,6 +32,14 @@ jobs:
             Get-Content tests.log | Select-Object -Last 35 | ForEach-Object { Write-Host "::error::$_" }
             exit 1
           }
+      - name: Diagnose failed editor test
+        if: failure()
+        run: |
+          if (Test-Path build/Testing/Temporary/LastTest.log) {
+            Get-Content build/Testing/Temporary/LastTest.log | Select-Object -First 160 | ForEach-Object {
+              if ($_.Trim()) { Write-Host "::error::$($_.Replace('%','%25'))" }
+            }
+          }
       - name: Portable package
         run: |
           $ErrorActionPreference = "Stop"
