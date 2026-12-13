@@ -310,6 +310,10 @@ private slots:
   }
   void unifiedContract() {
     QCOMPARE(key(" Straße "), QString("STRASSE"));
+#ifdef Q_OS_WIN
+    Window appearance;
+    QVERIFY(QFontInfo(appearance.font()).family().startsWith("Segoe UI"));
+#endif
     auto spec = studioContract();
     auto labels = spec["labels"].toArray(), enter = spec["enter"].toArray(),
          tab = spec["tab"].toArray();

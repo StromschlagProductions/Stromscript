@@ -13,7 +13,10 @@ const QString filter = "Stromscript (*.stromscript)";
 } // namespace
 Window::Window() {
   resize(1190, 850);
-  QFont ui("sans-serif");
+  QFont ui(QApplication::font());
+#ifndef Q_OS_WIN
+  ui.setFamily("sans-serif");
+#endif
   ui.setPixelSize(14);
   setFont(ui);
   setStyleSheet(R"(

@@ -45,6 +45,12 @@ void loadFonts() {
     if (QFontDatabase::addApplicationFont(
             QString(":/fonts/CourierPrime-%1.ttf").arg(face)) < 0)
       qFatal("Courier Prime fehlt");
+#ifdef Q_OS_WIN
+  QFont ui("Segoe UI");
+  ui.setPixelSize(14);
+  ui.setStyleHint(QFont::SansSerif);
+  QApplication::setFont(ui);
+#endif
 }
 Editor::Editor(QWidget *parent) : QTextEdit(parent) {
   setAcceptRichText(false);

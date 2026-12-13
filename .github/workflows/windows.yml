@@ -78,6 +78,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c *.sha256
-          gh release create v0.3-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.3 DEV – Unified Development & Studio Grey" --notes "Gemeinsame STUDIO-GREY-Arbeitsgrundlage mit korrigierter Nummerierung und Besetzung. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf previews/Desktop.png
-          gh release download v0.3-DEV --repo "$GITHUB_REPOSITORY" --dir check
+          gh release create v0.3-DEV.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.3 DEV – Unified Development & Studio Grey (Build 2)" --notes "Gemeinsame STUDIO-GREY-Arbeitsgrundlage mit korrigierter Nummerierung und Besetzung. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf previews/Desktop.png
+          gh release download v0.3-DEV.2 --repo "$GITHUB_REPOSITORY" --dir check
           cd check && sha256sum -c *.sha256
