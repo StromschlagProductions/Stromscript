@@ -60,3 +60,11 @@ STROM_SHOTS="$PWD/../docs/bilder03" CHROMIUM_PATH=/usr/bin/chromium npm test -- 
 Beide Vergleichsaufnahmen verwenden 1600 × 1000 Pixel, 150 %, CALVARIA, die erste Szene und shared/fixtures/studio-v1.json. Weitere Aufnahmen zeigen Fokus und alternative Profile. Aufnahmeroutinen verändern nur synthetische Testdateien.
 
 Die vollständige Browserprüfung läuft in CI mit Chromium und WebKit. Lokal kann ein vorhandenes Chromium über CHROMIUM_PATH verwendet werden. Für npm auf dieser Cloud den schreibbaren Cache mit npm ci --cache /workspace/npm-cache verwenden. Der Produktions-Offlinecheck benötigt einen laufenden Vite-Preview auf Port 5174 und scripts/check-offline.mjs. Dieser lokale HTTP-Server ist ausschließlich Testwerkzeug, keine Windows-Laufzeitabhängigkeit.
+
+### Abschlusskorrekturen 0.3
+
+Die Windows-Aufnahme des ersten Builds zeigte einen Schriftfallback auf Courier Prime in der Bedienoberfläche. Windows-Bedienelemente verwenden deshalb ausdrücklich Segoe UI, der Editor ausdrücklich Courier Prime. Die Windows-spezifische Prüfung verlangt beide Familien. Ein erster Prüflauf scheiterte beim Kompilieren an einem verdeckten QWidget-Methodennamen im neuen Test, der anschließend qualifiziert wurde.
+
+Die zusätzliche gemeinsame Datei shared/fixtures/legacy-roles-v1.json prüft erhaltene UUID-Aliasse sowie getrennte ß-/ss-Rollen. Qt und Web geben dieselben ursprünglichen Textläufe und IDs wieder aus. Damit wird keine destruktive Vereinheitlichung alter Namen vorgenommen.
+
+Die native Windows-Ausgabe wurde zusätzlich auf durchsuchbaren Text geprüft. Der PDF-Test verlangt /FontFile2 und /ToUnicode. Die Standard-Konfiguration verwendet windows:fontengine=freetype, damit die Systemschrift für die Oberfläche und die eingebettete Courier Prime für PDF verfügbar sind. Der Vergleichstest prüft das tatsächliche PNG-Maß von 1600 × 1000. Ein Mindestmaß wird nur im temporären Testfenster gesetzt, nicht als Größenbeschränkung der Anwendung.

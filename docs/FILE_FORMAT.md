@@ -31,3 +31,9 @@ Alle 30 Sekunden schreibt das Programm geänderte Dokumente unter einer eigenen 
 Optionales Wurzelfeld speakers ist ein JSON-Objekt aus Rollen-UUID und Sprechername. Bestehende Version-1-Dateien ohne dieses Feld bleiben lesbar. Ein Sprechername darf mehreren Rollen zugeordnet sein. Keine private Zuordnung ist im öffentlichen Beispiel enthalten.
 
 0.2 bewahrt alle zehn ursprünglichen Elementtypen. Neue Dokumente bieten nur die ersten acht im normalen Schreibworkflow. Die sichtbare Großschreibung ersetzt nicht den gespeicherten Originaltext. Ein Profilwechsel verändert keine Textläufe oder IDs. Die alten 0.1-Programme verwerfen beim erneuten Speichern ihnen unbekannte Zusatzfelder, darunter speakers. Für zugeordnete Dokumente daher 0.2 verwenden.
+
+## Kompatibilitätspräzisierung 0.3
+
+Format und Element-IDs bleiben Version 1. Handlung, Übergang und Notiz werden nicht konvertiert. In der regulären Auswahl stehen sie nicht, am Cursor werden sie als Altbestand angezeigt.
+
+Vorhandene Dateien können mehrere Namensvarianten derselben Rollen-UUID enthalten. Solche Aliasse werden beim Laden und Speichern erhalten. Ebenso bleiben ältere getrennte ß-/ss-Rollen mit unterschiedlichen UUIDs erhalten. Die gemeinsame Referenz shared/fixtures/legacy-roles-v1.json wird in Qt und Web verlustfrei eingelesen und wieder ausgegeben. Die reine Anzeige-Großschreibung verändert keine Zeichen oder IDs. Neue Rollenvorschläge übernehmen die bekannte Originalschreibweise.

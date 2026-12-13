@@ -27,3 +27,11 @@ shared/studio.json wird in C++ als Ressource geladen und in TypeScript importier
 Die Besetzungszeilen verwenden Courier Prime 12 pt. Qt vermisst sie mit QTextLayout und reserviert den Absatzabstand vor der Paginierung. Web vermisst die Editorzeilen mit dem Browser und die Ausgabetexte mit den eingebetteten Schriftmetriken. Der Umbruchplan der Web-Seitenansicht ist identisch mit ihrem PDF. Für Desktop ist die vorhandene Qt-Projektion zuständig. Für beide gemeinsam gelten die Profilgeometrie und die Layoutregeln, keine unbelegte Garantie identischer Umbrüche zwischen verschiedenen Engines.
 
 Das Weblayout bleibt beim Schreiben fortlaufend. Ein Wechsel zu einem vollständig paginierten Browsereditor wäre eine eigene technische Änderung und ist in dieser Feintuning-Stufe nicht vorgesehen.
+
+### Windows-Schriftbackend und PDF
+
+Die geprüfte native DirectWrite-Konfiguration von Qt 6.8.3 zeichnete das Beispiel-PDF als Glyphenumrisse. Die Darstellung war korrekt, die Schrift war aber nicht als durchsuchbarer Text enthalten. Der Windows-Standardstart verwendet deshalb den von Qt unterstützten Plattformparameter windows:fontengine=freetype. Er wird vor QApplication gesetzt und benötigt keine zusätzliche Installation neben den ausgelieferten Qt-Bibliotheken. Ein ausdrücklich gesetztes QT_QPA_PLATFORM wird respektiert.
+
+Die Referenz für diesen unterstützten Parameter ist die [offizielle Qt-Implementierung](https://github.com/qt/qtbase/blob/v6.8.3/src/plugins/platforms/windows/qwindowsintegration.cpp). Der PDF-Test verlangt eingebettete TrueType-Daten und Unicode-Textzuordnung. Die heruntergeladene Auslieferungs-PDF wird zusätzlich mit pdftotext und pdffonts geprüft.
+
+Unter Windows laufen die Qt-Tests und die Screenshot-Erzeugung mit demselben nativen FreeType-Backend. Unter Linux bleibt offscreen zulässig. Die Vergleichsaufnahme erzwingt im Testfenster 1600 × 1000 Pixel und prüft die tatsächliche Bildgröße. Es wird keine Aufnahme nachträglich vergrößert.

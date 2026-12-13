@@ -20,8 +20,8 @@ Diese Fassung ist eine Arbeitsgrundlage für die nächste gemeinsame Feintuning-
 
 ## Direktvergleich
 
-| Desktop · Qt unter Linux | Web · Chromium |
+| Desktop · Windows / Qt | Web · Chromium |
 |---|---|
-| ![Desktop](bilder03/Desktop.png) | ![Web](bilder03/Web.png) |
+| ![Desktop](bilder03/Desktop-Windows.png) | ![Web](bilder03/Web.png) |
 
-Beide Bilder lassen sich für die Prüfung in Originalgröße öffnen. Das identische Referenzdokument ist in shared/fixtures/studio-v1.json versioniert. Die native Windows-Aufnahme wird zusätzlich mit dem geprüften Windows-Prerelease bereitgestellt.
+Beide Bilder lassen sich für die Prüfung in Originalgröße öffnen. Das identische Referenzdokument ist in shared/fixtures/studio-v1.json versioniert. Die native Windows-Aufnahme stammt aus dem geprüften Build 3. Die zusätzliche Linux-Aufnahme bleibt unter bilder03/Desktop.png erhalten.

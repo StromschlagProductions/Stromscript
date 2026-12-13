@@ -9,7 +9,7 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows-Prereleases](https://github.com/StromschlagProductions/Stromscript/releases) · [Web](http://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.3 DEV · Build 3](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.3-DEV.3/STROMSCRIPT-v0.3-DEV-Windows-x64.zip) · [Web](http://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
 ## Schreiben und Gestaltung
 
