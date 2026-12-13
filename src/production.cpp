@@ -1,0 +1,428 @@
+#include "production.h"
+#include <QPdfWriter>
+#include <cmath>
+namespace {
+int wordCount(QString s) {
+  return s.split(QRegularExpression("[^\\p{L}\\p{N}]+"), Qt::SkipEmptyParts)
+      .size();
+}
+double speechTime(QString s) {
+  int stops = s.count(QRegularExpression("[.!?…]+")),
+      commas = s.count(QRegularExpression("[,;:]"));
+  return wordCount(s) * 60.0 / 150.0 + stops * .35 + commas * .15;
+}
+} // namespace
+QJsonObject Profile::json() const {
+  return {{"name", name},
+          {"top", top},
+          {"bottom", bottom},
+          {"left", left},
+          {"right", right},
+          {"role", role},
+          {"dialogLeft", dialogLeft},
+          {"dialogRight", dialogRight},
+          {"directionLeft", directionLeft},
+          {"directionRight", directionRight},
+          {"compact", compact},
+          {"cast", cast},
+          {"takesLeft", takesLeft},
+          {"heading", heading}};
+}
+Profile Profile::fromJson(QJsonObject o) {
+  Profile p;
+  p.name = o["name"].toString(p.name);
+  p.heading = o["heading"].toString();
+  auto get = [&](const char *k, double v) {
+    return qBound(0., o[k].toDouble(v), 80.);
+  };
+  p.top = get("top", p.top);
+  p.bottom = get("bottom", p.bottom);
+  p.left = get("left", p.left);
+  p.right = get("right", p.right);
+  p.role = get("role", p.role);
+  p.dialogLeft = get("dialogLeft", p.dialogLeft);
+  p.dialogRight = get("dialogRight", p.dialogRight);
+  p.directionLeft = get("directionLeft", p.directionLeft);
+  p.directionRight = get("directionRight", p.directionRight);
+  p.compact = o["compact"].toBool();
+  p.cast = o["cast"].toBool();
+  p.takesLeft = o["takesLeft"].toBool();
+  return p;
+}
+Profile Profile::preset(int n) {
+  Profile p;
+  if (n == 1) {
+    p.name = "KADAITCHA Compact";
+    p.bottom = 22.5;
+    p.compact = true;
+    p.role = 0;
+    p.dialogLeft = 20;
+    p.dialogRight = 0;
+    p.directionLeft = p.directionRight = 20;
+    p.takesLeft = true;
+  }
+  if (n == 2)
+    p.name = "Hybrid";
+  return p;
+}
+QString clockText(double x) {
+  int s = qMax(0, int(std::floor(x + .5)));
+  return QString("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QChar('0'));
+}
+Analysis::Analysis(const Script &s) {
+  int n = s.blocks.size(), scene = 0, active = -1;
+  QString last;
+  sceneNumber.fill(0, n);
+  takeNumber.fill(0, n);
+  cast.resize(n);
+  start.fill(0, n);
+  duration.fill(0, n);
+
+  int head = -1;
+  for (int i = 0; i < n; ++i) {
+    auto &b = s.blocks[i];
+    start[i] = total;
+    if (b.kind == Scene) {
+      scene++;
+      head = i;
+
+      active = -1;
+      last.clear();
+      duration[i] = scene > 1 ? 1.5 : 0;
+    }
+    sceneNumber[i] = scene;
+    if (b.kind == Role) {
+      active = -1;
+      if (!key(b.text()).isEmpty()) {
+        bool spoken = false;
+        for (int j = i + 1;
+             j < n && s.blocks[j].kind != Role && s.blocks[j].kind != Scene;
+             ++j)
+          if (s.blocks[j].kind == Dialogue &&
+              !s.blocks[j].text().trimmed().isEmpty())
+            spoken = true;
+        if (spoken) {
+          Take t{i, scene, int(takes.size()) + 1,
+                 b.text().simplified().toUpper()};
+          takes.append(t);
+          active = takes.size() - 1;
+          takeNumber[i] = t.number;
+          if (head >= 0 && !cast[head].contains(t.role))
+            cast[head].append(t.role);
+          if (!last.isEmpty() && last != key(t.role))
+            duration[i] = .4;
+          last = key(t.role);
+        }
+      }
+    } else if (b.kind == Dialogue && active >= 0) {
+      double seconds = speechTime(b.text());
+      speech += seconds;
+      duration[i] += seconds;
+      takes[active].words += wordCount(b.text());
+      takes[active].speech += seconds;
+    }
+    total += duration[i];
+  }
+}
+double Analysis::at(const Script &s, int block, int offset) const {
+  if (block < 0 || block >= start.size())
+    return 0;
+  auto text = s.blocks[block].text();
+  if (s.blocks[block].kind == Dialogue && duration[block] > 0)
+    return start[block] + qMin(duration[block], speechTime(text.left(offset)));
+  return start[block];
+}
+QString Analysis::report(const Script &s) const {
+  QString out = "Vorläufiges, nicht kalibriertes Modell\nSprechzeit ≈ " +
+                clockText(speech) + " · Gesamt ≈ " + clockText(total) + "\n\n";
+  QMap<QString, QList<Take>> roles;
+  for (auto &t : takes)
+    roles[t.role].append(t);
+  for (auto it = roles.begin(); it != roles.end(); ++it) {
+    int words = 0;
+    double seconds = 0;
+    QSet<int> scenes;
+    for (auto &t : it.value()) {
+      words += t.words;
+      seconds += t.speech;
+      scenes.insert(t.scene);
+    }
+    QList<int> ids = scenes.values();
+    std::sort(ids.begin(), ids.end());
+    QStringList list;
+    for (auto id : ids)
+      list << QString::number(id);
+    out += QString("%1 · %2 Takes · %3 Wörter · ≈ %4 · Szenen %5\n")
+               .arg(it.key())
+               .arg(it.value().size())
+               .arg(words)
+               .arg(clockText(seconds), list.join(", "));
+  }
+  out += "\nBesetzung\n";
+  for (auto it = s.roles.begin(); it != s.roles.end(); ++it)
+    out += it.key().toUpper() + " → " +
+           s.speakers.value(it.value(), "nicht zugeordnet") + "\n";
+  out += "\nSzenen\n";
+  for (int i = 0; i < s.blocks.size(); ++i)
+    if (s.blocks[i].kind == Scene) {
+      int j = i + 1;
+      while (j < s.blocks.size() && s.blocks[j].kind != Scene)
+        ++j;
+      double end = j < start.size() ? start[j] : total;
+      out += QString("%1  %2 · ≈ %3 · ab %4\n")
+                 .arg(sceneNumber[i])
+                 .arg(s.blocks[i].text().toUpper(), clockText(end - start[i]),
+                      clockText(start[i]));
+    }
+  out += "\nTakes\n";
+  for (auto &t : takes)
+    out += QString("%1 · Szene %2 · %3 · %4 Wörter\n")
+               .arg(t.number)
+               .arg(t.scene)
+               .arg(t.role)
+               .arg(t.words);
+  for (auto k : {Sound, Atmosphere, Music}) {
+    out += "\n" + rules[k].label + "\n";
+    for (int i = 0; i < s.blocks.size(); ++i)
+      if (s.blocks[i].kind == k)
+        out += QString("Szene %1 · %2\n")
+                   .arg(sceneNumber[i])
+                   .arg(s.blocks[i].text());
+  }
+  return out;
+}
+QTextBlockFormat paragraphStyle(Kind k, const Profile &p, QString id) {
+  QTextBlockFormat f;
+  f.setProperty(QTextFormat::UserProperty + 1, int(k));
+  f.setProperty(QTextFormat::UserProperty + 2, id);
+  f.setAlignment(Qt::AlignLeft);
+  double left = 0, right = 0;
+  if (k == Role)
+    left = p.role;
+  if (k == Dialogue) {
+    left = p.dialogLeft;
+    right = p.dialogRight;
+  }
+  if (k == Direction) {
+    left = p.directionLeft;
+    right = p.directionRight;
+  }
+  f.setLeftMargin(left * unitsPerMm);
+  f.setRightMargin(right * unitsPerMm);
+  // Fade In spacebefore is interpreted as baseline multiples, pending reference
+  // PDF comparison.
+  f.setTopMargin(
+      (k == Scene ? 2
+       : k == Role || k == Action || k == Sound || k == Music || k == Atmosphere
+           ? 1
+           : 0) *
+      16 * 1.15);
+  if (k == Scene && p.cast)
+    f.setBottomMargin(19);
+  f.setLineHeight(16, QTextBlockFormat::FixedHeight);
+  f.setNonBreakableLines(k == Role || k == Scene || k == Direction);
+  if (k == Scene && p.compact)
+    f.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
+  return f;
+}
+void configurePage(QTextDocument *d, const Profile &p) {
+  QFont f("Courier Prime");
+  f.setPixelSize(16);
+  d->setDefaultFont(f);
+  d->setDocumentMargin(0);
+  auto root = d->rootFrame()->frameFormat();
+  root.setLeftMargin(p.left * unitsPerMm);
+  root.setRightMargin(p.right * unitsPerMm);
+  root.setTopMargin(p.top * unitsPerMm);
+  root.setBottomMargin(p.bottom * unitsPerMm);
+  d->rootFrame()->setFrameFormat(root);
+  d->setPageSize({210 * unitsPerMm, 297 * unitsPerMm});
+}
+void paginate(QTextDocument *d, const Profile &p) {
+  auto first = d->begin();
+  if (first.isValid() &&
+      first.blockFormat().pageBreakPolicy() != QTextFormat::PageBreak_Auto) {
+    auto f = first.blockFormat();
+    f.setPageBreakPolicy(QTextFormat::PageBreak_Auto);
+    QTextCursor(first).setBlockFormat(f);
+  }
+
+  // Detect orphaned heading chains against Qt's actual page geometry.
+  double h = 297 * unitsPerMm;
+  for (int pass = 0; pass < 3; ++pass) {
+    d->documentLayout()->documentSize();
+    bool changed = false;
+    for (auto b = d->begin(); b.isValid(); b = b.next()) {
+      auto k = Kind(b.blockFormat().intProperty(QTextFormat::UserProperty + 1));
+      if (k != Scene && k != Role && k != Direction)
+        continue;
+      auto end = b.next();
+      while (end.isValid()) {
+        auto ek =
+            Kind(end.blockFormat().intProperty(QTextFormat::UserProperty + 1));
+        if (ek != Role && ek != Direction)
+          break;
+        end = end.next();
+      }
+      if (!end.isValid())
+        continue;
+      double y = b.layout()->position().y() + b.layout()->lineAt(0).y(),
+             ey = end.layout()->position().y() + end.layout()->lineAt(0).y();
+      if (int(y / h) != int(ey / h) &&
+          b.blockFormat().pageBreakPolicy() !=
+              QTextFormat::PageBreak_AlwaysBefore) {
+        auto f = b.blockFormat();
+        f.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
+        f.setProperty(QTextFormat::UserProperty + 3, true);
+        QTextCursor(b).setBlockFormat(f);
+        changed = true;
+      }
+    }
+    if (!changed)
+      break;
+  }
+}
+std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
+                                              QString role) {
+  auto d = std::make_unique<QTextDocument>();
+  configurePage(d.get(), p);
+  QTextCursor c(d.get());
+  bool first = true;
+  for (auto &b : s.blocks) {
+    if (!first)
+      c.insertBlock();
+    first = false;
+    c.setBlockFormat(paragraphStyle(b.kind, p, b.id));
+    for (auto &r : b.runs) {
+      QTextCharFormat f;
+      f.setFontWeight((r.bold || (b.kind == Scene && !p.compact) ||
+                       (p.compact && b.kind == Role) ||
+                       (!role.isEmpty() && key(role) == key(b.text())))
+                          ? QFont::Bold
+                          : QFont::Normal);
+      f.setFontItalic(r.italic || b.kind == Direction);
+      f.setFontUnderline(b.kind == Scene);
+      if (b.kind == Scene && (p.compact || p.name == "Hybrid")) {
+        if (!p.heading.isEmpty())
+          f.setFontFamilies({p.heading});
+        f.setProperty(QTextFormat::FontPixelSize, 18.6667);
+      }
+      if (b.kind == Scene || b.kind == Role)
+        f.setFontCapitalization(QFont::AllUppercase);
+      c.insertText(r.text, f);
+    }
+  }
+  if (!role.isEmpty()) {
+    bool active = false;
+    for (auto b = d->begin(); b.isValid(); b = b.next()) {
+      auto k = Kind(b.blockFormat().intProperty(QTextFormat::UserProperty + 1));
+      if (k == Role) {
+        active = false;
+        for (auto name : role.split('\n'))
+          if (key(b.text()) == key(name))
+            active = true;
+      } else if (k == Scene)
+        active = false;
+      if (active && (k == Role || k == Dialogue || k == Direction)) {
+        QTextCursor r(b);
+        r.select(QTextCursor::BlockUnderCursor);
+        QTextCharFormat f;
+        f.setFontWeight(QFont::Bold);
+        r.mergeCharFormat(f);
+      }
+    }
+  }
+  paginate(d.get(), p);
+  return d;
+}
+void decorate(QPainter &p, QTextDocument *d, const Script &s,
+              const Profile &profile, const Analysis &a, int page) {
+  double h = 297 * unitsPerMm;
+  p.setPen(Qt::black);
+  p.setFont(d->defaultFont());
+  p.drawText(QRectF((210 - profile.right - 15) * unitsPerMm,
+                    page * h + 12 * unitsPerMm, 15 * unitsPerMm, 20),
+             Qt::AlignRight, QString::number(page + 1) + ".");
+  int i = 0;
+  for (auto b = d->begin(); b.isValid() && i < s.blocks.size();
+       b = b.next(), ++i) {
+    QRectF r = d->documentLayout()->blockBoundingRect(b);
+    if (b.layout()->lineCount()) {
+      auto first = b.layout()->lineAt(0),
+           last = b.layout()->lineAt(b.layout()->lineCount() - 1);
+      r = QRectF(b.layout()->position() + first.position(),
+                 QSizeF(first.naturalTextWidth(),
+                        last.y() + last.height() - first.y()));
+    }
+    if (int(r.top() / h) != page)
+      continue;
+    if (s.blocks[i].kind == Scene) {
+      p.drawText(QRectF((profile.left - 12) * unitsPerMm, r.top(),
+                        10 * unitsPerMm, 20),
+                 Qt::AlignLeft, QString::number(a.sceneNumber[i]));
+      if (profile.cast) {
+        p.save();
+        QFont f = d->defaultFont();
+        f.setPixelSize(12);
+        p.setFont(f);
+        p.drawText(QPointF(profile.left * unitsPerMm, r.bottom() + 13),
+                   a.cast[i].join(", "));
+        p.restore();
+      }
+    }
+    if (a.takeNumber[i])
+      p.drawText(QRectF((profile.takesLeft ? profile.left - 12
+                                           : 210 - profile.right + 3) *
+                            unitsPerMm,
+                        r.top(), 10 * unitsPerMm, 20),
+                 Qt::AlignLeft, QString::number(a.takeNumber[i]));
+  }
+}
+bool exportPdf(const Script &s, const Profile &profile, const QString &file,
+               QString role, QSet<int> scenes) {
+  Script selected = s;
+  if (!scenes.isEmpty()) {
+    selected.blocks.clear();
+    Analysis a(s);
+    for (int i = 0; i < s.blocks.size(); ++i)
+      if (scenes.contains(a.sceneNumber[i]))
+        selected.blocks << s.blocks[i];
+  }
+  auto d = outputDocument(selected, profile, role);
+  Analysis a(selected);
+  if (!scenes.isEmpty()) {
+    Analysis original(s);
+    QHash<QString, int> indices;
+    for (int i = 0; i < s.blocks.size(); ++i)
+      indices[s.blocks[i].id] = i;
+    for (int i = 0; i < selected.blocks.size(); ++i) {
+      int source = indices[selected.blocks[i].id];
+      a.sceneNumber[i] = original.sceneNumber[source];
+      a.takeNumber[i] = original.takeNumber[source];
+    }
+  }
+  QPdfWriter writer(file);
+  writer.setPageSize(QPageSize(QPageSize::A4));
+  writer.setPageMargins(QMarginsF(0, 0, 0, 0));
+  writer.setResolution(1200);
+  writer.setTitle("STROMSCRIPT – Hörspiel");
+  QPainter painter(&writer);
+  if (!painter.isActive())
+    return false;
+  painter.scale(1200. / 96, 1200. / 96);
+  for (int page = 0; page < d->pageCount(); ++page) {
+    if (page && !writer.newPage())
+      return false;
+    painter.save();
+    painter.translate(0, -page * d->pageSize().height());
+    painter.setClipRect(QRectF(0, page * d->pageSize().height(),
+                               d->pageSize().width(), d->pageSize().height()));
+    QAbstractTextDocumentLayout::PaintContext ctx;
+    ctx.clip = QRectF(0, page * d->pageSize().height(), d->pageSize().width(),
+                      d->pageSize().height());
+    d->documentLayout()->draw(&painter, ctx);
+    decorate(painter, d.get(), selected, profile, a, page);
+    painter.restore();
+  }
+  return painter.end();
+}

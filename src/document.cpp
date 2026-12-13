@@ -10,9 +10,13 @@ QByteArray Script::json() const {
       row["role"] = roles.value(key(b.text()));
     rows.append(row);
   }
+  QJsonObject speakersObject;
+  for (auto it = speakers.begin(); it != speakers.end(); ++it)
+    speakersObject[it.key()] = it.value();
   return QJsonDocument(QJsonObject{{"format", "stromscript"},
                                    {"version", 1},
-                                   {"blocks", rows}})
+                                   {"blocks", rows},
+                                   {"speakers", speakersObject}})
       .toJson(QJsonDocument::Compact);
 }
 QString Script::save(const QString &path) const {
@@ -70,6 +74,14 @@ QString Script::parse(const QByteArray &bytes) {
   }
   if (next.blocks.isEmpty())
     return bad;
+  if (obj.contains("speakers") && !obj["speakers"].isObject())
+    return bad;
+  auto speakersObject = obj["speakers"].toObject();
+  for (auto it = speakersObject.begin(); it != speakersObject.end(); ++it) {
+    if (QUuid(it.key()).isNull() || !it.value().isString())
+      return bad;
+    next.speakers[it.key()] = it.value().toString();
+  }
   *this = std::move(next);
   return {};
 }

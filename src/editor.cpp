@@ -13,14 +13,23 @@ constexpr int Type = QTextFormat::UserProperty + 1, Identity = Type + 1;
 class ScriptStyle : public QSyntaxHighlighter {
 public:
   using QSyntaxHighlighter::QSyntaxHighlighter;
-  QString family;
+  Profile profile;
   void highlightBlock(const QString &text) override {
     QTextCharFormat f;
     auto k = Editor::kind(currentBlock());
     if (k == Scene) {
-      f.setFontWeight(QFont::Bold);
-      if (!family.isEmpty())
-        f.setFontFamilies({family});
+      f.setFontWeight(profile.compact ? QFont::Normal : QFont::Bold);
+      f.setFontUnderline(true);
+      f.setFontCapitalization(QFont::AllUppercase);
+      if (profile.compact || profile.name == "Hybrid") {
+        if (!profile.heading.isEmpty())
+          f.setFontFamilies({profile.heading});
+        f.setProperty(QTextFormat::FontPixelSize, 18.6667);
+      }
+    } else if (k == Role) {
+      f.setFontCapitalization(QFont::AllUppercase);
+      if (profile.compact)
+        f.setFontWeight(QFont::Bold);
     } else if (k == Direction || k == Note)
       f.setFontItalic(true);
     else
@@ -58,29 +67,55 @@ Editor::Editor(QWidget *parent) : QTextEdit(parent) {
   connect(this, &QTextEdit::cursorPositionChanged, this, &Editor::dismiss);
   connect(verticalScrollBar(), &QScrollBar::valueChanged, this,
           &Editor::dismiss);
-  scale(100);
+  setLineWrapColumnOrWidth(qRound(210 * mm));
   restore({});
+  auto timer = new QTimer(this);
+  timer->setSingleShot(true);
+  connect(this, &QTextEdit::textChanged, timer, [timer] { timer->start(120); });
+  connect(timer, &QTimer::timeout, this, [this] { reflow(); });
 }
 Kind Editor::kind(QTextBlock b) {
   return Kind(b.blockFormat().intProperty(Type));
 }
 QTextBlockFormat Editor::style(Kind k, QString id) const {
-  QTextBlockFormat f;
-  f.setProperty(Type, int(k));
-  f.setProperty(Identity, id);
-  f.setTopMargin(k == Scene                        ? 22
-                 : k == Role                       ? 15
-                 : k == Dialogue || k == Direction ? 0
-                                                   : 10);
-  f.setLineHeight(108, QTextBlockFormat::ProportionalHeight);
-  if (k == Role)
-    f.setAlignment(Qt::AlignCenter);
-  if (k == Transition)
-    f.setAlignment(Qt::AlignRight);
-  double inset = k == Direction ? 36 : k == Dialogue ? 23 : 0;
-  f.setLeftMargin(inset * mm);
-  f.setRightMargin(inset * mm);
-  return f;
+  return paragraphStyle(k, profile, id);
+}
+void Editor::applyProfile(Profile p) {
+  auto cursor = textCursor();
+  bool modified = document()->isModified();
+  profile = p;
+  static_cast<ScriptStyle *>(highlighter)->profile = p;
+  // Layout properties are excluded from snapshot and never change source text.
+  QTextCursor c(document());
+  c.beginEditBlock();
+  for (auto b = document()->begin(); b.isValid(); b = b.next())
+    QTextCursor(b).setBlockFormat(
+        style(kind(b), b.blockFormat().stringProperty(Identity)));
+  configurePage(document(), profile);
+  c.endEditBlock();
+  highlighter->rehighlight();
+  document()->setModified(modified);
+  setTextCursor(cursor);
+  reflow();
+  viewport()->update();
+}
+
+void Editor::reflow() {
+  bool modified = document()->isModified();
+  QSignalBlocker blocker(document());
+  QTextCursor c(document());
+  c.joinPreviousEditBlock();
+  for (auto b = document()->begin(); b.isValid(); b = b.next())
+    if (b.blockFormat().boolProperty(QTextFormat::UserProperty + 3)) {
+      auto f = b.blockFormat();
+      f.setPageBreakPolicy(QTextFormat::PageBreak_Auto);
+      f.clearProperty(QTextFormat::UserProperty + 3);
+      QTextCursor(b).setBlockFormat(f);
+    }
+  paginate(document(), profile);
+  c.endEditBlock();
+  document()->setModified(modified);
+  viewport()->update();
 }
 void Editor::change(Kind k) {
   auto c = textCursor();
@@ -108,8 +143,9 @@ void Editor::restore(const Script &s) {
   dismiss();
   setUndoRedoEnabled(false);
   clear();
-  document()->setDocumentMargin(24 * mm);
+  configurePage(document(), profile);
   roles = s.roles;
+  speakers = s.speakers;
   QTextCursor c(document());
   auto rows = s.blocks;
   if (rows.isEmpty())
@@ -131,9 +167,11 @@ void Editor::restore(const Script &s) {
   moveCursor(QTextCursor::Start);
   document()->setModified(false);
   paper();
+  reflow();
 }
 Script Editor::snapshot() {
   Script s;
+  s.speakers = speakers;
   for (auto b = document()->begin(); b.isValid(); b = b.next()) {
     Paragraph p{kind(b), b.blockFormat().stringProperty(Identity), {}};
     for (auto it = b.begin(); !it.atEnd(); ++it) {
@@ -154,19 +192,18 @@ Script Editor::snapshot() {
   }
   return s;
 }
-void Editor::scale(int percent) {
-  zoom = qBound(70, percent, 180);
-  QFont font("Courier Prime");
-  font.setPixelSize(qRound(16 * zoom / 100.));
-  document()->setDefaultFont(font);
-
-  setLineWrapColumnOrWidth(qRound(210 * mm * zoom / 100.));
-  paper();
-  ensureCursorVisible();
+void Editor::scale(int percent) { viewZoom = percent; }
+void Editor::wheelEvent(QWheelEvent *e) {
+  if (e->modifiers() & Qt::ControlModifier) {
+    if (zoomHandler)
+      zoomHandler(viewZoom + (e->angleDelta().y() > 0 ? 10 : -10));
+    e->accept();
+    return;
+  }
+  QTextEdit::wheelEvent(e);
 }
 void Editor::paper() {
-  document()->setPageSize(
-      {double(lineWrapColumnOrWidth()), 297 * mm * zoom / 100.});
+  document()->setPageSize({210 * mm, 297 * mm});
   viewport()->update();
 }
 void Editor::resizeEvent(QResizeEvent *e) {
@@ -174,26 +211,24 @@ void Editor::resizeEvent(QResizeEvent *e) {
   paper();
 }
 void Editor::setHeading(const QString &family) {
-  static_cast<ScriptStyle *>(highlighter)->family = family;
+  profile.heading = family;
+  static_cast<ScriptStyle *>(highlighter)->profile = profile;
   highlighter->rehighlight();
 }
 void Editor::paintEvent(QPaintEvent *e) {
-
   QTextEdit::paintEvent(e);
+  auto s = snapshot();
+  Analysis a(s);
   QPainter p(viewport());
-  int h = qRound(document()->pageSize().height());
-  if (h <= 0)
-    return;
-  int offset = verticalScrollBar()->value();
-  p.setPen(QColor("#858b90"));
-  p.setFont(document()->defaultFont());
-  for (int i = offset / h; i * h < offset + viewport()->height(); ++i) {
-    int y = qRound(i * document()->pageSize().height()) - offset;
-    if (i)
-      p.fillRect(0, y - 5, viewport()->width(), 10, QColor("#dadee1"));
-    p.drawText(lineWrapColumnOrWidth() - int(document()->documentMargin()) -
-                   horizontalScrollBar()->value() - 28,
-               y + 45, QString::number(i + 1) + ".");
+  p.translate(-horizontalScrollBar()->value(), -verticalScrollBar()->value());
+  double h = 297 * mm;
+  int first = verticalScrollBar()->value() / h;
+  for (int page = first;
+       page * h < verticalScrollBar()->value() + viewport()->height(); ++page) {
+    if (page) {
+      p.fillRect(QRectF(0, page * h - 2, 210 * mm, 4), QColor("#d6d6d6"));
+    }
+    decorate(p, document(), s, profile, a, page);
   }
 }
 void Editor::advance(QTextCursor &c) {
@@ -294,8 +329,7 @@ void Editor::keyPressEvent(QKeyEvent *e) {
   }
   if (k == Qt::Key_Tab || k == Qt::Key_Backtab) {
     auto type = kind(c.block());
-    change(k == Qt::Key_Tab ? rules[type].tab
-                            : Kind((type + Count - 1) % Count));
+    change(k == Qt::Key_Tab ? rules[type].tab : Kind((type + 7) % 8));
     return;
   }
   if (enter) {

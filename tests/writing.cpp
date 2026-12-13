@@ -9,7 +9,14 @@ class Writing : public QObject {
   }
 private slots:
   void initTestCase() {
+#ifdef Q_OS_UNIX
+    qputenv("XDG_DATA_HOME", "/tmp/stromscript-tests-data");
+    qputenv("XDG_CONFIG_HOME", "/tmp/stromscript-tests-config");
+    qputenv("XDG_CACHE_HOME", "/tmp/stromscript-tests-cache");
+    QStandardPaths::setTestModeEnabled(false);
+#else
     QStandardPaths::setTestModeEnabled(true);
+#endif
     QCoreApplication::setOrganizationName("StromscriptTests");
     QCoreApplication::setApplicationName("Writing");
     loadFonts();
@@ -182,6 +189,140 @@ private slots:
     QCOMPARE(copy.json(), e.snapshot().json());
     QFile::remove(w.recovery);
   }
+  void production() {
+    Script s;
+    auto add = [&](Kind k, QString text) {
+      s.blocks.append(Paragraph{k, uid(), {{text}}});
+    };
+    add(Scene, "int. labor – nacht");
+    add(Action, "Mara erwähnt Jonas.");
+    add(Role, "Mara");
+    add(Direction, "(leise)");
+    add(Dialogue, "Eins zwei drei.");
+    add(Dialogue, "Vier fünf");
+    add(Role, "Jonas");
+    add(Dialogue, "Sechs sieben.");
+    add(Scene, "morgen");
+    add(Role, "Mara");
+    add(Dialogue, "Acht.");
+    add(Role, "");
+    Analysis a(s);
+    QCOMPARE(a.takes.size(), 3);
+    QCOMPARE(a.takes[0].words, 5);
+    QCOMPARE(a.takeNumber[9], 3);
+    QCOMPARE(a.cast[0], QStringList({"MARA", "JONAS"}));
+    QCOMPARE(a.cast[8], QStringList({"MARA"}));
+    QVERIFY(a.at(s, 4, 4) > a.start[4]);
+    QVERIFY(a.at(s, 4, 4) < a.start[4] + a.duration[4]);
+    QVERIFY(qAbs(a.speech - 4.25) < .00001);
+    QVERIFY(qAbs(a.total - 6.15) < .00001);
+    auto parallel = s;
+    parallel.blocks.insert(
+        4, Paragraph{Atmosphere, uid(), {{"Wind läuft parallel."}}});
+    QCOMPARE(Analysis(parallel).total, a.total);
+    auto moved = s;
+    auto takeName = moved.blocks.takeAt(9), takeText = moved.blocks.takeAt(9);
+    moved.blocks.insert(2, takeText);
+    moved.blocks.insert(2, takeName);
+    Analysis reordered(moved);
+    QCOMPARE(reordered.takes.size(), 3);
+    QCOMPARE(reordered.takeNumber[2], 1);
+    auto inserted = s;
+    inserted.blocks.insert(0, Paragraph{Scene, uid(), {{"Prolog"}}});
+    QCOMPARE(Analysis(inserted).sceneNumber[1], 2);
+
+    double duration = a.total;
+    auto p = Profile::preset(0);
+    auto d = outputDocument(s, p);
+    QCOMPARE(d->pageSize(), QSizeF(210 * unitsPerMm, 297 * unitsPerMm));
+    auto role = d->findBlockByNumber(2);
+    QCOMPARE(role.blockFormat().leftMargin(), 63.5 * unitsPerMm);
+    QCOMPARE(role.blockFormat().alignment(), Qt::AlignLeft);
+    QCOMPARE(d->findBlockByNumber(4).blockFormat().leftMargin(),
+             33 * unitsPerMm);
+    QVERIFY(d->begin().begin().fragment().charFormat().fontUnderline());
+    QCOMPARE(role.begin().fragment().charFormat().fontCapitalization(),
+             QFont::AllUppercase);
+    Editor e;
+    e.restore(s);
+    auto bytes = e.snapshot().json();
+    int pages = e.document()->pageCount();
+    for (int n : {0, 1, 2}) {
+      e.applyProfile(Profile::preset(n));
+      QCOMPARE(e.snapshot().json(), bytes);
+      QCOMPARE(Analysis(e.snapshot()).total, duration);
+    }
+    e.applyProfile(p);
+    ZoomView view(&e); // proxy owns the editor, detach before stack destruction
+    for (int zoom : {50, 100, 150, 300}) {
+      view.scaleTo(zoom);
+      QCOMPARE(e.document()->pageCount(), pages);
+      QCOMPARE(e.snapshot().json(), bytes);
+    }
+
+    auto proxy = e.graphicsProxyWidget();
+    proxy->setWidget(nullptr);
+    delete proxy;
+    auto changed = s;
+    changed.blocks.removeAt(6);
+    changed.blocks.removeAt(6);
+    Analysis removed(changed);
+    QCOMPARE(removed.takes.size(), 2);
+    QCOMPARE(removed.takes.last().number, 2);
+    QTemporaryDir tmp;
+    QVERIFY(exportPdf(s, p, tmp.filePath("test.pdf")));
+    QFile pdf(tmp.filePath("test.pdf"));
+    QVERIFY(pdf.open(QIODevice::ReadOnly));
+    QVERIFY(pdf.readAll().startsWith("%PDF-"));
+    auto exported = outputDocument(s, p);
+    e.reflow();
+    QCOMPARE(exported->pageCount(), e.document()->pageCount());
+    for (int i = 0; i < s.blocks.size(); ++i) {
+      auto one = exported->findBlockByNumber(i),
+           two = e.document()->findBlockByNumber(i);
+      QCOMPARE(one.layout()->lineCount(), two.layout()->lineCount());
+    }
+    auto before = e.snapshot().json();
+    e.moveCursor(QTextCursor::End);
+    e.insertPlainText("Z");
+    e.reflow();
+    e.undo();
+    QCOMPARE(e.snapshot().json(), before);
+    e.redo();
+    QVERIFY(e.toPlainText().endsWith("Z"));
+    auto compact = outputDocument(s, Profile::preset(1));
+    QVERIFY(compact->pageCount() >= 2);
+    QVERIFY(compact->begin().layout()->position().y() +
+                compact->begin().layout()->lineAt(0).y() <
+            compact->pageSize().height());
+    s.blocks.append(Paragraph{Note, uid(), {{"Alte Notiz"}}});
+    s.blocks.append(Paragraph{Transition, uid(), {{"Alter Übergang"}}});
+    Script read;
+    Editor old;
+    old.restore(s);
+    auto encoded = old.snapshot();
+    encoded.speakers[encoded.roles.value(key("Mara"))] = "Testsprecher";
+    QVERIFY(read.parse(encoded.json()).isEmpty());
+    QCOMPARE(read.blocks.last().kind, Transition);
+    QCOMPARE(read.blocks[read.blocks.size() - 2].text(), QString("Alte Notiz"));
+    QCOMPARE(read.speakers, encoded.speakers);
+  }
+  void pageChains() {
+    Script s;
+    for (int i = 0; i < 100; i++) {
+      s.blocks.append(Paragraph{Role, uid(), {{"MARA"}}});
+      s.blocks.append(Paragraph{Direction, uid(), {{"(leise)"}}});
+      s.blocks.append(Paragraph{Dialogue, uid(), {{"Eine kurze Zeile."}}});
+    }
+    auto d = outputDocument(s, Profile{});
+    double h = d->pageSize().height();
+    for (int i = 0; i < 300; i += 3) {
+      auto first = d->findBlockByNumber(i), last = d->findBlockByNumber(i + 2);
+      double y = first.layout()->position().y() + first.layout()->lineAt(0).y(),
+             end = last.layout()->position().y() + last.layout()->lineAt(0).y();
+      QCOMPARE(int(y / h), int(end / h));
+    }
+  }
   void longScript() {
     Editor e;
     e.resize(820, 700);
@@ -214,6 +355,11 @@ private slots:
     }
     qInfo() << "100 keys ms" << t.elapsed();
     QVERIFY(e.toPlainText().endsWith(QString(100, 'a')));
+  }
+  Profile editProfile() {
+    auto p = Profile{};
+    p.cast = true;
+    return p;
   }
   void screenshots() {
     auto dir = qEnvironmentVariable("STROM_SHOTS");
@@ -258,6 +404,9 @@ private slots:
     add(Atmosphere, "ATMO: Statisches Rauschen.");
     add(Scene, "MORGENGRAUEN");
     e.restore(s);
+    auto profile = editProfile();
+    e.applyProfile(profile);
+    QVERIFY(exportPdf(s, profile, dir + "/Beispiel.pdf"));
     e.setTextCursor(QTextCursor(e.document()->findBlockByNumber(13)));
     w.indexScenes();
     QTest::qWait(200);
@@ -274,9 +423,19 @@ private slots:
     w.navigate(0);
     w.focusMode();
     shot("Fokus");
-    w.resize(980, 1180);
+    auto input = w.findChild<QSpinBox *>();
+    QVERIFY(input);
+    input->setValue(100);
+    w.resize(1100, 1300);
     QTest::qWait(100);
+    e.verticalScrollBar()->setValue(0);
     shot("Layout");
+    e.applyProfile(Profile::preset(1));
+    w.focusMode();
+    w.findChildren<QComboBox *>()[1]->setCurrentIndex(1);
+    e.verticalScrollBar()->setValue(0);
+    shot("KADAITCHA");
+    e.applyProfile(profile);
   }
 };
 QTEST_MAIN(Writing)

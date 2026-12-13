@@ -1,4 +1,5 @@
 #include "window.h"
+#include <QtPrintSupport>
 namespace {
 QString folder() {
   auto path =
@@ -38,7 +39,10 @@ Window::Window() {
   edit = new Editor;
   auto page = new QHBoxLayout;
   page->setContentsMargins(14, 18, 14, 0);
-  page->addWidget(edit);
+  canvas = new ZoomView(edit);
+  canvas->zoomChanged = [this](int v) { setZoom(v); };
+  edit->zoomHandler = canvas->zoomChanged;
+  page->addWidget(canvas);
   layout->addLayout(page, 1);
   auto panel = new QWidget;
   panel->setObjectName("navigator");
@@ -69,6 +73,16 @@ Window::Window() {
     connect(a, &QAction::triggered, this, fn);
     return a;
   };
+  auto brand = new QLabel;
+  brand->setPixmap(
+      QPixmap(":/assets/stromschlag-audio-logo-white.png")
+          .scaled(100, 30, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+  brand->setStyleSheet("background:#fafbfc;padding:4px");
+  bar->addWidget(brand);
+  auto wordmark = new QLabel("  STROMSCRIPT  ");
+  wordmark->setStyleSheet("font-weight:600;letter-spacing:2px;color:#303034");
+  bar->addWidget(wordmark);
+  bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
   auto file = menu("&Datei");
   bar->addAction(action(file, "Neu", QKeySequence::New, [this] {
     if (leave()) {
@@ -90,25 +104,32 @@ Window::Window() {
   });
   file->addSeparator();
   action(file, "Beenden", QKeySequence("Ctrl+Q"), [this] { close(); });
+  bar->addSeparator();
+  bar->addAction(
+      action(file, "Drucken …", QKeySequence::Print, [this] { output(0); }));
+  action(file, "Druckvorschau …", {}, [this] { output(1); });
+  bar->addAction(action(file, "PDF exportieren …", {}, [this] { output(2); }));
   auto modify = menu("&Bearbeiten");
-  action(modify, "Rückgängig", QKeySequence::Undo, [this] { edit->undo(); });
-  action(modify, "Wiederholen", QKeySequence::Redo, [this] { edit->redo(); });
+  bar->addAction(action(modify, "Rückgängig", QKeySequence::Undo,
+                        [this] { edit->undo(); }));
+  bar->addAction(action(modify, "Wiederholen", QKeySequence::Redo,
+                        [this] { edit->redo(); }));
   modify->addSeparator();
   action(modify, "Ausschneiden", QKeySequence::Cut, [this] { edit->cut(); });
   action(modify, "Kopieren", QKeySequence::Copy, [this] { edit->copy(); });
   action(modify, "Einfügen", QKeySequence::Paste, [this] { edit->paste(); });
   action(modify, "Alles auswählen", QKeySequence::SelectAll,
          [this] { edit->selectAll(); });
-  action(modify, "Suchen …", QKeySequence::Find, [this] {
+  bar->addAction(action(modify, "Suchen …", QKeySequence::Find, [this] {
     query = QInputDialog::getText(this, "Suchen", "Suchtext", QLineEdit::Normal,
                                   query);
     search();
-  });
+  }));
   action(modify, "Weitersuchen", QKeySequence("F3"), [this] { search(); });
   auto doc = menu("&Dokument");
   bar->addSeparator();
   element = new QComboBox;
-  for (int i = 0; i < Count; i++) {
+  for (int i = 0; i < 8; i++) {
     element->addItem(rules[i].label);
     action(doc, rules[i].label, QString("Ctrl+%1").arg((i + 1) % 10),
            [this, i] { edit->change(Kind(i)); });
@@ -128,7 +149,49 @@ Window::Window() {
     f.setItalic(!b);
     bar->widgetForAction(a)->setFont(f);
   }
+  auto profiles = new QComboBox;
+  profileSelector = profiles;
+  profiles->addItems({"CALVARIA Classic", "KADAITCHA Compact", "Hybrid"});
+  bar->addWidget(profiles);
+  connect(profiles, &QComboBox::activated, this, [this](int n) {
+    auto p =
+        n < 3
+            ? Profile::preset(n)
+            : Profile::fromJson(settings.value("customProfile").toJsonObject());
+    p.heading = edit->profile.heading;
+    p.cast = edit->profile.cast;
+    useProfile(p);
+    settings.setValue("profile", p.json());
+  });
+  action(format, "Layoutprofil bearbeiten …", {}, [this] { profileOptions(); });
+  action(format, "Gespeichertes eigenes Profil laden", {}, [this] {
+    auto o = settings.value("customProfile").toJsonObject();
+    if (!o.isEmpty())
+      useProfile(Profile::fromJson(o));
+  });
+  auto cast = action(format, "Szenenbesetzung anzeigen", {}, [this] {
+    auto p = edit->profile;
+    p.cast = !p.cast;
+    useProfile(p);
+    settings.setValue("profile", p.json());
+  });
+  cast->setCheckable(true);
   auto tools = menu("&Werkzeuge");
+  auto reportMenu = menu("&Berichte");
+  action(reportMenu, "Rollen, Takes und Szenen …", {}, [this] { reports(); });
+  action(reportMenu, "Rollenskript als PDF …", {}, [this] { output(3); });
+  action(reportMenu, "Sprecherskript als PDF …", {}, [this] { output(5); });
+  action(reportMenu, "Ausgewählte Szenen als PDF …", {}, [this] { output(4); });
+  action(tools, "Zielspielzeit …", {}, [this] {
+    bool ok;
+    double v = QInputDialog::getDouble(
+        this, "Zielspielzeit", "Minuten (0 deaktiviert)",
+        settings.value("targetMinutes", 0).toDouble(), 0, 999, 1, &ok);
+    if (ok) {
+      settings.setValue("targetMinutes", v);
+      updateState();
+    }
+  });
   action(tools, "Lokale Überschriftenschrift …", {}, [this] {
     auto f = QFileDialog::getOpenFileName(this, "Schrift wählen", {},
                                           "Schriftarten (*.ttf *.otf)");
@@ -153,17 +216,36 @@ Window::Window() {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.1 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.2 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime (SIL "
         "OFL 1.1)");
   });
   position = new QLabel;
+  position->setToolTip("Vorläufiges, nicht kalibriertes Spielzeitmodell. Siehe "
+                       "Berichte und Dokumentation.");
   statusBar()->addWidget(position);
-  statusBar()->addPermanentWidget(new QLabel("CALVARIA Classic     "));
+
   magnification = new QLabel;
-  statusBar()->addPermanentWidget(magnification);
+  zoomInput = new QSpinBox;
+  zoomInput->setRange(50, 300);
+  zoomInput->setSuffix(" %");
+  zoomInput->setSingleStep(10);
+  zoomInput->setAccessibleName("Zoom");
+  auto minus = new QToolButton;
+  minus->setText("−");
+  minus->setToolTip("Verkleinern");
+  connect(minus, &QToolButton::clicked, this, [this] { setZoom(zoom - 10); });
+  auto plus = new QToolButton;
+  plus->setText("+");
+  plus->setToolTip("Vergrößern");
+  connect(plus, &QToolButton::clicked, this, [this] { setZoom(zoom + 10); });
+  statusBar()->addPermanentWidget(minus);
+  statusBar()->addPermanentWidget(zoomInput);
+  statusBar()->addPermanentWidget(plus);
+  connect(zoomInput, &QSpinBox::valueChanged, this,
+          [this](int v) { setZoom(v); });
   connect(edit->document(), &QTextDocument::modificationChanged, this,
           &QWidget::setWindowModified);
   refresh.setSingleShot(true);
@@ -178,8 +260,91 @@ Window::Window() {
   });
   timer->start(30000);
   restoreGeometry(settings.value("geometry").toByteArray());
+  auto saved = settings.value("profile").toJsonObject();
+  if (!saved.isEmpty())
+    useProfile(Profile::fromJson(saved));
+  cast->setChecked(edit->profile.cast);
   font(settings.value("heading").toString());
-  setZoom(settings.value("zoom", 100).toInt());
+  setZoom(settings.value("zoom02", 150).toInt());
+  int index = edit->profile.compact            ? 1
+              : edit->profile.name == "Hybrid" ? 2
+                                               : 0;
+  profiles->setCurrentIndex(index);
+  const QMap<QString, QString> icons = {
+      {"Neu", "document-new"},          {"Öffnen", "document-open"},
+      {"Speichern", "document-save"},   {"Drucken …", "document-print"},
+      {"PDF exportieren …", "PDF"},     {"Rückgängig", "edit-undo"},
+      {"Wiederholen", "edit-redo"},     {"Fett", "format-text-bold"},
+      {"Kursiv", "format-text-italic"}, {"Fokus", "view-fullscreen"},
+      {"Suchen …", "edit-find"}};
+  for (auto a : bar->actions())
+    if (icons.contains(a->text())) {
+      QString symbol = icons[a->text()];
+      QIcon icon = QIcon::fromTheme(symbol);
+      if (icon.isNull()) {
+        QPixmap pix(24, 24);
+        pix.fill(Qt::transparent);
+        QPainter painter(&pix);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(QPen(QColor("#36363a"), 1.5, Qt::SolidLine, Qt::RoundCap,
+                            Qt::RoundJoin));
+        auto line = [&](int a, int b, int c, int d) {
+          painter.drawLine(a, b, c, d);
+        };
+        if (a->text() == "Neu") {
+          painter.drawRect(5, 3, 14, 18);
+          line(9, 12, 15, 12);
+          line(12, 9, 12, 15);
+        } else if (a->text() == "Öffnen") {
+          painter.drawRoundedRect(3, 8, 18, 12, 1, 1);
+          line(3, 8, 3, 5);
+          line(3, 5, 10, 5);
+          line(10, 5, 13, 8);
+        } else if (a->text() == "Speichern") {
+          painter.drawRect(4, 3, 16, 18);
+          painter.drawRect(8, 3, 8, 6);
+          painter.drawRect(8, 14, 8, 7);
+        } else if (a->text() == "Drucken …") {
+          painter.drawRect(3, 8, 18, 10);
+          painter.drawRect(7, 3, 10, 5);
+          painter.drawRect(7, 14, 10, 7);
+        } else if (a->text() == "Suchen …") {
+          painter.drawEllipse(4, 3, 12, 12);
+          line(14, 14, 21, 21);
+        } else if (a->text() == "Fokus") {
+          line(3, 9, 3, 3);
+          line(3, 3, 9, 3);
+          line(15, 3, 21, 3);
+          line(21, 3, 21, 9);
+          line(21, 15, 21, 21);
+          line(21, 21, 15, 21);
+          line(9, 21, 3, 21);
+          line(3, 21, 3, 15);
+        } else if (a->text() == "Rückgängig" || a->text() == "Wiederholen") {
+          bool redo = a->text() == "Wiederholen";
+          if (redo) {
+            painter.translate(24, 0);
+            painter.scale(-1, 1);
+          }
+          painter.drawArc(5, 6, 15, 14, 0, 180 * 16);
+          line(5, 13, 5, 5);
+          line(5, 13, 12, 13);
+        } else {
+          QFont font("sans-serif");
+          font.setPixelSize(a->text() == "PDF exportieren …" ? 9 : 18);
+          font.setBold(a->text() == "Fett");
+          font.setItalic(a->text() == "Kursiv");
+          painter.setFont(font);
+          painter.drawText(pix.rect(), Qt::AlignCenter,
+                           a->text() == "PDF exportieren …" ? "PDF"
+                           : a->text() == "Fett"            ? "F"
+                                                            : "K");
+        }
+        icon = QIcon(pix);
+      }
+      a->setIcon(icon);
+      a->setToolTip(a->text() + " " + a->shortcut().toString());
+    }
   title();
   indexScenes();
   edit->setFocus();
@@ -187,7 +352,7 @@ Window::Window() {
 void Window::title() {
   setWindowTitle(
       (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.1 DEV");
+      "[*] — STROMSCRIPT 0.2 DEV");
   setWindowModified(edit->document()->isModified());
 }
 void Window::search() {
@@ -216,13 +381,13 @@ void Window::font(QString file) {
   edit->setHeading(family);
 }
 void Window::setZoom(int v) {
-  zoom = qBound(70, v, 180);
-  edit->scale(zoom);
-  edit->setMaximumWidth(edit->lineWrapColumnOrWidth() +
-                        edit->verticalScrollBar()->sizeHint().width());
-  magnification->setText(QString::number(zoom) + " %");
+  zoom = qBound(50, v, 300);
+  canvas->scaleTo(zoom);
+  QSignalBlocker block(zoomInput);
+  zoomInput->setValue(zoom);
   updateState();
 }
+
 void Window::updateState() {
   auto c = edit->textCursor();
   element->setCurrentIndex(Editor::kind(c.block()));
@@ -235,12 +400,21 @@ void Window::updateState() {
   position->setText(QString("Seite %1     ·     %2")
                         .arg(h > 0 ? 1 + int(y / h) : 1)
                         .arg(element->currentText()));
+  auto source = edit->snapshot();
+  Analysis a(source);
+  double cursor = a.at(source, c.blockNumber(), c.positionInBlock());
+  QString time = "     Spielposition ≈ " + clockText(cursor) + " | Skript ≈ " +
+                 clockText(a.total);
+  double target = settings.value("targetMinutes", 0).toDouble() * 60;
+  if (target > 0)
+    time += QString(" | Ziel %1 %").arg(int(a.total / target * 100));
+  position->setText(position->text() + time);
 }
 void Window::indexScenes() {
   scenes->clear();
   for (auto b = edit->document()->begin(); b.isValid(); b = b.next())
     if (Editor::kind(b) == Scene) {
-      auto name = b.text().simplified();
+      auto name = b.text().simplified().toUpper();
       if (name.isEmpty())
         name = "Neue Szene";
       auto item =
@@ -356,7 +530,218 @@ void Window::closeEvent(QCloseEvent *e) {
     return;
   }
   settings.setValue("geometry", saveGeometry());
-  settings.setValue("zoom", zoom);
+  settings.setValue("zoom02", zoom);
+  settings.setValue("profile", edit->profile.json());
   settings.setValue("navigator", nav->isChecked());
   e->accept();
+}
+
+void Window::output(int mode) {
+  auto s = edit->snapshot();
+  QString role;
+  QSet<int> selected;
+  if (mode == 3) {
+    QStringList roles;
+    Analysis a(s);
+    for (auto &t : a.takes)
+      if (!roles.contains(t.role))
+        roles << t.role;
+    bool ok;
+    role = QInputDialog::getItem(this, "Rollenskript", "Dialoge hervorheben",
+                                 roles, 0, false, &ok);
+    if (!ok || role.isEmpty())
+      return;
+  }
+  if (mode == 5) {
+    QStringList people = s.speakers.values();
+    people.removeDuplicates();
+    people.removeAll("");
+    people.sort();
+    bool ok;
+    auto person = QInputDialog::getItem(this, "Sprecherskript", "Sprecher",
+                                        people, 0, false, &ok);
+    if (!ok || person.isEmpty())
+      return;
+    QStringList names;
+    for (auto it = s.roles.begin(); it != s.roles.end(); ++it)
+      if (s.speakers.value(it.value()) == person)
+        names << it.key();
+    role = names.join('\n');
+  }
+  if (mode == 4) {
+    bool ok;
+    auto text = QInputDialog::getText(this, "Szenenauswahl",
+                                      "Szenennummern, durch Komma getrennt",
+                                      QLineEdit::Normal, {}, &ok);
+    if (!ok)
+      return;
+    Analysis a(s);
+    QSet<int> available;
+    for (int n : a.sceneNumber)
+      available.insert(n);
+    for (auto n : text.split(',')) {
+      bool valid;
+      int id = n.trimmed().toInt(&valid);
+      if (!valid || !available.contains(id) || id == 0) {
+        QMessageBox::warning(this, "Szenenauswahl", "Ungültige Szenennummer.");
+        return;
+      }
+      selected.insert(id);
+    }
+  }
+  if (mode >= 2) {
+    auto file = QFileDialog::getSaveFileName(this, "PDF exportieren", {},
+                                             "PDF (*.pdf)");
+    if (file.isEmpty())
+      return;
+    if (!file.endsWith(".pdf", Qt::CaseInsensitive))
+      file += ".pdf";
+    if (!exportPdf(s, edit->profile, file, role, selected))
+      QMessageBox::critical(this, "PDF",
+                            "Die PDF-Datei konnte nicht geschrieben werden.");
+    return;
+  }
+  QPrinter printer(QPrinter::HighResolution);
+  printer.setPageSize(QPageSize(QPageSize::A4));
+  printer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Millimeter);
+  auto render = [&](QPrinter *device) {
+    auto d = outputDocument(s, edit->profile);
+    Analysis a(s);
+    QPainter p(device);
+    p.scale(device->resolution() / 96., device->resolution() / 96.);
+    for (int page = 0; page < d->pageCount(); ++page) {
+      if (page)
+        device->newPage();
+      p.save();
+      p.translate(0, -page * d->pageSize().height());
+      p.setClipRect(QRectF(0, page * d->pageSize().height(),
+                           d->pageSize().width(), d->pageSize().height()));
+      QAbstractTextDocumentLayout::PaintContext ctx;
+      ctx.clip = QRectF(0, page * d->pageSize().height(), d->pageSize().width(),
+                        d->pageSize().height());
+      d->documentLayout()->draw(&p, ctx);
+      decorate(p, d.get(), s, edit->profile, a, page);
+      p.restore();
+    }
+  };
+  if (mode == 1) {
+    QPrintPreviewDialog dialog(&printer, this);
+    connect(&dialog, &QPrintPreviewDialog::paintRequested, this, render);
+    dialog.exec();
+  } else {
+    QPrintDialog dialog(&printer, this);
+    if (dialog.exec() == QDialog::Accepted)
+      render(&printer);
+  }
+}
+void Window::reports() {
+  QDialog d(this);
+  d.setWindowTitle("Berichte · Rollen / Takes / Live-Spielzeit");
+  d.resize(750, 600);
+  auto l = new QVBoxLayout(&d);
+  auto text = new QPlainTextEdit;
+  text->setReadOnly(true);
+  auto s = edit->snapshot();
+  text->setPlainText(Analysis(s).report(s));
+  l->addWidget(text);
+  auto assign = new QPushButton("Sprecher zuordnen …");
+  l->addWidget(assign);
+  connect(assign, &QPushButton::clicked, &d, [&] {
+    auto source = edit->snapshot();
+    QStringList names = source.roles.keys();
+    names.sort();
+    bool ok;
+    auto name =
+        QInputDialog::getItem(&d, "Besetzung", "Rolle", names, 0, false, &ok);
+    if (!ok || name.isEmpty())
+      return;
+    auto id = source.roles.value(name);
+    auto speaker = QInputDialog::getText(
+        &d, "Besetzung", "Sprecher (leer hebt Zuordnung auf)",
+        QLineEdit::Normal, edit->speakers.value(id), &ok);
+    if (!ok)
+      return;
+    edit->speakers[id] = speaker;
+    edit->document()->setModified(true);
+    auto updated = edit->snapshot();
+    text->setPlainText(Analysis(updated).report(updated));
+  });
+  auto save = new QPushButton("Bericht speichern …");
+  l->addWidget(save);
+  connect(save, &QPushButton::clicked, &d, [&] {
+    auto file = QFileDialog::getSaveFileName(&d, "Bericht speichern", {},
+                                             "Text (*.txt)");
+    if (file.isEmpty())
+      return;
+    QSaveFile f(file);
+    if (!f.open(QIODevice::WriteOnly) ||
+        f.write(text->toPlainText().toUtf8()) < 0 || !f.commit())
+      QMessageBox::warning(&d, "Bericht", "Speichern fehlgeschlagen.");
+  });
+  d.exec();
+}
+void Window::profileOptions() {
+  auto p = edit->profile;
+  QDialog d(this);
+  d.setWindowTitle("Layoutprofil · Millimeter");
+  auto l = new QFormLayout(&d);
+  auto name = new QLineEdit(p.name);
+  l->addRow("Name", name);
+  QList<QPair<QString, double *>> fields = {
+      {"Oben", &p.top},
+      {"Unten", &p.bottom},
+      {"Links", &p.left},
+      {"Rechts", &p.right},
+      {"Rolle links", &p.role},
+      {"Dialog links", &p.dialogLeft},
+      {"Dialog rechts", &p.dialogRight},
+      {"Sprecher-Regie links", &p.directionLeft},
+      {"Sprecher-Regie rechts", &p.directionRight}};
+  QList<QDoubleSpinBox *> inputs;
+  for (auto field : fields) {
+    auto input = new QDoubleSpinBox;
+    input->setRange(0, 80);
+    input->setDecimals(1);
+    input->setSuffix(" mm");
+    input->setValue(*field.second);
+    inputs << input;
+    l->addRow(field.first, input);
+  }
+  auto left = new QCheckBox("Take-Nummer links");
+  left->setChecked(p.takesLeft);
+  l->addRow(left);
+  auto buttons =
+      new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+  l->addRow(buttons);
+  connect(buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+  if (d.exec() != QDialog::Accepted)
+    return;
+  for (int i = 0; i < fields.size(); ++i)
+    *fields[i].second = inputs[i]->value();
+  p.name = name->text();
+  p.takesLeft = left->isChecked();
+  if (p.left + p.right +
+          qMax(p.role, qMax(p.dialogLeft + p.dialogRight,
+                            p.directionLeft + p.directionRight)) >
+      190) {
+    QMessageBox::warning(this, "Layout",
+                         "Die Einzüge lassen zu wenig Platz für Text.");
+    return;
+  }
+  useProfile(p);
+  settings.setValue("customProfile", p.json());
+  settings.setValue("profile", p.json());
+}
+
+void Window::useProfile(Profile p) {
+  edit->applyProfile(p);
+  if (profileSelector) {
+    int index = profileSelector->findText(p.name);
+    if (index < 0) {
+      profileSelector->addItem(p.name);
+      index = profileSelector->count() - 1;
+    }
+    profileSelector->setCurrentIndex(index);
+  }
 }

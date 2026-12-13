@@ -8,8 +8,12 @@ Ein eigener Zeichenbereich würde auch Eingabemethoden, Cursor, Auswahl, Zwische
 - Die Anzeige berechnet Abstände und Ausrichtung aus dem Typ. Ein QSyntaxHighlighter legt Überschrift und Sprecher-Regie über die expliziten Fett- und Kursivattribute. Die lokale Überschriftenschrift wird als Pfad in QSettings gespeichert und beim Start erneut geladen. Bei fehlender Datei gilt Courier Prime.
 - Window verwaltet Dateidialoge, lokale Einstellungen, Sicherung und Szenenliste. Nach einer Eingabepause von 100 ms entsteht der Index erneut. Vorschläge suchen Rollen direkt im aktuellen Text. Keine gesonderte Rollenliste muss synchron gehalten werden.
 
-## Seiten
+## Seiten ab 0.2
 
-Bei 100 % gelten 96 logische Pixel je Zoll, 210 × 297 mm, 24 mm Rand, 16 Pixel für 12 pt, 108 % Zeilenhöhe, 23 mm zusätzlicher Dialogeinzug beidseits und 36 mm bei Sprecher-Regie. Rollen sind zentriert. Die Dokumentgröße bestimmt den Qt-Umbruch. Seitenzahlen und Trennlinien zeichnet der Editor. Die letzte Seite kann unterhalb des Textes abgeschnitten erscheinen.
+production.cpp definiert das gemeinsame Layoutmodell. Ein QTextDocument nutzt physische A4-Abmessungen, Profilränder am Wurzelrahmen und feste 16-Pixel-Grundzeilen. Profile bilden die angegebenen CALVARIA- und KADAITCHA-Einzüge ab. Die Prüfung sichtbarer Textzeilen ergänzt Qt um Seitenwechsel für zusammengehörige Überschriften, Rollen und Sprecher-Regie. Eine Regiekette wird mit dem Anfang des folgenden Dialogs gehalten.
 
-Zoom variiert Schrift und Seitenformat. Einzüge, Absatzabstände und Rand bleiben in logischen Pixeln konstant, daher kann der Umbruch abweichen. Automatisches Zusammenhalten von Rolle, Regie und Dialog, Witwen- und Waisenregeln sowie Druck und PDF sind offen. Dafür eine gesonderte Layoutprojektion aus Script mit festem Ausgabegerät und getesteten Umbruchregeln erstellen. Die erste Fassung verwendet eine synthetische Annäherung an CALVARIA.
+Der Editor lebt in einem QGraphicsProxyWidget. QGraphicsView skaliert das komplette Widget und seine Eingabekoordinaten, ohne die Schrift oder Seite des QTextDocument zu verändern. Bei großer Darstellung kann horizontal gescrollt werden. Der Texteditor scrollt vertikal.
+
+PDF und Druck verwenden eine Projektion derselben Absatzstile und Umbruchregeln. PDF zeichnet Text über QPdfWriter bei 1200 dpi mit skalierter logischer 96-dpi-Geometrie. Seitenzahlen, Szenen- und Take-Nummern sowie optionale Besetzung sind separate gezeichnete Ableitungen. Sie sind durchsuchbarer Text. Nummern folgen der ersten sichtbaren Textzeile, damit sie an Seitengrenzen nicht getrennt stehen.
+
+Die angenommene Fade-In-Abstandsinterpretation benötigt weiterhin einen Vergleich mit einer freigegebenen Referenz-PDF. Für sehr lange Überschriften oder eine Besetzung über eine Zeile bestehen noch Grenzen. Mehrseitige Dialoge werden aufgeteilt, Fortsetzungsmarker sind offen.

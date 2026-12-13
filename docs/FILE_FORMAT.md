@@ -25,3 +25,9 @@ Die Datei enthält ein einzelnes kompaktes UTF-8-JSON-Objekt. Ohne eingebettete 
 QSaveFile schreibt erst in eine temporäre Datei und ersetzt das Ziel bei erfolgreichem Commit. Kein direktes Überschreiben als Rückfall. Beim Öffnen validiert der Leser Format, Version, Typen, IDs, Referenzen und Textläufe vor dem Austausch des Dokuments.
 
 Alle 30 Sekunden schreibt das Programm geänderte Dokumente unter einer eigenen UUID in den lokalen Anwendungsdatenordner Stromschlag Productions/Stromscript/Sicherungen. Ein reguläres Speichern oder bewusstes Verwerfen entfernt die zugehörige laufende Sicherung. Bei einem Abbruch bleibt die Kopie erhalten. Beim nächsten Start kann die jüngste Kopie geladen werden. Weitere Kopien sind über Datei → Sicherung öffnen erreichbar. Wiederhergestellte Inhalte unter neuem Namen sichern und alte Kopien nach Prüfung manuell entfernen. Eine frühere Absturzkopie kann bis dahin erneut angeboten werden. Die Sicherungen sind lokaler Klartext und enthalten keine Versionshistorie.
+
+## Erweiterung in 0.2 DEV
+
+Optionales Wurzelfeld speakers ist ein JSON-Objekt aus Rollen-UUID und Sprechername. Bestehende Version-1-Dateien ohne dieses Feld bleiben lesbar. Ein Sprechername darf mehreren Rollen zugeordnet sein. Keine private Zuordnung ist im öffentlichen Beispiel enthalten.
+
+0.2 bewahrt alle zehn ursprünglichen Elementtypen. Neue Dokumente bieten nur die ersten acht im normalen Schreibworkflow. Die sichtbare Großschreibung ersetzt nicht den gespeicherten Originaltext. Ein Profilwechsel verändert keine Textläufe oder IDs. Die alten 0.1-Programme verwerfen beim erneuten Speichern ihnen unbekannte Zusatzfelder, darunter speakers. Für zugeordnete Dokumente daher 0.2 verwenden.

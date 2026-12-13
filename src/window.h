@@ -1,5 +1,5 @@
 #pragma once
-#include "editor.h"
+#include "zoomview.h"
 class Window : public QMainWindow {
 public:
   Window();
@@ -19,11 +19,18 @@ private:
   QSettings settings;
   QString path, query;
   QComboBox *element;
+  QComboBox *profileSelector = nullptr;
+  void useProfile(Profile p);
   QToolBar *bar;
   QAction *nav;
   QLabel *position, *magnification;
   QTimer refresh;
-  int zoom = 100;
+  int zoom = 150;
+  ZoomView *canvas;
+  QSpinBox *zoomInput;
+  void output(int mode);
+  void reports();
+  void profileOptions();
   bool focused = false;
   void updateState();
   void setZoom(int v);

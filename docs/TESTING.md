@@ -19,8 +19,8 @@ Qt Widgets und Qt Test ab 6.5 mit C++17 und CMake verwenden. Die Build-Befehle s
 cd /workspace/Stromscript
 source /workspace/strom-tools/env.sh
 cmake --build build-cloud -j 3
-HOME=/workspace/strom-tools/test-home ctest --test-dir build-cloud --output-on-failure
-HOME=/workspace/strom-tools/test-home STROM_SHOTS="$PWD/docs/bilder" build-cloud/writing_tests -platform offscreen
+ctest --test-dir build-cloud --output-on-failure
+STROM_SHOTS="$PWD/docs/bilder" build-cloud/writing_tests -platform offscreen
 ```
 
 Der letzte Befehl erzeugt echte Qt-Fensteraufnahmen mit synthetischen Inhalten. Ohne STROM_SHOTS endet die Aufnahmeroutine sofort. Der Lasttest misst einen Editor mit 4.600 Absätzen, 101 Scrollpositionen und 100 Tastendrücken inklusive Qt-Ereignisverarbeitung. Der Test verlangt mindestens 150 Seiten und prüft das Textende. Laufzeiten sind Messwerte ohne Bestehensgrenze.
@@ -32,3 +32,11 @@ Der letzte Befehl erzeugt echte Qt-Fensteraufnahmen mit synthetischen Inhalten. 
 - Mit F6 und F11 wechseln. Bei 100 %, 125 % und 150 % Windows-Skalierung Ränder, Cursor, Zoom und Scrollen über mehrere Seiten kontrollieren.
 - Eine Testkopie speichern, ändern, mindestens 30 Sekunden warten und Prozess beenden. Sicherung beim Neustart unter anderem Namen öffnen und sichern. Original vergleichen.
 - Schreibgeschützten Zielordner, beschädigte Kopie, fehlende lokale Schrift und mehrere Sitzungen prüfen. Nie private Texte für öffentliche Testberichte oder Bilder verwenden.
+
+## Zusätzliche Prüfungen in 0.2
+
+production prüft A4, CALVARIA-Einzüge, Anzeige-Großschreibung, Take- und Szenennummern nach Löschen/Einfügen/Verschieben, Mehrabsatzdialoge, Szenenbesetzung, Sprecher-Metadaten, PDF-Erzeugung, Layoutwechsel, Zoom von 50 bis 300 Prozent, gemeinsame Editor/PDF-Zeilenumbrüche sowie Undo nach automatischem Umbruch. Ein Referenzvektor prüft die Spielzeitformel einschließlich Cursorpräfix und paralleler Atmosphäre.
+
+pageChains prüft 100 aufeinanderfolgende Rollen-/Regie-/Dialoggruppen an den tatsächlichen Textzeilen im paginierten Dokument. longScript verwendet weiterhin 4.600 synthetische Absätze. screenshots erzeugt zusätzlich Beispiel.pdf und die KADAITCHA-Ansicht. Der Windows-Workflow wiederholt die Tests mit Fensteraufnahmen und veröffentlicht das synthetische PDF.
+
+Die Linux-Prüfung benötigt keine HOME-Umleitung mehr. Die Tests legen eigene XDG-Testordner in /tmp an. Für den Starttest kann unter dieser Cloud XDG_CONFIG_HOME und XDG_DATA_HOME auf schreibbare Ordner unter /tmp gesetzt werden. Ein sichtbarer Hardware-Druck und praktische Windows-DPI-/Druckertests sind weiterhin manuell auszuführen.

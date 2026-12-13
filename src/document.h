@@ -25,7 +25,7 @@ inline const Rule rules[Count] = {{"Szenenüberschrift", Action, Action},
                                   {"Sprecher-Regie", Dialogue, Atmosphere},
                                   {"Atmosphäre", Action, Sound},
                                   {"Geräusch", Action, Music},
-                                  {"Musik", Action, Transition},
+                                  {"Musik", Action, Scene},
                                   {"Übergang", Scene, Note},
                                   {"Notiz", Action, Scene}};
 inline QString uid() {
@@ -52,6 +52,7 @@ struct Paragraph {
 struct Script {
   QList<Paragraph> blocks;
   QHash<QString, QString> roles;
+  QHash<QString, QString> speakers;
   QByteArray json() const;
   QString save(const QString &path) const;
   QString parse(const QByteArray &bytes);

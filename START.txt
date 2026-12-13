@@ -1,4 +1,4 @@
-STROMSCRIPT 0.1 DEV – Audio Drama Writing Studio
+STROMSCRIPT 0.2 DEV – Audio Drama Writing Studio
 Stromschlag Productions
 
 Das ZIP vollständig entpacken und Stromscript.exe starten. Windows x64.
@@ -8,7 +8,7 @@ Szenentitel schreiben, Enter, Handlung schreiben, Enter.
 Namen eingeben, Enter, Dialog schreiben, Enter. Zweite Rolle ebenso.
 Pfeiltasten wählen eine Rolle. Tab übernimmt sie, Enter im leeren Feld
 übernimmt und beginnt den Dialog. Einfach tippen für eine eigene Rolle.
-Strg+1 bis Strg+0 wählen das Element. Umschalt+Enter bricht die Zeile um.
+Strg+1 bis Strg+8 wählen das Element. Umschalt+Enter bricht die Zeile um.
 F6 schaltet die Szenenliste um, F11 den Fokusmodus. Strg+S speichert.
 Datei > Sicherung öffnen lädt eine lokale Sicherung als neues Dokument.
 
@@ -18,3 +18,18 @@ Qt-Quellen und Bauanleitungen
 https://download.qt.io/archive/qt/6.8/6.8.3/submodules/
 https://doc.qt.io/qt-6/windows-building.html
 Courier Prime ist eingebettet. Siehe OFL.txt.
+
+
+Neu in 0.2
+CALVARIA, KADAITCHA und Hybrid sind in der Werkzeugleiste wählbar.
+Format > Layoutprofil bearbeiten verwendet Millimeter und speichert
+ein eigenes Profil. Format > Szenenbesetzung blendet die Besetzung ein.
+PDF, Druck und Druckvorschau liegen im Dateimenü.
+Berichte bietet Rollenstatistik, Take- und Szenenlisten, Besetzung,
+Rollenskript, Sprecherskript und Szenenauswahl. Rollen im gewünschten
+Skript werden fett hervorgehoben. Sprecher lassen sich im Bericht zuordnen.
+
+Der Zoom vergrößert ausschließlich die Ansicht. Strg+Mausrad,
+Plus/Minus und die Prozentanzeige stehen zur Verfügung.
+Die Live-Spielzeit ist eine vorläufige, nicht kalibrierte Schätzung.
+Musik, Atmo und Geräusche werden nicht pauschal zur Sprache addiert.

@@ -1,5 +1,5 @@
 #pragma once
-#include "document.h"
+#include "production.h"
 #include <QtWidgets>
 void loadFonts();
 class Editor : public QTextEdit {
@@ -10,6 +10,12 @@ public:
   void restore(const Script &s);
   Script snapshot();
   void scale(int percent);
+  std::function<void(int)> zoomHandler;
+  int viewZoom = 150;
+  Profile profile;
+  QHash<QString, QString> speakers;
+  void applyProfile(Profile p);
+  void reflow();
   void setHeading(const QString &family);
   void emphasis(bool bold);
   QListWidget *choices;
@@ -17,6 +23,7 @@ public:
   void dismiss();
 
 protected:
+  void wheelEvent(QWheelEvent *) override;
   void resizeEvent(QResizeEvent *) override;
   void paintEvent(QPaintEvent *) override;
   void keyPressEvent(QKeyEvent *) override;
