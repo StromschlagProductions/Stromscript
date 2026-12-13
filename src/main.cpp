@@ -1,5 +1,9 @@
 #include "window.h"
 int main(int argc, char **argv) {
+#ifdef Q_OS_WIN
+  if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM"))
+    qputenv("QT_QPA_PLATFORM", "windows:fontengine=freetype");
+#endif
   QApplication app(argc, argv);
   app.setOrganizationName("Stromschlag Productions");
   app.setApplicationName("Stromscript");

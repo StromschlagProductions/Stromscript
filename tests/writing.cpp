@@ -274,7 +274,11 @@ private slots:
     QVERIFY(exportPdf(s, p, tmp.filePath("test.pdf")));
     QFile pdf(tmp.filePath("test.pdf"));
     QVERIFY(pdf.open(QIODevice::ReadOnly));
-    QVERIFY(pdf.readAll().startsWith("%PDF-"));
+    auto pdfBytes = pdf.readAll();
+    QVERIFY(pdfBytes.startsWith("%PDF-"));
+    QVERIFY2(
+        pdfBytes.contains("/FontFile2") && pdfBytes.contains("/ToUnicode"),
+        "PDF muss eingebetteten TrueType-Text mit Unicode-Zuordnung enthalten");
     auto exported = outputDocument(s, p);
     e.reflow();
     QCOMPARE(exported->pageCount(), e.document()->pageCount());
@@ -457,8 +461,11 @@ private slots:
     if (dir.isEmpty())
       return;
     Window w;
+    w.setMinimumSize(1600, 1000);
     w.resize(1600, 1000);
     w.show();
+    QTest::qWait(100);
+    w.resize(1600, 1000);
     auto &e = *w.edit;
     Script s;
     QFile fixture(":/shared/fixtures/studio-v1.json");
@@ -473,7 +480,10 @@ private slots:
     QTest::qWait(200);
     auto shot = [&](QString name) {
       QApplication::processEvents();
-      QVERIFY(w.grab().save(dir + "/" + name + ".png"));
+      auto captured = w.grab();
+      if (name == "Desktop")
+        QCOMPARE(captured.size(), QSize(1600, 1000));
+      QVERIFY(captured.save(dir + "/" + name + ".png"));
     };
     auto zoom03 = w.findChild<QSpinBox *>();
     QVERIFY(zoom03);
@@ -491,6 +501,7 @@ private slots:
     auto input = w.findChild<QSpinBox *>();
     QVERIFY(input);
     input->setValue(100);
+    w.setMinimumSize(0, 0);
     w.resize(1100, 1300);
     QTest::qWait(100);
     e.verticalScrollBar()->setValue(0);
