@@ -2,6 +2,7 @@ name: Windows x64 DEV
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -69,6 +70,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c *.sha256
-          gh release create v0.1-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.1 DEV – Windows x64" --notes "Entwicklungsversion. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip*
-          gh release download v0.1-DEV --repo "$GITHUB_REPOSITORY" --dir check
+          gh release create v0.1-DEV.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.1 DEV – Windows x64 (Build 2)" --notes "Entwicklungsversion mit deutscher Qt-Übersetzung. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip*
+          gh release download v0.1-DEV.2 --repo "$GITHUB_REPOSITORY" --dir check
           cd check && sha256sum -c *.sha256

@@ -4,14 +4,19 @@ int main(int argc, char **argv) {
   app.setOrganizationName("Stromschlag Productions");
   app.setApplicationName("Stromscript");
   QTranslator de;
-  if (de.load("qtbase_de", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+  if (de.load("qt_de", app.applicationDirPath() + "/translations") ||
+      de.load("qtbase_de", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
     app.installTranslator(&de);
   loadFonts();
   Window w;
   w.show();
-  if (app.arguments().contains("--smoke-test"))
+  if (app.arguments().contains("--smoke-test")) {
+    QDialogButtonBox buttons(QDialogButtonBox::Cancel);
+    if (buttons.button(QDialogButtonBox::Cancel)->text().remove('&') !=
+        "Abbrechen")
+      return 2;
     QTimer::singleShot(300, &app, &QApplication::quit);
-  else
+  } else
     w.recover();
   return app.exec();
 }

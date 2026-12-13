@@ -1,0 +1,34 @@
+# Entwicklung und Prüfung
+
+Windows x64 mit Visual Studio 2022, CMake und dem Qt-6.8.3-Kit für MSVC x64. Im Qt-Terminal aus dem Repository ausführen.
+
+```powershell
+cmake -S . -B build -A x64
+cmake --build build --config Release --parallel 3
+ctest --test-dir build -C Release --output-on-failure
+build/Release/Stromscript.exe
+```
+
+Der Windows-Workflow kompiliert bei Push auf main, prüft den Editor und ergänzt Qt über windeployqt sowie die MSVC-x64-Laufzeit. Der entpackte Build startet mit bereinigtem PATH und beendet sich über --smoke-test. Ein manueller Lauf auf main ist für die einmalige DEV-Veröffentlichung vorgesehen. Er prüft SHA256 vor und nach dem Download. Bestehende Releases werden nicht überschrieben.
+
+## Linux und Cloud
+
+Qt Widgets und Qt Test ab 6.5 mit C++17 und CMake verwenden. Die Build-Befehle stehen in der README. In der eingerichteten Cloud gelten zusätzlich folgende Befehle.
+
+```sh
+cd /workspace/Stromscript
+source /workspace/strom-tools/env.sh
+cmake --build build-cloud -j 3
+HOME=/workspace/strom-tools/test-home ctest --test-dir build-cloud --output-on-failure
+HOME=/workspace/strom-tools/test-home STROM_SHOTS="$PWD/docs/bilder" build-cloud/writing_tests -platform offscreen
+```
+
+Der letzte Befehl erzeugt echte Qt-Fensteraufnahmen mit synthetischen Inhalten. Ohne STROM_SHOTS endet die Aufnahmeroutine sofort. Der Lasttest misst einen Editor mit 4.600 Absätzen, 101 Scrollpositionen und 100 Tastendrücken inklusive Qt-Ereignisverarbeitung. Der Test verlangt mindestens 150 Seiten und prüft das Textende. Laufzeiten sind Messwerte ohne Bestehensgrenze.
+
+## Manuell auf Windows prüfen
+
+- ZIP auf einem sauberen Windows-x64-System ohne Qt und Courier Prime entpacken. Offline öffnen, Umlaute, AltGr, typografische Zeichen und deutsche Dialoge prüfen.
+- Zwei Rollen im Wechsel schreiben. Dritten Namen trotz Vorschlag einsetzen, Auswahl ausschneiden und wieder einsetzen. Undo und Redo mit Mehrfachauswahl testen.
+- Mit F6 und F11 wechseln. Bei 100 %, 125 % und 150 % Windows-Skalierung Ränder, Cursor, Zoom und Scrollen über mehrere Seiten kontrollieren.
+- Eine Testkopie speichern, ändern, mindestens 30 Sekunden warten und Prozess beenden. Sicherung beim Neustart unter anderem Namen öffnen und sichern. Original vergleichen.
+- Schreibgeschützten Zielordner, beschädigte Kopie, fehlende lokale Schrift und mehrere Sitzungen prüfen. Nie private Texte für öffentliche Testberichte oder Bilder verwenden.

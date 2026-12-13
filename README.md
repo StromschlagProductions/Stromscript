@@ -16,3 +16,11 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 Qt wird dynamisch eingebunden (LGPLv3). [Courier Prime](https://github.com/google/fonts/tree/main/ofl/courierprime) ist mit allen vier unveränderten Schnitten eingebettet ([SIL OFL 1.1](fonts/OFL.txt)). Die beigefügten Lizenztexte gelten für Drittkomponenten. Die allgemeine Lizenzentscheidung für STROMSCRIPT steht aus.
+
+## Einblicke
+
+![Schreibansicht](docs/bilder/Schreibansicht.png)
+
+[Rollenvorschläge](docs/bilder/Rollen.png) · [Szenen](docs/bilder/Navigator.png) · [Fokus](docs/bilder/Fokus.png) · [Layout](docs/bilder/Layout.png)
+
+[Anforderungen](docs/REQUIREMENTS.md) · [Architektur](docs/ARCHITECTURE.md) · [Dateiformat](docs/FILE_FORMAT.md) · [UX](docs/UX_PRINCIPLES.md) · [Masterplan](docs/MASTERPLAN.md) · [Roadmap](docs/ROADMAP.md) · [Ergebnis](docs/ERGEBNIS.md)
