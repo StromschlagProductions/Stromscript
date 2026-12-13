@@ -1,71 +1,386 @@
-import { Editor, Extension } from '@tiptap/core';
-import { Plugin } from '@tiptap/pm/state';
-import StarterKit from '@tiptap/starter-kit';
-import { get, set } from 'idb-keyval';
-import { kinds, next, tabNext, normalize, validate, toEditor, fromEditor } from './model';
-import './style.css';
+import { Editor, Extension } from "@tiptap/core";
+import { Plugin } from "@tiptap/pm/state";
+import StarterKit from "@tiptap/starter-kit";
+import { get, set } from "idb-keyval";
+import {
+  kinds,
+  next,
+  tabNext,
+  normalize,
+  validate,
+  toEditor,
+  fromEditor,
+} from "./model";
+import "./style.css";
 /// <reference types="vite/client" />
-const root=document.querySelector<HTMLDivElement>('#app')!;
-root.innerHTML=`<header><strong>STROMSCRIPT <small>WEB · 0.1 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${kinds.map((k,i)=>`<option value="${i}">${k}</option>`).join('')}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,application/json" hidden>`;
-const status=document.querySelector('#status')!;
-const select=document.querySelector<HTMLSelectElement>('#kind')!;
-let dirty=false, timer:ReturnType<typeof setTimeout>, dismissed=false, suggestionIndex=0, candidates:string[]=[];
-let revision=0, saving=Promise.resolve();
-const attrs=Extension.create({name:'screenplay',addProseMirrorPlugins(){return [new Plugin({appendTransaction:(_transactions,_old,state)=>{const seen=new Set<string>();const tr=state.tr;state.doc.descendants((node,pos)=>{if(node.type.name==='paragraph'){let id=node.attrs.id;if(!id||seen.has(id)){id=crypto.randomUUID();tr.setNodeMarkup(pos,undefined,{...node.attrs,id});}seen.add(id);}});return tr.docChanged?tr:null;}})];},addGlobalAttributes(){return [{types:['paragraph'],attributes:{kind:{default:0,renderHTML:a=>({'data-kind':a.kind})},id:{default:null},role:{default:null}}}]}});
-function type(kind:number){editor.chain().focus().updateAttributes('paragraph',{kind,role:null}).run();dismissed=false;refresh();}
-function accept(){const {$from}=editor.state.selection;const start=$from.start();editor.chain().insertContentAt({from:start,to:start+$from.parent.content.size},candidates[suggestionIndex]).run();dismissed=true;refresh();}
-const keys=Extension.create({name:'writingKeys',priority:1000,addKeyboardShortcuts(){return {
- Enter:()=>{
-  const {selection}=editor.state;const {$from}=selection; const kind=$from.parent.attrs.kind;
-  if(!selection.empty){editor.commands.deleteSelection();return editor.commands.keyboardShortcut('Enter');}
-  if(kind===2&&!$from.parent.textContent&&candidates.length&&!dismissed) accept();
-  const current=editor.state.selection.$from;
-  if(!current.parent.content.size){type(tabNext[kind]);return true;}
-  const end=current.parentOffset===current.parent.content.size;
-  editor.chain().splitBlock().updateAttributes('paragraph',{kind:end?next[kind]:kind,id:crypto.randomUUID(),role:null}).run();dismissed=false;refresh();return true;
- },
- Tab:()=>{if(candidates.length&&!dismissed){accept();return true;}type(tabNext[editor.state.selection.$from.parent.attrs.kind]);return true;},
- 'Shift-Tab':()=>{type((editor.state.selection.$from.parent.attrs.kind+9)%10);return true;},
- Escape:()=>{dismissed=true;refresh();return true;},
- ArrowDown:()=>{if(candidates.length&&!dismissed){suggestionIndex=(suggestionIndex+1)%candidates.length;refresh();return true;}return false;},
- ArrowUp:()=>{if(candidates.length&&!dismissed){suggestionIndex=(suggestionIndex+candidates.length-1)%candidates.length;refresh();return true;}return false;},
- 'Ctrl-Space':()=>{dismissed=false;refresh();return true;},
- ...Object.fromEntries(kinds.map((_,i)=>[`Mod-${(i+1)%10}`,()=>{type(i);return true;}]))
-}}});
-const editor:Editor=new Editor({editable:false,element:document.querySelector('#paper')!,extensions:[StarterKit.configure({heading:false,bulletList:false,orderedList:false,listItem:false,blockquote:false,codeBlock:false,code:false,strike:false,horizontalRule:false,link:false,underline:false}),attrs,keys],content:{type:'doc',content:[{type:'paragraph',attrs:{kind:0,id:crypto.randomUUID()}}]},editorProps:{attributes:{'aria-label':'Skript schreiben',spellcheck:'true',lang:'de'}},onUpdate(){dirty=true;revision++;dismissed=false;suggestionIndex=0;status.textContent='Ungesicherte Änderungen';clearTimeout(timer);timer=setTimeout(persist,400);refresh();},onSelectionUpdate(){dismissed=false;suggestionIndex=0;refresh();}});
-function persist(){
- const doc=fromEditor(editor.getJSON()), rev=revision;
- saving=saving.then(async()=>{try{await set('stromscript-document',doc);if(rev===revision){dirty=false;status.textContent='Lokal gespeichert';}}catch{status.textContent='Speichern fehlgeschlagen – bitte exportieren!';}});
- return saving;
+const root = document.querySelector<HTMLDivElement>("#app")!;
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.1 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${kinds.map((k, i) => `<option value="${i}">${k}</option>`).join("")}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,application/json" hidden>`;
+const status = document.querySelector("#status")!;
+const select = document.querySelector<HTMLSelectElement>("#kind")!;
+let dirty = false,
+  timer: ReturnType<typeof setTimeout>,
+  dismissed = false,
+  suggestionIndex = 0,
+  candidates: string[] = [];
+let revision = 0,
+  saving = Promise.resolve();
+const attrs = Extension.create({
+  name: "screenplay",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        appendTransaction: (_transactions, _old, state) => {
+          const seen = new Set<string>();
+          const tr = state.tr;
+          state.doc.descendants((node, pos) => {
+            if (node.type.name === "paragraph") {
+              let id = node.attrs.id;
+              if (!id || seen.has(id)) {
+                id = crypto.randomUUID();
+                tr.setNodeMarkup(pos, undefined, { ...node.attrs, id });
+              }
+              seen.add(id);
+            }
+          });
+          return tr.docChanged ? tr : null;
+        },
+      }),
+    ];
+  },
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["paragraph"],
+        attributes: {
+          kind: { default: 0, renderHTML: (a) => ({ "data-kind": a.kind }) },
+          id: { default: null },
+          role: { default: null },
+        },
+      },
+    ];
+  },
+});
+function type(kind: number) {
+  editor
+    .chain()
+    .focus()
+    .updateAttributes("paragraph", { kind, role: null })
+    .run();
+  dismissed = false;
+  refresh();
 }
-function refresh(){
- const {$from}=editor.state.selection; const kind=$from.parent.attrs.kind;select.value=String(kind);
- const before:string[]=[],after:string[]=[];let inScene:string[]=[];
- const scenes=document.querySelector('#scenes')!;scenes.replaceChildren();
- editor.state.doc.forEach((node,pos)=>{
-  if(node.attrs.kind===0){const b=document.createElement('button');b.textContent=node.textContent||'Neue Szene';b.onclick=()=>editor.chain().focus().setTextSelection(pos+1).scrollIntoView().run();scenes.append(b);if(pos<$from.pos)inScene=[];}
-  if(node.attrs.kind===2&&node.textContent.trim()) {if(pos<$from.before()){before.push(node.textContent);inScene.push(node.textContent);}else if(pos>$from.before()) after.push(node.textContent);}
- });
- const recent=[...new Set(inScene.slice().reverse().map(normalize))];
- const preferred=recent.length>1?[recent[1],recent[0],...recent.slice(2)]:recent;
- const names=[...preferred,...before.slice().reverse(),...after];
- const prefix=normalize($from.parent.textContent);
- candidates=kind===2&&$from.parentOffset===$from.parent.content.size?[...new Set(names.map(normalize))].filter(n=>n.startsWith(prefix)&&n!==prefix):[];
- suggestionIndex=Math.min(suggestionIndex,Math.max(0,candidates.length-1));
- document.querySelector('#hint')!.textContent=candidates.length&&!dismissed?`${candidates[suggestionIndex]} · Tab übernimmt · Pfeile wählen · Esc verwirft`: 'Enter: nächstes Element · Tab: Elementwechsel';
+function accept() {
+  const { $from } = editor.state.selection;
+  const start = $from.start();
+  editor
+    .chain()
+    .insertContentAt(
+      { from: start, to: start + $from.parent.content.size },
+      candidates[suggestionIndex],
+    )
+    .run();
+  dismissed = true;
+  refresh();
 }
-select.onchange=()=>type(Number(select.value));
-function bind(id:string,fn:()=>void){document.getElementById(id)!.onclick=()=>{fn();document.querySelectorAll('details').forEach(d=>d.open=false);};}
-bind('undo',()=>editor.chain().focus().undo().run());bind('redo',()=>editor.chain().focus().redo().run());bind('bold',()=>editor.chain().focus().toggleBold().run());bind('italic',()=>editor.chain().focus().toggleItalic().run());
-bind('focus',()=>document.body.classList.toggle('focus'));bind('nav',()=>document.body.classList.toggle('no-nav'));bind('print',()=>window.print());
-bind('save',()=>{const blob=new Blob([JSON.stringify(fromEditor(editor.getJSON()))],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Drehbuch.stromscript';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-bind('new',()=>{if(!confirm('Neues Skript? Das aktuelle Skript vorher exportieren.'))return;editor.commands.setContent({type:'doc',content:[{type:'paragraph',attrs:{kind:0,id:crypto.randomUUID()}}]});void persist();editor.commands.focus();});
-bind('open',()=>document.querySelector<HTMLInputElement>('#file')!.click());
-document.querySelector<HTMLInputElement>('#file')!.onchange=async e=>{const input=e.target as HTMLInputElement;const file=input.files?.[0];if(!file)return;try{if(file.size>20_000_000)throw Error('Datei ist größer als 20 MB.');const doc=validate(JSON.parse(await file.text()));if(!confirm('Aktuelles Skript ersetzen? Vorher gegebenenfalls exportieren.'))return;editor.commands.setContent(toEditor(doc));await persist();}catch(e){alert(`Öffnen fehlgeschlagen: ${(e as Error).message}`);}finally{input.value='';}};
-window.addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();document.body.classList.toggle('focus');}if(e.key==='F6'){e.preventDefault();document.body.classList.toggle('no-nav');}if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();document.getElementById('save')!.click();}});
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)void persist();});
-try{const doc=await get('stromscript-document');if(doc)editor.commands.setContent(toEditor(validate(doc)),{emitUpdate:false});status.textContent='Lokal bereit';}catch{status.textContent='Lokale Sicherung nicht lesbar – bitte Datei öffnen';}
-editor.setEditable(true,false);refresh();editor.commands.focus();
+const keys = Extension.create({
+  name: "writingKeys",
+  priority: 1000,
+  addKeyboardShortcuts() {
+    return {
+      Enter: () => {
+        const { selection } = editor.state;
+        const { $from } = selection;
+        const kind = $from.parent.attrs.kind;
+        if (!selection.empty) {
+          editor.commands.deleteSelection();
+          return editor.commands.keyboardShortcut("Enter");
+        }
+        if (
+          kind === 2 &&
+          !$from.parent.textContent &&
+          candidates.length &&
+          !dismissed
+        )
+          accept();
+        const current = editor.state.selection.$from;
+        if (!current.parent.content.size) {
+          type(tabNext[kind]);
+          return true;
+        }
+        const end = current.parentOffset === current.parent.content.size;
+        editor
+          .chain()
+          .splitBlock()
+          .updateAttributes("paragraph", {
+            kind: end ? next[kind] : kind,
+            id: crypto.randomUUID(),
+            role: null,
+          })
+          .run();
+        dismissed = false;
+        refresh();
+        return true;
+      },
+      Tab: () => {
+        if (candidates.length && !dismissed) {
+          accept();
+          return true;
+        }
+        type(tabNext[editor.state.selection.$from.parent.attrs.kind]);
+        return true;
+      },
+      "Shift-Tab": () => {
+        type((editor.state.selection.$from.parent.attrs.kind + 9) % 10);
+        return true;
+      },
+      Escape: () => {
+        dismissed = true;
+        refresh();
+        return true;
+      },
+      ArrowDown: () => {
+        if (candidates.length && !dismissed) {
+          suggestionIndex = (suggestionIndex + 1) % candidates.length;
+          refresh();
+          return true;
+        }
+        return false;
+      },
+      ArrowUp: () => {
+        if (candidates.length && !dismissed) {
+          suggestionIndex =
+            (suggestionIndex + candidates.length - 1) % candidates.length;
+          refresh();
+          return true;
+        }
+        return false;
+      },
+      "Ctrl-Space": () => {
+        dismissed = false;
+        refresh();
+        return true;
+      },
+      ...Object.fromEntries(
+        kinds.map((_, i) => [
+          `Mod-${(i + 1) % 10}`,
+          () => {
+            type(i);
+            return true;
+          },
+        ]),
+      ),
+    };
+  },
+});
+const editor: Editor = new Editor({
+  editable: false,
+  element: document.querySelector("#paper")!,
+  extensions: [
+    StarterKit.configure({
+      heading: false,
+      bulletList: false,
+      orderedList: false,
+      listItem: false,
+      blockquote: false,
+      codeBlock: false,
+      code: false,
+      strike: false,
+      horizontalRule: false,
+      link: false,
+      underline: false,
+    }),
+    attrs,
+    keys,
+  ],
+  content: {
+    type: "doc",
+    content: [
+      { type: "paragraph", attrs: { kind: 0, id: crypto.randomUUID() } },
+    ],
+  },
+  editorProps: {
+    attributes: {
+      "aria-label": "Skript schreiben",
+      spellcheck: "true",
+      lang: "de",
+    },
+  },
+  onUpdate() {
+    dirty = true;
+    revision++;
+    dismissed = false;
+    suggestionIndex = 0;
+    status.textContent = "Ungesicherte Änderungen";
+    clearTimeout(timer);
+    timer = setTimeout(persist, 400);
+    refresh();
+  },
+  onSelectionUpdate() {
+    dismissed = false;
+    suggestionIndex = 0;
+    refresh();
+  },
+});
+function persist() {
+  const doc = fromEditor(editor.getJSON()),
+    rev = revision;
+  saving = saving.then(async () => {
+    try {
+      await set("stromscript-document", doc);
+      if (rev === revision) {
+        dirty = false;
+        status.textContent = "Lokal gespeichert";
+      }
+    } catch {
+      status.textContent = "Speichern fehlgeschlagen – bitte exportieren!";
+    }
+  });
+  return saving;
+}
+function refresh() {
+  const { $from } = editor.state.selection;
+  const kind = $from.parent.attrs.kind;
+  select.value = String(kind);
+  const before: string[] = [],
+    after: string[] = [];
+  let inScene: string[] = [];
+  const scenes = document.querySelector("#scenes")!;
+  scenes.replaceChildren();
+  editor.state.doc.forEach((node, pos) => {
+    if (node.attrs.kind === 0) {
+      const b = document.createElement("button");
+      b.textContent = node.textContent || "Neue Szene";
+      b.onclick = () =>
+        editor
+          .chain()
+          .focus()
+          .setTextSelection(pos + 1)
+          .scrollIntoView()
+          .run();
+      scenes.append(b);
+      if (pos < $from.pos) inScene = [];
+    }
+    if (node.attrs.kind === 2 && node.textContent.trim()) {
+      if (pos < $from.before()) {
+        before.push(node.textContent);
+        inScene.push(node.textContent);
+      } else if (pos > $from.before()) after.push(node.textContent);
+    }
+  });
+  const recent = [...new Set(inScene.slice().reverse().map(normalize))];
+  const preferred =
+    recent.length > 1 ? [recent[1], recent[0], ...recent.slice(2)] : recent;
+  const names = [...preferred, ...before.slice().reverse(), ...after];
+  const prefix = normalize($from.parent.textContent);
+  candidates =
+    kind === 2 && $from.parentOffset === $from.parent.content.size
+      ? [...new Set(names.map(normalize))].filter(
+          (n) => n.startsWith(prefix) && n !== prefix,
+        )
+      : [];
+  suggestionIndex = Math.min(
+    suggestionIndex,
+    Math.max(0, candidates.length - 1),
+  );
+  document.querySelector("#hint")!.textContent =
+    candidates.length && !dismissed
+      ? `${candidates[suggestionIndex]} · Tab übernimmt · Pfeile wählen · Esc verwirft`
+      : "Enter: nächstes Element · Tab: Elementwechsel";
+}
+select.onchange = () => type(Number(select.value));
+function bind(id: string, fn: () => void) {
+  document.getElementById(id)!.onclick = () => {
+    fn();
+    document.querySelectorAll("details").forEach((d) => (d.open = false));
+  };
+}
+bind("undo", () => editor.chain().focus().undo().run());
+bind("redo", () => editor.chain().focus().redo().run());
+bind("bold", () => editor.chain().focus().toggleBold().run());
+bind("italic", () => editor.chain().focus().toggleItalic().run());
+bind("focus", () => document.body.classList.toggle("focus"));
+bind("nav", () => document.body.classList.toggle("no-nav"));
+bind("print", () => window.print());
+bind("save", () => {
+  const blob = new Blob([JSON.stringify(fromEditor(editor.getJSON()))], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Drehbuch.stromscript";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+bind("new", () => {
+  if (!confirm("Neues Skript? Das aktuelle Skript vorher exportieren.")) return;
+  editor.commands.setContent({
+    type: "doc",
+    content: [
+      { type: "paragraph", attrs: { kind: 0, id: crypto.randomUUID() } },
+    ],
+  });
+  void persist();
+  editor.commands.focus();
+});
+bind("open", () => document.querySelector<HTMLInputElement>("#file")!.click());
+document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > 20_000_000) throw Error("Datei ist größer als 20 MB.");
+    const doc = validate(JSON.parse(await file.text()));
+    if (
+      !confirm("Aktuelles Skript ersetzen? Vorher gegebenenfalls exportieren.")
+    )
+      return;
+    editor.commands.setContent(toEditor(doc));
+    await persist();
+  } catch (e) {
+    alert(`Öffnen fehlgeschlagen: ${(e as Error).message}`);
+  } finally {
+    input.value = "";
+  }
+};
+window.addEventListener("keydown", (e) => {
+  if (e.key === "F11") {
+    e.preventDefault();
+    document.body.classList.toggle("focus");
+  }
+  if (e.key === "F6") {
+    e.preventDefault();
+    document.body.classList.toggle("no-nav");
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+    e.preventDefault();
+    document.getElementById("save")!.click();
+  }
+});
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && dirty) void persist();
+});
+try {
+  const doc = await get("stromscript-document");
+  if (doc)
+    editor.commands.setContent(toEditor(validate(doc)), { emitUpdate: false });
+  status.textContent = "Lokal bereit";
+} catch {
+  status.textContent = "Lokale Sicherung nicht lesbar – bitte Datei öffnen";
+}
+editor.setEditable(true, false);
+refresh();
+editor.commands.focus();
 
-if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(()=>{status.textContent='Offline-Start nicht verfügbar; Datei exportieren.';});
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register(`${import.meta.env.BASE_URL}sw.js`)
+    .catch(() => {
+      status.textContent = "Offline-Start nicht verfügbar; Datei exportieren.";
+    });
