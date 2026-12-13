@@ -9,25 +9,36 @@ jobs:
   build:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
           arch: win64_msvc2022_64
           cache: true
-      - name: Build and test
+      - name: Configure
+        run: cmake -S . -B build -A x64
+      - name: Build
         run: |
-          cmake -S . -B build -A x64
-          if ($LASTEXITCODE) { exit 1 }
-          cmake --build build --config Release --parallel 3
-          if ($LASTEXITCODE) { exit 1 }
-          ctest --test-dir build -C Release --output-on-failure
+          cmake --build build --config Release --parallel 3 2>&1 | Tee-Object compiler.log
+          if ($LASTEXITCODE) {
+            Select-String -Path compiler.log -Pattern 'error' | Select-Object -First 8 | ForEach-Object { Write-Host "::error::$($_.Line)" }
+            exit 1
+          }
+      - name: Test editor
+        run: |
+          ctest --test-dir build -C Release --output-on-failure 2>&1 | Tee-Object tests.log
+          if ($LASTEXITCODE) {
+            Get-Content tests.log | Select-Object -Last 35 | ForEach-Object { Write-Host "::error::$_" }
+            exit 1
+          }
       - name: Portable package
         run: |
+          $ErrorActionPreference = "Stop"
+          trap { Write-Host "::error::$($_.Exception.Message)"; exit 1 }
           mkdir dist
           Copy-Item build/Release/Stromscript.exe,START.txt,fonts/OFL.txt,licenses/* dist
           windeployqt --release --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --translations de dist/Stromscript.exe
-          if ($LASTEXITCODE) { exit 1 }
+          if ($LASTEXITCODE) { throw "windeployqt failed" }
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
           $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
           if (!$crt) { throw 'MSVC runtime missing' }
@@ -40,7 +51,7 @@ jobs:
           $p = Start-Process verify/Stromscript.exe -ArgumentList '--smoke-test' -PassThru
           if (!$p.WaitForExit(20000) -or $p.ExitCode -ne 0) { throw 'Start failed' }
           "$( (Get-FileHash $zip).Hash.ToLower() )  $zip" | Set-Content "$zip.sha256" -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Windows-x64-DEV
           path: STROMSCRIPT-*.zip*
@@ -51,7 +62,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: Windows-x64-DEV
       - env:

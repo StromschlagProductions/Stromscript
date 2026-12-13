@@ -28,7 +28,10 @@ QString Script::load(const QString &path) {
   QFile f(path);
   if (!f.open(QIODevice::ReadOnly))
     return f.errorString();
-  auto obj = QJsonDocument::fromJson(f.readAll()).object();
+  return parse(f.readAll());
+}
+QString Script::parse(const QByteArray &bytes) {
+  auto obj = QJsonDocument::fromJson(bytes).object();
   if (obj["format"] != "stromscript" || obj["version"].toInt() != 1)
     return "Unbekanntes Dateiformat oder inkompatible Version.";
   Script next;

@@ -20,6 +20,7 @@ protected:
   void resizeEvent(QResizeEvent *) override;
   void paintEvent(QPaintEvent *) override;
   void keyPressEvent(QKeyEvent *) override;
+  QMimeData *createMimeDataFromSelection() const override;
   void insertFromMimeData(const QMimeData *) override;
   bool canInsertFromMimeData(const QMimeData *m) const override {
     return m->hasText();

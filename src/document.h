@@ -54,5 +54,6 @@ struct Script {
   QHash<QString, QString> roles;
   QByteArray json() const;
   QString save(const QString &path) const;
+  QString parse(const QByteArray &bytes);
   QString load(const QString &path);
 };

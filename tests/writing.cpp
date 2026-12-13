@@ -71,6 +71,61 @@ private slots:
     QTest::keyClick(&e, Qt::Key_Return, Qt::ShiftModifier);
     QCOMPARE(e.document()->blockCount(), 1);
   }
+  void structuredPaste() {
+    Editor e;
+    line(e, "Abend");
+    line(e, "Schritte");
+    line(e, "RUTH");
+    e.emphasis(true);
+    e.insertPlainText("Öffne!");
+    auto original = e.snapshot();
+    e.selectAll();
+    e.cut();
+    e.paste();
+    auto pasted = e.snapshot();
+    QCOMPARE(pasted.blocks.size(), original.blocks.size());
+    for (int i = 0; i < 4; i++) {
+      QCOMPARE(pasted.blocks[i].text(), original.blocks[i].text());
+      QCOMPARE(pasted.blocks[i].kind, original.blocks[i].kind);
+    }
+    QVERIFY(pasted.blocks.last().runs.first().bold);
+    Script parsed;
+    QVERIFY(parsed.parse(pasted.json()).isEmpty());
+    e.selectAll();
+    QApplication::clipboard()->setText("A\r\nB\nC");
+    e.paste();
+    QCOMPARE(e.toPlainText(), QString("A\nB\nC"));
+    QVERIFY(parsed.parse(e.snapshot().json()).isEmpty());
+  }
+  void keyboard() {
+    Window w;
+    w.show();
+    QTest::qWait(50);
+    auto &e = *w.edit;
+    QTest::keyClicks(&e, "Nacht");
+    press(e);
+    QTest::keyClicks(&e, "Wind");
+    press(e);
+    QTest::keyClicks(&e, "MARA");
+    press(e);
+    line(e, "Hallo");
+    line(e, "LARS");
+    line(e, "Guten Tag");
+    press(e, Qt::Key_Down);
+    QCOMPARE(e.choices->currentItem()->text(), QString("LARS"));
+    press(e, Qt::Key_Escape);
+    QVERIFY(e.choices->isHidden());
+    int pos = e.textCursor().position();
+    press(e, Qt::Key_F11);
+    QVERIFY(w.menuBar()->isHidden());
+    press(e, Qt::Key_F11);
+    QVERIFY(!w.menuBar()->isHidden());
+    QCOMPARE(e.textCursor().position(), pos);
+    QTest::keyClick(&e, Qt::Key_1, Qt::ControlModifier);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Scene);
+    QTest::keyClicks(&e, "Morgen");
+    QTRY_COMPARE(w.scenes->count(), 2);
+  }
   void persistence() {
     QTemporaryDir tmp;
     auto file = tmp.filePath("test.stromscript");

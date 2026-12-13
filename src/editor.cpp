@@ -1,5 +1,14 @@
 #include "editor.h"
 namespace {
+const QString mime = "application/x-stromscript-v1";
+QTextCharFormat character(const Run &r) {
+  QTextCharFormat f;
+  if (r.bold)
+    f.setFontWeight(QFont::Bold);
+  if (r.italic)
+    f.setFontItalic(true);
+  return f;
+}
 constexpr int Type = QTextFormat::UserProperty + 1, Identity = Type + 1;
 class ScriptStyle : public QSyntaxHighlighter {
 public:
@@ -114,12 +123,7 @@ void Editor::restore(const Script &s) {
       c.insertBlock(style(b.kind, b.id), QTextCharFormat());
     first = false;
     for (auto &r : b.runs) {
-      QTextCharFormat f;
-      if (r.bold)
-        f.setFontWeight(QFont::Bold);
-      if (r.italic)
-        f.setFontItalic(true);
-      c.insertText(r.text, f);
+      c.insertText(r.text, character(r));
     }
   }
   c.endEditBlock();
@@ -280,7 +284,8 @@ void Editor::keyPressEvent(QKeyEvent *e) {
       acceptRole(enter);
       return;
     }
-    dismiss();
+    if (k != Qt::Key_Shift && k != Qt::Key_Control)
+      dismiss();
   }
   auto c = textCursor();
   if (k == Qt::Key_Space && e->modifiers() == Qt::ControlModifier) {
@@ -310,10 +315,55 @@ void Editor::keyPressEvent(QKeyEvent *e) {
       k == Qt::Key_Backspace)
     suggest();
 }
+QMimeData *Editor::createMimeDataFromSelection() const {
+  auto data = new QMimeData;
+  auto c = textCursor();
+  data->setText(c.selection().toPlainText());
+  Script part;
+  // Copy only selected fragments. New identities never alias the source
+  // paragraphs.
+  for (auto b = document()->findBlock(c.selectionStart());
+       b.isValid() && b.position() <= c.selectionEnd(); b = b.next()) {
+    Paragraph p;
+    p.kind = kind(b);
+    for (auto it = b.begin(); !it.atEnd(); ++it) {
+      auto a = it.fragment();
+      int start = qMax(c.selectionStart(), a.position()),
+          end = qMin(c.selectionEnd(), a.position() + a.length());
+      if (start >= end)
+        continue;
+      auto f = a.charFormat();
+      p.runs.append(Run{a.text().mid(start - a.position(), end - start),
+                        f.fontWeight() >= QFont::Bold, f.fontItalic()});
+    }
+    if (p.kind == Role)
+      part.roles[key(p.text())] = uid();
+    part.blocks.append(p);
+  }
+  data->setData(mime, part.json());
+  return data;
+}
 void Editor::insertFromMimeData(const QMimeData *m) {
   auto c = textCursor();
   c.beginEditBlock();
   c.removeSelectedText();
+  Script part;
+  if (m->hasFormat(mime) && part.parse(m->data(mime)).isEmpty()) {
+    bool first = true;
+    for (const auto &p : std::as_const(part.blocks)) {
+      if (!first)
+        c.insertBlock(style(p.kind), QTextCharFormat());
+      else if (c.block().text().isEmpty())
+        c.setBlockFormat(
+            style(p.kind, c.blockFormat().stringProperty(Identity)));
+      for (const auto &r : p.runs)
+        c.insertText(r.text, character(r));
+      first = false;
+    }
+    c.endEditBlock();
+    setTextCursor(c);
+    return;
+  }
   auto lines = m->text()
                    .replace("\r\n", "\n")
                    .replace('\r', '\n')
