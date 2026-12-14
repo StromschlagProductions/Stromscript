@@ -49,6 +49,7 @@ void runUiProof(Window &w, const QString &dir) {
     demand(QFontInfo(brandTitle->font()).family() == "Selawik" &&
                brandTitle->font().bold(),
            "Selawik Bold not loaded");
+    const int toolbarHeight = brandBar->height();
     const int brandingRightGap =
         brandBar->width() -
         brandMark->mapTo(brandBar, QPoint(brandMark->width(), 0)).x();
@@ -202,7 +203,7 @@ void runUiProof(Window &w, const QString &dir) {
     evidence["brandingFont"] = QFontInfo(brandTitle->font()).family();
     evidence["brandingBold"] = brandTitle->font().bold();
     evidence["brandingRightGap"] = brandingRightGap;
-    evidence["toolbarHeight"] = brandBar->height();
+    evidence["toolbarHeight"] = toolbarHeight;
     evidence["screenWidth"] = w.screen()->geometry().width();
     evidence["screenHeight"] = w.screen()->geometry().height();
     evidence["scriptZoom"] = zoom->value();
