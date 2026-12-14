@@ -59,6 +59,8 @@ void placeChoices(Editor *editor, QListWidget *choices) {
 }
 } // namespace
 void loadFonts() {
+  if (QFontDatabase::addApplicationFont(":/fonts/Selawik-Bold.ttf") < 0)
+    qFatal("Selawik Bold fehlt");
   for (auto face : {"Regular", "Italic", "Bold", "BoldItalic"})
     if (QFontDatabase::addApplicationFont(
             QString(":/fonts/CourierPrime-%1.ttf").arg(face)) < 0)

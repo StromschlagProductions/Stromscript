@@ -19,7 +19,7 @@ try {
   });
   if (!response?.ok())
     throw Error(`Öffentliche Seite lieferte HTTP ${response?.status()}`);
-  await expect(page).toHaveTitle(/0\.4\.3 DEV/);
+  await expect(page).toHaveTitle(/0\.4\.4 DEV/);
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
   await expect(page.locator("#document-tabs")).toBeVisible();
@@ -30,13 +30,42 @@ try {
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   if (palette !== "rgb(232, 234, 236)")
     throw Error(
-      "Öffentliche Arbeitsfläche hat nicht die neutrale 0.4.3-Palette",
+      "Öffentliche Arbeitsfläche hat nicht die neutrale 0.4.4-Palette",
     );
   const toolbarHeight = await page
     .locator(".refinement")
     .evaluate((el) => el.getBoundingClientRect().height);
   if (toolbarHeight > 60)
     throw Error("Öffentliche Symbolleiste ist nicht kompakt");
+  await page.evaluate(() => document.fonts.ready);
+  const branding = await page.locator(".toolbar-brand").evaluate((el) => {
+    const title = el.querySelector("strong"),
+      logo = el.querySelector("img");
+    const text = getComputedStyle(title),
+      bar = el.parentElement.getBoundingClientRect();
+    return {
+      font: text.fontFamily,
+      weight: text.fontWeight,
+      fontLoaded: document.fonts.check('700 20px "Selawik"'),
+      logoHeight: logo.getBoundingClientRect().height,
+      rightGap: bar.right - el.getBoundingClientRect().right,
+      followsControls:
+        el.getBoundingClientRect().left >=
+        el.parentElement.querySelector("#view-mode").getBoundingClientRect()
+          .right,
+    };
+  });
+  if (
+    !branding.font.includes("Selawik") ||
+    branding.weight !== "700" ||
+    !branding.fontLoaded ||
+    branding.logoHeight !== 44 ||
+    branding.rightGap > 20 ||
+    !branding.followsControls
+  )
+    throw Error(
+      "Branding ist nicht rechtsbündig in Selawik Bold mit 44px-Logo",
+    );
   const entries = await page
     .locator("script[src]")
     .evaluateAll((nodes) => nodes.map((el) => new URL(el.src).pathname));
@@ -226,6 +255,7 @@ try {
   await page.locator("#pdf").click();
   await (await pdfDownload).saveAs("public-check/Titelblatt-Referenz-Web.pdf");
   const evidence = {
+    branding,
     uiTypography,
     forcedLightUiInDarkBrowser: true,
     castStyle,

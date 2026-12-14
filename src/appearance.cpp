@@ -123,7 +123,9 @@ QRadioButton::indicator:checked {background:#245C83;image:url(:/shared/icons/rad
 QGroupBox {border:1px solid #A7B0B8;margin-top:12px;padding:12px;}
 QGroupBox::title {subcontrol-origin:margin;padding:0 5px;color:#20262C;}
 QLabel#dialog-title {font-size:@22@px;font-weight:bold;}
-QLabel#brand {background:#F5F6F7;padding:2px 6px;}
+QWidget#toolbar-brand {background:transparent;}
+QLabel#brand-title {font-family:"Selawik";font-weight:700;font-size:@20@px;background:transparent;}
+QLabel#brand-mark {background:transparent;padding:0;}
 QWidget#navigator,QListWidget#scenes {background:#F4F5F6;color:#20262C;border:0;}
 QListWidget#scenes::item:selected {background:#DCE1E6;color:#172027;}
 QLabel#heading {font-size:@14@px;font-weight:bold;padding:@10@px;}
@@ -152,6 +154,11 @@ void setUiScale(int value) {
       t->verticalHeader()->setMinimumSectionSize(px(36));
       t->verticalHeader()->setDefaultSectionSize(px(46));
     }
+    if (w->objectName() == "brand-mark")
+      if (auto mark = qobject_cast<QLabel *>(w))
+        mark->setPixmap(QPixmap(":/assets/stromschlag-audio-logo-white.png")
+                            .scaled(px(44), px(44), Qt::KeepAspectRatio,
+                                    Qt::SmoothTransformation));
     if (auto bar = qobject_cast<QToolBar *>(w))
       bar->setIconSize(QSize(px(20), px(20)));
   }

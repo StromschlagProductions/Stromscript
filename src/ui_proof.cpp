@@ -42,6 +42,18 @@ void runUiProof(Window &w, const QString &dir) {
     demand(zoom, "zoom missing");
     zoom->setValue(150);
     capture("Editor", &w);
+    auto brandTitle = w.findChild<QLabel *>("brand-title");
+    auto brandMark = w.findChild<QLabel *>("brand-mark");
+    auto brandBar = w.findChild<QToolBar *>();
+    demand(brandTitle && brandMark && brandBar, "branding missing");
+    demand(QFontInfo(brandTitle->font()).family() == "Selawik" &&
+               brandTitle->font().bold(),
+           "Selawik Bold not loaded");
+    const int brandingRightGap =
+        brandBar->width() -
+        brandMark->mapTo(brandBar, QPoint(brandMark->width(), 0)).x();
+    demand(brandingRightGap >= 0 && brandingRightGap <= 20,
+           "branding is not aligned right");
     auto desktop = w.screen()->grabWindow(0);
     if (!desktop.isNull())
       desktop.save(dir + "/Bildschirm.png");
@@ -187,6 +199,10 @@ void runUiProof(Window &w, const QString &dir) {
            "scaled UI reference PDF failed");
     setUiScale(100);
     auto evidence = appearanceEvidence();
+    evidence["brandingFont"] = QFontInfo(brandTitle->font()).family();
+    evidence["brandingBold"] = brandTitle->font().bold();
+    evidence["brandingRightGap"] = brandingRightGap;
+    evidence["toolbarHeight"] = brandBar->height();
     evidence["screenWidth"] = w.screen()->geometry().width();
     evidence["screenHeight"] = w.screen()->geometry().height();
     evidence["scriptZoom"] = zoom->value();

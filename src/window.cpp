@@ -165,14 +165,6 @@ Window::Window() {
   connect(scenes, &QListWidget::itemActivated, this,
           [this] { navigate(scenes->currentRow()); });
   bar = addToolBar("Schreiben");
-  auto brand = new QLabel;
-  brand->setObjectName("brand");
-  brand->setToolTip("Stromschlag Audio · STROMSCRIPT");
-  brand->setPixmap(
-      QPixmap(":/assets/stromschlag-audio-logo-white.png")
-          .scaled(36, 36, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-  bar->addWidget(brand);
-  bar->addSeparator();
   bar->setIconSize(
       QSize(qRound(20 * uiScale() / 100.), qRound(20 * uiScale() / 100.)));
   bar->setMovable(false);
@@ -398,13 +390,34 @@ Window::Window() {
   bar->addSeparator();
   bar->addAction(
       action(view, "Fokus", QKeySequence("F11"), [this] { focusMode(); }));
+  auto spacer = new QWidget;
+  spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+  bar->addWidget(spacer);
+  auto branding = new QWidget;
+  branding->setObjectName("toolbar-brand");
+  branding->setToolTip("Stromschlag Audio · STROMSCRIPT");
+  auto brandLayout = new QHBoxLayout(branding);
+  brandLayout->setContentsMargins(0, 0, 4, 0);
+  brandLayout->setSpacing(8);
+  auto brandTitle = new QLabel("STROMSCRIPT");
+  brandTitle->setObjectName("brand-title");
+  brandLayout->addWidget(brandTitle);
+  auto brand = new QLabel;
+  brand->setObjectName("brand-mark");
+  const int markSize = qRound(44 * uiScale() / 100.);
+  brand->setPixmap(QPixmap(":/assets/stromschlag-audio-logo-white.png")
+                       .scaled(markSize, markSize, Qt::KeepAspectRatio,
+                               Qt::SmoothTransformation));
+  brandLayout->addWidget(brand);
+  bar->addWidget(branding);
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.4.3 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.4.4 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
-        "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime (SIL "
+        "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime und "
+        "Selawik (SIL "
         "OFL 1.1)");
   });
   position = new QLabel;
@@ -608,7 +621,7 @@ Window::Window() {
 void Window::title() {
   setWindowTitle(
       (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.4.3 DEV");
+      "[*] — STROMSCRIPT 0.4.4 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(

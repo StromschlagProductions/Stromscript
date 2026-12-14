@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Stromscript VERSION 0.4.3 LANGUAGES C CXX)
+project(Stromscript VERSION 0.4.4 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 if(MSVC)
@@ -10,7 +10,7 @@ add_library(studio STATIC src/document.cpp src/editor.cpp src/window.cpp src/pro
 target_include_directories(studio PUBLIC src)
 target_link_libraries(studio PUBLIC Qt6::Widgets Qt6::PrintSupport Qt6::Xml)
 qt_add_resources(studio typefaces PREFIX "/" FILES
-  fonts/CourierPrime-Regular.ttf fonts/CourierPrime-Bold.ttf
+  fonts/Selawik-Bold.ttf fonts/CourierPrime-Regular.ttf fonts/CourierPrime-Bold.ttf
   fonts/CourierPrime-Italic.ttf fonts/CourierPrime-BoldItalic.ttf)
 add_executable(Stromscript WIN32 src/main.cpp)
 target_link_libraries(Stromscript PRIVATE studio)

@@ -1,4 +1,4 @@
-# STROMSCRIPT 0.4.3 DEV – Lesbarkeit, helles Design und Schreibfluss
+# STROMSCRIPT 0.4.4 DEV – Lesbarkeit, helles Design und Schreibfluss
 
 ## Ergebnis
 
@@ -6,7 +6,7 @@ Die Windows-Anwendung besitzt jetzt ein zentral kontrolliertes helles Erscheinun
 
 Web und Windows verwenden größere UI-Schriften: regulär 16 px, Überschrift 22 px fett, Register 16 px, Tabellenkopf 15 px fett, Rollenname 17 px fett/groß, sekundäre Angaben mindestens 14 px und Aktionssymbole 20 px. Native Maße sind logische Qt-Pixel mit zusätzlicher DPI-Skalierung. Tabellen haben sichtbare Zeilentrenner; Rollenaktionen stehen näher beim Namen. Casting zeigt in Windows in der Bewerberliste Alias/Favorit/Final, während Name, Hörproben und mehrzeilige Notizen über die ausgewählten Bewerberdetails erreichbar bleiben.
 
-Das originale Stromschlag-Audio-Logo steht im Programmkopf. Dasselbe Original ist als mehrstufiges ICO in die EXE eingebettet und als Programm-/Fenster-/Taskleistenicon gesetzt. Eine helle Unterlage hält die dunkle Originalmarke auf beiden Taskleistenfarben lesbar. Keine neue Marke wurde gezeichnet.
+Das originale Stromschlag-Audio-Logo steht im Programmkopf. Dasselbe Original ist als mehrstufiges ICO in die EXE eingebettet und als Programm-/Fenster-/Taskleistenicon gesetzt. Eine helle Unterlage hält die dunkle Originalmarke auf beiden Taskleistenfarben lesbar. Keine neue Marke wurde gezeichnet. Das Branding steht rechtsbündig hinter den Bedienelementen: STROMSCRIPT in lokal eingebetteter Selawik Bold (20 logische Pixel) und die Originalmarke mit 44 logischen Pixeln. Die Web-Leiste bleibt 54 Pixel hoch bei UI 100 %. Desktop hält die gleiche kompakte Proportion; beide skalieren mit der UI-Einstellung. Die bereits veröffentlichte Web-Zwischenversion 0.4.3 bleibt erhalten; 0.4.4 enthält zusätzlich die zuletzt beauftragte Branding-Anordnung.
 
 ## Getrennte Skalierung
 
@@ -47,7 +47,7 @@ Fade-In-Titeltexte einschließlich weicher Umbrüche und einheitlicher Absatz-Au
 
 ## Prüfung und Bereitstellung
 
-[Web-Version](https://larseickstaedt.de/Stromscript/) · [Windows-x64-ZIP](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.3-DEV/STROMSCRIPT-v0.4.3-DEV-Windows-x64.zip) · [Release](https://github.com/StromschlagProductions/Stromscript/releases/tag/v0.4.3-DEV).
+[Web-Version](https://larseickstaedt.de/Stromscript/) · [Windows-x64-ZIP](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.4-DEV/STROMSCRIPT-v0.4.4-DEV-Windows-x64.zip) · [Release](https://github.com/StromschlagProductions/Stromscript/releases/tag/v0.4.4-DEV).
 
 Die abschließenden Lauf-IDs, öffentlichen Aufnahmen, Windows-Hell-/Dunkel-Nachweise und SHA256 werden nach Prüfung der tatsächlichen Builds hier ergänzt. Das Windows-Paket wird zunächst als unveröffentlichter Entwurf mit Aufnahmen bereitgestellt und erst nach deren Sichtprüfung veröffentlicht. Technische Testerfolge allein gelten nicht als Sichtnachweis.
 
