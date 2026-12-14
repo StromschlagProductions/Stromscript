@@ -2,7 +2,7 @@ name: STROMSCRIPT Web
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'shared/**', '.github/workflows/web-pages.yml']
+    paths: ['web/**', 'shared/**', 'src/**', 'ci/**', 'fonts/**', 'CMakeLists.txt', '.github/workflows/*.yml']
   workflow_dispatch:
     inputs:
       publish_proof:

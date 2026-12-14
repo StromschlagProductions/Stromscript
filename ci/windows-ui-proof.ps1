@@ -14,17 +14,24 @@ public class StromDesktop {
   public short logPixels;
   public int bits,width,height,flags,frequency,icmMethod,icmIntent,media,dither,reserved1,reserved2,panningWidth,panningHeight;
  }
- [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool EnumDisplaySettings(string name,int index,ref Mode mode);
- [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int ChangeDisplaySettings(ref Mode mode,int flags);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] private static extern bool EnumDisplaySettings(string name,int index,ref Mode mode);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int ChangeDisplaySettings(ref Mode mode,int flags);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr window,uint msg,IntPtr wp,string lp,uint flags,uint timeout,out IntPtr result);
+ public static string ConfigureDesktop() {
+  var mode = new Mode();
+  mode.size = (short)Marshal.SizeOf(typeof(Mode));
+  if (!EnumDisplaySettings(null,-1,ref mode))
+   throw new Exception("Cannot inspect desktop mode; size="+mode.size+" Win32="+Marshal.GetLastWin32Error());
+  var previous = mode.width+"x"+mode.height;
+  mode.width=1920; mode.height=1080; mode.fields=0x180000;
+  int result=ChangeDisplaySettings(ref mode,0);
+  if(result!=0) throw new Exception("Cannot set 1920x1080 desktop: "+result+"; previous="+previous);
+  return previous+" -> 1920x1080";
+ }
 }
 '@
-$mode = New-Object StromDesktop+Mode
-$mode.size = [Runtime.InteropServices.Marshal]::SizeOf($mode)
-if (![StromDesktop]::EnumDisplaySettings($null,-1,[ref]$mode)) { throw 'Cannot inspect desktop mode' }
-$mode.width = 1920; $mode.height = 1080; $mode.fields = 0x180000
-$result = [StromDesktop]::ChangeDisplaySettings([ref]$mode,0)
-if ($result -ne 0) { throw "Cannot set 1920x1080 desktop: $result" }
+try { Write-Host ([StromDesktop]::ConfigureDesktop()) }
+catch { Write-Host "::error::$($_.Exception.Message)"; throw }
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 New-Item $key -Force | Out-Null
 $old = Get-ItemProperty $key
