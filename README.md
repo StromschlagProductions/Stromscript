@@ -1,4 +1,4 @@
-# STROMSCRIPT · 0.3 DEV
+# STROMSCRIPT · 0.4 DEV
 Audio Drama Writing Studio von Stromschlag Productions
 
 Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.
@@ -9,15 +9,15 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.3 DEV · Build 3](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.3-DEV.3/STROMSCRIPT-v0.3-DEV-Windows-x64.zip) · [Web](http://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.4 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4-DEV/STROMSCRIPT-v0.4-DEV-Windows-x64.zip) · [Web](http://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
 ## Schreiben und Gestaltung
 
-STUDIO GREY ist die gemeinsame Arbeitsgrundlage für das nächste Feintuning. Standardzoom 150 %. Die sieben regulären Elemente sind Szene, Atmo, SFX, Musik, Rolle, Dialog und Regie. Szene → Enter → Atmo schreiben → Enter → Rolle → Enter → Dialog. Tab wechselt das Element oder übernimmt einen Rollenvorschlag. Die Regeln sind vorläufig. Frühere Handlung-, Übergang- und Notizabsätze bleiben erhalten.
+0.4 verwendet eine kompakte grüne Studiopalette. Standardzoom 150 %. Die acht regulären Elemente sind Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung und Dialog. Szene → Enter → Atmo → Enter → Rolle → Enter → Dialog. Ein leeres Atmo-Element wird mit Enter übersprungen. Tab nach geschriebenem Dialog erzeugt einen neuen Folgeabsatz. Frühere Handlung-, Übergang- und Notizabsätze bleiben erhalten.
 
 CALVARIA setzt Take-Nummern links und rechts. KADAITCHA verwendet die linke Seite. Die Szenenbesetzung ist optional, rechtsbündig und mehrzeilig in Courier Prime 12 pt. Ein Layoutwechsel ändert keine Skriptinhalte.
 
-[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder03/) · [Ergebnisbericht](docs/ERGEBNIS_03.md)
+[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder04/) · [Ergebnisbericht](docs/ERGEBNIS_04.md)
 
 ## Entwickeln und prüfen
 
@@ -38,3 +38,5 @@ Playwright benötigt Chromium und WebKit. Die Cloud-Befehle und die Prüfung bei
 [Anforderungen](docs/REQUIREMENTS.md) · [Roadmap](docs/ROADMAP.md) · [Architektur](docs/ARCHITECTURE.md) · [Dokumentformat](docs/FILE_FORMAT.md) · [Schreibregeln](docs/EDITOR_BEHAVIOR.md) · [Spielzeitmodell](docs/LIVE_TIMELINE.md)
 
 Qt wird dynamisch unter LGPLv3 eingebunden. Die vier unveränderten Courier-Prime-Schnitte stehen unter SIL OFL 1.1. Die allgemeine Lizenzentscheidung für STROMSCRIPT bleibt dem Inhaber vorbehalten.
+
+0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_04.md) unterscheidet verfügbare Funktionen und noch offene Desktop-Angleichung.

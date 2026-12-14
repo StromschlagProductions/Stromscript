@@ -20,22 +20,22 @@ Window::Window() {
   ui.setPixelSize(14);
   setFont(ui);
   setStyleSheet(R"(
- QMainWindow,#desk {background:#d4d5d7;color:#292a2d}
- QMenuBar,QMenu,QToolBar,QStatusBar {background:#f4f4f5;color:#292a2d}
+ QMainWindow,#desk {background:#E7ECEB;color:#14272D}
+ QMenuBar,QMenu,QToolBar,QStatusBar {background:#F5F7F6;color:#14272D}
  QMenuBar {padding:4px 12px}
  QMenuBar::item {padding:5px 11px}
- QMenuBar::item:selected,QMenu::item:selected,QToolButton:hover {background:#d9dce0}
- QToolBar {spacing:4px;padding:8px 14px;border:0}
- QToolButton {padding:7px;border:0;border-radius:4px;min-width:24px;min-height:24px}
+ QMenuBar::item:selected,QMenu::item:selected,QToolButton:hover {background:#D4E5DF}
+ QToolBar {spacing:4px;padding:3px 10px;border:0}
+ QToolButton {padding:4px;border:0;border-radius:4px;min-width:20px;min-height:20px}
  QToolBar::separator {width:12px}
- QComboBox {background:#fafafa;color:#292a2d;padding:7px 12px;border:1px solid #d2d3d5;border-radius:4px;min-height:18px}
+ QComboBox {background:#fafafa;color:#14272D;padding:3px 8px;border:1px solid #d2d3d5;border-radius:4px;min-height:18px}
  QStatusBar {padding:3px 14px;font-size:12px} QStatusBar::item {border:0}
- #scenes {background:#ededee;border:0;color:#44464b;outline:none}
- #scenes::item {padding:13px 15px}
- #scenes::item:selected {background:#d9dce0;color:#292a2d}
- #navigator {background:#ededee}
- #heading {padding:18px 15px;color:#66686d;font-size:12px;font-weight:600;letter-spacing:2px}
- QSplitter::handle {background:#d4d5d7;width:5px}
+ #scenes {background:#F5F7F6;border:0;color:#44464b;outline:none}
+ #scenes::item {padding:8px 10px}
+ #scenes::item:selected {background:#D4E5DF;color:#14272D}
+ #navigator {background:#F5F7F6}
+ #heading {padding:10px 12px;color:#66686d;font-size:12px;font-weight:600;letter-spacing:2px}
+ QSplitter::handle {background:#E7ECEB;width:5px}
  )");
   auto desk = new QWidget;
   desk->setObjectName("desk");
@@ -48,12 +48,20 @@ Window::Window() {
   layout->addWidget(splitter);
   edit = new Editor;
   auto pageHost = new QWidget;
-  auto page = new QHBoxLayout(pageHost);
-  page->setContentsMargins(24, 16, 24, 0);
+  auto page = new QVBoxLayout(pageHost);
+  page->setContentsMargins(0, 0, 0, 0);
+  page->setSpacing(0);
+  tabs = new QTabBar;
+  tabs->setMovable(true);
+  tabs->setTabsClosable(true);
+  tabs->setExpanding(false);
+  page->addWidget(tabs);
+  pages = new QStackedWidget;
+  page->addWidget(pages);
   canvas = new ZoomView(edit);
   canvas->zoomChanged = [this](int v) { setZoom(v); };
   edit->zoomHandler = canvas->zoomChanged;
-  page->addWidget(canvas);
+  pages->addWidget(canvas);
   splitter->addWidget(pageHost);
   auto panel = new QWidget;
   panel->setObjectName("navigator");
@@ -89,26 +97,13 @@ Window::Window() {
     connect(a, &QAction::triggered, this, fn);
     return a;
   };
-  auto brand = new QLabel;
-  brand->setPixmap(
-      QPixmap(":/assets/stromschlag-audio-logo-white.png")
-          .scaled(26, 26, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-  brand->setStyleSheet("background:#f4f4f5;padding:0");
-  bar->addWidget(brand);
-  auto wordmark = new QLabel("  STROMSCRIPT    ");
-  wordmark->setStyleSheet("font-weight:600;letter-spacing:2px;color:#303034");
-  bar->addWidget(wordmark);
   bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
   auto file = menu("&Datei");
-  bar->addAction(action(file, "Neu", QKeySequence::New, [this] {
-    if (leave()) {
-      path.clear();
-      edit->restore({});
-      title();
-    }
-  }));
+  bar->addAction(
+      action(file, "Neu", QKeySequence::New, [this] { newDocument(); }));
   bar->addAction(action(file, "Öffnen", QKeySequence::Open, [this] {
-    load(QFileDialog::getOpenFileName(this, "Öffnen", {}, filter));
+    load(QFileDialog::getOpenFileName(this, "Öffnen", {},
+                                      filter + ";;Fountain (*.fountain)"));
   }));
   bar->addAction(
       action(file, "Speichern", QKeySequence::Save, [this] { save(); }));
@@ -117,6 +112,19 @@ Window::Window() {
   action(file, "Sicherung öffnen …", {}, [this] {
     load(QFileDialog::getOpenFileName(this, "Sicherung", folder(), filter),
          true);
+  });
+  action(file, "Fountain exportieren …", {}, [this] {
+    auto dest = QFileDialog::getSaveFileName(this, "Fountain exportieren", {},
+                                             "Fountain (*.fountain)");
+    if (dest.isEmpty())
+      return;
+    if (!dest.endsWith(".fountain", Qt::CaseInsensitive))
+      dest += ".fountain";
+    QSaveFile file(dest);
+    auto bytes = fountain(edit->snapshot()).toUtf8();
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() ||
+        !file.commit())
+      QMessageBox::warning(this, "Fountain", "Export fehlgeschlagen.");
   });
   file->addSeparator();
   action(file, "Beenden", QKeySequence("Ctrl+Q"), [this] { close(); });
@@ -170,7 +178,7 @@ Window::Window() {
   }
   auto profiles = new QComboBox;
   profileSelector = profiles;
-  profiles->addItems({"CALVARIA Classic", "KADAITCHA Compact", "Hybrid"});
+  profiles->addItems({"CALVARIA Classic", "KADAITCHA Compact"});
   bar->addWidget(profiles);
   connect(profiles, &QComboBox::activated, this, [this](int n) {
     auto p =
@@ -235,7 +243,7 @@ Window::Window() {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.3 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.4 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime (SIL "
@@ -265,15 +273,14 @@ Window::Window() {
   statusBar()->addPermanentWidget(plus);
   connect(zoomInput, &QSpinBox::valueChanged, this,
           [this](int v) { setZoom(v); });
-  connect(edit->document(), &QTextDocument::modificationChanged, this,
-          &QWidget::setWindowModified);
+
   refresh.setSingleShot(true);
-  connect(edit, &QTextEdit::textChanged, this, [this] { refresh.start(100); });
+
   connect(&refresh, &QTimer::timeout, this, &Window::indexScenes);
-  connect(edit, &QTextEdit::cursorPositionChanged, this, &Window::updateState);
+
   auto timer = new QTimer(this);
   connect(timer, &QTimer::timeout, this, [this] {
-    auto error = backup();
+    auto error = saveWorkspace();
     if (!error.isEmpty())
       statusBar()->showMessage("Sicherung fehlgeschlagen: " + error, 20000);
   });
@@ -375,6 +382,46 @@ Window::Window() {
       a->setIcon(icon);
       a->setToolTip(a->text() + " " + a->shortcut().toString());
     }
+  sessions.append({edit, canvas, {}, {}, zoom});
+  connectEditor(edit);
+  tabs->addTab("Unbenannt");
+  connect(tabs, &QTabBar::currentChanged, this, &Window::switchDocument);
+  connect(tabs, &QTabBar::tabMoved, this, [this](int from, int to) {
+    captureSession();
+    sessions.move(from, to);
+    currentSession = tabs->currentIndex();
+    saveWorkspace();
+  });
+  connect(tabs, &QTabBar::tabCloseRequested, this, [this](int index) {
+    switchDocument(index);
+    if (!leave())
+      return;
+    if (sessions.size() == 1)
+      newDocument();
+    auto closed = sessions.takeAt(index);
+    {
+      QSignalBlocker block(tabs);
+      tabs->removeTab(index);
+    }
+    pages->removeWidget(closed.view);
+    closed.view->deleteLater();
+    currentSession = -1;
+    switchDocument(qMin(index, int(sessions.size() - 1)));
+    saveWorkspace();
+  });
+  action(doc, "Nächstes Dokument", QKeySequence("Ctrl+Tab"), [this] {
+    tabs->setCurrentIndex((tabs->currentIndex() + 1) % tabs->count());
+  });
+  action(doc, "Vorheriges Dokument", QKeySequence("Ctrl+Shift+Tab"), [this] {
+    tabs->setCurrentIndex((tabs->currentIndex() + tabs->count() - 1) %
+                          tabs->count());
+  });
+  auto continuous =
+      action(view, "Fortlaufende Ansicht", QKeySequence("Ctrl+Alt+V"), [this] {
+        edit->setContinuous(!edit->continuous);
+        saveWorkspace();
+      });
+  continuous->setCheckable(true);
   title();
   indexScenes();
   edit->setFocus();
@@ -382,8 +429,13 @@ Window::Window() {
 void Window::title() {
   setWindowTitle(
       (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.3 DEV");
+      "[*] — STROMSCRIPT 0.4 DEV");
   setWindowModified(edit->document()->isModified());
+  if (tabs->count() && currentSession >= 0)
+    tabs->setTabText(
+        currentSession,
+        (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
+            (edit->document()->isModified() ? " •" : ""));
 }
 void Window::search() {
   if (query.isEmpty() || edit->find(query))
@@ -396,14 +448,23 @@ void Window::search() {
   }
 }
 void Window::font(QString file) {
+  if (file.isEmpty() && edit->profile.compact) {
+    statusBar()->showMessage("KADAITCHA benötigt Bohemian Typewriter.", 12000);
+    return;
+  }
   QString family;
   if (!file.isEmpty()) {
     auto list = QFontDatabase::applicationFontFamilies(
         QFontDatabase::addApplicationFont(file));
-    if (list.isEmpty()) {
+    QRawFont raw(file, 16);
+    bool valid = !list.isEmpty() && list.first().contains("Bohemian Typewriter",
+                                                          Qt::CaseInsensitive);
+    for (QChar c : QString("ÄÖÜäöüß"))
+      valid = valid && raw.supportsCharacter(c);
+    if (!valid) {
       statusBar()->showMessage(
-          "Schrift nicht verfügbar. Courier Prime wird verwendet.", 5000);
-      file.clear();
+          "Bohemian Typewriter mit deutschen Umlauten erforderlich.", 12000);
+      return;
     } else
       family = list.first();
   }
@@ -443,13 +504,29 @@ void Window::updateState() {
                         .arg(element->currentText()));
   auto source = edit->snapshot();
   Analysis a(source);
-  double cursor = a.at(source, c.blockNumber(), c.positionInBlock());
-  QString time = "     Spielposition ≈ " + clockText(cursor) + " | Skript ≈ " +
-                 clockText(a.total);
-  double target = settings.value("targetMinutes", 0).toDouble() * 60;
-  if (target > 0)
-    time += QString(" | Ziel %1 %").arg(int(a.total / target * 100));
-  position->setText(position->text() + time);
+  int words = 0;
+  QRegularExpression token("[\\p{L}\\p{N}]+");
+  for (const auto &b : source.blocks) {
+    auto matches = token.globalMatch(b.text());
+    while (matches.hasNext()) {
+      matches.next();
+      words++;
+    }
+  }
+  int take = 0;
+  for (const auto &t : a.takes)
+    if (t.block <= c.blockNumber())
+      take = t.number;
+  position->setText(
+      QString("Seite %1/%2 · Szene %3/%4 · Take %5/%6 · %7 Wörter · %8")
+          .arg(h > 0 ? 1 + int(y / h) : 1)
+          .arg(edit->document()->pageCount())
+          .arg(a.sceneNumber.value(c.blockNumber()))
+          .arg(scenes->count())
+          .arg(take)
+          .arg(a.takes.size())
+          .arg(words)
+          .arg(edit->document()->isModified() ? "Geändert" : "Gespeichert"));
 }
 void Window::indexScenes() {
   scenes->clear();
@@ -496,6 +573,57 @@ QString Window::backup() {
   return edit->snapshot().save(recovery);
 }
 void Window::recover() {
+  QFile workspaceFile(QFileInfo(folder()).dir().filePath("workspace04.json"));
+  if (workspaceFile.exists()) {
+    if (!workspaceFile.open(QIODevice::ReadOnly)) {
+      QMessageBox::warning(this, "Ablage", workspaceFile.errorString());
+      return;
+    }
+    auto root = QJsonDocument::fromJson(workspaceFile.readAll()).object();
+    auto entries = root["documents"].toArray();
+    QList<Script> sources;
+    for (auto entry : entries) {
+      Script source;
+      auto error = source.parse(
+          QJsonDocument(entry.toObject()["document"].toObject()).toJson());
+      if (!error.isEmpty()) {
+        QMessageBox::warning(
+            this, "Ablage",
+            "Lokale Ablage beschädigt. Original bleibt erhalten.");
+        return;
+      }
+      sources << source;
+    }
+    if (root["version"].toInt() != 4 || sources.isEmpty()) {
+      QMessageBox::warning(this, "Ablage", "Unbekannte lokale Ablage.");
+      return;
+    }
+    for (int i = 0; i < sources.size(); i++) {
+      auto entry = entries[i].toObject();
+      if (i == 0) {
+        edit->restore(sources[i]);
+        path = entry["file"].toString();
+      } else
+        newDocument(sources[i], entry["file"].toString());
+      auto profile = Profile::fromJson(entry["profile"].toObject());
+      if (profile.compact && profile.heading.isEmpty())
+        profile = Profile::preset(0);
+      useProfile(profile);
+      setZoom(entry["zoom"].toInt(150));
+      edit->setContinuous(entry["continuous"].toBool());
+      auto c = edit->textCursor();
+      c.setPosition(qBound(0, entry["cursor"].toInt(),
+                           edit->document()->characterCount() - 1));
+      edit->setTextCursor(c);
+      edit->verticalScrollBar()->setValue(entry["scroll"].toInt());
+      edit->document()->setModified(entry["changed"].toBool());
+      captureSession();
+    }
+    switchDocument(qBound(0, root["active"].toInt(), int(sessions.size() - 1)));
+    title();
+    indexScenes();
+    return;
+  }
   QDir dir(folder());
   auto files = dir.entryInfoList({"*.stromscript"}, QDir::Files, QDir::Time);
   if (!files.isEmpty() &&
@@ -519,6 +647,14 @@ bool Window::save(bool as) {
         return false;
     }
   }
+  auto project = edit->extras.value("project").toObject();
+  auto layout = project.value("layout").toObject();
+  layout["nativeProfile"] = edit->profile.json();
+  layout["profile"] = edit->profile.compact            ? "compact"
+                      : edit->profile.name == "Hybrid" ? "hybrid"
+                                                       : "classic";
+  project["layout"] = layout;
+  edit->extras["project"] = project;
   auto error = edit->snapshot().save(dest);
   if (!error.isEmpty()) {
     QMessageBox::critical(this, "Speichern fehlgeschlagen", error);
@@ -552,21 +688,30 @@ void Window::load(QString file, bool recovered) {
   if (file.isEmpty())
     return;
   Script s;
-  auto error = s.load(file);
+  QString error;
+  if (file.endsWith(".fountain", Qt::CaseInsensitive)) {
+    QFile input(file);
+    if (input.open(QIODevice::ReadOnly))
+      s = readFountain(QString::fromUtf8(input.readAll()));
+    else
+      error = input.errorString();
+  } else
+    error = s.load(file);
   if (!error.isEmpty()) {
     QMessageBox::critical(this, "Öffnen fehlgeschlagen", error);
     return;
   }
-  if (!leave())
-    return;
-  path = recovered ? QString() : file;
-  edit->restore(s);
+  newDocument(s, recovered || file.endsWith(".fountain", Qt::CaseInsensitive)
+                     ? QString()
+                     : file);
   edit->document()->setModified(recovered);
   title();
   indexScenes();
 }
 void Window::closeEvent(QCloseEvent *e) {
-  if (!leave()) {
+  auto error = saveWorkspace();
+  if (!error.isEmpty()) {
+    QMessageBox::warning(this, "Lokale Ablage", error);
     e->ignore();
     return;
   }
@@ -779,6 +924,15 @@ void Window::profileOptions() {
 }
 
 void Window::useProfile(Profile p) {
+  if (p.compact &&
+      !p.heading.contains("Bohemian Typewriter", Qt::CaseInsensitive)) {
+    statusBar()->showMessage(
+        "KADAITCHA benötigt lokal geprüfte Bohemian Typewriter.", 12000);
+    if (profileSelector)
+      profileSelector->setCurrentIndex(
+          profileSelector->findText(edit->profile.name));
+    return;
+  }
   edit->applyProfile(p);
   if (profileSelector) {
     int index = profileSelector->findText(p.name);
@@ -788,4 +942,100 @@ void Window::useProfile(Profile p) {
     }
     profileSelector->setCurrentIndex(index);
   }
+}
+
+void Window::connectEditor(Editor *editor) {
+  connect(editor->document(), &QTextDocument::modificationChanged, this,
+          [this, editor] {
+            if (edit == editor)
+              title();
+          });
+  connect(editor, &QTextEdit::textChanged, this, [this, editor] {
+    if (edit == editor)
+      refresh.start(100);
+  });
+  connect(editor, &QTextEdit::cursorPositionChanged, this, [this, editor] {
+    if (edit == editor)
+      updateState();
+  });
+}
+void Window::captureSession() {
+  if (currentSession >= 0 && currentSession < sessions.size()) {
+    auto &session = sessions[currentSession];
+    session.file = path;
+    session.backup = recovery;
+    session.zoom = zoom;
+  }
+}
+void Window::switchDocument(int index) {
+  if (index < 0 || index >= sessions.size())
+    return;
+  captureSession();
+  currentSession = index;
+  auto &session = sessions[index];
+  edit = session.editor;
+  canvas = session.view;
+  path = session.file;
+  recovery = session.backup;
+  pages->setCurrentWidget(canvas);
+  {
+    QSignalBlocker block(tabs);
+    tabs->setCurrentIndex(index);
+  }
+  setZoom(session.zoom);
+  {
+    QSignalBlocker block(profileSelector);
+    int n = profileSelector->findText(edit->profile.name);
+    if (n < 0) {
+      profileSelector->addItem(edit->profile.name);
+      n = profileSelector->count() - 1;
+    }
+    profileSelector->setCurrentIndex(n);
+  }
+  title();
+  indexScenes();
+  edit->setFocus();
+}
+void Window::newDocument(const Script &script, QString file) {
+  captureSession();
+  auto editor = new Editor;
+  editor->restore(script);
+  auto view = new ZoomView(editor);
+  view->zoomChanged = [this](int v) { setZoom(v); };
+  editor->zoomHandler = view->zoomChanged;
+  pages->addWidget(view);
+  connectEditor(editor);
+  sessions.append({editor, view, file, {}, 150});
+  {
+    QSignalBlocker block(tabs);
+    tabs->addTab(file.isEmpty() ? "Unbenannt" : QFileInfo(file).fileName());
+  }
+  switchDocument(sessions.size() - 1);
+}
+QString Window::saveWorkspace() {
+  captureSession();
+  QJsonArray entries;
+  for (const auto &session : sessions) {
+    auto editor = session.editor;
+    entries.append(QJsonObject{
+        {"document",
+         QJsonDocument::fromJson(editor->snapshot().json()).object()},
+        {"file", session.file},
+        {"zoom", session.zoom},
+        {"profile", editor->profile.json()},
+        {"continuous", editor->continuous},
+        {"cursor", editor->textCursor().position()},
+        {"scroll", editor->verticalScrollBar()->value()},
+        {"changed", editor->document()->isModified()}});
+  }
+  QSaveFile file(QFileInfo(folder()).dir().filePath("workspace04.json"));
+  if (!file.open(QIODevice::WriteOnly))
+    return file.errorString();
+  auto bytes = QJsonDocument(QJsonObject{{"version", 4},
+                                         {"active", currentSession},
+                                         {"documents", entries}})
+                   .toJson();
+  if (file.write(bytes) != bytes.size() || !file.commit())
+    return file.errorString();
+  return {};
 }

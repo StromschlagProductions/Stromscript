@@ -1,0 +1,209 @@
+import { Extension } from "@tiptap/core";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
+const key = new PluginKey<DecorationSet>("editablePages");
+export const pagination = Extension.create({
+  name: "editablePages",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin<DecorationSet>({
+        key,
+        state: {
+          init: () => DecorationSet.empty,
+          apply(tr, old) {
+            return (
+              tr.getMeta(key) ??
+              (tr.docChanged
+                ? DecorationSet.empty
+                : old.map(tr.mapping, tr.doc))
+            );
+          },
+        },
+        props: { decorations: (state) => key.getState(state) },
+        view(view) {
+          let frame = 0,
+            measuring = false,
+            lastWidth = 0;
+          function schedule() {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => measure(view));
+          }
+          function measure(view: EditorView) {
+            if (measuring) return;
+            measuring = true;
+            view.dispatch(view.state.tr.setMeta(key, DecorationSet.empty));
+            const page = document.querySelector<HTMLElement>("#paper")!,
+              main = document.querySelector("main")!;
+            page.querySelectorAll(".page-number").forEach((n) => n.remove());
+            page.style.minHeight = "";
+            const continuous=document.body.dataset.view === "continuous";
+        const zoom =
+              Number(
+                getComputedStyle(document.documentElement).getPropertyValue(
+                  "--view-zoom",
+                ),
+              ) || 1;
+            const mm = 96 / 25.4,
+              height = 297 * mm,
+              gap = 18,
+              top = 24.8 * mm,
+              bottom = 22.6 * mm;
+            const rect = page.getBoundingClientRect();
+            const rows: {
+              pos: number;
+              y: number;
+              bottom: number;
+              kind: number;
+              role: string;
+              rect: DOMRect;
+              first: boolean;
+            }[] = [];
+            let role = "";
+            view.state.doc.forEach((node, pos) => {
+              if (node.attrs.kind === 0) role = "";
+              if (node.attrs.kind === 2)
+                role = node.textContent.toLocaleUpperCase("de");
+              const el = view.nodeDOM(pos) as HTMLElement;
+              if (!el) return;
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              const rects = [...range.getClientRects()].filter(
+                (r) => r.width > 0 && r.height > 0,
+              );
+              const unique = new Map<number, DOMRect>();
+              for (const r of rects) {
+                const y = Math.round((r.top - rect.top) / zoom);
+                if (!unique.has(y)) unique.set(y, r);
+              }
+              if (!unique.size)
+                unique.set(
+                  Math.round(
+                    (el.getBoundingClientRect().top - rect.top) / zoom,
+                  ),
+                  el.getBoundingClientRect(),
+                );
+              let index = 0;
+              for (const [y, r] of unique) {
+                rows.push({
+                  pos: pos + 1,
+                  y,
+                  bottom: (r.bottom - rect.top) / zoom,
+                  kind: node.attrs.kind,
+                  role,
+                  rect: r,
+                  first: index++ === 0,
+                });
+              }
+            });
+            const decorations: Decoration[] = [];
+        const breaks:number[]=[];
+            let count = 1,
+              shift = 0,
+              lastPos = -1;
+            for (const [rowIndex, row] of rows.entries()) {
+              const limit = count * height + (count - 1) * gap - bottom;
+              let keepBottom = row.bottom;
+              if (row.first && [0, 2, 4].includes(row.kind)) {
+                for (let j = rowIndex + 1; j < rows.length; j++) {
+                  keepBottom = rows[j].bottom;
+                  if (![0, 2, 4].includes(rows[j].kind)) break;
+                }
+              }
+              if (
+                row.bottom + shift <= limit &&
+                (keepBottom + shift <= limit ||
+                  keepBottom - row.y > height - top - bottom)
+              )
+                continue;
+              if (!row.first) {
+                const r = row.rect;
+                const found = view.posAtCoords({
+                  left: r.left + Math.min(1, r.width / 2),
+                  top: r.top + r.height / 2,
+                });
+                if (found) row.pos = found.pos;
+              }
+              if (row.pos === lastPos) continue;
+              const amount = count * (height + gap) + top - (row.y + shift);
+              const continuation = row.kind === 3 && !row.first;
+              const breakTop = Math.max(
+                0,
+                count * height + (count - 1) * gap - (row.y + shift),
+              );
+              decorations.push(
+                Decoration.widget(
+                  row.pos,
+                  () => {
+                    const el = document.createElement("span");
+                    el.className = "page-break";
+                    el.contentEditable = "false";
+                    el.style.height = Math.max(0, amount) + "px";
+                    el.style.setProperty("--break-top", breakTop + "px");
+                    el.setAttribute("aria-hidden", "true");
+                    if (continuation) {
+                      const more = document.createElement("span");
+                      more.className = "more";
+                      more.style.top =
+                        Math.max(0, breakTop - bottom + 12) + "px";
+                      more.textContent = "(MEHR)";
+                      el.append(more);
+                      const label = document.createElement("span");
+                      label.className = "continuation";
+                      label.textContent = row.role + " (FORTS.)";
+                      el.append(label);
+                    }
+                    return el;
+                  },
+                  { side: -1, key: `page-${count}-${row.pos}` },
+                ),
+              );
+              breaks.push(row.pos);
+          shift += amount;
+              count++;
+              lastPos = row.pos;
+            }
+            view.dispatch(
+              view.state.tr.setMeta(
+                key,
+                DecorationSet.create(view.state.doc, continuous?[]:decorations),
+              ),
+            );
+            page.dataset.pages = String(count);
+        page.dataset.breaks = JSON.stringify(breaks);
+            page.style.minHeight = continuous ? "" : count * height + (count - 1) * gap + "px";
+            for (let i = 0; !continuous && i < count; i++) {
+              const n = document.createElement("span");
+              n.className = "page-number";
+              n.textContent = `${i + 1}.`;
+              n.style.top = i * (height + gap) + 12 * mm + "px";
+              page.append(n);
+            }
+            measuring = false;
+            main.dispatchEvent(new Event("strom-pagination"));
+          }
+          const resize = new ResizeObserver(() => {
+            const w = document.querySelector("main")!.clientWidth;
+            if (w !== lastWidth) {
+              lastWidth = w;
+              schedule();
+            }
+          });
+          resize.observe(document.querySelector("main")!);
+          window.addEventListener("strom-layout", schedule);
+          document.fonts.ready.then(schedule);
+          schedule();
+          return {
+            update(v, prev) {
+              if (!v.state.doc.eq(prev.doc)) schedule();
+            },
+            destroy() {
+              cancelAnimationFrame(frame);
+              resize.disconnect();
+              window.removeEventListener("strom-layout", schedule);
+            },
+          };
+        },
+      }),
+    ];
+  },
+});

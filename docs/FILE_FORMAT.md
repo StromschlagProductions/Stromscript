@@ -37,3 +37,13 @@ Optionales Wurzelfeld speakers ist ein JSON-Objekt aus Rollen-UUID und Sprechern
 Format und Element-IDs bleiben Version 1. Handlung, Übergang und Notiz werden nicht konvertiert. In der regulären Auswahl stehen sie nicht, am Cursor werden sie als Altbestand angezeigt.
 
 Vorhandene Dateien können mehrere Namensvarianten derselben Rollen-UUID enthalten. Solche Aliasse werden beim Laden und Speichern erhalten. Ebenso bleiben ältere getrennte ß-/ss-Rollen mit unterschiedlichen UUIDs erhalten. Die gemeinsame Referenz shared/fixtures/legacy-roles-v1.json wird in Qt und Web verlustfrei eingelesen und wieder ausgegeben. Die reine Anzeige-Großschreibung verändert keine Zeichen oder IDs. Neue Rollenvorschläge übernehmen die bekannte Originalschreibweise.
+
+## Erweiterung 0.4 · Version 2
+
+Leser akzeptieren Version 1 und 2. Die IDs 0–9 bleiben stabil, Regiehinweis erhält ID 10. ID 4 heißt nun Spielanweisung. Dokumente mit dem neuen Typ oder Projektdaten werden als Version 2 ausgegeben. Ältere Programme sind dafür nicht als Bearbeiter geeignet.
+
+Das optionale Objekt project hält roles (UUID → Name und optionale Rollenmetadaten), people (UUID → Forum-Alias und optionale Angaben), applications (Bewerbungen mit Rollen-/Personenreferenzen), final (finale Personenreferenz pro Rolle), coordination (Status pro Rolle), credits (Aufgaben ohne Dialogrolle), cover (enabled und text/image-items mit Millimetermaßen) und layout. speakers bleibt die interoperable direkte Rollen-/Sprecherzuordnung. Alle Bewerbernotizen sind private Projektdaten. Normale PDF-/Fountain-Ausgaben lesen diese Felder nicht als Skripttext.
+
+Unbekannte Wurzelfelder werden ab 0.4 erhalten. Projektdaten sind private Klartextdaten. Eingebettete Titelbilder sind PNG-/JPEG-Data-URLs. Schriftdateien bleiben ausschließlich lokal. Die Web-Ablage besitzt eigene Dokument-UUIDs, geordnete offene Register, Ansichtszustände und atomare Commit-Marken. Diese Marken sind lokale Konflikterkennung, kein Drive-Sync-Protokoll.
+
+Fountain verwendet erzwungene Szenen mit `.`, Rollen mit `@`, Atmo/SFX/Musik als `!Atmo:`, `!SFX:`, `!Musik:`, übergreifende Hinweise als `!REGIE:` und Spielanweisungen in Klammern. Der Import unterstützt zusätzlich verbreitete INT./EXT.-Überschriften und einfache großgeschriebene Rollennamen. UUIDs und Projektdaten werden nicht in Fountain übertragen. Die konkrete Control-Room-Kompatibilität bleibt zu prüfen.

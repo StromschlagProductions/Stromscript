@@ -211,12 +211,12 @@ QTextBlockFormat paragraphStyle(Kind k, const Profile &p, QString id) {
   f.setRightMargin(right * unitsPerMm);
   // Fade In spacebefore is interpreted as baseline multiples, pending reference
   // PDF comparison.
-  f.setTopMargin(
-      (k == Scene ? 2
-       : k == Role || k == Action || k == Sound || k == Music || k == Atmosphere
-           ? 1
-           : 0) *
-      16 * 1.15);
+  f.setTopMargin((k == Scene ? 2
+                  : k == Role || k == Action || k == Sound || k == Music ||
+                          k == Atmosphere || k == GeneralDirection
+                      ? 1
+                      : 0) *
+                 16 * 1.15);
 
   f.setLineHeight(16, QTextBlockFormat::FixedHeight);
   f.setNonBreakableLines(k == Role || k == Scene || k == Direction);
@@ -294,6 +294,16 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
     c.setBlockFormat(paragraphStyle(b.kind, p, b.id));
     for (auto &r : b.runs) {
       QTextCharFormat f;
+      const auto colors = studioContract()["elementColors"].toArray();
+      const auto custom = s.extras.value("project")
+                              .toObject()
+                              .value("layout")
+                              .toObject()
+                              .value("colors")
+                              .toObject();
+      f.setForeground(
+          QColor(custom.value(QString::number(b.kind))
+                     .toString(colors[int(b.kind)].toString("#000000"))));
       f.setFontWeight((r.bold || (b.kind == Scene && !p.compact) ||
                        (p.compact && b.kind == Role) ||
                        (!role.isEmpty() && key(role) == key(b.text())))
@@ -416,6 +426,52 @@ bool exportPdf(const Script &s, const Profile &profile, const QString &file,
   if (!painter.isActive())
     return false;
   painter.scale(1200. / 96, 1200. / 96);
+  const auto cover =
+      s.extras.value("project").toObject().value("cover").toObject();
+  if (cover.value("enabled").toBool()) {
+    for (auto value : cover.value("items").toArray()) {
+      auto item = value.toObject();
+      QRectF rect(item["x"].toDouble() * unitsPerMm,
+                  item["y"].toDouble() * unitsPerMm,
+                  item["width"].toDouble() * unitsPerMm,
+                  item["height"].toDouble() * unitsPerMm);
+      if (item["type"] == "image") {
+        auto src = item["src"].toString();
+        if (!src.startsWith("data:image/png;base64,") &&
+            !src.startsWith("data:image/jpeg;base64,"))
+          continue;
+        auto image = QImage::fromData(
+            QByteArray::fromBase64(src.mid(src.indexOf(',') + 1).toLatin1()));
+        if (image.isNull())
+          continue;
+        auto size =
+            image.size().scaled(rect.size().toSize(), Qt::KeepAspectRatio);
+        painter.drawImage(QRectF(rect.center() - QPointF(size.width() / 2.,
+                                                         size.height() / 2.),
+                                 size),
+                          image);
+      } else if (item["type"] == "text") {
+        auto family = item["font"].toString("Courier Prime");
+        if (family == "Helvetica")
+          family = "Arial";
+        if (family == "Times Roman")
+          family = "Times New Roman";
+        QFont font(family);
+        font.setPixelSize(qRound(item["size"].toDouble(12) * 96. / 72));
+        painter.setFont(font);
+        painter.setPen(Qt::black);
+        auto align = item["align"].toString();
+        painter.drawText(rect,
+                         Qt::TextWordWrap |
+                             (align == "center"  ? Qt::AlignHCenter
+                              : align == "right" ? Qt::AlignRight
+                                                 : Qt::AlignLeft),
+                         item["text"].toString());
+      }
+    }
+    if (!writer.newPage())
+      return false;
+  }
   for (int page = 0; page < d->pageCount(); ++page) {
     if (page && !writer.newPage())
       return false;

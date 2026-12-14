@@ -14,6 +14,10 @@ public:
   int viewZoom = 150;
   Profile profile;
   QHash<QString, QString> speakers;
+  QJsonObject extras;
+  int sourceVersion = 1;
+  bool continuous = false;
+  void setContinuous(bool enabled);
   void applyProfile(Profile p);
   void reflow();
   void setHeading(const QString &family);

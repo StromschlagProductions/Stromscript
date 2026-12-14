@@ -11,11 +11,26 @@ public:
   QString backup();
   QString recovery;
   void recover();
+  void newDocument(const Script &script = {}, QString file = {});
+  void switchDocument(int index);
+  QString saveWorkspace();
+  QTabBar *tabs;
 
 protected:
   void closeEvent(QCloseEvent *) override;
 
 private:
+  struct Session {
+    Editor *editor;
+    ZoomView *view;
+    QString file, backup;
+    int zoom = 150;
+  };
+  QList<Session> sessions;
+  int currentSession = 0;
+  QStackedWidget *pages;
+  void connectEditor(Editor *editor);
+  void captureSession();
   QSettings settings;
   QSplitter *splitter;
   QString path, query;

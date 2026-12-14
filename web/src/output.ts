@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { type Document } from "./model";
 import studio from "../../shared/studio.json" with { type: "json" };
+import { formattedText } from "./workflow";
 import { analyze, text } from "./production";
 export type Profile = "classic" | "compact" | "hybrid";
 export const profiles = {
@@ -17,14 +18,32 @@ export interface Placement {
   font: string;
   size: number;
   underline?: boolean;
+  color?: string;
 }
 export async function output(
   d: Document,
   profile: Profile,
   headingFont?: ArrayBuffer,
   highlight?: string,
-  options: { cast?: boolean; takePosition?: string } = {},
+  options: {
+    cast?: boolean;
+    takePosition?: string;
+    colors?: Record<string, string>;
+    cover?: boolean;
+  } = {},
 ) {
+  if (profile === "compact") {
+    if (!headingFont)
+      throw Error(
+        "KADAITCHA benötigt die lokal importierte Bohemian Typewriter.",
+      );
+    const f = (fontkit as any).create(new Uint8Array(headingFont));
+    if (
+      !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
+      ![..."ÄÖÜäöüß"].every((c) => f.hasGlyphForCodePoint(c.codePointAt(0)))
+    )
+      throw Error("Bohemian Typewriter mit deutschen Umlauten erforderlich.");
+  }
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle("STROMSCRIPT – Hörspiel");
@@ -60,14 +79,26 @@ export async function output(
     placements: Placement[] = [];
   let page = 0,
     y = top,
-    active = "";
+    active = "",
+    roleName = "",
+    currentColor = "#000000";
   const push = (
     x: number,
     t: string,
     font = "regular",
     size = 12,
     underline = false,
-  ) => placements.push({ page, x, y, text: t, font, size, underline });
+  ) =>
+    placements.push({
+      page,
+      x,
+      y,
+      text: t,
+      font,
+      size,
+      underline,
+      color: currentColor,
+    });
   function lines(
     parts: { text: string; font: string }[],
     width: number,
@@ -141,6 +172,32 @@ export async function output(
               ? "bold"
               : "") + (run[2] || b.kind === 4 ? "italic" : "") || "regular",
     }));
+    if ([4, 5, 6, 7].includes(b.kind)) {
+      const original = parts.map((r) => r.text).join("");
+      const formatted = formattedText(b.kind, original);
+      if (formatted !== original) {
+        if (b.kind === 4) {
+          if (!original.startsWith("("))
+            parts.unshift({ text: "(", font: "italic" });
+          if (!original.endsWith(")"))
+            parts.push({ text: ")", font: "italic" });
+        } else if (
+          !new RegExp(
+            `^${({ 5: "Atmo:", 6: "SFX:", 7: "Musik:" } as Record<number, string>)[b.kind]}`,
+            "i",
+          ).test(original)
+        )
+          parts.unshift({
+            text: (
+              { 5: "Atmo: ", 6: "SFX: ", 7: "Musik: " } as Record<
+                number,
+                string
+              >
+            )[b.kind],
+            font: "regular",
+          });
+      }
+    }
     const content = lines(parts, right - left - (l + r) * mm, size);
     if (!content.length) content.push([]);
     const cast =
@@ -154,7 +211,7 @@ export async function output(
     const space =
       i === 0
         ? 0
-        : (b.kind === 0 ? 2 : [1, 2, 5, 6, 7].includes(b.kind) ? 1 : 0) *
+        : (b.kind === 0 ? 2 : [1, 2, 5, 6, 7, 10].includes(b.kind) ? 1 : 0) *
           12 *
           1.15;
     return {
@@ -170,6 +227,10 @@ export async function output(
   });
   for (let k = 0; k < prepared.length; k++) {
     const p = prepared[k];
+    currentColor =
+      options.colors?.[p.b.kind] ?? studio.elementColors[p.b.kind] ?? "#000000";
+    if (p.b.kind === 0) roleName = "";
+    if (p.b.kind === 2) roleName = text(p.b).toLocaleUpperCase("de");
     if (profile === "compact" && p.b.kind === 0 && k > 0) {
       page++;
       y = top;
@@ -190,8 +251,18 @@ export async function output(
     let first = true;
     for (const line of p.content) {
       if (y + 12 > bottom) {
+        if (p.b.kind === 3 && !first) {
+          const old = y;
+          y = bottom + 2;
+          push(right - 60, "(MEHR)", "regular", 10);
+          y = old;
+        }
         page++;
         y = top;
+        if (p.b.kind === 3 && !first) {
+          push(left + p.l * mm, roleName + " (FORTS.)", "regular", 10);
+          y += 12;
+        }
       }
       if (first) {
         if (p.b.kind === 0) push(left - 12 * mm, String(a.sceneNumber[p.i]));
@@ -236,14 +307,68 @@ export async function output(
     });
     pdf.addPage([W, H]);
   }
+  const cover = d.project?.cover;
+  const includeCover = !!cover?.enabled && options.cover !== false;
+  if (includeCover) {
+    const sheet = pdf.insertPage(0, [W, H]);
+    for (const item of cover!.items) {
+      if (item.type === "image" && item.src) {
+        const img = item.src.startsWith("data:image/png;")
+          ? await pdf.embedPng(item.src)
+          : await pdf.embedJpg(item.src);
+        const scale = Math.min(
+          (item.width * mm) / img.width,
+          (item.height * mm) / img.height,
+        );
+        sheet.drawImage(img, {
+          x: item.x * mm + (item.width * mm - img.width * scale) / 2,
+          y:
+            H -
+            item.y * mm -
+            item.height * mm +
+            (item.height * mm - img.height * scale) / 2,
+          width: img.width * scale,
+          height: img.height * scale,
+        });
+      } else if (item.type === "text") {
+        const font =
+          item.font === "Helvetica"
+            ? await pdf.embedFont(StandardFonts.Helvetica)
+            : item.font === "Times Roman"
+              ? await pdf.embedFont(StandardFonts.TimesRoman)
+              : fonts.regular;
+        const size = item.size ?? 12;
+        let lineIndex = 0;
+        for (const line of (item.text ?? "").split("\n")) {
+          const width = font.widthOfTextAtSize(line, size),
+            align =
+              item.align === "center"
+                ? (item.width * mm - width) / 2
+                : item.align === "right"
+                  ? item.width * mm - width
+                  : 0;
+          sheet.drawText(line, {
+            x: item.x * mm + align,
+            y: H - item.y * mm - size - lineIndex++ * size * 1.2,
+            font,
+            size,
+          });
+        }
+      }
+    }
+  }
   for (const p of placements) {
-    const sheet = pdf.getPage(p.page);
+    const sheet = pdf.getPage(p.page + (includeCover ? 1 : 0));
     sheet.drawText(p.text, {
       x: p.x,
       y: H - p.y - p.size,
       font: fonts[p.font],
       size: p.size,
-      color: rgb(0, 0, 0),
+      color: rgb(
+        ...([1, 3, 5].map(
+          (i) => parseInt((p.color ?? "#000000").slice(i, i + 2), 16) / 255,
+        ) as [number, number, number]),
+      ),
     });
     if (p.underline)
       sheet.drawLine({
@@ -255,5 +380,10 @@ export async function output(
         thickness: 0.5,
       });
   }
-  return { bytes: await pdf.save(), placements, pageCount };
+  return {
+    bytes: await pdf.save(),
+    placements,
+    pageCount: pageCount + (includeCover ? 1 : 0),
+    scriptPageCount: pageCount,
+  };
 }

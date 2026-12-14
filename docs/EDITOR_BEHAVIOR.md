@@ -1,21 +1,11 @@
-# Gemeinsame Schreibregeln · vorläufig ab 0.3
+# Gemeinsame Schreibregeln · Praxistest 0.4
 
-Die reguläre Auswahl ist Szene, Atmo, SFX, Musik, Rolle, Dialog und Regie. Strg+1 bis Strg+7 folgen dieser Reihenfolge. Semantische IDs bleiben unverändert. Handlung (1), Übergang (8) und Notiz (9) bleiben in alten Dokumenten erhalten und werden nicht automatisch konvertiert.
+Die reguläre Auswahl ist Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung und Dialog. Strg+1 bis Strg+8 folgen dieser Reihenfolge. Alte IDs bleiben erhalten, Regiehinweis erhält ID 10. Handlung, Übergang und Notiz sind weiterhin als Altbestand bearbeitbar.
 
-| Element | Enter am Absatzende | Tab oder Enter im leeren Absatz |
-|---|---|---|
-| Szene | Atmo | Atmo |
-| Atmo | Rolle | SFX |
-| SFX | Rolle | Musik |
-| Musik | Rolle | Rolle |
-| Rolle | Dialog | Dialog |
-| Dialog | Rolle | Regie |
-| Regie | Dialog | Szene |
+Enter am Absatzende führt Szene → Atmo, Atmo/SFX/Musik/Regiehinweis → Rolle, Rolle/Spielanweisung → Dialog, Dialog → Rolle. Ein leeres Element wechselt mit Enter in denselben Folgetyp, ohne einen zusätzlichen Absatz anzulegen. Innerhalb von Text teilt Enter unter Beibehaltung des Typs. Eine Auswahl wird zuerst ersetzt. Umschalt+Enter fügt einen weichen Umbruch ein.
 
-Diese Übergänge sind eine explizite Arbeitsannahme bis zu weiteren Praxistests. Die endgültige Reihenfolge ist nicht freigegeben. shared/studio.json ist die gemeinsame technische Quelle. Für Altbestände führt Enter aus Handlung und Notiz zur Rolle, aus Übergang zur Szene. Die Tastenkombinationen wählen nur reguläre Typen.
+Tab nach geschriebener Rolle oder Spielanweisung erzeugt Spielanweisung beziehungsweise Dialog. Nach geschriebenem Dialog entsteht am Ende dieses Absatzes ein neues SFX-Element. Der geschriebene Text wird nicht umformatiert. Leere Folgeabsätze nach Dialog wechseln SFX → Atmo → Musik → Regiehinweis → Szene → Rolle. Nach Szene gilt Atmo → SFX → Musik → Regiehinweis → Rolle. Umschalt+Tab folgt dem jeweiligen Zyklus rückwärts. Markierte Texte werden mit Tab nicht verändert. Diese Regeln sind ausdrücklich eine Praxistest-Version.
 
-Enter ersetzt zuerst eine Auswahl. Innerhalb des verbleibenden Textes teilt es den Absatz unter Beibehaltung des Typs. Umschalt+Enter erzeugt einen weichen Umbruch. Tab wechselt das Element oder übernimmt einen Rollenvorschlag. Umschalt+Tab folgt der regulären Auswahl rückwärts.
+Rollenvorschläge bevorzugen den vorherigen Gesprächspartner. Pfeile wählen, Escape verwirft und Tab übernimmt einen Präfix. Enter übernimmt im leeren Rollenfeld den vorgeschlagenen Namen und beginnt den Dialog. Ein getippter Präfix bleibt bei Enter als eigener Name erhalten. Manuelle Rollen stehen sofort für Vorschläge bereit. Namen werden groß angezeigt, ohne Originalschreibweise oder UUIDs zu ersetzen.
 
-Vorschläge entstehen aus bekannten Rollen, Präfixen und Gesprächskontext. Pfeile wählen, Escape verwirft, Tab übernimmt. Enter im leeren Rollenfeld übernimmt den vorgeschlagenen Namen und beginnt den Dialog. Ein getippter Präfix bleibt bei Enter ein neuer Name. Vorschläge sind kein gespeicherter Text. Neue Rollen benötigen keine Stammdaten.
-
-Szene und Rolle werden groß angezeigt, ohne die originalen Zeichen zu ersetzen. F6 schaltet die Szenenliste, F11 den Fokusmodus. Browser können Funktionstasten abfangen, deshalb bleiben Menübefehle vorhanden. Fett und Kursiv verwenden Strg+B/I. Zoom ändert keine Dokumentgeometrie.
+Seiten- und Fortsetzungsmarken im Web sind abgeleitete Editor-Dekorationen. Sie erzeugen keine Absätze, Takes oder Undo-Schritte. Ein Ansichtswechsel verändert keine semantischen Textdaten. F6 schaltet den Navigator, F11 den Fokusmodus. Browser können Strg+Tab und Funktionstasten abfangen, deshalb bleiben anklickbare Register und Menübefehle vorhanden.

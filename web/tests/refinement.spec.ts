@@ -47,11 +47,11 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await open(page, fixture());
   await expect(page.locator(".tiptap [data-number]")).toHaveCount(2);
   await expect(page.locator("[data-take]")).toHaveCount(3);
-  await expect(page.locator("[data-cast]").first()).toHaveAttribute(
+  await expect(page.locator(".tiptap [data-cast]").first()).toHaveAttribute(
     "data-cast",
     "MARA, JONAS",
   );
-  await expect(page.locator("#timeline")).toContainText("Skript ≈ 0:06");
+  await expect(page.locator("#timeline")).toContainText("Take 0/3");
   await expect(page.locator("#zoom")).toHaveValue("150");
   const before = await page.locator(".tiptap").textContent();
   await page.selectOption("#profile", "compact");
@@ -62,24 +62,24 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await page.locator("#zoom").press("Tab");
   await page.reload();
   await expect(page.locator("#zoom")).toHaveValue("175");
-  await expect(page.locator("#profile")).toHaveValue("compact");
+  await expect(page.locator("#profile")).toHaveValue("classic");
   await page.selectOption("#profile", "classic");
   await page.locator("#zoom").fill("100");
   await page.locator("#zoom").press("Tab");
   await page.locator("main").evaluate((el) => (el.scrollTop = 0));
   await page.screenshot({ path: info.outputPath("classic-02.png") });
-  await page.getByText("Werkzeuge", { exact: true }).click();
-  await page.locator("#reports").click();
-  await expect(
-    page.getByRole("cell", { name: "MARA", exact: true }),
-  ).toBeVisible();
-  await page.getByLabel("Sprecher für MARA").fill("Teststimme");
-  await page.getByLabel("Sprecher für MARA").press("Tab");
-  await page.locator("#close-dialog").click();
+  await page.locator("#casting").click();
+  await page
+    .getByLabel("Direkter Sprecher / Forum-Alias")
+    .first()
+    .fill("Teststimme");
+  await page.getByLabel("Direkter Sprecher / Forum-Alias").first().press("Tab");
+  await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await page.reload();
-  await page.getByText("Werkzeuge", { exact: true }).click();
-  await page.locator("#reports").click();
-  await expect(page.getByLabel("Sprecher für MARA")).toHaveValue("Teststimme");
+  await page.locator("#casting").click();
+  await expect(
+    page.getByLabel("Direkter Sprecher / Forum-Alias").first(),
+  ).toHaveValue("Teststimme");
 });
 test("A4-Vorschau, PDF und alte Typen bleiben lesbar", async ({ page }) => {
   const d = fixture();
@@ -89,12 +89,11 @@ test("A4-Vorschau, PDF und alte Typen bleiben lesbar", async ({ page }) => {
     runs: [["Alte Notiz", false, true]],
   });
   await open(page, d);
-  await expect(page.locator("#kind option:not([disabled])")).toHaveCount(7);
+  await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
   await page.getByText("Werkzeuge", { exact: true }).click();
   await page.locator("#preview").click();
-  await expect(page.locator(".output-page")).toHaveCount(1);
-  await expect(page.locator(".output-page")).toContainText("MARA, JONAS");
-  await page.locator("#close-dialog").click();
+  await expect(page.locator("#report-dialog iframe")).toBeVisible();
+  await page.getByRole("button", { name: "Schließen", exact: true }).click();
   const ready = page.waitForEvent("download");
   await page.locator("#pdf").click();
   const download = await ready;
@@ -155,10 +154,9 @@ test("Mehrseitige Ausgabe bleibt bei Zoom identisch; lokale Schrift", async ({
   await page
     .locator("#font-file")
     .setInputFiles("public/fonts/CourierPrime-Regular.ttf");
-  await expect(page.locator("#heading-font")).toHaveValue("0");
-  await page.selectOption("#profile", "hybrid");
+  await expect(page.locator("#profile")).toHaveValue("classic");
+  await expect(page.locator('#profile option[value="hybrid"]')).toHaveCount(0);
   await page.reload();
-  await expect(page.locator("#heading-font")).toHaveValue("0");
   const ready = page.waitForEvent("download");
   await page.locator("#pdf").click();
   const download = await ready;

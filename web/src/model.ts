@@ -19,7 +19,9 @@ export interface Block {
 }
 export interface Document {
   format: "stromscript";
-  version: 1;
+  version: 1 | 2;
+  project?: Project;
+  [field: string]: unknown;
   blocks: Block[];
   speakers?: Record<string, string>;
 }
@@ -31,7 +33,7 @@ export function validate(data: unknown): Document {
   if (
     !d ||
     d.format !== "stromscript" ||
-    d.version !== 1 ||
+    ![1, 2].includes(d.version) ||
     !Array.isArray(d.blocks) ||
     !d.blocks.length ||
     d.blocks.length > 100000
@@ -47,7 +49,7 @@ export function validate(data: unknown): Document {
       ids.has(b.id) ||
       !Number.isInteger(b.kind) ||
       b.kind < 0 ||
-      b.kind > 9 ||
+      b.kind > 10 ||
       !Array.isArray(b.runs) ||
       b.runs.some(
         (r) =>
@@ -78,16 +80,159 @@ export function validate(data: unknown): Document {
       ))
   )
     throw Error("Ungültige Sprecherzuordnung.");
+  if (d.project !== undefined) {
+    const p = d.project;
+    if (!p || typeof p !== "object" || Array.isArray(p))
+      throw Error("Ungültige Projektdaten.");
+    for (const field of [
+      "roles",
+      "people",
+      "final",
+      "coordination",
+      "layout",
+    ] as const)
+      if (
+        p[field] !== undefined &&
+        (!p[field] || typeof p[field] !== "object" || Array.isArray(p[field]))
+      )
+        throw Error("Ungültige Projektstruktur.");
+    for (const [id, r] of Object.entries(p.roles ?? {}))
+      if (!uuid(id) || !r || typeof r.name !== "string")
+        throw Error("Ungültiges Rollenregister.");
+    for (const [id, r] of Object.entries(p.people ?? {}))
+      if (!uuid(id) || !r || typeof r.alias !== "string")
+        throw Error("Ungültige Personen.");
+    if (
+      p.applications !== undefined &&
+      (!Array.isArray(p.applications) ||
+        p.applications.some(
+          (a) =>
+            !a || !uuid(a.id) || !p.roles?.[a.role] || !p.people?.[a.person],
+        ))
+    )
+      throw Error("Ungültige Bewerbungen.");
+    if (
+      p.credits !== undefined &&
+      (!Array.isArray(p.credits) ||
+        p.credits.some(
+          (c) =>
+            !c ||
+            typeof c.task !== "string" ||
+            typeof c.person !== "string" ||
+            !c.state ||
+            typeof c.state !== "object",
+        ))
+    )
+      throw Error("Ungültige Credits.");
+    if (
+      p.cover &&
+      (typeof p.cover.enabled !== "boolean" ||
+        !Array.isArray(p.cover.items) ||
+        p.cover.items.length > 200 ||
+        p.cover.items.some(
+          (i) =>
+            !i ||
+            !uuid(i.id) ||
+            !["text", "image"].includes(i.type) ||
+            ![i.x, i.y, i.width, i.height].every(Number.isFinite) ||
+            i.x < 0 ||
+            i.y < 0 ||
+            i.width <= 0 ||
+            i.height <= 0 ||
+            i.x > 210 ||
+            i.y > 297 ||
+            i.width > 210 ||
+            i.height > 297 ||
+            (i.type === "text" &&
+              (!["Courier Prime", "Helvetica", "Times Roman"].includes(
+                i.font ?? "Courier Prime",
+              ) ||
+                !["left", "center", "right"].includes(i.align ?? "left") ||
+                typeof i.text !== "string" ||
+                !Number.isFinite(i.size) ||
+                i.size! < 6 ||
+                i.size! > 96)) ||
+            (i.type === "image" &&
+              (typeof i.src !== "string" ||
+                !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(
+                  i.src,
+                ))),
+        ))
+    )
+      throw Error("Ungültiges Titelblatt.");
+  }
   return d;
+}
+export interface RoleInfo {
+  name: string;
+  color?: string;
+  description?: string;
+  age?: string;
+  voice?: string;
+}
+export interface Person {
+  alias: string;
+  realName?: string;
+  samples?: string;
+}
+export interface Application {
+  id: string;
+  role: string;
+  person: string;
+  notes?: string;
+  favorite?: boolean;
+}
+export interface Coordination {
+  contacted?: boolean;
+  confirmed?: boolean;
+  sent?: boolean;
+  submitted?: boolean;
+  deadline?: string;
+  retakes?: string;
+  notes?: string;
+}
+export interface CoverItem {
+  id: string;
+  type: "text" | "image";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  text?: string;
+  src?: string;
+  size?: number;
+  font?: string;
+  align?: "left" | "center" | "right";
+}
+export interface Project {
+  id?: string;
+  revision?: number;
+  roles?: Record<string, RoleInfo>;
+  people?: Record<string, Person>;
+  applications?: Application[];
+  final?: Record<string, string>;
+  coordination?: Record<string, Coordination>;
+  credits?: { id: string; task: string; person: string; state: Coordination }[];
+  cover?: { enabled: boolean; items: CoverItem[] };
+  layout?: Record<string, unknown>;
+}
+let original: Document | undefined;
+export let project: Project = {};
+export function registeredRoles() {
+  return Object.values(project.roles ?? {}).map((r) => r.name);
 }
 export let speakers: Record<string, string> = {};
 const roleIds = new Map<string, string>();
 export function toEditor(d: Document) {
+  original = structuredClone(d);
+  project = structuredClone(d.project ?? {});
   speakers = { ...d.speakers };
   roleIds.clear();
   for (const b of d.blocks)
     if (b.kind === 2 && b.role)
       roleIds.set(normalize(b.runs.map((r) => r[0]).join("")), b.role);
+  for (const [id, r] of Object.entries(project.roles ?? {}))
+    if (!roleIds.has(normalize(r.name))) roleIds.set(normalize(r.name), id);
   return {
     type: "doc",
     content: d.blocks.map((b) => ({
@@ -127,10 +272,22 @@ export function toEditor(d: Document) {
 }
 export function fromEditor(json: any): Document {
   const roles = roleIds;
+  for (const [id, r] of Object.entries(project.roles ?? {}))
+    if (!roles.has(normalize(r.name))) roles.set(normalize(r.name), id);
   return {
+    ...original,
     format: "stromscript",
-    version: 1,
-    ...(Object.keys(speakers).length ? { speakers: { ...speakers } } : {}),
+    version:
+      Object.keys(project).length ||
+      json.content.some((b: any) => b.attrs.kind === 10)
+        ? 2
+        : (original?.version ?? 1),
+    ...(Object.keys(project).length
+      ? { project: structuredClone(project) }
+      : {}),
+    ...(Object.keys(speakers).length || original?.speakers
+      ? { speakers: { ...speakers } }
+      : {}),
     blocks: json.content.map((b: any) => {
       const runs: [string, boolean, boolean][] = (b.content ?? []).map(
         (n: any) => [

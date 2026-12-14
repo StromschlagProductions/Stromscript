@@ -33,7 +33,8 @@ private slots:
     line(e, "DARIUS");
     QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
     press(e, Qt::Key_Tab);
-    QCOMPARE(Editor::kind(e.textCursor().block()), Direction);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Sound);
+    e.change(Direction);
     line(e, "(leise)");
     QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
     line(e, "Was?");
@@ -156,7 +157,7 @@ private slots:
     QCOMPARE(e.snapshot().json(), s.json());
     QVERIFY(!e.document()->isModified());
     for (auto data :
-         {QByteArray("{"), s.json().replace("\"version\":1", "\"version\":2"),
+         {QByteArray("{"), s.json().replace("\"version\":1", "\"version\":99"),
           s.json().replace("\"kind\":0", "\"kind\":99")}) {
       QFile f(file);
       QVERIFY(f.open(QIODevice::WriteOnly));
@@ -357,8 +358,9 @@ private slots:
       QCOMPARE(int(rules[k].enter), enter[k].toInt());
       QCOMPARE(int(rules[k].tab), tab[k].toInt());
     }
-    QCOMPARE(writingKinds(), QList<Kind>({Scene, Atmosphere, Sound, Music, Role,
-                                          Dialogue, Direction}));
+    QCOMPARE(writingKinds(),
+             QList<Kind>({Scene, Atmosphere, Sound, Music, GeneralDirection,
+                          Role, Direction, Dialogue}));
     Script s;
     QFile golden(":/shared/fixtures/timeline-v1.json");
     QVERIFY(golden.open(QIODevice::ReadOnly));
@@ -456,6 +458,97 @@ private slots:
     p.cast = true;
     return p;
   }
+  void workflow04() {
+    Editor e;
+    line(e, "NACHT");
+    press(e);
+    QCOMPARE(e.document()->blockCount(), 2);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Role);
+    e.insertPlainText("IDA");
+    press(e, Qt::Key_Tab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Direction);
+    e.insertPlainText("leise");
+    press(e, Qt::Key_Tab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
+    e.insertPlainText("Heute Nacht.");
+    auto id = e.snapshot().blocks.last().id;
+    auto cursor = e.textCursor();
+    cursor.movePosition(QTextCursor::StartOfBlock);
+    cursor.movePosition(QTextCursor::NextCharacter);
+    e.setTextCursor(cursor);
+    press(e, Qt::Key_Tab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Sound);
+    QCOMPARE(e.snapshot().blocks[e.document()->blockCount() - 2].text(),
+             QString("Heute Nacht."));
+    press(e, Qt::Key_Tab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Atmosphere);
+    press(e, Qt::Key_Tab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Music);
+    press(e, Qt::Key_Tab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), GeneralDirection);
+    QCOMPARE(e.snapshot().blocks[e.document()->blockCount() - 2].id, id);
+    auto before = e.snapshot().json();
+    auto pos = e.textCursor().position();
+    e.setContinuous(true);
+    QCOMPARE(e.snapshot().json(), before);
+    QCOMPARE(e.textCursor().position(), pos);
+    e.setContinuous(false);
+    QCOMPARE(e.snapshot().json(), before);
+  }
+  void workspace04() {
+    Window w;
+    auto first = w.edit;
+    first->insertPlainText("ERSTES");
+    w.newDocument();
+    auto second = w.edit;
+    second->insertPlainText("ZWEITES");
+    QCOMPARE(w.tabs->count(), 2);
+    w.switchDocument(0);
+    QCOMPARE(w.edit, first);
+    QCOMPARE(w.edit->toPlainText(), QString("ERSTES"));
+    w.switchDocument(1);
+    QCOMPARE(w.edit, second);
+    w.edit->undo();
+    QCOMPARE(w.edit->toPlainText(), QString());
+    w.edit->redo();
+    QVERIFY(w.saveWorkspace().isEmpty());
+    Window restored;
+    restored.recover();
+    QCOMPARE(restored.tabs->count(), 2);
+    QCOMPARE(restored.edit->toPlainText(), QString("ZWEITES"));
+    restored.switchDocument(0);
+    QCOMPARE(restored.edit->toPlainText(), QString("ERSTES"));
+    w.tabs->moveTab(0, 1);
+    w.switchDocument(1);
+    QCOMPARE(w.edit, first);
+  }
+  void project04() {
+    Script source;
+    QFile fixture(":/shared/fixtures/studio-v1.json");
+    QVERIFY(fixture.open(QIODevice::ReadOnly));
+    QVERIFY(source.parse(fixture.readAll()).isEmpty());
+    QJsonObject item{{"id",uid()},{"type","text"},{"x",30},{"y",70},{"width",150},{"height",30},{"text","SYNTHETISCHER TITEL"},{"size",24}};
+    QJsonObject cover{{"enabled",true},{"items",QJsonArray{item}}};
+    QJsonObject project{{"privateNote","SYNTHETISCH PRIVAT"},{"cover",cover}};
+    source.extras={{"extension",QJsonObject{{"future",true}}},{"project",project}};
+    Editor e;
+    e.restore(source);
+    QCOMPARE(e.snapshot().json(), source.json());
+    Script read;
+    QVERIFY(read.parse(source.json()).isEmpty());
+    QCOMPARE(read.extras, source.extras);
+    auto exported = fountain(source);
+    QVERIFY(!exported.contains("SYNTHETISCH PRIVAT"));
+    auto parsed = readFountain(exported);
+    QCOMPARE(parsed.blocks.size(), source.blocks.size());
+    for (int i = 0; i < source.blocks.size(); i++)
+      QCOMPARE(parsed.blocks[i].kind, source.blocks[i].kind);
+    QTemporaryDir dir;
+    QVERIFY(exportPdf(source, Profile::preset(0), dir.filePath("cover.pdf")));
+    QFile pdf(dir.filePath("cover.pdf"));
+    QVERIFY(pdf.open(QIODevice::ReadOnly));
+    QVERIFY(pdf.readAll().contains("/Count 2"));
+  }
   void screenshots() {
     auto dir = qEnvironmentVariable("STROM_SHOTS");
     if (dir.isEmpty())
@@ -506,11 +599,6 @@ private slots:
     QTest::qWait(100);
     e.verticalScrollBar()->setValue(0);
     shot("Layout");
-    e.applyProfile(Profile::preset(1));
-    w.focusMode();
-    w.findChildren<QComboBox *>()[1]->setCurrentIndex(1);
-    e.verticalScrollBar()->setValue(0);
-    shot("KADAITCHA");
     e.applyProfile(profile);
   }
 };

@@ -1,57 +1,30 @@
 {
-  "version": 3,
-  "uiKinds": [
-    0,
-    5,
-    6,
-    7,
-    2,
-    3,
-    4
-  ],
+  "version": 4,
+  "uiKinds": [0, 5, 6, 7, 10, 2, 4, 3],
   "labels": [
     "Szene",
     "Handlung",
     "Rolle",
     "Dialog",
-    "Regie",
+    "Spielanweisung",
     "Atmo",
     "SFX",
     "Musik",
     "Übergang",
-    "Notiz"
+    "Notiz",
+    "Regiehinweis"
   ],
-  "enter": [
-    5,
-    2,
-    3,
-    2,
-    3,
-    2,
-    2,
-    2,
-    0,
-    2
-  ],
-  "tab": [
-    5,
-    2,
-    3,
-    4,
-    0,
-    6,
-    7,
-    2,
-    0,
-    0
-  ],
+  "enter": [5, 2, 3, 2, 3, 2, 2, 2, 0, 2, 2],
+  "tab": [5, 2, 4, 6, 3, 6, 7, 10, 0, 0, 0],
   "colors": {
-    "workspace": "#d4d5d7",
-    "chrome": "#f4f4f5",
-    "sidebar": "#ededee",
-    "ink": "#292a2d",
-    "muted": "#66686d",
-    "selection": "#d9dce0"
+    "workspace": "#E7ECEB",
+    "chrome": "#F5F7F6",
+    "sidebar": "#F5F7F6",
+    "ink": "#14272D",
+    "muted": "#666666",
+    "selection": "#D4E5DF",
+    "active": "#206957",
+    "accent": "#E77B13"
   },
   "profiles": [
     {
@@ -112,5 +85,18 @@
     "bold": "M7 3h6a4 4 0 0 1 0 8H7z M7 11h7a5 5 0 0 1 0 10H7z",
     "italic": "M10 3h9 M5 21h9 M15 3 9 21",
     "search": "M16 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14 14l7 7"
-  }
+  },
+  "elementColors": [
+    "#000000",
+    "#000000",
+    "#000000",
+    "#000000",
+    "#365C91",
+    "#397443",
+    "#B03939",
+    "#B34295",
+    "#000000",
+    "#666666",
+    "#666666"
+  ]
 }

@@ -1,3 +1,13 @@
+# Roadmap ab 0.4
+
+Zuerst die neuen Schreibabläufe, Register und Web-Seitenansicht praktisch erproben. Danach die noch offenen Desktop-Oberflächen für Titelblatt, Casting, Koordination und Web-Berichte angleichen. Umbrüche mit langen Dialogen und Gruppen weiter zwischen Qt, Browser und PDF vergleichen.
+
+Google Drive ist die nächste Integrationspriorität. Dokument-IDs, lokale Commit-Marken und Datenformat sind vorbereitet. Anmeldung, Berechtigungen, Offline-Konflikte und Versionierung werden als zusammenhängende Funktion entwickelt.
+
+Die Spielzeitengine folgt einer separaten empirischen Entwicklung. GARWINDEL umfasst 68 Seiten bei 100 Minuten, CALVARIA 117 Seiten bei 132 Minuten. Ein Seitenfaktor erklärt diese Unterschiede nicht. Der spätere Ansatz berücksichtigt tatsächliche Dialoginhalte, Tempo, Pausen, parallele Ereignisse und Sounddesign unabhängig vom Layout. Das bisherige Modell ist nur eine unkalibrierte Vergleichsbasis.
+
+XLSX-Berichte, benannte Titelblattvorlagen und tatsächliche Control-Room-Importtests folgen bei verfügbarer Parserreferenz. KI, Whisper, GEORGE, STEVEN und Lektoratsmodule bleiben spätere Arbeit.
+
 # Gemeinsame Roadmap
 
 ## Aktuelle Priorität

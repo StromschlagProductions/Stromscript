@@ -16,7 +16,7 @@ const fixture = JSON.parse(
   readFileSync("../shared/fixtures/studio-v1.json", "utf8"),
 );
 test("Gemeinsamer Vertrag und verlustfreier Formataustausch", () => {
-  expect(uiKinds).toEqual([0, 5, 6, 7, 2, 3, 4]);
+  expect(uiKinds).toEqual([0, 5, 6, 7, 10, 2, 4, 3]);
   expect(next).toEqual(studio.enter);
   expect(tabNext).toEqual(studio.tab);
   const legacy = structuredClone(fixture);
@@ -55,7 +55,7 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("#kind option:not([disabled])")).toHaveCount(7);
+  await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
   await page
     .locator(".tiptap p")
     .first()
@@ -71,7 +71,7 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   const color = await page
     .locator("main")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(color).toBe("rgb(212, 213, 215)");
+  expect(color).toBe("rgb(231, 236, 235)");
   const folder =
     info.project.name === "chromium" ? process.env.STROM_SHOTS : undefined;
   const file = folder ? resolve(folder, "Web.png") : info.outputPath("Web.png");
@@ -99,7 +99,9 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   expect(cast.length).toBeGreaterThan(0);
   expect(cast[0].size).toBe(12);
   const width = await page.locator("aside").evaluate((el) => el.clientWidth);
-  await page.getByRole("separator").focus();
+  await page
+    .getByRole("separator", { name: "Breite der Szenenleiste" })
+    .focus();
   await page.keyboard.press("ArrowLeft");
   expect(
     await page.locator("aside").evaluate((el) => el.clientWidth),

@@ -38,7 +38,7 @@ test("Präfix bleibt neue Rolle, Typwechsel und Fokus", async ({ page }) => {
   const e = page.locator(field);
   await e.pressSequentially("TEST");
   await e.press("Enter");
-  await e.press("Control+5");
+  await e.press("Control+6");
   await e.pressSequentially("ANNA");
   await e.press("Enter");
   await e.pressSequentially("Hallo");
@@ -47,7 +47,7 @@ test("Präfix bleibt neue Rolle, Typwechsel und Fokus", async ({ page }) => {
   await e.press("Enter");
   await expect(e.locator('p[data-kind="2"]').last()).toHaveText("AN");
   await e.press("Tab");
-  await expect(page.locator("#kind")).toHaveValue("4");
+  await expect(page.locator("#kind")).toHaveValue("6");
   await e.press("F11");
   await expect(page.locator("header")).toBeHidden();
   await e.press("F11");

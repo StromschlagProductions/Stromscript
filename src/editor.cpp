@@ -18,6 +18,8 @@ public:
   void highlightBlock(const QString &text) override {
     QTextCharFormat f;
     auto k = Editor::kind(currentBlock());
+    const auto colors = studioContract()["elementColors"].toArray();
+    f.setForeground(QColor(colors[int(k)].toString("#000000")));
     if (k == Scene) {
       f.setFontWeight(profile.compact ? QFont::Normal : QFont::Bold);
       f.setFontUnderline(true);
@@ -33,8 +35,6 @@ public:
         f.setFontWeight(QFont::Bold);
     } else if (k == Direction || k == Note)
       f.setFontItalic(true);
-    else
-      return;
     setFormat(0, text.size(), f);
   }
 };
@@ -123,7 +123,9 @@ void Editor::reflow() {
       QTextCursor(b).setBlockFormat(f);
     }
   prepareCast(document(), snapshot(), profile);
-  paginate(document(), profile);
+  if (!continuous)
+    paginate(document(), profile);
+  paper();
   c.endEditBlock();
   document()->setModified(modified);
   viewport()->update();
@@ -155,7 +157,12 @@ void Editor::restore(const Script &s) {
   setUndoRedoEnabled(false);
   clear();
   configurePage(document(), profile);
+  extras = s.extras;
+  sourceVersion = s.version;
   roles = s.roles;
+  const auto registry = extras.value("project").toObject()["roles"].toObject();
+  for (auto it = registry.begin(); it != registry.end(); ++it)
+    roles[key(it.value().toObject()["name"].toString())] = it.key();
   speakers = s.speakers;
   QTextCursor c(document());
   auto rows = s.blocks;
@@ -182,6 +189,8 @@ void Editor::restore(const Script &s) {
 }
 Script Editor::snapshot() {
   Script s;
+  s.extras = extras;
+  s.version = sourceVersion;
   s.speakers = speakers;
   for (auto b = document()->begin(); b.isValid(); b = b.next()) {
     Paragraph p{kind(b), b.blockFormat().stringProperty(Identity), {}};
@@ -214,7 +223,7 @@ void Editor::wheelEvent(QWheelEvent *e) {
   QTextEdit::wheelEvent(e);
 }
 void Editor::paper() {
-  document()->setPageSize({210 * mm, 297 * mm});
+  document()->setPageSize({210 * mm, continuous ? -1. : 297 * mm});
   viewport()->update();
 }
 void Editor::resizeEvent(QResizeEvent *e) {
@@ -226,8 +235,16 @@ void Editor::setHeading(const QString &family) {
   static_cast<ScriptStyle *>(highlighter)->profile = profile;
   highlighter->rehighlight();
 }
+void Editor::setContinuous(bool enabled) {
+  continuous = enabled;
+  paper();
+  reflow();
+  viewport()->update();
+}
 void Editor::paintEvent(QPaintEvent *e) {
   QTextEdit::paintEvent(e);
+  if (continuous)
+    return;
   auto s = snapshot();
   Analysis a(s);
   QPainter p(viewport());
@@ -247,7 +264,7 @@ void Editor::advance(QTextCursor &c) {
   auto k = kind(c.block());
   if (c.block().text().isEmpty())
     c.setBlockFormat(
-        style(rules[k].tab, c.blockFormat().stringProperty(Identity)));
+        style(rules[k].enter, c.blockFormat().stringProperty(Identity)));
   else
     c.insertBlock(style(c.atBlockEnd() ? rules[k].enter : k),
                   QTextCharFormat());
@@ -281,6 +298,15 @@ void Editor::suggest() {
   for (auto b = c.block().next(); b.isValid(); b = b.next())
     collect(b);
   choices->clear();
+  const auto registry = extras.value("project").toObject()["roles"].toObject();
+  for (auto it = registry.begin(); it != registry.end(); ++it) {
+    auto name = it.value().toObject()["name"].toString();
+    if (!seen.contains(key(name))) {
+      other << name;
+      seen.insert(key(name));
+      roles[key(name)] = it.key();
+    }
+  }
   for (auto &n : local + other)
     if (key(n).startsWith(prefix) && key(n) != prefix)
       choices->addItem(n);
@@ -339,11 +365,27 @@ void Editor::keyPressEvent(QKeyEvent *e) {
     return;
   }
   if (k == Qt::Key_Tab || k == Qt::Key_Backtab) {
+    if (c.hasSelection())
+      return;
     auto type = kind(c.block());
-    change(k == Qt::Key_Tab ? rules[type].tab
-                            : writingKinds().at((writingKinds().indexOf(type) +
-                                                 writingKinds().size() - 1) %
-                                                writingKinds().size()));
+    const bool backwards =
+        k == Qt::Key_Backtab || (e->modifiers() & Qt::ShiftModifier);
+    if (!backwards && !c.block().text().isEmpty() &&
+        (type == Dialogue || type == Role || type == Direction)) {
+      c.beginEditBlock();
+      c.movePosition(QTextCursor::EndOfBlock);
+      c.insertBlock(style(type == Dialogue ? Sound
+                          : type == Role   ? Direction
+                                           : Dialogue),
+                    QTextCharFormat());
+      c.endEditBlock();
+      setTextCursor(c);
+      ensureCursorVisible();
+    } else
+      change(cycleKind(
+          type,
+          c.block().previous().isValid() ? kind(c.block().previous()) : Count,
+          backwards));
     return;
   }
   if (enter) {

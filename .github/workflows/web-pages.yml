@@ -30,7 +30,7 @@ jobs:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
       - uses: actions/upload-artifact@v6
         with:
-          name: Web-03-comparison
+          name: Web-04-comparison
           path: web/previews/*
       - uses: actions/upload-pages-artifact@v3
         with:

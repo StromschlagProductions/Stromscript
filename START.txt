@@ -1,3 +1,13 @@
+STROMSCRIPT 0.4 DEV
+
+ZIP vollständig entpacken und Stromscript.exe starten. Windows x64 benötigt keine lokale Qt-Installation. Projekte und Sicherungen bleiben lokal.
+
+Die Web-Version bietet die neuen Oberflächen für Rollen/Casting/Koordination, Titelblatt und Berichte. Den genauen Funktionsstand und noch offene Desktop-Angleichung beschreibt docs/ERGEBNIS_04.md im Repository.
+
+Mehrere Dokumente öffnen sich in getrennten Registern. Strg+Tab wechselt das Dokument. Die lokale Desktop-Ablage stellt geöffnete Dokumente wieder her. Regelmäßig unabhängige .stromscript-Dateien speichern.
+
+KADAITCHA benötigt die Originalschrift Bohemian Typewriter mit deutschen Umlauten. Die Schriftdatei ist nicht enthalten. CALVARIA verwendet die mitgelieferte Courier Prime.
+
 STROMSCRIPT 0.3 DEV – Audio Drama Writing Studio
 Stromschlag Productions
 

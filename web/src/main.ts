@@ -1,12 +1,22 @@
 import { Editor, Extension } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { Plugin } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
-import { get, set } from "idb-keyval";
+import {
+  initializeWorkspace,
+  persistWorkspace,
+  addDocument,
+  exported,
+  activeEntry,
+  capture,
+  recoveryWorkspace,
+} from "./workspace";
+import { cycle } from "./workflow";
 import {
   kinds,
   uiKinds,
   newId,
-  speakers,
+  registeredRoles,
   next,
   tabNext,
   normalize,
@@ -15,15 +25,16 @@ import {
   fromEditor,
 } from "./model";
 import "./style.css";
+import { pagination } from "./pagination";
 import { refine, derived } from "./refinement";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.3 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.4 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
-  )}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,application/json" hidden>`;
+  )}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fountain,application/json,text/plain" hidden>`;
 const status = document.querySelector("#status")!;
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
 let dirty = false,
@@ -31,8 +42,7 @@ let dirty = false,
   dismissed = false,
   suggestionIndex = 0,
   candidates: string[] = [];
-let revision = 0,
-  saving = Promise.resolve();
+let revision = 0;
 const attrs = Extension.create({
   name: "screenplay",
   addProseMirrorPlugins() {
@@ -61,7 +71,11 @@ const attrs = Extension.create({
       {
         types: ["paragraph"],
         attributes: {
-          kind: { default: 0, renderHTML: (a) => ({ "data-kind": a.kind }) },
+          kind: {
+            default: 0,
+            parseHTML: (el) => Number(el.getAttribute("data-kind") ?? 0),
+            renderHTML: (a) => ({ "data-kind": a.kind }),
+          },
           id: { default: null },
           role: { default: null },
         },
@@ -70,11 +84,13 @@ const attrs = Extension.create({
   },
 });
 function type(kind: number) {
+  editor.view.dispatch(closeHistory(editor.state.tr));
   editor
     .chain()
     .focus()
     .updateAttributes("paragraph", { kind, role: null })
     .run();
+  editor.view.dispatch(closeHistory(editor.state.tr));
   dismissed = false;
   refresh();
 }
@@ -90,6 +106,38 @@ function accept() {
     .run();
   dismissed = true;
   refresh();
+}
+function tab(backwards: boolean) {
+  if (!backwards && candidates.length && !dismissed) {
+    accept();
+    return true;
+  }
+  const { $from, empty } = editor.state.selection;
+  if (!empty) return true;
+  const kind = $from.parent.attrs.kind;
+  if ($from.parent.content.size && !backwards && [2, 3, 4].includes(kind)) {
+    const nextKind = kind === 3 ? 6 : kind === 2 ? 4 : 3;
+    editor.view.dispatch(closeHistory(editor.state.tr));
+    editor
+      .chain()
+      .setTextSelection($from.end())
+      .splitBlock()
+      .updateAttributes("paragraph", {
+        kind: nextKind,
+        id: newId(),
+        role: null,
+      })
+      .run();
+    editor.view.dispatch(closeHistory(editor.state.tr));
+  } else {
+    const previous =
+      $from.index(-1) > 0
+        ? $from.node(-1).child($from.index(-1) - 1).attrs.kind
+        : undefined;
+    type(cycle(kind, previous, backwards));
+  }
+  refresh();
+  return true;
 }
 const keys = Extension.create({
   name: "writingKeys",
@@ -113,7 +161,7 @@ const keys = Extension.create({
           accept();
         const current = editor.state.selection.$from;
         if (!current.parent.content.size) {
-          type(tabNext[kind]);
+          type(next[kind]);
           return true;
         }
         const end = current.parentOffset === current.parent.content.size;
@@ -130,25 +178,8 @@ const keys = Extension.create({
         refresh();
         return true;
       },
-      Tab: () => {
-        if (candidates.length && !dismissed) {
-          accept();
-          return true;
-        }
-        type(tabNext[editor.state.selection.$from.parent.attrs.kind]);
-        return true;
-      },
-      "Shift-Tab": () => {
-        type(
-          uiKinds[
-            (uiKinds.indexOf(editor.state.selection.$from.parent.attrs.kind) +
-              uiKinds.length -
-              1) %
-              uiKinds.length
-          ],
-        );
-        return true;
-      },
+      Tab: () => tab(false),
+      "Shift-Tab": () => tab(true),
       Escape: () => {
         dismissed = true;
         refresh();
@@ -188,7 +219,7 @@ const keys = Extension.create({
     };
   },
 });
-const editor: Editor = new Editor({
+export const editor: Editor = new Editor({
   editable: false,
   element: document.querySelector("#paper")!,
   extensions: [
@@ -208,6 +239,7 @@ const editor: Editor = new Editor({
     attrs,
     keys,
     derived,
+    pagination,
   ],
   content: {
     type: "doc",
@@ -237,23 +269,14 @@ const editor: Editor = new Editor({
   },
 });
 function persist() {
-  const doc = fromEditor(editor.getJSON()),
-    rev = revision;
-  saving = saving.then(async () => {
-    try {
-      await set("stromscript-document", doc);
-      if (rev === revision) {
-        dirty = false;
-        status.textContent = "Lokal gespeichert";
-      }
-    } catch {
-      status.textContent = "Speichern fehlgeschlagen – bitte exportieren!";
-    }
-  });
-  return saving;
+  if (!activeEntry()) return Promise.resolve();
+  return persistWorkspace()
+    .then(() => {
+      dirty = false;
+    })
+    .catch(() => {});
 }
 function refresh() {
-  updateRefinement?.();
   const { $from } = editor.state.selection;
   const kind = $from.parent.attrs.kind;
   select.querySelector("option[data-legacy]")?.remove();
@@ -310,7 +333,12 @@ function refresh() {
   const recent = uniqueNames(inScene.slice().reverse());
   const preferred =
     recent.length > 1 ? [recent[1], recent[0], ...recent.slice(2)] : recent;
-  const names = [...preferred, ...before.slice().reverse(), ...after];
+  const names = [
+    ...preferred,
+    ...before.slice().reverse(),
+    ...after,
+    ...registeredRoles(),
+  ];
   const prefix = normalize($from.parent.textContent);
   candidates =
     kind === 2 && $from.parentOffset === $from.parent.content.size
@@ -327,6 +355,7 @@ function refresh() {
     candidates.length && !dismissed
       ? `${candidates[suggestionIndex].toLocaleUpperCase("de")} · Tab übernimmt · Pfeile wählen · Esc verwirft`
       : "Enter: nächstes Element · Tab: Elementwechsel";
+  updateRefinement?.();
 }
 select.onchange = () => type(Number(select.value));
 function bind(id: string, fn: () => void) {
@@ -349,19 +378,18 @@ bind("save", () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "Drehbuch.stromscript";
+  a.download =
+    (activeEntry()?.name.replace(/\.stromscript$/i, "") ?? "Drehbuch") +
+    ".stromscript";
+  exported();
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 bind("new", () => {
-  if (!confirm("Neues Skript? Das aktuelle Skript vorher exportieren.")) return;
-  Object.keys(speakers).forEach((key) => delete speakers[key]);
-  editor.commands.setContent({
-    type: "doc",
-    content: [{ type: "paragraph", attrs: { kind: 0, id: newId() } }],
-  });
-  void persist();
-  editor.commands.focus();
+  clearTimeout(timer);
+  addDocument();
+  dirty = false;
+  refresh();
 });
 bind("open", () => document.querySelector<HTMLInputElement>("#file")!.click());
 document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
@@ -370,12 +398,12 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
   if (!file) return;
   try {
     if (file.size > 20_000_000) throw Error("Datei ist größer als 20 MB.");
-    const doc = validate(JSON.parse(await file.text()));
-    if (
-      !confirm("Aktuelles Skript ersetzen? Vorher gegebenenfalls exportieren.")
-    )
-      return;
-    editor.commands.setContent(toEditor(doc));
+    const doc = file.name.toLowerCase().endsWith(".fountain")
+      ? (await import("./fountain")).parseFountain(await file.text())
+      : validate(JSON.parse(await file.text()));
+    clearTimeout(timer);
+    addDocument(doc, file.name.replace(/\.(stromscript|fountain)$/i, ""));
+    refresh();
     await persist();
   } catch (e) {
     alert(`Öffnen fehlgeschlagen: ${(e as Error).message}`);
@@ -384,6 +412,7 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
   }
 };
 window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") { e.preventDefault();document.getElementById("new")!.click(); }
   if (e.key === "F11") {
     e.preventDefault();
     document.body.classList.toggle("focus");
@@ -406,15 +435,34 @@ window.addEventListener("beforeunload", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && dirty) void persist();
 });
-try {
-  const doc = await get("stromscript-document");
-  if (doc)
-    editor.commands.setContent(toEditor(validate(doc)), { emitUpdate: false });
-  status.textContent = "Lokal bereit";
-} catch {
-  status.textContent = "Lokale Sicherung nicht lesbar – bitte Datei öffnen";
-}
 updateRefinement = refine(editor, persist);
+try {
+  await initializeWorkspace(editor, status);
+  status.textContent = "Lokal bereit";
+} catch (e) {
+  status.textContent =
+    "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
+  alert(String(e) + " Die bisherige Ablage bleibt erhalten.");
+  try {
+    await recoveryWorkspace();
+  } catch {
+    editor.setEditable(false);
+    throw Error(
+      "Lokale Ablage nicht verfügbar. Browser-Speicher freigeben und neu laden.",
+    );
+  }
+}
+window.addEventListener("strom-document-changed", () => {
+  dismissed = false;
+  suggestionIndex = 0;
+  refresh();
+  window.dispatchEvent(new Event("strom-layout"));
+});
+window.addEventListener("strom-project-changed", refresh);
+window.addEventListener("strom-saved", () => {
+  dirty = false;
+});
+window.addEventListener("pagehide", capture);
 editor.setEditable(true, false);
 refresh();
 editor.commands.focus();
