@@ -1,7 +1,8 @@
 #include "drive_client.h"
 #ifdef Q_OS_WIN
-#include <wincrypt.h>
 #include <windows.h>
+
+#include <wincrypt.h>
 #endif
 namespace {
 const QString api = "https://www.googleapis.com/drive/v3/";

@@ -1405,6 +1405,8 @@ void Window::switchDocument(int index) {
   path = session.file;
   recovery = session.backup;
   pages->setCurrentWidget(canvas);
+  if (drive && syncLabel)
+    syncLabel->setText(drive->status());
   if (continuousAction) {
     QSignalBlocker block(continuousAction);
     continuousAction->setChecked(edit->continuous);
@@ -1522,8 +1524,6 @@ void Window::message(QString text, int timeout) {
 void Window::updateStorageStatus() {
   if (!fallbackStatus || !localStatus)
     return;
-  if (drive && syncLabel)
-    syncLabel->setText(drive->status());
   const auto text =
       localStatus->text() + (syncLabel && !syncLabel->text().isEmpty()
                                  ? " · " + syncLabel->text()
