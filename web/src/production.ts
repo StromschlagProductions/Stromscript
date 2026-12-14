@@ -47,14 +47,7 @@ export function analyze(d: Document) {
     sceneNumber[i] = scene;
     if (b.kind === 2) {
       active = -1;
-      let spoken = false;
-      for (
-        let j = i + 1;
-        j < d.blocks.length && ![0, 2].includes(d.blocks[j].kind);
-        j++
-      )
-        if (d.blocks[j].kind === 3 && text(d.blocks[j]).trim()) spoken = true;
-      if (normalize(s) && spoken) {
+      if (normalize(s)) {
         const role = s.trim().replace(/\s+/g, " ").toLocaleUpperCase("de");
         takes.push({
           block: i,

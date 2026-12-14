@@ -1,3 +1,4 @@
+#include "appearance.h"
 #include "project.h"
 #include "reorder.h"
 namespace {
@@ -15,7 +16,7 @@ QTableWidget *table(QWidget *parent, QStringList headers) {
   t->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
   t->horizontalHeader()->setStretchLastSection(true);
   t->verticalHeader()->hide();
-  t->verticalHeader()->setDefaultSectionSize(27);
+  t->verticalHeader()->setDefaultSectionSize(qRound(46 * uiScale() / 100.));
   t->setShowGrid(false);
   t->setSelectionBehavior(QAbstractItemView::SelectRows);
   t->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -118,7 +119,8 @@ class Management final : public QDialog {
       credits[i] = c;
     }
     p["credits"] = credits;
-    store(p);
+    if (p != data())
+      store(p);
   }
   struct Stats {
     int takes = 0, words = 0;
@@ -624,19 +626,6 @@ public:
   Management(Editor *editor, QWidget *parent) : QDialog(parent), e(editor) {
     setWindowTitle("Rollen, Casting & Koordination");
     resize(1180, 730);
-    setStyleSheet(
-        "QDialog{background:#FAFBFC;color:#14272D} QTabWidget::pane{border:1px "
-        "solid #CDD2D6} QTabBar::tab{background:#EEF0F2;padding:8px "
-        "18px;border:0} "
-        "QTabBar::tab:selected{background:white;border-bottom:2px solid "
-        "#46545A} "
-        "QTableWidget{background:white;alternate-background-color:#F7F8F9;"
-        "border:0;outline:0} QTableWidget::item{border-bottom:1px solid "
-        "#DEE2E5;padding:3px} "
-        "QTableWidget::item:selected{background:#E0E2E4;color:#14272D} "
-        "QHeaderView::section{background:#F1F3F4;border:0;border-bottom:1px "
-        "solid #CBD1D5;padding:5px;text-align:left} QPushButton{padding:4px "
-        "8px} QLineEdit,QComboBox{padding:3px} ");
     auto layout = new QVBoxLayout(this);
     tabs = new QTabWidget;
     tabs->setObjectName("management-tabs");
@@ -658,13 +647,14 @@ public:
     rt->setColumnCount(3);
     rt->setHorizontalHeaderLabels({"Rollenname", "Umbenennen", "Löschen"});
     rt->setObjectName("role-table");
-    rt->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
-    rt->horizontalHeader()->setSectionResizeMode(1,
-                                                 QHeaderView::ResizeToContents);
-    rt->horizontalHeader()->setSectionResizeMode(2,
-                                                 QHeaderView::ResizeToContents);
+    for (int col = 0; col < 3; ++col)
+      rt->horizontalHeader()->setSectionResizeMode(col,
+                                                   QHeaderView::Interactive);
+    rt->setColumnWidth(0, qRound(360 * uiScale() / 100.));
+    rt->setColumnWidth(1, qRound(170 * uiScale() / 100.));
+    rt->setColumnWidth(2, qRound(120 * uiScale() / 100.));
     rt->verticalHeader()->hide();
-    rt->verticalHeader()->setDefaultSectionSize(29);
+    rt->verticalHeader()->setDefaultSectionSize(qRound(46 * uiScale() / 100.));
     rt->setShowGrid(false);
     rt->moved = [this](QString id, QString before) { reorder(id, before); };
     rl->addWidget(rt);
@@ -730,7 +720,7 @@ public:
     detailPanel = new QWidget;
     auto dl = new QVBoxLayout(detailPanel);
     detailTitle = new QLabel("Rolle auswählen");
-    detailTitle->setStyleSheet("font-weight:bold;font-size:16px");
+    detailTitle->setObjectName("dialog-title");
     dl->addWidget(detailTitle);
     auto form = new QFormLayout;
     description = new QPlainTextEdit;
@@ -767,12 +757,16 @@ public:
     applications->setMinimumHeight(140);
     auto appHeader = applications->horizontalHeader();
     appHeader->setStretchLastSection(false);
-    const int widths[] = {110, 100, 90, 100, 60, 50};
-    for (int col = 0; col < 6; ++col) {
-      appHeader->setSectionResizeMode(col, col == 3 ? QHeaderView::Stretch
-                                                    : QHeaderView::Fixed);
-      applications->setColumnWidth(col, widths[col]);
-    }
+    // Long personal fields live in Bewerberdetails; the two decisions always
+    // stay visible.
+    for (int col : {1, 2, 3})
+      applications->setColumnHidden(col, true);
+    appHeader->setSectionResizeMode(0, QHeaderView::Stretch);
+    for (int col : {4, 5})
+      appHeader->setSectionResizeMode(col, QHeaderView::Fixed);
+    applications->setColumnWidth(4, qRound(85 * uiScale() / 100.));
+    applications->setColumnWidth(5, qRound(70 * uiScale() / 100.));
+    applications->setWordWrap(false);
     dl->addWidget(applications);
     auto addTools = new QHBoxLayout;
     newAlias = new QLineEdit;

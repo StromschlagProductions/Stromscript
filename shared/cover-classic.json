@@ -1,0 +1,90 @@
+{
+  "enabled": false,
+  "templateInitialized": true,
+  "items": [
+    {
+      "id": "edc87d1e-8179-5134-8696-1b1bf33bc615",
+      "name": "Titel",
+      "type": "text",
+      "text": "ARBEITSTITEL",
+      "x": 20,
+      "y": 35,
+      "width": 170,
+      "height": 28,
+      "size": 28,
+      "font": "Courier Prime",
+      "align": "center",
+      "color": "#000000"
+    },
+    {
+      "id": "8baae33a-da3b-540a-9bde-7add63eef2e9",
+      "name": "Genre",
+      "type": "text",
+      "text": "Ein Hörspiel",
+      "x": 25,
+      "y": 115,
+      "width": 160,
+      "height": 14,
+      "size": 14,
+      "font": "Courier Prime",
+      "align": "center",
+      "color": "#000000"
+    },
+    {
+      "id": "a51d36d5-fbc3-590e-b2e5-50b5d816422d",
+      "name": "Autor",
+      "type": "text",
+      "text": "von\nAutor/in",
+      "x": 25,
+      "y": 134,
+      "width": 160,
+      "height": 24,
+      "size": 14,
+      "font": "Courier Prime",
+      "align": "center",
+      "color": "#000000"
+    },
+    {
+      "id": "17643930-0f0c-5c7a-bbc1-5185604e63e1",
+      "name": "Lektorat",
+      "type": "text",
+      "text": "Lektorat\nName",
+      "x": 25,
+      "y": 180,
+      "width": 160,
+      "height": 24,
+      "size": 14,
+      "font": "Courier Prime",
+      "align": "center",
+      "color": "#000000"
+    },
+    {
+      "id": "41360be9-5453-5630-bbcc-45dcf21d39a1",
+      "name": "Kontaktinformationen",
+      "type": "text",
+      "text": "Name\nAdresse\nE-Mail · Telefon\nWebsite",
+      "x": 125,
+      "y": 240,
+      "width": 65,
+      "height": 30,
+      "size": 11,
+      "font": "Courier Prime",
+      "align": "left",
+      "color": "#000000"
+    },
+    {
+      "id": "e4bfb190-3bb1-59be-95f1-93a91fea580a",
+      "name": "Copyright",
+      "type": "text",
+      "text": "© Jahr · Produktion\nAlle Rechte vorbehalten.",
+      "x": 125,
+      "y": 277,
+      "width": 65,
+      "height": 13,
+      "size": 10,
+      "font": "Courier Prime",
+      "align": "left",
+      "color": "#000000"
+    }
+  ]
+}

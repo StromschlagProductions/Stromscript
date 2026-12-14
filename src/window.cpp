@@ -1,4 +1,5 @@
 #include "window.h"
+#include "appearance.h"
 #include "contracts.h"
 #include "import.h"
 #include "project.h"
@@ -40,7 +41,7 @@ public:
                         list->viewport()->width() - 44);
     auto meta = styled.font;
     meta.setBold(false);
-    meta.setPixelSize(11);
+    meta.setPixelSize(qRound(14 * uiScale() / 100.));
     return {list->viewport()->width(), qCeil(title->boundingRect().height()) +
                                            QFontMetrics(meta).height() + 15};
   }
@@ -63,7 +64,7 @@ public:
                           double(option.rect.top() + 6)});
     auto meta = styled.font;
     meta.setBold(false);
-    meta.setPixelSize(11);
+    meta.setPixelSize(qRound(14 * uiScale() / 100.));
     painter->setFont(meta);
     painter->setPen(QColor("#666666"));
     painter->drawText(option.rect.adjusted(8, 6, -8, -6),
@@ -95,30 +96,6 @@ Window::Window() {
                  QFileInfo(folder()).dir().filePath("workspace04.json"))
           .toString();
   resize(1190, 850);
-  QFont ui(QApplication::font());
-#ifndef Q_OS_WIN
-  ui.setFamily("sans-serif");
-#endif
-  ui.setPixelSize(14);
-  setFont(ui);
-  setStyleSheet(R"(
- QMainWindow,#desk {background:#E8EAEC;color:#14272D}
- QMenuBar,QMenu,QToolBar,QStatusBar {background:#F5F7F6;color:#14272D}
- QMenuBar {padding:4px 12px}
- QMenuBar::item {padding:5px 11px}
- QMenuBar::item:selected,QMenu::item:selected,QToolButton:hover {background:#D4E5DF}
- QToolBar {spacing:4px;padding:3px 10px;border:0}
- QToolButton {padding:4px;border:0;border-radius:4px;min-width:20px;min-height:20px}
- QToolBar::separator {width:12px}
- QComboBox {background:#fafafa;color:#14272D;padding:3px 8px;border:1px solid #d2d3d5;border-radius:4px;min-height:18px}
- QStatusBar {padding:3px 14px;font-size:12px} QStatusBar::item {border:0}
- #scenes {background:#F4F5F6;border:0;color:#44464b;outline:none}
- #scenes::item {padding:8px 10px}
- #scenes::item:selected {background:#E0E2E4;color:#171B1D}
- #navigator {background:#F2F4F3}
- #heading {padding:10px 12px;color:#66686d;font-size:12px;font-weight:600;letter-spacing:2px}
- QSplitter::handle {background:#E8EAEC;width:5px}
- )");
   auto desk = new QWidget;
   desk->setObjectName("desk");
   setCentralWidget(desk);
@@ -188,6 +165,16 @@ Window::Window() {
   connect(scenes, &QListWidget::itemActivated, this,
           [this] { navigate(scenes->currentRow()); });
   bar = addToolBar("Schreiben");
+  auto brand = new QLabel;
+  brand->setObjectName("brand");
+  brand->setToolTip("Stromschlag Audio · STROMSCRIPT");
+  brand->setPixmap(
+      QPixmap(":/assets/stromschlag-audio-logo-white.png")
+          .scaled(36, 36, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+  bar->addWidget(brand);
+  bar->addSeparator();
+  bar->setIconSize(
+      QSize(qRound(20 * uiScale() / 100.), qRound(20 * uiScale() / 100.)));
   bar->setMovable(false);
   bar->setFloatable(false);
   auto menu = [this](QString s) { return menuBar()->addMenu(s); };
@@ -393,6 +380,7 @@ Window::Window() {
   });
   action(tools, "Courier Prime für Überschriften", {}, [this] { font({}); });
   auto view = menu("&Ansicht");
+  action(view, "Oberflächenskalierung …", {}, [this] { uiScaleDialog(this); });
   action(view, "Titelblatt im Editor ein-/ausblenden", {}, [this] {
     canvas->coverVisible = !canvas->coverVisible;
     canvas->refreshCover();
@@ -404,16 +392,16 @@ Window::Window() {
   nav->setChecked(settings.value("navigator", true).toBool());
   panel->setVisible(nav->isChecked());
   action(view, "Vergrößern", QKeySequence("Ctrl++"),
-         [this] { setZoom(zoom + 10); });
+         [this] { setZoom(zoom + 5); });
   action(view, "Verkleinern", QKeySequence("Ctrl+-"),
-         [this] { setZoom(zoom - 10); });
+         [this] { setZoom(zoom - 5); });
   bar->addSeparator();
   bar->addAction(
       action(view, "Fokus", QKeySequence("F11"), [this] { focusMode(); }));
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.4.2 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.4.3 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime (SIL "
@@ -428,19 +416,30 @@ Window::Window() {
   zoomInput = new QSpinBox;
   zoomInput->setRange(50, 300);
   zoomInput->setSuffix(" %");
-  zoomInput->setSingleStep(10);
+  zoomInput->setSingleStep(5);
   zoomInput->setAccessibleName("Zoom");
   auto minus = new QToolButton;
   minus->setText("−");
   minus->setToolTip("Verkleinern");
-  connect(minus, &QToolButton::clicked, this, [this] { setZoom(zoom - 10); });
+  connect(minus, &QToolButton::clicked, this, [this] { setZoom(zoom - 5); });
   auto plus = new QToolButton;
   plus->setText("+");
   plus->setToolTip("Vergrößern");
-  connect(plus, &QToolButton::clicked, this, [this] { setZoom(zoom + 10); });
+  connect(plus, &QToolButton::clicked, this, [this] { setZoom(zoom + 5); });
   statusBar()->addPermanentWidget(minus);
   statusBar()->addPermanentWidget(zoomInput);
   statusBar()->addPermanentWidget(plus);
+  auto zoomPresets = new QToolButton;
+  zoomPresets->setText("% ▾");
+  zoomPresets->setAccessibleName("Skriptzoom-Prozentvorgaben");
+  auto zoomMenu = new QMenu(zoomPresets);
+  for (int n : {100, 110, 125, 150, 175, 200}) {
+    auto item = zoomMenu->addAction(QString::number(n) + " %");
+    connect(item, &QAction::triggered, this, [this, n] { setZoom(n); });
+  }
+  zoomPresets->setMenu(zoomMenu);
+  zoomPresets->setPopupMode(QToolButton::InstantPopup);
+  statusBar()->addPermanentWidget(zoomPresets);
   connect(zoomInput, &QSpinBox::valueChanged, this,
           [this](int v) { setZoom(v); });
 
@@ -609,7 +608,7 @@ Window::Window() {
 void Window::title() {
   setWindowTitle(
       (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.4.2 DEV");
+      "[*] — STROMSCRIPT 0.4.3 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
@@ -655,6 +654,7 @@ void Window::font(QString file) {
 }
 void Window::setZoom(int v) {
   zoom = qBound(50, v, 300);
+  settings.setValue("zoom02", zoom);
   canvas->scaleTo(zoom);
   QSignalBlocker block(zoomInput);
   zoomInput->setValue(zoom);

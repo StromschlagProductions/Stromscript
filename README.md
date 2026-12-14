@@ -1,4 +1,4 @@
-# STROMSCRIPT · 0.4.2 DEV
+# STROMSCRIPT · 0.4.3 DEV
 Audio Drama Writing Studio von Stromschlag Productions
 
 Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.
@@ -9,15 +9,18 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.4.2 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.2-DEV/STROMSCRIPT-v0.4.2-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.4.3 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.3-DEV/STROMSCRIPT-v0.4.3-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
 ## Schreiben und Gestaltung
 
-0.4.2 verwendet eine neutrale kühle Arbeitsfläche, eine helle graue Seitenleiste und dezente Petrol-Akzente. Standardzoom 150 %. Die acht regulären Elemente sind Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung und Dialog. Szene → Enter → Atmo → Enter → Rolle → Enter → Dialog. Ein leeres Atmo-Element wird mit Enter übersprungen. Tab nach geschriebenem Dialog erzeugt einen neuen Folgeabsatz. Frühere Handlung-, Übergang- und Notizabsätze bleiben erhalten.
+0.4.3 setzt ein kontrolliertes helles Design, größere UI-Schriften und getrennte, dauerhaft gespeicherte Oberflächen- und Skriptskalierung um. Beide bieten Vorgaben, freie Prozentwerte und Schritte von fünf Prozentpunkten. Der visuelle Titelblatt-Editor bietet direkte Mausbearbeitung, proportionale Bildskalierung und benannte Vorlagen. Rollen erhalten sofort ihre Take-Nummer. Formatfarben sind kräftiger; mehrzeilige Fade-In-Effektabsätze werden semantisch aufgeteilt, ohne Text oder Auszeichnungen zu verlieren.
+
+
+0.4.3 verwendet eine neutrale kühle Arbeitsfläche, eine helle graue Seitenleiste und dezente Petrol-Akzente. Standardzoom 150 %. Die acht regulären Elemente sind Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung und Dialog. Szene → Enter → Atmo → Enter → Rolle → Enter → Dialog. Ein leeres Atmo-Element wird mit Enter übersprungen. Tab nach geschriebenem Dialog erzeugt einen neuen Folgeabsatz. Frühere Handlung-, Übergang- und Notizabsätze bleiben erhalten.
 
 CALVARIA setzt Take-Nummern links und rechts. KADAITCHA verwendet die linke Seite. Rollennamen erscheinen fett und schwarz. Die optionale Szenenbesetzung steht linksbündig, blau und ohne Rahmen in Courier Prime 12 pt unter der Szenenüberschrift. Der Navigator nutzt die volle Seitenleiste; Szenen lassen sich samt Inhalt mit einem Undo-Schritt verschieben. Rollen, Casting und Koordination besitzen kompakte Registerkarten. Ein Layoutwechsel ändert keine Skriptinhalte.
 
-[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder042/) · [Ergebnisbericht](docs/ERGEBNIS_042.md)
+[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder043/) · [Ergebnisbericht](docs/ERGEBNIS_043.md)
 
 ## Entwickeln und prüfen
 
@@ -39,4 +42,4 @@ Playwright benötigt Chromium und WebKit. Die Cloud-Befehle und die Prüfung bei
 
 Qt wird dynamisch unter LGPLv3 eingebunden. Die vier unveränderten Courier-Prime-Schnitte stehen unter SIL OFL 1.1. Die allgemeine Lizenzentscheidung für STROMSCRIPT bleibt dem Inhaber vorbehalten.
 
-0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_042.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.
+0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_043.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.

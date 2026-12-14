@@ -1,3 +1,4 @@
+#include "appearance.h"
 #include "contracts.h"
 #include "import.h"
 #include "project.h"
@@ -11,6 +12,290 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void titleImport043() {
+    QFile f(":/shared/fixtures/import043/title-image.fadein");
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    auto bytes = f.readAll();
+    auto result = importScript(bytes, "fadein");
+    QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+    auto cover = result.script.extras["project"].toObject()["cover"].toObject();
+    auto items = cover["items"].toArray();
+    QCOMPARE(items.size(), 2);
+    QCOMPARE(items[0].toObject()["text"].toString(),
+             QString("SYNTHETISCHER TITEL\nZWEITE ZEILE"));
+    QVERIFY(items[0].toObject()["bold"].toBool());
+    QVERIFY(items[0].toObject()["italic"].toBool());
+    QVERIFY(items[0].toObject()["underline"].toBool());
+    auto image = items[1].toObject();
+    QCOMPARE(image["type"].toString(), QString("image"));
+    QCOMPARE(image["x"].toDouble(), 25.);
+    QCOMPARE(image["width"].toDouble(), 160.);
+    QCOMPARE(image["height"].toDouble(), 48.);
+    QVERIFY(image["src"].toString().startsWith("data:image/png;base64,"));
+    QVERIFY(result.warnings.join(" ").contains("Grafik", Qt::CaseInsensitive));
+    QCOMPARE(QByteArray::fromBase64(result.script.extras["sourceImport"]
+                                        .toObject()["archiveBase64"]
+                                        .toString()
+                                        .toLatin1()),
+             bytes);
+  }
+  void visualCover043() {
+    QFile f(":/shared/fixtures/cover-043.json");
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    Script source;
+    QVERIFY(source.parse(f.readAll()).isEmpty());
+    Editor e;
+    e.restore(source);
+    auto initial = source.extras["project"].toObject()["cover"].toObject();
+    QString imageId;
+    double width = 0, height = 0;
+    for (auto value : initial["items"].toArray()) {
+      auto item = value.toObject();
+      if (item["name"] == "Covergrafik") {
+        imageId = item["id"].toString();
+        width = item["width"].toDouble();
+        height = item["height"].toDouble();
+      }
+    }
+    bool visited = false;
+    QTimer::singleShot(200, &e, [&] {
+      auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!d)
+        return;
+      auto finish = qScopeGuard([&] { d->reject(); });
+      d->resize(1500, 980);
+      QTest::qWait(100);
+      auto view = d->findChild<QGraphicsView *>("cover-view");
+      QVERIFY(view);
+      QGraphicsItem *image = nullptr;
+      for (auto item : view->scene()->items())
+        if (item->data(Qt::UserRole).toString() == imageId)
+          image = item;
+      QVERIFY(image);
+      view->ensureVisible(image);
+      QTest::qWait(50);
+      auto center = view->mapFromScene(image->mapToScene(
+          QPointF(width * unitsPerMm / 2, height * unitsPerMm / 2)));
+      QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier,
+                        center);
+      QVERIFY(image->isSelected());
+      auto corner = view->mapFromScene(
+          image->mapToScene(QPointF(width * unitsPerMm, height * unitsPerMm)));
+      QTest::mousePress(view->viewport(), Qt::LeftButton, Qt::NoModifier,
+                        corner);
+      QTest::mouseMove(view->viewport(), corner + QPoint(28, 9), 50);
+      QTest::mouseRelease(view->viewport(), Qt::LeftButton, Qt::NoModifier,
+                          corner + QPoint(28, 9));
+      auto click = [&](QString label) {
+        for (auto b : d->findChildren<QPushButton *>())
+          if (b->text() == label) {
+            b->click();
+            return true;
+          }
+        return false;
+      };
+      QVERIFY(click("Horizontal auf Seite zentrieren"));
+      QVERIFY(click("Vertikal auf Seite zentrieren"));
+      auto list = d->findChild<QListWidget *>("cover-elements");
+      QVERIFY(list);
+      int count = list->count();
+      QVERIFY(click("Duplizieren"));
+      QCOMPARE(list->count(), count + 1);
+      QVERIFY(click("Löschen"));
+      QCOMPARE(list->count(), count);
+      QVERIFY(click("Rückgängig"));
+      QCOMPARE(list->count(), count + 1);
+      QVERIFY(click("Wiederholen"));
+      QCOMPARE(list->count(), count);
+      // Choose a text object and exercise the real double-click editor.
+      QGraphicsItem *title = nullptr;
+      for (auto item : view->scene()->items())
+        if (item->data(Qt::UserRole + 1).toString() == "text") {
+          title = item;
+          break;
+        }
+      QVERIFY(title);
+      view->ensureVisible(title);
+      QTest::qWait(50);
+      auto point = view->mapFromScene(title->sceneBoundingRect().center());
+      QTest::mouseDClick(view->viewport(), Qt::LeftButton, Qt::NoModifier,
+                         point);
+      QTest::qWait(50);
+      auto editing =
+          qgraphicsitem_cast<QGraphicsTextItem *>(view->scene()->focusItem());
+      QVERIFY(editing);
+      QVERIFY(editing->textInteractionFlags() & Qt::TextEditable);
+      QTest::keyClick(view->viewport(), Qt::Key_A, Qt::ControlModifier);
+      QTest::keyClicks(view->viewport(), "SYNTHETISCH NEU");
+      auto text = d->findChild<QPlainTextEdit *>();
+      QVERIFY(text);
+      text->setFocus();
+      QTest::qWait(50);
+      text->setPlainText("SYNTHETISCH NEU");
+      for (auto c : d->findChildren<QCheckBox *>())
+        if (c->text() == "Fett" || c->text() == "Kursiv" ||
+            c->text() == "Unterstrichen")
+          c->setChecked(true);
+      QLineEdit *name = nullptr;
+      for (auto input : d->findChildren<QLineEdit *>())
+        if (input->accessibleName() == "Vorlagenname")
+          name = input;
+      QVERIFY(name);
+      name->setText("Synthetische Qt-Vorlage");
+      QVERIFY(click("Vorlage speichern"));
+      auto templates = d->findChild<QComboBox *>();
+      for (auto combo : d->findChildren<QComboBox *>())
+        if (combo->accessibleName() == "Titelblattvorlagen")
+          templates = combo;
+      QVERIFY(templates->findText("Synthetische Qt-Vorlage") >= 0);
+      int savedCount = list->count();
+      for (auto action : d->findChildren<QAction *>())
+        if (action->text() == "Textfeld hinzufügen")
+          action->trigger();
+      QCOMPARE(list->count(), savedCount + 1);
+      templates->setCurrentText("Synthetische Qt-Vorlage");
+      QVERIFY(click("Vorlage laden"));
+      QCOMPARE(list->count(), savedCount);
+      visited = true;
+      finish.dismiss();
+      d->accept();
+    });
+    QTimer watchdog;
+    watchdog.setSingleShot(true);
+    connect(&watchdog, &QTimer::timeout, &e, [] {
+      if (auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+        d->reject();
+    });
+    watchdog.start(15000);
+    coverDialog(&e, nullptr);
+    watchdog.stop();
+    QVERIFY(visited);
+    auto cover = e.extras["project"].toObject()["cover"].toObject();
+    QCOMPARE(cover["testMeta"], initial["testMeta"]);
+    QCOMPARE(cover["items"].toArray().size(),
+             initial["items"].toArray().size());
+    bool style = false;
+    for (auto value : cover["items"].toArray()) {
+      auto item = value.toObject();
+      if (item["name"] == "Covergrafik") {
+        QVERIFY(item["width"].toDouble() > width);
+        QVERIFY(qAbs(item["width"].toDouble() / item["height"].toDouble() -
+                     width / height) < .00001);
+        QVERIFY(qAbs(item["x"].toDouble() + item["width"].toDouble() / 2 -
+                     105) < .1);
+        QVERIFY(qAbs(item["y"].toDouble() + item["height"].toDouble() / 2 -
+                     148.5) < .1);
+      }
+      if (item["text"] == "SYNTHETISCH NEU")
+        style = item["bold"].toBool() && item["italic"].toBool() &&
+                item["underline"].toBool();
+    }
+    QVERIFY(style);
+    QTemporaryDir tmp;
+    QVERIFY(exportPdf(e.snapshot(), e.profile, tmp.filePath("cover.pdf")));
+    auto shots = qEnvironmentVariable("STROM_SHOTS");
+    if (!shots.isEmpty())
+      QFile::copy(tmp.filePath("cover.pdf"),
+                  shots + "/Titelblatt-Beispiel.pdf");
+  }
+  void immediateTake043() {
+    Editor e;
+    e.change(Role);
+    e.insertPlainText("LARS");
+    Analysis before(e.snapshot());
+    QCOMPARE(before.takes.size(), 1);
+    QCOMPARE(before.takeNumber[0], 1);
+    QCOMPARE(before.takes[0].words, 0);
+    QTest::keyClick(&e, Qt::Key_Tab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Direction);
+    QCOMPARE(e.textCursor().block().text(), QString());
+    auto d = outputDocument(e.snapshot(), e.profile);
+    auto b = d->findBlockByNumber(1);
+    QCOMPARE(b.layout()->lineCount(), 1);
+    QTest::keyClick(&e, Qt::Key_Return);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
+    e.change(Direction);
+    QTest::keyClicks(&e, "leise");
+    QTest::keyClick(&e, Qt::Key_Return);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
+    QTest::keyClicks(&e, "Hallo.");
+    QTest::keyClick(&e, Qt::Key_Return);
+    QTest::keyClicks(&e, "MARA");
+    Analysis current(e.snapshot());
+    QCOMPARE(current.takes.size(), 2);
+    QCOMPARE(current.takes.last().number, 2);
+    QCOMPARE(current.takes.last().words, 0);
+    auto c = e.textCursor();
+    c.movePosition(QTextCursor::StartOfBlock, QTextCursor::KeepAnchor);
+    c.removeSelectedText();
+    QCOMPARE(Analysis(e.snapshot()).takes.size(), 1);
+  }
+  void contrastAndScale043() {
+    QPalette hostile;
+    hostile.setColor(QPalette::Window, Qt::black);
+    hostile.setColor(QPalette::Text, Qt::white);
+    QApplication::setPalette(hostile);
+    installAppearance();
+    QCOMPARE(qApp->property("controlledStyle").toString(), QString("fusion"));
+    for (auto g : {QPalette::Active, QPalette::Inactive}) {
+      QCOMPARE(QApplication::palette().color(g, QPalette::Base),
+               QColor(Qt::white));
+      QCOMPARE(QApplication::palette().color(g, QPalette::Text),
+               QColor("#20262C"));
+    }
+    QVERIFY(!QApplication::windowIcon().isNull());
+    Window w;
+    QFile fixture(":/shared/fixtures/studio-v1.json");
+    QVERIFY(fixture.open(QIODevice::ReadOnly));
+    Script source;
+    QVERIFY(source.parse(fixture.readAll()).isEmpty());
+    w.edit->restore(source);
+    auto printBefore = outputDocument(w.edit->snapshot(), w.edit->profile);
+    auto printSize = printBefore->documentLayout()->documentSize();
+    auto before = w.edit->snapshot().json();
+    auto profile = w.edit->profile.json();
+    auto zoom = w.findChild<QSpinBox *>();
+    QVERIFY(zoom);
+    zoom->setValue(125);
+    setUiScale(175);
+    QCOMPARE(QSettings().value("uiScale").toInt(), 175);
+    QCOMPARE(zoom->value(), 125);
+    QCOMPARE(w.edit->snapshot().json(), before);
+    QCOMPARE(w.edit->profile.json(), profile);
+    auto printAfter = outputDocument(w.edit->snapshot(), w.edit->profile);
+    QCOMPARE(printAfter->documentLayout()->documentSize(), printSize);
+    QCOMPARE(printAfter->toPlainText(), printBefore->toPlainText());
+    QCOMPARE(printAfter->defaultFont(), printBefore->defaultFont());
+    QCOMPARE(zoom->singleStep(), 5);
+    setUiScale(100);
+    zoom->setValue(150);
+  }
+  void multilineFadeIn043() {
+    QFile f(":/shared/fixtures/import043/multiline.fadein");
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    auto result = importScript(f.readAll(), "fadein");
+    QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+    auto s = result.script;
+    QCOMPARE(s.blocks.size(), 5);
+    QCOMPARE(s.blocks[0].kind, Atmosphere);
+    QCOMPARE(s.blocks[1].kind, Sound);
+    QCOMPARE(s.blocks[2].kind, Music);
+    QCOMPARE(s.blocks[3].kind, GeneralDirection);
+    QCOMPARE(s.blocks[4].kind, Dialogue);
+    QCOMPARE(s.blocks[1].text(),
+             QString("SFX: Klopfen an der Tür\u2028Leise, dann Stille."));
+    QCOMPARE(s.blocks[1].runs[0].text, QString("SF"));
+    QVERIFY(s.blocks[1].runs[0].bold);
+    QVERIFY(s.blocks[1].runs[1].italic);
+    QVERIFY(s.blocks[2].runs[0].underline);
+    QStringList text;
+    for (int n = 0; n < 4; ++n)
+      text << s.blocks[n].text();
+    QCOMPARE(text.join(QChar::LineSeparator),
+             QString("ATMO: Wind\u2028SFX: Klopfen an der Tür\u2028Leise, dann "
+                     "Stille.\u2028MUSIK: Schluss\u2028REGIE: Pause."));
+    QCOMPARE(s.blocks[4].text(), QString("SFX: Das sage ich nur."));
+  }
   void imports041() {
     QStringList identities;
     for (int version : {41, 42, 50}) {
@@ -355,6 +640,7 @@ private slots:
 #endif
     QCoreApplication::setOrganizationName("StromscriptTests");
     QCoreApplication::setApplicationName("Writing");
+    installAppearance();
     loadFonts();
     QCOMPARE(QFontInfo(QFont("Courier Prime")).family(),
              QString("Courier Prime"));
@@ -972,13 +1258,16 @@ private slots:
       if (!d)
         return;
       auto finish = qScopeGuard([&] { d->reject(); });
-      for (auto b : d->findChildren<QPushButton *>())
-        if (b->text() == "Textfeld")
-          b->click();
+      for (auto a : d->findChildren<QAction *>())
+        if (a->text() == "Textfeld hinzufügen")
+          a->trigger();
       auto text = d->findChild<QPlainTextEdit *>();
       QVERIFY(text);
       text->setPlainText("SYNTHETISCHER TITEL");
-      auto check = d->findChild<QCheckBox *>();
+      QCheckBox *check = nullptr;
+      for (auto c : d->findChildren<QCheckBox *>())
+        if (c->text() == "Titelblatt im PDF")
+          check = c;
       QVERIFY(check);
       check->setChecked(true);
       auto box = d->findChild<QDialogButtonBox *>();
@@ -992,8 +1281,10 @@ private slots:
     QVERIFY(titleVisited);
     auto cover = e.extras.value("project").toObject()["cover"].toObject();
     QVERIFY(cover["enabled"].toBool());
-    QCOMPARE(cover["items"].toArray()[0].toObject()["text"].toString(),
-             QString("SYNTHETISCHER TITEL"));
+    bool titleFound = false;
+    for (auto v : cover["items"].toArray())
+      titleFound |= v.toObject()["text"].toString() == "SYNTHETISCHER TITEL";
+    QVERIFY(titleFound);
     QCOMPARE(e.snapshot().blocks.size(), source.blocks.size());
     bool reportVisited = false;
     deadline.start(4000);

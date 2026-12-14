@@ -1,0 +1,212 @@
+#include "ui_proof.h"
+#include "appearance.h"
+#include "project.h"
+#include <stdexcept>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+namespace {
+void pause(int ms = 180) {
+  QEventLoop loop;
+  QTimer::singleShot(ms, &loop, &QEventLoop::quit);
+  loop.exec();
+}
+void demand(bool ok, const char *message) {
+  if (!ok)
+    throw std::runtime_error(message);
+}
+} // namespace
+void runUiProof(Window &w, const QString &dir) {
+  try {
+    demand(QDir().mkpath(dir), "proof directory");
+    QApplication::setCursorFlashTime(0);
+    QCursor::setPos(w.screen()->geometry().topLeft() + QPoint(2, 2));
+    auto capture = [&](QString name, QWidget *widget) {
+      pause();
+      demand(widget && widget->grab().save(dir + "/" + name + ".png"),
+             "window capture failed");
+    };
+    auto fixture = [&](QString path) {
+      QFile f(path);
+      demand(f.open(QIODevice::ReadOnly), "fixture missing");
+      Script s;
+      demand(s.parse(f.readAll()).isEmpty(), "fixture invalid");
+      return s;
+    };
+    auto original = fixture(":/shared/fixtures/studio-v1.json");
+    w.resize(1600, 1000);
+    w.move(w.screen()->availableGeometry().topLeft() + QPoint(10, 10));
+    w.edit->restore(original);
+    w.indexScenes();
+    auto zoom = w.findChild<QSpinBox *>();
+    demand(zoom, "zoom missing");
+    zoom->setValue(150);
+    capture("Editor", &w);
+    auto desktop = w.screen()->grabWindow(0);
+    if (!desktop.isNull())
+      desktop.save(dir + "/Bildschirm.png");
+    auto s = fixture(":/shared/fixtures/studio-042.json");
+    auto project = s.extras["project"].toObject();
+    auto example = fixture(":/shared/fixtures/cover-043.json");
+    auto cover = example.extras["project"].toObject()["cover"].toObject();
+    cover["enabled"] = false;
+    project["cover"] = cover;
+    s.extras["project"] = project;
+    w.edit->restore(s);
+    w.indexScenes();
+    capture("Grossprojekt", &w);
+    capture("Navigator", w.scenes);
+    auto dialog = [&](const std::function<void()> &open,
+                      const std::function<void(QDialog *)> &inspect) {
+      bool seen = false;
+      QTimer timer;
+      timer.setSingleShot(true);
+      QObject::connect(&timer, &QTimer::timeout, &w, [&] {
+        auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        if (!d)
+          return;
+        d->resize(1400, 900);
+        pause();
+        inspect(d);
+        seen = true;
+        d->reject();
+      });
+      timer.start(200);
+      open();
+      timer.stop();
+      demand(seen, "modal window missing");
+    };
+    auto manager = [&](QString suffix) {
+      dialog([&] { castingDialog(w.edit, &w); },
+             [&](QDialog *d) {
+               auto tabs = d->findChild<QTabWidget *>("management-tabs");
+               demand(tabs, "tabs missing");
+               capture("Rollen" + suffix, d);
+               tabs->setCurrentIndex(1);
+               capture("Casting-Uebersicht" + suffix, d);
+               auto table = d->findChild<QTableWidget *>("casting-overview");
+               demand(table, "casting table missing");
+               for (int r = 0; r < table->rowCount(); ++r)
+                 if (table->item(r, 0)->text() == "ROLLE 13")
+                   table->setCurrentCell(r, 0);
+               auto apps = d->findChild<QTableWidget *>("casting-table");
+               if (apps && apps->rowCount())
+                 apps->setCurrentCell(0, 0);
+               capture("Casting-Details" + suffix, d);
+               tabs->setCurrentIndex(2);
+               capture("Koordination" + suffix, d);
+             });
+    };
+    manager("");
+    dialog([&] { coverDialog(w.edit, &w); },
+           [&](QDialog *d) {
+             auto list = d->findChild<QListWidget *>("cover-elements");
+             if (list && list->count())
+               list->setCurrentRow(1);
+             for (auto b : d->findChildren<QPushButton *>())
+               if (b->text() == "Seite einpassen")
+                 b->click();
+             capture("Titelblatt", d);
+           });
+    dialog([&] { locationDialog(w.edit, &w); },
+           [&](QDialog *d) { capture("Schauplaetze", d); });
+    dialog([&] { reportDialog(w.edit, &w); },
+           [&](QDialog *d) { capture("Berichte", d); });
+    dialog([&] { colorDialog(w.edit, &w); },
+           [&](QDialog *d) { capture("Formatfarben", d); });
+    QAction *options = nullptr;
+    for (auto action : w.findChildren<QAction *>())
+      if (action->text().startsWith("Layoutprofil bearbeiten"))
+        options = action;
+    demand(options, "settings action missing");
+    dialog([&] { options->trigger(); },
+           [&](QDialog *d) { capture("Einstellungen", d); });
+    dialog([&] { uiScaleDialog(&w); },
+           [&](QDialog *d) { capture("UI-Skalierung", d); });
+    auto menu = w.menuBar()->actions().first()->menu();
+    menu->popup(w.mapToGlobal(QPoint(15, 100)));
+    capture("Menue", menu);
+    menu->hide();
+    QTimer context;
+    context.setSingleShot(true);
+    QObject::connect(&context, &QTimer::timeout, &w, [&] {
+      auto popup = QApplication::activePopupWidget();
+      if (popup) {
+        capture("Kontextmenue", popup);
+        popup->close();
+      }
+    });
+    context.start(200);
+    auto point = w.edit->cursorRect().center();
+    QContextMenuEvent event(QContextMenuEvent::Mouse, point,
+                            w.edit->viewport()->mapToGlobal(point));
+    QApplication::sendEvent(w.edit, &event);
+    context.stop();
+    auto beforeSuggestions = w.edit->snapshot();
+    Script draft;
+    draft.blocks.append({Role, uid(), {{"LARS"}}});
+    draft.roles["LARS"] = uid();
+    w.edit->restore(draft);
+    QKeyEvent tab(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);
+    QApplication::sendEvent(w.edit, &tab);
+    w.indexScenes();
+    capture("Leerer-Take", &w);
+    w.edit->restore(beforeSuggestions);
+    w.indexScenes();
+    QTextCursor c(w.edit->document()->findBlockByNumber(3));
+    w.edit->setTextCursor(c);
+    w.edit->change(Role);
+    c = w.edit->textCursor();
+    c.movePosition(QTextCursor::StartOfBlock);
+    c.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+    c.insertText("R");
+    w.edit->setTextCursor(c);
+    w.edit->setFocus();
+    w.edit->suggest();
+    demand(w.edit->choices->isVisible(), "autocomplete missing");
+    capture("Autovervollstaendigung", w.edit->choices);
+    w.edit->dismiss();
+    w.edit->restore(beforeSuggestions);
+    w.indexScenes();
+    const auto semantic = w.edit->snapshot().json();
+    const auto profile = w.edit->profile.json();
+    demand(exportPdf(example, Profile::preset(0),
+                     dir + "/Titelblatt-Referenz.pdf"),
+           "reference PDF failed");
+    setUiScale(150);
+    manager("-UI150");
+    setUiScale(200);
+    dialog([&] { coverDialog(w.edit, &w); },
+           [&](QDialog *d) { capture("Titelblatt-UI200", d); });
+    demand(w.edit->snapshot().json() == semantic &&
+               w.edit->profile.json() == profile,
+           "UI scale changed script");
+    demand(zoom->value() == 150, "UI scale changed script zoom");
+    demand(exportPdf(example, Profile::preset(0),
+                     dir + "/Titelblatt-Referenz-UI200.pdf"),
+           "scaled UI reference PDF failed");
+    setUiScale(100);
+    auto evidence = appearanceEvidence();
+    evidence["screenWidth"] = w.screen()->geometry().width();
+    evidence["screenHeight"] = w.screen()->geometry().height();
+    evidence["scriptZoom"] = zoom->value();
+    evidence["scriptUnchangedByUiScale"] = true;
+    evidence["capturedAt"] =
+        QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+#ifdef Q_OS_WIN
+    auto hwnd = reinterpret_cast<HWND>(w.winId());
+    evidence["nativeWindowIcon"] =
+        bool(SendMessage(hwnd, WM_GETICON, ICON_BIG, 0) ||
+             SendMessage(hwnd, WM_GETICON, ICON_SMALL, 0));
+#endif
+    QFile out(dir + "/evidence.json");
+    demand(out.open(QIODevice::WriteOnly), "proof write failed");
+    out.write(QJsonDocument(evidence).toJson());
+    out.close();
+    w.edit->document()->setModified(false);
+    qApp->exit(0);
+  } catch (const std::exception &e) {
+    qCritical("UI proof: %s", e.what());
+    qApp->exit(1);
+  }
+}

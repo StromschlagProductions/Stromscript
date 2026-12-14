@@ -1,4 +1,14 @@
-import { PDFDocument, StandardFonts, type PDFFont, rgb } from "pdf-lib";
+import {
+  PDFDocument,
+  StandardFonts,
+  type PDFFont,
+  rgb,
+  pushGraphicsState,
+  popGraphicsState,
+  rectangle,
+  clip,
+  endPath,
+} from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { type Document } from "./model";
 import studio from "../../shared/studio.json" with { type: "json" };
@@ -103,6 +113,7 @@ export async function output(
     parts: { text: string; font: string; underline?: boolean }[],
     width: number,
     size = 12,
+    keepLeading = false,
   ) {
     const result: {
       text: string;
@@ -127,7 +138,7 @@ export async function output(
             used = 0;
           }
           if (w <= width) {
-            if (!used && !chunk.trim()) continue;
+            if (!used && !chunk.trim() && !keepLeading) continue;
             result.at(-1)!.push({
               text: chunk,
               font: part.font,
@@ -315,7 +326,7 @@ export async function output(
     }
     if (p.cast.length) {
       const color = currentColor;
-      currentColor = "#244B9B";
+      currentColor = studio.castStyle.color;
       y += 3;
       for (const line of p.cast) {
         let x = left;
@@ -365,12 +376,38 @@ export async function output(
           height: img.height * scale,
         });
       } else if (item.type === "text") {
-        const font =
-          item.font === "Helvetica"
-            ? await pdf.embedFont(StandardFonts.Helvetica)
-            : item.font === "Times Roman"
-              ? await pdf.embedFont(StandardFonts.TimesRoman)
-              : fonts.regular;
+        const style = item.bold
+          ? item.italic
+            ? "bolditalic"
+            : "bold"
+          : item.italic
+            ? "italic"
+            : "regular";
+        const family = item.font ?? "Courier Prime";
+        const standard = ["Arial", "Helvetica", "Sans Serif"].includes(family)
+          ? {
+              regular: StandardFonts.Helvetica,
+              bold: StandardFonts.HelveticaBold,
+              italic: StandardFonts.HelveticaOblique,
+              bolditalic: StandardFonts.HelveticaBoldOblique,
+            }[style]
+          : ["Times New Roman", "Times Roman", "Serif"].includes(family)
+            ? {
+                regular: StandardFonts.TimesRoman,
+                bold: StandardFonts.TimesRomanBold,
+                italic: StandardFonts.TimesRomanItalic,
+                bolditalic: StandardFonts.TimesRomanBoldItalic,
+              }[style]
+            : undefined;
+        const font = standard ? await pdf.embedFont(standard) : fonts[style];
+        const hex = /^#[0-9a-f]{6}$/i.test(item.color ?? "")
+          ? item.color!
+          : "#000000";
+        const ink = rgb(
+          parseInt(hex.slice(1, 3), 16) / 255,
+          parseInt(hex.slice(3, 5), 16) / 255,
+          parseInt(hex.slice(5, 7), 16) / 255,
+        );
         const size = item.size ?? 12;
         let lineIndex = 0;
         fonts.cover = font;
@@ -378,6 +415,18 @@ export async function output(
           [{ text: item.text ?? "", font: "cover" }],
           item.width * mm,
           size,
+          true,
+        );
+        sheet.pushOperators(
+          pushGraphicsState(),
+          rectangle(
+            item.x * mm,
+            H - (item.y + item.height) * mm,
+            item.width * mm,
+            item.height * mm,
+          ),
+          clip(),
+          endPath(),
         );
         for (const spans of coverLines) {
           const line = spans.map((span) => span.text).join("");
@@ -393,8 +442,23 @@ export async function output(
             y: H - item.y * mm - size - lineIndex++ * size * 1.2,
             font,
             size,
+            color: ink,
           });
+          if (item.underline)
+            sheet.drawLine({
+              start: {
+                x: item.x * mm + align,
+                y: H - item.y * mm - size - (lineIndex - 1) * size * 1.2 - 1,
+              },
+              end: {
+                x: item.x * mm + align + width,
+                y: H - item.y * mm - size - (lineIndex - 1) * size * 1.2 - 1,
+              },
+              color: ink,
+              thickness: 0.5,
+            });
         }
+        sheet.pushOperators(popGraphicsState());
       }
     }
   }

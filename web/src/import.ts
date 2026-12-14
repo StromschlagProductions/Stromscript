@@ -6,6 +6,7 @@ import {
   type Document,
   type Block,
   type Run,
+  type CoverItem,
 } from "./model";
 import { parseFountain } from "./fountain";
 import { namedKind, explicitKind, textDocument } from "./textflow";
@@ -64,9 +65,40 @@ function base64(bytes: Uint8Array) {
     t += String.fromCharCode(...bytes.subarray(i, i + 16384));
   return btoa(t);
 }
+export function splitFadeInEffects(
+  runs: Run[],
+  fallback: number,
+): { kind: number; runs: Run[] }[] {
+  const full = runs.map((r) => r[0]).join("");
+  const starts: { at: number; kind: number }[] = [{ at: 0, kind: fallback }];
+  let offset = 0;
+  for (const line of full.split("\u2028")) {
+    const kind = explicitKind(line.trim());
+    if (kind !== undefined && [5, 6, 7, 10].includes(kind)) {
+      if (!offset) starts[0].kind = kind;
+      else starts.push({ at: offset, kind });
+    }
+    offset += line.length + 1;
+  }
+  return starts.map((part, index) => {
+    const end =
+      index + 1 < starts.length ? starts[index + 1].at - 1 : full.length;
+    let at = 0;
+    const sliced: Run[] = [];
+    for (const run of runs) {
+      const lo = Math.max(at, part.at),
+        hi = Math.min(end, at + run[0].length);
+      if (hi > lo)
+        sliced.push([run[0].slice(lo - at, hi - at), ...run.slice(1)] as Run);
+      at += run[0].length;
+    }
+    return { kind: part.kind, runs: sliced };
+  });
+}
 export function parseScriptXML(
   xml: string,
   format: "fadein" | "fdx",
+  media: Record<string, Uint8Array> = {},
 ): Document {
   if (/<!DOCTYPE|<!ENTITY/i.test(xml))
     throw Error(
@@ -138,12 +170,18 @@ export function parseScriptXML(
     }
     const key = normalize(text);
     if (kind === 2 && key && !ids.has(key)) ids.set(key, newId());
-    blocks.push({
-      id,
-      kind,
-      ...(kind === 2 && key ? { role: ids.get(key) } : {}),
-      runs,
-    });
+    if (format === "fadein" && [1, 5, 6, 7, 8, 10].includes(kind)) {
+      const parts = splitFadeInEffects(runs, kind);
+      parts.forEach((part, index) =>
+        blocks.push({ id: index ? newId() : id, ...part }),
+      );
+    } else
+      blocks.push({
+        id,
+        kind,
+        ...(kind === 2 && key ? { role: ids.get(key) } : {}),
+        runs,
+      });
   }
   const title = [...root.children].find((e) =>
     ["titlepage", "title_page", "title-page"].includes(tag(e)),
@@ -153,33 +191,86 @@ export function parseScriptXML(
         ["para", "paragraph"].includes(tag(e)),
       )
     : [];
-  const items = titleRows
-    .slice(0, 18)
-    .map((p, i) => ({
-      id: newId(),
-      type: "text" as const,
-      x: 30,
-      y: 45 + i * 12,
-      width: 150,
-      height: 12,
-      text: children(p, "text")
-        .map((t) => t.textContent ?? "")
-        .join(""),
-      size: 12,
-      font: "Courier Prime",
-      align: "center" as const,
-    }))
-    .filter((i) => i.text);
-  if (titleRows.length > 18 && items.length === 18)
-    items[17].text = titleRows
-      .slice(17)
-      .map((p) =>
-        children(p, "text")
-          .map((t) => t.textContent ?? "")
-          .join(""),
-      )
-      .join("\n");
   const warnings: string[] = [];
+  const items: CoverItem[] = titleRows
+    .map((p, i) => {
+      const local = children(p, "style")[0] ?? p;
+      const value = children(p, "text")
+        .flatMap((t) => xmlRuns(t))
+        .map((r) => r[0])
+        .join("")
+        .replaceAll("\u2028", "\n");
+      return {
+        id: newId(),
+        type: "text",
+        x: 30,
+        y: 45 + i * 12,
+        width: 150,
+        height: Math.max(12, 12 * value.split("\n").length),
+        text: value,
+        size: 12,
+        font: "Courier Prime",
+        align: "center",
+        bold: flag(local, "bold"),
+        italic: flag(local, "italic"),
+        underline: flag(local, "underline"),
+      };
+    })
+    .filter((i) => i.text) as CoverItem[];
+  if (title)
+    for (const e of [...title.getElementsByTagName("*")].filter((e) =>
+      ["image", "picture"].includes(tag(e)),
+    )) {
+      const ref = attr(e, "src") ?? attr(e, "filename") ?? "";
+      const bytes = media[ref];
+      const source = /^data:image\/(png|jpeg);base64,/i.test(ref)
+        ? ref
+        : bytes
+          ? `data:image/${bytes[0] === 137 ? "png" : "jpeg"};base64,${base64(bytes)}`
+          : undefined;
+      if (!source) {
+        warnings.push(
+          "Eine Titelblattgrafik konnte nicht übernommen werden; die Importquelle bleibt erhalten.",
+        );
+        continue;
+      }
+      let ratio = 150 / 90;
+      if (bytes?.[0] === 137 && bytes.length >= 24) {
+        const v = new DataView(
+          bytes.buffer,
+          bytes.byteOffset,
+          bytes.byteLength,
+        );
+        ratio = v.getUint32(16) / v.getUint32(20);
+      }
+      const units = attr(e, "units")?.toLowerCase(),
+        factor =
+          units === "mm"
+            ? 1
+            : units === "pt"
+              ? 25.4 / 72
+              : units === "in"
+                ? 25.4
+                : 0;
+      const dimension = (key: string, fallback: number) => {
+        const value = attr(e, key);
+        return factor && value !== undefined && Number.isFinite(Number(value))
+          ? Number(value) * factor
+          : fallback;
+      };
+      const width = dimension("width", 150);
+      items.push({
+        id: newId(),
+        type: "image",
+        name: "Importierte Titelblattgrafik",
+        src: source,
+        x: dimension("x", 30),
+        y: dimension("y", 25),
+        width,
+        height: dimension("height", width / ratio),
+        aspectRatio: ratio,
+      });
+    }
   if (unmapped.length)
     warnings.push(
       `${unmapped.length} unbekannte Stilzuordnungen als Handlung erhalten.`,
@@ -212,7 +303,9 @@ export async function importFile(file: File): Promise<Document> {
   if (extension === "fdx") return parseScriptXML(await file.text(), "fdx");
   if (extension === "fadein") {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    let count = 0;
+    let count = 0,
+      imageCount = 0,
+      imageBytes = 0;
     const files = unzipSync(bytes, {
       filter: (f) => {
         if (f.name === "document.xml") {
@@ -220,12 +313,26 @@ export async function importFile(file: File): Promise<Document> {
             throw Error("document.xml ist zu groß oder mehrfach vorhanden.");
           return true;
         }
+        if (
+          /\.(png|jpe?g)$/i.test(f.name) &&
+          f.originalSize <= 5_000_000 &&
+          imageCount < 32 &&
+          imageBytes + f.originalSize <= 20_000_000
+        ) {
+          imageCount++;
+          imageBytes += f.originalSize;
+          return true;
+        }
         return false;
       },
     });
     if (!files["document.xml"])
       throw Error("Der Fade-In-ZIP-Container enthält keine document.xml.");
-    const doc = parseScriptXML(strFromU8(files["document.xml"]), "fadein");
+    const doc = parseScriptXML(
+      strFromU8(files["document.xml"]),
+      "fadein",
+      files,
+    );
     (doc.sourceImport as any).archiveBase64 = base64(bytes);
     return doc;
   }

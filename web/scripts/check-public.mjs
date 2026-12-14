@@ -12,13 +12,14 @@ try {
     }),
     errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ colorScheme: "dark" });
   const response = await page.goto(url, {
     waitUntil: "networkidle",
     timeout: 45000,
   });
   if (!response?.ok())
     throw Error(`Öffentliche Seite lieferte HTTP ${response?.status()}`);
-  await expect(page).toHaveTitle(/0\.4\.2 DEV/);
+  await expect(page).toHaveTitle(/0\.4\.3 DEV/);
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
   await expect(page.locator("#document-tabs")).toBeVisible();
@@ -29,12 +30,12 @@ try {
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   if (palette !== "rgb(232, 234, 236)")
     throw Error(
-      "Öffentliche Arbeitsfläche hat nicht die neutrale 0.4.2-Palette",
+      "Öffentliche Arbeitsfläche hat nicht die neutrale 0.4.3-Palette",
     );
   const toolbarHeight = await page
     .locator(".refinement")
     .evaluate((el) => el.getBoundingClientRect().height);
-  if (toolbarHeight > 48)
+  if (toolbarHeight > 60)
     throw Error("Öffentliche Symbolleiste ist nicht kompakt");
   const entries = await page
     .locator("script[src]")
@@ -84,7 +85,7 @@ try {
   expect(castStyle).toEqual({
     border: "none",
     background: "rgba(0, 0, 0, 0)",
-    color: "rgb(36, 75, 155)",
+    color: "rgb(0, 0, 204)",
     prefixWeight: "700",
   });
   const roleStyle = await page
@@ -101,10 +102,15 @@ try {
   expect(sidebar).toBe("rgb(244, 245, 246)");
   const bigBuffer = await readFile("../shared/fixtures/studio-042.json");
   const big = JSON.parse(bigBuffer);
+  const coverFixture = JSON.parse(
+    await readFile("../shared/fixtures/cover-043.json", "utf8"),
+  );
+  big.project.cover = JSON.parse(JSON.stringify(coverFixture.project.cover));
+  big.project.cover.enabled = false;
   await page.locator("#file").setInputFiles({
     name: "Synthetisches-Grossprojekt.stromscript",
     mimeType: "application/json",
-    buffer: bigBuffer,
+    buffer: Buffer.from(JSON.stringify(big)),
   });
   await expect(page.locator("#scenes button")).toHaveCount(25);
   await expect(page.locator("#timeline")).toContainText("800");
@@ -124,6 +130,28 @@ try {
   ).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#role-table tbody tr")).toHaveCount(30);
   await page.screenshot({ path: "public-check/Rollen-Web.png" });
+  const uiTypography = await page.evaluate(() => {
+    const size = (selector) =>
+      parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+    return {
+      title: size(".management-header h2"),
+      tab: size(".dialog-tabs button"),
+      header: size("#role-table th"),
+      role: size("#role-table td:first-child>span:not(.drag-handle)"),
+      input: size(".management-tools input"),
+      icon: parseFloat(
+        getComputedStyle(document.querySelector(".row-action svg")).width,
+      ),
+    };
+  });
+  expect(uiTypography).toEqual({
+    title: 22,
+    tab: 16,
+    header: 15,
+    role: 17,
+    input: 16,
+    icon: 20,
+  });
   await page.getByRole("tab", { name: "Casting", exact: true }).click();
   await expect(page.locator("#casting-overview tbody tr")).toHaveCount(30);
   await page.screenshot({ path: "public-check/Casting-Uebersicht-Web.png" });
@@ -141,7 +169,65 @@ try {
   await page.screenshot({ path: "public-check/Casting-Details-Web.png" });
   await page.getByRole("tab", { name: "Koordination", exact: true }).click();
   await page.screenshot({ path: "public-check/Koordination-Web.png" });
+
+  const closeDialog = async () => {
+    await page
+      .locator("dialog[open]")
+      .getByRole("button", { name: "Schließen", exact: true })
+      .click();
+  };
+  await closeDialog();
+  for (const [id, file] of [
+    ["cover", "Titelblatt-Web"],
+    ["reports", "Berichte-Web"],
+  ]) {
+    await page.locator("#" + id).click();
+    if (id === "cover")
+      await expect(page.locator(".cover-visual-page")).toBeVisible();
+    await page.screenshot({ path: `public-check/${file}.png` });
+    await closeDialog();
+  }
+  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.locator("#locations").click();
+  await page.screenshot({ path: "public-check/Schauplaetze-Web.png" });
+  await closeDialog();
+  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.locator("#format-colors").click();
+  await page.screenshot({ path: "public-check/Formatfarben-Web.png" });
+  await closeDialog();
+  await page.getByText("Ansicht", { exact: true }).click();
+  await page.locator("#ui-scale-settings").click();
+  await page.screenshot({ path: "public-check/UI-Skalierung-Web.png" });
+  await page.locator("#ui-scale-presets").selectOption("150");
+  await page.locator("#ui-scale-close").click();
+  await page.locator("#casting").click();
+  await page.screenshot({ path: "public-check/Rollen-UI150-Web.png" });
+  await closeDialog();
+  await page.getByText("Ansicht", { exact: true }).click();
+  await page.locator("#ui-scale-settings").click();
+  await page.locator("#ui-scale-presets").selectOption("100");
+  await page.locator("#ui-scale-close").click();
+  await page.locator(".tiptap p").first().click({ button: "right" });
+  await page
+    .locator(".context-menu")
+    .screenshot({ path: "public-check/Kontextmenue-Web.png" });
+  await page.keyboard.press("Escape");
+  await page.getByText("Datei", { exact: true }).click();
+  await page.screenshot({ path: "public-check/Menue-Web.png" });
+  await page.keyboard.press("Escape");
+  const largeCastLines = await page.locator(".scene-cast").count();
+  await page.locator("#file").setInputFiles({
+    name: "Synthetische-Titelblattreferenz.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(coverFixture)),
+  });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  const pdfDownload = page.waitForEvent("download");
+  await page.locator("#pdf").click();
+  await (await pdfDownload).saveAs("public-check/Titelblatt-Referenz-Web.pdf");
   const evidence = {
+    uiTypography,
+    forcedLightUiInDarkBrowser: true,
     castStyle,
     roleStyle,
     sidebar,
@@ -152,7 +238,7 @@ try {
     title: await page.title(),
     palette,
     toolbarHeight,
-    castLines: await page.locator(".scene-cast").count(),
+    castLines: largeCastLines,
     sidebar: await page
       .locator("aside")
       .evaluate((el) => getComputedStyle(el).backgroundColor),

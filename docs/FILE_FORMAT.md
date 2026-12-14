@@ -64,3 +64,13 @@ Importgrenzen: 20 MB Quelldatei und 20 MB document.xml, Projektdateien mit aufbe
 Formatversion 2 bleibt unverändert. Optionales `project.roleOrder` ist eine Liste von Rollen-UUIDs für die individuelle Verwaltungsreihenfolge; fehlende gültige Rollen werden alphabetisch ergänzt. Die Skriptreihenfolge wird davon nicht verändert. `project.credits[].personId` referenziert dieselbe Person wie `project.final[roleId]`. Alte direkte Sprecher- und Credit-Namen werden bei Verwendung der Verwaltung auf gemeinsame Personen aufgelöst; die lesbaren Namensfelder bleiben kompatibel erhalten.
 
 Unbekannte Absatzfelder werden zusätzlich zu unbekannten Wurzel- und Projektfeldern aufbewahrt. Bei Szenenverschiebungen wandern sie mit den unveränderten Absatz-UUIDs. Neue, aus geteilten Absätzen erzeugte Elemente übernehmen keine unbekannten Identitätsfelder. Die synthetische Referenz `studio-042.json` prüft solche Felder einschließlich Importinformationen, Titelblatt, Besetzungen und Koordination. Legacy-Rollenfarben werden bewahrt, aber nicht mehr gerendert.
+
+
+## Ergänzung 0.4.3
+
+Die Datei bleibt Version 2. UI-Skalierung ist eine Anwendungseinstellung, kein Skript- oder Drucklayoutfeld. Skriptzoom bleibt ein davon unabhängiger Ansichtswert. Neue Standardfarben stehen in shared/studio.json; explizite projektspezifische Formatfarben in project.layout.colors bleiben erhalten. Web übernimmt diese Farben und speichert eigene Änderungen ebenfalls dort.
+
+Der Fade-In-Importer erkennt eindeutige Atmo-/SFX-/Musik-/Regiepräfixe auch am Anfang weicher Zeilen innerhalb älterer Effekt-, Handlungs- oder Übergangsabsätze. Solche Zeilen beginnen semantisch passende neue Absätze; unmarkierte Folgezeilen bleiben beim vorigen Effekt. Der Trenner an der neuen Absatzgrenze wird zum Absatzwechsel, übrige weiche Umbrüche, Wortlaut, Reihenfolge und Run-Auszeichnungen bleiben erhalten. Gesprochene Dialoge und Rollen werden nicht anhand eines zufälligen Effektworts umklassifiziert. Original-XML und Originalcontainer bleiben in sourceImport erhalten. Synthetischer gemeinsamer Prüffall: import043/multiline.fadein.
+
+
+Titelblattobjekte behalten ihre bisherigen Millimeterfelder und IDs. Hinzu kommen optionale `name`, `bold`, `italic`, `underline`, `color` und `aspectRatio`. Die Objektfolge definiert die Zeichenreihenfolge. Unbekannte Objekt- und Titelblattfelder bleiben erhalten. Benannte Vorlagen sind lokale Anwendungsvorlagen, keine Pflicht-Projektdaten. Titelblattzoom und Auswahl-/Hilfsrahmen sind keine Druckobjekte. Neue Textgestaltung benötigt 0.4.3 für ihre vollständige Darstellung; ältere Programme können die zusätzlichen Darstellungsfelder ignorieren.

@@ -195,6 +195,13 @@ export interface Coordination {
   notes?: string;
 }
 export interface CoverItem {
+  [key: string]: unknown;
+  name?: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  color?: string;
+  aspectRatio?: number;
   id: string;
   type: "text" | "image";
   x: number;
@@ -206,6 +213,12 @@ export interface CoverItem {
   size?: number;
   font?: string;
   align?: "left" | "center" | "right";
+}
+export interface CoverData {
+  [key: string]: unknown;
+  enabled: boolean;
+  items: CoverItem[];
+  templateInitialized?: boolean;
 }
 export interface Project {
   id?: string;
@@ -223,8 +236,8 @@ export interface Project {
     personId?: string;
     state: Coordination;
   }[];
-  cover?: { enabled: boolean; items: CoverItem[] };
-  layout?: Record<string, unknown>;
+  cover?: CoverData;
+  layout?: Record<string, unknown> & { colors?: Record<number, string> };
 }
 let original: Document | undefined;
 export let project: Project = {};

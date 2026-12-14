@@ -143,7 +143,55 @@ QList<Run> xmlRuns(E e, Run state = {}) {
   }
   return out;
 }
-QByteArray unzip(const QByteArray &b, QString &error) {
+// Keep soft lines and their run marks; turn only explicit effect starts into
+// paragraphs.
+QList<Paragraph> fadeInEffects(const QList<Run> &runs, Kind fallback) {
+  const auto full = text(runs);
+  QList<QPair<int, Kind>> starts{{0, fallback}};
+  auto effect = [](QString line) {
+    int k = explicitKind(line.trimmed());
+    return k == Atmosphere || k == Sound || k == Music || k == GeneralDirection
+               ? k
+               : -1;
+  };
+  int lineStart = 0;
+  while (lineStart <= full.size()) {
+    int end = full.indexOf(QChar::LineSeparator, lineStart);
+    if (end < 0)
+      end = full.size();
+    int k = effect(full.mid(lineStart, end - lineStart));
+    if (k >= 0) {
+      if (!lineStart)
+        starts[0].second = Kind(k);
+      else
+        starts.append({lineStart, Kind(k)});
+    }
+    if (end == full.size())
+      break;
+    lineStart = end + 1;
+  }
+  QList<Paragraph> parts;
+  for (int n = 0; n < starts.size(); ++n) {
+    int begin = starts[n].first,
+        end = n + 1 < starts.size() ? starts[n + 1].first - 1 : full.size();
+    QList<Run> slice;
+    int offset = 0;
+    for (auto run : runs) {
+      int lo = qMax(begin, offset),
+          hi = qMin(end, offset + int(run.text.size()));
+      if (hi > lo) {
+        auto copy = run;
+        copy.text = run.text.mid(lo - offset, hi - lo);
+        slice.append(copy);
+      }
+      offset += run.text.size();
+    }
+    parts.append({starts[n].second, uid(), slice});
+  }
+  return parts;
+}
+QByteArray unzip(const QByteArray &b, QString &error,
+                 QByteArray member = "document.xml") {
   auto fail = [&](QString why) {
     error = why;
     return QByteArray{};
@@ -175,9 +223,11 @@ QByteArray unzip(const QByteArray &b, QString &error) {
     auto nameLen = u16(pos + 28);
     if (pos + 46 + nameLen > b.size())
       return fail("Beschädigter ZIP-Dateiname.");
-    if (b.mid(pos + 46, nameLen) == "document.xml") {
-      if (++found > 1 || size > 20000000 || size == 0 ||
-          offset + 30ULL > quint64(b.size()) || u32(offset) != 0x04034b50)
+    if (b.mid(pos + 46, nameLen) == member) {
+      if (++found > 1 ||
+          size > (member == "document.xml" ? 20000000u : 5000000u) ||
+          size == 0 || offset + 30ULL > quint64(b.size()) ||
+          u32(offset) != 0x04034b50)
         return fail("Ungültige oder zu große document.xml.");
       if (u16(pos + 8) & 1)
         return fail("Verschlüsselte Fade-In-Dateien werden nicht unterstützt.");
@@ -321,7 +371,8 @@ QString richFountain(const Script &s) {
   }
   return fountain(marked);
 }
-Imported importXml(const QByteArray &xml, bool fadein) {
+Imported importXml(const QByteArray &xml, bool fadein,
+                   const QMap<QString, QByteArray> &media) {
   Imported result;
   auto &s = result.script;
   s.version = 2;
@@ -391,7 +442,13 @@ Imported importXml(const QByteArray &xml, bool fadein) {
         k = Action;
         unmapped.append(QJsonObject{{"id", id}, {"style", name}});
       }
-      s.blocks.append({Kind(k), id, runs});
+      if (fadein && (k == Action || k == Transition || k == Atmosphere ||
+                     k == Sound || k == Music || k == GeneralDirection)) {
+        auto parts = fadeInEffects(runs, Kind(k));
+        parts[0].id = id;
+        s.blocks.append(parts);
+      } else
+        s.blocks.append({Kind(k), id, runs});
       if (k == Role && !key(value).isEmpty() && !s.roles.contains(key(value)))
         s.roles[key(value)] = uid();
     }
@@ -403,37 +460,107 @@ Imported importXml(const QByteArray &xml, bool fadein) {
   auto title = child(root, "titlepage");
   if (title.isNull())
     title = child(root, "title_page");
+  if (title.isNull())
+    title = child(root, "title-page");
   QJsonArray items;
   std::function<void(E)> titleRows = [&](E node) {
     for (auto p = node.firstChildElement(); !p.isNull();
          p = p.nextSiblingElement()) {
       if (p.tagName().compare("para", Qt::CaseInsensitive) == 0 ||
           p.tagName().compare("paragraph", Qt::CaseInsensitive) == 0) {
+        auto style = child(p, "style");
+        auto def = styles.value(attr(style, "basestyle"));
+        Run flags;
+        flags.bold = flag(style, "bold", flag(def, "bold"));
+        flags.italic = flag(style, "italic", flag(def, "italic"));
+        flags.underline = flag(style, "underline", flag(def, "underline"));
         QString value;
         for (auto t = p.firstChildElement(); !t.isNull();
              t = t.nextSiblingElement())
           if (t.tagName().compare("text", Qt::CaseInsensitive) == 0)
-            value += t.text();
-        if (!value.isEmpty() && items.size() >= 18) {
-          auto last = items[17].toObject();
-          last["text"] = last["text"].toString() + "\n" + value;
-          items[17] = last;
-        } else if (!value.isEmpty() && items.size() < 18)
-          items.append(QJsonObject{{"id", uid()},
-                                   {"type", "text"},
-                                   {"x", 30},
-                                   {"y", 45 + items.size() * 12},
-                                   {"width", 150},
-                                   {"height", 12},
-                                   {"text", value},
-                                   {"size", 12},
-                                   {"font", "Courier Prime"},
-                                   {"align", "center"}});
+            value += text(xmlRuns(t, flags));
+        value.replace(QChar::LineSeparator, '\n');
+        if (!value.isEmpty())
+          items.append(
+              QJsonObject{{"id", uid()},
+                          {"type", "text"},
+                          {"x", 30},
+                          {"y", 45 + items.size() * 12},
+                          {"width", 150},
+                          {"height", qMax(12, 12 * (value.count('\n') + 1))},
+                          {"text", value},
+                          {"size", 12},
+                          {"font", "Courier Prime"},
+                          {"align", "center"},
+                          {"bold", flags.bold},
+                          {"italic", flags.italic},
+                          {"underline", flags.underline}});
+
       } else
         titleRows(p);
     }
   };
   titleRows(title);
+  std::function<void(E)> images = [&](E node) {
+    for (auto element = node.firstChildElement(); !element.isNull();
+         element = element.nextSiblingElement()) {
+      if (QStringList{"image", "picture"}.contains(
+              element.tagName().toLower())) {
+        auto source = attr(element, "src");
+        if (source.isEmpty())
+          source = attr(element, "filename");
+        QByteArray bytes;
+        if (source.startsWith("data:image/png;base64,") ||
+            source.startsWith("data:image/jpeg;base64,"))
+          bytes = QByteArray::fromBase64(
+              source.mid(source.indexOf(',') + 1).toLatin1());
+        else
+          bytes = media.value(source);
+        auto image = QImage::fromData(bytes);
+        if (image.isNull()) {
+          result.warnings << "Eine Titelblattgrafik konnte nicht übernommen "
+                             "werden; die Importquelle bleibt erhalten.";
+        } else {
+          double x = 30, y = 25, width = 150,
+                 height = 150. * image.height() / image.width();
+          auto units = attr(element, "units").toLower();
+          double factor = units == "mm"   ? 1.
+                          : units == "pt" ? 25.4 / 72
+                          : units == "in" ? 25.4
+                                          : 0.;
+          if (factor) {
+            auto read = [&](QString key, double old) {
+              bool ok;
+              double n = attr(element, key).toDouble(&ok);
+              return ok ? n * factor : old;
+            };
+            x = read("x", x);
+            y = read("y", y);
+            width = read("width", width);
+            height = read("height", width * image.height() / image.width());
+          }
+          QByteArray png;
+          QBuffer buffer(&png);
+          buffer.open(QIODevice::WriteOnly);
+          image.save(&buffer, "PNG");
+          items.append(QJsonObject{
+              {"id", uid()},
+              {"type", "image"},
+              {"name", "Importierte Titelblattgrafik"},
+              {"x", x},
+              {"y", y},
+              {"width", width},
+              {"height", height},
+              {"aspectRatio", double(image.width()) / image.height()},
+              {"src", "data:image/png;base64," +
+                          QString::fromLatin1(png.toBase64())}});
+        }
+      }
+      images(element);
+    }
+  };
+  images(title);
+
   if (!items.isEmpty()) {
     project["cover"] = QJsonObject{{"enabled", true}, {"items", items}};
     result.warnings << "Titelblatttext übernommen; die Originalgestaltung "
@@ -477,7 +604,39 @@ Imported importScript(const QByteArray &bytes, const QString &extension) {
       result.error = error;
       return result;
     }
-    result = importXml(xml, true);
+    QMap<QString, QByteArray> media;
+    if (!QString::fromUtf8(xml).contains(QRegularExpression(
+            "<!DOCTYPE|<!ENTITY", QRegularExpression::CaseInsensitiveOption))) {
+      QDomDocument source;
+      if (source.setContent(xml)) {
+        int count = 0, total = 0;
+        std::function<void(E)> collect = [&](E node) {
+          for (auto p = node.firstChildElement(); !p.isNull();
+               p = p.nextSiblingElement()) {
+            if (QStringList{"image", "picture"}.contains(
+                    p.tagName().toLower()) &&
+                ++count <= 32) {
+              auto name = attr(p, "src");
+              if (name.isEmpty())
+                name = attr(p, "filename");
+              if (name.endsWith(".png", Qt::CaseInsensitive) ||
+                  name.endsWith(".jpg", Qt::CaseInsensitive) ||
+                  name.endsWith(".jpeg", Qt::CaseInsensitive)) {
+                QString error;
+                auto data = unzip(bytes, error, name.toUtf8());
+                if (error.isEmpty() && total + data.size() <= 20000000) {
+                  media[name] = data;
+                  total += data.size();
+                }
+              }
+            }
+            collect(p);
+          }
+        };
+        collect(source.documentElement());
+      }
+    }
+    result = importXml(xml, true, media);
     if (result.error.isEmpty()) {
       auto source = result.script.extras["sourceImport"].toObject();
       source["archiveBase64"] = QString::fromLatin1(bytes.toBase64());

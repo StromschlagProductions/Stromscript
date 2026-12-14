@@ -115,3 +115,14 @@ Private Originalskripte, echte Bohemian Typewriter, Hardwaredruck und vollständ
 ### Abschlussstand 0.4.2
 
 Quellstand `2092a22fba24787ab2b5a580d301dc9acbd4b115`: [Web 49313371463](https://github.com/StromschlagProductions/Stromscript/actions/runs/49313371463) mit 86 Browserprüfungen, Pages und öffentlicher Prüfung erfolgreich; anschließend [Windows 49314380853](https://github.com/StromschlagProductions/Stromscript/actions/runs/49314380853) mit Qt-Test, Portable-Starttest, tatsächlichen Aufnahmen und Veröffentlichung erfolgreich. Die fehlende Warteoperation einer alten Import-Tabprüfung wurde korrigiert, sodass diese Prüfung vor dem Testende abgeschlossen wird. Öffentliche Live-Aufnahmen sowie tatsächliche Windows-Aufnahmen wurden nach dem Download kontrolliert. SHA256/ZIP-CRCs, Laufzeitdateien und Windows-PDF-Schrifteinbettung sind geprüft. Vollständige Nachweise: [ERGEBNIS_042.md](ERGEBNIS_042.md). Entwicklungsstopp zur persönlichen Abnahme.
+
+
+## Prüfung 0.4.3
+
+Lokal: 50 Chromium-Fälle und 30 Qt-Prüfungen einschließlich Initialisierung/Abschluss. `appearance043.spec.ts` und die Qt-Fälle `contrastAndScale043`, `immediateTake043`, `multilineFadeIn043` prüfen explizite helle Farben nach einer absichtlich dunklen Ausgangspalette, getrennte freie Skalierung in Fünferschritten mit Neustartpersistenz, unveränderte Skript-/PDF-Geometrie, sofortige Nummern und leere Klammern sowie verlustfreien Mehrzeilenimport.
+
+`cover043.spec.ts`, `visualCover043` und `titleImport043` ergänzen tatsächliche Maus-Größenänderung, Bewegung/Zentrierung, Doppelklick, individuelle Schriftgestaltung, mehrere Elemente, Ebenen, Duplizieren/Löschen, Undo/Redo, benannte Vorlagen nach erneutem Laden, PDF und eingebettete Fade-In-Titelgrafik mit explizitem Hinweis bei nicht lesbarer Grafik. Die gemeinsame Referenz ist `shared/fixtures/cover-043.json`; alle Inhalte sind synthetisch.
+
+`Stromscript.exe --ui-proof <Ordner>` startet dieselbe paketierte Anwendung mit isolierten synthetischen Testdaten. `ci/windows-ui-proof.ps1` schaltet Windows-Anwendungs- und Systemdesign nacheinander auf hell und dunkel, startet die EXE jeweils neu, prüft die tatsächlichen Werte und erfasst Editor, Titelblatt, Rollen, Casting, Koordination, Schauplätze, Einstellungen, Berichte, Formatfarben, Menüs, Kontextmenü, Vorschläge und UI 150/200 %. Das EXE-Icon wird separat aus der veröffentlichten Binärdatei extrahiert. Der Windows-Build erzeugt zunächst einen unveröffentlichten Review-Entwurf. Erst nach Sichtkontrolle seiner echten Windows-Aufnahmen wird das Paket veröffentlicht. Reine Kompilier-/Funktionstesterfolge ersetzen diese Prüfung nicht.
+
+Die nativen Referenz-Titelblatt-PDFs bei UI100 und UI200 werden zusätzlich gerastert und verglichen. Lokale Vorprüfung: identische Pixel. Die abschließenden öffentlichen/Windows-Laufnachweise stehen in [ERGEBNIS_043.md](ERGEBNIS_043.md).

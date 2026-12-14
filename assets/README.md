@@ -5,3 +5,5 @@ stromschlag-audio-logo-white.png wurde unverändert am 13. Dezember 2026 aus dem
 https://github.com/StromschlagProductions/StromschlagProductions.github.io/blob/main/assets/stromschlag-audio-logo-white.png
 
 Die Verwendung folgt dem ausdrücklichen Auftrag des Inhabers für STROMSCRIPT. Das Homepage-Repository wurde ausschließlich gelesen.
+
+Für 0.4.3 werden aus genau dieser Originalgrafik das mehrstufige EXE-ICO und das identische PNG-Fenstericon erzeugt. Eine helle Unterlage hält die unveränderte dunkle Originalmarke auch in einer dunklen Windows-Taskleiste sichtbar. Im Programmkopf steht die Original-PNG-Grafik ohne Umzeichnung.

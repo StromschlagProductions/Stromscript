@@ -265,7 +265,7 @@ test("Besetzungszeile ist abgeleitet, blau und ausblendbar; Navigator nutzt die 
   });
   expect(style).toEqual({
     align: "left",
-    color: "rgb(36, 75, 155)",
+    color: "rgb(0, 0, 204)",
     border: "none",
     radius: "0px",
   });

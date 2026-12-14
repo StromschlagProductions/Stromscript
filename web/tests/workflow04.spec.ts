@@ -250,9 +250,13 @@ test("Titelblatt verändert keine Takes, wird erste physische PDF-Seite", async 
   await open(page, fixture);
   await page.locator("#cover").click();
   await page.getByLabel("Titelblatt im PDF").check();
-  await page.getByRole("button", { name: "Textfeld", exact: true }).click();
-  await page.getByLabel("Text", { exact: true }).fill("SYNTHETISCHER TITEL");
-  await page.getByLabel("Text", { exact: true }).press("Tab");
+  await page
+    .getByRole("button", { name: "Textfeld hinzufügen", exact: true })
+    .click();
+  await page
+    .getByLabel("Titelblatttext", { exact: true })
+    .fill("SYNTHETISCHER TITEL");
+  await page.getByLabel("Titelblatttext", { exact: true }).press("Tab");
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await expect(page.locator("#editor-cover")).toContainText(
     "SYNTHETISCHER TITEL",

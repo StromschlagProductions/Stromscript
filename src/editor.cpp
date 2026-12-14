@@ -1,4 +1,5 @@
 #include "editor.h"
+#include "appearance.h"
 #include "contracts.h"
 #include "import.h"
 namespace {
@@ -43,18 +44,25 @@ public:
   }
 };
 constexpr double mm = 96.0 / 25.4;
+void placeChoices(Editor *editor, QListWidget *choices) {
+  auto r = editor->cursorRect();
+  auto pos = editor->viewport()->mapToGlobal(r.bottomLeft() + QPoint(0, 4));
+  auto bounds = editor->screen()->availableGeometry().adjusted(8, 8, -8, -8);
+  if (pos.y() + choices->height() > bounds.bottom())
+    pos.setY(editor->viewport()->mapToGlobal(r.topLeft()).y() -
+             choices->height() - 4);
+  choices->move(
+      qBound(bounds.left(), pos.x(),
+             qMax(bounds.left(), bounds.right() - choices->width())),
+      qBound(bounds.top(), pos.y(),
+             qMax(bounds.top(), bounds.bottom() - choices->height())));
+}
 } // namespace
 void loadFonts() {
   for (auto face : {"Regular", "Italic", "Bold", "BoldItalic"})
     if (QFontDatabase::addApplicationFont(
             QString(":/fonts/CourierPrime-%1.ttf").arg(face)) < 0)
       qFatal("Courier Prime fehlt");
-#ifdef Q_OS_WIN
-  QFont ui("Segoe UI");
-  ui.setPixelSize(14);
-  ui.setStyleHint(QFont::SansSerif);
-  QApplication::setFont(ui);
-#endif
 }
 Editor::Editor(QWidget *parent) : QTextEdit(parent) {
   QFont scriptFont("Courier Prime");
@@ -68,13 +76,12 @@ Editor::Editor(QWidget *parent) : QTextEdit(parent) {
   setStyleSheet("QTextEdit {background:#fff; "
                 "color:#202023;selection-background-color:#b9d9df;selection-"
                 "color:black;}");
-  choices = new QListWidget(viewport());
+  choices = new QListWidget;
+  choices->setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint);
+  choices->setAttribute(Qt::WA_ShowWithoutActivating);
+  connect(this, &QObject::destroyed, choices, &QObject::deleteLater);
   choices->setFocusPolicy(Qt::NoFocus);
-  choices->setStyleSheet(
-      "QListWidget{background:white;border:1px solid "
-      "#aebec1;color:#37484d;padding:3px;font:14px 'Courier Prime'} "
-      "QListWidget::item{padding:5px} "
-      "QListWidget::item:selected{background:#e2eeee;color:#16625f}");
+  choices->setObjectName("suggestions");
   dismiss();
   connect(choices, &QListWidget::itemClicked, this,
           [this] { acceptRole(false); });
@@ -266,7 +273,7 @@ void Editor::scale(int percent) { viewZoom = percent; }
 void Editor::wheelEvent(QWheelEvent *e) {
   if (e->modifiers() & Qt::ControlModifier) {
     if (zoomHandler)
-      zoomHandler(viewZoom + (e->angleDelta().y() > 0 ? 10 : -10));
+      zoomHandler(viewZoom + (e->angleDelta().y() > 0 ? 5 : -5));
     e->accept();
     return;
   }
@@ -351,14 +358,11 @@ void Editor::suggest() {
     choices->addItems(sceneSuggestions(c.block().text(), scenes));
     if (choices->count()) {
       choices->setCurrentRow(0);
-      choices->resize(300, 12 + qMin(6, choices->count()) *
-                                    choices->sizeHintForRow(0));
-      auto r = cursorRect();
-      int y = r.bottom() + 4;
-      if (y + choices->height() > viewport()->height())
-        y = r.top() - choices->height() - 4;
-      choices->move(qBound(0, r.left(), qMax(0, viewport()->width() - 300)),
-                    qMax(0, y));
+      choices->resize(qMin(screen()->availableGeometry().width() - 16,
+                           qRound(360 * uiScale() / 100.)),
+                      12 + qMin(6, choices->count()) *
+                               choices->sizeHintForRow(0));
+      placeChoices(this, choices);
       choices->show();
     }
     return;
@@ -403,14 +407,10 @@ void Editor::suggest() {
   if (!choices->count())
     return;
   choices->setCurrentRow(0);
-  choices->resize(230,
+  choices->resize(qMin(screen()->availableGeometry().width() - 16,
+                       qRound(360 * uiScale() / 100.)),
                   12 + qMin(5, choices->count()) * choices->sizeHintForRow(0));
-  auto r = cursorRect();
-  int y = r.bottom() + 4;
-  if (y + choices->height() > viewport()->height())
-    y = r.top() - choices->height() - 4;
-  choices->move(qBound(0, r.left() - 15, qMax(0, viewport()->width() - 230)),
-                qMax(0, y));
+  placeChoices(this, choices);
   choices->show();
 }
 void Editor::acceptRole(bool next) {

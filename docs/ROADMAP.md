@@ -1,3 +1,7 @@
+# Vorrangige Korrektur 0.4.3
+
+Die persönliche Abnahme von 0.4.2 hat globale Kontrast- und Lesbarkeitsfehler offengelegt. 0.4.3 korrigiert diese samt UI-Skalierung, Programmbranding, kräftigeren Formatfarben, mehrzeiliger Fade-In-Erkennung und sofortiger Take-Nummerierung. Keine weiteren Großmodule beginnen. Nach Veröffentlichung wieder Entwicklungsstopp zur persönlichen Abnahme. Die folgenden älteren Prioritäten bleiben historisch erhalten.
+
 # Abnahme nach 0.4.2 DEV
 
 Nach erfolgreicher Veröffentlichung von Web und Windows gilt Entwicklungsstopp zur persönlichen Abnahme. Zuerst Schreibgefühl, Szenenverschiebung und die kompakten Verwaltungsregister mit realen Projekten praktisch beurteilen. Keine weiteren Module vor dieser Abnahme beginnen. Die echte Bohemian-Typewriter-Datei und die privaten Originalskripte werden weiterhin separat für abschließende Font-/Importtests benötigt; der Hauptanwender hat einen umfangreichen Fade-In-Import in 0.4.1 bereits erfolgreich erprobt.

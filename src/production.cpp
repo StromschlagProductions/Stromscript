@@ -1,5 +1,6 @@
 #include "production.h"
 #include "contracts.h"
+#include "cover.h"
 #include <QPdfWriter>
 #include <cmath>
 namespace {
@@ -94,25 +95,16 @@ Analysis::Analysis(const Script &s) {
     if (b.kind == Role) {
       active = -1;
       if (!key(b.text()).isEmpty()) {
-        bool spoken = false;
-        for (int j = i + 1;
-             j < n && s.blocks[j].kind != Role && s.blocks[j].kind != Scene;
-             ++j)
-          if (s.blocks[j].kind == Dialogue &&
-              !s.blocks[j].text().trimmed().isEmpty())
-            spoken = true;
-        if (spoken) {
-          Take t{i, scene, int(takes.size()) + 1,
-                 b.text().simplified().toUpper()};
-          takes.append(t);
-          active = takes.size() - 1;
-          takeNumber[i] = t.number;
-          if (head >= 0 && !cast[head].contains(t.role))
-            cast[head].append(t.role);
-          if (!last.isEmpty() && last != key(t.role))
-            duration[i] = .4;
-          last = key(t.role);
-        }
+        Take t{i, scene, int(takes.size()) + 1,
+               b.text().simplified().toUpper()};
+        takes.append(t);
+        active = takes.size() - 1;
+        takeNumber[i] = t.number;
+        if (head >= 0 && !cast[head].contains(t.role))
+          cast[head].append(t.role);
+        if (!last.isEmpty() && last != key(t.role))
+          duration[i] = .4;
+        last = key(t.role);
       }
     } else if (b.kind == Dialogue && active >= 0) {
       double seconds = speechTime(b.text());
@@ -445,7 +437,8 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
         auto lines =
             castLines("BESETZUNG: " + a.cast[i].join(", "), width, font);
         p.save();
-        p.setPen(QColor("#244B9B"));
+        p.setPen(QColor(
+            studioContract()["castStyle"].toObject()["color"].toString()));
         for (int n = 0; n < lines.size(); ++n) {
           const double y = r.bottom() + 4 + n * 16;
           double x = profile.left * unitsPerMm;
@@ -538,22 +531,14 @@ bool exportPdf(const Script &s, const Profile &profile, const QString &file,
                                  size),
                           image);
       } else if (item["type"] == "text") {
-        auto family = item["font"].toString("Courier Prime");
-        if (family == "Helvetica")
-          family = "Arial";
-        if (family == "Times Roman")
-          family = "Times New Roman";
-        QFont font(family);
-        font.setPixelSize(qRound(item["size"].toDouble(12) * 96. / 72));
-        painter.setFont(font);
-        painter.setPen(Qt::black);
-        auto align = item["align"].toString();
-        painter.drawText(rect,
-                         Qt::TextWordWrap |
-                             (align == "center"  ? Qt::AlignHCenter
-                              : align == "right" ? Qt::AlignRight
-                                                 : Qt::AlignLeft),
-                         item["text"].toString());
+        QTextDocument text;
+        formatCoverText(&text, item);
+        text.setTextWidth(rect.width());
+        painter.save();
+        painter.translate(rect.topLeft());
+        painter.setClipRect(QRectF(QPointF(0, 0), rect.size()));
+        text.drawContents(&painter, QRectF(QPointF(0, 0), rect.size()));
+        painter.restore();
       }
     }
     if (!writer.newPage())

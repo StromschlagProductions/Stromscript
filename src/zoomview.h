@@ -1,4 +1,5 @@
 #pragma once
+#include "cover.h"
 #include "editor.h"
 class ZoomView : public QGraphicsView {
 public:
@@ -68,19 +69,8 @@ public:
           graphic = box;
         } else {
           auto text = new QGraphicsTextItem(item["text"].toString(), coverItem);
-          auto family = item["font"].toString("Courier Prime");
-          QFont f(family == "Helvetica"     ? "Arial"
-                  : family == "Times Roman" ? "Times New Roman"
-                                            : family);
-          f.setPixelSize(qRound(item["size"].toDouble(12) * 96. / 72));
-          text->setFont(f);
+          formatCoverText(text->document(), item);
           text->setTextWidth(item["width"].toDouble() * unitsPerMm);
-          text->document()->setDocumentMargin(0);
-          auto option = text->document()->defaultTextOption();
-          option.setAlignment(item["align"] == "center"  ? Qt::AlignHCenter
-                              : item["align"] == "right" ? Qt::AlignRight
-                                                         : Qt::AlignLeft);
-          text->document()->setDefaultTextOption(option);
           graphic = text;
         }
         graphic->setPos(item["x"].toDouble() * unitsPerMm,
@@ -101,7 +91,7 @@ protected:
   void wheelEvent(QWheelEvent *e) override {
     if (e->modifiers() & Qt::ControlModifier) {
       if (zoomChanged)
-        zoomChanged(percent + (e->angleDelta().y() > 0 ? 10 : -10));
+        zoomChanged(percent + (e->angleDelta().y() > 0 ? 5 : -5));
       e->accept();
     } else
       QGraphicsView::wheelEvent(e);

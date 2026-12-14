@@ -1,8 +1,10 @@
+import { coverTextStyle } from "./cover";
+import { initializeUiScale } from "./ui-scale";
 import { Extension, type Editor } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { get, set } from "idb-keyval";
-import { fromEditor, speakers, type Document } from "./model";
+import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
@@ -35,6 +37,12 @@ export const derived = Extension.create({
                 attrs["data-prefixed"] = "true";
               if (node.attrs.kind === 4 && /^\(.*\)$/s.test(node.textContent))
                 attrs["data-wrapped"] = "true";
+              if (node.attrs.kind === 4) {
+                if (node.textContent.trimStart().startsWith("("))
+                  attrs["data-open-paren"] = "true";
+                if (node.textContent.trimEnd().endsWith(")"))
+                  attrs["data-close-paren"] = "true";
+              }
               if (node.attrs.kind === 0) {
                 attrs["data-number"] = String(a.sceneNumber[index]);
                 attrs["data-cast"] = a.cast[index].join(", ");
@@ -55,7 +63,7 @@ export const derived = Extension.create({
                         box.setAttribute("aria-label", "Szenenbesetzung");
                         const legend = document.createElement("strong");
                         legend.className = "cast-legend";
-                        legend.textContent = studio.castStyle.label+" ";
+                        legend.textContent = studio.castStyle.label + " ";
                         const names = document.createElement("span");
                         names.textContent = a.cast[index]
                           .join(", ")
@@ -92,6 +100,7 @@ export function download(data: BlobPart, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export function refine(editor: Editor, persist: () => unknown) {
+  initializeUiScale();
   let zoom = 150,
     profile: Profile = "classic",
     mode = "pages",
@@ -102,7 +111,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let hybridFontBytes: ArrayBuffer | undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
-  tools.innerHTML = `<strong>STROMSCRIPT <small>0.4.2 DEV</small></strong><div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+A">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
+  tools.innerHTML = `<img class="brand-logo" src="/Stromscript/logo.png" alt="Stromschlag Audio"><strong>STROMSCRIPT <small>0.4.3 DEV</small></strong><div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+A">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
   document.querySelector("header")!.after(tools);
   tools
     .querySelector(".quick-tools")!
@@ -203,9 +212,17 @@ export function refine(editor: Editor, persist: () => unknown) {
       const color = document.createElement("input");
       color.type = "color";
       color.value =
-        activeEntry()?.view.colors?.[id] ?? studio.elementColors[id];
+        activeEntry()?.view.colors?.[id] ??
+        project.layout?.colors?.[id] ??
+        studio.elementColors[id];
       color.onchange = () => {
-        const colors = { ...activeEntry()?.view.colors, [id]: color.value };
+        const colors = {
+          ...project.layout?.colors,
+          ...activeEntry()?.view.colors,
+          [id]: color.value,
+        };
+        project.layout = { ...project.layout, colors };
+        void persist();
         document.documentElement.style.setProperty("--kind-" + id, color.value);
         settings({ colors });
       };
@@ -223,7 +240,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   const zoomControl = document.createElement("label");
   zoomControl.className = "zoom";
   zoomControl.innerHTML =
-    '<button id="zoom-out" aria-label="Verkleinern">−</button><input id="zoom" aria-label="Zoom in Prozent" type="number" min="50" max="300" value="150"> % <button id="zoom-in" aria-label="Vergrößern">+</button>';
+    '<button id="zoom-out" aria-label="Verkleinern">−</button><input id="zoom" aria-label="Zoom in Prozent" type="number" min="50" max="300" step="5" value="150"> % <button id="zoom-in" aria-label="Vergrößern">+</button><select id="zoom-presets" aria-label="Skriptzoom-Prozentvorgaben"><option value="100">100 %</option><option value="110">110 %</option><option value="125">125 %</option><option value="150" selected>150 %</option><option value="175">175 %</option><option value="200">200 %</option></select>';
   document.querySelector("footer")!.append(zoomControl);
   const timeline = document.createElement("span");
   timeline.id = "timeline";
@@ -244,12 +261,20 @@ export function refine(editor: Editor, persist: () => unknown) {
   width(Number(localStorage.getItem("stromscript-sidebar-width")) || 240);
   h.onpointerdown = (e) => h.setPointerCapture(e.pointerId);
   h.onpointermove = (e) => {
-    if (h.hasPointerCapture(e.pointerId)) width(innerWidth - e.clientX);
+    if (h.hasPointerCapture(e.pointerId))
+      width(
+        (innerWidth - e.clientX) /
+          (Number(document.documentElement.dataset.uiScale || 100) / 100),
+      );
   };
   h.onkeydown = (e) => {
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
-      width(sidebar.clientWidth + (e.key === "ArrowLeft" ? 10 : -10));
+      width(
+        sidebar.clientWidth /
+          (Number(document.documentElement.dataset.uiScale || 100) / 100) +
+          (e.key === "ArrowLeft" ? 5 : -5),
+      );
     }
   };
   function settings(extra: Record<string, unknown> = {}) {
@@ -317,7 +342,9 @@ export function refine(editor: Editor, persist: () => unknown) {
     for (const id of studio.uiKinds)
       document.documentElement.style.setProperty(
         `--kind-${id}`,
-        v.colors?.[id] ?? studio.elementColors[id],
+        v.colors?.[id] ??
+          project.layout?.colors?.[id] ??
+          studio.elementColors[id],
       );
     apply(false);
   }
@@ -349,8 +376,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   value<HTMLInputElement>("zoom").onchange = (e) =>
     changeZoom(Number((e.target as HTMLInputElement).value));
-  value("zoom-in").onclick = () => changeZoom(zoom + 10);
-  value("zoom-out").onclick = () => changeZoom(zoom - 10);
+  value<HTMLSelectElement>("zoom-presets").onchange = (e) =>
+    changeZoom(Number((e.target as HTMLSelectElement).value));
+  value("zoom-in").onclick = () => changeZoom(zoom + 5);
+  value("zoom-out").onclick = () => changeZoom(zoom - 5);
   const fontRequired = document.createElement("div");
   fontRequired.id = "font-required";
   fontRequired.textContent =
@@ -361,7 +390,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     (e) => {
       if ((e as WheelEvent).ctrlKey) {
         e.preventDefault();
-        changeZoom(zoom + ((e as WheelEvent).deltaY < 0 ? 10 : -10));
+        changeZoom(zoom + ((e as WheelEvent).deltaY < 0 ? 5 : -5));
       }
     },
     { passive: false },
@@ -449,7 +478,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       {
         cast,
         takePosition,
-        colors: activeEntry()?.view.colors,
+        colors: { ...project.layout?.colors, ...activeEntry()?.view.colors },
       },
     );
   }
@@ -548,7 +577,10 @@ export function refine(editor: Editor, persist: () => unknown) {
         img.src = item.src ?? "";
         img.style.cssText = "width:100%;height:100%;object-fit:contain";
         n.append(img);
-      } else n.textContent = item.text ?? "";
+      } else {
+        n.textContent = item.text ?? "";
+        Object.assign(n.style, coverTextStyle(item));
+      }
       page.append(n);
     }
     document.querySelector("#paper")!.before(page);

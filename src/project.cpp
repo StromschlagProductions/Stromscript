@@ -1,9 +1,15 @@
 #include "project.h"
+#include "appearance.h"
 #include "contracts.h"
 namespace {
 class CoverView : public QGraphicsView {
 public:
   using QGraphicsView::QGraphicsView;
+  void resizeEvent(QResizeEvent *event) override {
+    QGraphicsView::resizeEvent(event);
+    if (scene())
+      fitInView(scene()->sceneRect(), Qt::KeepAspectRatio);
+  }
   std::function<void()> released;
 
 protected:
@@ -107,7 +113,9 @@ void colorDialog(Editor *e, QWidget *parent) {
                        .value(QString::number(kind))
                        .toString(colors[int(kind)].toString());
     button->setText(current);
-    button->setStyleSheet("color:" + current);
+    QPixmap swatch(20, 20);
+    swatch.fill(QColor(current));
+    button->setIcon(QIcon(swatch));
     form->addRow(rules[kind].label, button);
     QObject::connect(button, &QPushButton::clicked, &d, [&, button, kind] {
       auto color =
@@ -115,7 +123,9 @@ void colorDialog(Editor *e, QWidget *parent) {
       if (!color.isValid())
         return;
       button->setText(color.name());
-      button->setStyleSheet("color:" + color.name());
+      QPixmap swatch(20, 20);
+      swatch.fill(color);
+      button->setIcon(QIcon(swatch));
       auto p = project(e), layout = p.value("layout").toObject(),
            custom = layout.value("colors").toObject();
       custom[QString::number(kind)] = color.name();
@@ -131,270 +141,6 @@ void colorDialog(Editor *e, QWidget *parent) {
   d.exec();
 }
 
-void coverDialog(Editor *e, QWidget *parent) {
-  QDialog d(parent);
-  d.setWindowTitle("Titelblatt gestalten");
-  d.resize(950, 800);
-  auto layout = new QVBoxLayout(&d);
-  auto controls = new QHBoxLayout;
-  layout->addLayout(controls);
-  auto cover = project(e).value("cover").toObject();
-  auto items = cover.value("items").toArray();
-  auto enabled = new QCheckBox("Titelblatt im PDF");
-  enabled->setChecked(cover.value("enabled").toBool());
-  controls->addWidget(enabled);
-  auto textButton = new QPushButton("Textfeld"),
-       imageButton = new QPushButton("Bild …"),
-       saveTemplate = new QPushButton("Vorlage speichern"),
-       loadTemplate = new QPushButton("Vorlage laden");
-  for (auto b : {textButton, imageButton, saveTemplate, loadTemplate})
-    controls->addWidget(b);
-  auto body = new QHBoxLayout;
-  layout->addLayout(body, 1);
-  QGraphicsScene scene;
-  scene.setSceneRect(0, 0, 210 * unitsPerMm, 297 * unitsPerMm);
-  scene.setBackgroundBrush(Qt::white);
-  auto view = new CoverView(&scene);
-  view->setBackgroundBrush(QColor("#E8EAEC"));
-  view->setRenderHint(QPainter::Antialiasing);
-  body->addWidget(view, 1);
-  auto inspector = new QWidget;
-  inspector->setFixedWidth(240);
-  auto form = new QFormLayout(inspector);
-  body->addWidget(inspector);
-  auto text = new QPlainTextEdit;
-  text->setAccessibleName("Titelblatttext");
-  text->setMaximumHeight(150);
-  form->addRow("Text", text);
-  auto font = new QComboBox;
-  font->addItems({"Courier Prime", "Sans Serif", "Serif"});
-  form->addRow("Schrift", font);
-  auto size = new QDoubleSpinBox;
-  size->setRange(6, 96);
-  size->setValue(24);
-  form->addRow("Schriftgröße", size);
-  auto align = new QComboBox;
-  align->addItems({"Links", "Zentriert", "Rechts"});
-  form->addRow("Ausrichtung", align);
-  QList<QDoubleSpinBox *> measures;
-  for (auto label : {"X (mm)", "Y (mm)", "Breite (mm)", "Höhe (mm)"}) {
-    auto spin = new QDoubleSpinBox;
-    spin->setRange(0, 297);
-    spin->setDecimals(1);
-    form->addRow(label, spin);
-    measures << spin;
-  }
-  auto remove = new QPushButton("Feld entfernen");
-  form->addRow(remove);
-  int selected = -1;
-  bool filling = false;
-  auto collect = [&] {
-    for (auto item : scene.items()) {
-      if (!item->data(0).isValid())
-        continue;
-      int index = item->data(0).toInt();
-      if (index < 0 || index >= items.size())
-        continue;
-      auto object = items[index].toObject();
-      object["x"] = qBound(0., item->pos().x() / unitsPerMm, 210.);
-      object["y"] = qBound(0., item->pos().y() / unitsPerMm, 297.);
-      items[index] = object;
-    }
-  };
-  std::function<void()> render = [&] {
-    QSignalBlocker block(&scene);
-    scene.clear();
-    for (int i = 0; i < items.size(); i++) {
-      auto object = items[i].toObject();
-      QGraphicsItem *item = nullptr;
-      double width = object["width"].toDouble(150) * unitsPerMm,
-             height = object["height"].toDouble(20) * unitsPerMm;
-      if (object["type"] == "image") {
-        auto src = object["src"].toString();
-        auto pix = QPixmap::fromImage(QImage::fromData(
-            QByteArray::fromBase64(src.mid(src.indexOf(',') + 1).toLatin1())));
-        auto scaled = pix.scaled(qRound(width), qRound(height),
-                                 Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        auto box = scene.addRect(QRectF(0, 0, width, height), QPen(Qt::NoPen),
-                                 QBrush(Qt::NoBrush));
-        auto image = new QGraphicsPixmapItem(scaled, box);
-        image->setPos((width - scaled.width()) / 2,
-                      (height - scaled.height()) / 2);
-        item = box;
-      } else {
-        auto label = scene.addText(object["text"].toString());
-        auto family = object["font"].toString("Courier Prime");
-        QFont f(family == "Helvetica"     ? "Arial"
-                : family == "Times Roman" ? "Times New Roman"
-                                          : family);
-        f.setPixelSize(qRound(object["size"].toDouble(12) * 96. / 72));
-        label->setFont(f);
-        label->setTextWidth(width);
-        label->document()->setDocumentMargin(0);
-        auto option = label->document()->defaultTextOption();
-        auto alignment = object["align"].toString();
-        option.setAlignment(alignment == "center"  ? Qt::AlignHCenter
-                            : alignment == "right" ? Qt::AlignRight
-                                                   : Qt::AlignLeft);
-        label->document()->setDefaultTextOption(option);
-        item = label;
-      }
-      item->setPos(object["x"].toDouble() * unitsPerMm,
-                   object["y"].toDouble() * unitsPerMm);
-      item->setData(0, i);
-      item->setFlags(QGraphicsItem::ItemIsMovable |
-                     QGraphicsItem::ItemIsSelectable);
-      if (i == selected)
-        item->setSelected(true);
-    }
-  };
-  auto loadInspector = [&] {
-    filling = true;
-    inspector->setEnabled(selected >= 0);
-    if (selected >= 0 && selected < items.size()) {
-      auto object = items[selected].toObject();
-      text->setPlainText(object["text"].toString());
-      size->setValue(object["size"].toDouble(12));
-      font->setCurrentIndex(object["font"] == "Helvetica"     ? 1
-                            : object["font"] == "Times Roman" ? 2
-                                                              : 0);
-      align->setCurrentIndex(object["align"] == "center"  ? 1
-                             : object["align"] == "right" ? 2
-                                                          : 0);
-      for (int i = 0; i < 4; i++)
-        measures[i]->setValue(
-            object[QStringList{"x", "y", "width", "height"}[i]].toDouble());
-      text->setEnabled(object["type"] == "text");
-      font->setEnabled(object["type"] == "text");
-      size->setEnabled(object["type"] == "text");
-      align->setEnabled(object["type"] == "text");
-    }
-    filling = false;
-  };
-  view->released = [&] {
-    collect();
-    loadInspector();
-  };
-  QObject::connect(&scene, &QGraphicsScene::selectionChanged, &d, [&] {
-    collect();
-    auto selection = scene.selectedItems();
-    selected = selection.isEmpty() ? -1 : selection.first()->data(0).toInt();
-    loadInspector();
-  });
-  auto update = [&] {
-    if (filling || selected < 0)
-      return;
-    collect();
-    auto object = items[selected].toObject();
-    object["text"] = text->toPlainText();
-    object["size"] = size->value();
-    object["font"] = QStringList{"Courier Prime", "Helvetica",
-                                 "Times Roman"}[font->currentIndex()];
-    object["align"] =
-        QStringList{"left", "center", "right"}[align->currentIndex()];
-    for (int i = 0; i < 4; i++)
-      object[QStringList{"x", "y", "width", "height"}[i]] =
-          qBound(i < 2 ? 0. : 1., measures[i]->value(),
-                 i == 0 || i == 2 ? 210. : 297.);
-    items[selected] = object;
-    render();
-  };
-  QObject::connect(text, &QPlainTextEdit::textChanged, &d, update);
-  QObject::connect(font, &QComboBox::activated, &d, update);
-  QObject::connect(align, &QComboBox::activated, &d, update);
-  QObject::connect(size, &QDoubleSpinBox::valueChanged, &d, update);
-  for (auto spin : measures)
-    QObject::connect(spin, &QDoubleSpinBox::valueChanged, &d, update);
-  QObject::connect(textButton, &QPushButton::clicked, &d, [&] {
-    collect();
-    items.append(QJsonObject{{"id", uid()},
-                             {"type", "text"},
-                             {"x", 30},
-                             {"y", 60},
-                             {"width", 150},
-                             {"height", 25},
-                             {"text", "Titel"},
-                             {"size", 24},
-                             {"font", "Courier Prime"},
-                             {"align", "center"}});
-    selected = items.size() - 1;
-    render();
-    loadInspector();
-  });
-  QObject::connect(imageButton, &QPushButton::clicked, &d, [&] {
-    auto filename = QFileDialog::getOpenFileName(&d, "Titelbild", {},
-                                                 "Bilder (*.png *.jpg *.jpeg)");
-    if (filename.isEmpty())
-      return;
-    QFile file(filename);
-    if (!file.open(QIODevice::ReadOnly) || file.size() > 5000000) {
-      QMessageBox::warning(&d, "Bild",
-                           "Bild nicht lesbar oder größer als 5 MB.");
-      return;
-    }
-    auto bytes = file.readAll();
-    QImage image = QImage::fromData(bytes);
-    if (image.isNull())
-      return;
-    QByteArray png;
-    QBuffer buffer(&png);
-    buffer.open(QIODevice::WriteOnly);
-    image.save(&buffer, "PNG");
-    collect();
-    items.append(QJsonObject{{"id", uid()},
-                             {"type", "image"},
-                             {"x", 40},
-                             {"y", 100},
-                             {"width", 130},
-                             {"height", 90},
-                             {"src", "data:image/png;base64," +
-                                         QString::fromLatin1(png.toBase64())}});
-    selected = items.size() - 1;
-    render();
-    loadInspector();
-  });
-  QObject::connect(remove, &QPushButton::clicked, &d, [&] {
-    if (selected < 0)
-      return;
-    collect();
-    items.removeAt(selected);
-    selected = -1;
-    render();
-    loadInspector();
-  });
-  QObject::connect(saveTemplate, &QPushButton::clicked, &d, [&] {
-    collect();
-    QSettings().setValue("coverTemplate04",
-                         QJsonDocument(items).toJson(QJsonDocument::Compact));
-  });
-  QObject::connect(loadTemplate, &QPushButton::clicked, &d, [&] {
-    auto saved = QJsonDocument::fromJson(
-        QSettings().value("coverTemplate04").toByteArray());
-    if (!saved.isArray())
-      return;
-    items = saved.array();
-    selected = -1;
-    render();
-    loadInspector();
-  });
-  auto buttons =
-      new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
-  layout->addWidget(buttons);
-  QObject::connect(buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
-  QObject::connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
-  render();
-  loadInspector();
-  QTimer::singleShot(
-      0, &d, [&] { view->fitInView(scene.sceneRect(), Qt::KeepAspectRatio); });
-  if (d.exec() != QDialog::Accepted)
-    return;
-  collect();
-  cover["enabled"] = enabled->isChecked();
-  cover["items"] = items;
-  auto p = project(e);
-  p["cover"] = cover;
-  store(e, p);
-}
 void reportDialog(Editor *e, QWidget *parent) {
   QDialog d(parent);
   d.setWindowTitle("Berichte");

@@ -364,7 +364,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   ).toEqual({
     border: "none",
     bg: "rgba(0, 0, 0, 0)",
-    color: "rgb(36, 75, 155)",
+    color: "rgb(0, 0, 204)",
   });
   await expect(
     page.locator("#sidebar-tools,#sidebar-collapse,.sidebar-splitter"),
@@ -396,7 +396,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   expect(result.roles.every((r: any) => r.font === "bold")).toBe(true);
   expect(
     result.labels.every(
-      (r: any) => r.font === "bold" && r.color === "#244B9B" && r.size === 12,
+      (r: any) => r.font === "bold" && r.color === "#0000CC" && r.size === 12,
     ),
   ).toBe(true);
   expect(result.leaked).toBe(false);
