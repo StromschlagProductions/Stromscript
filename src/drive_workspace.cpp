@@ -1066,7 +1066,7 @@ void DriveController::storageDialog() {
   d->layout()->addWidget(pickerConfig);
   auto info = label({});
   d->layout()->addWidget(info);
-  auto choose = button(d, "Ordner mit Google Picker auswählen", [=, this] {
+  auto choose = button(d, "Ordner mit Google Picker auswählen", [=] {
     QSettings().setValue("drive05PickerKey", key->text().trimmed());
     try {
       const auto url = folderPicker.begin(account["permissionId"].toString(),
@@ -1082,7 +1082,7 @@ void DriveController::storageDialog() {
     }
   });
   choose->setVisible(mode->currentData() != "auto");
-  connect(mode, &QComboBox::currentIndexChanged, d, [=, this] {
+  connect(mode, &QComboBox::currentIndexChanged, d, [=] {
     parent->clear();
     chosen->setText("Noch kein Ordner ausgewählt.");
     choose->setVisible(mode->currentData() != "auto");
@@ -1090,24 +1090,23 @@ void DriveController::storageDialog() {
   });
   connect(&folderPicker, &DriveFolderPicker::failed, d,
           [=](QString message) { info->setText(message); });
-  connect(&folderPicker, &DriveFolderPicker::selected, d,
-          [=, this](QString id) {
-            task([=](GoogleDriveClient &api) { return api.checkFolder(id); },
-                 [=](QJsonObject f) {
-                   if (!guard)
-                     return;
-                   *parent = f["id"].toString();
-                   chosen->setText("Ausgewählt: " + f["name"].toString());
-                   info->clear();
-                 },
-                 [=](QString message) {
-                   if (guard)
-                     info->setText(message);
-                 });
-          });
+  connect(&folderPicker, &DriveFolderPicker::selected, d, [=](QString id) {
+    task([=](GoogleDriveClient &api) { return api.checkFolder(id); },
+         [=](QJsonObject f) {
+           if (!guard)
+             return;
+           *parent = f["id"].toString();
+           chosen->setText("Ausgewählt: " + f["name"].toString());
+           info->clear();
+         },
+         [=](QString message) {
+           if (guard)
+             info->setText(message);
+         });
+  });
   auto save = button(d, "Speicherort speichern", [] {});
   save->setObjectName("drive-storage-save");
-  connect(save, &QPushButton::clicked, d, [=, this] {
+  connect(save, &QPushButton::clicked, d, [=] {
     if (mode->currentData() != "auto" && parent->isEmpty()) {
       info->setText("Bitte zuerst einen Ordner mit Google Picker auswählen.");
       return;
@@ -1131,7 +1130,7 @@ void DriveController::storageDialog() {
       choose->setEnabled(true);
       pickerConfig->setEnabled(true);
     };
-    auto commit = [=, this](QJsonObject plan) {
+    auto commit = [=](QJsonObject plan) {
       QSettings settings;
       settings.setValue(pendingKey, bytes(plan));
       settings.sync();
@@ -1141,7 +1140,7 @@ void DriveController::storageDialog() {
         return;
       }
       task([=](GoogleDriveClient &api) { return api.configureStorage(plan); },
-           [=, this](QJsonObject result) {
+           [=](QJsonObject result) {
              storageLocation = result;
              QSettings().setValue("drive05Storage/" +
                                       account["permissionId"].toString(),
