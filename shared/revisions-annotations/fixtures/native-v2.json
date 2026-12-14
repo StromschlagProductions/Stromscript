@@ -1,0 +1,195 @@
+{
+  "format": "stromscript",
+  "version": 2,
+  "documentId": "7a653f0d-cbe5-4e57-8366-9b2e82c8cfc7",
+  "project": {
+    "roles": {
+      "0e86d22a-91d5-42ad-8a3a-d30670576057": {
+        "name": "Ada"
+      },
+      "904a73c0-b232-4f1d-8559-c5c195ac49b9": {
+        "name": "Ben"
+      }
+    },
+    "cover": {
+      "enabled": true,
+      "items": [
+        {
+          "id": "93d390ed-424f-4aca-80c4-4815501ade18",
+          "type": "text",
+          "text": "SYNTHETISCHES HÖRSPIEL",
+          "x": 10,
+          "y": 20,
+          "width": 180,
+          "height": 20,
+          "font": "Courier Prime",
+          "size": 16,
+          "align": "left"
+        }
+      ]
+    },
+    "layout": {
+      "name": "CALVARIA"
+    }
+  },
+  "blocks": [
+    {
+      "id": "136c7ad6-23b8-4a85-8011-c0b05a66e98b",
+      "kind": 0,
+      "runs": [
+        [
+          "INT. WALD - NACHT",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "8cac1289-012f-4c48-8b6d-e9472eb6932d",
+      "kind": 5,
+      "runs": [
+        [
+          "Wind in den Bäumen.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61f8baae-5108-4695-861e-b8bd4c20d3d8",
+      "kind": 2,
+      "role": "0e86d22a-91d5-42ad-8a3a-d30670576057",
+      "runs": [
+        [
+          "Ada",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "4147c857-b996-4c06-8408-46474c35636b",
+      "kind": 4,
+      "runs": [
+        [
+          "leise",
+          false,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "f75c216d-a012-4d1b-8698-ebad31867141",
+      "kind": 3,
+      "alignment": "left",
+      "runs": [
+        [
+          "Dort steht ein ",
+          false,
+          false
+        ],
+        [
+          "dunkler Baum",
+          true,
+          false,
+          true
+        ],
+        [
+          " am Weg.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "f32cabb2-8989-41a1-833e-10a9ac6418f6",
+      "kind": 6,
+      "runs": [
+        [
+          "Ein Ast knackt.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "d3950af1-0d7d-49df-8f0b-f262d6c27d45",
+      "kind": 2,
+      "role": "904a73c0-b232-4f1d-8559-c5c195ac49b9",
+      "runs": [
+        [
+          "Ben",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "49c6cfdc-d80d-4434-8a7a-5d74e4a6b3a0",
+      "kind": 3,
+      "runs": [
+        [
+          "Ich habe dich gehört.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "24b11334-ca7b-47fa-8232-9ff21701f595",
+      "kind": 0,
+      "runs": [
+        [
+          "INT. KELLER - TAG",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "38de7e48-2a34-4d26-80f7-b94597f1a9ec",
+      "kind": 7,
+      "runs": [
+        [
+          "Leise Musik.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "869f8325-0c1e-4b2f-8b61-221dbc7d0d9c",
+      "kind": 2,
+      "role": "0e86d22a-91d5-42ad-8a3a-d30670576057",
+      "runs": [
+        [
+          "Ada",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "e7106cde-beba-4277-86e5-1a7cafedfd4f",
+      "kind": 10,
+      "runs": [
+        [
+          "Langsam ausblenden.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "450923cf-e26a-42f3-8a06-285f13d8b564",
+      "kind": 3,
+      "runs": [
+        [
+          "Hier warten wir.",
+          false,
+          false
+        ]
+      ]
+    }
+  ]
+}

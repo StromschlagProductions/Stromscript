@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "projectId": "synthetic-audio-project",
+  "document": {
+    "format": "stromscript",
+    "version": 2,
+    "documentId": "synthetic-audio-project",
+    "project": {
+      "roles": {
+        "role-ada": {
+          "name": "Ada"
+        },
+        "role-ben": {
+          "name": "Ben"
+        }
+      },
+      "cover": {
+        "enabled": true,
+        "items": [
+          {
+            "id": "cover-title",
+            "type": "text",
+            "text": "SYNTHETISCHES HÖRSPIEL",
+            "x": 10,
+            "y": 20,
+            "width": 180,
+            "height": 20,
+            "font": "Courier Prime",
+            "size": 16,
+            "align": "left"
+          }
+        ]
+      },
+      "layout": {
+        "name": "CALVARIA"
+      }
+    },
+    "blocks": [
+      {
+        "id": "scene-forest",
+        "kind": 0,
+        "runs": [
+          [
+            "INT. WALD - NACHT",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "forest-atmo",
+        "kind": 5,
+        "runs": [
+          [
+            "Wind in den Bäumen.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "take-ada",
+        "kind": 2,
+        "role": "role-ada",
+        "runs": [
+          [
+            "Ada",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "ada-direction",
+        "kind": 4,
+        "runs": [
+          [
+            "leise",
+            false,
+            true
+          ]
+        ]
+      },
+      {
+        "id": "ada-dialogue",
+        "kind": 3,
+        "alignment": "left",
+        "runs": [
+          [
+            "Dort steht ein ",
+            false,
+            false
+          ],
+          [
+            "dunkler Baum",
+            true,
+            false,
+            true
+          ],
+          [
+            " am Weg.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "forest-sfx",
+        "kind": 6,
+        "runs": [
+          [
+            "Ein Ast knackt.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "take-ben",
+        "kind": 2,
+        "role": "role-ben",
+        "runs": [
+          [
+            "Ben",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "ben-dialogue",
+        "kind": 3,
+        "runs": [
+          [
+            "Ich habe dich gehört.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "scene-cellar",
+        "kind": 0,
+        "runs": [
+          [
+            "INT. KELLER - TAG",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "cellar-music",
+        "kind": 7,
+        "runs": [
+          [
+            "Leise Musik.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "take-ada-cellar",
+        "kind": 2,
+        "role": "role-ada",
+        "runs": [
+          [
+            "Ada",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "cellar-direction",
+        "kind": 10,
+        "runs": [
+          [
+            "Langsam ausblenden.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "id": "cellar-dialogue",
+        "kind": 3,
+        "runs": [
+          [
+            "Hier warten wir.",
+            false,
+            false
+          ]
+        ]
+      }
+    ]
+  },
+  "layoutProfile": {
+    "name": "CALVARIA",
+    "left": 29.9,
+    "right": 29.9
+  },
+  "alternatives": [],
+  "disabledBlockIds": [],
+  "annotations": []
+}

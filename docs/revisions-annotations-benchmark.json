@@ -1,0 +1,56 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  "sample": {
+    "versions": 20,
+    "blocks": 4550,
+    "takes": 1500,
+    "scenes": 50,
+    "syntheticPngBytes": 442955
+  },
+  "timings": {
+    "firstCaptureMs": 261.54,
+    "laterCaptureMedianMs": 142.5,
+    "laterCaptureP95Ms": 268.06,
+    "constructionMs": 4002.62,
+    "compareMs": 226.47,
+    "restorePlanMs": 192.75,
+    "serializeMs": 159.68,
+    "validateReloadMs": 867.98,
+    "fileSaveMs": 5514.19,
+    "fileLoadMs": 1221.52,
+    "bundleSaveMs": 173.82,
+    "bundleLoadMs": 847.22
+  },
+  "storage": {
+    "objects": 4593,
+    "bytes": 7279414,
+    "types": {
+      "piece": 4571,
+      "value": 1,
+      "snapshot": 20,
+      "annotations": 1
+    },
+    "jsonArchiveBytes": 7964112,
+    "naiveIndependentStateBytes": 19580025,
+    "casPayloadFileBytes": 7279414,
+    "allocatedObjectFileBytes": 25464832,
+    "bundleFileBytes": 7964112,
+    "bundleAllocatedBytes": 7966720,
+    "logicalPayloadRatio": 0.3718
+  },
+  "verification": {
+    "versions": 20,
+    "movedScenes": 1,
+    "resourceObjects": 1
+  },
+  "memory": {
+    "rssBytes": 345178112,
+    "heapUsedBytes": 134675592,
+    "maxRssKiB": 355516
+  }
+}

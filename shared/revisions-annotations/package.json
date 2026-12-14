@@ -1,0 +1,11 @@
+{
+  "name":"@stromscript/revisions-annotations",
+  "version":"0.1.0",
+  "private":true,
+  "type":"module",
+  "exports":{".":"./index.js","./node-storage":"./node-storage.js","./indexeddb-storage":"./indexeddb-storage.js"},
+  "types":"./index.d.ts",
+  "engines":{"node":">=22"},
+  "scripts":{"test":"node --test test/*.test.js","typecheck":"tsc --noEmit --strict --module nodenext --lib ES2022,DOM test/types.mts","benchmark":"node scripts/benchmark.js","test:browser":"node scripts/browser-test.js"},
+  "devDependencies":{"typescript":"5.9.3","playwright-core":"1.57.0"}
+}
