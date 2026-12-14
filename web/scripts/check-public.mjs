@@ -183,6 +183,22 @@ try {
   });
   await page.getByRole("tab", { name: "Casting", exact: true }).click();
   await expect(page.locator("#casting-overview tbody tr")).toHaveCount(30);
+  const castingTypography = await page
+    .locator("#casting-overview tbody td:first-child")
+    .first()
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        fontSize: s.fontSize,
+        fontWeight: s.fontWeight,
+        textTransform: s.textTransform,
+      };
+    });
+  expect(castingTypography).toEqual({
+    fontSize: "17px",
+    fontWeight: "700",
+    textTransform: "uppercase",
+  });
   await page.screenshot({ path: "public-check/Casting-Uebersicht-Web.png" });
   await page
     .locator(
@@ -255,6 +271,7 @@ try {
   await page.locator("#pdf").click();
   await (await pdfDownload).saveAs("public-check/Titelblatt-Referenz-Web.pdf");
   const evidence = {
+    castingTypography,
     branding,
     uiTypography,
     forcedLightUiInDarkBrowser: true,

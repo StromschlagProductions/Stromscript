@@ -1428,7 +1428,7 @@ dialog th,
   width: calc(110px * var(--ui-scale));
 }
 #role-table td:first-child > span:not(.drag-handle),
-#casting-overview td:first-child button,
+#casting-overview td:first-child,
 #coordination-table td:first-child {
   font-size: calc(17px * var(--ui-scale));
   font-weight: 700;

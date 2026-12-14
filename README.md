@@ -9,7 +9,7 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.4.4 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.4-DEV/STROMSCRIPT-v0.4.4-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.4.4 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.4-DEV.2/STROMSCRIPT-v0.4.4-DEV.2-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
 ## Schreiben und Gestaltung
 
@@ -20,7 +20,7 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 
 CALVARIA setzt Take-Nummern links und rechts. KADAITCHA verwendet die linke Seite. Rollennamen erscheinen fett und schwarz. Die optionale Szenenbesetzung steht linksbündig, blau und ohne Rahmen in Courier Prime 12 pt unter der Szenenüberschrift. Der Navigator nutzt die volle Seitenleiste; Szenen lassen sich samt Inhalt mit einem Undo-Schritt verschieben. Rollen, Casting und Koordination besitzen kompakte Registerkarten. Ein Layoutwechsel ändert keine Skriptinhalte.
 
-[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder043/) · [Ergebnisbericht](docs/ERGEBNIS_043.md)
+[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder044/) · [Ergebnisbericht](docs/ERGEBNIS_044.md)
 
 ## Entwickeln und prüfen
 
@@ -42,4 +42,4 @@ Playwright benötigt Chromium und WebKit. Die Cloud-Befehle und die Prüfung bei
 
 Qt wird dynamisch unter LGPLv3 eingebunden. Die vier unveränderten Courier-Prime-Schnitte stehen unter SIL OFL 1.1. Die allgemeine Lizenzentscheidung für STROMSCRIPT bleibt dem Inhaber vorbehalten.
 
-0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_043.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.
+0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_044.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.
