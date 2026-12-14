@@ -113,7 +113,7 @@ jobs:
           status=$(gh run view "$RUN_ID" --json status --jq .status 2>diagnostic-error.txt) || status=unknown
           cat diagnostic-error.txt > failure.txt
           if [ "$status" = "completed" ]; then
-            gh run view "$RUN_ID" --log-failed >> failure.txt 2>&1 || true
+            gh run view "$RUN_ID" --log >> failure.txt 2>&1 || true
           else
             gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" > jobs.json 2>>failure.txt || true
             for job in $(node -e 'const fs=require("fs");try{for(const j of JSON.parse(fs.readFileSync("jobs.json")).jobs ?? [])if(j.status==="in_progress")console.log(j.id)}catch{}'); do
