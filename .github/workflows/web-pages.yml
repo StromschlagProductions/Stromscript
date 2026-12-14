@@ -110,17 +110,18 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ inputs.diagnostic_run }}
         run: |
-          status=$(gh run view "$RUN_ID" --json status --jq .status)
+          status=$(gh run view "$RUN_ID" --json status --jq .status 2>diagnostic-error.txt) || status=unknown
+          cat diagnostic-error.txt > failure.txt
           if [ "$status" = "completed" ]; then
-            gh run view "$RUN_ID" --log-failed > failure.txt
+            gh run view "$RUN_ID" --log-failed >> failure.txt 2>&1 || true
           else
-            : > failure.txt
-            for job in $(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[]|select(.status=="in_progress")|.id'); do
-              gh api "repos/$GH_REPO/actions/jobs/$job/logs" >> failure.txt
+            gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" > jobs.json 2>>failure.txt || true
+            for job in $(node -e 'const fs=require("fs");try{for(const j of JSON.parse(fs.readFileSync("jobs.json")).jobs ?? [])if(j.status==="in_progress")console.log(j.id)}catch{}'); do
+              gh api "repos/$GH_REPO/actions/jobs/$job/logs" >> failure.txt 2>&1 || true
             done
           fi
           node --input-type=module <<'JS'
           import {readFileSync} from 'node:fs';
-          const lines=readFileSync('failure.txt','utf8').replace(/\x1b\[[0-9;]*m/g,'').split('\n').slice(-160);
+          const lines=readFileSync('failure.txt','utf8').replace(/https:\/\/\S*sig=\S+/g,'[temporary log URL omitted]').replace(/\x1b\[[0-9;]*m/g,'').split('\n').slice(-160);
           for(let i=0;i<lines.length;i+=25){const message=lines.slice(i,i+25).join('\n').replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');console.log('::notice title=Browser failure details::'+message);}
           JS
