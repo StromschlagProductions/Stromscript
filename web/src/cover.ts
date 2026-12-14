@@ -126,10 +126,12 @@ export async function coverDesigner(persist: () => unknown) {
           id: newId(),
           name: imageName,
           type: "image",
-          x: 45,
+          x:
+            (210 - Math.min(120, (180 * im.naturalWidth) / im.naturalHeight)) /
+            2,
           y: 55,
-          width: 120,
-          height: (120 * im.naturalHeight) / im.naturalWidth,
+          width: Math.min(120, (180 * im.naturalWidth) / im.naturalHeight),
+          height: Math.min(180, (120 * im.naturalHeight) / im.naturalWidth),
           src: String(reader.result),
           aspectRatio: im.naturalWidth / im.naturalHeight,
         });

@@ -110,6 +110,7 @@ test("Text direkt bearbeiten, individuelle Gestaltung, unabhängige Elemente, Eb
   await page.keyboard.press("Control+a");
   await page.keyboard.type("NEUER SYNTHETISCHER TITEL");
   await page.getByLabel("Titelblattzoom", { exact: true }).focus();
+  await page.getByLabel("Schriftart", { exact: true }).selectOption("Arial");
   await page.getByLabel("Fett", { exact: true }).check();
   await page.getByLabel("Kursiv", { exact: true }).check();
   await page.getByLabel("Unterstrichen", { exact: true }).check();
@@ -170,6 +171,7 @@ test("Text direkt bearbeiten, individuelle Gestaltung, unabhängige Elemente, Eb
     italic: true,
     underline: true,
     color: "#1234aa",
+    font: "Arial",
   });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
@@ -198,6 +200,24 @@ test("Fade-In übernimmt Titeltext und eingebettete PNG-Grafik; unlesbare Grafik
 }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await page.evaluate(async (doc) => {
+    const { validate } = await import("/Stromscript/src/model.ts" as string);
+    const legacy = structuredClone(doc);
+    const text = legacy.project.cover.items.find((i: any) => i.type === "text");
+    legacy.project.cover.items = Array.from({ length: 205 }, () => ({
+      ...text,
+      id: crypto.randomUUID(),
+      font: "Arial",
+      x: -5,
+      height: 320,
+    }));
+    const loaded = validate(legacy);
+    if (
+      loaded.project.cover.items.length !== 205 ||
+      loaded.project.cover.items[0].x !== -5
+    )
+      throw Error("Legacy cover lost data");
+  }, fixture);
   const bytes = readFileSync("../shared/fixtures/import043/title-image.fadein");
   const d = await page.evaluate(
     async (data) => {

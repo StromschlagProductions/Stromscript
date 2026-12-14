@@ -131,25 +131,28 @@ export function validate(data: unknown): Document {
       p.cover &&
       (typeof p.cover.enabled !== "boolean" ||
         !Array.isArray(p.cover.items) ||
-        p.cover.items.length > 200 ||
         p.cover.items.some(
           (i) =>
             !i ||
             !uuid(i.id) ||
             !["text", "image"].includes(i.type) ||
             ![i.x, i.y, i.width, i.height].every(Number.isFinite) ||
-            i.x < 0 ||
-            i.y < 0 ||
             i.width <= 0 ||
             i.height <= 0 ||
-            i.x > 210 ||
-            i.y > 297 ||
-            i.width > 210 ||
-            i.height > 297 ||
+            Math.abs(i.x) > 10000 ||
+            Math.abs(i.y) > 10000 ||
+            i.width > 10000 ||
+            i.height > 10000 ||
             (i.type === "text" &&
-              (!["Courier Prime", "Helvetica", "Times Roman"].includes(
-                i.font ?? "Courier Prime",
-              ) ||
+              (![
+                "Courier Prime",
+                "Helvetica",
+                "Arial",
+                "Times Roman",
+                "Times New Roman",
+                "Sans Serif",
+                "Serif",
+              ].includes(i.font ?? "Courier Prime") ||
                 !["left", "center", "right"].includes(i.align ?? "left") ||
                 typeof i.text !== "string" ||
                 !Number.isFinite(i.size) ||

@@ -370,6 +370,10 @@ class CoverDialog : public QDialog {
                                              "Bilder (*.png *.jpg *.jpeg)");
     if (file.isEmpty())
       return;
+    if (QFileInfo(file).size() > 5000000) {
+      QMessageBox::warning(this, "Grafik", "Bild maximal 5 MB.");
+      return;
+    }
     QImage image(file);
     if (image.isNull())
       return;
@@ -379,15 +383,16 @@ class CoverDialog : public QDialog {
     QBuffer buffer(&data);
     buffer.open(QIODevice::WriteOnly);
     image.save(&buffer, "PNG");
-    auto v = QJsonObject{{"id", uid()},
-                         {"name", name},
-                         {"type", "image"},
-                         {"x", 45},
-                         {"y", 55},
-                         {"width", 120},
-                         {"height", 120. * image.height() / image.width()},
-                         {"src", "data:image/png;base64," +
-                                     QString::fromLatin1(data.toBase64())}};
+    auto v = QJsonObject{
+        {"id", uid()},
+        {"name", name},
+        {"type", "image"},
+        {"x", (210 - qMin(120., 180. * image.width() / image.height())) / 2},
+        {"y", 55},
+        {"width", qMin(120., 180. * image.width() / image.height())},
+        {"height", qMin(180., 120. * image.height() / image.width())},
+        {"src",
+         "data:image/png;base64," + QString::fromLatin1(data.toBase64())}};
     auto items = collect();
     items << v;
     state["items"] = items;
