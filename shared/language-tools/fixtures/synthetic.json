@@ -1,0 +1,19 @@
+{
+  "format":"stromscript",
+  "version":2,
+  "project":{"roles":{"role-qyra":{"name":"Qyra"}}},
+  "blocks":[
+    {"id":"scene-forest","kind":0,"runs":[["INT./EXT. Zhalûr - NACHT",false,false]]},
+    {"id":"atmo","kind":5,"runs":[["Wind in den Bäumen.",false,false]]},
+    {"id":"role-qyra-1","kind":2,"role":"role-qyra","runs":[["Qyra",false,false]]},
+    {"id":"direction","kind":4,"runs":[["leise",false,true]]},
+    {"id":"dialogue","kind":3,"runs":[["Qyra sieht die Häuser an der Straße.",false,false],[" Fehla bleibt in Zhalûr.",true,false,true]]},
+    {"id":"sfx","kind":6,"runs":[["Die Tür fällt zu.",false,false]]},
+    {"id":"music","kind":7,"runs":[["Leise Musik.",false,false]]},
+    {"id":"general-direction","kind":10,"runs":[["Langsam ausblenden.",false,false]]},
+    {"id":"scene-cellar","kind":0,"runs":[["INT. KELLER - TAG",false,false]]},
+    {"id":"role-qyra-2","kind":2,"role":"role-qyra","runs":[["Qyra",false,false]]},
+    {"id":"colloquial","kind":3,"runs":[["Wie geht’s?",false,false]]},
+    {"id":"note","kind":9,"runs":[["Zzyqvzz ist eine synthetische redaktionelle Notiz.",false,false]]}
+  ]
+}

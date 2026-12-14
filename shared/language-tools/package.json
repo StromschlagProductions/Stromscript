@@ -1,0 +1,30 @@
+{
+  "name": "@stromscript/language-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./hunspell": "./hunspell.js"
+  },
+  "types": "./index.d.ts",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "benchmark": "node scripts/benchmark.js",
+    "prepare:data": "node scripts/prepare-data.js",
+    "test:browser": "node scripts/browser-test.js",
+    "typecheck": "tsc --noEmit --strict --module nodenext --lib ES2022 test/types.mts",
+    "pretest": "node scripts/prepare-data.js"
+  },
+  "devDependencies": {
+    "dictionary-de": "3.0.0",
+    "playwright-core": "1.57.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "hunspell-wasm": "0.3.0"
+  }
+}

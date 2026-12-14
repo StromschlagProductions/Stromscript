@@ -1,0 +1,54 @@
+name: Isolated language tools
+on:
+  push:
+    branches: [feature/language-tools]
+    paths: ['shared/language-tools/**', '.github/workflows/language-tools.yml']
+  pull_request:
+    paths: ['shared/language-tools/**', '.github/workflows/language-tools.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['22', '24']
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: shared/language-tools
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: shared/language-tools/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run prepare:data
+      - run: npm run typecheck
+      - run: npm test
+      - run: cmake -E make_directory generated/hunspell-source
+      - run: tar -xzf data/hunspell-source.tar.gz -C generated/hunspell-source
+      - run: cmake -S native -B generated/native-build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build generated/native-build --config Release --parallel 2
+      - if: runner.os != 'Windows'
+        run: node scripts/native-parity.js generated/native-build/language_probe
+      - if: runner.os == 'Windows'
+        run: node scripts/native-parity.js generated/native-build/Release/language_probe.exe
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shared/language-tools
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: shared/language-tools/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run prepare:data
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:browser

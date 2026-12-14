@@ -1,0 +1,49 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor"
+  },
+  "sample": {
+    "blocks": 12001,
+    "dialogues": 6000,
+    "tokens": 60004,
+    "runs": 7
+  },
+  "hunspellInitMs": 126.22,
+  "thesaurusInitMs": 730.07,
+  "thesaurusGroups": 48648,
+  "measurements": {
+    "coldCheck": {
+      "medianMs": 108.55,
+      "p95Ms": 374.28
+    },
+    "unchangedCheck": {
+      "medianMs": 17.72,
+      "p95Ms": 28.2
+    },
+    "oneBlockEdit": {
+      "medianMs": 19.4,
+      "p95Ms": 36.97
+    },
+    "search": {
+      "medianMs": 12.44,
+      "p95Ms": 23.86
+    },
+    "replacePlanAndApply": {
+      "medianMs": 48.58,
+      "p95Ms": 77.58
+    },
+    "synonymLookup": {
+      "medianMs": 0.16,
+      "p95Ms": 1.35
+    }
+  },
+  "oneBlockEditStats": {
+    "checkedBlocks": 1,
+    "reusedBlocks": 12000,
+    "checkedTokens": 11,
+    "engineCalls": 1
+  }
+}
