@@ -24,7 +24,14 @@ function finish(folder?: string) {
   location.assign(result.href);
 }
 try {
-  callback = new URL(args.get("callback") || "");
+  try {
+    callback = new URL(args.get("callback") || "");
+  } catch {
+    throw new DriveError(
+      "invalid",
+      "Ungültige oder abgelaufene Auswahl-Anfrage. Bitte in STROMSCRIPT erneut öffnen.",
+    );
+  }
   if (
     callback.protocol !== "http:" ||
     callback.hostname !== "127.0.0.1" ||

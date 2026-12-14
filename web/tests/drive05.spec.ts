@@ -540,4 +540,10 @@ test("Picker-Rückkanal akzeptiert ausschließlich die native lokale Rückgabead
   await expect(page.locator("#connect")).toBeDisabled();
   expect(requests).toBe(0);
   expect(await page.evaluate(() => location.hash)).toBe("");
+  await page.goto("./picker.html");
+  await expect(page.locator("#message")).toContainText(
+    "Ungültige oder abgelaufene Auswahl-Anfrage",
+  );
+  await expect(page.locator("#connect")).toBeDisabled();
+  expect(requests).toBe(0);
 });
