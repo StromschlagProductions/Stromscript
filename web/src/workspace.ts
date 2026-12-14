@@ -30,6 +30,13 @@ let key =
   "stromscript-workspace-04";
 export let workspace: Workspace;
 let lastCommit: string | undefined;
+let mutation = 0;
+export function markWorkspaceChanged(fileChanged = true) {
+  if (!workspace) return;
+  mutation++;
+  if (fileChanged) activeEntry().changed = true;
+  window.dispatchEvent(new Event("strom-unsaved"));
+}
 let editor: Editor,
   status: Element,
   queue = Promise.resolve(),
@@ -40,6 +47,7 @@ export const activeEntry = () => workspace?.documents[workspace.active];
 export function saveView(value: Record<string, any>) {
   if (workspace && !switching) {
     activeEntry().view = structuredClone(value);
+    markWorkspaceChanged(false);
     project.layout = {
       ...project.layout,
       profile: value.profile,
@@ -64,9 +72,10 @@ export function capture() {
 }
 export function persistWorkspace(changed = true) {
   capture();
-  if (changed) activeEntry().changed = true;
+  if (changed) markWorkspaceChanged();
   const snapshot = structuredClone(workspace),
-    rev = ++revision;
+    rev = ++revision,
+    savedMutation = mutation;
   drawTabs();
   queue = queue
     .catch(() => {})
@@ -80,7 +89,7 @@ export function persistWorkspace(changed = true) {
         return { ...snapshot, commit };
       });
       lastCommit = commit;
-      if (rev === revision) {
+      if (rev === revision && savedMutation === mutation) {
         status.textContent = "Lokal gespeichert";
         window.dispatchEvent(new Event("strom-saved"));
       }
@@ -117,7 +126,7 @@ export function activate(id: string) {
   document.querySelector("main")!.scrollTop = entry.scroll ?? 0;
   window.dispatchEvent(new Event("strom-document-changed"));
   drawTabs();
-  editor.commands.focus(undefined, { scrollIntoView: false });
+  editor.view.focus();
   requestAnimationFrame(() => {
     document.querySelector("main")!.scrollTop = entry.scroll ?? 0;
   });
@@ -261,6 +270,7 @@ export async function initializeWorkspace(
   drawTabs();
   window.dispatchEvent(new Event("strom-document-changed"));
   window.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]")) return;
     if (
       e.ctrlKey &&
       (e.key === "Tab" || (e.altKey && e.key.toLowerCase() === "arrowright"))

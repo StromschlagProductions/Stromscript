@@ -226,7 +226,8 @@ export function refine(editor: Editor, persist: () => unknown) {
     document.body.dataset.fontMissing = String(
       profile === "compact" && !fontBytes,
     );
-    editor.setEditable(!(profile === "compact" && !fontBytes), false);
+    const writable = !(profile === "compact" && !fontBytes);
+    if (editor.isEditable !== writable) editor.setEditable(writable, false);
     document.body.dataset.view = mode;
     document.body.dataset.cast = cast ? "visible" : "hidden";
     document.body.dataset.takePosition = takePosition;
@@ -295,7 +296,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   value("view-mode").onclick = () => {
     mode = mode === "pages" ? "continuous" : "pages";
     apply();
-    editor.commands.focus(undefined, { scrollIntoView: false });
+    editor.view.focus();
   };
   function changeZoom(n: number) {
     zoom = Math.max(

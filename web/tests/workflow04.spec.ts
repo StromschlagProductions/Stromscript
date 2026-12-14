@@ -75,10 +75,15 @@ test("Tabs, unabhängige Undo-Zustände, Ansicht, Neustart und Ablage", async ({
   await ready(page);
   const e = page.locator(".tiptap");
   await e.pressSequentially("ERSTES");
+  await page.locator("#zoom").focus();
+  await expect(page.locator("#zoom")).toBeFocused();
   await page.locator("#zoom").fill("100");
+  await expect(page.locator("#zoom")).toBeFocused();
   await page.locator("#zoom").press("Tab");
   await page.locator("#view-mode").click();
   await page.locator("#quick-new").click();
+  await expect(page.getByRole("tab").first()).toContainText("•");
+  await expect(page.getByRole("tab").nth(1)).not.toContainText("•");
   await e.pressSequentially("ZWEITES");
   await expect(page.getByRole("tab")).toHaveCount(2);
   await page.getByRole("tab").first().click();

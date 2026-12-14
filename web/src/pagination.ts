@@ -30,6 +30,11 @@ export const pagination = Extension.create({
           }
           function measure(view: EditorView) {
             if (measuring) return;
+            const focused = document.activeElement as HTMLElement | null;
+            const externalFocus =
+              focused &&
+              focused !== document.body &&
+              !view.dom.contains(focused);
             measuring = true;
             view.dispatch(view.state.tr.setMeta(key, DecorationSet.empty));
             const page = document.querySelector<HTMLElement>("#paper")!,
@@ -184,6 +189,13 @@ export const pagination = Extension.create({
               page.append(n);
             }
             measuring = false;
+            // WebKit can move focus while a decoration update restores the DOM selection.
+            if (
+              externalFocus &&
+              focused.isConnected &&
+              document.activeElement !== focused
+            )
+              focused.focus({ preventScroll: true });
             main.dispatchEvent(new Event("strom-pagination"));
           }
           const resize = new ResizeObserver(() => {

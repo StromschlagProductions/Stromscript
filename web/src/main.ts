@@ -10,6 +10,7 @@ import {
   activeEntry,
   capture,
   recoveryWorkspace,
+  markWorkspaceChanged,
 } from "./workspace";
 import { cycle } from "./workflow";
 import {
@@ -42,7 +43,6 @@ let dirty = false,
   dismissed = false,
   suggestionIndex = 0,
   candidates: string[] = [];
-let revision = 0;
 const attrs = Extension.create({
   name: "screenplay",
   addProseMirrorPlugins() {
@@ -254,12 +254,12 @@ export const editor: Editor = new Editor({
   },
   onUpdate() {
     dirty = true;
-    revision++;
+    markWorkspaceChanged();
     dismissed = false;
     suggestionIndex = 0;
     status.textContent = "Ungesicherte Änderungen";
     clearTimeout(timer);
-    timer = setTimeout(persist, 400);
+    timer = setTimeout(() => persist(false), 400);
     refresh();
   },
   onSelectionUpdate() {
@@ -268,13 +268,9 @@ export const editor: Editor = new Editor({
     refresh();
   },
 });
-function persist() {
+function persist(changed = true) {
   if (!activeEntry()) return Promise.resolve();
-  return persistWorkspace()
-    .then(() => {
-      dirty = false;
-    })
-    .catch(() => {});
+  return persistWorkspace(changed).catch(() => {});
 }
 function refresh() {
   const { $from } = editor.state.selection;
@@ -388,7 +384,6 @@ bind("save", () => {
 bind("new", () => {
   clearTimeout(timer);
   addDocument();
-  dirty = false;
   refresh();
 });
 bind("open", () => document.querySelector<HTMLInputElement>("#file")!.click());
@@ -404,7 +399,7 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
     clearTimeout(timer);
     addDocument(doc, file.name.replace(/\.(stromscript|fountain)$/i, ""));
     refresh();
-    await persist();
+    await persist(false);
   } catch (e) {
     alert(`Öffnen fehlgeschlagen: ${(e as Error).message}`);
   } finally {
@@ -462,13 +457,16 @@ window.addEventListener("strom-document-changed", () => {
   window.dispatchEvent(new Event("strom-layout"));
 });
 window.addEventListener("strom-project-changed", refresh);
+window.addEventListener("strom-unsaved", () => {
+  dirty = true;
+});
 window.addEventListener("strom-saved", () => {
   dirty = false;
 });
 window.addEventListener("pagehide", capture);
 editor.setEditable(document.body.dataset.fontMissing !== "true", false);
 refresh();
-editor.commands.focus();
+editor.view.focus();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
