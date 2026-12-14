@@ -1,0 +1,236 @@
+[
+  {
+    "view": "Autovervollstaendigung",
+    "size": [
+      360,
+      117
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Berichte",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Bildschirm",
+    "size": [
+      1920,
+      1080
+    ],
+    "identical": false,
+    "differentPixels": 242791
+  },
+  {
+    "view": "Casting-Details-UI150",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Casting-Details",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Casting-Uebersicht-UI150",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Casting-Uebersicht",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Editor",
+    "size": [
+      1600,
+      1000
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Einstellungen",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Formatfarben",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Grossprojekt",
+    "size": [
+      1600,
+      1000
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Kontextmenue-Skript100",
+    "size": [
+      266,
+      232
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Kontextmenue-Skript200",
+    "size": [
+      266,
+      232
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Kontextmenue-UI150",
+    "size": [
+      405,
+      346
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Kontextmenue",
+    "size": [
+      266,
+      232
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Koordination-UI150",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Koordination",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Leerer-Take",
+    "size": [
+      1600,
+      1000
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Menue",
+    "size": [
+      366,
+      426
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Navigator",
+    "size": [
+      224,
+      829
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Rollen-UI150",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Rollen",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Schauplaetze",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Titelblatt-UI200",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "Titelblatt",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  },
+  {
+    "view": "UI-Skalierung",
+    "size": [
+      1400,
+      900
+    ],
+    "identical": true,
+    "differentPixels": 0
+  }
+]

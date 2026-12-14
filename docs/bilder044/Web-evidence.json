@@ -1,0 +1,64 @@
+{
+  "castingTypography": {
+    "fontSize": "17px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+  },
+  "branding": {
+    "font": "Selawik, sans-serif",
+    "weight": "700",
+    "fontLoaded": true,
+    "logoHeight": 44,
+    "rightGap": 12,
+    "followsControls": true
+  },
+  "uiTypography": {
+    "title": 22,
+    "tab": 16,
+    "header": 15,
+    "role": 17,
+    "input": 16,
+    "icon": 20
+  },
+  "forcedLightUiInDarkBrowser": true,
+  "castStyle": {
+    "border": "none",
+    "background": "rgba(0, 0, 0, 0)",
+    "color": "rgb(0, 0, 204)",
+    "prefixWeight": "700"
+  },
+  "roleStyle": {
+    "weight": "700",
+    "color": "rgb(0, 0, 0)"
+  },
+  "sidebar": "rgb(244, 245, 246)",
+  "fixture": {
+    "scenes": 25,
+    "roles": 30,
+    "takes": 800
+  },
+  "requestedURL": "https://larseickstaedt.de/Stromscript/",
+  "finalURL": "https://larseickstaedt.de/Stromscript/",
+  "status": 200,
+  "title": "STROMSCRIPT · Web 0.4.4 DEV",
+  "palette": "rgb(232, 234, 236)",
+  "toolbarHeight": 54,
+  "castLines": 25,
+  "menusVerified": true,
+  "underlineAvailable": true,
+  "entries": [
+    "/Stromscript/assets/index-CWTsPMYw.js"
+  ],
+  "kindLabels": [
+    "Szene",
+    "Atmo",
+    "SFX",
+    "Musik",
+    "Regiehinweis",
+    "Rolle",
+    "Spielanweisung",
+    "Dialog"
+  ],
+  "verifiedAt": "2026-12-14T19:13:39.707Z",
+  "errors": []
+}

@@ -117,7 +117,7 @@ Private Originalskripte, echte Bohemian Typewriter, Hardwaredruck und vollständ
 Quellstand `2092a22fba24787ab2b5a580d301dc9acbd4b115`: [Web 49313371463](https://github.com/StromschlagProductions/Stromscript/actions/runs/49313371463) mit 86 Browserprüfungen, Pages und öffentlicher Prüfung erfolgreich; anschließend [Windows 49314380853](https://github.com/StromschlagProductions/Stromscript/actions/runs/49314380853) mit Qt-Test, Portable-Starttest, tatsächlichen Aufnahmen und Veröffentlichung erfolgreich. Die fehlende Warteoperation einer alten Import-Tabprüfung wurde korrigiert, sodass diese Prüfung vor dem Testende abgeschlossen wird. Öffentliche Live-Aufnahmen sowie tatsächliche Windows-Aufnahmen wurden nach dem Download kontrolliert. SHA256/ZIP-CRCs, Laufzeitdateien und Windows-PDF-Schrifteinbettung sind geprüft. Vollständige Nachweise: [ERGEBNIS_042.md](ERGEBNIS_042.md). Entwicklungsstopp zur persönlichen Abnahme.
 
 
-## Prüfung 0.4.3
+## Prüfung 0.4.3 / 0.4.4
 
 Lokal: 50 Chromium-Fälle und 30 Qt-Prüfungen einschließlich Initialisierung/Abschluss. `appearance043.spec.ts` und die Qt-Fälle `contrastAndScale043`, `immediateTake043`, `multilineFadeIn043` prüfen explizite helle Farben nach einer absichtlich dunklen Ausgangspalette, getrennte freie Skalierung in Fünferschritten mit Neustartpersistenz, unveränderte Skript-/PDF-Geometrie, sofortige Nummern und leere Klammern sowie verlustfreien Mehrzeilenimport.
 
@@ -125,4 +125,12 @@ Lokal: 50 Chromium-Fälle und 30 Qt-Prüfungen einschließlich Initialisierung/A
 
 `Stromscript.exe --ui-proof <Ordner>` startet dieselbe paketierte Anwendung mit isolierten synthetischen Testdaten. `ci/windows-ui-proof.ps1` schaltet Windows-Anwendungs- und Systemdesign nacheinander auf hell und dunkel, startet die EXE jeweils neu, prüft die tatsächlichen Werte und erfasst Editor, Titelblatt, Rollen, Casting, Koordination, Schauplätze, Einstellungen, Berichte, Formatfarben, Menüs, Kontextmenü, Vorschläge und UI 150/200 %. Das EXE-Icon wird separat aus der veröffentlichten Binärdatei extrahiert. Der Windows-Build erzeugt zunächst einen unveröffentlichten Review-Entwurf. Erst nach Sichtkontrolle seiner echten Windows-Aufnahmen wird das Paket veröffentlicht. Reine Kompilier-/Funktionstesterfolge ersetzen diese Prüfung nicht.
 
-Die nativen Referenz-Titelblatt-PDFs bei UI100 und UI200 werden zusätzlich gerastert und verglichen. Lokale Vorprüfung: identische Pixel. Die abschließenden öffentlichen/Windows-Laufnachweise stehen in [ERGEBNIS_043.md](ERGEBNIS_043.md).
+Die nativen Referenz-Titelblatt-PDFs bei UI100 und UI200 werden zusätzlich gerastert und verglichen. Lokale Vorprüfung: identische Pixel. Die abschließenden öffentlichen/Windows-Laufnachweise stehen in [ERGEBNIS_044.md](ERGEBNIS_044.md).
+
+Das rechte Branding wird zusätzlich am tatsächlich gestarteten Programm und an der öffentlichen URL geprüft: geladene Selawik Bold, rechte Position hinter den Bedienelementen, 44-Pixel-Originalmarke und unverändert kompakte Leiste. Die Schriftdateien und ihre OFL-Lizenz liegen lokal bei; der Web-Offlinecache enthält auch WOFF2.
+
+Der Kontextmenü-Nachweis ist verbindlich: Das tatsächliche Editor-Viewport erhält das Rechtsklickereignis, das Popup muss aufgenommen werden. Seine Fenstergröße muss bei Skriptzoom 100/150/200 % identisch sein und bei UI 150 % wachsen. Damit wird die frühere versehentliche Vergrößerung des Popups durch die Skriptfläche ausgeschlossen.
+
+### Abschlussstand 0.4.4 DEV, Build 3
+
+Quellstand `a83ae873be22c7cfe6f6f658e1b6c259d4d6cc8b`: [Web 49369092003](https://github.com/StromschlagProductions/Stromscript/actions/runs/49369092003) mit 100 bestandenen Browserfällen, Pages und öffentlicher Prüfung; [Windows 49369100830](https://github.com/StromschlagProductions/Stromscript/actions/runs/49369100830) mit 30 Qt-Prüfungen, Portable-Start und tatsächlichen Hell-/Dunkel-Aufnahmen erfolgreich. 25 Fenster-/Menüpaare pixelgleich; der ganze Desktop zeigt die Systemunterschiede. Kontextmenü-Größe folgt nur der UI-Skalierung. Beide nativen Referenz-PDF-Seiten bei UI100/UI200 pixelgleich. Das nach Sichtprüfung veröffentlichte ZIP wurde erneut heruntergeladen: SHA256, sämtliche CRCs, 37 Laufzeit-/Lizenzdateien und deutsche Übersetzung geprüft. [Vollständiger Bericht](ERGEBNIS_044.md) · [Bildnachweise](bilder044/).

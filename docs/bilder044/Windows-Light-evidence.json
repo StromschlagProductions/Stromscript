@@ -1,0 +1,22 @@
+{
+    "appsUseLightTheme": 1,
+    "base": "#ffffff",
+    "brandingBold": true,
+    "brandingFont": "Selawik",
+    "brandingRightGap": 8,
+    "capturedAt": "2026-12-14T19:13:17Z",
+    "contextMenuFollowsUiScale": true,
+    "contextMenuIndependentOfScriptZoom": true,
+    "icon": true,
+    "nativeWindowIcon": true,
+    "screenHeight": 1080,
+    "screenWidth": 1920,
+    "scriptUnchangedByUiScale": true,
+    "scriptZoom": 150,
+    "style": "fusion",
+    "systemUsesLightTheme": 1,
+    "text": "#20262c",
+    "toolbarHeight": 52,
+    "uiScale": 100,
+    "window": "#f5f6f7"
+}
