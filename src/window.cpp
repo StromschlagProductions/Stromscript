@@ -3,6 +3,79 @@
 #include "project.h"
 #include <QtPrintSupport>
 namespace {
+class SceneDelegate final : public QStyledItemDelegate {
+  QListWidget *list;
+  static std::unique_ptr<QTextLayout> layout(QString text, QFont font,
+                                             double width) {
+    auto result = std::make_unique<QTextLayout>(text, font);
+    QTextOption option;
+    option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    result->setTextOption(option);
+    result->beginLayout();
+    double y = 0;
+    for (;;) {
+      auto line = result->createLine();
+      if (!line.isValid())
+        break;
+      line.setLineWidth(qMax(30., width));
+      line.setPosition({0, y});
+      y += line.height();
+    }
+    result->endLayout();
+    return result;
+  }
+
+public:
+  explicit SceneDelegate(QListWidget *view)
+      : QStyledItemDelegate(view), list(view) {}
+  QSize sizeHint(const QStyleOptionViewItem &option,
+                 const QModelIndex &index) const override {
+    QStyleOptionViewItem styled(option);
+    initStyleOption(&styled, index);
+    auto font = styled.font;
+    font.setBold(true);
+    auto title = layout(index.data(Qt::UserRole + 1).toString(), font,
+                        list->viewport()->width() - 44);
+    auto meta = styled.font;
+    meta.setBold(false);
+    meta.setPixelSize(11);
+    return {list->viewport()->width(), qCeil(title->boundingRect().height()) +
+                                           QFontMetrics(meta).height() + 15};
+  }
+  void paint(QPainter *painter, const QStyleOptionViewItem &option,
+             const QModelIndex &index) const override {
+    QStyleOptionViewItem styled(option);
+    initStyleOption(&styled, index);
+    styled.text.clear();
+    auto style = styled.widget ? styled.widget->style() : QApplication::style();
+    style->drawControl(QStyle::CE_ItemViewItem, &styled, painter,
+                       styled.widget);
+    painter->save();
+    painter->setClipRect(option.rect);
+    auto font = styled.font;
+    font.setBold(true);
+    auto title = layout(index.data(Qt::UserRole + 1).toString(), font,
+                        option.rect.width() - 44);
+    painter->setPen(option.state & QStyle::State_Selected ? QColor("#206957")
+                                                          : QColor("#14272D"));
+    title->draw(painter, {double(option.rect.left() + 34),
+                          double(option.rect.top() + 6)});
+    auto meta = styled.font;
+    meta.setBold(false);
+    meta.setPixelSize(11);
+    painter->setFont(meta);
+    painter->setPen(QColor("#666666"));
+    painter->drawText(option.rect.adjusted(8, 6, -8, -6),
+                      Qt::AlignLeft | Qt::AlignTop,
+                      index.data(Qt::UserRole + 3).toString());
+    painter->drawText(
+        QRectF(option.rect.left() + 34,
+               option.rect.top() + 10 + title->boundingRect().height(),
+               option.rect.width() - 44, QFontMetrics(meta).height() + 2),
+        Qt::AlignLeft | Qt::AlignTop, index.data(Qt::UserRole + 2).toString());
+    painter->restore();
+  }
+};
 QString folder() {
   auto path =
       QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
@@ -129,6 +202,9 @@ Window::Window() {
   sceneColumn->addWidget(label);
   scenes = new QListWidget;
   scenes->setObjectName("scenes");
+  scenes->setItemDelegate(new SceneDelegate(scenes));
+  scenes->setResizeMode(QListView::Adjust);
+  scenes->setUniformItemSizes(false);
   scenes->setWordWrap(true);
   scenes->setTextElideMode(Qt::ElideNone);
   scenes->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -720,6 +796,13 @@ void Window::indexScenes() {
                                        .arg(firstPage)
                                        .arg(endPage)
                                        .arg(endPage - firstPage + 1));
+      item->setData(Qt::UserRole + 1, name.toUpper());
+      item->setData(Qt::UserRole + 2, QString("S. %1–%2 · %3 S.")
+                                          .arg(firstPage)
+                                          .arg(endPage)
+                                          .arg(endPage - firstPage + 1));
+      item->setData(Qt::UserRole + 3,
+                    QString::number(scenes->count()).rightJustified(2, '0'));
       auto font = item->font();
       font.setBold(true);
       item->setFont(font);
