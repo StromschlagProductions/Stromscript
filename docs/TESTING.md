@@ -71,7 +71,7 @@ Die native Windows-Ausgabe wurde zusätzlich auf durchsuchbaren Text geprüft. D
 
 ## Prüfung 0.4
 
-Der Web-Workflow prüft 20 Fälle in Chromium und WebKit. workflow04.spec.ts deckt Kontextzyklen, geschriebenen Dialog bei Tab, getrenntes Undo und Wiederherstellung der Register, Migration der alten Einzelablage, konkurrierende Fenster, beschädigte Ablagen, editierbare Ansichten, Casting-Persistenz, Titelblatt-PDF und Fountain ab. Ein importiertes KADAITCHA-Projekt ohne Originalschrift bleibt gesperrt und erhält keine Ersatzschrift. Positive Bohemian-Prüfungen bleiben mangels Originaldatei offen.
+Der Web-Workflow prüft 22 Fälle in Chromium und WebKit. workflow04.spec.ts deckt Kontextzyklen, geschriebenen Dialog bei Tab, getrenntes Undo und Wiederherstellung der Register, Migration der alten Einzelablage, konkurrierende Fenster, beschädigte Ablagen, editierbare Ansichten, Casting-Persistenz, Titelblatt-PDF und Fountain ab. Ein importiertes KADAITCHA-Projekt ohne Originalschrift bleibt gesperrt und erhält keine Ersatzschrift. Positive Bohemian-Prüfungen bleiben mangels Originaldatei offen.
 
 Qt hat 15 Fachfälle plus Initialisierung und Abschluss. workflow04, workspace04 und project04 ergänzen die bisherigen Prüfungen. dialogs04 bedient die echten Qt-Tabellen für Casting/Finalbesetzung/Koordination, gestaltet ein synthetisches Titelblatt, kontrolliert alle zwölf Berichte auf ausgeschlossene private Notizen, prüft globales Umbenennen mit Undo und die KADAITCHA-Sperre. Der Belastungsfall mit 4.600 Absätzen bleibt bestehen. Vergleichsaufnahmen liegen in docs/bilder04. Nur synthetische Daten verwenden.
 

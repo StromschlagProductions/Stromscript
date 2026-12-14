@@ -342,3 +342,81 @@ test("Beschädigte Browserablage bleibt im Wiederherstellungsfall erhalten", asy
   await page.reload();
   await expect(page.locator(".tiptap")).toContainText("NEUE ABLAGE");
 });
+
+test("Hybrid-Altbestand behält seine lokal gespeicherte Schrift", async ({
+  page,
+}) => {
+  await ready(page);
+  const bytes = Array.from(
+    readFileSync("public/fonts/CourierPrime-Regular.ttf"),
+  );
+  await page.evaluate(
+    async (data) => {
+      const { set, del } = await import(
+        "/Stromscript/node_modules/.vite/deps/idb-keyval.js" as string
+      );
+      await set("stromscript-document", data.doc);
+      await set("stromscript-view-02", {
+        profile: "hybrid",
+        font: "0",
+        zoom: 150,
+      });
+      await set("stromscript-local-fonts", [
+        { name: "Courier Prime", bytes: new Uint8Array(data.bytes).buffer },
+      ]);
+      await del("stromscript-workspace-04");
+    },
+    { doc: fixture, bytes },
+  );
+  await page.reload();
+  await expect(page.locator("#profile")).toHaveValue("hybrid");
+  await expect(page.locator("#profile option:not([disabled])")).toHaveCount(2);
+  await expect
+    .poll(() =>
+      page
+        .locator(".tiptap p")
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontFamily),
+    )
+    .toContain("LegacyHeading0");
+  await page.locator("#zoom").fill("140");
+  await page.locator("#zoom").press("Tab");
+  const saved = await exported(page);
+  expect(saved.blocks).toEqual(fixture.blocks);
+  expect(saved.project.layout).toMatchObject({ profile: "hybrid", font: "0" });
+  expect(JSON.stringify(saved)).not.toContain("bytes");
+});
+
+test("Rollenskript und einzelnes Szenenprojekt bleiben exportierbar", async ({
+  page,
+}) => {
+  await ready(page);
+  await open(page, {
+    ...fixture,
+    version: 2,
+    project: { privateNote: "SYNTHETISCH PRIVAT" },
+  });
+  await page.locator("#reports").click();
+  await page.getByLabel("Bericht", { exact: true }).selectOption("Rollen");
+  let pending = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Rollenskript PDF", exact: true })
+    .first()
+    .click();
+  let stream = await (await pending).createReadStream();
+  let chunks = [];
+  for await (const chunk of stream!) chunks.push(chunk);
+  expect(Buffer.concat(chunks).subarray(0, 4).toString()).toBe("%PDF");
+  await page.getByLabel("Bericht", { exact: true }).selectOption("Szenen");
+  pending = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Skript der Szene ↓", exact: true })
+    .first()
+    .click();
+  stream = await (await pending).createReadStream();
+  chunks = [];
+  for await (const chunk of stream!) chunks.push(chunk);
+  const scene = JSON.parse(Buffer.concat(chunks).toString());
+  expect(validate(scene).blocks).toHaveLength(12);
+  expect(scene.project).toBeUndefined();
+});

@@ -16,7 +16,7 @@ Das Titelblatt besitzt einen separaten Gestaltungsdialog mit verschiebbaren Text
 
 Berichte für Szenen, Rollen, Sprecher, Takes, Matrix, Credits, Schauplätze, Atmo, SFX, Musik, Sounddesign und Dialoge werden im Programm angezeigt. CSV, Zwischenablage und ein einfacher textbasierter PDF-Bericht stehen zur Verfügung. Interne Castingnotizen erscheinen dort, in Skript-PDFs und Fountain nicht. CSV-Zeilen behalten Skriptreihenfolge und Szenenbezug. Szenenbereiche stammen aus der aktuellen Schreibansicht.
 
-KADAITCHA verlangt lokal importierte Bohemian Typewriter mit ÄÖÜäöüß. Dateiname allein reicht nicht aus. Schriftmetadaten und Glyphen werden geprüft. Ohne Originaldatei bleibt dieses Profil gesperrt. Hybrid wird nur als Altbestand erhalten. Es gibt hier keine positive Originalschriftprüfung, weil die Datei nicht vorliegt.
+KADAITCHA verlangt lokal importierte Bohemian Typewriter mit ÄÖÜäöüß. Dateiname allein reicht nicht aus. Schriftmetadaten und Glyphen werden geprüft. Ohne Originaldatei bleibt dieses Profil gesperrt. Hybrid wird nur als Altbestand erhalten, einschließlich zuvor lokal gespeicherter Überschriftenschriften. Es gibt hier keine positive Originalschriftprüfung, weil die Datei nicht vorliegt.
 
 ## Desktop-Arbeitsstand
 
@@ -39,6 +39,6 @@ Die Desktop-Ablage stellt geöffnete Dokumente unabhängig von den regulären Da
 
 ## Prüfung und Bereitstellung
 
-Lokaler Produktionsbuild und 20 Chromium-Tests decken den aktuellen Stand ab. Zusätzlich wird der Web-Workflow mit Chromium und WebKit vor Pages-Bereitstellung ausgeführt. Er prüft alte Formate, Migration, konkurrierende Fenster, Register/Undo/Wiederherstellung, Enter/Tab, editierbare Ansichten, Casting, Titelblatt, PDF und Fountain. Vergleichsaufnahmen verwenden ausschließlich synthetische Daten.
+Lokaler Produktionsbuild und 22 Chromium-Tests decken den aktuellen Stand ab. Zusätzlich wird der Web-Workflow mit Chromium und WebKit vor Pages-Bereitstellung ausgeführt. Er prüft alte Formate, Migration, konkurrierende Fenster, Register/Undo/Wiederherstellung, Enter/Tab, editierbare Ansichten, Casting, Titelblatt, PDF und Fountain. Vergleichsaufnahmen verwenden ausschließlich synthetische Daten.
 
 Die erste Web-Bereitstellung d7ce4dd erfolgte erfolgreich im [Workflow 49258362500](https://github.com/StromschlagProductions/Stromscript/actions/runs/49258362500) mit 36 Browserfällen. Lokal bestehen 17 Qt-Prüfungen einschließlich der neuen Formular-, Titelblatt- und Berichtstests. Windows wird erst nach erfolgreicher Web-Bereitstellung gebaut. Qt-Test, entpackter Starttest, native 1600 × 1000-Aufnahme, PDF-Schrifteinbettung und SHA256-Kontrolle werden separat ausgeführt. Abschlussnachweise und Links werden nach den Läufen ergänzt. Bestehende Releases bleiben erhalten.

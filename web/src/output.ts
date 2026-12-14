@@ -143,7 +143,7 @@ export async function output(
   const prepared = d.blocks.map((b, i) => {
     if (b.kind === 0) active = "";
     if (b.kind === 2) active = b.role ?? "";
-    const boldRole = !!highlight && active === highlight;
+    const boldRole = !!highlight && highlight.split("\n").includes(active);
     const l =
       b.kind === 2
         ? layout.role
@@ -339,7 +339,14 @@ export async function output(
               : fonts.regular;
         const size = item.size ?? 12;
         let lineIndex = 0;
-        for (const line of (item.text ?? "").split("\n")) {
+        fonts.cover = font;
+        const coverLines = lines(
+          [{ text: item.text ?? "", font: "cover" }],
+          item.width * mm,
+          size,
+        );
+        for (const spans of coverLines) {
+          const line = spans.map((span) => span.text).join("");
           const width = font.widthOfTextAtSize(line, size),
             align =
               item.align === "center"

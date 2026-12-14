@@ -54,12 +54,18 @@ public:
           auto src = item["src"].toString();
           auto pix = QPixmap::fromImage(QImage::fromData(QByteArray::fromBase64(
               src.mid(src.indexOf(',') + 1).toLatin1())));
-          auto image = new QGraphicsPixmapItem(
-              pix.scaled(qRound(item["width"].toDouble() * unitsPerMm),
-                         qRound(item["height"].toDouble() * unitsPerMm),
-                         Qt::KeepAspectRatio, Qt::SmoothTransformation),
-              coverItem);
-          graphic = image;
+          double width = item["width"].toDouble() * unitsPerMm,
+                 height = item["height"].toDouble() * unitsPerMm;
+          auto scaled =
+              pix.scaled(qRound(width), qRound(height), Qt::KeepAspectRatio,
+                         Qt::SmoothTransformation);
+          auto box =
+              new QGraphicsRectItem(QRectF(0, 0, width, height), coverItem);
+          box->setPen(QPen(Qt::NoPen));
+          auto image = new QGraphicsPixmapItem(scaled, box);
+          image->setPos((width - scaled.width()) / 2,
+                        (height - scaled.height()) / 2);
+          graphic = box;
         } else {
           auto text = new QGraphicsTextItem(item["text"].toString(), coverItem);
           auto family = item["font"].toString("Courier Prime");

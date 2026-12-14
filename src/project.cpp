@@ -596,10 +596,14 @@ void coverDialog(Editor *e, QWidget *parent) {
         auto src = object["src"].toString();
         auto pix = QPixmap::fromImage(QImage::fromData(
             QByteArray::fromBase64(src.mid(src.indexOf(',') + 1).toLatin1())));
-        auto image = scene.addPixmap(pix.scaled(qRound(width), qRound(height),
-                                                Qt::KeepAspectRatio,
-                                                Qt::SmoothTransformation));
-        item = image;
+        auto scaled = pix.scaled(qRound(width), qRound(height),
+                                 Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        auto box = scene.addRect(QRectF(0, 0, width, height), QPen(Qt::NoPen),
+                                 QBrush(Qt::NoBrush));
+        auto image = new QGraphicsPixmapItem(scaled, box);
+        image->setPos((width - scaled.width()) / 2,
+                      (height - scaled.height()) / 2);
+        item = box;
       } else {
         auto label = scene.addText(object["text"].toString());
         auto family = object["font"].toString("Courier Prime");

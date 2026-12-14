@@ -1,3 +1,4 @@
+import type { Document as ScriptDocument } from "./model";
 import type { Editor } from "@tiptap/core";
 import {
   project,
@@ -655,7 +656,13 @@ export function coverDesigner(persist: () => unknown) {
   }
   render();
 }
-export function reports(editor: Editor) {
+export function reports(
+  editor: Editor,
+  projection?: (
+    doc: ScriptDocument,
+    highlight?: string,
+  ) => Promise<{ bytes: Uint8Array }>,
+) {
   const d = modal("Berichte"),
     doc = fromEditor(editor.getJSON()),
     a = analyze(doc),
@@ -827,6 +834,43 @@ export function reports(editor: Editor) {
         button(el("td", tr), "Springen", () => {
           d.close();
           jump(editor, indices[i - 1]);
+        });
+      if (i && (type === "Rollen" || type === "Sprecher") && projection) {
+        const ids =
+          type === "Rollen"
+            ? [...roles].filter(([, name]) => name === row[0]).map(([id]) => id)
+            : Object.keys(speakers).filter((id) => speakers[id] === row[1]);
+        button(
+          el("td", tr),
+          type === "Rollen" ? "Rollenskript PDF" : "Sprecherskript PDF",
+          () => {
+            void projection(doc, ids.join("\n"))
+              .then((result) =>
+                download(
+                  result.bytes as unknown as BlobPart,
+                  "Sprechfassung.pdf",
+                  "application/pdf",
+                ),
+              )
+              .catch((e) => alert(String(e)));
+          },
+        );
+      }
+      if (i && type === "Szenen")
+        button(el("td", tr), "Skript der Szene ↓", () => {
+          const scene = a.sceneNumber[indices[i - 1]],
+            blocks = doc.blocks.filter(
+              (_, index) => a.sceneNumber[index] === scene,
+            );
+          download(
+            JSON.stringify({
+              format: "stromscript",
+              version: blocks.some((b) => b.kind === 10) ? 2 : 1,
+              blocks,
+            }),
+            `Szene-${scene}.stromscript`,
+            "application/json",
+          );
         });
     });
   }

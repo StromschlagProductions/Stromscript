@@ -336,16 +336,6 @@ Window::Window() {
   action(reportMenu, "Rollenskript als PDF …", {}, [this] { output(3); });
   action(reportMenu, "Sprecherskript als PDF …", {}, [this] { output(5); });
   action(reportMenu, "Ausgewählte Szenen als PDF …", {}, [this] { output(4); });
-  action(tools, "Zielspielzeit …", {}, [this] {
-    bool ok;
-    double v = QInputDialog::getDouble(
-        this, "Zielspielzeit", "Minuten (0 deaktiviert)",
-        settings.value("targetMinutes", 0).toDouble(), 0, 999, 1, &ok);
-    if (ok) {
-      settings.setValue("targetMinutes", v);
-      updateState();
-    }
-  });
   action(tools, "Lokale Überschriftenschrift …", {}, [this] {
     auto f = QFileDialog::getOpenFileName(this, "Schrift wählen", {},
                                           "Schriftarten (*.ttf *.otf)");
@@ -553,6 +543,7 @@ Window::Window() {
         saveWorkspace();
       });
   continuous->setCheckable(true);
+  continuousAction = continuous;
   title();
   indexScenes();
   edit->setFocus();
@@ -588,8 +579,10 @@ void Window::font(QString file) {
     auto list = QFontDatabase::applicationFontFamilies(
         QFontDatabase::addApplicationFont(file));
     QRawFont raw(file, 16);
-    bool valid = !list.isEmpty() && list.first().contains("Bohemian Typewriter",
-                                                          Qt::CaseInsensitive);
+    bool valid =
+        !list.isEmpty() &&
+        (edit->profile.name == "Hybrid" ||
+         list.first().contains("Bohemian Typewriter", Qt::CaseInsensitive));
     for (QChar c : QString("ÄÖÜäöüß"))
       valid = valid && raw.supportsCharacter(c);
     if (!valid) {
@@ -1178,6 +1171,10 @@ void Window::switchDocument(int index) {
   path = session.file;
   recovery = session.backup;
   pages->setCurrentWidget(canvas);
+  if (continuousAction) {
+    QSignalBlocker block(continuousAction);
+    continuousAction->setChecked(edit->continuous);
+  }
   {
     QSignalBlocker block(tabs);
     tabs->setCurrentIndex(index);

@@ -67,6 +67,8 @@ export function refine(editor: Editor, persist: () => unknown) {
     takePosition = "both",
     cast = true,
     fontBytes: ArrayBuffer | undefined;
+  let legacyFonts: { name: string; bytes: ArrayBuffer }[] = [];
+  let hybridFontBytes: ArrayBuffer | undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
   tools.innerHTML = `<strong>STROMSCRIPT <small>0.4 DEV</small></strong><div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+V">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
@@ -114,7 +116,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("pdf", "PDF exportieren", () => void pdf());
   tool("casting", "Rollen & Casting", () => casting(editor, persist));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
-  tool("reports", "Berichte", () => reports(editor));
+  tool("reports", "Berichte", () => reports(editor, produce));
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
   const extra = document.createElement("details");
   extra.innerHTML =
@@ -257,6 +259,15 @@ export function refine(editor: Editor, persist: () => unknown) {
       o.disabled = true;
       value<HTMLSelectElement>("profile").add(o);
     }
+    const legacy =
+      v.font !== "" && v.font !== undefined
+        ? legacyFonts[Number(v.font)]
+        : undefined;
+    hybridFontBytes = legacy?.bytes;
+    document.documentElement.style.setProperty(
+      "--hybrid-font",
+      legacy ? `LegacyHeading${Number(v.font)}` : "Courier Prime",
+    );
     mode = v.mode ?? "pages";
     cast = v.cast !== false;
     takePosition = v.takePosition ?? "both";
@@ -358,6 +369,22 @@ export function refine(editor: Editor, persist: () => unknown) {
       i.value = "";
     }
   };
+  void get("stromscript-local-fonts")
+    .then(async (saved) => {
+      if (!Array.isArray(saved)) return;
+      legacyFonts = saved;
+      for (let i = 0; i < saved.length; i++) {
+        try {
+          const face = new FontFace(`LegacyHeading${i}`, saved[i].bytes);
+          await face.load();
+          document.fonts.add(face);
+        } catch {
+          /* Original entry remains available for recovery. */
+        }
+      }
+      loadView();
+    })
+    .catch(() => {});
   void get("stromscript-bohemian-local")
     .then(async (bytes) => {
       if (bytes) {
@@ -366,13 +393,22 @@ export function refine(editor: Editor, persist: () => unknown) {
       }
     })
     .catch(() => {});
-  async function produce() {
+  async function produce(
+    d: Document = fromEditor(editor.getJSON()),
+    highlight?: string,
+  ) {
     const { output } = await import("./output");
-    return output(fromEditor(editor.getJSON()), profile, fontBytes, undefined, {
-      cast,
-      takePosition,
-      colors: activeEntry()?.view.colors,
-    });
+    return output(
+      d,
+      profile,
+      profile === "hybrid" ? hybridFontBytes : fontBytes,
+      highlight,
+      {
+        cast,
+        takePosition,
+        colors: activeEntry()?.view.colors,
+      },
+    );
   }
   async function pdf() {
     try {

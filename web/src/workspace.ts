@@ -43,6 +43,7 @@ export function saveView(value: Record<string, any>) {
     project.layout = {
       ...project.layout,
       profile: value.profile,
+      font: value.font,
       colors: value.colors,
       takePosition: value.takePosition,
       cast: value.cast,

@@ -83,6 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/download-artifact@v7
         with:
@@ -91,6 +92,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c *.sha256
-          gh release create v0.4-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.4 DEV – Editor, Design & Hörspielworkflow" --notes "Kompakte Studiopalette, Dokumentregister, Hörspiel-Schreibfluss, Titelblatt, Rollen/Casting/Koordination, Berichte und Fountain. Grenzen und Tests stehen im Ergebnisbericht 0.4. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf previews/Desktop.png
+          WEB_RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow web-pages.yml --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$WEB_RUN" ] || [ "$WEB_RUN" = "null" ]; then echo "::error::Matching public web verification is missing"; exit 1; fi
+          gh run watch "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
+          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-04-public --dir web-proof
+          gh release create v0.4-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.4 DEV – Editor, Design & Hörspielworkflow" --notes "Kompakte Studiopalette, Dokumentregister, Hörspiel-Schreibfluss, Titelblatt, Rollen/Casting/Koordination, Berichte und Fountain. Grenzen und Tests stehen im Ergebnisbericht 0.4. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf previews/Desktop.png web-proof/Web-Live.png web-proof/evidence.json
           gh release download v0.4-DEV --repo "$GITHUB_REPOSITORY" --dir check
           cd check && sha256sum -c *.sha256

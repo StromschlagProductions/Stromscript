@@ -42,6 +42,7 @@ private:
   void useProfile(Profile p);
   QToolBar *bar;
   QAction *nav;
+  QAction *continuousAction = nullptr;
   QLabel *position, *magnification;
   QTimer refresh;
   int zoom = 150;

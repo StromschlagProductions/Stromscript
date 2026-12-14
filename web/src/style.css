@@ -806,3 +806,8 @@ body[data-font-missing="true"] #font-required {
 body[data-font-missing="true"] #paper {
   visibility: hidden;
 }
+
+body[data-profile="hybrid"] .tiptap p[data-kind="0"] {
+  font-family: var(--hybrid-font, "Courier Prime");
+  font-size: 14pt;
+}
