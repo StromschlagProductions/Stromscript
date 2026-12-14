@@ -153,8 +153,22 @@ bool DriveController::dirty(const QString &id) const {
          fingerprint(records[id]) !=
              binding(records[id])["acknowledged"].toString();
 }
+bool DriveController::tracks(Editor *editor) const {
+  return editor && editor->property("drive05Bound").toBool() &&
+         records.contains(editor->extras["documentId"].toString());
+}
+void DriveController::restoreBinding(Editor *editor, QString id) {
+  if (!id.isEmpty() &&
+      (!records.contains(id) || editor->extras["documentId"] != id))
+    throw DriveFailure(
+        "invalid",
+        "Die gespeicherte Drive-Zuordnung passt nicht zum lokalen Dokument.");
+  editor->setProperty("drive05Bound", !id.isEmpty());
+}
 QString DriveController::onLocalSaved() {
   for (const auto &session : window->sessions) {
+    if (!tracks(session.editor))
+      continue;
     const auto s = session.editor->snapshot();
     const auto id = s.extras["documentId"].toString();
     if (!records.contains(id))
@@ -176,7 +190,7 @@ QString DriveController::status() const {
   const auto id = window->edit->extras["documentId"].toString();
   if (!globalError.isEmpty())
     return globalError;
-  if (!records.contains(id))
+  if (!tracks(window->edit))
     return {};
   const auto b = binding(records[id]);
   if (!b["conflict"].toArray().isEmpty())
@@ -506,7 +520,7 @@ void DriveController::apply(QString id, const QJsonObject &revision) {
   records[id]["name"] = revision["name"];
   for (auto &session : window->sessions) {
     auto e = session.editor;
-    if (e->extras["documentId"] != id)
+    if (!tracks(e) || e->extras["documentId"] != id)
       continue;
     auto p = e->profile;
     const auto s = script(revision["document"].toObject());
@@ -628,11 +642,11 @@ void DriveController::bindActive() {
   }
   auto source = window->edit->snapshot();
   auto id = source.extras["documentId"].toString();
-  if (records.contains(id)) {
+  if (tracks(window->edit)) {
     report("Dieses Dokument besitzt bereits eine Drive-Zuordnung.");
     return;
   }
-  if (QUuid(id).isNull())
+  if (QUuid(id).isNull() || records.contains(id))
     id = uid();
   QString name = QFileInfo(window->path).completeBaseName();
   if (name.isEmpty())
@@ -645,6 +659,7 @@ void DriveController::bindActive() {
     return;
   source.extras["documentId"] = id;
   window->edit->extras["documentId"] = id;
+  window->edit->setProperty("drive05Bound", true);
   records[id] = QJsonObject{
       {"schema", 1},
       {"documentId", id},
@@ -669,7 +684,8 @@ void DriveController::bindActive() {
 void DriveController::open(QJsonObject info, QJsonArray conflicts) {
   const auto id = info["documentId"].toString();
   for (int n = 0; n < window->sessions.size(); ++n)
-    if (window->sessions[n].editor->extras["documentId"] == id) {
+    if (tracks(window->sessions[n].editor) &&
+        window->sessions[n].editor->extras["documentId"] == id) {
       window->switchDocument(n);
       if (!conflicts.isEmpty()) {
         auto b = binding(records[id]);
@@ -721,6 +737,7 @@ void DriveController::open(QJsonObject info, QJsonArray conflicts) {
           return;
         }
         window->newDocument(script(revision["document"].toObject()));
+        window->edit->setProperty("drive05Bound", true);
         apply(id, revision);
         verified.insert(id);
         store(id);
@@ -945,7 +962,7 @@ void DriveController::manager() {
     bindActive();
   });
   const auto active = window->edit->extras["documentId"].toString();
-  if (records.contains(active)) {
+  if (tracks(window->edit)) {
     button(d, "Aktuelles Drive-Dokument umbenennen", [this, active] {
       bool ok = false;
       auto n = QInputDialog::getText(window, "Drive-Dokument umbenennen",

@@ -12,7 +12,7 @@ Der Stand ergänzt optionalen Google-Drive-Abgleich für vollständige Projekte 
 
 ## Bereits geprüfter lokaler Stand
 
-59 Chromium-Prüfungen bestanden; nach abschließendem KADAITCHA-Profilabgleich zusätzlich 18 betroffene Browserprüfungen. 36 Qt-Prüfungen bestanden. Einschließlich vollständiger Projektdaten, Neustart nach verlorener Uploadantwort, Konfliktfällen, 800 Take-Paaren in beiden PDF-Profilen, gerenderten ersten Take-Nummern auf vielen Seiten, Vergleich sämtlicher nativer Absatzpositionen gegen A4-Druck und Erhaltung des bisherigen Schreib-/Titelblatt-/Casting-Workflows. [Prüfverfahren](TESTING.md) · [Layoutmaße und Grenzen](LAYOUT_05.md).
+59 Chromium-Prüfungen bestanden; nach abschließendem KADAITCHA-Profilabgleich zusätzlich 18 betroffene Browserprüfungen. 37 Qt-Prüfungen bestanden. Einschließlich vollständiger Projektdaten, Neustart nach verlorener Uploadantwort, Konfliktfällen, 800 Take-Paaren in beiden PDF-Profilen, gerenderten ersten Take-Nummern auf vielen Seiten, Vergleich sämtlicher nativer Absatzpositionen gegen A4-Druck und Erhaltung des bisherigen Schreib-/Titelblatt-/Casting-Workflows. [Prüfverfahren](TESTING.md) · [Layoutmaße und Grenzen](LAYOUT_05.md).
 
 ## Persönliche Abnahme
 

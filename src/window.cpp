@@ -771,7 +771,8 @@ Window::Window(DriveHttp testTransport) {
 }
 void Window::title() {
   setWindowTitle(
-      (!drive || drive->name(edit->extras["documentId"].toString()).isEmpty()
+      (!drive || !drive->tracks(edit) ||
+               drive->name(edit->extras["documentId"].toString()).isEmpty()
            ? (path.isEmpty() ? QString("Unbenannt")
                              : QFileInfo(path).fileName())
            : drive->name(edit->extras["documentId"].toString())) +
@@ -780,7 +781,8 @@ void Window::title() {
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
         currentSession,
-        (!drive || drive->name(edit->extras["documentId"].toString()).isEmpty()
+        (!drive || !drive->tracks(edit) ||
+                 drive->name(edit->extras["documentId"].toString()).isEmpty()
              ? (path.isEmpty() ? QString("Unbenannt")
                                : QFileInfo(path).fileName())
              : drive->name(edit->extras["documentId"].toString())) +
@@ -1013,6 +1015,16 @@ void Window::recover() {
             "Lokale Ablage beschädigt. Original bleibt erhalten.");
         return;
       }
+      const auto bindingId = entry.toObject()["driveDocumentId"].toString();
+      if (!bindingId.isEmpty() &&
+          (source.extras["documentId"] != bindingId ||
+           !root["drive05"].toObject().contains(bindingId))) {
+        preserve();
+        QMessageBox::warning(this, "Ablage",
+                             "Drive-Zuordnung beschädigt. Die ursprüngliche "
+                             "Ablage bleibt erhalten.");
+        return;
+      }
       sources << source;
     }
     if (root["version"].toInt() != 4 || sources.isEmpty()) {
@@ -1027,6 +1039,8 @@ void Window::recover() {
         path = entry["file"].toString();
       } else
         newDocument(sources[i], entry["file"].toString());
+      if (drive)
+        drive->restoreBinding(edit, entry["driveDocumentId"].toString());
       auto profile = Profile::fromJson(entry["profile"].toObject());
 
       useProfile(profile);
@@ -1092,7 +1106,7 @@ bool Window::save(bool as) {
   return true;
 }
 bool Window::leave() {
-  if (drive && drive->tracks(edit->extras["documentId"].toString())) {
+  if (drive && drive->tracks(edit)) {
     const auto error = saveWorkspace();
     if (!error.isEmpty()) {
       QMessageBox::warning(this, "Lokale Sicherung", error);
@@ -1474,6 +1488,9 @@ QString Window::saveWorkspace() {
         {"document",
          QJsonDocument::fromJson(editor->snapshot().json()).object()},
         {"file", session.file},
+        {"driveDocumentId", drive && drive->tracks(editor)
+                                ? editor->extras["documentId"].toString()
+                                : QString()},
         {"zoom", session.zoom},
         {"profile", editor->profile.json()},
         {"continuous", editor->continuous},

@@ -16,6 +16,8 @@ Ein STROMSCRIPT-Ordner wird über app-eigene Eigenschaften gefunden und wiederve
 
 Jedes gemeinsame Projekt besitzt eine plattformübergreifende Dokument-UUID. Eine synchronisierte Revision ist ein selbständiger JSON-Umschlag mit dieser UUID, eigener Revisions-UUID, Elternrevisionen, Name, Zeitstempel, Archivierungsmarke und vollständigem nativem Projekt. Optional enthält sie Absatz-UUID und Zeichenoffset der Schreibposition. Keine Fenstergeometrie, Tokens oder lokalen Fontdateien werden dadurch in das Projekt eingebettet. Unbekannte native Felder werden erhalten.
 
+Die native Arbeitsablage speichert die bewusst erteilte Drive-Zuordnung getrennt von der exportierten Projekt-UUID. Eine erneut als Datei geöffnete Exportkopie bleibt lokal und überschreibt keinen bereits verbundenen Tab mit derselben UUID. Eine explizite neue Übernahme erhält bei einer Identitätskollision eine eigene Projekt-UUID.
+
 Google-Datei-IDs werden vorab generiert und gemeinsam mit der ausstehenden Revision dauerhaft lokal gespeichert, bevor der Upload beginnt. Übertragung erfolgt resumierbar; nach einem unklaren Abbruch wird die bereits gewählte Datei-ID geprüft. Erfolg wird erst nach Rücklesen und vollständigem Revisionsvergleich bestätigt. Der normale Arbeitsablauf erfordert keinen manuellen Dateitransfer. Native lokale Exporte bleiben das normale `.stromscript`-Format; die Drive-Dateien sind interne Revisionsumschläge.
 
 ## Konfliktvertrag

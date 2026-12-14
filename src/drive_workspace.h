@@ -2,6 +2,7 @@
 #include "drive_client.h"
 #include <QtWidgets>
 class Window;
+class Editor;
 class DriveController : public QObject {
   Q_OBJECT
   Window *window;
@@ -48,7 +49,8 @@ public:
   QJsonObject savedRecords() const;
   QString status() const;
   QString name(QString documentId) const;
-  bool tracks(QString id) const { return records.contains(id); }
+  bool tracks(Editor *editor) const;
+  void restoreBinding(Editor *editor, QString id);
   void sync(bool manual = false);
   void installMenu(QMenu *menu);
   void connectDialog();

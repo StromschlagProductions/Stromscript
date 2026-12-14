@@ -139,6 +139,51 @@ private slots:
         actual << action->objectName();
     QCOMPARE(actual, expected);
   }
+  void explicitDriveBinding05() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto previous = QSettings().value("workspaceFile04");
+    QSettings().setValue("workspaceFile04",
+                         directory.filePath("workspace.json"));
+    {
+      Window window;
+      auto controller = window.findChild<DriveController *>();
+      QVERIFY(controller);
+      Script source;
+      source.blocks.append(
+          Paragraph{Scene, uid(), {{"SYNTHETISCHES ORIGINAL"}}});
+      const auto id = uid();
+      source.extras["documentId"] = id;
+      const auto document = QJsonDocument::fromJson(source.json()).object();
+      controller->restoreRecords(QJsonObject{
+          {id,
+           QJsonObject{{"schema", 1},
+                       {"documentId", id},
+                       {"name", "Gemeinsames Original"},
+                       {"document", document},
+                       {"binding", QJsonObject{{"documentId", id},
+                                               {"accountId", "synthetic"}}}}}});
+      window.newDocument(source);
+      QVERIFY(!controller->tracks(window.edit));
+      window.edit->insertPlainText("LOKALE KOPIE ");
+      QVERIFY(window.saveWorkspace().isEmpty());
+      QCOMPARE(controller->savedRecords()[id].toObject()["document"].toObject(),
+               document);
+      controller->restoreBinding(window.edit, id);
+      QVERIFY(controller->tracks(window.edit));
+      QVERIFY(window.saveWorkspace().isEmpty());
+      const auto bound =
+          controller->savedRecords()[id].toObject()["document"].toObject();
+      QVERIFY(bound != document);
+      window.newDocument(source);
+      QVERIFY(!controller->tracks(window.edit));
+      window.edit->insertPlainText("ZWEITE LOKALE KOPIE ");
+      QVERIFY(window.saveWorkspace().isEmpty());
+      QCOMPARE(controller->savedRecords()[id].toObject()["document"].toObject(),
+               bound);
+    }
+    QSettings().setValue("workspaceFile04", previous);
+  }
   void driveProtocol05() {
     QFile common(":/shared/fixtures/sync-v1.json");
     QVERIFY(common.open(QIODevice::ReadOnly));
@@ -295,6 +340,7 @@ private slots:
                      {"drive05", QJsonObject{{id, record}}},
                      {"documents", QJsonArray{QJsonObject{
                                        {"document", document},
+                                       {"driveDocumentId", id},
                                        {"file", ""},
                                        {"zoom", 150},
                                        {"profile", Profile::preset(0).json()},
