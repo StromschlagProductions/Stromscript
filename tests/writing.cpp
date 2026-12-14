@@ -488,6 +488,16 @@ private slots:
     press(e, Qt::Key_Tab);
     QCOMPARE(Editor::kind(e.textCursor().block()), GeneralDirection);
     QCOMPARE(e.snapshot().blocks[e.document()->blockCount() - 2].id, id);
+    for (auto block = e.document()->begin(); block.isValid();
+         block = block.next())
+      if (Editor::kind(block) == Dialogue) {
+        e.setTextCursor(QTextCursor(block));
+        break;
+      }
+    press(e, Qt::Key_Backtab);
+    QCOMPARE(Editor::kind(e.textCursor().block()), Role);
+    QCOMPARE(e.snapshot().blocks[3].kind, Dialogue);
+    QCOMPARE(e.snapshot().blocks[3].text(), QString("Heute Nacht."));
     auto before = e.snapshot().json();
     auto pos = e.textCursor().position();
     e.setContinuous(true);

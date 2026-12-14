@@ -115,8 +115,12 @@ function tab(backwards: boolean) {
   const { $from, empty } = editor.state.selection;
   if (!empty) return true;
   const kind = $from.parent.attrs.kind;
-  if ($from.parent.content.size && !backwards && [2, 3, 4].includes(kind)) {
-    const nextKind = kind === 3 ? 6 : kind === 2 ? 4 : 3;
+  if (
+    $from.parent.content.size &&
+    [2, 3, 4].includes(kind) &&
+    (!backwards || kind === 3)
+  ) {
+    const nextKind = kind === 3 ? (backwards ? 2 : 6) : kind === 2 ? 4 : 3;
     editor.view.dispatch(closeHistory(editor.state.tr));
     editor
       .chain()

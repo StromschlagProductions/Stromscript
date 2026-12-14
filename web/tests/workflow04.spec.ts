@@ -65,6 +65,11 @@ test("Kontextwechsel ohne Textverlust, leere Atmo und Auswahl", async ({
   await expect(page.locator("#kind")).toHaveValue("10");
   await e.press("Control+z");
   await expect(e.locator('p[data-kind="3"]')).toHaveText("Heute Nacht.");
+  await e.locator('p[data-kind="3"]').click();
+  await e.press("End");
+  await e.press("Shift+Tab");
+  await expect(e.locator('p[data-kind="3"]')).toHaveText("Heute Nacht.");
+  await expect(page.locator("#kind")).toHaveValue("2");
   const d = await exported(page);
   expect(d.blocks.filter((b: any) => b.kind === 3)).toHaveLength(1);
   expect([1, 2]).toContain(d.version);

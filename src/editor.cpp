@@ -413,17 +413,20 @@ void Editor::keyPressEvent(QKeyEvent *e) {
     auto type = kind(c.block());
     const bool backwards =
         k == Qt::Key_Backtab || (e->modifiers() & Qt::ShiftModifier);
-    if (!backwards && !c.block().text().isEmpty() &&
-        (type == Dialogue || type == Role || type == Direction)) {
+    if (!c.block().text().isEmpty() &&
+        (type == Dialogue || type == Role || type == Direction) &&
+        (!backwards || type == Dialogue)) {
       c.beginEditBlock();
       c.movePosition(QTextCursor::EndOfBlock);
-      c.insertBlock(style(type == Dialogue ? Sound
+      c.insertBlock(style(type == Dialogue ? (backwards ? Role : Sound)
                           : type == Role   ? Direction
                                            : Dialogue),
                     QTextCharFormat());
       c.endEditBlock();
       setTextCursor(c);
       ensureCursorVisible();
+      if (type == Dialogue && backwards)
+        suggest();
     } else
       change(cycleKind(
           type,
