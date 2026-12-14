@@ -46,7 +46,7 @@ try {
   New-Item -ItemType Directory -Force $folder | Out-Null
   $p = Start-Process verify/Stromscript.exe -ArgumentList @('--ui-proof', $folder) -PassThru -RedirectStandardError "$folder/process.log"
   if (!$p.WaitForExit(180000) -or $p.ExitCode -ne 0) {
-    Get-Content "$folder/process.log" -ErrorAction SilentlyContinue | Select-Object -Last 20 | ForEach-Object { Write-Host "::error::$_" }
+    Get-Content @("$folder/process.log","$folder/failure.txt") -ErrorAction SilentlyContinue | Select-Object -Last 20 | ForEach-Object { Write-Host "::error::$_" }
     throw "Actual Windows application proof failed: $name"
   }
   $proof = Get-Content "$folder/evidence.json" -Raw | ConvertFrom-Json
@@ -65,7 +65,7 @@ try {
   New-Item -ItemType Directory -Force $folder | Out-Null
   $p = Start-Process verify/Stromscript.exe -ArgumentList @('--ui-proof', $folder) -PassThru -RedirectStandardError "$folder/process.log"
   if (!$p.WaitForExit(180000) -or $p.ExitCode -ne 0) {
-   Get-Content "$folder/process.log" -ErrorAction SilentlyContinue | Select-Object -Last 20 | ForEach-Object { Write-Host "::error::$_" }
+   Get-Content @("$folder/process.log","$folder/failure.txt") -ErrorAction SilentlyContinue | Select-Object -Last 20 | ForEach-Object { Write-Host "::error::$_" }
    throw "Actual Windows device scaling proof failed: $factor"
   }
   $proof = Get-Content "$folder/evidence.json" -Raw | ConvertFrom-Json

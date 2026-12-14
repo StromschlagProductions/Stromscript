@@ -334,6 +334,9 @@ void runUiProof(Window &w, const QString &dir) {
     w.edit->document()->setModified(false);
     qApp->exit(0);
   } catch (const std::exception &e) {
+    QFile failure(dir + "/failure.txt");
+    if (failure.open(QIODevice::WriteOnly))
+      failure.write(QByteArray(e.what()));
     qCritical("UI proof: %s", e.what());
     qApp->exit(1);
   }

@@ -143,6 +143,12 @@ private slots:
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
     const auto previous = QSettings().value("workspaceFile04");
+    const auto restore = qScopeGuard([&] {
+      if (previous.isValid())
+        QSettings().setValue("workspaceFile04", previous);
+      else
+        QSettings().remove("workspaceFile04");
+    });
     QSettings().setValue("workspaceFile04",
                          directory.filePath("workspace.json"));
     {
@@ -182,7 +188,6 @@ private slots:
       QCOMPARE(controller->savedRecords()[id].toObject()["document"].toObject(),
                bound);
     }
-    QSettings().setValue("workspaceFile04", previous);
   }
   void driveProtocol05() {
     QFile common(":/shared/fixtures/sync-v1.json");
@@ -317,6 +322,17 @@ private slots:
     QVERIFY(dir.isValid());
     const auto oldPath = QSettings().value("workspaceFile04"),
                oldAuto = QSettings().value("drive05AutoSync");
+    const auto restore = qScopeGuard([&] {
+      clearDriveCredentials();
+      if (oldPath.isValid())
+        QSettings().setValue("workspaceFile04", oldPath);
+      else
+        QSettings().remove("workspaceFile04");
+      if (oldAuto.isValid())
+        QSettings().setValue("drive05AutoSync", oldAuto);
+      else
+        QSettings().remove("drive05AutoSync");
+    });
     QSettings().setValue("workspaceFile04", dir.filePath("workspace.json"));
     QSettings().setValue("drive05AutoSync", false);
     clearDriveCredentials();
@@ -364,10 +380,13 @@ private slots:
         return DriveHttpResult{
             status, QJsonDocument(o).toJson(QJsonDocument::Compact), h};
       };
-      if (url.host() == "oauth2.googleapis.com")
+      if (url.host() == "oauth2.googleapis.com") {
+        QThread::msleep(1200); // Keep the GUI autosave active during a delayed
+                               // authorization.
         return result({{"access_token", "SYNTHETIC-ACCESS"},
                        {"expires_in", 3600},
                        {"refresh_token", "SYNTHETIC-REFRESH"}});
+      }
       if (headers.value("Authorization") != "Bearer SYNTHETIC-ACCESS")
         throw DriveFailure("invalid", "Synthetischer Token fehlt");
       const QUrlQuery q(url);
@@ -449,7 +468,8 @@ private slots:
           "GET " +
           (callback.path() + "?" + args.toString(QUrl::FullyEncoded)).toUtf8() +
           " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
-      QTRY_VERIFY(status.count() > 0);
+      QTRY_VERIFY(status.count() > 0 &&
+                  controller->status() == "Synchronisation ausstehend");
     };
     {
       Window window(transport);
@@ -499,15 +519,6 @@ private slots:
       QCOMPARE(state->uploads, 1);
       QCOMPARE(state->folders, 1);
     }
-    clearDriveCredentials();
-    if (oldPath.isValid())
-      QSettings().setValue("workspaceFile04", oldPath);
-    else
-      QSettings().remove("workspaceFile04");
-    if (oldAuto.isValid())
-      QSettings().setValue("drive05AutoSync", oldAuto);
-    else
-      QSettings().remove("drive05AutoSync");
   }
   void titleImport043() {
     QFile f(":/shared/fixtures/import043/title-image.fadein");
@@ -1140,6 +1151,8 @@ private slots:
 #endif
     QCoreApplication::setOrganizationName("StromscriptTests");
     QCoreApplication::setApplicationName("Writing");
+    QSettings().clear();
+    clearDriveCredentials();
     installAppearance();
     loadFonts();
     QCOMPARE(QFontInfo(QFont("Courier Prime")).family(),
