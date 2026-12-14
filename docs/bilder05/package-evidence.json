@@ -1,0 +1,9 @@
+{
+  "file": "STROMSCRIPT-v0.5-DEV-Windows-x64.zip",
+  "sha256": "67c61762fdf661a181580bc376bd34bc9e982ac3c36e5e7c9fd0f1dca3ddca7a",
+  "bytes": 14183209,
+  "zipCRC": "all passed",
+  "files": 37,
+  "architecture": "Windows x64",
+  "requiredRuntimeTlsAndLicenses": "present"
+}

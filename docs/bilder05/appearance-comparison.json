@@ -1,0 +1,217 @@
+[
+  {
+    "file": "Windows-Light-Autovervollstaendigung.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Berichte.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Bildschirm.png",
+    "identical": false,
+    "differenceBox": [
+      0,
+      0,
+      1920,
+      1080
+    ]
+  },
+  {
+    "file": "Windows-Light-Casting-Details-UI150.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Casting-Details.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Casting-Uebersicht-UI150.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Casting-Uebersicht.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Editor-Kadaitcha.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Editor-UI100.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Editor-UI125.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Editor-UI150.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Editor-UI200.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Editor.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Einstellungen.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Formatfarben.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Google-Anmeldung.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Google-Drive.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Google-Speicherort-UI200.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Google-Speicherort.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Grossprojekt.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Kontextmenue-Skript100.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Kontextmenue-Skript200.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Kontextmenue-UI150.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Kontextmenue.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Koordination-UI150.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Koordination.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Leerer-Take-Kadaitcha.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Leerer-Take.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Menue.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Navigator-aus.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Navigator-voll.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Navigator.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Rollen-UI150.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Rollen.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Schauplaetze.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Skalierung-UI100.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Skalierung-UI125.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Skalierung-UI150.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Skalierung-UI200.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Titelblatt-UI200.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-Titelblatt.png",
+    "identical": true,
+    "differenceBox": null
+  },
+  {
+    "file": "Windows-Light-UI-Skalierung.png",
+    "identical": true,
+    "differenceBox": null
+  }
+]

@@ -13,7 +13,9 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 
 ## Google Drive und Schreibumgebung
 
-Optionaler Drive-Abgleich steht unter Datei bereit. Web meldet über Google Identity Services an; Windows verwendet den Systembrowser mit PKCE und benutzergebunden verschlüsselte Zugangsdaten. Zugriff ist auf app-eigene Dateien beschränkt. Vollständige Projekte werden als unveränderliche Revisionen abgelegt, Uploads zurückgelesen und Konflikte ohne automatische Überschreibung erhalten. Lokale Sicherung und Schreiben bleiben unabhängig davon möglich. Die echte private Kontoabnahme ist ein gesonderter Praxistest; [Protokoll und Grenzen](docs/GOOGLE_DRIVE_05.md).
+Optionaler Drive-Abgleich steht unter Datei bereit. Web meldet über Google Identity Services an; Windows verwendet den Systembrowser mit PKCE und benutzergebunden verschlüsselte Zugangsdaten. Zugriff bleibt beim eingeschränkten `drive.file`-Scope für app-eigene oder ausdrücklich ausgewählte Dateien und Ordner. Vollständige Projekte werden als unveränderliche Revisionen abgelegt, Uploads zurückgelesen und Konflikte ohne automatische Überschreibung erhalten. Lokale Sicherung und Schreiben bleiben unabhängig davon möglich. Die echte private Kontoabnahme ist ein gesonderter Praxistest; [Protokoll und Grenzen](docs/GOOGLE_DRIVE_05.md).
+
+Bei der Drive-Ersteinrichtung lässt sich ein STROMSCRIPT-Ordner automatisch anlegen, ein vorhandener Ordner mit Google Picker auswählen oder ein STROMSCRIPT-Unterordner darin erstellen. Änderungen des Standardorts verschieben bestehende Projekte nicht. Für die Picker-Auswahl sind noch die aktivierte Picker API und ein eingeschränkter Browser-API-Schlüssel erforderlich; siehe [Einrichtung](docs/GOOGLE_DRIVE_05.md).
 
 Die gemeinsame Werkzeugleiste enthält jetzt auch den Skriptzoom. Der Navigator ist frei bis zur vollständigen Arbeitsfläche skalierbar; die frühere untere Statusleiste ist durch seine kompakte, konfigurierbare Anzeige ersetzt. KADAITCHA funktioniert sofort mit eingebetteter Courier Prime. Bohemian Typewriter ist optional. Absatzausrichtung wird unabhängig von den Profileinzügen gespeichert und gedruckt.
 
