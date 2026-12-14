@@ -23,7 +23,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.diagnostic_run == ''
     outputs:
       entry: ${{ steps.entry.outputs.entry }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: web
@@ -52,7 +52,7 @@ jobs:
           path: web/dist
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
@@ -67,7 +67,7 @@ jobs:
     needs: [build, deploy]
     permissions:
       contents: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: web
@@ -99,7 +99,7 @@ jobs:
 
   diagnose:
     if: github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       actions: read
       contents: read
