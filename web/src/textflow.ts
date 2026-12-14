@@ -138,26 +138,31 @@ export function textDocument(
           !/^[@!>.]/.test(next)))
     ) {
       kind = 2;
-      t = roleProbe;
+      t = probe;
     }
     if (kind !== undefined) {
       structured = true;
       if (kind === 2) {
-        names.add(normalize(t));
         dialogue = true;
       } else if (kind !== 4) dialogue = false;
     } else kind = dialogue ? 3 : structured ? 1 : current;
     if (kind === 4 && fountain) t = probe.slice(1, -1);
-    const name = normalize(t);
-    if (kind === 2 && name && !ids.has(name)) ids.set(name, newId());
+    const runs = inlineRuns(
+      t.replaceAll("\n", "\u2028"),
+      fountain || /\*\*[^*]+\*\*/.test(t),
+    );
+    if (kind === 2 && runs.at(-1)?.[0].endsWith(":"))
+      runs.at(-1)![0] = runs.at(-1)![0].slice(0, -1);
+    const name = normalize(runs.map((r) => r[0]).join(""));
+    if (kind === 2 && name) {
+      names.add(name);
+      if (!ids.has(name)) ids.set(name, newId());
+    }
     blocks.push({
       id: newId(),
       kind,
       ...(kind === 2 && name ? { role: ids.get(name) } : {}),
-      runs: inlineRuns(
-        t.replaceAll("\n", "\u2028"),
-        fountain || /\*\*[^*]+\*\*/.test(t),
-      ),
+      runs,
     });
   }
   return {

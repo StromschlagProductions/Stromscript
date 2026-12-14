@@ -352,3 +352,21 @@ test("Verschachtelter HTML-Text bleibt vollständig in Lesereihenfolge erhalten"
   ).toBe("Anfang  Mitte  Ende");
   expect(d.blocks[1].runs.some((r: any) => r[3])).toBe(true);
 });
+
+test("Fountain-Auszeichnungen verändern die Rollenidentität nicht", async ({
+  page,
+}) => {
+  await ready(page);
+  const result = await page.evaluate(async () => {
+    const { parseFountain } = await import(
+      "/Stromscript/src/fountain.ts" as string
+    );
+    const { validate } = await import("/Stromscript/src/model.ts" as string);
+    const doc = validate(parseFountain("@**IDA**\n\nHallo.\n\n@IDA\n\nNoch."));
+    return {
+      same: doc.blocks[0].role === doc.blocks[2].role,
+      bold: doc.blocks[0].runs[0][1],
+    };
+  });
+  expect(result).toEqual({ same: true, bold: true });
+});

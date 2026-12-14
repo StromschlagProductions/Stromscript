@@ -94,6 +94,14 @@ private slots:
           found = it.fragment().charFormat().fontUnderline();
     QVERIFY(found);
   }
+  void roleMarks041() {
+    auto source = readFountain("@**IDA**\n\nHallo.\n\n@IDA\n\nNoch.");
+    Script read;
+    QVERIFY(read.parse(source.json()).isEmpty());
+    QCOMPARE(read.roles.size(), 1);
+    QCOMPARE(read.blocks[0].text(), QString("IDA"));
+    QVERIFY(read.blocks[0].runs[0].bold);
+  }
   void suggestions041() {
     Editor e;
     e.show();

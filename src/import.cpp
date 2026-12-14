@@ -269,12 +269,11 @@ Script readText(QString source, Kind current, QStringList known, bool fountain,
           (explicitKind(next) < 0 || explicitKind(next) == Direction) &&
           !QString("@!>.").contains(next[0])))) {
       k = Role;
-      t = role;
+      t = probe;
     }
     if (k >= 0) {
       detected = true;
       if (k == Role) {
-        names.insert(key(t));
         dialogue = true;
       } else if (k != Direction)
         dialogue = false;
@@ -282,11 +281,17 @@ Script readText(QString source, Kind current, QStringList known, bool fountain,
       k = dialogue ? Dialogue : detected ? Action : current;
     if (k == Direction && fountain)
       t = probe.mid(1, probe.size() - 2);
-    s.blocks.append({Kind(k), uid(),
-                     inlineRuns(t, fountain || t.contains(QRegularExpression(
-                                                   "\\*\\*[^*]+\\*\\*")))});
-    if (k == Role && !key(t).isEmpty() && !s.roles.contains(key(t)))
-      s.roles[key(t)] = uid();
+    auto runs = inlineRuns(
+        t, fountain || t.contains(QRegularExpression("\\*\\*[^*]+\\*\\*")));
+    if (k == Role && !runs.isEmpty() && runs.last().text.endsWith(':'))
+      runs.last().text.chop(1);
+    auto name = key(text(runs));
+    s.blocks.append({Kind(k), uid(), runs});
+    if (k == Role && !name.isEmpty()) {
+      names.insert(name);
+      if (!s.roles.contains(name))
+        s.roles[name] = uid();
+    }
   }
   if (s.blocks.isEmpty())
     s.blocks.append(Paragraph{current});
