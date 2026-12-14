@@ -216,6 +216,13 @@ QTextBlockFormat paragraphStyle(Kind k, const Profile &p, QString id) {
     f.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
   return f;
 }
+void applyAlignment(QTextBlockFormat &format, const QJsonObject &extras) {
+  const auto value = extras.value("alignment").toString();
+  format.setAlignment(value == "center"    ? Qt::AlignHCenter
+                      : value == "right"   ? Qt::AlignRight
+                      : value == "justify" ? Qt::AlignJustify
+                                           : Qt::AlignLeft);
+}
 void configurePage(QTextDocument *d, const Profile &p) {
   QFont f("Courier Prime");
   f.setPixelSize(16);
@@ -225,9 +232,11 @@ void configurePage(QTextDocument *d, const Profile &p) {
   root.setLeftMargin(p.left * unitsPerMm);
   root.setRightMargin(p.right * unitsPerMm);
   root.setTopMargin(p.top * unitsPerMm);
-  root.setBottomMargin(p.bottom * unitsPerMm);
+  root.setBottomMargin(p.bottom * unitsPerMm +
+                       d->property("viewPageGap").toDouble());
   d->rootFrame()->setFrameFormat(root);
-  d->setPageSize({210 * unitsPerMm, 297 * unitsPerMm});
+  d->setPageSize({210 * unitsPerMm,
+                  297 * unitsPerMm + d->property("viewPageGap").toDouble()});
 }
 void paginate(QTextDocument *d, const Profile &p) {
   auto first = d->begin();
@@ -239,7 +248,8 @@ void paginate(QTextDocument *d, const Profile &p) {
   }
 
   // Detect orphaned heading chains against Qt's actual page geometry.
-  double h = 297 * unitsPerMm;
+  double h =
+      d->pageSize().height() > 0 ? d->pageSize().height() : 297 * unitsPerMm;
   for (int pass = 0; pass < 3; ++pass) {
     d->documentLayout()->documentSize();
     bool changed = false;
@@ -283,7 +293,9 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
     if (!first)
       c.insertBlock();
     first = false;
-    c.setBlockFormat(paragraphStyle(b.kind, p, b.id));
+    auto blockFormat = paragraphStyle(b.kind, p, b.id);
+    applyAlignment(blockFormat, b.extras);
+    c.setBlockFormat(blockFormat);
     for (auto &r : b.runs) {
       QTextCharFormat f;
       const auto colors = studioContract()["elementColors"].toArray();
@@ -307,7 +319,9 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
       f.setFontUnderline(r.underline || b.kind == Scene);
       if (b.kind == Scene && (p.compact || p.name == "Hybrid")) {
         if (!p.heading.isEmpty())
-          f.setFontFamilies({p.heading});
+          f.setFontFamilies({QFontDatabase::families().contains(p.heading)
+                                 ? p.heading
+                                 : QString("Courier Prime")});
         f.setProperty(QTextFormat::FontPixelSize, 18.6667);
       }
       if (b.kind == Scene || b.kind == Role)
@@ -342,7 +356,8 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
 void decorate(QPainter &p, QTextDocument *d, const Script &s,
               const Profile &profile, const Analysis &a, int page,
               bool continuous) {
-  double h = 297 * unitsPerMm;
+  double h =
+      d->pageSize().height() > 0 ? d->pageSize().height() : 297 * unitsPerMm;
   p.setPen(Qt::black);
   p.setFont(d->defaultFont());
   if (!continuous)
@@ -379,7 +394,8 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
         p.setPen(Qt::black);
         if (page >= startPage && page < endPage)
           p.drawText(QRectF((210 - profile.right - 25) * unitsPerMm,
-                            (page + 1) * h - profile.bottom * unitsPerMm + 4,
+                            (page + 1) * h - profile.bottom * unitsPerMm -
+                                d->property("viewPageGap").toDouble() + 4,
                             25 * unitsPerMm, 18),
                      Qt::AlignRight, "(MEHR)");
         if (page > startPage && page <= endPage)
@@ -474,8 +490,6 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
 }
 bool exportPdf(const Script &s, const Profile &profile, const QString &file,
                QString role, QSet<int> scenes) {
-  if (profile.compact && !bohemianAvailable(profile.heading))
-    return false;
   Script selected = s;
   if (!scenes.isEmpty()) {
     selected.blocks.clear();

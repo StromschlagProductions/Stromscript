@@ -1,0 +1,150 @@
+{
+  "documentId": "50000000-0000-4000-8000-000000000001",
+  "cases": [
+    {
+      "name": "Parallele Änderungen",
+      "revisions": [
+        {
+          "fileId": "sync-fixture-1",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000001",
+          "parents": [],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        },
+        {
+          "fileId": "sync-fixture-2",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000002",
+          "parents": [
+            "60000000-0000-4000-8000-000000000001"
+          ],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        },
+        {
+          "fileId": "sync-fixture-3",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000003",
+          "parents": [
+            "60000000-0000-4000-8000-000000000001"
+          ],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "heads": [
+        "60000000-0000-4000-8000-000000000002",
+        "60000000-0000-4000-8000-000000000003"
+      ],
+      "base": "60000000-0000-4000-8000-000000000001",
+      "dirty": true,
+      "decision": "conflict"
+    },
+    {
+      "name": "Bewusste Auflösung",
+      "revisions": [
+        {
+          "fileId": "sync-fixture-1",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000001",
+          "parents": [],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        },
+        {
+          "fileId": "sync-fixture-2",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000002",
+          "parents": [
+            "60000000-0000-4000-8000-000000000001"
+          ],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        },
+        {
+          "fileId": "sync-fixture-3",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000003",
+          "parents": [
+            "60000000-0000-4000-8000-000000000001"
+          ],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        },
+        {
+          "fileId": "sync-fixture-4",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000004",
+          "parents": [
+            "60000000-0000-4000-8000-000000000002",
+            "60000000-0000-4000-8000-000000000003"
+          ],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "heads": [
+        "60000000-0000-4000-8000-000000000004"
+      ],
+      "base": "60000000-0000-4000-8000-000000000004",
+      "dirty": false,
+      "decision": "unchanged"
+    },
+    {
+      "name": "Entfernte Änderung ohne lokalen Entwurf",
+      "revisions": [
+        {
+          "fileId": "sync-fixture-1",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000001",
+          "parents": [],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        },
+        {
+          "fileId": "sync-fixture-2",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000002",
+          "parents": [
+            "60000000-0000-4000-8000-000000000001"
+          ],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "heads": [
+        "60000000-0000-4000-8000-000000000002"
+      ],
+      "base": "60000000-0000-4000-8000-000000000001",
+      "dirty": false,
+      "decision": "download"
+    },
+    {
+      "name": "Fehlende Elternrevision",
+      "revisions": [
+        {
+          "fileId": "sync-fixture-2",
+          "documentId": "50000000-0000-4000-8000-000000000001",
+          "revisionId": "60000000-0000-4000-8000-000000000002",
+          "parents": [
+            "60000000-0000-4000-8000-000000000001"
+          ],
+          "name": "SYNTHETISCHES SYNC-PROJEKT",
+          "deleted": false,
+          "createdAt": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "error": true
+    }
+  ]
+}

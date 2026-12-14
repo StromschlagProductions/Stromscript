@@ -1,4 +1,4 @@
-# STROMSCRIPT · 0.4.4 DEV
+# STROMSCRIPT · 0.5 DEV
 Audio Drama Writing Studio von Stromschlag Productions
 
 Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.
@@ -9,22 +9,28 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.4.4 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.4-DEV.3/STROMSCRIPT-v0.4.4-DEV.3-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.5 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.5-DEV/STROMSCRIPT-v0.5-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+
+## Google Drive und Schreibumgebung
+
+Optionaler Drive-Abgleich steht unter Datei bereit. Web meldet über Google Identity Services an; Windows verwendet den Systembrowser mit PKCE und benutzergebunden verschlüsselte Zugangsdaten. Zugriff ist auf app-eigene Dateien beschränkt. Vollständige Projekte werden als unveränderliche Revisionen abgelegt, Uploads zurückgelesen und Konflikte ohne automatische Überschreibung erhalten. Lokale Sicherung und Schreiben bleiben unabhängig davon möglich. Die echte private Kontoabnahme ist ein gesonderter Praxistest; [Protokoll und Grenzen](docs/GOOGLE_DRIVE_05.md).
+
+Die gemeinsame Werkzeugleiste enthält jetzt auch den Skriptzoom. Der Navigator ist frei bis zur vollständigen Arbeitsfläche skalierbar; die frühere untere Statusleiste ist durch seine kompakte, konfigurierbare Anzeige ersetzt. KADAITCHA funktioniert sofort mit eingebetteter Courier Prime. Bohemian Typewriter ist optional. Absatzausrichtung wird unabhängig von den Profileinzügen gespeichert und gedruckt.
 
 ## Schreiben und Gestaltung
 
-0.4.4 setzt ein kontrolliertes helles Design, größere UI-Schriften und getrennte, dauerhaft gespeicherte Oberflächen- und Skriptskalierung um. Beide bieten Vorgaben, freie Prozentwerte und Schritte von fünf Prozentpunkten. Der visuelle Titelblatt-Editor bietet direkte Mausbearbeitung, proportionale Bildskalierung und benannte Vorlagen. Rollen erhalten sofort ihre Take-Nummer. Formatfarben sind kräftiger; mehrzeilige Fade-In-Effektabsätze werden semantisch aufgeteilt, ohne Text oder Auszeichnungen zu verlieren.
+0.5 setzt ein kontrolliertes helles Design, größere UI-Schriften und getrennte, dauerhaft gespeicherte Oberflächen- und Skriptskalierung um. Beide bieten Vorgaben, freie Prozentwerte und Schritte von fünf Prozentpunkten. Der visuelle Titelblatt-Editor bietet direkte Mausbearbeitung, proportionale Bildskalierung und benannte Vorlagen. Rollen erhalten sofort ihre Take-Nummer. Formatfarben sind kräftiger; mehrzeilige Fade-In-Effektabsätze werden semantisch aufgeteilt, ohne Text oder Auszeichnungen zu verlieren.
 
 
-0.4.4 verwendet eine neutrale kühle Arbeitsfläche, eine helle graue Seitenleiste und dezente Petrol-Akzente. Standardzoom 150 %. Die acht regulären Elemente sind Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung und Dialog. Szene → Enter → Atmo → Enter → Rolle → Enter → Dialog. Ein leeres Atmo-Element wird mit Enter übersprungen. Tab nach geschriebenem Dialog erzeugt einen neuen Folgeabsatz. Frühere Handlung-, Übergang- und Notizabsätze bleiben erhalten.
+0.5 verwendet eine neutrale kühle Arbeitsfläche, eine helle graue Seitenleiste und dezente Petrol-Akzente. Standardzoom 150 %. Die acht regulären Elemente sind Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung und Dialog. Szene → Enter → Atmo → Enter → Rolle → Enter → Dialog. Ein leeres Atmo-Element wird mit Enter übersprungen. Tab nach geschriebenem Dialog erzeugt einen neuen Folgeabsatz. Frühere Handlung-, Übergang- und Notizabsätze bleiben erhalten.
 
 CALVARIA setzt Take-Nummern links und rechts. KADAITCHA verwendet die linke Seite. Rollennamen erscheinen fett und schwarz. Die optionale Szenenbesetzung steht linksbündig, blau und ohne Rahmen in Courier Prime 12 pt unter der Szenenüberschrift. Der Navigator nutzt die volle Seitenleiste; Szenen lassen sich samt Inhalt mit einem Undo-Schritt verschieben. Rollen, Casting und Koordination besitzen kompakte Registerkarten. Ein Layoutwechsel ändert keine Skriptinhalte.
 
-[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder044/) · [Ergebnisbericht](docs/ERGEBNIS_044.md)
+[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder05/) · [Ergebnisbericht](docs/ERGEBNIS_05.md)
 
 ## Entwickeln und prüfen
 
-Qt 6.5 oder neuer mit Widgets, PrintSupport und Test, CMake ab 3.21.
+Qt 6.5 oder neuer mit Widgets, PrintSupport, Xml, Network und Test, CMake ab 3.21.
 
 ```sh
 cmake -S . -B build
@@ -42,4 +48,4 @@ Playwright benötigt Chromium und WebKit. Die Cloud-Befehle und die Prüfung bei
 
 Qt wird dynamisch unter LGPLv3 eingebunden. Die vier unveränderten Courier-Prime-Schnitte stehen unter SIL OFL 1.1. Die allgemeine Lizenzentscheidung für STROMSCRIPT bleibt dem Inhaber vorbehalten.
 
-0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_044.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.
+0.5 liefert Desktop und Web gemeinsam. Der [Ergebnisbericht](docs/ERGEBNIS_05.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.

@@ -1,0 +1,376 @@
+import {
+  driveContract as c,
+  metadata,
+  infoFromFile,
+  decodeRevision,
+  canonical,
+  type Revision,
+  type RevisionInfo,
+} from "./sync-protocol";
+export type DriveFailure =
+  | "auth"
+  | "offline"
+  | "permission"
+  | "quota"
+  | "network"
+  | "invalid";
+export class DriveError extends Error {
+  constructor(
+    public kind: DriveFailure,
+    message: string,
+    public status = 0,
+    public retryAfter = 0,
+  ) {
+    super(message);
+  }
+}
+const api = "https://www.googleapis.com/drive/v3/";
+const upload = "https://www.googleapis.com/upload/drive/v3/files";
+const fields =
+  "id,name,mimeType,description,appProperties,createdTime,parents,size";
+const rootQuery =
+  "trashed = false and appProperties has { key='ssApp' and value='stromscript' }";
+export interface DriveAccount {
+  permissionId: string;
+  displayName: string;
+  emailAddress?: string;
+}
+export class DriveApi {
+  constructor(
+    private token: () => string,
+    private fetcher: typeof fetch = fetch,
+  ) {}
+  private async request(url: string, init: RequestInit = {}) {
+    const token = this.token();
+    if (!token) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
+    const parsed = new URL(url);
+    if (
+      parsed.protocol !== "https:" ||
+      parsed.hostname !== "www.googleapis.com"
+    )
+      throw new DriveError("invalid", "Ungültiges Google-Ziel.");
+    let r: Response;
+    try {
+      r = await this.fetcher.call(globalThis, url, {
+        ...init,
+        signal: AbortSignal.timeout(120000),
+        redirect: "error",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { ...init.headers, Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      throw new DriveError(
+        navigator.onLine ? "network" : "offline",
+        navigator.onLine
+          ? "Google Drive ist momentan nicht erreichbar. Lokal gespeicherte Änderungen bleiben erhalten."
+          : "Offline – lokal gespeichert.",
+      );
+    }
+    if (!r.ok) {
+      const retry = Number(r.headers.get("Retry-After")) || 0;
+      if (r.status === 401)
+        throw new DriveError(
+          "auth",
+          "Google-Anmeldung erforderlich. Lokale Änderungen bleiben erhalten.",
+          401,
+        );
+      if (r.status === 403)
+        throw new DriveError(
+          "permission",
+          "Google Drive verweigert den Zugriff. Berechtigung und verfügbaren Speicher prüfen.",
+          403,
+          retry,
+        );
+      if (r.status === 429 || r.status >= 500)
+        throw new DriveError(
+          "quota",
+          "Google Drive ist vorübergehend ausgelastet. Änderungen warten lokal.",
+          r.status,
+          retry,
+        );
+      throw new DriveError(
+        "network",
+        "Drive-Anfrage fehlgeschlagen. Keine lokale Fassung wurde ersetzt.",
+        r.status,
+        retry,
+      );
+    }
+    return r;
+  }
+  async account(): Promise<DriveAccount> {
+    const r = await (
+      await this.request(
+        api + "about?fields=user(permissionId,displayName,emailAddress)",
+      )
+    ).json();
+    if (!r.user?.permissionId)
+      throw new DriveError(
+        "invalid",
+        "Google-Konto konnte nicht eindeutig zugeordnet werden.",
+      );
+    return r.user;
+  }
+  private async list(q: string) {
+    const files: any[] = [];
+    let pageToken = "";
+    const seen = new Set<string>();
+    do {
+      const args = new URLSearchParams({
+        q,
+        spaces: "drive",
+        pageSize: "1000",
+        fields: `nextPageToken,files(${fields})`,
+      });
+      if (pageToken) args.set("pageToken", pageToken);
+      const response = await (await this.request(api + "files?" + args)).json();
+      if (!Array.isArray(response.files))
+        throw new DriveError("invalid", "Ungültige Drive-Dokumentliste.");
+      files.push(...response.files);
+      pageToken = response.nextPageToken ?? "";
+      if (
+        typeof pageToken !== "string" ||
+        files.length > 50000 ||
+        (pageToken && seen.has(pageToken))
+      )
+        throw new DriveError(
+          "invalid",
+          "Drive-Dokumentliste ist unvollständig. Keine automatische Änderung.",
+        );
+      seen.add(pageToken);
+    } while (pageToken);
+    return files;
+  }
+  async revisions(documentId?: string): Promise<RevisionInfo[]> {
+    if (documentId && !/^[0-9a-f-]{36}$/i.test(documentId))
+      throw new DriveError("invalid", "Ungültige Dokument-ID.");
+    const q =
+      rootQuery +
+      ` and mimeType='${c.mimeType}'` +
+      (documentId
+        ? ` and appProperties has { key='ssDocument' and value='${documentId}' }`
+        : "");
+    return (await this.list(q)).map(infoFromFile);
+  }
+  async folder(): Promise<string> {
+    const folders = await this.list(
+      rootQuery +
+        " and mimeType='application/vnd.google-apps.folder' and appProperties has { key='ssRole' and value='workspace' }",
+    );
+    folders.sort(
+      (a, b) =>
+        String(a.createdTime).localeCompare(String(b.createdTime)) ||
+        String(a.id).localeCompare(String(b.id)),
+    );
+    if (folders.length) return folders[0].id;
+    const r = await (
+      await this.request(api + "files?fields=id&ignoreDefaultVisibility=true", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: c.folderName,
+          mimeType: "application/vnd.google-apps.folder",
+          appProperties: { ssApp: "stromscript", ssRole: "workspace" },
+        }),
+      })
+    ).json();
+    if (typeof r.id !== "string")
+      throw new DriveError(
+        "invalid",
+        "STROMSCRIPT-Ordner konnte nicht angelegt werden.",
+      );
+    return r.id;
+  }
+  async generateId(): Promise<string> {
+    const r = await (
+      await this.request(
+        api + "files/generateIds?count=1&space=drive&type=files",
+      )
+    ).json();
+    const id = r.ids?.[0];
+    if (typeof id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(id))
+      throw new DriveError("invalid", "Drive-Datei-ID fehlt.");
+    return id;
+  }
+  async download(info: RevisionInfo): Promise<Revision> {
+    const response = await this.request(
+      api + `files/${encodeURIComponent(info.fileId)}?alt=media`,
+    );
+    const length = Number(response.headers.get("Content-Length"));
+    if (length > c.maxBytes)
+      throw new DriveError("invalid", "Drive-Projekt ist zu groß.");
+    return decodeRevision(await response.text(), info);
+  }
+  async existing(fileId: string): Promise<Revision | undefined> {
+    try {
+      const f = await (
+        await this.request(
+          api + `files/${encodeURIComponent(fileId)}?fields=${fields}`,
+        )
+      ).json();
+      return await this.download(infoFromFile(f));
+    } catch (error) {
+      if (error instanceof DriveError && error.status === 404) return;
+      throw error;
+    }
+  }
+  async putNew(
+    fileId: string,
+    folderId: string,
+    revision: Revision,
+  ): Promise<Revision> {
+    const text = canonical(revision),
+      bytes = new TextEncoder().encode(text);
+    if (bytes.byteLength > c.maxBytes)
+      throw new DriveError(
+        "invalid",
+        "Drive-Projekt ist zu groß. Die lokale Fassung bleibt erhalten.",
+      );
+    const present = await this.existing(fileId);
+    if (present) {
+      if (canonical(present) !== text)
+        throw new DriveError(
+          "invalid",
+          "Drive-Datei-ID enthält eine andere Revision.",
+        );
+      return present;
+    }
+    const response = await this.request(
+      upload +
+        "?uploadType=resumable&ignoreDefaultVisibility=true&fields=" +
+        encodeURIComponent(fields),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+          "X-Upload-Content-Type": c.mimeType,
+          "X-Upload-Content-Length": String(bytes.byteLength),
+        },
+        body: JSON.stringify({
+          id: fileId,
+          parents: [folderId],
+          ...metadata(revision),
+        }),
+      },
+    );
+    const location = response.headers.get("Location");
+    if (
+      !location ||
+      new URL(location).origin !== "https://www.googleapis.com" ||
+      !new URL(location).pathname.startsWith("/upload/drive/v3/files")
+    )
+      throw new DriveError(
+        "invalid",
+        "Google hat kein gültiges Uploadziel bestätigt.",
+      );
+    await this.request(location, {
+      method: "PUT",
+      headers: { "Content-Type": c.mimeType },
+      body: bytes,
+    });
+    const confirmed = await this.existing(fileId);
+    if (!confirmed || canonical(confirmed) !== text)
+      throw new DriveError(
+        "invalid",
+        "Drive hat die gespeicherte Revision noch nicht vollständig bestätigt.",
+      );
+    return confirmed;
+  }
+}
+// Tokens intentionally never enter localStorage, IndexedDB, project files or logs.
+export class GoogleSession {
+  private access = "";
+  private expires = 0;
+  private client: any;
+  private loading?: Promise<void>;
+  generation = 0;
+  api = new DriveApi(() => this.token());
+  token() {
+    return Date.now() < this.expires ? this.access : "";
+  }
+  disconnect() {
+    this.access = "";
+    this.expires = 0;
+    this.generation++;
+    this.client = undefined;
+  }
+  prepare() {
+    return (this.loading ??= new Promise<void>((resolve, reject) => {
+      if ((window as any).google?.accounts?.oauth2) {
+        resolve();
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => {
+        this.loading = undefined;
+        s.remove();
+        reject(
+          new DriveError(
+            "network",
+            "Google-Anmeldung konnte nicht geladen werden. Lokales Schreiben bleibt möglich.",
+          ),
+        );
+      };
+      document.head.append(s);
+    }));
+  }
+  // Call this directly from a click after prepare(), retaining browser popup permission.
+  authorize(): Promise<DriveAccount> {
+    const google = (window as any).google;
+    if (!google?.accounts?.oauth2)
+      return Promise.reject(
+        new DriveError("auth", "Google-Anmeldung bitte zunächst laden."),
+      );
+    const generation = ++this.generation;
+    return new Promise((resolve, reject) => {
+      this.client = google.accounts.oauth2.initTokenClient({
+        client_id: c.webClientId,
+        scope: c.scope,
+        include_granted_scopes: false,
+        callback: async (r: any) => {
+          if (generation !== this.generation)
+            return reject(new DriveError("auth", "Anmeldung wurde beendet."));
+          if (
+            r.error ||
+            !r.access_token ||
+            !String(r.scope ?? "")
+              .split(" ")
+              .includes(c.scope)
+          )
+            return reject(
+              new DriveError(
+                "auth",
+                "Google-Anmeldung wurde nicht vollständig bestätigt.",
+              ),
+            );
+          this.access = r.access_token;
+          this.expires =
+            Date.now() + Math.max(0, Number(r.expires_in) - 30) * 1000;
+          try {
+            const token = r.access_token;
+            const a = await new DriveApi(() =>
+              generation === this.generation ? token : "",
+            ).account();
+            if (generation !== this.generation)
+              throw new DriveError("auth", "Google-Verbindung wurde geändert.");
+            resolve(a);
+          } catch (e) {
+            this.disconnect();
+            reject(e);
+          }
+        },
+        error_callback: () =>
+          reject(
+            new DriveError(
+              "auth",
+              "Google-Anmeldung wurde abgebrochen oder das Fenster blockiert.",
+            ),
+          ),
+      });
+      this.client.requestAccessToken({ prompt: "" });
+    });
+  }
+}

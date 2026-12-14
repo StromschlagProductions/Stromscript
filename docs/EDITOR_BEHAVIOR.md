@@ -47,3 +47,14 @@ Skriptzoom (Statusleiste, 50–300 %) und Oberflächenskalierung (Ansicht, 75–
 Das native UI verwendet anwendungsweit Fusion, eine explizite helle Palette und zentrale Stylesheets. Seiten bleiben weiß, Titelblatttexte ausdrücklich schwarz. Datei-/Farbdialoge werden als kontrollierte Qt-Dialoge dargestellt. Windows-Systemdesign beeinflusst nicht die App-Palette. Web erzwingt ebenfalls helle Formularfarben. UI-Grundschrift 16 px, Dialogüberschrift 22 px, Register 16 px, Tabellenkopf 15 px, Rollenname 17 px fett/groß, sekundäre Angaben mindestens 14 px und Aktionssymbole 20 px, jeweils vor Oberflächenskalierung.
 
 Standard-Skriptfarben: Atmo #008000, SFX #D00000, Spielanweisung/Besetzung #0000CC, Musik #C00090, Regiehinweis #555555, Szene/Rolle/Dialog #000000. Individuelle Formatfarben bleiben möglich; individuelle Rollenfarben werden weiterhin nicht angewendet. Web-Formatfarben werden auch im Projekt gespeichert und beim PDF berücksichtigt.
+
+
+## Ergänzung 0.5
+
+Die Werkzeugleiste folgt den fünf gemeinsamen Gruppen in `shared/toolbar.json`; Browserdruck bleibt im Menü. Der Skriptzoom ist jetzt oben erreichbar. Unten gibt es keine durchgehende Statusleiste. Der Navigator enthält standardmäßig eine kompakte Speicheranzeige; über „Anzeige“ sind Seite, Szene, Take und Wörter unabhängig dauerhaft auswählbar. Fehler und Konflikte bleiben auch bei geschlossenem Navigator oben sichtbar.
+
+Der Trennbalken hat keine künstliche Breitenbegrenzung. Beide Arbeitsbereiche lassen sich vollständig schließen und über den weiterhin erreichbaren Griff wieder öffnen. Die Aufteilung wird lokal gespeichert; sie verändert den Skriptzoom nicht. Seiten bleiben im verfügbaren Restbereich zentriert. Die native Arbeitsfläche besitzt nur äußere Scrollleisten und echte 22-Pixel-Zwischenräume; A4-Druckpositionen bleiben unverändert.
+
+KADAITCHA ist mit eingebetteter Courier Prime sofort schreib- und exportierbar. Seine Szenenüberschrift verwendet 14 pt; jede weitere Szene beginnt eine neue Seite. Die lokale Bohemian Typewriter ist eine freiwillige Schriftwahl. Ihr Fehlen sperrt weder Bearbeitung noch PDF. Ein exakter metrischer Abgleich mit der proprietären Originalschrift wird nicht zugesichert.
+
+Die Absatzbefehle links/zentriert/rechts/Blocksatz gelten für den aktuellen Absatz oder die ausgewählten Absätze innerhalb der vorhandenen Einzüge. „Profilausrichtung wiederherstellen“ entfernt die individuelle Abweichung. Beide Anwendungen speichern diese Einstellung und berücksichtigen sie im PDF. Die UI bleibt neutral, die kräftigen Skriptfarben bleiben erhalten.

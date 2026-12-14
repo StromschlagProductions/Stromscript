@@ -1,9 +1,12 @@
 #include "appearance.h"
 #include "contracts.h"
+#include "drive_client.h"
+#include "drive_workspace.h"
 #include "import.h"
 #include "project.h"
 #include "window.h"
 #include <QtTest>
+#include <cmath>
 class Writing : public QObject {
   Q_OBJECT
   void press(Editor &e, Qt::Key k = Qt::Key_Return) { QTest::keyClick(&e, k); }
@@ -12,6 +15,454 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void writingWorkspace05() {
+    Script script;
+    for (int i = 0; i < 100; ++i) {
+      script.blocks.append(Paragraph{Role, uid(), {{"SYNTHETISCHE ROLLE"}}});
+      script.blocks.append(Paragraph{
+          Dialogue,
+          uid(),
+          {{QString("Dies ist ausschließlich synthetischer Prüftext. ")
+                .repeated(15)}}});
+    }
+    Editor *editor = new Editor;
+    editor->restore(script);
+    ZoomView view(editor);
+    view.resize(1000, 700);
+    view.show();
+    view.scaleTo(100);
+    editor->reflow();
+    view.fitEditor();
+    QTest::qWait(50);
+    auto print = outputDocument(editor->snapshot(), editor->profile);
+    auto d = editor->document();
+    QCOMPARE(d->pageCount(), print->pageCount());
+    QVERIFY(d->pageCount() > 10);
+    QCOMPARE(editor->verticalScrollBar()->maximum(), 0);
+    QVERIFY(view.verticalScrollBar()->maximum() > 0);
+    QCOMPARE(d->pageSize().height(), 297 * unitsPerMm + 22.);
+    for (auto b = d->begin(); b.isValid(); b = b.next()) {
+      auto output = print->findBlockByNumber(b.blockNumber());
+      auto y = b.layout()->position().y() + b.layout()->lineAt(0).y();
+      auto py =
+          output.layout()->position().y() + output.layout()->lineAt(0).y();
+      QCOMPARE(int(y / d->pageSize().height()),
+               int(py / print->pageSize().height()));
+      QVERIFY2(
+          qAbs(std::fmod(y, d->pageSize().height()) -
+               std::fmod(py, print->pageSize().height())) < 1.,
+          "View gap must preserve print line positions within every A4 page");
+    }
+    editor->moveCursor(QTextCursor::Start);
+    editor->align("center");
+    QCOMPARE(editor->snapshot().blocks[0].extras["alignment"].toString(),
+             QString("center"));
+    auto centered = outputDocument(editor->snapshot(), editor->profile);
+    QCOMPARE(centered->begin().blockFormat().alignment(), Qt::AlignHCenter);
+    editor->undo();
+    QVERIFY(!editor->snapshot().blocks[0].extras.contains("alignment"));
+    editor->redo();
+    editor->moveCursor(QTextCursor::Start);
+    editor->align("default");
+    QVERIFY(!editor->snapshot().blocks[0].extras.contains("alignment"));
+  }
+  void takePages05() {
+    Script script;
+    for (int i = 0; i < 100; ++i) {
+      script.blocks.append(Paragraph{Role, uid(), {{"SYNTHETISCHE ROLLE"}}});
+      script.blocks.append(
+          Paragraph{Dialogue,
+                    uid(),
+                    {{QString("Synthetischer Dialog über mehrere Zeilen. ")
+                          .repeated(i % 9 == 0 ? 100 : 10)}}});
+    }
+    auto ink = [](const QImage &image, QRect area) {
+      int n = 0;
+      area = area.intersected(image.rect());
+      for (int y = area.top(); y <= area.bottom(); ++y)
+        for (int x = area.left(); x <= area.right(); ++x)
+          if (qGray(image.pixel(x, y)) < 100)
+            ++n;
+      return n;
+    };
+    for (int preset : {0, 1})
+      for (auto mode : {QString("both"), QString("left")}) {
+        auto profile = Profile::preset(preset);
+        profile.takePosition = mode;
+        auto d = outputDocument(script, profile);
+        Analysis a(script);
+        QMap<int, QTextBlock> first;
+        for (auto b = d->begin(); b.isValid(); b = b.next())
+          if (Editor::kind(b) == Role) {
+            const auto y =
+                b.layout()->position().y() + b.layout()->lineAt(0).y();
+            const int page = int(y / d->pageSize().height());
+            if (!first.contains(page))
+              first[page] = b;
+          }
+        QVERIFY(first.size() > 10);
+        QCOMPARE(a.takes.size(), 100);
+        for (auto it = first.begin(); it != first.end(); ++it) {
+          QImage image(qCeil(210 * unitsPerMm), qCeil(297 * unitsPerMm),
+                       QImage::Format_RGB32);
+          image.fill(Qt::white);
+          QPainter painter(&image);
+          painter.translate(0, -it.key() * d->pageSize().height());
+          decorate(painter, d.get(), script, profile, a, it.key());
+          painter.end();
+          const int y = qFloor(it.value().layout()->position().y() +
+                               it.value().layout()->lineAt(0).y() -
+                               it.key() * d->pageSize().height());
+          const int left = qFloor((profile.left - 12) * unitsPerMm),
+                    right = qFloor((210 - profile.right + 3) * unitsPerMm);
+          QVERIFY2(ink(image, {left, y, 40, 22}) > 4,
+                   "Left take number missing on first new take of a page");
+          if (mode == "both")
+            QVERIFY2(ink(image, {right, y, 40, 22}) > 4,
+                     "Right take number missing");
+          else
+            QCOMPARE(ink(image, {right, y, 40, 22}), 0);
+        }
+      }
+    Window window;
+    auto bar = window.findChild<QToolBar *>();
+    QVERIFY(bar);
+    QFile common(":/shared/toolbar.json");
+    QVERIFY(common.open(QIODevice::ReadOnly));
+    QStringList expected, actual;
+    for (auto group :
+         QJsonDocument::fromJson(common.readAll()).object()["groups"].toArray())
+      for (auto id : group.toArray())
+        expected << id.toString();
+    for (auto action : bar->actions())
+      if (!action->objectName().isEmpty())
+        actual << action->objectName();
+    QCOMPARE(actual, expected);
+  }
+  void driveProtocol05() {
+    QFile common(":/shared/fixtures/sync-v1.json");
+    QVERIFY(common.open(QIODevice::ReadOnly));
+    const auto fixture = QJsonDocument::fromJson(common.readAll()).object();
+    for (auto c : fixture["cases"].toArray()) {
+      const auto item = c.toObject();
+      if (item["error"].toBool()) {
+        QVERIFY_EXCEPTION_THROWN(driveHeads(item["revisions"].toArray(),
+                                            fixture["documentId"].toString()),
+                                 std::runtime_error);
+      } else {
+        const auto tips = driveHeads(item["revisions"].toArray(),
+                                     fixture["documentId"].toString());
+        QJsonArray ids;
+        for (auto tip : tips)
+          ids.append(tip.toObject()["revisionId"]);
+        QCOMPARE(ids, item["heads"].toArray());
+        QCOMPARE(driveDecision(item["base"].toString(), item["dirty"].toBool(),
+                               tips),
+                 item["decision"].toString());
+      }
+    }
+    QFile file(":/shared/fixtures/cover-043.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Script source;
+    QVERIFY(source.parse(file.readAll()).isEmpty());
+    auto revision = makeDriveRevision(fixture["documentId"].toString(), source,
+                                      "SYNTHETISCHES PROJEKT");
+    auto metadata = driveMetadata(revision);
+    metadata["id"] = "synthetic-file";
+    auto info = driveFileInfo(metadata);
+    auto decoded = decodeDriveRevision(
+        QJsonDocument(revision).toJson(QJsonDocument::Compact), info);
+    QCOMPARE(decoded["document"].toObject()["project"],
+             source.extras["project"]);
+    QCOMPARE(decoded["document"].toObject()["blocks"],
+             QJsonDocument::fromJson(source.json()).object()["blocks"]);
+    auto invalid = revision;
+    invalid["parents"] = QJsonArray{revision["revisionId"]};
+    QVERIFY_EXCEPTION_THROWN(
+        decodeDriveRevision(QJsonDocument(invalid).toJson()),
+        std::runtime_error);
+  }
+  void driveOAuth05() {
+    DriveAuthorization auth;
+    QSignalSpy ready(&auth, &DriveAuthorization::codeReady);
+    const auto url = auth.begin();
+    QUrlQuery options(url);
+    QCOMPARE(url.host(), QString("accounts.google.com"));
+    QCOMPARE(options.queryItemValue("scope"),
+             QString("https://www.googleapis.com/auth/drive.file"));
+    QCOMPARE(options.queryItemValue("code_challenge_method"), QString("S256"));
+    const QUrl redirect(options.queryItemValue("redirect_uri"));
+    QCOMPARE(redirect.host(), QString("127.0.0.1"));
+    QVERIFY(redirect.port() > 0);
+    auto send = [&](QString state) {
+      QTcpSocket socket;
+      socket.connectToHost(QHostAddress::LocalHost, redirect.port());
+      QTRY_VERIFY(socket.state() == QTcpSocket::ConnectedState);
+      QUrlQuery query{{"state", state}, {"code", "SYNTHETIC+AUTH/CODE"}};
+      const auto path =
+          redirect.path() + "?" + query.toString(QUrl::FullyEncoded);
+      socket.write("GET " + path.toUtf8() + " HTTP/1.1\r\nHost: 127.0.0.1:" +
+                   QByteArray::number(redirect.port()) +
+                   "\r\nConnection: close\r\n\r\n");
+      QTRY_VERIFY(socket.bytesAvailable() > 0);
+      return;
+    };
+    send("SYNTHETIC-WRONG-STATE");
+    QCOMPARE(ready.count(), 0);
+    send(options.queryItemValue("state"));
+    QTRY_COMPARE(ready.count(), 1);
+    QCOMPARE(ready.first()[0].toString(), QString("SYNTHETIC+AUTH/CODE"));
+    const auto verifier = ready.first()[1].toString();
+    QCOMPARE(
+        QString::fromLatin1(QCryptographicHash::hash(verifier.toLatin1(),
+                                                     QCryptographicHash::Sha256)
+                                .toBase64(QByteArray::Base64UrlEncoding |
+                                          QByteArray::OmitTrailingEquals)),
+        options.queryItemValue("code_challenge"));
+    QJsonObject synthetic{{"accessToken", "SYNTHETIC-ACCESS"},
+                          {"refreshToken", "SYNTHETIC-REFRESH"}};
+#ifdef Q_OS_WIN
+    QVERIFY(saveDriveCredentials(synthetic).isEmpty());
+    QCOMPARE(loadDriveCredentials(), synthetic);
+    QFile encrypted(
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
+        "/drive05.credentials");
+    QVERIFY(encrypted.open(QIODevice::ReadOnly));
+    QVERIFY(!encrypted.readAll().contains("SYNTHETIC-ACCESS"));
+    encrypted.close();
+    clearDriveCredentials();
+    QVERIFY(loadDriveCredentials().isEmpty());
+#else
+    QVERIFY(!driveCredentialStoreAvailable());
+#endif
+  }
+  void driveHttp05() {
+    int requests = 0;
+    bool correct = true;
+    GoogleDriveClient client({}, [&](QByteArray method, QUrl url,
+                                     QByteArray body,
+                                     QMap<QByteArray, QByteArray> headers) {
+      requests++;
+      if (url.host() == "oauth2.googleapis.com") {
+        correct = correct && method == QByteArray("POST");
+        const QUrlQuery form(QString::fromUtf8(body));
+        correct = correct && form.queryItemValue("code", QUrl::FullyDecoded) ==
+                                 QString("SYNTHETIC+AUTH/CODE");
+        return DriveHttpResult{
+            200,
+            R"({"access_token":"SYNTHETIC-ACCESS","expires_in":3600,"refresh_token":"SYNTHETIC-REFRESH"})",
+            {}};
+      }
+      correct = correct && headers.value("Authorization") ==
+                               QByteArray("Bearer SYNTHETIC-ACCESS");
+      return DriveHttpResult{
+          200,
+          R"({"user":{"permissionId":"synthetic-account","displayName":"Synthetisches Testkonto"}})",
+          {}};
+    });
+    client.exchange("SYNTHETIC+AUTH/CODE", "SYNTHETIC-VERIFIER",
+                    "http://127.0.0.1:12345/oauth2/callback");
+    QCOMPARE(client.account()["permissionId"].toString(),
+             QString("synthetic-account"));
+    QCOMPARE(requests, 2);
+    QVERIFY(correct);
+  }
+  void driveWorkspace05() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto oldPath = QSettings().value("workspaceFile04"),
+               oldAuto = QSettings().value("drive05AutoSync");
+    QSettings().setValue("workspaceFile04", dir.filePath("workspace.json"));
+    QSettings().setValue("drive05AutoSync", false);
+    clearDriveCredentials();
+    const QString id = "50000000-0000-4000-8000-000000000001";
+    QFile fixture(":/shared/fixtures/cover-043.json");
+    QVERIFY(fixture.open(QIODevice::ReadOnly));
+    Script source;
+    QVERIFY(source.parse(fixture.readAll()).isEmpty());
+    source.extras["documentId"] = id;
+    const auto document = QJsonDocument::fromJson(source.json()).object();
+    QJsonObject record{
+        {"schema", 1},
+        {"documentId", id},
+        {"name", "SYNTHETISCHES SYNC-PROJEKT"},
+        {"document", document},
+        {"binding", QJsonObject{{"documentId", id},
+                                {"accountId", "synthetic-account"},
+                                {"acknowledged", ""}}}};
+    QJsonObject root{{"version", 4},
+                     {"active", 0},
+                     {"drive05", QJsonObject{{id, record}}},
+                     {"documents", QJsonArray{QJsonObject{
+                                       {"document", document},
+                                       {"file", ""},
+                                       {"zoom", 150},
+                                       {"profile", Profile::preset(0).json()},
+                                       {"cursor", 0}}}}};
+    QFile local(dir.filePath("workspace.json"));
+    QVERIFY(local.open(QIODevice::WriteOnly));
+    local.write(QJsonDocument(root).toJson());
+    local.close();
+    struct State {
+      QMutex mutex;
+      QMap<QString, QJsonObject> metadata, body;
+      int ids = 0, uploads = 0, folders = 0;
+      bool interrupt = true;
+    };
+    auto state = std::make_shared<State>();
+    DriveHttp transport = [state](QByteArray method, QUrl url, QByteArray bytes,
+                                  QMap<QByteArray, QByteArray> headers) {
+      QMutexLocker lock(&state->mutex);
+      auto result = [](QJsonObject o, int status = 200,
+                       QMap<QByteArray, QByteArray> h = {}) {
+        return DriveHttpResult{
+            status, QJsonDocument(o).toJson(QJsonDocument::Compact), h};
+      };
+      if (url.host() == "oauth2.googleapis.com")
+        return result({{"access_token", "SYNTHETIC-ACCESS"},
+                       {"expires_in", 3600},
+                       {"refresh_token", "SYNTHETIC-REFRESH"}});
+      if (headers.value("Authorization") != "Bearer SYNTHETIC-ACCESS")
+        throw DriveFailure("invalid", "Synthetischer Token fehlt");
+      const QUrlQuery q(url);
+      const auto path = url.path();
+      if (path.endsWith("/about"))
+        return result(
+            {{"user",
+              QJsonObject{{"permissionId", "synthetic-account"},
+                          {"displayName", "Synthetisches Testkonto"}}}});
+      if (path.endsWith("/generateIds"))
+        return result({{"ids", QJsonArray{"generated-" +
+                                          QString::number(++state->ids)}}});
+      if (path == "/drive/v3/files" && method == "GET") {
+        const bool folders = q.queryItemValue("q").contains(
+            "mimeType='application/vnd.google-apps.folder'");
+        QJsonArray list;
+        for (auto it = state->metadata.begin(); it != state->metadata.end();
+             ++it) {
+          const bool folder =
+              it.value()["mimeType"] == "application/vnd.google-apps.folder";
+          if (folders == folder && (folder || state->body.contains(it.key())))
+            list.append(it.value());
+        }
+        return result({{"files", list}});
+      }
+      if (path == "/drive/v3/files" && method == "POST") {
+        state->folders++;
+        auto meta = QJsonDocument::fromJson(bytes).object();
+        meta["id"] = "folder-" + QString::number(state->folders);
+        meta["createdTime"] = "2026-01-01T00:00:00Z";
+        state->metadata[meta["id"].toString()] = meta;
+        return result(meta);
+      }
+      if (path == "/upload/drive/v3/files" && method == "POST") {
+        auto meta = QJsonDocument::fromJson(bytes).object();
+        state->metadata[meta["id"].toString()] = meta;
+        return result(
+            {}, 200,
+            {{"location",
+              "https://www.googleapis.com/upload/drive/v3/files?upload_id=" +
+                  meta["id"].toString().toUtf8()}});
+      }
+      if (path == "/upload/drive/v3/files" && method == "PUT") {
+        state->uploads++;
+        const auto id = q.queryItemValue("upload_id");
+        state->body[id] = QJsonDocument::fromJson(bytes).object();
+        if (state->interrupt) {
+          state->interrupt = false;
+          throw DriveFailure("network",
+                             "Google Drive ist momentan nicht erreichbar. Die "
+                             "lokale Fassung bleibt erhalten.");
+        }
+        return result(state->metadata[id]);
+      }
+      const auto fileId = path.section('/', -1);
+      if (method == "GET") {
+        if (!state->body.contains(fileId))
+          return result({}, 404);
+        return result(q.queryItemValue("alt") == "media"
+                          ? state->body[fileId]
+                          : state->metadata[fileId]);
+      }
+      throw DriveFailure("invalid", "Unbekannte synthetische Drive-Anfrage");
+    };
+    auto login = [&](Window &window) {
+      auto controller = window.findChild<DriveController *>();
+      QVERIFY(controller);
+      auto auth = window.findChild<DriveAuthorization *>();
+      QVERIFY(auth);
+      QSignalSpy status(controller, &DriveController::statusChanged);
+      const QUrlQuery query(auth->begin());
+      const QUrl callback(query.queryItemValue("redirect_uri"));
+      QTcpSocket socket;
+      socket.connectToHost(QHostAddress::LocalHost, callback.port());
+      QTRY_VERIFY(socket.state() == QTcpSocket::ConnectedState);
+      QUrlQuery args{{"state", query.queryItemValue("state")},
+                     {"code", "SYNTHETIC-CODE"}};
+      socket.write(
+          "GET " +
+          (callback.path() + "?" + args.toString(QUrl::FullyEncoded)).toUtf8() +
+          " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+      QTRY_VERIFY(status.count() > 0);
+    };
+    {
+      Window window(transport);
+      window.recover();
+      window.show();
+      login(window);
+      auto controller = window.findChild<DriveController *>();
+      controller->sync(true);
+      QTRY_VERIFY_WITH_TIMEOUT(
+          controller->status().contains("nicht erreichbar"), 10000);
+      QFile saved(dir.filePath("workspace.json"));
+      QVERIFY(saved.open(QIODevice::ReadOnly));
+      const auto onDisk = QJsonDocument::fromJson(saved.readAll()).object();
+      const auto pending = onDisk["drive05"]
+                               .toObject()[id]
+                               .toObject()["binding"]
+                               .toObject()["pending"]
+                               .toObject();
+      QVERIFY(!pending["fileId"].toString().isEmpty());
+      QCOMPARE(pending["revision"].toObject()["document"].toObject()["project"],
+               source.extras["project"]);
+    }
+    clearDriveCredentials();
+    {
+      Window window(transport);
+      window.recover();
+      window.show();
+      login(window);
+      auto controller = window.findChild<DriveController *>();
+      controller->sync(true);
+      QTRY_COMPARE_WITH_TIMEOUT(controller->status(), QString("Synchronisiert"),
+                                10000);
+      QCOMPARE(window.edit->snapshot().extras["project"],
+               source.extras["project"]);
+      QFile saved(dir.filePath("workspace.json"));
+      QVERIFY(saved.open(QIODevice::ReadOnly));
+      const auto b = QJsonDocument::fromJson(saved.readAll())
+                         .object()["drive05"]
+                         .toObject()[id]
+                         .toObject()["binding"]
+                         .toObject();
+      QVERIFY(b["pending"].toObject().isEmpty());
+      QVERIFY(!b["base"].toString().isEmpty());
+    }
+    {
+      QMutexLocker lock(&state->mutex);
+      QCOMPARE(state->uploads, 1);
+      QCOMPARE(state->folders, 1);
+    }
+    clearDriveCredentials();
+    if (oldPath.isValid())
+      QSettings().setValue("workspaceFile04", oldPath);
+    else
+      QSettings().remove("workspaceFile04");
+    if (oldAuto.isValid())
+      QSettings().setValue("drive05AutoSync", oldAuto);
+    else
+      QSettings().remove("drive05AutoSync");
+  }
   void titleImport043() {
     QFile f(":/shared/fixtures/import043/title-image.fadein");
     QVERIFY(f.open(QIODevice::ReadOnly));
@@ -1330,13 +1781,13 @@ private slots:
                  .toString(),
              QString("MARA"));
     e.applyProfile(Profile::preset(1));
-    QVERIFY(e.missingFont);
+    QVERIFY(!e.missingFont);
     auto original = e.snapshot().json();
     press(e, Qt::Key_A);
-    QCOMPARE(e.snapshot().json(), original);
+    QVERIFY(e.snapshot().json() != original);
     QTemporaryDir dir;
-    QVERIFY(
-        !exportPdf(e.snapshot(), e.profile, dir.filePath("missing-font.pdf")));
+    QVERIFY(exportPdf(e.snapshot(), e.profile,
+                      dir.filePath("bundled-compact.pdf")));
   }
   void screenshots() {
     auto dir = qEnvironmentVariable("STROM_SHOTS");

@@ -1,3 +1,13 @@
+# Aktueller Auftrag 0.5 DEV
+
+Der ausdrückliche Auftrag 0.5 ersetzt die folgenden historischen Modulstopps: Google Drive und die kompaktere Schreibumgebung sind jetzt Entwicklungsumfang. [Verbindlicher Auftrag](AUFTRAG_05.md) · [Drive-Protokoll](GOOGLE_DRIVE_05.md). Anschließend persönliche Abnahme.
+
+Geplante Folgeversionen: 0.6 Schreibwerkzeuge; 0.7 Spielzeit/Live-Timeline; 0.8 GEORGE; 0.9 STEVEN; 0.10 Creative Room; 0.11 STORYFORGE; 0.12 Casting-Aufruf/Hörproben; 0.13 Produktionsvorbereitung; 0.14 Lektorat/Versionsvergleich/private Git-Sicherung; 0.15 KOKOPELLI; 0.16 Whisper; 1.0 Konsolidierung. Nummerierung vorläufig.
+
+Keine verpflichtenden manuellen Index Cards/Corkboards. Spätere Navigatoransichten leiten Handlung, Dramaturgie und Inszenierung aus vorhandenen Texten ab. Geplante Ereignisse bleiben von geschriebenen Szenen unterscheidbar. Diese Ansichten sind noch keine 0.5-Funktionen.
+
+---
+
 # Vorrangige Korrektur 0.4.3
 
 Die persönliche Abnahme von 0.4.2 hat globale Kontrast- und Lesbarkeitsfehler offengelegt. 0.4.3 korrigiert diese samt UI-Skalierung, Programmbranding, kräftigeren Formatfarben, mehrzeiliger Fade-In-Erkennung und sofortiger Take-Nummerierung. Keine weiteren Großmodule beginnen. Nach Veröffentlichung wieder Entwicklungsstopp zur persönlichen Abnahme. Die folgenden älteren Prioritäten bleiben historisch erhalten.

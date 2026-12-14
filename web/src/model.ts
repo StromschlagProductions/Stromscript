@@ -243,6 +243,9 @@ export interface Project {
   layout?: Record<string, unknown> & { colors?: Record<number, string> };
 }
 let original: Document | undefined;
+export function setDocumentIdentity(id: string) {
+  if (original) original.documentId = id;
+}
 export let project: Project = {};
 export function registeredRoles() {
   return Object.values(project.roles ?? {}).map((r) => r.name);

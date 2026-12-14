@@ -1,5 +1,6 @@
 #include "ui_proof.h"
 #include "appearance.h"
+#include "drive_workspace.h"
 #include "project.h"
 #include <stdexcept>
 #ifdef Q_OS_WIN
@@ -34,13 +35,19 @@ void runUiProof(Window &w, const QString &dir) {
       return s;
     };
     auto original = fixture(":/shared/fixtures/studio-v1.json");
-    w.resize(1600, 1000);
+    w.resize(
+        QSize(1600, 1000)
+            .boundedTo(w.screen()->availableGeometry().size() - QSize(20, 40)));
     w.move(w.screen()->availableGeometry().topLeft() + QPoint(10, 10));
     w.edit->restore(original);
     w.indexScenes();
     auto zoom = w.findChild<QSpinBox *>();
     demand(zoom, "zoom missing");
     zoom->setValue(150);
+    for (auto view : w.findChildren<QGraphicsView *>()) {
+      view->verticalScrollBar()->setValue(0);
+      view->horizontalScrollBar()->setValue(0);
+    }
     capture("Editor", &w);
     auto brandTitle = w.findChild<QLabel *>("brand-title");
     auto brandMark = w.findChild<QLabel *>("brand-mark");
@@ -50,9 +57,10 @@ void runUiProof(Window &w, const QString &dir) {
                brandTitle->font().bold(),
            "Selawik Bold not loaded");
     const int toolbarHeight = brandBar->height();
+    auto brandHost = brandBar->parentWidget();
     const int brandingRightGap =
-        brandBar->width() -
-        brandMark->mapTo(brandBar, QPoint(brandMark->width(), 0)).x();
+        brandHost->width() -
+        brandMark->mapTo(brandHost, QPoint(brandMark->width(), 0)).x();
     demand(brandingRightGap >= 0 && brandingRightGap <= 20,
            "branding is not aligned right");
     auto desktop = w.screen()->grabWindow(0);
@@ -68,6 +76,16 @@ void runUiProof(Window &w, const QString &dir) {
     w.edit->restore(s);
     w.indexScenes();
     capture("Grossprojekt", &w);
+    for (int preset : {0, 1})
+      for (auto mode : {QString("both"), QString("left")}) {
+        auto p = Profile::preset(preset);
+        p.takePosition = mode;
+        demand(
+            exportPdf(
+                s, p,
+                dir + QString("/Take-Seiten-%1-%2.pdf").arg(preset).arg(mode)),
+            "multipage PDF failed");
+      }
     capture("Navigator", w.scenes);
     auto dialog = [&](const std::function<void()> &open,
                       const std::function<void(QDialog *)> &inspect) {
@@ -78,7 +96,9 @@ void runUiProof(Window &w, const QString &dir) {
         auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
         if (!d)
           return;
-        d->resize(1400, 900);
+        if (!d->property("compactUi").toBool())
+          d->resize(QSize(1400, 900).boundedTo(
+              d->screen()->availableGeometry().size() - QSize(40, 60)));
         pause();
         inspect(d);
         seen = true;
@@ -136,6 +156,21 @@ void runUiProof(Window &w, const QString &dir) {
            [&](QDialog *d) { capture("Einstellungen", d); });
     dialog([&] { uiScaleDialog(&w); },
            [&](QDialog *d) { capture("UI-Skalierung", d); });
+    if (auto drive = w.findChild<DriveController *>()) {
+      auto captureDrive = [&](QString prefix) {
+        pause();
+        for (auto dialog : w.findChildren<QDialog *>())
+          if (dialog->isVisible() &&
+              dialog->windowTitle().startsWith("Google")) {
+            capture(prefix, dialog);
+            dialog->close();
+          }
+      };
+      drive->manager();
+      captureDrive("Google-Drive");
+      drive->connectDialog();
+      captureDrive("Google-Anmeldung");
+    }
     auto menu = w.menuBar()->actions().first()->menu();
     menu->popup(w.mapToGlobal(QPoint(15, 100)));
     capture("Menue", menu);
@@ -217,11 +252,40 @@ void runUiProof(Window &w, const QString &dir) {
                      dir + "/Titelblatt-Referenz-UI200.pdf"),
            "scaled UI reference PDF failed");
     setUiScale(100);
+    for (int scale : {100, 125, 150, 200}) {
+      setUiScale(scale);
+      capture(QString("Editor-UI%1").arg(scale), &w);
+      dialog([&] { uiScaleDialog(&w); },
+             [&](QDialog *d) {
+               demand(d->findChildren<QScrollArea *>().isEmpty(),
+                      "Scale dialog must not contain a scroll frame");
+               demand(d->width() <= w.screen()->availableGeometry().width() &&
+                          d->height() <=
+                              w.screen()->availableGeometry().height(),
+                      "Scale dialog does not fit desktop");
+               capture(QString("Skalierung-UI%1").arg(scale), d);
+             });
+    }
+    setUiScale(100);
+    auto splitter = w.findChild<QSplitter *>("workspace-splitter");
+    demand(splitter, "workspace splitter missing");
+    const auto oldSplit = splitter->sizes();
+    splitter->setSizes({0, w.width()});
+    pause();
+    demand(splitter->sizes()[0] == 0, "script cannot fully collapse");
+    capture("Navigator-voll", &w);
+    splitter->setSizes({w.width(), 0});
+    pause();
+    demand(splitter->sizes()[1] == 0, "navigator cannot fully collapse");
+    capture("Navigator-aus", &w);
+    splitter->setSizes(oldSplit);
     auto evidence = appearanceEvidence();
+    evidence["navigatorBothPanesCollapsible"] = true;
     evidence["brandingFont"] = QFontInfo(brandTitle->font()).family();
     evidence["brandingBold"] = brandTitle->font().bold();
     evidence["brandingRightGap"] = brandingRightGap;
     evidence["toolbarHeight"] = toolbarHeight;
+    evidence["screenDevicePixelRatio"] = w.screen()->devicePixelRatio();
     evidence["screenWidth"] = w.screen()->geometry().width();
     evidence["screenHeight"] = w.screen()->geometry().height();
     evidence["contextMenuIndependentOfScriptZoom"] = true;

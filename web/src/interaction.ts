@@ -329,11 +329,13 @@ export function interaction(editor: Editor, change: (k: number) => void) {
   const menus = [
     ...document.querySelectorAll<HTMLDetailsElement>("nav > details"),
   ];
+  let openedByHover: HTMLDetailsElement | undefined;
   for (const menu of menus) {
     const summary = menu.querySelector("summary")!;
     summary.addEventListener("click", (e) => {
       e.preventDefault();
-      const open = !menu.open;
+      const open = openedByHover === menu || !menu.open;
+      openedByHover = undefined;
       close();
       menu.open = open;
     });
@@ -341,6 +343,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       if (menus.some((d) => d.open) && !menu.open) {
         close();
         menu.open = true;
+        openedByHover = menu;
       }
     });
   }

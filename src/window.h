@@ -1,8 +1,12 @@
 #pragma once
+#include "drive_client.h"
 #include "zoomview.h"
+class DriveController;
 class Window : public QMainWindow {
+  friend class DriveController;
+
 public:
-  Window();
+  Window(DriveHttp testTransport = {});
   Editor *edit;
   QListWidget *scenes;
   void navigate(int row);
@@ -31,7 +35,10 @@ private:
   QStackedWidget *pages;
   void connectEditor(Editor *editor);
   void captureSession();
+  DriveController *drive = nullptr;
   QSettings settings;
+  QTimer localSave;
+  bool workspace05 = false;
   QSplitter *splitter;
   std::unique_ptr<QTextDocument> statusProjection;
   QString path, query, workspaceFileName;
@@ -41,7 +48,11 @@ private:
   QToolBar *bar;
   QAction *nav;
   QAction *continuousAction = nullptr;
-  QLabel *position, *magnification;
+  QLabel *position, *magnification, *localStatus, *syncLabel, *fallbackStatus,
+      *storageSummary;
+  QWidget *toolbarHost;
+  void message(QString text, int timeout = 0);
+  void updateStorageStatus();
   QTimer refresh;
   int zoom = 150;
   ZoomView *canvas;

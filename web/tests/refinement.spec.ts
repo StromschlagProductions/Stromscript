@@ -51,7 +51,12 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
     "data-cast",
     "MARA, JONAS",
   );
-  await expect(page.locator("#timeline")).toContainText("Take 0/3");
+  await page.locator(".status-display summary").click();
+  await page.getByLabel("Take und Takezahl", { exact: true }).check();
+  await page.locator(".status-display summary").click();
+  await expect(page.locator("#navigator-statistics")).toContainText(
+    "Take 0 / 3",
+  );
   await expect(page.locator("#zoom")).toHaveValue("150");
   const before = await page.locator(".tiptap").textContent();
   await page.selectOption("#profile", "compact");
@@ -63,7 +68,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
   await expect(page.locator("#zoom")).toHaveValue("175");
-  await expect(page.locator("#profile")).toHaveValue("classic");
+  await expect(page.locator("#profile")).toHaveValue("compact");
   await page.selectOption("#profile", "classic");
   await page.locator("#zoom").fill("100");
   await page.locator("#zoom").press("Tab");

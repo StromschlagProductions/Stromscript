@@ -47,7 +47,8 @@ public:
       }
 #endif
       if (auto d = qobject_cast<QDialog *>(w)) {
-        if (!d->property("scrollableUi").toBool() && d->layout() &&
+        if (!d->property("compactUi").toBool() &&
+            !d->property("scrollableUi").toBool() && d->layout() &&
             !qobject_cast<QFileDialog *>(d) &&
             !qobject_cast<QMessageBox *>(d)) {
           d->setProperty("scrollableUi", true);
@@ -124,12 +125,21 @@ QGroupBox {border:1px solid #A7B0B8;margin-top:12px;padding:12px;}
 QGroupBox::title {subcontrol-origin:margin;padding:0 5px;color:#20262C;}
 QLabel#dialog-title {font-size:@22@px;font-weight:bold;}
 QWidget#toolbar-brand {background:transparent;}
-QLabel#brand-title {font-family:"Selawik";font-weight:700;font-size:@20@px;background:transparent;}
+QLabel#brand-title {font-family:"Selawik";font-weight:700;font-size:20px;background:transparent;}
 QLabel#brand-mark {background:transparent;padding:0;}
 QWidget#navigator,QListWidget#scenes {background:#F4F5F6;color:#20262C;border:0;}
 QListWidget#scenes::item:selected {background:#DCE1E6;color:#172027;}
 QLabel#heading {font-size:@14@px;font-weight:bold;padding:@10@px;}
 QListWidget#suggestions {font-size:@16@px;background:#FFF;color:#20262C;border:1px solid #536C7D;}
+)";
+  s += R"(
+QMenuBar::item {padding:3px 8px;}
+QToolBar {padding:2px;spacing:2px;}
+QToolBar QToolButton {padding:4px;}
+QTabBar#document-tabs::tab {padding:4px 7px;}
+QWidget#writing-toolbar {background:#F5F6F7;}
+QWidget#navigator-status QLabel,QLabel#workspace-status {font-size:@14@px;}
+QWidget#navigator-status QToolButton {padding:1px 3px;font-size:@14@px;}
 )";
   for (int n : {4, 6, 7, 8, 10, 14, 15, 16, 20, 22, 26})
     s.replace(QString("@%1@").arg(n), QString::number(px(n)));
@@ -156,11 +166,11 @@ void setUiScale(int value) {
     }
     if (w->objectName() == "brand-mark")
       if (auto mark = qobject_cast<QLabel *>(w))
-        mark->setPixmap(QPixmap(":/assets/stromschlag-audio-logo-white.png")
-                            .scaled(px(44), px(44), Qt::KeepAspectRatio,
-                                    Qt::SmoothTransformation));
+        mark->setPixmap(
+            QPixmap(":/assets/stromschlag-audio-logo-white.png")
+                .scaled(40, 40, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     if (auto bar = qobject_cast<QToolBar *>(w))
-      bar->setIconSize(QSize(px(20), px(20)));
+      bar->setIconSize(QSize(20, 20));
   }
 }
 void installAppearance() {
@@ -213,10 +223,16 @@ void installAppearance() {
 void uiScaleDialog(QWidget *parent) {
   QDialog d(parent);
   d.setWindowTitle("Oberflächenskalierung");
+  d.setProperty("compactUi", true);
   auto layout = new QVBoxLayout(&d);
-  layout->addWidget(new QLabel(
-      "Menüs und Verwaltung skalieren unabhängig vom Skriptzoom.\nSeitengröße, "
-      "Druck und PDF bleiben unverändert."));
+  auto description =
+      new QLabel("Menüs und Verwaltung skalieren unabhängig vom Skriptzoom. "
+                 "Seitengröße, Druck und PDF bleiben unverändert.");
+  description->setWordWrap(true);
+  description->setMaximumWidth(
+      qMin(640, d.screen()->availableGeometry().width() - 80));
+  description->setMinimumWidth(240);
+  layout->addWidget(description);
   auto row = new QHBoxLayout;
   auto minus = new QPushButton("−"), plus = new QPushButton("+");
   auto input = new QSpinBox;
@@ -229,6 +245,7 @@ void uiScaleDialog(QWidget *parent) {
   presets->setAccessibleName("UI-Prozentvorgaben");
   for (int n : {100, 110, 125, 150, 175, 200})
     presets->addItem(QString::number(n) + " %", n);
+  presets->setCurrentIndex(presets->findData(uiScale()));
   row->addWidget(minus);
   row->addWidget(input);
   row->addWidget(plus);
@@ -241,8 +258,11 @@ void uiScaleDialog(QWidget *parent) {
   QObject::connect(presets, &QComboBox::activated, &d, [=](int i) {
     input->setValue(presets->itemData(i).toInt());
   });
-  QObject::connect(input, &QSpinBox::valueChanged, &d,
-                   [](int n) { setUiScale(n); });
+  QObject::connect(input, &QSpinBox::valueChanged, &d, [&d, presets](int n) {
+    setUiScale(n);
+    presets->setCurrentIndex(presets->findData(n));
+    d.adjustSize();
+  });
   auto close = new QDialogButtonBox(QDialogButtonBox::Close);
   layout->addWidget(close);
   QObject::connect(close, &QDialogButtonBox::rejected, &d, &QDialog::accept);

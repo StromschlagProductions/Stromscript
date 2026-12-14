@@ -1,4 +1,4 @@
-STROMSCRIPT 0.4.4 DEV
+STROMSCRIPT 0.5 DEV
 Audio Drama Writing Studio · Stromschlag Productions
 
 ZIP vollständig entpacken und Stromscript.exe starten. Windows x64 benötigt keine lokale Qt-Installation. Projekte und Sicherungen bleiben lokal. Für den ersten Praxistest eine Kopie verwenden und regelmäßig unabhängige .stromscript-Dateien speichern.
@@ -14,16 +14,20 @@ Strg+B/I/U setzt Fett/Kursiv/Unterstreichen.
 Strg+S speichert; Strg+Z und Strg+Umschalt+Z führen Undo/Redo aus.
 
 Skalierung
-Der Skriptzoom steht in der Statusleiste. Unter Ansicht > Oberflächenskalierung lassen sich Menüs und Verwaltungsfenster unabhängig vergrößern. Beide bieten Vorgaben 100/110/125/150/175/200 %, freie Eingabe und Plus/Minus in fünf Prozentpunkten. Die Einstellungen werden getrennt gespeichert. Seitengröße, Druck und PDF ändern sich dadurch nicht. UI: 75–250 %, Skript: 50–300 %.
+Der Skriptzoom steht oben in der Werkzeugleiste. Unter Ansicht > Oberflächenskalierung lassen sich Menüs und Verwaltungsfenster unabhängig vergrößern. Beide bieten Vorgaben 100/110/125/150/175/200 %, freie Eingabe und Plus/Minus in fünf Prozentpunkten. Die Einstellungen werden getrennt gespeichert. Seitengröße, Druck und PDF ändern sich dadurch nicht. UI: 75–250 %, Skript: 50–300 %.
 
 Ansicht und Navigation
-CALVARIA verwendet Courier Prime. KADAITCHA benötigt die echte lokale Bohemian Typewriter mit deutschen Umlauten; diese Schrift ist nicht enthalten.
+CALVARIA verwendet Courier Prime. KADAITCHA ist sofort mit eingebetteter Courier Prime und 14-pt-Szenenüberschrift nutzbar. Eine lokale Bohemian Typewriter bleibt freiwillig.
 Ein geschriebener Rollenname erhält sofort seine Take-Nummer. Tab öffnet eine leere Spielanweisung mit beiden Klammern in einer Zeile. Rollennamen erscheinen automatisch fett und schwarz. Die optionale blaue Besetzungszeile steht linksbündig und rahmenlos unter der Szenenüberschrift in Courier Prime 12 pt. Sie ist kein zusätzlicher Skriptabsatz.
 Die rechte Seitenleiste gehört vollständig dem Szenennavigator. Klick navigiert, Ziehen verschiebt die gesamte Szene; Escape bricht das Ziehen ab. Eine Verschiebung ist ein Undo-Schritt.
-F6 schaltet den Navigator, F11 den Fokusmodus. Am linken Seitenleistenrand lässt sich die Breite ändern. Zoom verändert ausschließlich die Ansicht.
+F6 schaltet den Navigator, F11 den Fokusmodus. Am linken Seitenleistenrand lässt sich die Breite ohne Maximalgrenze bis zum vollständigen Schließen beider Bereiche ändern. Der Griff bleibt erreichbar. Unten im Navigator blendet „Anzeige“ weitere Statistiken ein; die Auswahl wird gespeichert. Zoom verändert ausschließlich die Ansicht.
 
 Titelblatt gestalten
 Textfelder und Grafiken auf der weißen Seite auswählen und ziehen. An den Ecken skalieren; Bilder bleiben proportional. Doppelklick bearbeitet Text direkt. Elementausrichtung auf der Seite und Textausrichtung im Feld sind getrennte Befehle. Eigener Titelblattzoom, Undo/Redo, Ebenen und mehrere benannte Vorlagen sind vorhanden. „Fade-In Classic“ ist eine freie Ausgangsvorlage; bestehende Titelblätter bleiben erhalten. Millimeterfelder sind eine zusätzliche Präzisionsoption.
+
+Google Drive
+Datei > Google Drive verbindet freiwillig mit Google. Nur ausdrücklich übernommene Dokumente werden übertragen. Web benötigt nach Tokenablauf eine erneute bewusste Anmeldung. Windows öffnet den Systembrowser; gegebenenfalls wird die private Desktop-OAuth-JSON einmal lokal importiert. Zugangsdaten niemals ins Projekt oder öffentliche Repository kopieren. Lokale Sicherungen stehen unabhängig von Drive bereit.
+Konflikte erhalten alle Fassungen. Im Drive-Fenster bewusst einen gemeinsamen Stand wählen oder eine Fassung als separates lokales Dokument ansehen. Archivieren erhält die Versionshistorie. Ein bestätigter Sync-Status setzt erfolgreich zurückgelesene Daten voraus. Die persönliche echte Google-Abnahme ist gesondert durchzuführen.
 
 Organisation
 Mehrere Dokumente öffnen in getrennten Registern; Strg+Tab wechselt das Dokument. Die lokale Ablage stellt geöffnete Dokumente wieder her. Datei > Sicherung öffnen lädt eine lokale Sicherung als neues Dokument.
@@ -32,7 +36,7 @@ Titelblatt, Berichte, Import und PDF sind über Werkzeugleiste und Menüs erreic
 Die vorhandene Spielzeitschätzung ist unkalibriert; diese Version führt keine neue Zeitengine ein.
 
 Ergebnisbericht, Nachweise und offene Praxistests
-https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_043.md
+https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_05.md
 Web: https://larseickstaedt.de/Stromscript/
 Nach Veröffentlichung gilt Entwicklungsstopp zur persönlichen Abnahme. Positive Tests mit der echten Bohemian Typewriter, den privaten Originalskripten, realen Druckern und der vollständigen Windows-DPI-Matrix bleiben gesonderte Praxistests.
 

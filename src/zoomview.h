@@ -7,11 +7,22 @@ public:
   std::function<void(int)> zoomChanged;
   int percent = 150;
   bool coverVisible = true;
+  bool fitting = false;
   QGraphicsRectItem *coverItem = nullptr;
   ZoomView(Editor *e) : editor(e) {
     auto s = new QGraphicsScene(this);
     setScene(s);
     s->addWidget(e);
+    e->document()->setProperty("viewPageGap", 22.);
+    e->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    e->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    e->setStyleSheet(e->styleSheet() + "QTextEdit {border:0;padding:0;}");
+    configurePage(e->document(), e->profile);
+    connect(e->document()->documentLayout(),
+            &QAbstractTextDocumentLayout::documentSizeChanged, this, [this] {
+              if (!fitting)
+                fitEditor();
+            });
     setFrameShape(QFrame::NoFrame);
     setBackgroundBrush(QColor("#E8EAEC"));
     setAlignment(Qt::AlignHCenter | Qt::AlignTop);
@@ -31,9 +42,17 @@ public:
     fitEditor();
   }
   void fitEditor() {
-    editor->resize(814,
-                   qMax(180, int(viewport()->height() * 100. / percent) - 4));
+    if (fitting)
+      return;
+    fitting = true;
+    auto d = editor->document();
+    const auto size = d->documentLayout()->documentSize();
+    const double height = editor->continuous
+                              ? size.height()
+                              : d->pageCount() * d->pageSize().height() - 22.;
+    editor->resize(qCeil(210 * unitsPerMm), qMax(1, qCeil(height)));
     refreshCover();
+    fitting = false;
   }
 
   void refreshCover() {
@@ -77,10 +96,10 @@ public:
                         item["y"].toDouble() * unitsPerMm);
       }
     }
-    double offset = visible ? 297 * unitsPerMm + 18 : 0;
+    double offset = visible ? 297 * unitsPerMm + 22 : 0;
     if (auto proxy = editor->graphicsProxyWidget())
       proxy->setPos(0, offset);
-    scene()->setSceneRect(0, 0, 814, offset + editor->height());
+    scene()->setSceneRect(0, 0, editor->width(), offset + editor->height());
   }
 
 protected:

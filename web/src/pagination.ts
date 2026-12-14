@@ -1,3 +1,4 @@
+import studio from "../../shared/studio.json" with { type: "json" };
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
@@ -48,11 +49,19 @@ export const pagination = Extension.create({
                   "--view-zoom",
                 ),
               ) || 1;
+            const profile =
+              studio.profiles[
+                document.body.dataset.profile === "compact"
+                  ? 1
+                  : document.body.dataset.profile === "hybrid"
+                    ? 2
+                    : 0
+              ];
             const mm = 96 / 25.4,
               height = 297 * mm,
-              gap = 18,
-              top = 24.8 * mm,
-              bottom = 22.6 * mm;
+              gap = 22,
+              top = profile.top * mm,
+              bottom = profile.bottom * mm;
             const rect = page.getBoundingClientRect();
             const rows: {
               pos: number;
@@ -130,6 +139,12 @@ export const pagination = Extension.create({
                 }
               }
               if (
+                !(
+                  profile.compact &&
+                  row.kind === 0 &&
+                  row.first &&
+                  rowIndex > 0
+                ) &&
                 row.bottom + shift <= limit &&
                 (keepBottom + shift <= limit ||
                   keepBottom - row.y > height - top - bottom)
@@ -177,6 +192,15 @@ export const pagination = Extension.create({
                   { side: -1, key: `page-${count}-${row.pos}` },
                 ),
               );
+              if (row.first) {
+                const node = view.state.doc.nodeAt(row.pos - 1);
+                if (node)
+                  decorations.push(
+                    Decoration.node(row.pos - 1, row.pos - 1 + node.nodeSize, {
+                      style: `--page-leading-space:${Math.max(0, amount)}px`,
+                    }),
+                  );
+              }
               breaks.push(row.pos);
               shift += amount;
               count++;

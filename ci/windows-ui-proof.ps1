@@ -52,16 +52,33 @@ try {
   $proof = Get-Content "$folder/evidence.json" -Raw | ConvertFrom-Json
   if ($proof.appsUseLightTheme -ne $light -or $proof.systemUsesLightTheme -ne $light) { throw 'System theme was not applied' }
   if ($proof.style -ne 'fusion' -or $proof.text -ne '#20262c' -or $proof.base -ne '#ffffff' -or !$proof.nativeWindowIcon -or !$proof.scriptUnchangedByUiScale) { throw "Appearance invariant failed: $name" }
-  if ($proof.screenWidth -lt 1600 -or $proof.screenHeight -lt 1000) { throw 'Desktop too small for visual proof' }
+  if ($proof.screenWidth * $proof.screenDevicePixelRatio -lt 1600 -or $proof.screenHeight * $proof.screenDevicePixelRatio -lt 1000) { throw 'Desktop too small for visual proof' }
   foreach ($file in Get-ChildItem $folder -File | Where-Object Extension -in '.png','.json','.pdf') {
     Copy-Item $file.FullName "previews/Windows-$name-$($file.Name)"
   }
  }
+ # Additional actual Windows starts with Qt's device scaling, independent of UI scale.
+ foreach ($factor in @('1.25','1.5','2')) {
+  $env:QT_SCALE_FACTOR = $factor
+  $dpiName = 'DPI' + ([int]([double]$factor*100))
+  $folder = Join-Path $pwd "ui-proof/$dpiName"
+  New-Item -ItemType Directory -Force $folder | Out-Null
+  $p = Start-Process verify/Stromscript.exe -ArgumentList @('--ui-proof', $folder) -PassThru -RedirectStandardError "$folder/process.log"
+  if (!$p.WaitForExit(180000) -or $p.ExitCode -ne 0) {
+   Get-Content "$folder/process.log" -ErrorAction SilentlyContinue | Select-Object -Last 20 | ForEach-Object { Write-Host "::error::$_" }
+   throw "Actual Windows device scaling proof failed: $factor"
+  }
+  $proof = Get-Content "$folder/evidence.json" -Raw | ConvertFrom-Json
+  if ([Math]::Abs($proof.screenDevicePixelRatio - [double]$factor) -gt 0.01) {throw 'Device scaling was not applied'}
+  foreach ($file in Get-ChildItem $folder -File | Where-Object Extension -in '.png','.json') {Copy-Item $file.FullName "previews/Windows-$dpiName-$($file.Name)"}
+ }
+ Remove-Item Env:QT_SCALE_FACTOR -ErrorAction SilentlyContinue
  $exeIcon = [Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path verify/Stromscript.exe))
  if (!$exeIcon) { throw 'EXE icon missing' }
  $exeIcon.ToBitmap().Save("$pwd/previews/Windows-EXE-Icon.png",[Drawing.Imaging.ImageFormat]::Png)
  $exeIcon.Dispose()
 } finally {
+ Remove-Item Env:QT_SCALE_FACTOR -ErrorAction SilentlyContinue
  foreach($setting in @('AppsUseLightTheme','SystemUsesLightTheme')) {
   if($null -ne $old.$setting) { Set-ItemProperty $key $setting $old.$setting }
   else { Remove-ItemProperty $key $setting -ErrorAction SilentlyContinue }

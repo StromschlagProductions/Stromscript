@@ -27,6 +27,7 @@ public:
   void setHeading(const QString &family);
   void emphasis(bool bold);
   void underline();
+  void align(QString alignment);
   void copyFountain();
   void pasteMode(bool fountainMode);
   void insertScript(const Script &part, bool structured = true);

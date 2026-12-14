@@ -1,4 +1,5 @@
 import { get, set, update } from "idb-keyval";
+import type { Binding, Revision } from "./sync-protocol";
 import { EditorState } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/core";
 import {
@@ -17,6 +18,7 @@ export interface Entry {
   selection?: { anchor: number; head: number };
   scroll?: number;
   changed?: boolean;
+  drive?: Binding & { archived?: boolean };
 }
 interface Workspace {
   version: 4;
@@ -232,6 +234,8 @@ export async function initializeWorkspace(
         throw Error("Dokumentreferenz ist beschädigt.");
       validate(saved.documents[id].document);
     }
+    if (!(await get("stromscript-workspace-before-05")))
+      await set("stromscript-workspace-before-05", structuredClone(saved));
     workspace = saved;
     lastCommit = saved.commit;
   } else {
@@ -318,4 +322,82 @@ export async function recoveryWorkspace() {
     emitUpdate: false,
   });
   drawTabs();
+}
+
+export interface LocalBackup {
+  id: string;
+  entryId: string;
+  name: string;
+  at: string;
+  reason: string;
+  document: Document;
+  pinned: boolean;
+}
+export async function backupEntry(
+  entry: Entry,
+  reason: string,
+  pinned = false,
+) {
+  const backup: LocalBackup = {
+    id: newId(),
+    entryId: entry.id,
+    name: entry.name,
+    at: new Date().toISOString(),
+    reason,
+    document: structuredClone(entry.document),
+    pinned,
+  };
+  await update<LocalBackup[]>("stromscript-backups-05", (old) => {
+    const all = [...(old ?? []), backup];
+    const ordinary = all
+      .filter((b) => b.entryId === entry.id && !b.pinned)
+      .map((b) => b.id);
+    const keep = new Set(ordinary.slice(-20));
+    return all.filter(
+      (b) => b.entryId !== entry.id || b.pinned || keep.has(b.id),
+    );
+  });
+  return backup;
+}
+export async function localBackups(): Promise<LocalBackup[]> {
+  return (await get("stromscript-backups-05")) ?? [];
+}
+export async function replaceEntryDocument(entry: Entry, revision: Revision) {
+  capture();
+  await backupEntry(entry, "Vor Übernahme einer Drive-Fassung", true);
+  entry.document = structuredClone(revision.document);
+  entry.name = revision.name;
+  entry.view = { ...entry.view, ...revision.document.project?.layout };
+  states.delete(entry.id);
+  if (entry.id === workspace.active) {
+    const content = toEditor(entry.document);
+    editor.view.updateState(
+      EditorState.create({
+        schema: editor.schema,
+        plugins: editor.state.plugins,
+        doc: editor.schema.nodeFromJSON(content),
+      }),
+    );
+    if (revision.selection) {
+      editor.state.doc.forEach((node, pos) => {
+        if (node.attrs.id === revision.selection!.blockId)
+          editor.commands.setTextSelection(
+            pos + 1 + Math.min(node.content.size, revision.selection!.offset),
+          );
+      });
+    }
+    window.dispatchEvent(new Event("strom-document-changed"));
+  }
+  drawTabs();
+  await persistWorkspace(false);
+}
+export function selectRecoveredDocument(document: Document, name: string) {
+  const copy = structuredClone(document);
+  copy.documentId = newId();
+  addDocument(copy, name);
+}
+export async function nameEntry(entry: Entry, name: string) {
+  entry.name = name;
+  drawTabs();
+  await persistWorkspace(false);
 }

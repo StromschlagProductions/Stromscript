@@ -100,7 +100,7 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   expect(cast[0].size).toBe(12);
   const width = await page.locator("aside").evaluate((el) => el.clientWidth);
   await page
-    .getByRole("separator", { name: "Breite der Szenenleiste" })
+    .getByRole("separator", { name: "Breite des Szenennavigators" })
     .focus();
   await page.keyboard.press("ArrowLeft");
   expect(

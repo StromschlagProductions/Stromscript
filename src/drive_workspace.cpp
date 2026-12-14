@@ -1,0 +1,1089 @@
+#include "drive_workspace.h"
+#include "window.h"
+namespace {
+QByteArray bytes(const QJsonObject &o) {
+  return QJsonDocument(o).toJson(QJsonDocument::Compact);
+}
+Script script(const QJsonObject &o) {
+  Script s;
+  const auto error = s.parse(bytes(o));
+  if (!error.isEmpty())
+    throw DriveFailure("invalid", "Die gespeicherte Projektfassung ist "
+                                  "ungültig. Original bleibt erhalten.");
+  return s;
+}
+QString fingerprint(const QJsonObject &r) {
+  return QString::fromLatin1(
+      QCryptographicHash::hash(driveSignature(script(r["document"].toObject()),
+                                              r["name"].toString()),
+                               QCryptographicHash::Sha256)
+          .toHex());
+}
+QJsonObject binding(const QJsonObject &r) { return r["binding"].toObject(); }
+void setBinding(QJsonObject &r, QJsonObject b) { r["binding"] = b; }
+QLabel *label(QString text) {
+  auto l = new QLabel(text);
+  l->setTextFormat(Qt::PlainText);
+  l->setWordWrap(true);
+  return l;
+}
+QDialog *dialog(QWidget *parent, QString title) {
+  auto d = new QDialog(parent);
+  d->setAttribute(Qt::WA_DeleteOnClose);
+  d->setWindowTitle(title);
+  d->resize(760, 560);
+  auto layout = new QVBoxLayout(d);
+  layout->setSpacing(6);
+  return d;
+}
+QPushButton *button(QDialog *d, QString text, std::function<void()> fn) {
+  auto b = new QPushButton(text, d);
+  d->layout()->addWidget(b);
+  QObject::connect(b, &QPushButton::clicked, d, std::move(fn));
+  return b;
+}
+} // namespace
+QString DriveController::directory() const {
+  return QStandardPaths::writableLocation(
+             QStandardPaths::AppLocalDataLocation) +
+         "/Drive05";
+}
+DriveController::DriveController(Window *w, DriveHttp testTransport)
+    : QObject(w), window(w), transport(std::move(testTransport)),
+      credentials(loadDriveCredentials()), authorization(this) {
+  account = credentials["account"].toObject();
+  delayed.setSingleShot(true);
+  connect(&delayed, &QTimer::timeout, this, [this] { sync(); });
+  poll.setInterval(30000);
+  connect(&poll, &QTimer::timeout, this, [this] { sync(); });
+  poll.start();
+  connect(&authorization, &DriveAuthorization::failed, this, [this](QString s) {
+    authRequired = true;
+    report(s);
+  });
+  connect(&authorization, &DriveAuthorization::codeReady, this,
+          [this](QString code, QString verifier, QString redirect) {
+            task(
+                [=](GoogleDriveClient &api) {
+                  api.exchange(code, verifier, redirect);
+                  return QJsonObject{{"account", api.account()}};
+                },
+                [this](QJsonObject result) {
+                  account = result["account"].toObject();
+                  credentials["account"] = account;
+                  authRequired = false;
+                  errors.clear();
+                  globalError.clear();
+                  blocked.clear();
+                  retryAt.clear();
+                  folderId.clear();
+                  if (driveCredentialStoreAvailable())
+                    report(saveDriveCredentials(credentials));
+                  emit statusChanged(status());
+                  sync();
+                });
+          });
+}
+DriveController::~DriveController() {
+  authorization.cancel();
+  const auto active = workers;
+  for (auto w : active)
+    w->requestInterruption();
+  for (auto w : active) {
+    w->wait();
+    delete w;
+  }
+}
+QString DriveController::store(QString id) {
+  if (!records.contains(id))
+    return "Lokales Drive-Dokument fehlt.";
+  return window->saveWorkspace();
+}
+void DriveController::restoreRecords(QJsonObject value) {
+  QMap<QString, QJsonObject> checked;
+  for (auto it = value.begin(); it != value.end(); ++it) {
+    const auto r = it.value().toObject();
+    if (QUuid(it.key()).isNull() || r["documentId"] != it.key() ||
+        binding(r)["documentId"] != it.key() || r["schema"].toInt() != 1)
+      throw DriveFailure(
+          "invalid",
+          "Lokale Drive-Ablage ist beschädigt. Original bleibt erhalten.");
+    script(r["document"].toObject());
+    const auto pending = binding(r)["pending"].toObject();
+    if (!pending.isEmpty())
+      decodeDriveRevision(bytes(pending["revision"].toObject()));
+    checked[it.key()] = r;
+  }
+  records = checked;
+}
+QJsonObject DriveController::savedRecords() const {
+  QJsonObject out;
+  for (auto it = records.begin(); it != records.end(); ++it)
+    out[it.key()] = it.value();
+  return out;
+}
+void DriveController::committed() {
+  schedule();
+  emit statusChanged(status());
+}
+QString DriveController::backup(QString id, QString reason, bool pinned) {
+  if (!records.contains(id))
+    return "Zu sichernde Fassung fehlt.";
+  const auto dir = directory() + "/Sicherungen/" + id;
+  QDir().mkpath(dir);
+  const auto fileName =
+      dir + "/" + (pinned ? "Konflikt-" : "Stand-") +
+      QDateTime::currentDateTimeUtc().toString("yyyyMMdd-HHmmsszzz") + "-" +
+      uid() + ".stromscript";
+  QSaveFile file(fileName);
+  const auto data = bytes(records[id]["document"].toObject());
+  if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() ||
+      !file.commit())
+    return "Unabhängige lokale Sicherung fehlgeschlagen. Keine Fassung wird "
+           "ersetzt.";
+  Q_UNUSED(reason);
+  auto ordinary =
+      QDir(dir).entryList({"Stand-*.stromscript"}, QDir::Files, QDir::Name);
+  while (ordinary.size() > 20)
+    QFile::remove(dir + "/" + ordinary.takeFirst());
+  return {};
+}
+bool DriveController::dirty(const QString &id) const {
+  return records.contains(id) &&
+         fingerprint(records[id]) !=
+             binding(records[id])["acknowledged"].toString();
+}
+QString DriveController::onLocalSaved() {
+  for (const auto &session : window->sessions) {
+    const auto s = session.editor->snapshot();
+    const auto id = s.extras["documentId"].toString();
+    if (!records.contains(id))
+      continue;
+    auto &r = records[id];
+    r["document"] = QJsonDocument::fromJson(s.json()).object();
+    const auto c = session.editor->textCursor();
+    r["selection"] = QJsonObject{
+        {"blockId",
+         c.blockFormat().stringProperty(QTextFormat::UserProperty + 2)},
+        {"offset", c.positionInBlock()}};
+  }
+  return {};
+}
+QString DriveController::name(QString id) const {
+  return records.value(id)["name"].toString();
+}
+QString DriveController::status() const {
+  const auto id = window->edit->extras["documentId"].toString();
+  if (!globalError.isEmpty())
+    return globalError;
+  if (!records.contains(id))
+    return {};
+  const auto b = binding(records[id]);
+  if (!b["conflict"].toArray().isEmpty())
+    return "Synchronisationskonflikt";
+  if (b["archived"].toBool())
+    return "Auf Drive archiviert – lokale Fassung erhalten";
+  if (errors.contains(id))
+    return errors[id];
+  if (authRequired || (credentials["accessToken"].toString().isEmpty() &&
+                       credentials["refreshToken"].toString().isEmpty()))
+    return "Google-Anmeldung erforderlich";
+  if (!current.isEmpty() && current == id)
+    return "Wird synchronisiert";
+  if (!b["pending"].toObject().isEmpty() || dirty(id))
+    return "Synchronisation ausstehend";
+  return verified.contains(id) ? "Synchronisiert" : "Drive-Stand wird geprüft";
+}
+void DriveController::report(QString message) {
+  if (!message.isEmpty()) {
+    const auto id = current.isEmpty()
+                        ? window->edit->extras["documentId"].toString()
+                        : current;
+    if (records.contains(id))
+      errors[id] = message;
+    else
+      globalError = message;
+  }
+  emit statusChanged(status());
+}
+void DriveController::schedule() {
+  if ((credentials["accessToken"].toString().isEmpty() &&
+       credentials["refreshToken"].toString().isEmpty()) ||
+      !QSettings().value("drive05AutoSync", true).toBool() || authRequired ||
+      syncing)
+    return;
+  for (auto it = records.begin(); it != records.end(); ++it)
+    if (!blocked.contains(it.key()) &&
+        !binding(it.value())["archived"].toBool() &&
+        binding(it.value())["conflict"].toArray().isEmpty() &&
+        dirty(it.key())) {
+      delayed.start(8000);
+      break;
+    }
+}
+void DriveController::task(
+    std::function<QJsonObject(GoogleDriveClient &)> operation,
+    std::function<void(QJsonObject)> success,
+    std::function<void(QString)> failure) {
+  auto worker = new DriveWorker;
+  worker->credentials = credentials;
+  worker->transport = transport;
+  worker->task = std::move(operation);
+  workers.insert(worker);
+  const auto g = generation;
+  connect(worker, &QThread::finished, this, [this, worker] {
+    workers.remove(worker);
+    worker->deleteLater();
+  });
+  connect(worker, &DriveWorker::done, this,
+          [this, g, success](QJsonObject result, QJsonObject updated) {
+            if (g != generation)
+              return;
+            credentials = updated;
+            if (!account.isEmpty())
+              credentials["account"] = account;
+            if (driveCredentialStoreAvailable()) {
+              const auto error = saveDriveCredentials(credentials);
+              if (!error.isEmpty())
+                report(error);
+            }
+            try {
+              success(result);
+            } catch (const std::exception &e) {
+              report(QString::fromUtf8(e.what()));
+              if (syncing)
+                next();
+            }
+          });
+  connect(worker, &DriveWorker::failed, this,
+          [this, g, failure](QString message, QString kind, int, int retry) {
+            if (g != generation)
+              return;
+            if (kind == "auth")
+              authRequired = true;
+            if (!current.isEmpty()) {
+              errors[current] = message;
+              if (kind == "invalid" || kind == "permission")
+                blocked.insert(current);
+              else
+                retryAt[current] = QDateTime::currentMSecsSinceEpoch() +
+                                   qMax(30000, retry * 1000);
+            }
+            report(message);
+            if (failure)
+              failure(message);
+            else if (syncing)
+              next();
+          });
+  worker->start();
+}
+void DriveController::sync(bool manual) {
+  if (records.isEmpty() ||
+      (!manual && !QSettings().value("drive05AutoSync", true).toBool()) ||
+      syncing || authRequired ||
+      (credentials["accessToken"].toString().isEmpty() &&
+       credentials["refreshToken"].toString().isEmpty())) {
+    emit statusChanged(status());
+    return;
+  }
+  if (manual)
+    blocked.clear();
+  const auto error = window->saveWorkspace();
+  if (!error.isEmpty()) {
+    report(error);
+    return;
+  }
+  syncing = true;
+  task(
+      [](GoogleDriveClient &api) {
+        return QJsonObject{{"account", api.account()}};
+      },
+      [this](QJsonObject result) {
+        account = result["account"].toObject();
+        credentials["account"] = account;
+        queue = records.keys();
+        next();
+      },
+      [this](QString) {
+        syncing = false;
+        current.clear();
+        emit statusChanged(status());
+      });
+}
+void DriveController::next() {
+  current.clear();
+  while (!queue.isEmpty()) {
+    auto id = queue.takeFirst();
+    const auto b = binding(records.value(id));
+    if (blocked.contains(id) || b["archived"].toBool() ||
+        retryAt.value(id) > QDateTime::currentMSecsSinceEpoch())
+      continue;
+    if (b["accountId"] != account["permissionId"]) {
+      errors[id] = "Dieses Dokument gehört zu einem anderen Google-Konto. "
+                   "Keine automatische Übertragung.";
+      continue;
+    }
+    current = id;
+    process(id);
+    return;
+  }
+  syncing = false;
+  emit statusChanged(status());
+  schedule();
+}
+void DriveController::process(QString id) {
+  if (!records.contains(id)) {
+    next();
+    return;
+  }
+  if (!binding(records[id])["pending"].toObject().isEmpty()) {
+    upload(id);
+    return;
+  }
+  const auto b = binding(records[id]);
+  const bool changed = dirty(id);
+  emit statusChanged(status());
+  task(
+      [=](GoogleDriveClient &api) {
+        const auto tips = driveHeads(api.revisions(id), id);
+        const auto decision =
+            driveDecision(b["base"].toString(), changed, tips);
+        QJsonObject result{{"heads", tips}, {"decision", decision}};
+        if (decision == "download")
+          result["revision"] = api.download(tips.first().toObject());
+        return result;
+      },
+      [this, id](QJsonObject result) {
+        const auto error = window->saveWorkspace();
+        if (!error.isEmpty()) {
+          report(error);
+          next();
+          return;
+        }
+        auto &r = records[id];
+        auto b = binding(r);
+        const auto tips = result["heads"].toArray();
+        const auto decision = result["decision"].toString();
+        if (decision == "missing") {
+          errors[id] = "Die Drive-Historie fehlt. Keine automatische "
+                       "Neuerstellung; lokale Fassung bleibt erhalten.";
+          blocked.insert(id);
+          next();
+          return;
+        }
+        if (decision == "conflict" || (decision == "download" && dirty(id))) {
+          const auto error = backup(id, "Synchronisationskonflikt", true);
+          if (!error.isEmpty()) {
+            report(error);
+            next();
+            return;
+          }
+          b["conflict"] = tips;
+          setBinding(r, b);
+          report(store(id));
+          next();
+          return;
+        }
+        if (decision == "download") {
+          const auto revision = result["revision"].toObject();
+          const auto error = backup(id, "Vor Drive-Übernahme", true);
+          if (!error.isEmpty()) {
+            report(error);
+            next();
+            return;
+          }
+          if (!revision["deleted"].toBool())
+            apply(id, revision);
+          b["base"] = revision["revisionId"];
+          b["archived"] = revision["deleted"];
+          b["acknowledged"] = QString::fromLatin1(
+              QCryptographicHash::hash(
+                  driveSignature(script(revision["document"].toObject()),
+                                 revision["name"].toString()),
+                  QCryptographicHash::Sha256)
+                  .toHex());
+          b.remove("conflict");
+          setBinding(records[id], b);
+          errors.remove(id);
+          verified.insert(id);
+          report(store(id));
+          next();
+          return;
+        }
+        if (decision == "create" || decision == "upload") {
+          if (!b["conflict"].toArray().isEmpty()) {
+            next();
+            return;
+          }
+          QJsonArray parents;
+          for (auto h : tips)
+            parents.append(h.toObject()["revisionId"]);
+          const auto revision = makeDriveRevision(
+              id, script(r["document"].toObject()), r["name"].toString(),
+              parents, false, r["selection"].toObject());
+          b["pending"] = QJsonObject{{"revision", revision}};
+          setBinding(r, b);
+          const auto error = store(id);
+          if (!error.isEmpty()) {
+            report(error);
+            next();
+            return;
+          }
+          upload(id);
+          return;
+        }
+        errors.remove(id);
+        verified.insert(id);
+        next();
+      });
+}
+void DriveController::upload(QString id) {
+  auto pending = binding(records[id])["pending"].toObject();
+  if (pending["fileId"].toString().isEmpty() ||
+      pending["folderId"].toString().isEmpty()) {
+    const auto remembered = folderId;
+    task(
+        [=](GoogleDriveClient &api) {
+          return QJsonObject{
+              {"fileId", pending["fileId"].toString().isEmpty()
+                             ? api.generateId()
+                             : pending["fileId"].toString()},
+              {"folderId", remembered.isEmpty() ? api.folder() : remembered}};
+        },
+        [this, id](QJsonObject prepared) {
+          auto b = binding(records[id]);
+          auto p = b["pending"].toObject();
+          p["fileId"] = prepared["fileId"];
+          p["folderId"] = prepared["folderId"];
+          folderId = p["folderId"].toString();
+          b["pending"] = p;
+          setBinding(records[id], b);
+          const auto error = store(id);
+          if (!error.isEmpty()) {
+            report(error);
+            next();
+            return;
+          }
+          upload(id);
+        });
+    return;
+  }
+  task(
+      [=](GoogleDriveClient &api) {
+        const auto r = api.putNew(pending["fileId"].toString(),
+                                  pending["folderId"].toString(),
+                                  pending["revision"].toObject());
+        return QJsonObject{{"revision", r},
+                           {"heads", driveHeads(api.revisions(id), id)}};
+      },
+      [this, id](QJsonObject result) {
+        auto &r = records[id];
+        auto b = binding(r);
+        const auto confirmed = result["revision"].toObject();
+        b["base"] = confirmed["revisionId"];
+        b["acknowledged"] = QString::fromLatin1(
+            QCryptographicHash::hash(
+                driveSignature(script(confirmed["document"].toObject()),
+                               confirmed["name"].toString()),
+                QCryptographicHash::Sha256)
+                .toHex());
+        b["archived"] = confirmed["deleted"];
+        b.remove("pending");
+        b.remove("conflict");
+        const auto tips = result["heads"].toArray();
+        if (tips.size() != 1 ||
+            tips.first().toObject()["revisionId"] != b["base"])
+          b["conflict"] = tips;
+        setBinding(r, b);
+        errors.remove(id);
+        verified.insert(id);
+        report(store(id));
+        next();
+      });
+}
+void DriveController::apply(QString id, const QJsonObject &revision) {
+  records[id]["document"] = revision["document"];
+  records[id]["name"] = revision["name"];
+  for (auto &session : window->sessions) {
+    auto e = session.editor;
+    if (e->extras["documentId"] != id)
+      continue;
+    auto p = e->profile;
+    const auto s = script(revision["document"].toObject());
+    const auto layout = s.extras["project"].toObject()["layout"].toObject();
+    if (layout["nativeProfile"].isObject())
+      p = Profile::fromJson(layout["nativeProfile"].toObject());
+    else if (layout["profile"].isString())
+      p = Profile::preset(layout["profile"] == "compact"  ? 1
+                          : layout["profile"] == "hybrid" ? 2
+                                                          : 0);
+    e->restore(s);
+    e->applyProfile(p);
+    session.view->refreshCover();
+    const auto selection = revision["selection"].toObject();
+    for (auto b = e->document()->begin(); b.isValid(); b = b.next())
+      if (b.blockFormat().stringProperty(QTextFormat::UserProperty + 2) ==
+          selection["blockId"].toString()) {
+        QTextCursor c(b);
+        c.setPosition(b.position() +
+                      qBound(0, selection["offset"].toInt(), b.length() - 1));
+        e->setTextCursor(c);
+        break;
+      }
+    e->document()->setModified(!session.file.isEmpty());
+  }
+  window->title();
+  window->indexScenes();
+}
+void DriveController::installMenu(QMenu *menu) {
+  menu->addSeparator();
+  auto add = [&](QString text, auto fn) {
+    auto a = menu->addAction(text);
+    connect(a, &QAction::triggered, this, fn);
+  };
+  add("Mit Google Drive verbinden …", [this] { connectDialog(); });
+  add("Google Drive – Dokumente und Einstellungen …", [this] { manager(); });
+  add("Jetzt synchronisieren", [this] { sync(true); });
+  add("Lokale Sicherungen …", [this] { backupsDialog(); });
+}
+void DriveController::connectDialog() {
+  auto d = dialog(window, "Google Drive verbinden");
+  QPointer<QDialog> guard(d);
+  d->layout()->addWidget(label(
+      "STROMSCRIPT erhält Zugriff auf seine eigenen Google-Drive-Dateien. "
+      "Lokale Dokumente werden erst nach ausdrücklicher Auswahl übertragen. "
+      "Lokales Schreiben funktioniert ohne Google-Konto."));
+  if (!account.isEmpty())
+    d->layout()->addWidget(
+        label("Zuletzt verbunden: " + account["displayName"].toString() +
+              " · " + account["emailAddress"].toString()));
+  d->layout()->addWidget(
+      label("Die Anmeldung öffnet den regulären Systembrowser. Eine benötigte "
+            "Desktop-OAuth-JSON wird ausschließlich lokal eingelesen und unter "
+            "Windows zusammen mit den Tokens benutzergebunden verschlüsselt. "
+            "Diese Datei niemals ins Repository oder in einen Chat kopieren."));
+  auto info = label({});
+  d->layout()->addWidget(info);
+  connect(this, &DriveController::statusChanged, d,
+          [info](QString s) { info->setText(s); });
+  button(d, "Private Desktop-OAuth-Konfiguration laden …", [this, guard, info] {
+    const auto path = QFileDialog::getOpenFileName(
+        window, "Private Desktop-OAuth-Konfiguration", {},
+        "OAuth-Konfiguration (*.json)");
+    if (path.isEmpty())
+      return;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly) || f.size() > 1024 * 1024) {
+      info->setText("OAuth-Konfiguration ist nicht lesbar.");
+      return;
+    }
+    const auto installed =
+        QJsonDocument::fromJson(f.readAll()).object()["installed"].toObject();
+    if (installed["client_id"] != driveContract()["desktopClientId"] ||
+        !installed["client_secret"].isString()) {
+      info->setText(
+          "Diese Datei enthält nicht den vorgesehenen Desktop-OAuth-Client.");
+      return;
+    }
+    credentials["clientSecret"] = installed["client_secret"];
+    const auto error = driveCredentialStoreAvailable()
+                           ? saveDriveCredentials(credentials)
+                           : QString();
+    info->setText(error.isEmpty()
+                      ? "Private Desktop-Konfiguration wurde lokal übernommen."
+                      : error);
+  });
+  button(d, "Im Systembrowser mit Google anmelden", [this, guard, info] {
+    generation++;
+    authorization.cancel();
+    for (auto worker : workers)
+      worker->requestInterruption();
+    syncing = false;
+    current.clear();
+    queue.clear();
+    try {
+      const auto url = authorization.begin();
+      if (!QDesktopServices::openUrl(url)) {
+        authorization.cancel();
+        info->setText("Der Systembrowser konnte nicht geöffnet werden.");
+      } else
+        info->setText("Bitte die Anmeldung im Systembrowser abschließen. Du "
+                      "kannst im Skript weiterarbeiten.");
+    } catch (const std::exception &e) {
+      info->setText(QString::fromUtf8(e.what()));
+    }
+  });
+  button(d, "Schließen", [d] { d->close(); });
+  d->show();
+}
+void DriveController::bindActive() {
+  if (account["permissionId"].toString().isEmpty() || authRequired) {
+    connectDialog();
+    return;
+  }
+  const auto error = window->saveWorkspace();
+  if (!error.isEmpty()) {
+    report(error);
+    return;
+  }
+  auto source = window->edit->snapshot();
+  auto id = source.extras["documentId"].toString();
+  if (records.contains(id)) {
+    report("Dieses Dokument besitzt bereits eine Drive-Zuordnung.");
+    return;
+  }
+  if (QUuid(id).isNull())
+    id = uid();
+  QString name = QFileInfo(window->path).completeBaseName();
+  if (name.isEmpty())
+    name = "Unbenanntes Hörspiel";
+  bool ok = false;
+  name = QInputDialog::getText(window, "Nach Google Drive übernehmen",
+                               "Dokumentname", QLineEdit::Normal, name, &ok)
+             .trimmed();
+  if (!ok || name.isEmpty())
+    return;
+  source.extras["documentId"] = id;
+  window->edit->extras["documentId"] = id;
+  records[id] = QJsonObject{
+      {"schema", 1},
+      {"documentId", id},
+      {"name", name},
+      {"document", QJsonDocument::fromJson(source.json()).object()},
+      {"binding", QJsonObject{{"documentId", id},
+                              {"accountId", account["permissionId"]},
+                              {"acknowledged", ""}}}};
+  const auto saved = store(id);
+  if (!saved.isEmpty()) {
+    report(saved);
+    return;
+  }
+  const auto secured = backup(id, "Vor Übernahme nach Drive", true);
+  if (!secured.isEmpty()) {
+    report(secured);
+    return;
+  }
+  window->title();
+  sync(true);
+}
+void DriveController::open(QJsonObject info, QJsonArray conflicts) {
+  const auto id = info["documentId"].toString();
+  for (int n = 0; n < window->sessions.size(); ++n)
+    if (window->sessions[n].editor->extras["documentId"] == id) {
+      window->switchDocument(n);
+      if (!conflicts.isEmpty()) {
+        auto b = binding(records[id]);
+        b["conflict"] = conflicts;
+        setBinding(records[id], b);
+        store(id);
+        conflict(id);
+      } else
+        sync();
+      return;
+    }
+  task(
+      [=](GoogleDriveClient &api) {
+        return QJsonObject{{"revision", api.download(info)}};
+      },
+      [this, id, info, conflicts](QJsonObject result) {
+        const auto revision = result["revision"].toObject();
+        if (revision["deleted"].toBool()) {
+          copy(revision);
+          return;
+        }
+        if (records.contains(id) && dirty(id)) {
+          report("Eine abweichende lokale Drive-Fassung ist vorhanden. Bitte "
+                 "die Konfliktfassungen prüfen.");
+          auto b = binding(records[id]);
+          b["conflict"] = QJsonArray{info};
+          setBinding(records[id], b);
+          store(id);
+          conflict(id);
+          return;
+        }
+        QJsonObject r{
+            {"schema", 1},
+            {"documentId", id},
+            {"name", revision["name"]},
+            {"document", revision["document"]},
+            {"binding", QJsonObject{{"documentId", id},
+                                    {"accountId", account["permissionId"]},
+                                    {"base", revision["revisionId"]}}}};
+        auto b = binding(r);
+        b["acknowledged"] = fingerprint(r);
+        if (!conflicts.isEmpty())
+          b["conflict"] = conflicts;
+        setBinding(r, b);
+        records[id] = r;
+        const auto error = store(id);
+        if (!error.isEmpty()) {
+          report(error);
+          return;
+        }
+        window->newDocument(script(revision["document"].toObject()));
+        apply(id, revision);
+        verified.insert(id);
+        store(id);
+        if (!conflicts.isEmpty())
+          conflict(id);
+      });
+}
+void DriveController::copy(const QJsonObject &revision) {
+  auto source = script(revision["document"].toObject());
+  source.extras["documentId"] = uid();
+  window->newDocument(source);
+  window->edit->document()->setModified(true);
+  report(window->saveWorkspace());
+}
+void DriveController::resolve(QString id, QJsonObject chosen) {
+  if (syncing) {
+    report("Bitte den laufenden Datenaustausch abwarten.");
+    return;
+  }
+  const auto error = window->saveWorkspace();
+  if (!error.isEmpty()) {
+    report(error);
+    return;
+  }
+  task(
+      [=](GoogleDriveClient &api) {
+        QJsonObject r{{"heads", driveHeads(api.revisions(id), id)}};
+        if (!chosen.isEmpty())
+          r["revision"] = api.download(chosen);
+        return r;
+      },
+      [this, id, chosen](QJsonObject result) {
+        const auto error = window->saveWorkspace();
+        if (!error.isEmpty()) {
+          report(error);
+          return;
+        }
+        auto selected = result["revision"].toObject();
+        const auto name = selected.isEmpty() ? records[id]["name"].toString()
+                                             : selected["name"].toString();
+        QMessageBox confirm(
+            QMessageBox::Question, "Konflikt bewusst auflösen",
+            "„" + name +
+                "“ als gemeinsamen Stand übernehmen? Alle bisherigen Fassungen "
+                "bleiben als Revisionen und lokale Sicherungen erhalten.",
+            QMessageBox::Yes | QMessageBox::Cancel, window);
+        confirm.setTextFormat(Qt::PlainText);
+        if (confirm.exec() != QMessageBox::Yes)
+          return;
+        const auto secured = backup(id, "Vor Konfliktauflösung", true);
+        if (!secured.isEmpty()) {
+          report(secured);
+          return;
+        }
+        QJsonArray parents;
+        for (auto h : result["heads"].toArray())
+          parents.append(h.toObject()["revisionId"]);
+        if (selected.isEmpty())
+          selected = makeDriveRevision(
+              id, script(records[id]["document"].toObject()), name, parents);
+        else
+          apply(id, selected);
+        auto &r = records[id];
+        auto b = binding(r);
+        b["archived"] = false;
+        b["pending"] = QJsonObject{
+            {"revision",
+             makeDriveRevision(id, script(selected["document"].toObject()),
+                               name, parents)}};
+        setBinding(r, b);
+        const auto saved = store(id);
+        if (!saved.isEmpty()) {
+          report(saved);
+          return;
+        }
+        syncing = true;
+        current = id;
+        queue.clear();
+        upload(id);
+      });
+}
+void DriveController::conflict(QString id) {
+  auto d =
+      dialog(window, "Synchronisationskonflikt – Fassungen bleiben erhalten");
+  d->layout()->addWidget(
+      label(records[id]["name"].toString() +
+            ". Keine Fassung wurde automatisch überschrieben."));
+  button(d, "Lokale Fassung als gemeinsamer Stand", [this, id, d] {
+    d->close();
+    resolve(id);
+  });
+  button(d, "Lokale Fassung als separates Dokument öffnen", [this, id, d] {
+    QJsonObject revision{{"document", records[id]["document"]}};
+    copy(revision);
+    d->close();
+  });
+  for (auto value : binding(records[id])["conflict"].toArray()) {
+    const auto info = value.toObject();
+    d->layout()->addWidget(label(info["name"].toString() + " · " +
+                                 info["createdAt"].toString() + " · " +
+                                 info["revisionId"].toString()));
+    button(d, "Diese Drive-Fassung als lokale Kopie ansehen", [this, info, d] {
+      d->close();
+      task([=](GoogleDriveClient &api) { return api.download(info); },
+           [this](QJsonObject r) { copy(r); });
+    });
+    button(d, "Diese Fassung als gemeinsamer Stand", [this, id, info, d] {
+      d->close();
+      resolve(id, info);
+    });
+  }
+  button(d, "Schließen", [d] { d->close(); });
+  d->show();
+}
+void DriveController::archive(QString id) {
+  if (syncing) {
+    report("Bitte die laufende Synchronisation abwarten.");
+    return;
+  }
+  QMessageBox confirm(QMessageBox::Question, "Auf Drive archivieren",
+                      "„" + records[id]["name"].toString() +
+                          "“ auf Drive archivieren? Die lokale Fassung und "
+                          "alle bisherigen Drive-Revisionen bleiben erhalten.",
+                      QMessageBox::Yes | QMessageBox::Cancel, window);
+  confirm.setTextFormat(Qt::PlainText);
+  if (confirm.exec() != QMessageBox::Yes)
+    return;
+  const auto error = window->saveWorkspace();
+  if (!error.isEmpty()) {
+    report(error);
+    return;
+  }
+  const auto base = binding(records[id])["base"];
+  task(
+      [=](GoogleDriveClient &api) {
+        return QJsonObject{{"heads", driveHeads(api.revisions(id), id)}};
+      },
+      [this, id, base](QJsonObject result) {
+        const auto tips = result["heads"].toArray();
+        auto &r = records[id];
+        auto b = binding(r);
+        if (tips.size() != 1 || tips.first().toObject()["revisionId"] != base) {
+          b["conflict"] = tips;
+          setBinding(r, b);
+          store(id);
+          conflict(id);
+          return;
+        }
+        const auto secured = backup(id, "Vor Archivierung", true);
+        if (!secured.isEmpty()) {
+          report(secured);
+          return;
+        }
+        b["pending"] = QJsonObject{
+            {"revision",
+             makeDriveRevision(id, script(r["document"].toObject()),
+                               r["name"].toString(), QJsonArray{base}, true)}};
+        setBinding(r, b);
+        const auto error = store(id);
+        if (!error.isEmpty()) {
+          report(error);
+          return;
+        }
+        syncing = true;
+        current = id;
+        queue.clear();
+        upload(id);
+      });
+}
+void DriveController::backupsDialog() {
+  auto d = dialog(window, "Lokale Sicherungen");
+  auto list = new QListWidget;
+  d->layout()->addWidget(list);
+  QDir root(directory() + "/Sicherungen");
+  for (const auto &id : root.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+    QDir dir(root.filePath(id));
+    for (const auto &file :
+         dir.entryList({"*.stromscript"}, QDir::Files, QDir::Name)) {
+      auto item = new QListWidgetItem(
+          (records.contains(id) ? name(id) : id) + " · " + file, list);
+      item->setData(Qt::UserRole, dir.filePath(file));
+    }
+  }
+  button(d, "Gewählte Sicherung als lokale Kopie öffnen", [this, list, d] {
+    auto item = list->currentItem();
+    if (!item)
+      return;
+    Script s;
+    const auto error = s.load(item->data(Qt::UserRole).toString());
+    if (!error.isEmpty()) {
+      report(
+          "Sicherung konnte nicht geöffnet werden. Original bleibt erhalten.");
+      return;
+    }
+    s.extras["documentId"] = uid();
+    window->newDocument(s);
+    window->edit->document()->setModified(true);
+    d->close();
+  });
+  button(d, "Schließen", [d] { d->close(); });
+  d->show();
+}
+void DriveController::manager() {
+  auto d = dialog(window, "Google Drive – Dokumente und Einstellungen");
+  QPointer<QDialog> guard(d);
+  d->resize(1000, 780);
+  d->layout()->addWidget(label(account.isEmpty()
+                                   ? "Noch kein Google-Konto verbunden."
+                                   : account["displayName"].toString() + " · " +
+                                         account["emailAddress"].toString()));
+  auto statusLabel = label(status());
+  d->layout()->addWidget(statusLabel);
+  connect(this, &DriveController::statusChanged, d,
+          [statusLabel](QString s) { statusLabel->setText(s); });
+  button(d, "Mit Google verbinden / Konto wechseln",
+         [this] { connectDialog(); });
+  button(d, "Jetzt synchronisieren", [this] { sync(true); });
+  button(d, "Aktuelles lokales Dokument nach Drive übernehmen",
+         [this] { bindActive(); });
+  button(d, "Neues Drive-Dokument", [this] {
+    window->newDocument();
+    bindActive();
+  });
+  const auto active = window->edit->extras["documentId"].toString();
+  if (records.contains(active)) {
+    button(d, "Aktuelles Drive-Dokument umbenennen", [this, active] {
+      bool ok = false;
+      auto n = QInputDialog::getText(window, "Drive-Dokument umbenennen",
+                                     "Neuer Name", QLineEdit::Normal,
+                                     name(active), &ok)
+                   .trimmed();
+      if (ok && !n.isEmpty()) {
+        records[active]["name"] = n;
+        report(store(active));
+        window->title();
+        sync(true);
+      }
+    });
+    button(d, "Aktuelles Drive-Dokument archivieren",
+           [this, active] { archive(active); });
+    if (!binding(records[active])["conflict"].toArray().isEmpty())
+      button(d, "Konfliktfassungen prüfen",
+             [this, active] { conflict(active); });
+  }
+  auto automatic =
+      new QCheckBox("Automatisch nach lokalem Speichern synchronisieren");
+  automatic->setChecked(QSettings().value("drive05AutoSync", true).toBool());
+  d->layout()->addWidget(automatic);
+  connect(automatic, &QCheckBox::toggled, this, [this](bool on) {
+    QSettings().setValue("drive05AutoSync", on);
+    if (on)
+      schedule();
+    else
+      delayed.stop();
+  });
+  button(d, "Verbindung auf diesem Gerät trennen", [this, d] {
+    generation++;
+    authorization.cancel();
+    for (auto w : workers)
+      w->requestInterruption();
+    credentials = {};
+    account = {};
+    authRequired = false;
+    folderId.clear();
+    syncing = false;
+    queue.clear();
+    current.clear();
+    errors.clear();
+    globalError.clear();
+    verified.clear();
+    clearDriveCredentials();
+    d->close();
+    emit statusChanged(status());
+  });
+  d->layout()->addWidget(
+      label("Lokale Projekte und Warteschlangen bleiben beim Abmelden "
+            "erhalten. Den vollständigen Berechtigungswiderruf führst du bei "
+            "Bedarf in deinem Google-Konto aus."));
+  auto table = new QTableWidget(0, 3);
+  table->setHorizontalHeaderLabels({"Dokument", "Stand", "Dokument-ID"});
+  table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+  table->setSelectionBehavior(QAbstractItemView::SelectRows);
+  table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+  d->layout()->addWidget(table);
+  auto history = new QComboBox;
+  d->layout()->addWidget(history);
+  connect(table, &QTableWidget::itemSelectionChanged, d, [table, history] {
+    history->clear();
+    const int row = table->currentRow();
+    if (row < 0)
+      return;
+    const auto versions =
+        table->item(row, 0)->data(Qt::UserRole + 1).toJsonArray();
+    for (auto v : versions) {
+      const auto r = v.toObject();
+      history->addItem(
+          r["createdAt"].toString() + " · " + r["revisionId"].toString(), r);
+    }
+  });
+  button(d, "Gewähltes gemeinsames Dokument öffnen", [this, table, d] {
+    const auto item = table->item(table->currentRow(), 0);
+    if (!item)
+      return;
+    const auto tips = item->data(Qt::UserRole).toJsonArray();
+    if (tips.isEmpty())
+      return;
+    d->close();
+    open(tips.first().toObject(), tips.size() > 1 ? tips : QJsonArray{});
+  });
+  button(d, "Gewählte ältere Fassung als lokale Kopie öffnen",
+         [this, history, d] {
+           if (history->currentIndex() < 0)
+             return;
+           const auto info = history->currentData().toJsonObject();
+           d->close();
+           task([=](GoogleDriveClient &api) { return api.download(info); },
+                [this](QJsonObject r) { copy(r); });
+         });
+  button(d, "Schließen", [d] { d->close(); });
+  d->show();
+  if (authRequired || (credentials["accessToken"].toString().isEmpty() &&
+                       credentials["refreshToken"].toString().isEmpty()))
+    return;
+  if (syncing) {
+    statusLabel->setText("Synchronisation läuft. Die Dokumentliste nach "
+                         "Abschluss erneut öffnen.");
+    return;
+  }
+  task(
+      [](GoogleDriveClient &api) {
+        return QJsonObject{{"account", api.account()},
+                           {"revisions", api.revisions()}};
+      },
+      [this, guard, table](QJsonObject result) {
+        if (!guard)
+          return;
+        account = result["account"].toObject();
+        credentials["account"] = account;
+        const auto all = result["revisions"].toArray();
+        QSet<QString> ids;
+        for (auto r : all)
+          ids.insert(r.toObject()["documentId"].toString());
+        for (const auto &id : ids) {
+          const auto tips = driveHeads(all, id);
+          if (tips.isEmpty())
+            continue;
+          const auto info = tips.first().toObject();
+          const int row = table->rowCount();
+          table->insertRow(row);
+          auto title = new QTableWidgetItem(info["name"].toString());
+          title->setData(Qt::UserRole, tips);
+          QJsonArray versions;
+          for (auto r : all)
+            if (r.toObject()["documentId"] == id)
+              versions.append(r);
+          title->setData(Qt::UserRole + 1, versions);
+          table->setItem(row, 0, title);
+          table->setItem(row, 1,
+                         new QTableWidgetItem(tips.size() > 1 ? "Konflikt"
+                                              : info["deleted"].toBool()
+                                                  ? "Archiviert"
+                                                  : "Gemeinsames Dokument"));
+          table->setItem(row, 2, new QTableWidgetItem(id));
+        }
+      });
+}

@@ -1,0 +1,59 @@
+#pragma once
+#include "drive_client.h"
+#include <QtWidgets>
+class Window;
+class DriveController : public QObject {
+  Q_OBJECT
+  Window *window;
+  DriveHttp transport;
+  QString globalError;
+  QMap<QString, QJsonObject> records;
+  QJsonObject credentials, account;
+  QSet<DriveWorker *> workers;
+  QMap<QString, QString> errors;
+  QMap<QString, qint64> retryAt;
+  QSet<QString> blocked, verified;
+  QTimer delayed, poll;
+  DriveAuthorization authorization;
+  QString folderId, current;
+  QStringList queue;
+  bool syncing = false, authRequired = false;
+  quint64 generation = 0;
+  QString directory() const;
+  QString store(QString id);
+  QString backup(QString id, QString reason, bool pinned = false);
+  bool dirty(const QString &id) const;
+  void schedule();
+  void next();
+  void process(QString id);
+  void upload(QString id);
+  void apply(QString id, const QJsonObject &revision);
+  void task(std::function<QJsonObject(GoogleDriveClient &)> operation,
+            std::function<void(QJsonObject)> success,
+            std::function<void(QString)> failure = {});
+  void report(QString message);
+  void bindActive();
+  void open(QJsonObject info, QJsonArray conflicts = {});
+  void conflict(QString id);
+  void resolve(QString id, QJsonObject chosen = {});
+  void copy(const QJsonObject &revision);
+  void archive(QString id);
+
+public:
+  explicit DriveController(Window *window, DriveHttp testTransport = {});
+  ~DriveController() override;
+  QString onLocalSaved();
+  void committed();
+  void restoreRecords(QJsonObject value);
+  QJsonObject savedRecords() const;
+  QString status() const;
+  QString name(QString documentId) const;
+  bool tracks(QString id) const { return records.contains(id); }
+  void sync(bool manual = false);
+  void installMenu(QMenu *menu);
+  void connectDialog();
+  void manager();
+  void backupsDialog();
+signals:
+  void statusChanged(QString status);
+};

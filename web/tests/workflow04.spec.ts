@@ -307,7 +307,7 @@ test("Fountain-Semantik und erweiterte Projektfelder bleiben erhalten", () => {
   expect(() => validate({ ...doc, project: { people: [] } })).toThrow();
 });
 
-test("Importiertes KADAITCHA bleibt ohne Originalschrift gesperrt", async ({
+test("Importiertes KADAITCHA ist mit eingebetteter Schrift sofort schreibbar", async ({
   page,
 }) => {
   await ready(page);
@@ -318,11 +318,16 @@ test("Importiertes KADAITCHA bleibt ohne Originalschrift gesperrt", async ({
   };
   await open(page, doc);
   await expect(page.locator("#profile")).toHaveValue("compact");
-  await expect(page.locator("#font-required")).toBeVisible();
+  await expect(page.locator("#font-required")).toHaveCount(0);
   await expect(page.locator(".tiptap")).toHaveAttribute(
     "contenteditable",
-    "false",
+    "true",
   );
+  const pdfDownload = page.waitForEvent("download");
+  await page.locator("#pdf").click();
+  await pdfDownload;
+  await page.locator(".tiptap").press("Control+End");
+  await page.locator(".tiptap").pressSequentially(" SOFORT SCHREIBBAR");
   expect((await exported(page)).project.layout.profile).toBe("compact");
   await page.selectOption("#profile", "classic");
   await expect(page.locator(".tiptap")).toHaveAttribute(

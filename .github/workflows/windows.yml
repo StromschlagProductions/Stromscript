@@ -57,7 +57,7 @@ jobs:
           $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
           if (!$crt) { throw 'MSVC runtime missing' }
           Copy-Item "$($crt.FullName)/*.dll" dist
-          $zip = "STROMSCRIPT-v0.4.4-DEV.3-Windows-x64.zip"
+          $zip = "STROMSCRIPT-v0.5-DEV-Windows-x64.zip"
           Compress-Archive dist/* $zip
           Expand-Archive $zip verify
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -97,5 +97,5 @@ jobs:
           WEB_RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow web-pages.yml --commit "$GITHUB_SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ -z "$WEB_RUN" ] || [ "$WEB_RUN" = "null" ]; then echo "::error::Matching public web verification is missing"; exit 1; fi
           gh run watch "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
-          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-044-public --dir web-proof
-          gh release create v0.4.4-DEV.3-Windows-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "STROMSCRIPT 0.4.4 DEV – Windows UI review" --notes "Unpublished Windows package and actual light/dark screenshots for visual review. Not approved for publication yet." STROMSCRIPT-*.zip* previews/*.pdf previews/*.png previews/*.json web-proof/*.png web-proof/*.pdf web-proof/evidence.json
+          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-05-public --dir web-proof
+          gh release create v0.5-DEV-Windows-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "STROMSCRIPT 0.5 DEV – Windows UI review" --notes "Unpublished Windows package and actual light/dark screenshots for visual review. Not approved for publication yet." STROMSCRIPT-*.zip* previews/*.pdf previews/*.png previews/*.json web-proof/*.png web-proof/*.pdf web-proof/evidence.json

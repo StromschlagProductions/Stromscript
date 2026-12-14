@@ -13,13 +13,11 @@ test.setTimeout(90000);
 async function open(page: Page, doc = big) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "Synthetisches Großprojekt.stromscript",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(doc)),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "Synthetisches Großprojekt.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await expect(page.locator("#scenes button")).toHaveCount(
     analyze(doc).scenes.length,
@@ -98,7 +96,10 @@ test("Szenen wirklich über große Entfernungen ziehen, Auto-Scroll und einzelne
   await shot(page, "Szenen-Drop-Web", info.project.name);
   await page.mouse.up();
   await expect.poll(() => sceneIds(page)).toEqual([...ids.slice(1), ids[0]]);
-  await expect(page.locator("#timeline")).toContainText("800");
+  await page.locator(".status-display summary").click();
+  await page.getByLabel("Take und Takezahl", { exact: true }).check();
+  await page.locator(".status-display summary").click();
+  await expect(page.locator("#navigator-statistics")).toContainText("800");
   const after = await save(page);
   expect(after.blocks.map((b: any) => b.id).sort()).toEqual(
     before.blocks.map((b: any) => b.id).sort(),
@@ -260,11 +261,9 @@ test("Castingübersicht, ausgewählte Details und Bewerber aktualisieren Koordin
     .getByLabel("Persönliche Castingnotizen")
     .fill("SYNTHETISCH NEUE PRIVATE NOTIZ");
   await page.getByLabel("Persönliche Castingnotizen").press("Tab");
-  const appRow = page
-    .locator("#casting-table tbody tr")
-    .filter({
-      has: page.getByRole("button", { name: "NeuerTestAlias", exact: true }),
-    });
+  const appRow = page.locator("#casting-table tbody tr").filter({
+    has: page.getByRole("button", { name: "NeuerTestAlias", exact: true }),
+  });
   await appRow.getByRole("button", { name: "Besetzen", exact: true }).click();
   await page.getByRole("tab", { name: "Koordination", exact: true }).click();
   const row = page.locator(`#coordination-table tr[data-role-id="${id}"]`);
@@ -371,7 +370,10 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   ).toHaveCount(0);
   const nav = await page.locator("#scenes").boundingBox(),
     aside = await page.locator("aside").boundingBox();
-  expect(nav!.height / aside!.height).toBeGreaterThan(0.94);
+  expect(aside!.height - nav!.height).toBeLessThan(75);
+  expect(
+    (await page.locator("#navigator-status").boundingBox())!.height,
+  ).toBeLessThan(34);
   expect(
     await page
       .locator('#scenes button[aria-current="true"]')

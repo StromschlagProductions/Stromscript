@@ -30,7 +30,9 @@ public:
       f.setFontCapitalization(QFont::AllUppercase);
       if (profile.compact || profile.name == "Hybrid") {
         if (!profile.heading.isEmpty())
-          f.setFontFamilies({profile.heading});
+          f.setFontFamilies({QFontDatabase::families().contains(profile.heading)
+                                 ? profile.heading
+                                 : QString("Courier Prime")});
         f.setProperty(QTextFormat::FontPixelSize, 18.6667);
       }
     } else if (k == Role) {
@@ -108,7 +110,7 @@ void Editor::applyProfile(Profile p) {
   auto cursor = textCursor();
   bool modified = document()->isModified();
   profile = p;
-  missingFont = p.compact && !bohemianAvailable(p.heading);
+  missingFont = false;
   setReadOnly(missingFont);
   static_cast<ScriptStyle *>(highlighter)->profile = p;
   // Layout properties are excluded from snapshot and never change source text.
@@ -141,6 +143,14 @@ void Editor::reflow() {
       f.clearProperty(QTextFormat::UserProperty + 3);
       QTextCursor(b).setBlockFormat(f);
     }
+  for (auto b = document()->begin(); b.isValid(); b = b.next()) {
+    auto f = b.blockFormat();
+    auto before = f.alignment();
+    applyAlignment(
+        f, f.property(QTextFormat::UserProperty + 40).value<QJsonObject>());
+    if (before != f.alignment())
+      QTextCursor(b).setBlockFormat(f);
+  }
   prepareCast(document(), snapshot(), profile);
   if (!continuous)
     paginate(document(), profile);
@@ -177,6 +187,27 @@ void Editor::underline() {
   auto f = currentCharFormat();
   f.setFontUnderline(!f.fontUnderline());
   mergeCurrentCharFormat(f);
+}
+void Editor::align(QString alignment) {
+  auto c = textCursor();
+  const int end = qMax(c.selectionStart(), c.selectionEnd() - 1);
+  auto block = document()->findBlock(c.selectionStart());
+  c.beginEditBlock();
+  while (block.isValid() && block.position() <= end) {
+    auto f = block.blockFormat();
+    auto extra =
+        f.property(QTextFormat::UserProperty + 40).value<QJsonObject>();
+    if (alignment == "default")
+      extra.remove("alignment");
+    else
+      extra["alignment"] = alignment;
+    f.setProperty(QTextFormat::UserProperty + 40, extra);
+    applyAlignment(f, extra);
+    QTextCursor(block).setBlockFormat(f);
+    block = block.next();
+  }
+  c.endEditBlock();
+  setFocus();
 }
 void Editor::restore(const Script &s) {
   dismiss();
@@ -282,7 +313,15 @@ void Editor::wheelEvent(QWheelEvent *e) {
   QTextEdit::wheelEvent(e);
 }
 void Editor::paper() {
-  document()->setPageSize({210 * mm, continuous ? -1. : 297 * mm});
+  const auto gap =
+      continuous ? 0. : document()->property("viewPageGap").toDouble();
+  auto root = document()->rootFrame()->frameFormat();
+  const auto bottom = profile.bottom * mm + gap;
+  if (!qFuzzyCompare(root.bottomMargin() + 1, bottom + 1)) {
+    root.setBottomMargin(bottom);
+    document()->rootFrame()->setFrameFormat(root);
+  }
+  document()->setPageSize({210 * mm, continuous ? -1. : 297 * mm + gap});
   viewport()->update();
 }
 void Editor::resizeEvent(QResizeEvent *e) {
@@ -291,7 +330,7 @@ void Editor::resizeEvent(QResizeEvent *e) {
 }
 void Editor::setHeading(const QString &family) {
   profile.heading = family;
-  missingFont = profile.compact && !bohemianAvailable(family);
+  missingFont = false;
   setReadOnly(missingFont);
   static_cast<ScriptStyle *>(highlighter)->profile = profile;
   highlighter->rehighlight();
@@ -325,12 +364,14 @@ void Editor::paintEvent(QPaintEvent *e) {
     decorate(p, document(), s, profile, a, 0, true);
     return;
   }
-  double h = 297 * mm;
+  double h = document()->pageSize().height();
+  const auto gap = document()->property("viewPageGap").toDouble();
   int first = verticalScrollBar()->value() / h;
   for (int page = first;
        page * h < verticalScrollBar()->value() + viewport()->height(); ++page) {
     if (page) {
-      p.fillRect(QRectF(0, page * h - 2, 210 * mm, 4), QColor("#d6d6d6"));
+      if (gap > 0)
+        p.fillRect(QRectF(0, page * h - gap, 210 * mm, gap), QColor("#E8EAEC"));
     }
     decorate(p, document(), s, profile, a, page);
   }

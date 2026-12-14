@@ -74,3 +74,10 @@ Der Fade-In-Importer erkennt eindeutige Atmo-/SFX-/Musik-/Regiepräfixe auch am 
 
 
 Titelblattobjekte behalten ihre bisherigen Millimeterfelder und IDs. Hinzu kommen optionale `name`, `bold`, `italic`, `underline`, `color` und `aspectRatio`. Die Objektfolge definiert die Zeichenreihenfolge. Unbekannte Objekt- und Titelblattfelder bleiben erhalten. Benannte Vorlagen sind lokale Anwendungsvorlagen, keine Pflicht-Projektdaten. Titelblattzoom und Auswahl-/Hilfsrahmen sind keine Druckobjekte. Neue Textgestaltung benötigt 0.4.3 für ihre vollständige Darstellung; ältere Programme können die zusätzlichen Darstellungsfelder ignorieren.
+
+
+## Ergänzung 0.5
+
+Native Projekte bleiben Version 2. Das optionale Wurzelfeld `documentId` ist die gemeinsame Projekt-UUID. Erst eine bewusste Übernahme nach Drive stellt eine Cloud-Verbindung her. Ein optionales Absatzfeld `alignment` mit `left`, `center`, `right` oder `justify` überschreibt ausschließlich die Textausrichtung innerhalb der unveränderten Profileinzüge. Fehlendes Feld verwendet die Profilausrichtung. Rücksetzen entfernt es; ältere unbekannte Felder bleiben erhalten.
+
+Das Drive-Protokoll verpackt vollständige native Projekte in unveränderliche Revisionen; es ersetzt nicht das lokale Exportformat. Siehe [GOOGLE_DRIVE_05.md](GOOGLE_DRIVE_05.md). Zugangstoken gehören nie in Projektdaten. Lokale Warteschlange und jeweiliger Dokumentstand werden gemeinsam dauerhaft gesichert. Vor der ersten Erweiterung bleibt eine unabhängige Kopie der vorherigen Ablage erhalten. Navigatorbreite, Statusauswahl und UI-Skalierung sind reine Geräteeinstellungen. Die 22 logischen Bildschirmpixel zwischen A4-Seiten (5,82 mm bei 100 % Skriptzoom) gehören weder zur Druckseite noch zur Datei.

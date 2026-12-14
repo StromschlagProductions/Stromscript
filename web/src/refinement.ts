@@ -1,3 +1,4 @@
+import toolbar from "../../shared/toolbar.json" with { type: "json" };
 import { coverTextStyle } from "./cover";
 import { initializeUiScale } from "./ui-scale";
 import { Extension, type Editor } from "@tiptap/core";
@@ -125,6 +126,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   document.querySelector("header strong")?.remove();
   const value = <T extends HTMLElement>(id: string) =>
     document.getElementById(id) as T;
+  value("kind").setAttribute("aria-label", "Skriptformat");
   const quick = tools.querySelector(".quick-tools")!;
   const icons: Record<string, string> = {
     ...studio.icons,
@@ -159,6 +161,57 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("cover", "Titelblatt", () => coverDesigner(persist));
   tool("reports", "Berichte", () => reports(editor, produce));
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
+  const alignmentIcons = {
+    left: "M3 5h18 M3 10h11 M3 15h18 M3 20h11",
+    center: "M3 5h18 M7 10h10 M3 15h18 M7 20h10",
+    right: "M3 5h18 M10 10h11 M3 15h18 M10 20h11",
+    justify: "M3 5h18 M3 10h18 M3 15h18 M3 20h18",
+    default: "M3 5h18 M3 10h11 M3 15h18 M3 20h11 M17 18l3 2-3 2",
+  };
+  for (const [alignment, label] of Object.entries({
+    left: "Linksbündig",
+    center: "Zentriert",
+    right: "Rechtsbündig",
+    justify: "Blocksatz",
+    default: "Profilausrichtung wiederherstellen",
+  })) {
+    icons["align-" + alignment] =
+      alignmentIcons[alignment as keyof typeof alignmentIcons];
+    tool("quick-align-" + alignment, label, () => {
+      const tr = editor.state.tr;
+      const { from, to } = editor.state.selection;
+      editor.state.doc.nodesBetween(from, to, (node, pos) => {
+        if (node.type.name !== "paragraph") return;
+        const extra = { ...node.attrs.extra };
+        if (alignment === "default") delete extra.alignment;
+        else extra.alignment = alignment;
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, extra });
+      });
+      editor.view.dispatch(tr);
+      editor.view.focus();
+    });
+  }
+  tool("quick-search", "Suchen · Strg+F", () => {
+    const query = prompt("Suchen");
+    if (!query) return;
+    const start = editor.state.selection.to;
+    let found = -1;
+    editor.state.doc.descendants((node, pos) => {
+      if (!node.isText || found >= 0) return;
+      const at = node
+        .text!.toLocaleLowerCase("de")
+        .indexOf(query.toLocaleLowerCase("de"), Math.max(0, start - pos));
+      if (at >= 0) found = pos + at;
+    });
+    if (found >= 0)
+      editor
+        .chain()
+        .focus()
+        .setTextSelection({ from: found, to: found + query.length })
+        .scrollIntoView()
+        .run();
+    else alert("Kein weiterer Treffer.");
+  });
   const imports = document.createElement("details");
   imports.className = "submenu";
   imports.innerHTML =
@@ -241,42 +294,101 @@ export function refine(editor: Editor, persist: () => unknown) {
   zoomControl.className = "zoom";
   zoomControl.innerHTML =
     '<button id="zoom-out" aria-label="Verkleinern">−</button><input id="zoom" aria-label="Zoom in Prozent" type="number" min="50" max="300" step="5" value="150"> % <button id="zoom-in" aria-label="Vergrößern">+</button><select id="zoom-presets" aria-label="Skriptzoom-Prozentvorgaben"><option value="100">100 %</option><option value="110">110 %</option><option value="125">125 %</option><option value="150" selected>150 %</option><option value="175">175 %</option><option value="200">200 %</option></select>';
-  document.querySelector("footer")!.append(zoomControl);
+  tools.insertBefore(zoomControl, tools.querySelector(".toolbar-brand"));
+  const commands = document.createElement("div");
+  commands.className = "toolbar-commands";
+  const direct = new Set([
+    "pdf",
+    "cover",
+    "casting",
+    "reports",
+    "kind",
+    "profile",
+    "view-mode",
+    "zoom",
+  ]);
+  const groups = toolbar.groups.map((group) =>
+    group
+      .filter((id) => !toolbar.webOmissions.includes(id))
+      .map((id) => (direct.has(id) ? id : "quick-" + id)),
+  );
+  for (const [i, ids] of groups.entries()) {
+    const group = document.createElement("div");
+    group.className = "toolbar-group";
+    group.dataset.group = String(i + 1);
+    for (const id of ids) {
+      const el = value(id);
+      group.append(id === "kind" || id === "zoom" ? el.closest("label")! : el);
+    }
+    commands.append(group);
+  }
+  tools.prepend(commands);
+  quick.remove();
+  const overflow = document.createElement("button");
+  overflow.id = "toolbar-more";
+  overflow.textContent = "⋯";
+  overflow.title = "Weitere Werkzeuge";
+  overflow.setAttribute("aria-label", "Weitere Werkzeuge");
+  overflow.onclick = () => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "toolbar-overflow";
+    dialog.setAttribute("aria-label", "Alle Werkzeuge");
+    const heading = document.createElement("h2");
+    heading.textContent = "Alle Werkzeuge";
+    dialog.append(heading);
+    for (const group of commands.children) {
+      const section = document.createElement("section");
+      group
+        .querySelectorAll<
+          HTMLButtonElement | HTMLSelectElement | HTMLInputElement
+        >("button,select,input")
+        .forEach((original) => {
+          const name =
+            original.getAttribute("aria-label") ||
+            original.title ||
+            original.textContent ||
+            original.id;
+          if (original instanceof HTMLButtonElement) {
+            const button = document.createElement("button");
+            button.textContent = name;
+            button.onclick = () => {
+              dialog.close();
+              original.click();
+            };
+            section.append(button);
+          } else {
+            const label = document.createElement("label");
+            label.textContent = name;
+            const copy = original.cloneNode(true) as
+              | HTMLInputElement
+              | HTMLSelectElement;
+            copy.removeAttribute("id");
+            copy.removeAttribute("hidden");
+            copy.value = original.value;
+            copy.onchange = () => {
+              original.value = copy.value;
+              original.dispatchEvent(new Event("change", { bubbles: true }));
+            };
+            label.append(copy);
+            section.append(label);
+          }
+        });
+      dialog.append(section);
+    }
+    const close = document.createElement("button");
+    close.textContent = "Schließen";
+    close.onclick = () => dialog.close();
+    dialog.append(close);
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  tools.insertBefore(overflow, tools.querySelector(".toolbar-brand"));
   const timeline = document.createElement("span");
   timeline.id = "timeline";
   document.querySelector("footer")!.append(timeline);
   const sidebar = document.querySelector("aside")!;
   document.querySelector("main")!.after(sidebar);
-  const h = document.createElement("div");
-  h.className = "sidebar-handle";
-  h.role = "separator";
-  h.tabIndex = 0;
-  h.setAttribute("aria-label", "Breite der Szenenleiste");
-  sidebar.prepend(h);
-  function width(n: number) {
-    const w = Math.max(180, Math.min(460, n));
-    document.documentElement.style.setProperty("--sidebar-width", w + "px");
-    localStorage.setItem("stromscript-sidebar-width", String(w));
-  }
-  width(Number(localStorage.getItem("stromscript-sidebar-width")) || 240);
-  h.onpointerdown = (e) => h.setPointerCapture(e.pointerId);
-  h.onpointermove = (e) => {
-    if (h.hasPointerCapture(e.pointerId))
-      width(
-        (innerWidth - e.clientX) /
-          (Number(document.documentElement.dataset.uiScale || 100) / 100),
-      );
-  };
-  h.onkeydown = (e) => {
-    if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-      e.preventDefault();
-      width(
-        sidebar.clientWidth /
-          (Number(document.documentElement.dataset.uiScale || 100) / 100) +
-          (e.key === "ArrowLeft" ? 5 : -5),
-      );
-    }
-  };
   function settings(extra: Record<string, unknown> = {}) {
     saveView({
       ...activeEntry()?.view,
@@ -290,11 +402,11 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   function apply(save = true) {
     document.body.dataset.profile = profile;
-    document.body.dataset.fontMissing = String(
-      profile === "compact" && !fontBytes,
-    );
-    const writable = !(profile === "compact" && !fontBytes);
-    if (editor.isEditable !== writable) editor.setEditable(writable, false);
+    const geometry =
+      studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];
+    value("paper").style.paddingBottom = geometry.bottom + "mm";
+    document.body.dataset.fontMissing = "false";
+    if (!editor.isEditable) editor.setEditable(true, false);
     document.body.dataset.view = mode;
     document.body.dataset.cast = cast ? "visible" : "hidden";
     document.body.dataset.takePosition = takePosition;
@@ -351,13 +463,6 @@ export function refine(editor: Editor, persist: () => unknown) {
   window.addEventListener("strom-document-changed", loadView);
   value<HTMLSelectElement>("profile").onchange = (e) => {
     const selected = (e.target as HTMLSelectElement).value as Profile;
-    if (selected === "compact" && !fontBytes) {
-      alert(
-        "KADAITCHA benötigt Bohemian Typewriter mit deutschen Umlauten. Bitte die Originalschrift lokal laden.",
-      );
-      value<HTMLSelectElement>("profile").value = profile;
-      return;
-    }
     profile = selected;
     takePosition = profile === "compact" ? "left" : "both";
     apply();
@@ -380,11 +485,6 @@ export function refine(editor: Editor, persist: () => unknown) {
     changeZoom(Number((e.target as HTMLSelectElement).value));
   value("zoom-in").onclick = () => changeZoom(zoom + 5);
   value("zoom-out").onclick = () => changeZoom(zoom - 5);
-  const fontRequired = document.createElement("div");
-  fontRequired.id = "font-required";
-  fontRequired.textContent =
-    "KADAITCHA benötigt Bohemian Typewriter. Unter Werkzeuge die Originalschrift lokal laden oder CALVARIA Classic wählen.";
-  document.querySelector("main")!.prepend(fontRequired);
   document.querySelector("main")!.addEventListener(
     "wheel",
     (e) => {
@@ -600,6 +700,13 @@ export function refine(editor: Editor, persist: () => unknown) {
     }
   });
   function refresh() {
+    const alignment =
+      editor.state.selection.$from.parent.attrs.extra?.alignment ?? "default";
+    for (const key of ["left", "center", "right", "justify", "default"])
+      value("quick-align-" + key).setAttribute(
+        "aria-pressed",
+        String(key === alignment),
+      );
     for (const mark of ["bold", "italic", "underline"])
       value("quick-" + mark).setAttribute(
         "aria-pressed",
@@ -630,9 +737,19 @@ export function refine(editor: Editor, persist: () => unknown) {
           ? 1 + breaks.filter((at) => at < headings[i + 1]).length
           : pages;
       if (buttons[i])
-        buttons[i].dataset.pages = `S. ${start}–${end} · ${end - start + 1} S.`;
+        buttons[i].dataset.pages =
+          `${start === end ? "Seite " + start : "Seite " + start + "–" + end} · ${end - start + 1} ${start === end ? "Seite" : "Seiten"}`;
     });
-    timeline.textContent = `Seite ${current}/${pages} · Szene ${a.sceneNumber[block] ?? 0}/${a.scenes.length} · Take ${a.takes.filter((t) => t.block <= block).at(-1)?.number ?? 0}/${a.takes.length} · ${doc.blocks.reduce((n, b) => n + words(text(b)), 0)} Wörter`;
+    window.dispatchEvent(
+      new CustomEvent("strom-statistics", {
+        detail: {
+          page: `Seite ${current} / ${pages}`,
+          scene: `Szene ${a.sceneNumber[block] ?? 0} / ${a.scenes.length}`,
+          take: `Take ${a.takes.filter((t) => t.block <= block).at(-1)?.number ?? 0} / ${a.takes.length}`,
+          words: `${doc.blocks.reduce((n, b) => n + words(text(b)), 0)} Wörter`,
+        },
+      }),
+    );
   }
   document.querySelector("main")!.addEventListener("strom-pagination", refresh);
   loadView();

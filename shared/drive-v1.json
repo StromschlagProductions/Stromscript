@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "application": "stromscript-sync",
+  "folderName": "STROMSCRIPT",
+  "scope": "https://www.googleapis.com/auth/drive.file",
+  "webClientId": "241094215529-5te5sjg30s3qd2i3803vuh9dlcvk1b2k.apps.googleusercontent.com",
+  "desktopClientId": "241094215529-1oq7rvul5kdq9mig8gdifc1a26skf3on.apps.googleusercontent.com",
+  "origin": "https://larseickstaedt.de",
+  "mimeType": "application/vnd.stromscript+json",
+  "maxBytes": 83886080,
+  "pollSeconds": 30,
+  "saveDebounceSeconds": 8
+}

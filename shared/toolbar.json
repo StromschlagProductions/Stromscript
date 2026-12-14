@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "groups": [
+    [
+      "new",
+      "open",
+      "save",
+      "print",
+      "pdf"
+    ],
+    [
+      "undo",
+      "redo",
+      "search"
+    ],
+    [
+      "kind",
+      "bold",
+      "italic",
+      "underline",
+      "align-left",
+      "align-center",
+      "align-right",
+      "align-justify",
+      "align-default"
+    ],
+    [
+      "cover",
+      "casting",
+      "reports"
+    ],
+    [
+      "profile",
+      "view-mode",
+      "zoom",
+      "focus"
+    ]
+  ],
+  "webOmissions": [
+    "print"
+  ]
+}

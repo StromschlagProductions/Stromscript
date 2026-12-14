@@ -42,11 +42,7 @@ export async function output(
     cover?: boolean;
   } = {},
 ) {
-  if (profile === "compact") {
-    if (!headingFont)
-      throw Error(
-        "KADAITCHA benötigt die lokal importierte Bohemian Typewriter.",
-      );
+  if (profile === "compact" && headingFont) {
     const f = (fontkit as any).create(new Uint8Array(headingFont));
     if (
       !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
@@ -249,6 +245,7 @@ export async function output(
       b,
       i,
       l,
+      r,
       size,
       content,
       cast,
@@ -311,7 +308,25 @@ export async function output(
         }
         first = false;
       }
-      let x = left + p.l * mm;
+      const width = right - left - (p.l + p.r) * mm;
+      const used = line.reduce((n, span) => n + span.width, 0);
+      const alignment = p.b.alignment;
+      const spaces = line.reduce(
+        (n, span) => n + (span.text.match(/ /g)?.length ?? 0),
+        0,
+      );
+      const extra =
+        alignment === "justify" && line !== p.content.at(-1) && spaces > 0
+          ? Math.max(0, width - used) / spaces
+          : 0;
+      let x =
+        left +
+        p.l * mm +
+        (alignment === "center"
+          ? (width - used) / 2
+          : alignment === "right"
+            ? width - used
+            : 0);
       for (const span of line) {
         push(
           x,
@@ -320,7 +335,7 @@ export async function output(
           p.size,
           p.b.kind === 0 || !!span.underline,
         );
-        x += span.width;
+        x += span.width + extra * (span.text.match(/ /g)?.length ?? 0);
       }
       y += 12;
     }

@@ -19,7 +19,7 @@ try {
   });
   if (!response?.ok())
     throw Error(`Öffentliche Seite lieferte HTTP ${response?.status()}`);
-  await expect(page).toHaveTitle(/0\.4\.4 DEV/);
+  await expect(page).toHaveTitle(/0\.5 DEV/);
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
   await expect(page.locator("#document-tabs")).toBeVisible();
@@ -29,9 +29,7 @@ try {
     .locator("main")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   if (palette !== "rgb(232, 234, 236)")
-    throw Error(
-      "Öffentliche Arbeitsfläche hat nicht die neutrale 0.4.4-Palette",
-    );
+    throw Error("Öffentliche Arbeitsfläche hat nicht die neutrale 0.5-Palette");
   const toolbarHeight = await page
     .locator(".refinement")
     .evaluate((el) => el.getBoundingClientRect().height);
@@ -59,13 +57,17 @@ try {
     !branding.font.includes("Selawik") ||
     branding.weight !== "700" ||
     !branding.fontLoaded ||
-    branding.logoHeight !== 44 ||
+    branding.logoHeight !== 40 ||
     branding.rightGap > 20 ||
     !branding.followsControls
   )
     throw Error(
-      "Branding ist nicht rechtsbündig in Selawik Bold mit 44px-Logo",
+      "Branding ist nicht rechtsbündig in Selawik Bold mit 40px-Logo",
     );
+  await expect(page.locator("footer")).toHaveCount(0);
+  await expect(page.locator("#navigator-status")).toBeVisible();
+  await expect(page.locator("#workspace-separator")).toBeVisible();
+  await expect(page.locator(".toolbar-group")).toHaveCount(5);
   const entries = await page
     .locator("script[src]")
     .evaluateAll((nodes) => nodes.map((el) => new URL(el.src).pathname));
@@ -142,7 +144,10 @@ try {
     buffer: Buffer.from(JSON.stringify(big)),
   });
   await expect(page.locator("#scenes button")).toHaveCount(25);
-  await expect(page.locator("#timeline")).toContainText("800");
+  await page.locator(".status-display summary").click();
+  await page.getByLabel("Take und Takezahl", { exact: true }).check();
+  await page.locator(".status-display summary").click();
+  await expect(page.locator("#navigator-statistics")).toContainText("800");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: "public-check/Editor-Grossprojekt-Web.png" });
@@ -260,6 +265,58 @@ try {
   await page.getByText("Datei", { exact: true }).click();
   await page.screenshot({ path: "public-check/Menue-Web.png" });
   await page.keyboard.press("Escape");
+  for (const n of [100, 125, 150, 200]) {
+    await page.getByText("Ansicht", { exact: true }).click();
+    await page.locator("#ui-scale-settings").click();
+    await page.locator("#ui-scale").fill(String(n));
+    await page.locator("#ui-scale").press("Tab");
+    const fits = await page
+      .locator(".ui-scale-dialog")
+      .evaluate((el) => ({
+        width: el.scrollWidth - el.clientWidth,
+        height: el.scrollHeight - el.clientHeight,
+      }));
+    expect(fits.width).toBeLessThan(2);
+    expect(fits.height).toBeLessThan(2);
+    await page.screenshot({ path: `public-check/Skalierung-UI${n}-Web.png` });
+    await page.locator("#ui-scale-close").click();
+    expect(
+      await page
+        .locator(".brand-logo")
+        .evaluate((el) => el.getBoundingClientRect().height),
+    ).toBe(40);
+    await page.screenshot({ path: `public-check/Editor-UI${n}-Web.png` });
+  }
+  await page.getByText("Ansicht", { exact: true }).click();
+  await page.locator("#ui-scale-settings").click();
+  await page.locator("#ui-scale").fill("100");
+  await page.locator("#ui-scale").press("Tab");
+  await page.locator("#ui-scale-close").click();
+  await page.getByText("Datei", { exact: true }).click();
+  await page.locator("#drive-documents").click();
+  await page.screenshot({ path: "public-check/Google-Drive-Web.png" });
+  await closeDialog();
+  const separator = page.locator("#workspace-separator");
+  await separator.press("End");
+  expect((await page.locator("main").boundingBox()).width).toBeLessThan(2);
+  await page.screenshot({ path: "public-check/Navigator-voll-Web.png" });
+  await separator.press("Home");
+  expect((await page.locator("aside").boundingBox()).width).toBe(0);
+  await page.screenshot({ path: "public-check/Navigator-aus-Web.png" });
+  for (let n = 0; n < 26; n++) await separator.press("ArrowLeft");
+  await page.selectOption("#profile", "compact");
+  await expect(page.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(page.locator("#font-required")).toHaveCount(0);
+  await page.screenshot({
+    path: "public-check/Kadaitcha-ohne-Installation-Web.png",
+  });
+  const compactPDF = page.waitForEvent("download");
+  await page.locator("#pdf").click();
+  await (await compactPDF).saveAs("public-check/Kadaitcha-Referenz-Web.pdf");
+  await page.selectOption("#profile", "classic");
   const largeCastLines = await page.locator(".scene-cast").count();
   await page.locator("#file").setInputFiles({
     name: "Synthetische-Titelblattreferenz.stromscript",

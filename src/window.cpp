@@ -1,6 +1,7 @@
 #include "window.h"
 #include "appearance.h"
 #include "contracts.h"
+#include "drive_workspace.h"
 #include "import.h"
 #include "project.h"
 #include "reorder.h"
@@ -42,8 +43,11 @@ public:
     auto meta = styled.font;
     meta.setBold(false);
     meta.setPixelSize(qRound(14 * uiScale() / 100.));
-    return {list->viewport()->width(), qCeil(title->boundingRect().height()) +
-                                           QFontMetrics(meta).height() + 15};
+    auto detail = layout(index.data(Qt::UserRole + 2).toString(), meta,
+                         list->viewport()->width() - 44);
+    return {list->viewport()->width(), qCeil(title->boundingRect().height() +
+                                             detail->boundingRect().height()) +
+                                           15};
   }
   void paint(QPainter *painter, const QStyleOptionViewItem &option,
              const QModelIndex &index) const override {
@@ -70,11 +74,11 @@ public:
     painter->drawText(option.rect.adjusted(8, 6, -8, -6),
                       Qt::AlignLeft | Qt::AlignTop,
                       index.data(Qt::UserRole + 3).toString());
-    painter->drawText(
-        QRectF(option.rect.left() + 34,
-               option.rect.top() + 10 + title->boundingRect().height(),
-               option.rect.width() - 44, QFontMetrics(meta).height() + 2),
-        Qt::AlignLeft | Qt::AlignTop, index.data(Qt::UserRole + 2).toString());
+    auto detail = layout(index.data(Qt::UserRole + 2).toString(), meta,
+                         option.rect.width() - 44);
+    detail->draw(painter,
+                 {double(option.rect.left() + 34),
+                  option.rect.top() + 10 + title->boundingRect().height()});
     painter->setPen(QColor("#D9DCDE"));
     painter->drawLine(option.rect.bottomLeft(), option.rect.bottomRight());
     painter->restore();
@@ -89,7 +93,8 @@ QString folder() {
 }
 const QString filter = "Stromscript (*.stromscript)";
 } // namespace
-Window::Window() {
+Window::Window(DriveHttp testTransport) {
+  fallbackStatus = localStatus = syncLabel = storageSummary = nullptr;
   workspaceFileName =
       settings
           .value("workspaceFile04",
@@ -99,7 +104,7 @@ Window::Window() {
   auto desk = new QWidget;
   desk->setObjectName("desk");
   setCentralWidget(desk);
-  auto layout = new QHBoxLayout(desk);
+  auto layout = new QVBoxLayout(desk);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
   splitter = new QSplitter;
@@ -111,6 +116,9 @@ Window::Window() {
   page->setContentsMargins(0, 0, 0, 0);
   page->setSpacing(0);
   tabs = new QTabBar;
+  tabs->setObjectName("document-tabs");
+  pageHost->setMinimumWidth(0);
+  pages = nullptr;
   tabs->setMovable(true);
   tabs->setTabsClosable(true);
   tabs->setExpanding(false);
@@ -124,11 +132,13 @@ Window::Window() {
   splitter->addWidget(pageHost);
   auto panel = new QWidget;
   panel->setObjectName("navigator");
-  panel->setMinimumWidth(160);
-  panel->setMaximumWidth(420);
+  panel->setMinimumWidth(0);
+  splitter->setChildrenCollapsible(true);
+  splitter->setHandleWidth(6);
   auto column = new QVBoxLayout(panel);
   column->setContentsMargins(0, 0, 0, 0);
   column->setSpacing(0);
+  column->setSizeConstraint(QLayout::SetNoConstraint);
   auto sceneColumn = column;
   auto label = new QLabel("SZENEN");
   label->setObjectName("heading");
@@ -154,19 +164,22 @@ Window::Window() {
   scenes->setWordWrap(true);
   scenes->setTextElideMode(Qt::ElideNone);
   scenes->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-  sceneColumn->addWidget(scenes);
+  sceneColumn->addWidget(scenes, 1);
   splitter->addWidget(panel);
   splitter->setStretchFactor(0, 1);
   splitter->setStretchFactor(1, 0);
   splitter->setSizes({1100, 224});
   splitter->restoreState(settings.value("splitter03").toByteArray());
+  connect(splitter, &QSplitter::splitterMoved, this, [this] {
+    settings.setValue("splitter03", splitter->saveState());
+    updateStorageStatus();
+  });
   connect(scenes, &QListWidget::itemClicked, this,
           [this] { navigate(scenes->currentRow()); });
   connect(scenes, &QListWidget::itemActivated, this,
           [this] { navigate(scenes->currentRow()); });
   bar = addToolBar("Schreiben");
-  bar->setIconSize(
-      QSize(qRound(20 * uiScale() / 100.), qRound(20 * uiScale() / 100.)));
+  bar->setIconSize(QSize(20, 20));
   bar->setMovable(false);
   bar->setFloatable(false);
   auto menu = [this](QString s) { return menuBar()->addMenu(s); };
@@ -222,11 +235,11 @@ Window::Window() {
   });
   file->addSeparator();
   action(file, "Beenden", QKeySequence("Ctrl+Q"), [this] { close(); });
-  bar->addSeparator();
   bar->addAction(
       action(file, "Drucken …", QKeySequence::Print, [this] { output(0); }));
   action(file, "Druckvorschau …", {}, [this] { output(1); });
   bar->addAction(action(file, "PDF exportieren …", {}, [this] { output(2); }));
+  bar->addSeparator();
   auto modify = menu("&Bearbeiten");
   bar->addAction(action(modify, "Rückgängig", QKeySequence::Undo,
                         [this] { edit->undo(); }));
@@ -262,7 +275,7 @@ Window::Window() {
     action(doc, rules[k].label, QString("Ctrl+%1").arg(n + 1),
            [this, k] { edit->change(k); });
   }
-  bar->addWidget(element);
+  bar->addWidget(element)->setObjectName("kind");
   connect(element, &QComboBox::activated, this,
           [this](int i) { edit->change(Kind(element->itemData(i).toInt())); });
   auto format = menu("&Format");
@@ -280,10 +293,36 @@ Window::Window() {
   auto under = action(format, "Unterstreichen", QKeySequence("Ctrl+U"),
                       [this] { edit->underline(); });
   bar->addAction(under);
+  for (auto pair : QList<QPair<QString, QString>>{
+           {"left", "Linksbündig"},
+           {"center", "Zentriert"},
+           {"right", "Rechtsbündig"},
+           {"justify", "Blocksatz"},
+           {"default", "Profilausrichtung wiederherstellen"}}) {
+    auto item = action(format, pair.second, {},
+                       [this, key = pair.first] { edit->align(key); });
+    auto pix = QPixmap(24, 24);
+    pix.fill(Qt::transparent);
+    QPainter painter(&pix);
+    painter.setPen(QPen(QColor("#20262c"), 1.6));
+    for (int row = 0; row < 4; ++row) {
+      const int length = (pair.first == "justify" || row % 2 == 0) ? 18 : 11;
+      const int x = pair.first == "right"    ? 21 - length
+                    : pair.first == "center" ? (24 - length) / 2
+                                             : 3;
+      painter.drawLine(x, 5 + row * 5, x + length, 5 + row * 5);
+    }
+    painter.end();
+    item->setIcon(QIcon(pix));
+    item->setCheckable(true);
+    item->setObjectName("align-" + pair.first);
+    item->setData(pair.first);
+    bar->addAction(item);
+  }
   auto profiles = new QComboBox;
   profileSelector = profiles;
   profiles->addItems({"CALVARIA Classic", "KADAITCHA Compact"});
-  bar->addWidget(profiles);
+
   connect(profiles, &QComboBox::activated, this, [this](int n) {
     auto p =
         n < 3
@@ -322,8 +361,8 @@ Window::Window() {
       action(tools, "Berichte …", {}, [this] { reportDialog(edit, this); });
   bar->addSeparator();
   for (auto pair :
-       QList<QPair<QAction *, QString>>{{castingAction, "casting"},
-                                        {coverAction, "cover"},
+       QList<QPair<QAction *, QString>>{{coverAction, "cover"},
+                                        {castingAction, "casting"},
                                         {reportAction, "reports"}}) {
     QIcon icon(":/shared/icons/" + pair.second + ".svg");
     if (icon.isNull()) {
@@ -379,6 +418,9 @@ Window::Window() {
   });
   nav = action(view, "Szenen", QKeySequence("F6"), [this, panel] {
     panel->setVisible(nav->isChecked() && !focused);
+    if (nav->isChecked() && splitter->sizes().value(1) == 0)
+      splitter->setSizes({qMax(0, width() - 266), 260});
+    updateStorageStatus();
   });
   nav->setCheckable(true);
   nav->setChecked(settings.value("navigator", true).toBool());
@@ -388,11 +430,26 @@ Window::Window() {
   action(view, "Verkleinern", QKeySequence("Ctrl+-"),
          [this] { setZoom(zoom - 5); });
   bar->addSeparator();
-  bar->addAction(
-      action(view, "Fokus", QKeySequence("F11"), [this] { focusMode(); }));
-  auto spacer = new QWidget;
-  spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-  bar->addWidget(spacer);
+  bar->addWidget(profiles)->setObjectName("profile");
+  auto pageAction = action(view, "Seitenansicht / fortlaufend", {}, [this] {
+    edit->setContinuous(!edit->continuous);
+    saveWorkspace();
+  });
+  QPixmap pageIcon(24, 24);
+  pageIcon.fill(Qt::transparent);
+  {
+    QPainter painter(&pageIcon);
+    painter.setPen(QPen(QColor("#20262c"), 1.6));
+    painter.drawRect(5, 2, 14, 20);
+    painter.drawLine(8, 7, 16, 7);
+    painter.drawLine(8, 11, 16, 11);
+  }
+  pageAction->setIcon(QIcon(pageIcon));
+  pageAction->setObjectName("view-mode");
+  bar->addAction(pageAction);
+  auto focusAction =
+      action(view, "Fokus", QKeySequence("F11"), [this] { focusMode(); });
+  bar->addAction(focusAction);
   auto branding = new QWidget;
   branding->setObjectName("toolbar-brand");
   branding->setToolTip("Stromschlag Audio · STROMSCRIPT");
@@ -404,26 +461,88 @@ Window::Window() {
   brandLayout->addWidget(brandTitle);
   auto brand = new QLabel;
   brand->setObjectName("brand-mark");
-  const int markSize = qRound(44 * uiScale() / 100.);
+  const int markSize = 40;
   brand->setPixmap(QPixmap(":/assets/stromschlag-audio-logo-white.png")
                        .scaled(markSize, markSize, Qt::KeepAspectRatio,
                                Qt::SmoothTransformation));
   brandLayout->addWidget(brand);
-  bar->addWidget(branding);
+  removeToolBar(bar);
+  toolbarHost = new QWidget;
+  toolbarHost->setObjectName("writing-toolbar");
+  toolbarHost->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+  auto toolbarLayout = new QHBoxLayout(toolbarHost);
+  toolbarLayout->setContentsMargins(0, 0, 6, 0);
+  toolbarLayout->setSpacing(4);
+  toolbarLayout->addWidget(bar, 1);
+  toolbarLayout->addWidget(branding);
+  layout->insertWidget(0, toolbarHost);
+  bar->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+  branding->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+  bar->show();
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.4.4 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.5 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime und "
         "Selawik (SIL "
         "OFL 1.1)");
   });
+  auto status = new QWidget;
+  status->setObjectName("navigator-status");
+  auto statusLayout = new QVBoxLayout(status);
+  statusLayout->setContentsMargins(5, 3, 5, 3);
+  statusLayout->setSpacing(2);
+  auto statusRow = new QHBoxLayout;
+  statusRow->setContentsMargins(0, 0, 0, 0);
+  statusRow->setSpacing(4);
+  localStatus = new QLabel("Lokal bereit", status);
+  localStatus->hide();
+  storageSummary = new QLabel;
+  storageSummary->setWordWrap(false);
+  storageSummary->setMinimumWidth(0);
+  storageSummary->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+  localStatus->setWordWrap(true);
+  syncLabel = new QLabel;
+  syncLabel->setObjectName("sync-status");
+  syncLabel->setWordWrap(true);
+  syncLabel->hide();
+  auto display = new QToolButton;
+  display->setText("Anzeige");
+  display->setPopupMode(QToolButton::InstantPopup);
+  auto displayMenu = new QMenu(display);
+  display->setMenu(displayMenu);
+  for (auto pair :
+       QList<QPair<QString, QString>>{{"page", "Seite und Seitenzahl"},
+                                      {"scene", "Szene und Szenenzahl"},
+                                      {"take", "Take und Takezahl"},
+                                      {"words", "Wortanzahl"}}) {
+    auto option = displayMenu->addAction(pair.second);
+    option->setCheckable(true);
+    option->setChecked(
+        settings.value("status05/" + pair.first, false).toBool());
+    connect(option, &QAction::toggled, this,
+            [this, key = pair.first](bool checked) {
+              settings.setValue("status05/" + key, checked);
+              updateState();
+            });
+  }
+  statusRow->addWidget(storageSummary, 1);
+  statusRow->addWidget(display);
+  statusLayout->addLayout(statusRow);
+  syncLabel->setParent(status);
+  syncLabel->hide();
   position = new QLabel;
-  position->setToolTip("Vorläufiges, nicht kalibriertes Spielzeitmodell. Siehe "
-                       "Berichte und Dokumentation.");
-  statusBar()->addWidget(position);
+  position->setObjectName("navigator-statistics");
+  position->setWordWrap(true);
+  statusLayout->addWidget(position);
+  sceneColumn->addWidget(status);
+  fallbackStatus = new QLabel;
+  fallbackStatus->setObjectName("workspace-status");
+  fallbackStatus->setMaximumWidth(650);
+  menuBar()->setCornerWidget(fallbackStatus, Qt::TopRightCorner);
+  statusBar()->hide();
 
   magnification = new QLabel;
   zoomInput = new QSpinBox;
@@ -439,9 +558,9 @@ Window::Window() {
   plus->setText("+");
   plus->setToolTip("Vergrößern");
   connect(plus, &QToolButton::clicked, this, [this] { setZoom(zoom + 5); });
-  statusBar()->addPermanentWidget(minus);
-  statusBar()->addPermanentWidget(zoomInput);
-  statusBar()->addPermanentWidget(plus);
+  bar->insertWidget(focusAction, minus);
+  bar->insertWidget(focusAction, zoomInput)->setObjectName("zoom");
+  bar->insertWidget(focusAction, plus);
   auto zoomPresets = new QToolButton;
   zoomPresets->setText("% ▾");
   zoomPresets->setAccessibleName("Skriptzoom-Prozentvorgaben");
@@ -452,10 +571,23 @@ Window::Window() {
   }
   zoomPresets->setMenu(zoomMenu);
   zoomPresets->setPopupMode(QToolButton::InstantPopup);
-  statusBar()->addPermanentWidget(zoomPresets);
+  bar->insertWidget(focusAction, zoomPresets);
   connect(zoomInput, &QSpinBox::valueChanged, this,
           [this](int v) { setZoom(v); });
 
+  drive = new DriveController(this, std::move(testTransport));
+  drive->installMenu(file);
+  connect(drive, &DriveController::statusChanged, this, [this](QString text) {
+    syncLabel->setText(text);
+
+    updateStorageStatus();
+  });
+  localSave.setSingleShot(true);
+  connect(&localSave, &QTimer::timeout, this, [this] {
+    auto error = saveWorkspace();
+    if (!error.isEmpty())
+      message("Lokale Sicherung fehlgeschlagen: " + error);
+  });
   refresh.setSingleShot(true);
 
   connect(&refresh, &QTimer::timeout, this, &Window::indexScenes);
@@ -464,7 +596,7 @@ Window::Window() {
   connect(timer, &QTimer::timeout, this, [this] {
     auto error = saveWorkspace();
     if (!error.isEmpty())
-      statusBar()->showMessage("Sicherung fehlgeschlagen: " + error, 20000);
+      message("Sicherung fehlgeschlagen: " + error, 20000);
   });
   timer->start(30000);
   restoreGeometry(settings.value("geometry").toByteArray());
@@ -573,6 +705,25 @@ Window::Window() {
       a->setIcon(icon);
       a->setToolTip(a->text() + " " + a->shortcut().toString());
     }
+  const QMap<QString, QString> commandIds = {
+      {"Neu", "new"},
+      {"Öffnen", "open"},
+      {"Speichern", "save"},
+      {"Drucken …", "print"},
+      {"PDF exportieren …", "pdf"},
+      {"Rückgängig", "undo"},
+      {"Wiederholen", "redo"},
+      {"Suchen …", "search"},
+      {"Fett", "bold"},
+      {"Kursiv", "italic"},
+      {"Unterstreichen", "underline"},
+      {"Titelblatt gestalten …", "cover"},
+      {"Rollen & Casting …", "casting"},
+      {"Berichte …", "reports"},
+      {"Fokus", "focus"}};
+  for (auto a : bar->actions())
+    if (commandIds.contains(a->text()))
+      a->setObjectName(commandIds[a->text()]);
   sessions.append({edit, canvas, {}, {}, zoom});
   connectEditor(edit);
   tabs->addTab("Unbenannt");
@@ -620,13 +771,19 @@ Window::Window() {
 }
 void Window::title() {
   setWindowTitle(
-      (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.4.4 DEV");
+      (!drive || drive->name(edit->extras["documentId"].toString()).isEmpty()
+           ? (path.isEmpty() ? QString("Unbenannt")
+                             : QFileInfo(path).fileName())
+           : drive->name(edit->extras["documentId"].toString())) +
+      "[*] — STROMSCRIPT 0.5 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
         currentSession,
-        (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
+        (!drive || drive->name(edit->extras["documentId"].toString()).isEmpty()
+             ? (path.isEmpty() ? QString("Unbenannt")
+                               : QFileInfo(path).fileName())
+             : drive->name(edit->extras["documentId"].toString())) +
             (edit->document()->isModified() ? " •" : ""));
 }
 void Window::search() {
@@ -636,14 +793,10 @@ void Window::search() {
   edit->moveCursor(QTextCursor::Start);
   if (!edit->find(query)) {
     edit->setTextCursor(c);
-    statusBar()->showMessage("Kein Treffer", 3000);
+    message("Kein Treffer", 3000);
   }
 }
 void Window::font(QString file) {
-  if (file.isEmpty() && edit->profile.compact) {
-    statusBar()->showMessage("KADAITCHA benötigt Bohemian Typewriter.", 12000);
-    return;
-  }
   QString family;
   if (!file.isEmpty()) {
     auto list = QFontDatabase::applicationFontFamilies(
@@ -656,8 +809,8 @@ void Window::font(QString file) {
     for (QChar c : QString("ÄÖÜäöüß"))
       valid = valid && raw.supportsCharacter(c);
     if (!valid) {
-      statusBar()->showMessage(
-          "Bohemian Typewriter mit deutschen Umlauten erforderlich.", 12000);
+      message("Bohemian Typewriter mit deutschen Umlauten erforderlich.",
+              12000);
       return;
     } else
       family = list.first();
@@ -676,6 +829,15 @@ void Window::setZoom(int v) {
 
 void Window::updateState() {
   auto c = edit->textCursor();
+  const auto alignment = c.blockFormat()
+                             .property(QTextFormat::UserProperty + 40)
+                             .value<QJsonObject>()
+                             .value("alignment")
+                             .toString("default");
+  for (auto action : bar->actions())
+    if (QStringList{"left", "center", "right", "justify", "default"}.contains(
+            action->data().toString()))
+      action->setChecked(action->data().toString() == alignment);
   while (element->count() > writingKinds().size())
     element->removeItem(element->count() - 1);
   auto currentKind = Editor::kind(c.block());
@@ -692,15 +854,8 @@ void Window::updateState() {
   while (i >= 0 && scenes->item(i)->data(Qt::UserRole).toInt() > c.position())
     --i;
   scenes->setCurrentRow(i);
-  if (edit->missingFont) {
-    position->setText("Bohemian Typewriter fehlt");
-    return;
-  }
   auto h = edit->document()->pageSize().height();
   int y = edit->cursorRect().top() + edit->verticalScrollBar()->value();
-  position->setText(QString("Seite %1     ·     %2")
-                        .arg(h > 0 ? 1 + int(y / h) : 1)
-                        .arg(element->currentText()));
   auto source = edit->snapshot();
   Analysis a(source);
   int words = 0;
@@ -728,16 +883,20 @@ void Window::updateState() {
           int((b.layout()->position().y() + line.y()) / (297 * unitsPerMm)) + 1;
     }
   }
-  position->setText(
-      QString("Seite %1/%2 · Szene %3/%4 · Take %5/%6 · %7 Wörter · %8")
-          .arg(currentPage)
-          .arg(pageCount)
-          .arg(a.sceneNumber.value(c.blockNumber()))
-          .arg(scenes->count())
-          .arg(take)
-          .arg(a.takes.size())
-          .arg(words)
-          .arg(edit->document()->isModified() ? "Geändert" : "Gespeichert"));
+  QStringList metrics;
+  if (settings.value("status05/page", false).toBool())
+    metrics << QString("Seite %1 / %2").arg(currentPage).arg(pageCount);
+  if (settings.value("status05/scene", false).toBool())
+    metrics << QString("Szene %1 / %2")
+                   .arg(a.sceneNumber.value(c.blockNumber()))
+                   .arg(scenes->count());
+  if (settings.value("status05/take", false).toBool())
+    metrics << QString("Take %1 / %2").arg(take).arg(a.takes.size());
+  if (settings.value("status05/words", false).toBool())
+    metrics << QString("%1 Wörter").arg(words);
+  position->setText(metrics.join(" · "));
+  position->setVisible(!metrics.isEmpty());
+  updateStorageStatus();
 }
 void Window::indexScenes() {
   scenes->clear();
@@ -771,15 +930,15 @@ void Window::indexScenes() {
                          1) /
                         (297 * unitsPerMm)) +
                     1;
-      item->setText(item->text() + QString("\n       S. %1–%2 · %3 S.")
-                                       .arg(firstPage)
-                                       .arg(endPage)
-                                       .arg(endPage - firstPage + 1));
+      const auto pageLabel =
+          (firstPage == endPage ? QString("Seite %1 · 1 Seite").arg(firstPage)
+                                : QString("Seite %1–%2 · %3 Seiten")
+                                      .arg(firstPage)
+                                      .arg(endPage)
+                                      .arg(endPage - firstPage + 1));
+      item->setText(item->text() + "\n       " + pageLabel);
       item->setData(Qt::UserRole + 1, name.toUpper());
-      item->setData(Qt::UserRole + 2, QString("S. %1–%2 · %3 S.")
-                                          .arg(firstPage)
-                                          .arg(endPage)
-                                          .arg(endPage - firstPage + 1));
+      item->setData(Qt::UserRole + 2, pageLabel);
       item->setData(Qt::UserRole + 3,
                     QString::number(scenes->count()).rightJustified(2, '0'));
       auto font = item->font();
@@ -803,9 +962,9 @@ void Window::navigate(int row) {
 }
 void Window::focusMode() {
   focused = !focused;
-  bar->setVisible(!focused);
+  toolbarHost->setVisible(!focused);
   menuBar()->setVisible(!focused);
-  statusBar()->setVisible(!focused);
+
   splitter->widget(1)->setVisible(!focused && nav->isChecked());
   edit->setFocus();
   edit->ensureCursorVisible();
@@ -830,6 +989,17 @@ void Window::recover() {
       return;
     }
     auto root = QJsonDocument::fromJson(workspaceFile.readAll()).object();
+    if (drive) {
+      try {
+        drive->restoreRecords(root["drive05"].toObject());
+      } catch (const std::exception &e) {
+        preserve();
+        QMessageBox::warning(this, "Lokale Drive-Ablage",
+                             QString::fromUtf8(e.what()));
+        return;
+      }
+    }
+    workspace05 = root.contains("drive05");
     auto entries = root["documents"].toArray();
     QList<Script> sources;
     for (auto entry : entries) {
@@ -868,7 +1038,7 @@ void Window::recover() {
       c.setPosition(qBound(0, entry["cursor"].toInt(),
                            edit->document()->characterCount() - 1));
       edit->setTextCursor(c);
-      edit->verticalScrollBar()->setValue(entry["scroll"].toInt());
+      canvas->verticalScrollBar()->setValue(entry["scroll"].toInt());
       edit->document()->setModified(entry["changed"].toBool());
       captureSession();
     }
@@ -922,6 +1092,14 @@ bool Window::save(bool as) {
   return true;
 }
 bool Window::leave() {
+  if (drive && drive->tracks(edit->extras["documentId"].toString())) {
+    const auto error = saveWorkspace();
+    if (!error.isEmpty()) {
+      QMessageBox::warning(this, "Lokale Sicherung", error);
+      return false;
+    }
+    return true;
+  }
   if (edit->document()->isModified()) {
     auto answer = QMessageBox::warning(
         this, "Änderungen", "Änderungen speichern?",
@@ -955,7 +1133,7 @@ void Window::load(QString file, bool recovered) {
   newDocument(imported.script, recovered || foreign ? QString() : file);
   edit->document()->setModified(recovered || foreign);
   if (!imported.warnings.isEmpty())
-    statusBar()->showMessage(imported.warnings.join(" "), 35000);
+    message(imported.warnings.join(" "), 35000);
   title();
   indexScenes();
 }
@@ -1180,9 +1358,6 @@ void Window::profileOptions() {
 }
 
 void Window::useProfile(Profile p) {
-  if (p.compact && !bohemianAvailable(p.heading))
-    statusBar()->showMessage(
-        "KADAITCHA benötigt lokal geprüfte Bohemian Typewriter.", 12000);
   edit->applyProfile(p);
   refresh.start(100);
   if (profileSelector) {
@@ -1202,6 +1377,7 @@ void Window::connectEditor(Editor *editor) {
               title();
           });
   connect(editor, &QTextEdit::textChanged, this, [this, editor] {
+    localSave.start(1000);
     if (edit == editor)
       refresh.start(100);
   });
@@ -1284,6 +1460,11 @@ void Window::newDocument(const Script &script, QString file) {
 }
 QString Window::saveWorkspace() {
   captureSession();
+  if (drive) {
+    const auto error = drive->onLocalSaved();
+    if (!error.isEmpty())
+      return error;
+  }
   QJsonArray entries;
   for (const auto &session : sessions) {
     auto editor = session.editor;
@@ -1296,18 +1477,73 @@ QString Window::saveWorkspace() {
         {"continuous", editor->continuous},
         {"coverVisible", session.view->coverVisible},
         {"cursor", editor->textCursor().position()},
-        {"scroll", editor->verticalScrollBar()->value()},
+        {"scroll", session.view->verticalScrollBar()->value()},
         {"changed", editor->document()->isModified()}});
+  }
+  if (!workspace05 && QFile::exists(workspaceFileName)) {
+    const auto copy = folder() + "/workspace-vor-05-" + uid() + ".json";
+    if (!QFile::copy(workspaceFileName, copy))
+      return "Die bestehende Ablage konnte vor der Erweiterung nicht "
+             "unabhängig gesichert werden.";
   }
   QSaveFile file(workspaceFileName);
   if (!file.open(QIODevice::WriteOnly))
     return file.errorString();
-  auto bytes = QJsonDocument(QJsonObject{{"version", 4},
-                                         {"active", currentSession},
-                                         {"documents", entries}})
-                   .toJson();
+  auto bytes =
+      QJsonDocument(QJsonObject{{"version", 4},
+                                {"active", currentSession},
+                                {"drive05",
+                                 drive ? drive->savedRecords() : QJsonObject{}},
+                                {"documents", entries}})
+          .toJson();
   if (file.write(bytes) != bytes.size() || !file.commit())
     return file.errorString();
+  workspace05 = true;
   settings.setValue("workspaceFile04", workspaceFileName);
+  if (localStatus)
+    localStatus->setText("Lokal gespeichert");
+  if (drive)
+    drive->committed();
+  updateStorageStatus();
   return {};
+}
+
+void Window::message(QString text, int timeout) {
+  localStatus->setText(text);
+  updateStorageStatus();
+  if (timeout > 0)
+    QTimer::singleShot(timeout, this, [this, text] {
+      if (localStatus->text() == text) {
+        localStatus->setText("Lokal bereit");
+        updateStorageStatus();
+      }
+    });
+}
+void Window::updateStorageStatus() {
+  if (!fallbackStatus || !localStatus)
+    return;
+  if (drive && syncLabel)
+    syncLabel->setText(drive->status());
+  const auto text =
+      localStatus->text() + (syncLabel && !syncLabel->text().isEmpty()
+                                 ? " · " + syncLabel->text()
+                                 : QString());
+  const bool important = text.contains(QRegularExpression(
+      "fehl|fehler|konflikt|nicht gesichert|abgelehnt|verweigert",
+      QRegularExpression::CaseInsensitiveOption));
+  storageSummary->setText(important ? text
+                                    : (syncLabel && !syncLabel->text().isEmpty()
+                                           ? "Lokal · " + syncLabel->text()
+                                           : localStatus->text()));
+  storageSummary->setToolTip(text);
+  storageSummary->setWordWrap(important);
+  storageSummary->setStyleSheet(important ? "color:#8e1515;font-weight:bold"
+                                          : "color:#20262c");
+  fallbackStatus->setText(text);
+  fallbackStatus->setToolTip(text);
+  fallbackStatus->setVisible(important ||
+                             (splitter && (!splitter->widget(1)->isVisible() ||
+                                           splitter->sizes().value(1) < 40)));
+  fallbackStatus->setStyleSheet(important ? "color:#8e1515;font-weight:bold"
+                                          : "color:#20262c");
 }

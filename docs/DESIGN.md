@@ -1,3 +1,11 @@
+# Aktuelle Gestaltung 0.5
+
+[Auftrag](AUFTRAG_05.md) und `shared/toolbar.json` ersetzen die früheren Begrenzungen: eine schmale gruppierte Werkzeugleiste, rechts Selawik Bold 20 px und Originalmarke 40 px, niedrige Dokumentregister, keine durchgehende untere Statusleiste. Navigator frei bis zur ganzen Arbeitsfläche; Standardbreite Web 260 px, Desktop bisherige gespeicherte Aufteilung oder 224 px. Statushöhe nur nach Inhalt, zusätzliche Metriken optional. Die allgemeine UI-Schrift bleibt 16 px, sekundär mindestens 14 px vor UI-Skalierung. Logos und Werkzeugleistensymbole wachsen nicht blind mit allen Abständen mit.
+
+Papier A4 bleibt weiß auf #E8EAEC. 22 logische Pixel Seitenabstand skalieren nur mit dem Skriptzoom. Druck enthält keine Zwischenräume. KADAITCHA verwendet standardmäßig die mitgelieferte Courier Prime statt einer verpflichtend zu installierenden Bohemian Typewriter. Die folgenden älteren Designnotizen und Vergleichsbilder bleiben als Entwicklungshistorie erhalten.
+
+---
+
 # STUDIO GREY · Arbeitsgrundlage 0.3
 
 Die Oberfläche soll großzügig, ruhig und gut lesbar wirken. Das weiße Skript bleibt im Mittelpunkt. Ein kleines Original-Logo, ein klarer Schriftzug, einheitliche Liniensymbole, größere Bedienelemente und eine schmale rechte Szenenliste bilden die gemeinsame Referenz. Die Leiste lässt sich von 160 bis 420 Pixeln in der Breite anpassen. Standard sind 224 Pixel und 150 % Ansichtszoom.

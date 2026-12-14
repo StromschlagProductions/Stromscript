@@ -1,3 +1,5 @@
+import { initializeWritingWorkspace } from "./writing-workspace";
+import { initializeDrive } from "./drive-workspace";
 import { Editor, Extension } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import { Plugin } from "@tiptap/pm/state";
@@ -35,7 +37,7 @@ import { refine, derived } from "./refinement";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.4.4 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.5 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
@@ -82,7 +84,15 @@ const attrs = Extension.create({
           },
           id: { default: null },
           role: { default: null },
-          extra: { default: null, rendered: false },
+          extra: {
+            default: null,
+            renderHTML: (attrs) => {
+              const alignment = attrs.extra?.alignment;
+              return ["left", "center", "right", "justify"].includes(alignment)
+                ? { style: `text-align:${alignment}` }
+                : {};
+            },
+          },
         },
       },
     ];
@@ -302,7 +312,7 @@ function refresh() {
   let activeSceneButton: HTMLButtonElement | undefined;
   let sceneIndex = 0;
   const scenes = document.querySelector("#scenes")!;
-  const sceneScroll=scenes.scrollTop;
+  const sceneScroll = scenes.scrollTop;
   scenes.replaceChildren();
   editor.state.doc.forEach((node, pos) => {
     if (node.attrs.kind === 0) {
@@ -310,7 +320,7 @@ function refresh() {
       const b = document.createElement("button");
       b.textContent = node.textContent || "Neue Szene";
       b.dataset.dragId = node.attrs.id;
-      b.dataset.dragHandle="";
+      b.dataset.dragHandle = "";
       b.dataset.number = String(++sceneIndex).padStart(2, "0");
       if (pos < $from.pos) activeSceneButton = b;
       b.onclick = () =>
@@ -330,7 +340,7 @@ function refresh() {
       } else if (pos > $from.before()) after.push(node.textContent);
     }
   });
-  scenes.scrollTop=sceneScroll;
+  scenes.scrollTop = sceneScroll;
   const uniqueNames = (items: string[]) => {
     const seen = new Set<string>();
     return items
@@ -530,6 +540,9 @@ window.addEventListener("strom-unsaved", () => {
 window.addEventListener("strom-saved", () => {
   dirty = false;
 });
+await initializeDrive(editor);
+initializeWritingWorkspace();
+updateRefinement?.();
 window.addEventListener("pagehide", capture);
 editor.setEditable(document.body.dataset.fontMissing !== "true", false);
 refresh();
