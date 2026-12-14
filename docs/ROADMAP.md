@@ -1,6 +1,6 @@
 # Roadmap ab 0.4
 
-Zuerst die neuen Schreibabläufe, Register und Web-Seitenansicht praktisch erproben. Danach die noch offenen Desktop-Oberflächen für Titelblatt, Casting, Koordination und Web-Berichte angleichen. Umbrüche mit langen Dialogen und Gruppen weiter zwischen Qt, Browser und PDF vergleichen.
+Zuerst die neuen Schreibabläufe, Register und Web-Seitenansicht praktisch erproben. Die neuen Desktop- und Web-Oberflächen für Titelblatt, Casting, Koordination und Berichte gemeinsam gestalterisch abstimmen. Umbrüche mit langen Dialogen und Gruppen weiter zwischen Qt, Browser und PDF vergleichen.
 
 Google Drive ist die nächste Integrationspriorität. Dokument-IDs, lokale Commit-Marken und Datenformat sind vorbereitet. Anmeldung, Berechtigungen, Offline-Konflikte und Versionierung werden als zusammenhängende Funktion entwickelt.
 

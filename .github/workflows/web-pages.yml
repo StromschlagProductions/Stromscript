@@ -11,6 +11,8 @@ permissions:
   contents: read
 jobs:
   build:
+    outputs:
+      entry: ${{ steps.entry.outputs.entry }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -24,6 +26,9 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+      - id: entry
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs";console.log("entry="+readFileSync("dist/index.html","utf8").match(/<script[^>]+src="([^"]+)"/)[1]);' >> "$GITHUB_OUTPUT"
       - run: npx playwright install --with-deps chromium webkit
       - run: npm test
         env:
@@ -47,3 +52,29 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  verify-public:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the publicly served layout
+        run: node scripts/check-public.mjs
+        env:
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_ENTRY: ${{ needs.build.outputs.entry }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Web-04-public
+          path: web/public-check/*

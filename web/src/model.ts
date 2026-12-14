@@ -274,7 +274,7 @@ export function fromEditor(json: any): Document {
   const roles = roleIds;
   for (const [id, r] of Object.entries(project.roles ?? {}))
     if (!roles.has(normalize(r.name))) roles.set(normalize(r.name), id);
-  return {
+  const result: Document = {
     ...original,
     format: "stromscript",
     version:
@@ -282,9 +282,7 @@ export function fromEditor(json: any): Document {
       json.content.some((b: any) => b.attrs.kind === 10)
         ? 2
         : (original?.version ?? 1),
-    ...(Object.keys(project).length
-      ? { project: structuredClone(project) }
-      : {}),
+    ...(Object.keys(project).length ? { project } : {}),
     ...(Object.keys(speakers).length || original?.speakers
       ? { speakers: { ...speakers } }
       : {}),
@@ -313,6 +311,19 @@ export function fromEditor(json: any): Document {
       };
     }),
   };
+  const seen = new Set<string>();
+  for (const b of result.blocks)
+    if (
+      b.kind === 2 &&
+      b.role &&
+      project.roles?.[b.role] &&
+      !seen.has(b.role)
+    ) {
+      project.roles[b.role].name = b.runs.map((r) => r[0]).join("");
+      seen.add(b.role);
+    }
+  if (result.project) result.project = structuredClone(project);
+  return result;
 }
 
 // getRandomValues is also available on legacy HTTP Pages origins.

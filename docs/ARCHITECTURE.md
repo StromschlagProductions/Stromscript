@@ -35,3 +35,9 @@ Die geprüfte native DirectWrite-Konfiguration von Qt 6.8.3 zeichnete das Beispi
 Die Referenz für diesen unterstützten Parameter ist die [offizielle Qt-Implementierung](https://github.com/qt/qtbase/blob/v6.8.3/src/plugins/platforms/windows/qwindowsintegration.cpp). Der PDF-Test verlangt eingebettete TrueType-Daten und Unicode-Textzuordnung. Die heruntergeladene Auslieferungs-PDF wird zusätzlich mit pdftotext und pdffonts geprüft.
 
 Unter Windows laufen die Qt-Tests und die Screenshot-Erzeugung mit demselben nativen FreeType-Backend. Unter Linux bleibt offscreen zulässig. Die Vergleichsaufnahme erzwingt im Testfenster 1600 × 1000 Pixel und prüft die tatsächliche Bildgröße. Es wird keine Aufnahme nachträglich vergrößert.
+
+## Erweiterungen 0.4
+
+Script und der Web-Adapter erhalten unbekannte Wurzelfelder und Version-2-Projektdaten. Web-workspace.ts speichert unabhängig adressierte Dokumente und Registerzustände in einem atomaren IndexedDB-Objekt mit Compare-and-swap-Commit-Marke. Geschlossene Dokumente bleiben in der lokalen Ablage. Alte Einzelablagen werden nicht gelöscht. Der Qt-Workspace verwendet QSaveFile und einen Prozess-Lock. Beide Projektionen erhalten Titelblatt und Rollen-/Casting-/Koordinationsdaten; Textausgaben übernehmen keine internen Bewerbernotizen.
+
+Web-pagination.ts erzeugt ausschließlich ProseMirror-Dekorationen, Qt zeichnet abgeleitete Kennzeichnungen über sein Textlayout. Die beiden Satzsysteme bleiben unterschiedlich. Schriftprüfung verlangt reale Bohemian-Typewriter-Metadaten und Umlautglyphen. Datenfelder für Layout und Projektidentität bereiten spätere Drive-Integration vor, ohne Synchronisation zu behaupten.

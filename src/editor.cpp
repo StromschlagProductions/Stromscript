@@ -15,11 +15,14 @@ class ScriptStyle : public QSyntaxHighlighter {
 public:
   using QSyntaxHighlighter::QSyntaxHighlighter;
   Profile profile;
+  QJsonObject colors;
   void highlightBlock(const QString &text) override {
     QTextCharFormat f;
     auto k = Editor::kind(currentBlock());
-    const auto colors = studioContract()["elementColors"].toArray();
-    f.setForeground(QColor(colors[int(k)].toString("#000000")));
+    const auto defaultColors = studioContract()["elementColors"].toArray();
+    f.setForeground(
+        QColor(colors.value(QString::number(k))
+                   .toString(defaultColors[int(k)].toString("#000000"))));
     if (k == Scene) {
       f.setFontWeight(profile.compact ? QFont::Normal : QFont::Bold);
       f.setFontUnderline(true);
@@ -94,6 +97,8 @@ void Editor::applyProfile(Profile p) {
   auto cursor = textCursor();
   bool modified = document()->isModified();
   profile = p;
+  missingFont = p.compact && !bohemianAvailable(p.heading);
+  setReadOnly(missingFont);
   static_cast<ScriptStyle *>(highlighter)->profile = p;
   // Layout properties are excluded from snapshot and never change source text.
   QTextCursor c(document());
@@ -159,6 +164,7 @@ void Editor::restore(const Script &s) {
   configurePage(document(), profile);
   extras = s.extras;
   sourceVersion = s.version;
+  refreshStyles();
   roles = s.roles;
   const auto registry = extras.value("project").toObject()["roles"].toObject();
   for (auto it = registry.begin(); it != registry.end(); ++it)
@@ -210,6 +216,24 @@ Script Editor::snapshot() {
     }
     s.blocks.append(p);
   }
+  auto project = extras.value("project").toObject(),
+       registry = project.value("roles").toObject();
+  QSet<QString> seen;
+  for (const auto &b : s.blocks)
+    if (b.kind == Role) {
+      auto id = s.roles.value(key(b.text()));
+      if (registry.contains(id) && !seen.contains(id)) {
+        auto info = registry[id].toObject();
+        info["name"] = b.text();
+        registry[id] = info;
+        seen.insert(id);
+      }
+    }
+  if (project.contains("roles")) {
+    project["roles"] = registry;
+    extras["project"] = project;
+    s.extras = extras;
+  }
   return s;
 }
 void Editor::scale(int percent) { viewZoom = percent; }
@@ -232,8 +256,12 @@ void Editor::resizeEvent(QResizeEvent *e) {
 }
 void Editor::setHeading(const QString &family) {
   profile.heading = family;
+  missingFont = profile.compact && !bohemianAvailable(family);
+  setReadOnly(missingFont);
   static_cast<ScriptStyle *>(highlighter)->profile = profile;
   highlighter->rehighlight();
+  reflow();
+  viewport()->update();
 }
 void Editor::setContinuous(bool enabled) {
   continuous = enabled;
@@ -242,13 +270,26 @@ void Editor::setContinuous(bool enabled) {
   viewport()->update();
 }
 void Editor::paintEvent(QPaintEvent *e) {
-  QTextEdit::paintEvent(e);
-  if (continuous)
+  if (missingFont) {
+    QPainter painter(viewport());
+    painter.fillRect(viewport()->rect(), Qt::white);
+    painter.setPen(QColor("#14272D"));
+    painter.drawText(viewport()->rect().adjusted(40, 40, -40, -40),
+                     Qt::AlignTop | Qt::TextWordWrap,
+                     "KADAITCHA benötigt Bohemian Typewriter mit deutschen "
+                     "Umlauten. Originalschrift unter Werkzeuge lokal laden "
+                     "oder CALVARIA Classic wählen.");
     return;
+  }
+  QTextEdit::paintEvent(e);
   auto s = snapshot();
   Analysis a(s);
   QPainter p(viewport());
   p.translate(-horizontalScrollBar()->value(), -verticalScrollBar()->value());
+  if (continuous) {
+    decorate(p, document(), s, profile, a, 0, true);
+    return;
+  }
   double h = 297 * mm;
   int first = verticalScrollBar()->value() / h;
   for (int page = first;
@@ -338,6 +379,8 @@ void Editor::acceptRole(bool next) {
   setTextCursor(c);
 }
 void Editor::keyPressEvent(QKeyEvent *e) {
+  if (missingFont)
+    return;
   int k = e->key();
   bool enter = k == Qt::Key_Return || k == Qt::Key_Enter;
   if (!choices->isHidden()) {
@@ -466,4 +509,33 @@ void Editor::insertFromMimeData(const QMimeData *m) {
   }
   c.endEditBlock();
   setTextCursor(c);
+}
+
+void Editor::renameRole(QString id, QString name) {
+  auto source = snapshot();
+  auto c = textCursor();
+  int position = c.position();
+  c.beginEditBlock();
+  roles[key(name)] = id;
+  for (auto b = document()->lastBlock(); b.isValid(); b = b.previous())
+    if (kind(b) == Role && source.roles.value(key(b.text())) == id) {
+      QTextCursor replace(b);
+      replace.setPosition(b.position());
+      replace.setPosition(b.position() + b.length() - 1,
+                          QTextCursor::KeepAnchor);
+      replace.insertText(name);
+    }
+  c.endEditBlock();
+  c.setPosition(qMin(position, document()->characterCount() - 1));
+  setTextCursor(c);
+}
+void Editor::refreshStyles() {
+  static_cast<ScriptStyle *>(highlighter)->colors = extras.value("project")
+                                                        .toObject()
+                                                        .value("layout")
+                                                        .toObject()
+                                                        .value("colors")
+                                                        .toObject();
+  highlighter->rehighlight();
+  viewport()->update();
 }

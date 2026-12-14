@@ -35,7 +35,8 @@ QTextBlockFormat paragraphStyle(Kind kind, const Profile &p, QString id = {});
 void configurePage(QTextDocument *d, const Profile &p);
 void paginate(QTextDocument *d, const Profile &p);
 void decorate(QPainter &p, QTextDocument *d, const Script &s,
-              const Profile &profile, const Analysis &a, int page);
+              const Profile &profile, const Analysis &a, int page,
+              bool continuous = false);
 bool exportPdf(const Script &s, const Profile &p, const QString &file,
                QString role = {}, QSet<int> scenes = {});
 std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
@@ -43,3 +44,5 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
 
 QStringList castLines(const QString &text, double width, const QFont &font);
 void prepareCast(QTextDocument *d, const Script &s, const Profile &p);
+
+bool bohemianAvailable(const QString &family);

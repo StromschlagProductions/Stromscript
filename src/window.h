@@ -33,7 +33,10 @@ private:
   void captureSession();
   QSettings settings;
   QSplitter *splitter;
-  QString path, query;
+  QSplitter *sidebarSplitter;
+  QListWidget *sideKinds, *roleIndex, *locations;
+  std::unique_ptr<QTextDocument> statusProjection;
+  QString path, query, workspaceFileName;
   QComboBox *element;
   QComboBox *profileSelector = nullptr;
   void useProfile(Profile p);

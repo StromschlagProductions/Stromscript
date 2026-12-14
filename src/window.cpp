@@ -1,5 +1,6 @@
 #include "window.h"
 #include "contracts.h"
+#include "project.h"
 #include <QtPrintSupport>
 namespace {
 QString folder() {
@@ -12,6 +13,11 @@ QString folder() {
 const QString filter = "Stromscript (*.stromscript)";
 } // namespace
 Window::Window() {
+  workspaceFileName =
+      settings
+          .value("workspaceFile04",
+                 QFileInfo(folder()).dir().filePath("workspace04.json"))
+          .toString();
   resize(1190, 850);
   QFont ui(QApplication::font());
 #ifndef Q_OS_WIN
@@ -70,13 +76,63 @@ Window::Window() {
   auto column = new QVBoxLayout(panel);
   column->setContentsMargins(0, 0, 0, 0);
   column->setSpacing(0);
+  sidebarSplitter = new QSplitter(Qt::Vertical);
+  column->addWidget(sidebarSplitter);
+  auto upper = new QWidget;
+  auto upperLayout = new QVBoxLayout(upper);
+  upperLayout->setContentsMargins(5, 2, 5, 2);
+  upperLayout->setSpacing(1);
+  auto upperToggle = new QToolButton;
+  upperToggle->setText("Format · Rollen · Schauplätze");
+  upperToggle->setCheckable(true);
+  upperToggle->setChecked(settings.value("sidebarTools04", true).toBool());
+  upperLayout->addWidget(upperToggle);
+  auto helpers = new QTabWidget;
+  upperLayout->addWidget(helpers);
+  helpers->setVisible(upperToggle->isChecked());
+  sideKinds = new QListWidget;
+  roleIndex = new QListWidget;
+  locations = new QListWidget;
+  helpers->addTab(sideKinds, "Format");
+  helpers->addTab(roleIndex, "Rollen");
+  helpers->addTab(locations, "Orte");
+  for (auto kind : writingKinds()) {
+    auto item = new QListWidgetItem(rules[kind].label, sideKinds);
+    item->setData(Qt::UserRole, int(kind));
+  }
+  connect(sideKinds, &QListWidget::itemClicked, this,
+          [this](QListWidgetItem *item) {
+            edit->change(Kind(item->data(Qt::UserRole).toInt()));
+          });
+  connect(upperToggle, &QToolButton::toggled, this,
+          [this, helpers, upper](bool visible) {
+            helpers->setVisible(visible);
+            upper->setMaximumHeight(visible ? QWIDGETSIZE_MAX : 28);
+            settings.setValue("sidebarTools04", visible);
+            if (!visible)
+              sidebarSplitter->setSizes({28, 700});
+            else
+              sidebarSplitter->setSizes({120, 600});
+          });
+  if (!upperToggle->isChecked())
+    upper->setMaximumHeight(28);
+  auto scenePane = new QWidget;
+  auto sceneColumn = new QVBoxLayout(scenePane);
+  sceneColumn->setContentsMargins(0, 0, 0, 0);
+  sceneColumn->setSpacing(0);
+  sidebarSplitter->addWidget(upper);
+  sidebarSplitter->addWidget(scenePane);
+  sidebarSplitter->setSizes({120, 700});
+  sidebarSplitter->restoreState(settings.value("sidebarSplit04").toByteArray());
   auto label = new QLabel("SZENEN");
   label->setObjectName("heading");
-  column->addWidget(label);
+  sceneColumn->addWidget(label);
   scenes = new QListWidget;
   scenes->setObjectName("scenes");
+  scenes->setWordWrap(true);
+  scenes->setTextElideMode(Qt::ElideNone);
   scenes->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-  column->addWidget(scenes);
+  sceneColumn->addWidget(scenes);
   splitter->addWidget(panel);
   splitter->setStretchFactor(0, 1);
   splitter->setStretchFactor(1, 0);
@@ -86,6 +142,27 @@ Window::Window() {
           [this] { navigate(scenes->currentRow()); });
   connect(scenes, &QListWidget::itemActivated, this,
           [this] { navigate(scenes->currentRow()); });
+  connect(locations, &QListWidget::itemClicked, this,
+          [this](QListWidgetItem *item) {
+            auto c = edit->textCursor();
+            c.setPosition(item->data(Qt::UserRole).toInt());
+            edit->setTextCursor(c);
+            edit->ensureCursorVisible();
+            edit->setFocus();
+          });
+  connect(roleIndex, &QListWidget::itemActivated, this,
+          [this](QListWidgetItem *item) {
+            for (auto b = edit->document()->begin(); b.isValid(); b = b.next())
+              if (Editor::kind(b) == Role &&
+                  key(b.text()) == key(item->text())) {
+                auto c = edit->textCursor();
+                c.setPosition(b.position());
+                edit->setTextCursor(c);
+                edit->ensureCursorVisible();
+                edit->setFocus();
+                break;
+              }
+          });
   bar = addToolBar("Schreiben");
   bar->setMovable(false);
   bar->setFloatable(false);
@@ -204,8 +281,58 @@ Window::Window() {
   });
   cast->setCheckable(true);
   auto tools = menu("&Werkzeuge");
+  action(format, "Formatfarben …", {}, [this] { colorDialog(edit, this); });
+  auto castingAction = action(tools, "Rollen & Casting …", {}, [this] {
+    castingDialog(edit, this);
+    indexScenes();
+  });
+  auto coverAction = action(tools, "Titelblatt gestalten …", {}, [this] {
+    coverDialog(edit, this);
+    canvas->refreshCover();
+  });
+  auto reportAction =
+      action(tools, "Berichte …", {}, [this] { reportDialog(edit, this); });
+  bar->addSeparator();
+  for (auto pair :
+       QList<QPair<QAction *, QString>>{{castingAction, "casting"},
+                                        {coverAction, "cover"},
+                                        {reportAction, "reports"}}) {
+    QIcon icon(":/shared/icons/" + pair.second + ".svg");
+    if (icon.isNull()) {
+      QPixmap image(24, 24);
+      image.fill(Qt::transparent);
+      QPainter painter(&image);
+      painter.setRenderHint(QPainter::Antialiasing);
+      painter.setPen(
+          QPen(QColor(pair.second == "casting" ? "#206957" : "#14272D"), 1.5));
+      if (pair.second == "casting") {
+        painter.drawEllipse(QRectF(5, 3, 7, 7));
+        painter.drawArc(QRectF(2, 12, 14, 14), 0, 180 * 16);
+        painter.drawArc(QRectF(13, 3, 7, 7), -90 * 16, 180 * 16);
+        painter.drawArc(QRectF(14, 13, 9, 10), 0, 90 * 16);
+      } else {
+        painter.drawRect(4, 3, 16, 18);
+        if (pair.second == "cover") {
+          painter.drawLine(8, 8, 16, 8);
+          painter.drawLine(8, 12, 13, 12);
+          painter.drawLine(8, 17, 16, 17);
+        } else {
+          painter.drawLine(8, 17, 8, 13);
+          painter.drawLine(12, 17, 12, 7);
+          painter.drawLine(16, 17, 16, 10);
+        }
+      }
+      painter.end();
+      icon = QIcon(image);
+    }
+    pair.first->setIcon(icon);
+    pair.first->setToolTip(pair.first->text());
+    bar->addAction(pair.first);
+  }
+
   auto reportMenu = menu("&Berichte");
-  action(reportMenu, "Rollen, Takes und Szenen …", {}, [this] { reports(); });
+  action(reportMenu, "Rollen, Takes und Szenen …", {},
+         [this] { reportDialog(edit, this); });
   action(reportMenu, "Rollenskript als PDF …", {}, [this] { output(3); });
   action(reportMenu, "Sprecherskript als PDF …", {}, [this] { output(5); });
   action(reportMenu, "Ausgewählte Szenen als PDF …", {}, [this] { output(4); });
@@ -227,6 +354,10 @@ Window::Window() {
   });
   action(tools, "Courier Prime für Überschriften", {}, [this] { font({}); });
   auto view = menu("&Ansicht");
+  action(view, "Titelblatt im Editor ein-/ausblenden", {}, [this] {
+    canvas->coverVisible = !canvas->coverVisible;
+    canvas->refreshCover();
+  });
   nav = action(view, "Szenen", QKeySequence("F6"), [this, panel] {
     panel->setVisible(nav->isChecked() && !focused);
   });
@@ -497,6 +628,10 @@ void Window::updateState() {
   while (i >= 0 && scenes->item(i)->data(Qt::UserRole).toInt() > c.position())
     --i;
   scenes->setCurrentRow(i);
+  if (edit->missingFont) {
+    position->setText("Bohemian Typewriter fehlt");
+    return;
+  }
   auto h = edit->document()->pageSize().height();
   int y = edit->cursorRect().top() + edit->verticalScrollBar()->value();
   position->setText(QString("Seite %1     ·     %2")
@@ -517,10 +652,22 @@ void Window::updateState() {
   for (const auto &t : a.takes)
     if (t.block <= c.blockNumber())
       take = t.number;
+  int pageCount = edit->document()->pageCount(),
+      currentPage = h > 0 ? 1 + int(y / h) : 1;
+  if (edit->continuous && statusProjection) {
+    pageCount = statusProjection->pageCount();
+    auto b = statusProjection->findBlockByNumber(c.blockNumber());
+    if (b.isValid()) {
+      auto line = b.layout()->lineForTextPosition(
+          qMin(c.positionInBlock(), b.length() - 1));
+      currentPage =
+          int((b.layout()->position().y() + line.y()) / (297 * unitsPerMm)) + 1;
+    }
+  }
   position->setText(
       QString("Seite %1/%2 · Szene %3/%4 · Take %5/%6 · %7 Wörter · %8")
-          .arg(h > 0 ? 1 + int(y / h) : 1)
-          .arg(edit->document()->pageCount())
+          .arg(currentPage)
+          .arg(pageCount)
           .arg(a.sceneNumber.value(c.blockNumber()))
           .arg(scenes->count())
           .arg(take)
@@ -530,6 +677,25 @@ void Window::updateState() {
 }
 void Window::indexScenes() {
   scenes->clear();
+  roleIndex->clear();
+  locations->clear();
+  auto script = edit->snapshot();
+  Analysis analysis(script);
+  statusProjection = outputDocument(script, edit->profile);
+  auto registry =
+      script.extras.value("project").toObject().value("roles").toObject();
+  QSet<QString> ids;
+  for (const auto &b : script.blocks)
+    if (b.kind == Role && !key(b.text()).isEmpty()) {
+      auto id = script.roles.value(key(b.text()));
+      if (!ids.contains(id)) {
+        roleIndex->addItem(b.text());
+        ids.insert(id);
+      }
+    }
+  for (auto id : registry.keys())
+    if (!ids.contains(id))
+      roleIndex->addItem(registry[id].toObject()["name"].toString());
   for (auto b = edit->document()->begin(); b.isValid(); b = b.next())
     if (Editor::kind(b) == Scene) {
       auto name = b.text().simplified().toUpper();
@@ -541,6 +707,31 @@ void Window::indexScenes() {
                                   .arg(name),
                               scenes);
       item->setData(Qt::UserRole, b.position());
+      auto start = statusProjection->findBlockByNumber(b.blockNumber());
+      auto last = start;
+      for (auto next = start.next();
+           next.isValid() && Editor::kind(next) != Scene; next = next.next())
+        last = next;
+      int firstPage = int(statusProjection->documentLayout()
+                              ->blockBoundingRect(start)
+                              .top() /
+                          (297 * unitsPerMm)) +
+                      1;
+      int endPage = int((statusProjection->documentLayout()
+                             ->blockBoundingRect(last)
+                             .bottom() -
+                         1) /
+                        (297 * unitsPerMm)) +
+                    1;
+      item->setText(item->text() + QString("\n       S. %1–%2 · %3 S.")
+                                       .arg(firstPage)
+                                       .arg(endPage)
+                                       .arg(endPage - firstPage + 1));
+      auto font = item->font();
+      font.setBold(true);
+      item->setFont(font);
+      auto location = new QListWidgetItem(name, locations);
+      location->setData(Qt::UserRole, b.position());
       item->setToolTip(name);
     }
   updateState();
@@ -561,7 +752,7 @@ void Window::focusMode() {
   bar->setVisible(!focused);
   menuBar()->setVisible(!focused);
   statusBar()->setVisible(!focused);
-  scenes->parentWidget()->setVisible(!focused && nav->isChecked());
+  splitter->widget(1)->setVisible(!focused && nav->isChecked());
   edit->setFocus();
   edit->ensureCursorVisible();
 }
@@ -573,9 +764,14 @@ QString Window::backup() {
   return edit->snapshot().save(recovery);
 }
 void Window::recover() {
-  QFile workspaceFile(QFileInfo(folder()).dir().filePath("workspace04.json"));
+  QFile workspaceFile(workspaceFileName);
   if (workspaceFile.exists()) {
+    auto preserve = [this] {
+      workspaceFileName = QFileInfo(folder()).dir().filePath(
+          "workspace-recovery-" + uid() + ".json");
+    };
     if (!workspaceFile.open(QIODevice::ReadOnly)) {
+      preserve();
       QMessageBox::warning(this, "Ablage", workspaceFile.errorString());
       return;
     }
@@ -587,6 +783,7 @@ void Window::recover() {
       auto error = source.parse(
           QJsonDocument(entry.toObject()["document"].toObject()).toJson());
       if (!error.isEmpty()) {
+        preserve();
         QMessageBox::warning(
             this, "Ablage",
             "Lokale Ablage beschädigt. Original bleibt erhalten.");
@@ -595,6 +792,7 @@ void Window::recover() {
       sources << source;
     }
     if (root["version"].toInt() != 4 || sources.isEmpty()) {
+      preserve();
       QMessageBox::warning(this, "Ablage", "Unbekannte lokale Ablage.");
       return;
     }
@@ -606,11 +804,12 @@ void Window::recover() {
       } else
         newDocument(sources[i], entry["file"].toString());
       auto profile = Profile::fromJson(entry["profile"].toObject());
-      if (profile.compact && profile.heading.isEmpty())
-        profile = Profile::preset(0);
+
       useProfile(profile);
       setZoom(entry["zoom"].toInt(150));
       edit->setContinuous(entry["continuous"].toBool());
+      canvas->coverVisible = entry.value("coverVisible").toBool(true);
+      canvas->refreshCover();
       auto c = edit->textCursor();
       c.setPosition(qBound(0, entry["cursor"].toInt(),
                            edit->document()->characterCount() - 1));
@@ -718,12 +917,18 @@ void Window::closeEvent(QCloseEvent *e) {
   settings.setValue("geometry", saveGeometry());
   settings.setValue("zoom02", zoom);
   settings.setValue("splitter03", splitter->saveState());
+  settings.setValue("sidebarSplit04", sidebarSplitter->saveState());
   settings.setValue("profile", edit->profile.json());
   settings.setValue("navigator", nav->isChecked());
   e->accept();
 }
 
 void Window::output(int mode) {
+  if (edit->missingFont) {
+    QMessageBox::warning(this, "Schrift fehlt",
+                         "Bitte zuerst Bohemian Typewriter lokal laden.");
+    return;
+  }
   auto s = edit->snapshot();
   QString role;
   QSet<int> selected;
@@ -924,16 +1129,11 @@ void Window::profileOptions() {
 }
 
 void Window::useProfile(Profile p) {
-  if (p.compact &&
-      !p.heading.contains("Bohemian Typewriter", Qt::CaseInsensitive)) {
+  if (p.compact && !bohemianAvailable(p.heading))
     statusBar()->showMessage(
         "KADAITCHA benötigt lokal geprüfte Bohemian Typewriter.", 12000);
-    if (profileSelector)
-      profileSelector->setCurrentIndex(
-          profileSelector->findText(edit->profile.name));
-    return;
-  }
   edit->applyProfile(p);
+  refresh.start(100);
   if (profileSelector) {
     int index = profileSelector->findText(p.name);
     if (index < 0) {
@@ -1011,6 +1211,21 @@ void Window::newDocument(const Script &script, QString file) {
     tabs->addTab(file.isEmpty() ? "Unbenannt" : QFileInfo(file).fileName());
   }
   switchDocument(sessions.size() - 1);
+  auto layout =
+      script.extras.value("project").toObject().value("layout").toObject();
+  if (layout.value("nativeProfile").isObject())
+    useProfile(Profile::fromJson(layout.value("nativeProfile").toObject()));
+  else if (layout.value("profile").isString()) {
+    auto name = layout.value("profile").toString();
+    auto profile = Profile::preset(name == "compact"  ? 1
+                                   : name == "hybrid" ? 2
+                                                      : 0);
+    if (name == "compact" &&
+        QFontDatabase::families().contains("Bohemian Typewriter"))
+      profile.heading = "Bohemian Typewriter";
+    useProfile(profile);
+  }
+  canvas->refreshCover();
 }
 QString Window::saveWorkspace() {
   captureSession();
@@ -1024,11 +1239,12 @@ QString Window::saveWorkspace() {
         {"zoom", session.zoom},
         {"profile", editor->profile.json()},
         {"continuous", editor->continuous},
+        {"coverVisible", session.view->coverVisible},
         {"cursor", editor->textCursor().position()},
         {"scroll", editor->verticalScrollBar()->value()},
         {"changed", editor->document()->isModified()}});
   }
-  QSaveFile file(QFileInfo(folder()).dir().filePath("workspace04.json"));
+  QSaveFile file(workspaceFileName);
   if (!file.open(QIODevice::WriteOnly))
     return file.errorString();
   auto bytes = QJsonDocument(QJsonObject{{"version", 4},
@@ -1037,5 +1253,6 @@ QString Window::saveWorkspace() {
                    .toJson();
   if (file.write(bytes) != bytes.size() || !file.commit())
     return file.errorString();
+  settings.setValue("workspaceFile04", workspaceFileName);
   return {};
 }

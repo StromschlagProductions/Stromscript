@@ -346,14 +346,17 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
   return d;
 }
 void decorate(QPainter &p, QTextDocument *d, const Script &s,
-              const Profile &profile, const Analysis &a, int page) {
+              const Profile &profile, const Analysis &a, int page,
+              bool continuous) {
   double h = 297 * unitsPerMm;
   p.setPen(Qt::black);
   p.setFont(d->defaultFont());
-  p.drawText(QRectF((210 - profile.right - 15) * unitsPerMm,
-                    page * h + 12 * unitsPerMm, 15 * unitsPerMm, 20),
-             Qt::AlignRight, QString::number(page + 1) + ".");
+  if (!continuous)
+    p.drawText(QRectF((210 - profile.right - 15) * unitsPerMm,
+                      page * h + 12 * unitsPerMm, 15 * unitsPerMm, 20),
+               Qt::AlignRight, QString::number(page + 1) + ".");
   int i = 0;
+  QString activeRole;
   for (auto b = d->begin(); b.isValid() && i < s.blocks.size();
        b = b.next(), ++i) {
     QRectF r = d->documentLayout()->blockBoundingRect(b);
@@ -364,7 +367,70 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
                  QSizeF(first.naturalTextWidth(),
                         last.y() + last.height() - first.y()));
     }
-    if (int(r.top() / h) != page)
+    auto kind = s.blocks[i].kind;
+    auto source = s.blocks[i].text().trimmed();
+    if (kind == Scene)
+      activeRole.clear();
+    if (kind == Role)
+      activeRole = source.toUpper();
+    if (b.layout()->lineCount()) {
+      auto first = b.layout()->lineAt(0),
+           last = b.layout()->lineAt(b.layout()->lineCount() - 1);
+      auto start = b.layout()->position() + first.position(),
+           end = b.layout()->position() + last.position();
+      int startPage = int(start.y() / h), endPage = int(end.y() / h);
+      if (!continuous && kind == Dialogue && endPage > startPage) {
+        p.save();
+        p.setFont(d->defaultFont());
+        p.setPen(Qt::black);
+        if (page >= startPage && page < endPage)
+          p.drawText(QRectF((210 - profile.right - 25) * unitsPerMm,
+                            (page + 1) * h - profile.bottom * unitsPerMm + 4,
+                            25 * unitsPerMm, 18),
+                     Qt::AlignRight, "(MEHR)");
+        if (page > startPage && page <= endPage)
+          p.drawText(QRectF((profile.left + profile.dialogLeft) * unitsPerMm,
+                            page * h + profile.top * unitsPerMm - 20,
+                            110 * unitsPerMm, 18),
+                     Qt::AlignLeft, activeRole + " (FORTS.)");
+        p.restore();
+      }
+      if (kind == Atmosphere || kind == Sound || kind == Music ||
+          kind == Direction) {
+        p.save();
+        auto color =
+            studioContract()["elementColors"].toArray()[int(kind)].toString();
+        auto custom = s.extras.value("project")
+                          .toObject()
+                          .value("layout")
+                          .toObject()
+                          .value("colors")
+                          .toObject();
+        p.setPen(QColor(custom.value(QString::number(kind)).toString(color)));
+        auto font = d->defaultFont();
+        font.setItalic(kind == Direction);
+        p.setFont(font);
+        QFontMetricsF metrics(font);
+        QString label = kind == Atmosphere ? "Atmo:"
+                        : kind == Sound    ? "SFX:"
+                        : kind == Music    ? "Musik:"
+                                           : "(";
+        if ((continuous || startPage == page) &&
+            !source.startsWith(label, Qt::CaseInsensitive)) {
+          double width =
+              metrics.horizontalAdvance(label + (kind == Direction ? "" : " "));
+          p.drawText(QRectF(start.x() - width, start.y(), width, 20),
+                     Qt::AlignLeft, label);
+        }
+        if (kind == Direction && (continuous || endPage == page) &&
+            !source.endsWith(')'))
+          p.drawText(QRectF(end.x() + last.naturalTextWidth(), end.y(),
+                            metrics.horizontalAdvance(")"), 20),
+                     Qt::AlignLeft, ")");
+        p.restore();
+      }
+    }
+    if (!continuous && int(r.top() / h) != page)
       continue;
     if (s.blocks[i].kind == Scene) {
       p.drawText(QRectF((profile.left - 12) * unitsPerMm, r.top(),
@@ -396,6 +462,8 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
 }
 bool exportPdf(const Script &s, const Profile &profile, const QString &file,
                QString role, QSet<int> scenes) {
+  if (profile.compact && !bohemianAvailable(profile.heading))
+    return false;
   Script selected = s;
   if (!scenes.isEmpty()) {
     selected.blocks.clear();
@@ -528,4 +596,15 @@ void prepareCast(QTextDocument *d, const Script &s, const Profile &p) {
         QTextCursor(b).setBlockFormat(f);
       }
     }
+}
+
+bool bohemianAvailable(const QString &family) {
+  auto raw = QRawFont::fromFont(QFont(family));
+  if (!family.contains("Bohemian Typewriter", Qt::CaseInsensitive) ||
+      !raw.familyName().contains("Bohemian Typewriter", Qt::CaseInsensitive))
+    return false;
+  for (QChar c : QString("ÄÖÜäöüß"))
+    if (!raw.supportsCharacter(c))
+      return false;
+  return true;
 }

@@ -17,7 +17,10 @@ public:
   QJsonObject extras;
   int sourceVersion = 1;
   bool continuous = false;
+  bool missingFont = false;
   void setContinuous(bool enabled);
+  void renameRole(QString id, QString name);
+  void refreshStyles();
   void applyProfile(Profile p);
   void reflow();
   void setHeading(const QString &family);

@@ -11,7 +11,7 @@ const key = "stromscript-" + hash.digest("hex").slice(0, 16);
 await writeFile(
   "dist/sw.js",
   `const KEY=${JSON.stringify(key)},URLS=${JSON.stringify(urls)};
-self.addEventListener('install',e=>e.waitUntil(caches.open(KEY).then(c=>c.addAll(URLS))));
-self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('stromscript-')&&k!==KEY).map(k=>caches.delete(k)))),self.clients.claim()])));
-self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request,{ignoreVary:true}).then(r=>r||fetch(e.request)));});`,
+self.addEventListener('install',e=>e.waitUntil(caches.open(KEY).then(c=>c.addAll(URLS)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('stromscript-')&&k!==KEY).slice(0,-1).map(k=>caches.delete(k)))),self.clients.claim()])));
+self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.open(KEY).then(c=>c.match(e.request,{ignoreVary:true})).then(r=>r||caches.match(e.request,{ignoreVary:true})).then(r=>r||fetch(e.request)));});`,
 );

@@ -25,3 +25,7 @@ Diese Fassung ist eine Arbeitsgrundlage für die nächste gemeinsame Feintuning-
 | ![Desktop](bilder03/Desktop-Windows.png) | ![Web](bilder03/Web.png) |
 
 Beide Bilder lassen sich für die Prüfung in Originalgröße öffnen. Das identische Referenzdokument ist in shared/fixtures/studio-v1.json versioniert. Die native Windows-Aufnahme stammt aus dem geprüften Build 3. Die zusätzliche Linux-Aufnahme bleibt unter bilder03/Desktop.png erhalten.
+
+## Gestaltungsstand 0.4
+
+Arbeitsfläche #E7ECEB, Bedienflächen #F5F7F6, Papier weiß, Primärfarbe #14272D, aktive Elemente #206957 und sparsame Akzente #E77B13. Die Symbolleiste bleibt einzeilig, Dokumentregister liegen darunter. Acht reguläre Elementtypen folgen shared/studio.json. Der Szenennavigator erhält den größten Teil der rechten Seitenleiste. Die neuen Aufnahmen stehen in bilder04. Die oben beschriebenen grauen Werte dokumentieren den historischen Stand 0.3.

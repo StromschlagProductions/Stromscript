@@ -1,4 +1,5 @@
 #include "contracts.h"
+#include "project.h"
 #include "window.h"
 #include <QtTest>
 class Writing : public QObject {
@@ -527,10 +528,19 @@ private slots:
     QFile fixture(":/shared/fixtures/studio-v1.json");
     QVERIFY(fixture.open(QIODevice::ReadOnly));
     QVERIFY(source.parse(fixture.readAll()).isEmpty());
-    QJsonObject item{{"id",uid()},{"type","text"},{"x",30},{"y",70},{"width",150},{"height",30},{"text","SYNTHETISCHER TITEL"},{"size",24}};
-    QJsonObject cover{{"enabled",true},{"items",QJsonArray{item}}};
-    QJsonObject project{{"privateNote","SYNTHETISCH PRIVAT"},{"cover",cover}};
-    source.extras={{"extension",QJsonObject{{"future",true}}},{"project",project}};
+    QJsonObject item{{"id", uid()},
+                     {"type", "text"},
+                     {"x", 30},
+                     {"y", 70},
+                     {"width", 150},
+                     {"height", 30},
+                     {"text", "SYNTHETISCHER TITEL"},
+                     {"size", 24}};
+    QJsonObject cover{{"enabled", true}, {"items", QJsonArray{item}}};
+    QJsonObject project{{"privateNote", "SYNTHETISCH PRIVAT"},
+                        {"cover", cover}};
+    source.extras = {{"extension", QJsonObject{{"future", true}}},
+                     {"project", project}};
     Editor e;
     e.restore(source);
     QCOMPARE(e.snapshot().json(), source.json());
@@ -548,6 +558,145 @@ private slots:
     QFile pdf(dir.filePath("cover.pdf"));
     QVERIFY(pdf.open(QIODevice::ReadOnly));
     QVERIFY(pdf.readAll().contains("/Count 2"));
+  }
+  void dialogs04() {
+    Script source;
+    QFile fixture(":/shared/fixtures/studio-v1.json");
+    QVERIFY(fixture.open(QIODevice::ReadOnly));
+    QVERIFY(source.parse(fixture.readAll()).isEmpty());
+    const auto rid = source.roles.value(key("MARA")), person = uid(),
+               application = uid();
+    QJsonObject registry{{rid, QJsonObject{{"name", "MARA"}}}},
+        people{{person, QJsonObject{{"alias", "SynthetischerAlias"}}}};
+    QJsonObject project{
+        {"roles", registry},
+        {"people", people},
+        {"applications",
+         QJsonArray{QJsonObject{
+             {"id", application}, {"role", rid}, {"person", person}}}}};
+    source.extras["project"] = project;
+    Editor e;
+    e.restore(source);
+    e.show();
+    QTimer deadline;
+    deadline.setSingleShot(true);
+    connect(&deadline, &QTimer::timeout, &e, [] {
+      if (auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+        d->reject();
+    });
+    bool visited = false;
+    deadline.start(4000);
+    QTimer::singleShot(0, &e, [&] {
+      auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!d)
+        return;
+      auto finish = qScopeGuard([&] { d->reject(); });
+      auto tabs = d->findChild<QTabWidget *>();
+      QVERIFY(tabs);
+      tabs->setCurrentIndex(1);
+      auto casting = d->findChild<QTableWidget *>("casting-table");
+      QVERIFY(casting);
+      QCOMPARE(casting->rowCount(), 1);
+      casting->item(0, 4)->setText("SYNTHETISCH PRIVAT");
+      casting->item(0, 5)->setCheckState(Qt::Checked);
+      casting->item(0, 6)->setCheckState(Qt::Checked);
+      tabs->setCurrentIndex(2);
+      auto coordination = d->findChild<QTableWidget *>("coordination-table");
+      QVERIFY(coordination);
+      QCOMPARE(coordination->rowCount(), 1);
+      coordination->item(0, 2)->setCheckState(Qt::Checked);
+      visited = true;
+    });
+    castingDialog(&e, nullptr);
+    deadline.stop();
+    QVERIFY(visited);
+    QCOMPARE(e.speakers.value(rid), QString("SynthetischerAlias"));
+    auto saved = e.extras.value("project").toObject();
+    QCOMPARE(saved["applications"].toArray()[0].toObject()["notes"].toString(),
+             QString("SYNTHETISCH PRIVAT"));
+    QVERIFY(
+        saved["coordination"].toObject()[rid].toObject()["contacted"].toBool());
+    bool titleVisited = false;
+    deadline.start(4000);
+    QTimer::singleShot(0, &e, [&] {
+      auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!d)
+        return;
+      auto finish = qScopeGuard([&] { d->reject(); });
+      for (auto b : d->findChildren<QPushButton *>())
+        if (b->text() == "Textfeld")
+          b->click();
+      auto text = d->findChild<QPlainTextEdit *>();
+      QVERIFY(text);
+      text->setPlainText("SYNTHETISCHER TITEL");
+      auto check = d->findChild<QCheckBox *>();
+      QVERIFY(check);
+      check->setChecked(true);
+      auto box = d->findChild<QDialogButtonBox *>();
+      QVERIFY(box);
+      titleVisited = true;
+      finish.dismiss();
+      box->button(QDialogButtonBox::Save)->click();
+    });
+    coverDialog(&e, nullptr);
+    deadline.stop();
+    QVERIFY(titleVisited);
+    auto cover = e.extras.value("project").toObject()["cover"].toObject();
+    QVERIFY(cover["enabled"].toBool());
+    QCOMPARE(cover["items"].toArray()[0].toObject()["text"].toString(),
+             QString("SYNTHETISCHER TITEL"));
+    QCOMPARE(e.snapshot().blocks.size(), source.blocks.size());
+    bool reportVisited = false;
+    deadline.start(4000);
+    QTimer::singleShot(0, &e, [&] {
+      auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!d)
+        return;
+      auto finish = qScopeGuard([&] { d->reject(); });
+      auto combo = d->findChild<QComboBox *>();
+      auto table = d->findChild<QTableWidget *>();
+      QVERIFY(combo);
+      QVERIFY(table);
+      QCOMPARE(combo->count(), 12);
+      for (int i = 0; i < combo->count(); i++) {
+        combo->setCurrentIndex(i);
+        for (int row = 0; row < table->rowCount(); row++)
+          for (int col = 0; col < table->columnCount(); col++)
+            QVERIFY(
+                !table->item(row, col)->text().contains("SYNTHETISCH PRIVAT"));
+      }
+      reportVisited = true;
+    });
+    reportDialog(&e, nullptr);
+    deadline.stop();
+    QVERIFY(reportVisited);
+    e.renameRole(rid, "NEUE ROLLE");
+    auto renamed = e.snapshot();
+    for (int i = 0; i < source.blocks.size(); i++) {
+      QCOMPARE(renamed.blocks[i].id, source.blocks[i].id);
+      if (source.blocks[i].kind == Role &&
+          source.roles.value(key(source.blocks[i].text())) == rid) {
+        QCOMPARE(renamed.blocks[i].text(), QString("NEUE ROLLE"));
+        QCOMPARE(renamed.roles.value(key("NEUE ROLLE")), rid);
+      }
+    }
+    e.undo();
+    QCOMPARE(e.snapshot().blocks[3].text(), QString("MARA"));
+    QCOMPARE(e.snapshot()
+                 .extras.value("project")
+                 .toObject()["roles"]
+                 .toObject()[rid]
+                 .toObject()["name"]
+                 .toString(),
+             QString("MARA"));
+    e.applyProfile(Profile::preset(1));
+    QVERIFY(e.missingFont);
+    auto original = e.snapshot().json();
+    press(e, Qt::Key_A);
+    QCOMPARE(e.snapshot().json(), original);
+    QTemporaryDir dir;
+    QVERIFY(
+        !exportPdf(e.snapshot(), e.profile, dir.filePath("missing-font.pdf")));
   }
   void screenshots() {
     auto dir = qEnvironmentVariable("STROM_SHOTS");

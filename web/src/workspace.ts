@@ -47,7 +47,7 @@ export function saveView(value: Record<string, any>) {
       takePosition: value.takePosition,
       cast: value.cast,
     };
-    void persistWorkspace(false);
+    void persistWorkspace(false).catch(() => {});
   }
 }
 export function capture() {

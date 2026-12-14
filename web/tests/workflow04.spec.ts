@@ -11,13 +11,11 @@ async function ready(page: Page) {
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
 }
 async function open(page: Page, doc: any, name = "Test") {
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: name + ".stromscript",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(doc)),
-    });
+  await page.locator("#file").setInputFiles({
+    name: name + ".stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
 }
 async function exported(page: Page) {
@@ -290,4 +288,57 @@ test("Fountain-Semantik und erweiterte Projektfelder bleiben erhalten", () => {
     ),
   );
   expect(() => validate({ ...doc, project: { people: [] } })).toThrow();
+});
+
+test("Importiertes KADAITCHA bleibt ohne Originalschrift gesperrt", async ({
+  page,
+}) => {
+  await ready(page);
+  const doc = {
+    ...fixture,
+    version: 2,
+    project: { layout: { profile: "compact" } },
+  };
+  await open(page, doc);
+  await expect(page.locator("#profile")).toHaveValue("compact");
+  await expect(page.locator("#font-required")).toBeVisible();
+  await expect(page.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+  expect((await exported(page)).project.layout.profile).toBe("compact");
+  await page.selectOption("#profile", "classic");
+  await expect(page.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(page.locator("#font-required")).toBeHidden();
+});
+test("Beschädigte Browserablage bleibt im Wiederherstellungsfall erhalten", async ({
+  page,
+}) => {
+  await ready(page);
+  const broken = { version: 99, untouched: "SYNTHETISCHES ORIGINAL" };
+  await page.evaluate(async (data) => {
+    const { set } = await import(
+      "/Stromscript/node_modules/.vite/deps/idb-keyval.js" as string
+    );
+    await set("stromscript-workspace-04", data);
+  }, broken);
+  page.on("dialog", (d) => d.accept());
+  await page.reload();
+  await expect(page.locator("#status")).toContainText(
+    "Wiederherstellungsbereich",
+  );
+  await page.locator(".tiptap").pressSequentially("NEUE ABLAGE");
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  const old = await page.evaluate(async () => {
+    const { get } = await import(
+      "/Stromscript/node_modules/.vite/deps/idb-keyval.js" as string
+    );
+    return get("stromscript-workspace-04");
+  });
+  expect(old).toEqual(broken);
+  await page.reload();
+  await expect(page.locator(".tiptap")).toContainText("NEUE ABLAGE");
 });

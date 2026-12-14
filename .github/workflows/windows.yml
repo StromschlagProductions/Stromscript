@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish tested DEV release
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -52,7 +57,7 @@ jobs:
           $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
           if (!$crt) { throw 'MSVC runtime missing' }
           Copy-Item "$($crt.FullName)/*.dll" dist
-          $zip = "STROMSCRIPT-v0.3-DEV-Windows-x64.zip"
+          $zip = "STROMSCRIPT-v0.4-DEV-Windows-x64.zip"
           Compress-Archive dist/* $zip
           Expand-Archive $zip verify
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -74,7 +79,7 @@ jobs:
             previews/*
   prerelease:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -86,6 +91,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c *.sha256
-          gh release create v0.3-DEV.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.3 DEV – Unified Development & Studio Grey (Build 3)" --notes "Gemeinsame STUDIO-GREY-Arbeitsgrundlage mit korrigierter Nummerierung und Besetzung. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf previews/Desktop.png
-          gh release download v0.3-DEV.3 --repo "$GITHUB_REPOSITORY" --dir check
+          gh release create v0.4-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.4 DEV – Editor, Design & Hörspielworkflow" --notes "Kompakte Studiopalette, Dokumentregister, Hörspiel-Schreibfluss, Titelblatt, Rollen/Casting/Koordination, Berichte und Fountain. Grenzen und Tests stehen im Ergebnisbericht 0.4. ZIP vollständig entpacken und Stromscript.exe starten." STROMSCRIPT-*.zip* previews/Beispiel.pdf previews/Desktop.png
+          gh release download v0.4-DEV --repo "$GITHUB_REPOSITORY" --dir check
           cd check && sha256sum -c *.sha256

@@ -22,19 +22,23 @@ KADAITCHA verlangt lokal importierte Bohemian Typewriter mit ÄÖÜäöüß. Dat
 
 Gemeinsame Element-IDs, Palette, Enter-/Tab-Zyklen, Rollenidentitäten und Projektformat gelten auch im Qt-Editor. Desktop erhält verschiebbare Dokumentregister, getrennte Editor-/Undo-Zustände, lokale Wiederherstellung aller geöffneten Dokumente und eine fortlaufende Schreibansicht. Die Statusleiste zeigt Seiten, Szenen, Takes, Wörter und Änderungszustand. Fountain importiert und exportiert die Hörspielsemantik. Erweiterte Web-Projektdaten und unbekannte Wurzelfelder bleiben beim Laden und Speichern erhalten. Ein bereits im Projekt gestaltetes Titelblatt wird im PDF ausgegeben.
 
-Die vollständige Desktop-Bedienung für Titelblattgestaltung, Casting, Koordination und alle neuen Web-Berichtstabellen ist noch offen. Die bisherige Desktop-Sprecherzuordnung und Berichte bleiben nutzbar. Formatfarben aus Web-Projekten sowie automatische Präfix-/Klammerdarstellung und Fortsetzungskennzeichnungen benötigen auf Desktop weitere Angleichung. Diese Bereiche werden nicht durch funktionslose Symbole als fertig dargestellt.
+Desktop bietet ebenfalls die drei Register Rollen, Casting und Koordination, einen Titelblattgestalter mit verschiebbaren Text-/Bildfeldern und die zwölf Berichtstabellen. Manuelle Rollen und globale Umbenennung verwenden dieselben UUIDs. Die Koordination enthält direkt anklickbare Statusfelder. CSV, Zwischenablage und einfache PDF-Berichte sind vorhanden. Das Titelblatt erscheint als eigene erste physische Seite im Editor und PDF und lässt sich im Editor ausblenden. Die Größenverhältnisse der rechten Seitenleiste bleiben gespeichert.
+
+Präfixe, Klammern und Fortsetzungskennzeichnungen werden auch in Qt abgeleitet gezeichnet und erzeugen keine Skriptabsätze oder Takes. Automatisch ergänzte Qt-Präfixe stehen hängend im Rand, Web-Präfixe innerhalb der ersten Textzeile. Diese Darstellung benötigt eine gemeinsame gestalterische Feinabstimmung. Formatfarben werden im Projekt gespeichert und von beiden Ausgaben gelesen. KADAITCHA wird ohne tatsächlich verfügbare Bohemian Typewriter zum Schreiben und Exportieren gesperrt.
+
+Die Desktop-Ablage stellt geöffnete Dokumente unabhängig von den regulären Dateien wieder her. Ein Prozess-Lock verhindert gleichzeitige Desktop-Instanzen mit konkurrierenden Ablagen. Beschädigte Ablagen bleiben bei einer Wiederherstellung erhalten.
 
 ## Bewusst offen
 
 - XLSX-Ausgabe und spezialisierte mehrspaltige PDF-Berichtsgestaltung. Die vorhandene PDF-Berichtsausgabe ist eine einfache Textliste.
 - Prüfung gegen den tatsächlichen Fountain-Parser des Control Room. Der Parser liegt nicht vor. Fountain ist kein verlustfreier Ersatz des Projektformats, insbesondere für UUIDs, Textauszeichnung und Projektdaten.
 - Frei importierbare Titelblattschriften, mehrere benannte Vorlagen und fortgeschrittene Bildbearbeitung. Die Titelgestaltung bietet Courier Prime, Serif und Sans Serif sowie eine lokale wiederverwendbare Vorlage.
-- Identische komplexe Seitenumbrüche zwischen Browser und PDF, sowie vollständige Desktop-Angleichung der neuen Web-Module.
+- Identische komplexe Seitenumbrüche zwischen Browser und PDF, sowie gestalterische Feinabstimmung der beiden Implementierungen.
 - Google Drive mit sicherer Anmeldung und Konfliktauflösung. Es existiert keine vorgetäuschte Synchronisation.
 - Kalibrierte Spielzeitengine. Das bisherige Modell bleibt intern für Vergleichstests erhalten und verschwindet aus der Hauptstatusleiste. GARWINDEL 68 Seiten / 100 Minuten und CALVARIA 117 Seiten / 132 Minuten sind Referenzwerte für spätere Inhaltskalibrierung, keine Seiten-Minuten-Regel.
 
 ## Prüfung und Bereitstellung
 
-Lokaler Produktionsbuild und 18 Chromium-Tests erfolgreich. Zusätzlich wird der Web-Workflow mit Chromium und WebKit vor Pages-Bereitstellung ausgeführt. Er prüft alte Formate, Migration, konkurrierende Fenster, Register/Undo/Wiederherstellung, Enter/Tab, editierbare Ansichten, Casting, Titelblatt, PDF und Fountain. Vergleichsaufnahmen verwenden ausschließlich synthetische Daten.
+Lokaler Produktionsbuild und 20 Chromium-Tests decken den aktuellen Stand ab. Zusätzlich wird der Web-Workflow mit Chromium und WebKit vor Pages-Bereitstellung ausgeführt. Er prüft alte Formate, Migration, konkurrierende Fenster, Register/Undo/Wiederherstellung, Enter/Tab, editierbare Ansichten, Casting, Titelblatt, PDF und Fountain. Vergleichsaufnahmen verwenden ausschließlich synthetische Daten.
 
-Windows wird erst nach erfolgreicher Web-Bereitstellung gebaut. Qt-Test, entpackter Starttest, native 1600 × 1000-Aufnahme, PDF-Schrifteinbettung und SHA256-Kontrolle werden separat ausgeführt. Abschlussnachweise und Links werden nach den Läufen ergänzt. Bestehende Releases bleiben erhalten.
+Die erste Web-Bereitstellung d7ce4dd erfolgte erfolgreich im [Workflow 49258362500](https://github.com/StromschlagProductions/Stromscript/actions/runs/49258362500) mit 36 Browserfällen. Lokal bestehen 17 Qt-Prüfungen einschließlich der neuen Formular-, Titelblatt- und Berichtstests. Windows wird erst nach erfolgreicher Web-Bereitstellung gebaut. Qt-Test, entpackter Starttest, native 1600 × 1000-Aufnahme, PDF-Schrifteinbettung und SHA256-Kontrolle werden separat ausgeführt. Abschlussnachweise und Links werden nach den Läufen ergänzt. Bestehende Releases bleiben erhalten.

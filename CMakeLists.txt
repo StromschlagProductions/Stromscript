@@ -6,7 +6,7 @@ if(MSVC)
   add_compile_options(/utf-8 /permissive-)
 endif()
 find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Test PrintSupport)
-add_library(studio STATIC src/document.cpp src/editor.cpp src/window.cpp src/production.cpp)
+add_library(studio STATIC src/document.cpp src/editor.cpp src/window.cpp src/production.cpp src/project.cpp)
 target_include_directories(studio PUBLIC src)
 target_link_libraries(studio PUBLIC Qt6::Widgets Qt6::PrintSupport)
 qt_add_resources(studio typefaces PREFIX "/" FILES
@@ -39,4 +39,5 @@ qt_add_resources(studio studioicons PREFIX "/" FILES
  shared/icons/focus.svg
  shared/icons/bold.svg
  shared/icons/italic.svg
- shared/icons/search.svg)
+ shared/icons/search.svg
+ shared/icons/casting.svg shared/icons/cover.svg shared/icons/reports.svg)

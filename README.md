@@ -39,4 +39,4 @@ Playwright benötigt Chromium und WebKit. Die Cloud-Befehle und die Prüfung bei
 
 Qt wird dynamisch unter LGPLv3 eingebunden. Die vier unveränderten Courier-Prime-Schnitte stehen unter SIL OFL 1.1. Die allgemeine Lizenzentscheidung für STROMSCRIPT bleibt dem Inhaber vorbehalten.
 
-0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_04.md) unterscheidet verfügbare Funktionen und noch offene Desktop-Angleichung.
+0.4 priorisiert die Web-Version. Der [Ergebnisbericht](docs/ERGEBNIS_04.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.

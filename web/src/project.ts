@@ -81,9 +81,12 @@ function modal(title: string) {
 function registry(editor: Editor) {
   project.roles ??= {};
   const d = fromEditor(editor.getJSON());
+  const seen = new Set<string>();
   for (const b of d.blocks)
-    if (b.kind === 2 && b.role && !project.roles[b.role])
-      project.roles[b.role] = { name: text(b) };
+    if (b.kind === 2 && b.role && !seen.has(b.role)) {
+      project.roles[b.role] = { ...project.roles[b.role], name: text(b) };
+      seen.add(b.role);
+    }
   return project.roles;
 }
 function jump(editor: Editor, index: number) {

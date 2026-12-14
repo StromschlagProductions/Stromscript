@@ -221,6 +221,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   function apply(save = true) {
     document.body.dataset.profile = profile;
+    document.body.dataset.fontMissing = String(
+      profile === "compact" && !fontBytes,
+    );
+    editor.setEditable(!(profile === "compact" && !fontBytes), false);
     document.body.dataset.view = mode;
     document.body.dataset.cast = cast ? "visible" : "hidden";
     document.body.dataset.takePosition = takePosition;
@@ -240,7 +244,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     const v = activeEntry()?.view ?? {};
     zoom = Math.max(50, Math.min(300, Number(v.zoom) || 150));
     profile =
-      v.profile === "compact" && fontBytes
+      v.profile === "compact"
         ? "compact"
         : v.profile === "hybrid"
           ? "hybrid"
@@ -293,6 +297,11 @@ export function refine(editor: Editor, persist: () => unknown) {
     changeZoom(Number((e.target as HTMLInputElement).value));
   value("zoom-in").onclick = () => changeZoom(zoom + 10);
   value("zoom-out").onclick = () => changeZoom(zoom - 10);
+  const fontRequired = document.createElement("div");
+  fontRequired.id = "font-required";
+  fontRequired.textContent =
+    "KADAITCHA benötigt Bohemian Typewriter. Unter Werkzeuge die Originalschrift lokal laden oder CALVARIA Classic wählen.";
+  document.querySelector("main")!.prepend(fontRequired);
   document.querySelector("main")!.addEventListener(
     "wheel",
     (e) => {
@@ -489,30 +498,21 @@ export function refine(editor: Editor, persist: () => unknown) {
     });
     block = Math.max(0, block - 1);
     const pages = Number(value("paper").dataset.pages) || 1;
-    const coords = editor.view.coordsAtPos(sel.from),
-      paperRect = value("paper").getBoundingClientRect();
-    const breaks:number[]=JSON.parse(value("paper").dataset.breaks??"[]");
-    const current=1+breaks.filter(pos=>pos<=sel.from).length;
-    const headings = [
-      ...document.querySelectorAll<HTMLElement>('.tiptap p[data-kind="0"]'),
-    ];
+    const breaks: number[] = JSON.parse(value("paper").dataset.breaks ?? "[]");
+    const current = 1 + breaks.filter((pos) => pos <= sel.from).length;
+    const headings: number[] = [];
+    editor.state.doc.forEach((node, pos) => {
+      if (node.attrs.kind === 0) headings.push(pos);
+    });
     const buttons = [
       ...document.querySelectorAll<HTMLElement>("#scenes button"),
     ];
-    headings.forEach((h, i) => {
-      const y = (h.getBoundingClientRect().top - paperRect.top) / (zoom / 100);
-      const start = Math.max(1, Math.floor(y / ((297 * 96) / 25.4 + 18)) + 1);
-      const next = headings[i + 1];
-      const end = next
-        ? Math.max(
-            start,
-            Math.floor(
-              (next.getBoundingClientRect().top - paperRect.top) /
-                (zoom / 100) /
-                ((297 * 96) / 25.4 + 18),
-            ) + 1,
-          )
-        : pages;
+    headings.forEach((pos, i) => {
+      const start = 1 + breaks.filter((at) => at <= pos + 1).length;
+      const end =
+        i + 1 < headings.length
+          ? 1 + breaks.filter((at) => at < headings[i + 1]).length
+          : pages;
       if (buttons[i])
         buttons[i].dataset.pages = `S. ${start}–${end} · ${end - start + 1} S.`;
     });

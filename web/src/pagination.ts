@@ -36,8 +36,8 @@ export const pagination = Extension.create({
               main = document.querySelector("main")!;
             page.querySelectorAll(".page-number").forEach((n) => n.remove());
             page.style.minHeight = "";
-            const continuous=document.body.dataset.view === "continuous";
-        const zoom =
+            const continuous = document.body.dataset.view === "continuous";
+            const zoom =
               Number(
                 getComputedStyle(document.documentElement).getPropertyValue(
                   "--view-zoom",
@@ -96,7 +96,7 @@ export const pagination = Extension.create({
               }
             });
             const decorations: Decoration[] = [];
-        const breaks:number[]=[];
+            const breaks: number[] = [];
             let count = 1,
               shift = 0,
               lastPos = -1;
@@ -158,19 +158,24 @@ export const pagination = Extension.create({
                 ),
               );
               breaks.push(row.pos);
-          shift += amount;
+              shift += amount;
               count++;
               lastPos = row.pos;
             }
             view.dispatch(
               view.state.tr.setMeta(
                 key,
-                DecorationSet.create(view.state.doc, continuous?[]:decorations),
+                DecorationSet.create(
+                  view.state.doc,
+                  continuous ? [] : decorations,
+                ),
               ),
             );
             page.dataset.pages = String(count);
-        page.dataset.breaks = JSON.stringify(breaks);
-            page.style.minHeight = continuous ? "" : count * height + (count - 1) * gap + "px";
+            page.dataset.breaks = JSON.stringify(breaks);
+            page.style.minHeight = continuous
+              ? ""
+              : count * height + (count - 1) * gap + "px";
             for (let i = 0; !continuous && i < count; i++) {
               const n = document.createElement("span");
               n.className = "page-number";

@@ -11,6 +11,16 @@ int main(int argc, char **argv) {
   if (de.load("qt_de", app.applicationDirPath() + "/translations") ||
       de.load("qtbase_de", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
     app.installTranslator(&de);
+  auto data =
+      QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+  QDir().mkpath(data);
+  QLockFile instance(data + "/desktop.lock");
+  if (!instance.tryLock(0)) {
+    QMessageBox::information(nullptr, "STROMSCRIPT",
+                             "STROMSCRIPT ist bereits geöffnet. Dokumente im "
+                             "bestehenden Fenster öffnen.");
+    return 0;
+  }
   loadFonts();
   Window w;
   w.show();

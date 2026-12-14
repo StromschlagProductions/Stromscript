@@ -68,3 +68,11 @@ Die Windows-Aufnahme des ersten Builds zeigte einen Schriftfallback auf Courier 
 Die zusätzliche gemeinsame Datei shared/fixtures/legacy-roles-v1.json prüft erhaltene UUID-Aliasse sowie getrennte ß-/ss-Rollen. Qt und Web geben dieselben ursprünglichen Textläufe und IDs wieder aus. Damit wird keine destruktive Vereinheitlichung alter Namen vorgenommen.
 
 Die native Windows-Ausgabe wurde zusätzlich auf durchsuchbaren Text geprüft. Der PDF-Test verlangt /FontFile2 und /ToUnicode. Die Standard-Konfiguration verwendet windows:fontengine=freetype, damit die Systemschrift für die Oberfläche und die eingebettete Courier Prime für PDF verfügbar sind. Der Vergleichstest prüft das tatsächliche PNG-Maß von 1600 × 1000. Ein Mindestmaß wird nur im temporären Testfenster gesetzt, nicht als Größenbeschränkung der Anwendung.
+
+## Prüfung 0.4
+
+Der Web-Workflow prüft 20 Fälle in Chromium und WebKit. workflow04.spec.ts deckt Kontextzyklen, geschriebenen Dialog bei Tab, getrenntes Undo und Wiederherstellung der Register, Migration der alten Einzelablage, konkurrierende Fenster, beschädigte Ablagen, editierbare Ansichten, Casting-Persistenz, Titelblatt-PDF und Fountain ab. Ein importiertes KADAITCHA-Projekt ohne Originalschrift bleibt gesperrt und erhält keine Ersatzschrift. Positive Bohemian-Prüfungen bleiben mangels Originaldatei offen.
+
+Qt hat 15 Fachfälle plus Initialisierung und Abschluss. workflow04, workspace04 und project04 ergänzen die bisherigen Prüfungen. dialogs04 bedient die echten Qt-Tabellen für Casting/Finalbesetzung/Koordination, gestaltet ein synthetisches Titelblatt, kontrolliert alle zwölf Berichte auf ausgeschlossene private Notizen, prüft globales Umbenennen mit Undo und die KADAITCHA-Sperre. Der Belastungsfall mit 4.600 Absätzen bleibt bestehen. Vergleichsaufnahmen liegen in docs/bilder04. Nur synthetische Daten verwenden.
+
+Der Windows-Workflow besitzt nun den booleschen manuellen Parameter publish. Ohne publish wird geprüft und ein Artefakt erstellt. Nach Sichtprüfung kann publish=true den geprüften Entwicklungsstand als neue 0.4-DEV-Veröffentlichung bereitstellen. Alte Veröffentlichungen werden erhalten.

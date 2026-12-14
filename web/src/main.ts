@@ -412,7 +412,10 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
   }
 };
 window.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") { e.preventDefault();document.getElementById("new")!.click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
+    e.preventDefault();
+    document.getElementById("new")!.click();
+  }
   if (e.key === "F11") {
     e.preventDefault();
     document.body.classList.toggle("focus");
@@ -463,7 +466,7 @@ window.addEventListener("strom-saved", () => {
   dirty = false;
 });
 window.addEventListener("pagehide", capture);
-editor.setEditable(true, false);
+editor.setEditable(document.body.dataset.fontMissing !== "true", false);
 refresh();
 editor.commands.focus();
 
