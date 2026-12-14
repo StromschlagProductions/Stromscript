@@ -60,6 +60,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   expect(await page.locator(".tiptap").textContent()).toBe(before);
   await page.locator("#zoom").fill("175");
   await page.locator("#zoom").press("Tab");
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
   await expect(page.locator("#zoom")).toHaveValue("175");
   await expect(page.locator("#profile")).toHaveValue("classic");

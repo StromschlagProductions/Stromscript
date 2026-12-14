@@ -34,6 +34,7 @@ let mutation = 0;
 export function markWorkspaceChanged(fileChanged = true) {
   if (!workspace) return;
   mutation++;
+  if (status) status.textContent = "Ungesicherte Änderungen";
   if (fileChanged) activeEntry().changed = true;
   window.dispatchEvent(new Event("strom-unsaved"));
 }
