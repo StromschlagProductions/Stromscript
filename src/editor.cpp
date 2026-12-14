@@ -658,7 +658,8 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
   if (!textCursor().hasSelection())
     setTextCursor(cursorForPosition(event->pos()));
   dismiss();
-  QMenu menu(this);
+  // A parent inside the graphics proxy would scale the popup with script zoom.
+  QMenu menu;
   auto add = [&](QMenu *m, QString label, auto fn, bool enabled = true) {
     auto a = m->addAction(label);
     a->setEnabled(enabled);

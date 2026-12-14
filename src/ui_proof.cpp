@@ -140,21 +140,35 @@ void runUiProof(Window &w, const QString &dir) {
     menu->popup(w.mapToGlobal(QPoint(15, 100)));
     capture("Menue", menu);
     menu->hide();
-    QTimer context;
-    context.setSingleShot(true);
-    QObject::connect(&context, &QTimer::timeout, &w, [&] {
-      auto popup = QApplication::activePopupWidget();
-      if (popup) {
-        capture("Kontextmenue", popup);
-        popup->close();
-      }
-    });
-    context.start(200);
-    auto point = w.edit->cursorRect().center();
-    QContextMenuEvent event(QContextMenuEvent::Mouse, point,
-                            w.edit->viewport()->mapToGlobal(point));
-    QApplication::sendEvent(w.edit, &event);
-    context.stop();
+    auto contextProof = [&](const QString &name) {
+      QSize result;
+      QTimer context;
+      context.setSingleShot(true);
+      QObject::connect(&context, &QTimer::timeout, &w, [&] {
+        if (auto popup = QApplication::activePopupWidget()) {
+          capture(name, popup);
+          result = popup->size();
+          popup->close();
+        }
+      });
+      context.start(200);
+      auto point = w.edit->cursorRect().center();
+      QContextMenuEvent event(QContextMenuEvent::Mouse, point,
+                              w.edit->viewport()->mapToGlobal(point));
+      QApplication::sendEvent(w.edit->viewport(), &event);
+      context.stop();
+      demand(!result.isEmpty() && QFile::exists(dir + "/" + name + ".png"),
+             "context menu capture missing");
+      return result;
+    };
+    const auto contextSize = contextProof("Kontextmenue");
+    zoom->setValue(100);
+    const auto context100 = contextProof("Kontextmenue-Skript100");
+    zoom->setValue(200);
+    const auto context200 = contextProof("Kontextmenue-Skript200");
+    demand(context100 == contextSize && context200 == contextSize,
+           "script zoom changed context menu size");
+    zoom->setValue(150);
     auto beforeSuggestions = w.edit->snapshot();
     Script draft;
     draft.blocks.append({Role, uid(), {{"LARS"}}});
@@ -187,6 +201,10 @@ void runUiProof(Window &w, const QString &dir) {
                      dir + "/Titelblatt-Referenz.pdf"),
            "reference PDF failed");
     setUiScale(150);
+    const auto contextUi150 = contextProof("Kontextmenue-UI150");
+    demand(contextUi150.width() > contextSize.width() &&
+               contextUi150.height() > contextSize.height(),
+           "UI scale did not change context menu size");
     manager("-UI150");
     setUiScale(200);
     dialog([&] { coverDialog(w.edit, &w); },
@@ -206,6 +224,8 @@ void runUiProof(Window &w, const QString &dir) {
     evidence["toolbarHeight"] = toolbarHeight;
     evidence["screenWidth"] = w.screen()->geometry().width();
     evidence["screenHeight"] = w.screen()->geometry().height();
+    evidence["contextMenuIndependentOfScriptZoom"] = true;
+    evidence["contextMenuFollowsUiScale"] = true;
     evidence["scriptZoom"] = zoom->value();
     evidence["scriptUnchangedByUiScale"] = true;
     evidence["capturedAt"] =
