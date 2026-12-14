@@ -21,3 +21,9 @@
 *.bak
 *.autosave
 *.log
+
+# Explicit synthetic import containers; private screenplay files stay ignored.
+!shared/fixtures/import041/v41.fadein
+!shared/fixtures/import041/v42.fadein
+!shared/fixtures/import041/v50.fadein
+!shared/fixtures/import041/sample.fdx
