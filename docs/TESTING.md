@@ -94,3 +94,8 @@ refinement041.spec.ts ergänzt Browserbedienung für einzelne Hauptmenüs, Hover
 Die Qt-Fälle imports041, clipboard041 und suggestions041 ergänzen die bisherigen Prüfungen. Die synthetischen Fade-In-Container sind komprimierte ZIPs mit document.xml; die vorhandenen originalen Dokument-/Entwurfs-UUIDs im Test sind absichtlich gleich. Reale private Originalskripte und Forschungsunterlagen werden nicht als Fixtures veröffentlicht.
 
 Vergleichsaufnahmen liegen in docs/bilder041. Quelle ist weiterhin shared/fixtures/studio-v1.json bei 1600 × 1000 Pixeln, CALVARIA und 150 %. STROM_SHOTS bestimmt das Zielverzeichnis. Nach Web-Public-Prüfung veröffentlicht publish_proof den Web-Nachweis vor dem Windows-Build. Windows publish=true ergänzt denselben Quellstand ohne Überschreiben alter Veröffentlichungen.
+
+
+### Abschlussstand 0.4.1
+
+Web-Lauf [49288860148](https://github.com/StromschlagProductions/Stromscript/actions/runs/49288860148): 68 Browserfälle, Pages und öffentliche Prüfung erfolgreich. Anschließend Windows-Lauf [49289641864](https://github.com/StromschlagProductions/Stromscript/actions/runs/49289641864): 21 Qt-Prüfungen, entpackter Starttest, Aufnahme und Veröffentlichung erfolgreich. Beide verwenden f6383e8ba66cbe367dc4230a31fc437aaa83f73d. roleMarks041 und der zusätzliche Browserfall prüfen, dass Fountain-Auszeichnungen keine zusätzliche Rollenidentität erzeugen. Das heruntergeladene Windows-ZIP, PDF, die tatsächliche Windows-Aufnahme und die öffentliche Live-Aufnahme wurden separat kontrolliert. Vollständige Nachweise und Grenzen stehen in [ERGEBNIS_041.md](ERGEBNIS_041.md).
