@@ -9,11 +9,12 @@ Der Stand ergänzt optionalen Google-Drive-Abgleich für vollständige Projekte 
 - App-eigene Dokumentliste und Ordnerwiederverwendung, bewusste Übernahme lokaler Projekte, Öffnen, Umbenennen, Archivierung, Historie und Wiederherstellung. Unveränderliche Revisionen, dauerhafte Uploadwarteschlange, Rücklesebestätigung, Offline-Wiederholung und Konflikte ohne automatische Überschreibung. [Protokoll](GOOGLE_DRIVE_05.md).
 - Eine gemeinsame gruppierte Werkzeugleiste mit Skriptzoom oben, rechts Selawik Bold und 40-Pixel-Originalmarke. Keine durchgehende untere Statusleiste. Kompakte konfigurierbare Navigatoranzeige und sichtbare Fehler auch bei verborgenem Navigator.
 - Navigator ohne maximale Breite, beide Arbeitsbereiche vollständig schließbar und wieder aufziehbar. Lange Überschriften umbrechen. Getrennte gespeicherte UI-/Skript-Skalierung, Absatzausrichtung mit Undo/Redo und PDF, kompakter Skalierungsdialog.
+- Der native Szenenbericht zählt den tatsächlichen letzten Szenenabsatz und hält seine Spalten lesbar; lange Inhalte bleiben über Tooltips und vollständige Exporte verfügbar.
 - Native äußere Scrollleisten und sichtbare Seitenzwischenräume ohne Änderung der Druckgeometrie. KADAITCHA ohne Pflichtinstallation der Bohemian Typewriter; eingebettete Courier Prime, Szenenüberschriften 14 pt. Erste linke Take-Nummern nach Web-Seitenumbrüchen korrekt verankert.
 
 ## Bereits geprüfter lokaler Stand
 
-62 Chromium-Prüfungen und 40 Qt-Prüfungen bestanden. Einschließlich vollständiger Projektdaten, Neustart nach verlorener Uploadantwort, Konfliktfällen, 800 Take-Paaren in beiden PDF-Profilen, gerenderten ersten Take-Nummern auf vielen Seiten, Vergleich sämtlicher nativer Absatzpositionen gegen A4-Druck und Erhaltung des bisherigen Schreib-/Titelblatt-/Casting-Workflows. [Prüfverfahren](TESTING.md) · [Layoutmaße und Grenzen](LAYOUT_05.md).
+62 Chromium-Prüfungen und 41 Qt-Prüfungen bestanden. Einschließlich vollständiger Projektdaten, Neustart nach verlorener Uploadantwort, Konfliktfällen, 800 Take-Paaren in beiden PDF-Profilen, gerenderten ersten Take-Nummern auf vielen Seiten, Vergleich sämtlicher nativer Absatzpositionen gegen A4-Druck und Erhaltung des bisherigen Schreib-/Titelblatt-/Casting-Workflows. [Prüfverfahren](TESTING.md) · [Layoutmaße und Grenzen](LAYOUT_05.md).
 
 ## Persönliche Abnahme
 

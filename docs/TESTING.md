@@ -149,3 +149,5 @@ Lokale Qt-Vorprüfung auf einem virtuellen 1920×1080-Bildschirm: `QT_QPA_PLATFO
 ### Speicherort-Ergänzung 0.5
 
 `driveStorage05`, `folderPicker05` und `projectLayout05` prüfen native automatische/ausgewählte/untergeordnete Ablage, Wiederaufnahme verlorener Anlageantworten, fremde Ordner ohne Änderungen, erneutes Finden des Standardorts, vorhandene Versionsordner nach Standardwechsel, unzulässige Ordner sowie falschen Rückgabezustand und falsches Konto. Browserprüfungen bedienen den Speicherortdialog und einen simulierten offiziellen Picker, ändern den Standardort, schreiben eine weitere Revision des alten Projekts und legen ein neues Projekt im neuen Bereich an. Das sind synthetische Protokoll- und Bedienprüfungen; echte Google-Freigaben werden damit nicht nachgewiesen.
+
+`reportPages05` prüft am synthetischen 25-Szenen-/800-Take-Projekt, dass Szene 1 die Seiten 1–4 und Szene 2 die Seiten 5–8 umfasst. Die nächste Szenenüberschrift zählt nicht zur vorherigen Szene. Die lange Rollenliste darf die übrigen Berichtsspalten nicht aus dem sichtbaren Bereich verdrängen; vollständige Werte bleiben als Tooltip und im Export erhalten.

@@ -153,6 +153,8 @@ void reportDialog(Editor *e, QWidget *parent) {
   layout->addWidget(choose);
   auto t = table(&d, {});
   t->setEditTriggers(QAbstractItemView::NoEditTriggers);
+  t->horizontalHeader()->setMaximumSectionSize(400 * uiScale() / 100);
+  t->setWordWrap(false);
   layout->addWidget(t);
   auto source = e->snapshot();
   Analysis a(source);
@@ -182,16 +184,15 @@ void reportDialog(Editor *e, QWidget *parent) {
               int(output->documentLayout()->blockBoundingRect(first).top() /
                   (297 * unitsPerMm)) +
               1;
-          int end = output->pageCount();
-          for (int j = i + 1; j < source.blocks.size(); j++)
-            if (source.blocks[j].kind == Scene) {
-              end = int(output->documentLayout()
-                            ->blockBoundingRect(output->findBlockByNumber(j))
-                            .top() /
-                        (297 * unitsPerMm)) +
-                    1;
-              break;
-            }
+          auto last = first;
+          for (int j = i + 1;
+               j < source.blocks.size() && source.blocks[j].kind != Scene; ++j)
+            last = output->findBlockByNumber(j);
+          const int end =
+              int((output->documentLayout()->blockBoundingRect(last).bottom() -
+                   1) /
+                  (297 * unitsPerMm)) +
+              1;
           int takes = 0;
           for (auto take : a.takes)
             if (take.scene == a.sceneNumber[i])
@@ -275,6 +276,10 @@ void reportDialog(Editor *e, QWidget *parent) {
       }
     }
     t->setHorizontalHeaderLabels(headers);
+    for (int row = 0; row < t->rowCount(); ++row)
+      for (int col = 0; col < t->columnCount(); ++col)
+        if (auto item = t->item(row, col))
+          item->setToolTip(item->text());
   };
   QObject::connect(choose, &QComboBox::currentIndexChanged, &d,
                    [&] { populate(); });

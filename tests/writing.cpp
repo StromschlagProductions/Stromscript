@@ -361,6 +361,33 @@ private slots:
     QCOMPARE(requests, 2);
     QVERIFY(correct);
   }
+  void reportPages05() {
+    QFile file(":/shared/fixtures/studio-042.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Script source;
+    QVERIFY(source.parse(file.readAll()).isEmpty());
+    Editor editor;
+    editor.applyProfile(Profile::preset(0));
+    editor.restore(source);
+    bool checked = false;
+    QTimer::singleShot(0, &editor, [&] {
+      auto dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      QVERIFY(dialog);
+      auto close = qScopeGuard([&] { dialog->reject(); });
+      auto table = dialog->findChild<QTableWidget *>();
+      QVERIFY(table);
+      QCOMPARE(table->rowCount(), 25);
+      QCOMPARE(table->item(0, 2)->text(), QString("1"));
+      QCOMPARE(table->item(0, 3)->text(), QString("4"));
+      QCOMPARE(table->item(1, 2)->text(), QString("5"));
+      QCOMPARE(table->item(1, 3)->text(), QString("4"));
+      QVERIFY(table->columnWidth(4) <= 400 * uiScale() / 100);
+      QCOMPARE(table->item(0, 4)->toolTip(), table->item(0, 4)->text());
+      checked = true;
+    });
+    reportDialog(&editor, nullptr);
+    QVERIFY(checked);
+  }
   void projectLayout05() {
     auto native = Profile::preset(0).json();
     native["futureNative"] = 42;
