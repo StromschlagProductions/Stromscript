@@ -148,17 +148,23 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
     buffer: Buffer.from(JSON.stringify(many)),
   });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  const castStyle = await page
-    .locator(".tiptap p")
-    .first()
-    .evaluate((el) => ({
-      margin: parseFloat(getComputedStyle(el).marginBottom),
-      font: getComputedStyle(el, "::after").fontSize,
-      align: getComputedStyle(el, "::after").textAlign,
-    }));
-  expect(castStyle.margin).toBeGreaterThan(16);
-  expect(castStyle.font).toBe("16px");
-  expect(castStyle.align).toBe("right");
+  await expect
+    .poll(async () =>
+      page
+        .locator(".tiptap p")
+        .first()
+        .evaluate((el) => {
+          if (!el.isConnected) return false;
+          const style = getComputedStyle(el),
+            cast = getComputedStyle(el, "::after");
+          return (
+            parseFloat(style.marginBottom) > 16 &&
+            cast.fontSize === "16px" &&
+            cast.textAlign === "right"
+          );
+        }),
+    )
+    .toBe(true);
   const castOutput = await page.evaluate(async (doc) => {
     const { output } = await import("/Stromscript/src/output.ts" as string);
     return (await output(doc as any, "classic")).placements.filter((p: any) =>
