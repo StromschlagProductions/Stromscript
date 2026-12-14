@@ -290,12 +290,16 @@ test("Beschädigter Import erhält das vorhandene Dokument", async ({ page }) =>
   await ready(page);
   const e = page.locator(".tiptap");
   await e.pressSequentially("ERHALTEN");
-  page.on("dialog", (d) => d.accept());
+  const rejected = page.waitForEvent("dialog").then(async (dialog) => {
+    expect(dialog.message()).toContain("Öffnen fehlgeschlagen");
+    await dialog.accept();
+  });
   await page.locator("#file").setInputFiles({
     name: "kaputt.fadein",
     mimeType: "application/octet-stream",
     buffer: Buffer.from("PK kaputt"),
   });
+  await rejected;
   await expect(e).toContainText("ERHALTEN");
   await expect(page.locator("#document-tabs .document-tab")).toHaveCount(1);
 });

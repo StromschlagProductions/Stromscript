@@ -2198,3 +2198,31 @@ aside {
 .toolbar-overflow input {
   width: 6em;
 }
+
+/* The storage choice remains usable with large UI text on narrow screens. */
+.drive-storage {
+  box-sizing: border-box;
+  width: min(780px, 94vw);
+  min-width: 0;
+  max-width: 94vw;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.drive-storage h2 {
+  font-size: calc(22px * var(--ui-scale));
+}
+.drive-storage label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 8px 0;
+}
+.drive-storage input,
+.drive-storage select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.drive-storage button {
+  max-width: 100%;
+  white-space: normal;
+}

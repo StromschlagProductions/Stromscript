@@ -418,6 +418,23 @@ test("Speicherortwahl verwendet den offiziellen Picker, erhält fremde Ordner un
     name: "Google-Drive-Speicherort",
     exact: true,
   });
+  await page.setViewportSize({ width: 900, height: 1000 });
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--ui-scale", "2"),
+  );
+  await expect
+    .poll(() => storage.evaluate((e) => e.scrollWidth - e.clientWidth))
+    .toBeLessThanOrEqual(1);
+  if (process.env.STROM_SHOTS) {
+    mkdirSync(process.env.STROM_SHOTS, { recursive: true });
+    await storage.screenshot({
+      path: process.env.STROM_SHOTS + "/Google-Speicherort-UI200-Web.png",
+    });
+  }
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--ui-scale", "1"),
+  );
+  await page.setViewportSize({ width: 1600, height: 1000 });
   if (process.env.STROM_SHOTS) {
     mkdirSync(process.env.STROM_SHOTS, { recursive: true });
     await storage.screenshot({

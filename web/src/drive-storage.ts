@@ -14,7 +14,7 @@ export async function configureDriveStorage(
   current?: StorageLocation,
 ): Promise<StorageLocation | undefined> {
   const d = el("dialog", document.body);
-  d.className = "project-dialog";
+  d.className = "project-dialog drive-storage";
   d.setAttribute("aria-label", "Google-Drive-Speicherort");
   el("h2", d, "Google-Drive-Speicherort");
   el(

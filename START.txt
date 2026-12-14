@@ -27,6 +27,7 @@ Textfelder und Grafiken auf der weißen Seite auswählen und ziehen. An den Ecke
 
 Google Drive
 Datei > Google Drive verbindet freiwillig mit Google. Nur ausdrücklich übernommene Dokumente werden übertragen. Web benötigt nach Tokenablauf eine erneute bewusste Anmeldung. Windows öffnet den Systembrowser; gegebenenfalls wird die private Desktop-OAuth-JSON einmal lokal importiert. Zugangsdaten niemals ins Projekt oder öffentliche Repository kopieren. Lokale Sicherungen stehen unabhängig von Drive bereit.
+Bei der Ersteinrichtung den Speicherort wählen: STROMSCRIPT-Ordner automatisch erstellen/wiederverwenden, bestehenden Ordner auswählen oder einen STROMSCRIPT-Unterordner darin anlegen. Spätere Änderungen unter Google Drive > Speicherort einrichten / ändern gelten nur für neue Projekte; bestehende Historien bleiben an ihrem bisherigen Ort. Die Auswahl vorhandener Ordner benötigt die aktivierte Google Picker API und einen eingeschränkten Browser-API-Schlüssel desselben Google-Cloud-Projekts. Einrichtung: https://github.com/StromschlagProductions/Stromscript/blob/main/docs/GOOGLE_DRIVE_05.md
 Konflikte erhalten alle Fassungen. Im Drive-Fenster bewusst einen gemeinsamen Stand wählen oder eine Fassung als separates lokales Dokument ansehen. Archivieren erhält die Versionshistorie. Ein bestätigter Sync-Status setzt erfolgreich zurückgelesene Daten voraus. Die persönliche echte Google-Abnahme ist gesondert durchzuführen.
 
 Organisation
@@ -38,7 +39,7 @@ Die vorhandene Spielzeitschätzung ist unkalibriert; diese Version führt keine 
 Ergebnisbericht, Nachweise und offene Praxistests
 https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_05.md
 Web: https://larseickstaedt.de/Stromscript/
-Nach Veröffentlichung gilt Entwicklungsstopp zur persönlichen Abnahme. Positive Tests mit der echten Bohemian Typewriter, den privaten Originalskripten, realen Druckern und der vollständigen Windows-DPI-Matrix bleiben gesonderte Praxistests.
+Nach Veröffentlichung gilt Entwicklungsstopp zur persönlichen Abnahme. Positive Tests mit der echten Bohemian Typewriter, den privaten Originalskripten, realen Druckern und physischen Windows-Monitor-/DPI-Wechseln mit Ab-/Anmeldung bleiben gesonderte Praxistests.
 
 Bibliotheken
 Qt 6.8.3 wird dynamisch unter LGPLv3 verwendet. Austausch und Debugging der Qt-Bibliotheken bleiben zulässig. Lizenztexte liegen bei.
