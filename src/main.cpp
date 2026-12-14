@@ -13,7 +13,17 @@ int main(int argc, char **argv) {
   if (proof >= 0) {
     QStandardPaths::setTestModeEnabled(true);
     app.setApplicationName("StromscriptUiProof");
-    QSettings().clear();
+    if (proof + 1 < app.arguments().size()) {
+      const auto local =
+          QDir(app.arguments()[proof + 1]).absoluteFilePath(".local");
+      QDir().mkpath(local);
+      QSettings::setDefaultFormat(QSettings::IniFormat);
+      QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, local);
+      QSettings().clear();
+      QSettings().setValue(
+          "workspaceFile04",
+          QDir(local).filePath("workspace-" + uid() + ".json"));
+    }
   }
   installAppearance();
   QTranslator de;

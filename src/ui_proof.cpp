@@ -40,6 +40,7 @@ void runUiProof(Window &w, const QString &dir) {
             .boundedTo(w.screen()->availableGeometry().size() - QSize(20, 40)));
     w.move(w.screen()->availableGeometry().topLeft() + QPoint(10, 10));
     w.edit->restore(original);
+    demand(w.saveWorkspace().isEmpty(), "proof local autosave failed");
     w.indexScenes();
     auto zoom = w.findChild<QSpinBox *>();
     demand(zoom, "zoom missing");
@@ -86,6 +87,32 @@ void runUiProof(Window &w, const QString &dir) {
                 dir + QString("/Take-Seiten-%1-%2.pdf").arg(preset).arg(mode)),
             "multipage PDF failed");
       }
+    auto chooseProfile = [&](int index) {
+      for (auto combo : w.findChildren<QComboBox *>())
+        if (combo->findText("KADAITCHA Compact") >= 0) {
+          combo->setCurrentIndex(index);
+          QMetaObject::invokeMethod(combo, "activated", Qt::DirectConnection,
+                                    Q_ARG(int, index));
+          break;
+        }
+      w.indexScenes();
+      for (auto view : w.findChildren<QGraphicsView *>())
+        view->verticalScrollBar()->setValue(0);
+    };
+    chooseProfile(1);
+    capture("Editor-Kadaitcha", &w);
+    Script compactDraft;
+    compactDraft.blocks.append({Role, uid(), {{"SYNTHETISCHE ROLLE"}}});
+    w.edit->restore(compactDraft);
+    QKeyEvent compactTab(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);
+    QApplication::sendEvent(w.edit, &compactTab);
+    w.indexScenes();
+    demand(Analysis(w.edit->snapshot()).takes.size() == 1 &&
+               Editor::kind(w.edit->textCursor().block()) == Direction,
+           "compact immediate take flow failed");
+    capture("Leerer-Take-Kadaitcha", &w);
+    w.edit->restore(s);
+    chooseProfile(0);
     capture("Navigator", w.scenes);
     auto dialog = [&](const std::function<void()> &open,
                       const std::function<void(QDialog *)> &inspect) {

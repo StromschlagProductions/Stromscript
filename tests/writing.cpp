@@ -696,36 +696,39 @@ private slots:
                   shots + "/Titelblatt-Beispiel.pdf");
   }
   void immediateTake043() {
-    Editor e;
-    e.change(Role);
-    e.insertPlainText("LARS");
-    Analysis before(e.snapshot());
-    QCOMPARE(before.takes.size(), 1);
-    QCOMPARE(before.takeNumber[0], 1);
-    QCOMPARE(before.takes[0].words, 0);
-    QTest::keyClick(&e, Qt::Key_Tab);
-    QCOMPARE(Editor::kind(e.textCursor().block()), Direction);
-    QCOMPARE(e.textCursor().block().text(), QString());
-    auto d = outputDocument(e.snapshot(), e.profile);
-    auto b = d->findBlockByNumber(1);
-    QCOMPARE(b.layout()->lineCount(), 1);
-    QTest::keyClick(&e, Qt::Key_Return);
-    QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
-    e.change(Direction);
-    QTest::keyClicks(&e, "leise");
-    QTest::keyClick(&e, Qt::Key_Return);
-    QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
-    QTest::keyClicks(&e, "Hallo.");
-    QTest::keyClick(&e, Qt::Key_Return);
-    QTest::keyClicks(&e, "MARA");
-    Analysis current(e.snapshot());
-    QCOMPARE(current.takes.size(), 2);
-    QCOMPARE(current.takes.last().number, 2);
-    QCOMPARE(current.takes.last().words, 0);
-    auto c = e.textCursor();
-    c.movePosition(QTextCursor::StartOfBlock, QTextCursor::KeepAnchor);
-    c.removeSelectedText();
-    QCOMPARE(Analysis(e.snapshot()).takes.size(), 1);
+    for (int preset : {0, 1}) {
+      Editor e;
+      e.applyProfile(Profile::preset(preset));
+      e.change(Role);
+      e.insertPlainText("LARS");
+      Analysis before(e.snapshot());
+      QCOMPARE(before.takes.size(), 1);
+      QCOMPARE(before.takeNumber[0], 1);
+      QCOMPARE(before.takes[0].words, 0);
+      QTest::keyClick(&e, Qt::Key_Tab);
+      QCOMPARE(Editor::kind(e.textCursor().block()), Direction);
+      QCOMPARE(e.textCursor().block().text(), QString());
+      auto d = outputDocument(e.snapshot(), e.profile);
+      auto b = d->findBlockByNumber(1);
+      QCOMPARE(b.layout()->lineCount(), 1);
+      QTest::keyClick(&e, Qt::Key_Return);
+      QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
+      e.change(Direction);
+      QTest::keyClicks(&e, "leise");
+      QTest::keyClick(&e, Qt::Key_Return);
+      QCOMPARE(Editor::kind(e.textCursor().block()), Dialogue);
+      QTest::keyClicks(&e, "Hallo.");
+      QTest::keyClick(&e, Qt::Key_Return);
+      QTest::keyClicks(&e, "MARA");
+      Analysis current(e.snapshot());
+      QCOMPARE(current.takes.size(), 2);
+      QCOMPARE(current.takes.last().number, 2);
+      QCOMPARE(current.takes.last().words, 0);
+      auto c = e.textCursor();
+      c.movePosition(QTextCursor::StartOfBlock, QTextCursor::KeepAnchor);
+      c.removeSelectedText();
+      QCOMPARE(Analysis(e.snapshot()).takes.size(), 1);
+    }
   }
   void contrastAndScale043() {
     QPalette hostile;

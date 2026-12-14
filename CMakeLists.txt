@@ -28,7 +28,7 @@ if(WIN32)
 else()
   set(STROM_TEST_PLATFORM offscreen)
 endif()
-add_test(NAME writing COMMAND writing_tests -platform ${STROM_TEST_PLATFORM})
+add_test(NAME writing COMMAND writing_tests -platform ${STROM_TEST_PLATFORM} -o "${CMAKE_CURRENT_BINARY_DIR}/writing-results.txt,txt")
 
 qt_add_resources(studio branding PREFIX "/" FILES assets/stromschlag-audio-logo-white.png assets/stromscript.ico assets/stromscript-icon.png)
 
