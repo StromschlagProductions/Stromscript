@@ -13,6 +13,9 @@ import {
   markWorkspaceChanged,
 } from "./workspace";
 import { cycle } from "./workflow";
+import { sceneSuggestions } from "./textflow";
+import { interaction } from "./interaction";
+import { importFile } from "./import";
 import {
   kinds,
   uiKinds,
@@ -31,11 +34,11 @@ import { refine, derived } from "./refinement";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.4 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.4.1 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
-  )}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fountain,application/json,text/plain" hidden>`;
+  )}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fadein,.fountain,.fdx,.txt,application/json,text/plain" hidden>`;
 const status = document.querySelector("#status")!;
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
 let dirty = false,
@@ -238,7 +241,6 @@ export const editor: Editor = new Editor({
       strike: false,
       horizontalRule: false,
       link: false,
-      underline: false,
     }),
     attrs,
     keys,
@@ -289,6 +291,7 @@ function refresh() {
     select.append(option);
   }
   select.value = String(kind);
+  const sceneNames: string[] = [];
   const before: string[] = [],
     after: string[] = [];
   let inScene: string[] = [];
@@ -298,6 +301,7 @@ function refresh() {
   scenes.replaceChildren();
   editor.state.doc.forEach((node, pos) => {
     if (node.attrs.kind === 0) {
+      sceneNames.push(node.textContent);
       const b = document.createElement("button");
       b.textContent = node.textContent || "Neue Szene";
       b.dataset.number = String(++sceneIndex).padStart(2, "0");
@@ -345,7 +349,9 @@ function refresh() {
       ? uniqueNames(names).filter(
           (n) => normalize(n).startsWith(prefix) && normalize(n) !== prefix,
         )
-      : [];
+      : kind === 0 && $from.parentOffset === $from.parent.content.size
+        ? sceneSuggestions($from.parent.textContent, sceneNames)
+        : [];
   suggestionIndex = Math.min(
     suggestionIndex,
     Math.max(0, candidates.length - 1),
@@ -355,19 +361,51 @@ function refresh() {
     candidates.length && !dismissed
       ? `${candidates[suggestionIndex].toLocaleUpperCase("de")} · Tab übernimmt · Pfeile wählen · Esc verwirft`
       : "Enter: nächstes Element · Tab: Elementwechsel";
+  let popup = document.getElementById("suggestions");
+  if (!popup) {
+    popup = document.createElement("div");
+    popup.id = "suggestions";
+    popup.role = "listbox";
+    popup.setAttribute("aria-label", "Schreibvorschläge");
+    document.body.append(popup);
+  }
+  popup.replaceChildren();
+  popup.hidden = dismissed || !candidates.length || !editor.isFocused;
+  if (!popup.hidden) {
+    const coords = editor.view.coordsAtPos($from.pos);
+    popup.style.left =
+      Math.max(8, Math.min(coords.left, innerWidth - 340)) + "px";
+    popup.style.top =
+      Math.max(8, Math.min(coords.bottom + 4, innerHeight - 220)) + "px";
+    for (const [i, n] of candidates.entries()) {
+      const b = document.createElement("button");
+      b.role = "option";
+      b.setAttribute("aria-selected", String(i === suggestionIndex));
+      b.textContent = n;
+      b.onpointerdown = (e) => {
+        e.preventDefault();
+        suggestionIndex = i;
+        accept();
+      };
+      popup.append(b);
+    }
+  }
   updateRefinement?.();
 }
 select.onchange = () => type(Number(select.value));
 function bind(id: string, fn: () => void) {
   document.getElementById(id)!.onclick = () => {
     fn();
-    document.querySelectorAll("details").forEach((d) => (d.open = false));
+    document
+      .querySelectorAll<HTMLDetailsElement>("nav details")
+      .forEach((d) => (d.open = false));
   };
 }
 bind("undo", () => editor.chain().focus().undo().run());
 bind("redo", () => editor.chain().focus().redo().run());
 bind("bold", () => editor.chain().focus().toggleBold().run());
 bind("italic", () => editor.chain().focus().toggleItalic().run());
+bind("underline", () => editor.chain().focus().toggleUnderline().run());
 bind("focus", () => document.body.classList.toggle("focus"));
 bind("nav", () => document.body.classList.toggle("no-nav"));
 bind("print", () => window.print());
@@ -390,20 +428,26 @@ bind("new", () => {
   addDocument();
   refresh();
 });
-bind("open", () => document.querySelector<HTMLInputElement>("#file")!.click());
+bind("open", () => {
+  const f = document.querySelector<HTMLInputElement>("#file")!;
+  f.accept = ".stromscript,.fadein,.fountain,.fdx,.txt";
+  f.click();
+});
 document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
   try {
-    if (file.size > 20_000_000) throw Error("Datei ist größer als 20 MB.");
-    const doc = file.name.toLowerCase().endsWith(".fountain")
-      ? (await import("./fountain")).parseFountain(await file.text())
-      : validate(JSON.parse(await file.text()));
+    const doc = await importFile(file);
     clearTimeout(timer);
-    addDocument(doc, file.name.replace(/\.(stromscript|fountain)$/i, ""));
+    addDocument(
+      doc,
+      file.name.replace(/\.(stromscript|fadein|fountain|fdx|txt)$/i, ""),
+    );
     refresh();
     await persist(false);
+    const warnings = (doc.sourceImport as any)?.warnings;
+    if (warnings?.length) alert(warnings.join("\n"));
   } catch (e) {
     alert(`Öffnen fehlgeschlagen: ${(e as Error).message}`);
   } finally {
@@ -438,6 +482,12 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && dirty) void persist();
 });
 updateRefinement = refine(editor, persist);
+interaction(editor, type);
+editor.on("focus", () => refresh());
+editor.on("blur", () => {
+  const p = document.getElementById("suggestions");
+  if (p) p.hidden = true;
+});
 try {
   await initializeWorkspace(editor, status);
   status.textContent = "Lokal bereit";

@@ -1,3 +1,9 @@
+# Prioritäten nach 0.4.1
+
+Zuerst den verfeinerten Editor mit umfangreichen Originalskripten testen: Fade-In-Varianten, unbekannte Stildefinitionen, Zwischenablage, Vorschläge und Besetzungskasten mit vielen Rollen. Die private Formatforschung bleibt außerhalb des Repositorys. Originaldateitests stehen getrennt von synthetischen Testbelegen.
+
+Google Drive, Casting-Aufruf-Generator, Sprachwerkzeuge und eine empirisch kalibrierte Live-Timeline folgen später. Keine dieser Funktionen wird durch leere Menüpunkte vorgetäuscht.
+
 # Roadmap ab 0.4
 
 Zuerst die neuen Schreibabläufe, Register und Web-Seitenansicht praktisch erproben. Die neuen Desktop- und Web-Oberflächen für Titelblatt, Casting, Koordination und Berichte gemeinsam gestalterisch abstimmen. Umbrüche mit langen Dialogen und Gruppen weiter zwischen Qt, Browser und PDF vergleichen.

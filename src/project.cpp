@@ -538,7 +538,7 @@ void coverDialog(Editor *e, QWidget *parent) {
   scene.setSceneRect(0, 0, 210 * unitsPerMm, 297 * unitsPerMm);
   scene.setBackgroundBrush(Qt::white);
   auto view = new CoverView(&scene);
-  view->setBackgroundBrush(QColor("#E7ECEB"));
+  view->setBackgroundBrush(QColor("#E8EAEC"));
   view->setRenderHint(QPainter::Antialiasing);
   body->addWidget(view, 1);
   auto inspector = new QWidget;

@@ -1,4 +1,5 @@
 #include "contracts.h"
+#include "import.h"
 #include "project.h"
 #include "window.h"
 #include <QtTest>
@@ -10,6 +11,108 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void imports041() {
+    QStringList identities;
+    for (int version : {41, 42, 50}) {
+      QFile file(
+          QString(":/shared/fixtures/import041/v%1.fadein").arg(version));
+      QVERIFY(file.open(QIODevice::ReadOnly));
+      auto bytes = file.readAll();
+      auto imported = importScript(bytes, "fadein");
+      QVERIFY2(imported.error.isEmpty(), qPrintable(imported.error));
+      auto s = imported.script;
+      QCOMPARE(s.blocks.size(), 8);
+      QCOMPARE(s.blocks[1].kind, version == 50 ? Atmosphere : Transition);
+      QCOMPARE(s.blocks[2].kind, version == 50 ? Music : Action);
+      QCOMPARE(s.blocks[3].kind, Sound);
+      QCOMPARE(s.blocks[6].text(), QString("ÄÖÜ äöü ß unterstrichen."));
+      bool b = false, i = false, u = false;
+      for (auto r : s.blocks[6].runs) {
+        b |= r.bold;
+        i |= r.italic;
+        u |= r.underline;
+      }
+      QVERIFY(b && i && u);
+      auto source = s.extras["sourceImport"].toObject();
+      QCOMPARE(
+          QByteArray::fromBase64(source["archiveBase64"].toString().toLatin1()),
+          bytes);
+      identities << s.extras["project"].toObject()["id"].toString();
+      Script restored;
+      QVERIFY(restored.parse(s.json()).isEmpty());
+      QCOMPARE(restored.blocks[6].text(), s.blocks[6].text());
+      QVERIFY(std::any_of(restored.blocks[6].runs.begin(),
+                          restored.blocks[6].runs.end(),
+                          [](auto r) { return r.underline; }));
+    }
+    QCOMPARE(QSet<QString>(identities.begin(), identities.end()).size(), 3);
+    QFile f(":/shared/fixtures/import041/sample.fdx");
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    auto imported = importScript(f.readAll(), "fdx");
+    QVERIFY(imported.error.isEmpty());
+    auto r = imported.script.blocks[3].runs[0];
+    QVERIFY(r.bold && r.italic && r.underline);
+    QVERIFY(!importScript("PK kaputt", "fadein").error.isEmpty());
+  }
+  void clipboard041() {
+    Editor e;
+    e.restore(readText(
+        "INT. STUDIO – TAG\nAtmo: Wind\nIDA\n(leise)\nHallo.\nSFX: Klick"));
+    QCOMPARE(e.snapshot().blocks[4].kind, Dialogue);
+    auto before = e.snapshot().json();
+    e.selectAll();
+    e.copy();
+    Editor target;
+    target.show();
+    target.setFocus();
+    target.paste();
+    QCOMPARE(target.snapshot().blocks.size(), 6);
+    QCOMPARE(target.snapshot().blocks[4].kind, Dialogue);
+    target.undo();
+    QCOMPARE(target.toPlainText(), QString());
+    QApplication::clipboard()->setText("INT. HOF – TAG\nIDA\nGrüße.");
+    target.paste();
+    QCOMPARE(target.snapshot().blocks[2].kind, Dialogue);
+    target.undo();
+    QCOMPARE(target.toPlainText(), QString());
+    QApplication::clipboard()->setText("INT. HOF – TAG\nIDA\nGrüße.");
+    target.pasteMode(false);
+    for (auto p : target.snapshot().blocks)
+      QCOMPARE(p.kind, Scene);
+    Script styled =
+        readText("@IDA\n\n**Fett** *kursiv* _unterstrichen_", Action, {}, true);
+    auto round = readText(richFountain(styled), Action, {}, true);
+    QCOMPARE(round.blocks[1].text(), QString("Fett kursiv unterstrichen"));
+    QVERIFY(std::any_of(round.blocks[1].runs.begin(),
+                        round.blocks[1].runs.end(),
+                        [](auto r) { return r.underline; }));
+    auto document = outputDocument(round, Profile::preset(0));
+    bool found = false;
+    for (auto b = document->begin(); b.isValid(); b = b.next())
+      for (auto it = b.begin(); !it.atEnd(); ++it)
+        if (it.fragment().text().contains("unterstrichen"))
+          found = it.fragment().charFormat().fontUnderline();
+    QVERIFY(found);
+  }
+  void suggestions041() {
+    Editor e;
+    e.show();
+    e.setFocus();
+    e.insertPlainText("I");
+    e.suggest();
+    QVERIFY(!e.choices->isHidden());
+    QCOMPARE(e.choices->item(0)->text(), QString("INT. "));
+    press(e, Qt::Key_Tab);
+    QCOMPARE(e.toPlainText(), QString("INT. "));
+    e.insertPlainText("STUDIO – N");
+    e.suggest();
+    QCOMPARE(e.choices->item(0)->text(), QString("INT. STUDIO – NACHT"));
+    press(e, Qt::Key_Tab);
+    QCOMPARE(e.toPlainText(), QString("INT. STUDIO – NACHT"));
+    e.suggest();
+    press(e, Qt::Key_Escape);
+    QVERIFY(e.choices->isHidden());
+  }
   void initTestCase() {
 #ifdef Q_OS_UNIX
     qputenv("XDG_DATA_HOME", "/tmp/stromscript-tests-data");

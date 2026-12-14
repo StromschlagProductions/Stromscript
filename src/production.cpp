@@ -310,7 +310,7 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
                           ? QFont::Bold
                           : QFont::Normal);
       f.setFontItalic(r.italic || b.kind == Direction);
-      f.setFontUnderline(b.kind == Scene);
+      f.setFontUnderline(r.underline || b.kind == Scene);
       if (b.kind == Scene && (p.compact || p.name == "Hybrid")) {
         if (!p.heading.isEmpty())
           f.setFontFamilies({p.heading});
@@ -436,16 +436,32 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
       p.drawText(QRectF((profile.left - 12) * unitsPerMm, r.top(),
                         10 * unitsPerMm, 20),
                  Qt::AlignLeft, QString::number(a.sceneNumber[i]));
-      if (profile.cast) {
-        auto lines =
-            castLines(a.cast[i].join(", "),
-                      (210 - profile.left - profile.right) * unitsPerMm,
-                      d->defaultFont());
+      if (profile.cast && !a.cast[i].isEmpty()) {
+        QFont font("Courier Prime");
+        font.setPixelSize(16);
+        double width = (210 - profile.left - profile.right) * unitsPerMm;
+        auto lines = castLines(a.cast[i].join(", "), width - 16, font);
+        QRectF box(profile.left * unitsPerMm, r.bottom() + 8, width,
+                   lines.size() * 16 + 14.6667);
+        p.save();
+        p.setPen(QPen(QColor("#A8B3C4"), .6667));
+        p.setBrush(Qt::white);
+        p.drawRect(box);
+        p.setPen(QColor("#244B9B"));
+        p.setFont(font);
         for (int n = 0; n < lines.size(); ++n)
-          p.drawText(QRectF(profile.left * unitsPerMm, r.bottom() + n * 16,
-                            (210 - profile.left - profile.right) * unitsPerMm,
-                            16),
-                     Qt::AlignRight | Qt::AlignTop, lines[n]);
+          p.drawText(
+              QRectF(box.left() + 8, box.top() + 8 + n * 16, width - 16, 20),
+              Qt::AlignLeft | Qt::AlignTop, lines[n]);
+        QFont label("Courier Prime");
+        label.setPixelSize(11);
+        p.setFont(label);
+        double labelWidth = QFontMetricsF(label).horizontalAdvance("BESETZUNG");
+        p.fillRect(QRectF(box.left() + 8, box.top() - 6, labelWidth + 8, 13),
+                   Qt::white);
+        p.drawText(QRectF(box.left() + 12, box.top() - 6, labelWidth + 2, 15),
+                   Qt::AlignLeft | Qt::AlignTop, "BESETZUNG");
+        p.restore();
       }
     }
     if (a.takeNumber[i]) {
@@ -582,12 +598,16 @@ void prepareCast(QTextDocument *d, const Script &s, const Profile &p) {
   for (auto b = d->begin(); b.isValid() && i < s.blocks.size();
        b = b.next(), ++i)
     if (s.blocks[i].kind == Scene) {
-      double margin = p.cast ? castLines(a.cast[i].join(", "),
-                                         (210 - p.left - p.right) * unitsPerMm,
-                                         d->defaultFont())
-                                       .size() *
-                                   16
-                             : 0;
+      QFont font("Courier Prime");
+      font.setPixelSize(16);
+      double margin =
+          p.cast && !a.cast[i].isEmpty()
+              ? castLines(a.cast[i].join(", "),
+                          (210 - p.left - p.right) * unitsPerMm - 16, font)
+                            .size() *
+                        16 +
+                    33.3333
+              : 0;
       if (margin > 0 && b.next().isValid())
         margin += b.next().blockFormat().topMargin();
       if (b.blockFormat().bottomMargin() != margin) {

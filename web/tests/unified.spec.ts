@@ -71,7 +71,7 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   const color = await page
     .locator("main")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(color).toBe("rgb(231, 236, 235)");
+  expect(color).toBe("rgb(232, 234, 236)");
   const folder =
     info.project.name === "chromium" ? process.env.STROM_SHOTS : undefined;
   const file = folder ? resolve(folder, "Web.png") : info.outputPath("Web.png");
@@ -154,13 +154,14 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
         .locator(".tiptap p")
         .first()
         .evaluate((el) => {
-          if (!el.isConnected) return false;
+          if (!el.isConnected || !el.nextElementSibling?.matches(".scene-cast"))
+            return false;
           const style = getComputedStyle(el),
-            cast = getComputedStyle(el, "::after");
+            cast = getComputedStyle(el.nextElementSibling!);
           return (
-            parseFloat(style.marginBottom) > 16 &&
+            cast.borderTopStyle === "solid" &&
             cast.fontSize === "16px" &&
-            cast.textAlign === "right"
+            cast.textAlign === "left"
           );
         }),
     )

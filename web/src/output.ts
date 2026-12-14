@@ -100,11 +100,16 @@ export async function output(
       color: currentColor,
     });
   function lines(
-    parts: { text: string; font: string }[],
+    parts: { text: string; font: string; underline?: boolean }[],
     width: number,
     size = 12,
   ) {
-    const result: { text: string; font: string; width: number }[][] = [[]];
+    const result: {
+      text: string;
+      font: string;
+      width: number;
+      underline?: boolean;
+    }[][] = [[]];
     let used = 0;
     for (const part of parts) {
       for (const token of part.text
@@ -123,7 +128,14 @@ export async function output(
           }
           if (w <= width) {
             if (!used && !chunk.trim()) continue;
-            result.at(-1)!.push({ text: chunk, font: part.font, width: w });
+            result
+              .at(-1)!
+              .push({
+                text: chunk,
+                font: part.font,
+                width: w,
+                underline: part.underline,
+              });
             used += w;
           } else
             for (const c of chunk) {
@@ -132,7 +144,14 @@ export async function output(
                 result.push([]);
                 used = 0;
               }
-              result.at(-1)!.push({ text: c, font: part.font, width: cw });
+              result
+                .at(-1)!
+                .push({
+                  text: c,
+                  font: part.font,
+                  width: cw,
+                  underline: part.underline,
+                });
               used += cw;
             }
         }
@@ -140,6 +159,13 @@ export async function output(
     }
     return result;
   }
+  const castBoxes: {
+    page: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }[] = [];
   const prepared = d.blocks.map((b, i) => {
     if (b.kind === 0) active = "";
     if (b.kind === 2) active = b.role ?? "";
@@ -160,18 +186,20 @@ export async function output(
           : 0;
     const size =
       b.kind === 0 && (profile === "compact" || profile === "hybrid") ? 14 : 12;
-    const parts = b.runs.map((run) => ({
-      text: [0, 2].includes(b.kind) ? run[0].toLocaleUpperCase("de") : run[0],
-      font:
-        (profile === "hybrid" || profile === "compact") && b.kind === 0
-          ? "heading"
-          : (run[1] ||
-            (b.kind === 0 && profile !== "compact") ||
-            (profile === "compact" && b.kind === 2) ||
-            boldRole
-              ? "bold"
-              : "") + (run[2] || b.kind === 4 ? "italic" : "") || "regular",
-    }));
+    const parts: { text: string; font: string; underline?: boolean }[] =
+      b.runs.map((run) => ({
+        underline: !!run[3],
+        text: [0, 2].includes(b.kind) ? run[0].toLocaleUpperCase("de") : run[0],
+        font:
+          (profile === "hybrid" || profile === "compact") && b.kind === 0
+            ? "heading"
+            : (run[1] ||
+              (b.kind === 0 && profile !== "compact") ||
+              (profile === "compact" && b.kind === 2) ||
+              boldRole
+                ? "bold"
+                : "") + (run[2] || b.kind === 4 ? "italic" : "") || "regular",
+      }));
     if ([4, 5, 6, 7].includes(b.kind)) {
       const original = parts.map((r) => r.text).join("");
       const formatted = formattedText(b.kind, original);
@@ -204,7 +232,7 @@ export async function output(
       b.kind === 0 && a.cast[i].length && options.cast !== false
         ? lines(
             [{ text: a.cast[i].join(", "), font: "regular" }],
-            right - left,
+            right - left - 12,
             12,
           )
         : [];
@@ -222,7 +250,8 @@ export async function output(
       content,
       cast,
       space,
-      height: space + content.length * 12 + cast.length * 12,
+      height:
+        space + content.length * 12 + (cast.length ? cast.length * 12 + 25 : 0),
     };
   });
   for (let k = 0; k < prepared.length; k++) {
@@ -277,22 +306,42 @@ export async function output(
       }
       let x = left + p.l * mm;
       for (const span of line) {
-        push(x, span.text, span.font, p.size, p.b.kind === 0);
+        push(
+          x,
+          span.text,
+          span.font,
+          p.size,
+          p.b.kind === 0 || !!span.underline,
+        );
         x += span.width;
       }
       y += 12;
     }
-    for (const line of p.cast) {
-      if (y + 12 > bottom) {
-        page++;
-        y = top;
+    if (p.cast.length) {
+      const boxTop = y + 6,
+        boxHeight = p.cast.length * 12 + 11;
+      castBoxes.push({
+        page,
+        x: left,
+        y: boxTop,
+        width: right - left,
+        height: boxHeight,
+      });
+      const oldColor = currentColor;
+      currentColor = "#244B9B";
+      y = boxTop - 4;
+      push(left + 9, "BESETZUNG", "regular", 8);
+      y = boxTop + 6;
+      for (const line of p.cast) {
+        let x = left + 6;
+        for (const span of line) {
+          push(x, span.text, span.font, 12);
+          x += span.width;
+        }
+        y += 12;
       }
-      let x = right - line.reduce((n, span) => n + span.width, 0);
-      for (const span of line) {
-        push(x, span.text, span.font, 12);
-        x += span.width;
-      }
-      y += 12;
+      y = boxTop + boxHeight + 8;
+      currentColor = oldColor;
     }
   }
   const pageCount = page + 1;
@@ -363,6 +412,25 @@ export async function output(
         }
       }
     }
+  }
+  for (const box of castBoxes) {
+    const sheet = pdf.getPage(box.page + (includeCover ? 1 : 0));
+    sheet.drawRectangle({
+      x: box.x,
+      y: H - box.y - box.height,
+      width: box.width,
+      height: box.height,
+      borderWidth: 0.5,
+      borderColor: rgb(0.66, 0.7, 0.77),
+      color: rgb(1, 1, 1),
+    });
+    sheet.drawRectangle({
+      x: box.x + 6,
+      y: H - box.y - 5,
+      width: fonts.regular.widthOfTextAtSize("BESETZUNG", 8) + 6,
+      height: 10,
+      color: rgb(1, 1, 1),
+    });
   }
   for (const p of placements) {
     const sheet = pdf.getPage(p.page + (includeCover ? 1 : 0));

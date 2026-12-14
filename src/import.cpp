@@ -1,0 +1,549 @@
+#include "import.h"
+#include "../third_party/miniz/miniz_tinfl.h"
+#include <QtEndian>
+#include <QtWidgets>
+#include <QtXml>
+namespace {
+using E = QDomElement;
+QString text(const QList<Run> &runs) {
+  QString s;
+  for (const auto &r : runs)
+    s += r.text;
+  return s;
+}
+int named(QString n) {
+  n = key(n);
+  n.replace(QRegularExpression("[._-]"), " ");
+  const QList<QStringList> names = {
+      {"scene heading", "scene", "szene", "szenenüberschrift"},
+      {"action", "handlung"},
+      {"character", "role", "rolle", "sprecher"},
+      {"dialogue", "dialog", "dialogue text"},
+      {"parenthetical", "direction", "spielanweisung", "sprecher regie"},
+      {"atmo", "atmosphere", "atmosphäre", "ambience"},
+      {"sfx", "sound", "sound effect", "geräusch"},
+      {"music", "musik", "score"},
+      {"transition", "übergang"},
+      {"note", "notiz"},
+      {"regie", "regiehinweis", "general direction"}};
+  for (int i = 0; i < names.size(); ++i)
+    if (names[i].contains(n))
+      return i;
+  return -1;
+}
+int explicitKind(QString t) {
+  if (t.contains(QRegularExpression(
+          "^(?:\\d+[.)]?\\s+)?(?:INT\\.?\\s*/\\s*EXT\\.?|INT\\.?|EXT\\.?|I/"
+          "E\\.?)\\s|^SZENE\\s+\\d",
+          QRegularExpression::CaseInsensitiveOption)))
+    return Scene;
+  for (const auto &[prefix, k] :
+       QList<QPair<QString, Kind>>{{"ATMO", Atmosphere},
+                                   {"SFX", Sound},
+                                   {"GERÄUSCH", Sound},
+                                   {"MUSIK", Music},
+                                   {"MUSIC", Music},
+                                   {"SCORE", Music},
+                                   {"REGIE", GeneralDirection},
+                                   {"REGIEHINWEIS", GeneralDirection}})
+    if (t.contains(QRegularExpression(
+            "^" + prefix + "\\s*:", QRegularExpression::CaseInsensitiveOption)))
+      return k;
+  if (t.startsWith('(') && t.endsWith(')'))
+    return Direction;
+  return -1;
+}
+QList<Run> inlineRuns(QString s, bool markup) {
+  QList<Run> out;
+  bool b = false, i = false, u = false;
+  auto add = [&](QChar c) {
+    if (!out.isEmpty() && out.last().bold == b && out.last().italic == i &&
+        out.last().underline == u)
+      out.last().text += c;
+    else
+      out.append({QString(c), b, i, u});
+  };
+  for (int p = 0; p < s.size();) {
+    if (s[p] == '\\' && p + 1 < s.size() &&
+        QString("\\*_").contains(s[p + 1])) {
+      add(s[p + 1]);
+      p += 2;
+      continue;
+    }
+    QString tok = s.mid(p, 3) == "***"  ? "***"
+                  : s.mid(p, 2) == "**" ? "**"
+                  : s[p] == '*'         ? "*"
+                  : s[p] == '_'         ? "_"
+                                        : "";
+    bool active = tok == "***" ? b && i : tok == "**" ? b : tok == "*" ? i : u;
+    if (markup && !tok.isEmpty() &&
+        (active || s.indexOf(tok, p + tok.size()) >= 0)) {
+      if (tok.contains('*')) {
+        if (tok.size() >= 2)
+          b = !b;
+        if (tok.size() != 2)
+          i = !i;
+      } else
+        u = !u;
+      p += tok.size();
+    } else
+      add(s[p++]);
+  }
+  return out;
+}
+QString attr(E e, QString name) {
+  auto a = e.attributes();
+  for (int i = 0; i < a.size(); ++i)
+    if (a.item(i).nodeName().compare(name, Qt::CaseInsensitive) == 0)
+      return a.item(i).nodeValue();
+  return {};
+}
+E child(E e, QString n) {
+  for (auto c = e.firstChildElement(); !c.isNull(); c = c.nextSiblingElement())
+    if (c.tagName().compare(n, Qt::CaseInsensitive) == 0)
+      return c;
+  return {};
+}
+bool flag(E e, QString n, bool old = false) {
+  auto v = attr(e, n);
+  if (!v.isNull())
+    return !QStringList{"0", "false", "no"}.contains(v.toLower());
+  return attr(e, "style").contains(n, Qt::CaseInsensitive) || old;
+}
+QList<Run> xmlRuns(E e, Run state = {}) {
+  state.bold = flag(
+      e, "bold",
+      state.bold || QStringList{"b", "strong"}.contains(e.tagName().toLower()));
+  state.italic = flag(
+      e, "italic",
+      state.italic || QStringList{"i", "em"}.contains(e.tagName().toLower()));
+  state.underline = flag(
+      e, "underline",
+      state.underline || e.tagName().compare("u", Qt::CaseInsensitive) == 0);
+  QList<Run> out;
+  for (auto n = e.firstChild(); !n.isNull(); n = n.nextSibling()) {
+    if (n.isText() || n.isCDATASection()) {
+      auto r = state;
+      r.text = n.nodeValue();
+      r.text.replace("\r\n", "\n");
+      r.text.replace(QRegularExpression("[\r\n]"),
+                     QString(QChar::LineSeparator));
+      if (!r.text.isEmpty())
+        out << r;
+    } else if (n.isElement()) {
+      auto c = n.toElement();
+      if (c.tagName().compare("br", Qt::CaseInsensitive) == 0 ||
+          c.tagName().compare("linebreak", Qt::CaseInsensitive) == 0) {
+        auto r = state;
+        r.text = QChar::LineSeparator;
+        out << r;
+      } else
+        out.append(xmlRuns(c, state));
+    }
+  }
+  return out;
+}
+QByteArray unzip(const QByteArray &b, QString &error) {
+  auto fail = [&](QString why) {
+    error = why;
+    return QByteArray{};
+  };
+  auto u16 = [&](qsizetype p) {
+    return qFromLittleEndian<quint16>(b.constData() + p);
+  };
+  auto u32 = [&](qsizetype p) {
+    return qFromLittleEndian<quint32>(b.constData() + p);
+  };
+  qsizetype end = -1;
+  for (qsizetype p = b.size() - 22; p >= qMax(qsizetype(0), b.size() - 65557);
+       --p)
+    if (u32(p) == 0x06054b50 && p + 22 + u16(p + 20) == b.size()) {
+      end = p;
+      break;
+    }
+  if (end < 0)
+    return fail("Ungültiger Fade-In-ZIP-Container.");
+  if (u16(end + 4) || u16(end + 6))
+    return fail("Mehrteilige ZIP-Container werden nicht unterstützt.");
+  qsizetype pos = u32(end + 16);
+  int found = 0;
+  QByteArray out;
+  for (int n = 0; n < u16(end + 10); ++n) {
+    if (pos + 46 > b.size() || u32(pos) != 0x02014b50)
+      return fail("Beschädigtes ZIP-Verzeichnis.");
+    auto size = u32(pos + 24), packed = u32(pos + 20), offset = u32(pos + 42);
+    auto nameLen = u16(pos + 28);
+    if (pos + 46 + nameLen > b.size())
+      return fail("Beschädigter ZIP-Dateiname.");
+    if (b.mid(pos + 46, nameLen) == "document.xml") {
+      if (++found > 1 || size > 20000000 || size == 0 ||
+          offset + 30ULL > quint64(b.size()) || u32(offset) != 0x04034b50)
+        return fail("Ungültige oder zu große document.xml.");
+      if (u16(pos + 8) & 1)
+        return fail("Verschlüsselte Fade-In-Dateien werden nicht unterstützt.");
+      auto start = quint64(offset) + 30 + u16(offset + 26) + u16(offset + 28);
+      if (start + packed > quint64(b.size()))
+        return fail("Unvollständige ZIP-Daten.");
+      out.resize(size);
+      if (u16(pos + 10) == 0) {
+        if (packed != size)
+          return fail("Ungültige ZIP-Größe.");
+        out = b.mid(start, size);
+      } else if (u16(pos + 10) == 8) {
+        if (tinfl_decompress_mem_to_mem(out.data(), out.size(),
+                                        b.constData() + start, packed,
+                                        0) != size)
+          return fail("document.xml kann nicht entpackt werden.");
+      } else
+        return fail("Nicht unterstützte ZIP-Kompression.");
+      quint32 crc = 0xffffffff;
+      for (unsigned char c : out) {
+        crc ^= c;
+        for (int bit = 0; bit < 8; ++bit)
+          crc = (crc >> 1) ^ (0xedb88320u & quint32(-int(crc & 1)));
+      }
+      if ((crc ^ 0xffffffff) != u32(pos + 16))
+        return fail("ZIP-Prüfsumme der document.xml stimmt nicht.");
+    }
+    pos += 46 + nameLen + u16(pos + 30) + u16(pos + 32);
+  }
+  if (!found)
+    return fail("Der Fade-In-Container enthält keine document.xml.");
+  return out;
+}
+} // namespace
+Script readText(QString source, Kind current, QStringList known, bool fountain,
+                bool *structured) {
+  source.replace("\r\n", "\n");
+  source.replace('\r', '\n');
+  if (source.startsWith(QChar(0xfeff)))
+    source.remove(0, 1);
+  const auto lines = source.split('\n');
+  Script s;
+  s.version = 2;
+  s.extras["project"] = QJsonObject{{"id", uid()}};
+  bool dialogue = false, detected = false;
+  QSet<QString> names;
+  for (const auto &n : known)
+    names.insert(key(n));
+  for (int index = 0; index < lines.size(); ++index) {
+    QString t = lines[index], probe = t.trimmed();
+    int k = -1;
+    if (fountain && probe.isEmpty())
+      continue;
+    if (fountain && probe.startsWith('.') && !probe.startsWith("..")) {
+      k = Scene;
+      t = probe.mid(1);
+    } else if (fountain && probe.startsWith('@')) {
+      k = Role;
+      t = probe.mid(1);
+    } else if (fountain && probe.startsWith('!')) {
+      t = probe.mid(1);
+      k = explicitKind(t);
+      if (k < 0)
+        k = Action;
+      if (k == Atmosphere || k == Sound || k == Music || k == GeneralDirection)
+        t.remove(QRegularExpression("^[^:]+:\\s*"));
+    } else if (fountain && probe.startsWith('>')) {
+      k = Transition;
+      t = probe.mid(1);
+    } else if (fountain && probe.startsWith("[[") && probe.endsWith("]]")) {
+      k = Note;
+      t = probe.mid(2, probe.size() - 4);
+    } else
+      k = explicitKind(probe);
+    auto role = text(inlineRuns(probe, true));
+    if (role.endsWith(':'))
+      role.chop(1);
+    QString next;
+    for (int j = index + 1; j < lines.size(); ++j)
+      if (!lines[j].trimmed().isEmpty()) {
+        next = lines[j].trimmed();
+        break;
+      }
+    if (k < 0 && !role.isEmpty() &&
+        (names.contains(key(role)) ||
+         (role.contains(
+              QRegularExpression("^[\\p{Lu}\\p{N} ._'’–-]{1,60}:?$")) &&
+          !next.isEmpty() &&
+          (explicitKind(next) < 0 || explicitKind(next) == Direction) &&
+          !QString("@!>.").contains(next[0])))) {
+      k = Role;
+      t = role;
+    }
+    if (k >= 0) {
+      detected = true;
+      if (k == Role) {
+        names.insert(key(t));
+        dialogue = true;
+      } else if (k != Direction)
+        dialogue = false;
+    } else
+      k = dialogue ? Dialogue : detected ? Action : current;
+    if (k == Direction && fountain)
+      t = probe.mid(1, probe.size() - 2);
+    s.blocks.append({Kind(k), uid(),
+                     inlineRuns(t, fountain || t.contains(QRegularExpression(
+                                                   "\\*\\*[^*]+\\*\\*")))});
+    if (k == Role && !key(t).isEmpty() && !s.roles.contains(key(t)))
+      s.roles[key(t)] = uid();
+  }
+  if (s.blocks.isEmpty())
+    s.blocks.append(Paragraph{current});
+  if (structured)
+    *structured = detected;
+  return s;
+}
+QString richFountain(const Script &s) {
+  Script marked = s;
+  for (auto &p : marked.blocks) {
+    QString all;
+    for (auto r : p.runs) {
+      QString escaped;
+      for (auto c : r.text) {
+        if (QString("\\*_").contains(c))
+          escaped += '\\';
+        escaped += c;
+      }
+      r.text = escaped;
+      QString a = (r.bold ? QString("**") : QString()) + (r.italic ? "*" : "") +
+                  (r.underline ? "_" : ""),
+              z = a;
+      std::reverse(z.begin(), z.end());
+      all += a + r.text + z;
+    }
+    p.runs = {{all}};
+  }
+  return fountain(marked);
+}
+Imported importXml(const QByteArray &xml, bool fadein) {
+  Imported result;
+  auto &s = result.script;
+  s.version = 2;
+  if (xml.contains("<!DOCTYPE") || xml.contains("<!ENTITY")) {
+    result.error =
+        "XML-Dokumenttypen und Entity-Deklarationen werden nicht importiert.";
+    return result;
+  }
+  QDomDocument dom;
+  auto parsed =
+      dom.setContent(xml, QDomDocument::ParseOption::PreserveSpacingOnlyNodes);
+  if (!parsed) {
+    result.error = "Beschädigtes Skript-XML.";
+    return result;
+  }
+  auto root = dom.documentElement();
+  if (root.tagName().compare(fadein ? "document" : "FinalDraft",
+                             Qt::CaseInsensitive) != 0) {
+    result.error = "Unbekannte Skriptstruktur.";
+    return result;
+  }
+  QHash<QString, E> styles;
+  QList<E> definitions;
+  for (auto e = child(root, "styles").firstChildElement(); !e.isNull();
+       e = e.nextSiblingElement())
+    if (e.tagName().compare("style", Qt::CaseInsensitive) == 0)
+      definitions << e;
+  for (int i = 0; i < definitions.size(); ++i)
+    styles[QString::number(i)] = definitions[i];
+  for (auto e : definitions)
+    for (auto a : {"id", "index", "builtin_index", "name"})
+      if (!attr(e, a).isNull())
+        styles[attr(e, a)] = e;
+  auto body = child(root, fadein ? "paragraphs" : "Content");
+  QJsonArray unmapped;
+  for (auto p = body.firstChildElement(); !p.isNull();
+       p = p.nextSiblingElement())
+    if (p.tagName().compare(fadein ? "para" : "Paragraph",
+                            Qt::CaseInsensitive) == 0) {
+      auto local = child(p, "style");
+      auto ref = attr(local.isNull() ? p : local, "basestyle");
+      if (ref.isNull())
+        ref = attr(p, fadein ? "style" : "Type");
+      auto def = styles.value(ref);
+      auto name = def.isNull() ? ref : attr(def, "name");
+      int k = named(name);
+      Run state;
+      state.bold = flag(local.isNull() ? p : local, "bold", flag(def, "bold"));
+      state.italic =
+          flag(local.isNull() ? p : local, "italic", flag(def, "italic"));
+      state.underline =
+          flag(local.isNull() ? p : local, "underline", flag(def, "underline"));
+      QList<Run> runs;
+      for (auto t = p.firstChildElement(); !t.isNull();
+           t = t.nextSiblingElement())
+        if (t.tagName().compare("text", Qt::CaseInsensitive) == 0)
+          runs.append(xmlRuns(t, state));
+      auto value = text(runs);
+      if (k == Action || k == Transition || k < 0) {
+        auto explicitType = explicitKind(value.trimmed());
+        if (explicitType == Atmosphere || explicitType == Sound ||
+            explicitType == Music || explicitType == GeneralDirection)
+          k = explicitType;
+      }
+      auto id = uid();
+      if (k < 0) {
+        k = Action;
+        unmapped.append(QJsonObject{{"id", id}, {"style", name}});
+      }
+      s.blocks.append({Kind(k), id, runs});
+      if (k == Role && !key(value).isEmpty() && !s.roles.contains(key(value)))
+        s.roles[key(value)] = uid();
+    }
+  if (s.blocks.isEmpty()) {
+    result.error = "Keine Skriptabsätze gefunden.";
+    return result;
+  }
+  QJsonObject project{{"id", uid()}};
+  auto title = child(root, "titlepage");
+  if (title.isNull())
+    title = child(root, "title_page");
+  QJsonArray items;
+  std::function<void(E)> titleRows = [&](E node) {
+    for (auto p = node.firstChildElement(); !p.isNull();
+         p = p.nextSiblingElement()) {
+      if (p.tagName().compare("para", Qt::CaseInsensitive) == 0 ||
+          p.tagName().compare("paragraph", Qt::CaseInsensitive) == 0) {
+        QString value;
+        for (auto t = p.firstChildElement(); !t.isNull();
+             t = t.nextSiblingElement())
+          if (t.tagName().compare("text", Qt::CaseInsensitive) == 0)
+            value += t.text();
+        if (!value.isEmpty() && items.size() >= 18) {
+          auto last = items[17].toObject();
+          last["text"] = last["text"].toString() + "\n" + value;
+          items[17] = last;
+        } else if (!value.isEmpty() && items.size() < 18)
+          items.append(QJsonObject{{"id", uid()},
+                                   {"type", "text"},
+                                   {"x", 30},
+                                   {"y", 45 + items.size() * 12},
+                                   {"width", 150},
+                                   {"height", 12},
+                                   {"text", value},
+                                   {"size", 12},
+                                   {"font", "Courier Prime"},
+                                   {"align", "center"}});
+      } else
+        titleRows(p);
+    }
+  };
+  titleRows(title);
+  if (!items.isEmpty()) {
+    project["cover"] = QJsonObject{{"enabled", true}, {"items", items}};
+    result.warnings << "Titelblatttext übernommen; die Originalgestaltung "
+                       "bleibt in den Importquelldaten erhalten.";
+  }
+  if (!unmapped.isEmpty())
+    result.warnings << QString("%1 unbekannte Stile als Handlung erhalten.")
+                           .arg(unmapped.size());
+  s.extras["project"] = project;
+  s.extras["sourceImport"] =
+      QJsonObject{{"format", fadein ? "fadein" : "fdx"},
+                  {"xml", QString::fromUtf8(xml)},
+                  {"unmapped", unmapped},
+                  {"warnings", QJsonArray::fromStringList(result.warnings)}};
+  return result;
+}
+Imported importScript(const QByteArray &bytes, const QString &extension) {
+  Imported result;
+  if (bytes.size() > (extension.compare("stromscript", Qt::CaseInsensitive) == 0
+                          ? 80000000
+                          : 20000000)) {
+    result.error = "Importdatei ist größer als 20 MB.";
+    return result;
+  }
+  auto ext = extension.toLower();
+  if (ext == "stromscript") {
+    result.error = result.script.parse(bytes);
+    return result;
+  }
+  if (ext == "fountain" || ext == "txt") {
+    result.script =
+        readText(QString::fromUtf8(bytes), Action, {}, ext == "fountain");
+    return result;
+  }
+  if (ext == "fdx")
+    return importXml(bytes, false);
+  if (ext == "fadein") {
+    QString error;
+    auto xml = unzip(bytes, error);
+    if (!error.isEmpty()) {
+      result.error = error;
+      return result;
+    }
+    result = importXml(xml, true);
+    if (result.error.isEmpty()) {
+      auto source = result.script.extras["sourceImport"].toObject();
+      source["archiveBase64"] = QString::fromLatin1(bytes.toBase64());
+      result.script.extras["sourceImport"] = source;
+    }
+    return result;
+  }
+  result.error = "Dieses Dateiformat wird nicht unterstützt.";
+  return result;
+}
+Script readHtml(QString html, Kind current, QStringList known) {
+  const auto match =
+      QRegularExpression("data-stromscript=[\"']([^\"']+)[\"']").match(html);
+  Script native;
+  if (match.hasMatch() &&
+      native.parse(QByteArray::fromBase64(match.captured(1).toLatin1()))
+          .isEmpty())
+    return native;
+  QTextDocument document;
+  document.setHtml(html);
+  const auto plain = document.toPlainText();
+  const bool fountainMode = plain.contains(
+      QRegularExpression("^(?:\\.(?!\\.)\\S|@\\S|!(?:Atmo|SFX|Musik|REGIE):)",
+                         QRegularExpression::MultilineOption |
+                             QRegularExpression::CaseInsensitiveOption));
+  auto parsed = readText(plain, current, known, fountainMode);
+  int i = 0;
+  for (auto b = document.begin(); b.isValid() && i < parsed.blocks.size();
+       b = b.next(), ++i) {
+    parsed.blocks[i].runs.clear();
+    for (auto it = b.begin(); !it.atEnd(); ++it) {
+      auto fragment = it.fragment();
+      auto f = fragment.charFormat();
+      parsed.blocks[i].runs.append({fragment.text(),
+                                    f.fontWeight() >= QFont::Bold,
+                                    f.fontItalic(), f.fontUnderline()});
+    }
+  }
+  return parsed;
+}
+QStringList sceneSuggestions(QString prefix, QStringList scenes) {
+  QStringList pool;
+  auto match = QRegularExpression("^(.*?[-–—]\\s*)([^–—-]*)$").match(prefix);
+  if (match.hasMatch())
+    for (auto time : {"TAG", "NACHT", "MORGEN", "ABEND", "SPÄTER", "DARAUF",
+                      "KONTINUIERLICH"})
+      pool << match.captured(1) + time;
+  else {
+    pool << "INT. " << "EXT. " << "INT./EXT. ";
+    auto start = QRegularExpression("^(INT\\./EXT\\.|INT\\.|EXT\\.)\\s+",
+                                    QRegularExpression::CaseInsensitiveOption)
+                     .match(prefix);
+    if (start.hasMatch())
+      for (auto s : scenes) {
+        s.remove(QRegularExpression("^(INT\\./EXT\\.|INT\\.|EXT\\.)\\s+",
+                                    QRegularExpression::CaseInsensitiveOption));
+        s.remove(QRegularExpression("\\s+[-–—]\\s+.*$"));
+        if (!s.isEmpty())
+          pool << start.captured() + s;
+      }
+    pool += scenes;
+  }
+  QStringList out;
+  QSet<QString> seen;
+  for (auto s : pool)
+    if (key(s).startsWith(key(prefix)) && key(s) != key(prefix) &&
+        !seen.contains(key(s))) {
+      seen.insert(key(s));
+      out << s;
+      if (out.size() == 12)
+        break;
+    }
+  return out;
+}

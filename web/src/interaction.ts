@@ -1,0 +1,376 @@
+import type { Editor } from "@tiptap/core";
+import { Fragment, Slice } from "@tiptap/pm/model";
+import { closeHistory } from "@tiptap/pm/history";
+import {
+  fromEditor,
+  newId,
+  validate,
+  kinds,
+  uiKinds,
+  registeredRoles,
+  type Document,
+} from "./model";
+import { htmlDocument, nativeHTML } from "./import";
+import { textDocument } from "./textflow";
+import { parseFountain, exportFountain } from "./fountain";
+const mime = "application/x-stromscript-v1";
+export function selectedDocument(editor: Editor): Document {
+  const { from, to } = editor.state.selection;
+  const d = fromEditor({
+    content: editor.state.doc.cut(from, to).toJSON().content ?? [],
+  });
+  return { format: "stromscript", version: 2, blocks: d.blocks };
+}
+function known(editor: Editor) {
+  return [
+    ...registeredRoles(),
+    ...fromEditor(editor.getJSON())
+      .blocks.filter((b) => b.kind === 2)
+      .map((b) => b.runs.map((r) => r[0]).join("")),
+  ];
+}
+export function insertDocument(editor: Editor, d: Document) {
+  if (!editor.isEditable) return;
+  const nodes = d.blocks.map((b) =>
+    editor.schema.node(
+      "paragraph",
+      { kind: b.kind, id: newId(), role: null },
+      b.runs.flatMap((r) =>
+        r[0].split("\u2028").flatMap((t, i) => {
+          const marks = [
+            ...(r[1] ? [editor.schema.marks.bold.create()] : []),
+            ...(r[2] ? [editor.schema.marks.italic.create()] : []),
+            ...(r[3] ? [editor.schema.marks.underline.create()] : []),
+          ];
+          return [
+            ...(i
+              ? [editor.schema.node("hardBreak", null, undefined, marks)]
+              : []),
+            ...(t ? [editor.schema.text(t, marks)] : []),
+          ];
+        }),
+      ),
+    ),
+  );
+  editor.view.dispatch(closeHistory(editor.state.tr));
+  editor.view.dispatch(
+    editor.state.tr
+      .replaceSelection(new Slice(Fragment.from(nodes), 0, 0))
+      .scrollIntoView(),
+  );
+  editor.view.dispatch(closeHistory(editor.state.tr));
+  editor.view.focus();
+}
+export function pasteData(
+  editor: Editor,
+  text: string,
+  html = "",
+  native = "",
+  mode: "smart" | "fountain" | "current" = "smart",
+) {
+  const current = editor.state.selection.$from.parent.attrs.kind;
+  if (mode === "current") {
+    const tr = editor.state.tr;
+    let first = true;
+    for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
+      if (!first)
+        tr.split(tr.selection.from, 1, [
+          {
+            type: editor.schema.nodes.paragraph,
+            attrs: { kind: current, id: newId(), role: null },
+          },
+        ]);
+      tr.insertText(line);
+      first = false;
+    }
+    editor.view.dispatch(closeHistory(editor.state.tr));
+    editor.view.dispatch(tr.scrollIntoView());
+    editor.view.dispatch(closeHistory(editor.state.tr));
+    editor.view.focus();
+    return;
+  }
+  let doc: Document | undefined;
+  if (mode === "fountain") doc = parseFountain(text);
+  if (!doc && native) {
+    try {
+      doc = validate(JSON.parse(native));
+    } catch {
+      /* visible fallback */
+    }
+  }
+  if (!doc && html) {
+    const result = htmlDocument(html, current, known(editor));
+    doc =
+      !result.structured &&
+      /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(text)
+        ? parseFountain(text)
+        : result.doc;
+  }
+  if (!doc) {
+    const fountain = /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(
+      text,
+    );
+    doc = fountain
+      ? parseFountain(text)
+      : textDocument(text, current, known(editor)).doc;
+  }
+  insertDocument(editor, doc);
+}
+export function interaction(editor: Editor, change: (k: number) => void) {
+  const dom = editor.view.dom;
+  const copy = (e: ClipboardEvent, cut = false) => {
+    if (editor.state.selection.empty) return;
+    const d = selectedDocument(editor);
+    e.clipboardData?.setData(mime, JSON.stringify(d));
+    e.clipboardData?.setData(
+      "text/plain",
+      d.blocks.map((b) => b.runs.map((r) => r[0]).join("")).join("\n"),
+    );
+    e.clipboardData?.setData("text/html", nativeHTML(d));
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (cut) editor.chain().focus().deleteSelection().run();
+  };
+  dom.addEventListener("copy", (e) => copy(e), true);
+  dom.addEventListener("cut", (e) => copy(e, true), true);
+  dom.addEventListener(
+    "paste",
+    (e) => {
+      if (!e.clipboardData) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      pasteData(
+        editor,
+        e.clipboardData.getData("text/plain"),
+        e.clipboardData.getData("text/html"),
+        e.clipboardData.getData(mime),
+      );
+    },
+    true,
+  );
+  function fallback(mode: "smart" | "fountain" | "current") {
+    const dialog = document.createElement("dialog");
+    dialog.className = "clipboard-dialog";
+    dialog.innerHTML =
+      '<form method="dialog"><h2>Text einfügen</h2><p>Hier mit Strg+V einfügen und übernehmen.</p><textarea aria-label="Text zum Einfügen" rows="12"></textarea><div><button value="cancel">Abbrechen</button><button value="paste">Einfügen</button></div></form>';
+    document.body.append(dialog);
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue === "paste")
+        pasteData(
+          editor,
+          dialog.querySelector("textarea")!.value,
+          "",
+          "",
+          mode,
+        );
+      dialog.remove();
+    });
+    dialog.showModal();
+    dialog.querySelector("textarea")!.focus();
+  }
+  async function paste(mode: "smart" | "fountain" | "current" = "smart") {
+    try {
+      if (mode === "smart" && navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+        let text = "",
+          html = "";
+        for (const item of items) {
+          if (item.types.includes("text/plain"))
+            text = await (await item.getType("text/plain")).text();
+          if (item.types.includes("text/html"))
+            html = await (await item.getType("text/html")).text();
+        }
+        pasteData(editor, text, html);
+      } else
+        pasteData(editor, await navigator.clipboard.readText(), "", "", mode);
+    } catch {
+      fallback(mode);
+    }
+  }
+  async function copySelection(fountain = false, cut = false) {
+    if (editor.state.selection.empty) return;
+    const d = selectedDocument(editor),
+      text = fountain
+        ? exportFountain(d)
+        : d.blocks.map((b) => b.runs.map((r) => r[0]).join("")).join("\n");
+    try {
+      if (!fountain && navigator.clipboard.write && window.ClipboardItem)
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": new Blob([text], { type: "text/plain" }),
+            "text/html": new Blob([nativeHTML(d)], { type: "text/html" }),
+          }),
+        ]);
+      else await navigator.clipboard.writeText(text);
+      if (cut) editor.chain().focus().deleteSelection().run();
+    } catch {
+      const dialog = document.createElement("dialog");
+      dialog.className = "clipboard-dialog";
+      const p = document.createElement("p");
+      p.textContent = "Text markieren und mit Strg+C kopieren.";
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.rows = 12;
+      const close = document.createElement("button");
+      close.textContent = "Schließen";
+      close.onclick = () => dialog.close();
+      dialog.append(p, area, close);
+      document.body.append(dialog);
+      dialog.onclose = () => dialog.remove();
+      dialog.showModal();
+      area.select();
+    }
+  }
+  const button = (label: string, action: () => void, id?: string) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.type = "button";
+    b.role = "menuitem";
+    if (id) b.id = id;
+    b.onclick = action;
+    return b;
+  };
+  function showSubmenu(d: HTMLDetailsElement) {
+    d.open = true;
+    const box = d.lastElementChild as HTMLElement;
+    box.style.left = "100%";
+    box.style.right = "auto";
+    box.style.top = "0";
+    let r = box.getBoundingClientRect();
+    if (r.right > innerWidth - 8) {
+      box.style.left = "auto";
+      box.style.right = "100%";
+    }
+    r = box.getBoundingClientRect();
+    if (r.bottom > innerHeight - 8)
+      box.style.top = Math.min(0, innerHeight - 8 - r.bottom) + "px";
+  }
+  const fountainMenu = () => {
+    const d = document.createElement("details");
+    d.className = "submenu";
+    d.innerHTML =
+      '<summary>Fountain</summary><div class="submenu-items" role="menu"></div>';
+    const box = d.lastElementChild!;
+    box.append(
+      button(
+        "Als Fountain kopieren · Strg+Umschalt+C",
+        () => void copySelection(true),
+      ),
+      button(
+        "Als Fountain einfügen · Strg+Umschalt+V",
+        () => void paste("fountain"),
+      ),
+    );
+    d.onpointerenter = () => showSubmenu(d);
+    return d;
+  };
+  const editMenu = document
+    .querySelectorAll("nav > details")[1]
+    .querySelector(".menu-items")!;
+  editMenu.prepend(
+    button(
+      "Ausschneiden · Strg+X",
+      () => void copySelection(false, true),
+      "cut",
+    ),
+    button("Kopieren · Strg+C", () => void copySelection(), "copy"),
+    button("Einfügen · Strg+V", () => void paste(), "paste"),
+    button(
+      "Im aktuellen Format einfügen · Strg+Alt+V",
+      () => void paste("current"),
+      "paste-current",
+    ),
+    fountainMenu(),
+  );
+  let context: HTMLElement | undefined;
+  const close = () => {
+    document
+      .querySelectorAll<HTMLDetailsElement>("nav details")
+      .forEach((d) => (d.open = false));
+    context?.remove();
+    context = undefined;
+  };
+  dom.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    close();
+    if (editor.state.selection.empty) {
+      const pos = editor.view.posAtCoords({ left: e.clientX, top: e.clientY });
+      if (pos) editor.commands.setTextSelection(pos.pos);
+    }
+    context = document.createElement("div");
+    context.className = "context-menu";
+    context.role = "menu";
+    context.append(
+      button("Ausschneiden", () => void copySelection(false, true)),
+      button("Kopieren", () => void copySelection()),
+      button("Einfügen", () => void paste()),
+      button("Im aktuellen Format einfügen", () => void paste("current")),
+      fountainMenu(),
+    );
+    const formats = document.createElement("details");
+    formats.className = "submenu";
+    formats.innerHTML =
+      '<summary>Skriptformat</summary><div class="submenu-items" role="menu"></div>';
+    for (const k of uiKinds)
+      formats.lastElementChild!.append(button(kinds[k], () => change(k)));
+    formats.onpointerenter = () => showSubmenu(formats);
+    context.append(formats);
+    document.body.append(context);
+    context.style.left =
+      Math.max(0, Math.min(e.clientX, innerWidth - context.offsetWidth - 8)) +
+      "px";
+    context.style.top =
+      Math.max(0, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) +
+      "px";
+    context.addEventListener("click", (ev) => {
+      if ((ev.target as Element).closest("button")) close();
+    });
+  });
+  const menus = [
+    ...document.querySelectorAll<HTMLDetailsElement>("nav > details"),
+  ];
+  for (const menu of menus) {
+    const summary = menu.querySelector("summary")!;
+    summary.addEventListener("click", (e) => {
+      e.preventDefault();
+      const open = !menu.open;
+      close();
+      menu.open = open;
+    });
+    summary.addEventListener("pointerenter", () => {
+      if (menus.some((d) => d.open) && !menu.open) {
+        close();
+        menu.open = true;
+      }
+    });
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (!(e.target as Element).closest("nav,.context-menu")) close();
+  });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && (context || menus.some((m) => m.open))) {
+        close();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod || document.activeElement?.closest("input,textarea,dialog"))
+        return;
+      if (e.shiftKey && e.code === "KeyC") {
+        e.preventDefault();
+        void copySelection(true);
+      } else if (e.shiftKey && e.code === "KeyV") {
+        e.preventDefault();
+        void paste("fountain");
+      } else if (e.altKey && e.code === "KeyV") {
+        e.preventDefault();
+        void paste("current");
+      }
+    },
+    true,
+  );
+  return { paste, copySelection, close };
+}

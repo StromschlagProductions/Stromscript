@@ -51,7 +51,7 @@ inline QString key(QString s) {
 }
 struct Run {
   QString text;
-  bool bold = false, italic = false;
+  bool bold = false, italic = false, underline = false;
 };
 struct Paragraph {
   Kind kind = Scene;

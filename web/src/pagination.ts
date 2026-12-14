@@ -72,9 +72,24 @@ export const pagination = Extension.create({
               if (!el) return;
               const range = document.createRange();
               range.selectNodeContents(el);
-              const rects = [...range.getClientRects()].filter(
-                (r) => r.width > 0 && r.height > 0,
-              );
+              const blockRect = el.getBoundingClientRect();
+              const next = el.nextElementSibling;
+              const castRect =
+                node.attrs.kind === 0 && next?.classList.contains("scene-cast")
+                  ? next.getBoundingClientRect()
+                  : null;
+              const rects = (
+                node.attrs.kind === 0
+                  ? [
+                      new DOMRect(
+                        blockRect.left,
+                        blockRect.top,
+                        blockRect.width,
+                        (castRect?.bottom ?? blockRect.bottom) - blockRect.top,
+                      ),
+                    ]
+                  : [...range.getClientRects()]
+              ).filter((r) => r.width > 0 && r.height > 0);
               const unique = new Map<number, DOMRect>();
               for (const r of rects) {
                 const y = Math.round((r.top - rect.top) / zoom);

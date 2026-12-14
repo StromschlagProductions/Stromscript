@@ -25,6 +25,10 @@ public:
   void reflow();
   void setHeading(const QString &family);
   void emphasis(bool bold);
+  void underline();
+  void copyFountain();
+  void pasteMode(bool fountainMode);
+  void insertScript(const Script &part, bool structured = true);
   QListWidget *choices;
   void suggest();
   void dismiss();
@@ -34,6 +38,7 @@ protected:
   void resizeEvent(QResizeEvent *) override;
   void paintEvent(QPaintEvent *) override;
   void keyPressEvent(QKeyEvent *) override;
+  void contextMenuEvent(QContextMenuEvent *) override;
   QMimeData *createMimeDataFromSelection() const override;
   void insertFromMimeData(const QMimeData *) override;
   bool canInsertFromMimeData(const QMimeData *m) const override {

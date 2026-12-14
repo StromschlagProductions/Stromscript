@@ -5,6 +5,10 @@ on:
     paths: ['web/**', 'shared/**', '.github/workflows/web-pages.yml']
   workflow_dispatch:
     inputs:
+      publish_proof:
+        description: Publish verified Web preview before the Windows build
+        type: boolean
+        default: false
       diagnostic_run:
         description: Optional failed run ID to inspect without deploying
         type: string
@@ -41,7 +45,7 @@ jobs:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
       - uses: actions/upload-artifact@v6
         with:
-          name: Web-04-comparison
+          name: Web-041-comparison
           path: web/previews/*
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -61,6 +65,8 @@ jobs:
 
   verify-public:
     needs: [build, deploy]
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -82,8 +88,14 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Web-04-public
+          name: Web-041-public
           path: web/public-check/*
+      - name: Publish Web proof for review before Windows
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.4.1-DEV --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.4.1 DEV – Editor Refinement" --notes "Web-Version bereitgestellt und öffentlich geprüft. Die Live-Aufnahme zeigt das neue Layout. Das Windows-Paket folgt nach gesondertem Build und Test. Ergebnisbericht: docs/ERGEBNIS_041.md." public-check/Web-Live.png public-check/evidence.json
 
   diagnose:
     if: github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != ''

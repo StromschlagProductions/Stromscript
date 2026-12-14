@@ -18,7 +18,7 @@ try {
   });
   if (!response?.ok())
     throw Error(`Öffentliche Seite lieferte HTTP ${response?.status()}`);
-  await expect(page).toHaveTitle(/0\.4 DEV/);
+  await expect(page).toHaveTitle(/0\.4\.1 DEV/);
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
   await expect(page.locator("#document-tabs")).toBeVisible();
@@ -27,9 +27,9 @@ try {
   const palette = await page
     .locator("main")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  if (palette !== "rgb(231, 236, 235)")
+  if (palette !== "rgb(232, 234, 236)")
     throw Error(
-      "Öffentliche Arbeitsfläche hat nicht die vereinbarte 0.4-Palette",
+      "Öffentliche Arbeitsfläche hat nicht die neutrale 0.4.1-Palette",
     );
   const toolbarHeight = await page
     .locator(".refinement")
@@ -47,17 +47,27 @@ try {
       "Öffentliches JavaScript stimmt nicht mit dem gerade bereitgestellten Build überein",
     );
   const fixture = await readFile("../shared/fixtures/studio-v1.json");
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "Öffentlicher-Test.stromscript",
-      mimeType: "application/json",
-      buffer: fixture,
-    });
+  await page.locator("#file").setInputFiles({
+    name: "Öffentlicher-Test.stromscript",
+    mimeType: "application/json",
+    buffer: fixture,
+  });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await expect(page.locator("#scenes button")).toHaveCount(2);
   await expect(page.locator(".page-number")).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".scene-cast")).toHaveCount(2);
+  await expect(page.locator(".scene-cast").first()).toContainText("BESETZUNG");
+  await expect(page.locator("#quick-underline")).toBeVisible();
+  await page.getByText("Datei", { exact: true }).click();
+  await page.getByText("Bearbeiten", { exact: true }).hover();
+  await expect(page.locator("nav > details[open]")).toHaveCount(1);
+  await expect(page.locator("nav > details[open] > summary")).toHaveText(
+    "Bearbeiten",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator("nav > details[open]")).toHaveCount(0);
+  await page.locator(".tiptap p").first().click();
   await page.screenshot({ path: "public-check/Web-Live.png" });
   const evidence = {
     requestedURL: url,
@@ -66,6 +76,12 @@ try {
     title: await page.title(),
     palette,
     toolbarHeight,
+    castBoxes: await page.locator(".scene-cast").count(),
+    sidebar: await page
+      .locator("aside")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+    menusVerified: true,
+    underlineAvailable: true,
     entries,
     kindLabels: await page
       .locator("#kind option:not([disabled])")

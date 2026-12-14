@@ -12,7 +12,7 @@ public:
     setScene(s);
     s->addWidget(e);
     setFrameShape(QFrame::NoFrame);
-    setBackgroundBrush(QColor("#E7ECEB"));
+    setBackgroundBrush(QColor("#E8EAEC"));
     setAlignment(Qt::AlignHCenter | Qt::AlignTop);
     setRenderHint(QPainter::Antialiasing);
     connect(e, &QTextEdit::cursorPositionChanged, this, [this] {

@@ -11,11 +11,12 @@ export const normalize = (s: string) =>
     .toLocaleLowerCase("de")
     .replace(/ς/g, "σ")
     .normalize("NFC");
+export type Run = [string, boolean, boolean, boolean?];
 export interface Block {
   id: string;
   kind: number;
   role?: string;
-  runs: [string, boolean, boolean][];
+  runs: Run[];
 }
 export interface Document {
   format: "stromscript";
@@ -54,7 +55,8 @@ export function validate(data: unknown): Document {
       b.runs.some(
         (r) =>
           !Array.isArray(r) ||
-          r.length !== 3 ||
+          ![3, 4].includes(r.length) ||
+          (r.length === 4 && typeof r[3] !== "boolean") ||
           typeof r[0] !== "string" ||
           /[\n\r\u2029]/.test(r[0]) ||
           typeof r[1] !== "boolean" ||
@@ -249,6 +251,7 @@ export function toEditor(d: Document) {
                     marks: [
                       ...(r[1] ? [{ type: "bold" }] : []),
                       ...(r[2] ? [{ type: "italic" }] : []),
+                      ...(r[3] ? [{ type: "underline" }] : []),
                     ],
                   },
                 ]
@@ -261,6 +264,7 @@ export function toEditor(d: Document) {
                     marks: [
                       ...(r[1] ? [{ type: "bold" }] : []),
                       ...(r[2] ? [{ type: "italic" }] : []),
+                      ...(r[3] ? [{ type: "underline" }] : []),
                     ],
                   },
                 ]
@@ -279,7 +283,13 @@ export function fromEditor(json: any): Document {
     format: "stromscript",
     version:
       Object.keys(project).length ||
-      json.content.some((b: any) => b.attrs.kind === 10)
+      json.content.some(
+        (b: any) =>
+          b.attrs.kind === 10 ||
+          b.content?.some((n: any) =>
+            n.marks?.some((m: any) => m.type === "underline"),
+          ),
+      )
         ? 2
         : (original?.version ?? 1),
     ...(Object.keys(project).length ? { project } : {}),
@@ -287,20 +297,27 @@ export function fromEditor(json: any): Document {
       ? { speakers: { ...speakers } }
       : {}),
     blocks: json.content.map((b: any) => {
-      const runs: [string, boolean, boolean][] = (b.content ?? []).map(
-        (n: any) => [
-          n.type === "hardBreak" ? "\u2028" : (n.text ?? ""),
-          !!n.marks?.some((m: any) => m.type === "bold"),
-          !!n.marks?.some((m: any) => m.type === "italic"),
-        ],
-      );
+      const runs: Run[] = (b.content ?? []).map((n: any) => [
+        n.type === "hardBreak" ? "\u2028" : (n.text ?? ""),
+        !!n.marks?.some((m: any) => m.type === "bold"),
+        !!n.marks?.some((m: any) => m.type === "italic"),
+        ...(n.marks?.some((m: any) => m.type === "underline")
+          ? ([true] as [boolean])
+          : []),
+      ]);
       const name = normalize(runs.map((r) => r[0]).join(""));
       if (b.attrs.kind === 2 && name && !roles.has(name))
         roles.set(name, newId());
       const merged: typeof runs = [];
       for (const r of runs) {
         const last = merged.at(-1);
-        if (last && last[1] === r[1] && last[2] === r[2]) last[0] += r[0];
+        if (
+          last &&
+          last[1] === r[1] &&
+          last[2] === r[2] &&
+          !!last[3] === !!r[3]
+        )
+          last[0] += r[0];
         else merged.push(r);
       }
       return {

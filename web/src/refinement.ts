@@ -38,8 +38,39 @@ export const derived = Extension.create({
               if (node.attrs.kind === 0) {
                 attrs["data-number"] = String(a.sceneNumber[index]);
                 attrs["data-cast"] = a.cast[index].join(", ");
+                if (node.content.size)
+                  dec.push(
+                    Decoration.inline(pos + 1, pos + node.nodeSize - 1, {
+                      class: "scene-heading-text",
+                    }),
+                  );
                 if (attrs["data-cast"])
-                  attrs.style = `margin-bottom:${Math.max(1, Math.ceil(attrs["data-cast"].length / 51)) * 12}pt`;
+                  dec.push(
+                    Decoration.widget(
+                      pos + node.nodeSize,
+                      () => {
+                        const box = document.createElement("span");
+                        box.className = "scene-cast";
+                        box.contentEditable = "false";
+                        box.setAttribute("aria-label", "Szenenbesetzung");
+                        const legend = document.createElement("span");
+                        legend.className = "cast-legend";
+                        legend.textContent = "BESETZUNG";
+                        const names = document.createElement("span");
+                        names.textContent = a.cast[index]
+                          .join(", ")
+                          .toLocaleUpperCase("de");
+                        box.append(legend, names);
+                        return box;
+                      },
+                      {
+                        side: 1,
+                        key: "cast-" + node.attrs.id + "-" + attrs["data-cast"],
+                        ignoreSelection: true,
+                        stopEvent: () => true,
+                      },
+                    ),
+                  );
               }
               if (a.takeNumber[index])
                 attrs["data-take"] = String(a.takeNumber[index]);
@@ -71,7 +102,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let hybridFontBytes: ArrayBuffer | undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
-  tools.innerHTML = `<strong>STROMSCRIPT <small>0.4 DEV</small></strong><div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+V">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
+  tools.innerHTML = `<strong>STROMSCRIPT <small>0.4.1 DEV</small></strong><div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+A">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
   document.querySelector("header")!.after(tools);
   tools
     .querySelector(".quick-tools")!
@@ -111,6 +142,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     ["redo", "Wiederholen · Strg+Umschalt+Z"],
     ["bold", "Fett · Strg+B"],
     ["italic", "Kursiv · Strg+I"],
+    ["underline", "Unterstreichen · Strg+U"],
   ])
     tool("quick-" + id, title, () => value(id).click());
   tool("pdf", "PDF exportieren", () => void pdf());
@@ -118,12 +150,37 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("cover", "Titelblatt", () => coverDesigner(persist));
   tool("reports", "Berichte", () => reports(editor, produce));
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
+  const imports = document.createElement("details");
+  imports.className = "submenu";
+  imports.innerHTML =
+    '<summary>Importieren</summary><div class="submenu-items"></div>';
+  for (const [name, extension] of [
+    ["Fade In", ".fadein"],
+    ["Fountain", ".fountain"],
+    ["Final Draft", ".fdx"],
+    ["Klartext", ".txt"],
+  ]) {
+    const b = document.createElement("button");
+    b.textContent = name + " (" + extension + ") …";
+    b.onclick = () => {
+      const f = document.querySelector<HTMLInputElement>("#file")!;
+      f.accept = extension;
+      f.click();
+    };
+    imports.lastElementChild!.append(b);
+  }
+  imports.onpointerenter = () => (imports.open = true);
+  document.querySelector("nav > details")!.append(imports);
+  document.getElementById("open")!.addEventListener("pointerdown", () => {
+    document.querySelector<HTMLInputElement>("#file")!.accept =
+      ".stromscript,.fadein,.fountain,.fdx,.txt";
+  });
   const extra = document.createElement("details");
   extra.innerHTML =
     '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><button id="cast-toggle">Szenenbesetzung umschalten</button><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
   document.querySelector("nav")!.append(extra);
   document
-    .querySelectorAll<HTMLDetailsElement>("nav details")
+    .querySelectorAll<HTMLDetailsElement>("nav > details")
     .forEach((details) => {
       const menu = document.createElement("div");
       menu.className = "menu-items";
@@ -150,6 +207,22 @@ export function refine(editor: Editor, persist: () => unknown) {
   panel.innerHTML =
     '<details><summary>Format</summary><div id="format-options"></div></details><details><summary>Rollen</summary><div id="role-list"></div></details><details><summary>Schauplätze</summary><div id="location-list"></div></details>';
   sidebar.prepend(panel);
+  const collapse = document.createElement("button");
+  collapse.id = "sidebar-collapse";
+  collapse.textContent = "Format · Rollen · Schauplätze";
+  collapse.setAttribute(
+    "aria-expanded",
+    String(localStorage.getItem("stromscript-sidebar-collapsed") !== "true"),
+  );
+  sidebar.prepend(collapse);
+  function collapsed(value: boolean) {
+    sidebar.classList.toggle("tools-collapsed", value);
+    collapse.setAttribute("aria-expanded", String(!value));
+    localStorage.setItem("stromscript-sidebar-collapsed", String(value));
+  }
+  collapsed(localStorage.getItem("stromscript-sidebar-collapsed") === "true");
+  collapse.onclick = () =>
+    collapsed(!sidebar.classList.contains("tools-collapsed"));
   const formats = panel.querySelector("#format-options")!;
   for (const id of studio.uiKinds) {
     const l = document.createElement("label");
@@ -201,8 +274,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   panelHeight(Number(localStorage.getItem("stromscript-sidebar-height")) || 92);
   split.onpointerdown = (e) => split.setPointerCapture(e.pointerId);
   split.onpointermove = (e) => {
-    if (split.hasPointerCapture(e.pointerId))
-      panelHeight(e.clientY - sidebar.getBoundingClientRect().top);
+    if (split.hasPointerCapture(e.pointerId)) {
+      collapsed(false);
+      panelHeight(e.clientY - panel.getBoundingClientRect().top);
+    }
   };
   split.onkeydown = (e) => {
     if (["ArrowUp", "ArrowDown"].includes(e.key)) {
@@ -520,12 +595,17 @@ export function refine(editor: Editor, persist: () => unknown) {
   });
   window.addEventListener("strom-layout", renderCover);
   window.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "v") {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a") {
       e.preventDefault();
       value("view-mode").click();
     }
   });
   function refresh() {
+    for (const mark of ["bold", "italic", "underline"])
+      value("quick-" + mark).setAttribute(
+        "aria-pressed",
+        String(editor.isActive(mark)),
+      );
     const doc = fromEditor(editor.getJSON()),
       a = analyze(doc),
       sel = editor.state.selection;

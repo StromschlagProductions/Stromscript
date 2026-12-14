@@ -47,3 +47,13 @@ Das optionale Objekt project hält roles (UUID → Name und optionale Rollenmeta
 Unbekannte Wurzelfelder werden ab 0.4 erhalten. Projektdaten sind private Klartextdaten. Eingebettete Titelbilder sind PNG-/JPEG-Data-URLs. Schriftdateien bleiben ausschließlich lokal. Die Web-Ablage besitzt eigene Dokument-UUIDs, geordnete offene Register, Ansichtszustände und atomare Commit-Marken. Diese Marken sind lokale Konflikterkennung, kein Drive-Sync-Protokoll.
 
 Fountain verwendet erzwungene Szenen mit `.`, Rollen mit `@`, Atmo/SFX/Musik als `!Atmo:`, `!SFX:`, `!Musik:`, übergreifende Hinweise als `!REGIE:` und Spielanweisungen in Klammern. Der Import unterstützt zusätzlich verbreitete INT./EXT.-Überschriften und einfache großgeschriebene Rollennamen. UUIDs und Projektdaten werden nicht in Fountain übertragen. Die konkrete Control-Room-Kompatibilität bleibt zu prüfen.
+
+## Ergänzung 0.4.1
+
+Textläufe dürfen zusätzlich eine vierte boolesche Position für Unterstreichen besitzen: `[Text, fett, kursiv, unterstrichen]`. Leser nehmen die bisherigen Tripel unverändert an. Der Schreiber ergänzt die vierte Position nur für tatsächlich unterstrichene Textläufe und setzt dafür Version 2. Alte 0.4-Programme mit ausschließlich dreiteiligen Textläufen sind für diese erweiterten Dokumente nicht als Bearbeiter geeignet.
+
+Importe erhalten eigene Absatz-, Rollen- und Projekt-UUIDs. Native Dokument-/Entwurfs-UUIDs werden nicht als Projektidentität verwendet. Das optionale Wurzelfeld sourceImport bewahrt das originale XML und bei Fade In den vollständigen ursprünglichen ZIP-Container als Base64. Unbekannte Stilzuordnungen und Hinweise stehen daneben. Diese Daten sind private Projektbestandteile; normale Skript-PDFs, Zwischenablagekopien und Fountain geben sie nicht aus. Das ist keine Zusicherung eines Rückexports nach Fade In oder Final Draft.
+
+Fade-In-Stilreferenzen werden gegen die Definitionen im jeweiligen Dokument aufgelöst. Explizite id/index/builtin_index und Namen haben Vorrang vor der Position in der Definitionstabelle. Es gibt keine globale numerische 6-/7-Zuordnung. Action/Transition beziehungsweise unbekannte Elemente werden nur bei eindeutigen Atmo-/SFX-/Musik-/Regiepräfixen umgeordnet; sonst bleiben sie erhalten oder als unzugeordnete Handlung mit Quelldaten zugänglich.
+
+Importgrenzen: 20 MB Quelldatei und 20 MB document.xml, Projektdateien mit aufbewahrten Importquellen bis 80 MB. Verschlüsselte Archive und mehrteilige beziehungsweise ZIP64-Container sind im nativen Import nicht unterstützt. Beschädigtes ZIP/XML ersetzt kein geöffnetes Dokument. DTD/Entity-Deklarationen werden abgewiesen. Fade In wird gelesen, nie überschrieben. In PDF und Fountain gehen ausschließlich Skriptinhalt und freigegebene Projektionen ein.

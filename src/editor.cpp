@@ -1,5 +1,6 @@
 #include "editor.h"
 #include "contracts.h"
+#include "import.h"
 namespace {
 const QString mime = "application/x-stromscript-v1";
 QTextCharFormat character(const Run &r) {
@@ -8,6 +9,7 @@ QTextCharFormat character(const Run &r) {
     f.setFontWeight(QFont::Bold);
   if (r.italic)
     f.setFontItalic(true);
+  f.setFontUnderline(r.underline);
   return f;
 }
 constexpr int Type = QTextFormat::UserProperty + 1, Identity = Type + 1;
@@ -157,6 +159,11 @@ void Editor::emphasis(bool bold) {
     f.setFontItalic(!fontItalic());
   mergeCurrentCharFormat(f);
 }
+void Editor::underline() {
+  auto f = currentCharFormat();
+  f.setFontUnderline(!f.fontUnderline());
+  mergeCurrentCharFormat(f);
+}
 void Editor::restore(const Script &s) {
   dismiss();
   setUndoRedoEnabled(false);
@@ -203,8 +210,8 @@ Script Editor::snapshot() {
     for (auto it = b.begin(); !it.atEnd(); ++it) {
       auto a = it.fragment();
       auto f = a.charFormat();
-      p.runs.append(
-          Run{a.text(), f.fontWeight() >= QFont::Bold, f.fontItalic()});
+      p.runs.append(Run{a.text(), f.fontWeight() >= QFont::Bold, f.fontItalic(),
+                        f.fontUnderline()});
     }
     if (p.kind == Role) {
       auto name = key(p.text());
@@ -314,7 +321,30 @@ void Editor::dismiss() { choices->hide(); }
 void Editor::suggest() {
   dismiss();
   auto c = textCursor();
-  if (kind(c.block()) != Role || c.hasSelection() || !c.atBlockEnd())
+  if (c.hasSelection() || !c.atBlockEnd())
+    return;
+  if (kind(c.block()) == Scene) {
+    QStringList scenes;
+    for (auto b = document()->begin(); b.isValid(); b = b.next())
+      if (kind(b) == Scene)
+        scenes << b.text();
+    choices->clear();
+    choices->addItems(sceneSuggestions(c.block().text(), scenes));
+    if (choices->count()) {
+      choices->setCurrentRow(0);
+      choices->resize(300, 12 + qMin(6, choices->count()) *
+                                    choices->sizeHintForRow(0));
+      auto r = cursorRect();
+      int y = r.bottom() + 4;
+      if (y + choices->height() > viewport()->height())
+        y = r.top() - choices->height() - 4;
+      choices->move(qBound(0, r.left(), qMax(0, viewport()->width() - 300)),
+                    qMax(0, y));
+      choices->show();
+    }
+    return;
+  }
+  if (kind(c.block()) != Role)
     return;
   auto prefix = key(c.block().text());
   QStringList local, other;
@@ -382,6 +412,21 @@ void Editor::keyPressEvent(QKeyEvent *e) {
   if (missingFont)
     return;
   int k = e->key();
+  if (e->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier) &&
+      k == Qt::Key_C) {
+    copyFountain();
+    return;
+  }
+  if (e->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier) &&
+      k == Qt::Key_V) {
+    pasteMode(true);
+    return;
+  }
+  if (e->modifiers() == (Qt::ControlModifier | Qt::AltModifier) &&
+      k == Qt::Key_V) {
+    pasteMode(false);
+    return;
+  }
   bool enter = k == Qt::Key_Return || k == Qt::Key_Enter;
   if (!choices->isHidden()) {
     if (k == Qt::Key_Escape) {
@@ -395,7 +440,8 @@ void Editor::keyPressEvent(QKeyEvent *e) {
       return;
     }
     if (k == Qt::Key_Tab ||
-        (enter && textCursor().block().text().isEmpty() && !e->modifiers())) {
+        (enter && kind(textCursor().block()) == Role &&
+         textCursor().block().text().isEmpty() && !e->modifiers())) {
       acceptRole(enter);
       return;
     }
@@ -459,7 +505,7 @@ QMimeData *Editor::createMimeDataFromSelection() const {
   // Copy only selected fragments. New identities never alias the source
   // paragraphs.
   for (auto b = document()->findBlock(c.selectionStart());
-       b.isValid() && b.position() <= c.selectionEnd(); b = b.next()) {
+       b.isValid() && b.position() < c.selectionEnd(); b = b.next()) {
     Paragraph p;
     p.kind = kind(b);
     for (auto it = b.begin(); !it.atEnd(); ++it) {
@@ -470,48 +516,151 @@ QMimeData *Editor::createMimeDataFromSelection() const {
         continue;
       auto f = a.charFormat();
       p.runs.append(Run{a.text().mid(start - a.position(), end - start),
-                        f.fontWeight() >= QFont::Bold, f.fontItalic()});
+                        f.fontWeight() >= QFont::Bold, f.fontItalic(),
+                        f.fontUnderline()});
     }
     if (p.kind == Role)
       part.roles[key(p.text())] = uid();
     part.blocks.append(p);
   }
   data->setData(mime, part.json());
+  QString html = "<div data-stromscript=\"" +
+                 QString::fromLatin1(part.json().toBase64()) + "\">";
+  for (const auto &p : part.blocks) {
+    html += "<p data-kind=\"" + QString::number(p.kind) + "\">";
+    for (const auto &r : p.runs) {
+      QString t = r.text.toHtmlEscaped();
+      t.replace(QChar::LineSeparator, "<br>");
+      if (r.bold)
+        t = "<b>" + t + "</b>";
+      if (r.italic)
+        t = "<i>" + t + "</i>";
+      if (r.underline)
+        t = "<u>" + t + "</u>";
+      html += t;
+    }
+    html += "</p>";
+  }
+  html += "</div>";
+  data->setHtml(html);
   return data;
 }
-void Editor::insertFromMimeData(const QMimeData *m) {
+void Editor::insertScript(const Script &part, bool structured) {
+  if (isReadOnly() || part.blocks.isEmpty())
+    return;
   auto c = textCursor();
   c.beginEditBlock();
   c.removeSelectedText();
-  Script part;
-  if (m->hasFormat(mime) && part.parse(m->data(mime)).isEmpty()) {
-    bool first = true;
-    for (const auto &p : std::as_const(part.blocks)) {
-      if (!first)
+  const auto currentKind = kind(c.block());
+  const auto format = c.charFormat();
+  QTextDocumentFragment tail;
+  if (structured) {
+    auto rest = c;
+    rest.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+    tail = rest.selection();
+    rest.removeSelectedText();
+  }
+  bool first = true;
+  for (const auto &p : part.blocks) {
+    if (!first)
+      c.insertBlock(style(structured ? p.kind : currentKind),
+                    QTextCharFormat());
+    else if (structured) {
+      if (c.positionInBlock() > 0)
         c.insertBlock(style(p.kind), QTextCharFormat());
-      else if (c.block().text().isEmpty())
+      else
         c.setBlockFormat(
             style(p.kind, c.blockFormat().stringProperty(Identity)));
-      for (const auto &r : p.runs)
-        c.insertText(r.text, character(r));
-      first = false;
     }
-    c.endEditBlock();
-    setTextCursor(c);
-    return;
+    for (const auto &r : p.runs)
+      c.insertText(r.text, character(r));
+    first = false;
   }
-  auto lines = m->text()
-                   .replace("\r\n", "\n")
-                   .replace('\r', '\n')
-                   .replace(QChar::ParagraphSeparator, '\n')
-                   .split('\n');
-  for (qsizetype i = 0; i < lines.size(); ++i) {
-    if (i)
-      c.insertBlock(style(kind(c.block())));
-    c.insertText(lines[i]);
+  if (!tail.isEmpty()) {
+    c.insertBlock(style(currentKind), format);
+    c.insertFragment(tail);
   }
   c.endEditBlock();
   setTextCursor(c);
+  ensureCursorVisible();
+  dismiss();
+}
+void Editor::insertFromMimeData(const QMimeData *m) {
+  if (isReadOnly())
+    return;
+  Script part;
+  bool structured = false;
+  auto current = kind(textCursor().block());
+  QStringList known;
+  for (auto b = document()->begin(); b.isValid(); b = b.next())
+    if (kind(b) == Role)
+      known << b.text();
+  const auto registry = extras.value("project").toObject()["roles"].toObject();
+  for (auto r : registry)
+    known << r.toObject()["name"].toString();
+  if (m->hasFormat(mime) && part.parse(m->data(mime)).isEmpty())
+    structured = true;
+  else if (m->hasHtml()) {
+    part = readHtml(m->html(), current, known);
+    structured = true;
+  } else {
+    bool fountainMode = m->text().contains(
+        QRegularExpression("^(?:\\.(?!\\.)\\S|@\\S|!(?:Atmo|SFX|Musik|REGIE):)",
+                           QRegularExpression::MultilineOption |
+                               QRegularExpression::CaseInsensitiveOption));
+    part = readText(m->text(), current, known, fountainMode, &structured);
+  }
+  insertScript(part, structured);
+}
+void Editor::copyFountain() {
+  std::unique_ptr<QMimeData> data(createMimeDataFromSelection());
+  Script part;
+  if (!part.parse(data->data(mime)).isEmpty())
+    return;
+  QApplication::clipboard()->setText(richFountain(part));
+}
+void Editor::pasteMode(bool fountainMode) {
+  if (isReadOnly())
+    return;
+  auto text = QApplication::clipboard()->text();
+  auto part = readText(text, kind(textCursor().block()), {}, fountainMode);
+  if (!fountainMode) {
+    part.blocks.clear();
+    text.replace("\r\n", "\n");
+    text.replace('\r', '\n');
+    for (auto line : text.split('\n'))
+      part.blocks.append({kind(textCursor().block()), uid(), {{line}}});
+  }
+  insertScript(part, fountainMode);
+}
+void Editor::contextMenuEvent(QContextMenuEvent *event) {
+  if (!textCursor().hasSelection())
+    setTextCursor(cursorForPosition(event->pos()));
+  dismiss();
+  QMenu menu(this);
+  auto add = [&](QMenu *m, QString label, auto fn, bool enabled = true) {
+    auto a = m->addAction(label);
+    a->setEnabled(enabled);
+    connect(a, &QAction::triggered, this, fn);
+  };
+  add(
+      &menu, "Ausschneiden", [this] { cut(); },
+      textCursor().hasSelection() && !isReadOnly());
+  add(&menu, "Kopieren", [this] { copy(); }, textCursor().hasSelection());
+  add(&menu, "Einfügen", [this] { paste(); }, !isReadOnly());
+  add(
+      &menu, "Im aktuellen Format einfügen", [this] { pasteMode(false); },
+      !isReadOnly());
+  auto f = menu.addMenu("Fountain");
+  add(
+      f, "Als Fountain kopieren", [this] { copyFountain(); },
+      textCursor().hasSelection());
+  add(f, "Als Fountain einfügen", [this] { pasteMode(true); }, !isReadOnly());
+  auto formats = menu.addMenu("Skriptformat");
+  formats->setEnabled(!isReadOnly());
+  for (auto k : writingKinds())
+    add(formats, rules[k].label, [this, k] { change(k); });
+  menu.exec(event->globalPos());
 }
 
 void Editor::renameRole(QString id, QString name) {

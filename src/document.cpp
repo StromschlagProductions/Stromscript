@@ -1,10 +1,15 @@
 #include "document.h"
+#include "import.h"
 QByteArray Script::json() const {
   QJsonArray rows;
   for (const auto &b : blocks) {
     QJsonArray parts;
-    for (auto &r : b.runs)
-      parts.append(QJsonArray{r.text, r.bold, r.italic});
+    for (auto &r : b.runs) {
+      QJsonArray run{r.text, r.bold, r.italic};
+      if (r.underline)
+        run.append(true);
+      parts.append(run);
+    }
     QJsonObject row{{"id", b.id}, {"kind", int(b.kind)}, {"runs", parts}};
     if (b.kind == Role && !key(b.text()).isEmpty())
       row["role"] = roles.value(key(b.text()));
@@ -19,6 +24,10 @@ QByteArray Script::json() const {
   for (const auto &b : blocks)
     if (b.kind == GeneralDirection)
       outputVersion = 2;
+  for (const auto &b : blocks)
+    for (const auto &r : b.runs)
+      if (r.underline)
+        outputVersion = 2;
   if (root.contains("project"))
     outputVersion = 2;
   root["version"] = outputVersion;
@@ -67,13 +76,15 @@ QString Script::parse(const QByteArray &bytes) {
     Paragraph b{Kind(k), id, {}};
     for (auto part : row["runs"].toArray()) {
       auto a = part.toArray();
-      if (a.size() != 3 || !a[0].isString() || !a[1].isBool() || !a[2].isBool())
+      if ((a.size() != 3 && a.size() != 4) || !a[0].isString() ||
+          !a[1].isBool() || !a[2].isBool() || (a.size() == 4 && !a[3].isBool()))
         return bad;
       QString s = a[0].toString();
       if (s.contains('\n') || s.contains('\r') ||
           s.contains(QChar::ParagraphSeparator))
         return bad;
-      b.runs.append(Run{s, a[1].toBool(), a[2].toBool()});
+      b.runs.append(
+          Run{s, a[1].toBool(), a[2].toBool(), a.size() == 4 && a[3].toBool()});
     }
     auto name = key(b.text());
     if (k == Role && !name.isEmpty()) {
@@ -147,67 +158,5 @@ QString fountain(const Script &script) {
   return parts.join("\n\n") + "\n";
 }
 Script readFountain(QString source) {
-  source.replace("\r\n", "\n");
-  source.replace('\r', '\n');
-  source.remove(QChar(0xfeff));
-  Script script;
-  bool dialogue = false;
-  for (QString text : source.trimmed().split(QRegularExpression("\n\\s*\n"))) {
-    Kind kind = Action;
-    if (text.startsWith('.') && !text.startsWith("..")) {
-      kind = Scene;
-      text.remove(0, 1);
-      dialogue = false;
-    } else if (text.contains(QRegularExpression(
-                   "^(INT\\.?|EXT\\.?|INT\\.?/EXT\\.?)\\s",
-                   QRegularExpression::CaseInsensitiveOption))) {
-      kind = Scene;
-      dialogue = false;
-    } else if (text.startsWith('@')) {
-      kind = Role;
-      text.remove(0, 1);
-      dialogue = true;
-    } else if (text.startsWith('!')) {
-      text.remove(0, 1);
-      dialogue = false;
-      for (const auto &entry :
-           QList<QPair<QString, Kind>>{{"ATMO:", Atmosphere},
-                                       {"SFX:", Sound},
-                                       {"MUSIK:", Music},
-                                       {"MUSIC:", Music},
-                                       {"REGIE:", GeneralDirection}})
-        if (text.startsWith(entry.first, Qt::CaseInsensitive)) {
-          kind = entry.second;
-          text.remove(0, entry.first.size());
-          text = text.trimmed();
-          break;
-        }
-    } else if (text.startsWith('>')) {
-      kind = Transition;
-      text.remove(0, 1);
-      dialogue = false;
-    } else if (text.startsWith("[[") && text.endsWith("]]")) {
-      kind = Note;
-      text = text.mid(2, text.size() - 4);
-    } else if (text.startsWith('(') && text.endsWith(')')) {
-      kind = Direction;
-      text = text.mid(1, text.size() - 2);
-    } else if (dialogue)
-      kind = Dialogue;
-    else if (!text.trimmed().isEmpty() &&
-             text.contains(QRegularExpression("^[\\p{Lu}\\p{N} ._'’\\-]+$"))) {
-      kind = Role;
-      dialogue = true;
-    }
-    text.replace('\n', QChar::LineSeparator);
-    script.blocks.append({kind, uid(), {{text}}});
-    if (kind == Role && !key(text).isEmpty() &&
-        !script.roles.contains(key(text)))
-      script.roles[key(text)] = uid();
-    if (kind == GeneralDirection)
-      script.version = 2;
-  }
-  if (script.blocks.isEmpty())
-    script.blocks.append(Paragraph{});
-  return script;
+  return readText(source, Action, {}, true);
 }

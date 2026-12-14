@@ -85,3 +85,12 @@ Der WebKit-Abschlusslauf deckt zusätzlich Fokuswechsel in das Zoomfeld während
 Quellstand 59ecde83a52190912454314a99e7ae37229028a1: Web-Lauf [49272818736](https://github.com/StromschlagProductions/Stromscript/actions/runs/49272818736) mit 44 bestandenen Browserfällen, anschließend Pages und erfolgreicher öffentlicher Prüfung. Windows-Lauf [49272824191](https://github.com/StromschlagProductions/Stromscript/actions/runs/49272824191) mit Qt-Test, Portable-Starttest und Veröffentlichung v0.4-DEV.3 erfolgreich.
 
 workflow04 sichert jetzt auch Umschalt+Tab im geschriebenen Dialog ab: Text und Dialogtyp bleiben erhalten, ein neuer Rollenabsatz entsteht. Die Korrektur der nativen Szenenliste wurde an der tatsächlichen Windows-Aufnahme kontrolliert. Nach dem Release wurden das ZIP erneut heruntergeladen, SHA256 und alle CRCs geprüft sowie Schrifteinbettung und Textextraktion des Windows-PDF kontrolliert. Web-Live.png, Web-Live.json und Desktop-Windows.png in docs/bilder04 stammen aus den finalen Release-Nachweisen. Einzelheiten und Grenzen stehen in [ERGEBNIS_04.md](ERGEBNIS_04.md).
+
+
+## Prüfung 0.4.1
+
+refinement041.spec.ts ergänzt Browserbedienung für einzelne Hauptmenüs, Hover/Escape/Außenklick, die vier Importformate, dateieigene Fade-In-Stile 41/42/50, unbekannte Stile, neue Projekt-UUIDs, formatiertes und natives Kopieren zwischen Registern, atomisches Undo, Kontextmenü, Fountain, Unterstreichen/PDF, Vorschläge am Cursor, Besetzungskasten, Navigatorzustand und unveränderte Dokumente bei Importfehlern. Ein verweigerter Clipboard-API-Zugriff besitzt einen eigens geprüften Textfeldweg. Verschachtelte HTML-Texte werden auf vollständige Lesereihenfolge geprüft.
+
+Die Qt-Fälle imports041, clipboard041 und suggestions041 ergänzen die bisherigen Prüfungen. Die synthetischen Fade-In-Container sind komprimierte ZIPs mit document.xml; die vorhandenen originalen Dokument-/Entwurfs-UUIDs im Test sind absichtlich gleich. Reale private Originalskripte und Forschungsunterlagen werden nicht als Fixtures veröffentlicht.
+
+Vergleichsaufnahmen liegen in docs/bilder041. Quelle ist weiterhin shared/fixtures/studio-v1.json bei 1600 × 1000 Pixeln, CALVARIA und 150 %. STROM_SHOTS bestimmt das Zielverzeichnis. Nach Web-Public-Prüfung veröffentlicht publish_proof den Web-Nachweis vor dem Windows-Build. Windows publish=true ergänzt denselben Quellstand ohne Überschreiben alter Veröffentlichungen.

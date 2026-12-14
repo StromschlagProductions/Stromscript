@@ -1,5 +1,6 @@
 #include "window.h"
 #include "contracts.h"
+#include "import.h"
 #include "project.h"
 #include <QtPrintSupport>
 namespace {
@@ -99,7 +100,7 @@ Window::Window() {
   ui.setPixelSize(14);
   setFont(ui);
   setStyleSheet(R"(
- QMainWindow,#desk {background:#E7ECEB;color:#14272D}
+ QMainWindow,#desk {background:#E8EAEC;color:#14272D}
  QMenuBar,QMenu,QToolBar,QStatusBar {background:#F5F7F6;color:#14272D}
  QMenuBar {padding:4px 12px}
  QMenuBar::item {padding:5px 11px}
@@ -109,12 +110,12 @@ Window::Window() {
  QToolBar::separator {width:12px}
  QComboBox {background:#fafafa;color:#14272D;padding:3px 8px;border:1px solid #d2d3d5;border-radius:4px;min-height:18px}
  QStatusBar {padding:3px 14px;font-size:12px} QStatusBar::item {border:0}
- #scenes {background:#F5F7F6;border:0;color:#44464b;outline:none}
+ #scenes {background:#F2F4F3;border:0;color:#44464b;outline:none}
  #scenes::item {padding:8px 10px}
  #scenes::item:selected {background:#D4E5DF;color:#14272D}
- #navigator {background:#F5F7F6}
+ #navigator {background:#F2F4F3}
  #heading {padding:10px 12px;color:#66686d;font-size:12px;font-weight:600;letter-spacing:2px}
- QSplitter::handle {background:#E7ECEB;width:5px}
+ QSplitter::handle {background:#E8EAEC;width:5px}
  )");
   auto desk = new QWidget;
   desk->setObjectName("desk");
@@ -255,13 +256,27 @@ Window::Window() {
   bar->addAction(
       action(file, "Neu", QKeySequence::New, [this] { newDocument(); }));
   bar->addAction(action(file, "Öffnen", QKeySequence::Open, [this] {
-    load(QFileDialog::getOpenFileName(this, "Öffnen", {},
-                                      filter + ";;Fountain (*.fountain)"));
+    load(QFileDialog::getOpenFileName(
+        this, "Öffnen", {},
+        filter + ";;Fade In (*.fadein);;Fountain (*.fountain);;Final Draft "
+                 "(*.fdx);;Klartext (*.txt)"));
   }));
   bar->addAction(
       action(file, "Speichern", QKeySequence::Save, [this] { save(); }));
   action(file, "Speichern unter …", QKeySequence::SaveAs,
          [this] { save(true); });
+  auto imports = file->addMenu("Importieren");
+  for (const auto &[label, extension] :
+       QList<QPair<QString, QString>>{{"Fade In", "fadein"},
+                                      {"Fountain", "fountain"},
+                                      {"Final Draft", "fdx"},
+                                      {"Klartext", "txt"}})
+    action(
+        imports, label + " (." + extension + ") …", {},
+        [this, label, extension] {
+          load(QFileDialog::getOpenFileName(this, "Importieren: " + label, {},
+                                            label + " (*." + extension + ")"));
+        });
   action(file, "Sicherung öffnen …", {}, [this] {
     load(QFileDialog::getOpenFileName(this, "Sicherung", folder(), filter),
          true);
@@ -274,7 +289,7 @@ Window::Window() {
     if (!dest.endsWith(".fountain", Qt::CaseInsensitive))
       dest += ".fountain";
     QSaveFile file(dest);
-    auto bytes = fountain(edit->snapshot()).toUtf8();
+    auto bytes = richFountain(edit->snapshot()).toUtf8();
     if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() ||
         !file.commit())
       QMessageBox::warning(this, "Fountain", "Export fehlgeschlagen.");
@@ -303,6 +318,13 @@ Window::Window() {
     search();
   }));
   action(modify, "Weitersuchen", QKeySequence("F3"), [this] { search(); });
+  action(modify, "Im aktuellen Format einfügen", QKeySequence("Ctrl+Alt+V"),
+         [this] { edit->pasteMode(false); });
+  auto fountainMenu = modify->addMenu("Fountain");
+  action(fountainMenu, "Als Fountain kopieren", QKeySequence("Ctrl+Shift+C"),
+         [this] { edit->copyFountain(); });
+  action(fountainMenu, "Als Fountain einfügen", QKeySequence("Ctrl+Shift+V"),
+         [this] { edit->pasteMode(true); });
   auto doc = menu("&Dokument");
   bar->addSeparator();
   element = new QComboBox;
@@ -329,6 +351,9 @@ Window::Window() {
     f.setItalic(!b);
     bar->widgetForAction(a)->setFont(f);
   }
+  auto under = action(format, "Unterstreichen", QKeySequence("Ctrl+U"),
+                      [this] { edit->underline(); });
+  bar->addAction(under);
   auto profiles = new QComboBox;
   profileSelector = profiles;
   profiles->addItems({"CALVARIA Classic", "KADAITCHA Compact"});
@@ -440,7 +465,7 @@ Window::Window() {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.4 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.4.1 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime (SIL "
@@ -494,11 +519,17 @@ Window::Window() {
                                                : 0;
   profiles->setCurrentIndex(index);
   const QMap<QString, QString> icons = {
-      {"Neu", "document-new"},          {"Öffnen", "document-open"},
-      {"Speichern", "document-save"},   {"Drucken …", "document-print"},
-      {"PDF exportieren …", "PDF"},     {"Rückgängig", "edit-undo"},
-      {"Wiederholen", "edit-redo"},     {"Fett", "format-text-bold"},
-      {"Kursiv", "format-text-italic"}, {"Fokus", "view-fullscreen"},
+      {"Neu", "document-new"},
+      {"Öffnen", "document-open"},
+      {"Speichern", "document-save"},
+      {"Drucken …", "document-print"},
+      {"PDF exportieren …", "PDF"},
+      {"Rückgängig", "edit-undo"},
+      {"Wiederholen", "edit-redo"},
+      {"Fett", "format-text-bold"},
+      {"Kursiv", "format-text-italic"},
+      {"Unterstreichen", "format-text-underline"},
+      {"Fokus", "view-fullscreen"},
       {"Suchen …", "edit-find"}};
   for (auto a : bar->actions())
     if (icons.contains(a->text())) {
@@ -513,6 +544,7 @@ Window::Window() {
                                             {"Fokus", "focus"},
                                             {"Fett", "bold"},
                                             {"Kursiv", "italic"},
+                                            {"Unterstreichen", "underline"},
                                             {"Suchen …", "search"}};
       QIcon icon(":/shared/icons/" + files.value(a->text()) + ".svg");
       if (icon.isNull()) {
@@ -568,11 +600,13 @@ Window::Window() {
           font.setPixelSize(a->text() == "PDF exportieren …" ? 9 : 18);
           font.setBold(a->text() == "Fett");
           font.setItalic(a->text() == "Kursiv");
+          font.setUnderline(a->text() == "Unterstreichen");
           painter.setFont(font);
           painter.drawText(pix.rect(), Qt::AlignCenter,
                            a->text() == "PDF exportieren …" ? "PDF"
-                           : a->text() == "Fett"            ? "F"
-                                                            : "K");
+                           : a->text() == "Fett"            ? "B"
+                           : a->text() == "Kursiv"          ? "I"
+                                                            : "U");
         }
         icon = QIcon(pix);
       }
@@ -614,7 +648,7 @@ Window::Window() {
                           tabs->count());
   });
   auto continuous =
-      action(view, "Fortlaufende Ansicht", QKeySequence("Ctrl+Alt+V"), [this] {
+      action(view, "Fortlaufende Ansicht", QKeySequence("Ctrl+Alt+A"), [this] {
         edit->setContinuous(!edit->continuous);
         saveWorkspace();
       });
@@ -627,7 +661,7 @@ Window::Window() {
 void Window::title() {
   setWindowTitle(
       (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.4 DEV");
+      "[*] — STROMSCRIPT 0.4.1 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
@@ -962,24 +996,22 @@ bool Window::leave() {
 void Window::load(QString file, bool recovered) {
   if (file.isEmpty())
     return;
-  Script s;
-  QString error;
-  if (file.endsWith(".fountain", Qt::CaseInsensitive)) {
-    QFile input(file);
-    if (input.open(QIODevice::ReadOnly))
-      s = readFountain(QString::fromUtf8(input.readAll()));
-    else
-      error = input.errorString();
-  } else
-    error = s.load(file);
-  if (!error.isEmpty()) {
-    QMessageBox::critical(this, "Öffnen fehlgeschlagen", error);
+  QFile input(file);
+  if (!input.open(QIODevice::ReadOnly)) {
+    QMessageBox::critical(this, "Öffnen fehlgeschlagen", input.errorString());
     return;
   }
-  newDocument(s, recovered || file.endsWith(".fountain", Qt::CaseInsensitive)
-                     ? QString()
-                     : file);
-  edit->document()->setModified(recovered);
+  auto imported = importScript(input.readAll(), QFileInfo(file).suffix());
+  if (!imported.error.isEmpty()) {
+    QMessageBox::critical(this, "Öffnen fehlgeschlagen", imported.error);
+    return;
+  }
+  const bool foreign =
+      QFileInfo(file).suffix().compare("stromscript", Qt::CaseInsensitive) != 0;
+  newDocument(imported.script, recovered || foreign ? QString() : file);
+  edit->document()->setModified(recovered || foreign);
+  if (!imported.warnings.isEmpty())
+    statusBar()->showMessage(imported.warnings.join(" "), 35000);
   title();
   indexScenes();
 }
