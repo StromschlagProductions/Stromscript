@@ -129,7 +129,7 @@ test("FDX und Klartext importieren ohne die ursprüngliche Datei zu überschreib
   );
   d = await save(page);
   expect(d.blocks.map((b: any) => b.kind)).toEqual([0, 5, 2, 4, 3, 6, 7]);
-  expect(page.locator("#document-tabs")).toContainText("Test");
+  await expect(page.locator("#document-tabs")).toContainText("Test");
 });
 test("Intelligentes Einfügen erkennt gewöhnliches Hörspiel und ist als Ganzes rückgängig", async ({
   page,
