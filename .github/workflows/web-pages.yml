@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths: ['web/**', 'shared/**', '.github/workflows/web-pages.yml']
   workflow_dispatch:
+    inputs:
+      diagnostic_run:
+        description: Optional failed run ID to inspect without deploying
+        type: string
+        required: false
 concurrency:
   group: stromscript-pages
   cancel-in-progress: false
@@ -11,6 +16,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || inputs.diagnostic_run == ''
     outputs:
       entry: ${{ steps.entry.outputs.entry }}
     runs-on: ubuntu-latest
@@ -30,7 +36,7 @@ jobs:
         run: |
           node --input-type=module -e 'import {readFileSync} from "node:fs";console.log("entry="+readFileSync("dist/index.html","utf8").match(/<script[^>]+src="([^"]+)"/)[1]);' >> "$GITHUB_OUTPUT"
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm test
+      - run: npm test -- --reporter=line,github
         env:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
       - uses: actions/upload-artifact@v6
@@ -78,3 +84,23 @@ jobs:
         with:
           name: Web-04-public
           path: web/public-check/*
+
+  diagnose:
+    if: github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Read browser failure details
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.diagnostic_run }}
+        run: |
+          gh run view "$RUN_ID" --log-failed > failure.txt
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          const lines=readFileSync('failure.txt','utf8').replace(/\x1b\[[0-9;]*m/g,'').split('\n').slice(-160);
+          for(let i=0;i<lines.length;i+=25){const message=lines.slice(i,i+25).join('\n').replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');console.log('::notice title=Browser failure details::'+message);}
+          JS
