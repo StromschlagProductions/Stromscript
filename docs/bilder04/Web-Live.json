@@ -1,0 +1,23 @@
+{
+  "requestedURL": "https://larseickstaedt.de/Stromscript/",
+  "finalURL": "https://larseickstaedt.de/Stromscript/",
+  "status": 200,
+  "title": "STROMSCRIPT · Web 0.4 DEV",
+  "palette": "rgb(231, 236, 235)",
+  "toolbarHeight": 42,
+  "entries": [
+    "/Stromscript/assets/index-Dk9cFHFo.js"
+  ],
+  "kindLabels": [
+    "Szene",
+    "Atmo",
+    "SFX",
+    "Musik",
+    "Regiehinweis",
+    "Rolle",
+    "Spielanweisung",
+    "Dialog"
+  ],
+  "verifiedAt": "2026-12-14T11:14:24.914Z",
+  "errors": []
+}
