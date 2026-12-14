@@ -10,6 +10,7 @@ permissions:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
         node: ['22', '24']
@@ -37,7 +38,7 @@ jobs:
       - if: runner.os == 'Windows'
         run: node scripts/native-parity.js generated/native-build/Release/language_probe.exe
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: shared/language-tools
