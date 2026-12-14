@@ -33,12 +33,16 @@ private slots:
     view.scaleTo(100);
     editor->reflow();
     view.fitEditor();
-    QTest::qWait(50);
+    QTest::qWait(160);
+    QTRY_VERIFY(view.verticalScrollBar()->maximum() > 0);
+    QCOMPARE(editor->verticalScrollBarPolicy(), Qt::ScrollBarAlwaysOff);
+    QVERIFY(editor->height() <=
+            int(view.viewport()->height() * 100. / view.percent) + 1);
     auto print = outputDocument(editor->snapshot(), editor->profile);
     auto d = editor->document();
     QCOMPARE(d->pageCount(), print->pageCount());
     QVERIFY(d->pageCount() > 10);
-    QCOMPARE(editor->verticalScrollBar()->maximum(), 0);
+    QCOMPARE(editor->verticalScrollBarPolicy(), Qt::ScrollBarAlwaysOff);
     QVERIFY(view.verticalScrollBar()->maximum() > 0);
     QCOMPARE(d->pageSize().height(), 297 * unitsPerMm + 22.);
     for (auto b = d->begin(); b.isValid(); b = b.next()) {
@@ -65,6 +69,42 @@ private slots:
     editor->moveCursor(QTextCursor::Start);
     editor->align("default");
     QVERIFY(!editor->snapshot().blocks[0].extras.contains("alignment"));
+    editor->moveCursor(QTextCursor::End);
+    view.activateWindow();
+    editor->setFocus();
+    QTRY_VERIFY(editor->hasFocus());
+    editor->insertPlainText(
+        QString(" Neuer synthetischer Prüftext.").repeated(200));
+    editor->reflow();
+    QTRY_VERIFY(view.verticalScrollBar()->value() ==
+                editor->verticalScrollBar()->value());
+    QTRY_VERIFY(view.viewport()->rect().contains(
+        view.mapFromScene(editor->graphicsProxyWidget()->mapToScene(
+            editor->cursorRect().center() + editor->viewport()->pos()))));
+    const auto atEnd = editor->textCursor().position();
+    const auto yBefore = editor->cursorRect().center().y() +
+                         editor->verticalScrollBar()->value();
+    QTest::keyClick(editor, Qt::Key_PageUp);
+    QVERIFY(editor->textCursor().position() < atEnd);
+    const auto yAfter = editor->cursorRect().center().y() +
+                        editor->verticalScrollBar()->value();
+    QVERIFY(qAbs(yBefore - yAfter) < editor->viewport()->height() * 2);
+    QFile coverFile(":/shared/fixtures/cover-043.json");
+    QVERIFY(coverFile.open(QIODevice::ReadOnly));
+    Script covered;
+    QVERIFY(covered.parse(coverFile.readAll()).isEmpty());
+    editor->restore(covered);
+    view.refreshCover();
+    view.fitEditor();
+    QVERIFY(view.documentOffset() > 1000);
+    view.verticalScrollBar()->triggerAction(QAbstractSlider::SliderToMinimum);
+    view.verticalScrollBar()->setValue(qRound(view.documentOffset()));
+    QCOMPARE(editor->verticalScrollBar()->value(), 0);
+    QTRY_VERIFY(
+        qAbs(view.mapFromScene(QPointF(0, view.documentOffset())).y()) <= 2);
+    editor->verticalScrollBar()->setValue(100);
+    QCOMPARE(view.verticalScrollBar()->value(),
+             qRound(view.documentOffset()) + 100);
   }
   void takePages05() {
     Script script;
@@ -160,6 +200,10 @@ private slots:
           Paragraph{Scene, uid(), {{"SYNTHETISCHES ORIGINAL"}}});
       const auto id = uid();
       source.extras["documentId"] = id;
+      auto project = source.extras["project"].toObject();
+      project["layout"] =
+          layoutForProfile(Profile::preset(0), project["layout"].toObject());
+      source.extras["project"] = project;
       const auto document = QJsonDocument::fromJson(source.json()).object();
       controller->restoreRecords(QJsonObject{
           {id,
@@ -317,6 +361,181 @@ private slots:
     QCOMPARE(requests, 2);
     QVERIFY(correct);
   }
+  void projectLayout05() {
+    auto native = Profile::preset(0).json();
+    native["futureNative"] = 42;
+    QJsonObject layout{{"profile", "compact"},
+                       {"nativeProfile", native},
+                       {"cast", false},
+                       {"takePosition", "left"},
+                       {"futureLayout", "preserve"}};
+    const auto p = profileForProject(layout);
+    QVERIFY(p.compact);
+    QVERIFY(!p.cast);
+    QCOMPARE(p.takePosition, QString("left"));
+    const auto saved = layoutForProfile(p, layout);
+    QCOMPARE(saved["futureLayout"], QJsonValue("preserve"));
+    QCOMPARE(saved["nativeProfile"].toObject()["futureNative"], QJsonValue(42));
+    QCOMPARE(saved["profile"], QJsonValue("compact"));
+  }
+  void driveStorage05() {
+    QMap<QString, QJsonObject> files;
+    const QJsonObject foreign{
+        {"id", "foreign-folder"},
+        {"name", "EIGENER TESTORDNER"},
+        {"mimeType", "application/vnd.google-apps.folder"},
+        {"parents", QJsonArray{"root"}},
+        {"capabilities", QJsonObject{{"canAddChildren", true}}}};
+    files["foreign-folder"] = foreign;
+    int creates = 0;
+    bool loseReply = false;
+    GoogleDriveClient api(
+        {{"accessToken", "SYNTHETIC"},
+         {"expiresAt", double(QDateTime::currentMSecsSinceEpoch() + 3600000)}},
+        [&](QByteArray method, QUrl url, QByteArray bytes,
+            QMap<QByteArray, QByteArray>) {
+          auto response = [](QJsonObject value, int status = 200) {
+            return DriveHttpResult{
+                status,
+                QJsonDocument(value).toJson(QJsonDocument::Compact),
+                {}};
+          };
+          const QUrlQuery args(url);
+          const auto path = url.path();
+          if (method == "GET" && path == "/drive/v3/files") {
+            const auto query = args.queryItemValue("q");
+            QJsonArray result;
+            const auto
+                mime = QRegularExpression("mimeType='([^']+)'").match(query),
+                parent =
+                    QRegularExpression("'([^']+)' in parents").match(query);
+            for (auto f : files) {
+              bool match =
+                  !mime.hasMatch() || f["mimeType"] == mime.captured(1);
+              if (parent.hasMatch())
+                match = match && (f.contains("parents") ? f["parents"].toArray()
+                                                        : QJsonArray{"root"})
+                                     .contains(parent.captured(1));
+              auto props =
+                  QRegularExpression("key='([^']+)' and value='([^']+)'")
+                      .globalMatch(query);
+              while (props.hasNext()) {
+                auto m = props.next();
+                match = match && f["appProperties"].toObject()[m.captured(1)] ==
+                                     m.captured(2);
+              }
+              if (match)
+                result.append(f);
+            }
+            return response({{"files", result}});
+          }
+          if (method == "GET")
+            return files.contains(path.section('/', -1))
+                       ? response(files[path.section('/', -1)])
+                       : response({}, 404);
+          if (method == "POST" && path == "/drive/v3/files") {
+            auto value = QJsonDocument::fromJson(bytes).object();
+            if (files.contains(value["id"].toString()))
+              return response({}, 409);
+            creates++;
+            value["createdTime"] =
+                QDateTime(QDate(2026, 1, 1), QTime(0, 0), QTimeZone::UTC)
+                    .addSecs(creates)
+                    .toString(Qt::ISODate);
+            if (value["mimeType"] == "application/vnd.google-apps.folder")
+              value["capabilities"] = QJsonObject{{"canAddChildren", true}};
+            files[value["id"].toString()] = value;
+            if (loseReply) {
+              loseReply = false;
+              throw DriveFailure("network", "Synthetisch verlorene Antwort");
+            }
+            return response(value);
+          }
+          throw DriveFailure("invalid", "Keine fremden Dateien verändern");
+        });
+    QVERIFY(api.storage().isEmpty());
+    QJsonObject autoPlan{{"mode", "auto"},
+                         {"parent", ""},
+                         {"ids", QJsonArray{"root-a", "marker-a"}}};
+    loseReply = true;
+    QVERIFY_EXCEPTION_THROWN(api.configureStorage(autoPlan), DriveFailure);
+    QCOMPARE(api.configureStorage(autoPlan)["id"], QJsonValue("root-a"));
+    QCOMPARE(creates, 2);
+    QCOMPARE(api.storage()["id"], QJsonValue("root-a"));
+    QCOMPARE(
+        api.projectFolder("root-a", "50000000-0000-4000-8000-000000000001",
+                          QJsonArray{"projects-a", "project-a", "versions-a"}),
+        QString("versions-a"));
+    QCOMPARE(api.projectFolder("root-a", "50000000-0000-4000-8000-000000000001",
+                               QJsonArray{"unused-1", "unused-2", "unused-3"}),
+             QString("versions-a"));
+    QCOMPARE(creates, 5);
+    QJsonObject existing{{"mode", "existing"},
+                         {"parent", "foreign-folder"},
+                         {"ids", QJsonArray{"unused-root", "marker-b"}}};
+    QCOMPARE(api.configureStorage(existing)["id"],
+             QJsonValue("foreign-folder"));
+    QCOMPARE(api.storage()["id"], QJsonValue("foreign-folder"));
+    QCOMPARE(files["foreign-folder"], foreign);
+    // Existing histories retain their parent even after changing the default
+    // location.
+    files["old-revision"] = {
+        {"id", "old-revision"},
+        {"mimeType", driveContract()["mimeType"]},
+        {"parents", QJsonArray{"versions-a"}},
+        {"appProperties",
+         QJsonObject{{"ssApp", "stromscript"},
+                     {"ssDocument", "50000000-0000-4000-8000-000000000001"},
+                     {"ssRevision", "50000000-0000-4000-8000-000000000002"}}}};
+    QCOMPARE(api.revisionFolder("50000000-0000-4000-8000-000000000001",
+                                "50000000-0000-4000-8000-000000000002"),
+             QString("versions-a"));
+    QJsonObject child{{"mode", "child"},
+                      {"parent", "foreign-folder"},
+                      {"ids", QJsonArray{"child-a", "marker-c"}}};
+    QCOMPARE(api.configureStorage(child)["id"], QJsonValue("child-a"));
+    child["ids"] = QJsonArray{"unused-child", "marker-d"};
+    QCOMPARE(api.configureStorage(child)["id"], QJsonValue("child-a"));
+    QVERIFY(!files.contains("unused-child"));
+    QCOMPARE(files["foreign-folder"], foreign);
+    files["foreign-folder"]["capabilities"] =
+        QJsonObject{{"canAddChildren", false}};
+    const auto count = creates;
+    QVERIFY_EXCEPTION_THROWN(api.configureStorage(existing), DriveFailure);
+    QCOMPARE(creates, count);
+  }
+  void folderPicker05() {
+    DriveFolderPicker picker;
+    QSignalSpy selected(&picker, &DriveFolderPicker::selected);
+    const auto url = picker.begin("synthetic-account", "SYNTHETIC-PUBLIC-KEY");
+    QVERIFY(!url.toString().contains("access_token"));
+    QCOMPARE(url.scheme(), QString("https"));
+    const QUrlQuery fragment(url.fragment());
+    const QUrl callback(fragment.queryItemValue("callback"));
+    QCOMPARE(callback.path(), QString("/drive-folder/callback"));
+    QCOMPARE(callback.host(), QString("127.0.0.1"));
+    auto send = [&](QString account, QString state) {
+      QTcpSocket socket;
+      socket.connectToHost(QHostAddress::LocalHost, callback.port());
+      QTRY_VERIFY(socket.state() == QTcpSocket::ConnectedState);
+      QUrlQuery q{{"account", account},
+                  {"state", state},
+                  {"folder", "synthetic-folder"}};
+      socket.write(
+          "GET " +
+          (callback.path() + "?" + q.query(QUrl::FullyEncoded)).toUtf8() +
+          " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+      QTRY_VERIFY(socket.bytesAvailable() > 0);
+      socket.readAll();
+    };
+    send("synthetic-account", "wrong-state");
+    QCOMPARE(selected.count(), 0);
+    send("wrong-account", fragment.queryItemValue("state"));
+    QCOMPARE(selected.count(), 0);
+    send("synthetic-account", fragment.queryItemValue("state"));
+    QCOMPARE(selected.count(), 1);
+    QCOMPARE(selected.first().first().toString(), QString("synthetic-folder"));
+  }
   void driveWorkspace05() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -342,6 +561,10 @@ private slots:
     Script source;
     QVERIFY(source.parse(fixture.readAll()).isEmpty());
     source.extras["documentId"] = id;
+    auto project = source.extras["project"].toObject();
+    project["layout"] =
+        layoutForProfile(Profile::preset(0), project["layout"].toObject());
+    source.extras["project"] = project;
     const auto document = QJsonDocument::fromJson(source.json()).object();
     QJsonObject record{
         {"schema", 1},
@@ -400,23 +623,44 @@ private slots:
         return result({{"ids", QJsonArray{"generated-" +
                                           QString::number(++state->ids)}}});
       if (path == "/drive/v3/files" && method == "GET") {
-        const bool folders = q.queryItemValue("q").contains(
-            "mimeType='application/vnd.google-apps.folder'");
+        const auto query = q.queryItemValue("q");
         QJsonArray list;
+        const auto mime = QRegularExpression("mimeType='([^']+)'").match(query);
+        const auto parent =
+            QRegularExpression("'([^']+)' in parents").match(query);
         for (auto it = state->metadata.begin(); it != state->metadata.end();
              ++it) {
-          const bool folder =
-              it.value()["mimeType"] == "application/vnd.google-apps.folder";
-          if (folders == folder && (folder || state->body.contains(it.key())))
-            list.append(it.value());
+          const auto meta = it.value();
+          bool matches =
+              !mime.hasMatch() || meta["mimeType"] == mime.captured(1);
+          if (parent.hasMatch())
+            matches =
+                matches && (meta.contains("parents") ? meta["parents"].toArray()
+                                                     : QJsonArray{"root"})
+                               .contains(parent.captured(1));
+          auto props = QRegularExpression("key='([^']+)' and value='([^']+)'")
+                           .globalMatch(query);
+          while (props.hasNext()) {
+            const auto m = props.next();
+            matches =
+                matches && meta["appProperties"].toObject()[m.captured(1)] ==
+                               m.captured(2);
+          }
+          if (matches)
+            list.append(meta);
         }
         return result({{"files", list}});
       }
       if (path == "/drive/v3/files" && method == "POST") {
-        state->folders++;
         auto meta = QJsonDocument::fromJson(bytes).object();
-        meta["id"] = "folder-" + QString::number(state->folders);
-        meta["createdTime"] = "2026-01-01T00:00:00Z";
+        if (meta["mimeType"] == "application/vnd.google-apps.folder") {
+          state->folders++;
+          meta["capabilities"] = QJsonObject{{"canAddChildren", true}};
+        }
+        meta["createdTime"] =
+            QDateTime(QDate(2026, 1, 1), QTime(0, 0), QTimeZone::UTC)
+                .addSecs(state->metadata.size())
+                .toString(Qt::ISODate);
         state->metadata[meta["id"].toString()] = meta;
         return result(meta);
       }
@@ -443,7 +687,9 @@ private slots:
       }
       const auto fileId = path.section('/', -1);
       if (method == "GET") {
-        if (!state->body.contains(fileId))
+        if (!state->metadata.contains(fileId) ||
+            (q.queryItemValue("alt") == "media" &&
+             !state->body.contains(fileId)))
           return result({}, 404);
         return result(q.queryItemValue("alt") == "media"
                           ? state->body[fileId]
@@ -470,6 +716,15 @@ private slots:
           " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
       QTRY_VERIFY(status.count() > 0 &&
                   controller->status() == "Synchronisation ausstehend");
+      QTRY_VERIFY(window.findChild<QDialog *>("drive-storage-dialog") ||
+                  !QSettings()
+                       .value("drive05Storage/synthetic-account")
+                       .toByteArray()
+                       .isEmpty());
+      if (auto d = window.findChild<QDialog *>("drive-storage-dialog")) {
+        d->findChild<QPushButton *>("drive-storage-save")->click();
+        QTRY_VERIFY(!window.findChild<QDialog *>("drive-storage-dialog"));
+      }
     };
     {
       Window window(transport);
@@ -517,7 +772,7 @@ private slots:
     {
       QMutexLocker lock(&state->mutex);
       QCOMPARE(state->uploads, 1);
-      QCOMPARE(state->folders, 1);
+      QCOMPARE(state->folders, 4);
     }
   }
   void titleImport043() {

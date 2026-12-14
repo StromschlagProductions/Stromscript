@@ -9,5 +9,9 @@
   "mimeType": "application/vnd.stromscript+json",
   "maxBytes": 83886080,
   "pollSeconds": 30,
-  "saveDebounceSeconds": 8
+  "saveDebounceSeconds": 8,
+  "pickerAppId": "241094215529",
+  "pickerApiKey": "",
+  "pickerPage": "https://larseickstaedt.de/Stromscript/picker.html",
+  "storageMimeType": "application/vnd.stromscript.workspace+json"
 }

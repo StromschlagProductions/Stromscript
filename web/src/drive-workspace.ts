@@ -1,3 +1,4 @@
+import { configureDriveStorage, type StorageLocation } from "./drive-storage";
 import type { Editor } from "@tiptap/core";
 import { get, set } from "idb-keyval";
 import {
@@ -33,7 +34,7 @@ import { newId, setDocumentIdentity } from "./model";
 import { el, button } from "./dialog";
 const session = new GoogleSession();
 let account: DriveAccount | undefined,
-  folder = "",
+  storage: StorageLocation | undefined,
   busy = false,
   timer: ReturnType<typeof setTimeout> | undefined;
 const retryAt = new Map<string, number>(),
@@ -141,9 +142,41 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
     await record();
   }
   if (!pending.folderId) {
-    folder = folder || (await api.folder());
+    if (!binding.folderId) {
+      if (binding.base)
+        binding.folderId = await api.revisionFolder(
+          binding.documentId,
+          binding.base,
+        );
+      else {
+        if (!binding.folderPlan) {
+          storage = await api.storage();
+          requireGeneration(g);
+          if (!storage)
+            throw new DriveError(
+              "invalid",
+              "Bitte den Google-Drive-Speicherort einrichten. Lokale Änderungen bleiben erhalten.",
+            );
+          binding.folderPlan = {
+            root: storage.id,
+            ids: [
+              await api.generateId(),
+              await api.generateId(),
+              await api.generateId(),
+            ],
+          };
+          requireGeneration(g);
+          await record();
+        }
+        binding.folderId = await api.projectFolder(
+          binding.folderPlan.root,
+          binding.documentId,
+          binding.folderPlan.ids,
+        );
+      }
+    }
     requireGeneration(g);
-    pending.folderId = folder;
+    pending.folderId = binding.folderId;
     await record();
   }
   messages.set(entry.id, "Wird synchronisiert");
@@ -392,16 +425,26 @@ export async function connectDrive() {
         .authorize()
         .then(async (a) => {
           account = a;
-          folder = "";
+          storage = undefined;
           messages.clear();
           verified.clear();
           await set("stromscript-drive-account-05", a);
           d.close();
           state();
+          const api = frozenApi();
+          storage = await api.storage();
+          if (!storage)
+            storage = await configureDriveStorage(api, session.token(), a);
           void syncAll();
         })
         .catch((e) => {
-          showError(d, e);
+          if (d.isConnected) showError(d, e);
+          else
+            alert(
+              e instanceof Error
+                ? e.message
+                : "Drive-Einrichtung fehlgeschlagen.",
+            );
           sign.disabled = false;
         });
     };
@@ -642,6 +685,40 @@ export async function driveManager() {
       void connectDrive();
     },
   );
+  button(actions, "Speicherort einrichten / ändern …", () => {
+    if (!account || !session.token()) {
+      showError(
+        d,
+        new DriveError("auth", "Bitte zuerst mit Google verbinden."),
+      );
+      return;
+    }
+    d.close();
+    const g = session.generation,
+      a = account,
+      api = frozenApi();
+    void api
+      .storage()
+      .catch(() => ({
+        id: "",
+        name: "Bisheriger Speicherort nicht erreichbar – bitte neu auswählen",
+      }))
+      .then((current) =>
+        configureDriveStorage(api, session.token(), a, current),
+      )
+      .then((value) => {
+        requireGeneration(g);
+        if (value) storage = value;
+        void driveManager();
+      })
+      .catch((e) =>
+        alert(
+          e instanceof Error
+            ? e.message
+            : "Speicherort konnte nicht geändert werden.",
+        ),
+      );
+  });
   button(
     actions,
     "Jetzt synchronisieren",
@@ -707,7 +784,7 @@ export async function driveManager() {
     session.disconnect();
     verified.clear();
     messages.clear();
-    folder = "";
+    storage = undefined;
     state();
     d.close();
   });

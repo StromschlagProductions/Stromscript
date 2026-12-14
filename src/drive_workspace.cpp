@@ -50,7 +50,8 @@ QString DriveController::directory() const {
 }
 DriveController::DriveController(Window *w, DriveHttp testTransport)
     : QObject(w), window(w), transport(std::move(testTransport)),
-      credentials(loadDriveCredentials()), authorization(this) {
+      credentials(loadDriveCredentials()), authorization(this),
+      folderPicker(this) {
   account = credentials["account"].toObject();
   delayed.setSingleShot(true);
   connect(&delayed, &QTimer::timeout, this, [this] { sync(); });
@@ -76,16 +77,27 @@ DriveController::DriveController(Window *w, DriveHttp testTransport)
                   globalError.clear();
                   blocked.clear();
                   retryAt.clear();
-                  folderId.clear();
+                  storageLocation = {};
                   if (driveCredentialStoreAvailable())
                     report(saveDriveCredentials(credentials));
                   emit statusChanged(status());
-                  sync();
+                  task(
+                      [](GoogleDriveClient &api) {
+                        return QJsonObject{{"storage", api.storage()}};
+                      },
+                      [this](QJsonObject result) {
+                        storageLocation = result["storage"].toObject();
+                        if (storageLocation.isEmpty())
+                          storageDialog();
+                        else
+                          sync();
+                      });
                 });
           });
 }
 DriveController::~DriveController() {
   authorization.cancel();
+  folderPicker.cancel();
   const auto active = workers;
   for (auto w : active)
     w->requestInterruption();
@@ -169,7 +181,11 @@ QString DriveController::onLocalSaved() {
   for (const auto &session : window->sessions) {
     if (!tracks(session.editor))
       continue;
-    const auto s = session.editor->snapshot();
+    auto s = session.editor->snapshot();
+    auto project = s.extras["project"].toObject();
+    project["layout"] =
+        layoutForProfile(session.editor->profile, project["layout"].toObject());
+    s.extras["project"] = project;
     const auto id = s.extras["documentId"].toString();
     if (!records.contains(id))
       continue;
@@ -453,24 +469,36 @@ void DriveController::process(QString id) {
 }
 void DriveController::upload(QString id) {
   auto pending = binding(records[id])["pending"].toObject();
+  const auto b = binding(records[id]);
   if (pending["fileId"].toString().isEmpty() ||
       pending["folderId"].toString().isEmpty()) {
-    const auto remembered = folderId;
     task(
         [=](GoogleDriveClient &api) {
-          return QJsonObject{
-              {"fileId", pending["fileId"].toString().isEmpty()
-                             ? api.generateId()
-                             : pending["fileId"].toString()},
-              {"folderId", remembered.isEmpty() ? api.folder() : remembered}};
+          auto prepared = pending;
+          if (prepared["fileId"].toString().isEmpty())
+            prepared["fileId"] = api.generateId();
+          auto binding = b;
+          if (binding["folderId"].toString().isEmpty()) {
+            if (!binding["base"].toString().isEmpty())
+              binding["folderId"] =
+                  api.revisionFolder(id, binding["base"].toString());
+            else if (binding["folderPlan"].toObject().isEmpty()) {
+              const auto location = api.storage();
+              if (location.isEmpty())
+                throw DriveFailure(
+                    "invalid", "Bitte den Google-Drive-Speicherort einrichten. "
+                               "Lokale Änderungen bleiben erhalten.");
+              binding["folderPlan"] = QJsonObject{
+                  {"root", location["id"]},
+                  {"ids", QJsonArray{api.generateId(), api.generateId(),
+                                     api.generateId()}}};
+            }
+          }
+          return QJsonObject{{"pending", prepared}, {"binding", binding}};
         },
         [this, id](QJsonObject prepared) {
-          auto b = binding(records[id]);
-          auto p = b["pending"].toObject();
-          p["fileId"] = prepared["fileId"];
-          p["folderId"] = prepared["folderId"];
-          folderId = p["folderId"].toString();
-          b["pending"] = p;
+          auto b = prepared["binding"].toObject();
+          b["pending"] = prepared["pending"];
           setBinding(records[id], b);
           const auto error = store(id);
           if (!error.isEmpty()) {
@@ -478,7 +506,31 @@ void DriveController::upload(QString id) {
             next();
             return;
           }
-          upload(id);
+          const auto plan = b["folderPlan"].toObject();
+          task(
+              [=](GoogleDriveClient &api) {
+                return QJsonObject{
+                    {"folderId",
+                     b["folderId"].toString().isEmpty()
+                         ? api.projectFolder(plan["root"].toString(), id,
+                                             plan["ids"].toArray())
+                         : b["folderId"]}};
+              },
+              [this, id](QJsonObject result) {
+                auto b = binding(records[id]);
+                auto pending = b["pending"].toObject();
+                b["folderId"] = result["folderId"];
+                pending["folderId"] = result["folderId"];
+                b["pending"] = pending;
+                setBinding(records[id], b);
+                const auto error = store(id);
+                if (!error.isEmpty()) {
+                  report(error);
+                  next();
+                  return;
+                }
+                upload(id);
+              });
         });
     return;
   }
@@ -525,12 +577,7 @@ void DriveController::apply(QString id, const QJsonObject &revision) {
     auto p = e->profile;
     const auto s = script(revision["document"].toObject());
     const auto layout = s.extras["project"].toObject()["layout"].toObject();
-    if (layout["nativeProfile"].isObject())
-      p = Profile::fromJson(layout["nativeProfile"].toObject());
-    else if (layout["profile"].isString())
-      p = Profile::preset(layout["profile"] == "compact"  ? 1
-                          : layout["profile"] == "hybrid" ? 2
-                                                          : 0);
+    p = profileForProject(layout, p);
     e->restore(s);
     e->applyProfile(p);
     session.view->refreshCover();
@@ -940,6 +987,190 @@ void DriveController::backupsDialog() {
   button(d, "Schließen", [d] { d->close(); });
   d->show();
 }
+void DriveController::storageDialog() {
+  if (account.isEmpty()) {
+    connectDialog();
+    return;
+  }
+  if (auto existing = window->findChild<QDialog *>("drive-storage-dialog")) {
+    existing->raise();
+    existing->activateWindow();
+    return;
+  }
+  auto d = dialog(window, "Google-Drive-Speicherort");
+  d->setObjectName("drive-storage-dialog");
+  QPointer<QDialog> guard(d);
+  d->resize(780, 600);
+  auto current =
+      label("Eine Änderung gilt für neue Projekte. Bestehende Projekte und "
+            "ihre Versionen bleiben am bisherigen Ort.");
+  d->layout()->addWidget(current);
+  task(
+      [](GoogleDriveClient &api) {
+        return QJsonObject{{"storage", api.storage()}};
+      },
+      [this, guard, current](QJsonObject result) {
+        if (!guard)
+          return;
+        storageLocation = result["storage"].toObject();
+        current->setText(
+            (storageLocation.isEmpty()
+                 ? "Noch kein Speicherort eingerichtet. "
+                 : "Aktuell: " + storageLocation["name"].toString() + ". ") +
+            "Eine Änderung gilt für neue Projekte. Bestehende Projekte und "
+            "ihre Versionen bleiben am bisherigen Ort.");
+      });
+  auto mode = new QComboBox(d);
+  mode->setObjectName("drive-storage-mode");
+  mode->setMinimumContentsLength(12);
+  mode->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+  mode->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+  mode->addItem("STROMSCRIPT-Ordner automatisch erstellen / wiederverwenden",
+                "auto");
+  mode->addItem("Vorhandenen Google-Drive-Ordner auswählen", "existing");
+  mode->addItem("STROMSCRIPT-Unterordner im ausgewählten Ordner", "child");
+  d->layout()->addWidget(mode);
+  auto chosen = label("Noch kein Ordner ausgewählt.");
+  d->layout()->addWidget(chosen);
+  auto parent = std::make_shared<QString>();
+  const auto pendingKey =
+      "drive05StoragePlan/" + account["permissionId"].toString();
+  const auto remembered =
+      QJsonDocument::fromJson(QSettings().value(pendingKey).toByteArray())
+          .object();
+  if (!remembered.isEmpty()) {
+    mode->setCurrentIndex(
+        qMax(0, mode->findData(remembered["mode"].toString())));
+    *parent = remembered["parent"].toString();
+    chosen->setText("Eine unterbrochene Einrichtung kann mit Speichern "
+                    "fortgesetzt werden.");
+  }
+  auto pickerConfig = new QGroupBox("Picker-Konfiguration", d);
+  pickerConfig->setCheckable(true);
+  pickerConfig->setChecked(false);
+  auto configLayout = new QVBoxLayout(pickerConfig);
+  auto configText = label(
+      "Die Ordnerauswahl benötigt die aktivierte Google Picker API und einen "
+      "öffentlichen Browser-API-Schlüssel desselben Google-Cloud-Projekts. Den "
+      "Schlüssel auf die Picker API und https://larseickstaedt.de/* "
+      "beschränken. Kein OAuth-Client-Secret.");
+  configLayout->addWidget(configText);
+  auto key = new QLineEdit(
+      QSettings()
+          .value("drive05PickerKey", driveContract()["pickerApiKey"].toString())
+          .toString(),
+      pickerConfig);
+  key->setPlaceholderText("Eingeschränkter Browser-API-Schlüssel");
+  key->setAccessibleName("Eingeschränkter Browser-API-Schlüssel");
+  configLayout->addWidget(key);
+  d->layout()->addWidget(pickerConfig);
+  auto info = label({});
+  d->layout()->addWidget(info);
+  auto choose = button(d, "Ordner mit Google Picker auswählen", [=, this] {
+    QSettings().setValue("drive05PickerKey", key->text().trimmed());
+    try {
+      const auto url = folderPicker.begin(account["permissionId"].toString(),
+                                          key->text().trimmed());
+      if (!QDesktopServices::openUrl(url)) {
+        folderPicker.cancel();
+        info->setText("Der Systembrowser konnte nicht geöffnet werden.");
+      } else
+        info->setText("Bitte im Systembrowser denselben Google-Account "
+                      "verwenden und einen Ordner auswählen.");
+    } catch (const std::exception &e) {
+      info->setText(QString::fromUtf8(e.what()));
+    }
+  });
+  choose->setVisible(mode->currentData() != "auto");
+  connect(mode, &QComboBox::currentIndexChanged, d, [=, this] {
+    parent->clear();
+    chosen->setText("Noch kein Ordner ausgewählt.");
+    choose->setVisible(mode->currentData() != "auto");
+    folderPicker.cancel();
+  });
+  connect(&folderPicker, &DriveFolderPicker::failed, d,
+          [=](QString message) { info->setText(message); });
+  connect(&folderPicker, &DriveFolderPicker::selected, d,
+          [=, this](QString id) {
+            task([=](GoogleDriveClient &api) { return api.checkFolder(id); },
+                 [=](QJsonObject f) {
+                   if (!guard)
+                     return;
+                   *parent = f["id"].toString();
+                   chosen->setText("Ausgewählt: " + f["name"].toString());
+                   info->clear();
+                 },
+                 [=](QString message) {
+                   if (guard)
+                     info->setText(message);
+                 });
+          });
+  auto save = button(d, "Speicherort speichern", [] {});
+  save->setObjectName("drive-storage-save");
+  connect(save, &QPushButton::clicked, d, [=, this] {
+    if (mode->currentData() != "auto" && parent->isEmpty()) {
+      info->setText("Bitte zuerst einen Ordner mit Google Picker auswählen.");
+      return;
+    }
+    mode->setEnabled(false);
+    save->setEnabled(false);
+    choose->setEnabled(false);
+    pickerConfig->setEnabled(false);
+    folderPicker.cancel();
+    const auto selectedMode = mode->currentData().toString(),
+               selectedParent = *parent;
+    auto plan =
+        QJsonDocument::fromJson(QSettings().value(pendingKey).toByteArray())
+            .object();
+    auto failure = [=](QString message) {
+      if (!guard)
+        return;
+      info->setText(message);
+      mode->setEnabled(true);
+      save->setEnabled(true);
+      choose->setEnabled(true);
+      pickerConfig->setEnabled(true);
+    };
+    auto commit = [=, this](QJsonObject plan) {
+      QSettings settings;
+      settings.setValue(pendingKey, bytes(plan));
+      settings.sync();
+      if (settings.status() != QSettings::NoError) {
+        failure("Die Einrichtung konnte nicht lokal gesichert werden. Keine "
+                "Drive-Änderung.");
+        return;
+      }
+      task([=](GoogleDriveClient &api) { return api.configureStorage(plan); },
+           [=, this](QJsonObject result) {
+             storageLocation = result;
+             QSettings().setValue("drive05Storage/" +
+                                      account["permissionId"].toString(),
+                                  bytes(result));
+             QSettings().remove(pendingKey);
+             if (guard)
+               guard->close();
+             sync(true);
+           },
+           failure);
+    };
+    if (!plan.isEmpty() && plan["mode"] == selectedMode &&
+        plan["parent"] == selectedParent)
+      commit(plan);
+    else
+      task(
+          [=](GoogleDriveClient &api) {
+            return QJsonObject{
+                {"mode", selectedMode},
+                {"parent", selectedParent},
+                {"ids", QJsonArray{api.generateId(), api.generateId()}}};
+          },
+          commit, failure);
+  });
+  button(d, "Abbrechen", [d] { d->close(); });
+  connect(d, &QDialog::finished, this, [this] { folderPicker.cancel(); });
+  d->show();
+}
+
 void DriveController::manager() {
   auto d = dialog(window, "Google Drive – Dokumente und Einstellungen");
   QPointer<QDialog> guard(d);
@@ -954,6 +1185,7 @@ void DriveController::manager() {
           [statusLabel](QString s) { statusLabel->setText(s); });
   button(d, "Mit Google verbinden / Konto wechseln",
          [this] { connectDialog(); });
+  button(d, "Speicherort einrichten / ändern …", [this] { storageDialog(); });
   button(d, "Jetzt synchronisieren", [this] { sync(true); });
   button(d, "Aktuelles lokales Dokument nach Drive übernehmen",
          [this] { bindActive(); });
@@ -996,12 +1228,13 @@ void DriveController::manager() {
   button(d, "Verbindung auf diesem Gerät trennen", [this, d] {
     generation++;
     authorization.cancel();
+    folderPicker.cancel();
     for (auto w : workers)
       w->requestInterruption();
     credentials = {};
     account = {};
     authRequired = false;
-    folderId.clear();
+    storageLocation = {};
     syncing = false;
     queue.clear();
     current.clear();

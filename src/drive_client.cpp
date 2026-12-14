@@ -6,8 +6,8 @@
 #endif
 namespace {
 const QString api = "https://www.googleapis.com/drive/v3/";
-const QString fields =
-    "id,name,mimeType,description,appProperties,createdTime,parents,size";
+const QString fields = "id,name,mimeType,description,appProperties,createdTime,"
+                       "parents,size,trashed,capabilities(canAddChildren)";
 const QString rootQuery = "trashed = false and appProperties has { key='ssApp' "
                           "and value='stromscript' }";
 QByteArray json(const QJsonObject &o) {
@@ -208,6 +208,8 @@ QJsonArray GoogleDriveClient::list(QString query) {
   do {
     QUrlQuery args{{"q", query},
                    {"spaces", "drive"},
+                   {"includeItemsFromAllDrives", "true"},
+                   {"supportsAllDrives", "true"},
                    {"pageSize", "1000"},
                    {"fields", "nextPageToken,files(" + fields + ")"}};
     if (!page.isEmpty())
@@ -239,35 +241,177 @@ QJsonArray GoogleDriveClient::revisions(QString documentId) {
     result.append(driveFileInfo(f.toObject()));
   return result;
 }
-QString GoogleDriveClient::folder() {
-  auto folders = list(
-      rootQuery + " and mimeType='application/vnd.google-apps.folder' and "
-                  "appProperties has { key='ssRole' and value='workspace' }");
-  QList<QJsonObject> sorted;
-  for (auto f : folders)
-    sorted.append(f.toObject());
-  std::sort(sorted.begin(), sorted.end(), [](auto a, auto b) {
+QJsonObject GoogleDriveClient::file(QString id) {
+  if (!QRegularExpression("^[a-zA-Z0-9_-]+$").match(id).hasMatch())
+    throw DriveFailure("invalid", "Ungültige Drive-ID.");
+  try {
+    return object(
+        request("GET", endpoint("files/" + id,
+                                QUrlQuery{{"fields", fields},
+                                          {"supportsAllDrives", "true"}})));
+  } catch (const DriveFailure &e) {
+    if (e.status == 404)
+      return {};
+    throw;
+  }
+}
+QJsonObject GoogleDriveClient::checkFolder(QString id) {
+  const auto f = file(id);
+  if (f.isEmpty() || f["trashed"].toBool() ||
+      f["mimeType"] != "application/vnd.google-apps.folder" ||
+      !f["capabilities"].toObject()["canAddChildren"].toBool())
+    throw DriveFailure("permission", "Der gewählte Ordner ist nicht verfügbar "
+                                     "oder erlaubt keine neuen Dateien.");
+  return f;
+}
+QJsonObject GoogleDriveClient::storage() {
+  const auto values =
+      list(rootQuery + " and mimeType='" +
+           driveContract()["storageMimeType"].toString() +
+           "' and appProperties has { key='ssRole' and value='storage' }");
+  QList<QJsonObject> files;
+  for (const auto v : values)
+    files.append(v.toObject());
+  std::sort(files.begin(), files.end(), [](auto a, auto b) {
+    return a["createdTime"] == b["createdTime"]
+               ? a["id"].toString() > b["id"].toString()
+               : a["createdTime"].toString() > b["createdTime"].toString();
+  });
+  if (files.isEmpty())
+    return {};
+  const auto value =
+      QJsonDocument::fromJson(files.first()["description"].toString().toUtf8())
+          .object();
+  const auto f = checkFolder(value["rootId"].toString());
+  return {{"id", f["id"]}, {"name", f["name"]}};
+}
+QJsonObject GoogleDriveClient::createMetadata(QJsonObject meta) {
+  const auto present = file(meta["id"].toString());
+  if (!present.isEmpty()) {
+    if (present["appProperties"].toObject()["ssApp"] != "stromscript" ||
+        present["appProperties"].toObject()["ssRole"] !=
+            meta["appProperties"].toObject()["ssRole"] ||
+        present["mimeType"] != meta["mimeType"] ||
+        (meta.contains("description") &&
+         present["description"] != meta["description"]) ||
+        present["parents"].toArray() != meta["parents"].toArray())
+      throw DriveFailure(
+          "invalid", "Die vorgesehene Drive-ID wird bereits anders verwendet.");
+    return present;
+  }
+  const auto result = object(
+      request("POST",
+              endpoint("files", QUrlQuery{{"fields", fields},
+                                          {"supportsAllDrives", "true"},
+                                          {"ignoreDefaultVisibility", "true"}}),
+              json(meta), {{"Content-Type", "application/json"}}));
+  if (result["id"] != meta["id"])
+    throw DriveFailure("invalid",
+                       "Drive hat die angeforderte Datei-ID nicht bestätigt.");
+  return result;
+}
+QJsonObject GoogleDriveClient::ownFolder(QString role, QString parent,
+                                         QString name, QString id,
+                                         QString documentId) {
+  if (!parent.isEmpty() &&
+      !QRegularExpression("^[a-zA-Z0-9_-]+$").match(parent).hasMatch())
+    throw DriveFailure("invalid", "Ungültige Drive-ID.");
+  auto q = rootQuery +
+           " and mimeType='application/vnd.google-apps.folder' and "
+           "appProperties has { key='ssRole' and value='" +
+           role + "' }" +
+           (parent.isEmpty() ? " and 'root' in parents"
+                             : " and '" + parent + "' in parents");
+  if (!documentId.isEmpty())
+    q += " and appProperties has { key='ssDocument' and value='" + documentId +
+         "' }";
+  QList<QJsonObject> folders;
+  for (const auto f : list(q))
+    folders.append(f.toObject());
+  std::sort(folders.begin(), folders.end(), [](auto a, auto b) {
     return a["createdTime"] == b["createdTime"]
                ? a["id"].toString() < b["id"].toString()
                : a["createdTime"].toString() < b["createdTime"].toString();
   });
-  if (!sorted.isEmpty())
-    return sorted.first()["id"].toString();
-  auto metadata =
-      QJsonObject{{"name", driveContract()["folderName"]},
-                  {"mimeType", "application/vnd.google-apps.folder"},
-                  {"appProperties", QJsonObject{{"ssApp", "stromscript"},
-                                                {"ssRole", "workspace"}}}};
-  const auto id = object(request(
-      "POST",
-      endpoint("files", QUrlQuery{{"fields", "id"},
-                                  {"ignoreDefaultVisibility", "true"}}),
-      json(metadata), {{"Content-Type", "application/json"}}))["id"]
-                      .toString();
-  if (id.isEmpty())
+  if (!folders.isEmpty())
+    return folders.first();
+  QJsonObject props{{"ssApp", "stromscript"}, {"ssRole", role}};
+  if (!documentId.isEmpty())
+    props["ssDocument"] = documentId;
+  QJsonObject meta{{"id", id},
+                   {"name", name},
+                   {"mimeType", "application/vnd.google-apps.folder"},
+                   {"appProperties", props}};
+  if (!parent.isEmpty())
+    meta["parents"] = QJsonArray{parent};
+  return createMetadata(meta);
+}
+QJsonObject GoogleDriveClient::configureStorage(QJsonObject plan) {
+  const auto mode = plan["mode"].toString();
+  const auto ids = plan["ids"].toArray();
+  QJsonObject f;
+  if (mode == "auto")
+    f = ownFolder("workspace", {}, driveContract()["folderName"].toString(),
+                  ids.at(0).toString());
+  else {
+    f = checkFolder(plan["parent"].toString());
+    if (mode == "child")
+      f = ownFolder("workspace", f["id"].toString(),
+                    driveContract()["folderName"].toString(),
+                    ids.at(0).toString());
+    else if (mode != "existing")
+      throw DriveFailure("invalid", "Unbekannter Speicherortmodus.");
+  }
+  f = checkFolder(f["id"].toString());
+  try {
+    const auto current = storage();
+    if (current["id"] == f["id"])
+      return current;
+  } catch (const DriveFailure &e) {
+    if (e.kind != "invalid" && e.kind != "permission" && e.status != 404)
+      throw;
+  }
+  createMetadata(
+      {{"id", ids.at(1)},
+       {"name", "STROMSCRIPT-Speicherort.json"},
+       {"mimeType", driveContract()["storageMimeType"]},
+       {"parents", QJsonArray{f["id"]}},
+       {"description",
+        QString::fromUtf8(json({{"schema", 1}, {"rootId", f["id"]}}))},
+       {"appProperties",
+        QJsonObject{{"ssApp", "stromscript"}, {"ssRole", "storage"}}}});
+  return {{"id", f["id"]}, {"name", f["name"]}};
+}
+QString GoogleDriveClient::revisionFolder(QString documentId, QString base) {
+  if (QUuid(documentId).isNull() || QUuid(base).isNull())
+    throw DriveFailure("invalid", "Ungültige Projekt- oder Revisions-ID.");
+  const auto files = list(
+      rootQuery + " and mimeType='" + driveContract()["mimeType"].toString() +
+      "' and appProperties has { key='ssDocument' and value='" + documentId +
+      "' } and appProperties has { key='ssRevision' and value='" + base +
+      "' }");
+  if (files.isEmpty() ||
+      files.first().toObject()["parents"].toArray().size() != 1)
     throw DriveFailure("invalid",
-                       "STROMSCRIPT-Ordner konnte nicht angelegt werden.");
+                       "Der bisherige Projektordner konnte nicht eindeutig "
+                       "bestimmt werden. Keine automatische Verschiebung.");
+  const auto id =
+      files.first().toObject()["parents"].toArray().first().toString();
+  checkFolder(id);
   return id;
+}
+QString GoogleDriveClient::projectFolder(QString root, QString documentId,
+                                         QJsonArray ids) {
+  if (QUuid(documentId).isNull())
+    throw DriveFailure("invalid", "Ungültige Projekt-ID.");
+  checkFolder(root);
+  const auto projects =
+      ownFolder("projects", root, "Projekte", ids.at(0).toString());
+  const auto project = ownFolder("project", projects["id"].toString(),
+                                 documentId, ids.at(1).toString(), documentId);
+  return ownFolder("revisions", project["id"].toString(), "Versionen",
+                   ids.at(2).toString(), documentId)["id"]
+      .toString();
 }
 QString GoogleDriveClient::generateId() {
   const auto ids =
@@ -285,14 +429,17 @@ QString GoogleDriveClient::generateId() {
 QJsonObject GoogleDriveClient::download(const QJsonObject &info) {
   return decodeDriveRevision(
       request("GET", endpoint("files/" + info["fileId"].toString(),
-                              QUrlQuery{{"alt", "media"}}))
+                              QUrlQuery{{"alt", "media"},
+                                        {"supportsAllDrives", "true"}}))
           .body,
       info);
 }
 QJsonObject GoogleDriveClient::existing(QString fileId) {
   try {
-    const auto info = driveFileInfo(object(request(
-        "GET", endpoint("files/" + fileId, QUrlQuery{{"fields", fields}}))));
+    const auto info = driveFileInfo(object(
+        request("GET", endpoint("files/" + fileId,
+                                QUrlQuery{{"fields", fields},
+                                          {"supportsAllDrives", "true"}}))));
     return download(info);
   } catch (const DriveFailure &e) {
     if (e.status == 404)
@@ -316,6 +463,7 @@ QJsonObject GoogleDriveClient::putNew(QString fileId, QString folderId,
   const auto body = json(checked);
   QUrl url("https://www.googleapis.com/upload/drive/v3/files");
   url.setQuery(QUrlQuery{{"uploadType", "resumable"},
+                         {"supportsAllDrives", "true"},
                          {"ignoreDefaultVisibility", "true"},
                          {"fields", fields}});
   auto init =
@@ -430,6 +578,94 @@ void DriveAuthorization::connection() {
       }
     });
   }
+}
+DriveFolderPicker::DriveFolderPicker(QObject *parent) : QObject(parent) {
+  expiry.setSingleShot(true);
+  connect(&expiry, &QTimer::timeout, this, [this] {
+    cancel();
+    emit failed("Die Ordnerauswahl ist abgelaufen. Bitte erneut öffnen.");
+  });
+  connect(&server, &QTcpServer::newConnection, this, [this] {
+    while (server.hasPendingConnections()) {
+      auto socket = server.nextPendingConnection();
+      connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+      connect(socket, &QIODevice::readyRead, this, [this, socket] {
+        const auto data =
+            socket->property("request").toByteArray() + socket->readAll();
+        if (data.size() > 8192) {
+          socket->disconnectFromHost();
+          return;
+        }
+        socket->setProperty("request", data);
+        if (!data.contains("\r\n\r\n"))
+          return;
+        const auto line = data.left(data.indexOf("\r\n")).split(' ');
+        const auto url =
+            line.size() == 3 ? QUrl::fromEncoded(line.at(1)) : QUrl();
+        const QUrlQuery q(url);
+        const bool valid = line.size() == 3 && line.at(0) == "GET" &&
+                           url.path() == "/drive-folder/callback" &&
+                           !state.isEmpty() &&
+                           q.allQueryItemValues("state").size() == 1 &&
+                           q.queryItemValue("state") == state;
+        const bool cancelled = valid && q.queryItemValue("cancel") == "1";
+        const auto folder = q.queryItemValue("folder");
+        const bool accepted =
+            valid && q.allQueryItemValues("account").size() == 1 &&
+            q.queryItemValue("account") == expectedAccount &&
+            q.allQueryItemValues("folder").size() == 1 &&
+            QRegularExpression("^[A-Za-z0-9_-]+$").match(folder).hasMatch();
+        const QByteArray text = accepted
+                                    ? "Ordnerauswahl uebergeben. Bitte zu "
+                                      "STROMSCRIPT zurueckkehren."
+                                    : "Ungueltige oder abgebrochene Auswahl. "
+                                      "Bitte zu STROMSCRIPT zurueckkehren.";
+        socket->write(
+            QByteArray("HTTP/1.1 ") +
+            ((accepted || cancelled) ? "200 OK" : "400 Bad Request") +
+            "\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: "
+            "no-store\r\nConnection: close\r\nContent-Length: " +
+            QByteArray::number(text.size()) + "\r\n\r\n" + text);
+        socket->disconnectFromHost();
+        if (accepted) {
+          cancel();
+          emit selected(folder);
+        } else if (cancelled) {
+          cancel();
+          emit failed("Ordnerauswahl abgebrochen.");
+        }
+      });
+    }
+  });
+}
+QUrl DriveFolderPicker::begin(QString accountId, QString browserKey) {
+  cancel();
+  if (accountId.isEmpty() || browserKey.isEmpty())
+    throw DriveFailure(
+        "invalid",
+        "Für die Ordnerauswahl bitte den eingeschränkten Browser-API-Schlüssel "
+        "in der Picker-Konfiguration hinterlegen.");
+  if (!server.listen(QHostAddress::LocalHost, 0))
+    throw DriveFailure("network", "Der lokale Rückkanal für die Ordnerauswahl "
+                                  "konnte nicht geöffnet werden.");
+  state = randomToken();
+  expectedAccount = accountId;
+  QUrl url(driveContract()["pickerPage"].toString());
+  url.setFragment(QUrlQuery{
+      {"callback", "http://127.0.0.1:" + QString::number(server.serverPort()) +
+                       "/drive-folder/callback"},
+      {"state", state},
+      {"account", accountId},
+      {"key",
+       browserKey}}.query(QUrl::FullyEncoded));
+  expiry.start(300000);
+  return url;
+}
+void DriveFolderPicker::cancel() {
+  server.close();
+  expiry.stop();
+  state.clear();
+  expectedAccount.clear();
 }
 bool driveCredentialStoreAvailable() {
 #ifdef Q_OS_WIN

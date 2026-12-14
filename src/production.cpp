@@ -66,6 +66,38 @@ Profile Profile::preset(int n) {
       studioContract()["profiles"].toArray().at(qBound(0, n, 2)).toObject());
 }
 
+QJsonObject layoutForProfile(const Profile &p, QJsonObject layout) {
+  auto native = layout["nativeProfile"].toObject();
+  const auto current = p.json();
+  for (auto it = current.begin(); it != current.end(); ++it)
+    native[it.key()] = it.value();
+  layout["nativeProfile"] = native;
+  layout["profile"] = p.compact            ? "compact"
+                      : p.name == "Hybrid" ? "hybrid"
+                                           : "classic";
+  layout["cast"] = p.cast;
+  layout["takePosition"] = p.takePosition;
+  return layout;
+}
+Profile profileForProject(QJsonObject layout, Profile fallback) {
+  const auto name = layout["profile"].toString();
+  auto p = fallback;
+  if (layout["nativeProfile"].isObject())
+    p = Profile::fromJson(layout["nativeProfile"].toObject());
+  const auto nativeName = p.compact            ? "compact"
+                          : p.name == "Hybrid" ? "hybrid"
+                                               : "classic";
+  if (QStringList({"classic", "compact", "hybrid"}).contains(name) &&
+      name != nativeName)
+    p = Profile::preset(name == "compact" ? 1 : name == "hybrid" ? 2 : 0);
+  if (layout["cast"].isBool())
+    p.cast = layout["cast"].toBool();
+  const auto position = layout["takePosition"].toString();
+  if (QStringList({"left", "right", "both", "hidden"}).contains(position))
+    p.takePosition = position;
+  return p;
+}
+
 QString clockText(double x) {
   int s = qMax(0, int(std::floor(x + .5)));
   return QString("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QChar('0'));

@@ -84,3 +84,5 @@ Das Drive-Protokoll verpackt vollständige native Projekte in unveränderliche R
 
 
 Die native lokale Arbeitsablage speichert `driveDocumentId` getrennt vom exportierten Projekt. Eine Projekt-UUID allein aktiviert keine Drive-Verbindung. Nur bewusst übernommene/geöffnete Drive-Sitzungen erhalten diese lokale Zuordnung. Eine erneut als Datei geöffnete Exportkopie bleibt lokal; bei ausdrücklicher neuer Übernahme wird im Kollisionsfall eine neue gemeinsame Identität vergeben.
+
+Drive-Speicherort ist eine Konto-/Ablageeinstellung, kein Skriptfeld. Die lokale Drive-Zuordnung enthält optional `folderId` und einen dauerhaften `folderPlan` mit reservierten Anlage-IDs. Ein neuer Standardort verändert bestehende Zuordnungen nicht. Die app-eigenen Speicherorteinträge besitzen einen eigenen MIME-Typ und werden nicht als Projektrevisionen gelesen. `project.layout.profile`, `cast` und `takePosition` sind die gemeinsamen Profilangaben; `nativeProfile` bewahrt zusätzliche native Geometrie, darf einen bewusst im Web geänderten gemeinsamen Profilnamen jedoch nicht überstimmen.

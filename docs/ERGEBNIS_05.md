@@ -5,6 +5,7 @@ Der Stand ergänzt optionalen Google-Drive-Abgleich für vollständige Projekte 
 ## Implementiert
 
 - Web-Anmeldung über Google Identity Services; Windows über Systembrowser, PKCE und Loopback. Nur `drive.file`. Web-Tokens ausschließlich im Arbeitsspeicher, Windows-Zugangsdaten benutzergebunden per DPAPI. Keine privaten Daten im Repository.
+- Speicherortwahl bei Ersteinrichtung (automatisch, vorhandener Ordner, STROMSCRIPT-Unterordner), offizieller Google Picker mit `drive.file`, geräteübergreifender Standardort und feste bestehende Projektordner. Die fremde Ordnerauswahl benötigt noch die aktivierte Picker API und einen eingeschränkten Browser-Schlüssel; dieser kann im Dialog hinterlegt werden. [Einrichtung](GOOGLE_DRIVE_05.md).
 - App-eigene Dokumentliste und Ordnerwiederverwendung, bewusste Übernahme lokaler Projekte, Öffnen, Umbenennen, Archivierung, Historie und Wiederherstellung. Unveränderliche Revisionen, dauerhafte Uploadwarteschlange, Rücklesebestätigung, Offline-Wiederholung und Konflikte ohne automatische Überschreibung. [Protokoll](GOOGLE_DRIVE_05.md).
 - Eine gemeinsame gruppierte Werkzeugleiste mit Skriptzoom oben, rechts Selawik Bold und 40-Pixel-Originalmarke. Keine durchgehende untere Statusleiste. Kompakte konfigurierbare Navigatoranzeige und sichtbare Fehler auch bei verborgenem Navigator.
 - Navigator ohne maximale Breite, beide Arbeitsbereiche vollständig schließbar und wieder aufziehbar. Lange Überschriften umbrechen. Getrennte gespeicherte UI-/Skript-Skalierung, Absatzausrichtung mit Undo/Redo und PDF, kompakter Skalierungsdialog.
@@ -12,7 +13,7 @@ Der Stand ergänzt optionalen Google-Drive-Abgleich für vollständige Projekte 
 
 ## Bereits geprüfter lokaler Stand
 
-59 Chromium-Prüfungen bestanden; nach abschließendem KADAITCHA-Profilabgleich zusätzlich 18 betroffene Browserprüfungen. 37 Qt-Prüfungen bestanden. Einschließlich vollständiger Projektdaten, Neustart nach verlorener Uploadantwort, Konfliktfällen, 800 Take-Paaren in beiden PDF-Profilen, gerenderten ersten Take-Nummern auf vielen Seiten, Vergleich sämtlicher nativer Absatzpositionen gegen A4-Druck und Erhaltung des bisherigen Schreib-/Titelblatt-/Casting-Workflows. [Prüfverfahren](TESTING.md) · [Layoutmaße und Grenzen](LAYOUT_05.md).
+62 Chromium-Prüfungen und 40 Qt-Prüfungen bestanden. Einschließlich vollständiger Projektdaten, Neustart nach verlorener Uploadantwort, Konfliktfällen, 800 Take-Paaren in beiden PDF-Profilen, gerenderten ersten Take-Nummern auf vielen Seiten, Vergleich sämtlicher nativer Absatzpositionen gegen A4-Druck und Erhaltung des bisherigen Schreib-/Titelblatt-/Casting-Workflows. [Prüfverfahren](TESTING.md) · [Layoutmaße und Grenzen](LAYOUT_05.md).
 
 ## Persönliche Abnahme
 

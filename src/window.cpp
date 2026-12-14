@@ -1052,7 +1052,11 @@ void Window::recover() {
       c.setPosition(qBound(0, entry["cursor"].toInt(),
                            edit->document()->characterCount() - 1));
       edit->setTextCursor(c);
-      canvas->verticalScrollBar()->setValue(entry["scroll"].toInt());
+      canvas->scrollTo(entry["scroll"].toInt() +
+                       (entry["scrollSpace"] == "workspace-logical05"
+                            ? 0
+                            : qRound(canvas->documentOffset())));
+      canvas->followCursor = false;
       edit->document()->setModified(entry["changed"].toBool());
       captureSession();
     }
@@ -1086,10 +1090,7 @@ bool Window::save(bool as) {
   }
   auto project = edit->extras.value("project").toObject();
   auto layout = project.value("layout").toObject();
-  layout["nativeProfile"] = edit->profile.json();
-  layout["profile"] = edit->profile.compact            ? "compact"
-                      : edit->profile.name == "Hybrid" ? "hybrid"
-                                                       : "classic";
+  layout = layoutForProfile(edit->profile, layout);
   project["layout"] = layout;
   edit->extras["project"] = project;
   auto error = edit->snapshot().save(dest);
@@ -1460,18 +1461,7 @@ void Window::newDocument(const Script &script, QString file) {
   switchDocument(sessions.size() - 1);
   auto layout =
       script.extras.value("project").toObject().value("layout").toObject();
-  if (layout.value("nativeProfile").isObject())
-    useProfile(Profile::fromJson(layout.value("nativeProfile").toObject()));
-  else if (layout.value("profile").isString()) {
-    auto name = layout.value("profile").toString();
-    auto profile = Profile::preset(name == "compact"  ? 1
-                                   : name == "hybrid" ? 2
-                                                      : 0);
-    if (name == "compact" &&
-        QFontDatabase::families().contains("Bohemian Typewriter"))
-      profile.heading = "Bohemian Typewriter";
-    useProfile(profile);
-  }
+  useProfile(profileForProject(layout, edit->profile));
   canvas->refreshCover();
 }
 QString Window::saveWorkspace() {
@@ -1497,6 +1487,7 @@ QString Window::saveWorkspace() {
         {"coverVisible", session.view->coverVisible},
         {"cursor", editor->textCursor().position()},
         {"scroll", session.view->verticalScrollBar()->value()},
+        {"scrollSpace", "workspace-logical05"},
         {"changed", editor->document()->isModified()}});
   }
   if (!workspace05 && QFile::exists(workspaceFileName)) {

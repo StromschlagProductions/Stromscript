@@ -181,6 +181,18 @@ test("Editierbare A4-Seiten, lange Dialoge und reversible Ansicht", async ({
   await page.locator(".tiptap p").nth(5).click();
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const { editor } = await import("/Stromscript/src/main.ts" as string);
+        const native = window.getSelection();
+        return native?.anchorNode
+          ? editor.state.selection.from -
+              editor.view.posAtDOM(native.anchorNode, native.anchorOffset)
+          : -1;
+      }),
+    )
+    .toBe(0);
   const selection = await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);
     return editor.state.selection.from;

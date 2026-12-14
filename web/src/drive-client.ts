@@ -27,7 +27,7 @@ export class DriveError extends Error {
 const api = "https://www.googleapis.com/drive/v3/";
 const upload = "https://www.googleapis.com/upload/drive/v3/files";
 const fields =
-  "id,name,mimeType,description,appProperties,createdTime,parents,size";
+  "id,name,mimeType,description,appProperties,createdTime,parents,size,trashed,capabilities(canAddChildren)";
 const rootQuery =
   "trashed = false and appProperties has { key='ssApp' and value='stromscript' }";
 export interface DriveAccount {
@@ -119,6 +119,8 @@ export class DriveApi {
       const args = new URLSearchParams({
         q,
         spaces: "drive",
+        includeItemsFromAllDrives: "true",
+        supportsAllDrives: "true",
         pageSize: "1000",
         fields: `nextPageToken,files(${fields})`,
       });
@@ -152,34 +154,200 @@ export class DriveApi {
         : "");
     return (await this.list(q)).map(infoFromFile);
   }
-  async folder(): Promise<string> {
-    const folders = await this.list(
+  async file(id: string): Promise<any | undefined> {
+    if (!/^[a-zA-Z0-9_-]+$/.test(id))
+      throw new DriveError("invalid", "Ungültige Drive-ID.");
+    try {
+      return await (
+        await this.request(
+          api +
+            `files/${id}?supportsAllDrives=true&fields=${encodeURIComponent(fields)}`,
+        )
+      ).json();
+    } catch (e) {
+      if (e instanceof DriveError && e.status === 404) return;
+      throw e;
+    }
+  }
+  async checkFolder(id: string) {
+    const f = await this.file(id);
+    if (
+      !f ||
+      f.trashed ||
+      f.mimeType !== "application/vnd.google-apps.folder" ||
+      f.capabilities?.canAddChildren !== true
+    )
+      throw new DriveError(
+        "permission",
+        "Der gewählte Ordner ist nicht verfügbar oder erlaubt keine neuen Dateien.",
+      );
+    return f;
+  }
+  async storage(): Promise<{ id: string; name: string } | undefined> {
+    const files = await this.list(
       rootQuery +
-        " and mimeType='application/vnd.google-apps.folder' and appProperties has { key='ssRole' and value='workspace' }",
+        ` and mimeType='${c.storageMimeType}' and appProperties has { key='ssRole' and value='storage' }`,
     );
+    files.sort(
+      (a, b) =>
+        String(b.createdTime).localeCompare(String(a.createdTime)) ||
+        String(b.id).localeCompare(String(a.id)),
+    );
+    if (!files.length) return;
+    let value: any;
+    try {
+      value = JSON.parse(files[0].description);
+    } catch {
+      throw new DriveError(
+        "invalid",
+        "Der Drive-Speicherort ist beschädigt. Bitte bewusst neu auswählen.",
+      );
+    }
+    const f = await this.checkFolder(value.rootId);
+    return { id: f.id, name: f.name };
+  }
+  private async createMetadata(meta: any) {
+    const existing = await this.file(meta.id);
+    if (existing) {
+      if (
+        existing.appProperties?.ssApp !== "stromscript" ||
+        existing.appProperties?.ssRole !== meta.appProperties.ssRole ||
+        existing.mimeType !== meta.mimeType ||
+        (meta.description !== undefined &&
+          existing.description !== meta.description) ||
+        canonical(existing.parents ?? []) !== canonical(meta.parents ?? [])
+      )
+        throw new DriveError(
+          "invalid",
+          "Die vorgesehene Drive-ID wird bereits anders verwendet.",
+        );
+      return existing;
+    }
+    const result = await (
+      await this.request(
+        api +
+          "files?supportsAllDrives=true&ignoreDefaultVisibility=true&fields=" +
+          encodeURIComponent(fields),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(meta),
+        },
+      )
+    ).json();
+    if (result.id !== meta.id)
+      throw new DriveError(
+        "invalid",
+        "Drive hat die angeforderte Datei-ID nicht bestätigt.",
+      );
+    return result;
+  }
+  private async ownFolder(
+    role: string,
+    parent: string,
+    name: string,
+    id: string,
+    documentId = "",
+  ) {
+    const query =
+      rootQuery +
+      " and mimeType='application/vnd.google-apps.folder'" +
+      ` and appProperties has { key='ssRole' and value='${role}' }` +
+      (parent ? ` and '${parent}' in parents` : " and 'root' in parents") +
+      (documentId
+        ? ` and appProperties has { key='ssDocument' and value='${documentId}' }`
+        : "");
+    const folders = await this.list(query);
     folders.sort(
       (a, b) =>
         String(a.createdTime).localeCompare(String(b.createdTime)) ||
         String(a.id).localeCompare(String(b.id)),
     );
-    if (folders.length) return folders[0].id;
-    const r = await (
-      await this.request(api + "files?fields=id&ignoreDefaultVisibility=true", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: c.folderName,
-          mimeType: "application/vnd.google-apps.folder",
-          appProperties: { ssApp: "stromscript", ssRole: "workspace" },
-        }),
-      })
-    ).json();
-    if (typeof r.id !== "string")
+    if (folders.length) return folders[0];
+    return await this.createMetadata({
+      id,
+      name,
+      mimeType: "application/vnd.google-apps.folder",
+      ...(parent ? { parents: [parent] } : {}),
+      appProperties: {
+        ssApp: "stromscript",
+        ssRole: role,
+        ...(documentId ? { ssDocument: documentId } : {}),
+      },
+    });
+  }
+  async configureStorage(plan: {
+    mode: string;
+    parent: string;
+    ids: string[];
+  }) {
+    let f: any;
+    if (plan.mode === "auto")
+      f = await this.ownFolder("workspace", "", c.folderName, plan.ids[0]);
+    else {
+      f = await this.checkFolder(plan.parent);
+      if (plan.mode === "child")
+        f = await this.ownFolder("workspace", f.id, c.folderName, plan.ids[0]);
+      else if (plan.mode !== "existing")
+        throw new DriveError("invalid", "Unbekannter Speicherortmodus.");
+    }
+    f = await this.checkFolder(f.id);
+    try {
+      const current = await this.storage();
+      if (current?.id === f.id) return current;
+    } catch (e) {
+      if (
+        !(e instanceof DriveError) ||
+        (!["invalid", "permission"].includes(e.kind) && e.status !== 404)
+      )
+        throw e;
+    }
+    await this.createMetadata({
+      id: plan.ids[1],
+      name: "STROMSCRIPT-Speicherort.json",
+      mimeType: c.storageMimeType,
+      parents: [f.id],
+      description: JSON.stringify({ schema: 1, rootId: f.id }),
+      appProperties: { ssApp: "stromscript", ssRole: "storage" },
+    });
+    return { id: String(f.id), name: String(f.name) };
+  }
+  async revisionFolder(documentId: string, base: string) {
+    const revisions = await this.list(
+      rootQuery +
+        ` and mimeType='${c.mimeType}' and appProperties has { key='ssDocument' and value='${documentId}' } and appProperties has { key='ssRevision' and value='${base}' }`,
+    );
+    const f = revisions.sort((a, b) =>
+      String(a.id).localeCompare(String(b.id)),
+    )[0];
+    if (!f || !Array.isArray(f.parents) || f.parents.length !== 1)
       throw new DriveError(
         "invalid",
-        "STROMSCRIPT-Ordner konnte nicht angelegt werden.",
+        "Der bisherige Projektordner konnte nicht eindeutig bestimmt werden. Keine automatische Verschiebung.",
       );
-    return r.id;
+    await this.checkFolder(f.parents[0]);
+    return String(f.parents[0]);
+  }
+  async projectFolder(root: string, documentId: string, ids: string[]) {
+    if (!/^[0-9a-f-]{36}$/i.test(documentId))
+      throw new DriveError("invalid", "Ungültige Projekt-ID.");
+    await this.checkFolder(root);
+    const projects = await this.ownFolder("projects", root, "Projekte", ids[0]);
+    const project = await this.ownFolder(
+      "project",
+      projects.id,
+      documentId,
+      ids[1],
+      documentId,
+    );
+    const revisions = await this.ownFolder(
+      "revisions",
+      project.id,
+      "Versionen",
+      ids[2],
+      documentId,
+    );
+    return String(revisions.id);
   }
   async generateId(): Promise<string> {
     const r = await (
@@ -194,7 +362,8 @@ export class DriveApi {
   }
   async download(info: RevisionInfo): Promise<Revision> {
     const response = await this.request(
-      api + `files/${encodeURIComponent(info.fileId)}?alt=media`,
+      api +
+        `files/${encodeURIComponent(info.fileId)}?alt=media&supportsAllDrives=true`,
     );
     const length = Number(response.headers.get("Content-Length"));
     if (length > c.maxBytes)
@@ -205,7 +374,8 @@ export class DriveApi {
     try {
       const f = await (
         await this.request(
-          api + `files/${encodeURIComponent(fileId)}?fields=${fields}`,
+          api +
+            `files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=${fields}`,
         )
       ).json();
       return await this.download(infoFromFile(f));
@@ -237,7 +407,7 @@ export class DriveApi {
     }
     const response = await this.request(
       upload +
-        "?uploadType=resumable&ignoreDefaultVisibility=true&fields=" +
+        "?uploadType=resumable&supportsAllDrives=true&ignoreDefaultVisibility=true&fields=" +
         encodeURIComponent(fields),
       {
         method: "POST",

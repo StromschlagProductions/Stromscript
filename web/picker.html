@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>STROMSCRIPT – Drive-Ordner auswählen</title>
+    <style>
+      html {
+        color-scheme: light;
+      }
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        background: #f4f5f6;
+        color: #17212a;
+        max-width: 680px;
+        margin: 6vh auto;
+        padding: 24px;
+      }
+      button,
+      input {
+        font: inherit;
+        padding: 10px;
+        margin: 8px 8px 8px 0;
+        color: #17212a;
+        background: white;
+        border: 1px solid #6c747d;
+        border-radius: 4px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      #message {
+        white-space: pre-wrap;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>STROMSCRIPT – Drive-Ordner auswählen</h1>
+    <p>
+      Bitte mit demselben Google-Konto wie in der Windows-Anwendung anmelden. Du
+      erteilst nur Zugriff auf ausdrücklich ausgewählte beziehungsweise von
+      STROMSCRIPT angelegte Dateien.
+    </p>
+    <p id="message" role="status">Google-Anmeldung wird geladen …</p>
+    <button id="connect" disabled>Mit Google anmelden</button
+    ><button id="select" hidden>Ordner auswählen</button
+    ><button id="cancel">Abbrechen</button>
+    <script type="module" src="/src/picker-page.ts"></script>
+  </body>
+</html>

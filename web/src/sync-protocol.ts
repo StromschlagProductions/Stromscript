@@ -26,6 +26,8 @@ export interface Binding {
   accountId: string;
   documentId: string;
   base: string | null;
+  folderId?: string;
+  folderPlan?: { root: string; ids: string[] };
   acknowledged: string;
   pending?: { revision: Revision; fileId?: string; folderId?: string };
   conflict?: RevisionInfo[];

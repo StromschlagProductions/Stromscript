@@ -13,6 +13,8 @@ struct Profile {
   static Profile fromJson(QJsonObject o);
   static Profile preset(int n);
 };
+QJsonObject layoutForProfile(const Profile &profile, QJsonObject layout = {});
+Profile profileForProject(QJsonObject layout, Profile fallback = {});
 struct Take {
   int block, scene, number;
   QString role;

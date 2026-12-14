@@ -46,7 +46,11 @@ void runUiProof(Window &w, const QString &dir) {
     demand(zoom, "zoom missing");
     zoom->setValue(150);
     for (auto view : w.findChildren<QGraphicsView *>()) {
-      view->verticalScrollBar()->setValue(0);
+      if (auto pane = dynamic_cast<ZoomView *>(view)) {
+        pane->followCursor = false;
+        pane->scrollTo(0);
+      } else
+        view->verticalScrollBar()->setValue(0);
       view->horizontalScrollBar()->setValue(0);
     }
     capture("Editor", &w);
@@ -97,7 +101,11 @@ void runUiProof(Window &w, const QString &dir) {
         }
       w.indexScenes();
       for (auto view : w.findChildren<QGraphicsView *>())
-        view->verticalScrollBar()->setValue(0);
+        if (auto pane = dynamic_cast<ZoomView *>(view)) {
+          pane->followCursor = false;
+          pane->scrollTo(0);
+        } else
+          view->verticalScrollBar()->setValue(0);
     };
     chooseProfile(1);
     capture("Editor-Kadaitcha", &w);
@@ -197,6 +205,45 @@ void runUiProof(Window &w, const QString &dir) {
       captureDrive("Google-Drive");
       drive->connectDialog();
       captureDrive("Google-Anmeldung");
+    }
+    {
+      DriveController setup(&w, [](QByteArray, QUrl url, QByteArray,
+                                   QMap<QByteArray, QByteArray>) {
+        QJsonObject response;
+        if (url.host() == "oauth2.googleapis.com")
+          response = {{"access_token", "SYNTHETIC-PROOF"},
+                      {"expires_in", 3600},
+                      {"refresh_token", "SYNTHETIC-PROOF"}};
+        else if (url.path().endsWith("/about"))
+          response = {
+              {"user",
+               QJsonObject{{"permissionId", "synthetic-proof-account"},
+                           {"displayName", "Synthetisches Testkonto"}}}};
+        else
+          response = {{"files", QJsonArray{}}};
+        return DriveHttpResult{
+            200, QJsonDocument(response).toJson(QJsonDocument::Compact), {}};
+      });
+      setup.findChild<DriveAuthorization *>()->codeReady(
+          "SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+          "http://127.0.0.1:12345/oauth2/callback");
+      QDialog *storage = nullptr;
+      for (int wait = 0; wait < 50 && !storage; ++wait) {
+        pause(50);
+        storage = w.findChild<QDialog *>("drive-storage-dialog");
+      }
+      demand(storage, "storage setup dialog missing");
+      capture("Google-Speicherort", storage);
+      setUiScale(200);
+      pause();
+      for (auto scroll : storage->findChildren<QScrollArea *>())
+        demand(scroll->horizontalScrollBar()->maximum() == 0,
+               "storage setup overflows horizontally");
+      capture("Google-Speicherort-UI200", storage);
+      setUiScale(100);
+      storage->close();
+      pause();
+      clearDriveCredentials();
     }
     auto menu = w.menuBar()->actions().first()->menu();
     menu->popup(w.mapToGlobal(QPoint(15, 100)));

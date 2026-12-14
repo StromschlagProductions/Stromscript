@@ -16,7 +16,10 @@ class DriveController : public QObject {
   QSet<QString> blocked, verified;
   QTimer delayed, poll;
   DriveAuthorization authorization;
-  QString folderId, current;
+  DriveFolderPicker folderPicker;
+  void storageDialog();
+  QJsonObject storageLocation;
+  QString current;
   QStringList queue;
   bool syncing = false, authRequired = false;
   quint64 generation = 0;

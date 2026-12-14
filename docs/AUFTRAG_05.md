@@ -33,3 +33,7 @@ Keine manuell zu pflegenden Index Cards/Corkboards. Spätere Navigatoransichten 
 ## Verbindlicher Fehlernachtrag: erste Take-Nummern einer Seite
 
 Bei linksseitiger und beidseitiger Nummerierung müssen auch alle ersten Takes nach einem Seitenumbruch sichtbar nummeriert sein. Seitenspalter und Nummernanker dürfen einander nicht überdecken. Ein mehrseitiges synthetisches Skript prüft jeden betroffenen Seitenbeginn, Szenenverschiebung und erneute Pagination. Über Seiten fortgesetzte Takes erzeugen keine neue Nummer. Web, Windows und PDF werden verglichen. Private Originalpassagen werden nicht als öffentliche Testdaten verwendet.
+
+## Ergänzung: Google-Drive-Speicherort
+
+Ersteinrichtung mit drei bewussten Möglichkeiten: app-eigenen STROMSCRIPT-Ordner automatisch erstellen/wiederverwenden, bestehenden Ordner über den offiziellen Google Picker auswählen oder dort einen app-eigenen STROMSCRIPT-Unterordner erstellen. Der Scope bleibt `drive.file`. Gewählten Standardort pro Konto geräteübergreifend ermitteln und lokal speichern. Änderungen gelten für neue Projekte; bestehende Historien bleiben in ihrem bisherigen Ordner. Keine fremden Dateien oder Ordnerattribute ändern. Dauerhafte vorab reservierte IDs ermöglichen Wiederaufnahme nach unklaren Antworten ohne erneute Anlage derselben Ordner. Interner Bestand unter dem Speicherbereich mit getrennten Projekt- und Versionsordnern; zukünftige Daten gehören zum jeweiligen Projekt, ohne vorab leere Zukunftsordner anzulegen.

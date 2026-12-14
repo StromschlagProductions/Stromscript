@@ -270,12 +270,10 @@ try {
     await page.locator("#ui-scale-settings").click();
     await page.locator("#ui-scale").fill(String(n));
     await page.locator("#ui-scale").press("Tab");
-    const fits = await page
-      .locator(".ui-scale-dialog")
-      .evaluate((el) => ({
-        width: el.scrollWidth - el.clientWidth,
-        height: el.scrollHeight - el.clientHeight,
-      }));
+    const fits = await page.locator(".ui-scale-dialog").evaluate((el) => ({
+      width: el.scrollWidth - el.clientWidth,
+      height: el.scrollHeight - el.clientHeight,
+    }));
     expect(fits.width).toBeLessThan(2);
     expect(fits.height).toBeLessThan(2);
     await page.screenshot({ path: `public-check/Skalierung-UI${n}-Web.png` });
@@ -327,6 +325,17 @@ try {
   const pdfDownload = page.waitForEvent("download");
   await page.locator("#pdf").click();
   await (await pdfDownload).saveAs("public-check/Titelblatt-Referenz-Web.pdf");
+  const pickerPage = await browser.newPage();
+  const pickerResponse = await pickerPage.goto(
+    new URL("picker.html", url).href,
+  );
+  if (!pickerResponse?.ok())
+    throw Error("Die veröffentlichte Windows-Ordnerauswahl fehlt.");
+  await expect(pickerPage).toHaveTitle("STROMSCRIPT – Drive-Ordner auswählen");
+  await expect(pickerPage.locator("#message")).toContainText(
+    "Ungültige oder abgelaufene Auswahl-Anfrage",
+  );
+  await pickerPage.close();
   const evidence = {
     castingTypography,
     branding,
@@ -347,6 +356,7 @@ try {
       .locator("aside")
       .evaluate((el) => getComputedStyle(el).backgroundColor),
     menusVerified: true,
+    pickerPageVerified: true,
     underlineAvailable: true,
     entries,
     kindLabels: await page
