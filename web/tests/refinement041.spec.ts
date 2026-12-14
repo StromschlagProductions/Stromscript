@@ -246,7 +246,7 @@ test("Szenen- und Rollenvorschläge am Cursor, Pfeile, Tab und Escape", async ({
   await e.press("Tab");
   await expect(e.locator("p").last()).toHaveText("IDA");
 });
-test("Besetzungskasten ist abgeleitet, blau, mehrzeilig und ausblendbar; Navigator bleibt kompakt", async ({
+test("Besetzungszeile ist abgeleitet, blau und ausblendbar; Navigator nutzt die Seitenleiste", async ({
   page,
 }, info) => {
   await ready(page);
@@ -266,13 +266,12 @@ test("Besetzungskasten ist abgeleitet, blau, mehrzeilig und ausblendbar; Navigat
   expect(style).toEqual({
     align: "left",
     color: "rgb(36, 75, 155)",
-    border: "solid",
+    border: "none",
     radius: "0px",
   });
-  await page.locator("#sidebar-collapse").click();
-  await expect(page.locator("#sidebar-tools")).toBeHidden();
-  await page.reload();
-  await expect(page.locator("#sidebar-tools")).toBeHidden();
+  await expect(
+    page.locator("#sidebar-tools,#sidebar-collapse,.sidebar-splitter"),
+  ).toHaveCount(0);
   await expect(page.locator("#scenes button")).toHaveCount(2);
   await page.getByText("Werkzeuge", { exact: true }).click();
   await page.locator("#cast-toggle").click();

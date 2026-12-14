@@ -1,3 +1,9 @@
+# Abnahme nach 0.4.2 DEV
+
+Nach erfolgreicher Veröffentlichung von Web und Windows gilt Entwicklungsstopp zur persönlichen Abnahme. Zuerst Schreibgefühl, Szenenverschiebung und die kompakten Verwaltungsregister mit realen Projekten praktisch beurteilen. Keine weiteren Module vor dieser Abnahme beginnen. Die echte Bohemian-Typewriter-Datei und die privaten Originalskripte werden weiterhin separat für abschließende Font-/Importtests benötigt; der Hauptanwender hat einen umfangreichen Fade-In-Import in 0.4.1 bereits erfolgreich erprobt.
+
+Drive, Casting-Aufruf-Generator, Rechtschreibung/Synonyme, KI, Live-Timeline, Spielzeitberechnung und Control-Room-Integration bleiben spätere Roadmap. Die historische Priorisierung folgt unten.
+
 # Prioritäten nach 0.4.1
 
 Zuerst den verfeinerten Editor mit umfangreichen Originalskripten testen: Fade-In-Varianten, unbekannte Stildefinitionen, Zwischenablage, Vorschläge und Besetzungskasten mit vielen Rollen. Die private Formatforschung bleibt außerhalb des Repositorys. Originaldateitests stehen getrennt von synthetischen Testbelegen.

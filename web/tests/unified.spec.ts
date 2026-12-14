@@ -159,7 +159,7 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
           const style = getComputedStyle(el),
             cast = getComputedStyle(el.nextElementSibling!);
           return (
-            cast.borderTopStyle === "solid" &&
+            cast.borderTopStyle === "none" &&
             cast.fontSize === "16px" &&
             cast.textAlign === "left"
           );

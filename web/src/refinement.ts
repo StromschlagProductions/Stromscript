@@ -7,7 +7,7 @@ import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
 import { activeEntry, saveView, workspace, activate } from "./workspace";
-import { casting, coverDesigner, reports } from "./project";
+import { casting, coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
 
 const profiles = {
@@ -53,9 +53,9 @@ export const derived = Extension.create({
                         box.className = "scene-cast";
                         box.contentEditable = "false";
                         box.setAttribute("aria-label", "Szenenbesetzung");
-                        const legend = document.createElement("span");
+                        const legend = document.createElement("strong");
                         legend.className = "cast-legend";
-                        legend.textContent = "BESETZUNG";
+                        legend.textContent = studio.castStyle.label+" ";
                         const names = document.createElement("span");
                         names.textContent = a.cast[index]
                           .join(", ")
@@ -102,7 +102,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let hybridFontBytes: ArrayBuffer | undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
-  tools.innerHTML = `<strong>STROMSCRIPT <small>0.4.1 DEV</small></strong><div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+A">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
+  tools.innerHTML = `<strong>STROMSCRIPT <small>0.4.2 DEV</small></strong><div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+A">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
   document.querySelector("header")!.after(tools);
   tools
     .querySelector(".quick-tools")!
@@ -177,7 +177,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   });
   const extra = document.createElement("details");
   extra.innerHTML =
-    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><button id="cast-toggle">Szenenbesetzung umschalten</button><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
+    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><button id="cast-toggle">Szenenbesetzung umschalten</button><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><button id="locations">Schauplätze …</button><button id="format-colors">Formatfarben …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
   document.querySelector("nav")!.append(extra);
   document
     .querySelectorAll<HTMLDetailsElement>("nav > details")
@@ -192,6 +192,34 @@ export function refine(editor: Editor, persist: () => unknown) {
         if ((event.target as Element).closest("button")) details.open = false;
       });
     });
+  value("locations").onclick = () => locations(editor);
+  value("format-colors").onclick = () => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "project-dialog";
+    dialog.innerHTML = "<h2>Formatfarben</h2>";
+    for (const id of studio.uiKinds.filter((id) => id !== 2)) {
+      const label = document.createElement("label");
+      label.textContent = studio.labels[id];
+      const color = document.createElement("input");
+      color.type = "color";
+      color.value =
+        activeEntry()?.view.colors?.[id] ?? studio.elementColors[id];
+      color.onchange = () => {
+        const colors = { ...activeEntry()?.view.colors, [id]: color.value };
+        document.documentElement.style.setProperty("--kind-" + id, color.value);
+        settings({ colors });
+      };
+      label.append(color);
+      dialog.append(label);
+    }
+    const close = document.createElement("button");
+    close.textContent = "Schließen";
+    close.onclick = () => dialog.close();
+    dialog.append(close);
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  };
   const zoomControl = document.createElement("label");
   zoomControl.className = "zoom";
   zoomControl.innerHTML =
@@ -202,42 +230,6 @@ export function refine(editor: Editor, persist: () => unknown) {
   document.querySelector("footer")!.append(timeline);
   const sidebar = document.querySelector("aside")!;
   document.querySelector("main")!.after(sidebar);
-  const panel = document.createElement("div");
-  panel.id = "sidebar-tools";
-  panel.innerHTML =
-    '<details><summary>Format</summary><div id="format-options"></div></details><details><summary>Rollen</summary><div id="role-list"></div></details><details><summary>Schauplätze</summary><div id="location-list"></div></details>';
-  sidebar.prepend(panel);
-  const collapse = document.createElement("button");
-  collapse.id = "sidebar-collapse";
-  collapse.textContent = "Format · Rollen · Schauplätze";
-  collapse.setAttribute(
-    "aria-expanded",
-    String(localStorage.getItem("stromscript-sidebar-collapsed") !== "true"),
-  );
-  sidebar.prepend(collapse);
-  function collapsed(value: boolean) {
-    sidebar.classList.toggle("tools-collapsed", value);
-    collapse.setAttribute("aria-expanded", String(!value));
-    localStorage.setItem("stromscript-sidebar-collapsed", String(value));
-  }
-  collapsed(localStorage.getItem("stromscript-sidebar-collapsed") === "true");
-  collapse.onclick = () =>
-    collapsed(!sidebar.classList.contains("tools-collapsed"));
-  const formats = panel.querySelector("#format-options")!;
-  for (const id of studio.uiKinds) {
-    const l = document.createElement("label");
-    l.textContent = studio.labels[id];
-    const i = document.createElement("input");
-    i.type = "color";
-    i.value = studio.elementColors[id];
-    i.onchange = () => {
-      const colors = { ...(activeEntry()?.view.colors ?? {}), [id]: i.value };
-      document.documentElement.style.setProperty(`--kind-${id}`, i.value);
-      settings({ colors });
-    };
-    l.append(i);
-    formats.append(l);
-  }
   const h = document.createElement("div");
   h.className = "sidebar-handle";
   h.role = "separator";
@@ -258,31 +250,6 @@ export function refine(editor: Editor, persist: () => unknown) {
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
       e.preventDefault();
       width(sidebar.clientWidth + (e.key === "ArrowLeft" ? 10 : -10));
-    }
-  };
-  const split = document.createElement("div");
-  split.className = "sidebar-splitter";
-  split.role = "separator";
-  split.tabIndex = 0;
-  split.setAttribute("aria-label", "Höhe der Werkzeugleiste");
-  panel.after(split);
-  function panelHeight(n: number) {
-    const height = Math.max(38, Math.min(400, n));
-    panel.style.height = height + "px";
-    localStorage.setItem("stromscript-sidebar-height", String(height));
-  }
-  panelHeight(Number(localStorage.getItem("stromscript-sidebar-height")) || 92);
-  split.onpointerdown = (e) => split.setPointerCapture(e.pointerId);
-  split.onpointermove = (e) => {
-    if (split.hasPointerCapture(e.pointerId)) {
-      collapsed(false);
-      panelHeight(e.clientY - panel.getBoundingClientRect().top);
-    }
-  };
-  split.onkeydown = (e) => {
-    if (["ArrowUp", "ArrowDown"].includes(e.key)) {
-      e.preventDefault();
-      panelHeight(panel.clientHeight + (e.key === "ArrowDown" ? 10 : -10));
     }
   };
   function settings(extra: Record<string, unknown> = {}) {
@@ -634,34 +601,6 @@ export function refine(editor: Editor, persist: () => unknown) {
         buttons[i].dataset.pages = `S. ${start}–${end} · ${end - start + 1} S.`;
     });
     timeline.textContent = `Seite ${current}/${pages} · Szene ${a.sceneNumber[block] ?? 0}/${a.scenes.length} · Take ${a.takes.filter((t) => t.block <= block).at(-1)?.number ?? 0}/${a.takes.length} · ${doc.blocks.reduce((n, b) => n + words(text(b)), 0)} Wörter`;
-    const roleList = value("role-list");
-    roleList.replaceChildren();
-    for (const name of [
-      ...new Set(doc.blocks.filter((b) => b.kind === 2).map(text)),
-    ]) {
-      const n = document.createElement("div");
-      n.textContent = name;
-      roleList.append(n);
-    }
-    const loc = value("location-list");
-    loc.replaceChildren();
-    for (const s of a.scenes) {
-      const n = document.createElement("button");
-      n.textContent = s.title;
-      n.onclick = () => {
-        let index = 0;
-        editor.state.doc.forEach((node, pos) => {
-          if (index++ === s.index)
-            editor
-              .chain()
-              .focus()
-              .setTextSelection(pos + 1)
-              .scrollIntoView()
-              .run();
-        });
-      };
-      loc.append(n);
-    }
   }
   document.querySelector("main")!.addEventListener("strom-pagination", refresh);
   loadView();

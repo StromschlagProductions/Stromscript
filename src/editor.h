@@ -20,6 +20,7 @@ public:
   bool missingFont = false;
   void setContinuous(bool enabled);
   void renameRole(QString id, QString name);
+  bool moveScene(QString id, QString before = {});
   void refreshStyles();
   void applyProfile(Profile p);
   void reflow();

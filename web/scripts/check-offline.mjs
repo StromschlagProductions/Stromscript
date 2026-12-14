@@ -7,7 +7,9 @@ const context = await browser.newContext();
 const page = await context.newPage();
 page.on("pageerror", (e) => console.log("ERROR", e.message));
 page.on("requestfailed", (r) => console.log("FAILED", r.url(), r.failure()));
-await page.goto("http://127.0.0.1:5174/Stromscript/");
+await page.goto(
+  process.env.STROM_PREVIEW_URL || "http://127.0.0.1:5174/Stromscript/",
+);
 await page.evaluate(() => navigator.serviceWorker.ready);
 await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 await page.reload();

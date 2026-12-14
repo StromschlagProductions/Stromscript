@@ -10,7 +10,10 @@ QByteArray Script::json() const {
         run.append(true);
       parts.append(run);
     }
-    QJsonObject row{{"id", b.id}, {"kind", int(b.kind)}, {"runs", parts}};
+    QJsonObject row = b.extras;
+    row["id"] = b.id;
+    row["kind"] = int(b.kind);
+    row["runs"] = parts;
     if (b.kind == Role && !key(b.text()).isEmpty())
       row["role"] = roles.value(key(b.text()));
     rows.append(row);
@@ -74,6 +77,9 @@ QString Script::parse(const QByteArray &bytes) {
       return bad;
     ids.insert(id);
     Paragraph b{Kind(k), id, {}};
+    b.extras = row;
+    for (auto field : {"id", "kind", "role", "runs"})
+      b.extras.remove(field);
     for (auto part : row["runs"].toArray()) {
       auto a = part.toArray();
       if ((a.size() != 3 && a.size() != 4) || !a[0].isString() ||

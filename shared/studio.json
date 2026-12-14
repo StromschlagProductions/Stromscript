@@ -132,5 +132,19 @@
     "#000000",
     "#666666",
     "#666666"
-  ]
+  ],
+  "roleStyle": {
+    "family": "Courier Prime",
+    "bold": true,
+    "uppercase": true,
+    "color": "#000000"
+  },
+  "castStyle": {
+    "label": "BESETZUNG:",
+    "color": "#244B9B",
+    "size": 12,
+    "before": 3,
+    "after": 5,
+    "frame": false
+  }
 }

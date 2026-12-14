@@ -90,397 +90,14 @@ void csvSave(QWidget *parent, const QStringList &headers, QTableWidget *t) {
     QMessageBox::warning(parent, "CSV", "Speichern fehlgeschlagen.");
 }
 } // namespace
-void castingDialog(Editor *e, QWidget *parent) {
-  QDialog d(parent);
-  d.setWindowTitle("Rollen, Casting & Koordination");
-  d.resize(1050, 650);
-  auto layout = new QVBoxLayout(&d);
-  auto tabs = new QTabWidget;
-  layout->addWidget(tabs);
-  auto registry = roles(e);
-  auto rolePage = new QWidget;
-  auto roleLayout = new QVBoxLayout(rolePage);
-  auto filter = new QLineEdit;
-  filter->setPlaceholderText("Rollen filtern");
-  filter->setAccessibleName("Rollen filtern");
-  roleLayout->addWidget(filter);
-  auto rt =
-      table(rolePage, {"Rolle", "Farbe", "Beschreibung", "Alter", "Stimme",
-                       "Direkter Sprecher / Alias", "Takes", "Szenen"});
-  rt->setObjectName("role-table");
-  roleLayout->addWidget(rt);
-  auto addRole = new QPushButton("Rolle anlegen …");
-  roleLayout->addWidget(addRole);
-  tabs->addTab(rolePage, "Rollen");
-  std::function<void()> fillRoles = [&] {
-    QSignalBlocker block(rt);
-    rt->setSortingEnabled(false);
-    rt->setRowCount(0);
-    auto registry = roles(e);
-    auto s = e->snapshot();
-    Analysis a(s);
-    for (auto id : registry.keys()) {
-      int row = rt->rowCount();
-      rt->insertRow(row);
-      auto r = registry[id].toObject();
-      int takes = 0;
-      QSet<int> scenes;
-      for (auto take : a.takes)
-        if (s.roles.value(key(take.role)) == id) {
-          takes++;
-          scenes.insert(take.scene);
-        }
-      for (int col = 0; col < 6; col++)
-        cell(rt, row, col,
-             col == 5 ? e->speakers.value(id)
-                      : r.value(QStringList{"name", "color", "description",
-                                            "age", "voice"}[col])
-                            .toString(),
-             id);
-      cell(rt, row, 6, QString::number(takes))
-          ->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-      cell(rt, row, 7, QString::number(scenes.size()))
-          ->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-    }
-    rt->setSortingEnabled(true);
-    rt->sortItems(0);
-  };
-  fillRoles();
-  QObject::connect(filter, &QLineEdit::textChanged, &d, [&](QString text) {
-    for (int row = 0; row < rt->rowCount(); row++)
-      rt->setRowHidden(
-          row, !rt->item(row, 0)->text().contains(text, Qt::CaseInsensitive));
-  });
-  QObject::connect(addRole, &QPushButton::clicked, &d, [&] {
-    bool ok;
-    auto name = QInputDialog::getText(&d, "Neue Rolle", "Rollenname",
-                                      QLineEdit::Normal, {}, &ok)
-                    .simplified();
-    if (!ok || name.isEmpty())
-      return;
-    auto p = project(e), registry = roles(e);
-    for (auto value : registry)
-      if (key(value.toObject()["name"].toString()) == key(name)) {
-        QMessageBox::warning(&d, "Rolle", "Rollenname bereits vorhanden.");
-        return;
-      }
-    registry[uid()] = QJsonObject{{"name", name}};
-    p["roles"] = registry;
-    store(e, p);
-    fillRoles();
-  });
-  QObject::connect(rt, &QTableWidget::cellChanged, &d, [&](int row, int col) {
-    if (col > 5)
-      return;
-    auto id = rt->item(row, 0)->data(Qt::UserRole).toString();
-    auto value = rt->item(row, col)->text();
-    auto p = project(e), registry = p["roles"].toObject(),
-         r = registry[id].toObject();
-    if (col == 0) {
-      auto name = value.simplified();
-      bool duplicate = name.isEmpty();
-      for (auto other : registry.keys())
-        if (other != id &&
-            key(registry[other].toObject()["name"].toString()) == key(name))
-          duplicate = true;
-      if (duplicate) {
-        QMessageBox::warning(&d, "Rolle",
-                             "Rollenname ist leer oder bereits vergeben.");
-        fillRoles();
-        return;
-      }
-      e->renameRole(id, name);
-      p = project(e);
-      registry = p["roles"].toObject();
-      r = registry[id].toObject();
-      r["name"] = name;
-    } else if (col == 5) {
-      e->speakers[id] = value.simplified();
-      auto final = p["final"].toObject();
-      final.remove(id);
-      p["final"] = final;
-    } else {
-      auto field =
-          QStringList{"name", "color", "description", "age", "voice"}[col];
-      if (col == 1 && !value.isEmpty() && !QColor(value).isValid()) {
-        fillRoles();
-        return;
-      }
-      r[field] = value;
-    }
-    registry[id] = r;
-    p["roles"] = registry;
-    store(e, p);
-  });
-  auto castPage = new QWidget;
-  auto castLayout = new QVBoxLayout(castPage);
-  auto ct =
-      table(castPage, {"Rolle", "Forum-Alias", "Realname", "Hörproben / Links",
-                       "Private Notizen", "Favorit", "Final"});
-  ct->setObjectName("casting-table");
-  castLayout->addWidget(ct);
-  auto castButtons = new QHBoxLayout;
-  auto addCast = new QPushButton("Bewerbung hinzufügen …"),
-       removeCast = new QPushButton("Bewerbung entfernen");
-  castButtons->addWidget(addCast);
-  castButtons->addWidget(removeCast);
-  castLayout->addLayout(castButtons);
-  tabs->addTab(castPage, "Casting");
-  std::function<void()> fillCast = [&] {
-    QSignalBlocker block(ct);
-    ct->setRowCount(0);
-    auto p = project(e), registry = roles(e), people = p["people"].toObject(),
-         final = p["final"].toObject();
-    for (auto value : p["applications"].toArray()) {
-      auto app = value.toObject();
-      auto person = people[app["person"].toString()].toObject();
-      int row = ct->rowCount();
-      ct->insertRow(row);
-      cell(ct, row, 0,
-           registry[app["role"].toString()].toObject()["name"].toString(),
-           app["id"].toString())
-          ->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-      cell(ct, row, 1, person["alias"].toString());
-      cell(ct, row, 2, person["realName"].toString());
-      cell(ct, row, 3, person["samples"].toString());
-      cell(ct, row, 4, app["notes"].toString());
-      check(ct, row, 5, app["favorite"].toBool());
-      check(ct, row, 6, final[app["role"].toString()] == app["person"]);
-    }
-  };
-  fillCast();
-  QObject::connect(addCast, &QPushButton::clicked, &d, [&] {
-    auto p = project(e), registry = roles(e), people = p["people"].toObject();
-    QStringList names, ids;
-    for (auto id : registry.keys()) {
-      ids << id;
-      names << registry[id].toObject()["name"].toString();
-    }
-    if (names.isEmpty()) {
-      QMessageBox::information(&d, "Casting", "Zuerst eine Rolle anlegen.");
-      return;
-    }
-    bool ok;
-    auto name =
-        QInputDialog::getItem(&d, "Bewerbung", "Rolle", names, 0, false, &ok);
-    if (!ok)
-      return;
-    QStringList aliases;
-    for (auto value : people)
-      aliases << value.toObject()["alias"].toString();
-    auto alias = QInputDialog::getItem(&d, "Bewerbung", "Forum-Alias", aliases,
-                                       0, true, &ok)
-                     .simplified();
-    if (!ok || alias.isEmpty())
-      return;
-    QString person;
-    for (auto id : people.keys())
-      if (key(people[id].toObject()["alias"].toString()) == key(alias))
-        person = id;
-    if (person.isEmpty()) {
-      person = uid();
-      people[person] = QJsonObject{{"alias", alias}};
-    }
-    auto apps = p["applications"].toArray();
-    apps.append(QJsonObject{{"id", uid()},
-                            {"role", ids.value(names.indexOf(name))},
-                            {"person", person}});
-    p["people"] = people;
-    p["applications"] = apps;
-    store(e, p);
-    fillCast();
-  });
-  QObject::connect(removeCast, &QPushButton::clicked, &d, [&] {
-    int row = ct->currentRow();
-    if (row < 0)
-      return;
-    auto id = ct->item(row, 0)->data(Qt::UserRole).toString();
-    auto p = project(e);
-    auto apps = p["applications"].toArray();
-    for (int i = apps.size() - 1; i >= 0; i--)
-      if (apps[i].toObject()["id"] == id)
-        apps.removeAt(i);
-    p["applications"] = apps;
-    store(e, p);
-    fillCast();
-  });
-  QObject::connect(ct, &QTableWidget::cellChanged, &d, [&](int row, int col) {
-    if (col == 0)
-      return;
-    auto id = ct->item(row, 0)->data(Qt::UserRole).toString();
-    auto p = project(e), people = p["people"].toObject(),
-         final = p["final"].toObject();
-    auto apps = p["applications"].toArray();
-    for (int i = 0; i < apps.size(); i++) {
-      auto app = apps[i].toObject();
-      if (app["id"] != id)
-        continue;
-      auto rid = app["role"].toString(), pid = app["person"].toString();
-      auto person = people[pid].toObject();
-      auto value = ct->item(row, col)->text();
-      if (col < 4) {
-        if (col == 1 && value.trimmed().isEmpty()) {
-          fillCast();
-          return;
-        }
-        person[QStringList{"", "alias", "realName", "samples"}[col]] = value;
-        people[pid] = person;
-        if (col == 1)
-          for (auto role : final.keys())
-            if (final[role] == pid)
-              e->speakers[role] = value;
-      } else if (col == 4)
-        app["notes"] = value;
-      else if (col == 5)
-        app["favorite"] = ct->item(row, col)->checkState() == Qt::Checked;
-      else if (col == 6) {
-        if (ct->item(row, col)->checkState() == Qt::Checked) {
-          final[rid] = pid;
-          e->speakers[rid] = person["alias"].toString();
-        } else if (final[rid] == pid) {
-          final.remove(rid);
-          e->speakers.remove(rid);
-        }
-      }
-      apps[i] = app;
-      break;
-    }
-    p["people"] = people;
-    p["final"] = final;
-    p["applications"] = apps;
-    store(e, p);
-    if (col == 6)
-      fillCast();
-  });
-  auto coordPage = new QWidget;
-  auto coordLayout = new QVBoxLayout(coordPage);
-  auto status = new QComboBox;
-  status->addItems({"Alle", "Takes offen", "Takes abgegeben"});
-  coordLayout->addWidget(status);
-  auto st = table(coordPage, {"Rolle / Aufgabe", "Sprecher", "Kontaktiert",
-                              "Zugesagt", "Skript gesendet", "Takes abgegeben",
-                              "Frist", "Retakes", "Private Notizen"});
-  st->setObjectName("coordination-table");
-  coordLayout->addWidget(st);
-  auto addCredit = new QPushButton("Aufgabe ohne Dialogrolle …");
-  coordLayout->addWidget(addCredit);
-  tabs->addTab(coordPage, "Koordination");
-  std::function<void()> fillState = [&] {
-    QSignalBlocker block(st);
-    st->setRowCount(0);
-    auto p = project(e), registry = roles(e);
-    auto insert = [&](QString id, QString role, QString person,
-                      QJsonObject state, bool credit) {
-      if (status->currentIndex() == 1 && state["submitted"].toBool() ||
-          status->currentIndex() == 2 && !state["submitted"].toBool())
-        return;
-      int row = st->rowCount();
-      st->insertRow(row);
-      auto name = cell(st, row, 0, role, id);
-      name->setData(Qt::UserRole + 1, credit);
-      name->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-      cell(st, row, 1, person)
-          ->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-      for (int col = 2; col < 6; col++)
-        check(st, row, col,
-              state[QStringList{"contacted", "confirmed", "sent",
-                                "submitted"}[col - 2]]
-                  .toBool());
-      for (int col = 6; col < 9; col++)
-        cell(st, row, col,
-             state[QStringList{"deadline", "retakes", "notes"}[col - 6]]
-                 .toString());
-    };
-    for (auto id : registry.keys())
-      if (!e->speakers.value(id).isEmpty())
-        insert(id, registry[id].toObject()["name"].toString(), e->speakers[id],
-               p["coordination"].toObject()[id].toObject(), false);
-    for (auto value : p["credits"].toArray()) {
-      auto credit = value.toObject();
-      insert(credit["id"].toString(), credit["task"].toString(),
-             credit["person"].toString(), credit["state"].toObject(), true);
-    }
-  };
-  QObject::connect(status, &QComboBox::currentIndexChanged, &d,
-                   [&] { fillState(); });
-  QObject::connect(tabs, &QTabWidget::currentChanged, &d, [&](int tab) {
-    if (tab == 0)
-      fillRoles();
-    if (tab == 1)
-      fillCast();
-    if (tab == 2)
-      fillState();
-  });
-  QObject::connect(st, &QTableWidget::cellChanged, &d, [&](int row, int col) {
-    if (col < 2)
-      return;
-    auto id = st->item(row, 0)->data(Qt::UserRole).toString();
-    bool credit = st->item(row, 0)->data(Qt::UserRole + 1).toBool();
-    auto p = project(e);
-    auto states = p["coordination"].toObject();
-    auto credits = p["credits"].toArray();
-    QJsonObject state = states[id].toObject();
-    int creditIndex = -1;
-    if (credit)
-      for (int i = 0; i < credits.size(); i++)
-        if (credits[i].toObject()["id"] == id) {
-          creditIndex = i;
-          state = credits[i].toObject()["state"].toObject();
-          break;
-        }
-    if (col < 6)
-      state[QStringList{"contacted", "confirmed", "sent",
-                        "submitted"}[col - 2]] =
-          st->item(row, col)->checkState() == Qt::Checked;
-    else
-      state[QStringList{"deadline", "retakes", "notes"}[col - 6]] =
-          st->item(row, col)->text();
-    if (creditIndex >= 0) {
-      auto object = credits[creditIndex].toObject();
-      object["state"] = state;
-      credits[creditIndex] = object;
-      p["credits"] = credits;
-    } else {
-      states[id] = state;
-      p["coordination"] = states;
-    }
-    store(e, p);
-  });
-  QObject::connect(addCredit, &QPushButton::clicked, &d, [&] {
-    bool ok;
-    auto task = QInputDialog::getText(&d, "Aufgabe", "Aufgabe, z. B. Credits",
-                                      QLineEdit::Normal, {}, &ok)
-                    .simplified();
-    if (!ok || task.isEmpty())
-      return;
-    auto person = QInputDialog::getText(&d, "Aufgabe", "Mitwirkende Person",
-                                        QLineEdit::Normal, {}, &ok)
-                      .simplified();
-    if (!ok)
-      return;
-    auto p = project(e);
-    auto credits = p["credits"].toArray();
-    credits.append(QJsonObject{{"id", uid()},
-                               {"task", task},
-                               {"person", person},
-                               {"state", QJsonObject{}}});
-    p["credits"] = credits;
-    store(e, p);
-    fillState();
-  });
-  fillState();
-  auto close = new QDialogButtonBox(QDialogButtonBox::Close);
-  layout->addWidget(close);
-  QObject::connect(close, &QDialogButtonBox::rejected, &d, &QDialog::reject);
-  d.exec();
-  e->suggest();
-}
 void colorDialog(Editor *e, QWidget *parent) {
   QDialog d(parent);
   d.setWindowTitle("Formatfarben");
   auto form = new QFormLayout(&d);
   auto colors = studioContract()["elementColors"].toArray();
   for (auto kind : writingKinds()) {
+    if (kind == Role)
+      continue;
     auto button = new QPushButton;
     auto current = project(e)
                        .value("layout")
@@ -963,5 +580,41 @@ void reportDialog(Editor *e, QWidget *parent) {
   });
   QObject::connect(close, &QPushButton::clicked, &d, &QDialog::reject);
   populate();
+  d.exec();
+}
+
+void locationDialog(Editor *editor, QWidget *parent) {
+  QDialog d(parent);
+  d.setWindowTitle("Schauplätze");
+  d.resize(650, 450);
+  auto layout = new QVBoxLayout(&d);
+  auto search = new QLineEdit;
+  search->setPlaceholderText("Schauplätze filtern");
+  search->setAccessibleName("Schauplätze filtern");
+  layout->addWidget(search);
+  auto list = new QListWidget;
+  layout->addWidget(list);
+  for (auto b = editor->document()->begin(); b.isValid(); b = b.next())
+    if (Editor::kind(b) == Scene) {
+      auto item = new QListWidgetItem(b.text().toUpper(), list);
+      item->setData(Qt::UserRole, b.position());
+    }
+  QObject::connect(search, &QLineEdit::textChanged, &d, [&](QString text) {
+    for (int i = 0; i < list->count(); ++i)
+      list->item(i)->setHidden(
+          !list->item(i)->text().contains(text, Qt::CaseInsensitive));
+  });
+  QObject::connect(list, &QListWidget::itemActivated, &d,
+                   [&](QListWidgetItem *item) {
+                     auto c = editor->textCursor();
+                     c.setPosition(item->data(Qt::UserRole).toInt());
+                     editor->setTextCursor(c);
+                     editor->ensureCursorVisible();
+                     d.accept();
+                     editor->setFocus();
+                   });
+  auto buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+  layout->addWidget(buttons);
+  QObject::connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
   d.exec();
 }

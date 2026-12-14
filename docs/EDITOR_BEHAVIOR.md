@@ -22,4 +22,15 @@ Strg+Umschalt+C kopiert Fountain, Strg+Umschalt+V fügt Fountain ein. Strg+Alt+V
 
 B/I/U und Strg+B/I/U bearbeiten Textauszeichnungen. Die automatische Unterstreichung einer Szenenüberschrift bleibt eine Darstellungseigenschaft und wird nicht als manuell gesetzte Unterstreichung gespeichert.
 
-Der Besetzungskasten ist eine abgeleitete Dekoration mit weißem Hintergrund, dünnem rechteckigem Rahmen und blauer Beschriftung. Die Sprechrollen stehen linksbündig und umbrechen in Courier Prime 12 pt. Er erzeugt keine Absätze, Takes oder kopierten Zwischenablagetexte. Editor und PDF reservieren seine Höhe. Ausblenden verändert keinen Skriptinhalt.
+Bis 0.4.1 war der Besetzungskasten eine abgeleitete Dekoration mit weißem Hintergrund und dünnem rechteckigem Rahmen. Ab 0.4.2 gilt die folgende rahmenlose Darstellung. Die Sprechrollen stehen linksbündig und umbrechen in Courier Prime 12 pt. Er erzeugt keine Absätze, Takes oder kopierten Zwischenablagetexte. Editor und PDF reservieren seine Höhe. Ausblenden verändert keinen Skriptinhalt.
+
+
+## Ergänzungen 0.4.2
+
+Rolle ist in beiden Profilen Courier Prime, fett, schwarz und großgeschrieben. Individuelle alte Rollenfarben bleiben gespeichert, werden aber nicht angewendet. Dialog bleibt normal, Spielanweisung blau und kursiv. Das Absatzformat gilt auch für importierte Dokumente und PDF, unabhängig von manuellen Textauszeichnungen.
+
+Unter jeder Szene steht optional die abgeleitete blaue 12-pt-Zeile „BESETZUNG:“ mit fettem Präfix und normal gesetzten Großbuchstabennamen. Sie hat weder Rahmen noch Hintergrund, bricht automatisch um und erzeugt keine Takes, Textabsätze oder eigenen Undo-Schritte.
+
+Die rechte Seitenleiste enthält ausschließlich den Szenennavigator. Klick navigiert, Ziehen zeigt eine Einfügelinie und verschiebt die vollständige Szene einschließlich ihrer Elemente und Metadaten. Am Rand scrollt die Liste automatisch; Escape bricht vor dem Ablegen ab. Eine abgeschlossene Verschiebung ist ein Undo-/Redo-Schritt. Alle Nummern, Seiten und Auswertungen werden neu aus der Dokumentreihenfolge berechnet. Stabile Absatz- und Rollen-UUIDs bleiben erhalten. Eine Nummernsperre war bisher nicht implementiert und wird nicht neu eingeführt.
+
+Rollenverwaltung, Casting und Koordination sind echte Registerkarten. Rollen zeigt nur Name, Umbenennen, Reihenfolge und Löschen. Eine Rolle mit Skriptvorkommen kann dort nicht gelöscht werden. Beim Löschen unbenutzter Rollen mit Verwaltungsdaten wird konkret bestätigt. Casting zeigt zuerst die Übersicht und erst nach Auswahl eine einzelne Rollendetailansicht. Direkte Sprecherzuweisung erzeugt keine Bewerbung. Personen werden über ihre UUID gemeinsam von Besetzungen und Credits referenziert. Koordination bietet vier direkt bedienbare Statusfelder; Notizen, Termine und Retakes stehen in der Detailansicht. Schauplätze sind unter Werkzeuge separat erreichbar.

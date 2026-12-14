@@ -121,6 +121,229 @@ private slots:
     press(e, Qt::Key_Escape);
     QVERIFY(e.choices->isHidden());
   }
+  void sceneWorkflow042() {
+    QFile file(":/shared/fixtures/studio-042.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Script source;
+    QVERIFY(source.parse(file.readAll()).isEmpty());
+    Editor e;
+    e.restore(source);
+    auto before = e.snapshot();
+    Analysis first(before);
+    QCOMPARE(first.takes.size(), 800);
+    QCOMPARE(first.cast.size(), 1959);
+    auto id = before.blocks.first().id;
+    QElapsedTimer timer;
+    timer.start();
+    QVERIFY(e.moveScene(id));
+    qInfo() << "800-take scene move ms" << timer.elapsed();
+    auto after = e.snapshot();
+    QCOMPARE(after.blocks.size(), before.blocks.size());
+    QCOMPARE(after.extras, before.extras);
+    QCOMPARE(Analysis(after).takes.size(), 800);
+    QMap<QString, QJsonObject> original;
+    for (auto v :
+         QJsonDocument::fromJson(before.json()).object()["blocks"].toArray())
+      original[v.toObject()["id"].toString()] = v.toObject();
+    for (auto v :
+         QJsonDocument::fromJson(after.json()).object()["blocks"].toArray())
+      QCOMPARE(v.toObject(), original.value(v.toObject()["id"].toString()));
+    QVERIFY(after.blocks.first().id != id);
+    e.undo();
+    QCOMPARE(e.snapshot().json(), before.json());
+    e.redo();
+    QCOMPARE(e.snapshot().json(), after.json());
+    QVERIFY(e.moveScene(id, after.blocks.first().id));
+    QCOMPARE(e.snapshot().json(), before.json());
+  }
+  void manualIdentity042() {
+    Editor e;
+    const auto id = uid();
+    auto p = QJsonObject{
+        {"roles", QJsonObject{{id, QJsonObject{{"name", "MANUELLE TESTROLLE"},
+                                               {"color", "#ff0000"}}}}}};
+    e.extras["project"] = p;
+    e.change(Role);
+    e.insertPlainText("MANUELLE TESTROLLE");
+    auto s = e.snapshot();
+    QCOMPARE(s.roles.value(key("MANUELLE TESTROLLE")), id);
+    for (int profile : {0, 1}) {
+      auto d = outputDocument(s, Profile::preset(profile));
+      auto f = d->begin().begin().fragment().charFormat();
+      QCOMPARE(f.fontWeight(), int(QFont::Bold));
+      QCOMPARE(f.foreground().color(), QColor(Qt::black));
+    }
+    QCOMPARE(e.extras["project"]
+                 .toObject()["roles"]
+                 .toObject()[id]
+                 .toObject()["color"]
+                 .toString(),
+             QString("#ff0000"));
+  }
+  void management042() {
+    QFile file(":/shared/fixtures/studio-042.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Script source;
+    QVERIFY(source.parse(file.readAll()).isEmpty());
+    Editor e;
+    e.restore(source);
+    auto sourceBytes = e.snapshot().json();
+    const auto rid = source.extras["project"]
+                         .toObject()["roleOrder"]
+                         .toArray()[12]
+                         .toString();
+    bool visited = false;
+    QTimer deadline;
+    deadline.setSingleShot(true);
+    connect(&deadline, &QTimer::timeout, &e, [] {
+      if (auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+        d->reject();
+    });
+    deadline.start(15000);
+    QTimer::singleShot(0, &e, [&] {
+      auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!d)
+        return;
+      auto finish = qScopeGuard([&] { d->reject(); });
+      auto tabs = d->findChild<QTabWidget *>("management-tabs");
+      QVERIFY(tabs);
+      auto roles = d->findChild<QTableWidget *>("role-table");
+      QVERIFY(roles);
+      QCOMPARE(roles->columnCount(), 3);
+      QCOMPARE(roles->rowCount(), 30);
+      tabs->setCurrentIndex(1);
+      auto overview = d->findChild<QTableWidget *>("casting-overview");
+      QVERIFY(overview);
+      QCOMPARE(overview->rowCount(), 30);
+      for (int row = 0; row < overview->rowCount(); ++row)
+        if (overview->item(row, 0)->data(Qt::UserRole) == rid)
+          overview->setCurrentCell(row, 0);
+      auto apps = d->findChild<QTableWidget *>("casting-table");
+      QVERIFY(apps);
+      QCOMPARE(apps->rowCount(), 3);
+      QLineEdit *alias = nullptr;
+      for (auto f : d->findChildren<QLineEdit *>())
+        if (f->accessibleName() == "Bewerber-Alias")
+          alias = f;
+      QVERIFY(alias);
+      alias->setText("SynthetischerNeuerAlias");
+      for (auto b : d->findChildren<QPushButton *>())
+        if (b->text() == "Bewerbung hinzufügen")
+          b->click();
+      QCOMPARE(apps->rowCount(), 4);
+      apps->setCurrentCell(3, 0);
+      bool detailsEdited = false;
+      QTimer::singleShot(0, d, [&] {
+        auto detail =
+            qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        if (!detail || detail == d)
+          return;
+        for (auto edit : detail->findChildren<QPlainTextEdit *>())
+          if (edit->accessibleName() == "Persönliche Notizen") {
+            edit->setPlainText("NEUE SYNTHETISCHE NOTIZ\nZWEITE ZEILE");
+            detailsEdited = true;
+          }
+        detail->accept();
+      });
+      for (auto b : d->findChildren<QPushButton *>())
+        if (b->text() == "Bewerberdetails …")
+          b->click();
+      QVERIFY(detailsEdited);
+      QCOMPARE(apps->item(3, 3)->text(),
+               QString("NEUE SYNTHETISCHE NOTIZ\nZWEITE ZEILE"));
+      apps->item(3, 4)->setCheckState(Qt::Checked);
+      apps->item(3, 5)->setCheckState(Qt::Checked);
+      tabs->setCurrentIndex(2);
+      auto coord = d->findChild<QTableWidget *>("coordination-table");
+      QVERIFY(coord);
+      QCOMPARE(coord->columnCount(), 7);
+      bool found = false;
+      for (int row = 0; row < coord->rowCount(); ++row)
+        if (coord->item(row, 0)->data(Qt::UserRole) == rid) {
+          QCOMPARE(coord->item(row, 1)->text(),
+                   QString("SynthetischerNeuerAlias"));
+          coord->item(row, 5)->setCheckState(Qt::Checked);
+          found = true;
+        }
+      QVERIFY(found);
+      visited = true;
+    });
+    castingDialog(&e, nullptr);
+    deadline.stop();
+    QVERIFY(visited);
+    auto current = e.snapshot();
+    QCOMPARE(current.blocks.size(), source.blocks.size());
+    QCOMPARE(e.speakers.value(rid), QString("SynthetischerNeuerAlias"));
+    QVERIFY(current.extras["project"]
+                .toObject()["coordination"]
+                .toObject()[rid]
+                .toObject()["submitted"]
+                .toBool());
+    Script restored;
+    QVERIFY(restored.parse(current.json()).isEmpty());
+    QCOMPARE(restored.extras, current.extras);
+  }
+  void screenshots042() {
+    const auto dir = qEnvironmentVariable("STROM_SHOTS");
+    if (dir.isEmpty())
+      return;
+    QDir().mkpath(dir);
+    Window window;
+    window.setMinimumSize(1600, 1000);
+    window.resize(1600, 1000);
+    window.show();
+    QFile file(":/shared/fixtures/studio-042.json");
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Script s;
+    QVERIFY(s.parse(file.readAll()).isEmpty());
+    window.edit->restore(s);
+    window.edit->applyProfile(Profile::preset(0));
+    auto zoom = window.findChild<QSpinBox *>();
+    QVERIFY(zoom);
+    zoom->setValue(150);
+    window.indexScenes();
+    window.edit->setTextCursor(QTextCursor(window.edit->document()->begin()));
+    window.edit->verticalScrollBar()->setValue(0);
+    QTest::qWait(250);
+    QVERIFY(window.grab().save(dir + "/Editor-Grossprojekt-Windows.png"));
+    QVERIFY(window.scenes->grab().save(dir + "/Szenennavigator-Windows.png"));
+    bool captured = false;
+    QTimer deadline;
+    deadline.setSingleShot(true);
+    connect(&deadline, &QTimer::timeout, &window, [] {
+      if (auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+        d->reject();
+    });
+    deadline.start(15000);
+    QTimer::singleShot(0, &window, [&] {
+      auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!d)
+        return;
+      auto finish = qScopeGuard([&] { d->reject(); });
+      d->resize(1200, 760);
+      auto tabs = d->findChild<QTabWidget *>("management-tabs");
+      QVERIFY(tabs);
+      QTest::qWait(100);
+      QVERIFY(d->grab().save(dir + "/Rollen-Windows.png"));
+      tabs->setCurrentIndex(1);
+      QTest::qWait(100);
+      QVERIFY(d->grab().save(dir + "/Casting-Uebersicht-Windows.png"));
+      auto overview = d->findChild<QTableWidget *>("casting-overview");
+      QVERIFY(overview);
+      for (int row = 0; row < overview->rowCount(); ++row)
+        if (overview->item(row, 0)->text() == "ROLLE 13")
+          overview->setCurrentCell(row, 0);
+      QTest::qWait(100);
+      QVERIFY(d->grab().save(dir + "/Casting-Details-Windows.png"));
+      tabs->setCurrentIndex(2);
+      QTest::qWait(100);
+      QVERIFY(d->grab().save(dir + "/Koordination-Windows.png"));
+      captured = true;
+    });
+    castingDialog(window.edit, &window);
+    deadline.stop();
+    QVERIFY(captured);
+  }
   void initTestCase() {
 #ifdef Q_OS_UNIX
     qputenv("XDG_DATA_HOME", "/tmp/stromscript-tests-data");
@@ -715,12 +938,17 @@ private slots:
       auto tabs = d->findChild<QTabWidget *>();
       QVERIFY(tabs);
       tabs->setCurrentIndex(1);
+      auto overview = d->findChild<QTableWidget *>("casting-overview");
+      QVERIFY(overview);
+      for (int row = 0; row < overview->rowCount(); ++row)
+        if (overview->item(row, 0)->text() == "MARA")
+          overview->setCurrentCell(row, 0);
       auto casting = d->findChild<QTableWidget *>("casting-table");
       QVERIFY(casting);
       QCOMPARE(casting->rowCount(), 1);
-      casting->item(0, 4)->setText("SYNTHETISCH PRIVAT");
+      casting->item(0, 3)->setText("SYNTHETISCH PRIVAT");
+      casting->item(0, 4)->setCheckState(Qt::Checked);
       casting->item(0, 5)->setCheckState(Qt::Checked);
-      casting->item(0, 6)->setCheckState(Qt::Checked);
       tabs->setCurrentIndex(2);
       auto coordination = d->findChild<QTableWidget *>("coordination-table");
       QVERIFY(coordination);

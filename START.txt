@@ -1,4 +1,4 @@
-STROMSCRIPT 0.4.1 DEV
+STROMSCRIPT 0.4.2 DEV
 
 ZIP vollständig entpacken und Stromscript.exe starten. Windows x64 benötigt keine lokale Qt-Installation. Projekte und Sicherungen bleiben lokal.
 

@@ -33,8 +33,6 @@ private:
   void captureSession();
   QSettings settings;
   QSplitter *splitter;
-  QSplitter *sidebarSplitter;
-  QListWidget *sideKinds, *roleIndex, *locations;
   std::unique_ptr<QTextDocument> statusProjection;
   QString path, query, workspaceFileName;
   QComboBox *element;

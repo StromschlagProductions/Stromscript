@@ -5,10 +5,8 @@ namespace {
 const QString mime = "application/x-stromscript-v1";
 QTextCharFormat character(const Run &r) {
   QTextCharFormat f;
-  if (r.bold)
-    f.setFontWeight(QFont::Bold);
-  if (r.italic)
-    f.setFontItalic(true);
+  f.setFontWeight(r.bold ? QFont::Bold : QFont::Normal);
+  f.setFontItalic(r.italic);
   f.setFontUnderline(r.underline);
   return f;
 }
@@ -36,8 +34,9 @@ public:
       }
     } else if (k == Role) {
       f.setFontCapitalization(QFont::AllUppercase);
-      if (profile.compact)
-        f.setFontWeight(QFont::Bold);
+      f.setFontWeight(QFont::Bold);
+      f.setForeground(Qt::black);
+      f.setFontFamilies({"Courier Prime"});
     } else if (k == Direction || k == Note)
       f.setFontItalic(true);
     setFormat(0, text.size(), f);
@@ -93,7 +92,8 @@ Kind Editor::kind(QTextBlock b) {
   return Kind(b.blockFormat().intProperty(Type));
 }
 QTextBlockFormat Editor::style(Kind k, QString id) const {
-  return paragraphStyle(k, profile, id);
+  auto f = paragraphStyle(k, profile, id);
+  return f;
 }
 void Editor::applyProfile(Profile p) {
   auto cursor = textCursor();
@@ -105,9 +105,12 @@ void Editor::applyProfile(Profile p) {
   // Layout properties are excluded from snapshot and never change source text.
   QTextCursor c(document());
   c.beginEditBlock();
-  for (auto b = document()->begin(); b.isValid(); b = b.next())
-    QTextCursor(b).setBlockFormat(
-        style(kind(b), b.blockFormat().stringProperty(Identity)));
+  for (auto b = document()->begin(); b.isValid(); b = b.next()) {
+    auto f = style(kind(b), b.blockFormat().stringProperty(Identity));
+    f.setProperty(QTextFormat::UserProperty + 40,
+                  b.blockFormat().property(QTextFormat::UserProperty + 40));
+    QTextCursor(b).setBlockFormat(f);
+  }
   configurePage(document(), profile);
   c.endEditBlock();
   highlighter->rehighlight();
@@ -143,8 +146,10 @@ void Editor::change(Kind k) {
   int end = qMax(c.selectionStart(), c.selectionEnd() - 1);
   c.beginEditBlock();
   while (b.isValid() && b.position() <= end) {
-    QTextCursor(b).setBlockFormat(
-        style(k, b.blockFormat().stringProperty(Identity)));
+    auto f = style(k, b.blockFormat().stringProperty(Identity));
+    f.setProperty(QTextFormat::UserProperty + 40,
+                  b.blockFormat().property(QTextFormat::UserProperty + 40));
+    QTextCursor(b).setBlockFormat(f);
     b = b.next();
   }
   c.endEditBlock();
@@ -175,7 +180,8 @@ void Editor::restore(const Script &s) {
   roles = s.roles;
   const auto registry = extras.value("project").toObject()["roles"].toObject();
   for (auto it = registry.begin(); it != registry.end(); ++it)
-    roles[key(it.value().toObject()["name"].toString())] = it.key();
+    if (!roles.contains(key(it.value().toObject()["name"].toString())))
+      roles[key(it.value().toObject()["name"].toString())] = it.key();
   speakers = s.speakers;
   QTextCursor c(document());
   auto rows = s.blocks;
@@ -188,6 +194,9 @@ void Editor::restore(const Script &s) {
       c.setBlockFormat(style(b.kind, b.id));
     else
       c.insertBlock(style(b.kind, b.id), QTextCharFormat());
+    auto format = c.blockFormat();
+    format.setProperty(QTextFormat::UserProperty + 40, b.extras);
+    c.setBlockFormat(format);
     first = false;
     for (auto &r : b.runs) {
       c.insertText(r.text, character(r));
@@ -201,12 +210,22 @@ void Editor::restore(const Script &s) {
   reflow();
 }
 Script Editor::snapshot() {
+  const auto registryBefore =
+      extras.value("project").toObject()["roles"].toObject();
+  for (auto it = registryBefore.begin(); it != registryBefore.end(); ++it) {
+    const auto name = key(it.value().toObject()["name"].toString());
+    if (!roles.contains(name))
+      roles[name] = it.key();
+  }
   Script s;
   s.extras = extras;
   s.version = sourceVersion;
   s.speakers = speakers;
   for (auto b = document()->begin(); b.isValid(); b = b.next()) {
     Paragraph p{kind(b), b.blockFormat().stringProperty(Identity), {}};
+    p.extras = b.blockFormat()
+                   .property(QTextFormat::UserProperty + 40)
+                   .value<QJsonObject>();
     for (auto it = b.begin(); !it.atEnd(); ++it) {
       auto a = it.fragment();
       auto f = a.charFormat();
@@ -690,4 +709,54 @@ void Editor::refreshStyles() {
                                                         .toObject();
   highlighter->rehighlight();
   viewport()->update();
+}
+
+bool Editor::moveScene(QString id, QString before) {
+  if (isReadOnly() || id == before)
+    return false;
+  auto s = snapshot();
+  int start = -1, end = s.blocks.size(),
+      dest = before.isEmpty() ? s.blocks.size() : -1;
+  for (int i = 0; i < s.blocks.size(); ++i)
+    if (s.blocks[i].kind == Scene) {
+      if (s.blocks[i].id == id)
+        start = i;
+      else if (start >= 0 && end == s.blocks.size())
+        end = i;
+      if (s.blocks[i].id == before)
+        dest = i;
+    }
+  if (start < 0 || dest < 0 || dest == start || dest == end)
+    return false;
+  auto section = s.blocks.mid(start, end - start);
+  s.blocks.remove(start, end - start);
+  if (dest > end)
+    dest -= end - start;
+  for (int i = 0; i < section.size(); ++i)
+    s.blocks.insert(dest + i, section[i]);
+  auto c = textCursor();
+  c.beginEditBlock();
+  c.select(QTextCursor::Document);
+  c.removeSelectedText();
+  int selected = 0;
+  bool first = true;
+  for (const auto &p : s.blocks) {
+    auto f = style(p.kind, p.id);
+    f.setProperty(QTextFormat::UserProperty + 40, p.extras);
+    if (first)
+      c.setBlockFormat(f);
+    else
+      c.insertBlock(f, QTextCharFormat());
+    first = false;
+    if (p.id == id)
+      selected = c.position();
+    for (const auto &r : p.runs)
+      c.insertText(r.text, character(r));
+  }
+  c.endEditBlock();
+  c.setPosition(selected);
+  setTextCursor(c);
+  ensureCursorVisible();
+  reflow();
+  return true;
 }

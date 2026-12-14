@@ -2,6 +2,7 @@
 #include "contracts.h"
 #include "import.h"
 #include "project.h"
+#include "reorder.h"
 #include <QtPrintSupport>
 namespace {
 class SceneDelegate final : public QStyledItemDelegate {
@@ -57,8 +58,7 @@ public:
     font.setBold(true);
     auto title = layout(index.data(Qt::UserRole + 1).toString(), font,
                         option.rect.width() - 44);
-    painter->setPen(option.state & QStyle::State_Selected ? QColor("#206957")
-                                                          : QColor("#14272D"));
+    painter->setPen(QColor("#171B1D"));
     title->draw(painter, {double(option.rect.left() + 34),
                           double(option.rect.top() + 6)});
     auto meta = styled.font;
@@ -74,6 +74,8 @@ public:
                option.rect.top() + 10 + title->boundingRect().height(),
                option.rect.width() - 44, QFontMetrics(meta).height() + 2),
         Qt::AlignLeft | Qt::AlignTop, index.data(Qt::UserRole + 2).toString());
+    painter->setPen(QColor("#D9DCDE"));
+    painter->drawLine(option.rect.bottomLeft(), option.rect.bottomRight());
     painter->restore();
   }
 };
@@ -110,9 +112,9 @@ Window::Window() {
  QToolBar::separator {width:12px}
  QComboBox {background:#fafafa;color:#14272D;padding:3px 8px;border:1px solid #d2d3d5;border-radius:4px;min-height:18px}
  QStatusBar {padding:3px 14px;font-size:12px} QStatusBar::item {border:0}
- #scenes {background:#F2F4F3;border:0;color:#44464b;outline:none}
+ #scenes {background:#F4F5F6;border:0;color:#44464b;outline:none}
  #scenes::item {padding:8px 10px}
- #scenes::item:selected {background:#D4E5DF;color:#14272D}
+ #scenes::item:selected {background:#E0E2E4;color:#171B1D}
  #navigator {background:#F2F4F3}
  #heading {padding:10px 12px;color:#66686d;font-size:12px;font-weight:600;letter-spacing:2px}
  QSplitter::handle {background:#E8EAEC;width:5px}
@@ -150,58 +152,24 @@ Window::Window() {
   auto column = new QVBoxLayout(panel);
   column->setContentsMargins(0, 0, 0, 0);
   column->setSpacing(0);
-  sidebarSplitter = new QSplitter(Qt::Vertical);
-  column->addWidget(sidebarSplitter);
-  auto upper = new QWidget;
-  auto upperLayout = new QVBoxLayout(upper);
-  upperLayout->setContentsMargins(5, 2, 5, 2);
-  upperLayout->setSpacing(1);
-  auto upperToggle = new QToolButton;
-  upperToggle->setText("Format · Rollen · Schauplätze");
-  upperToggle->setCheckable(true);
-  upperToggle->setChecked(settings.value("sidebarTools04", true).toBool());
-  upperLayout->addWidget(upperToggle);
-  auto helpers = new QTabWidget;
-  upperLayout->addWidget(helpers);
-  helpers->setVisible(upperToggle->isChecked());
-  sideKinds = new QListWidget;
-  roleIndex = new QListWidget;
-  locations = new QListWidget;
-  helpers->addTab(sideKinds, "Format");
-  helpers->addTab(roleIndex, "Rollen");
-  helpers->addTab(locations, "Orte");
-  for (auto kind : writingKinds()) {
-    auto item = new QListWidgetItem(rules[kind].label, sideKinds);
-    item->setData(Qt::UserRole, int(kind));
-  }
-  connect(sideKinds, &QListWidget::itemClicked, this,
-          [this](QListWidgetItem *item) {
-            edit->change(Kind(item->data(Qt::UserRole).toInt()));
-          });
-  connect(upperToggle, &QToolButton::toggled, this,
-          [this, helpers, upper](bool visible) {
-            helpers->setVisible(visible);
-            upper->setMaximumHeight(visible ? QWIDGETSIZE_MAX : 28);
-            settings.setValue("sidebarTools04", visible);
-            if (!visible)
-              sidebarSplitter->setSizes({28, 700});
-            else
-              sidebarSplitter->setSizes({120, 600});
-          });
-  if (!upperToggle->isChecked())
-    upper->setMaximumHeight(28);
-  auto scenePane = new QWidget;
-  auto sceneColumn = new QVBoxLayout(scenePane);
-  sceneColumn->setContentsMargins(0, 0, 0, 0);
-  sceneColumn->setSpacing(0);
-  sidebarSplitter->addWidget(upper);
-  sidebarSplitter->addWidget(scenePane);
-  sidebarSplitter->setSizes({120, 700});
-  sidebarSplitter->restoreState(settings.value("sidebarSplit04").toByteArray());
+  auto sceneColumn = column;
   auto label = new QLabel("SZENEN");
   label->setObjectName("heading");
   sceneColumn->addWidget(label);
-  scenes = new QListWidget;
+  auto sceneList = new SceneList;
+  scenes = sceneList;
+  scenes->setDragEnabled(true);
+  scenes->setAcceptDrops(true);
+  scenes->setDragDropMode(QAbstractItemView::InternalMove);
+  scenes->setDefaultDropAction(Qt::MoveAction);
+  scenes->setDropIndicatorShown(false);
+  scenes->setDragDropOverwriteMode(false);
+  scenes->setAutoScroll(true);
+  scenes->setAutoScrollMargin(32);
+  sceneList->moved = [this](QString id, QString before) {
+    if (edit->moveScene(id, before))
+      indexScenes();
+  };
   scenes->setObjectName("scenes");
   scenes->setItemDelegate(new SceneDelegate(scenes));
   scenes->setResizeMode(QListView::Adjust);
@@ -219,27 +187,6 @@ Window::Window() {
           [this] { navigate(scenes->currentRow()); });
   connect(scenes, &QListWidget::itemActivated, this,
           [this] { navigate(scenes->currentRow()); });
-  connect(locations, &QListWidget::itemClicked, this,
-          [this](QListWidgetItem *item) {
-            auto c = edit->textCursor();
-            c.setPosition(item->data(Qt::UserRole).toInt());
-            edit->setTextCursor(c);
-            edit->ensureCursorVisible();
-            edit->setFocus();
-          });
-  connect(roleIndex, &QListWidget::itemActivated, this,
-          [this](QListWidgetItem *item) {
-            for (auto b = edit->document()->begin(); b.isValid(); b = b.next())
-              if (Editor::kind(b) == Role &&
-                  key(b.text()) == key(item->text())) {
-                auto c = edit->textCursor();
-                c.setPosition(b.position());
-                edit->setTextCursor(c);
-                edit->ensureCursorVisible();
-                edit->setFocus();
-                break;
-              }
-          });
   bar = addToolBar("Schreiben");
   bar->setMovable(false);
   bar->setFloatable(false);
@@ -383,6 +330,7 @@ Window::Window() {
   cast->setCheckable(true);
   auto tools = menu("&Werkzeuge");
   action(format, "Formatfarben …", {}, [this] { colorDialog(edit, this); });
+  action(tools, "Schauplätze …", {}, [this] { locationDialog(edit, this); });
   auto castingAction = action(tools, "Rollen & Casting …", {}, [this] {
     castingDialog(edit, this);
     indexScenes();
@@ -465,7 +413,7 @@ Window::Window() {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.4.1 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.4.2 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime (SIL "
@@ -661,7 +609,7 @@ Window::Window() {
 void Window::title() {
   setWindowTitle(
       (path.isEmpty() ? QString("Unbenannt") : QFileInfo(path).fileName()) +
-      "[*] — STROMSCRIPT 0.4.1 DEV");
+      "[*] — STROMSCRIPT 0.4.2 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
@@ -780,25 +728,9 @@ void Window::updateState() {
 }
 void Window::indexScenes() {
   scenes->clear();
-  roleIndex->clear();
-  locations->clear();
   auto script = edit->snapshot();
   Analysis analysis(script);
   statusProjection = outputDocument(script, edit->profile);
-  auto registry =
-      script.extras.value("project").toObject().value("roles").toObject();
-  QSet<QString> ids;
-  for (const auto &b : script.blocks)
-    if (b.kind == Role && !key(b.text()).isEmpty()) {
-      auto id = script.roles.value(key(b.text()));
-      if (!ids.contains(id)) {
-        roleIndex->addItem(b.text());
-        ids.insert(id);
-      }
-    }
-  for (auto id : registry.keys())
-    if (!ids.contains(id))
-      roleIndex->addItem(registry[id].toObject()["name"].toString());
   for (auto b = edit->document()->begin(); b.isValid(); b = b.next())
     if (Editor::kind(b) == Scene) {
       auto name = b.text().simplified().toUpper();
@@ -840,8 +772,7 @@ void Window::indexScenes() {
       auto font = item->font();
       font.setBold(true);
       item->setFont(font);
-      auto location = new QListWidgetItem(name, locations);
-      location->setData(Qt::UserRole, b.position());
+      item->setData(Qt::UserRole + 4, script.blocks[b.blockNumber()].id);
       item->setToolTip(name);
     }
   updateState();
@@ -1025,7 +956,6 @@ void Window::closeEvent(QCloseEvent *e) {
   settings.setValue("geometry", saveGeometry());
   settings.setValue("zoom02", zoom);
   settings.setValue("splitter03", splitter->saveState());
-  settings.setValue("sidebarSplit04", sidebarSplitter->saveState());
   settings.setValue("profile", edit->profile.json());
   settings.setValue("navigator", nav->isChecked());
   e->accept();

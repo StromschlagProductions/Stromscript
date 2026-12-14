@@ -57,6 +57,7 @@ struct Paragraph {
   Kind kind = Scene;
   QString id = uid();
   QList<Run> runs;
+  QJsonObject extras;
   QString text() const {
     QString t;
     for (auto &r : runs)

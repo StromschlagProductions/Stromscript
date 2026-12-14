@@ -14,6 +14,7 @@ import {
 } from "./workspace";
 import { cycle } from "./workflow";
 import { sceneSuggestions } from "./textflow";
+import { moveScene, sortable } from "./reorder";
 import { interaction } from "./interaction";
 import { importFile } from "./import";
 import {
@@ -34,7 +35,7 @@ import { refine, derived } from "./refinement";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.4.1 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.4.2 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
@@ -81,6 +82,7 @@ const attrs = Extension.create({
           },
           id: { default: null },
           role: { default: null },
+          extra: { default: null, rendered: false },
         },
       },
     ];
@@ -133,6 +135,7 @@ function tab(backwards: boolean) {
         kind: nextKind,
         id: newId(),
         role: null,
+        extra: null,
       })
       .run();
     editor.view.dispatch(closeHistory(editor.state.tr));
@@ -179,6 +182,7 @@ const keys = Extension.create({
             kind: end ? next[kind] : kind,
             id: newId(),
             role: null,
+            extra: null,
           })
           .run();
         dismissed = false;
@@ -298,12 +302,15 @@ function refresh() {
   let activeSceneButton: HTMLButtonElement | undefined;
   let sceneIndex = 0;
   const scenes = document.querySelector("#scenes")!;
+  const sceneScroll=scenes.scrollTop;
   scenes.replaceChildren();
   editor.state.doc.forEach((node, pos) => {
     if (node.attrs.kind === 0) {
       sceneNames.push(node.textContent);
       const b = document.createElement("button");
       b.textContent = node.textContent || "Neue Szene";
+      b.dataset.dragId = node.attrs.id;
+      b.dataset.dragHandle="";
       b.dataset.number = String(++sceneIndex).padStart(2, "0");
       if (pos < $from.pos) activeSceneButton = b;
       b.onclick = () =>
@@ -323,6 +330,7 @@ function refresh() {
       } else if (pos > $from.before()) after.push(node.textContent);
     }
   });
+  scenes.scrollTop=sceneScroll;
   const uniqueNames = (items: string[]) => {
     const seen = new Set<string>();
     return items
@@ -483,6 +491,11 @@ document.addEventListener("visibilitychange", () => {
 });
 updateRefinement = refine(editor, persist);
 interaction(editor, type);
+sortable(
+  document.querySelector<HTMLElement>("#scenes")!,
+  "button[data-drag-id]",
+  (id, before) => moveScene(editor, id, before),
+);
 editor.on("focus", () => refresh());
 editor.on("blur", () => {
   const p = document.getElementById("suggestions");

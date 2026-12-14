@@ -214,18 +214,21 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
   await page.locator("#casting").click();
   await page.getByLabel("Neue Rolle", { exact: true }).fill("LOKALE TESTROLLE");
   await page
-    .getByRole("button", { name: "Rolle anlegen", exact: true })
+    .getByRole("button", { name: "Rolle hinzufügen", exact: true })
     .click();
-  await page.getByRole("button", { name: "Casting", exact: true }).click();
+  await page.getByRole("tab", { name: "Casting", exact: true }).click();
+  await page.locator("#casting-overview tbody tr").first().click();
   await page.getByLabel("Forum-Alias", { exact: true }).fill("TestAlias");
   await page.getByRole("button", { name: "Bewerbung hinzufügen" }).click();
-  await page.getByLabel("Private Castingnotizen").fill("SYNTHETISCH PRIVAT");
-  await page.getByLabel("Private Castingnotizen").press("Tab");
   await page
-    .getByRole("button", { name: "Final besetzen", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Koordination", exact: true }).click();
-  await page.getByLabel("Kontaktiert", { exact: true }).check();
+    .getByLabel("Persönliche Castingnotizen")
+    .fill("SYNTHETISCH PRIVAT");
+  await page.getByLabel("Persönliche Castingnotizen").press("Tab");
+  await page.getByRole("button", { name: "Besetzen", exact: true }).click();
+  await page.getByRole("tab", { name: "Koordination", exact: true }).click();
+  await page
+    .getByLabel("Angeschrieben: LOKALE TESTROLLE", { exact: true })
+    .check();
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
   const d = await exported(page);
   expect(Object.values(d.speakers)).toEqual(["TestAlias"]);

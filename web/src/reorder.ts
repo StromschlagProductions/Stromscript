@@ -1,0 +1,178 @@
+import type { Editor } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
+import { TextSelection } from "@tiptap/pm/state";
+export function moveScene(editor: Editor, id: string, before?: string) {
+  if (!editor.isEditable || id === before) return false;
+  const scenes: { id: string; from: number; to: number }[] = [];
+  editor.state.doc.forEach((n, pos) => {
+    if (n.attrs.kind === 0) {
+      if (scenes.length) scenes.at(-1)!.to = pos;
+      scenes.push({
+        id: n.attrs.id,
+        from: pos,
+        to: editor.state.doc.content.size,
+      });
+    }
+  });
+  const source = scenes.find((s) => s.id === id),
+    target = before ? scenes.find((s) => s.id === before) : undefined;
+  if (
+    !source ||
+    (before && !target) ||
+    target?.from === source.to ||
+    (!before && source.to === editor.state.doc.content.size)
+  )
+    return false;
+  const fragment = editor.state.doc.slice(source.from, source.to).content;
+  const tr = editor.state.tr.delete(source.from, source.to);
+  const destination = target
+    ? tr.mapping.map(target.from, -1)
+    : tr.doc.content.size;
+  tr.insert(destination, fragment)
+    .setSelection(TextSelection.create(tr.doc, destination + 1))
+    .scrollIntoView();
+  editor.view.dispatch(closeHistory(editor.state.tr));
+  editor.view.dispatch(tr);
+  editor.view.dispatch(closeHistory(editor.state.tr));
+  return true;
+}
+// Pointer sorting shares one behavior for scene and role lists. Nothing is mutated before drop.
+export function sortable(
+  container: HTMLElement,
+  selector: string,
+  move: (id: string, before?: string) => void,
+) {
+  let active:
+    | {
+        id: string;
+        pointer: number;
+        x: number;
+        y: number;
+      startY:number;
+        dragging: boolean;
+        row: HTMLElement;
+        before?: string;
+      }
+    | undefined;
+  let frame = 0,
+    line: HTMLDivElement | undefined,
+    suppress = false;
+  const rows = () => [...container.querySelectorAll<HTMLElement>(selector)];
+  function cleanup() {
+    cancelAnimationFrame(frame);
+    line?.remove();
+    line = undefined;
+    container.classList.remove("sorting");
+    active?.row.classList.remove("drag-source");
+    if (active && container.hasPointerCapture(active.pointer))
+      container.releasePointerCapture(active.pointer);
+    active = undefined;
+    delete container.dataset.dropBefore;
+  }
+  function locate() {
+    if (!active?.dragging) return;
+    const rect = container.getBoundingClientRect(),
+      list = rows();
+    const y = Math.max(rect.top + 1, Math.min(rect.bottom - 1, active.y));
+    const next = list.find(
+      (r) =>
+        r.getBoundingClientRect().top + r.getBoundingClientRect().height / 2 >
+        y,
+    );
+    active.before = next?.dataset.dragId;
+    container.dataset.dropBefore = active.before ?? "end";
+    const at =
+      next?.getBoundingClientRect().top ??
+      list.at(-1)?.getBoundingClientRect().bottom ??
+      rect.top;
+    line!.style.cssText = `left:${rect.left}px;top:${Math.max(rect.top, Math.min(rect.bottom, at))}px;width:${rect.width}px`;
+  }
+  function tick() {
+    if (!active?.dragging) return;
+    const rect = container.getBoundingClientRect();
+    const distance =
+      active.y < rect.top + 44
+        ? active.y - (rect.top + 44)
+        : active.y > rect.bottom - 44
+          ? active.y - (rect.bottom - 44)
+          : 0;
+    if (distance)
+      container.scrollTop += Math.max(-24, Math.min(24, distance / 2));
+    locate();
+    frame = requestAnimationFrame(tick);
+  }
+  container.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const row = (e.target as Element).closest<HTMLElement>(selector);
+    if (
+      !row ||
+      !row.dataset.dragId ||
+      (e.target as Element).closest(
+        "input,textarea,select,button:not([data-drag-handle])",
+      )
+    )
+      return;
+    active = {
+      id: row.dataset.dragId,
+      pointer: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      startY:e.clientY,
+      dragging: false,
+      row,
+    };
+  });
+  container.addEventListener("pointermove", (e) => {
+    if (!active || active.pointer !== e.pointerId) return;
+    const distance = Math.hypot(e.clientX - active.x, e.clientY - active.startY);
+    active.y = e.clientY;
+    if (!active.dragging && distance < 5) return;
+    if (!active.dragging) {
+      active.dragging = true;
+      container.setPointerCapture(e.pointerId);
+      active.row.classList.add("drag-source");
+      container.classList.add("sorting");
+      line = document.createElement("div");
+      line.className = "drop-line";
+      document.body.append(line);
+      frame = requestAnimationFrame(tick);
+    }
+    e.preventDefault();
+    locate();
+  });
+  container.addEventListener("pointerup", (e) => {
+    if (!active || active.pointer !== e.pointerId) return;
+    const { id, before, dragging } = active;
+    suppress = dragging;
+    cleanup();
+    if (dragging) {
+      e.preventDefault();
+      move(id, before);
+    }
+  });
+  container.addEventListener("pointercancel", cleanup);
+  container.addEventListener(
+    "click",
+    (e) => {
+      if (suppress) {
+        suppress = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
+  const escape = (e: KeyboardEvent) => {
+    if (e.key === "Escape" && active) {
+      suppress = active.dragging;
+      cleanup();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  };
+  document.addEventListener("keydown", escape, true);
+  return () => {
+    cleanup();
+    document.removeEventListener("keydown", escape, true);
+  };
+}

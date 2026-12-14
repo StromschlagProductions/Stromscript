@@ -17,8 +17,8 @@ Die Datei enthält ein einzelnes kompaktes UTF-8-JSON-Objekt. Ohne eingebettete 
 - blocks enthält mindestens einen Absatz in Lesereihenfolge. Jede id ist eine eindeutige UUID. Eine Szenenüberschrift identifiziert ihre Szene durch diese UUID.
 - kind ist ein stabiler Index von 0 bis 9 in der Reihenfolge Szene, Handlung, Rolle, Dialog, Sprecher-Regie, Atmosphäre, Geräusch, Musik, Übergang, Notiz. Neue Typen niemals dazwischen einfügen.
 - runs enthält Tripel aus Text, fett und kursiv. Leere Listen sind zulässig. U+2028 steht für einen weichen Zeilenwechsel. Absatztrenner stehen außerhalb des Textes.
-- Jeder nicht leere Rollenabsatz referenziert eine Rollen-UUID. Der Namensvergleich vereinheitlicht Zwischenräume, NFC und Großschreibung. Unterschiedliche Schreibweisen bleiben im Text erhalten. Eine einzelne Namensänderung zu einem unbekannten Namen legt eine andere Rolle an. Dokumentweites Umbenennen ist eine spätere Operation.
-- Vorschläge, Szenenindex, Drucklayout, Schriftpfade und Statistiken sind keine Dateifelder. Unbekannte Zusatzfelder werden beim erneuten Speichern verworfen.
+- Jeder nicht leere Rollenabsatz referenziert eine Rollen-UUID. Der Namensvergleich vereinheitlicht Zwischenräume, NFC und Großschreibung. Unterschiedliche Schreibweisen bleiben im Text erhalten. Eine einzelne Namensänderung zu einem unbekannten Namen legt eine andere Rolle an. Dokumentweites Umbenennen erfolgt über die Rollenverwaltung und erhält die Rollen-UUID.
+- Vorschläge, Szenenindex, Drucklayout, Schriftpfade und Statistiken sind keine Dateifelder. Ab 0.4.2 bleiben unbekannte Wurzel- und Absatzfelder beim erneuten Speichern erhalten. Frühere Versionen boten diese Zusicherung nicht.
 
 ## Fehler und Wiederherstellung
 
@@ -57,3 +57,10 @@ Importe erhalten eigene Absatz-, Rollen- und Projekt-UUIDs. Native Dokument-/Ent
 Fade-In-Stilreferenzen werden gegen die Definitionen im jeweiligen Dokument aufgelöst. Explizite id/index/builtin_index und Namen haben Vorrang vor der Position in der Definitionstabelle. Es gibt keine globale numerische 6-/7-Zuordnung. Action/Transition beziehungsweise unbekannte Elemente werden nur bei eindeutigen Atmo-/SFX-/Musik-/Regiepräfixen umgeordnet; sonst bleiben sie erhalten oder als unzugeordnete Handlung mit Quelldaten zugänglich.
 
 Importgrenzen: 20 MB Quelldatei und 20 MB document.xml, Projektdateien mit aufbewahrten Importquellen bis 80 MB. Verschlüsselte Archive und mehrteilige beziehungsweise ZIP64-Container sind im nativen Import nicht unterstützt. Beschädigtes ZIP/XML ersetzt kein geöffnetes Dokument. DTD/Entity-Deklarationen werden abgewiesen. Fade In wird gelesen, nie überschrieben. In PDF und Fountain gehen ausschließlich Skriptinhalt und freigegebene Projektionen ein.
+
+
+## Ergänzung 0.4.2
+
+Formatversion 2 bleibt unverändert. Optionales `project.roleOrder` ist eine Liste von Rollen-UUIDs für die individuelle Verwaltungsreihenfolge; fehlende gültige Rollen werden alphabetisch ergänzt. Die Skriptreihenfolge wird davon nicht verändert. `project.credits[].personId` referenziert dieselbe Person wie `project.final[roleId]`. Alte direkte Sprecher- und Credit-Namen werden bei Verwendung der Verwaltung auf gemeinsame Personen aufgelöst; die lesbaren Namensfelder bleiben kompatibel erhalten.
+
+Unbekannte Absatzfelder werden zusätzlich zu unbekannten Wurzel- und Projektfeldern aufbewahrt. Bei Szenenverschiebungen wandern sie mit den unveränderten Absatz-UUIDs. Neue, aus geteilten Absätzen erzeugte Elemente übernehmen keine unbekannten Identitätsfelder. Die synthetische Referenz `studio-042.json` prüft solche Felder einschließlich Importinformationen, Titelblatt, Besetzungen und Koordination. Legacy-Rollenfarben werden bewahrt, aber nicht mehr gerendert.

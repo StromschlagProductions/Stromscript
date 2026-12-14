@@ -128,14 +128,12 @@ export async function output(
           }
           if (w <= width) {
             if (!used && !chunk.trim()) continue;
-            result
-              .at(-1)!
-              .push({
-                text: chunk,
-                font: part.font,
-                width: w,
-                underline: part.underline,
-              });
+            result.at(-1)!.push({
+              text: chunk,
+              font: part.font,
+              width: w,
+              underline: part.underline,
+            });
             used += w;
           } else
             for (const c of chunk) {
@@ -144,14 +142,12 @@ export async function output(
                 result.push([]);
                 used = 0;
               }
-              result
-                .at(-1)!
-                .push({
-                  text: c,
-                  font: part.font,
-                  width: cw,
-                  underline: part.underline,
-                });
+              result.at(-1)!.push({
+                text: c,
+                font: part.font,
+                width: cw,
+                underline: part.underline,
+              });
               used += cw;
             }
         }
@@ -159,13 +155,6 @@ export async function output(
     }
     return result;
   }
-  const castBoxes: {
-    page: number;
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  }[] = [];
   const prepared = d.blocks.map((b, i) => {
     if (b.kind === 0) active = "";
     if (b.kind === 2) active = b.role ?? "";
@@ -195,7 +184,7 @@ export async function output(
             ? "heading"
             : (run[1] ||
               (b.kind === 0 && profile !== "compact") ||
-              (profile === "compact" && b.kind === 2) ||
+              b.kind === 2 ||
               boldRole
                 ? "bold"
                 : "") + (run[2] || b.kind === 4 ? "italic" : "") || "regular",
@@ -231,8 +220,11 @@ export async function output(
     const cast =
       b.kind === 0 && a.cast[i].length && options.cast !== false
         ? lines(
-            [{ text: a.cast[i].join(", "), font: "regular" }],
-            right - left - 12,
+            [
+              { text: "BESETZUNG: ", font: "bold" },
+              { text: a.cast[i].join(", "), font: "regular" },
+            ],
+            right - left,
             12,
           )
         : [];
@@ -251,13 +243,17 @@ export async function output(
       cast,
       space,
       height:
-        space + content.length * 12 + (cast.length ? cast.length * 12 + 25 : 0),
+        space + content.length * 12 + (cast.length ? cast.length * 12 + 8 : 0),
     };
   });
   for (let k = 0; k < prepared.length; k++) {
     const p = prepared[k];
     currentColor =
-      options.colors?.[p.b.kind] ?? studio.elementColors[p.b.kind] ?? "#000000";
+      p.b.kind === 2
+        ? "#000000"
+        : (options.colors?.[p.b.kind] ??
+          studio.elementColors[p.b.kind] ??
+          "#000000");
     if (p.b.kind === 0) roleName = "";
     if (p.b.kind === 2) roleName = text(p.b).toLocaleUpperCase("de");
     if (profile === "compact" && p.b.kind === 0 && k > 0) {
@@ -318,30 +314,19 @@ export async function output(
       y += 12;
     }
     if (p.cast.length) {
-      const boxTop = y + 6,
-        boxHeight = p.cast.length * 12 + 11;
-      castBoxes.push({
-        page,
-        x: left,
-        y: boxTop,
-        width: right - left,
-        height: boxHeight,
-      });
-      const oldColor = currentColor;
+      const color = currentColor;
       currentColor = "#244B9B";
-      y = boxTop - 4;
-      push(left + 9, "BESETZUNG", "regular", 8);
-      y = boxTop + 6;
+      y += 3;
       for (const line of p.cast) {
-        let x = left + 6;
+        let x = left;
         for (const span of line) {
           push(x, span.text, span.font, 12);
           x += span.width;
         }
         y += 12;
       }
-      y = boxTop + boxHeight + 8;
-      currentColor = oldColor;
+      y += 5;
+      currentColor = color;
     }
   }
   const pageCount = page + 1;
@@ -412,25 +397,6 @@ export async function output(
         }
       }
     }
-  }
-  for (const box of castBoxes) {
-    const sheet = pdf.getPage(box.page + (includeCover ? 1 : 0));
-    sheet.drawRectangle({
-      x: box.x,
-      y: H - box.y - box.height,
-      width: box.width,
-      height: box.height,
-      borderWidth: 0.5,
-      borderColor: rgb(0.66, 0.7, 0.77),
-      color: rgb(1, 1, 1),
-    });
-    sheet.drawRectangle({
-      x: box.x + 6,
-      y: H - box.y - 5,
-      width: fonts.regular.widthOfTextAtSize("BESETZUNG", 8) + 6,
-      height: 10,
-      color: rgb(1, 1, 1),
-    });
   }
   for (const p of placements) {
     const sheet = pdf.getPage(p.page + (includeCover ? 1 : 0));

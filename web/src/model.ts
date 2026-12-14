@@ -13,6 +13,7 @@ export const normalize = (s: string) =>
     .normalize("NFC");
 export type Run = [string, boolean, boolean, boolean?];
 export interface Block {
+  [field: string]: unknown;
   id: string;
   kind: number;
   role?: string;
@@ -208,13 +209,20 @@ export interface CoverItem {
 }
 export interface Project {
   id?: string;
+  roleOrder?: string[];
   revision?: number;
   roles?: Record<string, RoleInfo>;
   people?: Record<string, Person>;
   applications?: Application[];
   final?: Record<string, string>;
   coordination?: Record<string, Coordination>;
-  credits?: { id: string; task: string; person: string; state: Coordination }[];
+  credits?: {
+    id: string;
+    task: string;
+    person: string;
+    personId?: string;
+    state: Coordination;
+  }[];
   cover?: { enabled: boolean; items: CoverItem[] };
   layout?: Record<string, unknown>;
 }
@@ -239,7 +247,16 @@ export function toEditor(d: Document) {
     type: "doc",
     content: d.blocks.map((b) => ({
       type: "paragraph",
-      attrs: { kind: b.kind, id: b.id, role: b.role ?? null },
+      attrs: {
+        kind: b.kind,
+        id: b.id,
+        role: b.role ?? null,
+        extra: Object.fromEntries(
+          Object.entries(b).filter(
+            ([k]) => !["kind", "id", "role", "runs"].includes(k),
+          ),
+        ),
+      },
       content: b.runs
         .filter((r) => r[0])
         .flatMap((r) =>
@@ -321,6 +338,7 @@ export function fromEditor(json: any): Document {
         else merged.push(r);
       }
       return {
+        ...b.attrs.extra,
         id: b.attrs.id ?? newId(),
         kind: b.attrs.kind ?? 0,
         ...(b.attrs.kind === 2 && name ? { role: roles.get(name) } : {}),

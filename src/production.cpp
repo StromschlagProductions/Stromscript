@@ -304,8 +304,10 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
       f.setForeground(
           QColor(custom.value(QString::number(b.kind))
                      .toString(colors[int(b.kind)].toString("#000000"))));
+      if (b.kind == Role)
+        f.setForeground(Qt::black);
       f.setFontWeight((r.bold || (b.kind == Scene && !p.compact) ||
-                       (p.compact && b.kind == Role) ||
+                       (b.kind == Role) ||
                        (!role.isEmpty() && key(role) == key(b.text())))
                           ? QFont::Bold
                           : QFont::Normal);
@@ -439,28 +441,29 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
       if (profile.cast && !a.cast[i].isEmpty()) {
         QFont font("Courier Prime");
         font.setPixelSize(16);
-        double width = (210 - profile.left - profile.right) * unitsPerMm;
-        auto lines = castLines(a.cast[i].join(", "), width - 16, font);
-        QRectF box(profile.left * unitsPerMm, r.bottom() + 8, width,
-                   lines.size() * 16 + 14.6667);
+        const double width = (210 - profile.left - profile.right) * unitsPerMm;
+        auto lines =
+            castLines("BESETZUNG: " + a.cast[i].join(", "), width, font);
         p.save();
-        p.setPen(QPen(QColor("#A8B3C4"), .6667));
-        p.setBrush(Qt::white);
-        p.drawRect(box);
         p.setPen(QColor("#244B9B"));
-        p.setFont(font);
-        for (int n = 0; n < lines.size(); ++n)
-          p.drawText(
-              QRectF(box.left() + 8, box.top() + 8 + n * 16, width - 16, 20),
-              Qt::AlignLeft | Qt::AlignTop, lines[n]);
-        QFont label("Courier Prime");
-        label.setPixelSize(11);
-        p.setFont(label);
-        double labelWidth = QFontMetricsF(label).horizontalAdvance("BESETZUNG");
-        p.fillRect(QRectF(box.left() + 8, box.top() - 6, labelWidth + 8, 13),
-                   Qt::white);
-        p.drawText(QRectF(box.left() + 12, box.top() - 6, labelWidth + 2, 15),
-                   Qt::AlignLeft | Qt::AlignTop, "BESETZUNG");
+        for (int n = 0; n < lines.size(); ++n) {
+          const double y = r.bottom() + 4 + n * 16;
+          double x = profile.left * unitsPerMm;
+          p.setFont(font);
+          auto line = lines[n];
+          if (n == 0) {
+            auto bold = font;
+            bold.setBold(true);
+            p.setFont(bold);
+            p.drawText(QRectF(x, y, width, 20), Qt::AlignLeft | Qt::AlignTop,
+                       "BESETZUNG:");
+            x += QFontMetricsF(bold).horizontalAdvance("BESETZUNG: ");
+            line = line.mid(11);
+            p.setFont(font);
+          }
+          p.drawText(QRectF(x, y, width, 20), Qt::AlignLeft | Qt::AlignTop,
+                     line);
+        }
         p.restore();
       }
     }
@@ -602,11 +605,11 @@ void prepareCast(QTextDocument *d, const Script &s, const Profile &p) {
       font.setPixelSize(16);
       double margin =
           p.cast && !a.cast[i].isEmpty()
-              ? castLines(a.cast[i].join(", "),
-                          (210 - p.left - p.right) * unitsPerMm - 16, font)
+              ? castLines("BESETZUNG: " + a.cast[i].join(", "),
+                          (210 - p.left - p.right) * unitsPerMm, font)
                             .size() *
                         16 +
-                    33.3333
+                    10.6667
               : 0;
       if (margin > 0 && b.next().isValid())
         margin += b.next().blockFormat().topMargin();
