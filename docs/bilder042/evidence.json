@@ -1,0 +1,42 @@
+{
+  "castStyle": {
+    "border": "none",
+    "background": "rgba(0, 0, 0, 0)",
+    "color": "rgb(36, 75, 155)",
+    "prefixWeight": "700"
+  },
+  "roleStyle": {
+    "weight": "700",
+    "color": "rgb(0, 0, 0)"
+  },
+  "sidebar": "rgb(244, 245, 246)",
+  "fixture": {
+    "scenes": 25,
+    "roles": 30,
+    "takes": 800
+  },
+  "requestedURL": "https://larseickstaedt.de/Stromscript/",
+  "finalURL": "https://larseickstaedt.de/Stromscript/",
+  "status": 200,
+  "title": "STROMSCRIPT · Web 0.4.2 DEV",
+  "palette": "rgb(232, 234, 236)",
+  "toolbarHeight": 42,
+  "castLines": 25,
+  "menusVerified": true,
+  "underlineAvailable": true,
+  "entries": [
+    "/Stromscript/assets/index-Z7Zi9Dsa.js"
+  ],
+  "kindLabels": [
+    "Szene",
+    "Atmo",
+    "SFX",
+    "Musik",
+    "Regiehinweis",
+    "Rolle",
+    "Spielanweisung",
+    "Dialog"
+  ],
+  "verifiedAt": "2026-12-14T14:52:11.635Z",
+  "errors": []
+}

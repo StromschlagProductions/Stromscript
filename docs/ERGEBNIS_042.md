@@ -22,11 +22,23 @@ Lokal bestanden **43 Chromium-Fälle und 25 Qt-Prüfungen**. Der echte Mausablau
 
 [Öffentliche Web-Version](https://larseickstaedt.de/Stromscript/) · [Windows-x64-ZIP](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.4.2-DEV/STROMSCRIPT-v0.4.2-DEV-Windows-x64.zip) · [Release mit Prüfsumme und Nachweisen](https://github.com/StromschlagProductions/Stromscript/releases/tag/v0.4.2-DEV).
 
-Web wird zuerst veröffentlicht und direkt unter der öffentlichen Adresse geprüft. Der Nachweis vergleicht den ausgelieferten JavaScript-Dateinamen mit dem gerade gebauten Paket und kontrolliert 0.4.2-Titel, neue Stile, Navigator und Verwaltungsansichten. Erst nach Sichtprüfung dieser Live-Aufnahmen folgt der Windows-Build desselben Quellstands. Frühere Releases bleiben erhalten. Abschließende Lauf-IDs, SHA256 und Zeitstempel werden nach der Veröffentlichung hier ergänzt.
+Web wird zuerst veröffentlicht und direkt unter der öffentlichen Adresse geprüft. Der Nachweis vergleicht den ausgelieferten JavaScript-Dateinamen mit dem gerade gebauten Paket und kontrolliert 0.4.2-Titel, neue Stile, Navigator und Verwaltungsansichten. Erst nach Sichtprüfung dieser Live-Aufnahmen folgt der Windows-Build desselben Quellstands. Frühere Releases bleiben erhalten. Der finale Quellstand ist `2092a22fba24787ab2b5a580d301dc9acbd4b115`. [Web-Lauf 49313371463](https://github.com/StromschlagProductions/Stromscript/actions/runs/49313371463) hat **86 Browserprüfungen (43 Chromium + 43 WebKit)**, Pages und die öffentliche Prüfung erfolgreich abgeschlossen. Die asynchrone Import-Tabprüfung wartet nun korrekt vor dem Testende auf ihr Ergebnis.
+
+Der [öffentliche Nachweis](bilder042/evidence.json) entstand am **14.12.2026 um 14:52:11 UTC** direkt unter der gewünschten Adresse, HTTP 200, ohne JavaScript-Seitenfehler. Ausgeliefert wurde `/Stromscript/assets/index-Z7Zi9Dsa.js`, identisch mit dem gerade gebauten Paket. Neue Rollen-/Besetzungsstile, neutrale Seitenleiste und alle drei Verwaltungsregister wurden geprüft. Die heruntergeladenen tatsächlichen Live-Aufnahmen wurden vor dem Windows-Build visuell kontrolliert.
+
+[Windows-Lauf 49314380853](https://github.com/StromschlagProductions/Stromscript/actions/runs/49314380853) wurde anschließend gestartet und endete am **14.12.2026 um 14:55:20 UTC** erfolgreich: nativer Release-Build, Qt-Tests (25 Prüfungen einschließlich Initialisierung/Abschluss), Portable-Paket, Start mit bereinigtem PATH ohne System-Qt, tatsächliche Windows-Aufnahmen und Veröffentlichung. Web und Windows verwenden denselben oben genannten Quellstand. Nach erneutem Download wurden SHA256, sämtliche ZIP-CRCs und alle 36 Archiveinträge kontrolliert; Qt6Xml, Plattformplugin, MSVC-Laufzeit und Lizenztexte liegen bei. Die aktuelle Startanleitung ist im ZIP enthalten.
+
+SHA256 des Windows-ZIP:
+
+```text
+309c28e073b44af4ef835b24ea585e2969aa8fad6b5b2bba1dee3e6abf34355a
+```
+
+Das veröffentlichte Windows-PDF enthält durchsuchbaren Text und eingebettete Courier-Prime-Schriften (normal, fett, kursiv) mit Unicode-Zuordnung. Schriftstil, rahmenlose Besetzung und die tatsächlichen Windows-Ansichten von Editor, Navigator, Rollen, Casting und Koordination wurden visuell kontrolliert. Alle früheren Releases von 0.1 bis 0.4.1 einschließlich ihrer Builds sind weiterhin vorhanden.
 
 ## Tatsächliche Ansichten
 
-[Editor Web](bilder042/Web.png) · [Editor Windows](bilder042/Desktop.png) · [Großprojekt Web](bilder042/Editor-Grossprojekt-Web.png) · [Großprojekt Windows](bilder042/Editor-Grossprojekt-Windows.png) · [Szenenverschiebung](bilder042/Szenen-Drop-Web.png) · [Navigator Windows](bilder042/Szenennavigator-Windows.png) · [PDF Web](bilder042/PDF-Web.png) · [PDF Qt](bilder042/PDF-Qt.png).
+[Editor Web – öffentlich](bilder042/Web-Live.png) · [Editor Windows](bilder042/Desktop.png) · [Großprojekt Web](bilder042/Editor-Grossprojekt-Web.png) · [Großprojekt Windows](bilder042/Editor-Grossprojekt-Windows.png) · [Szenenverschiebung](bilder042/Szenen-Drop-Web.png) · [Navigator Web – öffentlich](bilder042/Szenennavigator-Web.png) · [Navigator Windows](bilder042/Szenennavigator-Windows.png) · [Besetzungszeile – öffentlich](bilder042/Besetzung-Web.png) · [PDF Web](bilder042/PDF-Web.png) · [PDF Windows](bilder042/PDF-Windows.png) · [PDF Qt – Umbruchprobe](bilder042/PDF-Qt.png).
 
 | Ansicht | Web | Windows |
 |---|---|---|
@@ -35,7 +47,7 @@ Web wird zuerst veröffentlicht und direkt unter der öffentlichen Adresse gepr�
 | Casting-Details | [Aufnahme](bilder042/Casting-Details-Web.png) | [Aufnahme](bilder042/Casting-Details-Windows.png) |
 | Koordination | [Aufnahme](bilder042/Koordination-Web.png) | [Aufnahme](bilder042/Koordination-Windows.png) |
 
-Editorvergleich: gemeinsame kleine Referenz, 1600 × 1000, CALVARIA, 150 %. Verwaltung: synthetisches Großprojekt. Lokale Qt-Aufnahmen wurden unter Linux erzeugt; die finalen Windows-Nachweise werden erst nach dem Windows-Lauf übernommen. Die Ansicht von Windows und Web muss wegen Qt-/Browser-Layout nicht pixelidentisch sein, folgt aber denselben Regeln und Projektdaten.
+Editorvergleich: gemeinsame kleine Referenz, 1600 × 1000, CALVARIA, 150 %. Verwaltung: synthetisches Großprojekt. Die finalen Windows-Aufnahmen stammen tatsächlich aus dem Windows-Runner und wurden separat visuell geprüft. Die ursprünglichen lokalen Qt-Vorabaufnahmen unter Linux wurden durch diese Nachweise ersetzt. Die Ansicht von Windows und Web muss wegen Qt-/Browser-Layout nicht pixelidentisch sein, folgt aber denselben Regeln und Projektdaten.
 
 ## Offen und Entwicklungsstopp
 
