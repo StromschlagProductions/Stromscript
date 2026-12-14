@@ -14,7 +14,7 @@ on:
         type: string
         required: false
 concurrency:
-  group: stromscript-pages
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != '' && format('stromscript-diagnostics-{0}', github.run_id) || 'stromscript-pages' }}
   cancel-in-progress: false
 permissions:
   contents: read
@@ -110,7 +110,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ inputs.diagnostic_run }}
         run: |
-          gh run view "$RUN_ID" --log-failed > failure.txt
+          status=$(gh run view "$RUN_ID" --json status --jq .status)
+          if [ "$status" = "completed" ]; then
+            gh run view "$RUN_ID" --log-failed > failure.txt
+          else
+            : > failure.txt
+            for job in $(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[]|select(.status=="in_progress")|.id'); do
+              gh api "repos/$GH_REPO/actions/jobs/$job/logs" >> failure.txt
+            done
+          fi
           node --input-type=module <<'JS'
           import {readFileSync} from 'node:fs';
           const lines=readFileSync('failure.txt','utf8').replace(/\x1b\[[0-9;]*m/g,'').split('\n').slice(-160);
