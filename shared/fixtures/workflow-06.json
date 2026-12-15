@@ -1,0 +1,55 @@
+{
+  "format": "stromscript",
+  "version": 2,
+  "documentId": "60000000-0000-4000-8000-000000000900",
+  "project": {
+    "name": "SYNTHETISCHES UMBRUCHPROJEKT",
+    "layout": {
+      "profile": "classic",
+      "sceneStartNewPage": false
+    },
+    "futureData06": {
+      "preserve": true
+    }
+  },
+  "blocks": [
+    {
+      "id": "60000000-0000-4000-8000-000000000001",
+      "kind": 0,
+      "runs": [["INT. SYNTHETISCHER TES RAUM – NACHT", false, false]]
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000002",
+      "kind": 2,
+      "role": "60000000-0000-4000-8000-000000000999",
+      "runs": [["MARA", false, false]]
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000003",
+      "kind": 4,
+      "runs": [["ruhig und deutlich", false, false]]
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000004",
+      "kind": 3,
+      "runs": [
+        [
+          "Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. Nur synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000005",
+      "kind": 0,
+      "pageBreakBefore": true,
+      "runs": [["EXT. SYNTHETISCHER HOF – TAG", false, false]]
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000006",
+      "kind": 3,
+      "runs": [["Zweite synthetische Szene.", false, false]]
+    }
+  ]
+}

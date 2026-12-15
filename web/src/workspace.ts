@@ -1,5 +1,10 @@
 import { get, set, update } from "idb-keyval";
-import type { Binding, Revision } from "./sync-protocol";
+import {
+  canonical,
+  signature,
+  type Binding,
+  type Revision,
+} from "./sync-protocol";
 import { EditorState } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/core";
 import {
@@ -18,6 +23,14 @@ export interface Entry {
   selection?: { anchor: number; head: number };
   scroll?: number;
   changed?: boolean;
+  discarded?: boolean;
+  closing?: boolean;
+  localPending?: boolean;
+  target?: "drive" | "local";
+  savedSignature?: string;
+  savedDocument?: Document;
+  savedName?: string;
+  savedAt?: string;
   drive?: Binding & { archived?: boolean };
 }
 interface Workspace {
@@ -37,7 +50,10 @@ export function markWorkspaceChanged(fileChanged = true) {
   if (!workspace) return;
   mutation++;
   if (status) status.textContent = "Ungesicherte Änderungen";
-  if (fileChanged) activeEntry().changed = true;
+  if (fileChanged) {
+    activeEntry().changed = true;
+    activeEntry().localPending = true;
+  }
   window.dispatchEvent(new Event("strom-unsaved"));
 }
 let editor: Editor,
@@ -50,7 +66,7 @@ export const activeEntry = () => workspace?.documents[workspace.active];
 export function saveView(value: Record<string, any>) {
   if (workspace && !switching) {
     activeEntry().view = structuredClone(value);
-    markWorkspaceChanged(false);
+    const previous = canonical(project.layout ?? {});
     project.layout = {
       ...project.layout,
       profile: value.profile,
@@ -59,6 +75,7 @@ export function saveView(value: Record<string, any>) {
       takePosition: value.takePosition,
       cast: value.cast,
     };
+    markWorkspaceChanged(previous !== canonical(project.layout));
     void persistWorkspace(false).catch(() => {});
   }
 }
@@ -66,6 +83,9 @@ export function capture() {
   if (!workspace || switching) return;
   const entry = activeEntry();
   entry.document = fromEditor(editor.getJSON());
+  if (entry.savedSignature)
+    entry.changed =
+      signature(entry.document, entry.name) !== entry.savedSignature;
   entry.selection = {
     anchor: editor.state.selection.anchor,
     head: editor.state.selection.head,
@@ -79,6 +99,17 @@ export function persistWorkspace(changed = true) {
   const snapshot = structuredClone(workspace),
     rev = ++revision,
     savedMutation = mutation;
+  for (const entry of Object.values(snapshot.documents)) {
+    entry.localPending = false;
+    if (entry.target === "local" && !entry.drive && !entry.closing) {
+      entry.savedSignature = signature(entry.document, entry.name);
+      entry.savedDocument = structuredClone(entry.document);
+      entry.savedName = entry.name;
+      entry.savedAt = new Date().toISOString();
+      entry.changed = false;
+    }
+    delete entry.closing;
+  }
   drawTabs();
   queue = queue
     .catch(() => {})
@@ -93,6 +124,12 @@ export function persistWorkspace(changed = true) {
       });
       lastCommit = commit;
       if (rev === revision && savedMutation === mutation) {
+        for (const entry of Object.values(workspace.documents)) {
+          entry.localPending = false;
+          const saved = snapshot.documents[entry.id];
+          if (saved?.target === "local" && !saved.drive && !entry.closing)
+            confirmSaved(entry, saved.document, saved.name, saved.savedAt);
+        }
         status.textContent = "Lokal gespeichert";
         window.dispatchEvent(new Event("strom-saved"));
       }
@@ -147,13 +184,120 @@ export function addDocument(doc?: Document, name = "Unbenannt") {
       blocks: [{ id: newId(), kind: 0, runs: [] }],
     },
     view: structuredClone(doc?.project?.layout ?? {}),
+    changed: !!doc,
   };
   workspace.order.push(id);
   activate(id);
 }
-export function exported() {
-  activeEntry().changed = false;
-  void persistWorkspace(false).catch(() => {});
+let saveHandler: (entry: Entry) => Promise<boolean> = async () => false;
+export function registerSaveHandler(handler: typeof saveHandler) {
+  saveHandler = handler;
+}
+export function hasUnsaved(entry = activeEntry()) {
+  return (
+    !!entry &&
+    (!!entry.changed ||
+      !!entry.drive?.pending ||
+      !!entry.drive?.conflict?.length ||
+      (!!entry.drive &&
+        signature(entry.document, entry.name) !== entry.drive.acknowledged))
+  );
+}
+export function confirmSaved(
+  entry: Entry,
+  document: Document,
+  name: string,
+  at = new Date().toISOString(),
+) {
+  entry.savedSignature = signature(document, name);
+  entry.savedDocument = structuredClone(document);
+  entry.savedName = name;
+  entry.savedAt = at;
+  entry.changed =
+    signature(entry.document, entry.name) !== entry.savedSignature;
+  drawTabs();
+}
+export async function closeDocument(id: string) {
+  const entry = workspace.documents[id];
+  activate(id);
+  capture();
+  if (hasUnsaved(entry)) {
+    entry.closing = true;
+    const answer = await new Promise<string>((resolve) => {
+      const d = document.createElement("dialog");
+      d.setAttribute("aria-label", "Änderungen speichern");
+      const title = document.createElement("h2");
+      title.textContent = "Änderungen speichern?";
+      const info = document.createElement("p");
+      info.textContent =
+        entry.name +
+        (entry.drive
+          ? " · Lokal gesicherte Änderungen sind noch nicht vollständig auf Drive bestätigt. Bereits übertragene Fassungen bleiben erhalten."
+          : " · Noch nicht am gewählten Speicherziel gesichert.");
+      d.append(title, info);
+      for (const [value, text] of [
+        ["save", "Speichern"],
+        ["discard", "Verwerfen"],
+        ["cancel", "Abbrechen"],
+      ]) {
+        const b = document.createElement("button");
+        b.textContent = text;
+        b.onclick = () => d.close(value);
+        d.append(b);
+      }
+      d.onclose = () => {
+        resolve(d.returnValue || "cancel");
+        d.remove();
+      };
+      document.body.append(d);
+      d.showModal();
+    });
+    if (answer === "cancel") {
+      entry.closing = false;
+      window.dispatchEvent(new Event("strom-close-resumed"));
+      void persistWorkspace(false);
+      return false;
+    }
+    if (answer === "save") {
+      entry.closing = false;
+      if (!(await saveHandler(entry)) || hasUnsaved(entry)) return false;
+    }
+    if (answer === "discard") {
+      await backupEntry(entry, "Vor bewusstem Verwerfen", true);
+      if (entry.drive) entry.discarded = true;
+      if (entry.savedDocument) {
+        entry.document = structuredClone(entry.savedDocument);
+        entry.name = entry.savedName ?? entry.name;
+
+        states.delete(id);
+        switching = true;
+        editor.commands.setContent(toEditor(entry.document), {
+          emitUpdate: false,
+        });
+        switching = false;
+      }
+      entry.changed = false;
+      entry.closing = false;
+    }
+  }
+  try {
+    await persistWorkspace(false);
+  } catch {
+    return false;
+  }
+  if (workspace.order.length === 1) addDocument();
+  if (workspace.active === id) activate(workspace.order.find((v) => v !== id)!);
+  workspace.order = workspace.order.filter((v) => v !== id);
+  states.delete(id);
+  drawTabs();
+  await persistWorkspace(false);
+  return true;
+}
+export function reopenEntry(id: string) {
+  if (!workspace.documents[id]) return;
+  if (!workspace.order.includes(id)) workspace.order.push(id);
+  activate(id);
+  drawTabs();
 }
 function drawTabs() {
   const bar = document.querySelector("#document-tabs")!;
@@ -172,27 +316,9 @@ function drawTabs() {
     const close = document.createElement("button");
     close.textContent = "×";
     close.title = `${entry.name} schließen`;
-    close.onclick = async () => {
-      if (
-        entry.changed &&
-        !confirm(
-          "Dokument schließen? Es bleibt in der lokalen Ablage erhalten. Für eine unabhängige Kopie vorher exportieren.",
-        )
-      )
-        return;
-      try {
-        await persistWorkspace(false);
-      } catch {
-        return;
-      }
-      if (workspace.order.length === 1) addDocument();
-      if (workspace.active === id)
-        activate(workspace.order.find((v) => v !== id)!);
-      workspace.order = workspace.order.filter((v) => v !== id);
-      states.delete(id);
-      drawTabs();
-      void persistWorkspace(false).catch(() => {});
-    };
+    close.setAttribute("aria-label", close.title);
+    close.onclick = () => void closeDocument(id);
+
     tab.append(close);
     tab.ondragstart = (e) =>
       e.dataTransfer?.setData("text/stromscript-tab", id);
@@ -367,6 +493,7 @@ export async function replaceEntryDocument(entry: Entry, revision: Revision) {
   await backupEntry(entry, "Vor Übernahme einer Drive-Fassung", true);
   entry.document = structuredClone(revision.document);
   entry.name = revision.name;
+  confirmSaved(entry, revision.document, revision.name);
   entry.view = { ...entry.view, ...revision.document.project?.layout };
   states.delete(entry.id);
   if (entry.id === workspace.active) {

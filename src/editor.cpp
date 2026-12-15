@@ -151,9 +151,10 @@ void Editor::reflow() {
     if (before != f.alignment())
       QTextCursor(b).setBlockFormat(f);
   }
-  prepareCast(document(), snapshot(), profile);
+  const auto source = snapshot();
+  prepareCast(document(), source, profile);
   if (!continuous)
-    paginate(document(), profile);
+    paginate(document(), profile, source);
   paper();
   c.endEditBlock();
   document()->setModified(modified);

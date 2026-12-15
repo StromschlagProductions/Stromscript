@@ -113,6 +113,54 @@ try {
     buffer: fixture,
   });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await expect(page.locator("#drive-account-status")).toContainText(
+    "Nicht verbunden",
+  );
+  await expect(page.locator("#sync-status")).toHaveText(
+    "○ Noch nicht gespeichert",
+  );
+  await expect(page.locator("#project-location")).toContainText(
+    "Öffentlicher-Test",
+  );
+  await page.locator(".tiptap").press("Control+s");
+  const saveDialog = page.getByRole("dialog", {
+    name: "Speichern unter",
+    exact: true,
+  });
+  await expect(saveDialog.getByLabel("Projektname")).toHaveValue(
+    "Öffentlicher-Test",
+  );
+  await expect(saveDialog.getByLabel("Speicherziel")).toHaveValue("drive");
+  await page.screenshot({ path: "public-check/Speichern-Web.png" });
+  await saveDialog
+    .getByRole("button", { name: "Abbrechen", exact: true })
+    .click();
+  await page.getByText("Datei", { exact: true }).click();
+  await page.locator("#open").click();
+  const openDialog = page.getByRole("dialog", { name: "Öffnen", exact: true });
+  await expect(
+    openDialog.getByRole("button", {
+      name: "Google-Drive-Projekt öffnen",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.screenshot({ path: "public-check/Oeffnen-Web.png" });
+  await openDialog
+    .getByRole("button", { name: "Abbrechen", exact: true })
+    .click();
+  await page.getByText("Ansicht", { exact: true }).click();
+  await page.locator("#page-settings").click();
+  const pageDialog = page.getByRole("dialog", {
+    name: "Seitenumbrüche",
+    exact: true,
+  });
+  await expect(
+    pageDialog.getByLabel("Jede Szene auf einer neuen Seite beginnen"),
+  ).not.toBeChecked();
+  await page.screenshot({ path: "public-check/Seitenumbrueche-Web.png" });
+  await pageDialog
+    .getByRole("button", { name: "Abbrechen", exact: true })
+    .click();
   await expect(page.locator("#scenes button")).toHaveCount(2);
   await expect(page.locator(".page-number")).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready);
@@ -383,6 +431,8 @@ try {
     sidebar: await page
       .locator("aside")
       .evaluate((el) => getComputedStyle(el).backgroundColor),
+    saveOpenAndPageDialogsVerified: true,
+    disconnectedAndUnsavedStatusVerified: true,
     menusVerified: true,
     pickerPageVerified: true,
     faviconMatchesWindows: true,

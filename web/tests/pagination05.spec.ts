@@ -27,7 +27,9 @@ async function takeGeometry(page: Page) {
         after = getComputedStyle(p, "::after");
       return {
         take: p.getAttribute("data-take"),
-        pageBreak: !!p.querySelector(".page-break"),
+        pageBreak:
+          !!p.querySelector(".page-break") ||
+          !!p.previousElementSibling?.classList.contains("page-break"),
         textTop: ((textRect?.top ?? 0) - p.getBoundingClientRect().top) / zoom,
         leftTop: parseFloat(before.top),
         rightTop: parseFloat(after.top),

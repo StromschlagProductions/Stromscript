@@ -27,16 +27,19 @@ class DriveController : public QObject {
   QString store(QString id);
   QString backup(QString id, QString reason, bool pinned = false);
   bool dirty(const QString &id) const;
+  bool closing(const QString &id) const;
   void schedule();
   void next();
   void process(QString id);
   void upload(QString id);
+  void publish(QString id, QJsonObject revision = {});
+  bool connected = false;
   void apply(QString id, const QJsonObject &revision);
   void task(std::function<QJsonObject(GoogleDriveClient &)> operation,
             std::function<void(QJsonObject)> success,
             std::function<void(QString)> failure = {});
   void report(QString message);
-  void bindActive();
+  void bindActive(QString proposed = {});
   void open(QJsonObject info, QJsonArray conflicts = {});
   void conflict(QString id);
   void resolve(QString id, QJsonObject chosen = {});
@@ -51,6 +54,11 @@ public:
   void restoreRecords(QJsonObject value);
   QJsonObject savedRecords() const;
   QString status() const;
+  QString accountStatus() const;
+  bool needsSave(Editor *editor) const;
+  bool saveCurrent(QString name);
+  bool discardCurrent();
+  void openProject(QString id);
   QString name(QString documentId) const;
   bool tracks(Editor *editor) const;
   void restoreBinding(Editor *editor, QString id);

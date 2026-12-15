@@ -17,6 +17,7 @@ struct DriveHttpResult {
 };
 using DriveHttp = std::function<DriveHttpResult(QByteArray, QUrl, QByteArray,
                                                 QMap<QByteArray, QByteArray>)>;
+QString driveProjectFilename(QString name);
 class GoogleDriveClient {
   QNetworkAccessManager network;
   DriveHttp injected;
@@ -25,6 +26,9 @@ class GoogleDriveClient {
                           bool authorize = true);
   QJsonArray list(QString query);
   QJsonObject createMetadata(QJsonObject metadata);
+  void moveOwned(QString id, QString parent, QString name = {});
+  void writeCurrent(QString id, QString parent, QJsonObject revision,
+                    QString name, QByteArray body, QByteArray etag = {});
   QJsonObject ownFolder(QString role, QString parent, QString name, QString id,
                         QString documentId = {});
 
@@ -44,6 +48,8 @@ public:
   QJsonObject configureStorage(QJsonObject plan);
   QString revisionFolder(QString documentId, QString base);
   QString projectFolder(QString root, QString documentId, QJsonArray ids);
+  QJsonObject publishCurrent(QJsonObject revision, QString folderId,
+                             QJsonArray ids);
   QString generateId();
   QJsonObject download(const QJsonObject &info);
   QJsonObject existing(QString fileId);

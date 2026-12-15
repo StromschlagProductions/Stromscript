@@ -12,3 +12,5 @@ QJsonObject makeDriveRevision(const QString &documentId, const Script &script,
                               bool deleted = false, QJsonObject selection = {});
 QJsonObject driveMetadata(const QJsonObject &revision);
 QByteArray driveSignature(const Script &script, const QString &name);
+
+QString driveProjectFilename(QString name);

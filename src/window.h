@@ -16,6 +16,8 @@ public:
   QString recovery;
   void recover();
   void newDocument(const Script &script = {}, QString file = {});
+  void load(QString file, bool recovered = false);
+  QString copyTo(QString file);
   void switchDocument(int index);
   QString saveWorkspace();
   QTabBar *tabs;
@@ -49,7 +51,7 @@ private:
   QAction *nav;
   QAction *continuousAction = nullptr;
   QLabel *position, *magnification, *localStatus, *syncLabel, *fallbackStatus,
-      *storageSummary;
+      *storageSummary, *accountLabel06 = nullptr, *projectLocation06 = nullptr;
   QWidget *toolbarHost;
   void message(QString text, int timeout = 0);
   void updateStorageStatus();
@@ -60,12 +62,16 @@ private:
   void output(int mode);
   void reports();
   void profileOptions();
+  void pageOptions();
   bool focused = false;
   void updateState();
   void setZoom(int v);
   bool save(bool as = false);
+  void openDialog();
+  void recentDialog();
+  void rememberRecent();
+  void downloadCopy();
   bool leave();
-  void load(QString file, bool recovered = false);
   void font(QString file);
   void search();
   void title();

@@ -180,8 +180,10 @@ QJsonObject makeDriveRevision(const QString &documentId, const Script &script,
 }
 QJsonObject driveMetadata(const QJsonObject &r) {
   return {
-      {"name", r["name"].toString() + " – " + r["revisionId"].toString() +
-                   ".stromscript"},
+      {"name", driveProjectFilename(r["name"].toString()).chopped(12) + " – " +
+                   QString(r["createdAt"].toString())
+                       .replace(QRegularExpression("[:.]"), "-") +
+                   ".stromscript-version.json"},
       {"mimeType", driveContract()["mimeType"]},
       {"description",
        QString::fromUtf8(

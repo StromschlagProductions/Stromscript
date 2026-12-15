@@ -21,7 +21,7 @@ async function open(page: Page, doc: any, name = "Test") {
 async function exported(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
   const pending = page.waitForEvent("download");
-  await page.locator("#save").click();
+  await page.locator("#download-copy").click();
   const stream = await (await pending).createReadStream();
   const chunks = [];
   for await (const chunk of stream!) chunks.push(chunk);
@@ -112,6 +112,10 @@ test("Tabs, unabhängige Undo-Zustände, Ansicht, Neustart und Ablage", async ({
     .first()
     .getByRole("button")
     .last()
+    .click();
+  await page
+    .getByRole("dialog", { name: "Änderungen speichern", exact: true })
+    .getByRole("button", { name: "Verwerfen", exact: true })
     .click();
   await expect(page.getByRole("tab")).toHaveCount(1);
   await page.getByText("Werkzeuge", { exact: true }).click();

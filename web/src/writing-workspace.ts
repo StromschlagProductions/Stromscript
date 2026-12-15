@@ -12,7 +12,12 @@ export function initializeWritingWorkspace() {
   const row = document.createElement("div");
   row.className = "navigator-status-row";
   row.append(storage);
-  if (sync) row.append(sync);
+  const account = document.querySelector("#drive-account-status"),
+    location = document.querySelector("#project-location");
+  if (account) row.append(account);
+  const documentStatus = document.createElement("div");
+  documentStatus.className = "navigator-document-status";
+  if (sync) documentStatus.append(sync);
   const menu = document.createElement("details");
   menu.className = "status-display";
   menu.innerHTML =
@@ -59,7 +64,9 @@ export function initializeWritingWorkspace() {
     menu.lastElementChild!.append(item);
   }
   row.append(menu);
-  panel.append(row, stats);
+  panel.append(row, documentStatus);
+  if (location) panel.append(location);
+  panel.append(stats);
   aside.append(panel);
   document.querySelector("#timeline")?.remove();
   const hint = document.querySelector<HTMLElement>("#hint");
@@ -76,7 +83,14 @@ export function initializeWritingWorkspace() {
     const texts = [storage.textContent, sync?.textContent].filter(Boolean);
     storage.title = storage.textContent ?? "";
     if (sync) sync.title = sync.textContent ?? "";
-    fallback.textContent = texts.join(" · ");
+    if (location) location.setAttribute("title", location.textContent ?? "");
+    fallback.textContent = [
+      account?.textContent,
+      ...texts,
+      location?.textContent,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     const error = texts.some((t) =>
       /fehl|fehler|konflikt|nicht gesichert|abgelehnt|verweigert/i.test(t!),
     );

@@ -36,7 +36,7 @@ constexpr double unitsPerMm = 96.0 / 25.4;
 QTextBlockFormat paragraphStyle(Kind kind, const Profile &p, QString id = {});
 void applyAlignment(QTextBlockFormat &format, const QJsonObject &extras);
 void configurePage(QTextDocument *d, const Profile &p);
-void paginate(QTextDocument *d, const Profile &p);
+void paginate(QTextDocument *d, const Profile &p, const Script &source);
 void decorate(QPainter &p, QTextDocument *d, const Script &s,
               const Profile &profile, const Analysis &a, int page,
               bool continuous = false);

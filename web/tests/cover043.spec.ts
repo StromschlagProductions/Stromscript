@@ -27,7 +27,7 @@ async function save(page: Page) {
     .click();
   await page.getByText("Datei", { exact: true }).click();
   const p = page.waitForEvent("download");
-  await page.locator("#save").click();
+  await page.locator("#download-copy").click();
   const s = await (await p).createReadStream();
   const chunks = [];
   for await (const c of s!) chunks.push(c);

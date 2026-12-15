@@ -1,3 +1,5 @@
+import { keepThrough } from "./pagination-rules";
+import { project } from "./model";
 import studio from "../../shared/studio.json" with { type: "json" };
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
@@ -71,6 +73,7 @@ export const pagination = Extension.create({
               role: string;
               rect: DOMRect;
               first: boolean;
+              forced: boolean;
             }[] = [];
             let role = "";
             view.state.doc.forEach((node, pos) => {
@@ -121,6 +124,10 @@ export const pagination = Extension.create({
                   role,
                   rect: r,
                   first: index++ === 0,
+                  forced:
+                    node.attrs.kind === 0 &&
+                    (project.layout?.sceneStartNewPage === true ||
+                      node.attrs.extra?.pageBreakBefore === true),
                 });
               }
             });
@@ -131,20 +138,9 @@ export const pagination = Extension.create({
               lastPos = -1;
             for (const [rowIndex, row] of rows.entries()) {
               const limit = count * height + (count - 1) * gap - bottom;
-              let keepBottom = row.bottom;
-              if (row.first && [0, 2, 4].includes(row.kind)) {
-                for (let j = rowIndex + 1; j < rows.length; j++) {
-                  keepBottom = rows[j].bottom;
-                  if (![0, 2, 4].includes(rows[j].kind)) break;
-                }
-              }
+              const keepBottom = rows[keepThrough(rows, rowIndex)].bottom;
               if (
-                !(
-                  profile.compact &&
-                  row.kind === 0 &&
-                  row.first &&
-                  rowIndex > 0
-                ) &&
+                !(row.forced && row.first && rowIndex > 0) &&
                 row.bottom + shift <= limit &&
                 (keepBottom + shift <= limit ||
                   keepBottom - row.y > height - top - bottom)
@@ -165,9 +161,10 @@ export const pagination = Extension.create({
                 0,
                 count * height + (count - 1) * gap - (row.y + shift),
               );
+              const widgetPos = row.first ? row.pos - 1 : row.pos;
               decorations.push(
                 Decoration.widget(
-                  row.pos,
+                  widgetPos,
                   () => {
                     const el = document.createElement("span");
                     el.className = "page-break";
@@ -192,15 +189,6 @@ export const pagination = Extension.create({
                   { side: -1, key: `page-${count}-${row.pos}` },
                 ),
               );
-              if (row.first) {
-                const node = view.state.doc.nodeAt(row.pos - 1);
-                if (node)
-                  decorations.push(
-                    Decoration.node(row.pos - 1, row.pos - 1 + node.nodeSize, {
-                      style: `--page-leading-space:${Math.max(0, amount)}px`,
-                    }),
-                  );
-              }
               breaks.push(row.pos);
               shift += amount;
               count++;

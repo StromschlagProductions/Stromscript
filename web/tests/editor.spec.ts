@@ -82,7 +82,7 @@ test("Dateiimport, Format und Export", async ({ page }) => {
   await expect(page.locator(field + " em").first()).toBeVisible();
   await page.getByText("Datei", { exact: true }).click();
   const download = page.waitForEvent("download");
-  await page.locator("#save").click();
+  await page.locator("#download-copy").click();
   const file = await download;
   const stream = await file.createReadStream();
   const chunks = [];

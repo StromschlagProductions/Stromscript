@@ -29,6 +29,13 @@ export interface Binding {
   folderId?: string;
   folderPlan?: { root: string; ids: string[] };
   acknowledged: string;
+  layout06?: {
+    ids: string[];
+    fileId?: string;
+    projectsId?: string;
+    root?: string;
+  };
+  savedAt?: string;
   pending?: { revision: Revision; fileId?: string; folderId?: string };
   conflict?: RevisionInfo[];
 }
@@ -107,9 +114,19 @@ export function decodeRevision(
     throw Error("Ungültige Schreibposition.");
   return r;
 }
+export function projectFilename(name: string) {
+  const stem = name
+    .trim()
+    .replace(/\.stromscript$/i, "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+    .replace(/[. ]+$/g, "")
+    .slice(0, 150);
+  if (!stem) throw Error("Bitte einen Projektnamen angeben.");
+  return stem + ".stromscript";
+}
 export function metadata(r: Revision) {
   return {
-    name: `${r.name} – ${r.revisionId}.stromscript`,
+    name: `${projectFilename(r.name).slice(0, -12)} – ${r.createdAt.replace(/[:.]/g, "-")}.stromscript-version.json`,
     mimeType: contract.mimeType,
     description: canonical(revisionInfo(r)),
     appProperties: {

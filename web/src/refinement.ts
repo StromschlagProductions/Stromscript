@@ -148,7 +148,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   for (const [id, title] of [
     ["new", "Neu · Strg+N"],
     ["open", "Öffnen"],
-    ["save", "Exportieren · Strg+S"],
+    ["save", "Speichern · Strg+S"],
     ["undo", "Rückgängig · Strg+Z"],
     ["redo", "Wiederholen · Strg+Umschalt+Z"],
     ["bold", "Fett · Strg+B"],

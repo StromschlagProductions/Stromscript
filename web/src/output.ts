@@ -1,3 +1,4 @@
+import { keepThrough } from "./pagination-rules";
 import {
   PDFDocument,
   StandardFonts,
@@ -254,6 +255,28 @@ export async function output(
         space + content.length * 12 + (cast.length ? cast.length * 12 + 8 : 0),
     };
   });
+  const flat = prepared.flatMap((p) => [
+    ...p.content.map((_, j) => ({
+      kind: p.b.kind,
+      first: j === 0,
+      height: 12 + (j === 0 ? p.space : 0),
+    })),
+    ...p.cast.map((_, j) => ({
+      kind: 0,
+      first: false,
+      height: 12 + (j === 0 ? 3 : 0) + (j === p.cast.length - 1 ? 5 : 0),
+    })),
+  ]);
+  const starts: number[] = [];
+  let offset = 0;
+  for (const p of prepared) {
+    starts.push(offset);
+    offset += p.content.length + p.cast.length;
+  }
+  const keepHeight = (index: number) =>
+    flat
+      .slice(index, keepThrough(flat, index) + 1)
+      .reduce((n, r) => n + r.height, 0);
   for (let k = 0; k < prepared.length; k++) {
     const p = prepared[k];
     currentColor =
@@ -264,26 +287,32 @@ export async function output(
           "#000000");
     if (p.b.kind === 0) roleName = "";
     if (p.b.kind === 2) roleName = text(p.b).toLocaleUpperCase("de");
-    if (profile === "compact" && p.b.kind === 0 && k > 0) {
+    if (
+      p.b.kind === 0 &&
+      (d.project?.layout?.sceneStartNewPage === true ||
+        p.b.pageBreakBefore === true) &&
+      k > 0 &&
+      y > top
+    ) {
       page++;
       y = top;
     }
-    let keep = p.height;
-    if ([0, 2, 4].includes(p.b.kind)) {
-      for (let j = k + 1; j < prepared.length; j++) {
-        const q = prepared[j];
-        keep += q.space + ([2, 4].includes(q.b.kind) ? q.height - q.space : 12);
-        if (![2, 4].includes(q.b.kind)) break;
-      }
-    }
-    if (y + Math.min(keep, bottom - top) > bottom && y > top) {
+    const keep = keepHeight(starts[k]);
+    if (y + keep > bottom && keep <= bottom - top && y > top) {
       page++;
       y = top;
     }
-    y += p.space;
+    if (y > top) y += p.space;
     let first = true;
-    for (const line of p.content) {
-      if (y + 12 > bottom) {
+    for (const [lineIndex, line] of p.content.entries()) {
+      const remaining = keepHeight(starts[k] + lineIndex);
+      if (
+        y + 12 > bottom ||
+        (lineIndex > 0 &&
+          y + remaining > bottom &&
+          remaining <= bottom - top &&
+          y > top)
+      ) {
         if (p.b.kind === 3 && !first) {
           const old = y;
           y = bottom + 2;
@@ -344,6 +373,10 @@ export async function output(
       currentColor = studio.castStyle.color;
       y += 3;
       for (const line of p.cast) {
+        if (y + 12 > bottom) {
+          page++;
+          y = top;
+        }
         let x = left;
         for (const span of line) {
           push(x, span.text, span.font, 12);

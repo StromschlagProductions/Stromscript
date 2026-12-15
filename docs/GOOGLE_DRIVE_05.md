@@ -1,4 +1,4 @@
-# Google Drive – gemeinsames Protokoll 0.5
+# Google Drive – Protokoll und Speicherablauf 0.6
 
 ## Berechtigungen und Anmeldung
 
@@ -62,3 +62,8 @@ Direkter Abruf von developers.google.com ist in dieser Cloud durch die Domainric
 ## Qualitätssicherung und Abnahme
 
 Gemeinsame synthetische Graphfälle: `shared/fixtures/sync-v1.json`. Qt prüft zusätzlich PKCE-Verknüpfung, Zurückweisen eines falschen OAuth-Zustands und Tokenformular-Kodierung. Windows prüft DPAPI-Verschlüsselung und Rücklesen; keine echten Tokens in Testartefakten. Browserprüfungen simulieren Google-Dienste einschließlich eines serverseitig angenommenen Uploads mit verlorener Antwort und eines abweichenden entfernten Standes. Solche Tests beweisen keine reale private Google-Synchronisation. Die persönliche Google-End-to-End-Abnahme bleibt bis zur tatsächlichen Ausführung ausdrücklich offen.
+
+
+## Aktueller Speicherablauf 0.6
+
+Die bisherige Übernahme aus dem Verwaltungsdialog ist optional. Der Hauptweg lautet Import → Strg+S → Name/Ziel (initial Drive) → später am zugeordneten Ziel speichern. Die bisherigen Erläuterungen zum alten Ordnerbaum beschreiben die kompatibel erhaltene Altstruktur. Aktuelle Dateien liegen unmittelbar unter `Projekte/<Name>.stromscript`; die unveränderlichen technischen Fassungen liegen getrennt unter `Frühere Fassungen`. Alte app-eigene Projektordner werden dorthin verschoben, nicht gelöscht. Die Umstellung erfolgt fortsetzbar beim ersten Öffnen/Speichern des jeweiligen Projekts. Aktuelle Dateien werden rückgelesen und bei Aktualisierung mit ETag/If-Match geschützt; fremde gleichnamige oder abweichend geänderte Dateien werden nicht überschrieben. [Vollständiger Bericht und Grenzen](ERGEBNIS_06.md).

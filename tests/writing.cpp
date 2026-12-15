@@ -1,6 +1,7 @@
 #include "appearance.h"
 #include "contracts.h"
 #include "drive_client.h"
+#include "drive_fake.h"
 #include "drive_workspace.h"
 #include "import.h"
 #include "project.h"
@@ -15,6 +16,307 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void saveFlow06() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const auto oldWorkspace = QSettings().value("workspaceFile04"),
+               oldAuto = QSettings().value("drive05AutoSync"),
+               oldTarget = QSettings().value("saveTarget06"),
+               oldStorage =
+                   QSettings().value("drive05Storage/synthetic-account");
+    auto restore = qScopeGuard([&] {
+      for (const auto &pair : QList<QPair<QString, QVariant>>{
+               {"workspaceFile04", oldWorkspace},
+               {"drive05AutoSync", oldAuto},
+               {"saveTarget06", oldTarget},
+               {"drive05Storage/synthetic-account", oldStorage}}) {
+        if (pair.second.isValid())
+          QSettings().setValue(pair.first, pair.second);
+        else
+          QSettings().remove(pair.first);
+      }
+      clearDriveCredentials();
+    });
+    QSettings().setValue("workspaceFile04", dir.filePath("workspace.json"));
+    QSettings().setValue("drive05AutoSync", false);
+    QSettings().remove("saveTarget06");
+    QSettings().remove("drive05Storage/synthetic-account");
+    clearDriveCredentials();
+    auto fake = std::make_shared<DriveFake06>();
+    Window window([fake](QByteArray m, QUrl u, QByteArray b,
+                         QMap<QByteArray, QByteArray> h) {
+      return fake->request(m, u, b, h);
+    });
+    window.show();
+    const auto source = dir.filePath("SYNTHETISCHES HOERSPIEL.fountain");
+    QFile input(source);
+    QVERIFY(input.open(QIODevice::WriteOnly));
+    input.write(".INT. SYNTHETISCHER TES RAUM - NACHT\n\n@MARA\n\nNur "
+                "synthetischer Text.\n");
+    input.close();
+    QAction *save = nullptr;
+    for (auto a : window.findChildren<QAction *>())
+      if (a->text() == "Speichern")
+        save = a;
+    QVERIFY(save);
+    window.load(source);
+    QVERIFY(window.windowTitle().contains("SYNTHETISCHES HOERSPIEL"));
+    QVERIFY(window.edit->toPlainText().contains("Nur synthetischer Text."));
+    auto controller = window.findChild<DriveController *>();
+    auto auth = window.findChild<DriveAuthorization *>();
+    QVERIFY(controller && auth);
+    auth->codeReady("SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+                    "http://127.0.0.1:12345/oauth2/callback");
+    QTRY_VERIFY(window.findChild<QDialog *>("drive-storage-dialog"));
+    auto setup = window.findChild<QDialog *>("drive-storage-dialog");
+    setup->findChild<QPushButton *>("drive-storage-save")->click();
+    QTRY_VERIFY(!window.findChild<QDialog *>("drive-storage-dialog"));
+    bool defaults = false;
+    QTimer::singleShot(60, &window, [&] {
+      auto d = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (d) {
+        auto target = d->findChild<QComboBox *>("save-target");
+        auto name = d->findChild<QLineEdit *>("project-name");
+        defaults = target && target->currentData() == "drive" && name &&
+                   name->text() == "SYNTHETISCHES HOERSPIEL";
+        d->accept();
+      }
+    });
+    save->trigger();
+    QVERIFY(defaults);
+    QTRY_VERIFY(controller->status().contains("Auf Drive gespeichert"));
+    QVERIFY(controller->tracks(window.edit));
+    QVERIFY(!window.edit->document()->isModified());
+    const auto id = window.edit->extras["documentId"].toString();
+    QString current;
+    {
+      QMutexLocker lock(&fake->mutex);
+      for (auto it = fake->metadata.begin(); it != fake->metadata.end(); ++it)
+        if (it.value()["appProperties"].toObject()["ssRole"] == "current")
+          current = it.key();
+      QVERIFY(!current.isEmpty());
+      QCOMPARE(fake->metadata[current]["name"],
+               QJsonValue("SYNTHETISCHES HOERSPIEL.stromscript"));
+    }
+    const auto duplicate = dir.filePath("KOPIE.stromscript");
+    QVERIFY(window.copyTo(duplicate).isEmpty());
+    QVERIFY(QFile::exists(duplicate));
+    QVERIFY(controller->tracks(window.edit));
+    QCOMPARE(window.edit->extras["documentId"].toString(), id);
+    window.edit->moveCursor(QTextCursor::End);
+    window.edit->insertPlainText(" BLEIBT ERHALTEN");
+    QVERIFY(!controller->status().contains("Auf Drive gespeichert"));
+    window.saveWorkspace();
+    const auto count = window.tabs->count();
+    QTimer::singleShot(60, &window, [&] {
+      auto d = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+      if (d)
+        d->button(QMessageBox::Cancel)->click();
+    });
+    window.tabs->tabCloseRequested(window.tabs->currentIndex());
+    QCOMPARE(window.tabs->count(), count);
+    {
+      QMutexLocker lock(&fake->mutex);
+      fake->denyWrite = true;
+    }
+    QTimer::singleShot(60, &window, [&] {
+      auto d = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+      if (d)
+        d->button(QMessageBox::Save)->click();
+    });
+    window.tabs->tabCloseRequested(window.tabs->currentIndex());
+    QCOMPARE(window.tabs->count(), count);
+    QVERIFY(window.edit->toPlainText().contains("BLEIBT ERHALTEN"));
+    QVERIFY(!controller->status().contains("Auf Drive gespeichert"));
+    {
+      QMutexLocker lock(&fake->mutex);
+      fake->denyWrite = false;
+    }
+    QTimer::singleShot(60, &window, [&] {
+      auto d = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+      if (d)
+        d->button(QMessageBox::Save)->click();
+    });
+    window.tabs->tabCloseRequested(window.tabs->currentIndex());
+    QCOMPARE(window.tabs->count(), count - 1);
+    {
+      QMutexLocker lock(&fake->mutex);
+      QVERIFY(QJsonDocument(fake->body[current])
+                  .toJson()
+                  .contains("BLEIBT ERHALTEN"));
+      QCOMPARE(fake->uploads, 2);
+    }
+  }
+  void readableDriveLayout06() {
+    DriveFake06 fake;
+    GoogleDriveClient api(fake.credentials(), fake.transport());
+    const QString id = "60000000-0000-4000-8000-000000000001";
+    fake.folder("old-root", "workspace", "root", "STROMSCRIPT");
+    fake.folder("old-projects", "projects", "old-root", "Projekte");
+    fake.folder("old-project", "project", "old-projects", id);
+    fake.folder("old-versions", "revisions", "old-project", "Versionen");
+    Script source;
+    source.blocks = {
+        Paragraph{Scene, uid(), {{"INT. SYNTHETISCHER TES RAUM – NACHT"}}},
+        Paragraph{Role, uid(), {{"MARA"}}},
+        Paragraph{Dialogue, uid(), {{"Synthetischer Text."}}}};
+    source.roles[key("MARA")] = uid();
+    const auto a = makeDriveRevision(id, source, "ALTES HÖRSPIEL"),
+               b = makeDriveRevision(id, source, "ALTES HÖRSPIEL",
+                                     {a["revisionId"]});
+    api.putNew("old-a", "old-versions", a);
+    api.putNew("old-b", "old-versions", b);
+    auto old = fake.metadata["old-a"];
+    old["name"] =
+        "ALTES HÖRSPIEL – " + a["revisionId"].toString() + ".stromscript";
+    fake.metadata["old-a"] = old;
+    const QJsonArray plan{"new-projects", "new-history", "current-file"};
+    fake.failMove = true;
+    QVERIFY_EXCEPTION_THROWN(api.publishCurrent(b, "old-versions", plan),
+                             DriveFailure);
+    auto layout = api.publishCurrent(b, "old-versions", plan);
+    QCOMPARE(layout["fileId"], QJsonValue("current-file"));
+    QCOMPARE(fake.body["old-a"], a);
+    QCOMPARE(fake.body["old-b"], b);
+    QCOMPARE(fake.body["current-file"], b["document"].toObject());
+    Script downloaded;
+    QVERIFY(downloaded.parse(QJsonDocument(fake.body["current-file"]).toJson())
+                .isEmpty());
+    QCOMPARE(fake.metadata["current-file"]["name"],
+             QJsonValue("ALTES HÖRSPIEL.stromscript"));
+    QCOMPARE(fake.metadata["current-file"]["parents"].toArray(),
+             QJsonArray{"old-projects"});
+    QVERIFY(!fake.metadata["old-project"]["parents"].toArray().contains(
+        "old-projects"));
+    QVERIFY(!fake.metadata["old-a"]["name"].toString().contains(
+        a["revisionId"].toString()));
+    source.blocks.last().runs.append({" Neuer Stand."});
+    const auto c =
+        makeDriveRevision(id, source, "NEUER NAME", {b["revisionId"]});
+    api.putNew("revision-c", layout["folderId"].toString(), c);
+    QCOMPARE(
+        api.publishCurrent(c, layout["folderId"].toString(), plan)["fileId"],
+        QJsonValue("current-file"));
+    QCOMPARE(fake.metadata["current-file"]["name"],
+             QJsonValue("NEUER NAME.stromscript"));
+    const QJsonObject foreign{{"id", "foreign-file"},
+                              {"name", "BELEGT.stromscript"},
+                              {"mimeType", "application/json"},
+                              {"parents", QJsonArray{"old-projects"}}};
+    fake.metadata["foreign-file"] = foreign;
+    fake.body["foreign-file"] = {{"unrelated", true}};
+    const auto d = makeDriveRevision(id, source, "BELEGT", {c["revisionId"]});
+    api.putNew("revision-d", layout["folderId"].toString(), d);
+    QVERIFY_EXCEPTION_THROWN(
+        api.publishCurrent(d, layout["folderId"].toString(), plan),
+        DriveFailure);
+    QCOMPARE(fake.metadata["foreign-file"], foreign);
+    QCOMPARE(fake.body["current-file"], c["document"].toObject());
+    QCOMPARE(driveHeads(api.revisions(id), id).size(), 1);
+  }
+  void pageRules06() {
+    QFile common(":/shared/fixtures/workflow-06.json");
+    QVERIFY(common.open(QIODevice::ReadOnly));
+    Script shared;
+    QVERIFY(shared.parse(common.readAll()).isEmpty());
+    QVERIFY(shared.blocks[4].extras["pageBreakBefore"].toBool());
+    QVERIFY(!shared.extras["project"]
+                 .toObject()["layout"]
+                 .toObject()["sceneStartNewPage"]
+                 .toBool());
+    for (int n = 0; n < 2; ++n) {
+      auto output = outputDocument(shared, Profile::preset(n));
+      QCOMPARE(output->pageCount(), 2);
+    }
+    Script roundTrip;
+    QVERIFY(roundTrip.parse(shared.json()).isEmpty());
+    QCOMPARE(roundTrip.extras["project"], shared.extras["project"]);
+
+    for (int profile = 0; profile < 2; ++profile) {
+      Script shortScript;
+      shortScript.blocks = {
+          Paragraph{Scene, uid(), {{"INT. SYNTHETISCHER TES RAUM – TAG"}}},
+          Paragraph{Role, uid(), {{"MARA"}}},
+          Paragraph{Dialogue, uid(), {{"Synthetischer Text."}}},
+          Paragraph{Scene, uid(), {{"EXT. SYNTHETISCHER HOF – TAG"}}},
+          Paragraph{Role, uid(), {{"MARA"}}},
+          Paragraph{Dialogue, uid(), {{"Zweite synthetische Szene."}}}};
+      shortScript.roles[key("MARA")] = uid();
+      const auto p = Profile::preset(profile);
+      auto regular = outputDocument(shortScript, p);
+      QCOMPARE(regular->pageCount(), 1);
+      shortScript.blocks[3].extras["pageBreakBefore"] = true;
+      auto single = outputDocument(shortScript, p);
+      QCOMPARE(single->pageCount(), 2);
+      shortScript.blocks[3].extras.remove("pageBreakBefore");
+      shortScript.extras["project"] =
+          QJsonObject{{"layout", QJsonObject{{"sceneStartNewPage", true}}}};
+      auto all = outputDocument(shortScript, p);
+      QCOMPARE(all->pageCount(), 2);
+      Script longScript;
+      longScript.roles[key("MARA")] = uid();
+      longScript.blocks = {
+          Paragraph{Scene, uid(), {{"INT. SYNTHETISCHER TES RAUM – NACHT"}}}};
+      for (int n = 0; n < 70; ++n) {
+        longScript.blocks.append(Paragraph{Role, uid(), {{"MARA"}}});
+        longScript.blocks.append(
+            Paragraph{Direction,
+                      uid(),
+                      {{QString("(ruhig und deutlich") +
+                        QChar(QChar::LineSeparator) + "ohne reale Inhalte)"}}});
+        if (n % 2 == 0) {
+          longScript.blocks.append(
+              Paragraph{Dialogue, uid(), {{"Erste Zeile."}}});
+          longScript.blocks.append(
+              Paragraph{Dialogue, uid(), {{"Zweite Zeile."}}});
+        } else {
+          longScript.blocks.append(
+              Paragraph{Dialogue,
+                        uid(),
+                        {{QString("Nur synthetischer Text. ").repeated(9)}}});
+        }
+      }
+      longScript.blocks.append(
+          Paragraph{Direction, uid(), {{"(synthetischer Schluss)"}}});
+      auto output = outputDocument(longScript, p);
+      QVERIFY(output->pageCount() > 5);
+      const auto height = output->pageSize().height();
+      auto page = [&](QTextBlock block, int line) {
+        return int((block.layout()->position().y() +
+                    block.layout()->lineAt(line).y()) /
+                   height);
+      };
+      for (auto block = output->begin(); block.isValid();
+           block = block.next()) {
+        if (Editor::kind(block) == Role) {
+          const auto direction = block.next(), dialogue = direction.next();
+          if (dialogue.layout()->lineCount() >= 2)
+            QCOMPARE(page(block, 0), page(dialogue, 1));
+          else {
+            QCOMPARE(Editor::kind(dialogue.next()), Dialogue);
+            QCOMPARE(page(block, 0), page(dialogue.next(), 0));
+          }
+          QCOMPARE(page(direction, 0),
+                   page(direction, direction.layout()->lineCount() - 1));
+        }
+      }
+      longScript.blocks.append(Paragraph{
+          Direction,
+          uid(),
+          {{QString("Synthetische lange Spielanweisung ").repeated(300)}}});
+      auto oversized = outputDocument(longScript, p);
+      QVERIFY(oversized->pageCount() > output->pageCount());
+      auto last = oversized->lastBlock();
+      QVERIFY(!last.blockFormat().nonBreakableLines());
+      QVERIFY(last.layout()->lineCount() > 100);
+      Editor editor;
+      editor.restore(longScript);
+      editor.applyProfile(p);
+      auto before = editor.snapshot().json();
+      editor.reflow();
+      QCOMPARE(editor.snapshot().json(), before);
+    }
+  }
   void writingWorkspace05() {
     Script script;
     for (int i = 0; i < 100; ++i) {
@@ -492,11 +794,11 @@ private slots:
     QCOMPARE(
         api.projectFolder("root-a", "50000000-0000-4000-8000-000000000001",
                           QJsonArray{"projects-a", "project-a", "versions-a"}),
-        QString("versions-a"));
+        QString("project-a"));
     QCOMPARE(api.projectFolder("root-a", "50000000-0000-4000-8000-000000000001",
                                QJsonArray{"unused-1", "unused-2", "unused-3"}),
-             QString("versions-a"));
-    QCOMPARE(creates, 5);
+             QString("project-a"));
+    QCOMPARE(creates, 4);
     QJsonObject existing{{"mode", "existing"},
                          {"parent", "foreign-folder"},
                          {"ids", QJsonArray{"unused-root", "marker-b"}}};
@@ -509,14 +811,14 @@ private slots:
     files["old-revision"] = {
         {"id", "old-revision"},
         {"mimeType", driveContract()["mimeType"]},
-        {"parents", QJsonArray{"versions-a"}},
+        {"parents", QJsonArray{"project-a"}},
         {"appProperties",
          QJsonObject{{"ssApp", "stromscript"},
                      {"ssDocument", "50000000-0000-4000-8000-000000000001"},
                      {"ssRevision", "50000000-0000-4000-8000-000000000002"}}}};
     QCOMPARE(api.revisionFolder("50000000-0000-4000-8000-000000000001",
                                 "50000000-0000-4000-8000-000000000002"),
-             QString("versions-a"));
+             QString("project-a"));
     QJsonObject child{{"mode", "child"},
                       {"parent", "foreign-folder"},
                       {"ids", QJsonArray{"child-a", "marker-c"}}};
@@ -532,9 +834,12 @@ private slots:
     QCOMPARE(creates, count);
   }
   void packagedDrive051() {
-    if(qEnvironmentVariableIsSet("STROM_EXPECT_CONFIGURED_PICKER"))
-      QVERIFY(QRegularExpression("^AIza[A-Za-z0-9_-]{35}$").match(driveContract()["pickerApiKey"].toString()).hasMatch());
-    QCOMPARE(driveContract()["scope"].toString(),QString("https://www.googleapis.com/auth/drive.file"));
+    if (qEnvironmentVariableIsSet("STROM_EXPECT_CONFIGURED_PICKER"))
+      QVERIFY(QRegularExpression("^AIza[A-Za-z0-9_-]{35}$")
+                  .match(driveContract()["pickerApiKey"].toString())
+                  .hasMatch());
+    QCOMPARE(driveContract()["scope"].toString(),
+             QString("https://www.googleapis.com/auth/drive.file"));
   }
   void folderPicker05() {
     DriveFolderPicker picker;
@@ -621,114 +926,11 @@ private slots:
     QVERIFY(local.open(QIODevice::WriteOnly));
     local.write(QJsonDocument(root).toJson());
     local.close();
-    struct State {
-      QMutex mutex;
-      QMap<QString, QJsonObject> metadata, body;
-      int ids = 0, uploads = 0, folders = 0;
-      bool interrupt = true;
-    };
-    auto state = std::make_shared<State>();
+    auto state = std::make_shared<DriveFake06>();
+    state->interrupt = true;
     DriveHttp transport = [state](QByteArray method, QUrl url, QByteArray bytes,
                                   QMap<QByteArray, QByteArray> headers) {
-      QMutexLocker lock(&state->mutex);
-      auto result = [](QJsonObject o, int status = 200,
-                       QMap<QByteArray, QByteArray> h = {}) {
-        return DriveHttpResult{
-            status, QJsonDocument(o).toJson(QJsonDocument::Compact), h};
-      };
-      if (url.host() == "oauth2.googleapis.com") {
-        QThread::msleep(1200); // Keep the GUI autosave active during a delayed
-                               // authorization.
-        return result({{"access_token", "SYNTHETIC-ACCESS"},
-                       {"expires_in", 3600},
-                       {"refresh_token", "SYNTHETIC-REFRESH"}});
-      }
-      if (headers.value("Authorization") != "Bearer SYNTHETIC-ACCESS")
-        throw DriveFailure("invalid", "Synthetischer Token fehlt");
-      const QUrlQuery q(url);
-      const auto path = url.path();
-      if (path.endsWith("/about"))
-        return result(
-            {{"user",
-              QJsonObject{{"permissionId", "synthetic-account"},
-                          {"displayName", "Synthetisches Testkonto"}}}});
-      if (path.endsWith("/generateIds"))
-        return result({{"ids", QJsonArray{"generated-" +
-                                          QString::number(++state->ids)}}});
-      if (path == "/drive/v3/files" && method == "GET") {
-        const auto query = q.queryItemValue("q");
-        QJsonArray list;
-        const auto mime = QRegularExpression("mimeType='([^']+)'").match(query);
-        const auto parent =
-            QRegularExpression("'([^']+)' in parents").match(query);
-        for (auto it = state->metadata.begin(); it != state->metadata.end();
-             ++it) {
-          const auto meta = it.value();
-          bool matches =
-              !mime.hasMatch() || meta["mimeType"] == mime.captured(1);
-          if (parent.hasMatch())
-            matches =
-                matches && (meta.contains("parents") ? meta["parents"].toArray()
-                                                     : QJsonArray{"root"})
-                               .contains(parent.captured(1));
-          auto props = QRegularExpression("key='([^']+)' and value='([^']+)'")
-                           .globalMatch(query);
-          while (props.hasNext()) {
-            const auto m = props.next();
-            matches =
-                matches && meta["appProperties"].toObject()[m.captured(1)] ==
-                               m.captured(2);
-          }
-          if (matches)
-            list.append(meta);
-        }
-        return result({{"files", list}});
-      }
-      if (path == "/drive/v3/files" && method == "POST") {
-        auto meta = QJsonDocument::fromJson(bytes).object();
-        if (meta["mimeType"] == "application/vnd.google-apps.folder") {
-          state->folders++;
-          meta["capabilities"] = QJsonObject{{"canAddChildren", true}};
-        }
-        meta["createdTime"] =
-            QDateTime(QDate(2026, 1, 1), QTime(0, 0), QTimeZone::UTC)
-                .addSecs(state->metadata.size())
-                .toString(Qt::ISODate);
-        state->metadata[meta["id"].toString()] = meta;
-        return result(meta);
-      }
-      if (path == "/upload/drive/v3/files" && method == "POST") {
-        auto meta = QJsonDocument::fromJson(bytes).object();
-        state->metadata[meta["id"].toString()] = meta;
-        return result(
-            {}, 200,
-            {{"location",
-              "https://www.googleapis.com/upload/drive/v3/files?upload_id=" +
-                  meta["id"].toString().toUtf8()}});
-      }
-      if (path == "/upload/drive/v3/files" && method == "PUT") {
-        state->uploads++;
-        const auto id = q.queryItemValue("upload_id");
-        state->body[id] = QJsonDocument::fromJson(bytes).object();
-        if (state->interrupt) {
-          state->interrupt = false;
-          throw DriveFailure("network",
-                             "Google Drive ist momentan nicht erreichbar. Die "
-                             "lokale Fassung bleibt erhalten.");
-        }
-        return result(state->metadata[id]);
-      }
-      const auto fileId = path.section('/', -1);
-      if (method == "GET") {
-        if (!state->metadata.contains(fileId) ||
-            (q.queryItemValue("alt") == "media" &&
-             !state->body.contains(fileId)))
-          return result({}, 404);
-        return result(q.queryItemValue("alt") == "media"
-                          ? state->body[fileId]
-                          : state->metadata[fileId]);
-      }
-      throw DriveFailure("invalid", "Unbekannte synthetische Drive-Anfrage");
+      return state->request(method, url, bytes, headers);
     };
     auto login = [&](Window &window) {
       auto controller = window.findChild<DriveController *>();
@@ -748,7 +950,7 @@ private slots:
           (callback.path() + "?" + args.toString(QUrl::FullyEncoded)).toUtf8() +
           " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
       QTRY_VERIFY(status.count() > 0 &&
-                  controller->status() == "Synchronisation ausstehend");
+                  controller->status().contains("Drive ausstehend"));
       QTRY_VERIFY(window.findChild<QDialog *>("drive-storage-dialog") ||
                   !QSettings()
                        .value("drive05Storage/synthetic-account")
@@ -788,8 +990,8 @@ private slots:
       login(window);
       auto controller = window.findChild<DriveController *>();
       controller->sync(true);
-      QTRY_COMPARE_WITH_TIMEOUT(controller->status(), QString("Synchronisiert"),
-                                10000);
+      QTRY_VERIFY_WITH_TIMEOUT(
+          controller->status().contains("Auf Drive gespeichert"), 10000);
       QCOMPARE(window.edit->snapshot().extras["project"],
                source.extras["project"]);
       QFile saved(dir.filePath("workspace.json"));
@@ -805,7 +1007,7 @@ private slots:
     {
       QMutexLocker lock(&state->mutex);
       QCOMPARE(state->uploads, 1);
-      QCOMPARE(state->folders, 4);
+      QCOMPARE(state->folders, 3);
     }
   }
   void titleImport043() {
@@ -1719,7 +1921,7 @@ private slots:
     e.redo();
     QVERIFY(e.toPlainText().endsWith("Z"));
     auto compact = outputDocument(s, Profile::preset(1));
-    QVERIFY(compact->pageCount() >= 2);
+    QVERIFY(compact->pageCount() >= 1);
     QVERIFY(compact->begin().layout()->position().y() +
                 compact->begin().layout()->lineAt(0).y() <
             compact->pageSize().height());

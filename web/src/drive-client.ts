@@ -1,9 +1,12 @@
+import { validate } from "./model";
 import {
   driveContract as c,
   metadata,
   infoFromFile,
   decodeRevision,
   canonical,
+  heads,
+  projectFilename,
   type Revision,
   type RevisionInfo,
 } from "./sync-protocol";
@@ -333,22 +336,282 @@ export class DriveApi {
       throw new DriveError("invalid", "Ungültige Projekt-ID.");
     await this.checkFolder(root);
     const projects = await this.ownFolder("projects", root, "Projekte", ids[0]);
-    const project = await this.ownFolder(
-      "project",
-      projects.id,
-      documentId,
+    const history = await this.ownFolder(
+      "history",
+      root,
+      "Frühere Fassungen",
       ids[1],
-      documentId,
     );
-    const revisions = await this.ownFolder(
-      "revisions",
-      project.id,
-      "Versionen",
-      ids[2],
-      documentId,
-    );
-    return String(revisions.id);
+    return String(history.id);
   }
+
+  /** Stable IDs are persisted by the caller before any mutation. History stays append-only. */
+  async publishCurrent(revision: Revision, folderId: string, ids: string[]) {
+    const documentId = revision.documentId;
+    const tips = heads(await this.revisions(documentId), documentId);
+    if (tips.length !== 1 || tips[0].revisionId !== revision.revisionId)
+      throw new DriveError(
+        "invalid",
+        "Konflikt – die aktuelle Drive-Datei wurde nicht überschrieben.",
+      );
+    let folder = await this.checkFolder(folderId),
+      root = "",
+      legacy: any;
+    const seen = new Set<string>();
+    for (let i = 0; i < 10; i++) {
+      if (seen.has(folder.id))
+        throw new DriveError("invalid", "Zyklische Drive-Ablage.");
+      seen.add(folder.id);
+      const role = folder.appProperties?.ssRole;
+      if (role === "project") legacy = folder;
+      if (role === "history" || role === "projects") {
+        root = folder.parents?.[0];
+        break;
+      }
+      if (role === "workspace" || !["revisions", "project"].includes(role)) {
+        root = folder.id;
+        break;
+      }
+      if (folder.parents?.length !== 1) break;
+      folder = await this.checkFolder(folder.parents[0]);
+    }
+    if (!root || ids.length !== 3)
+      throw new DriveError(
+        "invalid",
+        "Der bisherige Speicherort ist nicht eindeutig.",
+      );
+    await this.checkFolder(root);
+    const projects = await this.ownFolder("projects", root, "Projekte", ids[0]);
+    const history = await this.ownFolder(
+      "history",
+      root,
+      "Frühere Fassungen",
+      ids[1],
+    );
+    const own = await this.list(
+      rootQuery +
+        ` and appProperties has { key='ssRole' and value='current' } and appProperties has { key='ssDocument' and value='${documentId}' }`,
+    );
+    if (own.length > 1)
+      throw new DriveError(
+        "invalid",
+        "Mehrere aktuelle Drive-Dateien erkannt. Keine automatische Überschreibung; alle Fassungen bleiben erhalten.",
+      );
+    const name = projectFilename(revision.name);
+    const escaped = name.replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+    const collisions = await this.list(
+      `trashed=false and '${projects.id}' in parents and name='${escaped}'`,
+    );
+    if (collisions.some((f) => f.id !== own[0]?.id))
+      throw new DriveError(
+        "invalid",
+        "Namenskollision auf Drive. Bitte das Projekt unter einem anderen Namen speichern. Keine fremde Datei wurde verändert.",
+      );
+    const previous = own[0];
+    const fileId = previous?.id ?? ids[2];
+    const body = canonical(revision.document),
+      bytes = new TextEncoder().encode(body);
+    let etag = "";
+    if (previous) {
+      const response = await this.request(
+        api +
+          `files/${fileId}?supportsAllDrives=true&fields=${encodeURIComponent(fields)}`,
+      );
+      const fresh = await response.json();
+      etag = response.headers.get("ETag") ?? "";
+      if (
+        fresh.appProperties?.ssApp !== "stromscript" ||
+        fresh.appProperties?.ssRole !== "current" ||
+        fresh.appProperties?.ssDocument !== documentId ||
+        fresh.trashed
+      )
+        throw new DriveError(
+          "invalid",
+          "Die aktuelle Drive-Datei wurde verändert. Keine Überschreibung.",
+        );
+      const currentBody = await (
+        await this.request(
+          api + `files/${fileId}?alt=media&supportsAllDrives=true`,
+        )
+      ).text();
+      const parsed = validate(JSON.parse(currentBody));
+      if (
+        canonical(parsed) === body &&
+        fresh.name === name &&
+        fresh.appProperties?.ssRevision === revision.revisionId
+      ) {
+        // Already confirmed after a lost response; migration below remains restartable.
+      } else {
+        const source = (await this.revisions(documentId)).find(
+          (r) => r.revisionId === fresh.appProperties?.ssRevision,
+        );
+        if (
+          !source ||
+          canonical((await this.download(source)).document) !==
+            canonical(parsed)
+        )
+          throw new DriveError(
+            "invalid",
+            "Konflikt – die aktuelle Datei wurde außerhalb von STROMSCRIPT geändert. Original und Historie bleiben erhalten.",
+          );
+        if (!etag)
+          throw new DriveError(
+            "invalid",
+            "Drive hat keinen sicheren Dateistand bestätigt. Keine Überschreibung.",
+          );
+        await this.writeCurrent(
+          fileId,
+          projects.id,
+          revision,
+          name,
+          bytes,
+          etag,
+        );
+      }
+    } else await this.writeCurrent(fileId, projects.id, revision, name, bytes);
+    const confirmed = await this.file(fileId);
+    const content = validate(
+      JSON.parse(
+        await (
+          await this.request(
+            api + `files/${fileId}?alt=media&supportsAllDrives=true`,
+          )
+        ).text(),
+      ),
+    );
+    if (
+      confirmed?.name !== name ||
+      confirmed.appProperties?.ssRevision !== revision.revisionId ||
+      canonical(content) !== body
+    )
+      throw new DriveError(
+        "invalid",
+        "Drive hat die aktuelle Projektdatei noch nicht bestätigt.",
+      );
+    // Move the entire old app-owned folder, including unknown contents; never delete it.
+    if (legacy && legacy.parents?.includes(projects.id))
+      await this.moveOwned(
+        legacy.id,
+        history.id,
+        revision.name + " – frühere Ablage",
+      );
+    for (const info of await this.revisions(documentId)) {
+      const meta = await this.file(info.fileId);
+      if (meta && meta.parents?.length === 1)
+        await this.moveOwned(
+          meta.id,
+          meta.parents[0] === root ? history.id : meta.parents[0],
+          metadata({
+            ...info,
+            application: "stromscript-sync",
+            schema: 1,
+            document: revision.document,
+          }).name,
+        );
+    }
+    const after = heads(await this.revisions(documentId), documentId);
+    if (after.length !== 1 || after[0].revisionId !== revision.revisionId)
+      throw new DriveError(
+        "invalid",
+        "Konflikt – eine weitere Fassung wurde gleichzeitig gespeichert. Alle Fassungen bleiben erhalten.",
+      );
+    const duplicates = await this.list(
+      rootQuery +
+        ` and appProperties has { key='ssRole' and value='current' } and appProperties has { key='ssDocument' and value='${documentId}' }`,
+    );
+    if (duplicates.length !== 1)
+      throw new DriveError(
+        "invalid",
+        "Mehrere aktuelle Dateien erkannt. Bitte die Fassungen prüfen.",
+      );
+    return {
+      fileId,
+      folderId: String(history.id),
+      projectsId: String(projects.id),
+      root,
+      name,
+    };
+  }
+  private async moveOwned(id: string, parent: string, name?: string) {
+    const f = await this.file(id);
+    if (f?.appProperties?.ssApp !== "stromscript" || f.trashed)
+      throw new DriveError("invalid", "Fremde Datei wird nicht verschoben.");
+    const same = f.parents?.includes(parent);
+    if (same && (!name || f.name === name)) return;
+    const query = new URLSearchParams({
+      supportsAllDrives: "true",
+      ...(!same
+        ? { addParents: parent, removeParents: (f.parents ?? []).join(",") }
+        : {}),
+      fields,
+    });
+    await this.request(api + `files/${id}?` + query, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(name ? { name } : {}),
+    });
+    const confirmed = await this.file(id);
+    if (
+      !confirmed?.parents?.includes(parent) ||
+      (name && confirmed.name !== name)
+    )
+      throw new DriveError(
+        "invalid",
+        "Ablageumstellung noch nicht bestätigt. Sie wird erneut fortgesetzt.",
+      );
+  }
+  private async writeCurrent(
+    id: string,
+    parent: string,
+    revision: Revision,
+    name: string,
+    bytes: Uint8Array,
+    etag = "",
+  ) {
+    const meta = {
+      name,
+      mimeType: "application/json",
+      appProperties: {
+        ssApp: "stromscript",
+        ssRole: "current",
+        ssDocument: revision.documentId,
+        ssRevision: revision.revisionId,
+      },
+      ...(!etag ? { id, parents: [parent] } : {}),
+    };
+    const response = await this.request(
+      upload +
+        (etag ? "/" + id : "") +
+        "?uploadType=resumable&supportsAllDrives=true&fields=" +
+        encodeURIComponent(fields),
+      {
+        method: etag ? "PATCH" : "POST",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+          "X-Upload-Content-Type": "application/json",
+          "X-Upload-Content-Length": String(bytes.byteLength),
+          ...(etag ? { "If-Match": etag } : {}),
+        },
+        body: JSON.stringify(meta),
+      },
+    );
+    const location = response.headers.get("Location");
+    if (
+      !location ||
+      new URL(location).origin !== "https://www.googleapis.com" ||
+      !new URL(location).pathname.startsWith("/upload/drive/v3/files")
+    )
+      throw new DriveError("invalid", "Ungültiges Drive-Uploadziel.");
+    await this.request(location, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        ...(etag ? { "If-Match": etag } : {}),
+      },
+      body: bytes as unknown as BodyInit,
+    });
+  }
+
   async generateId(): Promise<string> {
     const r = await (
       await this.request(

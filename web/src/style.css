@@ -2226,3 +2226,66 @@ aside {
   max-width: 100%;
   white-space: normal;
 }
+
+/* 0.6: menus live in the browser top layer, independent from parent scrolling. */
+nav .floating-menu:popover-open {
+  display: block !important;
+  position: fixed !important;
+  margin: 0;
+  inset: auto;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-width: min(calc(290px * var(--ui-scale)), calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  padding: 6px;
+  border: 1px solid #929ca5;
+  background: #f5f7f6;
+  color: #20262c;
+  box-shadow: 0 6px 20px #0003;
+}
+nav .floating-menu button,
+nav .floating-menu summary {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: 100%;
+  box-sizing: border-box;
+}
+#drive-account-status,
+#project-location {
+  font-size: calc(14px * var(--ui-scale));
+  color: #20262c;
+}
+#project-location {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.navigator-status-row {
+  flex-wrap: wrap;
+}
+#navigator-status #sync-status {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+#navigator-status .navigator-status-row {
+  flex-wrap: nowrap;
+  line-height: 1.2;
+}
+#navigator-status #project-location {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.navigator-document-status {
+  line-height: 1.2;
+}
+#navigator-status #sync-status {
+  display: block;
+  width: 100%;
+  font-size: inherit;
+  line-height: inherit;
+}

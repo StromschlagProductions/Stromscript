@@ -1,0 +1,233 @@
+import { expect, type Page } from "@playwright/test";
+export type Stored = { meta: any; revision?: any };
+let deviceCounter = 0;
+export async function fakeGoogle(
+  page: Page,
+  sharedFiles?: Map<string, Stored>,
+) {
+  const files = sharedFiles ?? new Map<string, Stored>();
+  const device = ++deviceCounter;
+  let count = 0,
+    folders = 0,
+    uploads = 0,
+    failUpload = false,
+    account = "synthetic-account-a";
+  let denyWrite = false,
+    failMove = false,
+    gate: Promise<void> | undefined,
+    release: (() => void) | undefined,
+    held = false;
+  await page.route("https://accounts.google.com/gsi/client", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `window.google={accounts:{oauth2:{initTokenClient:(o)=>{window.syntheticOAuth=o;return{requestAccessToken:()=>o.callback({access_token:'SYNTHETIC_ACCESS_TOKEN',expires_in:3600,scope:'https://www.googleapis.com/auth/drive.file'})}}}}};`,
+    }),
+  );
+  await page.route("https://www.googleapis.com/**", async (route) => {
+    const request = route.request(),
+      u = new URL(request.url()),
+      method = request.method();
+    const send = (v: any, status = 200, headers: Record<string, string> = {}) =>
+      route.fulfill({
+        status,
+        contentType: "application/json",
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Headers":
+            "authorization,content-type,x-upload-content-type,x-upload-content-length,if-match",
+          "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,OPTIONS",
+          "Access-Control-Expose-Headers": "Location,ETag",
+          ...headers,
+        },
+        body: JSON.stringify(v),
+      });
+    if (method === "OPTIONS") return send({}, 200);
+    if (denyWrite && method !== "GET") return send({}, 403);
+    expect(request.headers().authorization).toBe(
+      "Bearer SYNTHETIC_ACCESS_TOKEN",
+    );
+    if (u.pathname.endsWith("/about"))
+      return send({
+        user: { permissionId: account, displayName: "Synthetisches Testkonto" },
+      });
+    if (u.pathname.endsWith("/generateIds"))
+      return send({ ids: [`generated-${device}-${++count}`] });
+    if (u.pathname === "/drive/v3/files" && method === "GET") {
+      const q = u.searchParams.get("q") ?? "";
+      const mime = q.match(/mimeType='([^']+)'/),
+        parent = q.match(/'([^']+)' in parents/);
+      const name = q.match(/name='((?:\\.|[^'])+)'/);
+      const props = [...q.matchAll(/key='([^']+)' and value='([^']+)'/g)];
+      return send({
+        files: [...files.values()]
+          .filter(
+            (f) =>
+              (!mime || f.meta.mimeType === mime[1]) &&
+              (!name || f.meta.name === name[1].replace(/\\([\\'])/g, "$1")) &&
+              (!parent || (f.meta.parents ?? ["root"]).includes(parent[1])) &&
+              props.every((m) => f.meta.appProperties?.[m[1]] === m[2]),
+          )
+          .map((f) => f.meta),
+      });
+    }
+    if (u.pathname === "/drive/v3/files" && method === "POST") {
+      const value = request.postDataJSON();
+      const isFolder = value.mimeType === "application/vnd.google-apps.folder";
+      if (isFolder) folders++;
+      const meta = {
+        ...value,
+        id: value.id || `folder-${folders}`,
+        createdTime: new Date(
+          Date.UTC(2026, 0, 1, 0, 0, files.size),
+        ).toISOString(),
+        ...(isFolder ? { capabilities: { canAddChildren: true } } : {}),
+      };
+      expect(files.has(meta.id)).toBe(false);
+      files.set(meta.id, { meta });
+      return send(meta);
+    }
+    if (u.pathname === "/upload/drive/v3/files" && method === "POST") {
+      const meta = request.postDataJSON();
+      expect(files.has(meta.id)).toBe(false);
+      files.set(meta.id, { meta });
+      return send({}, 200, {
+        Location: `https://www.googleapis.com/upload/drive/v3/files?upload_id=${meta.id}`,
+      });
+    }
+    if (
+      u.pathname.startsWith("/upload/drive/v3/files/") &&
+      method === "PATCH"
+    ) {
+      const id = u.pathname.split("/").at(-1)!;
+      const f = files.get(id)!;
+      if (
+        request.headers()["if-match"] !==
+        '"' + (f.meta.testVersion ?? 0) + '"'
+      )
+        return send({}, 412);
+      Object.assign(f.meta, request.postDataJSON());
+      return send({}, 200, {
+        Location: `https://www.googleapis.com/upload/drive/v3/files?upload_id=${id}`,
+      });
+    }
+    if (u.pathname === "/upload/drive/v3/files" && method === "PUT") {
+      const key = u.searchParams.get("upload_id")!,
+        record = files.get(key)!;
+      if (gate) {
+        held = true;
+        await gate;
+        gate = undefined;
+        held = false;
+      }
+      record.revision = request.postDataJSON();
+      record.meta.testVersion = (record.meta.testVersion ?? 0) + 1;
+      if (record.revision.application) uploads++;
+      if (failUpload) {
+        failUpload = false;
+        return route.abort("failed");
+      }
+      return send(record.meta);
+    }
+    const fileId = decodeURIComponent(u.pathname.split("/").at(-1)!);
+    const f = files.get(fileId);
+    if (method === "PATCH" && f) {
+      const add = u.searchParams.get("addParents"),
+        remove = u.searchParams.get("removeParents");
+      if (remove)
+        f.meta.parents = (f.meta.parents ?? []).filter(
+          (p: string) => !remove.split(",").includes(p),
+        );
+      if (add)
+        f.meta.parents = [
+          ...new Set([...(f.meta.parents ?? []), ...add.split(",")]),
+        ];
+      Object.assign(f.meta, request.postDataJSON());
+      if (failMove) {
+        failMove = false;
+        return route.abort("failed");
+      }
+      return send(f.meta);
+    }
+    if (method === "GET")
+      return !f || (u.searchParams.get("alt") === "media" && !f.revision)
+        ? send({}, 404)
+        : send(
+            u.searchParams.get("alt") === "media" ? f.revision : f.meta,
+            200,
+            { ETag: '"' + (f.meta.testVersion ?? 0) + '"' },
+          );
+    throw Error(`Unzulässige Anfrage ${method} ${u.pathname}`);
+  });
+  return {
+    files,
+    denyWrites(value: boolean) {
+      denyWrite = value;
+    },
+    failNextMove() {
+      failMove = true;
+    },
+    holdNextUpload() {
+      gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    },
+    releaseUpload() {
+      release?.();
+    },
+    get held() {
+      return held;
+    },
+    get folders() {
+      return folders;
+    },
+    get uploads() {
+      return uploads;
+    },
+    failNextUpload() {
+      failUpload = true;
+    },
+    setAccount(v: string) {
+      account = v;
+    },
+  };
+}
+export async function ready(page: Page) {
+  await page.goto("./");
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+}
+export async function connect(page: Page) {
+  await page.getByText("Datei", { exact: true }).click();
+  await page.locator("#drive-connect").click();
+  await page
+    .getByRole("dialog", { name: "Google Drive verbinden", exact: true })
+    .getByRole("button", { name: "Mit Google anmelden", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Google Drive verbinden", exact: true }),
+  ).toHaveCount(0);
+  const storage = page.getByRole("dialog", {
+    name: "Google-Drive-Speicherort",
+    exact: true,
+  });
+  // A fresh device also reuses the remote account marker, independent of local settings.
+  await page.waitForLoadState("networkidle");
+  if (await storage.count()) {
+    await expect(storage).toBeVisible();
+    await storage
+      .getByRole("button", { name: "Speicherort speichern", exact: true })
+      .click();
+    await expect(storage).toHaveCount(0);
+  }
+}
+export async function manager(page: Page) {
+  await page.getByText("Datei", { exact: true }).click();
+  await page.locator("#drive-documents").click();
+  return page.getByRole("dialog", {
+    name: "Google Drive – gemeinsame Dokumente",
+    exact: true,
+  });
+}
+export async function manualSync(page: Page) {
+  await page.getByText("Datei", { exact: true }).click();
+  await page.locator("#drive-sync").click();
+}

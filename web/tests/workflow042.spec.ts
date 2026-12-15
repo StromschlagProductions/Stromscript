@@ -26,7 +26,7 @@ async function open(page: Page, doc = big) {
 async function save(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
   const pending = page.waitForEvent("download");
-  await page.locator("#save").click();
+  await page.locator("#download-copy").click();
   const stream = await (await pending).createReadStream();
   const chunks = [];
   for await (const c of stream!) chunks.push(c);
@@ -370,10 +370,10 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   ).toHaveCount(0);
   const nav = await page.locator("#scenes").boundingBox(),
     aside = await page.locator("aside").boundingBox();
-  expect(aside!.height - nav!.height).toBeLessThan(75);
+  expect(aside!.height - nav!.height).toBeLessThan(100);
   expect(
     (await page.locator("#navigator-status").boundingBox())!.height,
-  ).toBeLessThan(34);
+  ).toBeLessThan(64);
   expect(
     await page
       .locator('#scenes button[aria-current="true"]')

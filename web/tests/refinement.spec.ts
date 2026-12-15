@@ -116,7 +116,7 @@ test("A4-Vorschau, PDF und alte Typen bleiben lesbar", async ({ page }) => {
   expect(bytes.length).toBeGreaterThan(10000);
   await page.getByText("Datei", { exact: true }).click();
   const filePromise = page.waitForEvent("download");
-  await page.locator("#save").click();
+  await page.locator("#download-copy").click();
   const file = await filePromise;
   const input = await file.createReadStream();
   const saved = [];

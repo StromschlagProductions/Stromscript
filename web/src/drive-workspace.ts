@@ -29,6 +29,7 @@ import {
   replaceEntryDocument,
   selectRecoveredDocument,
   type Entry,
+  confirmSaved,
 } from "./workspace";
 import { newId, setDocumentIdentity } from "./model";
 import { el, button } from "./dialog";
@@ -36,24 +37,51 @@ const session = new GoogleSession();
 let account: DriveAccount | undefined,
   storage: StorageLocation | undefined,
   busy = false,
+  syncingEntry: string | undefined,
   timer: ReturnType<typeof setTimeout> | undefined;
 const retryAt = new Map<string, number>(),
   blocked = new Set<string>();
 const verified = new Set<string>(),
   messages = new Map<string, string>();
 let instance: Editor;
+let hadSession = false;
+export const accountStatus = () =>
+  session.token()
+    ? "● Drive verbunden"
+    : hadSession
+      ? "◷ Anmeldung abgelaufen"
+      : "○ Nicht verbunden";
+export const isDriveConnected = () => !!session.token();
 export const driveStatus = () => {
   const entry = activeEntry();
-  if (!entry?.drive) return "";
-  if (entry.drive.conflict?.length) return "Synchronisationskonflikt";
+  if (!entry?.drive)
+    return entry?.target === "local" && !entry.localPending
+      ? entry.changed
+        ? "● Noch nicht gespeichert"
+        : "✓ Lokal gesichert"
+      : "○ Noch nicht gespeichert";
+  if (entry.drive.conflict?.length) return "⚠ Konflikt";
   if (entry.drive.archived)
     return "Auf Drive archiviert – lokale Fassung erhalten";
-  if (!navigator.onLine) return "Offline – lokal gespeichert";
-  if (messages.has(entry.id)) return messages.get(entry.id)!;
-  if (!session.token()) return "Google-Anmeldung erforderlich";
-  if (entry.drive.pending || dirty(entry)) return "Synchronisation ausstehend";
-  return verified.has(entry.id) ? "Synchronisiert" : "Drive-Stand wird geprüft";
+  if (messages.has(entry.id))
+    return "⚠ Speichern fehlgeschlagen · " + messages.get(entry.id)!;
+  if (entry.localPending) return "○ Noch nicht gespeichert";
+  if (!navigator.onLine || !session.token())
+    return "◷ Lokal gesichert · Drive ausstehend";
+  if (busy && syncingEntry === entry.id)
+    return "↑ Wird auf Drive gespeichert …";
+  if (entry.drive.pending || entry.changed || dirty(entry))
+    return busy
+      ? "↑ Wird auf Drive gespeichert …"
+      : "◷ Lokal gesichert · Drive ausstehend";
+  return verified.has(entry.id)
+    ? "✓ Auf Drive gespeichert · " +
+        new Date(
+          entry.drive.savedAt ?? entry.savedAt ?? Date.now(),
+        ).toLocaleTimeString("de", { hour: "2-digit", minute: "2-digit" })
+    : "◷ Drive-Stand wird geprüft";
 };
+
 function dirty(entry: Entry) {
   return (
     !!entry.drive &&
@@ -87,6 +115,8 @@ function schedule() {
     !Object.values(workspace.documents).some(
       (e) =>
         e.drive &&
+        !e.discarded &&
+        !e.closing &&
         !e.drive.archived &&
         !e.drive.conflict?.length &&
         !blocked.has(e.id) &&
@@ -179,7 +209,7 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
     pending.folderId = binding.folderId;
     await record();
   }
-  messages.set(entry.id, "Wird synchronisiert");
+  messages.delete(entry.id);
   state();
   const confirmed = await api.putNew(
     pending.fileId,
@@ -192,6 +222,45 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
   binding.archived = confirmed.deleted;
   delete binding.pending;
   delete binding.conflict;
+  verified.delete(entry.id);
+  await record();
+}
+async function publish(
+  entry: Entry,
+  revision: Revision,
+  api: DriveApi,
+  g: number,
+) {
+  const binding = entry.drive!;
+  if (revision.deleted || entry.discarded || entry.closing) return;
+  if (!binding.layout06) {
+    binding.layout06 = {
+      ids: [
+        await api.generateId(),
+        await api.generateId(),
+        await api.generateId(),
+      ],
+    };
+    requireGeneration(g);
+    await record();
+  }
+  const folder =
+    binding.folderId ??
+    (await api.revisionFolder(binding.documentId, revision.revisionId));
+  const result = await api.publishCurrent(
+    revision,
+    folder,
+    binding.layout06.ids,
+  );
+  requireGeneration(g);
+  if (entry.closing || entry.discarded) {
+    await record();
+    return;
+  }
+  binding.folderId = result.folderId;
+  Object.assign(binding.layout06, result);
+  binding.savedAt = new Date().toISOString();
+  confirmSaved(entry, revision.document, revision.name, binding.savedAt);
   messages.delete(entry.id);
   verified.add(entry.id);
   await record();
@@ -199,7 +268,7 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
 async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
   capture();
   const binding = entry.drive;
-  if (!binding || binding.archived) return;
+  if (!binding || binding.archived || entry.discarded || entry.closing) return;
   if (binding.accountId !== account?.permissionId)
     throw new DriveError(
       "permission",
@@ -207,6 +276,7 @@ async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
     );
   // Pending bodies/file IDs are durable before the first upload byte; retry is idempotent.
   if (binding.pending) await completePending(entry, api, g);
+  if (entry.discarded || entry.closing) return;
   const remote = heads(
     await api.revisions(binding.documentId),
     binding.documentId,
@@ -248,12 +318,11 @@ async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
     binding.acknowledged = signature(revision.document, revision.name);
     delete binding.conflict;
     messages.delete(entry.id);
-    verified.add(entry.id);
-    await record();
+    await publish(entry, revision, api, g);
     return;
   }
   if (decision === "create" || decision === "upload") {
-    if (binding.conflict?.length) return;
+    if (binding.conflict?.length || entry.discarded || entry.closing) return;
     await stage(
       entry,
       remote.map((r) => r.revisionId),
@@ -268,16 +337,17 @@ async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
       binding.conflict = after;
       await backupEntry(entry, "Gleichzeitige Drive-Änderung", true);
       await record();
-    }
+    } else await publish(entry, await api.download(after[0]), api, g);
   } else {
     delete binding.conflict;
-    messages.delete(entry.id);
-    verified.add(entry.id);
-    state();
+    await publish(entry, await api.download(remote[0]), api, g);
   }
 }
 export async function syncAll(manual = false) {
-  if (manual) blocked.clear();
+  if (manual) {
+    blocked.clear();
+    retryAt.clear();
+  }
   if (
     (!manual && !automaticSync()) ||
     busy ||
@@ -297,12 +367,16 @@ export async function syncAll(manual = false) {
     for (const entry of Object.values(workspace.documents)) {
       if (
         !entry.drive ||
+        entry.discarded ||
+        entry.closing ||
         entry.drive.archived ||
         blocked.has(entry.id) ||
         Date.now() < (retryAt.get(entry.id) ?? 0)
       )
         continue;
       try {
+        syncingEntry = entry.id;
+        messages.delete(entry.id);
         await synchronizeEntry(entry, api, g);
       } catch (e) {
         messages.set(
@@ -337,21 +411,26 @@ export async function syncAll(manual = false) {
         );
   } finally {
     busy = false;
+    syncingEntry = undefined;
     state();
     if (
       session.token() &&
       Object.values(workspace.documents).some(
         (e) =>
-          e.drive && !e.drive.archived && !e.drive.conflict?.length && dirty(e),
+          e.drive &&
+          !e.discarded &&
+          !e.closing &&
+          !e.drive.archived &&
+          !e.drive.conflict?.length &&
+          dirty(e),
       )
     )
       schedule();
   }
 }
-async function bindActive() {
+async function bindActive(entry = activeEntry()) {
   if (!account || !session.token())
     throw new DriveError("auth", "Bitte zuerst mit Google Drive verbinden.");
-  const entry = activeEntry();
   if (entry.drive) return;
   capture();
   await backupEntry(entry, "Vor Übernahme nach Google Drive", true);
@@ -359,8 +438,11 @@ async function bindActive() {
     typeof entry.document.documentId === "string"
       ? entry.document.documentId
       : newId();
-  setDocumentIdentity(documentId);
-  capture();
+  entry.document.documentId = documentId;
+  if (entry.id === workspace.active) {
+    setDocumentIdentity(documentId);
+    capture();
+  }
   entry.drive = {
     accountId: account.permissionId,
     documentId,
@@ -368,7 +450,19 @@ async function bindActive() {
     acknowledged: "",
   };
   await record();
-  await syncAll();
+  entry.target = "drive";
+  if (busy)
+    await new Promise<void>((resolve) => {
+      const check = () => {
+        if (!busy) {
+          window.removeEventListener("strom-drive-status", check);
+          resolve();
+        }
+      };
+      window.addEventListener("strom-drive-status", check);
+      check();
+    });
+  await syncAll(true);
 }
 function dialog(title: string) {
   const d = document.createElement("dialog");
@@ -396,6 +490,14 @@ function showError(parent: Element, e: unknown) {
 }
 export async function connectDrive() {
   const d = dialog("Google Drive verbinden");
+  let accepting = false;
+  let done!: (ok: boolean) => void;
+  const result = new Promise<boolean>((resolve) => {
+    done = resolve;
+  });
+  d.addEventListener("close", () => {
+    if (!accepting) done(false);
+  });
   el(
     "p",
     d,
@@ -424,6 +526,8 @@ export async function connectDrive() {
       void session
         .authorize()
         .then(async (a) => {
+          accepting = true;
+          hadSession = true;
           account = a;
           storage = undefined;
           messages.clear();
@@ -435,6 +539,8 @@ export async function connectDrive() {
           storage = await api.storage();
           if (!storage)
             storage = await configureDriveStorage(api, session.token(), a);
+          state();
+          done(!!storage);
           void syncAll();
         })
         .catch((e) => {
@@ -445,6 +551,7 @@ export async function connectDrive() {
                 ? e.message
                 : "Drive-Einrichtung fehlgeschlagen.",
             );
+          done(false);
           sign.disabled = false;
         });
     };
@@ -457,6 +564,7 @@ export async function connectDrive() {
       void connectDrive();
     };
   }
+  return result;
 }
 async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
   if (!account) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
@@ -466,6 +574,42 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
       e.drive.accountId === account!.permissionId,
   );
   if (existing) {
+    if (existing.discarded) {
+      if (busy)
+        await new Promise<void>((resolve) => {
+          const check = () => {
+            if (!busy) {
+              window.removeEventListener("strom-drive-status", check);
+              resolve();
+            }
+          };
+          window.addEventListener("strom-drive-status", check);
+          check();
+        });
+      const g = session.generation;
+      const fresh = heads(
+        await frozenApi().revisions(info.documentId),
+        info.documentId,
+      );
+      if (!fresh.length || fresh[0].deleted)
+        throw Error(
+          "Das Projekt ist nicht mehr aktiv auf Drive. Gesicherte Fassungen können als Kopie geöffnet werden.",
+        );
+      info = fresh[0];
+      remoteHeads = fresh.length > 1 ? fresh : undefined;
+      const revision = await frozenApi().download(info);
+      requireGeneration(g);
+      await replaceEntryDocument(existing, revision);
+      existing.drive!.base = revision.revisionId;
+      existing.drive!.acknowledged = signature(
+        revision.document,
+        revision.name,
+      );
+      delete existing.drive!.pending;
+      delete existing.drive!.conflict;
+      existing.discarded = false;
+      await record();
+    }
     if (!workspace.order.includes(existing.id))
       workspace.order.push(existing.id);
     activate(existing.id);
@@ -497,8 +641,10 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
           pos + 1 + Math.min(node.content.size, revision.selection!.offset),
         );
     });
-  verified.add(entry.id);
+  entry.target = "drive";
+  confirmSaved(entry, revision.document, revision.name);
   await record();
+  await syncAll(true);
 }
 async function resolveConflict(entry: Entry, chosen?: RevisionInfo) {
   if (busy) throw Error("Bitte den laufenden Datenaustausch abwarten.");
@@ -552,9 +698,11 @@ async function resolveConflict(entry: Entry, chosen?: RevisionInfo) {
     requireGeneration(g);
     if (remaining.length !== 1 || remaining[0].revisionId !== binding.base)
       binding.conflict = remaining;
+    else await publish(entry, await api.download(remaining[0]), api, g);
     await record();
   } finally {
     busy = false;
+    syncingEntry = undefined;
     state();
   }
 }
@@ -645,6 +793,7 @@ async function archiveActive() {
     await completePending(entry, api, g);
   } finally {
     busy = false;
+    syncingEntry = undefined;
     state();
   }
 }
@@ -654,7 +803,7 @@ export async function driveManager() {
     el(
       "p",
       d,
-      `${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`,
+      `${session.token() ? "Verbunden" : "Zuletzt verwendet (nicht verbunden)"}: ${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`,
     );
   const actions = el("div", d);
   const automaticLabel = document.createElement("label"),
@@ -782,11 +931,15 @@ export async function driveManager() {
   }
   button(actions, "Verbindung auf diesem Gerät trennen", () => {
     session.disconnect();
+    hadSession = false;
     verified.clear();
     messages.clear();
     storage = undefined;
     state();
     d.close();
+    alert(
+      "Google Drive wurde auf diesem Gerät getrennt. Lokale Projekte bleiben erhalten.",
+    );
   });
   el(
     "p",
@@ -816,7 +969,7 @@ export async function driveManager() {
       el(
         "p",
         row,
-        `${tips.length > 1 ? "Konflikt – mehrere Fassungen" : info.deleted ? "Archiviert" : "Gemeinsames Dokument"} · ${id}`,
+        `${tips.length > 1 ? "Konflikt – mehrere Fassungen" : info.deleted ? "Archiviert" : "Google Drive / Projekte"}`,
       );
       if (tips.length === 1 && !info.deleted)
         button(
@@ -911,6 +1064,89 @@ export async function backupsDialog() {
     showError(d, e);
   }
 }
+export async function openDriveProject(documentId: string) {
+  if (!session.token() && !(await connectDrive())) return;
+  const tips = heads(await frozenApi().revisions(documentId), documentId);
+  if (!tips.length)
+    throw Error(
+      "Das Drive-Projekt ist nicht erreichbar. Lokale Sicherungen bleiben erhalten.",
+    );
+  await openRemote(tips[0], tips.length > 1 ? tips : undefined);
+}
+export async function saveToDrive(entry = activeEntry()) {
+  if (!session.token() && !(await connectDrive())) return false;
+  if (!storage) {
+    storage = await frozenApi().storage();
+    if (!storage && account)
+      storage = await configureDriveStorage(
+        frozenApi(),
+        session.token(),
+        account,
+      );
+    if (!storage) return false;
+  }
+  if (entry.id !== workspace.active) activate(entry.id);
+  let boundHere = false;
+  if (!entry.drive) {
+    const original = entry.document.documentId;
+    if (
+      typeof original === "string" &&
+      (await frozenApi().revisions(original)).length
+    ) {
+      const id = newId();
+      entry.document.documentId = id;
+      if (entry.id === workspace.active) setDocumentIdentity(id);
+    }
+    await bindActive(entry);
+    boundHere = true;
+  }
+  if (busy)
+    await new Promise<void>((resolve) => {
+      const check = () => {
+        if (!busy) {
+          window.removeEventListener("strom-drive-status", check);
+          resolve();
+        }
+      };
+      window.addEventListener("strom-drive-status", check);
+      check();
+    });
+  if (!boundHere) await syncAll(true);
+  capture();
+  for (
+    let attempt = 0;
+    attempt < 2 &&
+    !entry.discarded &&
+    dirty(entry) &&
+    !entry.drive?.conflict?.length &&
+    !messages.has(entry.id) &&
+    session.token();
+    attempt++
+  ) {
+    await syncAll(true);
+    capture();
+  }
+  state();
+  return (
+    !!entry.drive &&
+    verified.has(entry.id) &&
+    !entry.drive.pending &&
+    !entry.drive.conflict?.length &&
+    !dirty(entry) &&
+    !messages.has(entry.id)
+  );
+}
+export function projectLocation(entry = activeEntry()) {
+  return entry
+    ? entry.name +
+        " · " +
+        (entry.drive
+          ? "Google Drive / Projekte"
+          : entry.target === "local"
+            ? "Lokal in diesem Browser"
+            : "Speicherziel noch nicht gewählt")
+    : "";
+}
 export async function initializeDrive(editor: Editor) {
   instance = editor;
   account = await get("stromscript-drive-account-05");
@@ -937,12 +1173,18 @@ export async function initializeDrive(editor: Editor) {
   );
   add("drive-sync", "Jetzt synchronisieren", () => syncAll(true));
   add("local-backups", "Lokale Sicherungen …", backupsDialog);
+  const accountIndicator = el("span", document.querySelector("footer")!);
+  accountIndicator.id = "drive-account-status";
+  const locationIndicator = el("span", document.querySelector("footer")!);
+  locationIndicator.id = "project-location";
   const indicator = el("button", document.querySelector("footer")!);
   indicator.id = "sync-status";
   indicator.onclick = () => void driveManager();
   indicator.setAttribute("aria-label", "Google-Drive-Synchronisationsstatus");
   window.addEventListener("strom-drive-status", () => {
     indicator.textContent = driveStatus();
+    accountIndicator.textContent = accountStatus();
+    locationIndicator.textContent = projectLocation();
     indicator.hidden = !indicator.textContent;
     indicator.classList.toggle(
       "critical",
@@ -953,6 +1195,8 @@ export async function initializeDrive(editor: Editor) {
     );
   });
   window.addEventListener("strom-saved", schedule);
+  window.addEventListener("strom-close-resumed", () => void syncAll());
+  window.addEventListener("strom-unsaved", state);
   window.addEventListener("strom-document-changed", state);
   window.addEventListener("online", () => void syncAll());
   window.addEventListener("offline", state);

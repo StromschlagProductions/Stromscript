@@ -191,6 +191,18 @@ void runUiProof(Window &w, const QString &dir) {
            [&](QDialog *d) { capture("Einstellungen", d); });
     dialog([&] { uiScaleDialog(&w); },
            [&](QDialog *d) { capture("UI-Skalierung", d); });
+    for (const auto &spec : QList<QPair<QString, QString>>{
+             {"Speichern", "Speichern-unter"},
+             {"Öffnen", "Oeffnen"},
+             {"Seitenumbrüche …", "Seitenumbrueche"}}) {
+      QAction *chosen = nullptr;
+      for (auto a : w.findChildren<QAction *>())
+        if (a->text() == spec.first)
+          chosen = a;
+      demand(chosen, "file workflow action missing");
+      dialog([&] { chosen->trigger(); },
+             [&](QDialog *d) { capture(spec.second, d); });
+    }
     if (auto drive = w.findChild<DriveController *>()) {
       auto captureDrive = [&](QString prefix) {
         pause();
@@ -355,6 +367,7 @@ void runUiProof(Window &w, const QString &dir) {
     splitter->setSizes(oldSplit);
     auto evidence = appearanceEvidence();
     evidence["navigatorBothPanesCollapsible"] = true;
+    evidence["saveOpenAndPageDialogsCaptured"] = true;
     evidence["brandingFont"] = QFontInfo(brandTitle->font()).family();
     evidence["brandingBold"] = brandTitle->font().bold();
     evidence["brandingRightGap"] = brandingRightGap;

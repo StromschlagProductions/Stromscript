@@ -1,3 +1,6 @@
+import { initializePageSettings } from "./page-settings";
+import { initializeMenus } from "./menus";
+import { initializeFileWorkflow } from "./file-workflow";
 import { initializeWritingWorkspace } from "./writing-workspace";
 import { initializeDrive } from "./drive-workspace";
 import { Editor, Extension } from "@tiptap/core";
@@ -8,7 +11,6 @@ import {
   initializeWorkspace,
   persistWorkspace,
   addDocument,
-  exported,
   activeEntry,
   capture,
   recoveryWorkspace,
@@ -37,7 +39,7 @@ import { refine, derived } from "./refinement";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.5.1 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save">Exportieren …</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save" disabled>Speichern · Strg+S</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
@@ -427,20 +429,6 @@ bind("underline", () => editor.chain().focus().toggleUnderline().run());
 bind("focus", () => document.body.classList.toggle("focus"));
 bind("nav", () => document.body.classList.toggle("no-nav"));
 bind("print", () => window.print());
-bind("save", () => {
-  const blob = new Blob([JSON.stringify(fromEditor(editor.getJSON()))], {
-    type: "application/json",
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download =
-    (activeEntry()?.name.replace(/\.stromscript$/i, "") ?? "Drehbuch") +
-    ".stromscript";
-  exported();
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
 bind("new", () => {
   clearTimeout(timer);
   addDocument();
@@ -474,6 +462,10 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
 };
 window.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
+    if (document.querySelector("dialog[open]")) {
+      e.preventDefault();
+      return;
+    }
     e.preventDefault();
     document.getElementById("new")!.click();
   }
@@ -541,6 +533,9 @@ window.addEventListener("strom-saved", () => {
   dirty = false;
 });
 await initializeDrive(editor);
+initializeFileWorkflow(editor);
+initializePageSettings(editor);
+initializeMenus();
 initializeWritingWorkspace();
 updateRefinement?.();
 window.addEventListener("pagehide", capture);

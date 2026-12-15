@@ -243,9 +243,8 @@ QTextBlockFormat paragraphStyle(Kind k, const Profile &p, QString id) {
                  16 * 1.15);
 
   f.setLineHeight(16, QTextBlockFormat::FixedHeight);
-  f.setNonBreakableLines(k == Role || k == Scene || k == Direction);
-  if (k == Scene && p.compact)
-    f.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
+  f.setNonBreakableLines(false);
+
   return f;
 }
 void applyAlignment(QTextBlockFormat &format, const QJsonObject &extras) {
@@ -270,50 +269,145 @@ void configurePage(QTextDocument *d, const Profile &p) {
   d->setPageSize({210 * unitsPerMm,
                   297 * unitsPerMm + d->property("viewPageGap").toDouble()});
 }
-void paginate(QTextDocument *d, const Profile &p) {
-  auto first = d->begin();
-  if (first.isValid() &&
-      first.blockFormat().pageBreakPolicy() != QTextFormat::PageBreak_Auto) {
-    auto f = first.blockFormat();
-    f.setPageBreakPolicy(QTextFormat::PageBreak_Auto);
-    QTextCursor(first).setBlockFormat(f);
-  }
-
-  // Detect orphaned heading chains against Qt's actual page geometry.
-  double h =
+void paginate(QTextDocument *d, const Profile &p, const Script &source) {
+  const double h =
       d->pageSize().height() > 0 ? d->pageSize().height() : 297 * unitsPerMm;
-  for (int pass = 0; pass < 3; ++pass) {
+  const double usable = (297 - p.top - p.bottom) * unitsPerMm;
+  QList<QTextBlock> blocks;
+  for (auto b = d->begin(); b.isValid(); b = b.next())
+    blocks << b;
+  const bool all = source.extras["project"]
+                       .toObject()["layout"]
+                       .toObject()["sceneStartNewPage"]
+                       .toBool();
+  for (int i = 0; i < blocks.size(); ++i) {
+    const auto b = blocks[i];
+    auto f = b.blockFormat();
+    const auto k = Kind(f.intProperty(QTextFormat::UserProperty + 1));
+    const bool forced =
+        i > 0 && k == Scene &&
+        (all || (i < source.blocks.size() &&
+                 source.blocks[i].extras["pageBreakBefore"].toBool()));
+    const auto policy = forced ? QTextFormat::PageBreak_AlwaysBefore
+                               : QTextFormat::PageBreak_Auto;
+    if (f.pageBreakPolicy() != policy)
+      f.setPageBreakPolicy(policy);
+    if (f.hasProperty(QTextFormat::UserProperty + 62)) {
+      f.setTopMargin(f.doubleProperty(QTextFormat::UserProperty + 62));
+      f.clearProperty(QTextFormat::UserProperty + 62);
+    }
+    if (f != b.blockFormat())
+      QTextCursor(b).setBlockFormat(f);
+  }
+  QSet<int> adjusted;
+  auto kind = [&](int i) {
+    return i >= 0 && i < blocks.size()
+               ? Kind(blocks[i].blockFormat().intProperty(
+                     QTextFormat::UserProperty + 1))
+               : Count;
+  };
+  auto y = [&](int i, int line) {
+    return blocks[i].layout()->position().y() +
+           blocks[i].layout()->lineAt(line).y();
+  };
+  auto lines = [&](int i) { return blocks[i].layout()->lineCount(); };
+  auto before = [&](int i) {
+    auto f = blocks[i].blockFormat();
+    if (f.pageBreakPolicy() == QTextFormat::PageBreak_AlwaysBefore)
+      return false;
+    f.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
+    f.setProperty(QTextFormat::UserProperty + 3, true);
+    QTextCursor(blocks[i]).setBlockFormat(f);
+    return true;
+  };
+  auto bump = [&](int i, int n) {
+    if (adjusted.contains(i))
+      return false;
+    auto f = blocks[i].blockFormat();
+    f.setProperty(QTextFormat::UserProperty + 62, f.topMargin());
+    f.setTopMargin(f.topMargin() + n * 16);
+    QTextCursor(blocks[i]).setBlockFormat(f);
+    adjusted.insert(i);
+    return true;
+  };
+  // Each adjustment moves content forward at most once per block; oversized
+  // groups fall back to line splitting.
+  for (int pass = 0; pass < qMin(500, blocks.size() * 2 + 8); ++pass) {
     d->documentLayout()->documentSize();
     bool changed = false;
-    for (auto b = d->begin(); b.isValid(); b = b.next()) {
-      auto k = Kind(b.blockFormat().intProperty(QTextFormat::UserProperty + 1));
+    for (int i = 0; i < blocks.size(); ++i) {
+      if (!lines(i))
+        continue;
+      const auto k = kind(i);
+      if ((k == Scene || k == Role || k == Direction) &&
+          lines(i) * 16 > usable &&
+          blocks[i].blockFormat().nonBreakableLines()) {
+        auto f = blocks[i].blockFormat();
+        f.setNonBreakableLines(false);
+        QTextCursor(blocks[i]).setBlockFormat(f);
+        changed = true;
+        continue;
+      }
+      if (k == Dialogue && lines(i) >= 2) {
+        if (int(y(i, 0) / h) != int(y(i, 1) / h) &&
+            std::fmod(y(i, 0), h) > p.top * unitsPerMm + 1)
+          changed = before(i) || changed;
+        if (int(y(i, lines(i) - 2) / h) != int(y(i, lines(i) - 1) / h))
+          changed = bump(i, 1) || changed;
+      }
       if (k != Scene && k != Role && k != Direction)
         continue;
-      auto end = b.next();
-      while (end.isValid()) {
-        auto ek =
-            Kind(end.blockFormat().intProperty(QTextFormat::UserProperty + 1));
-        if (ek != Role && ek != Direction)
-          break;
-        end = end.next();
+      int end = i, required = lines(i);
+      double extent = lines(i) * 16 + blocks[i].blockFormat().bottomMargin();
+      if (k == Scene || k == Role) {
+        int j = i + 1;
+        if (k == Scene && kind(j) != Role && kind(j) != Direction) {
+          if (j < blocks.size() && kind(j) != Scene) {
+            end = j;
+            required = qMin(2, lines(j));
+            extent += required * 16 + blocks[j].blockFormat().topMargin();
+          }
+        } else {
+          while (j < blocks.size() &&
+                 (kind(j) == Role || kind(j) == Direction)) {
+            extent += lines(j) * 16 + blocks[j].blockFormat().topMargin() +
+                      blocks[j].blockFormat().bottomMargin();
+            end = j;
+            required = lines(j);
+            j++;
+          }
+          if (j < blocks.size() && kind(j) == Dialogue) {
+            end = j;
+            required = qMin(2, lines(j));
+            extent += required * 16 + blocks[j].blockFormat().topMargin();
+          }
+        }
+      } else if (kind(i + 1) == Dialogue) {
+        end = i + 1;
+        required = qMin(2, lines(end));
+        extent += required * 16 + blocks[end].blockFormat().topMargin();
       }
-      if (!end.isValid())
-        continue;
-      double y = b.layout()->position().y() + b.layout()->lineAt(0).y(),
-             ey = end.layout()->position().y() + end.layout()->lineAt(0).y();
-      if (int(y / h) != int(ey / h) &&
-          b.blockFormat().pageBreakPolicy() !=
-              QTextFormat::PageBreak_AlwaysBefore) {
-        auto f = b.blockFormat();
-        f.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
-        f.setProperty(QTextFormat::UserProperty + 3, true);
-        QTextCursor(b).setBlockFormat(f);
-        changed = true;
+      // Two available dialogue lines may belong to separate paragraphs.
+      if (kind(end) == Dialogue && required == 1 && kind(end + 1) == Dialogue) {
+        extent += blocks[end].blockFormat().bottomMargin();
+        ++end;
+        extent += 16 + blocks[end].blockFormat().topMargin();
+        required = 1;
+      }
+      if (extent <= usable &&
+          int(y(i, 0) / h) != int(y(end, qMax(0, required - 1)) / h))
+        changed = before(i) || changed;
+      if (k == Direction && kind(i - 1) == Dialogue &&
+          kind(i + 1) != Dialogue && kind(i + 1) != Direction &&
+          lines(i) * 16 < usable / 2) {
+        if (int(y(i - 1, lines(i - 1) - 1) / h) != int(y(i, 0) / h))
+          changed = bump(i - 1, qMin(2, lines(i - 1))) || changed;
       }
     }
     if (!changed)
       break;
   }
+  d->documentLayout()->documentSize();
 }
 std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
                                               QString role) {
@@ -382,7 +476,7 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
     }
   }
   prepareCast(d.get(), s, p);
-  paginate(d.get(), p);
+  paginate(d.get(), p, s);
   return d;
 }
 void decorate(QPainter &p, QTextDocument *d, const Script &s,

@@ -194,16 +194,16 @@ Window::Window(DriveHttp testTransport) {
   auto file = menu("&Datei");
   bar->addAction(
       action(file, "Neu", QKeySequence::New, [this] { newDocument(); }));
-  bar->addAction(action(file, "Öffnen", QKeySequence::Open, [this] {
-    load(QFileDialog::getOpenFileName(
-        this, "Öffnen", {},
-        filter + ";;Fade In (*.fadein);;Fountain (*.fountain);;Final Draft "
-                 "(*.fdx);;Klartext (*.txt)"));
-  }));
+  bar->addAction(
+      action(file, "Öffnen", QKeySequence::Open, [this] { openDialog(); }));
+  action(file, "Letzte Projekte", {}, [this] { recentDialog(); });
   bar->addAction(
       action(file, "Speichern", QKeySequence::Save, [this] { save(); }));
   action(file, "Speichern unter …", QKeySequence::SaveAs,
          [this] { save(true); });
+  action(file, "Kopie herunterladen …", {}, [this] { downloadCopy(); });
+  auto exports = file->addMenu("Exportieren …");
+  action(exports, "PDF exportieren …", {}, [this] { output(2); });
   auto imports = file->addMenu("Importieren");
   for (const auto &[label, extension] :
        QList<QPair<QString, QString>>{{"Fade In", "fadein"},
@@ -220,7 +220,7 @@ Window::Window(DriveHttp testTransport) {
     load(QFileDialog::getOpenFileName(this, "Sicherung", folder(), filter),
          true);
   });
-  action(file, "Fountain exportieren …", {}, [this] {
+  action(exports, "Fountain exportieren …", {}, [this] {
     auto dest = QFileDialog::getSaveFileName(this, "Fountain exportieren", {},
                                              "Fountain (*.fountain)");
     if (dest.isEmpty())
@@ -482,7 +482,7 @@ Window::Window(DriveHttp testTransport) {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.5.1 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.6 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime und "
@@ -528,9 +528,18 @@ Window::Window(DriveHttp testTransport) {
               updateState();
             });
   }
-  statusRow->addWidget(storageSummary, 1);
+  accountLabel06 = new QLabel;
+  accountLabel06->setMinimumWidth(0);
+  accountLabel06->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+  statusRow->addWidget(accountLabel06, 1);
   statusRow->addWidget(display);
   statusLayout->addLayout(statusRow);
+  statusLayout->addWidget(storageSummary);
+  projectLocation06 = new QLabel;
+  projectLocation06->setMinimumWidth(0);
+  projectLocation06->setSizePolicy(QSizePolicy::Ignored,
+                                   QSizePolicy::Preferred);
+  statusLayout->addWidget(projectLocation06);
   syncLabel->setParent(status);
   syncLabel->hide();
   position = new QLabel;
@@ -585,6 +594,27 @@ Window::Window(DriveHttp testTransport) {
   localSave.setSingleShot(true);
   connect(&localSave, &QTimer::timeout, this, [this] {
     auto error = saveWorkspace();
+    if (error.isEmpty())
+      for (auto &session : sessions) {
+        auto e = session.editor;
+        if (e->property("saveTarget06") != "local" ||
+            e->property("closing06").toBool() || session.file.isEmpty() ||
+            !e->document()->isModified() || (drive && drive->tracks(e)))
+          continue;
+        auto source = e->snapshot();
+        auto project = source.extras["project"].toObject();
+        project["layout"] =
+            layoutForProfile(e->profile, project["layout"].toObject());
+        source.extras["project"] = project;
+        const auto failure = source.save(session.file);
+        e->setProperty("saveError06", failure);
+        if (failure.isEmpty())
+          e->document()->setModified(false);
+        else if (e == edit)
+          message("Speichern fehlgeschlagen: " + failure);
+      }
+    title();
+    updateStorageStatus();
     if (!error.isEmpty())
       message("Lokale Sicherung fehlgeschlagen: " + error);
   });
@@ -751,6 +781,20 @@ Window::Window(DriveHttp testTransport) {
     switchDocument(qMin(index, int(sessions.size() - 1)));
     saveWorkspace();
   });
+  action(doc, "Seitenumbrüche …", {}, [this] { pageOptions(); });
+  scenes->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(scenes, &QListWidget::customContextMenuRequested, this,
+          [this](QPoint point) {
+            auto item = scenes->itemAt(point);
+            if (!item)
+              return;
+            scenes->setCurrentItem(item);
+            navigate(scenes->row(item));
+            QMenu menu(this);
+            auto choice = menu.addAction("Seitenumbruch vor dieser Szene …");
+            if (menu.exec(scenes->mapToGlobal(point)) == choice)
+              pageOptions();
+          });
   action(doc, "Nächstes Dokument", QKeySequence("Ctrl+Tab"), [this] {
     tabs->setCurrentIndex((tabs->currentIndex() + 1) % tabs->count());
   });
@@ -773,18 +817,24 @@ void Window::title() {
   setWindowTitle(
       (!drive || !drive->tracks(edit) ||
                drive->name(edit->extras["documentId"].toString()).isEmpty()
-           ? (path.isEmpty() ? QString("Unbenannt")
-                             : QFileInfo(path).fileName())
+           ? (path.isEmpty()
+                  ? edit->property("projectName06").toString().isEmpty()
+                        ? QString("Unbenannt")
+                        : edit->property("projectName06").toString()
+                  : QFileInfo(path).fileName())
            : drive->name(edit->extras["documentId"].toString())) +
-      "[*] — STROMSCRIPT 0.5.1 DEV");
+      "[*] — STROMSCRIPT 0.6 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
         currentSession,
         (!drive || !drive->tracks(edit) ||
                  drive->name(edit->extras["documentId"].toString()).isEmpty()
-             ? (path.isEmpty() ? QString("Unbenannt")
-                               : QFileInfo(path).fileName())
+             ? (path.isEmpty()
+                    ? edit->property("projectName06").toString().isEmpty()
+                          ? QString("Unbenannt")
+                          : edit->property("projectName06").toString()
+                    : QFileInfo(path).fileName())
              : drive->name(edit->extras["documentId"].toString())) +
             (edit->document()->isModified() ? " •" : ""));
 }
@@ -1039,6 +1089,8 @@ void Window::recover() {
         path = entry["file"].toString();
       } else
         newDocument(sources[i], entry["file"].toString());
+      edit->setProperty("projectName06", entry["projectName06"].toString());
+      edit->setProperty("saveTarget06", entry["saveTarget06"].toString());
       if (drive)
         drive->restoreBinding(edit, entry["driveDocumentId"].toString());
       auto profile = Profile::fromJson(entry["profile"].toObject());
@@ -1075,9 +1127,94 @@ void Window::recover() {
     load(files.first().absoluteFilePath(), true);
 }
 bool Window::save(bool as) {
+  if (property("saving06").toBool())
+    return false;
+  setProperty("saving06", true);
+  tabs->setEnabled(false);
+  menuBar()->setEnabled(false);
+  struct Reset {
+    Window *w;
+    ~Reset() {
+      w->setProperty("saving06", false);
+      w->tabs->setEnabled(true);
+      w->menuBar()->setEnabled(true);
+    }
+  } reset{this};
+  auto name = drive && drive->tracks(edit)
+                  ? drive->name(edit->extras["documentId"].toString())
+                  : edit->property("projectName06").toString();
+  if (name.isEmpty())
+    name = path.isEmpty() ? "Unbenannt" : QFileInfo(path).completeBaseName();
+  auto target = drive && drive->tracks(edit)
+                    ? QString("drive")
+                    : edit->property("saveTarget06").toString();
+  if (target.isEmpty() && !path.isEmpty())
+    target = "local";
+  if (as || target.isEmpty()) {
+    QDialog d(this);
+    d.setProperty("compactUi", true);
+    d.setObjectName("save-dialog");
+    d.setWindowTitle("Speichern unter");
+    QFormLayout form(&d);
+    QLineEdit title(name);
+    title.setObjectName("project-name");
+    QComboBox storage;
+    storage.setObjectName("save-target");
+    storage.addItem("Google Drive", "drive");
+    storage.addItem("Lokale Datei", "local");
+    storage.setCurrentIndex(storage.findData(
+        target.isEmpty() ? settings.value("saveTarget06", "drive") : target));
+    form.addRow("Projektname", &title);
+    form.addRow("Speicherziel", &storage);
+    QLabel help("Lokale Wiederherstellung bleibt aktiv. Eine Downloadkopie "
+                "verändert die Zuordnung nicht.");
+    help.setWordWrap(true);
+    form.addRow(&help);
+    QDialogButtonBox buttons(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+    form.addRow(&buttons);
+    connect(&buttons, &QDialogButtonBox::accepted, &d, [&] {
+      if (!title.text().trimmed().isEmpty())
+        d.accept();
+    });
+    connect(&buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+    title.selectAll();
+    if (d.exec() != QDialog::Accepted)
+      return false;
+    name = title.text().trimmed();
+    target = storage.currentData().toString();
+    settings.setValue("saveTarget06", target);
+    if (target == "local" && drive && drive->tracks(edit)) {
+      setProperty("saving06", false);
+      newDocument(edit->snapshot());
+      setProperty("saving06", true);
+      path.clear();
+    }
+    edit->setProperty("projectName06", name);
+    edit->setProperty("saveTarget06", target);
+  }
+  auto project = edit->extras["project"].toObject();
+  project["layout"] =
+      layoutForProfile(edit->profile, project["layout"].toObject());
+  edit->extras["project"] = project;
+  if (target == "drive") {
+    if (!drive->saveCurrent(name)) {
+      message("Speichern fehlgeschlagen · lokal gesichert, Drive ausstehend");
+      return false;
+    }
+    path.clear();
+    edit->setProperty("saveError06", QVariant());
+    edit->setProperty("saveTarget06", "drive");
+    edit->document()->setModified(false);
+    title();
+    rememberRecent();
+    saveWorkspace();
+    return true;
+  }
   QString dest = path;
-  if (as || path.isEmpty()) {
-    dest = QFileDialog::getSaveFileName(this, "Speichern unter", path, filter);
+  if (as || dest.isEmpty()) {
+    dest = QFileDialog::getSaveFileName(
+        this, "Lokale Datei speichern",
+        QFileInfo(path).dir().filePath(driveProjectFilename(name)), filter);
     if (dest.isEmpty())
       return false;
     if (!dest.endsWith(".stromscript", Qt::CaseInsensitive)) {
@@ -1088,42 +1225,135 @@ bool Window::save(bool as) {
         return false;
     }
   }
-  auto project = edit->extras.value("project").toObject();
-  auto layout = project.value("layout").toObject();
-  layout = layoutForProfile(edit->profile, layout);
-  project["layout"] = layout;
-  edit->extras["project"] = project;
   auto error = edit->snapshot().save(dest);
   if (!error.isEmpty()) {
+    edit->setProperty("saveError06", error);
+    message("Speichern fehlgeschlagen: " + error);
     QMessageBox::critical(this, "Speichern fehlgeschlagen", error);
     return false;
   }
+  edit->setProperty("saveError06", QVariant());
   path = dest;
+  edit->setProperty("projectName06", QFileInfo(dest).completeBaseName());
+  edit->setProperty("saveTarget06", "local");
   edit->document()->setModified(false);
   title();
+  rememberRecent();
   if (!recovery.isEmpty() && recovery != dest)
     QFile::remove(recovery);
   recovery.clear();
+  saveWorkspace();
   return true;
 }
-bool Window::leave() {
-  if (drive && drive->tracks(edit)) {
-    const auto error = saveWorkspace();
-    if (!error.isEmpty()) {
-      QMessageBox::warning(this, "Lokale Sicherung", error);
-      return false;
-    }
-    return true;
+void Window::downloadCopy() {
+  const auto name = drive && drive->tracks(edit)
+                        ? drive->name(edit->extras["documentId"].toString())
+                        : edit->property("projectName06").toString();
+  auto dest = QFileDialog::getSaveFileName(
+      this, "Kopie herunterladen",
+      driveProjectFilename(name.isEmpty() ? "Unbenannt" : name), filter);
+  if (dest.isEmpty())
+    return;
+  if (!dest.endsWith(".stromscript", Qt::CaseInsensitive)) {
+    dest += ".stromscript";
+    if (QFile::exists(dest) &&
+        QMessageBox::question(this, "Kopie herunterladen",
+                              dest + " ersetzen?") != QMessageBox::Yes)
+      return;
   }
-  if (edit->document()->isModified()) {
+  const auto error = copyTo(dest);
+  if (!error.isEmpty())
+    QMessageBox::critical(this, "Kopie fehlgeschlagen", error);
+}
+QString Window::copyTo(QString file) { return edit->snapshot().save(file); }
+void Window::openDialog() {
+  QDialog d(this);
+  d.setProperty("compactUi", true);
+  d.setWindowTitle("Öffnen");
+  QVBoxLayout layout(&d);
+  QPushButton cloud("Google-Drive-Projekt öffnen"),
+      local("Lokale Datei öffnen / importieren"), cancel("Abbrechen");
+  layout.addWidget(&cloud);
+  layout.addWidget(&local);
+  layout.addWidget(&cancel);
+  connect(&cloud, &QPushButton::clicked, &d, [&] { d.done(2); });
+  connect(&local, &QPushButton::clicked, &d, [&] { d.done(3); });
+  connect(&cancel, &QPushButton::clicked, &d, &QDialog::reject);
+  const auto result = d.exec();
+  if (result == 2)
+    drive->manager();
+  else if (result == 3)
+    load(QFileDialog::getOpenFileName(
+        this, "Öffnen", {},
+        filter + ";;Fade In (*.fadein);;Fountain (*.fountain);;Final Draft "
+                 "(*.fdx);;Klartext (*.txt)"));
+}
+void Window::rememberRecent() {
+  auto list = settings.value("recentProjects06").toJsonArray();
+  const auto cloud = drive && drive->tracks(edit);
+  const auto id = cloud ? edit->extras["documentId"].toString() : path;
+  if (id.isEmpty())
+    return;
+  QJsonArray next;
+  next.append(QJsonObject{
+      {"id", id},
+      {"target", cloud ? "drive" : "local"},
+      {"name", cloud ? drive->name(id) : QFileInfo(path).completeBaseName()}});
+  for (auto v : list)
+    if (v.toObject()["id"] != id && next.size() < 30)
+      next.append(v);
+  settings.setValue("recentProjects06", next);
+}
+void Window::recentDialog() {
+  QDialog d(this);
+  d.setWindowTitle("Letzte Projekte");
+  QVBoxLayout layout(&d);
+  QListWidget list;
+  layout.addWidget(&list);
+  const auto recent = settings.value("recentProjects06").toJsonArray();
+  for (auto v : recent) {
+    const auto r = v.toObject();
+    list.addItem(r["name"].toString() + " · " +
+                 (r["target"] == "drive" ? "Google Drive / Projekte"
+                                         : r["id"].toString()));
+  }
+  QDialogButtonBox buttons(QDialogButtonBox::Open | QDialogButtonBox::Cancel);
+  layout.addWidget(&buttons);
+  connect(&buttons, &QDialogButtonBox::accepted, &d, &QDialog::accept);
+  connect(&buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+  connect(&list, &QListWidget::itemDoubleClicked, &d, [&] { d.accept(); });
+  if (d.exec() != QDialog::Accepted || list.currentRow() < 0)
+    return;
+  const auto r = recent.at(list.currentRow()).toObject();
+  if (r["target"] == "drive")
+    drive->openProject(r["id"].toString());
+  else
+    load(r["id"].toString());
+}
+
+bool Window::leave() {
+  if (edit->document()->isModified() || (drive && drive->needsSave(edit))) {
+    auto closing = edit;
+    closing->setProperty("closing06", true);
+    auto resume = qScopeGuard([this, closing] {
+      closing->setProperty("closing06", false);
+      if (closing->document()->isModified())
+        localSave.start(400);
+      if (drive)
+        QTimer::singleShot(0, drive, [this] { drive->sync(); });
+    });
     auto answer = QMessageBox::warning(
         this, "Änderungen", "Änderungen speichern?",
         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
         QMessageBox::Save);
     if (answer == QMessageBox::Cancel)
       return false;
-    if (answer == QMessageBox::Save)
+    if (answer == QMessageBox::Save) {
+      edit->setProperty("closing06", false);
       return save();
+    }
+    if (drive && drive->tracks(edit) && !drive->discardCurrent())
+      return false;
   }
   if (!recovery.isEmpty())
     QFile::remove(recovery);
@@ -1146,6 +1376,11 @@ void Window::load(QString file, bool recovered) {
   const bool foreign =
       QFileInfo(file).suffix().compare("stromscript", Qt::CaseInsensitive) != 0;
   newDocument(imported.script, recovered || foreign ? QString() : file);
+  edit->setProperty("projectName06", QFileInfo(file).completeBaseName());
+  if (!foreign && !recovered) {
+    edit->setProperty("saveTarget06", "local");
+    rememberRecent();
+  }
   edit->document()->setModified(recovered || foreign);
   if (!imported.warnings.isEmpty())
     message(imported.warnings.join(" "), 35000);
@@ -1153,6 +1388,16 @@ void Window::load(QString file, bool recovered) {
   indexScenes();
 }
 void Window::closeEvent(QCloseEvent *e) {
+  const auto previous = currentSession;
+  for (int i = 0; i < sessions.size(); ++i) {
+    switchDocument(i);
+    if (!leave()) {
+      switchDocument(previous);
+      e->ignore();
+      return;
+    }
+  }
+  switchDocument(previous);
   auto error = saveWorkspace();
   if (!error.isEmpty()) {
     QMessageBox::warning(this, "Lokale Ablage", error);
@@ -1316,6 +1561,53 @@ void Window::reports() {
   });
   d.exec();
 }
+void Window::pageOptions() {
+  QDialog d(this);
+  d.setProperty("compactUi", true);
+  d.setWindowTitle("Seitenumbrüche");
+  QVBoxLayout layout(&d);
+  auto project = edit->extras["project"].toObject(),
+       options = project["layout"].toObject();
+  QCheckBox all("Jede Szene auf einer neuen Seite beginnen");
+  all.setChecked(options["sceneStartNewPage"].toBool());
+  layout.addWidget(&all);
+  auto scene = edit->textCursor().block();
+  while (scene.isValid() && Editor::kind(scene) != Scene)
+    scene = scene.previous();
+  QCheckBox single("Seitenumbruch vor dieser Szene");
+  single.setEnabled(scene.isValid());
+  if (scene.isValid())
+    single.setChecked(scene.blockFormat()
+                          .property(QTextFormat::UserProperty + 40)
+                          .value<QJsonObject>()["pageBreakBefore"]
+                          .toBool());
+  layout.addWidget(&single);
+  QDialogButtonBox buttons(QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
+  layout.addWidget(&buttons);
+  connect(buttons.button(QDialogButtonBox::Apply), &QPushButton::clicked, &d,
+          &QDialog::accept);
+  connect(&buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+  if (d.exec() != QDialog::Accepted)
+    return;
+  options["sceneStartNewPage"] = all.isChecked();
+  project["layout"] = options;
+  edit->extras["project"] = project;
+  if (scene.isValid()) {
+    auto f = scene.blockFormat();
+    auto extra =
+        f.property(QTextFormat::UserProperty + 40).value<QJsonObject>();
+    if (single.isChecked())
+      extra["pageBreakBefore"] = true;
+    else
+      extra.remove("pageBreakBefore");
+    f.setProperty(QTextFormat::UserProperty + 40, extra);
+    QTextCursor(scene).setBlockFormat(f);
+  }
+  edit->document()->setModified(true);
+  edit->reflow();
+  indexScenes();
+  saveWorkspace();
+}
 void Window::profileOptions() {
   auto p = edit->profile;
   QDialog d(this);
@@ -1392,6 +1684,9 @@ void Window::connectEditor(Editor *editor) {
               title();
           });
   connect(editor, &QTextEdit::textChanged, this, [this, editor] {
+    editor->setProperty("localPending06", true);
+    if (editor == edit)
+      updateStorageStatus();
     localSave.start(1000);
     if (edit == editor)
       refresh.start(100);
@@ -1410,6 +1705,8 @@ void Window::captureSession() {
   }
 }
 void Window::switchDocument(int index) {
+  if (property("saving06").toBool() && index != currentSession)
+    return;
   if (index < 0 || index >= sessions.size())
     return;
   captureSession();
@@ -1445,9 +1742,17 @@ void Window::switchDocument(int index) {
   edit->setFocus();
 }
 void Window::newDocument(const Script &script, QString file) {
+  if (property("saving06").toBool())
+    return;
   captureSession();
   auto editor = new Editor;
   editor->restore(script);
+  editor->setProperty(
+      "projectName06",
+      file.isEmpty() ? script.extras["project"].toObject()["name"].toString()
+                     : QFileInfo(file).completeBaseName());
+  if (!file.isEmpty())
+    editor->setProperty("saveTarget06", "local");
   auto view = new ZoomView(editor);
   view->zoomChanged = [this](int v) { setZoom(v); };
   editor->zoomHandler = view->zoomChanged;
@@ -1478,6 +1783,8 @@ QString Window::saveWorkspace() {
         {"document",
          QJsonDocument::fromJson(editor->snapshot().json()).object()},
         {"file", session.file},
+        {"projectName06", editor->property("projectName06").toString()},
+        {"saveTarget06", editor->property("saveTarget06").toString()},
         {"driveDocumentId", drive && drive->tracks(editor)
                                 ? editor->extras["documentId"].toString()
                                 : QString()},
@@ -1508,6 +1815,8 @@ QString Window::saveWorkspace() {
           .toJson();
   if (file.write(bytes) != bytes.size() || !file.commit())
     return file.errorString();
+  for (auto &session : sessions)
+    session.editor->setProperty("localPending06", false);
   workspace05 = true;
   settings.setValue("workspaceFile04", workspaceFileName);
   if (localStatus)
@@ -1532,19 +1841,39 @@ void Window::message(QString text, int timeout) {
 void Window::updateStorageStatus() {
   if (!fallbackStatus || !localStatus)
     return;
+  const auto projectName =
+      drive && drive->tracks(edit)
+          ? drive->name(edit->extras["documentId"].toString())
+          : edit->property("projectName06").toString();
+  const auto docStatus =
+      !edit->property("saveError06").toString().isEmpty()
+          ? QString("⚠ Speichern fehlgeschlagen · ") +
+                edit->property("saveError06").toString()
+      : drive && drive->tracks(edit) ? drive->status()
+      : edit->document()->isModified() ||
+              edit->property("saveTarget06").toString().isEmpty()
+          ? QString("○ Noch nicht gespeichert")
+          : QString("✓ Lokal gesichert");
   const auto text =
-      localStatus->text() + (syncLabel && !syncLabel->text().isEmpty()
-                                 ? " · " + syncLabel->text()
-                                 : QString());
+      (drive ? drive->accountStatus() + " · " : QString()) + docStatus + "\n" +
+      (projectName.isEmpty() ? "Unbenannt" : projectName) + " · " +
+      (drive && drive->tracks(edit) ? "Google Drive / Projekte"
+       : path.isEmpty()             ? "Speicherziel noch nicht gewählt"
+                                    : path);
   const bool important = text.contains(QRegularExpression(
       "fehl|fehler|konflikt|nicht gesichert|abgelehnt|verweigert",
       QRegularExpression::CaseInsensitiveOption));
-  storageSummary->setText(important ? text
-                                    : (syncLabel && !syncLabel->text().isEmpty()
-                                           ? "Lokal · " + syncLabel->text()
-                                           : localStatus->text()));
+  accountLabel06->setText(drive ? drive->accountStatus() : "○ Nicht verbunden");
+  accountLabel06->setToolTip(accountLabel06->text());
+  projectLocation06->setText(
+      (projectName.isEmpty() ? "Unbenannt" : projectName) + " · " +
+      (drive && drive->tracks(edit) ? "Drive / Projekte"
+       : path.isEmpty()             ? "Ziel offen"
+                                    : path));
+  projectLocation06->setToolTip(text);
+  storageSummary->setText(docStatus);
   storageSummary->setToolTip(text);
-  storageSummary->setWordWrap(important);
+  storageSummary->setWordWrap(true);
   storageSummary->setStyleSheet(important ? "color:#8e1515;font-weight:bold"
                                           : "color:#20262c");
   fallbackStatus->setText(text);

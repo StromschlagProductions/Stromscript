@@ -110,7 +110,10 @@ DriveHttpResult GoogleDriveClient::request(QByteArray method, QUrl url,
   if (result.status < 200 || result.status >= 300) {
     int retry = result.headers.value("retry-after").toInt();
     if (!authorize && (result.status == 400 || result.status == 401))
-      throw DriveFailure("auth", "Google-Anmeldung ist nicht mehr gültig. Bitte erneut verbinden.", result.status);
+      throw DriveFailure(
+          "auth",
+          "Google-Anmeldung ist nicht mehr gültig. Bitte erneut verbinden.",
+          result.status);
     if (result.status == 401)
       throw DriveFailure(
           "auth",
@@ -149,9 +152,8 @@ QJsonObject GoogleDriveClient::exchange(const QString &code,
   if (token["access_token"].toString().isEmpty() ||
       token["expires_in"].toDouble() <= 0)
     throw DriveFailure(
-        "auth",
-        "Google-Anmeldung wurde nicht vollständig bestätigt. Bitte "
-        "erneut versuchen.");
+        "auth", "Google-Anmeldung wurde nicht vollständig bestätigt. Bitte "
+                "erneut versuchen.");
   if (token.contains("scope") && !token["scope"].toString().split(' ').contains(
                                      driveContract()["scope"].toString()))
     throw DriveFailure(
@@ -403,10 +405,8 @@ QString GoogleDriveClient::projectFolder(QString root, QString documentId,
   checkFolder(root);
   const auto projects =
       ownFolder("projects", root, "Projekte", ids.at(0).toString());
-  const auto project = ownFolder("project", projects["id"].toString(),
-                                 documentId, ids.at(1).toString(), documentId);
-  return ownFolder("revisions", project["id"].toString(), "Versionen",
-                   ids.at(2).toString(), documentId)["id"]
+  return ownFolder("history", root, "Frühere Fassungen",
+                   ids.at(1).toString())["id"]
       .toString();
 }
 QString GoogleDriveClient::generateId() {
@@ -648,7 +648,8 @@ QUrl DriveFolderPicker::begin(QString accountId) {
       {"callback", "http://127.0.0.1:" + QString::number(server.serverPort()) +
                        "/drive-folder/callback"},
       {"state", state},
-      {"account", accountId}}.query(QUrl::FullyEncoded));
+      {"account",
+       accountId}}.query(QUrl::FullyEncoded));
   expiry.start(300000);
   return url;
 }

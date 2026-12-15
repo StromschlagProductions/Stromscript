@@ -1,4 +1,4 @@
-STROMSCRIPT 0.5.1 DEV
+STROMSCRIPT 0.6 DEV
 Audio Drama Writing Studio · Stromschlag Productions
 
 ZIP vollständig entpacken und Stromscript.exe starten. Windows x64 benötigt keine lokale Qt-Installation. Projekte und Sicherungen bleiben lokal. Für den ersten Praxistest eine Kopie verwenden und regelmäßig unabhängige .stromscript-Dateien speichern.
@@ -25,9 +25,15 @@ F6 schaltet den Navigator, F11 den Fokusmodus. Am linken Seitenleistenrand läss
 Titelblatt gestalten
 Textfelder und Grafiken auf der weißen Seite auswählen und ziehen. An den Ecken skalieren; Bilder bleiben proportional. Doppelklick bearbeitet Text direkt. Elementausrichtung auf der Seite und Textausrichtung im Feld sind getrennte Befehle. Eigener Titelblattzoom, Undo/Redo, Ebenen und mehrere benannte Vorlagen sind vorhanden. „Fade-In Classic“ ist eine freie Ausgangsvorlage; bestehende Titelblätter bleiben erhalten. Millimeterfelder sind eine zusätzliche Präzisionsoption.
 
-Google Drive
-Datei > Google Drive verbindet freiwillig mit Google. Nur ausdrücklich übernommene Dokumente werden übertragen. Web benötigt nach Tokenablauf eine erneute bewusste Anmeldung. Windows öffnet den Systembrowser. API-Schlüssel und Client-IDs sind bereits im veröffentlichten Build eingerichtet. Zugangsdaten niemals ins Projekt oder öffentliche Repository kopieren. Lokale Sicherungen stehen unabhängig von Drive bereit.
-Bei der Ersteinrichtung den Speicherort wählen: STROMSCRIPT-Ordner automatisch erstellen/wiederverwenden, bestehenden Ordner auswählen oder einen STROMSCRIPT-Unterordner darin anlegen. Spätere Änderungen unter Google Drive > Speicherort einrichten / ändern gelten nur für neue Projekte; bestehende Historien bleiben an ihrem bisherigen Ort. Eine manuelle API-Konfiguration ist nicht nötig. Hinweise: https://github.com/StromschlagProductions/Stromscript/blob/main/docs/GOOGLE_DRIVE_05.md
+Speichern und Google Drive
+Importieren übernimmt den ursprünglichen Dateinamen. Strg+S fragt beim ersten Speichern nach Projektname und Speicherziel; Google Drive ist vorausgewählt. Danach speichern Strg+S und automatische Speicherung am zugeordneten Ort. Eine gesonderte Übernahme im Verwaltungsdialog ist nicht nötig. Datei > Öffnen bietet Drive-Projekte und lokale Dateien; „Letzte Projekte“ zeigt Namen und Speicherort. „Kopie herunterladen“ erzeugt eine unabhängige Datei, ohne die Zuordnung zu ändern. „Exportieren“ dient PDF/Fountain.
+Windows kann alternativ direkt in eine lokale Datei speichern. Im Web ist das lokale Ziel ausdrücklich der Browser. Für eine unabhängige lokale Datei „Kopie herunterladen“ verwenden. Drive bleibt freiwillig; API-Schlüssel und OAuth-Client-IDs sind im veröffentlichten Build eingerichtet. Konto- und Dokumentstatus stehen getrennt unter den Szenen. „Auf Drive gespeichert“ mit Uhrzeit bestätigt erst den tatsächlich zurückgelesenen aktuellen Stand. Ausstehende Uploads bleiben lokal gesichert.
+Im Drive-Arbeitsordner Projekte liegt pro Projekt eine reguläre, lesbar benannte .stromscript-Datei. Frühere Fassungen bleiben innerhalb des gewählten Speicherbereichs separat zugänglich. Alte Ablagen werden beim ersten Öffnen/Speichern des betreffenden Projekts fortsetzbar umgestellt; keine Historien werden gelöscht. Namenskollisionen und Konflikte müssen bewusst geklärt werden. Eine neue Speicherortvorgabe verschiebt bestehende Projekte nicht.
+Beim Schließen ungesicherter Reiter Speichern, Verwerfen oder Abbrechen wählen. Bei fehlgeschlagener Speicherung bleibt der Reiter offen. Bereits übertragene Fassungen werden nicht gelöscht. Vor Verwerfen bleibt eine unabhängige lokale Sicherung erhalten.
+
+Seitenumbrüche
+Unter Dokument > Seitenumbrüche (Windows) beziehungsweise Ansicht > Seitenumbrüche (Web) „Jede Szene auf einer neuen Seite beginnen“ oder „Seitenumbruch vor dieser Szene“ einstellen. Anfangswert ist aus, auch in KADAITCHA Compact. Kurze Spielanweisungen, Rollen und zwei vorhandene Dialogzeilen bleiben zusammen. Zoom und UI-Skalierung verändern die Druckregeln nicht.
+
 Konflikte erhalten alle Fassungen. Im Drive-Fenster bewusst einen gemeinsamen Stand wählen oder eine Fassung als separates lokales Dokument ansehen. Archivieren erhält die Versionshistorie. Ein bestätigter Sync-Status setzt erfolgreich zurückgelesene Daten voraus. Die persönliche echte Google-Abnahme ist gesondert durchzuführen.
 
 Organisation
@@ -37,7 +43,7 @@ Titelblatt, Berichte, Import und PDF sind über Werkzeugleiste und Menüs erreic
 Die vorhandene Spielzeitschätzung ist unkalibriert; diese Version führt keine neue Zeitengine ein.
 
 Ergebnisbericht, Nachweise und offene Praxistests
-https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_051.md
+https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_06.md
 Web: https://larseickstaedt.de/Stromscript/
 Nach Veröffentlichung gilt Entwicklungsstopp zur persönlichen Abnahme. Positive Tests mit der echten Bohemian Typewriter, den privaten Originalskripten, realen Druckern und physischen Windows-Monitor-/DPI-Wechseln mit Ab-/Anmeldung bleiben gesonderte Praxistests.
 
