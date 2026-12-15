@@ -25,6 +25,17 @@ const variants: Record<string, string> = {
   "zoom-statt-transform":
     "#paper{transform:none !important;will-change:auto !important;zoom:var(--view-zoom) !important}",
 };
+// Skripte, die nach dem Anlegen des Textes und vor der ersten Aufnahme laufen (Anfangszustand)
+const scripts: Record<string, string> = {
+  // gleicher Inhalt noch einmal setzen: wie ein Tabwechsel, der alle Absätze neu zeichnet
+  setcontent:
+    "const e = window.__strom.editor; e.commands.setContent(e.getJSON());",
+  "nudge-willchange":
+    "const p = document.querySelector('#paper'); p.style.willChange='auto'; void p.offsetHeight; requestAnimationFrame(() => { p.style.willChange=''; });",
+  "nudge-opacity":
+    "const p = document.querySelector('#paper'); p.style.opacity='0.999'; void p.offsetHeight; requestAnimationFrame(() => { p.style.opacity=''; });",
+};
+for (const k of Object.keys(scripts)) variants[k] = "";
 const only = process.env.STROM_SHARP_VARIANTS?.split(",");
 const out = join(process.cwd(), process.env.STROM_SHARP_OUT ?? "perf-sharp");
 mkdirSync(out, { recursive: true });
@@ -50,6 +61,10 @@ for (const scale of scales)
         for (const l of lines) {
           await page.keyboard.insertText(l);
           await page.keyboard.press("Enter");
+        }
+        if (scripts[name]) {
+          await page.evaluate(scripts[name]);
+          await page.waitForTimeout(800);
         }
         await run(page, scale, name, "neu", out);
         // als Datei sichern, damit dasselbe Dokument anschließend importiert werden kann

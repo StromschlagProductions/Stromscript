@@ -47,7 +47,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
           STROM_SHARP_SCALES: "1,1.25"
-          STROM_SHARP_VARIANTS: "basis,schattenlos,schattenlos-translatez,ohne-will-change"
+          STROM_SHARP_VARIANTS: "basis,setcontent,nudge-willchange,nudge-opacity"
         run: |
           npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
           grep "SCHAERFE\|SCHRIFTEN" sharp.log >> "$GITHUB_STEP_SUMMARY" || true
