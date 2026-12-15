@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { sceneSuggestions } from "../src/textflow";
@@ -10,6 +11,7 @@ async function ready(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
 }
 async function load(page: Page) {
   await page.locator("#file").setInputFiles({

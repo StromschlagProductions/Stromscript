@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
 const fixture = JSON.parse(
@@ -11,6 +12,7 @@ async function open(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#file").setInputFiles({
     name: "Synthetisches-Titelblatt.stromscript",
     mimeType: "application/json",
@@ -176,6 +178,7 @@ test("Text direkt bearbeiten, individuelle Gestaltung, unabhängige Elemente, Eb
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#cover").click();
   await page
     .getByLabel("Titelblattvorlagen", { exact: true })
@@ -200,6 +203,7 @@ test("Fade-In übernimmt Titeltext und eingebettete PNG-Grafik; unlesbare Grafik
 }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.evaluate(async (doc) => {
     const { validate } = await import("/Stromscript/src/model.ts" as string);
     const legacy = structuredClone(doc);

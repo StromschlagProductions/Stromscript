@@ -43,6 +43,9 @@ export async function commitWorkspacePatch(
         failure = Error("Ablage in einem anderen Browserfenster geändert. Bitte zuerst exportieren.");
         tx.abort(); return;
       }
+      const retained = (manifest as { documents?: Record<string, unknown> }).documents ?? {};
+      if (current?.version === 5) for (const id of Object.keys(current.documents))
+        if (!(id in retained)) store.delete(entryKey(key, id));
       for (const [id, record] of Object.entries(records)) store.put(record, entryKey(key, id));
       store.put({ ...manifest, version: 5, commit }, key);
     };

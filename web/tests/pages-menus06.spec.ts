@@ -1,8 +1,10 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 async function ready(page: Page) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
 }
 const id = (n: number) =>
   `60000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

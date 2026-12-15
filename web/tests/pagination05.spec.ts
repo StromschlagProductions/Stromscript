@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const fixture = JSON.parse(
@@ -70,6 +71,7 @@ test("Alle ersten Takes nach Seitenumbruch behalten linke und rechte Nummer; lin
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#file").setInputFiles({
     name: "Synthetische-Seiten.stromscript",
     mimeType: "application/json",
@@ -104,6 +106,7 @@ test("PDF behält auf sämtlichen Seiten alle 800 Take-Paare und bei linksseitig
 }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const results = await page.evaluate(async (doc) => {
     const { output } = await import("/Stromscript/src/output.ts" as string);
     const result = [];

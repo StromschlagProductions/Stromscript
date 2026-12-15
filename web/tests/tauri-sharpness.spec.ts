@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -44,6 +45,7 @@ for (const scale of scales)
         await expect(page.locator("#status")).toHaveText(/Lokal/, {
           timeout: 60000,
         });
+        await ensureDocument(page);
         if (css) await page.addStyleTag({ content: css });
         await page.locator(".tiptap").click();
         await page.keyboard.press("Control+a");

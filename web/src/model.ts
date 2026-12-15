@@ -260,7 +260,12 @@ export let speakers: Record<string, string> = {};
  * lives on the ProseMirror document and is committed through the session host. */
 let metadataReference: unknown;
 export function bindMetadata(native: Document | undefined) {
-  if (!native || native === metadataReference) return;
+  if (!native) {
+    metadataReference = undefined; original = undefined;
+    project = {}; speakers = {};
+    return;
+  }
+  if (native === metadataReference) return;
   metadataReference = native;
   original = native;
   project = structuredClone(native.project ?? {});

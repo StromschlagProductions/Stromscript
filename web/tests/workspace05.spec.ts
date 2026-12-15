@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
 const fixture = JSON.parse(
@@ -9,6 +10,7 @@ test("Navigator lässt beide Bereiche vollständig kollabieren, bleibt aufziehba
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#file").setInputFiles({
     name: "SYNTHETISCH.stromscript",
     mimeType: "application/json",
@@ -37,6 +39,7 @@ test("Navigator lässt beide Bereiche vollständig kollabieren, bleibt aufziehba
   await handle.press("ArrowRight");
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await expect
     .poll(async () => (await page.locator("aside").boundingBox())!.width)
     .toBeGreaterThan(1500);
@@ -61,6 +64,7 @@ test("Absatzausrichtung verändert nur Ausrichtung innerhalb Profilrändern, ble
 }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator(".tiptap").click();
   await page.keyboard.type("SYNTHETISCHE SZENE");
   await page.locator("#quick-align-center").click();
@@ -106,6 +110,7 @@ test("Schmale Fenster behalten alle Werkzeuge; Navigator folgt echten Mausbewegu
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const handle = page.locator("#workspace-separator");
   let rect = (await handle.boundingBox())!;
   await page.mouse.move(rect.x + 3, rect.y + 100);

@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 
 test("cold single-paragraph measurement yields and discards results after document activation changes", async ({ page }) => {
@@ -6,6 +7,7 @@ test("cold single-paragraph measurement yields and discards results after docume
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string);
     const m = await import("/Stromscript/src/model.ts" as string);

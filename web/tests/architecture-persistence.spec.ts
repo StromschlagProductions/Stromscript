@@ -1,8 +1,10 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 
 test("split recovery rejects stale writers atomically and retries idempotently", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const result = await page.evaluate(async () => {
     const { commitWorkspacePatch, readEntry, readWorkspace } = await import("/Stromscript/src/workspace-commit.ts" as string);
     const doc = { id: "fixture", name: "original", document: { format: "stromscript", version: 1, blocks: [{ id: "88000000-0000-4000-8000-000000000001", kind: 0, runs: [] }] }, view: {} };
@@ -24,6 +26,7 @@ test("closed large projects leave active memory and recovery payload; reopening 
   test.setTimeout(60000);
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const result = await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string);
     const { newId } = await import("/Stromscript/src/model.ts" as string);
@@ -62,6 +65,7 @@ test("continuous real typing produces recovery before the writer pauses", async 
   test.setTimeout(30000);
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.evaluate(() => {
     (window as any).recoveries = [];
     const post = Worker.prototype.postMessage;
@@ -87,6 +91,7 @@ test("continuous real typing produces recovery before the writer pauses", async 
 test("held recovery coalesces typing and cannot be overwritten by an older queued command", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const result = await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string);
     const { editor } = await import("/Stromscript/src/main.ts" as string);

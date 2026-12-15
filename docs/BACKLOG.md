@@ -82,7 +82,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
 | B08 | Wechselnde Schriftschärfe (weich/scharf je nach Cursorposition, Klicks und Schreiben) und scheinbar verschobener Text, Web **und** Tauri; Abschnitt unten. | 15.12.2026: im Tauri-Prototyp reproduziert, Korrekturkandidat nur für Tauri (Lauf 49634121698), persönliche Prüfung offen. Am selben Abend auch in der öffentlichen Web-Anwendung nach Strg+F5 beobachtet; Web-Ursache und -Korrektur offen. |
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | Offen. I21-Testzweig: neue Erstaktivierungs-/Rückkehrdiagnose belegt zeitweise neue Absätze mit alten Seitenflächen und alter Rahmenhöhe; Zusammenhang mit B08 noch unbewiesen. |
-| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
+| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | I21-Testzweig: echter leerer Zustand einschließlich Neustart, Neu/Öffnen und Schließschutz implementiert; gezielte Chromium-Prüfung bestanden. Windows-/Gesamtprüfung des neuen Standes folgt, persönliche Abnahme offen. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
 
@@ -243,7 +243,7 @@ Nutzerwunsch vom 15.12.2026:
 - Erst eine bewusste Aktion „Neu“, „Öffnen“, „Importieren“ oder Wiederöffnen legt ein Dokument an/öffnet es. Kein Pflicht-Startassistent.
 - Speichern/Verwerfen/Abbrechen bei ungesicherten Änderungen erhalten. Fehlgeschlagenes oder abgebrochenes Speichern schließt das Dokument nicht.
 - Zustand ohne Dokument muss beim späteren Wiederöffnen eines Skripts und bei einem Neustart einer bewusst leeren Sitzung sinnvoll funktionieren; bestehende lokale Wiederherstellung erhalten.
-- Status: gesammelt, keine Programmänderung erfolgt. Eine in diesem Chat begonnene Code-Lesung wurde auf Wunsch des Anwenders gestoppt.
+- Status: im ausdrücklich beauftragten I21-Testzweig implementiert und gezielt geprüft; siehe ARCHITECTURE_IMPLEMENTATION.md. Historische gestoppte Code-Lesung ist keine aktuelle Umsetzungsgrenze. Noch keine persönliche Produktabnahme.
 
 ## B11 – Seitenansicht / fortlaufende Ansicht: ruhiger, konstanter Button
 

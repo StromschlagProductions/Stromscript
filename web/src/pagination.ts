@@ -219,6 +219,13 @@ export const pagination = Extension.create({
           }
           async function measure(ticket: number) {
             if (destroyed || ticket !== generation) return;
+            if (document.body.dataset.workspace === "empty") {
+              page.querySelectorAll(".page-surface,.page-number,.page-more,.page-continuation").forEach(node => node.remove());
+              page.dataset.pages = "0"; page.dataset.breaks = "[]";
+              page.style.minHeight = ""; frameElement.style.height = "0px";
+              page.dataset.pagination = "ready";
+              return;
+            }
             const doc = view.state.doc,
               index = scriptIndex(doc),
               style = getComputedStyle(page);

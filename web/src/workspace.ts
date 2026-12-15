@@ -98,7 +98,7 @@ export function documentRevision(entry = activeEntry()) {
   return sessions.revision(entry.id);
 }
 export function saveView(value: Record<string, any>) {
-  if (workspace && !switching) {
+  if (workspace && activeEntry() && !switching) {
     activeEntry().view = structuredClone(value);
     const previous = canonical(project.layout ?? {});
     project.layout = {
@@ -281,6 +281,28 @@ export async function loadEntry(id: string): Promise<Entry | undefined> {
   delete workspace.closed?.[id];
   return loaded;
 }
+let availabilityHandler: (available: boolean) => void = () => {};
+export function registerAvailabilityHandler(handler: typeof availabilityHandler) { availabilityHandler = handler; }
+export function refreshDocumentAvailability() {
+  const available = !!activeEntry();
+  availabilityHandler(available);
+  editor.setEditable(available && document.body.dataset.fontMissing !== "true", false);
+}
+function deactivate() {
+  switching = true;
+  workspace.active = "";
+  sessions.activate(undefined);
+  bindMetadata(undefined);
+  editor.view.updateState(EditorState.create({ schema: editor.schema,
+    plugins: editor.state.plugins,
+    doc: editor.schema.nodeFromJSON({ type: "doc", content: [{ type: "paragraph", attrs: { id: newId(), kind: 1 } }] }),
+  }));
+  refreshDocumentAvailability();
+  switching = false;
+  document.querySelector("main")!.scrollTop = 0;
+  window.dispatchEvent(new Event("strom-document-changed"));
+  drawTabs();
+}
 function installDocument(document: Document) {
   editor.view.updateState(EditorState.create({
     schema: editor.schema,
@@ -290,9 +312,11 @@ function installDocument(document: Document) {
 }
 export function activate(id: string) {
   if (id === workspace.active) return;
+  if (!workspace.documents[id] || !workspace.order.includes(id)) return;
   capture();
   switching = true;
   workspace.active = id;
+  refreshDocumentAvailability();
   const entry = activeEntry(),
     content = toEditor(entry.document);
   sessions.activate(id);
@@ -367,6 +391,7 @@ export function confirmSaved(
 }
 export async function closeDocument(id: string) {
   const entry = workspace.documents[id];
+  if (!entry || !workspace.order.includes(id)) return false;
   activate(id);
   capture();
   if (hasUnsaved(entry)) {
@@ -433,9 +458,11 @@ export async function closeDocument(id: string) {
   } catch {
     return false;
   }
-  if (workspace.order.length === 1) addDocument();
-  if (workspace.active === id) activate(workspace.order.find((v) => v !== id)!);
-  workspace.order = workspace.order.filter((v) => v !== id);
+  workspace.order = workspace.order.filter(v => v !== id);
+  if (workspace.active === id) {
+    if (workspace.order.length) activate(workspace.order[0]);
+    else deactivate();
+  }
   states.delete(id);
   drawTabs();
   await persistWorkspace(false);
@@ -511,9 +538,8 @@ export async function initializeWorkspace(
     if (
       saved.version !== 4 ||
       !Array.isArray(saved.order) ||
-      !saved.order.length ||
       new Set(saved.order).size !== saved.order.length ||
-      !saved.order.includes(saved.active)
+      (saved.order.length ? !saved.order.includes(saved.active) : saved.active !== "")
     )
       throw Error("Lokale Dokumentablage ist beschädigt.");
     for (const id of Object.keys(saved.documents)) {
@@ -531,16 +557,12 @@ export async function initializeWorkspace(
     workspace = {
       version: 4,
       commit: newId(),
-      active: id,
-      order: [id],
-      documents: {
-        [id]: {
-          id,
-          name: legacy ? "Wiederhergestelltes Skript" : "Unbenannt",
-          document: legacy ? validate(legacy) : fromEditor(editor.getJSON()),
-          view: (await get("stromscript-view-02")) ?? {},
-        },
-      },
+      active: legacy ? id : "",
+      order: legacy ? [id] : [],
+      documents: legacy ? { [id]: {
+        id, name: "Wiederhergestelltes Skript", document: validate(legacy),
+        view: (await get("stromscript-view-02")) ?? {},
+      } } : {},
     };
     let resolved = workspace;
     await update(key, (stored) => {
@@ -552,20 +574,23 @@ export async function initializeWorkspace(
   }
   if (!workspace.split && !(await get(`stromscript-workspace-before-i21:${key}`)))
     await set(`stromscript-workspace-before-i21:${key}`, structuredClone(workspace));
-  installDocument(activeEntry().document);
-  bindMetadata(editor.state.doc.attrs.native);
-  sessions.activate(workspace.active);
-  sessions.observe(workspace.active, editor.state.doc);
-  if (activeEntry().selection)
-    editor.commands.setTextSelection({
-      from: activeEntry().selection!.anchor,
-      to: activeEntry().selection!.head,
-    });
-  document.querySelector("main")!.scrollTop = activeEntry().scroll ?? 0;
+  if (activeEntry()) {
+    refreshDocumentAvailability();
+    installDocument(activeEntry().document);
+    bindMetadata(editor.state.doc.attrs.native);
+    sessions.activate(workspace.active);
+    sessions.observe(workspace.active, editor.state.doc);
+    if (activeEntry().selection)
+      editor.commands.setTextSelection({
+        from: activeEntry().selection!.anchor,
+        to: activeEntry().selection!.head,
+      });
+    document.querySelector("main")!.scrollTop = activeEntry().scroll ?? 0;
+  } else deactivate();
   drawTabs();
   window.dispatchEvent(new Event("strom-document-changed"));
   window.addEventListener("keydown", (e) => {
-    if (document.querySelector("dialog[open]")) return;
+    if (document.querySelector("dialog[open]") || !workspace.order.length) return;
     if (
       e.ctrlKey &&
       (e.key === "Tab" || (e.altKey && e.key.toLowerCase() === "arrowright"))
@@ -611,6 +636,7 @@ export async function recoveryWorkspace() {
   await set(key, structuredClone(workspace));
   lastCommit = workspace.commit;
   localStorage.setItem("stromscript-workspace-key", key);
+  refreshDocumentAvailability();
   installDocument(activeEntry().document);
   bindMetadata(editor.state.doc.attrs.native);
   sessions.activate(workspace.active);

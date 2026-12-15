@@ -20,6 +20,7 @@ import {
   projectLocation,
   openDriveProject,
 } from "./drive-workspace";
+import { refreshDocumentAvailability } from "./workspace";
 import { fromEditor } from "./model";
 import { el, button } from "./dialog";
 import { download } from "./refinement";
@@ -38,9 +39,10 @@ export function initializeFileWorkflow(editor: Editor) {
   let saving = false;
   async function save(entry = activeEntry(), as = false): Promise<boolean> {
     if (isNative) return nativeSave(editor, entry, as);
-    if (saving) return false;
+    if (saving || !entry) return false;
     saving = true;
     document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
+    document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
     try {
       if (entry.id !== workspace.active) activate(entry.id);
       capture();
@@ -125,7 +127,8 @@ export function initializeFileWorkflow(editor: Editor) {
       return false;
     } finally {
       saving = false;
-      document.querySelector<HTMLButtonElement>("#save")!.disabled = false;
+      document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "false";
+      refreshDocumentAvailability();
       editor.view.focus();
     }
   }

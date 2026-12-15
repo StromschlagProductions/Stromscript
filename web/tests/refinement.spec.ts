@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { readFileSync } from "node:fs";
 const fixtureData = JSON.parse(
   readFileSync(
@@ -33,6 +34,7 @@ test("Desktop Modellvertrag 1: exakter Referenzvektor und Cursor", () => {
 async function open(page: any, d: Document) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   page.on("dialog", (v: any) => v.accept());
   await page.locator("#file").setInputFiles({
     name: "Synthetisch.stromscript",

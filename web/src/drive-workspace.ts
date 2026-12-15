@@ -429,6 +429,7 @@ export async function syncAll(manual = false) {
   }
 }
 async function bindActive(entry = activeEntry()) {
+  if (!entry) throw Error("Zuerst ein Dokument öffnen oder neu anlegen.");
   if (!account || !session.token())
     throw new DriveError("auth", "Bitte zuerst mit Google Drive verbinden.");
   if (entry.drive) return;
@@ -1120,6 +1121,7 @@ export async function openDriveProject(documentId: string) {
   await openRemote(tips[0], tips.length > 1 ? tips : undefined);
 }
 export async function saveToDrive(entry = activeEntry()) {
+  if (!entry) return false;
   if (!session.token() && !(await connectDrive())) return false;
   if (!storage) {
     storage = await frozenApi().storage();

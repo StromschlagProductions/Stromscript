@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { writingFixture } from "./helpers/writing";
@@ -8,6 +9,7 @@ test("PDF-Referenz aus Chromium", async ({ page }) => {
   test.skip(!process.env.STROM_PDF_REF, "Nur für den PDF-Vergleich");
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#file").setInputFiles({
     name: "Vergleich.stromscript",
     mimeType: "application/json",

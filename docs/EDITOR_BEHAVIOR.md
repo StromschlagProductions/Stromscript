@@ -105,3 +105,10 @@ Der Skriptzoom verwendet ausschließlich das kompakte Dropdown mit50/75/100/125/
 Szenenzeiten stammen aus `shared/studio.json`. Nur die bewusste Übernahme eines Zeitvorschlags vereinheitlicht den abschließenden Trenner zu genau ` - `. Vorhandene Szenen werden nicht automatisch umgeschrieben. Vorgaben umfassen auch MITTAG, NACHMITTAG, KURZ DARAUF und GLEICHZEITIG. Weitere frei geschriebene Zeiten bleiben erhalten und können wieder vorgeschlagen werden. Das Vorschlagsfenster bemisst sich nach dem längsten Eintrag und weicht am Bildschirmrand aus.
 
 Web-Untermenüs folgen dem aktuellen Maus-/Tastaturpfad. Escape schließt zunächst das Untermenü mit Fokus auf dessen Überschrift, danach das Hauptmenü. Die Panelbegrenzung und Darstellung über anderen Oberflächen bleiben erhalten.
+
+
+## I21-Testzweig · bewusst leere Sitzung (B10)
+
+Ein frischer Arbeitsbereich und eine bewusst ohne offene Dokumente beendete Sitzung bleiben leer: keine Dokumentreiter, kein Papier, kein editierbarer Cursor und keine abgeleitete Szene 1. Neu, Öffnen/Import oder bewusstes Wiederöffnen aktivieren ein Dokument. Dokumentbezogene Schreib-/Ausgabebefehle sind ohne Dokument deaktiviert; Neu/Öffnen und die lokale Ablage bleiben erreichbar. Geräteansicht und Identität eines später geöffneten Dokuments bleiben unabhängig vom leeren Zustand.
+
+Schließen behält die bisherigen Entscheidungen Speichern/Verwerfen/Abbrechen. Fehlgeschlagene oder abgebrochene Speicherung schließt nicht. Bereits vorhandene lokale Wiederherstellung und bewusst geschlossener Bestand bleiben bedarfsgerecht erreichbar; „kein Dokument geöffnet“ bedeutet keine Löschung dieser Daten. Beschädigte Altbestände bleiben unangetastet und erhalten wie bisher einen ausdrücklich angekündigten getrennten Wiederherstellungsbereich.

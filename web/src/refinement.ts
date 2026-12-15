@@ -463,7 +463,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];
     value("paper").style.paddingBottom = geometry.bottom + "mm";
     document.body.dataset.fontMissing = "false";
-    if (!editor.isEditable) editor.setEditable(true, false);
+    editor.setEditable(!!activeEntry(), false);
     document.body.dataset.view = mode;
     document.body.dataset.cast = cast ? "visible" : "hidden";
     document.body.dataset.takePosition = takePosition;
@@ -766,6 +766,12 @@ export function refine(editor: Editor, persist: () => unknown) {
     }
   });
   function refresh() {
+    if (!activeEntry()) {
+      window.dispatchEvent(new CustomEvent("strom-statistics", { detail: {
+        page: "Seite 0 / 0", scene: "Szene 0 / 0", take: "Take 0 / 0", words: "0 Wörter",
+      } }));
+      return;
+    }
     const alignment =
       editor.state.selection.$from.parent.attrs.extra?.alignment ?? "default";
     for (const key of ["left", "center", "right", "justify", "default"])

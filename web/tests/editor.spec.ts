@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 const field = ".tiptap";
 test("Schreibfluss, Vorschläge, Undo und Wiederherstellung", async ({
@@ -5,6 +6,7 @@ test("Schreibfluss, Vorschläge, Undo und Wiederherstellung", async ({
 }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const editor = page.locator(field);
   await editor.pressSequentially("AM BAHNHOF");
   await editor.press("Enter");
@@ -35,6 +37,7 @@ test("Schreibfluss, Vorschläge, Undo und Wiederherstellung", async ({
 test("Präfix bleibt neue Rolle, Typwechsel und Fokus", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const e = page.locator(field);
   await e.pressSequentially("TEST");
   await e.press("Enter");
@@ -56,6 +59,7 @@ test("Präfix bleibt neue Rolle, Typwechsel und Fokus", async ({ page }) => {
 test("Dateiimport, Format und Export", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   page.on("dialog", (d) => d.accept());
   const doc = {
     format: "stromscript",
@@ -92,6 +96,7 @@ test("Dateiimport, Format und Export", async ({ page }) => {
 test("umfangreiches Skript und Aufnahme", async ({ page }, info) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   page.on("dialog", (d) => d.accept());
   const doc = {
     format: "stromscript",

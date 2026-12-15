@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import {
   existsSync,
@@ -36,6 +37,8 @@ let app: NativeApp;
 const target = () => app.page.locator("#native-target");
 async function start() {
   app = mode() === "fake" ? await launchFake(work) : await launchReal(work);
+  await expect(app.page.locator("#status")).toHaveText(/Lokal bereit/);
+  await ensureDocument(app.page);
   await expect(app.page.locator("#status")).toHaveText(/Lokal/, {
     timeout: 60000,
   });

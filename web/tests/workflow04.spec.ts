@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { validate, toEditor, fromEditor } from "../src/model";
@@ -9,6 +10,7 @@ const fixture = JSON.parse(
 async function ready(page: Page) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
 }
 async function open(page: Page, doc: any, name = "Test") {
   await page.locator("#file").setInputFiles({
@@ -258,6 +260,7 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
   });
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator(".tiptap").press("Control+6");
   await page.locator(".tiptap").pressSequentially("LOK");
   await expect(page.locator("#hint")).toContainText("LOKALE TESTROLLE");

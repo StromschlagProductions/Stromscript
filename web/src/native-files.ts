@@ -11,6 +11,7 @@ import {
   confirmSaved,
   hasUnsaved,
   persistWorkspace,
+  refreshDocumentAvailability,
   workspace,
   type Entry,
 } from "./workspace";
@@ -57,7 +58,7 @@ export async function nativeSave(
   if (saving || !entry) return false;
   saving = true;
   const saveButton = document.querySelector<HTMLButtonElement>("#save");
-  if (saveButton) saveButton.disabled = true;
+  if (saveButton) { saveButton.disabled = true; saveButton.dataset.busy = "true"; }
   try {
     if (entry.id !== workspace.active) activate(entry.id);
     capture(true);
@@ -102,7 +103,8 @@ export async function nativeSave(
     return false;
   } finally {
     saving = false;
-    if (saveButton) saveButton.disabled = false;
+    if (saveButton) saveButton.dataset.busy = "false";
+    refreshDocumentAvailability();
     editor.view.focus();
   }
 }

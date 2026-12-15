@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import {
@@ -138,6 +139,7 @@ test("062: fremdes Fountain beendet Dialoge an Leerzeilen und erkennt Zusätze, 
 async function ready(page: Page) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
 }
 async function save(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
@@ -224,6 +226,7 @@ test("062: Altbestände behalten getrennte Rollen-IDs; neue Zusätze, Umbenennen
   const legacy = fx.nativeLegacy;
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#file").setInputFiles({
     name: "Altbestand.stromscript",
     mimeType: "application/json",

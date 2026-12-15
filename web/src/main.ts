@@ -18,6 +18,7 @@ import {
   capture,
   recoveryWorkspace,
   markWorkspaceChanged,
+  refreshDocumentAvailability,
 } from "./workspace";
 import { cycle } from "./workflow";
 import { sceneSuggestions } from "./textflow";
@@ -40,6 +41,7 @@ import "./style.css";
 import { pagination } from "./pagination";
 import { refine, derived } from "./refinement";
 import { isNative } from "./native-bridge";
+import { initializeDocumentControls } from "./document-controls";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
@@ -91,6 +93,7 @@ const attrs = Extension.create({
   },
 });
 function type(kind: number) {
+  if (!activeEntry()) return;
   editor.view.dispatch(closeHistory(editor.state.tr));
   editor
     .chain()
@@ -266,6 +269,7 @@ export const editor: Editor = new Editor({
     },
   },
   onUpdate() {
+    if (!activeEntry()) return;
     dirty = true;
     markWorkspaceChanged();
     dismissed = false;
@@ -288,6 +292,15 @@ function persist(changed = true, automatic = false) {
   return persistWorkspace(changed, automatic).catch(() => {});
 }
 function refresh() {
+  if (!activeEntry()) {
+    document.querySelector("#scenes")!.replaceChildren();
+    document.querySelector("#scenes")!.removeAttribute("data-content");
+    document.querySelector("#hint")!.textContent = "";
+    const popup = document.querySelector<HTMLElement>("#suggestions");
+    if (popup) popup.hidden = true;
+    updateRefinement?.();
+    return;
+  }
   const { $from } = editor.state.selection;
   const kind = $from.parent.attrs.kind;
   select.querySelector("option[data-legacy]")?.remove();
@@ -501,6 +514,7 @@ document.addEventListener("visibilitychange", () => {
 });
 // Prototyp: die automatische Schreibmessung braucht den Editor in der gebauten App.
 if (isNative) (window as unknown as { __strom: unknown }).__strom = { editor };
+initializeDocumentControls();
 updateRefinement = refine(editor, persist);
 interaction(editor, type);
 sortable(
@@ -549,7 +563,7 @@ initializeMenus();
 initializeWritingWorkspace();
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
-editor.setEditable(document.body.dataset.fontMissing !== "true", false);
+refreshDocumentAvailability();
 refresh();
 root.inert = false;
 status.textContent = workspaceReady
