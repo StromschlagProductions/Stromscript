@@ -34,13 +34,8 @@ const has = (path: string, text: string) => note(path).includes(text);
 const blocks = (path: string) => JSON.parse(note(path)).blocks.length;
 let app: NativeApp;
 const target = () => app.page.locator("#native-target");
-async function start(browser: any) {
-  if (mode() === "fake") {
-    const context = await browser.newContext({
-      baseURL: "http://127.0.0.1:5173/Stromscript/",
-    });
-    app = await launchFake(await context.newPage(), work);
-  } else app = await launchReal(work);
+async function start() {
+  app = mode() === "fake" ? await launchFake(work) : await launchReal(work);
   await expect(app.page.locator("#status")).toHaveText(/Lokal/, {
     timeout: 60000,
   });
@@ -71,10 +66,8 @@ test.beforeAll(() => {
 });
 test.afterAll(async () => app?.stop());
 
-test("Start: nur Wiederherstellungskopie, keine Datei, Drive als nicht verfügbar gekennzeichnet", async ({
-  browser,
-}) => {
-  await start(browser);
+test("Start: nur Wiederherstellungskopie, keine Datei, Drive als nicht verfügbar gekennzeichnet", async () => {
+  await start();
   await expect(app.page.locator("body")).toHaveClass(/native-shell/);
   await expect(target()).toHaveAttribute("data-state", "no-file");
   await expect(app.page.locator(".notice")).toContainText(

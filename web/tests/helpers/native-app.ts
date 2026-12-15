@@ -108,8 +108,14 @@ export async function launchReal(
 }
 
 /// Node-Ersatz der Rust-Befehle für schnelle lokale Läufe der Oberfläche.
-export async function launchFake(page: Page, work: string): Promise<NativeApp> {
+export async function launchFake(work: string): Promise<NativeApp> {
   mkdirSync(work, { recursive: true });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  const page = await (
+    await browser.newContext({ baseURL: "http://127.0.0.1:5173/Stromscript/" })
+  ).newPage();
   let queue: (string | null)[] = [];
   let destroyed = false;
   const next = () => (queue.length ? queue.shift()! : null);
@@ -211,7 +217,9 @@ export async function launchFake(page: Page, work: string): Promise<NativeApp> {
       }
       return false;
     },
-    stop: async () => {},
+    stop: async () => {
+      await browser.close().catch(() => {});
+    },
     restart: async function () {
       destroyed = false;
       await page.reload();
