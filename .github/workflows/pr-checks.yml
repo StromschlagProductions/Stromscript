@@ -1,0 +1,182 @@
+name: PR-Prüfungen
+# Prüft jeden Pull Request gegen main, bevor er zusammengeführt wird.
+# Kein Deployment, kein Release, keine Repository-Secrets, kein pull_request_target:
+# Der PR-Code läuft nur mit Leserechten und synthetischer Google-Konfiguration.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  # Ein neuer Push auf denselben Pull Request bricht überholte Läufe ab.
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  # Formal gültiger, synthetischer Picker-Schlüssel wie bei qa_only; kein Secret.
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FORCE_COLOR: "0"
+jobs:
+  web:
+    name: Web · Build und Browserprüfungen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Synthetische Drive-Konfiguration
+        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Browserprüfungen Chromium und WebKit
+        run: npm test -- --reporter=line,github,junit,html --trace=retain-on-failure
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/junit.xml
+          PLAYWRIGHT_HTML_OPEN: never
+      - name: Ergebnis im Pull Request
+        if: always()
+        run: node ../ci/pr/junit-summary.mjs "Web-Browserprüfungen" results/junit.xml
+      - name: Diagnose bei Fehlern
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: PR-Web-Diagnose
+          path: |
+            web/playwright-report/
+            web/test-results/
+            web/results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  web-performance:
+    name: Web · Schreiblatenz 224 Seiten
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Synthetische Drive-Konfiguration
+        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Vorhandenes Messraster als PR-Teilmenge
+        # 224 Seiten, Seiten- und fortlaufende Ansicht, ohne und mit gehaltenem
+        # Drive-Upload, Mitte und Ende. Keine Bildschirm-/CPU-Aufzeichnung.
+        run: npm test -- --project=chromium --workers=1 tests/writing-performance063.spec.ts --reporter=line,github --trace=retain-on-failure
+        env:
+          STROM_PERF: ${{ github.workspace }}/web/perf
+          STROM_PERF_RECORD: "0"
+          STROM_PERF_SIZES: "12"
+          STROM_PERF_MODES: pages,continuous
+          STROM_PERF_DRIVES: off,upload
+          STROM_PERF_LOCATIONS: middle,end
+      - name: Grenzwerte prüfen
+        if: always() && !cancelled()
+        run: |
+          mkdir -p perf
+          set +e
+          node ../ci/performance/budget.mjs web perf/measurements.json > perf/budget.md
+          strom_code=$?
+          cat perf/budget.md
+          exit "$strom_code"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: PR-Web-Schreiblatenz
+          path: |
+            web/perf/measurements.json
+            web/perf/budget.md
+            web/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows · Qt 6.8.3 Build, Tests und Schreiblatenz
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      STROM_EXPECT_CONFIGURED_PICKER: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Synthetische Drive-Konfiguration
+        run: node ci/configure-drive.mjs "$env:RUNNER_TEMP/stromscript-drive-v1.json"
+      - name: Configure
+        run: cmake -S . -B build -A x64 "-DSTROMSCRIPT_DRIVE_CONFIG=$env:STROMSCRIPT_DRIVE_CONFIG"
+      - name: Build
+        run: |
+          cmake --build build --config Release --parallel 3 2>&1 | Tee-Object compiler.log
+          if ($LASTEXITCODE) {
+            Select-String -Path compiler.log -Pattern 'error' | Select-Object -First 8 | ForEach-Object { Write-Host "::error::$($_.Line)" }
+            exit 1
+          }
+      - name: Qt-Tests
+        run: |
+          ctest --test-dir build -C Release --output-on-failure 2>&1 | Tee-Object tests.log
+          $code = $LASTEXITCODE
+          if (Test-Path build/writing-results.txt) {
+            Get-Content build/writing-results.txt | Select-String -Pattern '^(FAIL!|Totals)' | ForEach-Object { if ($code) { Write-Host "::error::$($_.Line.Replace('%','%25'))" } }
+          }
+          exit $code
+      - name: Ergebnis im Pull Request
+        if: always()
+        run: node ci/pr/qt-summary.mjs build/writing-results.txt
+      - name: Native Schreiblatenz (vorhandene Messung)
+        run: |
+          node ci/performance/fixture.mjs "$env:RUNNER_TEMP/long063.json"
+          cmake --build build --target writing_performance --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force perf | Out-Null
+          build/Release/writing_performance.exe "$env:RUNNER_TEMP/long063.json" "$pwd/perf/writing-native.json" -platform windows:fontengine=freetype
+          if ($LASTEXITCODE) { Write-Host "::error::Nativer Schreibablauf fehlerhaft (Exit $LASTEXITCODE)"; exit 1 }
+      - name: Grenzwerte prüfen
+        if: always() && !cancelled()
+        run: |
+          node ci/performance/budget.mjs native perf/writing-native.json | Tee-Object perf/budget.md
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: PR-Windows-Schreiblatenz
+          path: perf/*
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Diagnose bei Fehlern
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: PR-Windows-Diagnose
+          path: |
+            compiler.log
+            tests.log
+            build/writing-results.txt
+            build/Testing/Temporary/LastTest.log
+          retention-days: 14
+          if-no-files-found: ignore

@@ -194,3 +194,22 @@ Abschluss 0.6.2: Quellstand `a2d43798bd21cd6de8e1b4a3ca3fdfa9b434c67c`, [Web 495
 `writing-flow063.spec.ts` und Qt `writingFlow063` ergänzen echte Tastatur-/Mausbedienung in synthetischen Skripten mit mehr als120/200Seiten, mittleren Schreibstellen und Seitenumbrüchen, Sicherung während des Tippens, gehaltenem Upload, vollständigem Undo/Redo und erneutem Speichern mit derselben Identität. `writing-performance063.spec.ts` ist ein ausdrücklich aktivierbares54-Fälle-Messraster (`STROM_PERF=<Ausgabeordner>`); die normale Testsuite überspringt dieses zusätzliche Zeitraster. Die CI zeichnet es gesondert auf. `ci/performance/native-writing.cpp` misst die tatsächliche native Fensterdarstellung per Qt-Eingabe und Grab. Windows vergleicht den alten Quellstand und die Korrektur auf demselben Runner. Die öffentliche Produktionsprüfung schreibt zusätzlich an drei mittleren Stellen eines200+-Seiten-Dokuments.
 
 [Verfahren, Messwerte, Aufzeichnungen und Grenzen](PERFORMANCE_063.md) · [Bereitstellung](ERGEBNIS_063.md).
+
+## Integrierte PR-Prüfungen und gemeinsame Latenzgrenzen
+
+`.github/workflows/pr-checks.yml` läuft für Pull Requests gegen main und für eine manuelle Prüfung des exakt zusammengeführten Stands. Nur `contents: read`, Checkout ohne gespeicherte Anmeldedaten, synthetische Picker-Konfiguration, keine Repository-Secrets, kein Environment, kein Deployment oder Release. Überholte Läufe desselben PRs werden abgebrochen. Die übernommenen JUnit-/Qt-Zusammenfassungen und Diagnoseartefakte bleiben erhalten.
+
+Eine Grenzwertquelle: `ci/performance/budgets.json`. `budget.mjs` bewertet Web und native Messungen; im Messcode stehen keine numerischen Bestehensgrenzen mehr. Beide Messprogramme schreiben vor der Auswertung vollständige Rohdaten samt Protokoll, erwarteter Fallzahl, Abschlussstatus und exakten Funktionsnachweisen. Ein Latenzfehler bricht die Erfassung nicht ab. Teilmessungen, fehlender Undo-/Cursornachweis oder abweichendes Protokoll werden als ungültig abgewiesen. Artefakte bleiben auch bei Grenzwertfehlern erhalten. `node --test ci/performance/budget.test.mjs` prüft alle Grenztypen sowie unvollständige/funktional falsche Ergebnisse. Die numerischen Werte aus PR #3 wurden nicht gelockert.
+
+| Prüfung | Umfang |
+| --- | --- |
+| PR Web | vollständiger Build und Funktionstests in Chromium/WebKit |
+| PR Latenz | acht224-Seiten-Fälle: Seiten/fortlaufend × Drive getrennt/gehaltener Upload × Mitte/Ende, Chromium, CDP-Aufzeichnung aus; Playwright `retain-on-failure` bleibt aktiv |
+| PR Windows | Qt6.8.3/MSVC-Build, alle Qt-Tests und sechs native Fälle in beiden Ansichten an Anfang/Mitte/Ende |
+| Release Web | zusätzlich vollständiges54-Fälle-Raster: kurz/131/224 Seiten × beide Ansichten × drei Drive-Zustände × Anfang/Mitte/Ende; Screencasts/Profile und öffentliche Produktionsprüfung |
+| Release Windows | zusätzlich Vorhervergleich, portables Paket/Start, tatsächliche Hell-/Dunkel- und DPI-Aufnahmen |
+| Freigabevergleich | getrennte32-Fälle-Kontrolle mit identischem8er-Vektor: PR-Aufruf, sämtliche Aufzeichnung aus, CDP-Aufzeichnung an, Aufzeichnung plus Sicherung während des Wortes |
+
+P95 über64 PR-Zeichen und P95 über432 Release-Zeichen haben unterschiedliche Dokument-/Zustandsmischungen. Einzelzeichen-, Stau-, Blockade- und Befehlsgrenzen gelten weiterhin je Fall. Ein grüner Grenzwert ist keine subjektive Schreibfreigabe. Die zusätzliche lokale Prüfung umfasst200% Skriptzoom und Maus-/Schreib-/Sicherungsabläufe an drei mittleren Dokumentstellen.
+
+Undo wird nicht durch eine feste Zahl von vier beziehungsweise sechs Versuchen bewertet. Das Web-Messraster zeichnet unveränderliche Dokumentzustände auf; jeder Undo muss einen strikt früheren bekannten Zustand erreichen, sämtliche unbeteiligten Absätze/Markierungen/IDs erhalten und exakt zum ursprünglichen Dokument und Cursor zurückkehren. Die native Messung begrenzt sich durch die tatsächlich verfügbare Historie und darf deren Ausgangspunkt nicht überschreiten. `undo063.spec.ts` tippt mit650ms Abstand tatsächlich per Tastatur, reproduziert mehr als vier legitime Gruppen und prüft jeden Undo-/Redo-Zustand gegen exakte formatierte Dokumentpräfixe. Das erweitert die vorhandenen Lang-, Unicode-, Speicher- und Identitätsprüfungen.

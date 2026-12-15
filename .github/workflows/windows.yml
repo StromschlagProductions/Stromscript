@@ -71,17 +71,29 @@ jobs:
           cmake --build perf-before --target writing_baseline --config Release --parallel 3
           if ($LASTEXITCODE) { exit 1 }
           New-Item -ItemType Directory -Force previews
+          $env:STROM_PERF_SOURCE="14750f8a017d930f955e3dfbb8fb9c78e5ff24a7"
           $env:STROM_PERF_ONLY_CONTINUOUS="1"
           perf-before/Release/writing_baseline.exe "$env:RUNNER_TEMP/long063.json" "$pwd/previews/writing-before.json" -platform windows:fontengine=freetype
           if ($LASTEXITCODE) { exit 1 }
           Remove-Item Env:STROM_PERF_ONLY_CONTINUOUS
+          $env:STROM_PERF_SOURCE=$env:GITHUB_SHA
           cmake --build build --target writing_performance --config Release --parallel 3
           if ($LASTEXITCODE) { exit 1 }
-          $env:STROM_PERF_ENFORCE="1"
           build/Release/writing_performance.exe "$env:RUNNER_TEMP/long063.json" "$pwd/previews/writing-after.json" -platform windows:fontengine=freetype
           if ($LASTEXITCODE) { exit 1 }
-          node ci/performance/budget.mjs native previews/writing-after.json
-          if ($LASTEXITCODE) { exit 1 }
+      - name: Evaluate native writing against shared budgets
+        if: always() && !cancelled()
+        run: |
+          node ci/performance/budget.mjs native previews/writing-after.json | Tee-Object previews/writing-budget.md
+          exit $LASTEXITCODE
+      - name: Preserve native measurement even on a budget failure
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Windows-063-writing-measurement
+          path: |
+            previews/writing-*.json
+            previews/writing-budget.md
       - name: Portable package
         run: |
           $ErrorActionPreference = "Stop"

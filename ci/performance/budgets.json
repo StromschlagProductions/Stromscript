@@ -1,5 +1,5 @@
 {
-  "description": "Bestehensgrenzen für die vorhandenen Langdokument-Schreibmessungen (web/tests/writing-performance063.spec.ts, ci/performance/native-writing.cpp). Ausgewertet von ci/performance/budget.mjs im Workflow .github/workflows/pr-checks.yml.",
+  "description": "Einzige Grenzwertdefinition für PR- und Release-Schreibmessungen. Messung und Bewertung bleiben getrennt; budget.mjs wertet vollständige Messdateien aus.",
   "environment": "GitHub-gehostete Runner: ubuntu-24.04 (Chromium aus Playwright, headless, Viewport 1280 × 720, UI 100 %, Skriptzoom 150 %) und windows-2022 (Qt 6.8.3, MSVC 2022, Release, freetype). Synthetisches Skript aus shared/fixtures/pages-061.json × 12 (224 Browser- bzw. rund 260 native Seiten) mit 1 MiB Importmetadaten. Werte gelten nur für diese Umgebung.",
   "typedKeys": 8,
   "keyIntervalMs": 80,

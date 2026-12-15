@@ -18,10 +18,41 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       ? await page.context().newCDPSession(page)
       : undefined;
   const results: any[] = [];
+  const typedWord = " messbar",
+    keyIntervalMs = 80;
+  const expectedCases =
+    (process.env.STROM_PERF_SIZES ?? "0,7,12").split(",").length *
+    (process.env.STROM_PERF_MODES ?? "pages,continuous").split(",").length *
+    (process.env.STROM_PERF_DRIVES ?? "off,connected,upload").split(",")
+      .length *
+    (process.env.STROM_PERF_LOCATIONS ?? "start,middle,end").split(",").length;
+  let activeCase: unknown;
   let frameIndex = 0,
     frames: any[] = [],
     recording = false,
     recordingLabel = "";
+  function save(complete = false) {
+    writeFileSync(
+      join(folder, "measurements.json"),
+      JSON.stringify(
+        {
+          schema: 1,
+          sourceCommit: process.env.STROM_PERF_SOURCE ?? process.env.GITHUB_SHA,
+          protocol: { typedKeys: typedWord.length, keyIntervalMs },
+          expectedCases,
+          complete,
+          activeCase: complete ? undefined : activeCase,
+          browser: browserName,
+          recordedAt: new Date().toISOString(),
+          results,
+        },
+        null,
+        2,
+      ),
+    );
+    writeFileSync(join(folder, "frames.json"), JSON.stringify(frames));
+  }
+  save();
   cdp?.on("Page.screencastFrame", async (frame: any) => {
     if (recording) {
       const name = `frame-${String(frameIndex++).padStart(6, "0")}.jpg`;
@@ -117,6 +148,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
         for (const location of (
           process.env.STROM_PERF_LOCATIONS ?? "start,middle,end"
         ).split(",")) {
+          activeCase = { copies, mode, drive, location };
+          save();
           const editor = page.locator(".tiptap"),
             paragraphs = editor.locator('p[data-kind="3"]'),
             total = await paragraphs.count();
@@ -134,7 +167,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                   )
                 : total - 1;
           const paragraph = paragraphs.nth(n);
+          // STROM_PERF_RECORD=0: keine Bildschirm- oder CPU-Aufzeichnung,
+          // damit sie die Grenzwertprüfung nicht selbst belastet.
           const video =
+            process.env.STROM_PERF_RECORD !== "0" &&
             copies >= 7 &&
             ["quarter", "middle", "threequarters"].includes(location) &&
             mode === "pages";
@@ -225,7 +261,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             const { editor } = await import(
               "/Stromscript/src/main.ts" as string
             );
+            const { beginHistoryProbe } = await import(
+              "/Stromscript/tests/helpers/history063.ts" as string
+            );
             (window as any).before063 = editor.state.doc;
+            (window as any).expectedTyped063 =
+              editor.state.tr.insertText(" messbar").doc;
+            (window as any).historyProbe063 = beginHistoryProbe(editor);
             return {
               text: editor.state.doc.textContent,
               from: editor.state.selection.from,
@@ -262,7 +304,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               }, 180);
             });
           const t = Date.now();
-          await page.keyboard.type(" messbar", { delay: 80 });
+          await page.keyboard.type(typedWord, { delay: keyIntervalMs });
           const typeMs = Date.now() - t;
           await page.waitForTimeout(600);
           const typed = await page.evaluate(async () => {
@@ -273,6 +315,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               r = editor.view.coordsAtPos(editor.state.selection.head);
             return {
               from: editor.state.selection.from,
+              head: editor.state.selection.head,
+              exact: editor.state.doc.eq((window as any).expectedTyped063),
               visible: r.top >= main.top && r.bottom <= main.bottom,
               focused: editor.isFocused,
               length: editor.state.doc.textContent.length,
@@ -282,19 +326,34 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               scroll: document.querySelector("main")!.scrollTop,
             };
           });
-          expect(typed.text).toBe(
-            before.text.slice(0, before.textOffset) +
-              " messbar" +
-              before.text.slice(before.textOffset),
-          );
+          delete (typed as Partial<typeof typed>).text;
+          const record: any = {
+            copies,
+            mode,
+            drive,
+            location,
+            typeMs,
+            typed,
+            typedExact: typed.exact,
+            typedCursorExact:
+              typed.from === before.from + typedWord.length &&
+              typed.head === before.from + typedWord.length,
+            undoExact: false,
+            undoCursorExact: false,
+          };
+          results.push(record);
+          save();
+          expect(
+            typed.exact,
+            "Typed document preserves every node, mark, identity and character",
+          ).toBe(true);
           if (process.env.STROM_PERF_SAVE_DURING_TYPING) {
             expect(typed.saving.end).toBeGreaterThan(typed.saving.start);
             expect(typed.saving.end).toBeLessThan(typed.lastTypedAt);
           }
-          expect(typed.from).toBe(before.from + 8);
+          expect(record.typedCursorExact).toBe(true);
           expect(typed.focused).toBe(true);
           expect(typed.visible).toBe(true);
-          delete (typed as Partial<typeof typed>).text;
           await page.keyboard.press("Backspace");
           await page.keyboard.press("Control+z");
           await page.keyboard.press("ArrowLeft");
@@ -350,21 +409,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             await cdp.send("Page.stopScreencast");
             recording = false;
           }
-          if (process.env.STROM_PERF_ENFORCE) {
-            const paints = after.metrics.keys
-              .slice(0, 8)
-              .map((k: any) => k.paint)
-              .sort((a: number, b: number) => a - b);
-            expect(
-              typeMs,
-              "Eight real keys including 640 ms cadence must not queue for seconds",
-            ).toBeLessThan(1800);
-            expect(
-              paints[Math.floor((paints.length - 1) * 0.95)],
-              "Typing paint P95 on the isolated CI runner",
-            ).toBeLessThan(180);
-          }
-          results.push({
+          Object.assign(record, {
             copies,
             mode,
             drive,
@@ -383,19 +428,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             selectionShift: after.from - before.from,
             textAdded: after.text.length - before.text.length,
           });
-          writeFileSync(
-            join(folder, "measurements.json"),
-            JSON.stringify(
-              {
-                browser: browserName,
-                recordedAt: new Date().toISOString(),
-                results,
-              },
-              null,
-              2,
-            ),
-          );
-          writeFileSync(join(folder, "frames.json"), JSON.stringify(frames));
+          save();
           console.log(
             JSON.stringify({
               copies,
@@ -415,20 +448,67 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               focused: after.focused,
             }),
           );
-          let restored = false;
-          for (let undo = 0; undo < 4; undo++) {
+          const history = await page.evaluate(() => {
+            const w = window as any,
+              probe = w.historyProbe063;
+            probe.stop();
+            w.historyLimit063 = probe.states.length - 1;
+            w.lastUndoDoc063 = probe.states.at(-1);
+            return {
+              states: probe.states.length,
+              unrelatedUnchanged: probe.unrelatedUnchanged(),
+            };
+          });
+          expect(
+            history.unrelatedUnchanged,
+            "No transaction may change other paragraphs, marks or IDs",
+          ).toBe(true);
+          let restored = false,
+            undoSteps = 0;
+          // A slow key can create its own history group. Bound the guard by
+          // recorded document changes, not an arbitrary number of Undo presses.
+          for (; undoSteps < history.states - 1 && !restored; undoSteps++) {
             await page.keyboard.press("Control+z");
-            restored = await page.evaluate(async () => {
+            const state = await page.evaluate(async () => {
               const { editor } = await import(
                 "/Stromscript/src/main.ts" as string
               );
-              return editor.state.doc.eq((window as any).before063);
+              const w = window as any,
+                probe = w.historyProbe063;
+              const changed = !editor.state.doc.eq(w.lastUndoDoc063);
+              const index = changed
+                ? probe.before(editor.state.doc, w.historyLimit063)
+                : -1;
+              if (index >= 0) {
+                w.historyLimit063 = index;
+                w.lastUndoDoc063 = editor.state.doc;
+              }
+              return {
+                index,
+                exact: editor.state.doc.eq(w.before063),
+                cursorExact:
+                  editor.state.selection.anchor === probe.selection.anchor &&
+                  editor.state.selection.head === probe.selection.head,
+              };
             });
-            if (restored) break;
+            expect(
+              state.index,
+              "Every Undo must return to a strictly earlier recorded document",
+            ).toBeGreaterThanOrEqual(0);
+            restored = state.exact;
+            if (restored) record.undoCursorExact = state.cursorExact;
           }
+          record.undoSteps = undoSteps;
+          record.historyStates = history.states;
+          record.undoExact = restored;
+          save();
           expect(
             restored,
             "Undo restores every paragraph, mark, identity and character",
+          ).toBe(true);
+          expect(
+            record.undoCursorExact,
+            "Undo restores the original logical cursor",
           ).toBe(true);
         }
         if (drive === "upload") {
@@ -439,4 +519,5 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       }
     }
   }
+  save(true);
 });

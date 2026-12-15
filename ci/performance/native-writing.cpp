@@ -52,6 +52,32 @@ int main(int argc, char **argv) {
     window.edit->setContinuous(true);
   QTest::qWait(500);
   QJsonArray results;
+  const int expectedCases =
+      qEnvironmentVariableIsSet("STROM_PERF_ONLY_CONTINUOUS") ? 3 : 6;
+  const auto sourceCommit = qEnvironmentVariableIsSet("STROM_PERF_SOURCE")
+                                ? qEnvironmentVariable("STROM_PERF_SOURCE")
+                                : qEnvironmentVariable("GITHUB_SHA");
+  auto save = [&](bool complete) {
+    QFile out(QString::fromLocal8Bit(argv[2]));
+    if (!out.open(QIODevice::WriteOnly))
+      return false;
+    out.write(QJsonDocument(
+                  QJsonObject{{"schema", 1},
+                              {"sourceCommit", sourceCommit},
+                              {"protocol", QJsonObject{{"typedKeys", 8},
+                                                       {"keyIntervalMs", 80}}},
+                              {"expectedCases", expectedCases},
+                              {"complete", complete},
+                              {"functionalValid", valid},
+                              {"platform", QSysInfo::prettyProductName()},
+                              {"qt", QT_VERSION_STR},
+                              {"syntheticOnly", true},
+                              {"results", results}})
+                  .toJson());
+    return true;
+  };
+  if (!save(false))
+    return 4;
   for (bool continuous : {true, false}) {
     if (qEnvironmentVariableIsSet("STROM_PERF_ONLY_CONTINUOUS") && !continuous)
       continue;
@@ -87,6 +113,7 @@ int main(int argc, char **argv) {
       const auto before = window.edit->toPlainText();
       const auto original = window.edit->snapshot().json();
       const auto beforePosition = window.edit->textCursor().position();
+      const auto undoBaseline = window.edit->document()->availableUndoSteps();
       QJsonArray timings;
       QElapsedTimer total;
       total.start();
@@ -134,45 +161,51 @@ int main(int argc, char **argv) {
           {"visible", visible},
           {"focused", window.edit->hasFocus()},
           {"textDelta", window.edit->toPlainText().size() - before.size()}});
-      {
-        QFile partial(QString::fromLocal8Bit(argv[2]));
-        if (partial.open(QIODevice::WriteOnly))
-          partial.write(
-              QJsonDocument(
-                  QJsonObject{{"platform", QSysInfo::prettyProductName()},
-                              {"qt", QT_VERSION_STR},
-                              {"syntheticOnly", true},
-                              {"complete", false},
-                              {"results", results}})
-                  .toJson());
-      }
+      if (!save(false))
+        return 4;
       window.grab().save(QString::fromLocal8Bit(argv[2]) +
                          QString("-%1-%2.png").arg(continuous).arg(location));
       bool restored = false;
-      for (int i = 0; i < 6; i++) {
+      bool undoCursorExact = false;
+      const auto undoLimit =
+          qMax(0, window.edit->document()->availableUndoSteps() - undoBaseline);
+      int undoSteps = 0;
+      for (; undoSteps < undoLimit && !restored;) {
+        const auto previousSteps =
+            window.edit->document()->availableUndoSteps();
+        if (previousSteps <= undoBaseline)
+          break;
         QTest::keyClick(window.edit, Qt::Key_Z, Qt::ControlModifier);
         app.processEvents();
+        ++undoSteps;
+        const auto remainingSteps =
+            window.edit->document()->availableUndoSteps();
+        if (remainingSteps >= previousSteps || remainingSteps < undoBaseline)
+          break;
         if (window.edit->snapshot().json() == original) {
           restored = true;
-          break;
+          undoCursorExact =
+              window.edit->textCursor().position() == beforePosition;
         }
       }
-      valid = valid && restored && visible;
+      valid = valid && restored && undoCursorExact && visible &&
+              window.edit->hasFocus();
       auto record = results.last().toObject();
       record["undoExact"] = restored;
+      record["undoCursorExact"] = undoCursorExact;
+      record["undoSteps"] = undoSteps;
+      record["undoBaselineSteps"] = undoBaseline;
+      record["undoLimit"] = undoLimit;
       results.replace(results.size() - 1, record);
+      if (!save(false))
+        return 4;
       QTest::qWait(200);
     }
   }
-  QJsonObject evidence{{"complete", true},
-                       {"platform", QSysInfo::prettyProductName()},
-                       {"qt", QT_VERSION_STR},
-                       {"syntheticOnly", true},
-                       {"results", results}};
-  QFile out(QString::fromLocal8Bit(argv[2]));
-  if (!out.open(QIODevice::WriteOnly))
+  if (!save(true))
     return 4;
-  out.write(QJsonDocument(evidence).toJson());
   window.edit->document()->setModified(false);
-  return qEnvironmentVariableIsSet("STROM_PERF_ENFORCE") && !valid ? 6 : 0;
+  // Measurement completes even when a value or functional invariant is bad.
+  // budget.mjs evaluates the complete file separately and blocks publication.
+  return 0;
 }

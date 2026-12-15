@@ -43,7 +43,7 @@ jobs:
         run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
         env:
           GOOGLE_PICKER_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.qa_only && 'AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS' || secrets.GOOGLE_PICKER_API_KEY }}
-      - run: node --test ../ci/configure-drive.test.mjs
+      - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs
       - run: npm ci
       - run: npm run build
       - id: entry
@@ -56,15 +56,26 @@ jobs:
       - name: Install recording encoder
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Record actual long-document keyboard and mouse writing
+        run: STROM_PERF="$PWD/writing-proof" npm test -- --project=chromium --workers=1 tests/writing-performance063.spec.ts --reporter=line,github
+      - name: Evaluate complete measurements against shared budgets
+        if: always() && !cancelled()
         run: |
-          STROM_PERF_ENFORCE=1 STROM_PERF="$PWD/writing-proof" npm test -- --project=chromium --workers=1 tests/writing-performance063.spec.ts --reporter=line,github
-          node ../ci/performance/budget.mjs web writing-proof/measurements.json
-          node ../ci/performance/video.mjs writing-proof
+          mkdir -p writing-proof
+          set +e
+          node ../ci/performance/budget.mjs web writing-proof/measurements.json > writing-proof/budget.md
+          strom_code=$?
+          cat writing-proof/budget.md
+          exit "$strom_code"
+      - name: Encode available recordings after measurement and evaluation
+        if: always() && !cancelled()
+        run: if [ -f writing-proof/frames.json ]; then node ../ci/performance/video.mjs writing-proof; fi
       - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
         with:
           name: Web-063-writing
           path: |
             web/writing-proof/measurements.json
+            web/writing-proof/budget.md
             web/writing-proof/*.mp4
       - uses: actions/upload-artifact@v6
         with:
