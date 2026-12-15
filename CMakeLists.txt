@@ -32,7 +32,7 @@ add_test(NAME writing COMMAND writing_tests -platform ${STROM_TEST_PLATFORM} -o 
 
 qt_add_resources(studio branding PREFIX "/" FILES assets/stromschlag-audio-logo-white.png assets/stromscript.ico assets/stromscript-icon.png)
 
-qt_add_resources(studio contracts PREFIX "/" FILES shared/studio.json shared/toolbar.json shared/cover-classic.json shared/fixtures/pages-061.json shared/fixtures/writing-061.json shared/fixtures/workflow-06.json shared/fixtures/sync-v1.json shared/fixtures/studio-v1.json shared/fixtures/studio-042.json shared/fixtures/cover-043.json shared/fixtures/timeline-v1.json shared/fixtures/legacy-roles-v1.json shared/fixtures/import041/v41.fadein shared/fixtures/import041/v42.fadein shared/fixtures/import041/v50.fadein shared/fixtures/import041/sample.fdx shared/fixtures/import043/multiline.fadein shared/fixtures/import043/title-image.fadein)
+qt_add_resources(studio contracts PREFIX "/" FILES shared/studio.json shared/toolbar.json shared/cover-classic.json shared/fixtures/pages-061.json shared/fixtures/writing-061.json shared/fixtures/workflow-06.json shared/fixtures/sync-v1.json shared/fixtures/studio-v1.json shared/fixtures/studio-042.json shared/fixtures/cover-043.json shared/fixtures/timeline-v1.json shared/fixtures/legacy-roles-v1.json shared/fixtures/fountain-roles-062.json shared/fixtures/import041/v41.fadein shared/fixtures/import041/v42.fadein shared/fixtures/import041/v50.fadein shared/fixtures/import041/sample.fdx shared/fixtures/import043/multiline.fadein shared/fixtures/import043/title-image.fadein)
 
 qt_add_resources(studio studioicons PREFIX "/" FILES
  shared/icons/new.svg

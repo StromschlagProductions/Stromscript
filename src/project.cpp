@@ -1,6 +1,7 @@
 #include "project.h"
 #include "appearance.h"
 #include "contracts.h"
+#include "roles.h"
 namespace {
 class CoverView : public QGraphicsView {
 public:
@@ -29,18 +30,12 @@ void store(Editor *e, QJsonObject value) {
 }
 QJsonObject roles(Editor *e) {
   auto p = project(e), registry = p.value("roles").toObject();
-  auto source = e->snapshot();
-  QSet<QString> seen;
-  for (const auto &b : source.blocks)
-    if (b.kind == Role && !key(b.text()).isEmpty()) {
-      auto id = source.roles.value(key(b.text()));
-      if (!seen.contains(id)) {
-        auto role = registry.value(id).toObject();
-        role["name"] = b.text();
-        registry[id] = role;
-        seen.insert(id);
-      }
-    }
+  const auto names = roleNames(e->snapshot());
+  for (auto it = names.begin(); it != names.end(); ++it) {
+    auto role = registry.value(it.key()).toObject();
+    role["name"] = it.value();
+    registry[it.key()] = role;
+  }
   p["roles"] = registry;
   e->extras["project"] = p;
   return registry;

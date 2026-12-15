@@ -5,6 +5,8 @@
 #include "drive_workspace.h"
 #include "import.h"
 #include "project.h"
+#include "production.h"
+#include "roles.h"
 #include "window.h"
 #include <QtTest>
 #include <cmath>
@@ -16,6 +18,166 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void fountainRoles062() {
+    QFile f(":/shared/fixtures/fountain-roles-062.json");
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const auto fx = QJsonDocument::fromJson(f.readAll()).object();
+    auto check = [](const Script &s, const QJsonArray &expected) {
+      QCOMPARE(s.blocks.size(), expected.size());
+      for (int i = 0; i < expected.size(); ++i) {
+        const auto row = expected[i].toArray();
+        QCOMPARE(int(s.blocks[i].kind), row[0].toInt());
+        QCOMPARE(s.blocks[i].text(), row[1].toString());
+      }
+    };
+    auto roleOf = [](const Script &s, int i) {
+      return s.roles.value(key(s.blocks[i].text()));
+    };
+    auto same = [&](const Script &s, const QJsonArray &pairs, bool equal) {
+      for (auto p : pairs) {
+        auto a = roleOf(s, p.toArray()[0].toInt()),
+             b = roleOf(s, p.toArray()[1].toInt());
+        QVERIFY(!a.isEmpty() && !b.isEmpty());
+        QCOMPARE(a == b, equal);
+      }
+    };
+    // Fremdes, normgerechtes Fountain: Leerzeilen beenden den Dialog.
+    const auto standard = fx["standard"].toObject();
+    QVERIFY(!legacyStromscriptFountain(standard["source"].toString()));
+    auto parsed = readFountain(standard["source"].toString());
+    check(parsed, standard["blocks"].toArray());
+    same(parsed, standard["sameRole"].toArray(), true);
+    same(parsed, standard["differentRole"].toArray(), false);
+    QCOMPARE(parsed.blocks[14].runs.first().bold, true);
+    Analysis a(parsed);
+    QStringList casts;
+    for (int i = 0; i < parsed.blocks.size(); ++i)
+      if (parsed.blocks[i].kind == Scene)
+        casts << a.cast[i].join(",");
+    QCOMPARE(casts, QStringList({"MARA,JONAS,JONAS (JUNG)", ""}));
+    // Einfügen verwendet denselben Leser.
+    Editor pasted;
+    pasted.show();
+    pasted.setFocus();
+    QApplication::clipboard()->setText(standard["source"].toString());
+    pasted.paste();
+    check(pasted.snapshot(), standard["blocks"].toArray());
+    // Frühere STROMSCRIPT-Exporte mit Leerzeilen bleiben lesbar.
+    const auto legacy = fx["legacy"].toObject();
+    QVERIFY(legacyStromscriptFountain(legacy["source"].toString()));
+    auto old = readFountain(legacy["source"].toString());
+    check(old, legacy["blocks"].toArray());
+    same(old, legacy["sameRole"].toArray(), true);
+    // Normgerechter Export mit Auszeichnungen, weichen Zeilen und Absätzen.
+    const auto ex = fx["export"].toObject();
+    Script native;
+    for (auto v : ex["blocks"].toArray()) {
+      auto o = v.toObject();
+      Paragraph p{Kind(o["kind"].toInt()), uid(), {}};
+      for (auto r : o["runs"].toArray()) {
+        auto run = r.toArray();
+        p.runs.append(Run{run[0].toString(), run[1].toBool(),
+                          run[2].toBool(), run.size() > 3 && run[3].toBool()});
+      }
+      if (p.kind == Role)
+        native.roles[key(p.text())] = uid();
+      native.blocks.append(p);
+    }
+    const auto written = richFountain(native);
+    QCOMPARE(written, ex["fountain"].toString());
+    QVERIFY(!written.contains("@MARA\n\n"));
+    auto back = readFountain(written);
+    check(back, ex["roundtrip"].toArray());
+    same(back, ex["sameRole"].toArray(), true);
+    QVERIFY(back.blocks[4].runs.size() >= 3 && back.blocks[4].runs[1].bold);
+    QVERIFY(std::any_of(back.blocks[9 + 1].runs.begin(),
+                        back.blocks[9 + 1].runs.end(),
+                        [](auto r) { return r.underline; }));
+    // FDX mit ausdrücklich definierten Sprechzusätzen.
+    const auto fdx = fx["fdx"].toObject();
+    auto imported = importXml(fdx["xml"].toString().toUtf8(), false);
+    QVERIFY(imported.error.isEmpty());
+    same(imported.script, fdx["sameRole"].toArray(), true);
+    same(imported.script, fdx["differentRole"].toArray(), false);
+    QVERIFY(projectRoleExtensions(imported.script.extras)
+                .contains("(FUNKGERÄT)"));
+    QSet<QString> identities;
+    for (auto t : Analysis(imported.script).takes)
+      identities.insert(t.id);
+    QCOMPARE(Analysis(imported.script).takes.size(), fdx["takes"].toInt());
+    QCOMPARE(identities.size(), fdx["roleIdentities"].toInt());
+    auto names = roleNames(imported.script).values();
+    names.sort();
+    QStringList expectedNames;
+    for (auto v : fdx["roleNames"].toArray())
+      expectedNames << v.toString();
+    QCOMPARE(names, expectedNames);
+    // Native Datei speichert Zusatz und gemeinsame Rollen-ID.
+    QTemporaryDir dir;
+    QVERIFY(imported.script.save(dir.filePath("fdx.stromscript")).isEmpty());
+    Script reopened;
+    QVERIFY(reopened.load(dir.filePath("fdx.stromscript")).isEmpty());
+    QCOMPARE(reopened.blocks[3].text(), QString("IDA (FUNKGERÄT)"));
+    same(reopened, fdx["sameRole"].toArray(), true);
+    same(reopened, fdx["differentRole"].toArray(), false);
+    // Rollenskript: alle Auftritte derselben Identität werden hervorgehoben.
+    QStringList aliases;
+    const auto id = roleOf(reopened, 1);
+    for (auto it = reopened.roles.begin(); it != reopened.roles.end(); ++it)
+      if (it.value() == id)
+        aliases << it.key();
+    auto output = outputDocument(reopened, Profile::preset(0), aliases.join('\n'));
+    int bold = 0;
+    for (auto b = output->begin(); b.isValid(); b = b.next())
+      if (b.text().contains("Hört mich jemand?") || b.text().contains("Niemand.") ||
+          b.text().contains("Hallo?"))
+        bold += b.begin().fragment().charFormat().fontWeight() >= QFont::Bold;
+    QCOMPARE(bold, 3);
+    // Fade In ohne Zusatzliste: Standardzusätze, andere Klammern bleiben Rollen.
+    const auto fade = fx["fadein"].toObject();
+    auto fadeIn = importXml(fade["xml"].toString().toUtf8(), true);
+    QVERIFY(fadeIn.error.isEmpty());
+    same(fadeIn.script, fade["sameRole"].toArray(), true);
+    same(fadeIn.script, fade["differentRole"].toArray(), false);
+    QCOMPARE(roleNames(fadeIn.script).value(roleOf(fadeIn.script, 1)),
+             QString("BEN"));
+    // Altbestand: getrennte native IDs und Besetzungen bleiben unverändert.
+    const auto legacyNative = fx["nativeLegacy"].toObject();
+    Script stored;
+    QVERIFY(stored
+                .parse(QJsonDocument(legacyNative["document"].toObject())
+                           .toJson())
+                .isEmpty());
+    Editor e;
+    e.show();
+    e.setFocus();
+    e.restore(stored);
+    auto kept = legacyNative["keptRoles"].toObject();
+    for (auto it = kept.begin(); it != kept.end(); ++it)
+      QCOMPARE(e.snapshot().roles.value(key(it.key())), it.value().toString());
+    QCOMPARE(e.snapshot().speakers, stored.speakers);
+    auto c = e.textCursor();
+    c.movePosition(QTextCursor::End);
+    e.setTextCursor(c);
+    QApplication::clipboard()->setText(legacyNative["paste"].toString());
+    e.paste();
+    auto after = e.snapshot();
+    QCOMPARE(after.roles.value(key("IDA (FUNK)")),
+             legacyNative["pasteRole"].toString());
+    for (auto it = kept.begin(); it != kept.end(); ++it)
+      QCOMPARE(after.roles.value(key(it.key())), it.value().toString());
+    // Globales Umbenennen erhält den Sprechzusatz am Auftritt.
+    e.renameRole(legacyNative["pasteRole"].toString(), "NORA");
+    auto renamed = e.snapshot();
+    QStringList roleTexts;
+    for (const auto &b : renamed.blocks)
+      if (b.kind == Role)
+        roleTexts << b.text();
+    QCOMPARE(roleTexts,
+             QStringList({"NORA", "IDA (TELEFON)", "NORA (FUNK)"}));
+    QCOMPARE(renamed.roles.value(key("NORA (FUNK)")),
+             legacyNative["pasteRole"].toString());
+  }
   void conditionalDrive062() {
     DriveFake06 fake;
     GoogleDriveClient api(fake.credentials(), fake.transport());

@@ -12,7 +12,7 @@ import {
 } from "./model";
 import { htmlDocument, nativeHTML } from "./import";
 import { textDocument } from "./textflow";
-import { parseFountain, exportFountain } from "./fountain";
+import { parseFountain, exportFountain, looksLikeFountain } from "./fountain";
 const mime = "application/x-stromscript-v1";
 export function selectedDocument(editor: Editor): Document {
   const { from, to } = editor.state.selection;
@@ -101,15 +101,12 @@ export function pasteData(
   if (!doc && html) {
     const result = htmlDocument(html, current, known(editor));
     doc =
-      !result.structured &&
-      /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(text)
+      !result.structured && looksLikeFountain(text)
         ? parseFountain(text)
         : result.doc;
   }
   if (!doc) {
-    const fountain = /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(
-      text,
-    );
+    const fountain = looksLikeFountain(text);
     doc = fountain
       ? parseFountain(text)
       : textDocument(text, current, known(editor)).doc;

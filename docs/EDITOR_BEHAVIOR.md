@@ -97,3 +97,9 @@ Leere Klammern sind Darstellungszeichen, keine gespeicherten Zeichen. Im Web bes
 Ohne Namenspräfix werden bisherige Rollen vor dem Cursor derselben Szene nach ihrem letzten Auftreten sortiert; die zuletzt sprechende Rolle wird hinter die übrigen kürzlich beteiligten Rollen derselben Szene gestellt. Danach folgen weitere bekannte Rollen, alphabetisch als nachrangige Ordnung. Beim Szenenwechsel wird die lokale Folge neu ermittelt. Ein eingegebener Präfix filtert zuerst; `Da` bevorzugt DARIUS auch dann, wenn DARIUS zuletzt gesprochen hat. Der gemeinsame Prüfvertrag steht in `shared/fixtures/writing-061.json`.
 
 Ein vollständig bekannter Rollenname blendet weitere Verlängerungsvorschläge aus: Auch wenn zusätzlich DARIUS SENIOR bekannt ist, führt Tab nach vollständig geschriebenem DARIUS direkt zur Spielanweisung. Weitere eingegebene Buchstaben können die Vorschlagsliste wieder eingrenzen.
+
+## Korrektur Fountain und Sprechzusätze
+
+Einfügen erkennt Fountain wie bisher an erzwungenen Elementen (`.`, `@`, `!Atmo:` …) und zusätzlich an einem normgerechten Dialogblock in Text mit Leerzeilen: Leerzeile, vollständig großgeschriebene Rolle, direkt folgende Zeile. Klartext ohne Leerzeilen verwendet unverändert die bisherige Hörspielerkennung. Strg+Umschalt+V liest immer als Fountain. Das Format ist in [FILE_FORMAT.md](FILE_FORMAT.md) beschrieben.
+
+Eine geschriebene Rolle wie `IDA (TELEFON)` behält ihren sichtbaren Zusatz, zählt aber zur Rolle IDA: dieselbe Besetzung, ein Eintrag in Szenenbesetzung, Rollenbericht und Rollenskript, weiterhin ein eigener Take. Nur bekannte Sprechzusätze werden so behandelt; `IDA (JUNG)` bleibt eine eigene Rolle. Bereits gespeicherte getrennte Rollen werden nicht zusammengelegt.

@@ -20,6 +20,7 @@ struct Take {
   QString role;
   int words = 0;
   double speech = 0;
+  QString id;
 };
 struct Analysis {
   QVector<Take> takes;

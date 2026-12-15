@@ -3,6 +3,7 @@ import { closeHistory } from "@tiptap/pm/history";
 import {
   project,
   fromEditor,
+  roleNames,
   speakers,
   newId,
   normalize,
@@ -12,15 +13,12 @@ import {
 import { analyze, text } from "./production";
 import { el, button, input, area, choose, modal } from "./dialog";
 import { sortable } from "./reorder";
+import { splitRole } from "./roles";
 function registry(editor: Editor) {
   project.roles ??= {};
-  const d = fromEditor(editor.getJSON()),
-    seen = new Set<string>();
-  for (const b of d.blocks)
-    if (b.kind === 2 && b.role && !seen.has(b.role)) {
-      project.roles[b.role] = { ...project.roles[b.role], name: text(b) };
-      seen.add(b.role);
-    }
+  const d = fromEditor(editor.getJSON());
+  for (const [id, name] of roleNames(d, project.roleExtensions ?? []))
+    project.roles[id] = { ...project.roles[id], name };
   return project.roles;
 }
 export function roleOrder(roles: Record<string, RoleInfo>) {
@@ -245,13 +243,23 @@ export function casting(editor: Editor, persist: () => unknown) {
               }
               const snapshot = fromEditor(editor.getJSON()),
                 tr = editor.state.tr,
-                changes: { from: number; to: number }[] = [];
+                changes: { from: number; to: number; text: string }[] = [];
               let i = 0;
+              // Sprechzusätze wie (TELEFON) bleiben am jeweiligen Auftritt.
               editor.state.doc.forEach((node, pos) => {
-                if (snapshot.blocks[i++]?.role === id)
-                  changes.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
+                const b = snapshot.blocks[i++];
+                if (b?.role === id)
+                  changes.push({
+                    from: pos + 1,
+                    to: pos + node.nodeSize - 1,
+                    text:
+                      n +
+                      splitRole(text(b), project.roleExtensions ?? [])
+                        .extension,
+                  });
               });
-              for (const c of changes.reverse()) tr.insertText(n, c.from, c.to);
+              for (const c of changes.reverse())
+                tr.insertText(c.text, c.from, c.to);
               r.name = n;
               editor.view.dispatch(closeHistory(editor.state.tr));
               editor.view.dispatch(tr);

@@ -1,4 +1,5 @@
 #include "import.h"
+#include "roles.h"
 #include "../third_party/miniz/miniz_tinfl.h"
 #include <QtEndian>
 #include <QtWidgets>
@@ -261,6 +262,201 @@ QByteArray unzip(const QByteArray &b, QString &error,
     return fail("Der Fade-In-Container enthält keine document.xml.");
   return out;
 }
+bool fountainEffect(const QString &line, int *kind = nullptr) {
+  QString t = line.trimmed();
+  if (t.startsWith('!'))
+    t = t.mid(1).trimmed();
+  int k = explicitKind(t);
+  if (kind)
+    *kind = k;
+  return k == Atmosphere || k == Sound || k == Music || k == GeneralDirection;
+}
+bool sceneStart(const QString &t) {
+  static const QRegularExpression heading(
+      "^(?:INT|EXT|EST|INT\\.?/EXT|I/E)[.\\s]",
+      QRegularExpression::CaseInsensitiveOption);
+  return heading.match(t).hasMatch() || explicitKind(t) == Scene;
+}
+} // namespace
+// Fountain-Rolle: vollständig großgeschriebener Name, optional mit Zusatz in
+// Klammern und Doppeldialogmarke.
+bool fountainCharacter(const QString &line) {
+  QString t = line.trimmed();
+  t.remove(QRegularExpression("\\s*\\^$"));
+  QString name = t;
+  name.remove(QRegularExpression("\\s*\\(.*\\)\\s*$"));
+  static const QRegularExpression allowed(
+      "^[\\p{Lu}\\p{N}][\\p{Lu}\\p{N} ._'’&–-]*$"),
+      letter("\\p{Lu}"), to("(?:^|\\s)TO:$");
+  return allowed.match(name).hasMatch() && letter.match(name).hasMatch() &&
+         !to.match(t).hasMatch();
+}
+// Bis 0.6.2 trennte STROMSCRIPT Rolle, Spielanweisung und Dialog durch
+// Leerzeilen. Solche Dateien erkennt man an einer erzwungenen Rolle, auf die
+// nach einer Leerzeile unmarkierter Text folgt.
+bool legacyStromscriptFountain(QString source) {
+  source.replace("\r\n", "\n");
+  source.replace('\r', '\n');
+  const auto l = source.split('\n');
+  static const QRegularExpression role("^\\s*@\\S"),
+      marked("^\\s*(?:[@!>]|\\.(?!\\.)|\\[\\[)");
+  for (int i = 0; i + 2 < l.size(); ++i)
+    if (role.match(l[i]).hasMatch() && l[i + 1].trimmed().isEmpty() &&
+        !l[i + 2].trimmed().isEmpty() && !marked.match(l[i + 2]).hasMatch() &&
+        !sceneStart(l[i + 2].trimmed()))
+      return true;
+  return false;
+}
+// Fountain beim Einfügen: erzwungene Elemente oder ein normgerechter
+// Dialogblock (Leerzeile, Rolle, direkt folgender Text) in Text mit Leerzeilen.
+bool looksLikeFountain(QString text) {
+  if (text.contains(QRegularExpression(
+          "^(?:\\.(?!\\.)\\S|@\\S|!(?:Atmo|SFX|Musik|REGIE):)",
+          QRegularExpression::MultilineOption |
+              QRegularExpression::CaseInsensitiveOption)))
+    return true;
+  text.replace("\r\n", "\n");
+  text.replace('\r', '\n');
+  const auto l = text.split('\n');
+  bool blankSeen = false;
+  for (const auto &line : l)
+    blankSeen |= line.trimmed().isEmpty();
+  if (!blankSeen)
+    return false;
+  for (int i = 0; i + 1 < l.size(); ++i)
+    if ((i == 0 || l[i - 1].trimmed().isEmpty()) &&
+        !l[i + 1].trimmed().isEmpty() && fountainCharacter(l[i]) &&
+        !sceneStart(l[i].trimmed()))
+      return true;
+  return false;
+}
+namespace {
+Script standardFountain(const QStringList &l) {
+  Script s;
+  s.version = 2;
+  s.extras["project"] = QJsonObject{{"id", uid()}};
+  auto push = [&](Kind k, const QString &t) {
+    auto runs = inlineRuns(t, true);
+    s.blocks.append({k, uid(), runs});
+    if (k == Role && !key(text(runs)).isEmpty())
+      assignRole(s.roles, text(runs));
+  };
+  auto append = [&](const QString &t) {
+    auto &b = s.blocks.last();
+    b.runs.append(Run{QString(QChar::LineSeparator)});
+    b.runs.append(inlineRuns(t, true));
+  };
+  // Mehrzeilige Klammern bzw. Notizen bis zur schließenden Zeile sammeln.
+  auto until = [&](int i, const QString &open, const QString &close) {
+    if (!l[i].trimmed().startsWith(open) || l[i].contains(close))
+      return i;
+    for (int j = i + 1; j < l.size() && !l[j].trimmed().isEmpty(); ++j) {
+      if (l[j].contains(open))
+        return i;
+      if (l[j].trimmed().endsWith(close))
+        return j;
+    }
+    return i;
+  };
+  auto parenthetical = [&](int i) {
+    auto t = l[i].trimmed();
+    if (!t.startsWith('('))
+      return -1;
+    if (t.endsWith(')'))
+      return i;
+    int end = until(i, "(", ")");
+    return end > i ? end : -1;
+  };
+  auto joined = [&](int i, int j) {
+    QStringList out;
+    for (int n = i; n <= j; ++n)
+      out << l[n].trimmed();
+    return out.join(QChar::LineSeparator);
+  };
+  auto strip = [](QString t, int front, int back) {
+    return t.mid(front, t.size() - front - back);
+  };
+  static const QRegularExpression spaces("^ {2,}$"), lower("\\p{Ll}"),
+      to("(?:^|\\s)TO:$"), prefix("^[^:]+:\\s*");
+  bool dialogue = false, breakNext = false, blank = true;
+  for (int i = 0; i < l.size(); ++i) {
+    const QString raw = l[i], t = raw.trimmed();
+    if (dialogue && spaces.match(raw).hasMatch()) {
+      breakNext = true;
+      continue;
+    }
+    if (t.isEmpty()) {
+      dialogue = false;
+      blank = true;
+      continue;
+    }
+    if (dialogue && !fountainEffect(t)) {
+      int end = parenthetical(i);
+      if (end >= 0) {
+        push(Direction, strip(joined(i, end), 1, 1));
+        i = end;
+      } else if (!s.blocks.isEmpty() && s.blocks.last().kind == Dialogue &&
+                 !breakNext)
+        append(t);
+      else
+        push(Dialogue, t);
+      breakNext = false;
+      continue;
+    }
+    dialogue = breakNext = false;
+    const QString next = i + 1 < l.size() ? l[i + 1].trimmed() : QString();
+    const int previous = s.blocks.isEmpty() ? -1 : int(s.blocks.last().kind);
+    const bool wasBlank = blank;
+    blank = false;
+    int k = -1;
+    if (t.startsWith('!')) {
+      auto rest = t.mid(1);
+      if (fountainEffect(rest, &k))
+        push(Kind(k), rest.remove(prefix));
+      else
+        push(Action, rest);
+    } else if (t.startsWith('@')) {
+      push(Role, t.mid(1).trimmed());
+      dialogue = true;
+    } else if (t.startsWith('.') && !t.startsWith(".."))
+      push(Scene, t.mid(1).trimmed());
+    else if (t.startsWith('>') && !t.endsWith('<'))
+      push(Transition, t.mid(1).trimmed());
+    else if (t.startsWith('>') && t.endsWith('<'))
+      push(Action, strip(t, 1, 1).trimmed());
+    else if (t.startsWith("[[")) {
+      int end = until(i, "[[", "]]");
+      auto whole = joined(i, end);
+      if (whole.endsWith("]]")) {
+        push(Note, strip(whole, 2, 2));
+        i = end;
+      } else
+        push(Action, t);
+    } else if (wasBlank && sceneStart(t))
+      push(Scene, t);
+    else if (wasBlank && !lower.match(t).hasMatch() && to.match(t).hasMatch() &&
+             next.isEmpty())
+      push(Transition, t);
+    else if (wasBlank && !next.isEmpty() && fountainCharacter(t)) {
+      push(Role, t);
+      dialogue = true;
+    } else if (fountainEffect(t, &k))
+      push(Kind(k), QString(t).remove(prefix));
+    else if (wasBlank && parenthetical(i) >= 0) {
+      int end = parenthetical(i);
+      push(Direction, strip(joined(i, end), 1, 1));
+      i = end;
+    } else if (!wasBlank && (previous == Action || previous == Atmosphere ||
+                             previous == Sound || previous == Music ||
+                             previous == GeneralDirection))
+      append(t);
+    else
+      push(Action, t);
+  }
+  if (s.blocks.isEmpty())
+    s.blocks.append(Paragraph{Action});
+  return s;
+}
 } // namespace
 Script readText(QString source, Kind current, QStringList known, bool fountain,
                 bool *structured) {
@@ -269,6 +465,11 @@ Script readText(QString source, Kind current, QStringList known, bool fountain,
   if (source.startsWith(QChar(0xfeff)))
     source.remove(0, 1);
   const auto lines = source.split('\n');
+  if (fountain && !legacyStromscriptFountain(source)) {
+    if (structured)
+      *structured = true;
+    return standardFountain(lines);
+  }
   Script s;
   s.version = 2;
   s.extras["project"] = QJsonObject{{"id", uid()}};
@@ -339,8 +540,7 @@ Script readText(QString source, Kind current, QStringList known, bool fountain,
     s.blocks.append({Kind(k), uid(), runs});
     if (k == Role && !name.isEmpty()) {
       names.insert(name);
-      if (!s.roles.contains(name))
-        s.roles[name] = uid();
+      assignRole(s.roles, text(runs));
     }
   }
   if (s.blocks.isEmpty())
@@ -354,18 +554,22 @@ QString richFountain(const Script &s) {
   for (auto &p : marked.blocks) {
     QString all;
     for (auto r : p.runs) {
-      QString escaped;
-      for (auto c : r.text) {
-        if (QString("\\*_").contains(c))
-          escaped += '\\';
-        escaped += c;
-      }
-      r.text = escaped;
       QString a = (r.bold ? QString("**") : QString()) + (r.italic ? "*" : "") +
                   (r.underline ? "_" : ""),
               z = a;
       std::reverse(z.begin(), z.end());
-      all += a + r.text + z;
+      // Auszeichnungen dürfen in Fountain keine Zeilen überspannen.
+      QStringList pieces;
+      for (const auto &line : r.text.split(QChar::LineSeparator)) {
+        QString escaped;
+        for (auto c : line) {
+          if (QString("\\*_").contains(c))
+            escaped += '\\';
+          escaped += c;
+        }
+        pieces << (escaped.isEmpty() ? escaped : a + escaped + z);
+      }
+      all += pieces.join(QChar::LineSeparator);
     }
     p.runs = {{all}};
   }
@@ -408,6 +612,26 @@ Imported importXml(const QByteArray &xml, bool fadein,
         styles[attr(e, a)] = e;
   auto body = child(root, fadein ? "paragraphs" : "Content");
   QJsonArray unmapped;
+  // Ausdrücklich definierte Sprechzusätze der Quelle (FDX SmartType,
+  // Fade-In-Listen) gelten zusätzlich zu den Standardzusätzen.
+  QStringList extensions;
+  std::function<void(E)> collect = [&](E node) {
+    for (auto e = node.firstChildElement(); !e.isNull();
+         e = e.nextSiblingElement()) {
+      if (e.tagName().compare("extension", Qt::CaseInsensitive) == 0 &&
+          e.firstChildElement().isNull()) {
+        auto value = e.text().trimmed();
+        for (auto a : {"text", "name", "value"})
+          if (value.isEmpty())
+            value = attr(e, a).trimmed();
+        if (!value.isEmpty() && value.size() <= 40 &&
+            !extensions.contains(value))
+          extensions << value;
+      }
+      collect(e);
+    }
+  };
+  collect(root);
   for (auto p = body.firstChildElement(); !p.isNull();
        p = p.nextSiblingElement())
     if (p.tagName().compare(fadein ? "para" : "Paragraph",
@@ -449,14 +673,16 @@ Imported importXml(const QByteArray &xml, bool fadein,
         s.blocks.append(parts);
       } else
         s.blocks.append({Kind(k), id, runs});
-      if (k == Role && !key(value).isEmpty() && !s.roles.contains(key(value)))
-        s.roles[key(value)] = uid();
+      if (k == Role && !key(value).isEmpty())
+        assignRole(s.roles, value, extensions);
     }
   if (s.blocks.isEmpty()) {
     result.error = "Keine Skriptabsätze gefunden.";
     return result;
   }
   QJsonObject project{{"id", uid()}};
+  if (!extensions.isEmpty())
+    project["roleExtensions"] = QJsonArray::fromStringList(extensions);
   auto title = child(root, "titlepage");
   if (title.isNull())
     title = child(root, "title_page");
@@ -658,11 +884,12 @@ Script readHtml(QString html, Kind current, QStringList known) {
   QTextDocument document;
   document.setHtml(html);
   const auto plain = document.toPlainText();
-  const bool fountainMode = plain.contains(
-      QRegularExpression("^(?:\\.(?!\\.)\\S|@\\S|!(?:Atmo|SFX|Musik|REGIE):)",
-                         QRegularExpression::MultilineOption |
-                             QRegularExpression::CaseInsensitiveOption));
+  const bool fountainMode = looksLikeFountain(plain);
   auto parsed = readText(plain, current, known, fountainMode);
+  // Fountain-Auszeichnungen tragen die Hervorhebungen selbst; Fountain-Absätze
+  // entsprechen nicht einzelnen HTML-Zeilen.
+  if (fountainMode)
+    return parsed;
   int i = 0;
   for (auto b = document.begin(); b.isValid() && i < parsed.blocks.size();
        b = b.next(), ++i) {
