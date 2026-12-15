@@ -31,30 +31,14 @@ export const test = process.env.STROM_TAURI_EXE
           }
           console.log(`FENSTER ${await page.evaluate(() => innerWidth + "x" + innerHeight)}`);
         }
-        // Die Messung lädt im Entwicklungsserver Module per Adresse. In der gebauten App
-        // gibt es diese Adressen nicht; sie werden hier mit dem Editor der App bedient.
-        await page.route("**/Stromscript/src/main.ts", (route) =>
-          route.fulfill({
-            contentType: "text/javascript",
-            body: "export const editor = window.__strom.editor;",
-          }),
-        );
-        await page.route(
-          "**/Stromscript/tests/helpers/history063.ts",
-          (route) =>
-            route.fulfill({
-              contentType: "text/javascript",
-              body: ts.transpileModule(
-                readFileSync("tests/helpers/history063.ts", "utf8"),
-                {
-                  compilerOptions: {
-                    module: ts.ModuleKind.ESNext,
-                    target: ts.ScriptTarget.ES2022,
-                  },
-                },
-              ).outputText,
-            }),
-        );
+        // A built WebView cannot resolve Vite source URLs reliably, even via
+        // route fulfillment of its custom protocol. Install the pure history
+        // observer directly, before navigation. Production code stays unmodified.
+        const history = ts.transpileModule(
+          readFileSync("tests/helpers/history063.ts", "utf8"),
+          { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
+        ).outputText.replace("export function beginHistoryProbe", "window.beginHistoryProbe = function");
+        await page.addInitScript({ content: history });
         // Nur für Vergleichsmessungen: zusätzliches CSS bei jedem Seitenaufbau einspielen.
         if (process.env.STROM_PERF_CSS)
           await page.addInitScript((css: string) => {

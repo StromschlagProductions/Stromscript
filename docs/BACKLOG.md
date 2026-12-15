@@ -293,7 +293,7 @@ Anwenderforderung vom 15.12.2026: Nach Abschluss des laufenden Entwicklungsauftr
 - Verständliche Bestandsaufnahme und einen priorisierten, begrenzten Umsetzungsplan liefern; keine bloße Sammlung unverbundener Mikro-Patches.
 - Geeignete Programmiersprachen allein garantieren keine gute Architektur. Entscheidend sind Datenfluss, Arbeit pro Ereignis, klare Zuständigkeiten, Wartbarkeit und praktisch geprüfte Qualität.
 
-Status: **Anforderung gesichert. Architekturprüfung oder Neuimplementierung wurden in diesem Chat nicht begonnen.** Der laufende Entwicklerauftrag wird damit nicht stillschweigend durch einen sofortigen Gesamtneustart ersetzt. Vor der anschließenden Integration weiterer großer Module konkret beauftragen.
+Status: **Architekturprüfung in PR #8 dokumentiert; ausdrücklich beauftragte Testumsetzung läuft in Draft PR #9.** Der Auftrag umfasst den gemeinsamen Kern, Ablage, Darstellung, Plattformdienste und den ersten Runtimeadapter. Fertige Teilabschnitte und verbleibende Grenzen sind in ARCHITECTURE_IMPLEMENTATION.md getrennt ausgewiesen; I21 ist nicht abgeschlossen.
 
 ## Vollständigkeit und Pflege
 

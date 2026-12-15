@@ -257,12 +257,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               });
           }
           const before = await page.evaluate(async () => {
-            const { editor } = await import(
-              "/Stromscript/src/main.ts" as string
-            );
-            const { beginHistoryProbe } = await import(
-              "/Stromscript/tests/helpers/history063.ts" as string
-            );
+            const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor;
+            const beginHistoryProbe = (window as any).beginHistoryProbe ??
+              (await import("/Stromscript/tests/helpers/history063.ts" as string)).beginHistoryProbe;
             (window as any).before063 = editor.state.doc;
             (window as any).expectedTyped063 =
               editor.state.tr.insertText(" messbar").doc;
@@ -307,9 +304,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           const typeMs = Date.now() - t;
           await page.waitForTimeout(600);
           const typed = await page.evaluate(async () => {
-            const { editor } = await import(
-                "/Stromscript/src/main.ts" as string
-              ),
+            const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor,
               main = document.querySelector("main")!.getBoundingClientRect(),
               r = editor.view.coordsAtPos(editor.state.selection.head);
             return {
@@ -361,9 +356,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           await page.keyboard.press("Tab");
           await page.waitForTimeout(600);
           const after = await page.evaluate(async () => {
-            const { editor } = await import(
-                "/Stromscript/src/main.ts" as string
-              ),
+            const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor,
               main = document.querySelector("main")!,
               pos = editor.state.selection.from,
               rect = editor.view.coordsAtPos(pos),
@@ -469,9 +462,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           for (; undoSteps < history.states - 1 && !restored; undoSteps++) {
             await page.keyboard.press("Control+z");
             const state = await page.evaluate(async () => {
-              const { editor } = await import(
-                "/Stromscript/src/main.ts" as string
-              );
+              const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor;
               const w = window as any,
                 probe = w.historyProbe063;
               const changed = !editor.state.doc.eq(w.lastUndoDoc063);

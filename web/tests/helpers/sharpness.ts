@@ -36,7 +36,7 @@ export async function runSequence(
     );
   async function shot(label: string) {
     const rects = await measure();
-    const png = await page.screenshot({ type: "png" });
+    const png = await page.screenshot({ type: "png", caret: "initial", animations: "allow" });
     writeFileSync(join(out, `${scale}-${name}-${tag}-${label}.png`), png);
     const res = await page.evaluate(
       async ([b64, rs]: any) => {

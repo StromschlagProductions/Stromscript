@@ -46,3 +46,11 @@ Prüfstand: TypeScript und Produktionsbuild erfolgreich; 36 gezielte Chromium-F�
 ## Windows-Lauf zum Kernzwischenstand 440fd4e
 
 Lauf 49648851566 baute die Windows-App und bestand die Rust-/echten Dateiabläufe. Das Testpaket ist ein auf diesen Stand begrenzter Kernzwischenstand. Die reguläre Schreiblatenzprüfung scheiterte beim Import von `/Stromscript/src/main.ts` in der gebauten App, bevor Messwerte entstanden. Das belegt einen Fehler der Messhilfe, keine Budgetüberschreitung. Einzelne Zoomläufe lieferten gültige Werte innerhalb der unveränderten Grenzen. Die Messhilfe verwendet künftig den bereits exponierten Editor der gebauten Anwendung und installiert die reine History-Beobachtung direkt; erneuter Windows-Nachweis steht aus.
+
+## B08/B09 · Erstaktivierungsdiagnose und Prüfmittel
+
+Der zusätzliche Reproduktionsvektor ist als eigener Chromium-Protokolltest und im direkt gestarteten Windows-Edge verankert. Vorbereitungsseite ohne Appcode; Kaltstart und Strg+F5-äquivalentes Neuladen; erste Aufnahmen vor Cursor-/Tabaktionen; später derselbe Text nach langer Dokumentaktivierung. Screenshots warten nicht implizit auf fertige Fonts und verändern die Caretdarstellung nicht. Die Diagnose erfasst GPU und Layoutphasen, keine B08-Abnahme.
+
+Der lokale Software-GPU-Lauf zeigt neue Absätze mit altem Papierplan: beim langen Dokument 2.052 Absätze, zunächst eine Seitenfläche und 1.684,5 px Rahmenhöhe; erst nach ungefähr 2,6 Sekunden 224 Flächen und 384.525 px. Bei Rückkehr bleibt umgekehrt kurz der große Plan stehen. Das ist ein belegter generationsübergreifender Präsentationszustand. Raster-/Schärfeursache daraus noch nicht bewiesen. Trace vor Layoutkorrekturen: `docs/reviews/diagnostics/activation-i21-before-layout.json` (lokaler Arbeitsstand, Herkunftseinschränkung in der Datei).
+
+Messhilfe für gebaute Tauri-App korrigiert, alte Artefaktvergleichsworkflows entfernt und durch Quellstand-identische Prüfungen ersetzt. Windows muss die Korrektur der Messhilfe noch bestätigen. Lokaler Kontrolllauf mit 224 Seiten, Mitte, Seiten-/fortlaufender Ansicht: vollständiger Undo-/Cursor-Nachweis und alle unveränderten Grenzen bestanden (16 Zeichen, P95 109 ms, maximales Zeichen 109 ms). Dies ist eine Teilmessung, kein Ersatz des gesamten Rasters.

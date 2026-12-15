@@ -113,6 +113,7 @@ jobs:
           cat perf/budget.md
           exit "$code"
       - name: Schärfe (B08) in der gebauten Anwendung, neu angelegt und importiert
+        if: always() && !cancelled()
         shell: bash
         working-directory: web
         env:
@@ -124,7 +125,7 @@ jobs:
         run: |
           npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
           grep "SCHAERFE" sharp.log | sed 's/>/ /g' >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Übrige Zoomstufen (50, 75, 100, 125, 200 %) in der echten Anwendung
+      - name: Übrige Zoomstufen im großen Fenster (50, 75, 100, 125, 200 %)
         if: always() && !cancelled()
         shell: bash
         working-directory: web
@@ -135,6 +136,7 @@ jobs:
           STROM_PERF_MODES: pages
           STROM_PERF_DRIVES: off
           STROM_PERF_LOCATIONS: middle
+          STROM_PERF_WINDOW: 1920x1080
         run: |
           status=0
           sleep 20

@@ -4,7 +4,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { prepareActivationWorkspace, compareInitialActivation } from "./helpers/activation-sharpness";
 import { lines, runSequence } from "./helpers/sharpness";
+
+test.skip(process.platform !== "win32", "Windows/Edge sharpness diagnostic; portable activation protocol is tested separately");
 
 // B08 im Browser (Edge/Chrome unter Windows): gleiche Schreibfolge wie in der Tauri-Prüfung,
 // mit und ohne die Darstellungsebene. Nur synthetischer Text. Keine Veröffentlichung.
@@ -57,6 +60,8 @@ for (const scale of scales)
         const ctx = browser!.contexts()[0];
         const page = ctx.pages()[0] ?? (await ctx.newPage());
         const url = "http://127.0.0.1:5173/Stromscript/";
+        await prepareActivationWorkspace(page);
+        await compareInitialActivation(page, join(out, `${scale}-${name}-activation`), css);
         await page.goto(url);
         await expect(page.locator("#status")).toHaveText(/Lokal/, {
           timeout: 60000,
