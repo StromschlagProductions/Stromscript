@@ -17,6 +17,7 @@ permissions:
   contents: read
 jobs:
   build:
+    environment: github-pages
     runs-on: windows-2022
     env:
       STROM_EXPECT_CONFIGURED_PICKER: "1"
