@@ -39,6 +39,15 @@ export const test = process.env.STROM_TAURI_EXE
               ).outputText,
             }),
         );
+        // Nur für Vergleichsmessungen: zusätzliches CSS bei jedem Seitenaufbau einspielen.
+        if (process.env.STROM_PERF_CSS)
+          await page.addInitScript((css: string) => {
+            document.addEventListener("DOMContentLoaded", () => {
+              const st = document.createElement("style");
+              st.textContent = css;
+              document.head.append(st);
+            });
+          }, process.env.STROM_PERF_CSS);
         const goto = page.goto.bind(page);
         const home = page.url().replace(/[^/]*$/, "");
         page.goto = ((url: string, options?: any) =>

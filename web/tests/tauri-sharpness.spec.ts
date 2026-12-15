@@ -12,6 +12,12 @@ const scales = (process.env.STROM_SHARP_SCALES ?? "1,1.25,1.5").split(",");
 const variants: Record<string, string> = {
   basis: "",
   "ohne-will-change": "#paper{will-change:auto !important}",
+  "ebene-translatez":
+    "#paper{will-change:auto !important;transform:scale(var(--view-zoom)) translateZ(0) !important}",
+  "ebene-backface":
+    "#paper{will-change:auto !important;backface-visibility:hidden}",
+  "ebene-opacity":
+    "#paper{will-change:opacity !important}",
   "zoom-statt-transform":
     "#paper{transform:none !important;will-change:auto !important;zoom:var(--view-zoom) !important}",
 };
