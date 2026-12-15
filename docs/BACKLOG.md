@@ -366,6 +366,27 @@ Aus AUFTRAG_02 und Masterplan:
 - Individuelle Kalibrierung anhand fertiger Produktionen; Gesamt-, Szenen- und kumulierte Zwischenzeiten vergleichen.
 - Unsicherheit, absolute/prozentuale Fehler und unterschiedliche Inszenierungsstile ausweisen. Niedriger einstelliger Prozentfehler ist Forschungsziel, keine zugesicherte Genauigkeit.
 
+#### Markus / ACTORIST: erhaltene Referenz und offener Qualitätsabgleich
+
+Am 15.12.2026 ausdrücklich vom Anwender bekräftigt: Bereits mitgeteilte Erkenntnisse von Markus zur Wahrscheinlichkeitsrechnung und Laufzeitprognose müssen bei der Weiterentwicklung berücksichtigt werden. Ziel ist eine mindestens vergleichbar brauchbare Prognose, nicht lediglich eine technische Integration eines einfacheren Modells.
+
+Aus gezielter Recherche früherer STROMSCRIPT-Gespräche rekonstruierte Beschreibung von Markus' Ansatz: algebraische Nivellierungsformel, probabilistische Berücksichtigung nicht konstanter Laufzeitgrößen, möglichst ohne zusätzliche manuelle Angaben zu Sprechtempo, Dynamik, Pausen, Handlung, Geräuschen oder Musik; besonderes Augenmerk auf kumulierte Szenen-/Gesamtdauer. Diese Beschreibung ist kein zugänglicher vollständiger Algorithmus und keine Spezifikation konkreter Verteilungen oder Koeffizienten.
+
+Die früher genannten Ergebnisse für „Der Kompass“ und „Erben der Finsternis“ sind gemeldete Referenzwerte, keine unabhängig verifizierten Testdaten für unsere Engine. Unterschiedliche später genannte Prognosewerte nicht ungeprüft vermischen. Prozentangaben nur nach transparenter Neuberechnung übernehmen.
+
+**Tatsächlich geprüfter eigener Modulstand:** Das bestehende Modul verwendet deterministische Wort-/Satz-/Pausenparameter, explizite Ereignisbeziehungen und Modellspannen. Seine `low/estimate/high` sind ausdrücklich **keine statistischen Konfidenzintervalle**. Es ist unkalibriert; empirisches Fitten und validierte Wahrscheinlichkeitsverteilungen sind nicht implementiert. „Markus' probabilistische Methode bereits vollständig berücksichtigt“ wäre daher nicht belegt.
+
+Ergänzung für den Spielzeit-Codex:
+- Bekannte Aussagen/Quellen zu Markus getrennt von eigenen Annahmen abgleichen und konkrete Lücken benennen; keine unbekannte Formel erfinden oder eine Übernahme behaupten.
+- Den vorhandenen Kern und seine bisherigen Vergleichsergebnisse als reproduzierbare Baseline erhalten. Worker-/Cursoradapter dürfen keine stillen Modelländerungen oder Regressionen einführen.
+- Statistische Modellierung und die Fähigkeit zur automatischen Schätzung ohne Pflicht-Dauermarker als eigene offene fachliche Ziele berücksichtigen; eine feste Spanne von ±25 % erfüllt dies nicht automatisch.
+- Einen nachvollziehbaren Vergleich mit gemessenen Szenen-/Gesamtlaufzeiten vorbereiten. Gleiche Skript-/Schnittfassungen und unabhängige Produktionen verwenden; Wortbaseline, vorhandenes Modell und spätere Kandidaten unterscheiden.
+- „Nicht schlechter als Markus“ ist ein Qualitätsziel. Einen erreichten Gleichstand erst nach vergleichbarer Datengrundlage behaupten; derzeit ist er nicht nachgewiesen.
+- Adapterentwicklung und Modellforschung getrennt versionieren. Eine schlechtere Alternative ersetzt den bisherigen Kern nicht unbemerkt.
+
+Geprüfte Modulquellen: [MODEL.md](https://github.com/StromschlagProductions/Stromscript/blob/feature/runtime-analysis/shared/runtime-analysis/MODEL.md), [API.md](https://github.com/StromschlagProductions/Stromscript/blob/feature/runtime-analysis/shared/runtime-analysis/API.md), [CALIBRATION.md](https://github.com/StromschlagProductions/Stromscript/blob/feature/runtime-analysis/shared/runtime-analysis/CALIBRATION.md).
+
+
 ### I09 / I13 / I15–I18 – Weitere erhaltene Ziele und vorhandener Bestand
 
 - Optionale private GitHub-Sicherung in getrenntem privaten Repository: Sitzungsende, regelmäßige Zwischenstände, Versionshistorie. Niemals private Skripte im öffentlichen Entwicklungsrepository.
