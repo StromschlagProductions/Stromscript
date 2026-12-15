@@ -51,7 +51,7 @@ Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](ED
 ## Aktueller Rahmen
 
 - Veröffentlichung 0.6.4 DEV: [Abschlussbericht](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_064.md). Persönliche Abnahme offen; automatisierte Prüfungen ersetzen sie nicht.
-- Claude hat laut übergebenem Abschlussbericht den Tauri-Prototyp auf Branch `prototype/tauri-desktop` in [PR #7](https://github.com/StromschlagProductions/Stromscript/pull/7), Abschlusscommit `bdbef55`, zur persönlichen Prüfung übergeben. Der Anwender hat die Schriftqualität abgelehnt (B08). Technische Runner-Prüfungen sind keine positive persönliche Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Noch keine Entscheidung zur Ablösung von Qt.
+- Claude hat laut übergebenem Abschlussbericht den Tauri-Prototyp auf Branch `prototype/tauri-desktop` in [PR #7](https://github.com/StromschlagProductions/Stromscript/pull/7), Abschlusscommit `bdbef55`, zur persönlichen Prüfung übergeben. Die erste negative Schriftbewertung wurde nach direktem Web-/Tauri-Vergleich relativiert (B08); derzeit kein bestätigtes Schrifthindernis. Technische Runner-Prüfungen sind keine vollständige persönliche Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Noch keine Entscheidung zur Ablösung von Qt.
 - [Fountain-/Rollen-Korrektur PR #2](https://github.com/StromschlagProductions/Stromscript/pull/2): separat prüfen und integrieren; nicht als Bestandteil von 0.6.4 behandeln.
 - [Bisheriger Drive-Auftrag #1](https://github.com/StromschlagProductions/Stromscript/issues/1) bleibt als Quelle erhalten.
 
@@ -66,7 +66,7 @@ Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](ED
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
-| B08 | Schrift im gestarteten Tauri-Prototyp wirkt weich, schwammig und ausgefranst; vom Anwender abgelehnt. | Abnahmehindernis für den Desktop-Umstieg; Ursache nicht bestätigt. |
+| B08 | Schriftvergleich Web/Tauri; erste negative Einschätzung nach direktem Vergleich revidiert. | Zur Beobachtung; derzeit kein bestätigtes Hindernis und kein Schriftumbau freigegeben. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -156,23 +156,17 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Screenshot liegt im privaten Chat vor; nicht öffentlich ins Repository hochgeladen.
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
 
-## B08 – Schriftqualität im Tauri-Prototyp: Abnahmehindernis
+## B08 – Schriftvergleich im Tauri-Prototyp: erste Ablehnung revidiert
 
-Persönlicher Nutzerbefund vom 15.12.2026 nach Start der Windows-Testversion: Schrift „schwammig“, „soft“, an den Rändern auslaufend und deutlich schlechter lesbar als gewünscht. Der aktuelle Prototyp besteht die persönliche Schriftabnahme nicht. Eine Ablösung der bisherigen Qt-Anwendung ist damit nicht freigegeben.
+**Aktueller persönlicher Stand vom 15.12.2026:** Nach einem direkten Screenshotvergleich der Web- und Tauri-Version revidiert der Anwender seine erste Einschätzung: beide wirken wahrscheinlich relativ identisch und vermutlich in Ordnung; möglicherweise sieht auch Fade In nicht wesentlich besser aus. Er hat den zuvor vorgeschlagenen Schriftkorrekturauftrag noch nicht an Claude weitergegeben.
 
-**Klarstellung des Anwenders:** Fade In ist auf demselben Rechner gut lesbar. Die Kritik betrifft STROMSCRIPT; welche STROMSCRIPT-Ausgaben in welchem Umfang betroffen sind, bei der gezielten Vergleichsprüfung festhalten. Keine allgemeine schlechte Schriftqualität von Fade In oder des gesamten Systems unterstellen.
+Auf dem zuletzt vorgelegten Vergleich ist kein eindeutiger zusätzlicher Schärfeverlust der Tauri-Version gegenüber der Web-Version erkennbar. Screenshotdarstellung und unterschiedliche Textausschnitte erlauben keine pixelgenaue vollständige Schriftabnahme und keinen belegten Fade-In-Vergleich.
 
-Claude hat den Prototyp inzwischen in PR #7 zur persönlichen Prüfung übergeben. Technisch bestandene Datei-/Leistungstests heben diesen negativen persönlichen Schriftbefund nicht auf. Nächste technische Untersuchung zuerst auf Schriftladung, Skalierung und Darstellung begrenzen; daraus noch keinen mehrtägigen Google-/Drive-Ausbau ableiten.
-
-**Konkreter Prüfhinweis, keine bestätigte Diagnose:** Der gelesene Prototyp-Quellstand setzt in `web/src/style.css` bei `#paper` gleichzeitig `transform: scale(var(--view-zoom))` und dauerhaft `will-change: transform`; Standardzoom ist 150 %. Das ist eine plausible Ursache für eine weich wirkende skalierte Rasterdarstellung. Ob sie auf dem Rechner des Anwenders tatsächlich verantwortlich ist, ist ohne direkten Vergleich noch offen. Fontladung/-ersatz, Windows-DPI und WebView2-Schriftglättung ebenfalls prüfen.
-
-[Chrome-Hintergrund zur Rasterung transformierter Ebenen](https://developer.chrome.com/blog/re-rastering-composite) beschreibt den Zusammenhang zwischen `will-change: transform`, Skalierung, Geschwindigkeit und Darstellungsqualität; der Artikel ist historisch und kein Nachweis des konkreten Laufzeitverhaltens der getesteten WebView2-Version.
-
-- Zunächst einen begrenzten Vergleich auf demselben Rechner mit gleichem Text, tatsächlich geladener Schrift und vergleichbarer sichtbarer Schriftgröße durchführen.
-- Schriftdarstellung und Texteingabelatenz gemeinsam beurteilen. Keine blinde Entfernung einer Performancekorrektur und kein erneuter Eingabestau als Preis für schärfere Schrift.
-- Ein gezielter Vergleich von 100 % mit der benutzten vergrößerten Ansicht kann helfen, Skalierungsunschärfe einzugrenzen; eine nur bei 100 % brauchbare Darstellung erfüllt nicht automatisch den gewünschten Arbeitszoom.
-- Keine Zusicherung, dass die Ursache behoben oder die Schriftqualität grundsätzlich unveränderbar sei.
-- Status: **kritischer persönlicher Abnahmebefund; noch keine Umsetzung oder erfolgreiche Korrektur nachgewiesen.**
+- **Status: zur Beobachtung, derzeit kein bestätigtes Abnahmehindernis und kein freigegebener Schriftumbau.**
+- Frühere negative Rückmeldung erhalten: Der erste Eindruck war „schwammig“, „soft“ und an den Rändern auslaufend. Diese Meldung darf nach der späteren Klarstellung nicht weiterhin als endgültige Ablehnung des Prototyps behandelt werden.
+- Die Quellcode-Vermutung zu `#paper` mit `transform: scale(var(--view-zoom))` und `will-change: transform` war eine mögliche Erklärung, **keine bestätigte Ursache**. Aus ihrem bloßen Vorhandensein folgt kein Reparaturauftrag.
+- Falls die Schrift später beim tatsächlichen längeren Schreiben stört, denselben Text bei gleicher Schrift und vergleichbarer sichtbarer Größe auf demselben Bildschirm gezielt vergleichen.
+- Die bestehende Geschwindigkeit und Darstellung nicht vorsorglich umbauen. Keine pauschale persönliche Freigabe sämtlicher anderer Funktionen aus dieser Rückmeldung ableiten.
 
 ## Vollständigkeit und Pflege
 
