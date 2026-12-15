@@ -1,6 +1,12 @@
 name: Writing 0.6.3 crosscheck (no deployment)
 on:
   workflow_dispatch:
+    inputs:
+      application_commit:
+        description: Exact application commit to crosscheck; no deployment
+        type: string
+        default: f21262d94aad9e5cd131224bc5a01db38a902675
+        required: true
 permissions:
   contents: read
 jobs:
@@ -8,11 +14,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
+      STROM_REVIEW_COMMIT: ${{ inputs.application_commit }}
       GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ddbfaa842154eca4578e1414412cb675a7636c91
+          ref: ${{ inputs.application_commit }}
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
@@ -32,7 +39,7 @@ jobs:
         working-directory: web
       - name: Copy reviewed PR harness only
         run: |
-          test "$(git rev-parse HEAD)" = ddbfaa842154eca4578e1414412cb675a7636c91
+          test "$(git rev-parse HEAD)" = "$STROM_REVIEW_COMMIT"
           git diff --exit-code HEAD -- src web/src shared fonts web/package.json web/package-lock.json
           cp .qa-pr3/web/tests/writing-performance063.spec.ts web/tests/pr3-performance-verify.spec.ts
           sha256sum web/tests/pr3-performance-verify.spec.ts
@@ -60,7 +67,7 @@ jobs:
             if [ $? -ne 0 ]; then strom_failed=1; fi
             cat "crosscheck/$strom_variant-budget.md"
             node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs";import{execFileSync}from"node:child_process";const f=process.env.STROM_PERF+"/measurements.json";const p=JSON.parse(readFileSync(f));p.provenance={applicationCommit:execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim(),harnessCommit:"6de92ee6ffe9f373d1110983d0032d4d99d22ae4",record:process.env.STROM_PERF_RECORD,saveDuringTyping:!!process.env.STROM_PERF_SAVE_DURING_TYPING};writeFileSync(f,JSON.stringify(p,null,2));'
-            node --input-type=module -e 'import{readFileSync}from"node:fs";const s=readFileSync(process.argv[1],"utf8");console.log("::notice title="+process.argv[2]+" application ddbfaa8::"+s.replaceAll("%","%25").replaceAll("\r","%0D").replaceAll("\n","%0A"))' "crosscheck/$strom_variant-budget.md" "$strom_variant"
+            node --input-type=module -e 'import{readFileSync}from"node:fs";const s=readFileSync(process.argv[1],"utf8");console.log("::notice title="+process.argv[2]+" application "+process.env.STROM_REVIEW_COMMIT.slice(0,7)+"::"+s.replaceAll("%","%25").replaceAll("\r","%0D").replaceAll("\n","%0A"))' "crosscheck/$strom_variant-budget.md" "$strom_variant"
           done
           git diff --exit-code HEAD -- ../src src ../shared ../fonts package.json package-lock.json || strom_failed=1
           exit "$strom_failed"
@@ -74,7 +81,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Writing-063-ddbfaa8-PR3-crosscheck
+          name: Writing-063-${{ inputs.application_commit }}-PR3-crosscheck
           path: |
             web/crosscheck/*/measurements.json
             web/crosscheck/*-budget.md
