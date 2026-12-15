@@ -1,0 +1,28 @@
+{
+  "description": "Bestehensgrenzen für die vorhandenen Langdokument-Schreibmessungen (web/tests/writing-performance063.spec.ts, ci/performance/native-writing.cpp). Ausgewertet von ci/performance/budget.mjs im Workflow .github/workflows/pr-checks.yml.",
+  "environment": "GitHub-gehostete Runner: ubuntu-24.04 (Chromium aus Playwright, headless, Viewport 1280 × 720, UI 100 %, Skriptzoom 150 %) und windows-2022 (Qt 6.8.3, MSVC 2022, Release, freetype). Synthetisches Skript aus shared/fixtures/pages-061.json × 12 (224 Browser- bzw. rund 260 native Seiten) mit 1 MiB Importmetadaten. Werte gelten nur für diese Umgebung.",
+  "typedKeys": 8,
+  "keyIntervalMs": 80,
+  "reasons": {
+    "perKey": "Je Zeichen wird Keydown bis zum zweiten requestAnimationFrame (Web) bzw. Tastenereignis, Ereignisverarbeitung und window.grab() (Qt) gemessen. Ab etwa 100 ms wirkt eine Reaktion verzögert, ab etwa 200 ms deutlich stockend. Die Grenze für das längste Zeichen liegt deshalb bei 200 ms und gilt je Fall, damit ein einzelner Ausreißer nicht im Durchschnitt verschwindet.",
+    "p95": "P95 über alle 64 bzw. 48 Zeichen eines Laufs. 120 ms lässt Spielraum für Runner-Schwankungen; vor 0.6.3 lagen die P95-Werte bei 224 Seiten zwischen 620 und 1308 ms.",
+    "stall": "Eingabestau = Wandzeit der acht Zeichen minus 8 × 80 ms vorgegebener Tippabstand. Er enthält jede Verarbeitungs- und Wartezeit, die das Tippen verlangsamt. Selbst ein kurzes Dokument hat durch die Browser- bzw. Qt-Steuerung einen Grundanteil von etwa 30–60 ms (Web) bzw. 130–200 ms (Qt, wegen window.grab je Taste). Vor 0.6.3 lag der Web-Stau bei 224 Seiten über 3 s, nativ über 6 s.",
+    "inputDelay": "Zeit zwischen Erzeugung und Verarbeitung eines Tastenereignisses im Browser. Über 100 ms bedeutet, dass Tastendrücke hinter blockierender Arbeit warten.",
+    "longTask": "Längste einzelne Main-Thread-Blockade (Long Task ≥ 50 ms) im ganzen Fall einschließlich nachlaufender Seitenberechnung und Upload. Über 250 ms würde ein Tastendruck in dieser Zeit sichtbar hängen.",
+    "command": "Längster Befehl (Backspace, Undo, Pfeile, Enter, Tab). Diese lösen mehr Umbruch- und Strukturarbeit aus als ein Zeichen; 300 ms ist die Grenze für eine noch als direkt empfundene Reaktion."
+  },
+  "web": {
+    "typingP95Ms": 120,
+    "typingMaxMs": 200,
+    "typingStallMs": 600,
+    "inputDelayMaxMs": 100,
+    "longTaskMaxMs": 250,
+    "commandMaxMs": 300
+  },
+  "native": {
+    "typingP95Ms": 120,
+    "typingMaxMs": 200,
+    "typingStallMs": 900,
+    "commandMaxMs": 300
+  }
+}
