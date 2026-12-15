@@ -34,6 +34,41 @@ void runUiProof(Window &w, const QString &dir) {
       demand(s.parse(f.readAll()).isEmpty(), "fixture invalid");
       return s;
     };
+    auto focusEditor = [&] {
+      w.raise();
+      w.activateWindow();
+      for (auto view : w.findChildren<QGraphicsView *>())
+        if (auto pane = dynamic_cast<ZoomView *>(view)) {
+          pane->setFocus();
+          pane->scene()->setFocus();
+          if (auto proxy = w.edit->graphicsProxyWidget())
+            proxy->setFocus();
+        }
+      w.edit->setFocus(Qt::OtherFocusReason);
+      pause();
+      demand(w.edit->hasFocus(), "empty direction editor has no focus");
+      demand(Editor::kind(w.edit->textCursor().block()) == Direction &&
+                 w.edit->textCursor().block().text().isEmpty(),
+             "caret proof is not an empty direction");
+      const auto image = w.edit->viewport()->grab().toImage();
+      const auto caret = w.edit->cursorRect();
+      const auto ratio = image.devicePixelRatio();
+      int darkRows = 0;
+      for (int y = qRound(caret.top() * ratio);
+           y < qRound((caret.bottom() + 1) * ratio); ++y) {
+        bool dark = false;
+        for (int x = qRound(caret.left() * ratio);
+             x < qRound((caret.right() + 1) * ratio); ++x) {
+          if (!image.rect().contains(x, y))
+            continue;
+          const auto pixel = image.pixelColor(x, y);
+          dark |= pixel.red() < 80 && pixel.green() < 80 && pixel.blue() < 80;
+        }
+        darkRows += dark;
+      }
+      demand(darkRows >= caret.height() * ratio / 2,
+             "empty direction caret is not visibly painted before typing");
+    };
     auto original = fixture(":/shared/fixtures/studio-v1.json");
     w.resize(
         QSize(1600, 1000)
@@ -167,7 +202,7 @@ void runUiProof(Window &w, const QString &dir) {
     demand(Analysis(w.edit->snapshot()).takes.size() == 1 &&
                Editor::kind(w.edit->textCursor().block()) == Direction,
            "compact immediate take flow failed");
-    w.edit->setFocus();
+    focusEditor();
     capture("Leerer-Take-Kadaitcha", &w);
     w.edit->restore(s);
     chooseProfile(0);
@@ -369,7 +404,7 @@ void runUiProof(Window &w, const QString &dir) {
     QKeyEvent tab(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);
     QApplication::sendEvent(w.edit, &tab);
     w.indexScenes();
-    w.edit->setFocus();
+    focusEditor();
     capture("Leerer-Take", &w);
     w.edit->restore(beforeSuggestions);
     w.indexScenes();
@@ -441,6 +476,8 @@ void runUiProof(Window &w, const QString &dir) {
     evidence["navigatorBothPanesCollapsible"] = true;
     evidence["saveOpenAndPageDialogsCaptured"] = true;
     evidence["multipageCorrection061"] = true;
+    evidence["emptyParentheticalEditorFocusVerified"] = true;
+    evidence["emptyParentheticalCaretPixelsVerified"] = true;
     evidence["pageZoomSweep"] = QJsonArray{100, 125, 150, 200};
     evidence["brandingFont"] = QFontInfo(brandTitle->font()).family();
     evidence["brandingBold"] = brandTitle->font().bold();
