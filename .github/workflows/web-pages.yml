@@ -49,6 +49,8 @@ jobs:
       - id: entry
         run: |
           node --input-type=module -e 'import {readFileSync} from "node:fs";console.log("entry="+readFileSync("dist/index.html","utf8").match(/<script[^>]+src="([^"]+)"/)[1]);' >> "$GITHUB_OUTPUT"
+      - name: Use official Ubuntu package mirror
+        run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
       - run: npm test -- --reporter=line,github
         env:

@@ -39,6 +39,8 @@ jobs:
       - run: npm ci
       - name: Build
         run: npm run build
+      - name: Use official Ubuntu package mirror
+        run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
       - name: Browserprüfungen Chromium und WebKit
         run: npm test -- --reporter=line,github,junit,html --trace=retain-on-failure
