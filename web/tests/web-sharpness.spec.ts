@@ -9,6 +9,11 @@ const scales = (process.env.STROM_SHARP_SCALES ?? "1,1.25").split(",");
 const variants: Record<string, string> = {
   basis: "",
   "ohne-will-change": "#paper{will-change:auto !important}",
+  // Ebene auf dem unskalierten Rahmen statt auf dem skalierten Papier
+  rahmen:
+    "#paper{will-change:auto !important}#script-frame{will-change:transform}",
+  translatez:
+    "#paper{will-change:auto !important;transform:scale(var(--view-zoom)) translateZ(0) !important}",
 };
 const only = process.env.STROM_SHARP_VARIANTS?.split(",");
 const out = join(process.cwd(), process.env.STROM_SHARP_OUT ?? "perf-web-sharp");

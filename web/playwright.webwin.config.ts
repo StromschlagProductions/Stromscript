@@ -7,7 +7,8 @@ export default defineConfig({
   timeout: 600000,
   use: {
     baseURL: "http://127.0.0.1:5173/Stromscript/",
-    headless: true,
+    // Mit STROM_HEADED=1 sichtbarer Browser: nur dort gilt die Glättung (ClearType) wie am Arbeitsplatz.
+    headless: !process.env.STROM_HEADED,
     channel: process.env.PLAYWRIGHT_CHANNEL || "msedge",
   },
   webServer: {
