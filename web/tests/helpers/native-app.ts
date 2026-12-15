@@ -80,7 +80,7 @@ export async function launchReal(
     for (const c of browser.contexts())
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
-  await page.waitForSelector("#status", { timeout: 60000 });
+  await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
   return {
     page,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
