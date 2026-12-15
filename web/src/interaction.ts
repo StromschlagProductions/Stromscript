@@ -383,7 +383,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
             "nav details.submenu[open],.context-menu details.submenu[open]",
           ),
         ].at(-1);
-        if (nested) {
+        if (nested && (!context || nested.contains(document.activeElement))) {
           nested.open = false;
           nested.querySelector<HTMLElement>("summary")!.focus();
         } else {

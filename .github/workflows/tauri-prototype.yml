@@ -53,6 +53,14 @@ jobs:
           node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
           npm ci
           npm run build
+      - name: Getrennte lokale Web-Testversion desselben Editorstands
+        run: node ci/preview/package.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Web-Testversion
+          path: dist/STROMSCRIPT-Web-Testversion
+          retention-days: 14
+          if-no-files-found: error
       - name: Tauri-Anwendung bauen
         shell: bash
         working-directory: desktop-tauri
