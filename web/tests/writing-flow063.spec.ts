@@ -6,7 +6,12 @@ async function snapshot(page: Page) {
     const { editor } = await import("/Stromscript/src/main.ts" as string);
     const r = editor.view.coordsAtPos(editor.state.selection.head),
       v = document.querySelector("main")!.getBoundingClientRect();
+    const selection = document.getSelection();
+    const domHead = selection?.focusNode
+      ? editor.view.posAtDOM(selection.focusNode, selection.focusOffset)
+      : -1;
     return {
+      domHead,
       from: editor.state.selection.from,
       head: editor.state.selection.head,
       visible: r.top >= v.top && r.bottom <= v.bottom,
@@ -158,9 +163,23 @@ for (const copies of [7, 12])
           sameScenes: true,
         });
         await page.keyboard.press("ArrowLeft");
+        // WebKit delivers selectionchange separately from the native arrow
+        // default action. Check the real DOM caret as well as PM's observer,
+        // and wait for each completed move before sending the reverse key.
+        await expect.poll(() => snapshot(page), { timeout: 1000 }).toMatchObject({
+          from: before + 7,
+          domHead: before + 7,
+          expected: true,
+          sameScenes: true,
+        });
         await page.keyboard.press("ArrowRight");
-        expect(await snapshot(page)).toMatchObject({
+        const immediate = await snapshot(page);
+        if (immediate.from !== before + 8)
+          console.info(JSON.stringify({ arrowSelection063: { expected: before + 8, model: immediate.from, dom: immediate.domHead } }));
+        expect(immediate.domHead).toBe(before + 8);
+        await expect.poll(() => snapshot(page), { timeout: 1000 }).toMatchObject({
           from: before + 8,
+          domHead: before + 8,
           expected: true,
           sameScenes: true,
         });
