@@ -230,6 +230,7 @@ main {
   zoom: 1;
   transform: scale(var(--view-zoom));
   transform-origin: top left;
+  will-change: transform;
   margin: 0;
   padding: 24.8mm 29.9mm 22.6mm;
   min-height: 297mm;
