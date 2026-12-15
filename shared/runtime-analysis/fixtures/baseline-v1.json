@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "8f2aae6d632562ac26bf1388f80038065dfee563",
+  "coreSha256": "32ce971af4bb104b3c80b61306824f56d0cea659de904db1ec555307d33c1cd0",
+  "cases": [
+    {
+      "name": "native-styled-v2",
+      "resultSha256": "e065a02ca2cb4768d4ccb8af447c7d07ebd37bf8027bfe21b51dab799ae7517c"
+    },
+    {
+      "name": "legacy-v1",
+      "resultSha256": "e065a02ca2cb4768d4ccb8af447c7d07ebd37bf8027bfe21b51dab799ae7517c"
+    },
+    {
+      "name": "inline-tempo-pause-unknown",
+      "resultSha256": "27126157f91a085a50f23848a2ffedc1d0834c233f103d12bcde3192b57c5114"
+    },
+    {
+      "name": "annotations-parallel-open",
+      "resultSha256": "04632136deb0e32bc7d6b374324de5e3c018d4920fb41876e8ef472b0b022db2"
+    },
+    {
+      "name": "different-parameters",
+      "resultSha256": "c2d20031a4d1335cee1254145e68fecabd4d7f37f9e555141ebf1bc00ea03bed"
+    },
+    {
+      "name": "long-5000-takes",
+      "resultSha256": "4371bd7a820c3012349c44f03283d79e6915b065fba0a54fd891018ecf7cdd08"
+    }
+  ]
+}

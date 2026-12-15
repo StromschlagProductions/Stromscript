@@ -1,0 +1,66 @@
+[
+  {
+    "id": "word-only",
+    "kind": "word-baseline",
+    "version": "words/1",
+    "configurationId": "synthetic-schema-example-no-fit",
+    "provenance": "Invented numbers demonstrate interchange only; not predictions for a real script",
+    "predictions": [
+      {
+        "productionId": "synthetic-A",
+        "revision": "synthetic-script-v1",
+        "cutId": "synthetic-cut-v1",
+        "scope": "scene",
+        "sceneId": "scene-0",
+        "seconds": 8
+      },
+      {
+        "productionId": "synthetic-A",
+        "revision": "synthetic-script-v1",
+        "cutId": "synthetic-cut-v1",
+        "scope": "scene",
+        "sceneId": "scene-1",
+        "seconds": 18
+      },
+      {
+        "productionId": "synthetic-A",
+        "revision": "synthetic-script-v1",
+        "cutId": "synthetic-cut-v1",
+        "scope": "production",
+        "seconds": 26
+      }
+    ]
+  },
+  {
+    "id": "unchanged-core",
+    "kind": "existing-model",
+    "version": "runtime-analysis/1",
+    "configurationId": "synthetic-schema-example-no-fit",
+    "provenance": "Invented numbers demonstrate interchange only; not predictions for a real script",
+    "predictions": [
+      {
+        "productionId": "synthetic-A",
+        "revision": "synthetic-script-v1",
+        "cutId": "synthetic-cut-v1",
+        "scope": "scene",
+        "sceneId": "scene-0",
+        "seconds": 12
+      },
+      {
+        "productionId": "synthetic-A",
+        "revision": "synthetic-script-v1",
+        "cutId": "synthetic-cut-v1",
+        "scope": "scene",
+        "sceneId": "scene-1",
+        "seconds": 19
+      },
+      {
+        "productionId": "synthetic-A",
+        "revision": "synthetic-script-v1",
+        "cutId": "synthetic-cut-v1",
+        "scope": "production",
+        "seconds": 31
+      }
+    ]
+  }
+]

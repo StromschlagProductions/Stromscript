@@ -1,10 +1,20 @@
 {
   "name": "@stromscript/runtime-analysis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "exports": "./index.js",
+  "exports": {
+    ".": {"types": "./index.d.ts", "default": "./index.js"},
+    "./editor": {"types": "./editor.d.ts", "default": "./editor.js"},
+    "./worker-client": {"types": "./worker-client.d.ts", "default": "./worker-client.js"},
+    "./measurement-comparison": {"types": "./measurement-comparison.d.ts", "default": "./measurement-comparison.js"}
+  },
   "types": "./index.d.ts",
   "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test test/*.test.js" }
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:browser": "node test/run-browser.mjs",
+    "test:types": "tsc -p test/tsconfig.json"
+  },
+  "devDependencies": {"playwright-core": "1.58.2", "typescript": "5.9.3"}
 }

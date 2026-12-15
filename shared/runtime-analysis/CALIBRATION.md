@@ -1,5 +1,7 @@
 # Kalibrierung mit Produktions- und Szenenreferenzen
 
+Aktueller I01-Abgleich: [Markus / ACTORIST und Messvergleich](ACTORIST_COMPARISON.md). Die dort ergänzte separate Auswertung `runtime-measurement-comparison/1` unterstützt Schnittidentität, mehrere Kandidaten und kumulierte Szenenendpunkte. Sie verändert weder den Rechenkern noch `evaluateReferences`. Alle bisherigen Spannen bleiben unvalidierte Modellannahmen; probabilistische Modellierung und belastbare Gleichstandsprüfung sind offen. Keine verpflichtende Messdatenpflege beim normalen Schreiben.
+
 GARWINDEL: etwa 6.000 Sekunden bei 68 Seiten; CALVARIA: etwa 7.920 Sekunden bei 117 Seiten. Das ergibt grob 88 bzw. 68 Sekunden pro Seite. Die Differenz belegt vor allem, dass eine feste Minuten-pro-Seite-Regel ungeeignet ist. Ohne genaue Skriptfassungen, Szenen, Sprachmenge und Produktionsschnitt sind daraus weder eine WPM-Rate noch getrennte Effektdauern oder ein verlässliches Fehlerintervall identifizierbar. Diese Werte werden nicht in Rechenparametern oder Tests hinterlegt.
 
 ## Lokales Referenzschema

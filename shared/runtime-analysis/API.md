@@ -88,6 +88,8 @@ Nicht erkannte Spielanweisungen erzeugen ein offenes Ereignis mit Schätzwert nu
 
 ## Lokale Prozessschnittstelle
 
+Entwicklerwerkzeug für Offline-Auswertung. Der gemeinsame Web-/Tauri-Editor verwendet stattdessen den [browserfähigen Workeradapter](INTEGRATION.md) ohne Node-Laufzeit für Anwender. Cursor- und Anzeigeprojektionen liegen getrennt vom unveränderten Kern in `editor.js`/`editor.d.ts`. Das Paket bietet die zusätzlichen Exportpfade `./editor`, `./worker-client` und `./measurement-comparison`; der bisherige Hauptexport bleibt erhalten.
+
 ```text
 node shared/runtime-analysis/cli.js
 stdin:  {"document":{...},"options":{...}}

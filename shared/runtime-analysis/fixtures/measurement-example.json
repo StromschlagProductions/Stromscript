@@ -1,0 +1,54 @@
+[
+  {
+    "schemaVersion": 1,
+    "productionId": "synthetic-A",
+    "revision": "synthetic-script-v1",
+    "cutId": "synthetic-cut-v1",
+    "scope": "scene",
+    "actualSeconds": 10,
+    "split": "test",
+    "measurement": {
+      "status": "synthetic",
+      "startSeconds": 0,
+      "endSeconds": 10,
+      "toleranceSeconds": 0,
+      "definition": "Synthetic schema demonstration; contiguous scene boundaries, including tails"
+    },
+    "sceneId": "scene-0",
+    "sceneIndex": 0
+  },
+  {
+    "schemaVersion": 1,
+    "productionId": "synthetic-A",
+    "revision": "synthetic-script-v1",
+    "cutId": "synthetic-cut-v1",
+    "scope": "scene",
+    "actualSeconds": 20,
+    "split": "test",
+    "measurement": {
+      "status": "synthetic",
+      "startSeconds": 10,
+      "endSeconds": 30,
+      "toleranceSeconds": 0,
+      "definition": "Synthetic schema demonstration; contiguous scene boundaries, including tails"
+    },
+    "sceneId": "scene-1",
+    "sceneIndex": 1
+  },
+  {
+    "schemaVersion": 1,
+    "productionId": "synthetic-A",
+    "revision": "synthetic-script-v1",
+    "cutId": "synthetic-cut-v1",
+    "scope": "production",
+    "actualSeconds": 30,
+    "split": "test",
+    "measurement": {
+      "status": "synthetic",
+      "startSeconds": 0,
+      "endSeconds": 30,
+      "toleranceSeconds": 0,
+      "definition": "Synthetic schema demonstration; contiguous scene boundaries, including tails"
+    }
+  }
+]
