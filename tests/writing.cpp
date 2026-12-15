@@ -16,6 +16,10 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void proofFailure() {
+    // NACHWEIS: absichtlich fehlschlagender Qt-Test (nicht zusammenführen).
+    QCOMPARE(QString("erwartet"), QString("absichtlich falsch"));
+  }
   void writingFlow063() {
     QTemporaryDir directory;
     const auto old = QSettings().value("workspaceFile04"),
