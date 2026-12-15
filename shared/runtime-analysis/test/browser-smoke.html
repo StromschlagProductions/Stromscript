@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Runtime module browser test</title>
+<body data-result="pending">
+<script type="module">
+import {analyze} from '../index.js';
+try {
+  const document = await (await fetch('../fixtures/synthetic.json')).json();
+  const result = analyze(document);
+  if (result.words !== 9 || Math.abs(result.total.estimate - 49.5) > 1e-9 || result.total.high !== null)
+    throw Error('Synthetic reference differs');
+  const exact = analyze({format:'stromscript', version:2, blocks:[
+    {id:'scene',kind:0,runs:[]},
+    {id:'sfx',kind:6,runs:[['Ton [parallel] [Dauer: 10 s]',false,false]]},
+    {id:'role',kind:2,role:'ada',runs:[['Ada',false,false]]},
+    {id:'dialog',kind:3,runs:[['Ja.',false,false]]}
+  ]});
+  if (exact.total.estimate !== 10 || exact.events.find(e => e.kind === 'dialogue').start.estimate !== 0)
+    throw Error('Overlap reference differs');
+  window.document.body.dataset.result = 'passed';
+} catch {
+  window.document.body.dataset.result = 'failed';
+}
+</script>
