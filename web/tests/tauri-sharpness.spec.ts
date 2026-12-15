@@ -77,6 +77,15 @@ for (const scale of scales)
           const rects = await measure();
           const png = await page.screenshot({ type: "png" });
           writeFileSync(join(out, `${scale}-${name}-${label}.png`), png);
+          const info = await page.evaluate(() => ({
+            sy: Math.round(
+              (document.querySelector("#paper")!.parentElement as HTMLElement)
+                .scrollTop * 100,
+            ) / 100,
+            y0: +document.querySelector(".tiptap p")!.getBoundingClientRect().y.toFixed(2),
+            iw: innerWidth,
+            sw: screen.width,
+          }));
           const metrics = await page.evaluate(
             async ([b64, rs]) => {
               const blob = await (
@@ -122,6 +131,10 @@ for (const scale of scales)
               });
             },
             [png.toString("base64"), rects] as const,
+          );
+          console.log(
+            `ZUSTAND skala=${scale} ${name} ${label} y0=${info.y0} iw=${info.iw} sw=${info.sw} edge=` +
+              metrics.map((m: any) => m.edge).join(","),
           );
           return metrics;
         }
