@@ -2,6 +2,7 @@
 #include "appearance.h"
 #include "contracts.h"
 #include "import.h"
+#include "roles.h"
 namespace {
 const QString mime = "application/x-stromscript-v1";
 QTextCharFormat character(const Run &r) {
@@ -275,26 +276,20 @@ Script Editor::snapshot() {
     }
     if (p.kind == Role) {
       auto name = key(p.text());
-      if (!name.isEmpty()) {
-        if (!roles.contains(name))
-          roles[name] = uid();
-        s.roles[name] = roles[name];
-      }
+      if (!name.isEmpty())
+        s.roles[name] =
+            assignRole(roles, p.text(), projectRoleExtensions(extras));
     }
     s.blocks.append(p);
   }
   auto project = extras.value("project").toObject(),
        registry = project.value("roles").toObject();
-  QSet<QString> seen;
-  for (const auto &b : s.blocks)
-    if (b.kind == Role) {
-      auto id = s.roles.value(key(b.text()));
-      if (registry.contains(id) && !seen.contains(id)) {
-        auto info = registry[id].toObject();
-        info["name"] = b.text();
-        registry[id] = info;
-        seen.insert(id);
-      }
+  const auto names = roleNames(s);
+  for (auto it = names.begin(); it != names.end(); ++it)
+    if (registry.contains(it.key())) {
+      auto info = registry[it.key()].toObject();
+      info["name"] = it.value();
+      registry[it.key()] = info;
     }
   if (project.contains("roles")) {
     project["roles"] = registry;
@@ -592,7 +587,7 @@ QMimeData *Editor::createMimeDataFromSelection() const {
                         f.fontUnderline()});
     }
     if (p.kind == Role)
-      part.roles[key(p.text())] = uid();
+      assignRole(part.roles, p.text(), projectRoleExtensions(extras));
     part.blocks.append(p);
   }
   data->setData(mime, part.json());
@@ -676,10 +671,7 @@ void Editor::insertFromMimeData(const QMimeData *m) {
     part = readHtml(m->html(), current, known);
     structured = true;
   } else {
-    bool fountainMode = m->text().contains(
-        QRegularExpression("^(?:\\.(?!\\.)\\S|@\\S|!(?:Atmo|SFX|Musik|REGIE):)",
-                           QRegularExpression::MultilineOption |
-                               QRegularExpression::CaseInsensitiveOption));
+    bool fountainMode = looksLikeFountain(m->text());
     part = readText(m->text(), current, known, fountainMode, &structured);
   }
   insertScript(part, structured);
@@ -742,13 +734,17 @@ void Editor::renameRole(QString id, QString name) {
   int position = c.position();
   c.beginEditBlock();
   roles[key(name)] = id;
+  const auto extra = projectRoleExtensions(extras);
   for (auto b = document()->lastBlock(); b.isValid(); b = b.previous())
     if (kind(b) == Role && source.roles.value(key(b.text())) == id) {
+      // Sprechzusätze wie (TELEFON) bleiben am jeweiligen Auftritt.
+      const auto renamed = name + splitRole(b.text(), extra).extension;
+      roles[key(renamed)] = id;
       QTextCursor replace(b);
       replace.setPosition(b.position());
       replace.setPosition(b.position() + b.length() - 1,
                           QTextCursor::KeepAnchor);
-      replace.insertText(name);
+      replace.insertText(renamed);
     }
   c.endEditBlock();
   c.setPosition(qMin(position, document()->characterCount() - 1));

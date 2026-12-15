@@ -146,5 +146,36 @@
     "before": 3,
     "after": 5,
     "frame": false
-  }
+  },
+  "roleExtensions": [
+    "V.O.",
+    "O.S.",
+    "O.C.",
+    "OFF",
+    "OFF SCREEN",
+    "OFFSTIMME",
+    "VOICE OVER",
+    "CONT'D",
+    "CONT.",
+    "CONTINUED",
+    "FORTS.",
+    "FORTSETZUNG",
+    "TELEFON",
+    "AM TELEFON",
+    "PHONE",
+    "ON PHONE",
+    "FUNK",
+    "PER FUNK",
+    "RADIO",
+    "IM RADIO",
+    "FILTER",
+    "LAUTSPRECHER",
+    "DURCHSAGE",
+    "P.A.",
+    "INTERCOM",
+    "SPRECHANLAGE",
+    "TV",
+    "FERNSEHER",
+    "ECHO"
+  ]
 }

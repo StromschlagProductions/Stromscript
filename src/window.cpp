@@ -3,6 +3,7 @@
 #include "contracts.h"
 #include "drive_workspace.h"
 #include "import.h"
+#include "roles.h"
 #include "project.h"
 #include "reorder.h"
 #include <QtPrintSupport>
@@ -1424,16 +1425,30 @@ void Window::output(int mode) {
   QString role;
   QSet<int> selected;
   if (mode == 3) {
-    QStringList roles;
+    // Eine Auswahl je Rollenidentität; alle Auftritte mit Sprechzusatz werden
+    // gemeinsam hervorgehoben.
+    QStringList roles, ids;
     Analysis a(s);
-    for (auto &t : a.takes)
-      if (!roles.contains(t.role))
-        roles << t.role;
+    const auto names = roleNames(s);
+    for (auto &t : a.takes) {
+      auto id = t.id.isEmpty() ? t.role : t.id;
+      if (!ids.contains(id)) {
+        ids << id;
+        roles << names.value(t.id, t.role).toUpper();
+      }
+    }
     bool ok;
-    role = QInputDialog::getItem(this, "Rollenskript", "Dialoge hervorheben",
-                                 roles, 0, false, &ok);
-    if (!ok || role.isEmpty())
+    auto chosen = QInputDialog::getItem(this, "Rollenskript",
+                                        "Dialoge hervorheben", roles, 0, false,
+                                        &ok);
+    if (!ok || chosen.isEmpty())
       return;
+    const auto id = ids.value(roles.indexOf(chosen));
+    QStringList aliases;
+    for (auto it = s.roles.begin(); it != s.roles.end(); ++it)
+      if (it.value() == id)
+        aliases << it.key();
+    role = aliases.isEmpty() ? chosen : aliases.join('\n');
   }
   if (mode == 5) {
     QStringList people = s.speakers.values();
@@ -1531,14 +1546,17 @@ void Window::reports() {
   l->addWidget(assign);
   connect(assign, &QPushButton::clicked, &d, [&] {
     auto source = edit->snapshot();
-    QStringList names = source.roles.keys();
+    const auto registry = roleNames(source);
+    QStringList names;
+    for (const auto &n : registry)
+      names << n;
     names.sort();
     bool ok;
     auto name =
         QInputDialog::getItem(&d, "Besetzung", "Rolle", names, 0, false, &ok);
     if (!ok || name.isEmpty())
       return;
-    auto id = source.roles.value(name);
+    auto id = registry.key(name);
     auto speaker = QInputDialog::getText(
         &d, "Besetzung", "Sprecher (leer hebt Zuordnung auf)",
         QLineEdit::Normal, edit->speakers.value(id), &ok);

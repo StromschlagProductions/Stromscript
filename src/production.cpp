@@ -1,5 +1,6 @@
 #include "production.h"
 #include "contracts.h"
+#include "roles.h"
 #include "cover.h"
 #include <QPdfWriter>
 #include <cmath>
@@ -112,6 +113,8 @@ Analysis::Analysis(const Script &s) {
   duration.fill(0, n);
 
   int head = -1;
+  QVector<QStringList> castIds(n);
+  const auto extra = roleExtensionSet(projectRoleExtensions(s.extras));
   for (int i = 0; i < n; ++i) {
     auto &b = s.blocks[i];
     start[i] = total;
@@ -129,14 +132,21 @@ Analysis::Analysis(const Script &s) {
       if (!key(b.text()).isEmpty()) {
         Take t{i, scene, int(takes.size()) + 1,
                b.text().simplified().toUpper()};
+        // Besetzung und Sprecherwechsel folgen der Rollenidentität; ein
+        // Sprechzusatz wie (TELEFON) erzeugt keinen weiteren Eintrag.
+        t.id = s.roles.value(key(b.text()));
+        const auto identity =
+            t.id.isEmpty() ? key(splitRole(t.role, extra).base) : t.id;
         takes.append(t);
         active = takes.size() - 1;
         takeNumber[i] = t.number;
-        if (head >= 0 && !cast[head].contains(t.role))
-          cast[head].append(t.role);
-        if (!last.isEmpty() && last != key(t.role))
+        if (head >= 0 && !castIds[head].contains(identity)) {
+          castIds[head].append(identity);
+          cast[head].append(splitRole(t.role, extra).base);
+        }
+        if (!last.isEmpty() && last != identity)
           duration[i] = .4;
-        last = key(t.role);
+        last = identity;
       }
     } else if (b.kind == Dialogue && active >= 0) {
       double seconds = speechTime(b.text());
@@ -160,8 +170,9 @@ QString Analysis::report(const Script &s) const {
   QString out = "Vorläufiges, nicht kalibriertes Modell\nSprechzeit ≈ " +
                 clockText(speech) + " · Gesamt ≈ " + clockText(total) + "\n\n";
   QMap<QString, QList<Take>> roles;
+  const auto names = roleNames(s);
   for (auto &t : takes)
-    roles[t.role].append(t);
+    roles[names.value(t.id, t.role).toUpper()].append(t);
   for (auto it = roles.begin(); it != roles.end(); ++it) {
     int words = 0;
     double seconds = 0;
@@ -183,9 +194,9 @@ QString Analysis::report(const Script &s) const {
                .arg(clockText(seconds), list.join(", "));
   }
   out += "\nBesetzung\n";
-  for (auto it = s.roles.begin(); it != s.roles.end(); ++it)
-    out += it.key().toUpper() + " → " +
-           s.speakers.value(it.value(), "nicht zugeordnet") + "\n";
+  for (auto it = names.begin(); it != names.end(); ++it)
+    out += it.value().toUpper() + " → " +
+           s.speakers.value(it.key(), "nicht zugeordnet") + "\n";
   out += "\nSzenen\n";
   for (int i = 0; i < s.blocks.size(); ++i)
     if (s.blocks[i].kind == Scene) {

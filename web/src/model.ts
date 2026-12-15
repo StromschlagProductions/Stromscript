@@ -1,4 +1,5 @@
 import studio from "../../shared/studio.json" with { type: "json" };
+import { assignRole, registryName } from "./roles";
 export const kinds = studio.labels;
 export const uiKinds = studio.uiKinds;
 export const next = studio.enter;
@@ -226,6 +227,7 @@ export interface CoverData {
 export interface Project {
   id?: string;
   roleOrder?: string[];
+  roleExtensions?: string[];
   revision?: number;
   roles?: Record<string, RoleInfo>;
   people?: Record<string, Person>;
@@ -342,8 +344,15 @@ export function fromEditor(json: any): Document {
           : []),
       ]);
       const name = normalize(runs.map((r) => r[0]).join(""));
-      if (b.attrs.kind === 2 && name && !roles.has(name))
-        roles.set(name, newId());
+      const role =
+        b.attrs.kind === 2 && name
+          ? assignRole(
+              roles,
+              runs.map((r) => r[0]).join(""),
+              newId,
+              project.roleExtensions ?? [],
+            )
+          : undefined;
       const merged: typeof runs = [];
       for (const r of runs) {
         const last = merged.at(-1);
@@ -360,22 +369,13 @@ export function fromEditor(json: any): Document {
         ...b.attrs.extra,
         id: b.attrs.id ?? newId(),
         kind: b.attrs.kind ?? 0,
-        ...(b.attrs.kind === 2 && name ? { role: roles.get(name) } : {}),
+        ...(role ? { role } : {}),
         runs: merged,
       };
     }),
   };
-  const seen = new Set<string>();
-  for (const b of result.blocks)
-    if (
-      b.kind === 2 &&
-      b.role &&
-      project.roles?.[b.role] &&
-      !seen.has(b.role)
-    ) {
-      project.roles[b.role].name = b.runs.map((r) => r[0]).join("");
-      seen.add(b.role);
-    }
+  for (const [id, name] of roleNames(result, project.roleExtensions ?? []))
+    if (project.roles?.[id]) project.roles[id].name = name;
   if (result.project) result.project = structuredClone(project);
   return result;
 }
@@ -387,5 +387,20 @@ export function newId() {
       Number(c) ^
       (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))
     ).toString(16),
+  );
+}
+
+/** Registername je Rollen-UUID: erster Auftritt ohne Zusatz, sonst der erste. */
+export function roleNames(d: Document, extensions: readonly string[] = []) {
+  const all = new Map<string, string[]>();
+  for (const b of d.blocks)
+    if (b.kind === 2 && b.role) {
+      const n = b.runs.map((r) => r[0]).join("");
+      if (!n.trim()) continue;
+      if (!all.has(b.role)) all.set(b.role, []);
+      all.get(b.role)!.push(n);
+    }
+  return new Map(
+    [...all].map(([id, names]) => [id, registryName(names, extensions)]),
   );
 }

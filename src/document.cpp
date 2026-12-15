@@ -116,22 +116,48 @@ QString Script::parse(const QByteArray &bytes) {
 }
 
 QString fountain(const Script &script) {
-  QStringList parts;
-  for (const auto &b : script.blocks) {
+  auto plain = [](const Paragraph &b) {
     QString text = b.text();
     text.replace(QChar::LineSeparator, '\n');
+    return text;
+  };
+  auto direction = [&](const Paragraph &b) {
+    QString text = plain(b);
+    if (!text.startsWith('('))
+      text.prepend('(');
+    if (!text.endsWith(')'))
+      text.append(')');
+    return text;
+  };
+  QStringList parts;
+  for (int i = 0; i < script.blocks.size(); ++i) {
+    const auto &b = script.blocks[i];
+    QString text = plain(b);
+    if (b.kind == Role) {
+      // Rolle, Spielanweisungen und Dialog bilden einen zusammenhängenden
+      // Fountain-Dialogblock ohne Leerzeilen.
+      QStringList block{"@" + text};
+      Kind previous = Role;
+      while (i + 1 < script.blocks.size() &&
+             (script.blocks[i + 1].kind == Dialogue ||
+              script.blocks[i + 1].kind == Direction)) {
+        const auto &n = script.blocks[++i];
+        if (n.kind == Dialogue && n.text().isEmpty())
+          continue;
+        if (n.kind == Dialogue && previous == Dialogue)
+          block << "  ";
+        block << (n.kind == Direction ? direction(n) : plain(n));
+        previous = n.kind;
+      }
+      parts << block.join('\n');
+      continue;
+    }
     switch (b.kind) {
     case Scene:
       text = "." + text;
       break;
-    case Role:
-      text = "@" + text;
-      break;
     case Direction:
-      if (!text.startsWith('('))
-        text.prepend('(');
-      if (!text.endsWith(')'))
-        text.append(')');
+      text = direction(b);
       break;
     case Atmosphere:
     case Sound:
@@ -155,6 +181,7 @@ QString fountain(const Script &script) {
       text = "[[" + text + "]]";
       break;
     case Dialogue:
+      // Dialog ohne vorausgehende Rolle kann Fountain nicht ausdrücken.
       break;
     default:
       text = "!" + text;

@@ -1,5 +1,6 @@
 #include "appearance.h"
 #include "project.h"
+#include "roles.h"
 #include "reorder.h"
 namespace {
 QTableWidgetItem *item(QTableWidget *t, int row, int col, QString text,
@@ -53,18 +54,12 @@ class Management final : public QDialog {
   }
   QJsonObject roles() {
     auto p = data(), registry = p["roles"].toObject();
-    auto source = e->snapshot();
-    QSet<QString> seen;
-    for (const auto &b : source.blocks)
-      if (b.kind == Role && !key(b.text()).isEmpty()) {
-        auto id = source.roles.value(key(b.text()));
-        if (seen.contains(id))
-          continue;
-        auto r = registry[id].toObject();
-        r["name"] = b.text();
-        registry[id] = r;
-        seen.insert(id);
-      }
+    const auto names = roleNames(e->snapshot());
+    for (auto it = names.begin(); it != names.end(); ++it) {
+      auto r = registry[it.key()].toObject();
+      r["name"] = it.value();
+      registry[it.key()] = r;
+    }
     p["roles"] = registry;
     e->extras["project"] = p;
     return registry;

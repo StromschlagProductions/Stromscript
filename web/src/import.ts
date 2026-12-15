@@ -10,6 +10,7 @@ import {
 } from "./model";
 import { parseFountain } from "./fountain";
 import { namedKind, explicitKind, textDocument } from "./textflow";
+import { assignRole } from "./roles";
 const tag = (e: Element) => e.localName.toLowerCase();
 const children = (e: Element, n: string) =>
   [...e.children].filter((c) => tag(c) === n);
@@ -136,6 +137,24 @@ export function parseScriptXML(
   const ids = new Map<string, string>(),
     blocks: Block[] = [],
     unmapped: { id: string; style: string }[] = [];
+  // Ausdrücklich definierte Sprechzusätze der Quelle (FDX SmartType,
+  // Fade-In-Listen) gelten zusätzlich zu den Standardzusätzen.
+  const extensions = [
+    ...new Set(
+      [...root.getElementsByTagName("*")]
+        .filter((e) => tag(e) === "extension" && !e.children.length)
+        .map((e) =>
+          (
+            e.textContent?.trim() ||
+            attr(e, "text") ||
+            attr(e, "name") ||
+            attr(e, "value") ||
+            ""
+          ).trim(),
+        )
+        .filter((t) => t && t.length <= 40),
+    ),
+  ];
   for (const p of nodes) {
     const local = children(p, "style")[0],
       ref =
@@ -168,8 +187,9 @@ export function parseScriptXML(
       kind = 1;
       unmapped.push({ id, style: name || "(ohne Stil)" });
     }
-    const key = normalize(text);
-    if (kind === 2 && key && !ids.has(key)) ids.set(key, newId());
+    const key = normalize(text),
+      role =
+        kind === 2 && key ? assignRole(ids, text, newId, extensions) : undefined;
     if (format === "fadein" && [1, 5, 6, 7, 8, 10].includes(kind)) {
       const parts = splitFadeInEffects(runs, kind);
       parts.forEach((part, index) =>
@@ -179,7 +199,7 @@ export function parseScriptXML(
       blocks.push({
         id,
         kind,
-        ...(kind === 2 && key ? { role: ids.get(key) } : {}),
+        ...(role ? { role } : {}),
         runs,
       });
   }
@@ -285,6 +305,7 @@ export function parseScriptXML(
     project: {
       id: newId(),
       ...(items.length ? { cover: { enabled: true, items } } : {}),
+      ...(extensions.length ? { roleExtensions: extensions } : {}),
     },
     sourceImport: { format, xml, unmapped, warnings },
     blocks,
@@ -429,11 +450,8 @@ export function htmlDocument(
   });
   const ids = new Map<string, string>();
   for (const b of result.doc.blocks)
-    if (b.kind === 2) {
-      const n = normalize(b.runs.map((r) => r[0]).join(""));
-      if (!ids.has(n)) ids.set(n, newId());
-      b.role = ids.get(n);
-    }
+    if (b.kind === 2)
+      b.role = assignRole(ids, b.runs.map((r) => r[0]).join(""), newId);
   return result;
 }
 export function nativeHTML(doc: Document) {

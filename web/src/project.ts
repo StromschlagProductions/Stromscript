@@ -4,6 +4,7 @@ import {
   project,
   fromEditor,
   registeredRoles,
+  roleNames,
   speakers,
   newId,
   normalize,
@@ -100,11 +101,7 @@ export function reports(
     content.replaceChildren();
     indices = [];
     const type = select.value;
-    const roles = new Map(
-      doc.blocks
-        .filter((b) => b.kind === 2 && b.role)
-        .map((b) => [b.role!, text(b)]),
-    );
+    const roles = roleNames(doc, project.roleExtensions ?? []);
     for (const [id, r] of Object.entries(project.roles ?? {}))
       if (!roles.has(id)) roles.set(id, r.name);
     if (type === "Szenen" || type === "Schauplätze") {
