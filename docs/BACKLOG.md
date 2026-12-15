@@ -94,7 +94,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 
 | Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
 | --- | --- | --- | --- |
-| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Vorbereitet auf separatem Branch; Integration/Kalibrierung offen. |
+| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Kern plus Web-/Tauri-Adapter vorbereitet (97578b9); Editorintegration, Kalibrierung und Markus-Qualitätsvergleich offen. |
 | I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
@@ -373,6 +373,17 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 - Schlanke Web-Nutzung unterwegs mit demselben Dokument war ebenfalls gewünscht; lokale KI/Diktat sind dadurch keine Pflichtfunktionen des Browsers.
 
 ### I01 – Laufzeit und Live-Timeline
+
+#### Neuer Adapterstand – 15.12.2026
+
+Lieferung auf [feature/runtime-editor-adapter](https://github.com/StromschlagProductions/Stromscript/tree/feature/runtime-editor-adapter), Commit `97578b938eebdea3ed483177020044e4e49d3ee6`. [Bericht](https://github.com/StromschlagProductions/Stromscript/blob/feature/runtime-editor-adapter/shared/runtime-analysis/ADAPTER_REPORT.md) · [Integration](https://github.com/StromschlagProductions/Stromscript/blob/feature/runtime-editor-adapter/shared/runtime-analysis/INTEGRATION.md).
+
+- Vorbereitet: entprellter Workeradapter mit Dokumentidentität/Revision und Verwerfen veralteter Antworten; Cursorzeit über Absatz-ID/UTF-16-Offset; Anzeigeprojektionen und Messvergleich.
+- Eigenständig auf GitHub geprüft: Die Blob-Hashes von `index.js` und `calibration.js` sind identisch zum ursprünglichen Modulcommit `8f2aae6d632562ac26bf1388f80038065dfee563`. Die geänderten Dateien des Liefercommits liegen ausschließlich unter `shared/runtime-analysis/`.
+- Laut Entwicklungsbericht: 54 Tests, TypeScript und drei Chromium-Prüfseiten bestanden. Diese Prüfungen wurden im begleitenden Planungs-Chat nicht erneut ausgeführt.
+- WebKit nicht ausführbar; tatsächliche Editor-/Tauri-Paketintegration und deren Schreiblatenz noch nicht geprüft. Snapshotprojektion, Structured Clone und Ergebnisübernahme kosten weiterhin Hauptthreadzeit; Auslagerung der Rechenfunktion allein ist kein vollständiger Latenznachweis.
+- Der Rechenkern bleibt unkalibriert; probabilistische Lücken und Markus-Vergleich bleiben offen. Implementierungsparität beweist keine Prognosegenauigkeit.
+- Keine automatische Integration: Modulstand erhalten, Spielzeitauftrag beendet. Anschluss an den gemeinsamen Editor nach Architekturprüfung und konkretem Hauptentwicklungsauftrag; keine neuen Qt-/Node-Laufzeitanbindungen aufbauen.
 
 Aus AUFTRAG_02 und Masterplan:
 
