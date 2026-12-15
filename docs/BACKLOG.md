@@ -255,7 +255,7 @@ Nutzerbeobachtung vom 15.12.2026:
 - Verständlicher Tooltip, zugänglicher Name und eindeutige Zustandsanzeige. „Seitenansicht“ / „Fortlaufende Ansicht“ sind mögliche klare Bezeichnungen; endgültige Gestaltung bei der nächsten Oberflächenrunde prüfen.
 - Beide Ansichten bleiben erhalten; Umschalten verändert keinen Skriptinhalt.
 - Im Zusammenhang mit der späteren linken Navigation die gesamte Anordnung prüfen, diesen konkreten Breitenfehler aber nicht von einem kompletten Oberflächenneubau abhängig machen.
-- Status: gesammelt, noch nicht implementiert.
+- Status: B11 im I21-Testzweig als festes Icon mit Tooltip, zugänglichem Namen und Zustand implementiert. Nachbargeometrie bei UI 100/150/200 % geprüft; persönliche Abnahme offen.
 
 ## B12 – Spielanweisung innerhalb eines Dialogs / desselben Takes
 
@@ -470,3 +470,9 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 ### I21 · unveröffentlichte Testumsetzung
 
 [Draft PR #9](https://github.com/StromschlagProductions/Stromscript/pull/9), eigener Branch `feature/architecture-consolidation`. Fortschritt, feste Quellen und Prüfgrenzen in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Dokument-/Clipboard-/Speicherquittungskern sowie erste inkrementelle Browserablage geprüft; weitere Speicher-/Darstellungs-/Plattformarbeiten laufen. B07–B12 und I21 nicht pauschal erledigt. Keine öffentliche Veröffentlichung, kein Merge nach main, keine vollständige Produktfreigabe.
+
+### I21 · weitere Nachweise und fremder Branchfortschritt
+
+B07: Kontext-Untermenüs verwenden im Testzweig dieselbe Top-Layer-Platzierung wie die Hauptmenüs; Scroll-Clipping, kleine Fenster und Tastaturpfade mit zweistufigem Escape bei UI 100/150/200 % geprüft. B11: feste Iconbreite ohne Verschiebung von Profil-/Zoomnachbarn geprüft. Zwölf betroffene bestehende/neue Prüfungen bestanden; keine persönliche Designfreigabe behauptet.
+
+Nach erneutem Remoteabgleich liegt `prototype/tauri-desktop` bei **8f66d8242dddd0fcb119c5a46a3efa9714c938fb**, nicht mehr bei 1c2b177. Die zwei zusätzlichen Commits 9b9b0c3/8f66d82 betreffen ausschließlich eine Diagnose, deren Workflow und diesen Katalog. Claudes dort dokumentierter Lauf 49648854074 zeigt unter Tauri mit Ebene selektive Schärfung nach Neuzeichnen: Absätze 2/4 werden scharf, andere bleiben weich. Das ist Claudes Nachweis, kein eigener Webnachweis und keine Bestätigung, dass ein echter Tabwechsel alle Absätze schärft. Diagnose-Nudges vor der ersten Aufnahme erfassen einen anderen Versuchsfall als der hier geforderte unveränderte Anfangszustand. Nicht als Reparatur übernommen; die echte Erstaktivierungs-/Rückkehrfolge bleibt erhalten. Keine fremde laufende Messung abgebrochen.

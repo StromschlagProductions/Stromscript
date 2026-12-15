@@ -171,7 +171,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let hybridFontBytes: ArrayBuffer | undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
-  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+A">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select><div class="toolbar-brand"><strong>STROMSCRIPT</strong><img class="brand-logo" src="/Stromscript/logo.png" alt="Stromschlag Audio"></div>`;
+  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select><div class="toolbar-brand"><strong>STROMSCRIPT</strong><img class="brand-logo" src="/Stromscript/logo.png" alt="Stromschlag Audio"></div>`;
   document.querySelector("header")!.after(tools);
   tools
     .querySelector(".quick-tools")!
@@ -474,8 +474,12 @@ export function refine(editor: Editor, persist: () => unknown) {
     value<HTMLSelectElement>("zoom").value = String(zoom);
     value<HTMLSelectElement>("profile").value = profile;
     value<HTMLSelectElement>("take-position").value = takePosition;
-    value("view-mode").textContent =
-      mode === "pages" ? "Seiten" : "Fortlaufend";
+    const viewMode = value("view-mode");
+    const label = mode === "pages" ? "Seitenansicht" : "Fortlaufende Ansicht";
+    viewMode.setAttribute("aria-label", label);
+    viewMode.setAttribute("aria-pressed", String(mode === "pages"));
+    viewMode.title = label + " · Strg+Alt+A";
+    viewMode.dataset.mode = mode;
     if (save) settings();
     window.dispatchEvent(new Event("strom-layout"));
   }

@@ -2276,7 +2276,7 @@ aside {
 }
 
 /* 0.6: menus live in the browser top layer, independent from parent scrolling. */
-nav .floating-menu:popover-open {
+.floating-menu:popover-open {
   display: block !important;
   position: fixed !important;
   margin: 0;
@@ -2293,8 +2293,8 @@ nav .floating-menu:popover-open {
   color: #20262c;
   box-shadow: 0 6px 20px #0003;
 }
-nav .floating-menu button,
-nav .floating-menu summary {
+.floating-menu button,
+.floating-menu summary {
   white-space: normal;
   overflow-wrap: anywhere;
   width: 100%;
@@ -2398,3 +2398,11 @@ body[data-workspace="empty"] main::before {
   text-align: center;
   margin-top: 15vh;
 }
+
+.refinement #view-mode {
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  flex: 0 0 32px;
+}
+#view-mode[aria-pressed="true"] { background: #d4e5df; color: #206957; }
