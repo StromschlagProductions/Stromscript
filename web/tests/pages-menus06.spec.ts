@@ -163,9 +163,7 @@ test("Rolle, Nummer, Spielanweisung und zwei Dialogzeilen bleiben zusammen; Zoom
     }
     await page.locator("#zoom").fill("100");
     await page.locator("#zoom").press("Tab");
-    await expect
-      .poll(async () => JSON.stringify(await measure()))
-      .toBe(JSON.stringify(first));
+    await expect.poll(measure).toEqual(first);
     const pdf = await page.evaluate(
       async ({ doc, profile }) => {
         const { output } = await import("/Stromscript/src/output.ts" as string);

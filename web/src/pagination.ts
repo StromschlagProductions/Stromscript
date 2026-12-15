@@ -42,15 +42,16 @@ export const pagination = Extension.create({
             view.dispatch(view.state.tr.setMeta(key, DecorationSet.empty));
             const page = document.querySelector<HTMLElement>("#paper")!,
               main = document.querySelector("main")!;
+            // CSS zoom can round font metrics differently between browsers.
+            // Measure the canonical page at 100%; restore the view before paint.
+            const previousZoom = page.style.zoom;
+            const scrollTop = main.scrollTop,
+              scrollLeft = main.scrollLeft;
+            page.style.zoom = "1";
             page.querySelectorAll(".page-number").forEach((n) => n.remove());
             page.style.minHeight = "";
             const continuous = document.body.dataset.view === "continuous";
-            const zoom =
-              Number(
-                getComputedStyle(document.documentElement).getPropertyValue(
-                  "--view-zoom",
-                ),
-              ) || 1;
+            const zoom = 1;
             const profile =
               studio.profiles[
                 document.body.dataset.profile === "compact"
@@ -215,6 +216,9 @@ export const pagination = Extension.create({
               n.style.top = i * (height + gap) + 12 * mm + "px";
               page.append(n);
             }
+            page.style.zoom = previousZoom;
+            main.scrollTop = scrollTop;
+            main.scrollLeft = scrollLeft;
             measuring = false;
             // WebKit can move focus while a decoration update restores the DOM selection.
             if (
