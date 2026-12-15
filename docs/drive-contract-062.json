@@ -1,0 +1,37 @@
+{
+  "readAt": "2026-12-15T11:10:22.212923+00:00",
+  "authenticatedGoogleTest": false,
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/googleapis/google-api-go-client/4656bff41777d3c76d91f3271d7149ee83a938b0/drive/v2/drive-api.json",
+      "revision": "20261123",
+      "sha256": "7f1e3474b5690e6fab3834a958aba8fd00fd384d58fe862a437a4c23cf8886f6",
+      "fileEtag": {
+        "description": "Output only. ETag of the file.",
+        "type": "string"
+      },
+      "fileVersion": {
+        "description": "Output only. A monotonically increasing version number for the file. This reflects every change made to the file on the server, even those not visible to the requesting user.",
+        "format": "int64",
+        "type": "string"
+      },
+      "updateHttpMethod": "PUT",
+      "multipartUploadSupported": true,
+      "driveFileScopeAccepted": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/googleapis/google-api-go-client/110a6572bab74e993dec9ce0958f49219aee49ac/drive/v3/drive-api.json",
+      "revision": "20261206",
+      "sha256": "09758ab5b1cbb4e86204e81396870f624f68b496ee667472a749417a5faf70ad",
+      "fileEtag": null,
+      "fileVersion": {
+        "description": "Output only. A monotonically increasing version number for the file. This reflects every change made to the file on the server, even those not visible to the user.",
+        "format": "int64",
+        "type": "string"
+      },
+      "updateHttpMethod": "PATCH",
+      "multipartUploadSupported": true,
+      "driveFileScopeAccepted": true
+    }
+  ]
+}

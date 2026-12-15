@@ -62,7 +62,8 @@ void GoogleDriveClient::moveOwned(QString id, QString parent, QString name) {
 }
 void GoogleDriveClient::writeCurrent(QString id, QString parent,
                                      QJsonObject revision, QString name,
-                                     QByteArray body, QByteArray etag) {
+                                     QByteArray body, QByteArray etag,
+                                     QJsonArray guardProperties) {
   QJsonObject meta{
       {"name", name},
       {"mimeType", "application/json"},
@@ -70,12 +71,54 @@ void GoogleDriveClient::writeCurrent(QString id, QString parent,
                                     {"ssRole", "current"},
                                     {"ssDocument", revision["documentId"]},
                                     {"ssRevision", revision["revisionId"]}}}};
-  if (etag.isEmpty()) {
-    meta["id"] = id;
-    meta["parents"] = QJsonArray{parent};
+  if (!etag.isEmpty()) {
+    QJsonArray properties;
+    for (auto value : guardProperties) {
+      auto p = value.toObject();
+      properties.append(QJsonObject{
+          {"key", p["key"]},
+          {"value", p["value"]},
+          {"visibility", p.value("visibility").toString("PRIVATE")}});
+    }
+    const auto own = meta["appProperties"].toObject();
+    for (auto it = own.begin(); it != own.end(); ++it) {
+      bool found = false;
+      for (qsizetype i = 0; i < properties.size(); ++i) {
+        auto p = properties[i].toObject();
+        if (p["key"] == it.key() && p["visibility"] == "PRIVATE") {
+          p["value"] = it.value();
+          properties[i] = p;
+          found = true;
+          break;
+        }
+      }
+      if (!found)
+        properties.append(QJsonObject{{"key", it.key()},
+                                      {"value", it.value()},
+                                      {"visibility", "PRIVATE"}});
+    }
+    const auto boundary =
+        "stromscript_" + QUuid::createUuid().toString(QUuid::Id128).toUtf8();
+    auto payload = "--" + boundary +
+                   "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+                   data({{"title", name},
+                         {"mimeType", "application/json"},
+                         {"properties", properties}}) +
+                   "\r\n--" + boundary +
+                   "\r\nContent-Type: application/json\r\n\r\n" + body +
+                   "\r\n--" + boundary + "--\r\n";
+    QUrl target("https://www.googleapis.com/upload/drive/v2/files/" + id);
+    target.setQuery(QUrlQuery{{"uploadType", "multipart"},
+                              {"supportsAllDrives", "true"},
+                              {"fields", "id,etag"}});
+    request("PUT", target, payload,
+            {{"Content-Type", "multipart/related; boundary=" + boundary},
+             {"If-Match", etag}});
+    return;
   }
-  QUrl url("https://www.googleapis.com/upload/drive/v3/files" +
-           (etag.isEmpty() ? QString() : "/" + id));
+  meta["id"] = id;
+  meta["parents"] = QJsonArray{parent};
+  QUrl url("https://www.googleapis.com/upload/drive/v3/files");
   url.setQuery(QUrlQuery{{"uploadType", "resumable"},
                          {"supportsAllDrives", "true"},
                          {"fields", fields06}});
@@ -83,18 +126,13 @@ void GoogleDriveClient::writeCurrent(QString id, QString parent,
       {"Content-Type", "application/json; charset=UTF-8"},
       {"X-Upload-Content-Type", "application/json"},
       {"X-Upload-Content-Length", QByteArray::number(body.size())}};
-  if (!etag.isEmpty())
-    headers["If-Match"] = etag;
-  auto init =
-      request(etag.isEmpty() ? "POST" : "PATCH", url, data(meta), headers);
+  auto init = request("POST", url, data(meta), headers);
   QUrl location(QString::fromUtf8(init.headers.value("location")));
   if (location.scheme() != "https" || location.host() != "www.googleapis.com" ||
       !location.path().startsWith("/upload/drive/v3/files"))
     throw DriveFailure("invalid", "Ungültiges Drive-Uploadziel.");
   QMap<QByteArray, QByteArray> uploadHeaders{
       {"Content-Type", "application/json"}};
-  if (!etag.isEmpty())
-    uploadHeaders["If-Match"] = etag;
   request("PUT", location, body, uploadHeaders);
 }
 QJsonObject GoogleDriveClient::publishCurrent(QJsonObject revision,
@@ -166,6 +204,15 @@ QJsonObject GoogleDriveClient::publishCurrent(QJsonObject revision,
       previous.isEmpty() ? ids.at(2).toString() : previous["id"].toString();
   const auto document = revision["document"].toObject();
   if (!previous.isEmpty()) {
+    QUrl guardUrl("https://www.googleapis.com/drive/v2/files/" + fileId);
+    guardUrl.setQuery(
+        QUrlQuery{{"supportsAllDrives", "true"},
+                  {"fields", "id,etag,properties(key,value,visibility)"}});
+    const auto guard =
+        QJsonDocument::fromJson(request("GET", guardUrl).body).object();
+    if (guard["id"] != fileId)
+      throw DriveFailure("invalid",
+                         "Drive hat die Dateiidentität nicht bestätigt.");
     const auto response = request(
         "GET", endpoint06("files/" + fileId, {{"supportsAllDrives", "true"},
                                               {"fields", fields06}}));
@@ -193,12 +240,14 @@ QJsonObject GoogleDriveClient::publishCurrent(QJsonObject revision,
             "invalid",
             "Konflikt – die aktuelle Datei wurde außerhalb von STROMSCRIPT "
             "geändert. Original und Historie bleiben erhalten.");
-      const auto etag = response.headers.value("etag");
-      if (etag.isEmpty())
+      const auto etag = guard["etag"].toString().toUtf8();
+      if (!QRegularExpression("^\\x22[\\x21\\x23-\\x7e]+\\x22$")
+               .match(QString::fromLatin1(etag))
+               .hasMatch())
         throw DriveFailure("invalid", "Drive hat keinen sicheren Dateistand "
                                       "bestätigt. Keine Überschreibung.");
       writeCurrent(fileId, projects["id"].toString(), revision, name,
-                   data(document), etag);
+                   data(document), etag, guard["properties"].toArray());
     }
   } else
     writeCurrent(fileId, projects["id"].toString(), revision, name,

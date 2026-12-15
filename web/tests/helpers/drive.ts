@@ -12,6 +12,11 @@ export async function fakeGoogle(
     uploads = 0,
     failUpload = false,
     account = "synthetic-account-a";
+  let guardOverride: string | undefined;
+  let guardEtag = true,
+    raceCurrent = false,
+    failCurrent = false,
+    currentWrites = 0;
   let denyWrite = false,
     failMove = false,
     gate: Promise<void> | undefined,
@@ -36,7 +41,7 @@ export async function fakeGoogle(
           "Access-Control-Allow-Headers":
             "authorization,content-type,x-upload-content-type,x-upload-content-length,if-match",
           "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,OPTIONS",
-          "Access-Control-Expose-Headers": "Location,ETag",
+          "Access-Control-Expose-Headers": "Location",
           ...headers,
         },
         body: JSON.stringify(v),
@@ -94,21 +99,35 @@ export async function fakeGoogle(
         Location: `https://www.googleapis.com/upload/drive/v3/files?upload_id=${meta.id}`,
       });
     }
-    if (
-      u.pathname.startsWith("/upload/drive/v3/files/") &&
-      method === "PATCH"
-    ) {
-      const id = u.pathname.split("/").at(-1)!;
-      const f = files.get(id)!;
+    if (u.pathname.startsWith("/upload/drive/v2/files/") && method === "PUT") {
+      expect(u.searchParams.get("uploadType")).toBe("multipart");
+      const id = u.pathname.split("/").at(-1)!,
+        f = files.get(id)!;
+      if (raceCurrent) {
+        raceCurrent = false;
+        f.meta.testVersion = (f.meta.testVersion ?? 0) + 1;
+      }
       if (
         request.headers()["if-match"] !==
         '"' + (f.meta.testVersion ?? 0) + '"'
       )
         return send({}, 412);
-      Object.assign(f.meta, request.postDataJSON());
-      return send({}, 200, {
-        Location: `https://www.googleapis.com/upload/drive/v3/files?upload_id=${id}`,
-      });
+      const text = request.postDataBuffer()!.toString("utf8");
+      const boundary = request.headers()["content-type"].split("boundary=")[1];
+      const parts = text.split("--" + boundary);
+      const meta = JSON.parse(parts[1].split("\r\n\r\n")[1].trim());
+      const content = JSON.parse(parts[2].split("\r\n\r\n")[1].trim());
+      f.meta.name = meta.title;
+      for (const p of meta.properties)
+        if (p.visibility === "PRIVATE") f.meta.appProperties[p.key] = p.value;
+      f.revision = content;
+      f.meta.testVersion = (f.meta.testVersion ?? 0) + 1;
+      currentWrites++;
+      if (failCurrent) {
+        failCurrent = false;
+        return route.abort("failed");
+      }
+      return send({ id, etag: '"' + f.meta.testVersion + '"' });
     }
     if (u.pathname === "/upload/drive/v3/files" && method === "PUT") {
       const key = u.searchParams.get("upload_id")!,
@@ -148,18 +167,45 @@ export async function fakeGoogle(
       }
       return send(f.meta);
     }
+    if (method === "GET" && u.pathname.startsWith("/drive/v2/files/"))
+      return !f
+        ? send({}, 404)
+        : send({
+            id: fileId,
+            ...(guardEtag
+              ? { etag: guardOverride ?? '"' + (f.meta.testVersion ?? 0) + '"' }
+              : {}),
+            properties: Object.entries(f.meta.appProperties ?? {}).map(
+              ([key, value]) => ({ key, value, visibility: "PRIVATE" }),
+            ),
+          });
     if (method === "GET")
       return !f || (u.searchParams.get("alt") === "media" && !f.revision)
         ? send({}, 404)
         : send(
             u.searchParams.get("alt") === "media" ? f.revision : f.meta,
             200,
-            { ETag: '"' + (f.meta.testVersion ?? 0) + '"' },
+            {},
           );
     throw Error(`Unzulässige Anfrage ${method} ${u.pathname}`);
   });
   return {
     files,
+    guardValue(value: string | undefined) {
+      guardOverride = value;
+    },
+    omitGuard(value: boolean) {
+      guardEtag = !value;
+    },
+    raceNextCurrent() {
+      raceCurrent = true;
+    },
+    failNextCurrentResponse() {
+      failCurrent = true;
+    },
+    get currentWrites() {
+      return currentWrites;
+    },
     denyWrites(value: boolean) {
       denyWrite = value;
     },

@@ -16,6 +16,167 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void conditionalDrive062() {
+    DriveFake06 fake;
+    GoogleDriveClient api(fake.credentials(), fake.transport());
+    fake.folder("root062", "workspace", "root");
+    Script document;
+    document.blocks = {{Role, uid(), {{"SYNTHETISCHE ROLLE"}}},
+                       {Dialogue, uid(), {{"Synthetischer Text."}}}};
+    document.roles[key("SYNTHETISCHE ROLLE")] = uid();
+    const auto id = "62000000-0000-4000-8000-000000000001";
+    const QJsonArray plan{"projects062", "history062", "current062"};
+    const auto folder = api.projectFolder("root062", id, plan);
+    auto revision = makeDriveRevision(id, document, "SYNTHETISCH");
+    api.putNew("revision062-a", folder, revision);
+    QCOMPARE(api.publishCurrent(revision, folder, plan)["fileId"],
+             QJsonValue("current062"));
+    auto previous = fake.body["current062"];
+    document.blocks.last().runs.append({" Neuer Text."});
+    revision = makeDriveRevision(id, document, "SYNTHETISCH",
+                                 {revision["revisionId"]});
+    api.putNew("revision062-b", folder, revision);
+    fake.omitGuard = true;
+    QVERIFY_EXCEPTION_THROWN(api.publishCurrent(revision, folder, plan),
+                             DriveFailure);
+    QCOMPARE(fake.body["current062"], previous);
+    QCOMPARE(fake.currentWrites, 0);
+    fake.omitGuard = false;
+    for (auto value : {QString("*"), QString("W/\"weak\""), QString("\"\""),
+                       QString("unquoted"), QString("\"bad\nvalue\"")}) {
+      fake.guardOverride = value;
+      QVERIFY_EXCEPTION_THROWN(api.publishCurrent(revision, folder, plan),
+                               DriveFailure);
+      QCOMPARE(fake.currentWrites, 0);
+    }
+    fake.guardOverride = QString();
+    fake.raceCurrent = true;
+    try {
+      api.publishCurrent(revision, folder, plan);
+      QFAIL("Unprotected write");
+    } catch (const DriveFailure &e) {
+      QCOMPARE(e.status, 412);
+    }
+    QCOMPARE(fake.body["current062"], previous);
+    QCOMPARE(fake.currentWrites, 0);
+    QCOMPARE(api.publishCurrent(revision, folder, plan)["fileId"],
+             QJsonValue("current062"));
+    QCOMPARE(fake.currentWrites, 1);
+    document.blocks.last().runs.append({" Noch ein Text."});
+    revision =
+        makeDriveRevision(id, document, "NEUER NAME", {revision["revisionId"]});
+    api.putNew("revision062-c", folder, revision);
+    fake.failCurrent = true;
+    QVERIFY_EXCEPTION_THROWN(api.publishCurrent(revision, folder, plan),
+                             DriveFailure);
+    QCOMPARE(fake.currentWrites, 2);
+    fake.omitGuard = true;
+    QCOMPARE(api.publishCurrent(revision, folder, plan)["fileId"],
+             QJsonValue("current062"));
+    QCOMPARE(fake.currentWrites, 2);
+    QCOMPARE(fake.uploads, 3);
+    QCOMPARE(fake.metadata["current062"]["name"],
+             QJsonValue("NEUER NAME.stromscript"));
+    auto external = document;
+    external.blocks.last().runs.append({" Externe Änderung."});
+    fake.body["current062"] = QJsonDocument::fromJson(external.json()).object();
+    auto changed =
+        makeDriveRevision(id, document, "NEUER NAME", {revision["revisionId"]});
+    api.putNew("revision062-d", folder, changed);
+    fake.omitGuard = false;
+    QVERIFY_EXCEPTION_THROWN(api.publishCurrent(changed, folder, plan),
+                             DriveFailure);
+    QCOMPARE(fake.currentWrites, 2);
+    QCOMPARE(fake.body["current062"],
+             QJsonDocument::fromJson(external.json()).object());
+    auto branch =
+        makeDriveRevision(id, document, "NEUER NAME", {revision["revisionId"]});
+    api.putNew("revision062-branch", folder, branch);
+    QVERIFY_EXCEPTION_THROWN(api.publishCurrent(changed, folder, plan),
+                             DriveFailure);
+    QCOMPARE(driveHeads(api.revisions(id), id).size(), 2);
+  }
+  void currentRecovery062() {
+    QTemporaryDir directory;
+    const auto previous = QSettings().value("workspaceFile04"),
+               automatic = QSettings().value("drive05AutoSync"),
+               history = QSettings().value("drive061LastAccount");
+    auto restore = qScopeGuard([&] {
+      for (auto p :
+           QList<QPair<QString, QVariant>>{{"workspaceFile04", previous},
+                                           {"drive05AutoSync", automatic},
+                                           {"drive061LastAccount", history}}) {
+        if (p.second.isValid())
+          QSettings().setValue(p.first, p.second);
+        else
+          QSettings().remove(p.first);
+      }
+      clearDriveCredentials();
+    });
+    QSettings().setValue("workspaceFile04",
+                         directory.filePath("workspace.json"));
+    QSettings().setValue("drive05AutoSync", false);
+    clearDriveCredentials();
+    auto fake = std::make_shared<DriveFake06>();
+    QString documentId, fileId;
+    {
+      Window window(fake->transport());
+      window.show();
+      auto drive = window.findChild<DriveController *>();
+      window.findChild<DriveAuthorization *>()->codeReady(
+          "SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+          "http://127.0.0.1:12345/oauth2/callback");
+      QTRY_VERIFY(window.findChild<QDialog *>("drive-storage-dialog"));
+      window.findChild<QDialog *>("drive-storage-dialog")
+          ->findChild<QPushButton *>("drive-storage-save")
+          ->click();
+      QTRY_VERIFY(!window.findChild<QDialog *>("drive-storage-dialog"));
+      Script doc;
+      doc.blocks = {{Dialogue, uid(), {{"Synthetischer Text."}}}};
+      window.newDocument(doc);
+      QVERIFY(drive->saveCurrent("WIEDERAUFNAHME"));
+      documentId = window.edit->extras["documentId"].toString();
+      {
+        QMutexLocker lock(&fake->mutex);
+        for (auto f : fake->metadata)
+          if (f["appProperties"].toObject()["ssRole"] == "current")
+            fileId = f["id"].toString();
+        fake->omitGuard = true;
+      }
+      window.edit->moveCursor(QTextCursor::End);
+      window.edit->insertPlainText(" LOKALE FORTSETZUNG");
+      QVERIFY(!drive->saveCurrent("WIEDERAUFNAHME"));
+      QVERIFY(drive->status().contains("keinen sicheren Dateistand"));
+      QVERIFY(window.saveWorkspace().isEmpty());
+      QVERIFY(drive->savedRecords().contains(documentId));
+    }
+    {
+      QMutexLocker lock(&fake->mutex);
+      fake->omitGuard = false;
+    }
+    clearDriveCredentials();
+    Window resumed(fake->transport());
+    resumed.show();
+    resumed.recover();
+    QVERIFY(resumed.edit->toPlainText().contains("LOKALE FORTSETZUNG"));
+    QCOMPARE(resumed.edit->extras["documentId"].toString(), documentId);
+    auto drive = resumed.findChild<DriveController *>();
+    resumed.findChild<DriveAuthorization *>()->codeReady(
+        "SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+        "http://127.0.0.1:12345/oauth2/callback");
+    QTRY_COMPARE(drive->accountStatus(), QString("✓ Drive verbunden"));
+    QVERIFY(drive->saveCurrent("WIEDERAUFNAHME"));
+    QMutexLocker lock(&fake->mutex);
+    int count = 0;
+    for (auto f : fake->metadata)
+      if (f["appProperties"].toObject()["ssRole"] == "current") {
+        count++;
+        QCOMPARE(f["id"].toString(), fileId);
+      }
+    QCOMPARE(count, 1);
+    QCOMPARE(fake->uploads, 2);
+    QCOMPARE(fake->currentWrites, 1);
+  }
   void keyboard061() {
     QFile common(":/shared/fixtures/writing-061.json");
     QVERIFY(common.open(QIODevice::ReadOnly));

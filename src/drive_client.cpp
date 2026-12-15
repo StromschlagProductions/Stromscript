@@ -114,6 +114,12 @@ DriveHttpResult GoogleDriveClient::request(QByteArray method, QUrl url,
           "auth",
           "Google-Anmeldung ist nicht mehr gültig. Bitte erneut verbinden.",
           result.status);
+    if (result.status == 412)
+      throw DriveFailure(
+          "invalid",
+          "Konflikt – die Drive-Datei wurde gleichzeitig geändert. Lokale "
+          "Änderungen und Historie bleiben erhalten.",
+          412);
     if (result.status == 401)
       throw DriveFailure(
           "auth",

@@ -9,6 +9,9 @@ struct DriveFake06 {
   int ids = 0, uploads = 0, folders = 0;
   bool interrupt = false, failMove = false, denyWrite = false,
        rejectAuth = false;
+  bool omitGuard = false, raceCurrent = false, failCurrent = false;
+  int currentWrites = 0;
+  QString guardOverride;
   QString accountId = "synthetic-account";
   DriveHttpResult request(QByteArray method, QUrl url, QByteArray bytes,
                           QMap<QByteArray, QByteArray> headers) {
@@ -80,6 +83,48 @@ struct DriveFake06 {
       metadata[id] = f;
       return response(f);
     }
+    if (path.startsWith("/upload/drive/v2/files/") && method == "PUT") {
+      const auto id = path.section('/', -1);
+      if (args.queryItemValue("uploadType") != "multipart")
+        throw DriveFailure("invalid",
+                           "Synthetischer bedingter Upload erwartet");
+      if (raceCurrent) {
+        raceCurrent = false;
+        versions[id]++;
+      }
+      if (headers.value("If-Match") !=
+          '\"' + QByteArray::number(versions[id]) + '\"')
+        return response({}, 412);
+      const auto boundary = headers.value("Content-Type").split('=').last();
+      const auto marker = "--" + boundary;
+      const auto first = bytes.indexOf("\r\n\r\n") + 4;
+      const auto second = bytes.indexOf(marker, first);
+      const auto third = bytes.indexOf("\r\n\r\n", second) + 4;
+      const auto last = bytes.indexOf("\r\n" + marker, third);
+      const auto meta =
+          QJsonDocument::fromJson(bytes.mid(first, second - first).trimmed())
+              .object();
+      const auto content =
+          QJsonDocument::fromJson(bytes.mid(third, last - third)).object();
+      metadata[id]["name"] = meta["title"];
+      auto props = metadata[id]["appProperties"].toObject();
+      for (auto v : meta["properties"].toArray()) {
+        auto p = v.toObject();
+        if (p["visibility"] == "PRIVATE")
+          props[p["key"].toString()] = p["value"];
+      }
+      metadata[id]["appProperties"] = props;
+      body[id] = content;
+      versions[id]++;
+      currentWrites++;
+      if (failCurrent) {
+        failCurrent = false;
+        throw DriveFailure("network",
+                           "Synthetisch verlorene Aktualisierungsantwort");
+      }
+      return response(
+          {{"id", id}, {"etag", "\"" + QString::number(versions[id]) + "\""}});
+    }
     if (path.startsWith("/upload/drive/v3/files") &&
         (method == "POST" || method == "PATCH")) {
       auto f = QJsonDocument::fromJson(bytes).object();
@@ -142,13 +187,29 @@ struct DriveFake06 {
       }
       return response(f);
     }
+    if (method == "GET" && path.startsWith("/drive/v2/files/")) {
+      if (!metadata.contains(id))
+        return response({}, 404);
+      QJsonArray properties;
+      const auto props = metadata[id]["appProperties"].toObject();
+      for (auto it = props.begin(); it != props.end(); ++it)
+        properties.append(QJsonObject{{"key", it.key()},
+                                      {"value", it.value()},
+                                      {"visibility", "PRIVATE"}});
+      QJsonObject result{{"id", id}, {"properties", properties}};
+      if (!omitGuard)
+        result["etag"] = guardOverride.isNull()
+                             ? "\"" + QString::number(versions[id]) + "\""
+                             : guardOverride;
+      return response(result);
+    }
     if (method == "GET") {
       if (!metadata.contains(id) ||
           (args.queryItemValue("alt") == "media" && !body.contains(id)))
         return response({}, 404);
-      return response(
-          args.queryItemValue("alt") == "media" ? body[id] : metadata[id], 200,
-          {{"etag", '"' + QByteArray::number(versions[id]) + '"'}});
+      return response(args.queryItemValue("alt") == "media" ? body[id]
+                                                            : metadata[id],
+                      200, {});
     }
     throw DriveFailure("invalid", "Unerwartete synthetische Drive-Anfrage");
   }

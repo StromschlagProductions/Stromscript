@@ -96,3 +96,7 @@ Drive behält den schema-1-Revisionsgraphen als unveränderliche Historie. Die z
 ## Korrektur 0.6.1
 
 Keine Formatmigration. Seitenflächen, Umbruchabstände, leere Klammerzeichen und Vorschlagsreihenfolgen bleiben abgeleitete Ansichten. Kontozustand, Menütexte und historische Kontodaten verändern keine Projektidentität, Drive-Zuordnung oder gespeicherte Fassung. Der PDF-Generator und seine Formatgeometrie bleiben unverändert.
+
+## Korrektur 0.6.2
+
+Keine Formatmigration. Bestehende IDs und gespeicherte Fassungen bleiben erhalten. Der bedingte Ersatz einer aktuellen Drive-Datei verwendet das v2-JSON-ETag statt eines vorausgesetzten v3-Antwortheaders. [Vertrag und Wiederaufnahme](DRIVE_CONDITIONAL_062.md).

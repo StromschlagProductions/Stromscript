@@ -28,7 +28,8 @@ class GoogleDriveClient {
   QJsonObject createMetadata(QJsonObject metadata);
   void moveOwned(QString id, QString parent, QString name = {});
   void writeCurrent(QString id, QString parent, QJsonObject revision,
-                    QString name, QByteArray body, QByteArray etag = {});
+                    QString name, QByteArray body, QByteArray etag = {},
+                    QJsonArray guardProperties = {});
   QJsonObject ownFolder(QString role, QString parent, QString name, QString id,
                         QString documentId = {});
 

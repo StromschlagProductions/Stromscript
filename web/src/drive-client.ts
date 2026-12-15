@@ -11,12 +11,7 @@ import {
   type RevisionInfo,
 } from "./sync-protocol";
 export type DriveFailure =
-  | "auth"
-  | "offline"
-  | "permission"
-  | "quota"
-  | "network"
-  | "invalid";
+  "auth" | "offline" | "permission" | "quota" | "network" | "invalid";
 export class DriveError extends Error {
   constructor(
     public kind: DriveFailure,
@@ -72,6 +67,12 @@ export class DriveApi {
     }
     if (!r.ok) {
       const retry = Number(r.headers.get("Retry-After")) || 0;
+      if (r.status === 412)
+        throw new DriveError(
+          "invalid",
+          "Konflikt – die Drive-Datei wurde gleichzeitig geändert. Lokale Änderungen und Historie bleiben erhalten.",
+          412,
+        );
       if (r.status === 401)
         throw new DriveError(
           "auth",
@@ -411,14 +412,26 @@ export class DriveApi {
     const fileId = previous?.id ?? ids[2];
     const body = canonical(revision.document),
       bytes = new TextEncoder().encode(body);
-    let etag = "";
     if (previous) {
+      // v3 has no JSON ETag; an HTTP header is not a browser-safe contract.
+      // Capture v2's documented JSON ETag BEFORE reading metadata and content.
+      const guard = await (
+        await this.request(
+          "https://www.googleapis.com/drive/v2/files/" +
+            fileId +
+            "?supportsAllDrives=true&fields=id,etag,properties(key,value,visibility)",
+        )
+      ).json();
+      if (guard.id !== fileId)
+        throw new DriveError(
+          "invalid",
+          "Drive hat die Dateiidentität nicht bestätigt.",
+        );
       const response = await this.request(
         api +
           `files/${fileId}?supportsAllDrives=true&fields=${encodeURIComponent(fields)}`,
       );
       const fresh = await response.json();
-      etag = response.headers.get("ETag") ?? "";
       if (
         fresh.appProperties?.ssApp !== "stromscript" ||
         fresh.appProperties?.ssRole !== "current" ||
@@ -454,19 +467,7 @@ export class DriveApi {
             "invalid",
             "Konflikt – die aktuelle Datei wurde außerhalb von STROMSCRIPT geändert. Original und Historie bleiben erhalten.",
           );
-        if (!etag)
-          throw new DriveError(
-            "invalid",
-            "Drive hat keinen sicheren Dateistand bestätigt. Keine Überschreibung.",
-          );
-        await this.writeCurrent(
-          fileId,
-          projects.id,
-          revision,
-          name,
-          bytes,
-          etag,
-        );
+        await this.replaceCurrent(fileId, revision, name, bytes, guard);
       }
     } else await this.writeCurrent(fileId, projects.id, revision, name, bytes);
     const confirmed = await this.file(fileId);
@@ -566,7 +567,6 @@ export class DriveApi {
     revision: Revision,
     name: string,
     bytes: Uint8Array,
-    etag = "",
   ) {
     const meta = {
       name,
@@ -577,20 +577,19 @@ export class DriveApi {
         ssDocument: revision.documentId,
         ssRevision: revision.revisionId,
       },
-      ...(!etag ? { id, parents: [parent] } : {}),
+      id,
+      parents: [parent],
     };
     const response = await this.request(
       upload +
-        (etag ? "/" + id : "") +
         "?uploadType=resumable&supportsAllDrives=true&fields=" +
         encodeURIComponent(fields),
       {
-        method: etag ? "PATCH" : "POST",
+        method: "POST",
         headers: {
           "Content-Type": "application/json; charset=UTF-8",
           "X-Upload-Content-Type": "application/json",
           "X-Upload-Content-Length": String(bytes.byteLength),
-          ...(etag ? { "If-Match": etag } : {}),
         },
         body: JSON.stringify(meta),
       },
@@ -606,10 +605,68 @@ export class DriveApi {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        ...(etag ? { "If-Match": etag } : {}),
       },
       body: bytes as unknown as BodyInit,
     });
+  }
+
+  private async replaceCurrent(
+    id: string,
+    revision: Revision,
+    name: string,
+    bytes: Uint8Array,
+    guard: any,
+  ) {
+    // Never use an absent/weak validator, '*' or a version number as If-Match.
+    if (
+      typeof guard.etag !== "string" ||
+      !/^"[\x21\x23-\x7e]+"$/.test(guard.etag)
+    )
+      throw new DriveError(
+        "invalid",
+        "Drive hat keinen sicheren Dateistand bestätigt. Keine Überschreibung. Erneut speichern ist nach Wiederherstellung der Verbindung möglich.",
+      );
+    const properties = (
+      Array.isArray(guard.properties) ? guard.properties : []
+    ).map((p: any) => ({
+      key: p.key,
+      value: p.value,
+      visibility: p.visibility ?? "PRIVATE",
+    }));
+    for (const [key, value] of Object.entries({
+      ssApp: "stromscript",
+      ssRole: "current",
+      ssDocument: revision.documentId,
+      ssRevision: revision.revisionId,
+    })) {
+      const old = properties.find(
+        (p: any) => p.key === key && p.visibility === "PRIVATE",
+      );
+      if (old) old.value = value;
+      else properties.push({ key, value, visibility: "PRIVATE" });
+    }
+    const meta = { title: name, mimeType: "application/json", properties };
+    const boundary = "stromscript_" + crypto.randomUUID();
+    // One conditional request commits metadata AND bytes; no unguarded
+    // resumable-session commit or subsequent metadata repair window.
+    const body = new Blob(
+      [
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`,
+        bytes as BlobPart,
+        `\r\n--${boundary}--\r\n`,
+      ],
+      { type: `multipart/related; boundary=${boundary}` },
+    );
+    await this.request(
+      "https://www.googleapis.com/upload/drive/v2/files/" +
+        id +
+        "?uploadType=multipart&supportsAllDrives=true&fields=id,etag",
+      {
+        method: "PUT",
+        headers: { "Content-Type": body.type, "If-Match": guard.etag },
+        body,
+      },
+    );
   }
 
   async generateId(): Promise<string> {
