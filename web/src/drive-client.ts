@@ -649,21 +649,25 @@ export class DriveApi {
     const boundary = "stromscript_" + crypto.randomUUID();
     // One conditional request commits metadata AND bytes; no unguarded
     // resumable-session commit or subsequent metadata repair window.
-    const body = new Blob(
-      [
-        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`,
-        bytes as BlobPart,
-        `\r\n--${boundary}--\r\n`,
-      ],
-      { type: `multipart/related; boundary=${boundary}` },
+    const encoder = new TextEncoder();
+    const prefix = encoder.encode(
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`,
     );
+    const suffix = encoder.encode(`\r\n--${boundary}--\r\n`);
+    const body = new Uint8Array(prefix.length + bytes.length + suffix.length);
+    body.set(prefix);
+    body.set(bytes, prefix.length);
+    body.set(suffix, prefix.length + bytes.length);
     await this.request(
       "https://www.googleapis.com/upload/drive/v2/files/" +
         id +
         "?uploadType=multipart&supportsAllDrives=true&fields=id,etag",
       {
         method: "PUT",
-        headers: { "Content-Type": body.type, "If-Match": guard.etag },
+        headers: {
+          "Content-Type": `multipart/related; boundary=${boundary}`,
+          "If-Match": guard.etag,
+        },
         body,
       },
     );
