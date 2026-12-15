@@ -61,8 +61,13 @@ test("clipboard intent expires on tab switch and cannot paste into another docum
   await expect(page.locator(".tiptap")).not.toContainText("FALSCHES ZIEL");
 });
 
-test("typing during takeover backup is preserved instead of replaced by a remote snapshot", async ({ page }) => {
+for (const action of ["type", "close"] as const)
+test(`takeover backup expires when its target is changed or closed: ${action}`, async ({ page }) => {
   await load(page);
+  if (action === "close") await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    w.activeEntry().target = "local"; await w.persistWorkspace(false);
+  });
   await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string); w.capture();
     const put = IDBObjectStore.prototype.put;
@@ -82,11 +87,23 @@ test("typing during takeover backup is preserved instead of replaced by a remote
     (window as any).takeover = w.replaceEntryDocument(w.activeEntry(), { document, name: "REMOTE" }).then(() => "replaced", () => "rejected");
   });
   await page.waitForFunction(() => !!(window as any).releaseBackup);
-  await page.locator('.tiptap p[data-kind="3"]').click();
-  await page.keyboard.press("End"); await page.keyboard.type(" LOKALE EINGABE");
+  if (action === "type") {
+    await page.locator('.tiptap p[data-kind="3"]').click();
+    await page.keyboard.press("End"); await page.keyboard.type(" LOKALE EINGABE");
+  } else await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    await w.closeDocument(w.activeEntry().id);
+  });
   const status = await page.evaluate(async () => { (window as any).releaseBackup(); return await (window as any).takeover; });
   expect(status).toBe("rejected");
-  await expect(page.locator(".tiptap")).toContainText("Ausgangstext. LOKALE EINGABE");
+  if (action === "type") await expect(page.locator(".tiptap")).toContainText("Ausgangstext. LOKALE EINGABE");
+  else {
+    await page.evaluate(async () => {
+      const w = await import("/Stromscript/src/workspace.ts" as string);
+      await w.reopenEntry(w.recentEntries().find((e: any) => e.name === "SYNTHETISCH").id);
+    });
+    await expect(page.locator(".tiptap")).toContainText("Ausgangstext.");
+  }
   await expect(page.locator(".tiptap")).not.toContainText("REMOTE");
 });
 

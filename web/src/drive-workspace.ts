@@ -657,7 +657,7 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
       remoteHeads = fresh.length > 1 ? fresh : undefined;
       const revision = await frozenApi().download(info);
       requireGeneration(g);
-      await replaceEntryDocument(existing, revision);
+      await replaceEntryDocument(existing, revision, { reopenDiscarded: true });
       existing.drive!.base = revision.revisionId;
       existing.drive!.acknowledged = signature(
         revision.document,

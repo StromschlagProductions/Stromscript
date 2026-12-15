@@ -271,8 +271,7 @@ export function recentEntries(): (Entry | EntryHeader)[] {
   return [...Object.values(workspace.closed ?? {}), ...Object.values(workspace.documents)];
 }
 export async function loadEntry(id: string): Promise<Entry | undefined> {
-  if (workspace.documents[id]) return workspace.documents[id];
-  const loaded = await readEntry(key, id) as Entry | undefined;
+  const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;
   if (!loaded || loaded.id !== id) throw Error("Lokales Dokument ist nicht verfügbar.");
   validate(loaded.document);
   workspace.documents[id] = loaded;
@@ -657,13 +656,16 @@ export async function backupEntry(
 export async function localBackups(): Promise<LocalBackup[]> {
   return (await get("stromscript-backups-05")) ?? [];
 }
-export async function replaceEntryDocument(entry: Entry, revision: Revision) {
+export async function replaceEntryDocument(entry: Entry, revision: Revision, options: { reopenDiscarded?: boolean } = {}) {
   capture();
+  const expectedDiscarded = !!entry.discarded;
   const expectedRevision = documentRevision(entry);
   const expectedDocument = entry.document;
   await backupEntry(entry, "Vor Übernahme einer Drive-Fassung", true);
   if (entry.id === workspace.active) capture();
-  if (documentRevision(entry) !== expectedRevision || entry.document !== expectedDocument || entry.closing || entry.discarded)
+  if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id) ||
+      documentRevision(entry) !== expectedRevision || entry.document !== expectedDocument ||
+      entry.closing || !!entry.discarded !== expectedDiscarded || (expectedDiscarded && !options.reopenDiscarded))
     throw Error("Dokument während der Sicherung geändert. Die lokale Fassung bleibt erhalten; Übernahme abgebrochen.");
   entry.document = structuredClone(revision.document);
   entry.name = revision.name;
