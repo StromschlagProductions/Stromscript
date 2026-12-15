@@ -66,6 +66,9 @@ export function initializeWritingWorkspace() {
   row.append(menu);
   panel.append(row, documentStatus);
   if (location) panel.append(location);
+  // Windows-Prototyp: Speicherziel und Änderungszustand der echten Datei.
+  const nativeTarget = document.querySelector<HTMLElement>("#native-target");
+  if (nativeTarget) panel.append(nativeTarget);
   panel.append(stats);
   aside.append(panel);
   document.querySelector("#timeline")?.remove();
@@ -87,7 +90,7 @@ export function initializeWritingWorkspace() {
     fallback.textContent = [
       account?.textContent,
       ...texts,
-      location?.textContent,
+      nativeTarget ? nativeTarget.textContent : location?.textContent,
     ]
       .filter(Boolean)
       .join(" · ");

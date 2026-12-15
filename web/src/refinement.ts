@@ -1,6 +1,7 @@
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
 import { scriptIndex } from "./script-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
+import { isNative, nativeExport } from "./native-bridge";
 import { coverTextStyle } from "./cover";
 import { initializeUiScale } from "./ui-scale";
 import { Extension, type Editor } from "@tiptap/core";
@@ -145,6 +146,12 @@ export const derived = Extension.create({
   },
 });
 export function download(data: BlobPart, name: string, type: string) {
+  if (isNative) {
+    void nativeExport(data, name).catch((e) =>
+      alert(`Speichern fehlgeschlagen: ${(e as Error).message ?? e}`),
+    );
+    return;
+  }
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement("a");
   a.href = url;

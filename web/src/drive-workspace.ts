@@ -1185,9 +1185,11 @@ export function projectLocation(entry = activeEntry()) {
         " · " +
         (entry.drive
           ? "Google Drive / Projekte"
-          : entry.target === "local"
-            ? "Lokal in diesem Browser"
-            : "Speicherziel noch nicht gewählt")
+          : entry.file
+            ? "Datei " + entry.file.path
+            : entry.target === "local"
+              ? "Lokal in diesem Browser"
+              : "Speicherziel noch nicht gewählt")
     : "";
 }
 export async function initializeDrive(editor: Editor) {

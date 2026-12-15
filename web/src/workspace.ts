@@ -27,7 +27,9 @@ export interface Entry {
   discarded?: boolean;
   closing?: boolean;
   localPending?: boolean;
-  target?: "drive" | "local";
+  target?: "drive" | "local" | "file";
+  /// Windows-Prototyp: echte Projektdatei (nur wenn target === "file").
+  file?: { path: string };
   savedSignature?: string;
   savedDocument?: Document;
   savedName?: string;
