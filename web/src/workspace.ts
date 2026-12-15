@@ -1,4 +1,5 @@
 import { get, set, update } from "idb-keyval";
+import { writeWorkspace } from "./workspace-store";
 import {
   canonical,
   signature,
@@ -131,13 +132,20 @@ export function capture(force = false) {
 export function persistWorkspace(changed = true) {
   capture(changed);
   if (changed) markWorkspaceChanged();
+  const localSignatures = new Map(
+    Object.values(workspace.documents)
+      .filter(
+        (entry) => entry.target === "local" && !entry.drive && !entry.closing,
+      )
+      .map((entry) => [entry.id, entrySignature(entry)]),
+  );
   const snapshot = structuredClone(workspace),
     rev = ++revision,
     savedMutation = mutation;
   for (const entry of Object.values(snapshot.documents)) {
     entry.localPending = false;
     if (entry.target === "local" && !entry.drive && !entry.closing) {
-      entry.savedSignature = entrySignature(entry);
+      entry.savedSignature = localSignatures.get(entry.id);
       entry.savedDocument = structuredClone(entry.document);
       entry.savedName = entry.name;
       entry.savedAt = new Date().toISOString();
@@ -150,13 +158,7 @@ export function persistWorkspace(changed = true) {
     .catch(() => {})
     .then(async () => {
       const commit = newId();
-      await update(key, (stored) => {
-        if (stored?.commit !== lastCommit)
-          throw Error(
-            "Ablage in einem anderen Browserfenster geändert. Bitte zuerst exportieren.",
-          );
-        return { ...snapshot, commit };
-      });
+      await writeWorkspace(key, snapshot, lastCommit, commit);
       lastCommit = commit;
       if (rev === revision && savedMutation === mutation) {
         for (const entry of Object.values(workspace.documents)) {
