@@ -112,6 +112,26 @@ jobs:
           code=$?
           cat perf/budget.md
           exit "$code"
+      - name: Übrige Zoomstufen (50, 75, 100, 125, 200 %) in der echten Anwendung
+        if: always() && !cancelled()
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_PERF_RECORD: "0"
+          STROM_PERF_SIZES: "12"
+          STROM_PERF_MODES: pages
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle
+        run: |
+          status=0
+          for zoom in 50 75 100 125 200; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-zoom-$zoom" STROM_PERF_ZOOM="$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line || status=1
+            echo "## Zoom $zoom %" >> "$GITHUB_STEP_SUMMARY"
+            node ../ci/performance/budget.mjs web "perf-zoom-$zoom/measurements.json" | tee "perf-zoom-$zoom/budget.md" >> "$GITHUB_STEP_SUMMARY" || status=1
+          done
+          exit $status
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -119,6 +139,7 @@ jobs:
           path: |
             web/perf/measurements.json
             web/perf/budget.md
+            web/perf-zoom-*/
             web/results/
             web/test-results/
             dist/pdf-windows.pdf
