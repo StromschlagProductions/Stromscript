@@ -70,7 +70,7 @@ private:
   QTimer refresh;
   int zoom = 150;
   ZoomView *canvas;
-  QSpinBox *zoomInput;
+  QComboBox *zoomInput;
   void output(int mode);
   void reports();
   void profileOptions();

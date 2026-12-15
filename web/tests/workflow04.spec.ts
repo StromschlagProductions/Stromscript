@@ -86,7 +86,7 @@ test("Tabs, unabhängige Undo-Zustände, Ansicht, Neustart und Ablage", async ({
   await e.pressSequentially("ERSTES");
   await page.locator("#zoom").focus();
   await expect(page.locator("#zoom")).toBeFocused();
-  await page.locator("#zoom").fill("100");
+  await page.locator("#zoom").selectOption("100");
   await expect(page.locator("#zoom")).toBeFocused();
   await page.locator("#zoom").press("Tab");
   await page.locator("#view-mode").click();
@@ -101,7 +101,7 @@ test("Tabs, unabhängige Undo-Zustände, Ansicht, Neustart und Ablage", async ({
   await expect(page.locator("body")).toHaveAttribute("data-view", "continuous");
   await page.getByRole("tab").nth(1).click();
   await expect(e).toHaveText("ZWEITES");
-  await expect(page.locator("#zoom")).toHaveValue("150");
+  await expect(page.locator("#zoom")).toHaveValue("100");
   await e.press("Control+z");
   await expect(e).not.toContainText("ZWEITES");
   await e.press("Control+Shift+z");
@@ -423,8 +423,7 @@ test("Hybrid-Altbestand behält seine lokal gespeicherte Schrift", async ({
         .evaluate((el) => getComputedStyle(el).fontFamily),
     )
     .toContain("LegacyHeading0");
-  await page.locator("#zoom").fill("140");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("150");
   const saved = await exported(page);
   expect(saved.blocks).toEqual(fixture.blocks);
   expect(saved.project.layout).toMatchObject({ profile: "hybrid", font: "0" });

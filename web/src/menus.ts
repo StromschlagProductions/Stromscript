@@ -30,6 +30,22 @@ export function initializeMenus() {
     if (panel.style.left !== left) panel.style.left = left;
     if (panel.style.top !== top) panel.style.top = top;
   }
+  function closeChildren(panel: HTMLElement, keep?: HTMLDetailsElement) {
+    for (const child of panel.querySelectorAll<HTMLDetailsElement>(
+      "details.submenu[open]",
+    ))
+      if (child !== keep && !child.contains(keep ?? panel)) child.open = false;
+  }
+  function enterItem(target: Element, hover: boolean) {
+    const panel = target.closest<HTMLElement>(".floating-menu");
+    if (!panel) return;
+    const summary = target.closest("summary");
+    const owner = summary?.parentElement as HTMLDetailsElement | undefined;
+    const keep = owner?.classList.contains("submenu") ? owner : undefined;
+    closeChildren(panel, keep);
+    if (hover && keep) keep.open = true;
+    update();
+  }
   function update() {
     for (const owner of document.querySelectorAll<HTMLDetailsElement>(
       "nav details",
@@ -47,6 +63,8 @@ export function initializeMenus() {
         owner.addEventListener("keydown", (e) => {
           if (e.key === "ArrowRight" && owner.classList.contains("submenu")) {
             e.preventDefault();
+            e.stopPropagation();
+            closeChildren(owner.parentElement!, owner);
             owner.open = true;
             update();
             panel.querySelector<HTMLElement>("button,summary")?.focus();
@@ -107,15 +125,53 @@ export function initializeMenus() {
     attributeFilter: ["open"],
     childList: true,
   });
-  document.addEventListener("pointerover", (e) => {
-    const owner = (e.target as Element).closest<HTMLDetailsElement>(
-      "nav details.submenu",
-    );
-    if (owner && !owner.open) {
-      owner.open = true;
+  document.querySelector("nav")!.addEventListener("keydown", (e) => {
+    const event = e as KeyboardEvent;
+    const target = event.target as HTMLElement;
+    if (!target.matches("nav > details > summary")) return;
+    const owner = target.parentElement as HTMLDetailsElement;
+    const tops = [
+      ...document.querySelectorAll<HTMLDetailsElement>("nav > details"),
+    ];
+    if (["ArrowRight", "ArrowLeft"].includes(event.key)) {
+      event.preventDefault();
+      const next =
+        tops[
+          (tops.indexOf(owner) +
+            (event.key === "ArrowRight" ? 1 : tops.length - 1)) %
+            tops.length
+        ];
+      const open = tops.some((p) => p.open);
+      for (const p of tops) p.open = p === next && open;
       update();
+      next.querySelector<HTMLElement>("summary")!.focus();
+    } else if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      for (const p of tops) p.open = p === owner;
+      update();
+      const items = [
+        ...panels
+          .get(owner)!
+          .querySelectorAll<HTMLElement>("button:not([disabled]),summary"),
+      ].filter((el) => el.closest(".floating-menu") === panels.get(owner));
+      (event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus();
     }
   });
+  document.addEventListener("pointerover", (e) =>
+    enterItem(e.target as Element, true),
+  );
+  document.addEventListener("focusin", (e) =>
+    enterItem(e.target as Element, false),
+  );
+  document.querySelector("nav")!.addEventListener(
+    "click",
+    (e) => {
+      if (!(e.target as Element).closest("button")) return;
+      for (const owner of panels.keys()) owner.open = false;
+      update();
+    },
+    true,
+  );
   document.addEventListener("toggle", update, true);
   window.addEventListener("resize", update);
   window.addEventListener("strom-ui-scale", update);

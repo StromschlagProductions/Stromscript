@@ -354,7 +354,21 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     "keydown",
     (e) => {
       if (e.key === "Escape" && (context || menus.some((m) => m.open))) {
-        close();
+        const nested = [
+          ...document.querySelectorAll<HTMLDetailsElement>(
+            "nav details.submenu[open]",
+          ),
+        ].at(-1);
+        if (nested) {
+          nested.open = false;
+          nested.querySelector<HTMLElement>("summary")!.focus();
+        } else {
+          const summary = menus
+            .find((m) => m.open)
+            ?.querySelector<HTMLElement>("summary");
+          close();
+          summary?.focus();
+        }
         e.preventDefault();
         e.stopImmediatePropagation();
         return;

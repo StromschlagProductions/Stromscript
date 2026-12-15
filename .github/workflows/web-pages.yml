@@ -72,14 +72,14 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always() && !cancelled()
         with:
-          name: Web-063-writing
+          name: Web-064-writing
           path: |
             web/writing-proof/measurements.json
             web/writing-proof/budget.md
             web/writing-proof/*.mp4
       - uses: actions/upload-artifact@v6
         with:
-          name: Web-063-comparison
+          name: Web-064-comparison
           path: web/previews/*
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -123,14 +123,14 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Web-063-public
+          name: Web-064-public
           path: web/public-check/*
       - name: Publish Web proof for review before Windows
         if: github.event_name == 'workflow_dispatch' && inputs.publish_proof
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.6.3-DEV-Web-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.6.3 DEV – Schreibflusskorrektur" --notes "Schreibflusskorrektur für lange Dokumente bereitgestellt und öffentlich geprüft. Messungen mit tatsächlichen Tastatur-/Mausereignissen und synthetischen Konten. Das Windows-Paket folgt nach gesondertem Build und Test. Ergebnisbericht: docs/ERGEBNIS_063.md." public-check/*.png public-check/*.pdf public-check/evidence.json
+          gh release create v0.6.4-DEV-Web-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.6.4 DEV – Schreibflusskorrektur" --notes "Schreibflusskorrektur für lange Dokumente bereitgestellt und öffentlich geprüft. Messungen mit tatsächlichen Tastatur-/Mausereignissen und synthetischen Konten. Das Windows-Paket folgt nach gesondertem Build und Test. Ergebnisbericht: docs/ERGEBNIS_064.md." public-check/*.png public-check/*.pdf public-check/evidence.json
 
   diagnose:
     if: github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != ''

@@ -86,8 +86,7 @@ test("Alle ersten Takes nach Seitenumbruch behalten linke und rechte Nummer; lin
     expect(r.leftDisplay).not.toBe("none");
     expect(r.rightDisplay).toBe("none");
   }
-  await page.locator("#zoom").fill("125");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("125");
   await check(page);
   await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);

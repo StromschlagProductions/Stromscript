@@ -426,9 +426,9 @@ Window::Window(DriveHttp testTransport) {
   nav->setChecked(settings.value("navigator", true).toBool());
   panel->setVisible(nav->isChecked());
   action(view, "Vergrößern", QKeySequence("Ctrl++"),
-         [this] { setZoom(zoom + 5); });
+         [this] { setZoom(adjacentScriptZoom(zoom, 1)); });
   action(view, "Verkleinern", QKeySequence("Ctrl+-"),
-         [this] { setZoom(zoom - 5); });
+         [this] { setZoom(adjacentScriptZoom(zoom, -1)); });
   bar->addSeparator();
   bar->addWidget(profiles)->setObjectName("profile");
   auto pageAction = action(view, "Seitenansicht / fortlaufend", {}, [this] {
@@ -482,7 +482,7 @@ Window::Window(DriveHttp testTransport) {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.6.3 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.6.4 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime und "
@@ -554,35 +554,15 @@ Window::Window(DriveHttp testTransport) {
   statusBar()->hide();
 
   magnification = new QLabel;
-  zoomInput = new QSpinBox;
-  zoomInput->setRange(50, 300);
-  zoomInput->setSuffix(" %");
-  zoomInput->setSingleStep(5);
-  zoomInput->setAccessibleName("Zoom");
-  auto minus = new QToolButton;
-  minus->setText("−");
-  minus->setToolTip("Verkleinern");
-  connect(minus, &QToolButton::clicked, this, [this] { setZoom(zoom - 5); });
-  auto plus = new QToolButton;
-  plus->setText("+");
-  plus->setToolTip("Vergrößern");
-  connect(plus, &QToolButton::clicked, this, [this] { setZoom(zoom + 5); });
-  bar->insertWidget(focusAction, minus);
+  zoomInput = new QComboBox;
+  zoomInput->setObjectName("script-zoom");
+  zoomInput->setAccessibleName("Skriptzoom");
+  zoomInput->setToolTip("Skriptzoom");
+  for (int n : scriptZoomValues())
+    zoomInput->addItem(QString::number(n) + " %", n);
   bar->insertWidget(focusAction, zoomInput)->setObjectName("zoom");
-  bar->insertWidget(focusAction, plus);
-  auto zoomPresets = new QToolButton;
-  zoomPresets->setText("% ▾");
-  zoomPresets->setAccessibleName("Skriptzoom-Prozentvorgaben");
-  auto zoomMenu = new QMenu(zoomPresets);
-  for (int n : {100, 110, 125, 150, 175, 200}) {
-    auto item = zoomMenu->addAction(QString::number(n) + " %");
-    connect(item, &QAction::triggered, this, [this, n] { setZoom(n); });
-  }
-  zoomPresets->setMenu(zoomMenu);
-  zoomPresets->setPopupMode(QToolButton::InstantPopup);
-  bar->insertWidget(focusAction, zoomPresets);
-  connect(zoomInput, &QSpinBox::valueChanged, this,
-          [this](int v) { setZoom(v); });
+  connect(zoomInput, &QComboBox::currentIndexChanged, this,
+          [this](int i) { setZoom(zoomInput->itemData(i).toInt()); });
 
   drive = new DriveController(this, std::move(testTransport));
   drive->installMenu(file);
@@ -825,7 +805,7 @@ void Window::title() {
                         : edit->property("projectName06").toString()
                   : QFileInfo(path).fileName())
            : drive->name(edit->extras["documentId"].toString())) +
-      "[*] — STROMSCRIPT 0.6.3 DEV");
+      "[*] — STROMSCRIPT 0.6.4 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
@@ -873,11 +853,11 @@ void Window::font(QString file) {
   edit->setHeading(family);
 }
 void Window::setZoom(int v) {
-  zoom = qBound(50, v, 300);
+  zoom = nearestScriptZoom(v);
   settings.setValue("zoom02", zoom);
   canvas->scaleTo(zoom);
   QSignalBlocker block(zoomInput);
-  zoomInput->setValue(zoom);
+  zoomInput->setCurrentIndex(zoomInput->findData(zoom));
   updateState();
 }
 
@@ -1202,7 +1182,7 @@ void Window::recover() {
       auto profile = Profile::fromJson(entry["profile"].toObject());
 
       useProfile(profile);
-      setZoom(entry["zoom"].toInt(150));
+      setZoom(zoom); // Zoom is a device preference, not a document property.
       edit->setContinuous(entry["continuous"].toBool());
       canvas->coverVisible = entry.value("coverVisible").toBool(true);
       canvas->refreshCover();
@@ -1840,7 +1820,7 @@ void Window::switchDocument(int index) {
     QSignalBlocker block(tabs);
     tabs->setCurrentIndex(index);
   }
-  setZoom(session.zoom);
+  setZoom(zoom);
   {
     QSignalBlocker block(profileSelector);
     int n = profileSelector->findText(edit->profile.name);

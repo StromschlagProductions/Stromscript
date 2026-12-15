@@ -223,8 +223,7 @@ try {
     await page.selectOption("#profile", profile);
     await page.evaluate(() => document.fonts.ready);
     for (const zoom of [100, 125, 150, 200]) {
-      await page.locator("#zoom").fill(String(zoom));
-      await page.locator("#zoom").press("Tab");
+      await page.locator("#zoom").selectOption(String(zoom));
       await page.evaluate(
         () =>
           new Promise((r) =>
@@ -278,8 +277,7 @@ try {
     }
   }
   await page.selectOption("#profile", "classic");
-  await page.locator("#zoom").fill("150");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("150");
   await page.locator("#file").setInputFiles({
     name: "Synthetische-Klammerpruefung.stromscript",
     mimeType: "application/json",
@@ -531,8 +529,7 @@ try {
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
     timeout: 60000,
   });
-  await page.locator("#zoom").fill("150");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("150");
   await expect(page.locator("#paper")).toHaveAttribute(
     "data-pagination",
     "ready",

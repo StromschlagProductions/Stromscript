@@ -1,3 +1,4 @@
+import studio from "../../shared/studio.json" with { type: "json" };
 import { newId, normalize, type Block, type Document, type Run } from "./model";
 export const namedKind = (name: string): number | undefined => {
   const n = normalize(name).replace(/[._-]/g, " ");
@@ -41,7 +42,7 @@ export function inlineRuns(text: string, markup = true): Run[] {
     if (r && r[1] === bold && r[2] === italic && !!r[3] === under) r[0] += c;
     else runs.push(under ? [c, bold, italic, true] : [c, bold, italic]);
   };
-  for (let i = 0; i < text.length; ) {
+  for (let i = 0; i < text.length;) {
     if (text[i] === "\\" && i + 1 < text.length && /[\\*_]/.test(text[i + 1])) {
       add(text[i + 1]);
       i += 2;
@@ -179,15 +180,7 @@ export function textDocument(
 }
 export function sceneSuggestions(prefix: string, scenes: string[]) {
   const starters = ["INT. ", "EXT. ", "INT./EXT. "],
-    times = [
-      "TAG",
-      "NACHT",
-      "MORGEN",
-      "ABEND",
-      "SPÄTER",
-      "DARAUF",
-      "KONTINUIERLICH",
-    ];
+    times = [...studio.sceneTimes];
   times.push(
     ...scenes
       .map((s) => s.match(/[-–—]\s*([^–—-]+)$/)?.[1]?.trim() ?? " ")
@@ -204,7 +197,7 @@ export function sceneSuggestions(prefix: string, scenes: string[]) {
     )
     .filter(Boolean);
   const pool = found
-    ? times.map((t) => found[1] + t)
+    ? times.map((t) => found[1].replace(/[\s–—-]+$/, "") + " - " + t)
     : [
         ...starters,
         ...(start ? locations.map((l) => start + l) : []),
@@ -216,7 +209,9 @@ export function sceneSuggestions(prefix: string, scenes: string[]) {
       const n = normalize(s);
       if (
         seen.has(n) ||
-        !n.startsWith(normalize(prefix)) ||
+        !(found
+          ? normalize(s.split(" - ").at(-1)!).startsWith(normalize(found[2]))
+          : n.startsWith(normalize(prefix))) ||
         n === normalize(prefix)
       )
         return false;

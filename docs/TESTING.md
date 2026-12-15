@@ -216,3 +216,7 @@ Undo wird nicht durch eine feste Zahl von vier beziehungsweise sechs Versuchen b
 
 
 Abschluss0.6.3: PR #3 integriert mit `cd053aa`, geprüft und veröffentlicht auf `0b707ca89137cbe9885f597dafa4a81d02dc6649`. Frische PR-, Kontroll- und Release-Läufe sowie öffentliche Auslieferung, tatsächliche Windows-Aufnahmen und anonymer ZIP-Download sind im [Ergebnisbericht](ERGEBNIS_063.md) verknüpft. Der einzelne lokale102-ms-Wartewert ist offengelegt; die Runner-Grenzen wurden nicht gelockert.
+
+## Bedienkorrektur 0.6.4
+
+`controls064.spec.ts` und Qt `controls064` prüfen alle sechs Zoomstufen, Altwertabbildung, Gerätespeicherung/Dokumentwechsel, getrennte UI-Skalierung, unveränderte Text-/Identitätsdaten und PDF-Geometrie. Die vorhandenen Zoomprüfungen bedienen nun das Dropdown; die alten freien UI-Skalierungsprüfungen bleiben erhalten. Menüprüfungen verwenden echte Hover-/Tastenereignisse und abgebrochene Dateiauswahl, einschließlich Import und Export. Szenenprüfungen decken fehlende/mehrfache Striche, Abstände, Präfixe, freie Zeiten, vollständige lange Vorschläge und Undo der Übernahme ab. Vorher-/Nachher-Bilder und Langdokumentmessungen müssen aus dem tatsächlich ausgelieferten Stand stammen. Das bestehende vollständige Speicher-/Konflikt-/Neustart- und Performance-Prüfraster bleibt erhalten.

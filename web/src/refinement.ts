@@ -1,3 +1,4 @@
+import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
 import { scriptIndex } from "./script-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
 import { coverTextStyle } from "./cover";
@@ -343,8 +344,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   };
   const zoomControl = document.createElement("label");
   zoomControl.className = "zoom";
-  zoomControl.innerHTML =
-    '<button id="zoom-out" aria-label="Verkleinern">−</button><input id="zoom" aria-label="Zoom in Prozent" type="number" min="50" max="300" step="5" value="150"> % <button id="zoom-in" aria-label="Vergrößern">+</button><select id="zoom-presets" aria-label="Skriptzoom-Prozentvorgaben"><option value="100">100 %</option><option value="110">110 %</option><option value="125">125 %</option><option value="150" selected>150 %</option><option value="175">175 %</option><option value="200">200 %</option></select>';
+  zoomControl.innerHTML = `<select id="zoom" aria-label="Skriptzoom" title="Skriptzoom">${zoomValues.map((n) => `<option value="${n}">${n} %</option>`).join("")}</select>`;
   tools.insertBefore(zoomControl, tools.querySelector(".toolbar-brand"));
   const commands = document.createElement("div");
   commands.className = "toolbar-commands";
@@ -464,7 +464,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       "--view-zoom",
       String(zoom / 100),
     );
-    value<HTMLInputElement>("zoom").value = String(zoom);
+    value<HTMLSelectElement>("zoom").value = String(zoom);
     value<HTMLSelectElement>("profile").value = profile;
     value<HTMLSelectElement>("take-position").value = takePosition;
     value("view-mode").textContent =
@@ -474,7 +474,21 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   function loadView() {
     const v = activeEntry()?.view ?? {};
-    zoom = Math.max(50, Math.min(300, Number(v.zoom) || 150));
+    // Device preference takes precedence over historic per-document view values.
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("strom-script-zoom");
+    } catch {
+      /* restricted storage */
+    }
+    zoom = nearestZoom(saved ?? v.zoom ?? 150);
+    if (activeEntry()) {
+      try {
+        localStorage.setItem("strom-script-zoom", String(zoom));
+      } catch {
+        /* view still usable */
+      }
+    }
     profile =
       v.profile === "compact"
         ? "compact"
@@ -523,24 +537,22 @@ export function refine(editor: Editor, persist: () => unknown) {
     editor.view.focus();
   };
   function changeZoom(n: number) {
-    zoom = Math.max(
-      50,
-      Math.min(300, Math.round(Number.isFinite(n) ? n : 150)),
-    );
+    zoom = nearestZoom(n);
+    try {
+      localStorage.setItem("strom-script-zoom", String(zoom));
+    } catch {
+      /* view still usable */
+    }
     apply();
   }
-  value<HTMLInputElement>("zoom").onchange = (e) =>
-    changeZoom(Number((e.target as HTMLInputElement).value));
-  value<HTMLSelectElement>("zoom-presets").onchange = (e) =>
+  value<HTMLSelectElement>("zoom").onchange = (e) =>
     changeZoom(Number((e.target as HTMLSelectElement).value));
-  value("zoom-in").onclick = () => changeZoom(zoom + 5);
-  value("zoom-out").onclick = () => changeZoom(zoom - 5);
   document.querySelector("main")!.addEventListener(
     "wheel",
     (e) => {
       if ((e as WheelEvent).ctrlKey) {
         e.preventDefault();
-        changeZoom(zoom + ((e as WheelEvent).deltaY < 0 ? 5 : -5));
+        changeZoom(adjacentZoom(zoom, (e as WheelEvent).deltaY < 0 ? 1 : -1));
       }
     },
     { passive: false },

@@ -86,9 +86,9 @@ void runUiProof(Window &w, const QString &dir) {
     w.edit->restore(original);
     demand(w.saveWorkspace().isEmpty(), "proof local autosave failed");
     w.indexScenes();
-    auto zoom = w.findChild<QSpinBox *>();
+    auto zoom = w.findChild<QComboBox *>("script-zoom");
     demand(zoom, "zoom missing");
-    zoom->setValue(150);
+    zoom->setCurrentIndex(zoom->findData(150));
     for (auto view : w.findChildren<QGraphicsView *>()) {
       if (auto pane = dynamic_cast<ZoomView *>(view)) {
         pane->followCursor = false;
@@ -165,8 +165,8 @@ void runUiProof(Window &w, const QString &dir) {
       const auto count = w.edit->document()->pageCount();
       demand(count > 5, "multipage correction fixture too short");
       const auto height = w.edit->document()->pageSize().height();
-      for (int scale : {100, 125, 150, 200}) {
-        zoom->setValue(scale);
+      for (int scale : scriptZoomValues()) {
+        zoom->setCurrentIndex(zoom->findData(scale));
         for (auto candidate : w.findChildren<QGraphicsView *>()) {
           auto pane = dynamic_cast<ZoomView *>(candidate);
           if (!pane)
@@ -198,7 +198,7 @@ void runUiProof(Window &w, const QString &dir) {
                   .toStdString());
       }
     }
-    zoom->setValue(150);
+    zoom->setCurrentIndex(zoom->findData(150));
     w.edit->restore(s);
     chooseProfile(1);
     capture("Editor-Kadaitcha", &w);
@@ -398,13 +398,13 @@ void runUiProof(Window &w, const QString &dir) {
       return result;
     };
     const auto contextSize = contextProof("Kontextmenue");
-    zoom->setValue(100);
+    zoom->setCurrentIndex(zoom->findData(100));
     const auto context100 = contextProof("Kontextmenue-Skript100");
-    zoom->setValue(200);
+    zoom->setCurrentIndex(zoom->findData(200));
     const auto context200 = contextProof("Kontextmenue-Skript200");
     demand(context100 == contextSize && context200 == contextSize,
            "script zoom changed context menu size");
-    zoom->setValue(150);
+    zoom->setCurrentIndex(zoom->findData(150));
     auto beforeSuggestions = w.edit->snapshot();
     Script draft;
     draft.blocks.append({Role, uid(), {{"LARS"}}});
@@ -430,6 +430,18 @@ void runUiProof(Window &w, const QString &dir) {
     demand(w.edit->choices->isVisible(), "autocomplete missing");
     capture("Autovervollstaendigung", w.edit->choices);
     w.edit->dismiss();
+    Script heading;
+    heading.blocks = {{Scene, uid(), {{"EXT. STRASSE MELBOURNE-"}}}};
+    w.edit->restore(heading);
+    auto sceneCursor = w.edit->textCursor();
+    sceneCursor.movePosition(QTextCursor::End);
+    w.edit->setTextCursor(sceneCursor);
+    w.edit->suggest();
+    demand(w.edit->choices->count() == 10, "scene time suggestions missing");
+    demand(w.edit->choices->width() >= w.edit->choices->sizeHintForColumn(0),
+           "scene suggestions clipped");
+    capture("Szenenvorschlaege", w.edit->choices);
+    w.edit->dismiss();
     w.edit->restore(beforeSuggestions);
     w.indexScenes();
     const auto semantic = w.edit->snapshot().json();
@@ -449,7 +461,7 @@ void runUiProof(Window &w, const QString &dir) {
     demand(w.edit->snapshot().json() == semantic &&
                w.edit->profile.json() == profile,
            "UI scale changed script");
-    demand(zoom->value() == 150, "UI scale changed script zoom");
+    demand(zoom->currentData().toInt() == 150, "UI scale changed script zoom");
     demand(exportPdf(example, Profile::preset(0),
                      dir + "/Titelblatt-Referenz-UI200.pdf"),
            "scaled UI reference PDF failed");
@@ -491,13 +503,20 @@ void runUiProof(Window &w, const QString &dir) {
     evidence["brandingFont"] = QFontInfo(brandTitle->font()).family();
     evidence["brandingBold"] = brandTitle->font().bold();
     evidence["brandingRightGap"] = brandingRightGap;
+    evidence["menuHeight"] = w.menuBar()->height();
+    evidence["menuHintHeight"] = w.menuBar()->sizeHint().height();
+    evidence["menuFontHeight"] = w.menuBar()->fontMetrics().height();
+    evidence["documentTabHeight"] = w.tabs->height();
+    evidence["workspaceTop"] =
+        w.findChild<QWidget *>("writing-toolbar")->height() +
+        w.menuBar()->height() + w.tabs->height();
     evidence["toolbarHeight"] = toolbarHeight;
     evidence["screenDevicePixelRatio"] = w.screen()->devicePixelRatio();
     evidence["screenWidth"] = w.screen()->geometry().width();
     evidence["screenHeight"] = w.screen()->geometry().height();
     evidence["contextMenuIndependentOfScriptZoom"] = true;
     evidence["contextMenuFollowsUiScale"] = true;
-    evidence["scriptZoom"] = zoom->value();
+    evidence["scriptZoom"] = zoom->currentData().toInt();
     evidence["scriptUnchangedByUiScale"] = true;
     evidence["capturedAt"] =
         QDateTime::currentDateTimeUtc().toString(Qt::ISODate);

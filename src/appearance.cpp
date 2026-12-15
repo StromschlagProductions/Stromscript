@@ -133,10 +133,11 @@ QLabel#heading {font-size:@14@px;font-weight:bold;padding:@10@px;}
 QListWidget#suggestions {font-size:@16@px;background:#FFF;color:#20262C;border:1px solid #536C7D;}
 )";
   s += R"(
-QMenuBar::item {padding:3px 8px;}
-QToolBar {padding:2px;spacing:2px;}
-QToolBar QToolButton {padding:4px;}
-QTabBar#document-tabs::tab {padding:4px 7px;}
+QMenuBar::item {padding:1px 8px;}
+QToolBar {padding:0px;spacing:2px;}
+QToolBar QToolButton {padding:2px 4px;}
+QToolBar QComboBox {padding:2px 5px;}
+QTabBar#document-tabs::tab {padding:1px 7px;}
 QWidget#writing-toolbar {background:#F5F6F7;}
 QWidget#navigator-status QLabel,QLabel#workspace-status {font-size:@14@px;}
 QWidget#navigator-status QToolButton {padding:1px 3px;font-size:@14@px;}

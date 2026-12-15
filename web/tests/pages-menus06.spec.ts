@@ -162,8 +162,7 @@ test("Rolle, Nummer, Spielanweisung und zwei Dialogzeilen bleiben zusammen; Zoom
       expect(row.dialogue, row.take).toEqual([row.role, row.role]);
       expect(row.inlineBreak).toBe(false);
     }
-    await page.locator("#zoom").fill("100");
-    await page.locator("#zoom").press("Tab");
+    await page.locator("#zoom").selectOption("100");
     await expect.poll(measure).toEqual(first);
     const pdf = await page.evaluate(
       async ({ doc, profile }) => {

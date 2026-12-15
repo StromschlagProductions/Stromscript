@@ -16,6 +16,86 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void controls064() {
+    QCOMPARE(scriptZoomValues(), QList<int>({50, 75, 100, 125, 150, 200}));
+    for (auto pair :
+         {qMakePair(110, 100), qMakePair(137, 125), qMakePair(175, 200),
+          qMakePair(300, 200), qMakePair(0, 150), qMakePair(125, 125)})
+      QCOMPARE(nearestScriptZoom(pair.first), pair.second);
+    QTemporaryDir directory;
+    auto oldZoom = QSettings().value("zoom02"),
+         oldWorkspace = QSettings().value("workspaceFile04");
+    auto reset = qScopeGuard([&] {
+      QSettings().setValue("zoom02", oldZoom);
+      QSettings().setValue("workspaceFile04", oldWorkspace);
+      setUiScale(100);
+    });
+    QSettings().setValue("zoom02", 137);
+    QSettings().setValue("workspaceFile04",
+                         directory.filePath("workspace.json"));
+    Window w;
+    w.resize(1600, 1000);
+    w.show();
+    auto zoom = w.findChild<QComboBox *>("script-zoom");
+    QVERIFY(zoom && !zoom->isEditable());
+    QCOMPARE(zoom->currentData().toInt(), 125);
+    QCOMPARE(QSettings().value("zoom02").toInt(), 125);
+    Script source;
+    source.blocks = {{Scene, uid(), {{"EXT. SYNTHETISCHES STUDIO - TAG"}}},
+                     {Role, uid(), {{"MARA"}}},
+                     {Dialogue, uid(), {{"Synthetischer Text."}}}};
+    source.extras["documentId"] = uid();
+    w.edit->restore(source);
+    const auto json = w.edit->snapshot().json();
+    const auto print = outputDocument(w.edit->snapshot(), w.edit->profile);
+    for (int i = 0; i < zoom->count(); i++) {
+      zoom->setCurrentIndex(i);
+      QCOMPARE(zoom->currentData().toInt(), scriptZoomValues()[i]);
+      QCOMPARE(w.edit->snapshot().json(), json);
+      auto after = outputDocument(w.edit->snapshot(), w.edit->profile);
+      QCOMPARE(after->toPlainText(), print->toPlainText());
+      QCOMPARE(after->documentLayout()->documentSize(),
+               print->documentLayout()->documentSize());
+    }
+    zoom->setCurrentIndex(zoom->findData(125));
+    w.newDocument();
+    w.switchDocument(0);
+    QCOMPARE(zoom->currentData().toInt(), 125);
+    setUiScale(150);
+    QCOMPARE(zoom->currentData().toInt(), 125);
+    QCOMPARE(w.edit->snapshot().json(), json);
+    QStringList expected;
+    for (auto t : studioContract()["sceneTimes"].toArray())
+      expected << "EXT. STRASSE MELBOURNE - " + t.toString();
+    for (auto prefix :
+         {"EXT. STRASSE MELBOURNE-", "EXT. STRASSE MELBOURNE - ",
+          "EXT. STRASSE MELBOURNE  –  ", "EXT. STRASSE MELBOURNE - - "})
+      QCOMPARE(sceneSuggestions(prefix, {}), expected);
+    QCOMPARE(sceneSuggestions("EXT. STRASSE MELBOURNE- N", {}),
+             QStringList({"EXT. STRASSE MELBOURNE - NACHT",
+                          "EXT. STRASSE MELBOURNE - NACHMITTAG"}));
+    QCOMPARE(sceneSuggestions("EXT. STRASSE MELBOURNE - NÄ",
+                              {"INT. STUDIO - NÄCHSTER MORGEN"}),
+             QStringList({"EXT. STRASSE MELBOURNE - NÄCHSTER MORGEN"}));
+    auto c = w.edit->textCursor();
+    c.movePosition(QTextCursor::Start);
+    c.select(QTextCursor::BlockUnderCursor);
+    c.insertText("EXT. STRASSE MELBOURNE-");
+    w.edit->setTextCursor(c);
+    w.edit->suggest();
+    auto suggestions = w.edit->choices;
+    QCOMPARE(suggestions->count(), 10);
+    QVERIFY(suggestions->width() >= suggestions->sizeHintForColumn(0));
+    QCOMPARE(w.edit->textCursor().block().text(),
+             QString("EXT. STRASSE MELBOURNE-"));
+    suggestions->setCurrentRow(9);
+    QTest::keyClick(w.edit, Qt::Key_Tab);
+    QCOMPARE(w.edit->textCursor().block().text(),
+             QString("EXT. STRASSE MELBOURNE - KONTINUIERLICH"));
+    w.edit->undo();
+    QCOMPARE(w.edit->textCursor().block().text(),
+             QString("EXT. STRASSE MELBOURNE-"));
+  }
   void writingFlow063() {
     QTemporaryDir directory;
     const auto old = QSettings().value("workspaceFile04"),
@@ -1847,21 +1927,22 @@ private slots:
     auto printSize = printBefore->documentLayout()->documentSize();
     auto before = w.edit->snapshot().json();
     auto profile = w.edit->profile.json();
-    auto zoom = w.findChild<QSpinBox *>();
+    auto zoom = w.findChild<QComboBox *>("script-zoom");
     QVERIFY(zoom);
-    zoom->setValue(125);
+    zoom->setCurrentIndex(zoom->findData(125));
     setUiScale(175);
     QCOMPARE(QSettings().value("uiScale").toInt(), 175);
-    QCOMPARE(zoom->value(), 125);
+    QCOMPARE(zoom->currentData().toInt(), 125);
     QCOMPARE(w.edit->snapshot().json(), before);
     QCOMPARE(w.edit->profile.json(), profile);
     auto printAfter = outputDocument(w.edit->snapshot(), w.edit->profile);
     QCOMPARE(printAfter->documentLayout()->documentSize(), printSize);
     QCOMPARE(printAfter->toPlainText(), printBefore->toPlainText());
     QCOMPARE(printAfter->defaultFont(), printBefore->defaultFont());
-    QCOMPARE(zoom->singleStep(), 5);
+    QVERIFY(!zoom->isEditable());
+    QCOMPARE(zoom->count(), 6);
     setUiScale(100);
-    zoom->setValue(150);
+    zoom->setCurrentIndex(zoom->findData(150));
   }
   void multilineFadeIn043() {
     QFile f(":/shared/fixtures/import043/multiline.fadein");
@@ -1992,9 +2073,9 @@ private slots:
     QCOMPARE(e.toPlainText(), QString("INT. "));
     e.insertPlainText("STUDIO – N");
     e.suggest();
-    QCOMPARE(e.choices->item(0)->text(), QString("INT. STUDIO – NACHT"));
+    QCOMPARE(e.choices->item(0)->text(), QString("INT. STUDIO - NACHT"));
     press(e, Qt::Key_Tab);
-    QCOMPARE(e.toPlainText(), QString("INT. STUDIO – NACHT"));
+    QCOMPARE(e.toPlainText(), QString("INT. STUDIO - NACHT"));
     e.suggest();
     press(e, Qt::Key_Escape);
     QVERIFY(e.choices->isHidden());
@@ -2176,9 +2257,9 @@ private slots:
     QVERIFY(s.parse(file.readAll()).isEmpty());
     window.edit->restore(s);
     window.edit->applyProfile(Profile::preset(0));
-    auto zoom = window.findChild<QSpinBox *>();
+    auto zoom = window.findChild<QComboBox *>("script-zoom");
     QVERIFY(zoom);
-    zoom->setValue(150);
+    zoom->setCurrentIndex(zoom->findData(150));
     window.indexScenes();
     window.edit->setTextCursor(QTextCursor(window.edit->document()->begin()));
     window.edit->verticalScrollBar()->setValue(0);
@@ -2962,9 +3043,9 @@ private slots:
         QCOMPARE(captured.size(), QSize(1600, 1000));
       QVERIFY(captured.save(dir + "/" + name + ".png"));
     };
-    auto zoom03 = w.findChild<QSpinBox *>();
+    auto zoom03 = w.findChild<QComboBox *>("script-zoom");
     QVERIFY(zoom03);
-    zoom03->setValue(150);
+    zoom03->setCurrentIndex(zoom03->findData(150));
     e.verticalScrollBar()->setValue(0);
     shot("Desktop");
     e.suggest();
@@ -2975,9 +3056,9 @@ private slots:
     w.navigate(0);
     w.focusMode();
     shot("Fokus");
-    auto input = w.findChild<QSpinBox *>();
+    auto input = w.findChild<QComboBox *>("script-zoom");
     QVERIFY(input);
-    input->setValue(100);
+    input->setCurrentIndex(input->findData(100));
     w.setMinimumSize(0, 0);
     w.resize(1100, 1300);
     QTest::qWait(100);

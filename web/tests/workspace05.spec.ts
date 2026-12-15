@@ -129,9 +129,8 @@ test("Schmale Fenster behalten alle Werkzeuge; Navigator folgt echten Mausbewegu
     .getByLabel("Layoutprofil", { exact: true })
     .selectOption("compact");
   await expect(page.locator("body")).toHaveAttribute("data-profile", "compact");
-  await menu.getByLabel("Zoom in Prozent", { exact: true }).fill("112");
-  await menu.getByLabel("Zoom in Prozent", { exact: true }).press("Tab");
-  await expect(page.locator("#zoom")).toHaveValue("112");
+  await menu.getByLabel("Skriptzoom", { exact: true }).selectOption("125");
+  await expect(page.locator("#zoom")).toHaveValue("125");
   const downloaded = page.waitForEvent("download");
   await menu
     .getByRole("button", { name: "PDF exportieren", exact: true })

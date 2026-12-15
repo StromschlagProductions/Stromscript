@@ -85,8 +85,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       { timeout: 120000 },
     );
     if (process.env.STROM_PERF_ZOOM) {
-      await page.locator("#zoom").fill(process.env.STROM_PERF_ZOOM);
-      await page.locator("#zoom").press("Tab");
+      await page.locator("#zoom").selectOption(process.env.STROM_PERF_ZOOM);
       await expect(page.locator("#paper")).toHaveAttribute(
         "data-pagination",
         "ready",

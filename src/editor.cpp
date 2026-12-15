@@ -344,7 +344,8 @@ void Editor::scale(int percent) { viewZoom = percent; }
 void Editor::wheelEvent(QWheelEvent *e) {
   if (e->modifiers() & Qt::ControlModifier) {
     if (zoomHandler)
-      zoomHandler(viewZoom + (e->angleDelta().y() > 0 ? 5 : -5));
+      zoomHandler(
+          adjacentScriptZoom(viewZoom, e->angleDelta().y() > 0 ? 1 : -1));
     e->accept();
     return;
   }
@@ -442,7 +443,8 @@ void Editor::suggest() {
     if (choices->count()) {
       choices->setCurrentRow(0);
       choices->resize(qMin(screen()->availableGeometry().width() - 16,
-                           qRound(360 * uiScale() / 100.)),
+                           qMax(qRound(240 * uiScale() / 100.),
+                                choices->sizeHintForColumn(0) + 32)),
                       12 + qMin(6, choices->count()) *
                                choices->sizeHintForRow(0));
       placeChoices(this, choices);

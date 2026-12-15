@@ -179,8 +179,7 @@ test("061 Vollständige A4-Rechtecke und durchgehende Zwischenräume auf allen S
     const before = await data(page),
       reference = await pdf();
     for (const zoom of [100, 125, 150, 200]) {
-      await page.locator("#zoom").fill(String(zoom));
-      await page.locator("#zoom").press("Tab");
+      await page.locator("#zoom").selectOption(String(zoom));
       await expect
         .poll(() =>
           page.locator("#script-frame").evaluate((e) => e.clientHeight),

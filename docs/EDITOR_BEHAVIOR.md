@@ -97,3 +97,11 @@ Leere Klammern sind Darstellungszeichen, keine gespeicherten Zeichen. Im Web bes
 Ohne Namenspräfix werden bisherige Rollen vor dem Cursor derselben Szene nach ihrem letzten Auftreten sortiert; die zuletzt sprechende Rolle wird hinter die übrigen kürzlich beteiligten Rollen derselben Szene gestellt. Danach folgen weitere bekannte Rollen, alphabetisch als nachrangige Ordnung. Beim Szenenwechsel wird die lokale Folge neu ermittelt. Ein eingegebener Präfix filtert zuerst; `Da` bevorzugt DARIUS auch dann, wenn DARIUS zuletzt gesprochen hat. Der gemeinsame Prüfvertrag steht in `shared/fixtures/writing-061.json`.
 
 Ein vollständig bekannter Rollenname blendet weitere Verlängerungsvorschläge aus: Auch wenn zusätzlich DARIUS SENIOR bekannt ist, führt Tab nach vollständig geschriebenem DARIUS direkt zur Spielanweisung. Weitere eingegebene Buchstaben können die Vorschlagsliste wieder eingrenzen.
+
+## Bedienkorrektur 0.6.4
+
+Der Skriptzoom verwendet ausschließlich das kompakte Dropdown mit50/75/100/125/150/200%. Die frühere freie Eingabe und Plus-/Minus-Bedienung entfallen für den Skriptzoom. Standard150%; die Auswahl wird auf dem Gerät gespeichert und auch beim Dokumentwechsel verwendet. Alte Zwischenwerte werden auf die nächstgelegene Stufe gerundet, Gleichstand zur größeren Stufe. Die freie Oberflächenskalierung und der Titelblattzoom bleiben unabhängig. Skalierungstechnik, Textfluss, PDF und Druckmaße bleiben erhalten.
+
+Szenenzeiten stammen aus `shared/studio.json`. Nur die bewusste Übernahme eines Zeitvorschlags vereinheitlicht den abschließenden Trenner zu genau ` - `. Vorhandene Szenen werden nicht automatisch umgeschrieben. Vorgaben umfassen auch MITTAG, NACHMITTAG, KURZ DARAUF und GLEICHZEITIG. Weitere frei geschriebene Zeiten bleiben erhalten und können wieder vorgeschlagen werden. Das Vorschlagsfenster bemisst sich nach dem längsten Eintrag und weicht am Bildschirmrand aus.
+
+Web-Untermenüs folgen dem aktuellen Maus-/Tastaturpfad. Escape schließt zunächst das Untermenü mit Fokus auf dessen Überschrift, danach das Hauptmenü. Die Panelbegrenzung und Darstellung über anderen Oberflächen bleiben erhalten.

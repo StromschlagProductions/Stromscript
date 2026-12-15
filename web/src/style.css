@@ -1882,8 +1882,8 @@ header summary {
 }
 .refinement {
   height: auto;
-  min-height: 46px;
-  padding: 2px 6px;
+  min-height: 42px;
+  padding: 0 6px;
   gap: 6px;
   overflow: hidden;
   flex-wrap: nowrap;
@@ -1960,20 +1960,20 @@ header summary {
   padding: 3px 1px;
 }
 .zoom select {
-  width: 28px;
-  min-width: 28px;
-  color: transparent;
+  width: calc(92px * var(--ui-scale));
+  min-width: calc(92px * var(--ui-scale));
+  color: #20262c;
 }
 .zoom select option {
   color: #20262c;
 }
 #document-tabs {
   height: auto;
-  min-height: 30px;
+  min-height: 26px;
   padding: 0 4px;
 }
 .document-tab button {
-  padding: 4px 7px;
+  padding: 1px 7px;
 }
 main {
   position: fixed;
@@ -2160,7 +2160,8 @@ aside {
 .zoom select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2320262c' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: center;
+  background-position: right 6px center;
+  padding-right: 22px;
   appearance: none;
 }
 
@@ -2363,3 +2364,12 @@ nav .floating-menu summary {
   font-size: calc(17px * var(--ui-scale));
   font-weight: 600;
 }
+
+/* Fit complete scene headings, constrained only by the actual viewport. */
+#suggestions {
+  width: max-content;
+  min-width: min(330px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+}
+#suggestions button { white-space: nowrap; }

@@ -1,4 +1,5 @@
 #pragma once
+#include "contracts.h"
 #include "cover.h"
 #include "editor.h"
 class ZoomView : public QGraphicsView {
@@ -184,7 +185,8 @@ protected:
   void wheelEvent(QWheelEvent *e) override {
     if (e->modifiers() & Qt::ControlModifier) {
       if (zoomChanged)
-        zoomChanged(percent + (e->angleDelta().y() > 0 ? 5 : -5));
+        zoomChanged(
+            adjacentScriptZoom(percent, e->angleDelta().y() > 0 ? 1 : -1));
       e->accept();
     } else {
       followCursor = false;

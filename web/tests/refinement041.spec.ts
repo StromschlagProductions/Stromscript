@@ -228,7 +228,7 @@ test("Szenen- und Rollenvorschläge am Cursor, Pfeile, Tab und Escape", async ({
   await expect(e.locator("p").first()).toHaveText("INT. ");
   await e.pressSequentially("STUDIO – N");
   await expect(page.locator("#suggestions button").first()).toHaveText(
-    "INT. STUDIO – NACHT",
+    "INT. STUDIO - NACHT",
   );
   await e.press("Tab");
   await e.press("Enter");

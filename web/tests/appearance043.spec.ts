@@ -30,16 +30,13 @@ const css = (page: Page, sel: string, property: string) =>
     .locator(sel)
     .first()
     .evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
-test("UI-Skalierung und Skriptzoom bleiben unabhängig, frei eingebbar, in 5er-Schritten und nach Neustart erhalten", async ({
+test("UI-Skalierung bleibt frei eingebbar; Skriptzoom-Dropdown bleibt unabhängig und nach Neustart erhalten", async ({
   page,
 }) => {
   await ready(page);
-  await page.selectOption("#zoom-presets", "125");
-  await page.locator("#zoom-in").click();
-  await expect(page.locator("#zoom")).toHaveValue("130");
-  await page.locator("#zoom-out").click();
-  await page.locator("#zoom").fill("137");
-  await page.locator("#zoom").press("Tab");
+  await page.selectOption("#zoom", "125");
+  await expect(page.locator("#zoom")).toHaveValue("125");
+  await expect(page.locator("#zoom-in,#zoom-out,#zoom-presets,input#zoom")).toHaveCount(0);
   const paper = await page.locator("#paper").evaluate((el) => ({
     width: getComputedStyle(el).width,
     padding: getComputedStyle(el).padding,
@@ -50,7 +47,7 @@ test("UI-Skalierung und Skriptzoom bleiben unabhängig, frei eingebbar, in 5er-S
     return { pages: p.pageCount, placements: p.placements };
   }, big);
   await scale(page, 150);
-  await expect(page.locator("#zoom")).toHaveValue("137");
+  await expect(page.locator("#zoom")).toHaveValue("125");
   expect(await css(page, "nav summary", "font-size")).toBe("24px");
   expect(
     await page.locator("#paper").evaluate((el) => ({
@@ -76,7 +73,7 @@ test("UI-Skalierung und Skriptzoom bleiben unabhängig, frei eingebbar, in 5er-S
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("html")).toHaveAttribute("data-ui-scale", "133");
-  await expect(page.locator("#zoom")).toHaveValue("137");
+  await expect(page.locator("#zoom")).toHaveValue("125");
 });
 test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und helle Flächen im dunklen Browserdesign", async ({
   page,

@@ -60,18 +60,15 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await expect(page.locator("#zoom")).toHaveValue("150");
   const before = await page.locator(".tiptap").textContent();
   await page.selectOption("#profile", "compact");
-  await page.locator("#zoom").fill("100");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("100");
   expect(await page.locator(".tiptap").textContent()).toBe(before);
-  await page.locator("#zoom").fill("175");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("200");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
-  await expect(page.locator("#zoom")).toHaveValue("175");
+  await expect(page.locator("#zoom")).toHaveValue("200");
   await expect(page.locator("#profile")).toHaveValue("compact");
   await page.selectOption("#profile", "classic");
-  await page.locator("#zoom").fill("100");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("100");
   await page.locator("main").evaluate((el) => (el.scrollTop = 0));
   await page.screenshot({ path: info.outputPath("classic-02.png") });
   await page.locator("#casting").click();
@@ -159,8 +156,7 @@ test("Mehrseitige Ausgabe bleibt bei Zoom identisch; lokale Schrift", async ({
     expect(p.x).toBeGreaterThan(0);
     expect(p.y).toBeLessThan(780);
   }
-  await page.locator("#zoom").fill("250");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("200");
   expect(await inspect()).toEqual(first);
   await page
     .locator("#font-file")
@@ -172,8 +168,7 @@ test("Mehrseitige Ausgabe bleibt bei Zoom identisch; lokale Schrift", async ({
   await page.locator("#pdf").click();
   const download = await ready;
   await download.saveAs(info.outputPath("Mehrseitig.pdf"));
-  await page.locator("#zoom").fill("100");
-  await page.locator("#zoom").press("Tab");
+  await page.locator("#zoom").selectOption("100");
   await page.locator("main").evaluate((el) => (el.scrollTop = 0));
   await page.screenshot({ path: info.outputPath("hybrid-02.png") });
 });

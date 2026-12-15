@@ -146,5 +146,28 @@
     "before": 3,
     "after": 5,
     "frame": false
-  }
+  },
+  "scriptZoom": {
+    "default": 150,
+    "values": [
+      50,
+      75,
+      100,
+      125,
+      150,
+      200
+    ]
+  },
+  "sceneTimes": [
+    "TAG",
+    "NACHT",
+    "MORGEN",
+    "MITTAG",
+    "NACHMITTAG",
+    "ABEND",
+    "SPÄTER",
+    "KURZ DARAUF",
+    "GLEICHZEITIG",
+    "KONTINUIERLICH"
+  ]
 }

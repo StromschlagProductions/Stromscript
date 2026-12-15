@@ -1,5 +1,6 @@
 #include "import.h"
 #include "../third_party/miniz/miniz_tinfl.h"
+#include "contracts.h"
 #include <QtEndian>
 #include <QtWidgets>
 #include <QtXml>
@@ -680,11 +681,22 @@ Script readHtml(QString html, Kind current, QStringList known) {
 QStringList sceneSuggestions(QString prefix, QStringList scenes) {
   QStringList pool;
   auto match = QRegularExpression("^(.*?[-–—]\\s*)([^–—-]*)$").match(prefix);
-  if (match.hasMatch())
-    for (auto time : {"TAG", "NACHT", "MORGEN", "ABEND", "SPÄTER", "DARAUF",
-                      "KONTINUIERLICH"})
-      pool << match.captured(1) + time;
-  else {
+  if (match.hasMatch()) {
+    QStringList times;
+    for (auto v : studioContract()["sceneTimes"].toArray())
+      times << v.toString();
+    const QRegularExpression tail("[-–—]\\s*([^–—-]+)$");
+    for (auto scene : scenes) {
+      auto t = tail.match(scene);
+      if (t.hasMatch())
+        times << t.captured(1).trimmed();
+    }
+    auto base = match.captured(1);
+    base.remove(QRegularExpression("[\\s–—-]+$"));
+    for (auto time : times)
+      if (key(time).startsWith(key(match.captured(2))))
+        pool << base + " - " + time;
+  } else {
     pool << "INT. " << "EXT. " << "INT./EXT. ";
     auto start = QRegularExpression("^(INT\\./EXT\\.|INT\\.|EXT\\.)\\s+",
                                     QRegularExpression::CaseInsensitiveOption)
@@ -702,8 +714,8 @@ QStringList sceneSuggestions(QString prefix, QStringList scenes) {
   QStringList out;
   QSet<QString> seen;
   for (auto s : pool)
-    if (key(s).startsWith(key(prefix)) && key(s) != key(prefix) &&
-        !seen.contains(key(s))) {
+    if ((match.hasMatch() || key(s).startsWith(key(prefix))) &&
+        key(s) != key(prefix) && !seen.contains(key(s))) {
       seen.insert(key(s));
       out << s;
       if (out.size() == 12)

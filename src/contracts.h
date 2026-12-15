@@ -15,3 +15,25 @@ inline QList<Kind> writingKinds() {
     out << Kind(v.toInt());
   return out;
 }
+
+inline QList<int> scriptZoomValues() {
+  QList<int> values;
+  for (auto v : studioContract()["scriptZoom"].toObject()["values"].toArray())
+    values << v.toInt();
+  return values;
+}
+inline int nearestScriptZoom(int value) {
+  if (value <= 0)
+    return 150;
+  int best = 150;
+  for (auto v : scriptZoomValues())
+    if (qAbs(v - value) <= qAbs(best - value))
+      best = v;
+  return best;
+}
+inline int adjacentScriptZoom(int value, int direction) {
+  const auto values = scriptZoomValues();
+  return values[qBound(
+      0, int(values.indexOf(nearestScriptZoom(value))) + direction,
+      int(values.size()) - 1)];
+}
