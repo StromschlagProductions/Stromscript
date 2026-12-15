@@ -36,7 +36,7 @@ for (const c of cases) {
   const label =
     kind === "web"
       ? `${c.pages} S. · ${c.mode === "pages" ? "Seiten" : "fortlaufend"} · Drive ${c.drive} · ${c.location}`
-      : `${c.pages} S. · ${c.continuous ? "fortlaufend" : "Seiten"} · Stelle ${c.location}`;
+      : `${c.canonicalPages ?? c.pages} S. · ${c.continuous ? "fortlaufend" : "Seiten"} · ${["Anfang", "Mitte", "Ende"][c.location] ?? c.location}`;
   const keys =
     kind === "web"
       ? (c.frameSamples ?? []).map((k) => ({ ms: k.paint, delay: k.delay, at: k.at, key: k.key }))
