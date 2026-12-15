@@ -1,4 +1,4 @@
-import { keepThrough } from "./pagination-rules";
+import { keepPlan } from "./pagination-rules";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
 import studio from "../../shared/studio.json" with { type: "json" };
@@ -78,15 +78,21 @@ export const pagination = Extension.create({
             const current = ++generation;
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(() =>
-              setTimeout(() => void measure(current), 0),
+              setTimeout(() => void measure(current).catch(error => {
+                if (error === canceled) return;
+                page.dataset.pagination = "failed";
+                window.dispatchEvent(new CustomEvent("strom-layout-failed", { detail: String(error) }));
+              }), 0),
             );
           }
-          function metrics(
+          const canceled = Symbol("canceled layout");
+          async function metrics(
             node: PMNode,
             pos: number,
             first: boolean,
             cast: string,
-          ): Metrics {
+            ticket: number,
+          ): Promise<Metrics> {
             const signature = (first ? "first:" : "") + cast;
             let saved = cache.get(node);
             const existing = saved?.get(signature);
@@ -130,7 +136,18 @@ export const pagination = Extension.create({
               copy,
               NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
             );
-            let offset = 0;
+            let offset = 0, slice = performance.now();
+            const checkpoint = async () => {
+              if (performance.now() - slice < 8) return;
+              await new Promise(resolve => setTimeout(resolve, 0));
+              if (destroyed || ticket !== generation) {
+                // A newer job may already own the shared mirror. Never remove
+                // its nodes or commit this canceled paragraph's measurements.
+                if (mirror.contains(copy)) mirror.replaceChildren();
+                throw canceled;
+              }
+              slice = performance.now();
+            };
             for (
               let child = walker.nextNode();
               child;
@@ -169,6 +186,7 @@ export const pagination = Extension.create({
                   bottom: r.bottom - bounds.top,
                   offset: offset + low,
                 });
+                if (performance.now() - slice >= 8) await checkpoint();
               }
               offset += value.length;
             }
@@ -271,7 +289,7 @@ export const pagination = Extension.create({
                 kind = node.attrs.kind;
               if (kind === 0) role = "";
               if (kind === 2) role = block.text.toLocaleUpperCase("de");
-              const m = metrics(node, pos, i === 0, index.cast[i].join(", "));
+              const m = await metrics(node, pos, i === 0, index.cast[i].join(", "), ticket);
               y += m.margin;
               m.lines.forEach((line, n) =>
                 rows.push({
@@ -303,9 +321,10 @@ export const pagination = Extension.create({
             let count = 1,
               shift = 0,
               lastPos = -1;
+            const groups = keepPlan(rows);
             for (const [i, row] of rows.entries()) {
               const limit = count * height + (count - 1) * gap - bottom,
-                keepBottom = rows[keepThrough(rows, i)].bottom;
+                keepBottom = rows[groups[i]].bottom;
               if (
                 !(row.forced && row.first && i > 0) &&
                 row.bottom + shift <= limit &&
