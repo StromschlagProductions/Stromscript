@@ -93,6 +93,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I17 | Intelligentes Einfügen und Austausch | Strukturiertes Kopieren/Einfügen, HTML-Auszeichnungen, Fountain und Hörspielzeilen; bewusste Alternative zum Einfügen im aktuellen Format; Quellen/Metadaten erhalten. Bereits vorhandene Wege erhalten, Interoperabilität mit Fremdprogrammen gesondert absichern. | Grundfunktionen vorhanden; Fountain-Korrektur PR #2 noch offen. |
 | I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
 | I19 | Einklappbare linke Werkstattleiste | Rollen, Casting, Sprecherkoordination, Casting-Text und Berichte geordnet direkt zugänglich; rechte Szenenübersicht erhalten, Schreibfläche bei Nichtgebrauch freigeben. | Neu gesammelt; separater Bedienentwurf, kein Editorumbau beauftragt. |
+| I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -101,11 +102,31 @@ Neue Anwenderidee vom 15.12.2026 nach Vergleich anderer Skriptoberflächen:
 - Links eine vollständig ein-/ausklappbare Leiste als geordneter Zugang zu Rollen, Casting/Bewerbern, bereits vergebenen Rollen, Sprecherkoordination, Casting-Textgenerator sowie Berichten/Sprecherunterlagen.
 - Rechts die bestehende Szenenübersicht erhalten. Kein Storyboard oder sonstige nicht gewünschte Zusatzbereiche.
 - Direkte verständliche Beschriftungen statt ausschließlich verschachtelter Textmenüs oder einer überfüllten Symbolleiste.
-- Bei Nichtgebrauch soll die linke Leiste Platz zum Schreiben freigeben. Bereiche bedienen, ohne das Skript ständig durch große Verwaltungsdialoge zu verdecken.
+- Bei Nichtgebrauch soll die linke Leiste vollständig verschwinden und Platz zum Schreiben freigeben. Ein gut erreichbarer Pfeil/Schalter zum Wiederöffnen bleibt sichtbar. Bereiche bedienen, ohne das Skript ständig durch große Verwaltungsdialoge zu verdecken.
+- Vom Anwender am 15.12. anhand zweier Celtx-Screenshots präzisiert: oben links der tatsächliche Projekt-/Skripttitel, darunter die geordneten Arbeitsbereiche. „Sirius“ auf den Referenzen ist ein Beispiel-Projekttitel, keine Funktionsbezeichnung. Die Screenshots liegen im privaten Chat; kein öffentlicher Upload erfolgt.
 - Bestehende Daten und Verwaltungsfunktionen weiterverwenden. Vor einer Umsetzung entscheiden, welche Details sinnvoll in die Seitenleiste passen und welche einen eigenen Arbeitsbereich benötigen.
 - „Werkstatt“ ist eine vorläufige Bezeichnung des Bedienentwurfs, keine festgelegte Produktbenennung.
 - Gewünschter Arbeitsablauf für solche Gestaltungsentscheidungen: zunächst rasch einen separaten anklickbaren Entwurf zeigen, Rückmeldung einarbeiten, anschließend erst den tatsächlichen Editorumbau und dessen vollständige Absicherung beauftragen.
 - Status: im Katalog gesichert; ein eigenständiger Bedienentwurf mit synthetischen Beispielen wurde im Gespräch erstellt. Dieser ist keine Integration in STROMSCRIPT und kein Funktionsnachweis der echten Anwendung.
+
+## I20 – Projekttitel und optionales Titelbild
+
+Neue Idee vom 15.12.2026 im Zusammenhang mit I19:
+
+- Im Kopf der linken Leiste den aktuellen Projekt-/Skriptnamen anzeigen.
+- Optional ein vom Anwender gewähltes Titel-/Coverbild daneben oder darüber vorsehen. Kein Pflichtbild und kein Einrichtungsdialog als Voraussetzung zum Schreiben.
+- Beziehung zu bereits vorhandenen Titelblattbildern bei Umsetzung klären; das Seiten-/Drucklayout nicht allein durch die Auswahl eines Navigationsbildes ändern.
+- Status: gesammelt, keine Implementierung beauftragt.
+
+## Übergabe zwischen Planung und laufender Implementierung
+
+Die hier festgehaltenen Entscheidungen stammen aus der Produktplanung und persönlichen Abnahme. Ein anderer laufender Chat erhält neue Nachrichten oder Repository-Änderungen nicht automatisch.
+
+- Aktueller Tauri-Auftrag: vorhandenen Web-Editor als Windows-Prototyp erproben, keine vollständige neue Editoroberfläche entwickeln. I19/I20 erweitern diesen laufenden Auftrag nicht automatisch.
+- Vor der nächsten Bedienungs-/Funktionsentwicklung die relevanten Katalogpunkte aus dem aktuellen main in einen konkreten Auftrag übernehmen und ihren Eingang beim ausführenden Entwickler bestätigen lassen.
+- Bei Übergabe genau benennen, welche Punkte jetzt umgesetzt und welche bewusst zurückgestellt werden; keine bloße allgemeine Zusicherung „alles berücksichtigt“.
+- Bei Wahl der gemeinsamen Web-Grundlage die Bedienungsänderungen dort umsetzen und Browser sowie Desktop-Hülle prüfen. Keine parallele unabhängige Neuerfindung dieser Oberfläche in mehreren Threads.
+- Entwürfe im Gespräch sind Entscheidungshilfen. Eine Integration ist erst durch einen konkreten Implementierungs- und Abnahmenachweis belegt.
 
 ## I11 – Dual Dialog: neue konkrete Anforderung vom 15.12.2026
 
