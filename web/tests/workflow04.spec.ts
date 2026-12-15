@@ -373,6 +373,7 @@ test("Beschädigte Browserablage bleibt im Wiederherstellungsfall erhalten", asy
   await expect(page.locator("#status")).toContainText(
     "Wiederherstellungsbereich",
   );
+  await expect(page.locator("#app")).not.toHaveAttribute("inert", "");
   await page.locator(".tiptap").pressSequentially("NEUE ABLAGE");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   const old = await page.evaluate(async () => {

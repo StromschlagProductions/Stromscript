@@ -503,8 +503,7 @@ try {
   await initializeWorkspace(editor, status);
   workspaceReady = true;
 } catch (e) {
-  status.textContent =
-    "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
+  status.textContent = "Lokale Ablage wird neu vorbereitet …";
   alert(String(e) + " Die bisherige Ablage bleibt erhalten.");
   try {
     await recoveryWorkspace();
@@ -538,7 +537,9 @@ window.addEventListener("pagehide", capture);
 editor.setEditable(document.body.dataset.fontMissing !== "true", false);
 refresh();
 root.inert = false;
-if (workspaceReady) status.textContent = "Lokal bereit";
+status.textContent = workspaceReady
+  ? "Lokal bereit"
+  : "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
 editor.view.focus();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator)

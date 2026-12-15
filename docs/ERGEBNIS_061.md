@@ -14,7 +14,7 @@ Der Verbindungsdialog unterscheidet „✓ Mit Google Drive verbunden“ mit akt
 
 Die kompakte Anzeige unter dem Navigator bleibt erhalten und verwendet klare Symbole, dunkle Schrift beziehungsweise einen kontrastreichen grünen Verbindungsnachweis. Dokumentbestätigung und Kontoverbindung bleiben getrennt. Der Menüeintrag heißt nur „Speichern“; Strg+S verwendet weiterhin das zugeordnete Ziel, „Speichern unter“ die bewusste Auswahl von Name und Ziel.
 
-Die neuen Speicherregressionen prüfen Trennung mit erhaltener Projektidentität und Zuordnung, Offlineänderungen, Wiederverbindung, bestehende Fassungen, Tokenablauf und Schutz vor Upload unter einem anderen Konto. Die bisherigen Prüfungen für Uploadunterbrechung, parallele Fassungen, Konflikte, Wiederherstellung und lesbare Drive-Dateien bleiben im vollständigen Testlauf.
+Die neuen Speicherregressionen prüfen Trennung mit erhaltener Projektidentität und Zuordnung, Offlineänderungen, Wiederverbindung, bestehende Fassungen, Tokenablauf und Schutz vor Upload unter einem anderen Konto. Die bisherigen Prüfungen für Uploadunterbrechung, parallele Fassungen, Konflikte, Wiederherstellung und lesbare Drive-Dateien bleiben im vollständigen Testlauf. Die Wiederherstellungsmeldung wird erst nach vollständiger Initialisierung des getrennten Ersatzbereichs als bereit angezeigt, damit unmittelbar folgende Tastatureingaben erhalten bleiben.
 
 ## Tastatur und Kontext
 
