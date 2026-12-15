@@ -114,6 +114,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
 | I19 | Einklappbare linke Werkstattleiste | Rollen, Casting, Sprecherkoordination, Casting-Text und Berichte geordnet direkt zugänglich; rechte Szenenübersicht erhalten, Schreibfläche bei Nichtgebrauch freigeben. | Neu gesammelt; separater Bedienentwurf, kein Editorumbau beauftragt. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
+| I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -256,6 +257,23 @@ Eine Figur beginnt z. B. wütend und spricht später lächelnd weiter. Solche Sp
 Vor einer Umsetzung den Ablauf an leerem/geschriebenem Dialog, mitten im Text, mit offenen Vorschlägen, nach Formatwechsel und mit Undo/Redo prüfen. Der neue Einfügebefehl soll ohne Maus benutzbar sein.
 
 Status: **im Katalog gesichert, noch keine Programmänderung und kein umgesetztes Tastenkürzel.**
+
+## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
+
+Anwenderforderung vom 15.12.2026: Nach Abschluss des laufenden Entwicklungsauftrags die bestehende Anwendung von Grund auf sorgfältig untersuchen. Der bekannte Funktionsumfang und die erhaltenen Produktziele müssen die Grundlage bilden; strukturelle Mängel sollen durch sauberen Neuaufbau der betroffenen Teile behoben werden.
+
+- Gesamten Daten- und Ereignisweg nachvollziehen: Tastatureingabe/Undo → maßgeblicher Dokumentzustand → Projektionen/Analyse → Pagination/Rendering/Zoom → lokale Speicherung/Drive.
+- Ermitteln, was bei einem Tastendruck, einer Cursorbewegung, beim Cursorblinken und Tabwechsel tatsächlich ausgelöst wird. Mehrfachberechnungen, unnötige vollständige Dokumentdurchläufe und invalidierte Zwischenergebnisse sichtbar machen.
+- Zuständigkeiten und Grenzen zwischen gemeinsamem Editor, Hintergrundarbeit und Plattformanbindungen prüfen. Künftige Module dürfen Schreiben und Zeichnen nicht unkontrolliert blockieren.
+- Schriftdarstellung, Seitengeometrie, Zoom, Eingabepositionen und Leistungsoptimierungen gemeinsam bewerten. Eine Verbesserung darf keine Verschlechterung an anderer Stelle verdecken.
+- Dateiidentitäten, Wiederherstellung, atomare Speicherung, Konflikte und bestehende Projektdaten in die Architekturprüfung einbeziehen.
+- Befunde mit konkretem Quellcode, nachvollziehbarer Ursache und geeigneten Mess-/Reproduktionsfällen belegen. Technische Testerfolge von persönlicher Bedienungsabnahme trennen.
+- Für betroffene Komponenten begründet entscheiden: erhalten, vereinfachen/überarbeiten oder neu implementieren. Einen gegebenenfalls nötigen umfassenderen Neuaufbau nicht pauschal ausschließen; ebenso nicht ohne Befund alle funktionierenden Teile verwerfen.
+- Bei Neuaufbau kompatible Dokumente, Importdaten, Rollen-/Take-Identitäten, Casting und Sicherungen erhalten. Vorher-/Nachher-Verhalten und tatsächliches Schreiben vergleichen.
+- Verständliche Bestandsaufnahme und einen priorisierten, begrenzten Umsetzungsplan liefern; keine bloße Sammlung unverbundener Mikro-Patches.
+- Geeignete Programmiersprachen allein garantieren keine gute Architektur. Entscheidend sind Datenfluss, Arbeit pro Ereignis, klare Zuständigkeiten, Wartbarkeit und praktisch geprüfte Qualität.
+
+Status: **Anforderung gesichert. Architekturprüfung oder Neuimplementierung wurden in diesem Chat nicht begonnen.** Der laufende Entwicklerauftrag wird damit nicht stillschweigend durch einen sofortigen Gesamtneustart ersetzt. Vor der anschließenden Integration weiterer großer Module konkret beauftragen.
 
 ## Vollständigkeit und Pflege
 
