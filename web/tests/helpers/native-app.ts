@@ -52,6 +52,7 @@ async function until<T>(fn: () => Promise<T | undefined>, ms: number) {
 export async function launchReal(
   work: string,
   port = 9333,
+  extraArgs = "",
 ): Promise<NativeApp> {
   mkdirSync(work, { recursive: true });
   const queue = join(work, "dialogs.json");
@@ -60,7 +61,7 @@ export async function launchReal(
     env: {
       ...process.env,
       STROMSCRIPT_TEST_DIALOGS: queue,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} ${extraArgs}`.trim(),
       WEBVIEW2_USER_DATA_FOLDER: join(work, "webview-data"),
     },
     stdio: "ignore",

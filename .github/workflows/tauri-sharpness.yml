@@ -1,0 +1,57 @@
+name: Tauri-Schärfeprüfung (B08)
+# Diagnose der Schriftschärfe im echten Tauri-Fenster (Windows/WebView2) mit synthetischem Text.
+# Nutzt die schon gebaute Testversion eines früheren Laufs; die Varianten werden per CSS eingespielt.
+# Kein Release, kein Deployment, keine Secrets, kein pull_request_target.
+on:
+  workflow_dispatch:
+  push:
+    branches: [prototype/tauri-desktop]
+    paths:
+      - '.github/workflows/tauri-sharpness.yml'
+      - 'web/tests/tauri-sharpness.spec.ts'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tauri-sharpness-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  schaerfe:
+    name: Windows · Schärfe vor/nach Cursorwechseln
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Testversion des letzten grünen Laufs laden
+        uses: actions/download-artifact@v5
+        with:
+          name: STROMSCRIPT-Tauri-Testversion-Windows
+          path: dist/STROMSCRIPT-Tauri-Testversion
+          run-id: '49618350185'
+          github-token: ${{ github.token }}
+      - name: Abhängigkeiten
+        shell: bash
+        working-directory: web
+        run: npm ci
+      - name: Schärfe messen (Skalen 100/125/150 %, vier Varianten)
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+        run: |
+          npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
+          grep SCHAERFE sharp.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Tauri-Schaerfe-Diagnose
+          path: |
+            web/perf-sharp/
+            web/sharp.log
