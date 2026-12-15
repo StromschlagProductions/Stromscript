@@ -71,6 +71,7 @@ Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](ED
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
+| B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -207,6 +208,27 @@ Nutzerbeobachtung vom 15.12.2026:
 - Beide Ansichten bleiben erhalten; Umschalten verändert keinen Skriptinhalt.
 - Im Zusammenhang mit der späteren linken Navigation die gesamte Anordnung prüfen, diesen konkreten Breitenfehler aber nicht von einem kompletten Oberflächenneubau abhängig machen.
 - Status: gesammelt, noch nicht implementiert.
+
+## B12 – Spielanweisung innerhalb eines Dialogs / desselben Takes
+
+Nutzerbeobachtung und Anforderung vom 15.12.2026:
+
+Eine Figur beginnt z. B. wütend und spricht später lächelnd weiter. Solche Spiel-/Sprechanweisungen kommen im Hörspiel auch mitten im selben Dialog häufig vor. Dafür muss ein schneller Tastaturweg bestehen, ohne neuen Rollenwechsel und ohne manuelles Löschen, Umformatieren oder Ändern der Großschreibung.
+
+**Gewünschter Ablauf:**
+- Im laufenden Dialog direkt eine leere Spielanweisung einfügen, Cursor sofort zwischen den Klammern.
+- Anweisung eingeben, mit Enter wieder im Dialog **derselben Rolle und desselben Takes** weiterschreiben.
+- Bei Einfügung mitten im Absatz vorhandenen Text davor und danach unverändert erhalten; der Restdialog gehört hinter die eingeschobene Spielanweisung.
+- Keine neue Rolle, kein zusätzlich erzeugter Take und keine neue Take-Nummer.
+- Normales Enter am Dialogende darf weiterhin den üblichen nächsten Rollenabsatz erzeugen.
+
+**Tastenkürzel als Vorschlag, noch nicht freigegebene endgültige Belegung:** Strg+Enter direkt im Dialog für „Spielanweisung einfügen“. Im gelesenen app-eigenen Keyboard-Handler ist kein eigener Strg+Enter-Befehl vorhanden; mögliche Standardbelegungen der Editorbibliothek und Plattformkonflikte vor Implementierung prüfen. Umschalt+Enter als bestehender weicher Zeilenwechsel erhalten.
+
+**Zusätzlich gemeldeter Fehler:** Nach Enter aus dem Dialog erscheint eine vorgeschlagene nächste Rolle (z. B. DARIUS). Wählt der Anwender danach im Format-Dropdown die Spielanweisung, landet dieser Name blau und weiterhin großgeschrieben in der Anweisung. Reproduzieren und unterscheiden, ob der Name nur unbestätigt vorgeschlagen oder bereits bewusst eingegeben/übernommen war. Ein unbestätigter Vorschlag darf nicht versehentlich als gespeicherter Text in die Anweisung gelangen. Bewusst vorhandenen Text nicht pauschal löschen.
+
+Vor einer Umsetzung den Ablauf an leerem/geschriebenem Dialog, mitten im Text, mit offenen Vorschlägen, nach Formatwechsel und mit Undo/Redo prüfen. Der neue Einfügebefehl soll ohne Maus benutzbar sein.
+
+Status: **im Katalog gesichert, noch keine Programmänderung und kein umgesetztes Tastenkürzel.**
 
 ## Vollständigkeit und Pflege
 
