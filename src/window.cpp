@@ -1970,7 +1970,9 @@ void Window::updateStorageStatus() {
   storageSummary->setWordWrap(true);
   storageSummary->setStyleSheet(important ? "color:#8e1515;font-weight:bold"
                                           : "color:#20262c");
-  fallbackStatus->setText(text);
+  // QMenuBar includes the corner widget's size hint even while hidden.
+  // Keep the compact fallback on one line; full details remain in its tooltip.
+  fallbackStatus->setText(QString(text).replace('\n', " · "));
   fallbackStatus->setToolTip(text);
   fallbackStatus->setVisible(important ||
                              (splitter && (!splitter->widget(1)->isVisible() ||

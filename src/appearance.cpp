@@ -106,8 +106,8 @@ QMenu::item {padding:@8@px @26@px;}
 QMenu::item:selected,QMenuBar::item:selected {background:#CCD9E2;color:#172027;}
 QMenu::item:disabled {color:#5C6268;}
 QMenu::separator {height:1px;background:#A7B0B8;margin:4px;}
-QMenuBar::item {padding:@8@px @10@px;}
-QToolBar {spacing:4px;padding:4px;border:0;}
+QMenuBar::item {padding:1px 8px;}
+QToolBar {spacing:2px;padding:0px;border:0;}
 QStatusBar {font-size:@14@px;padding:3px;}
 QStatusBar QLabel {font-size:@14@px;}
 QSplitter::handle {background:#C4CBD1;width:5px;}
@@ -133,8 +133,6 @@ QLabel#heading {font-size:@14@px;font-weight:bold;padding:@10@px;}
 QListWidget#suggestions {font-size:@16@px;background:#FFF;color:#20262C;border:1px solid #536C7D;}
 )";
   s += R"(
-QMenuBar::item {padding:1px 8px;}
-QToolBar {padding:0px;spacing:2px;}
 QToolBar QToolButton {padding:2px 4px;}
 QToolBar QComboBox {padding:2px 5px;}
 QTabBar#document-tabs::tab {padding:1px 7px;}

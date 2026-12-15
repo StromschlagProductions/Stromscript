@@ -64,6 +64,18 @@ private slots:
     setUiScale(150);
     QCOMPARE(zoom->currentData().toInt(), 125);
     QCOMPARE(w.edit->snapshot().json(), json);
+    for (int scale : {100, 150, 200}) {
+      setUiScale(scale);
+      QCoreApplication::processEvents();
+      auto menu = w.menuBar();
+      auto item = menu->actionGeometry(menu->actions().first());
+      QVERIFY(item.height() >= menu->fontMetrics().height());
+      QVERIFY2(item.height() <= menu->fontMetrics().height() + 6,
+               "Menu item retains excess vertical padding");
+      QVERIFY2(menu->height() <= menu->fontMetrics().height() + 8,
+               "Menu bar retains blank space above the toolbar");
+    }
+    setUiScale(100);
     QStringList expected;
     for (auto t : studioContract()["sceneTimes"].toArray())
       expected << "EXT. STRASSE MELBOURNE - " + t.toString();
