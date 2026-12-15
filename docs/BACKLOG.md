@@ -40,6 +40,7 @@ Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächst
 | B04 | Flüssige Eingabe und stabile Schreibstelle im langen Originalprojekt, einschließlich Undo/Redo und Speichern, praktisch bestätigen. | Erste positive Rückmeldung zu 0.6.3; umfassende persönliche Abnahme offen. |
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
+| B08 | Wechselnde Schriftschärfe (weich/scharf je nach Cursorposition, Klicks und Schreiben) und scheinbar verschobener Text, Web **und** Tauri; Abschnitt unten. | 15.12.2026: im Tauri-Prototyp reproduziert, Korrekturkandidat nur für Tauri (Lauf 49634121698), persönliche Prüfung offen. Am selben Abend auch in der öffentlichen Web-Anwendung nach Strg+F5 beobachtet; Web-Ursache und -Korrektur offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -95,6 +96,17 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Ein Tauri-Fenster übernimmt den Web-Editor; das Verpacken allein behebt diesen Web-Fehler nicht.
 - Screenshot liegt im privaten Chat vor; nicht öffentlich in dieses Issue hochgeladen.
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
+
+## B08 – Wechselnde Schriftschärfe und scheinbare Textverschiebung (Web und Tauri)
+
+Von Anwender am 15.12.2026 beobachtet, zuerst im Tauri-Prototyp, nach Strg+F5 auch in der öffentlichen Web-Anwendung. Die frühere Entwarnung („Browser stabil, nur Tauri betroffen“, „Schrift unverändert lassen“) ist **überholt**.
+
+- Beobachtung: Beim Schreiben und Cursorwechsel werden einzelne Wörter („erklärt“), Rollennamen (LOTTE) und die Besetzungszeile abwechselnd weich und scharf; im Web zusätzlich scheint sich Text zu verschieben. Besonders deutlich in einem neuen „Unbenannt“-Dokument mit kurzem eingefügtem Text; im importierten langen CALVARIA-Skript zunächst scharf.
+- Messung Tauri (WebView2, echte App, synthetischer Text, 100 % und 125 % Bildschirmskalierung, neu angelegt und importiert; Lauf 49632631491): `will-change: transform` auf `#paper` (Geschwindigkeitskorrektur 0.6.3) schaltet die ClearType-Glättung der skalierten Fläche ab. Nicht berührte Absätze sind grau geglättet; Absätze, in denen der Cursor war, werden neu gezeichnet und zeigen ClearType. Ohne die Ebene ist die Glättung überall gleich; die Eingabegrenzen blieben in WebView2 bei 224 Seiten eingehalten. Ersatzebenen (`translateZ(0)`, `backface-visibility`, `will-change: opacity`) lösten es nicht oder verfehlten die Grenzen. CSS `zoom` ist wegen abweichender Seitenübergänge ausgeschlossen (PERFORMANCE_063).
+- Tauri-Korrekturkandidat: `will-change` nur unter `body.native-shell` zurückgenommen (Commit 48d058d, PR #7). Persönliche Prüfung offen. Fenster mit 150 % Skalierung wurden nicht gemessen.
+- Web: **Ursache nicht bestätigt.** Dieselbe Ebene (`will-change: transform` plus `transform: scale`) ist die erste Prüfspur, ebenso Rasterung, Compositing, Pixelpositionen und aktive Absätze. Die Tauri-Korrektur wird nicht ungeprüft auf den Browser übertragen: dort wurde die Ebene für die Tippgeschwindigkeit eingeführt. Zu prüfen: gleicher Kurztext und gleiche Cursoraktionen mit und ohne Ebene, Schärfe, Positionsstabilität und Schreiblatenz am langen Dokument gemeinsam, in Edge/Chrome unter Windows.
+- Erwartung: durchgehend scharfe und stabile Schrift bei 150 %, auch beim Klicken und Schreiben, bei weiterhin flüssiger Eingabe (B04).
+- Status: **offen für Web und Tauri; keine ungeprüfte Veröffentlichung.**
 
 ## Vollständigkeit und Pflege
 
