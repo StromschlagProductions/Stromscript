@@ -1,0 +1,14 @@
+{
+  "web": {
+    "conclusion": "success",
+    "headSha": "606c826b4f65fa5a9dd1b17a7cc156cfa58158ec",
+    "status": "completed",
+    "url": "https://github.com/StromschlagProductions/Stromscript/actions/runs/49521331761"
+  },
+  "windows": {
+    "conclusion": "success",
+    "headSha": "606c826b4f65fa5a9dd1b17a7cc156cfa58158ec",
+    "status": "completed",
+    "url": "https://github.com/StromschlagProductions/Stromscript/actions/runs/49521348149"
+  }
+}

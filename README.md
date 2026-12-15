@@ -1,4 +1,4 @@
-# STROMSCRIPT · 0.6 DEV
+# STROMSCRIPT · 0.6.1 DEV
 Audio Drama Writing Studio von Stromschlag Productions
 
 Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.
@@ -9,9 +9,9 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.6 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6-DEV/STROMSCRIPT-v0.6-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.6.1 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.1-DEV/STROMSCRIPT-v0.6.1-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
-0.6 DEV überarbeitet den Speicherablauf, die lesbaren Drive-Projektdateien, Status, Schließschutz, Web-Menüs und Seitenumbrüche. Web und Windows sind veröffentlicht; 152 Browserfälle, 45 Qt-Prüfungen, öffentliche Web-Version und tatsächliche Windows-Aufnahmen wurden geprüft. [Entwicklungsbericht](docs/ERGEBNIS_06.md).
+0.6.1 DEV korrigiert A4-Seitenflächen, Google-Kontozustände und den Rollenschreibfluss. Drive-Speicherregressionen und vollständige Tastaturzustände sind ergänzt. 164 Browserfälle, 47 Qt-Prüfungen, die öffentliche Web-Version sowie tatsächliche Windows-Aufnahmen wurden geprüft. [Entwicklungsbericht und offene persönliche Abnahme](docs/ERGEBNIS_061.md).
 
 ## Google Drive und Schreibumgebung
 
