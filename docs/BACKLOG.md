@@ -65,7 +65,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 ## Aktueller Rahmen
 
 - Veröffentlichung 0.6.4 DEV: [Abschlussbericht](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_064.md). Persönliche Abnahme offen; automatisierte Prüfungen ersetzen sie nicht.
-- Claude hat laut übergebenem Abschlussbericht den Tauri-Prototyp auf Branch `prototype/tauri-desktop` in [PR #7](https://github.com/StromschlagProductions/Stromscript/pull/7), Abschlusscommit `bdbef55`, zur persönlichen Prüfung übergeben. Die erste negative Schriftbewertung wurde nach direktem Web-/Tauri-Vergleich relativiert (B08); derzeit kein bestätigtes Schrifthindernis. Technische Runner-Prüfungen sind keine vollständige persönliche Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Die gemeinsame Web-/Tauri-Grundlage ist inzwischen als Entwicklungsrichtung bestätigt; Qt bleibt bis zur einsatzfähigen Umstellung als Rückfallversion erhalten.
+- Claude hat laut übergebenem Abschlussbericht den Tauri-Prototyp auf Branch `prototype/tauri-desktop` in [PR #7](https://github.com/StromschlagProductions/Stromscript/pull/7), Abschlusscommit `bdbef55`, zur persönlichen Prüfung übergeben. Die erste Schriftbewertung wurde zunächst relativiert; der neuere Bericht zu cursorabhängiger Tauri-Unschärfe öffnet B08 wieder. Technische Runner-Prüfungen sind keine vollständige persönliche Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Die gemeinsame Web-/Tauri-Grundlage ist inzwischen als Entwicklungsrichtung bestätigt; Qt bleibt bis zur einsatzfähigen Umstellung als Rückfallversion erhalten.
 - [Fountain-/Rollen-Korrektur PR #2](https://github.com/StromschlagProductions/Stromscript/pull/2): separat prüfen und integrieren; nicht als Bestandteil von 0.6.4 behandeln.
 - [Bisheriger Drive-Auftrag #1](https://github.com/StromschlagProductions/Stromscript/issues/1) bleibt als Quelle erhalten.
 
@@ -80,7 +80,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
-| B08 | Schriftvergleich Web/Tauri; erste negative Einschätzung nach direktem Vergleich revidiert. | Zur Beobachtung; derzeit kein bestätigtes Hindernis und kein Schriftumbau freigegeben. |
+| B08 | Tauri-Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument mit eingefügtem Text; Browser laut Vergleich stabil. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
@@ -174,18 +174,26 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Screenshot liegt im privaten Chat vor; nicht öffentlich ins Repository hochgeladen.
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
 
-## B08 – Schriftvergleich im Tauri-Prototyp: erste Ablehnung revidiert
+## B08 – Dynamisch wechselnde Schriftunschärfe im Tauri-Prototyp: wieder offen
 
-**Aktueller persönlicher Stand vom 15.12.2026:** Nach einem direkten Screenshotvergleich der Web- und Tauri-Version revidiert der Anwender seine erste Einschätzung: beide wirken wahrscheinlich relativ identisch und vermutlich in Ordnung; möglicherweise sieht auch Fade In nicht wesentlich besser aus. Er hat den zuvor vorgeschlagenen Schriftkorrekturauftrag noch nicht an Claude weitergegeben.
+**Neuester Nutzerbefund vom 15.12.2026:** Die Schärfe ändert sich in Tauri abhängig von Cursorposition und Klicks. Einzelne Wörter, Absätze, Rollenname oder Besetzung wirken dann weich oder ausgefranst. Im Browser bleibt die Schrift bei vergleichbaren Cursorbewegungen laut Anwender gleich scharf.
 
-Auf dem zuletzt vorgelegten Vergleich ist kein eindeutiger zusätzlicher Schärfeverlust der Tauri-Version gegenüber der Web-Version erkennbar. Screenshotdarstellung und unterschiedliche Textausschnitte erlauben keine pixelgenaue vollständige Schriftabnahme und keinen belegten Fade-In-Vergleich.
+- Importiertes CALVARIA sah zunächst scharf aus, vergleichbar mit Fade In, Web und der bisherigen Qt-Ausgabe.
+- Deutlich beobachtet in einem neuen „Unbenannt“-Dokument mit eingefügtem Text. Beim Cursor bei „erklärt“ wirkt dieses Wort unschärfer als der Rest; auch LOTTE und die Besetzungsanzeige wurden als wechselnd unscharf beschrieben.
+- Erwartung: konstante Schärfe beim Klicken, Cursorblinken, Wechseln des aktiven Absatzes und Schreiben.
+- Der Screenshot dokumentiert einen Zustand; die zeitliche Veränderung ist der konkrete Nutzerbericht und muss reproduziert werden.
+- **Status: wieder offener Darstellungs-/Abnahmemangel der Desktop-Ausgabe.** Die zwischenzeitliche Entwarnung aus dem statischen Vergleich ist überholt.
+- Die bestätigte Entwicklungsrichtung Web/Tauri bleibt bestehen. Eine unvermeidliche Grenze von Tauri ist nicht nachgewiesen; eine erfolgreiche Korrektur ebenfalls nicht.
 
-- **Aktualisierte persönliche Rückmeldung:** Der Anwender findet den Prototyp optisch zunächst in Ordnung, sehr ähnlich zur Web-App und nicht erkennbar schlechter als die bisherige Desktop-App. Die Schrift erscheint ihm inzwischen identisch. Dies ist eine positive vorläufige Sichtprüfung, keine vollständige Datei-/Drive-/Langzeitschreibabnahme.
-- **Status: derzeit kein bestätigtes Schrifthindernis und kein freigegebener Schriftumbau.**
-- Frühere negative Rückmeldung erhalten: Der erste Eindruck war „schwammig“, „soft“ und an den Rändern auslaufend. Diese Meldung darf nach der späteren Klarstellung nicht weiterhin als endgültige Ablehnung des Prototyps behandelt werden.
-- Die Quellcode-Vermutung zu `#paper` mit `transform: scale(var(--view-zoom))` und `will-change: transform` war eine mögliche Erklärung, **keine bestätigte Ursache**. Aus ihrem bloßen Vorhandensein folgt kein Reparaturauftrag.
-- Falls die Schrift später beim tatsächlichen längeren Schreiben stört, denselben Text bei gleicher Schrift und vergleichbarer sichtbarer Größe auf demselben Bildschirm gezielt vergleichen.
-- Die bestehende Geschwindigkeit und Darstellung nicht vorsorglich umbauen. Keine pauschale persönliche Freigabe sämtlicher anderer Funktionen aus dieser Rückmeldung ableiten.
+### Gezielte Untersuchung
+
+1. Neues Dokument mit eingefügtem synthetischem Beispiel und importiertes Testdokument vergleichen.
+2. Schriftladung, Zoom, Fenster-/DPI-Einstellung festhalten. In Tauri und Browser zwischen denselben Textstellen klicken; Cursorblinken und kurze Eingabe einbeziehen.
+3. Vorher-/Nachher-Zustände beim Cursorwechsel vergleichen, möglichst als zeitliche Aufzeichnung. Ein einzelnes scharfes Standbild genügt nicht zum Schließen dieses Falls.
+4. CSS-Skalierung und Raster-/Compositing-Verhalten untersuchen. Die zuvor gelesene Kombination von `transform: scale(var(--view-zoom))` und dauerhaftem `will-change: transform` bei `#paper` ist weiterhin eine Hypothese, keine bestätigte Ursache. Ebenso mögliche DPI-/Pixelpositions- und aktive Absatz-/Caret-Effekte nur anhand konkreter Vergleiche bewerten.
+5. Eine begrenzte Vergleichskorrektur liefern. Stabile Schärfe und weiterhin flüssige Texteingabe müssen gemeinsam erhalten sein; keine blinde Rücknahme der Geschwindigkeitskorrektur.
+
+**Ergänzung zum Claude-Auftrag:** Die bisherige Anweisung „B08 derzeit kein Hindernis, kein vorsorglicher Schriftumbau“ ist durch diesen konkreten neuen Befund überholt. B08 vor produktiver Ablösung der bisherigen Desktop-Ausgabe gezielt untersuchen. Keine weiteren Render-Experimente ohne Reproduktion beginnen.
 
 ## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
 
