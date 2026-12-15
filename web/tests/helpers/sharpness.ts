@@ -135,13 +135,25 @@ export async function runSequence(
     const box = await page.evaluate(
       ([pi, wi]: number[]) => {
         const para = document.querySelectorAll(".tiptap p")[pi];
-        const t = para.firstChild as Text;
-        const words = t.data.split(" ");
-        let off = 0;
-        for (let i = 0; i < wi; i++) off += words[i].length + 1;
+        const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT);
+        const nodes: Text[] = [];
+        for (let n = walker.nextNode(); n; n = walker.nextNode())
+          if (!(n.parentElement?.closest('[contenteditable="false"],[aria-hidden="true"]')))
+            nodes.push(n as Text);
+        const text = nodes.map(t => t.data).join("");
+        const words = [...text.matchAll(/\S+/g)];
+        const word = words[wi];
+        if (!word) throw Error(`Synthetic paragraph ${pi} has no word ${wi}: ${text}`);
+        let from = word.index!, to = from + Math.min(3, word[0].length);
         const r = document.createRange();
-        r.setStart(t, off);
-        r.setEnd(t, off + Math.min(3, words[wi].length));
+        let offset = 0, started = false;
+        for (const t of nodes) {
+          if (!started && from <= offset + t.length) {
+            r.setStart(t, from - offset); started = true;
+          }
+          if (started && to <= offset + t.length) { r.setEnd(t, to - offset); break; }
+          offset += t.length;
+        }
         const b = r.getBoundingClientRect();
         return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
       },
