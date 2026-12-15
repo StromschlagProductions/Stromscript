@@ -4,13 +4,13 @@ name: Tauri-Prototyp (Windows)
 # Kein Release, kein Deployment, keine Repository-Secrets, kein pull_request_target.
 on:
   workflow_dispatch:
-  push:
-    branches: [prototype/tauri-desktop]
+  # Kein push-Auslöser: Für denselben Commit läuft sonst jede Prüfung doppelt (push und pull_request).
   pull_request:
     branches: [main]
     paths:
       - 'desktop-tauri/**'
       - 'web/**'
+      - '!web/tests/tauri-sharpness.spec.ts'
       - 'ci/tauri/**'
       - 'ci/performance/**'
       - '.github/workflows/tauri-prototype.yml'
@@ -112,6 +112,18 @@ jobs:
           code=$?
           cat perf/budget.md
           exit "$code"
+      - name: Schärfe (B08) in der gebauten Anwendung, neu angelegt und importiert
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_SHARP_SCALES: "1,1.25"
+          STROM_SHARP_VARIANTS: basis
+          STROM_SHARP_ASSERT: "1"
+          STROM_SHARP_OUT: perf-schaerfe
+        run: |
+          npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
+          grep "SCHAERFE" sharp.log | sed 's/>/ /g' >> "$GITHUB_STEP_SUMMARY" || true
       - name: Übrige Zoomstufen (50, 75, 100, 125, 200 %) in der echten Anwendung
         if: always() && !cancelled()
         shell: bash
@@ -144,6 +156,7 @@ jobs:
             web/perf/measurements.json
             web/perf/budget.md
             web/perf-zoom-*/
+            web/perf-schaerfe/
             web/results/
             web/test-results/
             dist/pdf-windows.pdf

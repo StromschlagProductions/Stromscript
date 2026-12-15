@@ -2373,6 +2373,11 @@ nav .floating-menu summary {
   box-sizing: border-box;
 }
 #suggestions button { white-space: nowrap; }
+/* B08 (Tauri/WebView2): will-change:transform schaltet auf der skalierten Skriptfläche die
+   ClearType-Glättung ab. Text wäre dann grau-weich und würde nur in Absätzen scharf, die der
+   Cursor neu gezeichnet hat. In WebView2 hält die Messung (224 Seiten) die Eingabegrenzen auch
+   ohne diese Ebene ein; der Browser behält die Ebene aus der Geschwindigkeitskorrektur 0.6.3. */
+body.native-shell #paper { will-change: auto; }
 /* Windows-Prototyp (Tauri): Speicherziel deutlich anzeigen, Drive ausblenden */
 body.native-shell #native-target { font-weight: 600; margin-left: 1em; }
 body.native-shell #native-target[data-state="unsaved"] { color: #b3261e; }

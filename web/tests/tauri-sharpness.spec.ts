@@ -121,6 +121,17 @@ async function runSequence(page: any, scale: string, name: string, tag: string) 
     if (process.env.STROM_SHARP_ASCII)
       console.log(`ASCII ${scale} ${name} ${tag} ${label}\n${res.ascii}`);
     if (label === "0-start") console.log(`SCHRIFTEN ${res.font}`);
+    // Abnahmeprüfung (Fehler B08): Überall dieselbe Glättung. Sichtbare Absätze (Kantenstärke > 2)
+    // müssen Farbsäume der ClearType-Glättung zeigen, nicht nur dort, wo der Cursor war.
+    if (process.env.STROM_SHARP_ASSERT)
+      res.edges.forEach((v: string, i: number) => {
+        const [e, c] = v.split("/").map(Number);
+        if (e > 2)
+          expect(
+            c,
+            `Absatz ${i + 1} im Zustand ${label} (${tag}) hat keine ClearType-Glättung (weiche Schrift)`,
+          ).toBeGreaterThanOrEqual(3);
+      });
     return res.edges as any;
   }
   const clickWord = async (p: number, w: number) => {
