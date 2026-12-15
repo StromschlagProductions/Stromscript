@@ -5,6 +5,10 @@ on:
     paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch:
     inputs:
+      qa_only:
+        description: Synthetic configuration tests only; never publish a package
+        type: boolean
+        default: false
       publish:
         description: Publish tested DEV release
         type: boolean
@@ -26,7 +30,7 @@ jobs:
       - name: Configure packaged Google Picker
         run: node ci/configure-drive.mjs "$env:RUNNER_TEMP/stromscript-drive-v1.json"
         env:
-          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+          GOOGLE_PICKER_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.qa_only && 'AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS' || secrets.GOOGLE_PICKER_API_KEY }}
       - name: Configure
         run: cmake -S . -B build -A x64 "-DSTROMSCRIPT_DRIVE_CONFIG=$env:STROMSCRIPT_DRIVE_CONFIG"
       - name: Build
@@ -88,6 +92,7 @@ jobs:
       - name: Actual application in Windows light and dark mode
         run: ./ci/windows-ui-proof.ps1
       - uses: actions/upload-artifact@v6
+        if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
         with:
           name: Windows-x64-DEV
           path: |
@@ -95,7 +100,7 @@ jobs:
             previews/*
   prerelease:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && !inputs.qa_only
     runs-on: ubuntu-latest
     permissions:
       contents: write

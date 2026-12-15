@@ -5,6 +5,10 @@ on:
     paths: ['web/**', 'shared/**', 'src/**', 'tests/**', 'ci/**', 'fonts/**', 'CMakeLists.txt', '.github/workflows/*.yml']
   workflow_dispatch:
     inputs:
+      qa_only:
+        description: Synthetic configuration tests only; never deploy or publish
+        type: boolean
+        default: false
       publish_proof:
         description: Publish verified Web preview before the Windows build
         type: boolean
@@ -37,7 +41,7 @@ jobs:
       - name: Configure packaged Google Picker
         run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
         env:
-          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+          GOOGLE_PICKER_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.qa_only && 'AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS' || secrets.GOOGLE_PICKER_API_KEY }}
       - run: node --test ../ci/configure-drive.test.mjs
       - run: npm ci
       - run: npm run build
@@ -56,6 +60,7 @@ jobs:
         with:
           path: web/dist
   deploy:
+    if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
     needs: build
     runs-on: ubuntu-24.04
     permissions:

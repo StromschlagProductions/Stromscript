@@ -7,10 +7,12 @@ const config = JSON.parse(
 );
 const key = process.env.GOOGLE_PICKER_API_KEY?.trim();
 const output = process.argv[2];
-if (!output || !key || !/^AIza[A-Za-z0-9_-]{35}$/.test(key)) {
-  console.error(
-    "Die Build-Konfiguration benötigt einen gültigen GOOGLE_PICKER_API_KEY und einen Ausgabepfad.",
-  );
+if (!output || !key) {
+  console.error("GOOGLE_PICKER_API_KEY ist für diesen Build nicht verfügbar. Veröffentlichung gestoppt.");
+  process.exit(1);
+}
+if (!/^AIza[A-Za-z0-9_-]{35}$/.test(key)) {
+  console.error("GOOGLE_PICKER_API_KEY hat nicht das erwartete Browser-API-Schlüsselformat. Veröffentlichung gestoppt.");
   process.exit(1);
 }
 config.pickerApiKey = key;

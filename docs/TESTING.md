@@ -159,3 +159,5 @@ Quellstand `cc7f97236b7c1cd8784dd8a35421ea369c691b42`: [Web 49417757270](https:/
 ## Prüfung 0.5.1
 
 `ci/configure-drive.test.mjs` kontrolliert vollständige gemeinsame Konfiguration ohne Änderung der Quelle, Fehler bei fehlendem/ungültigem Secret und keine Schlüsselausgabe. `packagedDrive051` prüft die konfigurierte native Ressource. Die Drive-Browserfälle verwenden die gepackte Konfiguration ohne API-Eingabe, auch bei einer veralteten lokalen Einstellung. `icons051.spec.ts` prüft identisches Windows-Favicon, alle PNG-Größen, Apple-Touch-Link, Manifest und lesbare helle Icon-Platte mit dunklem Motiv in beiden Browser-Systemmodi. Bestehende Speicher-/Konflikt-/Neustartfälle bleiben Bestandteil des vollständigen Qt-/Browserlaufs. Keine echte private Google-Anmeldung im CI.
+
+Der ausschließlich manuelle Workflow-Parameter `qa_only` prüft die Integration bei Bedarf mit einem synthetischen Schlüssel. Dieser Modus kann weder Pages deployen noch Windows-Pakete veröffentlichen oder als Download-Artefakt anbieten. Reguläre Push-/Veröffentlichungsbuilds benötigen weiterhin zwingend das echte Actions-Secret.
