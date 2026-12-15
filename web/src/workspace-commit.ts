@@ -1,4 +1,4 @@
-import { update } from "idb-keyval";
+import { update, createStore, get, getMany } from "idb-keyval";
 
 // The existing workspace key and transaction remain unchanged. Reading the old
 // value and writing the complete snapshot happen in one read/write transaction.
@@ -18,4 +18,54 @@ export async function commitWorkspace(
       );
     return { ...snapshot, commit };
   });
+}
+
+const splitStore = createStore("keyval-store", "keyval");
+export const entryKey = (key: string, id: string) => `${key}:entry:${id}`;
+
+/** Schema 5: small manifest + changed entries, in the SAME CAS transaction.
+ * Existing schema-4 data remains available in the pre-migration backup. */
+export async function commitWorkspacePatch(
+  key: string, manifest: object, records: Record<string, object>,
+  expected: string | undefined, commit: string,
+) {
+  return splitStore("readwrite", store => new Promise<void>((resolve, reject) => {
+    let failure: unknown;
+    const tx = store.transaction;
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () => reject(failure ?? tx.error ?? Error("Lokale Transaktion abgebrochen."));
+    const request = store.get(key);
+    request.onerror = () => { failure = request.error; tx.abort(); };
+    request.onsuccess = () => {
+      const current = request.result;
+      if (current?.commit === commit) return;
+      if (current?.commit !== expected) {
+        failure = Error("Ablage in einem anderen Browserfenster geändert. Bitte zuerst exportieren.");
+        tx.abort(); return;
+      }
+      for (const [id, record] of Object.entries(records)) store.put(record, entryKey(key, id));
+      store.put({ ...manifest, version: 5, commit }, key);
+    };
+  }));
+}
+
+/** Only open records are materialized. Verify the manifest again to reject a
+ * mixed read if another window committed between our transactions. */
+export async function readWorkspace(key: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const manifest = await get(key);
+    if (!manifest || manifest.version !== 5) return manifest;
+    const values = await getMany(manifest.order.map((id: string) => entryKey(key, id)));
+    if ((await get(key))?.commit !== manifest.commit) continue;
+    const documents: Record<string, any> = {}, closed: Record<string, any> = {};
+    manifest.order.forEach((id: string, i: number) => { documents[id] = values[i]; });
+    for (const [id, header] of Object.entries(manifest.documents))
+      if (!manifest.order.includes(id)) closed[id] = header;
+    return { ...manifest, version: 4, documents, closed, split: true };
+  }
+  throw Error("Lokale Ablage wurde während des Ladens geändert. Bitte erneut öffnen.");
+}
+
+export async function readEntry(key: string, id: string) {
+  return get(entryKey(key, id));
 }

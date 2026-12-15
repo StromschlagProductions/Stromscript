@@ -51,6 +51,7 @@ root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6.4 DEV</small></s
   )}</select></label></header><main><div id="script-frame"><section id="paper" aria-label="Drehbuch"></section></div><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fadein,.fountain,.fdx,.txt,application/json,text/plain" hidden>`;
 const status = document.querySelector("#status")!;
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
+let maximumSaveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false,
   timer: ReturnType<typeof setTimeout>,
   dismissed = false,
@@ -271,7 +272,8 @@ export const editor: Editor = new Editor({
     suggestionIndex = 0;
     status.textContent = "Ungesicherte Änderungen";
     clearTimeout(timer);
-    timer = setTimeout(() => persist(false), 400);
+    timer = setTimeout(() => persist(false, true), 400);
+    maximumSaveTimer ??= setTimeout(() => persist(false, true), 5000);
     refresh();
   },
   onSelectionUpdate() {
@@ -280,9 +282,10 @@ export const editor: Editor = new Editor({
     refresh();
   },
 });
-function persist(changed = true) {
+function persist(changed = true, automatic = false) {
+  clearTimeout(timer); clearTimeout(maximumSaveTimer); maximumSaveTimer = undefined;
   if (!activeEntry()) return Promise.resolve();
-  return persistWorkspace(changed).catch(() => {});
+  return persistWorkspace(changed, automatic).catch(() => {});
 }
 function refresh() {
   const { $from } = editor.state.selection;
@@ -536,8 +539,8 @@ window.addEventListener("strom-project-changed", refresh);
 window.addEventListener("strom-unsaved", () => {
   dirty = true;
 });
-window.addEventListener("strom-saved", () => {
-  dirty = false;
+window.addEventListener("strom-saved", (event) => {
+  dirty = !!(event as CustomEvent).detail?.pending;
 });
 await initializeDrive(editor);
 initializeFileWorkflow(editor);

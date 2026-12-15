@@ -1,3 +1,4 @@
+import { markEntryDirty, recentEntries, loadEntry } from "./workspace";
 import { entrySignature } from "./workspace";
 import { configureDriveStorage, type StorageLocation } from "./drive-storage";
 import type { Editor } from "@tiptap/core";
@@ -128,7 +129,8 @@ function schedule() {
   timer = setTimeout(() => void syncAll(), 8000);
   state();
 }
-async function record() {
+async function record(entry: Entry) {
+  markEntryDirty(entry);
   await persistWorkspace(false);
   state();
 }
@@ -158,7 +160,7 @@ async function stage(
       selection(entry),
     ),
   };
-  await record();
+  await record(entry);
 }
 async function completePending(entry: Entry, api: DriveApi, g: number) {
   const binding = entry.drive!,
@@ -167,7 +169,7 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
   if (!pending.fileId) {
     pending.fileId = await api.generateId();
     requireGeneration(g);
-    await record();
+    await record(entry);
   }
   if (!pending.folderId) {
     if (!binding.folderId) {
@@ -194,7 +196,7 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
             ],
           };
           requireGeneration(g);
-          await record();
+          await record(entry);
         }
         binding.folderId = await api.projectFolder(
           binding.folderPlan.root,
@@ -205,7 +207,7 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
     }
     requireGeneration(g);
     pending.folderId = binding.folderId;
-    await record();
+    await record(entry);
   }
   messages.delete(entry.id);
   state();
@@ -221,7 +223,7 @@ async function completePending(entry: Entry, api: DriveApi, g: number) {
   delete binding.pending;
   delete binding.conflict;
   verified.delete(entry.id);
-  await record();
+  await record(entry);
 }
 async function publish(
   entry: Entry,
@@ -240,7 +242,7 @@ async function publish(
       ],
     };
     requireGeneration(g);
-    await record();
+    await record(entry);
   }
   const folder =
     binding.folderId ??
@@ -252,7 +254,7 @@ async function publish(
   );
   requireGeneration(g);
   if (entry.closing || entry.discarded) {
-    await record();
+    await record(entry);
     return;
   }
   binding.folderId = result.folderId;
@@ -261,7 +263,7 @@ async function publish(
   confirmSaved(entry, revision.document, revision.name, binding.savedAt);
   messages.delete(entry.id);
   verified.add(entry.id);
-  await record();
+  await record(entry);
 }
 async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
   capture();
@@ -291,7 +293,7 @@ async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
     await backupEntry(entry, "Synchronisationskonflikt", true);
     binding.conflict = remote;
     messages.delete(entry.id);
-    await record();
+    await record(entry);
     return;
   }
   if (decision === "download") {
@@ -302,13 +304,13 @@ async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
     if (dirty(entry)) {
       binding.conflict = remote;
       await backupEntry(entry, "Änderung während Drive-Download", true);
-      await record();
+      await record(entry);
       return;
     }
     if (revision.deleted) {
       binding.archived = true;
       binding.base = revision.revisionId;
-      await record();
+      await record(entry);
       return;
     }
     await replaceEntryDocument(entry, revision);
@@ -334,7 +336,7 @@ async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
     if (after.length !== 1 || after[0].revisionId !== binding.base) {
       binding.conflict = after;
       await backupEntry(entry, "Gleichzeitige Drive-Änderung", true);
-      await record();
+      await record(entry);
     } else await publish(entry, await api.download(after[0]), api, g);
   } else {
     delete binding.conflict;
@@ -447,7 +449,7 @@ async function bindActive(entry = activeEntry()) {
     base: null,
     acknowledged: "",
   };
-  await record();
+  await record(entry);
   entry.target = "drive";
   if (busy)
     await new Promise<void>((resolve) => {
@@ -623,11 +625,12 @@ export async function connectDrive() {
 
 async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
   if (!account) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
-  const existing = Object.values(workspace.documents).find(
+  const known = recentEntries().find(
     (e) =>
       e.drive?.documentId === info.documentId &&
       e.drive.accountId === account!.permissionId,
   );
+  const existing = known ? await loadEntry(known.id) : undefined;
   if (existing) {
     if (existing.discarded) {
       if (busy)
@@ -663,7 +666,7 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
       delete existing.drive!.pending;
       delete existing.drive!.conflict;
       existing.discarded = false;
-      await record();
+      await record(existing);
     }
     if (!workspace.order.includes(existing.id))
       workspace.order.push(existing.id);
@@ -698,7 +701,7 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
     });
   entry.target = "drive";
   confirmSaved(entry, revision.document, revision.name);
-  await record();
+  await record(entry);
   await syncAll(true);
 }
 async function resolveConflict(entry: Entry, chosen?: RevisionInfo) {
@@ -754,7 +757,7 @@ async function resolveConflict(entry: Entry, chosen?: RevisionInfo) {
     if (remaining.length !== 1 || remaining[0].revisionId !== binding.base)
       binding.conflict = remaining;
     else await publish(entry, await api.download(remaining[0]), api, g);
-    await record();
+    await record(entry);
   } finally {
     busy = false;
     syncingEntry = undefined;
@@ -835,7 +838,7 @@ async function archiveActive() {
     requireGeneration(g);
     if (remote.length !== 1 || remote[0].revisionId !== entry.drive.base) {
       entry.drive.conflict = remote;
-      await record();
+      await record(entry);
       throw Error(
         "Drive wurde inzwischen geändert. Bitte zuerst die Fassungen prüfen.",
       );
@@ -950,7 +953,7 @@ export async function driveManager() {
       const name = prompt("Neuer Dokumentname", activeEntry().name)?.trim();
       if (name) {
         activeEntry().name = name;
-        void record()
+        void record(activeEntry())
           .then(() => syncAll())
           .then(() => {
             d.close();
@@ -1179,7 +1182,7 @@ export async function saveToDrive(entry = activeEntry()) {
     !messages.has(entry.id)
   );
 }
-export function projectLocation(entry = activeEntry()) {
+export function projectLocation(entry: { name: string; target?: string; file?: { path: string }; drive?: { documentId: string } } | undefined = activeEntry()) {
   return entry
     ? entry.name +
         " · " +

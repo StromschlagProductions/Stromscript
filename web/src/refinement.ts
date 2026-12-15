@@ -12,7 +12,7 @@ import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
-import { activeEntry, saveView, workspace, activate } from "./workspace";
+import { activeEntry, saveView, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { casting, coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
 
@@ -700,7 +700,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     renderCover();
   };
   value("archive").onclick = () => {
-    const closed = Object.values(workspace.documents).filter(
+    const closed = recentEntries().filter(
       (d) => !workspace.order.includes(d.id),
     );
     if (!closed.length) {
@@ -712,8 +712,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       const b = document.createElement("button");
       b.textContent = entry.name;
       b.onclick = () => {
-        workspace.order.push(entry.id);
-        activate(entry.id);
+        void reopenEntry(entry.id).catch(error => alert(String(error)));
         dialog.close();
       };
       dialog.append(b);

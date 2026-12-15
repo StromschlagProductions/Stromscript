@@ -7,6 +7,7 @@ import {
   confirmSaved,
   registerSaveHandler,
   reopenEntry,
+  recentEntries,
   activate,
   hasUnsaved,
   type Entry,
@@ -154,7 +155,7 @@ export function initializeFileWorkflow(editor: Editor) {
   as.after(copy);
   const recent = add("recent-projects", "Letzte Projekte", () => {
     const d = modal("Letzte Projekte");
-    for (const entry of Object.values(workspace.documents).reverse())
+    for (const entry of recentEntries().reverse())
       button(d, projectLocation(entry), () => {
         if (entry.drive && entry.discarded) {
           d.close();
@@ -162,7 +163,7 @@ export function initializeFileWorkflow(editor: Editor) {
             alert(String(e)),
           );
         } else {
-          reopenEntry(entry.id);
+          void reopenEntry(entry.id).catch(error => alert(String(error)));
           d.close();
         }
       });

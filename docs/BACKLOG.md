@@ -81,7 +81,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
 | B08 | Wechselnde Schriftschärfe (weich/scharf je nach Cursorposition, Klicks und Schreiben) und scheinbar verschobener Text, Web **und** Tauri; Abschnitt unten. | 15.12.2026: im Tauri-Prototyp reproduziert, Korrekturkandidat nur für Tauri (Lauf 49634121698), persönliche Prüfung offen. Am selben Abend auch in der öffentlichen Web-Anwendung nach Strg+F5 beobachtet; Web-Ursache und -Korrektur offen. |
-| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
+| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | Offen. I21-Testzweig: neue Erstaktivierungs-/Rückkehrdiagnose belegt zeitweise neue Absätze mit alten Seitenflächen und alter Rahmenhöhe; Zusammenhang mit B08 noch unbewiesen. |
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
@@ -176,6 +176,8 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
 
 ## B08 – Wechselnde Schriftschärfe und scheinbare Textverschiebung (Web und Tauri)
+
+**Neue Reproduktion im laufenden I21-Auftrag:** Nach Strg+F5 zuerst „Unbenannt“ aktiv; LOTTE, „erklärt“ und blaue Besetzung wechseln beim Cursorwechsel weich/scharf. Wechsel zum langen importierten CALVARIA: kurz graues Papier, danach scharf. Rückkehr zum unveränderten „Unbenannt“: dauerhaft scharf. Anfangszustand vor JEDEM vorbereitenden Tabwechsel erfassen und getrennt mit erneuter Aktivierung vergleichen. Tabwechsel oder erzwungenes Neuladen sind keine Benutzerlösung. Software-GPU-/CI-Grenzen widerlegen die Anwenderbeobachtung nicht. B08 bleibt bis geeignetem technischen Nachweis und persönlicher Bestätigung offen.
 
 Von Anwender am 15.12.2026 beobachtet, zuerst im Tauri-Prototyp, nach Strg+F5 auch in der öffentlichen Web-Anwendung. Die frühere Entwarnung („Browser stabil, nur Tauri betroffen“, „Schrift unverändert lassen“) ist **überholt**.
 
@@ -464,3 +466,7 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - [ROADMAP.md](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ROADMAP.md): enthält historische Prioritäten und vorläufige Versionsnummern; nicht ungeprüft als aktuelle Reihenfolge behandeln.
 - Gemeinsame Web-/Tauri-Entwicklungsrichtung ist bestätigt. Die produktive Ablösung der bisherigen Qt-Ausgabe erst nach Integration, notwendigen Desktop-Funktionen und persönlicher Abnahme vollziehen.
 - Nächste Arbeiten auf den gemeinsamen Editor ausrichten; konkrete Integrations- und Bedienungsaufträge begrenzen.
+
+### I21 · unveröffentlichte Testumsetzung
+
+[Draft PR #9](https://github.com/StromschlagProductions/Stromscript/pull/9), eigener Branch `feature/architecture-consolidation`. Fortschritt, feste Quellen und Prüfgrenzen in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Dokument-/Clipboard-/Speicherquittungskern sowie erste inkrementelle Browserablage geprüft; weitere Speicher-/Darstellungs-/Plattformarbeiten laufen. B07–B12 und I21 nicht pauschal erledigt. Keine öffentliche Veröffentlichung, kein Merge nach main, keine vollständige Produktfreigabe.

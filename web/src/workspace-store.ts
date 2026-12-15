@@ -1,4 +1,4 @@
-import { commitWorkspace } from "./workspace-commit";
+import { commitWorkspace, commitWorkspacePatch } from "./workspace-commit";
 
 export interface StoreRequest {
   id: number;
@@ -6,6 +6,7 @@ export interface StoreRequest {
   snapshot: object;
   expected?: string;
   commit: string;
+  records?: Record<string, object>;
 }
 export type StoreResponse =
   | { id: number; ok: true; commit: string }
@@ -92,12 +93,14 @@ export async function writeWorkspace(
   snapshot: object,
   expected: string | undefined,
   commit: string,
+  records?: Record<string, object>,
 ) {
   if (typeof Worker === "undefined") {
-    await commitWorkspace(key, snapshot, expected, commit);
+    if (records) await commitWorkspacePatch(key, snapshot, records, expected, commit);
+    else await commitWorkspace(key, snapshot, expected, commit);
     return;
   }
-  const payload = { key, snapshot, expected, commit };
+  const payload = { key, snapshot, expected, commit, records };
   try {
     if ((await request(payload)) !== commit)
       throw new WorkerFailure("Ungültige Speicherbestätigung.");
