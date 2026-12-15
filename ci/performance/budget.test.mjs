@@ -34,6 +34,8 @@ function measurement(kind) {
   c[kind === "web" ? "frameSamples" : "keys"] = keys;
   return {
     schema: 1,
+    sourceCommit: "synthetic-source",
+    functionalValid: true,
     complete: true,
     expectedCases: 1,
     protocol: {
@@ -43,7 +45,7 @@ function measurement(kind) {
     results: [c],
   };
 }
-function evaluate(kind, value) {
+function evaluate(kind, value, expectedSource = "") {
   const dir = mkdtempSync(join(tmpdir(), "strom-budget-"));
   try {
     const file = join(dir, "measurement.json");
@@ -51,7 +53,7 @@ function evaluate(kind, value) {
     const result = spawnSync(
       process.execPath,
       [fileURLToPath(new URL("./budget.mjs", import.meta.url)), kind, file],
-      { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "" } },
+      { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "", STROM_PERF_SOURCE: expectedSource, GITHUB_SHA: "" } },
     );
     assert.equal(
       readFileSync(file, "utf8"), JSON.stringify(value),
@@ -89,6 +91,10 @@ for (const kind of ["web", "native"]) {
       assert.equal(evaluate(kind, m).status, 2);
     }
   });
+  test(`${kind}: measurements from another commit cannot qualify the current build`, () => {
+    assert.equal(evaluate(kind, measurement(kind), "synthetic-source").status, 0);
+    assert.equal(evaluate(kind, measurement(kind), "different-source").status, 2);
+  });
   test(`${kind}: pooled P95, input stall and command limit use the shared definition`, () => {
     for (const change of [
       (m) =>
@@ -116,6 +122,11 @@ for (const kind of ["web", "native"]) {
     }
   });
 }
+test("native: failed aggregate functional proof cannot pass through good timings", () => {
+  const m = measurement("native");
+  m.functionalValid = false;
+  assert.equal(evaluate("native", m).status, 2);
+});
 test("web: event queue and long-task limits are independent of frame time", () => {
   for (const change of [
     (m) =>

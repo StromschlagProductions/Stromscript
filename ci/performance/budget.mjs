@@ -45,7 +45,13 @@ let invalid =
   measured.expectedCases < 1 ||
   measured.expectedCases !== cases.length ||
   measured.protocol?.typedKeys !== TYPED ||
-  measured.protocol?.keyIntervalMs !== budgets.keyIntervalMs;
+  measured.protocol?.keyIntervalMs !== budgets.keyIntervalMs ||
+  (kind === "native" && measured.functionalValid !== true);
+const expectedSource = process.env.STROM_PERF_SOURCE || process.env.GITHUB_SHA;
+if (expectedSource && measured.sourceCommit !== expectedSource) {
+  invalid = true;
+  violations.push("Messdatei gehört nicht zum tatsächlich geprüften Quellstand");
+}
 if (invalid)
   violations.push(
     "Messdatei unvollständig, unerwartete Fallzahl oder abweichendes Messprotokoll",
