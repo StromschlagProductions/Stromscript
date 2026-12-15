@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "assistant": "STEVEN",
+  "task": "audibility",
+  "instruction": "Wie wird erkennbar, dass Ada allein im Pumpenraum bleibt?",
+  "scope": "scene",
+  "sources": [
+    {"id": "s1", "scene_id": "s1", "kind": "scene", "text": "INT. PUMPENRAUM – NACHT"},
+    {"id": "a1", "scene_id": "s1", "kind": "atmosphere", "text": "Eine Pumpe schlägt unregelmäßig. Wasser tropft."},
+    {"id": "d1", "scene_id": "s1", "kind": "dialogue", "text": "ADA: Ick bleib hier. Du holst die Sicherung."},
+    {"id": "u1", "scene_id": "s1", "kind": "action", "text": "Nuri verlässt lautlos den Raum. Die Warnlampe wird rot."},
+    {"id": "d2", "scene_id": "s1", "kind": "dialogue", "text": "ADA: Nuri? Nu sach doch wat."}
+  ]
+}

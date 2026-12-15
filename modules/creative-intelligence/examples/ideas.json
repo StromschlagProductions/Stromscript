@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "assistant": "GEORGE",
+  "task": "ideas",
+  "instruction": "Entwickle drei unterschiedliche Treatments für ein Hörspiel über eine stillgelegte Fähre, deren Nebelhorn jede Nacht einen Namen ruft. Bewahre die Mehrdeutigkeit.",
+  "scope": "free",
+  "sources": [],
+  "allow_script": false
+}
