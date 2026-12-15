@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "80c3bfb0f756349cc375d8fedbda327e6f180e44",
+  "originalCiZipSHA256": "17d046e4710e2a991d3d5f651d6bf4bbf4d53c9285d936734402507a7d73a3f9",
+  "deliveredZipSHA256": "b4659a695bb2443ba5196ee50f95c45e9197a781095903836c3dfc35ef1aa11b",
+  "changedEntries": [
+    "START.txt"
+  ],
+  "unchangedProgramAndRuntime": true,
+  "unchangedEntries": 36,
+  "exeSHA256": "bbfee6c159931a0cb2fc8555658305bd46c21009fb9fce387b4a1fc98674ffae",
+  "reason": "Only START.txt updated to 0.6.4 and six zoom choices. Executable, runtime and licenses are byte-identical to the tested CI archive."
+}

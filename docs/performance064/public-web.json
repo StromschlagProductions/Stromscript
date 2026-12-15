@@ -1,0 +1,105 @@
+{
+  "longWriting063": {
+    "pages": 224,
+    "syntheticOnly": true,
+    "results": [
+      {
+        "fraction": 0.25,
+        "typeMs": 662,
+        "visible": true,
+        "focused": true
+      },
+      {
+        "fraction": 0.5,
+        "typeMs": 641,
+        "visible": true,
+        "focused": true
+      },
+      {
+        "fraction": 0.75,
+        "typeMs": 632,
+        "visible": true,
+        "focused": true
+      }
+    ]
+  },
+  "castingTypography": {
+    "fontSize": "17px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+  },
+  "branding": {
+    "font": "Selawik, sans-serif",
+    "weight": "700",
+    "fontLoaded": true,
+    "logoHeight": 40,
+    "rightGap": 6,
+    "followsControls": true
+  },
+  "uiTypography": {
+    "title": 22,
+    "tab": 16,
+    "header": 15,
+    "role": 17,
+    "input": 16,
+    "icon": 20
+  },
+  "forcedLightUiInDarkBrowser": true,
+  "castStyle": {
+    "border": "none",
+    "background": "rgba(0, 0, 0, 0)",
+    "color": "rgb(0, 0, 204)",
+    "prefixWeight": "700"
+  },
+  "roleStyle": {
+    "weight": "700",
+    "color": "rgb(0, 0, 0)"
+  },
+  "sidebar": "rgb(244, 245, 246)",
+  "fixture": {
+    "scenes": 25,
+    "roles": 30,
+    "takes": 800
+  },
+  "requestedURL": "https://larseickstaedt.de/Stromscript/",
+  "finalURL": "https://larseickstaedt.de/Stromscript/",
+  "status": 200,
+  "title": "STROMSCRIPT",
+  "palette": "rgb(232, 234, 236)",
+  "toolbarHeight": 42,
+  "castLines": 25,
+  "saveOpenAndPageDialogsVerified": true,
+  "disconnectedAndUnsavedStatusVerified": true,
+  "emptyParenthetical061Verified": true,
+  "multipageSurfaces061Verified": true,
+  "pageZoomSweep": [
+    100,
+    125,
+    150,
+    200
+  ],
+  "pageProfiles": [
+    "classic",
+    "compact"
+  ],
+  "menusVerified": true,
+  "pickerPageVerified": true,
+  "faviconMatchesWindows": true,
+  "appleTouchIcon": true,
+  "underlineAvailable": true,
+  "entries": [
+    "/Stromscript/assets/main-BbIH-i8K.js"
+  ],
+  "kindLabels": [
+    "Szene",
+    "Atmo",
+    "SFX",
+    "Musik",
+    "Regiehinweis",
+    "Rolle",
+    "Spielanweisung",
+    "Dialog"
+  ],
+  "verifiedAt": "2026-12-15T17:27:20.311Z",
+  "errors": []
+}
