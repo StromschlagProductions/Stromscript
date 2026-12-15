@@ -51,7 +51,7 @@ Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](ED
 ## Aktueller Rahmen
 
 - Veröffentlichung 0.6.4 DEV: [Abschlussbericht](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_064.md). Persönliche Abnahme offen; automatisierte Prüfungen ersetzen sie nicht.
-- Claude arbeitet laut Anwender am separat beauftragten Tauri-Prototyp mit Sonnet; Branch `prototype/tauri-desktop` ist beim Abgleich vorhanden, daraus folgt noch keine fertige Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Noch keine Entscheidung zur Ablösung von Qt.
+- Claude hat laut übergebenem Abschlussbericht den Tauri-Prototyp auf Branch `prototype/tauri-desktop` in [PR #7](https://github.com/StromschlagProductions/Stromscript/pull/7), Abschlusscommit `bdbef55`, zur persönlichen Prüfung übergeben. Der Anwender hat die Schriftqualität abgelehnt (B08). Technische Runner-Prüfungen sind keine positive persönliche Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Noch keine Entscheidung zur Ablösung von Qt.
 - [Fountain-/Rollen-Korrektur PR #2](https://github.com/StromschlagProductions/Stromscript/pull/2): separat prüfen und integrieren; nicht als Bestandteil von 0.6.4 behandeln.
 - [Bisheriger Drive-Auftrag #1](https://github.com/StromschlagProductions/Stromscript/issues/1) bleibt als Quelle erhalten.
 
@@ -159,6 +159,10 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 ## B08 – Schriftqualität im Tauri-Prototyp: Abnahmehindernis
 
 Persönlicher Nutzerbefund vom 15.12.2026 nach Start der Windows-Testversion: Schrift „schwammig“, „soft“, an den Rändern auslaufend und deutlich schlechter lesbar als gewünscht. Der aktuelle Prototyp besteht die persönliche Schriftabnahme nicht. Eine Ablösung der bisherigen Qt-Anwendung ist damit nicht freigegeben.
+
+**Klarstellung des Anwenders:** Fade In ist auf demselben Rechner gut lesbar. Die Kritik betrifft STROMSCRIPT; welche STROMSCRIPT-Ausgaben in welchem Umfang betroffen sind, bei der gezielten Vergleichsprüfung festhalten. Keine allgemeine schlechte Schriftqualität von Fade In oder des gesamten Systems unterstellen.
+
+Claude hat den Prototyp inzwischen in PR #7 zur persönlichen Prüfung übergeben. Technisch bestandene Datei-/Leistungstests heben diesen negativen persönlichen Schriftbefund nicht auf. Nächste technische Untersuchung zuerst auf Schriftladung, Skalierung und Darstellung begrenzen; daraus noch keinen mehrtägigen Google-/Drive-Ausbau ableiten.
 
 **Konkreter Prüfhinweis, keine bestätigte Diagnose:** Der gelesene Prototyp-Quellstand setzt in `web/src/style.css` bei `#paper` gleichzeitig `transform: scale(var(--view-zoom))` und dauerhaft `will-change: transform`; Standardzoom ist 150 %. Das ist eine plausible Ursache für eine weich wirkende skalierte Rasterdarstellung. Ob sie auf dem Rechner des Anwenders tatsächlich verantwortlich ist, ist ohne direkten Vergleich noch offen. Fontladung/-ersatz, Windows-DPI und WebView2-Schriftglättung ebenfalls prüfen.
 
