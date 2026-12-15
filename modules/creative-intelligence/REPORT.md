@@ -1,5 +1,7 @@
 # Ergebnis · GEORGE und STEVEN 0.1
 
+Historischer Kernbericht. Neuer lokaler Testzugang: [Windows-Testbericht](WINDOWS_TEST_REPORT.md).
+
 Eigenständiges Modul auf `feature/creative-intelligence`, ausgehend von STROMSCRIPT
 `bb1eaaaab676a8ad48c683c08f12856fed6aca9c`. Der abschließende Commit wird im Aufgabenbericht
 verlinkt; lokal `git log -1 --format=%H` ausführen. Sämtliche Änderungen liegen unter

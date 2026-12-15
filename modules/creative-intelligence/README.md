@@ -1,5 +1,9 @@
 # GEORGE und STEVEN · eigenständiges Kreativmodul
 
+**Windows-Testfenster:** `Start_GEORGE_STEVEN.cmd` doppelklicken.
+[Kurzanleitung](WINDOWS_KURZANLEITUNG.md) · [Bewertungsbogen](BEWERTUNGSBOGEN.md) ·
+[Prüfbericht zum Testfenster](WINDOWS_TEST_REPORT.md)
+
 Python ab 3.10, nur Standardbibliothek. Keine Installation oder KI zum Start erforderlich.
 In diesem Ordner ausführen (Windows: `py` statt `python`):
 

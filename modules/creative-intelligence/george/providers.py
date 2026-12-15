@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 import queue
+import socket
 import threading
 from collections import deque
 from dataclasses import dataclass, field
@@ -160,6 +161,7 @@ class OllamaProvider:
         def worker():
             connection = http.client.HTTPConnection(self.host, self.port, timeout=request.timeout_seconds)
             state["connection"] = connection
+            response = None
             try:
                 connection.request("POST", "/api/chat", body=json.dumps(payload).encode("utf-8"),
                                    headers={"Content-Type": "application/json"})
@@ -169,6 +171,8 @@ class OllamaProvider:
             except Exception as error:
                 state["error"] = error
             finally:
+                if response is not None:
+                    response.close()
                 connection.close()
                 done.set()
 
@@ -177,14 +181,22 @@ class OllamaProvider:
         while not done.wait(min(0.05, max(0, deadline - monotonic()))):
             if cancel is not None and cancel.is_set():
                 connection = state.get("connection")
-                if connection is not None:
-                    connection.close()
+                active_socket = connection.sock if connection is not None else None
+                if active_socket is not None:
+                    try:
+                        active_socket.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass  # Nur der Worker schließt seine Verbindung.
                 _diagnostic({"status": "cancelled", "wall_seconds": monotonic() - started})
                 raise ModelCancelled("Anfrage abgebrochen")
             if monotonic() >= deadline:
                 connection = state.get("connection")
-                if connection is not None:
-                    connection.close()
+                active_socket = connection.sock if connection is not None else None
+                if active_socket is not None:
+                    try:
+                        active_socket.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass  # Nur der Worker schließt seine Verbindung.
                 _diagnostic({"status": "timeout", "wall_seconds": monotonic() - started})
                 raise ModelTimeout("Ollama hat nicht rechtzeitig geantwortet")
         if cancel is not None and cancel.is_set():

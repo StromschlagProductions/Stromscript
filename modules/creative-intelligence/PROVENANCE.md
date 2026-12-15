@@ -19,7 +19,7 @@ Der Referenzcheckout bleibt unverändert; keine Änderungen oder Pushes nach STO
 
 | Vorarbeit | Entscheidung |
 | --- | --- |
-| `src/storyforge/providers.py` | Unverändert in `george/providers.py` wiederverwendet: ModelRequest/Response, Fehlerklassen, FakeProvider, Ollama-Transport mit Abbruch/Timeout und Abschlussprüfung. Quelle exakt obiger Commit. |
+| `src/storyforge/providers.py` | In `george/providers.py` wiederverwendet (beim Windows-Testzugang um expliziten Antwortabschluss und Socket-Unterbrechung bei Abbruch ergänzt): ModelRequest/Response, Fehlerklassen, FakeProvider, Ollama-Transport mit Abbruch/Timeout und Abschlussprüfung. Quelle exakt obiger Commit. |
 | `dialogue.py` | Kontextmanifest, ungekürzte Kernvorgaben und Trennung von Anfrage/Übernahme übernommen; keine Kopie der Gesprächspersistenz. |
 | `autorenredaktion.py` | V04/V05 als Vorbild für getrennte Varianten, begründete Kritik und Unsicherheit; neue hörspielspezifische Aufgabenvorgaben und Quellenprüfung. |
 | `memory.py`, `models.py` | Freigabe und optimistische Revision als Muster. Keine Übernahme der bestehenden DB und Pydantic-Abhängigkeit; kleiner separater SQLite-Snapshotvertrag mit drei expliziten Statusbereichen. |
