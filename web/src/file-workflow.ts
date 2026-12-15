@@ -23,6 +23,8 @@ import { fromEditor } from "./model";
 import { el, button } from "./dialog";
 import { download } from "./refinement";
 import { projectFilename } from "./sync-protocol";
+import { isNative } from "./native-bridge";
+import { initializeNativeFiles, nativeSave } from "./native-files";
 function modal(title: string) {
   const d = document.createElement("dialog");
   d.setAttribute("aria-label", title);
@@ -34,6 +36,7 @@ function modal(title: string) {
 export function initializeFileWorkflow(editor: Editor) {
   let saving = false;
   async function save(entry = activeEntry(), as = false): Promise<boolean> {
+    if (isNative) return nativeSave(editor, entry, as);
     if (saving) return false;
     saving = true;
     document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
@@ -210,15 +213,17 @@ export function initializeFileWorkflow(editor: Editor) {
     },
     true,
   );
-  window.addEventListener("beforeunload", (e) => {
-    capture();
-    if (
-      Object.values(workspace.documents).some(
-        (entry) => workspace.order.includes(entry.id) && hasUnsaved(entry),
-      )
-    ) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
-  });
+  if (isNative) initializeNativeFiles(editor);
+  else
+    window.addEventListener("beforeunload", (e) => {
+      capture();
+      if (
+        Object.values(workspace.documents).some(
+          (entry) => workspace.order.includes(entry.id) && hasUnsaved(entry),
+        )
+      ) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
 }

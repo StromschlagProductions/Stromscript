@@ -1,0 +1,46 @@
+STROMSCRIPT Desktop – Tauri-Prototyp (Testversion, KEIN Ersatz für die Qt-Anwendung)
+=====================================================================================
+
+Start
+-----
+1. Den Ordner an einen beliebigen Ort entpacken (z. B. Desktop).
+2. STROMSCRIPT-Desktop-Prototyp.exe doppelklicken. Es wird nichts installiert.
+   Windows 10/11 mit Edge-WebView2-Laufzeit (bei Windows 11 und aktuellem Windows 10 vorhanden).
+   Beim ersten Start meldet SmartScreen eventuell „Unbekannter Herausgeber“:
+   „Weitere Informationen“ → „Trotzdem ausführen“. Die Datei ist nicht signiert.
+3. Es ist keine Internetverbindung nötig. Die App ändert keine Daten der Qt-Anwendung.
+
+Testablauf (ca. 15 Minuten)
+---------------------------
+A. Neu und Speichern
+   1. Etwas schreiben, Strg+S. Es öffnet sich der Windows-Speicherdialog.
+   2. Unten im Navigator steht „Datei: <Pfad>“ und „In Datei gesichert“. Weiterschreiben: „Ungesichert“.
+B. Öffnen
+   1. Datei → Öffnen → „Projektdatei öffnen (.stromscript)“. Eine vorhandene Qt- oder Web-Datei wählen.
+   2. Speichern schreibt in diese Datei. „Speichern unter …“ (Strg+Umschalt+S) wählt ein neues Ziel.
+C. Sicherungen
+   1. Dieselbe Datei zweimal ändern und speichern.
+   2. Neben der Datei liegt jetzt ein Ordner „<Name>.sicherungen“ mit den letzten 10 Fassungen.
+   3. Datei → „Sicherungen dieser Datei …“ → eine Fassung wählen: sie öffnet sich in einem neuen Tab
+      und ersetzt die Datei erst, wenn Sie speichern.
+D. Schließen
+   1. Etwas ändern, Fenster schließen: Es erscheint „Ungesicherte Änderungen“.
+   2. Abbrechen, Verwerfen oder Speichern ausprobieren. Beim nächsten Start ist eine verworfene
+      Änderung noch als Wiederherstellungskopie vorhanden, aber als „Ungesichert“ markiert.
+E. Schreiben
+   1. Ein langes Skript öffnen (200+ Seiten) und mitten im Text tippen, Enter, Tab, Rückgängig,
+      Pfeiltasten. Auffälligkeiten (Verzögerung, springende Schreibstelle) bitte notieren.
+F. PDF und Druck
+   1. Datei → Exportieren → PDF exportieren. Die PDF mit der Ausgabe der Qt-Anwendung vergleichen.
+   2. Ansicht → Drucken / PDF (Windows-Druckdialog) bitte besonders prüfen; das ist nicht automatisch getestet.
+G. Rechtschreibung
+   1. Ein falsch geschriebenes Wort tippen: Wird es unterstrichen? Rechtsklick bietet Korrekturen?
+      (nicht automatisch getestet)
+
+Nicht enthalten / nicht funktionsfähig in dieser Testversion
+------------------------------------------------------------
+- Google-Anmeldung und Google Drive (Menüeintrag ist als nicht verfügbar gekennzeichnet).
+- Lokale Zusatzprogramme (GEORGE/STEVEN) und alle neuen Module.
+- Bohemian-Typewriter-Import: Die Schrift wird – wie im Browser – nur in den Programmdaten dieser App abgelegt.
+- Die Programmdaten (Wiederherstellungskopie) liegen unter %LOCALAPPDATA%\de.stromschlag.stromscript.prototype
+  und sind getrennt von Browser und Qt-Anwendung.

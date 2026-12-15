@@ -1,0 +1,8 @@
+[package]
+name = "stromscript-filestore"
+version = "0.1.0"
+edition = "2021"
+description = "Atomares Speichern mit lokalen Sicherungen für den STROMSCRIPT-Tauri-Prototyp"
+publish = false
+
+[dependencies]

@@ -1,0 +1,169 @@
+name: Tauri-Prototyp (Windows)
+# Baut und prüft den Tauri-Prototyp unter Windows/WebView2 und stellt eine
+# separat startbare Testversion als Workflow-Artefakt bereit.
+# Kein Release, kein Deployment, keine Repository-Secrets, kein pull_request_target.
+on:
+  workflow_dispatch:
+  push:
+    branches: [prototype/tauri-desktop]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'desktop-tauri/**'
+      - 'web/**'
+      - 'ci/tauri/**'
+      - 'ci/performance/**'
+      - '.github/workflows/tauri-prototype.yml'
+permissions:
+  contents: read
+concurrency:
+  group: tauri-prototype-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  # Formal gültiger, synthetischer Picker-Schlüssel; kein Secret. Drive ist im Prototyp abgeschaltet.
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FORCE_COLOR: "0"
+jobs:
+  windows:
+    name: Windows · Build, Dateisicherheit, Schreibgeschwindigkeit, PDF
+    runs-on: windows-2022
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Rust-Werkzeuge
+        shell: pwsh
+        run: |
+          rustc --version
+          cargo --version
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
+      - name: Speicherlogik (Rust) unter Windows prüfen
+        working-directory: desktop-tauri/src-tauri/filestore
+        run: cargo test
+      - name: Web-Editor bauen (unverändert)
+        shell: bash
+        working-directory: web
+        run: |
+          node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          npm ci
+          npm run build
+      - name: Tauri-Anwendung bauen
+        shell: bash
+        working-directory: desktop-tauri
+        run: |
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Testversion zusammenstellen
+        shell: pwsh
+        run: |
+          $out = "dist/STROMSCRIPT-Tauri-Testversion"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe "$out/STROMSCRIPT-Desktop-Prototyp.exe"
+          Copy-Item desktop-tauri/START.txt "$out/START.txt"
+          Get-FileHash "$out/STROMSCRIPT-Desktop-Prototyp.exe" -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  STROMSCRIPT-Desktop-Prototyp.exe" } | Set-Content "$out/SHA256.txt"
+          (Get-Item "$out/STROMSCRIPT-Desktop-Prototyp.exe").Length
+          "Build-Commit: ${{ github.sha }}" | Set-Content "$out/VERSION.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Tauri-Testversion-Windows
+          path: dist/STROMSCRIPT-Tauri-Testversion
+          retention-days: 14
+          if-no-files-found: error
+      - name: Dateisicherheit der echten Anwendung (Öffnen, Speichern, Sicherungen, Schließen)
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_TAURI_PDF_OUT: ${{ github.workspace }}/dist/pdf-windows.pdf
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/tauri-files-junit.xml
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts --reporter=list,junit --timeout=120000
+      - name: Ergebnis im Pull Request
+        if: always()
+        shell: bash
+        working-directory: web
+        run: node ../ci/pr/junit-summary.mjs "Tauri-Dateisicherheit (Windows)" results/tauri-files-junit.xml || true
+      - name: Schreibgeschwindigkeit in der echten Anwendung (WebView2)
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_PERF: ${{ github.workspace }}/web/perf
+          STROM_PERF_RECORD: "0"
+          STROM_PERF_SIZES: "12"
+          STROM_PERF_MODES: pages,continuous
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+        run: npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=list
+      - name: Grenzwerte prüfen (dieselben wie im Web-PR-Check)
+        if: always() && !cancelled()
+        shell: bash
+        working-directory: web
+        run: |
+          mkdir -p perf
+          set +e
+          node ../ci/performance/budget.mjs web perf/measurements.json > perf/budget.md
+          code=$?
+          cat perf/budget.md
+          exit "$code"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Tauri-Windows-Diagnose
+          path: |
+            web/perf/measurements.json
+            web/perf/budget.md
+            web/results/
+            web/test-results/
+            dist/pdf-windows.pdf
+          retention-days: 14
+          if-no-files-found: ignore
+
+  pdf-vergleich:
+    name: PDF · Windows (WebView2) gegen Chromium
+    needs: windows
+    if: always() && needs.windows.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: Tauri-Windows-Diagnose
+          path: windows-ergebnis
+        continue-on-error: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Werkzeuge
+        run: sudo apt-get install -y poppler-utils
+      - name: Chromium-Referenz erzeugen
+        working-directory: web
+        run: |
+          node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          npm ci
+          npx playwright install --with-deps chromium
+          STROM_PDF_REF="$GITHUB_WORKSPACE/pdf-chromium.pdf" npx playwright test --project=chromium tests/pdf-reference.spec.ts --reporter=line
+      - name: Vergleichen
+        run: |
+          f=$(find windows-ergebnis -name pdf-windows.pdf | head -1)
+          test -n "$f" || { echo "Keine PDF aus dem Windows-Lauf vorhanden"; exit 1; }
+          node ci/tauri/compare-pdf.mjs "$f" pdf-chromium.pdf
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Tauri-PDF-Vergleich
+          path: |
+            pdf-chromium.pdf
+            windows-ergebnis/dist/pdf-windows.pdf
+          retention-days: 14
+          if-no-files-found: ignore

@@ -38,6 +38,7 @@ import {
 import "./style.css";
 import { pagination } from "./pagination";
 import { refine, derived } from "./refinement";
+import { isNative } from "./native-bridge";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
@@ -503,7 +504,7 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("beforeunload", (e) => {
-  if (dirty) {
+  if (dirty && !isNative) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -567,7 +568,7 @@ status.textContent = workspaceReady
   : "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
 editor.view.focus();
 
-if (import.meta.env.PROD && "serviceWorker" in navigator)
+if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register(`${import.meta.env.BASE_URL}sw.js`)
     .catch(() => {
