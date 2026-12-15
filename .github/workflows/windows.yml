@@ -79,7 +79,8 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
           $p = Start-Process verify/Stromscript.exe -ArgumentList '--smoke-test' -PassThru
-          if (!$p.WaitForExit(20000) -or $p.ExitCode -ne 0) { throw 'Start failed' }
+          if (!$p.WaitForExit(20000)) { $p.Kill(); throw 'Portable start did not finish within 20 seconds' }
+          if ($p.ExitCode -ne 0) { throw "Portable start failed with exit code $($p.ExitCode)" }
           "$( (Get-FileHash $zip).Hash.ToLower() )  $zip" | Set-Content "$zip.sha256" -Encoding ascii
       - name: Save synthetic preview
         run: |

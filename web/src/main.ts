@@ -39,6 +39,7 @@ import { refine, derived } from "./refinement";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
+root.inert = true;
 root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save" disabled>Speichern · Strg+S</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
@@ -503,9 +504,10 @@ editor.on("blur", () => {
   const p = document.getElementById("suggestions");
   if (p) p.hidden = true;
 });
+let workspaceReady = false;
 try {
   await initializeWorkspace(editor, status);
-  status.textContent = "Lokal bereit";
+  workspaceReady = true;
 } catch (e) {
   status.textContent =
     "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
@@ -541,6 +543,9 @@ updateRefinement?.();
 window.addEventListener("pagehide", capture);
 editor.setEditable(document.body.dataset.fontMissing !== "true", false);
 refresh();
+await persistWorkspace(false);
+root.inert = false;
+if (workspaceReady) status.textContent = "Lokal bereit";
 editor.view.focus();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator)

@@ -253,6 +253,7 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
     contacted: true,
   });
   await page.reload();
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await page.locator(".tiptap").press("Control+6");
   await page.locator(".tiptap").pressSequentially("LOK");
   await expect(page.locator("#hint")).toContainText("LOKALE TESTROLLE");

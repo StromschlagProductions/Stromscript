@@ -809,6 +809,8 @@ Window::Window(DriveHttp testTransport) {
       });
   continuous->setCheckable(true);
   continuousAction = continuous;
+  // Initial formatting is not a user edit of the empty start document.
+  edit->document()->setModified(false);
   title();
   indexScenes();
   edit->setFocus();
@@ -1767,6 +1769,7 @@ void Window::newDocument(const Script &script, QString file) {
   auto layout =
       script.extras.value("project").toObject().value("layout").toObject();
   useProfile(profileForProject(layout, edit->profile));
+  edit->document()->setModified(file.isEmpty() && !script.blocks.isEmpty());
   canvas->refreshCover();
 }
 QString Window::saveWorkspace() {

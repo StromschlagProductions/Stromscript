@@ -48,6 +48,8 @@ private slots:
       return fake->request(m, u, b, h);
     });
     window.show();
+    QTest::qWait(400);
+    QVERIFY(!window.edit->document()->isModified());
     const auto source = dir.filePath("SYNTHETISCHES HOERSPIEL.fountain");
     QFile input(source);
     QVERIFY(input.open(QIODevice::WriteOnly));

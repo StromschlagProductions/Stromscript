@@ -96,15 +96,20 @@ test("Rolle, Nummer, Spielanweisung und zwei Dialogzeilen bleiben zusammen; Zoom
 }) => {
   await ready(page);
   const doc = script();
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "SYNTHETISCHES UMBRUCHPROJEKT.stromscript",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(doc)),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "SYNTHETISCHES UMBRUCHPROJEKT.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
   for (const profile of ["classic", "compact"]) {
     await page.selectOption("#profile", profile);
+    await page.evaluate(async () => {
+      document.querySelector(".tiptap")!.getBoundingClientRect();
+      await document.fonts.ready;
+      await new Promise<void>((r) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => r())),
+      );
+    });
     await expect
       .poll(async () =>
         Number(await page.locator("#paper").getAttribute("data-pages")),
@@ -195,13 +200,11 @@ test("Gemeinsames 0.6-Projekt mit Szenenumbruch und unbekannten Projektdaten ble
     readFileSync("../shared/fixtures/workflow-06.json", "utf8"),
   );
   await ready(page);
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "GEMEINSAMES PROJEKT.stromscript",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(doc)),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "GEMEINSAMES PROJEKT.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
   await expect(page.locator("#paper")).toHaveAttribute("data-pages", "2");
   const result = await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string),
@@ -234,13 +237,11 @@ test("Szenenumbruch zunächst aus, pro Szene und projektweit gespeichert und in 
     },
     { id: id(501), kind: 3, runs: [["Nur synthetischer Text.", false, false]] },
   );
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "SZENENUMBRUCH.stromscript",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(doc)),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "SZENENUMBRUCH.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
   await expect(page.locator("#paper")).toHaveAttribute("data-pages", "1");
   await page.locator(".tiptap").press("Control+End");
   await page.getByText("Ansicht", { exact: true }).click();
