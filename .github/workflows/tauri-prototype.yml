@@ -89,6 +89,7 @@ jobs:
         working-directory: web
         run: node ../ci/pr/junit-summary.mjs "Tauri-Dateisicherheit (Windows)" results/tauri-files-junit.xml || true
       - name: Schreibgeschwindigkeit in der echten Anwendung (WebView2)
+        if: always() && !cancelled()
         shell: bash
         working-directory: web
         env:

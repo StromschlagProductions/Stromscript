@@ -4,7 +4,7 @@
 /// STROM_TAURI=fake ersetzt die Rust-Befehle durch einen kleinen Node-Ersatz
 /// und prüft damit nur die Bedienoberfläche (nicht die Rust-Speicherlogik).
 import { chromium, type Browser, type Page } from "@playwright/test";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -84,10 +84,18 @@ export async function launchReal(
   return {
     page,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
-    closeWindow: () =>
-      page.evaluate(() => {
-        void (window as any).__TAURI__.window.getCurrentWindow().close();
-      }),
+    // Wie der Schließknopf: Windows schickt WM_CLOSE an das Hauptfenster der App.
+    closeWindow: async () => {
+      spawnSync(
+        "powershell",
+        [
+          "-NoProfile",
+          "-Command",
+          `(Get-Process -Id ${child.pid}).CloseMainWindow() | Out-Null`,
+        ],
+        { stdio: "ignore" },
+      );
+    },
     exited: async (ms = 15000) => {
       const end = Date.now() + ms;
       while (Date.now() < end) {
