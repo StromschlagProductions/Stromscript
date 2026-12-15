@@ -188,8 +188,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               );
             }
           });
+          // STROM_PERF_RECORD=0: keine Bildschirm- oder CPU-Aufzeichnung,
+          // damit sie die Grenzwertprüfung nicht selbst belastet.
           const video =
-            copies >= 7 && location === "middle" && mode === "pages";
+            process.env.STROM_PERF_RECORD !== "0" &&
+            copies >= 7 &&
+            location === "middle" &&
+            mode === "pages";
           if (video && cdp) {
             recordingLabel = `${copies}-${mode}-${drive}-${location}`;
             recording = true;

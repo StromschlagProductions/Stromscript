@@ -194,3 +194,13 @@ Abschluss 0.6.2: Quellstand `a2d43798bd21cd6de8e1b4a3ca3fdfa9b434c67c`, [Web 495
 `writing-flow063.spec.ts` und Qt `writingFlow063` ergänzen echte Tastatur-/Mausbedienung in synthetischen Skripten mit mehr als120/200Seiten, mittleren Schreibstellen und Seitenumbrüchen, Sicherung während des Tippens, gehaltenem Upload, vollständigem Undo/Redo und erneutem Speichern mit derselben Identität. `writing-performance063.spec.ts` ist ein ausdrücklich aktivierbares54-Fälle-Messraster (`STROM_PERF=<Ausgabeordner>`); die normale Testsuite überspringt dieses zusätzliche Zeitraster. Die CI zeichnet es gesondert auf. `ci/performance/native-writing.cpp` misst die tatsächliche native Fensterdarstellung per Qt-Eingabe und Grab. Windows vergleicht den alten Quellstand und die Korrektur auf demselben Runner. Die öffentliche Produktionsprüfung schreibt zusätzlich an drei mittleren Stellen eines200+-Seiten-Dokuments.
 
 [Verfahren, Messwerte, Aufzeichnungen und Grenzen](PERFORMANCE_063.md) · [Bereitstellung](ERGEBNIS_063.md).
+
+## Pull-Request-Prüfungen
+
+`.github/workflows/pr-checks.yml` läuft bei jedem Pull Request gegen main. Ein neuer Push bricht den vorherigen Lauf desselben Pull Requests ab. Der Workflow hat nur Leserechte, nutzt keine Repository-Secrets, kein `pull_request_target` und keine Deployment-Umgebung. Er veröffentlicht weder GitHub Pages noch Releases. Für Drive-Prüfungen verwendet er denselben synthetischen Picker-Schlüssel wie `qa_only`.
+
+- **Web · Build und Browserprüfungen:** `npm run build` und `npm test` in Chromium und WebKit. Die Zusammenfassung erscheint im Lauf; bei Fehlern gibt es Traces, HTML-Bericht und JUnit als Artefakt `PR-Web-Diagnose`.
+- **Web · Schreiblatenz 224 Seiten:** das vorhandene Messraster `writing-performance063.spec.ts` als Teilmenge (224 Seiten, Seiten-/fortlaufende Ansicht, ohne und mit gehaltenem Upload, Mitte/Ende, ohne Aufzeichnung über `STROM_PERF_RECORD=0`), danach `ci/performance/budget.mjs web`.
+- **Windows · Qt 6.8.3:** Build, `ctest`, danach die vorhandene native Messung `writing_performance` mit `STROM_PERF_ENFORCE=1` und `ci/performance/budget.mjs native`.
+
+Die Grenzen und ihre Begründung stehen in `ci/performance/budgets.json`. Bewertet werden je Fall das längste Zeichen, der Median, der Eingabestau (Wandzeit der acht Zeichen minus 640 ms vorgegebener Tippabstand), im Browser zusätzlich Wartezeit vor Verarbeitung und längste Main-Thread-Blockade, außerdem der längste Befehl sowie das P95 über alle Zeichen. Lokal: `node ci/performance/budget.mjs web web/perf/measurements.json`. Das vollständige 54-Fälle-Raster und der Vorher-/Nachher-Vergleich bleiben in den bisherigen main-Workflows.
