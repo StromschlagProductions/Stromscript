@@ -13,7 +13,7 @@ test("064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stab
     .setInputFiles({
       name: "SYNTHETISCH-LANG.stromscript",
       mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(writingFixture(12))),
+      buffer: Buffer.from(JSON.stringify(writingFixture(16))),
     });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
     timeout: 60000,
