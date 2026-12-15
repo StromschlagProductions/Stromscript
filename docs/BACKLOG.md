@@ -185,6 +185,12 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - **Status: wieder offener Darstellungs-/Abnahmemangel der Desktop-Ausgabe.** Die zwischenzeitliche Entwarnung aus dem statischen Vergleich ist überholt.
 - Die bestätigte Entwicklungsrichtung Web/Tauri bleibt bestehen. Eine unvermeidliche Grenze von Tauri ist nicht nachgewiesen; eine erfolgreiche Korrektur ebenfalls nicht.
 
+### Ergänzender direkter Bildvergleich
+
+Der Anwender hat anschließend denselben kurzen Beispieltext in einem neuen Browserdokument und in Tauri gegenübergestellt. Auf den beiden privaten Screenshots wirkt Tauri insbesondere bei der blauen Besetzungszeile, dem fetten Rollennamen LOTTE und „erklärt“ weicher als die Browserdarstellung. Der sichtbare Browserzoom beträgt 150 %; den tatsächlichen Tauri-Zoom und DPI-/Schriftzustand bei Reproduktion auslesen, nicht allein aus ähnlicher Größe ableiten.
+
+Dieser Vergleich stützt den Befund und liefert den Referenzfall für eine Korrektur. Die Bilder belegen nicht allein die technische Ursache oder den zeitlichen Ablauf beim Cursorwechsel. Screenshots verbleiben im privaten Gespräch und wurden nicht öffentlich ins Repository kopiert.
+
 ### Gezielte Untersuchung
 
 1. Neues Dokument mit eingefügtem synthetischem Beispiel und importiertes Testdokument vergleichen.
