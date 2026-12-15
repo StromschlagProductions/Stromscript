@@ -15,6 +15,22 @@ export const test = process.env.STROM_TAURI_EXE
           9334,
         );
         const page = app.page;
+        if (process.env.STROM_PERF_WINDOW) {
+          // Fenstergröße wie am Arbeitsplatz (z. B. 1920x1080); schlägt das fehl, gilt die Standardgröße.
+          const [w, h] = process.env.STROM_PERF_WINDOW.split("x").map(Number);
+          try {
+            const cdp = await page.context().newCDPSession(page);
+            const { windowId } = await cdp.send("Browser.getWindowForTarget");
+            await cdp.send("Browser.setWindowBounds", {
+              windowId,
+              bounds: { width: w, height: h, windowState: "normal" },
+            });
+            await page.waitForTimeout(800);
+          } catch (e) {
+            console.log("FENSTERGROESSE nicht gesetzt: " + String(e).slice(0, 120));
+          }
+          console.log(`FENSTER ${await page.evaluate(() => innerWidth + "x" + innerHeight)}`);
+        }
         // Die Messung lädt im Entwicklungsserver Module per Adresse. In der gebauten App
         // gibt es diese Adressen nicht; sie werden hier mit dem Editor der App bedient.
         await page.route("**/Stromscript/src/main.ts", (route) =>
@@ -59,6 +75,10 @@ export const test = process.env.STROM_TAURI_EXE
   : process.env.STROM_PERF_CSS
     ? base.extend({
         page: async ({ page }, use) => {
+          if (process.env.STROM_PERF_WINDOW) {
+            const [w, h] = process.env.STROM_PERF_WINDOW.split("x").map(Number);
+            await page.setViewportSize({ width: w, height: h });
+          }
           // Nur für Vergleichsmessungen im Browser: zusätzliches CSS bei jedem Seitenaufbau.
           await page.addInitScript((css: string) => {
             document.addEventListener("DOMContentLoaded", () => {
