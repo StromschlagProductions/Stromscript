@@ -1,7 +1,9 @@
 /// Ersetzt für die vorhandene Schreibmessung nur die Seite: Mit STROM_TAURI_EXE
 /// läuft sie gegen die echte Tauri-Anwendung (WebView2) statt gegen Chromium.
 import { test as base, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import ts from "typescript";
 import { tmpdir } from "node:os";
 import { launchReal } from "./native-app";
 
@@ -13,6 +15,30 @@ export const test = process.env.STROM_TAURI_EXE
           9334,
         );
         const page = app.page;
+        // Die Messung lädt im Entwicklungsserver Module per Adresse. In der gebauten App
+        // gibt es diese Adressen nicht; sie werden hier mit dem Editor der App bedient.
+        await page.route("**/Stromscript/src/main.ts", (route) =>
+          route.fulfill({
+            contentType: "text/javascript",
+            body: "export const editor = window.__strom.editor;",
+          }),
+        );
+        await page.route(
+          "**/Stromscript/tests/helpers/history063.ts",
+          (route) =>
+            route.fulfill({
+              contentType: "text/javascript",
+              body: ts.transpileModule(
+                readFileSync("tests/helpers/history063.ts", "utf8"),
+                {
+                  compilerOptions: {
+                    module: ts.ModuleKind.ESNext,
+                    target: ts.ScriptTarget.ES2022,
+                  },
+                },
+              ).outputText,
+            }),
+        );
         const goto = page.goto.bind(page);
         const home = page.url().replace(/[^/]*$/, "");
         page.goto = ((url: string, options?: any) =>

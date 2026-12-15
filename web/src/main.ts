@@ -512,6 +512,8 @@ window.addEventListener("beforeunload", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && dirty) void persist();
 });
+// Prototyp: die automatische Schreibmessung braucht den Editor in der gebauten App.
+if (isNative) (window as unknown as { __strom: unknown }).__strom = { editor };
 updateRefinement = refine(editor, persist);
 interaction(editor, type);
 sortable(
