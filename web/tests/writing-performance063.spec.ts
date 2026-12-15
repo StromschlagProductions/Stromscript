@@ -229,6 +229,16 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             return {
               text: editor.state.doc.textContent,
               from: editor.state.selection.from,
+              environment: {
+                paperZoom: getComputedStyle(document.querySelector("#paper")!)
+                  .zoom,
+                paperTransform: getComputedStyle(
+                  document.querySelector("#paper")!,
+                ).transform,
+                paragraphContain: getComputedStyle(
+                  editor.view.dom.querySelector("p")!,
+                ).contain,
+              },
               textOffset: editor.state.doc.textBetween(
                 0,
                 editor.state.selection.from,
@@ -340,12 +350,27 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             await cdp.send("Page.stopScreencast");
             recording = false;
           }
+          if (process.env.STROM_PERF_ENFORCE) {
+            const paints = after.metrics.keys
+              .slice(0, 8)
+              .map((k: any) => k.paint)
+              .sort((a: number, b: number) => a - b);
+            expect(
+              typeMs,
+              "Eight real keys including 640 ms cadence must not queue for seconds",
+            ).toBeLessThan(1800);
+            expect(
+              paints[Math.floor((paints.length - 1) * 0.95)],
+              "Typing paint P95 on the isolated CI runner",
+            ).toBeLessThan(180);
+          }
           results.push({
             copies,
             mode,
             drive,
             location,
             typeMs,
+            environment: before.environment,
             zoom: process.env.STROM_PERF_ZOOM ?? "150",
             typed,
             frameSamples: after.metrics.keys,

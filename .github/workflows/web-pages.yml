@@ -55,7 +55,7 @@ jobs:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
       - name: Record actual long-document keyboard and mouse writing
         run: |
-          STROM_PERF="$PWD/writing-proof" npm test -- --project=chromium --workers=1 tests/writing-performance063.spec.ts --reporter=line,github
+          STROM_PERF_ENFORCE=1 STROM_PERF="$PWD/writing-proof" npm test -- --project=chromium --workers=1 tests/writing-performance063.spec.ts --reporter=line,github
           node ../ci/performance/video.mjs writing-proof
       - uses: actions/upload-artifact@v6
         with:
