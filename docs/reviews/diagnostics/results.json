@@ -1,0 +1,667 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "browser": "156.0.8078.79",
+    "platform": "linux"
+  },
+  "cases": [
+    {
+      "name": "role-rename-undo-after-tab",
+      "ok": true,
+      "renamed": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "BETA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          },
+          "applications": [],
+          "coordination": {},
+          "credits": []
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "BETA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      },
+      "undone": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "BETA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          },
+          "applications": [],
+          "coordination": {},
+          "credits": []
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "4920853d-78fa-4150-b0f0-45183d52c269",
+            "runs": [
+              [
+                "ALPHA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      },
+      "redone": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "BETA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          },
+          "applications": [],
+          "coordination": {},
+          "credits": []
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "BETA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "native-save-confirmation-after-newer-capture",
+      "ok": true,
+      "saveReturned": true,
+      "written": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "ALPHA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          }
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ALPHA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      },
+      "current": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "ALPHA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          }
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ALPHA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext. NEUER TEXT",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      },
+      "savedDocument": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "ALPHA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          }
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ALPHA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext. NEUER TEXT",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      },
+      "hasUnsaved": false,
+      "before": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "ALPHA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          }
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ALPHA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext. NEUER TEXT",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "replace-entry-edit-during-backup",
+      "ok": true,
+      "before": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "ALPHA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          }
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ALPHA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Ausgangstext. LOKALE EINGABE",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      },
+      "after": {
+        "format": "stromscript",
+        "version": 2,
+        "project": {
+          "roles": {
+            "11000000-0000-4000-8000-000000000001": {
+              "name": "ALPHA"
+            }
+          },
+          "people": {
+            "11000000-0000-4000-8000-000000000002": {
+              "alias": "SYNTHETISCH"
+            }
+          },
+          "final": {
+            "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+          }
+        },
+        "blocks": [
+          {
+            "id": "11000000-0000-4000-8000-000000000003",
+            "kind": 0,
+            "runs": [
+              [
+                "INT. SYNTHETISCH - TAG",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "11000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ALPHA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "11000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "REMOTE SYNTHETISCH.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      },
+      "backup": {
+        "id": "811ed571-ca9c-442e-b20d-1f46554fa63a",
+        "entryId": "638cd6f2-b491-423b-823e-f667db294132",
+        "name": "SYNTHETISCH",
+        "at": "2026-12-15T20:17:41.448Z",
+        "reason": "Vor Übernahme einer Drive-Fassung",
+        "document": {
+          "format": "stromscript",
+          "version": 2,
+          "project": {
+            "roles": {
+              "11000000-0000-4000-8000-000000000001": {
+                "name": "ALPHA"
+              }
+            },
+            "people": {
+              "11000000-0000-4000-8000-000000000002": {
+                "alias": "SYNTHETISCH"
+              }
+            },
+            "final": {
+              "11000000-0000-4000-8000-000000000001": "11000000-0000-4000-8000-000000000002"
+            }
+          },
+          "blocks": [
+            {
+              "id": "11000000-0000-4000-8000-000000000003",
+              "kind": 0,
+              "runs": [
+                [
+                  "INT. SYNTHETISCH - TAG",
+                  false,
+                  false
+                ]
+              ]
+            },
+            {
+              "id": "11000000-0000-4000-8000-000000000004",
+              "kind": 2,
+              "role": "11000000-0000-4000-8000-000000000001",
+              "runs": [
+                [
+                  "ALPHA",
+                  false,
+                  false
+                ]
+              ]
+            },
+            {
+              "id": "11000000-0000-4000-8000-000000000005",
+              "kind": 3,
+              "runs": [
+                [
+                  "Ausgangstext.",
+                  false,
+                  false
+                ]
+              ]
+            }
+          ]
+        },
+        "pinned": true
+      },
+      "hasUnsaved": false
+    },
+    {
+      "name": "event-work-short-document",
+      "ok": true,
+      "typing": {
+        "doc.descendants": 1,
+        "transaction": 1,
+        "doc.forEach at build (http://127.0.0.1:5174/Stromscript/src/script-index.ts:7:7)": 1,
+        "strom-statistics": 3,
+        "selectionUpdate": 1,
+        "strom-unsaved": 1,
+        "update": 1,
+        "paginationCommit": 1,
+        "getJSON": 1,
+        "strom-saved": 1
+      },
+      "cursor": {
+        "transaction": 1,
+        "strom-statistics": 1,
+        "selectionUpdate": 1
+      },
+      "idle": {},
+      "windowMs": {
+        "typing": 750,
+        "cursor": 250,
+        "idle": 1600
+      }
+    },
+    {
+      "name": "keep-group-array-visits",
+      "ok": true,
+      "values": [
+        {
+          "lines": 256,
+          "reads": 32896
+        },
+        {
+          "lines": 512,
+          "reads": 131328
+        },
+        {
+          "lines": 1024,
+          "reads": 524800
+        },
+        {
+          "lines": 2048,
+          "reads": 2098176
+        }
+      ],
+      "measurement": "array element reads; no wall-time claim"
+    },
+    {
+      "name": "workspace-snapshot-closed-documents",
+      "ok": true,
+      "values": [
+        {
+          "documents": 2,
+          "openTabs": 2,
+          "syntheticPayloadCharacters": 1048576
+        },
+        {
+          "documents": 8,
+          "openTabs": 2,
+          "syntheticPayloadCharacters": 7340032
+        },
+        {
+          "documents": 24,
+          "openTabs": 2,
+          "syntheticPayloadCharacters": 24117248
+        }
+      ],
+      "measurement": "snapshot contents; no wall-time claim"
+    }
+  ],
+  "source": {
+    "main": "7b19dde017611ea112d7663866030a3b0877382f",
+    "tauri": "48d058def084550a1fa3f30993747357c82cba72"
+  }
+}
