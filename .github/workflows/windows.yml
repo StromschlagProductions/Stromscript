@@ -21,7 +21,7 @@ permissions:
   contents: read
 jobs:
   build:
-    environment: github-pages
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.qa_only && 'synthetic-qa' || 'github-pages' }}
     runs-on: windows-2022
     env:
       STROM_EXPECT_CONFIGURED_PICKER: "1"
