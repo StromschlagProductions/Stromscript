@@ -67,6 +67,7 @@ Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](ED
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
 | B08 | Schriftvergleich Web/Tauri; erste negative Einschätzung nach direktem Vergleich revidiert. | Zur Beobachtung; derzeit kein bestätigtes Hindernis und kein Schriftumbau freigegeben. |
+| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -167,6 +168,18 @@ Auf dem zuletzt vorgelegten Vergleich ist kein eindeutiger zusätzlicher Schärf
 - Die Quellcode-Vermutung zu `#paper` mit `transform: scale(var(--view-zoom))` und `will-change: transform` war eine mögliche Erklärung, **keine bestätigte Ursache**. Aus ihrem bloßen Vorhandensein folgt kein Reparaturauftrag.
 - Falls die Schrift später beim tatsächlichen längeren Schreiben stört, denselben Text bei gleicher Schrift und vergleichbarer sichtbarer Größe auf demselben Bildschirm gezielt vergleichen.
 - Die bestehende Geschwindigkeit und Darstellung nicht vorsorglich umbauen. Keine pauschale persönliche Freigabe sämtlicher anderer Funktionen aus dieser Rückmeldung ableiten.
+
+## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
+
+Nutzerbeobachtung vom 15.12.2026:
+
+- Zwischen bereits geöffneten Skripten über die Dokumentreiter wechseln.
+- In der **Web-Version und im Tauri-Prototyp** erscheint der Papierhintergrund kurz grau, bevor er wieder weiß wird.
+- In der bisherigen **Qt-Desktop-Version** tritt das nach Aussage des Anwenders nicht auf.
+- Erwartung: Die Skriptseite bleibt beim Tabwechsel durchgehend weiß. Kein grauer Zwischenzustand oder sichtbares Aufblitzen.
+- Gemeinsamen Web-Editor als mögliche Fehlerstelle untersuchen; Ursache noch nicht bestimmt. Nicht pauschal als Tauri- oder Schriftproblem behandeln.
+- Bei einer späteren Korrektur mehrfaches Wechseln zwischen kurzen und langen Dokumenten, Seiten-/fortlaufende Ansicht und den üblichen Arbeitszoom prüfen. Cursor, Scrollposition, Undo-Zustand, Fokus und Eingabegeschwindigkeit erhalten.
+- Status: **konkreter offener Darstellungsfehler; im Katalog gesammelt, keine Korrektur oder erfolgreiche Abnahme nachgewiesen.**
 
 ## Vollständigkeit und Pflege
 
