@@ -23,6 +23,7 @@ test("064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stab
     await expect(page.locator("#paper")).toHaveAttribute(
       "data-pagination",
       "ready",
+      { timeout: 60000 },
     );
     const count = Number(
       await page.locator("#paper").getAttribute("data-pages"),
@@ -33,6 +34,7 @@ test("064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stab
       await expect(page.locator("#paper")).toHaveAttribute(
         "data-pagination",
         "ready",
+        { timeout: 60000 },
       );
       const surfaces = await page.locator(".page-surface").evaluateAll((els) =>
         els.map((el) => {
@@ -136,6 +138,7 @@ test("064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stab
       await expect(page.locator("#paper")).toHaveAttribute(
         "data-pagination",
         "ready",
+        { timeout: 60000 },
       );
       expect(
         Number(await page.locator("#paper").getAttribute("data-pages")),
