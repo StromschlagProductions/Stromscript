@@ -19,6 +19,9 @@ const variants: Record<string, string> = {
     "#paper{will-change:auto !important;backface-visibility:hidden}",
   "ebene-opacity":
     "#paper{will-change:opacity !important}",
+  schattenlos: "#paper,.editor-cover{box-shadow:none !important}",
+  "schattenlos-translatez":
+    "#paper,.editor-cover{box-shadow:none !important}#paper{will-change:auto !important;transform:scale(var(--view-zoom)) translateZ(0) !important}",
   "zoom-statt-transform":
     "#paper{transform:none !important;will-change:auto !important;zoom:var(--view-zoom) !important}",
 };

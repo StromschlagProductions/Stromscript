@@ -43,7 +43,7 @@ jobs:
         env:
           STROM_SHARP_SCALES: "1,1.25"
           STROM_HEADED: "1"
-          STROM_SHARP_VARIANTS: "basis,ohne-will-change,rahmen,translatez"
+          STROM_SHARP_VARIANTS: "basis,ohne-will-change,schattenlos,schattenlos-translatez"
         run: |
           npx playwright test -c playwright.webwin.config.ts tests/web-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
           grep "SCHAERFE\|SCHRIFTEN" sharp.log >> "$GITHUB_STEP_SUMMARY" || true
@@ -68,8 +68,8 @@ jobs:
           export STROM_HEADED=1
           run basis ""
           run ohne "#paper{will-change:auto !important}"
-          run rahmen "#paper{will-change:auto !important}#script-frame{will-change:transform}"
-          run translatez "#paper{will-change:auto !important;transform:scale(var(--view-zoom)) translateZ(0) !important}"
+          run schattenlos "#paper,.editor-cover{box-shadow:none !important}"
+          run schattenlos-translatez "#paper,.editor-cover{box-shadow:none !important}#paper{will-change:auto !important;transform:scale(var(--view-zoom)) translateZ(0) !important}"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -78,4 +78,4 @@ jobs:
             web/perf-web-sharp/
             web/perf-web-*/
             web/sharp.log
-# Stand: Messhilfe mit CSS-Einspielung, sichtbarer Browser (Glättung wie am Arbeitsplatz)
+# Stand: Messhilfe mit CSS-Einspielung, Edge direkt gestartet (Glättung wie am Arbeitsplatz)
