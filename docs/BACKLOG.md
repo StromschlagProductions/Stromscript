@@ -15,6 +15,7 @@ Diese Datei ist die maßgebliche, versionierte Sammlung der erhaltenen Funktions
 - Neue bestätigte Wünsche und Beobachtungen mit stabiler Kennung hier ergänzen, sobald sie übernommen werden. Bestehende Kennungen nicht neu vergeben.
 - Erledigungen mit Version, Commit oder Prüfnachweis kennzeichnen; Details und Quellen nicht stillschweigend entfernen.
 - Bei Übergaben die relevanten Kennungen und offenen Entscheidungen nennen.
+- Dieser begleitende Planungs-/Abnahmechat pflegt Anforderungen und formuliert Aufträge. Programmänderungen führt der ausdrücklich beauftragte Entwickler aus. Keine eigene parallele Implementierung aus einer hier geäußerten Dringlichkeit ableiten; bei einer ausdrücklich gewünschten Änderung dieser Zuständigkeit neu abstimmen.
 - Im Abschlussbericht angeben, welche Katalogpunkte berührt wurden und ob dieser Katalog aktualisiert wurde.
 - Issue #6 als Eingang/Verweis erhalten. Es gibt keine zweite unabhängig gepflegte Vollfassung des Katalogs.
 - Private Skripte oder Screenshots nicht ungefragt öffentlich übernehmen.
@@ -68,6 +69,8 @@ Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](ED
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
 | B08 | Schriftvergleich Web/Tauri; erste negative Einschätzung nach direktem Vergleich revidiert. | Zur Beobachtung; derzeit kein bestätigtes Hindernis und kein Schriftumbau freigegeben. |
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
+| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
+| B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -163,7 +166,8 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 
 Auf dem zuletzt vorgelegten Vergleich ist kein eindeutiger zusätzlicher Schärfeverlust der Tauri-Version gegenüber der Web-Version erkennbar. Screenshotdarstellung und unterschiedliche Textausschnitte erlauben keine pixelgenaue vollständige Schriftabnahme und keinen belegten Fade-In-Vergleich.
 
-- **Status: zur Beobachtung, derzeit kein bestätigtes Abnahmehindernis und kein freigegebener Schriftumbau.**
+- **Aktualisierte persönliche Rückmeldung:** Der Anwender findet den Prototyp optisch zunächst in Ordnung, sehr ähnlich zur Web-App und nicht erkennbar schlechter als die bisherige Desktop-App. Die Schrift erscheint ihm inzwischen identisch. Dies ist eine positive vorläufige Sichtprüfung, keine vollständige Datei-/Drive-/Langzeitschreibabnahme.
+- **Status: derzeit kein bestätigtes Schrifthindernis und kein freigegebener Schriftumbau.**
 - Frühere negative Rückmeldung erhalten: Der erste Eindruck war „schwammig“, „soft“ und an den Rändern auslaufend. Diese Meldung darf nach der späteren Klarstellung nicht weiterhin als endgültige Ablehnung des Prototyps behandelt werden.
 - Die Quellcode-Vermutung zu `#paper` mit `transform: scale(var(--view-zoom))` und `will-change: transform` war eine mögliche Erklärung, **keine bestätigte Ursache**. Aus ihrem bloßen Vorhandensein folgt kein Reparaturauftrag.
 - Falls die Schrift später beim tatsächlichen längeren Schreiben stört, denselben Text bei gleicher Schrift und vergleichbarer sichtbarer Größe auf demselben Bildschirm gezielt vergleichen.
@@ -180,6 +184,29 @@ Nutzerbeobachtung vom 15.12.2026:
 - Gemeinsamen Web-Editor als mögliche Fehlerstelle untersuchen; Ursache noch nicht bestimmt. Nicht pauschal als Tauri- oder Schriftproblem behandeln.
 - Bei einer späteren Korrektur mehrfaches Wechseln zwischen kurzen und langen Dokumenten, Seiten-/fortlaufende Ansicht und den üblichen Arbeitszoom prüfen. Cursor, Scrollposition, Undo-Zustand, Fokus und Eingabegeschwindigkeit erhalten.
 - Status: **konkreter offener Darstellungsfehler; im Katalog gesammelt, keine Korrektur oder erfolgreiche Abnahme nachgewiesen.**
+
+## B10 – Alle Dokumente schließen: echter Zustand ohne offenes Skript
+
+Nutzerwunsch vom 15.12.2026:
+
+- Auch das letzte Dokument darf geschlossen werden. Danach bleibt die Anwendung geöffnet, ohne Dokumentreiter, Papier, Cursor oder angefangene Szene 1.
+- Kein automatisch neu angelegtes „Unbenannt“-Dokument als Ersatz.
+- Erst eine bewusste Aktion „Neu“, „Öffnen“, „Importieren“ oder Wiederöffnen legt ein Dokument an/öffnet es. Kein Pflicht-Startassistent.
+- Speichern/Verwerfen/Abbrechen bei ungesicherten Änderungen erhalten. Fehlgeschlagenes oder abgebrochenes Speichern schließt das Dokument nicht.
+- Zustand ohne Dokument muss beim späteren Wiederöffnen eines Skripts und bei einem Neustart einer bewusst leeren Sitzung sinnvoll funktionieren; bestehende lokale Wiederherstellung erhalten.
+- Status: gesammelt, keine Programmänderung erfolgt. Eine in diesem Chat begonnene Code-Lesung wurde auf Wunsch des Anwenders gestoppt.
+
+## B11 – Seitenansicht / fortlaufende Ansicht: ruhiger, konstanter Button
+
+Nutzerbeobachtung vom 15.12.2026:
+
+- Der derzeitige beschriftete Schalter wechselt zwischen „Seiten“ und „Fortlaufend“. Dadurch ändert sich seine Breite und benachbarte Werkzeuge verschieben sich.
+- Erwartung: konstante Schaltflächenbreite, keine springenden Abstände beim Umschalten.
+- Bevorzugte Referenz: der feste Icon-Button in der bisherigen Qt-Desktop-Werkzeugleiste. Einheitliche Gestaltung mit den übrigen Werkzeugen.
+- Verständlicher Tooltip, zugänglicher Name und eindeutige Zustandsanzeige. „Seitenansicht“ / „Fortlaufende Ansicht“ sind mögliche klare Bezeichnungen; endgültige Gestaltung bei der nächsten Oberflächenrunde prüfen.
+- Beide Ansichten bleiben erhalten; Umschalten verändert keinen Skriptinhalt.
+- Im Zusammenhang mit der späteren linken Navigation die gesamte Anordnung prüfen, diesen konkreten Breitenfehler aber nicht von einem kompletten Oberflächenneubau abhängig machen.
+- Status: gesammelt, noch nicht implementiert.
 
 ## Vollständigkeit und Pflege
 
