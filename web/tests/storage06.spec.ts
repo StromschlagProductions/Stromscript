@@ -67,7 +67,7 @@ test("Import → Strg+S → Drive; native aktuelle Datei, Kopie ohne neue Zuordn
     "Auf Drive gespeichert",
   );
   await expect(page.locator("#drive-account-status")).toHaveText(
-    "● Drive verbunden",
+    "✓ Drive verbunden",
   );
   const current = [...files.values()].filter(
     (f) => f.meta.appProperties?.ssRole === "current",
@@ -390,7 +390,7 @@ test("Kontostatus nach Abmeldung und erneuter Browseröffnung täuscht keine akt
   await ready(page);
   await connect(page);
   await expect(page.locator("#drive-account-status")).toHaveText(
-    "● Drive verbunden",
+    "✓ Drive verbunden",
   );
   await expect(page.locator("#sync-status")).toHaveText(
     "○ Noch nicht gespeichert",

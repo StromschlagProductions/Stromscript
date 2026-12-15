@@ -39,6 +39,28 @@ export const derived = Extension.create({
               if (node.attrs.kind === 4 && /^\(.*\)$/s.test(node.textContent))
                 attrs["data-wrapped"] = "true";
               if (node.attrs.kind === 4) {
+                if (!node.content.size) {
+                  attrs["data-empty-parens"] = "true";
+                  for (const side of [-1, 1])
+                    dec.push(
+                      Decoration.widget(
+                        pos + 1,
+                        () => {
+                          const bracket = document.createElement("span");
+                          bracket.className = "direction-bracket";
+                          bracket.textContent = side < 0 ? "(" : ")";
+                          bracket.contentEditable = "false";
+                          bracket.setAttribute("aria-hidden", "true");
+                          return bracket;
+                        },
+                        {
+                          side,
+                          key: `direction-${node.attrs.id}-${side}`,
+                          ignoreSelection: true,
+                        },
+                      ),
+                    );
+                }
                 if (node.textContent.trimStart().startsWith("("))
                   attrs["data-open-paren"] = "true";
                 if (node.textContent.trimEnd().endsWith(")"))

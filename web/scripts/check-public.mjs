@@ -122,6 +122,7 @@ try {
   await expect(page.locator("#project-location")).toContainText(
     "Öffentlicher-Test",
   );
+  await expect(page.locator("#save")).toHaveText("Speichern");
   await page.locator(".tiptap").press("Control+s");
   const saveDialog = page.getByRole("dialog", {
     name: "Speichern unter",
@@ -207,6 +208,102 @@ try {
     .locator("aside")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(sidebar).toBe("rgb(244, 245, 246)");
+  const pagesProbe = JSON.parse(
+    await readFile("../shared/fixtures/pages-061.json", "utf8"),
+  );
+  await page.locator("#file").setInputFiles({
+    name: "Synthetische-Seitenpruefung.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(pagesProbe)),
+  });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
+    timeout: 15000,
+  });
+  for (const profile of ["classic", "compact"]) {
+    await page.selectOption("#profile", profile);
+    await page.evaluate(() => document.fonts.ready);
+    for (const zoom of [100, 125, 150, 200]) {
+      await page.locator("#zoom").fill(String(zoom));
+      await page.locator("#zoom").press("Tab");
+      await page.evaluate(
+        () =>
+          new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(r)),
+          ),
+      );
+      const surfaces = await page
+        .locator(".page-surface")
+        .evaluateAll((nodes) =>
+          nodes.map((el) => {
+            const b = el.getBoundingClientRect();
+            return { x: b.x, width: b.width, top: b.top, bottom: b.bottom };
+          }),
+        );
+      if (surfaces.length < 6)
+        throw Error("Öffentliche mehrseitige Prüfung unvollständig");
+      for (let i = 0; i < surfaces.length; i++) {
+        const b = surfaces[i];
+        if (
+          Math.abs(b.width - (((210 * 96) / 25.4) * zoom) / 100) > 1 ||
+          Math.abs(b.x - surfaces[0].x) > 1 ||
+          Math.abs(b.bottom - b.top - (((297 * 96) / 25.4) * zoom) / 100) > 1 ||
+          (i &&
+            Math.abs(b.top - surfaces[i - 1].bottom - (22 * zoom) / 100) > 1)
+        )
+          throw Error(
+            "Öffentliche A4-Seitenflächen sind nicht durchgängig rechteckig",
+          );
+      }
+      await page.locator("main").evaluate(async (main) => {
+        for (let y = 0; y <= main.scrollHeight; y += main.clientHeight * 0.8) {
+          main.scrollTop = y;
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+      });
+      for (const i of [1, 3]) {
+        await page
+          .locator(".page-surface")
+          .nth(i)
+          .evaluate((el) => {
+            const main = document.querySelector("main");
+            main.scrollTop +=
+              el.getBoundingClientRect().top -
+              main.getBoundingClientRect().top -
+              190;
+          });
+        await page.screenshot({
+          path: `public-check/Web-Live-Seiten-${profile}-Zoom${zoom}-Seite${i + 1}.png`,
+        });
+      }
+    }
+  }
+  await page.selectOption("#profile", "classic");
+  await page.locator("#zoom").fill("150");
+  await page.locator("#zoom").press("Tab");
+  await page.locator("#file").setInputFiles({
+    name: "Synthetische-Klammerpruefung.stromscript",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        ...pagesProbe,
+        blocks: pagesProbe.blocks.slice(0, 2),
+      }),
+    ),
+  });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await page.locator(".tiptap").press("Control+End");
+  await page.locator(".tiptap").press("Tab");
+  await expect(page.locator("#kind")).toHaveValue("4");
+  await expect(
+    page.locator('.tiptap p[data-kind="4"] .direction-bracket'),
+  ).toHaveCount(2);
+  await page.screenshot({
+    path: "public-check/Web-Live-Leere-Spielanweisung.png",
+    caret: "initial",
+  });
+  await page.locator(".tiptap").press("Enter");
+  await expect(page.locator("#kind")).toHaveValue("3");
+  await expect(page.locator('.tiptap p[data-kind="4"]')).toHaveCount(0);
   const bigBuffer = await readFile("../shared/fixtures/studio-042.json");
   const big = JSON.parse(bigBuffer);
   const coverFixture = JSON.parse(
@@ -433,6 +530,10 @@ try {
       .evaluate((el) => getComputedStyle(el).backgroundColor),
     saveOpenAndPageDialogsVerified: true,
     disconnectedAndUnsavedStatusVerified: true,
+    emptyParenthetical061Verified: true,
+    multipageSurfaces061Verified: true,
+    pageZoomSweep: [100, 125, 150, 200],
+    pageProfiles: ["classic", "compact"],
     menusVerified: true,
     pickerPageVerified: true,
     faviconMatchesWindows: true,

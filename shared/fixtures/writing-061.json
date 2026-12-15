@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "suggestions": [
+    {
+      "prefix": "",
+      "recent": [
+        "DARIUS",
+        "IRMGARD",
+        "DARIUS"
+      ],
+      "known": [
+        "ZOE",
+        "ANNA"
+      ],
+      "expected": [
+        "IRMGARD",
+        "DARIUS",
+        "ANNA",
+        "ZOE"
+      ]
+    },
+    {
+      "prefix": "Da",
+      "recent": [
+        "DARIUS",
+        "IRMGARD",
+        "DARIUS"
+      ],
+      "known": [
+        "ZOE",
+        "ANNA"
+      ],
+      "expected": [
+        "DARIUS"
+      ]
+    },
+    {
+      "prefix": "",
+      "recent": [
+        "ANNA",
+        "DARIUS",
+        "ZOE",
+        "IRMGARD",
+        "DARIUS"
+      ],
+      "known": [
+        "ANNA",
+        "DARIUS",
+        "IRMGARD",
+        "ZOE",
+        "BEN"
+      ],
+      "expected": [
+        "IRMGARD",
+        "ZOE",
+        "ANNA",
+        "DARIUS",
+        "BEN"
+      ]
+    },
+    {
+      "prefix": "",
+      "recent": [],
+      "known": [
+        "DARIUS",
+        "IRMGARD",
+        "ANNA"
+      ],
+      "expected": [
+        "ANNA",
+        "DARIUS",
+        "IRMGARD"
+      ]
+    },
+    {
+      "prefix": "Irmgard",
+      "recent": [
+        "DARIUS",
+        "IRMGARD"
+      ],
+      "known": [
+        "IRMGARD"
+      ],
+      "expected": []
+    },
+    {
+      "prefix": "DARIUS",
+      "recent": [
+        "DARIUS",
+        "IRMGARD"
+      ],
+      "known": [
+        "DARIUS SENIOR"
+      ],
+      "expected": []
+    }
+  ]
+}

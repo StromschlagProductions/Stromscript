@@ -66,3 +66,34 @@ Strg+S speichert am gewählten Hauptziel. Beim ersten Speichern werden Projektna
 Kontoverbindung und Dokumentbestätigung werden getrennt angezeigt. Ein aktives Konto ist keine Skriptsicherung. Neue Eingaben entfernen die Bestätigung des früheren Drive-Stands. Lokale Wiederherstellung, ausstehende Uploads, Fehler und Konflikte bleiben kenntlich. Erst Rücklesen der aktuellen Drive-Datei bestätigt den Stand. Ein Reiter mit ungesicherten Änderungen bietet Speichern/Verwerfen/Abbrechen; fehlgeschlagene oder abgebrochene Speicherung schließt ihn nicht. Die automatische Speicherung des betroffenen Dokuments pausiert während dieser Rückfrage. Bereits übertragene Fassungen bleiben erhalten.
 
 Seitenumbrüche halten Szenenkopf/Besetzung beim Anfang, Rollen mit anschließender kurzer Spielanweisung und zwei vorhandenen Dialogzeilen sowie kurze Spielanweisungen vollständig zusammen. Lange Texte haben begrenzte Ausweichregeln. Das projektweite „Jede Szene auf einer neuen Seite beginnen“ ist zunächst aus, auch in KADAITCHA Compact. Einzelne Szenen können „Seitenumbruch vor dieser Szene“ speichern. Beide Angaben gelten für Ansicht, PDF und nativen Druck. Reiner Ansichtszoom beeinflusst sie nicht.
+
+## Korrektur 0.6.1 · verbindliche Tastaturzustände
+
+Vorschläge sind eine Auswahlhilfe und tragen ohne Bestätigung keine Rolle in den Text ein. Eine bestätigte Rolle und ein selbst geschriebener Name verwenden dieselben Folgeregeln. Die Anzeige des Absatzformats ergibt sich aus dem tatsächlichen Absatz, nicht aus dem letzten Tastendruck.
+
+| Zustand | Taste | Ergebnis genau dieses Tastendrucks |
+| --- | --- | --- |
+| Rolle, Cursor am Ende, sichtbarer Vorschlag | Tab ohne Umschalt | Gewählten Namen als reinen Text übernehmen. Derselbe Absatz bleibt Rolle, Cursor am Namensende, Vorschlagsliste zu. Kein weiterer Formatwechsel. |
+| Nicht leere Rolle, kein offener Vorschlag | Tab | Neue leere Spielanweisung am Absatzende; `()` sofort in einer Zeile, Cursor zwischen den Klammern. Gilt auch direkt nach einer Übernahme. |
+| Rolle mit vollständigem Namen oder getipptem Präfix | Enter am Ende | Zum Dialog. Ein getippter Präfix wird als eigener Name erhalten und nicht durch einen anderen Vorschlag ersetzt. |
+| Leere Rolle, sichtbarer Vorschlag | Enter | Sichtbaren Namen bewusst bestätigen und Dialog beginnen. Erst dieser Tastendruck übernimmt die Rolle. |
+| Leere Rolle, keine sichtbare Auswahl oder zuvor Escape | Enter | Leerer Dialog im selben Absatz, keine automatische Rollenvergabe. |
+| Leere Spielanweisung | Enter oder Tab | Derselbe Absatz wird Dialog; keine leeren Klammern im Skript. |
+| Geschriebene Spielanweisung | Enter/Tab am Ende | Neuer Dialog; kein zusätzliches Klammerpaar. |
+| Sichtbare Vorschläge | Pfeil oben/unten | Nur Auswahl ändern, noch keinen Namen schreiben; am Listenende umlaufen. |
+| Sichtbare Vorschläge | Escape | Nur Liste schließen; Text, Typ und Auswahl erhalten. |
+| Rolle/Szene mit Vorschlägen | Strg+Leertaste | Vorschlagsliste am Cursor erneut öffnen. |
+| Markierter Text | Tab/Umschalt+Tab | Keine Namensübernahme, keine Text- oder Formatänderung. |
+| Markierter Text | Enter | Auswahl entfernen und einmal den normalen Enter-Übergang ausführen; dieser Tastendruck bestätigt keinen Rollenvorschlag. |
+| Cursor innerhalb eines Absatzes | Enter | Absatz teilen, Typ beibehalten; am Absatzende gelten die Folgetypen. |
+| Geschriebene Rolle/Spielanweisung | Tab | Zum Absatzende wechseln und den vorgesehenen Folgeabsatz erzeugen; vorhandenen Text nicht umformatieren. |
+| Skript | Umschalt+Enter | Gewünschter weicher Zeilenwechsel, keine Vorschlagsübernahme. |
+| Skript | Umschalt+Tab | Rückwärtszyklus gemäß gemeinsamem Vertrag, niemals Vorschlagsübernahme. Geschriebener Dialog erzeugt einen Rollenabsatz am Ende. |
+| Laufende Eingabemethoden-Komposition | Enter/Tab | Eingabemethode übernimmt; keine STROMSCRIPT-Vorschlagsübernahme oder intelligente Formatumschaltung. |
+| Bestätigter Name / Folgeabsatz | Rückgängig/Wiederholen | Textübernahme und nachfolgender Formatwechsel bleiben getrennte Bearbeitungsschritte. Abgeleitete Klammern und Seitenflächen erzeugen keine eigenen Schritte. |
+
+Leere Klammern sind Darstellungszeichen, keine gespeicherten Zeichen. Im Web besitzen sie vor der ersten Eingabe zwei nicht editierbare Dekorationen mit dem logischen Cursor dazwischen. Sobald Text eingegeben wird, gilt dieselbe Textposition. Eigene bereits vorhandene Klammern werden weiterhin nicht verdoppelt. Windows zeichnet das Klammerpaar um die native Textcursorposition.
+
+Ohne Namenspräfix werden bisherige Rollen vor dem Cursor derselben Szene nach ihrem letzten Auftreten sortiert; die zuletzt sprechende Rolle wird hinter die übrigen kürzlich beteiligten Rollen derselben Szene gestellt. Danach folgen weitere bekannte Rollen, alphabetisch als nachrangige Ordnung. Beim Szenenwechsel wird die lokale Folge neu ermittelt. Ein eingegebener Präfix filtert zuerst; `Da` bevorzugt DARIUS auch dann, wenn DARIUS zuletzt gesprochen hat. Der gemeinsame Prüfvertrag steht in `shared/fixtures/writing-061.json`.
+
+Ein vollständig bekannter Rollenname blendet weitere Verlängerungsvorschläge aus: Auch wenn zusätzlich DARIUS SENIOR bekannt ist, führt Tab nach vollständig geschriebenem DARIUS direkt zur Spielanweisung. Weitere eingegebene Buchstaben können die Vorschlagsliste wieder eingrenzen.

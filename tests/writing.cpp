@@ -16,6 +16,194 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void keyboard061() {
+    QFile common(":/shared/fixtures/writing-061.json");
+    QVERIFY(common.open(QIODevice::ReadOnly));
+    const auto cases = QJsonDocument::fromJson(common.readAll())
+                           .object()["suggestions"]
+                           .toArray();
+    auto strings = [](QJsonValue v) {
+      QStringList out;
+      for (auto x : v.toArray())
+        out << x.toString();
+      return out;
+    };
+    for (auto c : cases) {
+      auto o = c.toObject();
+      QCOMPARE(roleSuggestions(o["prefix"].toString(), strings(o["recent"]),
+                               strings(o["known"])),
+               strings(o["expected"]));
+    }
+    for (int preset : {0, 1}) {
+      Editor editor;
+      Script doc;
+      doc.blocks = {{Scene, uid(), {{"INT. SYNTHETISCHES STUDIO - TAG"}}},
+                    {Role, uid(), {{"DARIUS"}}},
+                    {Dialogue, uid(), {{"Synthetischer Text."}}},
+                    {Role, uid(), {{"IRMGARD"}}},
+                    {Dialogue, uid(), {{"Synthetischer Text."}}},
+                    {Role, uid(), {{"DARIUS"}}},
+                    {Dialogue, uid(), {{"Synthetischer Text."}}},
+                    {Role, uid(), {}}};
+      editor.restore(doc);
+      editor.applyProfile(Profile::preset(preset));
+      editor.show();
+      editor.setFocus();
+      editor.moveCursor(QTextCursor::End);
+      editor.suggest();
+      QVERIFY(!editor.choices->isHidden());
+      QCOMPARE(editor.choices->item(0)->text(), QString("IRMGARD"));
+      QTest::keyClick(&editor, Qt::Key_Tab);
+      QCOMPARE(Editor::kind(editor.textCursor().block()), Role);
+      QCOMPARE(editor.textCursor().block().text(), QString("IRMGARD"));
+      QVERIFY(editor.choices->isHidden());
+      QTest::keyClick(&editor, Qt::Key_Tab);
+      QCOMPARE(Editor::kind(editor.textCursor().block()), Direction);
+      QVERIFY(editor.textCursor().block().text().isEmpty());
+      QCOMPARE(editor.textCursor().positionInBlock(), 0);
+      editor.reflow();
+      const auto b = editor.textCursor().block();
+      const auto x = b.layout()->position().x() +
+                     b.layout()->lineAt(0).cursorToX(0) -
+                     editor.horizontalScrollBar()->value();
+      QVERIFY(qAbs(editor.cursorRect().left() - x) < 2);
+      QTest::keyClick(&editor, Qt::Key_Return);
+      QCOMPARE(Editor::kind(editor.textCursor().block()), Dialogue);
+      QVERIFY(editor.snapshot().blocks.last().text().isEmpty());
+      editor.change(Role);
+      QTest::keyClicks(&editor, "Da");
+      editor.suggest();
+      QCOMPARE(editor.choices->item(0)->text(), QString("DARIUS"));
+      QTest::keyClick(&editor, Qt::Key_Return);
+      QCOMPARE(Editor::kind(editor.textCursor().block()), Dialogue);
+      QCOMPARE(
+          editor.snapshot().blocks[editor.snapshot().blocks.size() - 2].text(),
+          QString("Da"));
+      editor.change(Role);
+      editor.suggest();
+      QTest::keyClick(&editor, Qt::Key_Escape);
+      QVERIFY(editor.choices->isHidden());
+      QTest::keyClick(&editor, Qt::Key_Space, Qt::ControlModifier);
+      QVERIFY(!editor.choices->isHidden());
+      QTest::keyClick(&editor, Qt::Key_Tab, Qt::ShiftModifier);
+      QVERIFY(editor.textCursor().block().text().isEmpty());
+      editor.change(Role);
+      editor.insertPlainText("Da");
+      auto c = editor.textCursor();
+      c.select(QTextCursor::BlockUnderCursor);
+      editor.setTextCursor(c);
+      auto before = editor.snapshot().json();
+      QTest::keyClick(&editor, Qt::Key_Tab);
+      QCOMPARE(editor.snapshot().json(), before);
+    }
+  }
+  void connectionStorage061() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto previous = QSettings().value("workspaceFile04"),
+               automatic = QSettings().value("drive05AutoSync"),
+               history = QSettings().value("drive061LastAccount");
+    auto restore = qScopeGuard([&] {
+      for (auto p :
+           QList<QPair<QString, QVariant>>{{"workspaceFile04", previous},
+                                           {"drive05AutoSync", automatic},
+                                           {"drive061LastAccount", history}}) {
+        if (p.second.isValid())
+          QSettings().setValue(p.first, p.second);
+        else
+          QSettings().remove(p.first);
+      }
+      clearDriveCredentials();
+    });
+    QSettings().setValue("workspaceFile04",
+                         directory.filePath("workspace.json"));
+    QSettings().setValue("drive05AutoSync", false);
+    clearDriveCredentials();
+    auto fake = std::make_shared<DriveFake06>();
+    Window window(fake->transport());
+    window.show();
+    auto drive = window.findChild<DriveController *>();
+    auto auth = window.findChild<DriveAuthorization *>();
+    QVERIFY(drive && auth);
+    drive->connectDialog();
+    auto d = window.findChild<QDialog *>("drive-connect-dialog");
+    QVERIFY(d);
+    QVERIFY(d->findChild<QLabel *>("drive-connection-state")
+                ->text()
+                .contains("Nicht mit Google Drive verbunden"));
+    d->close();
+    auth->codeReady("SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+                    "http://127.0.0.1:12345/oauth2/callback");
+    QTRY_VERIFY(window.findChild<QDialog *>("drive-storage-dialog"));
+    auto setup = window.findChild<QDialog *>("drive-storage-dialog");
+    setup->findChild<QPushButton *>("drive-storage-save")->click();
+    QTRY_VERIFY(!window.findChild<QDialog *>("drive-storage-dialog"));
+    Script source;
+    source.blocks = {{Role, uid(), {{"DARIUS"}}},
+                     {Dialogue, uid(), {{"Synthetischer Text."}}}};
+    window.newDocument(source);
+    QVERIFY(drive->saveCurrent("SPEICHERREGRESSION"));
+    const auto id = window.edit->extras["documentId"].toString();
+    const auto old = drive->savedRecords();
+    drive->connectDialog();
+    d = nullptr;
+    for (auto candidate :
+         window.findChildren<QDialog *>("drive-connect-dialog"))
+      if (candidate->isVisible())
+        d = candidate;
+    QVERIFY(d);
+    QVERIFY(d->findChild<QLabel *>("drive-connection-state")
+                ->text()
+                .startsWith("✓ Mit Google Drive verbunden"));
+    QPushButton *disconnect = nullptr;
+    for (auto b : d->findChildren<QPushButton *>())
+      if (b->text() == "Verbindung trennen")
+        disconnect = b;
+    QVERIFY(disconnect);
+    disconnect->click();
+    QVERIFY(d->findChild<QLabel *>("drive-connection-state")
+                ->text()
+                .contains("Nicht mit Google Drive verbunden"));
+    auto historyLabel = d->findChild<QLabel *>("drive-account-history");
+    QTRY_VERIFY(historyLabel->isVisible());
+    QCOMPARE(drive->savedRecords(), old);
+    QVERIFY(drive->tracks(window.edit));
+    window.edit->moveCursor(QTextCursor::End);
+    window.edit->insertPlainText(" OFFLINE BLEIBT");
+    QVERIFY(window.saveWorkspace().isEmpty());
+    d->close();
+    auth->codeReady("SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+                    "http://127.0.0.1:12345/oauth2/callback");
+    QTRY_COMPARE(drive->accountStatus(), QString("✓ Drive verbunden"));
+    QVERIFY(drive->saveCurrent("SPEICHERREGRESSION"));
+    QCOMPARE(window.edit->extras["documentId"].toString(), id);
+    {
+      QMutexLocker lock(&fake->mutex);
+      QCOMPARE(fake->uploads, 2);
+      fake->rejectAuth = true;
+    }
+    drive->sync(true);
+    QTRY_VERIFY(drive->accountStatus().contains("abgelaufen"));
+    QVERIFY(drive->tracks(window.edit));
+    QVERIFY(drive->savedRecords().contains(id));
+    {
+      QMutexLocker lock(&fake->mutex);
+      fake->rejectAuth = false;
+      fake->accountId = "synthetic-other-account";
+    }
+    auth->codeReady("SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+                    "http://127.0.0.1:12345/oauth2/callback");
+    QTRY_COMPARE(drive->accountStatus(), QString("✓ Drive verbunden"));
+    if (auto setup = window.findChild<QDialog *>("drive-storage-dialog"))
+      setup->reject();
+    drive->sync(true);
+    QTRY_VERIFY(drive->status().contains("anderen Google-Konto"));
+    {
+      QMutexLocker lock(&fake->mutex);
+      QCOMPARE(fake->uploads, 2);
+    }
+    QCOMPARE(window.edit->extras["documentId"].toString(), id);
+  }
   void saveFlow06() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());

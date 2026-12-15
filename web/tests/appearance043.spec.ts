@@ -184,15 +184,16 @@ test("Take-Nummer erscheint beim Rollennamen, leere Spielanweisung zeigt beide K
   );
   await e.press("Tab");
   const direction = e.locator('p[data-kind="4"]').first();
-  await expect(direction).toHaveText("");
+  await expect(direction).toHaveText("()");
+  await expect(direction.locator(".direction-bracket")).toHaveCount(2);
   const brackets = await direction.evaluate((el) => ({
     before: getComputedStyle(el, "::before").content,
     after: getComputedStyle(el, "::after").content,
     height: el.getBoundingClientRect().height,
     br: el.querySelector("br")?.getBoundingClientRect().height,
   }));
-  expect(brackets.before).toBe('"("');
-  expect(brackets.after).toBe('")"');
+  expect(brackets.before).toBe("none");
+  expect(brackets.after).toBe("none");
   expect(brackets.br).toBe(0);
   expect(brackets.height).toBeLessThan(30);
   if (process.env.STROM_SHOTS && info.project.name === "chromium")

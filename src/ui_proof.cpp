@@ -107,6 +107,55 @@ void runUiProof(Window &w, const QString &dir) {
         } else
           view->verticalScrollBar()->setValue(0);
     };
+    const auto pages061 = fixture(":/shared/fixtures/pages-061.json");
+    for (int preset : {0, 1}) {
+      w.edit->restore(pages061);
+      chooseProfile(preset);
+      // Profile changes queue the normal editor reflow; measure settled pages.
+      pause();
+      w.edit->reflow();
+      for (auto candidate : w.findChildren<QGraphicsView *>())
+        if (auto pane = dynamic_cast<ZoomView *>(candidate))
+          pane->fitEditor();
+      pause();
+      const auto count = w.edit->document()->pageCount();
+      demand(count > 5, "multipage correction fixture too short");
+      const auto height = w.edit->document()->pageSize().height();
+      for (int scale : {100, 125, 150, 200}) {
+        zoom->setValue(scale);
+        for (auto candidate : w.findChildren<QGraphicsView *>()) {
+          auto pane = dynamic_cast<ZoomView *>(candidate);
+          if (!pane)
+            continue;
+          pane->followCursor = false;
+          for (int y = 0; y <= pane->verticalScrollBar()->maximum();
+               y += qMax(1, int(pane->viewport()->height() * 80. / scale))) {
+            pane->scrollTo(y);
+            pause(1);
+          }
+          pane->scrollTo(pane->verticalScrollBar()->maximum());
+          pause(1);
+          for (int page : {1, 3, count - 1}) {
+            pane->scrollTo(qRound(page * height - 90));
+            capture(QString("Seitenuebergang-%1-Zoom%2-Seite%3")
+                        .arg(preset)
+                        .arg(scale)
+                        .arg(page + 1),
+                    &w);
+          }
+        }
+        if (w.edit->document()->pageCount() != count)
+          throw std::runtime_error(
+              QString("Native page count %1 -> %2 at zoom %3 profile %4")
+                  .arg(count)
+                  .arg(w.edit->document()->pageCount())
+                  .arg(scale)
+                  .arg(preset)
+                  .toStdString());
+      }
+    }
+    zoom->setValue(150);
+    w.edit->restore(s);
     chooseProfile(1);
     capture("Editor-Kadaitcha", &w);
     Script compactDraft;
@@ -118,6 +167,7 @@ void runUiProof(Window &w, const QString &dir) {
     demand(Analysis(w.edit->snapshot()).takes.size() == 1 &&
                Editor::kind(w.edit->textCursor().block()) == Direction,
            "compact immediate take flow failed");
+    w.edit->setFocus();
     capture("Leerer-Take-Kadaitcha", &w);
     w.edit->restore(s);
     chooseProfile(0);
@@ -255,6 +305,27 @@ void runUiProof(Window &w, const QString &dir) {
       setUiScale(100);
       storage->close();
       pause();
+      setup.connectDialog();
+      pause();
+      for (auto dialog : w.findChildren<QDialog *>("drive-connect-dialog")) {
+        if (!dialog->isVisible())
+          continue;
+        auto state = dialog->findChild<QLabel *>("drive-connection-state");
+        demand(state &&
+                   state->text().startsWith("✓ Mit Google Drive verbunden"),
+               "connected account summary missing");
+        capture("Google-Verbunden", dialog);
+        for (auto b : dialog->findChildren<QPushButton *>())
+          if (b->text() == "Verbindung trennen") {
+            b->click();
+            break;
+          }
+        pause();
+        demand(state->text() == "Nicht mit Google Drive verbunden",
+               "disconnect summary missing");
+        capture("Google-Getrennt", dialog);
+        dialog->close();
+      }
       clearDriveCredentials();
     }
     auto menu = w.menuBar()->actions().first()->menu();
@@ -298,6 +369,7 @@ void runUiProof(Window &w, const QString &dir) {
     QKeyEvent tab(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);
     QApplication::sendEvent(w.edit, &tab);
     w.indexScenes();
+    w.edit->setFocus();
     capture("Leerer-Take", &w);
     w.edit->restore(beforeSuggestions);
     w.indexScenes();
@@ -368,6 +440,8 @@ void runUiProof(Window &w, const QString &dir) {
     auto evidence = appearanceEvidence();
     evidence["navigatorBothPanesCollapsible"] = true;
     evidence["saveOpenAndPageDialogsCaptured"] = true;
+    evidence["multipageCorrection061"] = true;
+    evidence["pageZoomSweep"] = QJsonArray{100, 125, 150, 200};
     evidence["brandingFont"] = QFontInfo(brandTitle->font()).family();
     evidence["brandingBold"] = brandTitle->font().bold();
     evidence["brandingRightGap"] = brandingRightGap;

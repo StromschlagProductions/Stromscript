@@ -430,9 +430,7 @@ void Editor::suggest() {
   };
   for (auto b = c.block().previous(); b.isValid(); b = b.previous())
     collect(b);
-  if (local.size() > 1)
-    local.swapItemsAt(0, 1);
-  here = true;
+  here = false;
   for (auto b = c.block().next(); b.isValid(); b = b.next())
     collect(b);
   choices->clear();
@@ -445,9 +443,8 @@ void Editor::suggest() {
       roles[key(name)] = it.key();
     }
   }
-  for (auto &n : local + other)
-    if (key(n).startsWith(prefix) && key(n) != prefix)
-      choices->addItem(n);
+  std::reverse(local.begin(), local.end());
+  choices->addItems(roleSuggestions(prefix, local, other));
   if (!choices->count())
     return;
   choices->setCurrentRow(0);
@@ -471,7 +468,18 @@ void Editor::acceptRole(bool next) {
   c.endEditBlock();
   setTextCursor(c);
 }
+void Editor::inputMethodEvent(QInputMethodEvent *event) {
+  compositionActive = !event->preeditString().isEmpty();
+  dismiss();
+  QTextEdit::inputMethodEvent(event);
+  if (!compositionActive)
+    suggest();
+}
 void Editor::keyPressEvent(QKeyEvent *e) {
+  if (compositionActive) {
+    QTextEdit::keyPressEvent(e);
+    return;
+  }
   if (missingFont)
     return;
   int k = e->key();
@@ -502,8 +510,9 @@ void Editor::keyPressEvent(QKeyEvent *e) {
           (choices->currentRow() + (k == Qt::Key_Up ? -1 : 1) + n) % n);
       return;
     }
-    if (k == Qt::Key_Tab ||
-        (enter && kind(textCursor().block()) == Role &&
+    if ((k == Qt::Key_Tab && !e->modifiers() && !textCursor().hasSelection()) ||
+        (enter && !textCursor().hasSelection() &&
+         kind(textCursor().block()) == Role &&
          textCursor().block().text().isEmpty() && !e->modifiers())) {
       acceptRole(enter);
       return;

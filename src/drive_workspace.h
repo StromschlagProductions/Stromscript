@@ -9,7 +9,10 @@ class DriveController : public QObject {
   DriveHttp transport;
   QString globalError;
   QMap<QString, QJsonObject> records;
-  QJsonObject credentials, account;
+  QJsonObject credentials, account, lastAccount;
+  void disconnectAccount();
+  void connectionSummary(QDialog *dialog);
+  void rememberAccount();
   QSet<DriveWorker *> workers;
   QMap<QString, QString> errors;
   QMap<QString, qint64> retryAt;

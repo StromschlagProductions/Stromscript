@@ -48,7 +48,11 @@ export const pagination = Extension.create({
             const scrollTop = main.scrollTop,
               scrollLeft = main.scrollLeft;
             page.style.transform = "none";
-            page.querySelectorAll(".page-number").forEach((n) => n.remove());
+            page
+              .querySelectorAll(
+                ".page-number,.page-surface,.page-more,.page-continuation",
+              )
+              .forEach((n) => n.remove());
             page.style.minHeight = "";
             const continuous = document.body.dataset.view === "continuous";
             const zoom = 1;
@@ -133,6 +137,7 @@ export const pagination = Extension.create({
               }
             });
             const decorations: Decoration[] = [];
+            const continuations: { page: number; role: string }[] = [];
             const breaks: number[] = [];
             let count = 1,
               shift = 0,
@@ -158,10 +163,6 @@ export const pagination = Extension.create({
               if (row.pos === lastPos) continue;
               const amount = count * (height + gap) + top - (row.y + shift);
               const continuation = row.kind === 3 && !row.first;
-              const breakTop = Math.max(
-                0,
-                count * height + (count - 1) * gap - (row.y + shift),
-              );
               const widgetPos = row.first ? row.pos - 1 : row.pos;
               decorations.push(
                 Decoration.widget(
@@ -171,25 +172,15 @@ export const pagination = Extension.create({
                     el.className = "page-break";
                     el.contentEditable = "false";
                     el.style.height = Math.max(0, amount) + "px";
-                    el.style.setProperty("--break-top", breakTop + "px");
+
                     el.setAttribute("aria-hidden", "true");
-                    if (continuation) {
-                      const more = document.createElement("span");
-                      more.className = "more";
-                      more.style.top =
-                        Math.max(0, breakTop - bottom + 12) + "px";
-                      more.textContent = "(MEHR)";
-                      el.append(more);
-                      const label = document.createElement("span");
-                      label.className = "continuation";
-                      label.textContent = row.role + " (FORTS.)";
-                      el.append(label);
-                    }
                     return el;
                   },
                   { side: -1, key: `page-${count}-${row.pos}` },
                 ),
               );
+              if (continuation)
+                continuations.push({ page: count, role: row.role });
               breaks.push(row.pos);
               shift += amount;
               count++;
@@ -210,12 +201,33 @@ export const pagination = Extension.create({
               ? ""
               : count * height + (count - 1) * gap + "px";
             for (let i = 0; !continuous && i < count; i++) {
+              const surface = document.createElement("div");
+              surface.className = "page-surface";
+              surface.setAttribute("aria-hidden", "true");
+              surface.style.top = i * (height + gap) + "px";
+              surface.style.height = height + "px";
+              page.append(surface);
               const n = document.createElement("span");
               n.className = "page-number";
               n.textContent = `${i + 1}.`;
               n.style.top = i * (height + gap) + 12 * mm + "px";
               page.append(n);
             }
+            if (!continuous)
+              for (const c of continuations) {
+                const more = document.createElement("span");
+                more.className = "page-more";
+                more.textContent = "(MEHR)";
+                more.style.top =
+                  c.page * height + (c.page - 1) * gap - bottom + 12 + "px";
+                const label = document.createElement("span");
+                label.className = "page-continuation";
+                label.textContent = c.role + " (FORTS.)";
+                label.style.top = c.page * (height + gap) + top - 20 + "px";
+                more.setAttribute("aria-hidden", "true");
+                label.setAttribute("aria-hidden", "true");
+                page.append(more, label);
+              }
             page.style.transform = previousTransform;
             const viewZoom =
               Number(

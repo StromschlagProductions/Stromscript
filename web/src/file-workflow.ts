@@ -134,7 +134,7 @@ export function initializeFileWorkflow(editor: Editor) {
   };
   const saveButton = document.querySelector<HTMLButtonElement>("#save")!;
   saveButton.disabled = false;
-  saveButton.textContent = "Speichern · Strg+S";
+  saveButton.textContent = "Speichern";
   saveButton.onclick = () => void save();
   const as = add("save-as", "Speichern unter …", () =>
     save(activeEntry(), true),

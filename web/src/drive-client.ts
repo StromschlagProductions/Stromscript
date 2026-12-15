@@ -751,7 +751,7 @@ export class GoogleSession {
     }));
   }
   // Call this directly from a click after prepare(), retaining browser popup permission.
-  authorize(): Promise<DriveAccount> {
+  authorize(selectAccount = false): Promise<DriveAccount> {
     const google = (window as any).google;
     if (!google?.accounts?.oauth2)
       return Promise.reject(
@@ -779,9 +779,6 @@ export class GoogleSession {
                 "Google-Anmeldung wurde nicht vollständig bestätigt.",
               ),
             );
-          this.access = r.access_token;
-          this.expires =
-            Date.now() + Math.max(0, Number(r.expires_in) - 30) * 1000;
           try {
             const token = r.access_token;
             const a = await new DriveApi(() =>
@@ -789,6 +786,10 @@ export class GoogleSession {
             ).account();
             if (generation !== this.generation)
               throw new DriveError("auth", "Google-Verbindung wurde geändert.");
+            // An unverified token is not yet a confirmed account session.
+            this.access = r.access_token;
+            this.expires =
+              Date.now() + Math.max(0, Number(r.expires_in) - 30) * 1000;
             resolve(a);
           } catch (e) {
             this.disconnect();
@@ -803,7 +804,9 @@ export class GoogleSession {
             ),
           ),
       });
-      this.client.requestAccessToken({ prompt: "" });
+      this.client.requestAccessToken({
+        prompt: selectAccount ? "select_account" : "",
+      });
     });
   }
 }

@@ -1,4 +1,4 @@
-STROMSCRIPT 0.6 DEV
+STROMSCRIPT 0.6.1 DEV
 Audio Drama Writing Studio · Stromschlag Productions
 
 ZIP vollständig entpacken und Stromscript.exe starten. Windows x64 benötigt keine lokale Qt-Installation. Projekte und Sicherungen bleiben lokal. Für den ersten Praxistest eine Kopie verwenden und regelmäßig unabhängige .stromscript-Dateien speichern.

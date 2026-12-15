@@ -7,7 +7,9 @@ struct DriveFake06 {
   QMap<QString, QJsonObject> metadata, body;
   QMap<QString, int> versions;
   int ids = 0, uploads = 0, folders = 0;
-  bool interrupt = false, failMove = false, denyWrite = false;
+  bool interrupt = false, failMove = false, denyWrite = false,
+       rejectAuth = false;
+  QString accountId = "synthetic-account";
   DriveHttpResult request(QByteArray method, QUrl url, QByteArray bytes,
                           QMap<QByteArray, QByteArray> headers) {
     QMutexLocker lock(&mutex);
@@ -24,11 +26,13 @@ struct DriveFake06 {
                        {"refresh_token", "SYNTHETIC-REFRESH"}});
     if (headers.value("Authorization") != "Bearer SYNTHETIC-ACCESS")
       throw DriveFailure("invalid", "Synthetischer Token fehlt");
+    if (rejectAuth)
+      return response({}, 401);
     if (denyWrite && method != "GET")
       return response({}, 403);
     if (path.endsWith("/about"))
       return response(
-          {{"user", QJsonObject{{"permissionId", "synthetic-account"},
+          {{"user", QJsonObject{{"permissionId", accountId},
                                 {"displayName", "Synthetisches Testkonto"}}}});
     if (path.endsWith("/generateIds"))
       return response(

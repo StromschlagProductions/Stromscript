@@ -47,7 +47,7 @@ let instance: Editor;
 let hadSession = false;
 export const accountStatus = () =>
   session.token()
-    ? "● Drive verbunden"
+    ? "✓ Drive verbunden"
     : hadSession
       ? "◷ Anmeldung abgelaufen"
       : "○ Nicht verbunden";
@@ -488,9 +488,50 @@ function showError(parent: Element, e: unknown) {
       ? e.message
       : "Google Drive ist momentan nicht verfügbar.";
 }
+function disconnectDrive() {
+  session.disconnect();
+  hadSession = false;
+  verified.clear();
+  messages.clear();
+  storage = undefined;
+  state();
+}
+function connectionText() {
+  const active = !!session.token();
+  const identity = account
+    ? `${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`
+    : "";
+  return active
+    ? `✓ Mit Google Drive verbunden${identity ? " · " + identity : ""}`
+    : hadSession
+      ? "Anmeldung abgelaufen"
+      : "Nicht mit Google Drive verbunden";
+}
+function connectionSummary(parent: Element) {
+  const line = el("p", parent);
+  line.className = "drive-connection-state";
+  const history = el("p", parent);
+  const update = () => {
+    line.textContent = connectionText();
+    line.classList.toggle("connected", !!session.token());
+    history.textContent =
+      !session.token() && account
+        ? `Zuletzt verwendetes Konto (keine aktive Verbindung): ${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`
+        : "";
+    history.hidden = !history.textContent;
+  };
+  window.addEventListener("strom-drive-status", update);
+  parent.addEventListener(
+    "close",
+    () => window.removeEventListener("strom-drive-status", update),
+    { once: true },
+  );
+  update();
+}
 export async function connectDrive() {
   const d = dialog("Google Drive verbinden");
-  let accepting = false;
+  let accepting = false,
+    preparing = false;
   let done!: (ok: boolean) => void;
   const result = new Promise<boolean>((resolve) => {
     done = resolve;
@@ -498,74 +539,90 @@ export async function connectDrive() {
   d.addEventListener("close", () => {
     if (!accepting) done(false);
   });
+  connectionSummary(d);
   el(
     "p",
     d,
-    "STROMSCRIPT erhält Zugriff auf seine eigenen Drive-Dateien. Lokale Projekte werden erst nach deiner ausdrücklichen Auswahl übertragen. Lokales Schreiben funktioniert auch ohne Anmeldung.",
+    "STROMSCRIPT erhält Zugriff auf seine eigenen Drive-Dateien. Lokales Schreiben funktioniert auch ohne Anmeldung. Eine Anmeldung bestätigt keine Speicherung des aktuellen Skripts.",
   );
-  if (account)
-    el(
-      "p",
-      d,
-      `Zuletzt verbunden: ${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`,
-    );
   const sign = button(d, "Google-Anmeldung wird geladen …", () => {});
-  sign.disabled = true;
-  el(
-    "p",
-    d,
-    "Im Browser endet die Autorisierung nach Ablauf des Zugriffstokens. Die erneute Anmeldung öffnest du selbst; ausstehende Änderungen bleiben lokal gespeichert.",
+  const change = button(d, "Konto wechseln", () => {
+    disconnectDrive();
+    void authorize(true);
+  });
+  const disconnect = button(d, "Verbindung trennen", disconnectDrive);
+  const update = () => {
+    const active = !!session.token();
+    sign.hidden = active;
+    sign.disabled = preparing;
+    change.hidden = disconnect.hidden = !active;
+  };
+  window.addEventListener("strom-drive-status", update);
+  d.addEventListener(
+    "close",
+    () => window.removeEventListener("strom-drive-status", update),
+    { once: true },
   );
-  try {
-    await session.prepare();
-    if (!d.isConnected) return;
-    sign.disabled = false;
-    sign.textContent = "Mit Google anmelden";
-    sign.onclick = () => {
-      sign.disabled = true;
-      void session
-        .authorize()
-        .then(async (a) => {
-          accepting = true;
-          hadSession = true;
-          account = a;
-          storage = undefined;
-          messages.clear();
-          verified.clear();
-          await set("stromscript-drive-account-05", a);
-          d.close();
-          state();
-          const api = frozenApi();
-          storage = await api.storage();
-          if (!storage)
-            storage = await configureDriveStorage(api, session.token(), a);
-          state();
-          done(!!storage);
-          void syncAll();
-        })
-        .catch((e) => {
-          if (d.isConnected) showError(d, e);
-          else
-            alert(
-              e instanceof Error
-                ? e.message
-                : "Drive-Einrichtung fehlgeschlagen.",
-            );
-          done(false);
-          sign.disabled = false;
-        });
-    };
-  } catch (e) {
-    showError(d, e);
-    sign.textContent = "Erneut versuchen";
-    sign.disabled = false;
-    sign.onclick = () => {
+  async function prepare() {
+    preparing = true;
+    update();
+    try {
+      await session.prepare();
+      if (!d.isConnected) return;
+      sign.textContent = "Mit Google anmelden";
+    } catch (e) {
+      showError(d, e);
+      sign.textContent = "Erneut versuchen";
+    } finally {
+      preparing = false;
+      update();
+    }
+  }
+  async function authorize(selectAccount = false) {
+    preparing = true;
+    update();
+    try {
+      const a = await session.authorize(selectAccount);
+      accepting = true;
+      hadSession = true;
+      account = a;
+      storage = undefined;
+      messages.clear();
+      verified.clear();
+      await set("stromscript-drive-account-05", a);
       d.close();
-      void connectDrive();
-    };
+      state();
+      const api = frozenApi();
+      storage = await api.storage();
+      if (!storage)
+        storage = await configureDriveStorage(api, session.token(), a);
+      state();
+      done(!!storage);
+      void syncAll();
+    } catch (e) {
+      if (d.isConnected) showError(d, e);
+      else
+        alert(
+          e instanceof Error ? e.message : "Drive-Einrichtung fehlgeschlagen.",
+        );
+      done(false);
+    } finally {
+      preparing = false;
+      update();
+    }
+  }
+  sign.onclick = () => {
+    if (sign.textContent === "Erneut versuchen") void prepare();
+    else void authorize();
+  };
+  update();
+  if (!session.token()) await prepare();
+  else {
+    sign.textContent = "Mit Google anmelden";
   }
   return result;
 }
+
 async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
   if (!account) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
   const existing = Object.values(workspace.documents).find(
@@ -799,12 +856,7 @@ async function archiveActive() {
 }
 export async function driveManager() {
   const d = dialog("Google Drive – gemeinsame Dokumente");
-  if (account)
-    el(
-      "p",
-      d,
-      `${session.token() ? "Verbunden" : "Zuletzt verwendet (nicht verbunden)"}: ${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`,
-    );
+  connectionSummary(d);
   const actions = el("div", d);
   const automaticLabel = document.createElement("label"),
     automatic = document.createElement("input");
@@ -826,9 +878,7 @@ export async function driveManager() {
   actions.className = "drive-actions";
   button(
     actions,
-    session.token()
-      ? "Google-Konto wechseln / erneut anmelden"
-      : "Mit Google Drive verbinden",
+    session.token() ? "Google-Konto verwalten" : "Mit Google Drive verbinden",
     () => {
       d.close();
       void connectDrive();
@@ -930,12 +980,7 @@ export async function driveManager() {
       });
   }
   button(actions, "Verbindung auf diesem Gerät trennen", () => {
-    session.disconnect();
-    hadSession = false;
-    verified.clear();
-    messages.clear();
-    storage = undefined;
-    state();
+    disconnectDrive();
     d.close();
     alert(
       "Google Drive wurde auf diesem Gerät getrennt. Lokale Projekte bleiben erhalten.",
@@ -1184,6 +1229,12 @@ export async function initializeDrive(editor: Editor) {
   window.addEventListener("strom-drive-status", () => {
     indicator.textContent = driveStatus();
     accountIndicator.textContent = accountStatus();
+    accountIndicator.classList.toggle("connected", !!session.token());
+    document.querySelector("#drive-connect")!.textContent = session.token()
+      ? "Google Drive – Konto verwalten …"
+      : hadSession
+        ? "Google Drive erneut verbinden …"
+        : "Mit Google Drive verbinden …";
     locationIndicator.textContent = projectLocation();
     indicator.hidden = !indicator.textContent;
     indicator.classList.toggle(
@@ -1200,6 +1251,9 @@ export async function initializeDrive(editor: Editor) {
   window.addEventListener("strom-document-changed", state);
   window.addEventListener("online", () => void syncAll());
   window.addEventListener("offline", state);
+  setInterval(() => {
+    if (!document.hidden) state();
+  }, 1000);
   setInterval(() => {
     if (!document.hidden) void syncAll();
   }, 30000);

@@ -1,0 +1,1929 @@
+{
+  "format": "stromscript",
+  "version": 2,
+  "blocks": [
+    {
+      "id": "61000000-0000-4000-8000-000000000001",
+      "kind": 0,
+      "runs": [
+        [
+          "INT. SYNTHETISCHES STUDIO 1 – TAG",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000002",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000003",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000004",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000005",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000006",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000007",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000008",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000009",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000010",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000011",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000012",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000013",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000014",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000015",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000016",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000017",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000018",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000019",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000020",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000021",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000022",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000023",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000024",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000025",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000026",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000027",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000028",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000029",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000030",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000031",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000032",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000033",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000034",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000035",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000036",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000037",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000038",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000039",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000040",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000041",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000042",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000043",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000044",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000045",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000046",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000047",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000048",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000049",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000050",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000051",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000052",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000053",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000054",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000055",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000056",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000057",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000058",
+      "kind": 0,
+      "runs": [
+        [
+          "INT. SYNTHETISCHES STUDIO 2 – TAG",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000059",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000060",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000061",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000062",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000063",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000064",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000065",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000066",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000067",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000068",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000069",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000070",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000071",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000072",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000073",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000074",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000075",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000076",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000077",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000078",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000079",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000080",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000081",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000082",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000083",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000084",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000085",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000086",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000087",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000088",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000089",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000090",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000091",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000092",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000093",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000094",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000095",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000096",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000097",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000098",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000099",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000100",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000101",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000102",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000103",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000104",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000105",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000106",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000107",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000108",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000109",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000110",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000111",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000112",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000113",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000114",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000115",
+      "kind": 0,
+      "runs": [
+        [
+          "INT. SYNTHETISCHES STUDIO 3 – TAG",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000116",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000117",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000118",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000119",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000120",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000121",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000122",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000123",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000124",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000125",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000126",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000127",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000128",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000129",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000130",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000131",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000132",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000133",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000134",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000135",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000136",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000137",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000138",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000139",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000140",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000141",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000142",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000143",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000144",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000145",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000146",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000147",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000148",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000149",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000150",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000151",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000152",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000153",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000154",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000155",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000156",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000157",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000158",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000159",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000160",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000161",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000162",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000163",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000164",
+      "kind": 2,
+      "runs": [
+        [
+          "DARIUS",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009001"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000165",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000166",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000167",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000168",
+      "kind": 2,
+      "runs": [
+        [
+          "IRMGARD",
+          false,
+          false
+        ]
+      ],
+      "role": "61000000-0000-4000-8000-000000009002"
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000169",
+      "kind": 4,
+      "runs": [
+        [
+          "ruhig und deutlich",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000170",
+      "kind": 3,
+      "runs": [
+        [
+          "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. ",
+          false,
+          false
+        ]
+      ]
+    },
+    {
+      "id": "61000000-0000-4000-8000-000000000171",
+      "kind": 6,
+      "runs": [
+        [
+          "SFX: Synthetisches Geräusch.",
+          false,
+          false
+        ]
+      ]
+    }
+  ]
+}

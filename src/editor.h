@@ -40,6 +40,7 @@ protected:
   void resizeEvent(QResizeEvent *) override;
   void paintEvent(QPaintEvent *) override;
   void keyPressEvent(QKeyEvent *) override;
+  void inputMethodEvent(QInputMethodEvent *) override;
   void contextMenuEvent(QContextMenuEvent *) override;
   QMimeData *createMimeDataFromSelection() const override;
   void insertFromMimeData(const QMimeData *) override;
@@ -51,6 +52,7 @@ private:
   QHash<QString, QString> roles;
   QSyntaxHighlighter *highlighter;
   int zoom = 100;
+  bool compositionActive = false;
   void paper();
   QTextBlockFormat style(Kind k, QString id = uid()) const;
   void acceptRole(bool advance);

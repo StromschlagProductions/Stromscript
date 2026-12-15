@@ -1,3 +1,4 @@
+import { roleSuggestions } from "./role-suggestions";
 import { initializePageSettings } from "./page-settings";
 import { initializeMenus } from "./menus";
 import { initializeFileWorkflow } from "./file-workflow";
@@ -40,7 +41,7 @@ let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
 root.inert = true;
-root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save" disabled>Speichern · Strg+S</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
+root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6.1 DEV</small></strong><nav aria-label="Menü"><details><summary>Datei</summary><button id="new">Neu</button><button id="open">Öffnen …</button><button id="save" disabled>Speichern</button></details><details><summary>Bearbeiten</summary><button id="undo">Rückgängig</button><button id="redo">Wiederholen</button><button id="bold">Fett</button><button id="italic">Kursiv</button><button id="underline">Unterstreichen</button></details><details><summary>Ansicht</summary><button id="focus">Fokusmodus · F11</button><button id="nav">Szenen · F6</button><button id="print">Drucken / PDF</button></details></nav><label>Element <select id="kind">${uiKinds
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
@@ -115,18 +116,20 @@ function type(kind: number) {
 function accept() {
   const { $from } = editor.state.selection;
   const start = $from.start();
-  editor
-    .chain()
-    .insertContentAt(
-      { from: start, to: start + $from.parent.content.size },
-      candidates[suggestionIndex],
-    )
-    .run();
+  const name = candidates[suggestionIndex];
+  editor.view.dispatch(closeHistory(editor.state.tr));
+  // Insert text only: parsing a string as HTML can replace the paragraph type.
+  editor.view.dispatch(
+    editor.state.tr.insertText(name, start, start + $from.parent.content.size),
+  );
+  editor.view.dispatch(closeHistory(editor.state.tr));
   dismissed = true;
   refresh();
 }
 function tab(backwards: boolean) {
-  if (!backwards && candidates.length && !dismissed) {
+  if (editor.view.composing) return false;
+  if (!editor.state.selection.empty) return true;
+  if (!backwards && editor.isFocused && candidates.length && !dismissed) {
     accept();
     return true;
   }
@@ -168,14 +171,13 @@ const keys = Extension.create({
   addKeyboardShortcuts() {
     return {
       Enter: () => {
-        const { selection } = editor.state;
-        const { $from } = selection;
+        if (editor.view.composing) return false;
+        const replacingSelection = !editor.state.selection.empty;
+        if (replacingSelection) editor.commands.deleteSelection();
+        const { $from } = editor.state.selection;
         const kind = $from.parent.attrs.kind;
-        if (!selection.empty) {
-          editor.commands.deleteSelection();
-          return editor.commands.keyboardShortcut("Enter");
-        }
         if (
+          !replacingSelection &&
           kind === 2 &&
           !$from.parent.textContent &&
           candidates.length &&
@@ -344,33 +346,21 @@ function refresh() {
     }
   });
   scenes.scrollTop = sceneScroll;
-  const uniqueNames = (items: string[]) => {
-    const seen = new Set<string>();
-    return items
-      .map((n) => n.trim().replace(/\s+/g, " "))
-      .filter((n) => {
-        const key = normalize(n);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-  };
-  const recent = uniqueNames(inScene.slice().reverse());
-  const preferred =
-    recent.length > 1 ? [recent[1], recent[0], ...recent.slice(2)] : recent;
-  const names = [
-    ...preferred,
-    ...before.slice().reverse(),
-    ...after,
-    ...registeredRoles(),
-  ];
   const prefix = normalize($from.parent.textContent);
   candidates =
-    kind === 2 && $from.parentOffset === $from.parent.content.size
-      ? uniqueNames(names).filter(
-          (n) => normalize(n).startsWith(prefix) && normalize(n) !== prefix,
-        )
-      : kind === 0 && $from.parentOffset === $from.parent.content.size
+    kind === 2 &&
+    !editor.view.composing &&
+    editor.state.selection.empty &&
+    $from.parentOffset === $from.parent.content.size
+      ? roleSuggestions(prefix, inScene, [
+          ...before,
+          ...after,
+          ...registeredRoles(),
+        ])
+      : kind === 0 &&
+          !editor.view.composing &&
+          editor.state.selection.empty &&
+          $from.parentOffset === $from.parent.content.size
         ? sceneSuggestions($from.parent.textContent, sceneNames)
         : [];
   suggestionIndex = Math.min(

@@ -53,13 +53,17 @@ DriveController::DriveController(Window *w, DriveHttp testTransport)
       credentials(loadDriveCredentials()), authorization(this),
       folderPicker(this) {
   account = credentials["account"].toObject();
+  lastAccount = QSettings().value("drive061LastAccount").toJsonObject();
+  if (!account.isEmpty())
+    lastAccount = account;
   delayed.setSingleShot(true);
   connect(&delayed, &QTimer::timeout, this, [this] { sync(); });
   poll.setInterval(30000);
   connect(&poll, &QTimer::timeout, this, [this] { sync(); });
   poll.start();
   connect(&authorization, &DriveAuthorization::failed, this, [this](QString s) {
-    authRequired = true;
+    authRequired = authRequired || connected;
+    connected = false;
     report(s);
   });
   connect(&authorization, &DriveAuthorization::codeReady, this,
@@ -74,6 +78,7 @@ DriveController::DriveController(Window *w, DriveHttp testTransport)
                   credentials["account"] = account;
                   authRequired = false;
                   connected = true;
+                  rememberAccount();
                   errors.clear();
                   globalError.clear();
                   blocked.clear();
@@ -355,6 +360,7 @@ void DriveController::sync(bool manual) {
       [this](QJsonObject result) {
         account = result["account"].toObject();
         connected = true;
+        rememberAccount();
         credentials["account"] = account;
         queue = records.keys();
         next();
@@ -409,7 +415,10 @@ void DriveController::process(QString id) {
         return result;
       },
       [this, id](QJsonObject result) {
-        if(closing(id)){next();return;}
+        if (closing(id)) {
+          next();
+          return;
+        }
         const auto error = window->saveWorkspace();
         if (!error.isEmpty()) {
           report(error);
@@ -677,7 +686,7 @@ void DriveController::publish(QString id, QJsonObject revision) {
 }
 QString DriveController::accountStatus() const {
   return authRequired ? "◷ Anmeldung abgelaufen"
-         : connected  ? "● Drive verbunden"
+         : connected  ? "✓ Drive verbunden"
                       : "○ Nicht verbunden";
 }
 bool DriveController::needsSave(Editor *editor) const {
@@ -720,6 +729,7 @@ bool DriveController::saveCurrent(QString name) {
             account = r["account"].toObject();
             storageLocation = r["storage"].toObject();
             connected = true;
+            rememberAccount();
             authRequired = false;
             globalError.clear();
             emit statusChanged(status());
@@ -880,31 +890,93 @@ void DriveController::installMenu(QMenu *menu) {
     auto a = menu->addAction(text);
     connect(a, &QAction::triggered, this, fn);
   };
-  add("Mit Google Drive verbinden …", [this] { connectDialog(); });
+  auto connection = menu->addAction("Mit Google Drive verbinden …");
+  connect(connection, &QAction::triggered, this, [this] { connectDialog(); });
+  auto update = [this, connection] {
+    connection->setText(connected && !authRequired
+                            ? "Google Drive – Konto verwalten …"
+                        : authRequired ? "Google Drive erneut verbinden …"
+                                       : "Mit Google Drive verbinden …");
+  };
+  connect(this, &DriveController::statusChanged, connection, update);
+  update();
   add("Google Drive – Dokumente und Einstellungen …", [this] { manager(); });
   add("Jetzt synchronisieren", [this] { sync(true); });
   add("Lokale Sicherungen …", [this] { backupsDialog(); });
 }
+void DriveController::rememberAccount() {
+  if (!account.isEmpty() && lastAccount != account) {
+    lastAccount = account;
+    QSettings().setValue("drive061LastAccount", account);
+  }
+}
+void DriveController::disconnectAccount() {
+  rememberAccount();
+  generation++;
+  authorization.cancel();
+  folderPicker.cancel();
+  for (auto worker : workers)
+    worker->requestInterruption();
+  credentials = {};
+  connected = false;
+  account = {};
+  authRequired = false;
+  storageLocation = {};
+  syncing = false;
+  queue.clear();
+  current.clear();
+  errors.clear();
+  globalError.clear();
+  verified.clear();
+  clearDriveCredentials();
+  emit statusChanged(status());
+}
+void DriveController::connectionSummary(QDialog *d) {
+  auto info = label({});
+  info->setObjectName("drive-connection-state");
+  auto history = label({});
+  history->setObjectName("drive-account-history");
+  d->layout()->addWidget(info);
+  d->layout()->addWidget(history);
+  auto update = [this, info, history] {
+    const bool active = connected && !authRequired;
+    const auto identity = [](QJsonObject a) {
+      return a["displayName"].toString() +
+             (a["emailAddress"].toString().isEmpty()
+                  ? QString()
+                  : " · " + a["emailAddress"].toString());
+    };
+    info->setText(active ? "✓ Mit Google Drive verbunden · " + identity(account)
+                  : authRequired ? "Anmeldung abgelaufen"
+                                 : "Nicht mit Google Drive verbunden");
+    info->setStyleSheet(active ? "color:#166534;font-weight:600"
+                               : "color:#20262c;font-weight:600");
+    auto previous = account.isEmpty() ? lastAccount : account;
+    history->setText(
+        !active && !previous.isEmpty()
+            ? "Zuletzt verwendetes Konto (keine aktive Verbindung): " +
+                  identity(previous)
+            : QString());
+    history->setVisible(!history->text().isEmpty());
+  };
+  connect(this, &DriveController::statusChanged, d, update);
+  update();
+}
 void DriveController::connectDialog() {
   auto d = dialog(window, "Google Drive verbinden");
   d->setObjectName("drive-connect-dialog");
-  QPointer<QDialog> guard(d);
+  connectionSummary(d);
   d->layout()->addWidget(label(
       "STROMSCRIPT erhält Zugriff auf seine eigenen Google-Drive-Dateien. "
-      "Lokale Dokumente werden erst nach ausdrücklicher Auswahl übertragen. "
-      "Lokales Schreiben funktioniert ohne Google-Konto."));
-  if (!account.isEmpty())
-    d->layout()->addWidget(
-        label("Zuletzt verbunden: " + account["displayName"].toString() +
-              " · " + account["emailAddress"].toString()));
-  d->layout()->addWidget(label(
-      "Die Anmeldung öffnet den regulären Systembrowser. Zugangsdaten werden "
-      "unter Windows benutzergebunden verschlüsselt gespeichert."));
+      "Lokales Schreiben funktioniert ohne Google-Konto. Die Anmeldung "
+      "bestätigt keine Speicherung des aktuellen Skripts."));
+  d->layout()->addWidget(
+      label("Die Anmeldung öffnet den Systembrowser. Zugangsdaten werden unter "
+            "Windows benutzergebunden verschlüsselt gespeichert."));
   auto info = label({});
   d->layout()->addWidget(info);
-  connect(this, &DriveController::statusChanged, d,
-          [info](QString s) { info->setText(s); });
-  button(d, "Im Systembrowser mit Google anmelden", [this, guard, info] {
+  const QPointer<QLabel> guard(info);
+  auto authorize = [this, guard] {
     generation++;
     authorization.cancel();
     for (auto worker : workers)
@@ -916,17 +988,34 @@ void DriveController::connectDialog() {
       const auto url = authorization.begin();
       if (!QDesktopServices::openUrl(url)) {
         authorization.cancel();
-        info->setText("Der Systembrowser konnte nicht geöffnet werden.");
-      } else
-        info->setText("Bitte die Anmeldung im Systembrowser abschließen. Du "
-                      "kannst im Skript weiterarbeiten.");
+        if (guard)
+          guard->setText("Der Systembrowser konnte nicht geöffnet werden.");
+      } else if (guard)
+        guard->setText("Bitte die Anmeldung im Systembrowser abschließen.");
     } catch (const std::exception &e) {
-      info->setText(QString::fromUtf8(e.what()));
+      if (guard)
+        guard->setText(QString::fromUtf8(e.what()));
     }
+  };
+  auto sign = button(d, "Im Systembrowser mit Google anmelden", authorize);
+  auto change = button(d, "Konto wechseln", [this, authorize] {
+    disconnectAccount();
+    authorize();
   });
+  auto disconnect =
+      button(d, "Verbindung trennen", [this] { disconnectAccount(); });
+  auto update = [this, sign, change, disconnect] {
+    const bool active = connected && !authRequired;
+    sign->setVisible(!active);
+    change->setVisible(active);
+    disconnect->setVisible(active);
+  };
+  connect(this, &DriveController::statusChanged, d, update);
+  update();
   button(d, "Schließen", [d] { d->close(); });
   d->show();
 }
+
 void DriveController::bindActive(QString proposed) {
   if (account["permissionId"].toString().isEmpty() || authRequired) {
     connectDialog();
@@ -1412,16 +1501,12 @@ void DriveController::manager() {
   auto d = dialog(window, "Google Drive – Dokumente und Einstellungen");
   QPointer<QDialog> guard(d);
   d->resize(1000, 780);
-  d->layout()->addWidget(label(account.isEmpty()
-                                   ? "Noch kein Google-Konto verbunden."
-                                   : account["displayName"].toString() + " · " +
-                                         account["emailAddress"].toString()));
+  connectionSummary(d);
   auto statusLabel = label(status());
   d->layout()->addWidget(statusLabel);
   connect(this, &DriveController::statusChanged, d,
           [statusLabel](QString s) { statusLabel->setText(s); });
-  button(d, "Mit Google verbinden / Konto wechseln",
-         [this] { connectDialog(); });
+  button(d, "Google-Konto verwalten …", [this] { connectDialog(); });
   button(d, "Speicherort einrichten / ändern …", [this] { storageDialog(); });
   button(d, "Jetzt synchronisieren", [this] { sync(true); });
   button(d, "Aktuelles lokales Dokument nach Drive übernehmen",
@@ -1463,23 +1548,7 @@ void DriveController::manager() {
       delayed.stop();
   });
   button(d, "Verbindung auf diesem Gerät trennen", [this, d] {
-    generation++;
-    authorization.cancel();
-    folderPicker.cancel();
-    for (auto w : workers)
-      w->requestInterruption();
-    credentials = {};
-    connected = false;
-    account = {};
-    authRequired = false;
-    storageLocation = {};
-    syncing = false;
-    queue.clear();
-    current.clear();
-    errors.clear();
-    globalError.clear();
-    verified.clear();
-    clearDriveCredentials();
+    disconnectAccount();
     d->close();
     emit statusChanged(status());
   });
@@ -1547,6 +1616,7 @@ void DriveController::manager() {
           return;
         account = result["account"].toObject();
         connected = true;
+        rememberAccount();
         credentials["account"] = account;
         const auto all = result["revisions"].toArray();
         QSet<QString> ids;

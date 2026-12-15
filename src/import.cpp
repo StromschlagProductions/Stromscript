@@ -711,3 +711,36 @@ QStringList sceneSuggestions(QString prefix, QStringList scenes) {
     }
   return out;
 }
+
+QStringList roleSuggestions(QString prefix, QStringList recent,
+                            QStringList known) {
+  auto unique = [](QStringList names) {
+    QStringList out;
+    QSet<QString> seen;
+    for (auto name : names) {
+      name = name.simplified();
+      auto k = key(name);
+      if (!k.isEmpty() && !seen.contains(k)) {
+        seen.insert(k);
+        out << name;
+      }
+    }
+    return out;
+  };
+  std::reverse(recent.begin(), recent.end());
+  auto local = unique(recent);
+  if (local.size() > 1)
+    local.append(local.takeFirst());
+  known = unique(known);
+  std::sort(known.begin(), known.end(),
+            [](const QString &a, const QString &b) { return key(a) < key(b); });
+  if (!key(prefix).isEmpty())
+    for (auto name : local + known)
+      if (key(name) == key(prefix))
+        return {};
+  QStringList out;
+  for (auto name : unique(local + known))
+    if (key(name).startsWith(key(prefix)) && key(name) != key(prefix))
+      out << name;
+  return out;
+}

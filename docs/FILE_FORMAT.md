@@ -92,3 +92,7 @@ Drive-Speicherort ist eine Konto-/Ablageeinstellung, kein Skriptfeld. Die lokale
 Das Projektformat bleibt Version 2. Die optionalen booleschen Angaben `project.layout.sceneStartNewPage` (alle Szenen) und `pageBreakBefore` an einem Szenenabsatz (diese Szene) steuern ausdrückliche Umbrüche. Fehlend entspricht aus. Beide Clients erhalten die Felder und unbekannte Daten beim Speichern. Der bisher implizite KADAITCHA-Szenenumbruch ist nun die ausdrückliche Projekteinstellung.
 
 Drive behält den schema-1-Revisionsgraphen als unveränderliche Historie. Die zusätzliche aktuelle Datei unter `Projekte/<Name>.stromscript` enthält das reguläre native Projekt ohne Revisionshülle; App-/Dokument-/Revisionszuordnung der Datei stehen in Drive-Metadaten. Die Umstellung löscht keine alten Versionen. Lokale Zuordnungen ergänzen einen fortsetzbaren `layout06`-Plan mit reservierten Anlage-IDs und bestätigter aktueller Datei. Name, Speicherziel, Quittungsstand und Wiederherstellung bleiben getrennt von exportierten Skriptinhalten. Zugangstoken gehören nie in Projektdateien.
+
+## Korrektur 0.6.1
+
+Keine Formatmigration. Seitenflächen, Umbruchabstände, leere Klammerzeichen und Vorschlagsreihenfolgen bleiben abgeleitete Ansichten. Kontozustand, Menütexte und historische Kontodaten verändern keine Projektidentität, Drive-Zuordnung oder gespeicherte Fassung. Der PDF-Generator und seine Formatgeometrie bleiben unverändert.

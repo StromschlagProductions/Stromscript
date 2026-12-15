@@ -13,3 +13,6 @@ Script readText(QString source, Kind current = Action, QStringList known = {},
 Script readHtml(QString html, Kind current, QStringList known);
 QString richFountain(const Script &script);
 QStringList sceneSuggestions(QString prefix, QStringList scenes);
+
+QStringList roleSuggestions(QString prefix, QStringList recent,
+                            QStringList known);

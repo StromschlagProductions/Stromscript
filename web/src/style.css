@@ -389,23 +389,51 @@ body[data-profile="compact"] .tiptap p[data-kind="4"] {
   margin-right: 20mm;
 }
 .page-break {
-  position: relative;
   display: block;
-  width: 210mm;
-  margin-left: calc(-29.9mm - var(--indent));
-  background: linear-gradient(
-    to bottom,
-    #fff 0,
-    #fff var(--break-top),
-    #e8eaec var(--break-top),
-    #e8eaec calc(var(--break-top) + 22px),
-    #fff calc(var(--break-top) + 22px)
-  );
+  width: 100%;
   pointer-events: none;
   user-select: none;
-  text-decoration: none;
-  color: #000;
 }
+#paper {
+  background: transparent;
+  box-shadow: none;
+}
+#paper > .tiptap {
+  position: relative;
+  z-index: 1;
+}
+.page-surface {
+  position: absolute;
+  left: 0;
+  width: 210mm;
+  background: #fff;
+  box-shadow: 0 1px 5px #14272d15;
+  pointer-events: none;
+  z-index: 0;
+}
+.page-number,
+.page-more,
+.page-continuation {
+  z-index: 2;
+}
+.page-more,
+.page-continuation {
+  position: absolute;
+  color: #000;
+  font: 10pt/12pt "Courier Prime";
+  pointer-events: none;
+  user-select: none;
+}
+.page-more {
+  right: 30mm;
+}
+.page-continuation {
+  left: 63mm;
+}
+body[data-view="continuous"] #paper {
+  background: #fff;
+}
+
 .continuation {
   position: absolute;
   bottom: 2px;
@@ -2303,4 +2331,31 @@ nav .floating-menu summary {
   width: 100%;
   font-size: inherit;
   line-height: inherit;
+}
+
+.tiptap p[data-empty-parens="true"]::before,
+.tiptap p[data-empty-parens="true"]::after {
+  content: none;
+}
+.tiptap p[data-empty-parens="true"] > br.ProseMirror-trailingBreak {
+  display: none;
+}
+.direction-bracket {
+  color: var(--kind-4);
+  font-style: italic;
+  user-select: none;
+}
+#drive-account-status,
+#navigator-status #sync-status {
+  font-size: calc(14px * var(--ui-scale));
+  color: #20262c;
+}
+#drive-account-status.connected,
+.drive-connection-state.connected {
+  color: #166534;
+  font-weight: 600;
+}
+.drive-connection-state {
+  font-size: calc(17px * var(--ui-scale));
+  font-weight: 600;
 }
