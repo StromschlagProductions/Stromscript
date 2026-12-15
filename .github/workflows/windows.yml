@@ -9,6 +9,10 @@ on:
         description: Synthetic configuration tests only; never publish a package
         type: boolean
         default: false
+      visual_review:
+        description: Draft screenshots only, requires qa_only; no public package or deployment
+        type: boolean
+        default: false
       publish:
         description: Publish tested DEV release
         type: boolean
@@ -139,6 +143,24 @@ jobs:
           path: |
             STROMSCRIPT-*.zip*
             previews/*
+  visual-review:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.qa_only && inputs.visual_review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Windows-064-QA-visual-proof
+          path: visual-proof
+      - name: Save unpublished synthetic screenshots for visual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "qa-064-${GITHUB_SHA:0:12}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Unpublished 0.6.4 Windows visual proof" --notes "Synthetic QA configuration; screenshots and measurements only. No distributable Windows package and no deployment. Source: $GITHUB_SHA." visual-proof/*.png visual-proof/*.pdf visual-proof/*.json
   prerelease:
     needs: build
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && !inputs.qa_only

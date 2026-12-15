@@ -8,3 +8,5 @@ Grundlage: veröffentlichte 0.6.3 `0b707ca`, aktuelles main `7ef3a75`. Eigener B
 - Gemeinsame Szenenzeiten TAG/NACHT/MORGEN/MITTAG/NACHMITTAG/ABEND/SPÄTER/KURZ DARAUF/GLEICHZEITIG/KONTINUIERLICH. Übernommene Zeitvorschläge erzeugen genau ` - `; freie Zeitangaben und unveränderte vorhandene Überschriften bleiben möglich. Fensterbreite nach längstem Eintrag, begrenzt durch Bildschirm.
 
 Abschluss: gemeinsame PR-Prüfungen mit unveränderten Performancebudgets; lange Skripte bei125/150/200, alle Zoomstufen, Maus-/Tastaturmenüs, Speicherung/Wiederöffnung/Undo, identische Vorher-/Nachher-Bilder und tatsächliche Windows-Aufnahmen. Keine alten Messergebnisse als Nachweis des finalen Builds. Private Google- und persönliche Schreibabnahme bleiben gesondert.
+
+Windows-Sichtkontrolle vor Deployment: der ausdrücklich manuelle Parameter `visual_review` im vorhandenen Windows-Workflow erfordert `qa_only`. Er legt ausschließlich synthetische Bilder/PDFs/Messungen in einem unveröffentlichten GitHub-Entwurf ab, ohne EXE/ZIP oder Deployment. Regulärer PR-Betrieb bleibt ohne Secrets/Schreibrechte. Die endgültige paketierte EXE wird im regulären Release erneut aufgenommen.
