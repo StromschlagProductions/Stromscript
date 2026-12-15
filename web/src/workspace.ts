@@ -1,3 +1,4 @@
+import { sessions, type DocumentIntent } from "./session";
 import { get, set, update } from "idb-keyval";
 import { writeWorkspace } from "./workspace-store";
 import {
@@ -10,6 +11,9 @@ import { EditorState } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/core";
 import {
   fromEditor,
+  bindMetadata,
+  draftMetadata,
+  registerIdentityWriter,
   toEditor,
   newId,
   validate,
@@ -50,8 +54,9 @@ export let workspace: Workspace;
 let lastCommit: string | undefined;
 let mutation = 0;
 export function markWorkspaceChanged(fileChanged = true) {
-  if (!workspace) return;
+  if (!workspace || !activeEntry()) return;
   mutation++;
+  if (editor) sessions.observe(workspace.active, editor.state.doc);
   if (status) status.textContent = "Ungesicherte Änderungen";
   if (fileChanged) {
     activeEntry().changed = true;
@@ -66,6 +71,28 @@ let editor: Editor,
   switching = false;
 const states = new Map<string, EditorState>();
 export const activeEntry = () => workspace?.documents[workspace.active];
+/** Metadata is committed as a transaction, never while projecting snapshots. */
+export function commitMetadata() {
+  if (!editor || !activeEntry() || switching) return;
+  const native = editor.state.doc.attrs.native as Document | null;
+  if (!native) return;
+  const draft = draftMetadata(native);
+  if (canonical(native.project ?? {}) !== canonical(draft.project ?? {}) ||
+      canonical(native.speakers ?? {}) !== canonical(draft.speakers ?? {}))
+    editor.view.dispatch(editor.state.tr.setDocAttribute("native", draft));
+}
+export function operationIntent(): DocumentIntent | undefined {
+  const entry = activeEntry();
+  return entry ? sessions.intent(entry.id, editor) : undefined;
+}
+export function acceptsIntent(intent: DocumentIntent | undefined, selection = true) {
+  return !!intent && sessions.accepts(intent, activeEntry()?.id, editor, selection);
+}
+export function documentRevision(entry = activeEntry()) {
+  if (!entry) return -1;
+  if (entry.id === workspace.active) sessions.observe(entry.id, editor.state.doc);
+  return sessions.revision(entry.id);
+}
 export function saveView(value: Record<string, any>) {
   if (workspace && !switching) {
     activeEntry().view = structuredClone(value);
@@ -78,7 +105,8 @@ export function saveView(value: Record<string, any>) {
       takePosition: value.takePosition,
       cast: value.cast,
     };
-    markWorkspaceChanged(previous !== canonical(project.layout));
+    if (previous !== canonical(project.layout)) commitMetadata();
+    markWorkspaceChanged(false);
     void persistWorkspace(false).catch(() => {});
   }
 }
@@ -110,14 +138,14 @@ export function entrySignature(entry: Entry) {
   return value;
 }
 export function capture(force = false) {
-  if (!workspace || switching) return;
+  if (!workspace || switching || !activeEntry()) return;
+  if (force) commitMetadata();
   const entry = activeEntry(),
     old = captures.get(entry);
   if (
     force ||
     !old ||
-    old.doc !== editor.state.doc ||
-    old.mutation !== mutation
+    old.doc !== editor.state.doc
   ) {
     entry.document = fromEditor(editor.getJSON());
     captures.set(entry, { doc: editor.state.doc, mutation });
@@ -132,7 +160,8 @@ export function capture(force = false) {
   states.set(entry.id, editor.state);
 }
 export function persistWorkspace(changed = true) {
-  capture(changed);
+  if (changed) commitMetadata();
+  capture();
   if (changed) markWorkspaceChanged();
   const localSignatures = new Map(
     Object.values(workspace.documents)
@@ -187,6 +216,7 @@ export function activate(id: string) {
   workspace.active = id;
   const entry = activeEntry(),
     content = toEditor(entry.document);
+  sessions.activate(id);
   const old = states.get(id);
   editor.view.updateState(
     old ??
@@ -201,6 +231,8 @@ export function activate(id: string) {
       from: entry.selection.anchor,
       to: entry.selection.head,
     });
+  bindMetadata(editor.state.doc.attrs.native);
+  sessions.observe(id, editor.state.doc);
   switching = false;
   document.querySelector("main")!.scrollTop = entry.scroll ?? 0;
   window.dispatchEvent(new Event("strom-document-changed"));
@@ -378,6 +410,17 @@ export async function initializeWorkspace(
 ) {
   editor = instance;
   status = indicator;
+  registerIdentityWriter(id => {
+    if (!activeEntry()) return;
+    const native = editor.state.doc.attrs.native as Document;
+    editor.view.dispatch(editor.state.tr.setDocAttribute("native", { ...native, documentId: id }));
+  });
+  editor.on("transaction", () => {
+    if (!switching && activeEntry()) {
+      bindMetadata(editor.state.doc.attrs.native);
+      sessions.observe(workspace.active, editor.state.doc);
+    }
+  });
   const bar = document.createElement("div");
   bar.id = "document-tabs";
   bar.role = "tablist";
@@ -429,6 +472,9 @@ export async function initializeWorkspace(
   editor.commands.setContent(toEditor(activeEntry().document), {
     emitUpdate: false,
   });
+  bindMetadata(editor.state.doc.attrs.native);
+  sessions.activate(workspace.active);
+  sessions.observe(workspace.active, editor.state.doc);
   if (activeEntry().selection)
     editor.commands.setTextSelection({
       from: activeEntry().selection!.anchor,
@@ -527,7 +573,12 @@ export async function localBackups(): Promise<LocalBackup[]> {
 }
 export async function replaceEntryDocument(entry: Entry, revision: Revision) {
   capture();
+  const expectedRevision = documentRevision(entry);
+  const expectedDocument = entry.document;
   await backupEntry(entry, "Vor Übernahme einer Drive-Fassung", true);
+  if (entry.id === workspace.active) capture();
+  if (documentRevision(entry) !== expectedRevision || entry.document !== expectedDocument || entry.closing || entry.discarded)
+    throw Error("Dokument während der Sicherung geändert. Die lokale Fassung bleibt erhalten; Übernahme abgebrochen.");
   entry.document = structuredClone(revision.document);
   entry.name = revision.name;
   confirmSaved(entry, revision.document, revision.name);
@@ -542,6 +593,8 @@ export async function replaceEntryDocument(entry: Entry, revision: Revision) {
         doc: editor.schema.nodeFromJSON(content),
       }),
     );
+    bindMetadata(editor.state.doc.attrs.native);
+    sessions.observe(entry.id, editor.state.doc);
     if (revision.selection) {
       editor.state.doc.forEach((node, pos) => {
         if (node.attrs.id === revision.selection!.blockId)

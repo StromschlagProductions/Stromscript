@@ -1,3 +1,4 @@
+import { operationIntent, acceptsIntent } from "./workspace";
 import type { Editor } from "@tiptap/core";
 import { Fragment, Slice } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
@@ -12,7 +13,7 @@ import {
 } from "./model";
 import { htmlDocument, nativeHTML } from "./import";
 import { textDocument } from "./textflow";
-import { parseFountain, exportFountain } from "./fountain";
+import { parseFountain, exportFountain, looksLikeFountain } from "./fountain";
 const mime = "application/x-stromscript-v1";
 export function selectedDocument(editor: Editor): Document {
   const { from, to } = editor.state.selection;
@@ -101,15 +102,12 @@ export function pasteData(
   if (!doc && html) {
     const result = htmlDocument(html, current, known(editor));
     doc =
-      !result.structured &&
-      /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(text)
+      !result.structured && looksLikeFountain(text)
         ? parseFountain(text)
         : result.doc;
   }
   if (!doc) {
-    const fountain = /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(
-      text,
-    );
+    const fountain = looksLikeFountain(text);
     doc = fountain
       ? parseFountain(text)
       : textDocument(text, current, known(editor)).doc;
@@ -148,14 +146,24 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     },
     true,
   );
-  function fallback(mode: "smart" | "fountain" | "current") {
+  function changedTarget(intent: ReturnType<typeof operationIntent>) {
+    if (acceptsIntent(intent)) return false;
+    const notice = document.createElement("p");
+    notice.role = "alert";
+    notice.className = "operation-notice";
+    notice.textContent = "Zwischenablage abgebrochen: Dokument oder Auswahl wurde geändert. Bitte erneut ausführen.";
+    document.body.append(notice);
+    setTimeout(() => notice.remove(), 6000);
+    return true;
+  }
+  function fallback(mode: "smart" | "fountain" | "current", intent = operationIntent()) {
     const dialog = document.createElement("dialog");
     dialog.className = "clipboard-dialog";
     dialog.innerHTML =
       '<form method="dialog"><h2>Text einfügen</h2><p>Hier mit Strg+V einfügen und übernehmen.</p><textarea aria-label="Text zum Einfügen" rows="12"></textarea><div><button value="cancel">Abbrechen</button><button value="paste">Einfügen</button></div></form>';
     document.body.append(dialog);
     dialog.addEventListener("close", () => {
-      if (dialog.returnValue === "paste")
+      if (dialog.returnValue === "paste" && !changedTarget(intent))
         pasteData(
           editor,
           dialog.querySelector("textarea")!.value,
@@ -169,6 +177,8 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     dialog.querySelector("textarea")!.focus();
   }
   async function paste(mode: "smart" | "fountain" | "current" = "smart") {
+    const intent = operationIntent();
+    if (!intent) return;
     try {
       if (mode === "smart" && navigator.clipboard.read) {
         const items = await navigator.clipboard.read();
@@ -180,15 +190,18 @@ export function interaction(editor: Editor, change: (k: number) => void) {
           if (item.types.includes("text/html"))
             html = await (await item.getType("text/html")).text();
         }
-        pasteData(editor, text, html);
-      } else
-        pasteData(editor, await navigator.clipboard.readText(), "", "", mode);
+        if (!changedTarget(intent)) pasteData(editor, text, html);
+      } else {
+        const text = await navigator.clipboard.readText();
+        if (!changedTarget(intent)) pasteData(editor, text, "", "", mode);
+      }
     } catch {
-      fallback(mode);
+      if (!changedTarget(intent)) fallback(mode, intent);
     }
   }
   async function copySelection(fountain = false, cut = false) {
     if (editor.state.selection.empty) return;
+    const intent = operationIntent();
     const d = selectedDocument(editor),
       text = fountain
         ? exportFountain(d)
@@ -202,7 +215,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
           }),
         ]);
       else await navigator.clipboard.writeText(text);
-      if (cut) editor.chain().focus().deleteSelection().run();
+      if (cut && !changedTarget(intent)) editor.chain().focus().deleteSelection().run();
     } catch {
       const dialog = document.createElement("dialog");
       dialog.className = "clipboard-dialog";

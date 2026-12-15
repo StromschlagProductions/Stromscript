@@ -638,19 +638,17 @@ export function refine(editor: Editor, persist: () => unknown) {
     d: Document = fromEditor(editor.getJSON()),
     highlight?: string,
   ) {
+    // Capture text AND all output options before the first asynchronous boundary.
+    const request = {
+      document: d, profile,
+      font: profile === "hybrid" ? hybridFontBytes : fontBytes,
+      highlight, options: { cast, takePosition,
+        colors: { ...project.layout?.colors, ...activeEntry()?.view.colors } },
+    };
     const { output } = await import("./output");
-    return output(
-      d,
-      profile,
-      profile === "hybrid" ? hybridFontBytes : fontBytes,
-      highlight,
-      {
-        cast,
-        takePosition,
-        colors: { ...project.layout?.colors, ...activeEntry()?.view.colors },
-      },
-    );
+    return output(request.document, request.profile, request.font, request.highlight, request.options);
   }
+
   async function pdf() {
     try {
       const r = await produce();

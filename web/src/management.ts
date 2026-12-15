@@ -1,3 +1,4 @@
+import { renameRole } from "./session";
 import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import {
@@ -243,19 +244,7 @@ export function casting(editor: Editor, persist: () => unknown) {
                 alert("Rollenname ist leer oder bereits vorhanden.");
                 return;
               }
-              const snapshot = fromEditor(editor.getJSON()),
-                tr = editor.state.tr,
-                changes: { from: number; to: number }[] = [];
-              let i = 0;
-              editor.state.doc.forEach((node, pos) => {
-                if (snapshot.blocks[i++]?.role === id)
-                  changes.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
-              });
-              for (const c of changes.reverse()) tr.insertText(n, c.from, c.to);
-              r.name = n;
-              editor.view.dispatch(closeHistory(editor.state.tr));
-              editor.view.dispatch(tr);
-              editor.view.dispatch(closeHistory(editor.state.tr));
+              renameRole(editor, id, n);
               save();
               render();
             });

@@ -54,7 +54,7 @@ export async function nativeSave(
   entry: Entry = activeEntry(),
   as = false,
 ): Promise<boolean> {
-  if (saving) return false;
+  if (saving || !entry) return false;
   saving = true;
   const saveButton = document.querySelector<HTMLButtonElement>("#save");
   if (saveButton) saveButton.disabled = true;
@@ -68,6 +68,7 @@ export async function nativeSave(
       );
       return false;
     }
+    const writtenDocument = structuredClone(entry.document);
     let path = !as && entry.file ? entry.file.path : undefined;
     if (!path) {
       const chosen = await nativeChooseSave(
@@ -77,17 +78,22 @@ export async function nativeSave(
       if (!chosen) return false;
       path = chosen;
     }
-    await nativeWrite(path, JSON.stringify(entry.document));
+    await nativeWrite(path, JSON.stringify(writtenDocument));
+    if (workspace.active === entry.id) capture();
     // Erst nach bestätigter Schreibung wechselt das Ziel.
     if (entry.file?.path !== path || as) {
       entry.file = { path };
       entry.target = "file";
       entry.name = baseName(path);
     }
-    confirmSaved(entry, entry.document, entry.name);
-    await persistWorkspace(false);
-    window.dispatchEvent(new Event("strom-document-changed"));
-    return true;
+    confirmSaved(entry, writtenDocument, entry.name);
+    try { await persistWorkspace(false); }
+    catch {
+      message("Datei gespeichert, Wiederherstellung ausstehend",
+        "Die Datei wurde geschrieben. Die zusätzliche lokale Wiederherstellung konnte nicht bestätigt werden. Die Datei bleibt erhalten.");
+    }
+    window.dispatchEvent(new Event("strom-storage-changed"));
+    return !hasUnsaved(entry);
   } catch (e) {
     message(
       "Speichern fehlgeschlagen",
@@ -263,7 +269,8 @@ function initializeIndicator() {
   };
   window.addEventListener("strom-document-changed", render);
   window.addEventListener("strom-saved", render);
-  setInterval(render, 400);
+  window.addEventListener("strom-unsaved", render);
+  window.addEventListener("strom-storage-changed", render);
   render();
 }
 

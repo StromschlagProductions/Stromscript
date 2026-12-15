@@ -1,4 +1,5 @@
 import { type Document, normalize } from "./model";
+import { splitRole } from "./roles";
 export const text = (b: Document["blocks"][number]) =>
   b.runs.map((r) => r[0]).join("");
 export const words = (s: string) => (s.match(/[\p{L}\p{N}]+/gu) ?? []).length;
@@ -21,7 +22,9 @@ export function analyze(d: Document) {
     duration: number[] = [],
     sceneNumber: number[] = [],
     takeNumber: number[] = [],
-    cast: string[][] = d.blocks.map(() => []);
+    cast: string[][] = d.blocks.map(() => []),
+    castIds: string[][] = d.blocks.map(() => []);
+  const extensions = d.project?.roleExtensions ?? [];
   const takes: {
     block: number;
     scene: number;
@@ -60,9 +63,15 @@ export function analyze(d: Document) {
         });
         active = takes.length - 1;
         takeNumber[i] = takes.length;
-        if (head >= 0 && !cast[head].includes(role)) cast[head].push(role);
-        if (last && last !== normalize(role)) duration[i] = 0.4;
-        last = normalize(role);
+        // Besetzung und Sprecherwechsel folgen der Rollenidentität; ein
+        // Sprechzusatz wie (TELEFON) erzeugt keinen weiteren Eintrag.
+        const identity = b.role ?? normalize(splitRole(role, extensions).base);
+        if (head >= 0 && !castIds[head].includes(identity)) {
+          castIds[head].push(identity);
+          cast[head].push(splitRole(role, extensions).base);
+        }
+        if (last && last !== identity) duration[i] = 0.4;
+        last = identity;
       }
     } else if (b.kind === 3 && active >= 0) {
       const seconds = speechTime(s);

@@ -1,3 +1,4 @@
+import { identityPlugin } from "./session";
 import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
 import { initializePageSettings } from "./page-settings";
@@ -58,29 +59,11 @@ let dirty = false,
 const attrs = Extension.create({
   name: "screenplay",
   addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        appendTransaction: (_transactions, _old, state) => {
-          if (!_transactions.some((t) => t.docChanged)) return null;
-          const seen = new Set<string>();
-          const tr = state.tr;
-          state.doc.descendants((node, pos) => {
-            if (node.type.name === "paragraph") {
-              let id = node.attrs.id;
-              if (!id || seen.has(id)) {
-                id = newId();
-                tr.setNodeMarkup(pos, undefined, { ...node.attrs, id });
-              }
-              seen.add(id);
-            }
-          });
-          return tr.docChanged ? tr : null;
-        },
-      }),
-    ];
+    return [identityPlugin()];
   },
   addGlobalAttributes() {
     return [
+      { types: ["doc"], attributes: { native: { default: null, rendered: false } } },
       {
         types: ["paragraph"],
         attributes: {
@@ -91,6 +74,7 @@ const attrs = Extension.create({
           },
           id: { default: null },
           role: { default: null },
+          roleKey: { default: null, rendered: false },
           extra: {
             default: null,
             renderHTML: (attrs) => {
