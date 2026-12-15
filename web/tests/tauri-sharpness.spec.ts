@@ -79,8 +79,10 @@ async function runSequence(page: any, scale: string, name: string, tag: string) 
             h = Math.min(Math.max(2, Math.floor(r.height * k)), bmp.height - y);
           const d = g.getImageData(x, y, w, h).data;
           let edge = 0,
+            chroma = 0,
             n = 0;
           for (let i = 4; i < d.length; i += 4) {
+            chroma += Math.abs(d[i] - d[i + 2]);
             if ((i / 4) % w) {
               const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
               const pl = 0.3 * d[i - 4] + 0.59 * d[i - 3] + 0.11 * d[i - 2];
@@ -88,7 +90,7 @@ async function runSequence(page: any, scale: string, name: string, tag: string) 
             }
             n++;
           }
-          return +(edge / n).toFixed(2);
+          return `${(edge / n).toFixed(1)}/${(chroma / n).toFixed(2)}`;
         });
         return {
           edges,
@@ -113,7 +115,7 @@ async function runSequence(page: any, scale: string, name: string, tag: string) 
     if (process.env.STROM_SHARP_ASCII)
       console.log(`ASCII ${scale} ${name} ${tag} ${label}\n${res.ascii}`);
     if (label === "0-start") console.log(`SCHRIFTEN ${res.font}`);
-    return res.edges as number[];
+    return res.edges as any;
   }
   const clickWord = async (p: number, w: number) => {
     const box = await page.evaluate(
@@ -135,7 +137,7 @@ async function runSequence(page: any, scale: string, name: string, tag: string) 
     await page.waitForTimeout(500);
   };
   await page.waitForTimeout(600);
-  const s: Record<string, number[]> = {};
+  const s: Record<string, any[]> = {};
   s.start = await shot("0-start");
   await clickWord(1, 3);
   s.k2 = await shot("1-klick-absatz2");
@@ -150,7 +152,7 @@ async function runSequence(page: any, scale: string, name: string, tag: string) 
   s.zurueck = await shot("5-zurueck-absatz2");
   const ps = [0, 1, 2, 3, 4, 5].map((p) => {
     const e = Object.values(s).map((v) => v[p]);
-    return `A${p + 1}:${Math.min(...e)}-${Math.max(...e)}`;
+    return `A${p + 1}:${e.join(">")}`;
   });
   console.log(`SCHAERFE skala=${scale} ${name} ${tag} ${ps.join(" ")}`);
 }

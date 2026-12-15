@@ -45,8 +45,7 @@ jobs:
         working-directory: web
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
-          STROM_SHARP_SCALES: "1,1.5"
-          STROM_SHARP_ASCII: "1"
+          STROM_SHARP_SCALES: "1,1.25"
         run: |
           npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
           grep "SCHAERFE\|SCHRIFTEN" sharp.log >> "$GITHUB_STEP_SUMMARY" || true
