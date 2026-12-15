@@ -482,7 +482,7 @@ Window::Window(DriveHttp testTransport) {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.6 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.6.1 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime und "
@@ -825,7 +825,7 @@ void Window::title() {
                         : edit->property("projectName06").toString()
                   : QFileInfo(path).fileName())
            : drive->name(edit->extras["documentId"].toString())) +
-      "[*] — STROMSCRIPT 0.6 DEV");
+      "[*] — STROMSCRIPT 0.6.1 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
