@@ -92,6 +92,12 @@ jobs:
           }
       - name: Actual application in Windows light and dark mode
         run: ./ci/windows-ui-proof.ps1
+      - name: Save synthetic visual proof only
+        if: github.event_name == 'workflow_dispatch' && inputs.qa_only
+        uses: actions/upload-artifact@v6
+        with:
+          name: Windows-051-QA-visual-proof
+          path: previews/*
       - uses: actions/upload-artifact@v6
         if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
         with:

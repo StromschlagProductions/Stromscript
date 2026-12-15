@@ -9,7 +9,9 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.5.1 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.5.1-DEV/STROMSCRIPT-v0.5.1-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Veröffentlichter Windows-Download: 0.5 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.5-DEV/STROMSCRIPT-v0.5-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+
+0.5.1 DEV ist implementiert, aber noch nicht veröffentlicht: Das Actions-Secret `GOOGLE_PICKER_API_KEY` ist für die regulären Builds nicht verfügbar. Bis zur Freigabe bleiben Web und Windows auf 0.5 DEV. [Entwicklungs- und Prüfbericht](docs/ERGEBNIS_051.md).
 
 ## Google Drive und Schreibumgebung
 
