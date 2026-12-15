@@ -1,6 +1,6 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
-Stand der Rekonstruktion und Übernahme: **15.12.2026**.
+Stand: **15.12.2026**, auf Veröffentlichungsstand **0.6.4 DEV / 80c3bfb** abgeglichen. Der Abgleich betrifft Anforderungen und dokumentierte Statusangaben; er ist keine erneute vollständige Code- oder persönliche Funktionsabnahme.
 
 ## Verbindlicher Einstieg für die weitere Arbeit
 
@@ -23,10 +23,35 @@ Diese Datei ist die maßgebliche, versionierte Sammlung der erhaltenen Funktions
 
 Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächstreffern und den unten genannten Projektunterlagen rekonstruiert. Sie ist keine Zusicherung, dass sämtliche jemals geführten Gespräche vollständig zugänglich waren. Historische Dokumente und Berichte bleiben erhalten.
 
+## Welche Vorgaben gelten heute?
+
+1. Aktuelle ausdrückliche Anwenderentscheidungen haben Vorrang. Danach gelten die aktuellen Verhaltens-/Dateiformatverträge und die belegten Änderungen der neuesten Version.
+2. Historische Aufträge und Berichte dienen als Quellen. Ihre alten Zeitpläne, Versionsfreigaben, Formulierungen und technischen Lösungsversuche sind **keine erneut auszuführenden Aufträge**.
+3. Der Eintrag „vorhanden“ beschreibt einen dokumentierten Funktionsstand, keine Zusicherung der Fehlerfreiheit. Offene Abnahme und gemeldete Fehler bleiben separat sichtbar.
+4. Eine vorbereitete Branch-Implementierung ist weder in die Anwendung integriert noch automatisch persönlich abgenommen.
+5. Als Vorschlag oder Prüfidee gekennzeichnete Ausgestaltungen sind keine bestätigten Produktentscheidungen.
+
+### Ersetzte Vorgaben – nicht wieder einführen
+
+| Thema | Aktuell maßgeblich | Überholter Stand |
+| --- | --- | --- |
+| Skriptzoom | Dropdown 50/75/100/125/150/200 %, Standard 150 %, pro Gerät; UI-Skalierung getrennt. | Freies Skript-Prozentfeld, Plus/Minus, Spin-Pfeile und beliebige Zwischenwerte. |
+| Szenenbesetzung | Optional, linksbündig, blau, ohne Rahmen unter dem Szenenkopf. | Rechtsbündige Besetzung, verkleinerte Schrift oder gerahmter „Besetzungskasten“. |
+| KADAITCHA-Schrift | Courier Prime funktioniert ohne Zusatzinstallation; Bohemian Typewriter ist freiwillig lokal nutzbar. | Profil ohne Bohemian Typewriter zum Schreiben/PDF sperren. |
+| Szenenbeginn | Projektweite neue Seite optional, zunächst aus; zusätzliche Einstellung je Szene. | Jede neue KADAITCHA-Szene zwingend auf einer neuen Seite. |
+| Takes | Nicht leere Rolle erhält sofort eine abgeleitete Take-Nummer; weitere zugehörige Dialogabsätze erzeugen keinen zusätzlichen Take. | Erst nach vorhandenem Dialog eine Take-Nummer vergeben. |
+| Speichern | Direktes Speichern am gewählten Hauptziel; Drive bevorzugt, lokale Alternative; Öffnen und letzte Projekte mit Ziel. | Erst in einem Verwaltungsdialog „nach Drive übernehmen“ müssen. |
+| Sichtbare Drive-Ablage | Lesbare aktuelle Projektdateien im gewählten Projekte-Ordner, interne Identitäten nicht im Dateinamen; ältere Fassungen getrennt zugänglich. | UUID-Projektordner und kryptische Pflicht-Unterordner als normaler Arbeitsablauf. |
+| Rendering und Geschwindigkeit | Aktuelle, gemessene Lösung und gemeinsame unveränderte Leistungsgrenzen erhalten. | Verworfenes Rendering allein aufgrund alter Architekturtexte wiederherstellen. |
+| Architektur | Aktuell Web und Qt; separat beauftragter Tauri-Prototyp wird geprüft. | Tauri bereits als beschlossene vollständige Ablösung von Qt behandeln. |
+| Roadmap-Reihenfolge | Nächsten Auftrag ausdrücklich wählen. | Historische Versionsnummern als verbindliche Lieferreihenfolge ausführen. |
+
+Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](EDITOR_BEHAVIOR.md), [DESIGN.md](DESIGN.md), [AUFTRAG_06.md](AUFTRAG_06.md) sowie Berichte [0.6](ERGEBNIS_06.md), [0.6.3](ERGEBNIS_063.md) und [0.6.4](ERGEBNIS_064.md). Alte Abschnitte dieser Dokumente bleiben Entwicklungshistorie.
+
 ## Aktueller Rahmen
 
 - Veröffentlichung 0.6.4 DEV: [Abschlussbericht](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_064.md). Persönliche Abnahme offen; automatisierte Prüfungen ersetzen sie nicht.
-- Claude arbeitet laut Anwender am separat beauftragten Tauri-Prototyp mit Sonnet. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Noch keine Entscheidung zur Ablösung von Qt.
+- Claude arbeitet laut Anwender am separat beauftragten Tauri-Prototyp mit Sonnet; Branch `prototype/tauri-desktop` ist beim Abgleich vorhanden, daraus folgt noch keine fertige Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Noch keine Entscheidung zur Ablösung von Qt.
 - [Fountain-/Rollen-Korrektur PR #2](https://github.com/StromschlagProductions/Stromscript/pull/2): separat prüfen und integrieren; nicht als Bestandteil von 0.6.4 behandeln.
 - [Bisheriger Drive-Auftrag #1](https://github.com/StromschlagProductions/Stromscript/issues/1) bleibt als Quelle erhalten.
 
@@ -45,30 +70,28 @@ Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Versi
 
 ## Erhaltene Funktionsideen
 
-Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umsetzung.
+Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umsetzung. Der Status beruht auf den genannten Berichten und bisherigen Übergaben. Bei teilweise vorhandenen Bereichen sind Erweiterungswünsche von der bestehenden Funktion zu unterscheiden.
 
-| Kennung | Bereich | Erhaltenes Ziel |
-| --- | --- | --- |
-| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. |
-| I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. |
-| I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. |
-| I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. |
-| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. |
-| I06 | Sprecherunterlagen, Übersichten und Produktion | Vollständige Sprecher-PDFs mit Hervorhebung (gewünscht gelb), Sammelausgabe, mehrere Rollen je Sprecher, relevante Szenen mit Kontext, Nachaufnahme-Unterlagen; Rollen-/Besetzungs-/Szenenübersichten und Berichte mit Takes, Wörtern, Seiten und Sprechzeiten. Bereits implementierte Teile verbessern; Vorhandenes und Fehlendes vor Umsetzung abgleichen. |
-| I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, 0 für Handlung/Regie, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. |
-| I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. |
-| I09 | Sicherung und Austausch | Verständliche Wiederherstellung älterer Fassungen, optionale private Sicherung und verlässlicher Rückweg in andere Schreibprogramme; FDX-Export als zu prüfende Rückversicherung. |
-| I10 | Seitenumbrüche | Saubere Gruppen aus Rolle, Spielanweisung und Dialog; optionale neue Seite bei Szenenbeginn. Aktuellen Funktionsstand vor Änderungen prüfen. |
-
-| I11 | Dual Dialog | Zwei Sprecherblöcke wahlweise nebeneinander auf gleicher Ausgangshöhe oder wieder untereinander darstellen. Konkrete Anforderungen siehe unten. |
-| I12 | Anbindung an das andere Produktionstool | Zusammenarbeit/Datenaustausch mit dem eigenen Produktionstool erhalten und konkretisieren; im bisherigen Kontext Control Room genannt. Welches Tool und welche aktuelle Schnittstelle maßgeblich sind, vor einem Entwicklungsauftrag bestätigen. Keine erfundene vorhandene Integration. |
-| I13 | Layout und Titelblatt | CALVARIA Classic, KADAITCHA Compact und optionale Mischgestaltung; individuelle Schriften und Titelblätter mit frei angeordneten Grafiken, Logos und Textfeldern/Vorlagen. Vorhandene Funktionen erhalten und nach Bedarf verbessern. |
-
-| I14 | Produktionsfortschritt und Musikplanung | Optional Fortschritt für Schnitt, Atmo, SFX, Musik und Mix; Score-/Musikplanung; Warnung bei Änderungen an bereits geschnittenen Takes. Aus früherer Gesprächsrecherche rekonstruiert, noch kein neuer Auftrag. |
-| I15 | Typewriter- und Fokusmodus | Ablenkungsfreies Schreiben; optionaler Typewriter-Modus als erhaltenes Ziel. Nicht mit dem schon vorhandenen Fokusmodus gleichsetzen; genaue Typewriter-Ausgestaltung noch offen. |
-| I16 | Fixierte Produktionsnummern | Nach Freigabe Take-Nummern fixieren können, statt durch spätere Einfügungen alle Produktionsreferenzen umzunummerieren. Historisch ausdrücklich als späteres Merkmal dokumentiert. |
-| I17 | Intelligentes Einfügen und Austausch | Strukturiertes Kopieren/Einfügen, HTML-Auszeichnungen, Fountain und Hörspielzeilen; bewusste Alternative zum Einfügen im aktuellen Format; Quellen/Metadaten erhalten. Bereits vorhandene Wege erhalten, Interoperabilität mit Fremdprogrammen gesondert absichern. |
-| I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. |
+| Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
+| --- | --- | --- | --- |
+| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Vorbereitet auf separatem Branch; Integration/Kalibrierung offen. |
+| I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
+| I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
+| I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
+| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Castingverwaltung vorhanden; Aufruf-/Anschreibengenerator weiterhin offen. |
+| I06 | Sprecherunterlagen, Übersichten und Produktion | Vollständige Sprecher-PDFs mit Hervorhebung (gewünscht gelb), Sammelausgabe, mehrere Rollen je Sprecher, relevante Szenen mit Kontext, Nachaufnahme-Unterlagen; Rollen-/Besetzungs-/Szenenübersichten und Berichte mit Takes, Wörtern, Seiten und Sprechzeiten. Bereits implementierte Teile verbessern; Vorhandenes und Fehlendes vor Umsetzung abgleichen. | Berichte/Verwaltung teilweise vorhanden; weitergehende PDF-/SOLO-/Batch-Wünsche abgleichen. |
+| I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, 0 für Handlung/Regie, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. | Erhaltener Wunsch; keine fertige Integration nachgewiesen. |
+| I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Erhaltener Wunsch; Teilideen im separaten Kreativmodul, kein vollständiger Editorworkflow nachgewiesen. |
+| I09 | Sicherung und Austausch | Verständliche Wiederherstellung älterer Fassungen, optionale private Sicherung und verlässlicher Rückweg in andere Schreibprogramme; FDX-Export als Prüfidee aus Claudes Audit, noch keine bestätigte Produktentscheidung. | Drive/Export/Wiederherstellung vorhanden; zusätzliche Sicherungs-/Austauschwünsche getrennt offen. |
+| I10 | Seitenumbrüche | Saubere Gruppen aus Rolle, Spielanweisung und Dialog; optionale neue Seite bei Szenenbeginn. Aktuellen Funktionsstand vor Änderungen prüfen. | Grundregeln und Szenenoptionen seit 0.6 dokumentiert; erhalten und persönlich prüfen. |
+| I11 | Dual Dialog | Zwei Sprecherblöcke wahlweise nebeneinander auf gleicher Ausgangshöhe oder wieder untereinander darstellen. Konkrete Anforderungen siehe unten. | Neu gesammelt; Umsetzung nicht beauftragt. |
+| I12 | Anbindung an das andere Produktionstool | Zusammenarbeit/Datenaustausch mit dem eigenen Produktionstool erhalten und konkretisieren; im bisherigen Kontext Control Room genannt. Welches Tool und welche aktuelle Schnittstelle maßgeblich sind, vor einem Entwicklungsauftrag bestätigen. Keine erfundene vorhandene Integration. | Erhaltenes Integrationsziel; Schnittstelle und tatsächliche Abnahme offen. |
+| I13 | Layout und Titelblatt | CALVARIA Classic, KADAITCHA Compact und optionale Mischgestaltung; individuelle Schriften und Titelblätter mit frei angeordneten Grafiken, Logos und Textfeldern/Vorlagen. Vorhandene Funktionen erhalten und nach Bedarf verbessern. | Profile und Titelblattgestaltung vorhanden; Erweiterungen/Hybrid gesondert prüfen. |
+| I14 | Produktionsfortschritt und Musikplanung | Optional Fortschritt für Schnitt, Atmo, SFX, Musik und Mix; Score-/Musikplanung; Warnung bei Änderungen an bereits geschnittenen Takes. Aus früherer Gesprächsrecherche rekonstruiert, noch kein neuer Auftrag. | Erhaltener Wunsch; keine fertige Integration nachgewiesen. |
+| I15 | Typewriter- und Fokusmodus | Ablenkungsfreies Schreiben; optionaler Typewriter-Modus als erhaltenes Ziel. Nicht mit dem schon vorhandenen Fokusmodus gleichsetzen; genaue Typewriter-Ausgestaltung noch offen. | Fokusmodus vorhanden; Typewriter-Ausgestaltung offen. |
+| I16 | Fixierte Produktionsnummern | Nach Freigabe Take-Nummern fixieren können, statt durch spätere Einfügungen alle Produktionsreferenzen umzunummerieren. Historisch ausdrücklich als späteres Merkmal dokumentiert. | Erhaltener Wunsch; keine vorhandene Nummernsperre nachgewiesen. |
+| I17 | Intelligentes Einfügen und Austausch | Strukturiertes Kopieren/Einfügen, HTML-Auszeichnungen, Fountain und Hörspielzeilen; bewusste Alternative zum Einfügen im aktuellen Format; Quellen/Metadaten erhalten. Bereits vorhandene Wege erhalten, Interoperabilität mit Fremdprogrammen gesondert absichern. | Grundfunktionen vorhanden; Fountain-Korrektur PR #2 noch offen. |
+| I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
 
 ## I11 – Dual Dialog: neue konkrete Anforderung vom 15.12.2026
 
@@ -93,7 +116,7 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Derselbe sichtbare Fehlertyp wurde zuvor beim Datei-/Import-Menü gemeldet. Ob dieselbe technische Ursache vorliegt, ist noch nicht durch Codeprüfung festgestellt.
 - Bei späterer Korrektur Datei-Menüs **und Rechtsklick-Kontextmenüs** sowie deren Untermenüs im Editor und an Bildschirmrändern gemeinsam prüfen. Prüfen, ob eine gemeinsame Menüimplementierung die getrennten Fehlerstellen vermeiden kann.
 - Ein Tauri-Fenster übernimmt den Web-Editor; das Verpacken allein behebt diesen Web-Fehler nicht.
-- Screenshot liegt im privaten Chat vor; nicht öffentlich in dieses Issue hochgeladen.
+- Screenshot liegt im privaten Chat vor; nicht öffentlich ins Repository hochgeladen.
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
 
 ## Vollständigkeit und Pflege
@@ -129,9 +152,9 @@ Rekonstruierte Nutzerwünsche und dokumentierte Produktziele:
 - Batch-/Sammelexport mit automatisch sinnvollen Dateinamen.
 - Optionaler SOLO-/Auswahlmodus behält klassisches Layout, Szenenbezug und Take-Nummern; keine bloße unformatierte Textsammlung.
 - Ausgewählte Szenen, Takes mit optionalem Kontext und Begleitblätter mit Seitenbezug ausgeben.
-- Berichte: Gesamtskript, Rollen-/Sprecherskripte, Takelisten, Rollen-/Sprecher-/Besetzungs-/Szenenübersichten, Besetzungsmatrix, Schauplätze, Credits, Dialogübersicht, SFX-/Geräusch-, Atmo-, Musik- und zusammenfassender Sounddesignbericht.
+- Berichtsziele und bestehende Berichtstypen: Gesamtskript, Rollen-/Sprecherskripte, Takelisten, Rollen-/Sprecher-/Besetzungs-/Szenenübersichten, Besetzungsmatrix, Schauplätze, Credits, Dialogübersicht, SFX-/Geräusch-, Atmo-, Musik- und zusammenfassender Sounddesignbericht. Ein vorhandener Tabellenbericht belegt noch nicht den gewünschten vollständigen Sprecher-PDF-Workflow.
 - Kennzahlen je Rolle: Takes, Wörter, beteiligte Szenen und geschätzte Sprechdauer.
-- CSV, Zwischenablage und PDF erhalten; XLSX und spezialisierte mehrspaltige PDF-Berichte sind historisch als offene Erweiterungen benannt.
+- Vorhandene CSV-, Zwischenablage- und PDF-Ausgaben erhalten. XLSX und spezialisierte mehrspaltige Berichtsgestaltung stammen aus historischen offenen Punkten; sie bleiben Prüfideen, keine neu bestätigten Pflichtfunktionen.
 - Private Bewerbernotizen gehören nicht in öffentliche Berichte oder Sprecherunterlagen.
 - Koordination mit **Angeschrieben**, **Zusage**, **Skript/Info verschickt**, **Takes eingereicht**; optionale Fristen, Nachaufnahmen/Retakes und Notizen. Auch Produktionsaufgaben ohne eigene Dialogrolle berücksichtigen.
 - Credits beziehen sich auf dieselben Personen wie die Besetzung.
@@ -205,7 +228,7 @@ Aus AUFTRAG_02 und Masterplan:
 - Individuelle Kalibrierung anhand fertiger Produktionen; Gesamt-, Szenen- und kumulierte Zwischenzeiten vergleichen.
 - Unsicherheit, absolute/prozentuale Fehler und unterschiedliche Inszenierungsstile ausweisen. Niedriger einstelliger Prozentfehler ist Forschungsziel, keine zugesicherte Genauigkeit.
 
-### I09 / I13 / I15–I18 – Weitere erhaltene Ziele und Bestandsschutz
+### I09 / I13 / I15–I18 – Weitere erhaltene Ziele und vorhandener Bestand
 
 - Optionale private GitHub-Sicherung in getrenntem privaten Repository: Sitzungsende, regelmäßige Zwischenstände, Versionshistorie. Niemals private Skripte im öffentlichen Entwicklungsrepository.
 - Verständliche Drive-Hauptablage, alternative lokale Arbeit, zuletzt geöffnete Projekte, zusätzliche Downloadkopien und klar getrennte Konto-/Speicherzustände.
@@ -235,4 +258,3 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - [ROADMAP.md](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ROADMAP.md): enthält historische Prioritäten und vorläufige Versionsnummern; nicht ungeprüft als aktuelle Reihenfolge behandeln.
 - Qt-Ablösung erst nach praktisch überzeugendem Prototyp entscheiden.
 - Nächste Funktionsintegration erst anschließend gezielt auswählen.
-- Begriffe in der historischen Roadmap, etwa KOKOPELLI, sind hier keine neu bestätigten Anforderungen.
