@@ -683,7 +683,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       }
       page.append(n);
     }
-    document.querySelector("#paper")!.before(page);
+    document.querySelector("#script-frame")!.before(page);
   }
   window.addEventListener("strom-document-changed", () => {
     document.body.classList.toggle(

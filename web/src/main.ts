@@ -44,7 +44,7 @@ root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6 DEV</small></str
   .map((i) => `<option value="${i}">${kinds[i]}</option>`)
   .join(
     "",
-  )}</select></label></header><main><section id="paper" aria-label="Drehbuch"></section><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fadein,.fountain,.fdx,.txt,application/json,text/plain" hidden>`;
+  )}</select></label></header><main><div id="script-frame"><section id="paper" aria-label="Drehbuch"></section></div><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fadein,.fountain,.fdx,.txt,application/json,text/plain" hidden>`;
 const status = document.querySelector("#status")!;
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
 let dirty = false,

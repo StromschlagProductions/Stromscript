@@ -44,10 +44,10 @@ export const pagination = Extension.create({
               main = document.querySelector("main")!;
             // CSS zoom can round font metrics differently between browsers.
             // Measure the canonical page at 100%; restore the view before paint.
-            const previousZoom = page.style.zoom;
+            const previousTransform = page.style.transform;
             const scrollTop = main.scrollTop,
               scrollLeft = main.scrollLeft;
-            page.style.zoom = "1";
+            page.style.transform = "none";
             page.querySelectorAll(".page-number").forEach((n) => n.remove());
             page.style.minHeight = "";
             const continuous = document.body.dataset.view === "continuous";
@@ -216,7 +216,15 @@ export const pagination = Extension.create({
               n.style.top = i * (height + gap) + 12 * mm + "px";
               page.append(n);
             }
-            page.style.zoom = previousZoom;
+            page.style.transform = previousTransform;
+            const viewZoom =
+              Number(
+                getComputedStyle(document.documentElement).getPropertyValue(
+                  "--view-zoom",
+                ),
+              ) || 1;
+            document.querySelector<HTMLElement>("#script-frame")!.style.height =
+              page.offsetHeight * viewZoom + "px";
             main.scrollTop = scrollTop;
             main.scrollLeft = scrollLeft;
             measuring = false;
