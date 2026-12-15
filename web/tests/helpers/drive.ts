@@ -7,6 +7,7 @@ export async function fakeGoogle(
 ) {
   const files = sharedFiles ?? new Map<string, Stored>();
   const device = ++deviceCounter;
+  let storageDelay = 0;
   let count = 0,
     folders = 0,
     uploads = 0,
@@ -59,6 +60,11 @@ export async function fakeGoogle(
       return send({ ids: [`generated-${device}-${++count}`] });
     if (u.pathname === "/drive/v3/files" && method === "GET") {
       const q = u.searchParams.get("q") ?? "";
+      if (storageDelay && q.includes("value='storage'")) {
+        const delay = storageDelay;
+        storageDelay = 0;
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
       const mime = q.match(/mimeType='([^']+)'/),
         parent = q.match(/'([^']+)' in parents/);
       const name = q.match(/name='((?:\\.|[^'])+)'/);
@@ -191,6 +197,9 @@ export async function fakeGoogle(
   });
   return {
     files,
+    delayStorageLookup(ms: number) {
+      storageDelay = ms;
+    },
     guardValue(value: string | undefined) {
       guardOverride = value;
     },
@@ -244,6 +253,14 @@ export async function ready(page: Page) {
 export async function connect(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
   await page.locator("#drive-connect").click();
+  const storageLookup = page.waitForResponse((response) => {
+    const u = new URL(response.url());
+    return (
+      u.hostname === "www.googleapis.com" &&
+      u.pathname === "/drive/v3/files" &&
+      (u.searchParams.get("q") ?? "").includes("value='storage'")
+    );
+  });
   await page
     .getByRole("dialog", { name: "Google Drive verbinden", exact: true })
     .getByRole("button", { name: "Mit Google anmelden", exact: true })
@@ -255,8 +272,11 @@ export async function connect(page: Page) {
     name: "Google-Drive-Speicherort",
     exact: true,
   });
-  // A fresh device also reuses the remote account marker, independent of local settings.
-  await page.waitForLoadState("networkidle");
+  // Wait for this login's storage lookup, not an earlier sticky network-idle event.
+  // An empty marker list requires the user's storage choice before saving.
+  const marker = await (await storageLookup).json();
+  if (!(marker.files ?? []).length) await expect(storage).toBeVisible();
+  else await page.waitForLoadState("networkidle");
   if (await storage.count()) {
     await expect(storage).toBeVisible();
     await storage

@@ -123,10 +123,36 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           const n =
             location === "start"
               ? 0
-              : location === "middle"
-                ? Math.floor(total / 2)
+              : ["quarter", "middle", "threequarters"].includes(location)
+                ? Math.floor(
+                    total *
+                      (location === "quarter"
+                        ? 0.25
+                        : location === "middle"
+                          ? 0.5
+                          : 0.75),
+                  )
                 : total - 1;
           const paragraph = paragraphs.nth(n);
+          // STROM_PERF_RECORD=0: keine Bildschirm- oder CPU-Aufzeichnung,
+          // damit sie die Grenzwertprüfung nicht selbst belastet.
+          const video =
+            process.env.STROM_PERF_RECORD !== "0" &&
+            copies >= 7 &&
+            ["quarter", "middle", "threequarters"].includes(location) &&
+            mode === "pages";
+          if (video && cdp) {
+            recordingLabel = `${copies}-${mode}-${drive}-${location}`;
+            recording = true;
+            await cdp.send("Page.startScreencast", {
+              format: "jpeg",
+              quality: 65,
+              maxWidth: 1200,
+              maxHeight: 750,
+              everyNthFrame: 1,
+            });
+          }
+          if (video && cdp) await page.waitForTimeout(100);
           await paragraph.scrollIntoViewIfNeeded();
           const box = await paragraph.evaluate((el) => {
             const r = document.createRange();
@@ -152,6 +178,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             box.y + box.height / 2,
           );
           await expect(editor).toBeFocused();
+          if (video && cdp) await page.waitForTimeout(100);
           await page.evaluate(() => {
             const w = window as any;
             w.perf063 = { keys: [], long: [] };
@@ -188,23 +215,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               );
             }
           });
-          // STROM_PERF_RECORD=0: keine Bildschirm- oder CPU-Aufzeichnung,
-          // damit sie die Grenzwertprüfung nicht selbst belastet.
-          const video =
-            process.env.STROM_PERF_RECORD !== "0" &&
-            copies >= 7 &&
-            location === "middle" &&
-            mode === "pages";
           if (video && cdp) {
-            recordingLabel = `${copies}-${mode}-${drive}-${location}`;
-            recording = true;
-            await cdp.send("Page.startScreencast", {
-              format: "jpeg",
-              quality: 65,
-              maxWidth: 1200,
-              maxHeight: 750,
-              everyNthFrame: 1,
-            });
             await cdp.send("Profiler.enable");
             await cdp.send("Profiler.start");
             if (process.env.STROM_PERF_TRACE)
@@ -230,6 +241,19 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               scroll: document.querySelector("main")!.scrollTop,
             };
           });
+          if (process.env.STROM_PERF_SAVE_DURING_TYPING)
+            await page.evaluate(() => {
+              (window as any).saving063 = { start: 0, end: 0 };
+              setTimeout(() => {
+                void import("/Stromscript/src/workspace.ts" as string).then(
+                  async (m) => {
+                    (window as any).saving063.start = performance.now();
+                    await m.persistWorkspace(false);
+                    (window as any).saving063.end = performance.now();
+                  },
+                );
+              }, 180);
+            });
           const t = Date.now();
           await page.keyboard.type(" messbar", { delay: 80 });
           const typeMs = Date.now() - t;
@@ -246,6 +270,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               focused: editor.isFocused,
               length: editor.state.doc.textContent.length,
               text: editor.state.doc.textContent,
+              saving: (window as any).saving063,
+              lastTypedAt: (window as any).perf063.keys[7]?.at,
               scroll: document.querySelector("main")!.scrollTop,
             };
           });
@@ -254,6 +280,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               " messbar" +
               before.text.slice(before.textOffset),
           );
+          if (process.env.STROM_PERF_SAVE_DURING_TYPING) {
+            expect(typed.saving.end).toBeGreaterThan(typed.saving.start);
+            expect(typed.saving.end).toBeLessThan(typed.lastTypedAt);
+          }
           expect(typed.from).toBe(before.from + 8);
           expect(typed.focused).toBe(true);
           expect(typed.visible).toBe(true);

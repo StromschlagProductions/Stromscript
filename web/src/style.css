@@ -227,7 +227,9 @@ main {
   margin: 0 auto;
 }
 #paper {
-  zoom: var(--view-zoom);
+  zoom: 1;
+  transform: scale(var(--view-zoom));
+  transform-origin: top left;
   margin: 0;
   padding: 24.8mm 29.9mm 22.6mm;
   min-height: 297mm;
@@ -244,6 +246,9 @@ main {
   min-height: 0;
 }
 :is(.tiptap, .script-measure) p {
+  /* Isolate paragraph layout/paint ordering without clipping margin numbers.
+     Keep canonical font metrics at every script zoom. */
+  contain: layout;
   --indent: 0mm;
   position: relative;
   margin: 13.8pt 0 0;

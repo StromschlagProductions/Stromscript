@@ -16,6 +16,9 @@ async function snapshot(page: Page) {
       sameScenes:
         document.querySelector("#scenes")!.firstChild ===
         (window as any).scenes063,
+      prefix: ((window as any).prefixes063 ?? []).findIndex((doc: any) =>
+        editor.state.doc.eq(doc),
+      ),
     };
   });
 }
@@ -43,6 +46,7 @@ for (const copies of [7, 12])
       Number(await page.locator("#paper").getAttribute("data-pages")),
     ).toBeGreaterThanOrEqual(copies === 7 ? 120 : 200);
 
+    google.delayStorageLookup(750);
     await connect(page);
     await page.evaluate(async () => {
       const { saveToDrive } = await import(
@@ -124,6 +128,11 @@ for (const copies of [7, 12])
           const w = window as any;
           w.original063 = editor.state.doc;
           w.expected063 = editor.state.tr.insertText(" flüssig").doc;
+          w.prefixes063 = Array.from({ length: 9 }, (_, i) =>
+            i
+              ? editor.state.tr.insertText(" flüssig".slice(0, i)).doc
+              : editor.state.doc,
+          );
           w.scenes063 = document.querySelector("#scenes")!.firstChild;
           return editor.state.selection.from;
         });
@@ -163,20 +172,37 @@ for (const copies of [7, 12])
           visible: true,
           focused: true,
         });
-        await page.keyboard.press("Control+z");
-        await page.waitForTimeout(200);
+        // Playwright commits non-US ü through the browser's text/IME path.
+        // Its history boundary may differ from ASCII keydown; every undo must
+        // remove an exact prefix without touching any surrounding node/mark/ID.
+        let prefix = 8,
+          undoSteps = 0;
+        while (prefix > 0 && undoSteps < 3) {
+          await page.keyboard.press("Control+z");
+          await page.waitForTimeout(200);
+          const state = await snapshot(page);
+          expect(state.prefix).toBeGreaterThanOrEqual(0);
+          expect(state.prefix).toBeLessThan(prefix);
+          expect(state).toMatchObject({
+            from: before + state.prefix,
+            visible: true,
+            focused: true,
+          });
+          prefix = state.prefix;
+          undoSteps++;
+        }
         expect(await snapshot(page)).toMatchObject({
           unchanged: true,
           from: before,
-          visible: true,
-          focused: true,
         });
-        await page.keyboard.press("Control+Shift+z");
+        for (let i = 0; i < undoSteps; i++)
+          await page.keyboard.press("Control+Shift+z");
         expect(await snapshot(page)).toMatchObject({
           expected: true,
           from: before + 8,
         });
-        await page.keyboard.press("Control+z");
+        for (let i = 0; i < undoSteps; i++)
+          await page.keyboard.press("Control+z");
         expect(await snapshot(page)).toMatchObject({
           unchanged: true,
           visible: true,
