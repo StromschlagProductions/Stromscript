@@ -1,4 +1,4 @@
-# STROMSCRIPT · 0.6.2 DEV
+# STROMSCRIPT · 0.6.3 DEV
 Audio Drama Writing Studio von Stromschlag Productions
 
 Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.
@@ -9,9 +9,9 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.6.2 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.2-DEV/STROMSCRIPT-v0.6.2-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.6.3 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.3-DEV/STROMSCRIPT-v0.6.3-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
-0.6.2 DEV korrigiert den Drive-Speicherabbruch durch einen fehlenden ETag-Header. Bestehende Dateien werden bedingt mit JSON-ETag aktualisiert; lokale Stände, IDs und Fassungen bleiben erhalten. 176 Browserfälle und 49 Qt-Prüfungen bestanden. [Bericht und offene echte Google-Abnahme](docs/ERGEBNIS_062.md). Die Laufzeitintegration bleibt zurückgestellt.
+0.6.3 DEV verbessert den Schreibfluss langer Dokumente, erhält die Schreibstelle bei Neupaginierung und verlagert lokale Datenbank-Commits in einen Worker mit atomarem Konfliktschutz. PR- und Releaseprüfungen verwenden gemeinsame unveränderte Latenzgrenzen. 188 Browserfälle,50 Qt-Prüfungen und die zusätzlichen vollständigen Runner-Raster bestanden. Ein lokaler 102-ms-Warteausreißer und die persönliche Schreib-/Google-Abnahme bleiben ausdrücklich dokumentiert. [Bericht und Downloadnachweise](docs/ERGEBNIS_063.md). Die Laufzeitintegration bleibt zurückgestellt.
 
 ## Google Drive und Schreibumgebung
 

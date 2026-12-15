@@ -1,0 +1,1074 @@
+{
+  "browser": "chromium",
+  "recordedAt": "2026-12-15T14:41:30.047Z",
+  "results": [
+    {
+      "copies": 12,
+      "mode": "pages",
+      "drive": "off",
+      "location": "middle",
+      "typeMs": 866,
+      "zoom": "150",
+      "typed": {
+        "from": 148561,
+        "visible": true,
+        "focused": true,
+        "length": 292121,
+        "lastTypedAt": 4381.70000000298,
+        "scroll": 192216
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 3642.10000000149,
+          "delay": 0.6999999955296516,
+          "paint": 64.89999999850988
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 3754.4000000059605,
+          "delay": 0.30000000447034836,
+          "paint": 42.19999999552965
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 3861.5,
+          "delay": 0.19999999552965164,
+          "paint": 39.400000005960464
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 3964.9000000059605,
+          "delay": 0.30000000447034836,
+          "paint": 37.79999999701977
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 4069.60000000149,
+          "delay": 0.10000000149011612,
+          "paint": 43.30000000447035
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 4170.80000000447,
+          "delay": 0.30000000447034836,
+          "paint": 55.5
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 4277.10000000149,
+          "delay": 0.29999999701976776,
+          "paint": 46.5
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 4381.70000000298,
+          "delay": 0.29999999701976776,
+          "paint": 32.20000000298023
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 5188.80000000447,
+          "delay": 0.30000000447034836,
+          "paint": 29.899999998509884
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 5258.60000000149,
+          "delay": 0.29999999701976776,
+          "paint": 24.899999998509884
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 5259.30000000447,
+          "delay": 0.10000000149011612,
+          "paint": 24.19999999552965
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 5317.60000000149,
+          "delay": 0.29999999701976776,
+          "paint": 15.600000001490116
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 5360.20000000298,
+          "delay": 0.29999999701976776,
+          "paint": 61.70000000298023
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 5386.5,
+          "delay": 0.5,
+          "paint": 105.40000000596046
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 5528.20000000298,
+          "delay": 0.6000000014901161,
+          "paint": 88
+        }
+      ],
+      "blocking": [],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 535,
+      "selectionShift": 889,
+      "textAdded": 8
+    },
+    {
+      "copies": 12,
+      "mode": "pages",
+      "drive": "off",
+      "location": "end",
+      "typeMs": 853,
+      "zoom": "150",
+      "typed": {
+        "from": 295965,
+        "visible": true,
+        "focused": true,
+        "length": 292121,
+        "lastTypedAt": 7718.20000000298,
+        "scroll": 382850
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 6992.70000000298,
+          "delay": 0.29999999701976776,
+          "paint": 34.20000000298023
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 7095.9000000059605,
+          "delay": 0.30000000447034836,
+          "paint": 36.5
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 7203.80000000447,
+          "delay": 0.20000000298023224,
+          "paint": 31.399999998509884
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 7308.60000000149,
+          "delay": 0.19999999552965164,
+          "paint": 41.20000000298023
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 7415.9000000059605,
+          "delay": 0.30000000447034836,
+          "paint": 33.69999999552965
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 7519,
+          "delay": 0.09999999403953552,
+          "paint": 29.100000001490116
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 7619.30000000447,
+          "delay": 0.20000000298023224,
+          "paint": 28.299999997019768
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 7718.20000000298,
+          "delay": 0.29999999701976776,
+          "paint": 27.200000002980232
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 8508.20000000298,
+          "delay": 0.3999999985098839,
+          "paint": 21.700000002980232
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 8563.20000000298,
+          "delay": 1.1000000014901161,
+          "paint": 16.399999998509884
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 8563.80000000447,
+          "delay": 0.10000000149011612,
+          "paint": 21.19999999552965
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 8617.60000000149,
+          "delay": 0.29999999701976776,
+          "paint": 18.100000001490116
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 8646.30000000447,
+          "delay": 0.30000000447034836,
+          "paint": 18
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 8677.5,
+          "delay": 0.19999999552965164,
+          "paint": 29.200000002980232
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 8740.60000000149,
+          "delay": 0.8999999985098839,
+          "paint": 52.399999998509884
+        }
+      ],
+      "blocking": [],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 0,
+      "selectionShift": 241,
+      "textAdded": 8
+    },
+    {
+      "copies": 12,
+      "mode": "pages",
+      "drive": "upload",
+      "location": "middle",
+      "typeMs": 846,
+      "zoom": "150",
+      "typed": {
+        "from": 148561,
+        "visible": true,
+        "focused": true,
+        "length": 292122,
+        "lastTypedAt": 15685,
+        "scroll": 192216
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 14962.5,
+          "delay": 0.29999999701976776,
+          "paint": 53.30000000447035
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 15064.10000000149,
+          "delay": 0.29999999701976776,
+          "paint": 35.100000001490116
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 15164.20000000298,
+          "delay": 0.10000000149011612,
+          "paint": 36.899999998509884
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 15265.10000000149,
+          "delay": 0.10000000149011612,
+          "paint": 34.20000000298023
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 15381.70000000298,
+          "delay": 7.799999997019768,
+          "paint": 36.399999998509884
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 15484.10000000149,
+          "delay": 0.29999999701976776,
+          "paint": 32.899999998509884
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 15585,
+          "delay": 0.19999999552965164,
+          "paint": 32.5
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 15685,
+          "delay": 0.19999999552965164,
+          "paint": 31.700000002980232
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 16460.20000000298,
+          "delay": 0.29999999701976776,
+          "paint": 25
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 16542,
+          "delay": 2.5,
+          "paint": 33.900000005960464
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 16549.20000000298,
+          "delay": 3,
+          "paint": 26.700000002980232
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 16623.70000000298,
+          "delay": 0.3999999985098839,
+          "paint": 31
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 16656.70000000298,
+          "delay": 1.6000000014901161,
+          "paint": 31.600000001490116
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 16689,
+          "delay": 0.29999999701976776,
+          "paint": 107.10000000149012
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 16826.70000000298,
+          "delay": 0.29999999701976776,
+          "paint": 87.10000000149012
+        }
+      ],
+      "blocking": [],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 535,
+      "selectionShift": 889,
+      "textAdded": 8
+    },
+    {
+      "copies": 12,
+      "mode": "pages",
+      "drive": "upload",
+      "location": "end",
+      "typeMs": 836,
+      "zoom": "150",
+      "typed": {
+        "from": 295966,
+        "visible": true,
+        "focused": true,
+        "length": 292122,
+        "lastTypedAt": 18942,
+        "scroll": 382850
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 18229,
+          "delay": 0.19999999552965164,
+          "paint": 31.100000001490116
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 18331.10000000149,
+          "delay": 0.19999999552965164,
+          "paint": 29.5
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 18431.5,
+          "delay": 0.09999999403953552,
+          "paint": 33.30000000447035
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 18536,
+          "delay": 0.29999999701976776,
+          "paint": 34.30000000447035
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 18638.20000000298,
+          "delay": 0.20000000298023224,
+          "paint": 33.79999999701977
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 18742.70000000298,
+          "delay": 0.29999999701976776,
+          "paint": 27.399999998509884
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 18841.90000000596,
+          "delay": 0.4000000059604645,
+          "paint": 29.19999999552965
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 18942,
+          "delay": 0.19999999552965164,
+          "paint": 28.5
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 19719.90000000596,
+          "delay": 0.30000000447034836,
+          "paint": 21.399999998509884
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 19771.60000000149,
+          "delay": 0.19999999552965164,
+          "paint": 16.899999998509884
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 19772.30000000447,
+          "delay": 0.20000000298023224,
+          "paint": 40.79999999701977
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 19832.10000000149,
+          "delay": 2.5,
+          "paint": 14.100000001490116
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 19857,
+          "delay": 0.29999999701976776,
+          "paint": 23.600000001490116
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 19882.70000000298,
+          "delay": 0.29999999701976776,
+          "paint": 48.100000001490116
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 19951.30000000447,
+          "delay": 0.3999999985098839,
+          "paint": 29.299999997019768
+        }
+      ],
+      "blocking": [
+        {
+          "start": 20372.60000000149,
+          "duration": 70
+        }
+      ],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 0,
+      "selectionShift": 241,
+      "textAdded": 8
+    },
+    {
+      "copies": 12,
+      "mode": "continuous",
+      "drive": "off",
+      "location": "middle",
+      "typeMs": 797,
+      "zoom": "150",
+      "typed": {
+        "from": 148507,
+        "visible": true,
+        "focused": true,
+        "length": 292122,
+        "lastTypedAt": 24092.20000000298,
+        "scroll": 156593
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 23411,
+          "delay": 0.29999999701976776,
+          "paint": 33.20000000298023
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 23511.10000000149,
+          "delay": 0.3999999985098839,
+          "paint": 30.899999998509884
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 23609.60000000149,
+          "delay": 0.10000000149011612,
+          "paint": 29.80000000447035
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 23706.5,
+          "delay": 0.19999999552965164,
+          "paint": 30.400000005960464
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 23803.30000000447,
+          "delay": 0.20000000298023224,
+          "paint": 27.799999997019768
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 23899.40000000596,
+          "delay": 0.30000000447034836,
+          "paint": 29.399999998509884
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 23996.80000000447,
+          "delay": 0.20000000298023224,
+          "paint": 26.600000001490116
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 24092.20000000298,
+          "delay": 0.20000000298023224,
+          "paint": 29.5
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 24849.20000000298,
+          "delay": 0.20000000298023224,
+          "paint": 26.399999998509884
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 24905.30000000447,
+          "delay": 0.30000000447034836,
+          "paint": 19.899999998509884
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 24908.40000000596,
+          "delay": 0.8000000044703484,
+          "paint": 39.399999998509884
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 24964.10000000149,
+          "delay": 0.19999999552965164,
+          "paint": 20.399999998509884
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 24985.70000000298,
+          "delay": 1,
+          "paint": 44.79999999701977
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 25002.60000000149,
+          "delay": 2.5,
+          "paint": 52.20000000298023
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 25065.90000000596,
+          "delay": 0.30000000447034836,
+          "paint": 52.5
+        }
+      ],
+      "blocking": [
+        {
+          "start": 25485.10000000149,
+          "duration": 82
+        }
+      ],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 365,
+      "selectionShift": 943,
+      "textAdded": 8
+    },
+    {
+      "copies": 12,
+      "mode": "continuous",
+      "drive": "off",
+      "location": "end",
+      "typeMs": 799,
+      "zoom": "150",
+      "typed": {
+        "from": 295966,
+        "visible": true,
+        "focused": true,
+        "length": 292122,
+        "lastTypedAt": 26951.40000000596,
+        "scroll": 311681
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 26267,
+          "delay": 0.29999999701976776,
+          "paint": 25.100000001490116
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 26364.10000000149,
+          "delay": 0.10000000149011612,
+          "paint": 26
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 26462,
+          "delay": 0.19999999552965164,
+          "paint": 30.100000001490116
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 26562.70000000298,
+          "delay": 0.20000000298023224,
+          "paint": 23.5
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 26659.90000000596,
+          "delay": 0.20000000298023224,
+          "paint": 26.19999999552965
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 26756.80000000447,
+          "delay": 0.20000000298023224,
+          "paint": 24.299999997019768
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 26853.70000000298,
+          "delay": 0.29999999701976776,
+          "paint": 26.799999997019768
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 26951.40000000596,
+          "delay": 0.30000000447034836,
+          "paint": 28.899999998509884
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 27735.60000000149,
+          "delay": 0.3999999985098839,
+          "paint": 23.80000000447035
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 27790.30000000447,
+          "delay": 0.20000000298023224,
+          "paint": 34.600000001490116
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 27791.5,
+          "delay": 0.19999999552965164,
+          "paint": 33.400000005960464
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 27843,
+          "delay": 6.5,
+          "paint": 22.400000005960464
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 27865.90000000596,
+          "delay": 0.30000000447034836,
+          "paint": 40.69999999552965
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 27884,
+          "delay": 2.399999998509884,
+          "paint": 42.600000001490116
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 27937.20000000298,
+          "delay": 0.3999999985098839,
+          "paint": 45.899999998509884
+        }
+      ],
+      "blocking": [],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 0,
+      "selectionShift": 241,
+      "textAdded": 8
+    },
+    {
+      "copies": 12,
+      "mode": "continuous",
+      "drive": "upload",
+      "location": "middle",
+      "typeMs": 794,
+      "zoom": "150",
+      "typed": {
+        "from": 148507,
+        "visible": true,
+        "focused": true,
+        "length": 292123,
+        "lastTypedAt": 32890.5,
+        "scroll": 156584
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 32211.20000000298,
+          "delay": 0.29999999701976776,
+          "paint": 27.299999997019768
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 32307.70000000298,
+          "delay": 0.10000000149011612,
+          "paint": 26.899999998509884
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 32404.60000000149,
+          "delay": 0.10000000149011612,
+          "paint": 26.5
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 32500.80000000447,
+          "delay": 0.20000000298023224,
+          "paint": 28.19999999552965
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 32597.20000000298,
+          "delay": 0.10000000149011612,
+          "paint": 28.200000002980232
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 32694.80000000447,
+          "delay": 0.20000000298023224,
+          "paint": 29.100000001490116
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 32793,
+          "delay": 0.19999999552965164,
+          "paint": 29.100000001490116
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 32890.5,
+          "delay": 0.09999999403953552,
+          "paint": 29
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 33722.5,
+          "delay": 1,
+          "paint": 27.700000002980232
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 33784.70000000298,
+          "delay": 0.29999999701976776,
+          "paint": 15.399999998509884
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 33785.30000000447,
+          "delay": 0.20000000298023224,
+          "paint": 28.799999997019768
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 33850.20000000298,
+          "delay": 0.3999999985098839,
+          "paint": 14.399999998509884
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 33874.5,
+          "delay": 0.19999999552965164,
+          "paint": 42.80000000447035
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 33892.5,
+          "delay": 0.29999999701976776,
+          "paint": 48.100000001490116
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 33950.80000000447,
+          "delay": 0.30000000447034836,
+          "paint": 49.29999999701977
+        }
+      ],
+      "blocking": [],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 355,
+      "selectionShift": 943,
+      "textAdded": 8
+    },
+    {
+      "copies": 12,
+      "mode": "continuous",
+      "drive": "upload",
+      "location": "end",
+      "typeMs": 799,
+      "zoom": "150",
+      "typed": {
+        "from": 295967,
+        "visible": true,
+        "focused": true,
+        "length": 292123,
+        "lastTypedAt": 35733.80000000447,
+        "scroll": 311669
+      },
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 35051.10000000149,
+          "delay": 0.3999999985098839,
+          "paint": 28.899999998509884
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 35150,
+          "delay": 0.19999999552965164,
+          "paint": 25.80000000447035
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 35246.20000000298,
+          "delay": 0.20000000298023224,
+          "paint": 28.100000001490116
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 35343.80000000447,
+          "delay": 0.20000000298023224,
+          "paint": 23.899999998509884
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 35440.5,
+          "delay": 0.19999999552965164,
+          "paint": 26.30000000447035
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 35536.70000000298,
+          "delay": 0.20000000298023224,
+          "paint": 26.299999997019768
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 35633.60000000149,
+          "delay": 0.29999999701976776,
+          "paint": 25.899999998509884
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 35733.80000000447,
+          "delay": 0.5,
+          "paint": 29.899999998509884
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 36511.10000000149,
+          "delay": 0.29999999701976776,
+          "paint": 20.100000001490116
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 36561.30000000447,
+          "delay": 0.30000000447034836,
+          "paint": 20.299999997019768
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 36562,
+          "delay": 0.19999999552965164,
+          "paint": 19.600000001490116
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 36611.10000000149,
+          "delay": 0.3999999985098839,
+          "paint": 18.30000000447035
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 36630.80000000447,
+          "delay": 1.2000000029802322,
+          "paint": 39.899999998509884
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 36645.5,
+          "delay": 0.09999999403953552,
+          "paint": 25.200000002980232
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 36694.30000000447,
+          "delay": 0.30000000447034836,
+          "paint": 49.29999999701977
+        }
+      ],
+      "blocking": [],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 0,
+      "selectionShift": 241,
+      "textAdded": 8
+    }
+  ],
+  "provenance": {
+    "applicationCommit": "c32540c51eda078fc4056b5f4faf572fde3d04ba",
+    "cleanRuntimeSource": true,
+    "harnessPR": 3,
+    "harnessCommit": "6de92ee6ffe9f373d1110983d0032d4d99d22ae4",
+    "harnessSHA256": "15663266e7c4c5467814d9859f6969966999521636d1401561c6a4b3e02ae49d",
+    "record": "0",
+    "trace": "retain-on-failure",
+    "saveDuringTyping": false
+  }
+}

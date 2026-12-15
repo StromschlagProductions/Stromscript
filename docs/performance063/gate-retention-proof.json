@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "0b707ca89137cbe9885f597dafa4a81d02dc6649",
+  "numericDefinitionsUnchangedFromPR3": true,
+  "controlledFault": "temporary stricter 1 ms character cap; repository definition unchanged",
+  "evaluationExitCode": 1,
+  "completeMeasurementRetained": true,
+  "cases": 54,
+  "measurementSHA256BeforeAndAfter": "e2423f4e9edddec6964a01eb3fb166be7344e87f8879fe7a59ed1962afeb91ac"
+}

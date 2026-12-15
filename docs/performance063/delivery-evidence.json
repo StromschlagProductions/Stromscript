@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "0b707ca89137cbe9885f597dafa4a81d02dc6649",
+  "mergeCommit": "cd053aae7a4feb880605ae85b0dda4f1e47bbb6a",
+  "release": "v0.6.3-DEV",
+  "releaseId": 483465593,
+  "runs": {
+    "pr": 49573812430,
+    "controls": 49573819323,
+    "web": 49576435908,
+    "windows": 49573826126
+  },
+  "publicEntry": "/Stromscript/assets/main-Be_aaqIU.js",
+  "windowsSHA256": "8e0003ebb73d8ad4419f7eea770f35d8dcad0eda13ae5b7e20586f2c4ae73944",
+  "anonymousDownloadVerified": true,
+  "reviewedAssets": 461,
+  "applicationLightDarkPairs": 70,
+  "identicalApplicationPairs": 70,
+  "proofBranchDeleted": true,
+  "fountainPR2Unchanged": true,
+  "localFullMatrixTimeExceptions": [
+    {
+      "case": "224 pages/pages/connected/middle",
+      "metric": "input delay",
+      "valueRoundedMs": 102,
+      "runnerBudgetMs": 100
+    }
+  ]
+}

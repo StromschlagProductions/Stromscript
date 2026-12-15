@@ -1,0 +1,244 @@
+{
+    "complete": true,
+    "expectedCases": 3,
+    "functionalValid": true,
+    "platform": "Windows Server 2022 Version 21H2",
+    "protocol": {
+        "keyIntervalMs": 80,
+        "typedKeys": 8
+    },
+    "qt": "6.8.3",
+    "results": [
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 185.0164
+                },
+                {
+                    "key": 77,
+                    "paintMs": 245.1193
+                },
+                {
+                    "key": 69,
+                    "paintMs": 248.0936
+                },
+                {
+                    "key": 83,
+                    "paintMs": 247.7992
+                },
+                {
+                    "key": 83,
+                    "paintMs": 248.1027
+                },
+                {
+                    "key": 66,
+                    "paintMs": 248.1347
+                },
+                {
+                    "key": 65,
+                    "paintMs": 244.2169
+                },
+                {
+                    "key": 82,
+                    "paintMs": 233.3874
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 184.1376
+                },
+                {
+                    "key": 90,
+                    "paintMs": 314.49
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 254.2923
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 176.4394
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 182.3799
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 1265.9467
+                }
+            ],
+            "location": 0,
+            "pages": 1,
+            "sceneIndexMs": 852,
+            "textDelta": 10,
+            "typeMs": 9612,
+            "typedExact": true,
+            "undoBaselineSteps": 2358,
+            "undoCursorExact": true,
+            "undoExact": true,
+            "undoLimit": 4,
+            "undoSteps": 3,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 1182.2131
+                },
+                {
+                    "key": 77,
+                    "paintMs": 1201.137
+                },
+                {
+                    "key": 69,
+                    "paintMs": 1286.355
+                },
+                {
+                    "key": 83,
+                    "paintMs": 1189.4011
+                },
+                {
+                    "key": 83,
+                    "paintMs": 1197.442
+                },
+                {
+                    "key": 66,
+                    "paintMs": 1194.3059
+                },
+                {
+                    "key": 65,
+                    "paintMs": 1203.7883
+                },
+                {
+                    "key": 82,
+                    "paintMs": 1203.202
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 179.8736
+                },
+                {
+                    "key": 90,
+                    "paintMs": 314.5027
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 255.7531
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 177.0256
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 283.7676
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 1283.3654
+                }
+            ],
+            "location": 1,
+            "pages": 1,
+            "sceneIndexMs": 852,
+            "textDelta": 10,
+            "typeMs": 10821,
+            "typedExact": true,
+            "undoBaselineSteps": 2358,
+            "undoCursorExact": true,
+            "undoExact": true,
+            "undoLimit": 4,
+            "undoSteps": 3,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 1182.2532
+                },
+                {
+                    "key": 77,
+                    "paintMs": 1199.2458
+                },
+                {
+                    "key": 69,
+                    "paintMs": 1197.5593
+                },
+                {
+                    "key": 83,
+                    "paintMs": 1196.8247
+                },
+                {
+                    "key": 83,
+                    "paintMs": 1194.455
+                },
+                {
+                    "key": 66,
+                    "paintMs": 1192.0252
+                },
+                {
+                    "key": 65,
+                    "paintMs": 1188.7899
+                },
+                {
+                    "key": 82,
+                    "paintMs": 1192.9706
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 176.4572
+                },
+                {
+                    "key": 90,
+                    "paintMs": 321.022
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 252.3784
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 176.6595
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 1184.5892
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 1246.9251
+                }
+            ],
+            "location": 2,
+            "pages": 1,
+            "sceneIndexMs": 852,
+            "textDelta": 10,
+            "typeMs": 10746,
+            "typedExact": true,
+            "undoBaselineSteps": 2358,
+            "undoCursorExact": true,
+            "undoExact": true,
+            "undoLimit": 4,
+            "undoSteps": 3,
+            "visible": true
+        }
+    ],
+    "schema": 1,
+    "sourceCommit": "14750f8a017d930f955e3dfbb8fb9c78e5ff24a7",
+    "syntheticOnly": true
+}

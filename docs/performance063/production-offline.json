@@ -1,0 +1,12 @@
+{
+  "buildCommit": "0b707ca89137cbe9885f597dafa4a81d02dc6649",
+  "url": "http://127.0.0.1:4173/Stromscript/",
+  "entry": "/Stromscript/assets/main-BcxoOqpV.js",
+  "worker": "/Stromscript/assets/workspace-store-worker-t0Njl48X.js",
+  "offlineReload": true,
+  "offlineWrite": true,
+  "secondOfflineReload": true,
+  "identityPreserved": true,
+  "metadataBytes": 1048577,
+  "errors": []
+}
