@@ -56,5 +56,19 @@ export const test = process.env.STROM_TAURI_EXE
         await app.stop();
       },
     })
-  : base;
+  : process.env.STROM_PERF_CSS
+    ? base.extend({
+        page: async ({ page }, use) => {
+          // Nur für Vergleichsmessungen im Browser: zusätzliches CSS bei jedem Seitenaufbau.
+          await page.addInitScript((css: string) => {
+            document.addEventListener("DOMContentLoaded", () => {
+              const st = document.createElement("style");
+              st.textContent = css;
+              document.head.append(st);
+            });
+          }, process.env.STROM_PERF_CSS!);
+          await use(page);
+        },
+      })
+    : base;
 export { expect };
