@@ -65,6 +65,8 @@ Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](ED
 | B04 | Flüssige Eingabe und stabile Schreibstelle im langen Originalprojekt, einschließlich Undo/Redo und Speichern, praktisch bestätigen. | Erste positive Rückmeldung zu 0.6.3; umfassende persönliche Abnahme offen. |
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
+| B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
+| B08 | Schrift im gestarteten Tauri-Prototyp wirkt weich, schwammig und ausgefranst; vom Anwender abgelehnt. | Abnahmehindernis für den Desktop-Umstieg; Ursache nicht bestätigt. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -153,6 +155,20 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Ein Tauri-Fenster übernimmt den Web-Editor; das Verpacken allein behebt diesen Web-Fehler nicht.
 - Screenshot liegt im privaten Chat vor; nicht öffentlich ins Repository hochgeladen.
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
+
+## B08 – Schriftqualität im Tauri-Prototyp: Abnahmehindernis
+
+Persönlicher Nutzerbefund vom 15.12.2026 nach Start der Windows-Testversion: Schrift „schwammig“, „soft“, an den Rändern auslaufend und deutlich schlechter lesbar als gewünscht. Der aktuelle Prototyp besteht die persönliche Schriftabnahme nicht. Eine Ablösung der bisherigen Qt-Anwendung ist damit nicht freigegeben.
+
+**Konkreter Prüfhinweis, keine bestätigte Diagnose:** Der gelesene Prototyp-Quellstand setzt in `web/src/style.css` bei `#paper` gleichzeitig `transform: scale(var(--view-zoom))` und dauerhaft `will-change: transform`; Standardzoom ist 150 %. Das ist eine plausible Ursache für eine weich wirkende skalierte Rasterdarstellung. Ob sie auf dem Rechner des Anwenders tatsächlich verantwortlich ist, ist ohne direkten Vergleich noch offen. Fontladung/-ersatz, Windows-DPI und WebView2-Schriftglättung ebenfalls prüfen.
+
+[Chrome-Hintergrund zur Rasterung transformierter Ebenen](https://developer.chrome.com/blog/re-rastering-composite) beschreibt den Zusammenhang zwischen `will-change: transform`, Skalierung, Geschwindigkeit und Darstellungsqualität; der Artikel ist historisch und kein Nachweis des konkreten Laufzeitverhaltens der getesteten WebView2-Version.
+
+- Zunächst einen begrenzten Vergleich auf demselben Rechner mit gleichem Text, tatsächlich geladener Schrift und vergleichbarer sichtbarer Schriftgröße durchführen.
+- Schriftdarstellung und Texteingabelatenz gemeinsam beurteilen. Keine blinde Entfernung einer Performancekorrektur und kein erneuter Eingabestau als Preis für schärfere Schrift.
+- Ein gezielter Vergleich von 100 % mit der benutzten vergrößerten Ansicht kann helfen, Skalierungsunschärfe einzugrenzen; eine nur bei 100 % brauchbare Darstellung erfüllt nicht automatisch den gewünschten Arbeitszoom.
+- Keine Zusicherung, dass die Ursache behoben oder die Schriftqualität grundsätzlich unveränderbar sei.
+- Status: **kritischer persönlicher Abnahmebefund; noch keine Umsetzung oder erfolgreiche Korrektur nachgewiesen.**
 
 ## Vollständigkeit und Pflege
 
