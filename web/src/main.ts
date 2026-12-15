@@ -543,7 +543,6 @@ updateRefinement?.();
 window.addEventListener("pagehide", capture);
 editor.setEditable(document.body.dataset.fontMissing !== "true", false);
 refresh();
-await persistWorkspace(false);
 root.inert = false;
 if (workspaceReady) status.textContent = "Lokal bereit";
 editor.view.focus();
