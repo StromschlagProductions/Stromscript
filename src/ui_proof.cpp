@@ -37,6 +37,15 @@ void runUiProof(Window &w, const QString &dir) {
     auto focusEditor = [&] {
       w.raise();
       w.activateWindow();
+#ifdef Q_OS_WIN
+      // The isolated Actions desktop can deny foreground activation from a
+      // background runner. Establish the synthetic test window explicitly.
+      auto hwnd = reinterpret_cast<HWND>(w.winId());
+      SetForegroundWindow(hwnd);
+      SetActiveWindow(hwnd);
+      SetFocus(hwnd);
+#endif
+      QApplication::setActiveWindow(&w);
       for (auto view : w.findChildren<QGraphicsView *>())
         if (auto pane = dynamic_cast<ZoomView *>(view)) {
           pane->setFocus();
