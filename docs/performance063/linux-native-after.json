@@ -1,0 +1,440 @@
+{
+    "complete": true,
+    "platform": "Debian GNU/Linux 13 (trixie)",
+    "qt": "6.8.2",
+    "results": [
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 27.650477
+                },
+                {
+                    "key": 77,
+                    "paintMs": 25.396037
+                },
+                {
+                    "key": 69,
+                    "paintMs": 24.038011
+                },
+                {
+                    "key": 83,
+                    "paintMs": 16.00219
+                },
+                {
+                    "key": 83,
+                    "paintMs": 16.555747
+                },
+                {
+                    "key": 66,
+                    "paintMs": 16.330685
+                },
+                {
+                    "key": 65,
+                    "paintMs": 16.959304
+                },
+                {
+                    "key": 82,
+                    "paintMs": 16.49039
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 19.911022
+                },
+                {
+                    "key": 90,
+                    "paintMs": 23.484783
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 12.189232
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 6.033375
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 36.911909
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 19.378726
+                }
+            ],
+            "location": 0,
+            "pages": 1,
+            "sceneIndexMs": 548,
+            "textDelta": 10,
+            "typeMs": 802,
+            "typedExact": true,
+            "undoExact": true,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 22.578284
+                },
+                {
+                    "key": 77,
+                    "paintMs": 21.619016
+                },
+                {
+                    "key": 69,
+                    "paintMs": 22.010665
+                },
+                {
+                    "key": 83,
+                    "paintMs": 18.776195
+                },
+                {
+                    "key": 83,
+                    "paintMs": 17.270089
+                },
+                {
+                    "key": 66,
+                    "paintMs": 16.17988
+                },
+                {
+                    "key": 65,
+                    "paintMs": 16.144336
+                },
+                {
+                    "key": 82,
+                    "paintMs": 19.238758
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 23.500396
+                },
+                {
+                    "key": 90,
+                    "paintMs": 22.482722
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 9.952837
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 10.314421
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 25.09983
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 18.384447
+                }
+            ],
+            "location": 1,
+            "pages": 1,
+            "sceneIndexMs": 548,
+            "textDelta": 10,
+            "typeMs": 800,
+            "typedExact": true,
+            "undoExact": true,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 23.602307
+                },
+                {
+                    "key": 77,
+                    "paintMs": 18.784798
+                },
+                {
+                    "key": 69,
+                    "paintMs": 24.990709
+                },
+                {
+                    "key": 83,
+                    "paintMs": 17.882919
+                },
+                {
+                    "key": 83,
+                    "paintMs": 12.920548
+                },
+                {
+                    "key": 66,
+                    "paintMs": 13.419294
+                },
+                {
+                    "key": 65,
+                    "paintMs": 12.798587
+                },
+                {
+                    "key": 82,
+                    "paintMs": 12.739731
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 15.474541
+                },
+                {
+                    "key": 90,
+                    "paintMs": 15.695598
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 9.14533
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 10.797802
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 22.184784
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 19.164712
+                }
+            ],
+            "location": 2,
+            "pages": 1,
+            "sceneIndexMs": 548,
+            "textDelta": 10,
+            "typeMs": 780,
+            "typedExact": true,
+            "undoExact": true,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": false,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 39.886194
+                },
+                {
+                    "key": 77,
+                    "paintMs": 44.789674
+                },
+                {
+                    "key": 69,
+                    "paintMs": 35.350664
+                },
+                {
+                    "key": 83,
+                    "paintMs": 34.563681
+                },
+                {
+                    "key": 83,
+                    "paintMs": 36.289721
+                },
+                {
+                    "key": 66,
+                    "paintMs": 32.97893
+                },
+                {
+                    "key": 65,
+                    "paintMs": 32.003715
+                },
+                {
+                    "key": 82,
+                    "paintMs": 36.869805
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 33.752638
+                },
+                {
+                    "key": 90,
+                    "paintMs": 33.312368
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 5.282857
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 6.194213
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 34.131779
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 34.587122
+                }
+            ],
+            "location": 0,
+            "pages": 259,
+            "sceneIndexMs": 59,
+            "textDelta": 10,
+            "typeMs": 936,
+            "typedExact": true,
+            "undoExact": true,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": false,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 26.940873
+                },
+                {
+                    "key": 77,
+                    "paintMs": 24.910371
+                },
+                {
+                    "key": 69,
+                    "paintMs": 24.174855
+                },
+                {
+                    "key": 83,
+                    "paintMs": 24.193382
+                },
+                {
+                    "key": 83,
+                    "paintMs": 35.78662
+                },
+                {
+                    "key": 66,
+                    "paintMs": 27.841262
+                },
+                {
+                    "key": 65,
+                    "paintMs": 23.425307
+                },
+                {
+                    "key": 82,
+                    "paintMs": 23.04841
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 26.010078
+                },
+                {
+                    "key": 90,
+                    "paintMs": 24.030161
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 6.146644
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 5.984481
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 24.565933
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 25.062797
+                }
+            ],
+            "location": 1,
+            "pages": 260,
+            "sceneIndexMs": 59,
+            "textDelta": 10,
+            "typeMs": 854,
+            "typedExact": true,
+            "undoExact": true,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "canonicalPages": 284,
+            "continuous": false,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 15.530575
+                },
+                {
+                    "key": 77,
+                    "paintMs": 14.985019
+                },
+                {
+                    "key": 69,
+                    "paintMs": 15.254287
+                },
+                {
+                    "key": 83,
+                    "paintMs": 15.450828
+                },
+                {
+                    "key": 83,
+                    "paintMs": 15.812661
+                },
+                {
+                    "key": 66,
+                    "paintMs": 15.499339
+                },
+                {
+                    "key": 65,
+                    "paintMs": 14.560171
+                },
+                {
+                    "key": 82,
+                    "paintMs": 13.70662
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 15.295457
+                },
+                {
+                    "key": 90,
+                    "paintMs": 14.741339
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 21.76458
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 7.416948
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 20.791618
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 18.64037
+                }
+            ],
+            "location": 2,
+            "pages": 259,
+            "sceneIndexMs": 59,
+            "textDelta": 10,
+            "typeMs": 767,
+            "typedExact": true,
+            "undoExact": true,
+            "visible": true
+        }
+    ],
+    "syntheticOnly": true
+}

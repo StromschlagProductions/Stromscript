@@ -9,6 +9,8 @@ public:
   void change(Kind k);
   void restore(const Script &s);
   Script snapshot();
+  const Analysis &contentAnalysis();
+  int wordCount();
   void scale(int percent);
   std::function<void(int)> zoomHandler;
   int viewZoom = 150;
@@ -29,6 +31,7 @@ public:
   void underline();
   void align(QString alignment);
   void copyFountain();
+  void cut();
   void pasteMode(bool fountainMode);
   void insertScript(const Script &part, bool structured = true);
   QListWidget *choices;
@@ -49,10 +52,18 @@ protected:
   }
 
 private:
+  Script cachedSnapshot;
+  QJsonObject cachedExtras;
+  QHash<QString, QString> cachedSpeakers;
+  int cachedRevision = -1, snapshotSerial = 0, analysisSerial = -1,
+      wordsSerial = -1, cachedWords = 0;
+  std::unique_ptr<Analysis> cachedAnalysis;
   QHash<QString, QString> roles;
   QSyntaxHighlighter *highlighter;
   int zoom = 100;
   bool compositionActive = false;
+  int typingOperation = 0, typingPosition = -1;
+  QElapsedTimer typingClock;
   void paper();
   QTextBlockFormat style(Kind k, QString id = uid()) const;
   void acceptRole(bool advance);

@@ -16,6 +16,247 @@ class Writing : public QObject {
     press(e);
   }
 private slots:
+  void writingFlow063() {
+    QTemporaryDir directory;
+    const auto old = QSettings().value("workspaceFile04"),
+               oldAuto = QSettings().value("drive05AutoSync"),
+               oldStorage =
+                   QSettings().value("drive05Storage/synthetic-account");
+    auto reset = qScopeGuard([&] {
+      QSettings().setValue("workspaceFile04", old);
+      QSettings().setValue("drive05AutoSync", oldAuto);
+      if (oldStorage.isValid())
+        QSettings().setValue("drive05Storage/synthetic-account", oldStorage);
+      else
+        QSettings().remove("drive05Storage/synthetic-account");
+      clearDriveCredentials();
+    });
+    QSettings().setValue("workspaceFile04",
+                         directory.filePath("workspace.json"));
+    QSettings().setValue("drive05AutoSync", false);
+    QSettings().remove("drive05Storage/synthetic-account");
+    clearDriveCredentials();
+    QFile input(":/shared/fixtures/pages-061.json");
+    QVERIFY(input.open(QIODevice::ReadOnly));
+    Script base, source;
+    QVERIFY(base.parse(input.readAll()).isEmpty());
+    source = base;
+    source.blocks.clear();
+    for (int copy = 0; copy < 12; copy++)
+      for (auto b : base.blocks) {
+        b.id = uid();
+        source.blocks.append(b);
+      }
+    source.extras["sourceImport"] = QJsonObject{
+        {"format", "synthetic-import"}, {"xml", QString(1024 * 1024, 'x')}};
+    DriveFake06 fake;
+    Window window(fake.transport());
+    window.resize(1600, 1000);
+    window.show();
+    window.activateWindow();
+    QApplication::setActiveWindow(&window);
+    window.newDocument(source);
+    QTest::qWait(300);
+    QVERIFY(window.edit->document()->pageCount() >= 200);
+    ZoomView *pane = nullptr;
+    for (auto v : window.findChildren<QGraphicsView *>())
+      if (auto p = dynamic_cast<ZoomView *>(v))
+        if (p->editor == window.edit)
+          pane = p;
+    QVERIFY(pane);
+    for (bool continuous : {false, true}) {
+      window.edit->setContinuous(continuous);
+      QTest::qWait(200);
+      QList<QTextBlock> targets;
+      for (auto b = window.edit->document()->begin(); b.isValid(); b = b.next())
+        if (Editor::kind(b) == Dialogue)
+          targets << b;
+      for (double fraction : {.25, .5, .75}) {
+        const auto block = targets[int(targets.size() * fraction)];
+        const auto y = window.edit->document()
+                           ->documentLayout()
+                           ->blockBoundingRect(block)
+                           .top();
+        pane->followCursor = false;
+        pane->scrollTo(qMax(0, int(y) - 130));
+        QTest::qWait(50);
+        QTextCursor target(block);
+        target.setPosition(block.position() + 8);
+        const auto click = window.edit->cursorRect(target).center();
+        QVERIFY(window.edit->viewport()->rect().contains(click));
+        window.edit->setFocus();
+        QTest::mouseClick(window.edit->viewport(), Qt::LeftButton,
+                          Qt::NoModifier, click);
+        const auto before = window.edit->toPlainText();
+        const auto pos = window.edit->textCursor().position();
+        const auto original = window.edit->snapshot().json();
+        bool savedDuringTyping = false;
+        QTimer::singleShot(65, &window, [&] {
+          savedDuringTyping = window.saveWorkspace().isEmpty();
+        });
+        QTest::keyClicks(window.edit, " Bogen", Qt::NoModifier, 25);
+        QTest::qWait(650);
+        QVERIFY(savedDuringTyping);
+        QCOMPARE(window.edit->toPlainText(),
+                 before.left(pos) + " Bogen" + before.mid(pos));
+        QCOMPARE(window.edit->textCursor().position(), pos + 6);
+        QVERIFY(window.edit->hasFocus());
+        QVERIFY(window.edit->viewport()->rect().contains(
+            window.edit->cursorRect().center()));
+        QTest::keyClick(window.edit, Qt::Key_Left);
+        QTest::keyClick(window.edit, Qt::Key_Right);
+        QCOMPARE(window.edit->textCursor().position(), pos + 6);
+        QTest::keyClick(window.edit, Qt::Key_Backspace);
+        QTest::qWait(150);
+        QTest::keyClick(window.edit, Qt::Key_Z, Qt::ControlModifier);
+        QTest::qWait(150);
+        QCOMPARE(window.edit->toPlainText(),
+                 before.left(pos) + " Bogen" + before.mid(pos));
+        QTest::keyClick(window.edit, Qt::Key_Z, Qt::ControlModifier);
+        QTest::qWait(180);
+        if (window.edit->snapshot().json() != original) {
+          qInfo() << "undo mismatch mode/location/text delta" << continuous
+                  << fraction
+                  << window.edit->toPlainText().size() - before.size();
+          const auto a = QJsonDocument::fromJson(window.edit->snapshot().json())
+                             .object(),
+                     b = QJsonDocument::fromJson(original).object();
+          for (auto k : a.keys())
+            if (a[k] != b[k])
+              qInfo() << "different top field" << k;
+          const auto aa = a["blocks"].toArray(), bb = b["blocks"].toArray();
+          for (int i = 0; i < qMin(aa.size(), bb.size()); i++)
+            if (aa[i] != bb[i]) {
+              qInfo() << "first different block" << i
+                      << aa[i].toObject()["runs"].toArray().size()
+                      << bb[i].toObject()["runs"].toArray().size();
+              break;
+            }
+        }
+        QCOMPARE(window.edit->snapshot().json(), original);
+        QCOMPARE(window.edit->textCursor().position(), pos);
+        QVERIFY(window.edit->viewport()->rect().contains(
+            window.edit->cursorRect().center()));
+        window.edit->redo();
+        QTest::qWait(160);
+        QCOMPARE(window.edit->toPlainText(),
+                 before.left(pos) + " Bogen" + before.mid(pos));
+        window.edit->redo();
+        QTest::qWait(160);
+        QCOMPARE(window.edit->toPlainText(),
+                 before.left(pos) + " Boge" + before.mid(pos));
+        window.edit->undo();
+        window.edit->undo();
+        QTest::qWait(160);
+        QCOMPARE(window.edit->snapshot().json(), original);
+        QVERIFY(window.saveWorkspace().isEmpty());
+      }
+    }
+    // Edit again while a continuous-view page projection is still running.
+    QTRY_VERIFY_WITH_TIMEOUT(
+        !window.findChild<QThread *>("scene-page-projection"), 5000);
+    auto firstScene = window.scenes->item(0);
+    QTest::keyClicks(window.edit, " Anfang", Qt::NoModifier, 20);
+    QTRY_VERIFY_WITH_TIMEOUT(
+        window.findChild<QThread *>("scene-page-projection"), 5000);
+    const auto prior = window.edit->toPlainText();
+    const auto where = window.edit->textCursor().position();
+    QTest::keyClicks(window.edit, " NEUER STAND", Qt::NoModifier, 20);
+    QTest::qWait(1500);
+    QCOMPARE(window.edit->toPlainText(),
+             prior.left(where) + " NEUER STAND" + prior.mid(where));
+    QCOMPARE(window.edit->textCursor().position(), where + 12);
+    QCOMPARE(window.scenes->item(0), firstScene);
+    auto reference =
+        outputDocument(window.edit->snapshot(), window.edit->profile);
+    QTextBlock lastScene;
+    for (auto b = reference->begin(); b.isValid(); b = b.next())
+      if (Editor::kind(b) == Scene)
+        lastScene = b;
+    const int firstPage =
+        1 +
+        int(reference->documentLayout()->blockBoundingRect(lastScene).top() /
+            (297 * unitsPerMm));
+    const int endPage = 1 + int((reference->documentLayout()
+                                     ->blockBoundingRect(reference->lastBlock())
+                                     .bottom() -
+                                 1) /
+                                (297 * unitsPerMm));
+    const auto expectedRange =
+        firstPage == endPage ? QString("Seite %1 · 1 Seite").arg(firstPage)
+                             : QString("Seite %1–%2 · %3 Seiten")
+                                   .arg(firstPage)
+                                   .arg(endPage)
+                                   .arg(endPage - firstPage + 1);
+    QTRY_COMPARE_WITH_TIMEOUT(window.scenes->item(window.scenes->count() - 1)
+                                  ->data(Qt::UserRole + 2)
+                                  .toString(),
+                              expectedRange, 5000);
+    // Same production worker protocol with a held synthetic network response.
+    clearDriveCredentials();
+    auto credentialsReset = qScopeGuard([&] { clearDriveCredentials(); });
+    auto drive = window.findChild<DriveController *>();
+    window.findChild<DriveAuthorization *>()->codeReady(
+        "SYNTHETIC-CODE", "SYNTHETIC-VERIFIER",
+        "http://127.0.0.1:12345/oauth2/callback");
+    QTRY_VERIFY(window.findChild<QDialog *>("drive-storage-dialog"));
+    window.findChild<QDialog *>("drive-storage-dialog")
+        ->findChild<QPushButton *>("drive-storage-save")
+        ->click();
+    QTRY_VERIFY(!window.findChild<QDialog *>("drive-storage-dialog"));
+    QVERIFY(drive->saveCurrent("SYNTHETISCH-LANG"));
+    const auto identity = window.edit->extras["documentId"];
+    window.activateWindow();
+    QApplication::setActiveWindow(&window);
+    window.edit->setFocus();
+    QTest::mouseClick(window.edit->viewport(), Qt::LeftButton, Qt::NoModifier,
+                      window.edit->cursorRect().center());
+    {
+      QMutexLocker lock(&fake.mutex);
+      fake.holdUpload = true;
+    }
+    auto release = qScopeGuard([&] { fake.releaseUpload(); });
+    QTest::keyClicks(window.edit, " X");
+    QVERIFY(window.saveWorkspace().isEmpty());
+    drive->sync(true);
+    QTRY_VERIFY_WITH_TIMEOUT(fake.uploadHeld.load(), 15000);
+    const auto before = window.edit->toPlainText();
+    const auto pos = window.edit->textCursor().position();
+    QTest::keyClicks(window.edit, " Bogen", Qt::NoModifier, 40);
+    QTest::qWait(500);
+    QCOMPARE(window.edit->toPlainText(),
+             before.left(pos) + " Bogen" + before.mid(pos));
+    QCOMPARE(window.edit->textCursor().position(), pos + 6);
+    QVERIFY(window.edit->hasFocus());
+    QVERIFY(window.edit->viewport()->rect().contains(
+        window.edit->cursorRect().center()));
+    QVERIFY(window.saveWorkspace().isEmpty());
+    fake.releaseUpload();
+    QTRY_VERIFY_WITH_TIMEOUT(!fake.uploadHeld.load(), 15000);
+    QVERIFY(drive->saveCurrent("SYNTHETISCH-LANG"));
+    QCOMPARE(window.edit->extras["documentId"], identity);
+    {
+      QMutexLocker lock(&fake.mutex);
+      int current = 0;
+      for (auto meta : fake.metadata)
+        if (meta["appProperties"].toObject()["ssRole"] == "current") {
+          current++;
+          auto source = window.edit->snapshot();
+          auto project = source.extras["project"].toObject();
+          project["layout"] = layoutForProfile(window.edit->profile,
+                                               project["layout"].toObject());
+          source.extras["project"] = project;
+          const auto expected = QJsonDocument::fromJson(source.json()).object();
+          QVERIFY(fake.body[meta["id"].toString()] == expected);
+        }
+      QCOMPARE(current, 1);
+    }
+    QVERIFY(window.edit->extras["sourceImport"]
+                .toObject()["xml"]
+                .toString()
+                .size() >= 1024 * 1024);
+    window.edit->document()->setModified(false);
+  }
   void conditionalDrive062() {
     DriveFake06 fake;
     GoogleDriveClient api(fake.credentials(), fake.transport());

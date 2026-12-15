@@ -482,7 +482,7 @@ Window::Window(DriveHttp testTransport) {
   action(menu("&Hilfe"), "Über STROMSCRIPT", {}, [this] {
     QMessageBox::about(
         this, "STROMSCRIPT",
-        "Audio Drama Writing Studio · 0.6.2 DEV\nStromschlag "
+        "Audio Drama Writing Studio · 0.6.3 DEV\nStromschlag "
         "Productions\n\nEnter folgt dem Kontext. Tab wechselt das Element oder "
         "übernimmt eine Rolle. Umschalt+Enter fügt einen Zeilenwechsel ein. "
         "F11 schaltet den Fokusmodus um.\n\nQt 6 (LGPLv3) · Courier Prime und "
@@ -620,7 +620,7 @@ Window::Window(DriveHttp testTransport) {
   });
   refresh.setSingleShot(true);
 
-  connect(&refresh, &QTimer::timeout, this, &Window::indexScenes);
+  connect(&refresh, &QTimer::timeout, this, &Window::refreshScenes);
 
   auto timer = new QTimer(this);
   connect(timer, &QTimer::timeout, this, [this] {
@@ -825,7 +825,7 @@ void Window::title() {
                         : edit->property("projectName06").toString()
                   : QFileInfo(path).fileName())
            : drive->name(edit->extras["documentId"].toString())) +
-      "[*] — STROMSCRIPT 0.6.2 DEV");
+      "[*] — STROMSCRIPT 0.6.3 DEV");
   setWindowModified(edit->document()->isModified());
   if (tabs->count() && currentSession >= 0)
     tabs->setTabText(
@@ -910,24 +910,23 @@ void Window::updateState() {
   scenes->setCurrentRow(i);
   auto h = edit->document()->pageSize().height();
   int y = edit->cursorRect().top() + edit->verticalScrollBar()->value();
-  auto source = edit->snapshot();
-  Analysis a(source);
-  int words = 0;
-  QRegularExpression token("[\\p{L}\\p{N}]+");
-  for (const auto &b : source.blocks) {
-    auto matches = token.globalMatch(b.text());
-    while (matches.hasNext()) {
-      matches.next();
-      words++;
-    }
-  }
+  const auto &a = edit->contentAnalysis();
+  const int words = edit->wordCount();
   int take = 0;
   for (const auto &t : a.takes)
     if (t.block <= c.blockNumber())
       take = t.number;
   int pageCount = edit->document()->pageCount(),
       currentPage = h > 0 ? 1 + int(y / h) : 1;
-  if (edit->continuous && statusProjection) {
+  if (edit->continuous && sceneProjection) {
+    pageCount = sceneProjection->pages;
+    if (c.blockNumber() < sceneProjection->lines.size())
+      for (const auto &line : sceneProjection->lines[c.blockNumber()]) {
+        if (line.first > c.positionInBlock())
+          break;
+        currentPage = line.second;
+      }
+  } else if (edit->continuous && statusProjection) {
     pageCount = statusProjection->pageCount();
     auto b = statusProjection->findBlockByNumber(c.blockNumber());
     if (b.isValid()) {
@@ -952,38 +951,137 @@ void Window::updateState() {
   position->setVisible(!metrics.isEmpty());
   updateStorageStatus();
 }
+Window::~Window() {
+  if (sceneWorker) {
+    auto worker = sceneWorker;
+    sceneWorker = nullptr;
+    worker->requestInterruption();
+    worker->wait();
+    delete worker;
+  }
+}
+void Window::refreshScenes() {
+  if (!edit->continuous) {
+    indexScenes();
+    return;
+  }
+  if (sceneWorker)
+    return; // A stale completion schedules the latest snapshot.
+  const auto generation = sceneGeneration;
+  const auto revision = edit->document()->revision();
+  const QPointer<Editor> editor = edit;
+  const auto script = edit->snapshot();
+  const auto profile = edit->profile;
+  const auto layout = edit->extras.value("project").toObject().value("layout");
+  auto result = std::make_shared<SceneProjection>();
+  auto worker = QThread::create([script, profile, result] {
+    // QTextDocument and its layout live and die entirely on this worker.
+    // Only immutable page/line values return to the GUI thread.
+    auto projection = outputDocument(script, profile);
+    const auto h = 297 * unitsPerMm;
+    result->pages = projection->pageCount();
+    for (auto b = projection->begin(); b.isValid(); b = b.next()) {
+      if (QThread::currentThread()->isInterruptionRequested())
+        return;
+      const auto rect = projection->documentLayout()->blockBoundingRect(b);
+      result->ranges.append(
+          {1 + int(rect.top() / h), 1 + int((rect.bottom() - 1) / h)});
+      QVector<QPair<int, int>> lines;
+      for (int i = 0; i < b.layout()->lineCount(); i++) {
+        const auto line = b.layout()->lineAt(i);
+        lines.append({line.textStart(),
+                      1 + int((b.layout()->position().y() + line.y()) / h)});
+      }
+      if (lines.isEmpty())
+        lines.append({0, result->ranges.last().first});
+      result->lines.append(lines);
+    }
+  });
+  sceneWorker = worker;
+  worker->setParent(this);
+  worker->setObjectName("scene-page-projection");
+  connect(
+      worker, &QThread::finished, this,
+      [this, worker, result, editor, generation, revision, profile, layout] {
+        if (sceneWorker != worker)
+          return;
+        sceneWorker = nullptr;
+        worker->deleteLater();
+        const bool current =
+            editor && editor == edit && edit->continuous &&
+            generation == sceneGeneration &&
+            revision == edit->document()->revision() &&
+            profile.json() == edit->profile.json() &&
+            layout == edit->extras.value("project").toObject().value("layout");
+        if (current) {
+          refresh.stop();
+          sceneProjection = result;
+          statusProjection.reset();
+          drawScenes(edit->snapshot());
+        } else if (edit->continuous)
+          refresh.start(120);
+      });
+  worker->start();
+}
 void Window::indexScenes() {
-  scenes->clear();
+  ++sceneGeneration;
+  sceneProjection.reset();
   auto script = edit->snapshot();
-  Analysis analysis(script);
-  statusProjection = outputDocument(script, edit->profile);
+  if (edit->continuous)
+    statusProjection = outputDocument(script, edit->profile);
+  else
+    statusProjection.reset();
+  drawScenes(script);
+}
+void Window::drawScenes(const Script &script) {
+  QStringList identities;
+  for (const auto &b : script.blocks)
+    if (b.kind == Scene)
+      identities.append(b.id);
+  const auto scroll = scenes->verticalScrollBar()->value();
+  const QSignalBlocker block(scenes);
+  if (identities != sceneIdentities) {
+    scenes->clear();
+    sceneIdentities = identities;
+  }
+  int row = 0;
+  auto projection =
+      edit->continuous ? statusProjection.get() : edit->document();
+  const auto pageHeight = edit->continuous
+                              ? 297 * unitsPerMm
+                              : edit->document()->pageSize().height();
   for (auto b = edit->document()->begin(); b.isValid(); b = b.next())
     if (Editor::kind(b) == Scene) {
       auto name = b.text().simplified().toUpper();
       if (name.isEmpty())
         name = "Neue Szene";
-      auto item =
-          new QListWidgetItem(QString("%1    %2")
-                                  .arg(scenes->count() + 1, 2, 10, QChar('0'))
-                                  .arg(name),
-                              scenes);
+      auto item = row < scenes->count() ? scenes->item(row)
+                                        : new QListWidgetItem(scenes);
+      ++row;
+      item->setText(QString("%1    %2").arg(row, 2, 10, QChar('0')).arg(name));
       item->setData(Qt::UserRole, b.position());
-      auto start = statusProjection->findBlockByNumber(b.blockNumber());
-      auto last = start;
-      for (auto next = start.next();
-           next.isValid() && Editor::kind(next) != Scene; next = next.next())
+      auto last = b;
+      for (auto next = b.next(); next.isValid() && Editor::kind(next) != Scene;
+           next = next.next())
         last = next;
-      int firstPage = int(statusProjection->documentLayout()
-                              ->blockBoundingRect(start)
-                              .top() /
-                          (297 * unitsPerMm)) +
-                      1;
-      int endPage = int((statusProjection->documentLayout()
-                             ->blockBoundingRect(last)
-                             .bottom() -
-                         1) /
-                        (297 * unitsPerMm)) +
-                    1;
+      int firstPage = 1, endPage = 1;
+      if (edit->continuous && sceneProjection &&
+          last.blockNumber() < sceneProjection->ranges.size()) {
+        firstPage = sceneProjection->ranges[b.blockNumber()].first;
+        endPage = sceneProjection->ranges[last.blockNumber()].second;
+      } else if (projection) {
+        const auto start = projection->findBlockByNumber(b.blockNumber());
+        const auto end = projection->findBlockByNumber(last.blockNumber());
+        firstPage =
+            1 +
+            int(projection->documentLayout()->blockBoundingRect(start).top() /
+                pageHeight);
+        endPage =
+            1 +
+            int((projection->documentLayout()->blockBoundingRect(end).bottom() -
+                 1) /
+                pageHeight);
+      }
       const auto pageLabel =
           (firstPage == endPage ? QString("Seite %1 · 1 Seite").arg(firstPage)
                                 : QString("Seite %1–%2 · %3 Seiten")
@@ -994,21 +1092,27 @@ void Window::indexScenes() {
       item->setData(Qt::UserRole + 1, name.toUpper());
       item->setData(Qt::UserRole + 2, pageLabel);
       item->setData(Qt::UserRole + 3,
-                    QString::number(scenes->count()).rightJustified(2, '0'));
+                    QString::number(row).rightJustified(2, '0'));
       auto font = item->font();
       font.setBold(true);
       item->setFont(font);
       item->setData(Qt::UserRole + 4, script.blocks[b.blockNumber()].id);
       item->setToolTip(name);
     }
+  scenes->verticalScrollBar()->setValue(scroll);
   updateState();
 }
 void Window::navigate(int row) {
-  if (refresh.isActive())
-    indexScenes();
   if (auto item = scenes->item(row)) {
+    const auto identity = item->data(Qt::UserRole + 4).toString();
+    auto target = edit->document()->begin();
+    while (target.isValid() && target.blockFormat().stringProperty(
+                                   QTextFormat::UserProperty + 2) != identity)
+      target = target.next();
+    if (!target.isValid())
+      return;
     auto c = edit->textCursor();
-    c.setPosition(item->data(Qt::UserRole).toInt());
+    c.setPosition(target.position());
     edit->setTextCursor(c);
     edit->ensureCursorVisible();
     edit->setFocus();
@@ -1686,6 +1790,7 @@ void Window::connectEditor(Editor *editor) {
               title();
           });
   connect(editor, &QTextEdit::textChanged, this, [this, editor] {
+    ++sceneGeneration;
     editor->setProperty("localPending06", true);
     if (editor == edit)
       updateStorageStatus();
@@ -1693,6 +1798,12 @@ void Window::connectEditor(Editor *editor) {
     if (edit == editor)
       refresh.start(100);
   });
+  connect(editor->document()->documentLayout(),
+          &QAbstractTextDocumentLayout::documentSizeChanged, this,
+          [this, editor] {
+            if (edit == editor)
+              refresh.start(160);
+          });
   connect(editor, &QTextEdit::cursorPositionChanged, this, [this, editor] {
     if (edit == editor)
       updateState();

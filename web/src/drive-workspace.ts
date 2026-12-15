@@ -1,3 +1,4 @@
+import { entrySignature } from "./workspace";
 import { configureDriveStorage, type StorageLocation } from "./drive-storage";
 import type { Editor } from "@tiptap/core";
 import { get, set } from "idb-keyval";
@@ -83,10 +84,7 @@ export const driveStatus = () => {
 };
 
 function dirty(entry: Entry) {
-  return (
-    !!entry.drive &&
-    signature(entry.document, entry.name) !== entry.drive.acknowledged
-  );
+  return !!entry.drive && entrySignature(entry) !== entry.drive.acknowledged;
 }
 function state() {
   window.dispatchEvent(

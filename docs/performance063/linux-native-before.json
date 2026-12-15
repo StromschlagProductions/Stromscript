@@ -1,0 +1,212 @@
+{
+    "complete": true,
+    "platform": "Debian GNU/Linux 13 (trixie)",
+    "qt": "6.8.2",
+    "results": [
+        {
+            "blocks": 2054,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 142.80743
+                },
+                {
+                    "key": 77,
+                    "paintMs": 175.701654
+                },
+                {
+                    "key": 69,
+                    "paintMs": 159.714133
+                },
+                {
+                    "key": 83,
+                    "paintMs": 212.662444
+                },
+                {
+                    "key": 83,
+                    "paintMs": 203.744045
+                },
+                {
+                    "key": 66,
+                    "paintMs": 163.616429
+                },
+                {
+                    "key": 65,
+                    "paintMs": 192.464368
+                },
+                {
+                    "key": 82,
+                    "paintMs": 155.344048
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 120.839022
+                },
+                {
+                    "key": 90,
+                    "paintMs": 193.912949
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 179.528793
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 179.098001
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 156.354601
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 938.805067
+                }
+            ],
+            "location": 0,
+            "pages": 1,
+            "textDelta": 10,
+            "typeMs": 7191,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 194.29502
+                },
+                {
+                    "key": 77,
+                    "paintMs": 169.711954
+                },
+                {
+                    "key": 69,
+                    "paintMs": 158.657547
+                },
+                {
+                    "key": 83,
+                    "paintMs": 190.439305
+                },
+                {
+                    "key": 83,
+                    "paintMs": 169.17462
+                },
+                {
+                    "key": 66,
+                    "paintMs": 159.538297
+                },
+                {
+                    "key": 65,
+                    "paintMs": 161.316505
+                },
+                {
+                    "key": 82,
+                    "paintMs": 153.882375
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 139.201895
+                },
+                {
+                    "key": 90,
+                    "paintMs": 204.327847
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 191.267762
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 115.033955
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 184.012443
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 988.193544
+                }
+            ],
+            "location": 1,
+            "pages": 1,
+            "textDelta": 10,
+            "typeMs": 6975,
+            "visible": true
+        },
+        {
+            "blocks": 2054,
+            "continuous": true,
+            "focused": true,
+            "keys": [
+                {
+                    "key": 32,
+                    "paintMs": 179.834272
+                },
+                {
+                    "key": 77,
+                    "paintMs": 203.222671
+                },
+                {
+                    "key": 69,
+                    "paintMs": 175.596952
+                },
+                {
+                    "key": 83,
+                    "paintMs": 165.45646
+                },
+                {
+                    "key": 83,
+                    "paintMs": 191.971833
+                },
+                {
+                    "key": 66,
+                    "paintMs": 171.01757
+                },
+                {
+                    "key": 65,
+                    "paintMs": 165.13816
+                },
+                {
+                    "key": 82,
+                    "paintMs": 169.848584
+                },
+                {
+                    "key": 16777219,
+                    "paintMs": 147.958211
+                },
+                {
+                    "key": 90,
+                    "paintMs": 221.882979
+                },
+                {
+                    "key": 16777234,
+                    "paintMs": 176.345911
+                },
+                {
+                    "key": 16777236,
+                    "paintMs": 122.915156
+                },
+                {
+                    "key": 16777220,
+                    "paintMs": 196.305462
+                },
+                {
+                    "key": 16777217,
+                    "paintMs": 936.711513
+                }
+            ],
+            "location": 2,
+            "pages": 1,
+            "textDelta": 10,
+            "typeMs": 7043,
+            "visible": true
+        }
+    ],
+    "syntheticOnly": true
+}

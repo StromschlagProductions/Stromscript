@@ -79,13 +79,48 @@ export function saveView(value: Record<string, any>) {
     void persistWorkspace(false).catch(() => {});
   }
 }
-export function capture() {
+const captures = new WeakMap<
+  Entry,
+  { doc: EditorState["doc"]; mutation: number }
+>();
+const signatures = new WeakMap<
+  Entry,
+  { document: Document; name: string; identity: unknown; value: string }
+>();
+/** Only workspace-owned snapshots are cached; model/project edits invalidate capture. */
+export function entrySignature(entry: Entry) {
+  const old = signatures.get(entry);
+  if (
+    old &&
+    old.document === entry.document &&
+    old.name === entry.name &&
+    old.identity === entry.document.documentId
+  )
+    return old.value;
+  const value = signature(entry.document, entry.name);
+  signatures.set(entry, {
+    document: entry.document,
+    name: entry.name,
+    identity: entry.document.documentId,
+    value,
+  });
+  return value;
+}
+export function capture(force = false) {
   if (!workspace || switching) return;
-  const entry = activeEntry();
-  entry.document = fromEditor(editor.getJSON());
-  if (entry.savedSignature)
-    entry.changed =
-      signature(entry.document, entry.name) !== entry.savedSignature;
+  const entry = activeEntry(),
+    old = captures.get(entry);
+  if (
+    force ||
+    !old ||
+    old.doc !== editor.state.doc ||
+    old.mutation !== mutation
+  ) {
+    entry.document = fromEditor(editor.getJSON());
+    captures.set(entry, { doc: editor.state.doc, mutation });
+    if (entry.savedSignature)
+      entry.changed = entrySignature(entry) !== entry.savedSignature;
+  }
   entry.selection = {
     anchor: editor.state.selection.anchor,
     head: editor.state.selection.head,
@@ -94,7 +129,7 @@ export function capture() {
   states.set(entry.id, editor.state);
 }
 export function persistWorkspace(changed = true) {
-  capture();
+  capture(changed);
   if (changed) markWorkspaceChanged();
   const snapshot = structuredClone(workspace),
     rev = ++revision,
@@ -102,7 +137,7 @@ export function persistWorkspace(changed = true) {
   for (const entry of Object.values(snapshot.documents)) {
     entry.localPending = false;
     if (entry.target === "local" && !entry.drive && !entry.closing) {
-      entry.savedSignature = signature(entry.document, entry.name);
+      entry.savedSignature = entrySignature(entry);
       entry.savedDocument = structuredClone(entry.document);
       entry.savedName = entry.name;
       entry.savedAt = new Date().toISOString();
@@ -199,8 +234,7 @@ export function hasUnsaved(entry = activeEntry()) {
     (!!entry.changed ||
       !!entry.drive?.pending ||
       !!entry.drive?.conflict?.length ||
-      (!!entry.drive &&
-        signature(entry.document, entry.name) !== entry.drive.acknowledged))
+      (!!entry.drive && entrySignature(entry) !== entry.drive.acknowledged))
   );
 }
 export function confirmSaved(
@@ -213,8 +247,7 @@ export function confirmSaved(
   entry.savedDocument = structuredClone(document);
   entry.savedName = name;
   entry.savedAt = at;
-  entry.changed =
-    signature(entry.document, entry.name) !== entry.savedSignature;
+  entry.changed = entrySignature(entry) !== entry.savedSignature;
   drawTabs();
 }
 export async function closeDocument(id: string) {

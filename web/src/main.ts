@@ -1,3 +1,4 @@
+import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
 import { initializePageSettings } from "./page-settings";
 import { initializeMenus } from "./menus";
@@ -59,6 +60,7 @@ const attrs = Extension.create({
     return [
       new Plugin({
         appendTransaction: (_transactions, _old, state) => {
+          if (!_transactions.some((t) => t.docChanged)) return null;
           const seen = new Set<string>();
           const tr = state.tr;
           state.doc.descendants((node, pos) => {
@@ -310,42 +312,54 @@ function refresh() {
     select.append(option);
   }
   select.value = String(kind);
-  const sceneNames: string[] = [];
+  const index = scriptIndex(editor.state.doc);
+  const sceneNames = index.scenes.map((s) => s.title);
   const before: string[] = [],
-    after: string[] = [];
-  let inScene: string[] = [];
-  let activeSceneButton: HTMLButtonElement | undefined;
-  let sceneIndex = 0;
-  const scenes = document.querySelector("#scenes")!;
-  const sceneScroll = scenes.scrollTop;
-  scenes.replaceChildren();
-  editor.state.doc.forEach((node, pos) => {
-    if (node.attrs.kind === 0) {
-      sceneNames.push(node.textContent);
+    after: string[] = [],
+    inScene: string[] = [];
+  const scenes = document.querySelector<HTMLElement>("#scenes")!;
+  const sceneKey = index.scenes.map((s) => s.id + ":" + s.title).join("\n");
+  if (scenes.dataset.content !== sceneKey) {
+    const sceneScroll = scenes.scrollTop;
+    scenes.replaceChildren();
+    for (const scene of index.scenes) {
       const b = document.createElement("button");
-      b.textContent = node.textContent || "Neue Szene";
-      b.dataset.dragId = node.attrs.id;
+      b.textContent = scene.title || "Neue Szene";
+      b.dataset.dragId = scene.id;
       b.dataset.dragHandle = "";
-      b.dataset.number = String(++sceneIndex).padStart(2, "0");
-      if (pos < $from.pos) activeSceneButton = b;
-      b.onclick = () =>
-        editor
-          .chain()
-          .focus()
-          .setTextSelection(pos + 1)
-          .scrollIntoView()
-          .run();
+      b.dataset.number = String(scene.number).padStart(2, "0");
+      b.onclick = () => {
+        const current = scriptIndex(editor.state.doc).scenes.find(
+          (s) => s.id === scene.id,
+        );
+        if (current)
+          editor
+            .chain()
+            .focus()
+            .setTextSelection(current.pos + 1)
+            .scrollIntoView()
+            .run();
+      };
       scenes.append(b);
-      if (pos < $from.pos) inScene = [];
     }
-    if (node.attrs.kind === 2 && node.textContent.trim()) {
-      if (pos < $from.before()) {
-        before.push(node.textContent);
-        inScene.push(node.textContent);
-      } else if (pos > $from.before()) after.push(node.textContent);
+    scenes.dataset.content = sceneKey;
+    scenes.scrollTop = sceneScroll;
+  }
+  const block = $from.index(0);
+  const activeScene = index.scenes.filter((s) => s.index <= block).at(-1);
+  const activeSceneButton = activeScene
+    ? scenes.children[activeScene.number - 1]
+    : undefined;
+  for (const button of scenes.children)
+    if (button !== activeSceneButton) button.removeAttribute("aria-current");
+  if (kind === 2) {
+    for (const take of index.takes) {
+      if (take.block < block) {
+        before.push(take.role);
+        if (take.block >= (activeScene?.index ?? 0)) inScene.push(take.role);
+      } else if (take.block > block) after.push(take.role);
     }
-  });
-  scenes.scrollTop = sceneScroll;
+  }
   const prefix = normalize($from.parent.textContent);
   candidates =
     kind === 2 &&
@@ -533,7 +547,7 @@ initializePageSettings(editor);
 initializeMenus();
 initializeWritingWorkspace();
 updateRefinement?.();
-window.addEventListener("pagehide", capture);
+window.addEventListener("pagehide", () => capture());
 editor.setEditable(document.body.dataset.fontMissing !== "true", false);
 refresh();
 root.inert = false;

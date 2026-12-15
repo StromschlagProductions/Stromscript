@@ -227,14 +227,12 @@ main {
   margin: 0 auto;
 }
 #paper {
-  zoom: 1;
-  transform: scale(var(--view-zoom));
-  transform-origin: top left;
+  zoom: var(--view-zoom);
   margin: 0;
   padding: 24.8mm 29.9mm 22.6mm;
   min-height: 297mm;
 }
-.tiptap {
+:is(.tiptap, .script-measure) {
   outline: 0;
   font:
     12pt/12pt "Courier Prime",
@@ -245,7 +243,7 @@ main {
   flex-direction: column;
   min-height: 0;
 }
-.tiptap p {
+:is(.tiptap, .script-measure) p {
   --indent: 0mm;
   position: relative;
   margin: 13.8pt 0 0;
@@ -253,93 +251,93 @@ main {
   line-height: 12pt;
   font-style: normal;
 }
-.tiptap p:first-child {
+:is(.tiptap, .script-measure) p:first-child {
   margin-top: 0;
 }
-.tiptap p[data-kind="0"] {
+:is(.tiptap, .script-measure) p[data-kind="0"] {
   font-weight: bold;
   text-transform: uppercase;
   margin-top: 27.6pt;
   color: var(--kind-0);
   text-decoration: none;
 }
-.tiptap p[data-kind="2"] {
+:is(.tiptap, .script-measure) p[data-kind="2"] {
   --indent: 63.5mm;
   margin: 13.8pt 0 0 63.5mm;
   text-transform: uppercase;
   color: var(--kind-2);
 }
-.tiptap p[data-kind="3"] {
+:is(.tiptap, .script-measure) p[data-kind="3"] {
   --indent: 33mm;
   margin: 0 25.4mm 0 33mm;
   color: var(--kind-3);
 }
-.tiptap p[data-kind="4"] {
+:is(.tiptap, .script-measure) p[data-kind="4"] {
   --indent: 50mm;
   margin: 0 30mm 0 50mm;
   font-style: italic;
   color: var(--kind-4);
 }
-.tiptap p[data-kind="4"]::before {
+:is(.tiptap, .script-measure) p[data-kind="4"]::before {
   content: "(";
 }
-.tiptap p[data-kind="4"]::after {
+:is(.tiptap, .script-measure) p[data-kind="4"]::after {
   content: ")";
 }
-.tiptap p[data-wrapped="true"][data-kind="4"]::before,
-.tiptap p[data-wrapped="true"][data-kind="4"]::after {
+:is(.tiptap, .script-measure) p[data-wrapped="true"][data-kind="4"]::before,
+:is(.tiptap, .script-measure) p[data-wrapped="true"][data-kind="4"]::after {
   content: none;
 }
-.tiptap p[data-kind="5"] {
+:is(.tiptap, .script-measure) p[data-kind="5"] {
   color: var(--kind-5);
 }
-.tiptap p[data-kind="6"] {
+:is(.tiptap, .script-measure) p[data-kind="6"] {
   color: var(--kind-6);
 }
-.tiptap p[data-kind="7"] {
+:is(.tiptap, .script-measure) p[data-kind="7"] {
   color: var(--kind-7);
 }
-.tiptap p[data-kind="10"] {
+:is(.tiptap, .script-measure) p[data-kind="10"] {
   color: var(--kind-10);
 }
-.tiptap p[data-kind="5"]:not([data-prefixed="true"])::before {
+:is(.tiptap, .script-measure) p[data-kind="5"]:not([data-prefixed="true"])::before {
   content: "Atmo: ";
 }
-.tiptap p[data-kind="6"]:not([data-prefixed="true"])::before {
+:is(.tiptap, .script-measure) p[data-kind="6"]:not([data-prefixed="true"])::before {
   content: "SFX: ";
 }
-.tiptap p[data-kind="7"]:not([data-prefixed="true"])::before {
+:is(.tiptap, .script-measure) p[data-kind="7"]:not([data-prefixed="true"])::before {
   content: "Musik: ";
 }
-.tiptap p[data-kind="8"] {
+:is(.tiptap, .script-measure) p[data-kind="8"] {
   text-align: right;
 }
-.tiptap p[data-kind="9"] {
+:is(.tiptap, .script-measure) p[data-kind="9"] {
   color: #666;
 }
-.tiptap p[data-kind="0"]::before {
+:is(.tiptap, .script-measure) p[data-kind="0"]::before {
   content: attr(data-number);
   position: absolute;
   left: -12mm;
   font-weight: normal;
   text-decoration: none;
 }
-.tiptap p[data-take]::before {
+:is(.tiptap, .script-measure) p[data-take]::before {
   content: attr(data-take);
   position: absolute;
   left: calc(-1 * var(--indent) - 12mm);
   font-weight: normal;
 }
-.tiptap p[data-take]::after {
+:is(.tiptap, .script-measure) p[data-take]::after {
   content: attr(data-take);
   position: absolute;
   left: calc(100% + 3mm);
   font-weight: normal;
 }
-body[data-take-position="left"] .tiptap p[data-take]::after,
-body[data-take-position="hidden"] .tiptap p[data-take]::after,
-body[data-take-position="right"] .tiptap p[data-take]::before,
-body[data-take-position="hidden"] .tiptap p[data-take]::before {
+body[data-take-position="left"] :is(.tiptap, .script-measure) p[data-take]::after,
+body[data-take-position="hidden"] :is(.tiptap, .script-measure) p[data-take]::after,
+body[data-take-position="right"] :is(.tiptap, .script-measure) p[data-take]::before,
+body[data-take-position="hidden"] :is(.tiptap, .script-measure) p[data-take]::before {
   display: none;
 }
 .scene-cast {
@@ -369,21 +367,21 @@ body[data-cast="hidden"] .scene-cast {
 .scene-heading-text {
   text-decoration: underline;
 }
-body[data-profile="compact"] .tiptap p[data-kind="0"] {
+body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="0"] {
   font: 14pt/16pt var(--heading-font);
   text-decoration: none;
 }
-body[data-profile="compact"] .tiptap p[data-kind="2"] {
+body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
   --indent: 0mm;
   margin-left: 0;
   font-weight: bold;
 }
-body[data-profile="compact"] .tiptap p[data-kind="3"] {
+body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="3"] {
   --indent: 20mm;
   margin-left: 20mm;
   margin-right: 0;
 }
-body[data-profile="compact"] .tiptap p[data-kind="4"] {
+body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="4"] {
   --indent: 20mm;
   margin-left: 20mm;
   margin-right: 20mm;
@@ -398,7 +396,7 @@ body[data-profile="compact"] .tiptap p[data-kind="4"] {
   background: transparent;
   box-shadow: none;
 }
-#paper > .tiptap {
+#paper > :is(.tiptap, .script-measure) {
   position: relative;
   z-index: 1;
 }
@@ -790,7 +788,7 @@ dialog th {
   }
 }
 
-.tiptap p:first-child {
+:is(.tiptap, .script-measure) p:first-child {
   margin-top: 0;
 }
 .more {
@@ -823,7 +821,7 @@ body[data-font-missing="true"] #paper {
   visibility: hidden;
 }
 
-body[data-profile="hybrid"] .tiptap p[data-kind="0"] {
+body[data-profile="hybrid"] :is(.tiptap, .script-measure) p[data-kind="0"] {
   font-family: var(--hybrid-font, "Courier Prime");
   font-size: 14pt;
 }
@@ -925,8 +923,8 @@ nav .menu-items button:hover,
   color: #206957;
 }
 
-.tiptap p[data-kind="2"],
-body[data-profile="compact"] .tiptap p[data-kind="2"] {
+:is(.tiptap, .script-measure) p[data-kind="2"],
+body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
   font-family: "Courier Prime";
   font-weight: 700;
   color: #000;
@@ -1580,14 +1578,14 @@ input[type="checkbox"] {
 }
 
 /* Empty parentheticals have a single editable line between their generated brackets. */
-.tiptap p[data-kind="4"]:has(> br.ProseMirror-trailingBreak:only-child) {
+:is(.tiptap, .script-measure) p[data-kind="4"]:has(> br.ProseMirror-trailingBreak:only-child) {
   min-height: 12pt;
 }
-.tiptap p[data-kind="4"] > br.ProseMirror-trailingBreak:only-child {
+:is(.tiptap, .script-measure) p[data-kind="4"] > br.ProseMirror-trailingBreak:only-child {
   display: none;
 }
 
-.tiptap:focus-visible {
+:is(.tiptap, .script-measure):focus-visible {
   outline: 0;
 }
 aside h2 {
@@ -1595,8 +1593,8 @@ aside h2 {
   margin: calc(6px * var(--ui-scale)) 10px calc(4px * var(--ui-scale));
 }
 
-.tiptap p[data-kind="4"][data-open-paren="true"]::before,
-.tiptap p[data-kind="4"][data-close-paren="true"]::after {
+:is(.tiptap, .script-measure) p[data-kind="4"][data-open-paren="true"]::before,
+:is(.tiptap, .script-measure) p[data-kind="4"][data-close-paren="true"]::after {
   content: none;
 }
 
@@ -1819,9 +1817,9 @@ aside h2 {
 }
 
 /* Number anchors follow the first text line, after a leading page spacer. */
-.tiptap p[data-take]::before,
-.tiptap p[data-take]::after,
-.tiptap p[data-number]::before {
+:is(.tiptap, .script-measure) p[data-take]::before,
+:is(.tiptap, .script-measure) p[data-take]::after,
+:is(.tiptap, .script-measure) p[data-number]::before {
   top: var(--page-leading-space, 0px);
 }
 :root {
@@ -2333,11 +2331,11 @@ nav .floating-menu summary {
   line-height: inherit;
 }
 
-.tiptap p[data-empty-parens="true"]::before,
-.tiptap p[data-empty-parens="true"]::after {
+:is(.tiptap, .script-measure) p[data-empty-parens="true"]::before,
+:is(.tiptap, .script-measure) p[data-empty-parens="true"]::after {
   content: none;
 }
-.tiptap p[data-empty-parens="true"] > br.ProseMirror-trailingBreak {
+:is(.tiptap, .script-measure) p[data-empty-parens="true"] > br.ProseMirror-trailingBreak {
   display: none;
 }
 .direction-bracket {

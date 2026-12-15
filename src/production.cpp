@@ -4,15 +4,24 @@
 #include <QPdfWriter>
 #include <cmath>
 namespace {
-int wordCount(QString s) {
-  return s.split(QRegularExpression("[^\\p{L}\\p{N}]+"), Qt::SkipEmptyParts)
-      .size();
+struct TextMetrics {
+  int words;
+  double seconds;
+};
+const TextMetrics &textMetrics(const QString &s) {
+  thread_local QCache<QString, TextMetrics> cache(4096);
+  if (auto found = cache.object(s))
+    return *found;
+  static const QRegularExpression token("[^\\p{L}\\p{N}]+"), stops("[.!?…]+"),
+      commas("[,;:]");
+  const int count = s.split(token, Qt::SkipEmptyParts).size();
+  auto value = new TextMetrics{
+      count, count * 60. / 150. + s.count(stops) * .35 + s.count(commas) * .15};
+  cache.insert(s, value);
+  return *value;
 }
-double speechTime(QString s) {
-  int stops = s.count(QRegularExpression("[.!?…]+")),
-      commas = s.count(QRegularExpression("[,;:]"));
-  return wordCount(s) * 60.0 / 150.0 + stops * .35 + commas * .15;
-}
+int wordCount(QString s) { return textMetrics(s).words; }
+double speechTime(QString s) { return textMetrics(s).seconds; }
 } // namespace
 QJsonObject Profile::json() const {
   return {{"name", name},
@@ -98,6 +107,12 @@ Profile profileForProject(QJsonObject layout, Profile fallback) {
   return p;
 }
 
+int countScriptWords(const Script &s) {
+  int n = 0;
+  for (const auto &b : s.blocks)
+    n += wordCount(b.text());
+  return n;
+}
 QString clockText(double x) {
   int s = qMax(0, int(std::floor(x + .5)));
   return QString("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QChar('0'));
@@ -306,11 +321,24 @@ void paginate(QTextDocument *d, const Profile &p, const Script &source) {
                      QTextFormat::UserProperty + 1))
                : Count;
   };
-  auto y = [&](int i, int line) {
-    return blocks[i].layout()->position().y() +
-           blocks[i].layout()->lineAt(line).y();
+  auto lines = [&](int i) {
+    if (i < 0 || i >= blocks.size())
+      return 0;
+    // Block formatting invalidates QTextLine handles during this same pass.
+    d->documentLayout()->blockBoundingRect(blocks[i]);
+    const auto layout = blocks[i].layout();
+    return layout ? layout->lineCount() : 0;
   };
-  auto lines = [&](int i) { return blocks[i].layout()->lineCount(); };
+  auto y = [&](int i, int line) {
+    const auto rect = d->documentLayout()->blockBoundingRect(blocks[i]);
+    const auto count = lines(i);
+    if (!count)
+      return rect.top();
+    const auto layout = blocks[i].layout();
+    const auto current = layout->lineAt(qBound(0, line, count - 1));
+    return current.isValid() ? layout->position().y() + current.y()
+                             : rect.top();
+  };
   auto before = [&](int i) {
     auto f = blocks[i].blockFormat();
     if (f.pageBreakPolicy() == QTextFormat::PageBreak_AlwaysBefore)
@@ -414,6 +442,7 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
   auto d = std::make_unique<QTextDocument>();
   configurePage(d.get(), p);
   QTextCursor c(d.get());
+  c.beginEditBlock();
   bool first = true;
   for (auto &b : s.blocks) {
     if (!first)
@@ -475,13 +504,14 @@ std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
       }
     }
   }
+  c.endEditBlock();
   prepareCast(d.get(), s, p);
   paginate(d.get(), p, s);
   return d;
 }
 void decorate(QPainter &p, QTextDocument *d, const Script &s,
               const Profile &profile, const Analysis &a, int page,
-              bool continuous) {
+              bool continuous, QRectF visible) {
   double h =
       d->pageSize().height() > 0 ? d->pageSize().height() : 297 * unitsPerMm;
   p.setPen(Qt::black);
@@ -495,7 +525,7 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
   for (auto b = d->begin(); b.isValid() && i < s.blocks.size();
        b = b.next(), ++i) {
     QRectF r = d->documentLayout()->blockBoundingRect(b);
-    if (b.layout()->lineCount()) {
+    if (b.layout() && b.layout()->lineCount()) {
       auto first = b.layout()->lineAt(0),
            last = b.layout()->lineAt(b.layout()->lineCount() - 1);
       r = QRectF(b.layout()->position() + first.position(),
@@ -503,12 +533,18 @@ void decorate(QPainter &p, QTextDocument *d, const Script &s,
                         last.y() + last.height() - first.y()));
     }
     auto kind = s.blocks[i].kind;
-    auto source = s.blocks[i].text().trimmed();
     if (kind == Scene)
       activeRole.clear();
     if (kind == Role)
-      activeRole = source.toUpper();
-    if (b.layout()->lineCount()) {
+      activeRole = s.blocks[i].text().trimmed().toUpper();
+    if (visible.isValid()) {
+      if (r.top() > visible.bottom())
+        break;
+      if (r.bottom() + b.blockFormat().bottomMargin() < visible.top())
+        continue;
+    }
+    auto source = s.blocks[i].text().trimmed();
+    if (b.layout() && b.layout()->lineCount()) {
       auto first = b.layout()->lineAt(0),
            last = b.layout()->lineAt(b.layout()->lineCount() - 1);
       auto start = b.layout()->position() + first.position(),
@@ -720,8 +756,14 @@ QStringList castLines(const QString &text, double width, const QFont &font) {
   layout.endLayout();
   return out;
 }
-void prepareCast(QTextDocument *d, const Script &s, const Profile &p) {
-  Analysis a(s);
+void prepareCast(QTextDocument *d, const Script &s, const Profile &p,
+                 const Analysis *derived) {
+  std::unique_ptr<Analysis> owned;
+  if (!derived) {
+    owned = std::make_unique<Analysis>(s);
+    derived = owned.get();
+  }
+  const auto &a = *derived;
   int i = 0;
   for (auto b = d->begin(); b.isValid() && i < s.blocks.size();
        b = b.next(), ++i)

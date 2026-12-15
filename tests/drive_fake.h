@@ -1,9 +1,18 @@
 #pragma once
 #include "drive_client.h"
+#include <atomic>
 // Only synthetic account, data and tokens. No request leaves this test
 // transport.
 struct DriveFake06 {
   QMutex mutex;
+  QWaitCondition uploadGate;
+  bool holdUpload = false;
+  std::atomic_bool uploadHeld{false};
+  void releaseUpload() {
+    QMutexLocker lock(&mutex);
+    holdUpload = false;
+    uploadGate.wakeAll();
+  }
   QMap<QString, QJsonObject> metadata, body;
   QMap<QString, int> versions;
   int ids = 0, uploads = 0, folders = 0;
@@ -148,6 +157,11 @@ struct DriveFake06 {
                 id.toUtf8()}});
     }
     if (path == "/upload/drive/v3/files" && method == "PUT") {
+      while (holdUpload) {
+        uploadHeld = true;
+        uploadGate.wait(&mutex);
+      }
+      uploadHeld = false;
       const auto id = args.queryItemValue("upload_id");
       body[id] = QJsonDocument::fromJson(bytes).object();
       versions[id]++;

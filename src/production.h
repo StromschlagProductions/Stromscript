@@ -31,6 +31,7 @@ struct Analysis {
   double at(const Script &s, int block, int offset) const;
   QString report(const Script &s) const;
 };
+int countScriptWords(const Script &s);
 QString clockText(double seconds);
 constexpr double unitsPerMm = 96.0 / 25.4;
 QTextBlockFormat paragraphStyle(Kind kind, const Profile &p, QString id = {});
@@ -39,13 +40,14 @@ void configurePage(QTextDocument *d, const Profile &p);
 void paginate(QTextDocument *d, const Profile &p, const Script &source);
 void decorate(QPainter &p, QTextDocument *d, const Script &s,
               const Profile &profile, const Analysis &a, int page,
-              bool continuous = false);
+              bool continuous = false, QRectF visible = {});
 bool exportPdf(const Script &s, const Profile &p, const QString &file,
                QString role = {}, QSet<int> scenes = {});
 std::unique_ptr<QTextDocument> outputDocument(const Script &s, const Profile &p,
                                               QString role = {});
 
 QStringList castLines(const QString &text, double width, const QFont &font);
-void prepareCast(QTextDocument *d, const Script &s, const Profile &p);
+void prepareCast(QTextDocument *d, const Script &s, const Profile &p,
+                 const Analysis *derived = nullptr);
 
 bool bohemianAvailable(const QString &family);

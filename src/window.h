@@ -7,6 +7,7 @@ class Window : public QMainWindow {
 
 public:
   Window(DriveHttp testTransport = {});
+  ~Window() override;
   Editor *edit;
   QListWidget *scenes;
   void navigate(int row);
@@ -42,7 +43,18 @@ private:
   QTimer localSave;
   bool workspace05 = false;
   QSplitter *splitter;
+  struct SceneProjection {
+    int pages = 1;
+    QVector<QPair<int, int>> ranges;
+    QVector<QVector<QPair<int, int>>> lines;
+  };
   std::unique_ptr<QTextDocument> statusProjection;
+  std::shared_ptr<SceneProjection> sceneProjection;
+  QThread *sceneWorker = nullptr;
+  quint64 sceneGeneration = 0;
+  QStringList sceneIdentities;
+  void refreshScenes();
+  void drawScenes(const Script &script);
   QString path, query, workspaceFileName;
   QComboBox *element;
   QComboBox *profileSelector = nullptr;

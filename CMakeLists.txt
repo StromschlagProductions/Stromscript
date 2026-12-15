@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Stromscript VERSION 0.6.2 LANGUAGES C CXX)
+project(Stromscript VERSION 0.6.3 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 if(MSVC)
@@ -53,3 +53,12 @@ qt_add_resources(studio studioicons PREFIX "/" FILES
 set(STROMSCRIPT_DRIVE_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/shared/drive-v1.json" CACHE FILEPATH "Generated public Drive configuration")
 set_source_files_properties("${STROMSCRIPT_DRIVE_CONFIG}" PROPERTIES QT_RESOURCE_ALIAS "shared/drive-v1.json")
 qt_add_resources(studio driveconfig PREFIX "/" FILES "${STROMSCRIPT_DRIVE_CONFIG}")
+
+# Opt-in synthetic native keyboard/paint measurements; never part of the package.
+add_executable(writing_performance EXCLUDE_FROM_ALL ci/performance/native-writing.cpp)
+target_include_directories(writing_performance PRIVATE tests)
+target_link_libraries(writing_performance PRIVATE studio Qt6::Test)
+
+if(NOT WIN32)
+  target_link_options(writing_performance PRIVATE -rdynamic)
+endif()

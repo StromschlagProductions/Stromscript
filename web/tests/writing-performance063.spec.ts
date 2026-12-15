@@ -1,0 +1,385 @@
+import { test, expect } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fakeGoogle, ready, connect } from "./helpers/drive";
+import { writingFixture } from "./helpers/writing";
+test("063 real keyboard and mouse long-writing measurement", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(!process.env.STROM_PERF, "Explicit performance recording only");
+  test.setTimeout(1800000);
+  const folder = process.env.STROM_PERF!;
+  mkdirSync(folder, { recursive: true });
+  const google = await fakeGoogle(page);
+  await ready(page);
+  const cdp =
+    browserName === "chromium"
+      ? await page.context().newCDPSession(page)
+      : undefined;
+  const results: any[] = [];
+  let frameIndex = 0,
+    frames: any[] = [],
+    recording = false,
+    recordingLabel = "";
+  cdp?.on("Page.screencastFrame", async (frame: any) => {
+    if (recording) {
+      const name = `frame-${String(frameIndex++).padStart(6, "0")}.jpg`;
+      writeFileSync(join(folder, name), Buffer.from(frame.data, "base64"));
+      frames.push({
+        name,
+        at: frame.metadata.timestamp,
+        label: recordingLabel,
+      });
+    }
+    await cdp.send("Page.screencastFrameAck", { sessionId: frame.sessionId });
+  });
+  for (const copies of (process.env.STROM_PERF_SIZES ?? "0,7,12")
+    .split(",")
+    .map(Number)) {
+    await page.locator("#file").setInputFiles({
+      name: `SYNTHETISCH-${copies}.stromscript`,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(writingFixture(copies))),
+    });
+    await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
+      timeout: 120000,
+    });
+    await page.waitForTimeout(1000);
+    await page.waitForFunction(
+      () =>
+        document.querySelector<HTMLElement>("#paper")?.dataset.pagination !==
+        "pending",
+      {},
+      { timeout: 120000 },
+    );
+    if (process.env.STROM_PERF_ZOOM) {
+      await page.locator("#zoom").fill(process.env.STROM_PERF_ZOOM);
+      await page.locator("#zoom").press("Tab");
+      await expect(page.locator("#paper")).toHaveAttribute(
+        "data-pagination",
+        "ready",
+      );
+    }
+    for (const mode of (
+      process.env.STROM_PERF_MODES ?? "pages,continuous"
+    ).split(",")) {
+      if ((await page.locator("body").getAttribute("data-view")) !== mode)
+        await page.locator("#view-mode").click();
+      await page.waitForTimeout(600);
+      for (const drive of (
+        process.env.STROM_PERF_DRIVES ?? "off,connected,upload"
+      ).split(",")) {
+        if (
+          drive === "off" &&
+          (await page.locator("#drive-account-status").textContent())?.includes(
+            "Drive verbunden",
+          )
+        ) {
+          await page.getByText("Datei", { exact: true }).click();
+          await page.locator("#drive-connect").click();
+          const d = page.getByRole("dialog", {
+            name: "Google Drive verbinden",
+            exact: true,
+          });
+          await d
+            .getByRole("button", { name: "Verbindung trennen", exact: true })
+            .click();
+          await d
+            .getByRole("button", { name: "Schließen", exact: true })
+            .click();
+        }
+        if (drive !== "off") {
+          if (
+            !(
+              await page.locator("#drive-account-status").textContent()
+            )?.includes("Drive verbunden")
+          )
+            await connect(page);
+          await page.evaluate(async () => {
+            const { saveToDrive } = await import(
+              "/Stromscript/src/drive-workspace.ts" as string
+            );
+            await saveToDrive();
+          });
+          if (drive === "upload") {
+            google.holdNextUpload();
+            await page.locator(".tiptap").click();
+            await page.keyboard.type("X");
+            await page.evaluate(() => {
+              void import("/Stromscript/src/drive-workspace.ts" as string).then(
+                (m) => m.saveToDrive(),
+              );
+            });
+            await expect.poll(() => google.held, { timeout: 15000 }).toBe(true);
+          }
+        }
+        for (const location of (
+          process.env.STROM_PERF_LOCATIONS ?? "start,middle,end"
+        ).split(",")) {
+          const editor = page.locator(".tiptap"),
+            paragraphs = editor.locator('p[data-kind="3"]'),
+            total = await paragraphs.count();
+          const n =
+            location === "start"
+              ? 0
+              : location === "middle"
+                ? Math.floor(total / 2)
+                : total - 1;
+          const paragraph = paragraphs.nth(n);
+          await paragraph.scrollIntoViewIfNeeded();
+          const box = await paragraph.evaluate((el) => {
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            const main = document
+              .querySelector("main")!
+              .getBoundingClientRect();
+            const rect = [...r.getClientRects()].find(
+              (r) =>
+                r.width > 8 &&
+                r.height > 0 &&
+                r.height < 45 &&
+                r.top > main.top + 5 &&
+                r.bottom < main.bottom - 5,
+            );
+            return rect
+              ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+              : null;
+          });
+          if (!box) throw Error("Missing visible text line");
+          await page.mouse.click(
+            box.x + Math.min(70, box.width / 2),
+            box.y + box.height / 2,
+          );
+          await expect(editor).toBeFocused();
+          await page.evaluate(() => {
+            const w = window as any;
+            w.perf063 = { keys: [], long: [] };
+            w.observer063?.disconnect();
+            w.observer063 = new PerformanceObserver((list) =>
+              w.perf063.long.push(
+                ...list
+                  .getEntries()
+                  .map((e) => ({ start: e.startTime, duration: e.duration })),
+              ),
+            );
+            w.observer063.observe({ type: "longtask", buffered: false });
+            if (!w.key063) {
+              w.key063 = true;
+              document.addEventListener(
+                "keydown",
+                (e) => {
+                  const at = performance.now(),
+                    rec = {
+                      key: e.key,
+                      trusted: e.isTrusted,
+                      at,
+                      delay: Math.max(0, at - e.timeStamp),
+                      paint: 0,
+                    };
+                  w.perf063.keys.push(rec);
+                  requestAnimationFrame(() =>
+                    requestAnimationFrame(
+                      () => (rec.paint = performance.now() - at),
+                    ),
+                  );
+                },
+                true,
+              );
+            }
+          });
+          const video =
+            copies >= 7 && location === "middle" && mode === "pages";
+          if (video && cdp) {
+            recordingLabel = `${copies}-${mode}-${drive}-${location}`;
+            recording = true;
+            await cdp.send("Page.startScreencast", {
+              format: "jpeg",
+              quality: 65,
+              maxWidth: 1200,
+              maxHeight: 750,
+              everyNthFrame: 1,
+            });
+            await cdp.send("Profiler.enable");
+            await cdp.send("Profiler.start");
+            if (process.env.STROM_PERF_TRACE)
+              await cdp.send("Tracing.start", {
+                categories: "devtools.timeline,v8,blink.user_timing",
+                transferMode: "ReturnAsStream",
+              });
+          }
+          const before = await page.evaluate(async () => {
+            const { editor } = await import(
+              "/Stromscript/src/main.ts" as string
+            );
+            (window as any).before063 = editor.state.doc;
+            return {
+              text: editor.state.doc.textContent,
+              from: editor.state.selection.from,
+              textOffset: editor.state.doc.textBetween(
+                0,
+                editor.state.selection.from,
+                "",
+                "",
+              ).length,
+              scroll: document.querySelector("main")!.scrollTop,
+            };
+          });
+          const t = Date.now();
+          await page.keyboard.type(" messbar", { delay: 80 });
+          const typeMs = Date.now() - t;
+          await page.waitForTimeout(600);
+          const typed = await page.evaluate(async () => {
+            const { editor } = await import(
+                "/Stromscript/src/main.ts" as string
+              ),
+              main = document.querySelector("main")!.getBoundingClientRect(),
+              r = editor.view.coordsAtPos(editor.state.selection.head);
+            return {
+              from: editor.state.selection.from,
+              visible: r.top >= main.top && r.bottom <= main.bottom,
+              focused: editor.isFocused,
+              length: editor.state.doc.textContent.length,
+              text: editor.state.doc.textContent,
+              scroll: document.querySelector("main")!.scrollTop,
+            };
+          });
+          expect(typed.text).toBe(
+            before.text.slice(0, before.textOffset) +
+              " messbar" +
+              before.text.slice(before.textOffset),
+          );
+          expect(typed.from).toBe(before.from + 8);
+          expect(typed.focused).toBe(true);
+          expect(typed.visible).toBe(true);
+          delete (typed as Partial<typeof typed>).text;
+          await page.keyboard.press("Backspace");
+          await page.keyboard.press("Control+z");
+          await page.keyboard.press("ArrowLeft");
+          await page.keyboard.press("ArrowRight");
+          await page.keyboard.press("Enter");
+          await page.keyboard.press("Tab");
+          await page.waitForTimeout(600);
+          const after = await page.evaluate(async () => {
+            const { editor } = await import(
+                "/Stromscript/src/main.ts" as string
+              ),
+              main = document.querySelector("main")!,
+              pos = editor.state.selection.from,
+              rect = editor.view.coordsAtPos(pos),
+              viewport = main.getBoundingClientRect();
+            return {
+              metrics: (window as any).perf063,
+              text: editor.state.doc.textContent,
+              from: pos,
+              scroll: main.scrollTop,
+              visible:
+                rect.bottom >= viewport.top && rect.top <= viewport.bottom,
+              focused: editor.isFocused,
+              pages: Number(
+                document.querySelector<HTMLElement>("#paper")!.dataset.pages,
+              ),
+              blocks: editor.state.doc.childCount,
+            };
+          });
+          if (video && cdp) {
+            writeFileSync(
+              join(folder, `cpu-${copies}-${drive}.json`),
+              JSON.stringify((await cdp.send("Profiler.stop")).profile),
+            );
+            if (process.env.STROM_PERF_TRACE) {
+              const complete = new Promise<any>((r) =>
+                cdp.once("Tracing.tracingComplete", r),
+              );
+              await cdp.send("Tracing.end");
+              const { stream } = await complete;
+              let json = "";
+              while (true) {
+                const chunk = await cdp.send("IO.read", { handle: stream });
+                json += chunk.data;
+                if (chunk.eof) break;
+              }
+              await cdp.send("IO.close", { handle: stream });
+              writeFileSync(
+                join(folder, `trace-${copies}-${drive}.json`),
+                json,
+              );
+            }
+            await cdp.send("Page.stopScreencast");
+            recording = false;
+          }
+          results.push({
+            copies,
+            mode,
+            drive,
+            location,
+            typeMs,
+            zoom: process.env.STROM_PERF_ZOOM ?? "150",
+            typed,
+            frameSamples: after.metrics.keys,
+            blocking: after.metrics.long,
+            pages: after.pages,
+            blocks: after.blocks,
+            visible: after.visible,
+            focused: after.focused,
+            scrollDelta: after.scroll - before.scroll,
+            selectionShift: after.from - before.from,
+            textAdded: after.text.length - before.text.length,
+          });
+          writeFileSync(
+            join(folder, "measurements.json"),
+            JSON.stringify(
+              {
+                browser: browserName,
+                recordedAt: new Date().toISOString(),
+                results,
+              },
+              null,
+              2,
+            ),
+          );
+          writeFileSync(join(folder, "frames.json"), JSON.stringify(frames));
+          console.log(
+            JSON.stringify({
+              copies,
+              mode,
+              drive,
+              location,
+              pages: after.pages,
+              typeMs,
+              paintMax: Math.max(
+                ...after.metrics.keys.map((x: any) => x.paint),
+              ),
+              blocked: after.metrics.long.reduce(
+                (s: number, x: any) => s + x.duration,
+                0,
+              ),
+              visible: after.visible,
+              focused: after.focused,
+            }),
+          );
+          let restored = false;
+          for (let undo = 0; undo < 4; undo++) {
+            await page.keyboard.press("Control+z");
+            restored = await page.evaluate(async () => {
+              const { editor } = await import(
+                "/Stromscript/src/main.ts" as string
+              );
+              return editor.state.doc.eq((window as any).before063);
+            });
+            if (restored) break;
+          }
+          expect(
+            restored,
+            "Undo restores every paragraph, mark, identity and character",
+          ).toBe(true);
+        }
+        if (drive === "upload") {
+          google.releaseUpload();
+          await expect.poll(() => google.held).toBe(false);
+          await page.waitForTimeout(200);
+        }
+      }
+    }
+  }
+});

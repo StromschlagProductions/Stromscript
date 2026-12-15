@@ -1,8 +1,9 @@
+import { scriptIndex } from "./script-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
 import { coverTextStyle } from "./cover";
 import { initializeUiScale } from "./ui-scale";
 import { Extension, type Editor } from "@tiptap/core";
-import { Plugin } from "@tiptap/pm/state";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { get, set } from "idb-keyval";
 import { fromEditor, speakers, project, type Document } from "./model";
@@ -17,101 +18,129 @@ const profiles = {
   classic: "CALVARIA Classic",
   compact: "KADAITCHA Compact",
 };
+const derivedKey = new PluginKey<DecorationSet>("derivedScript");
 export const derived = Extension.create({
   name: "derived",
   addProseMirrorPlugins() {
     return [
-      new Plugin({
-        props: {
-          decorations(state) {
-            const doc = fromEditor(state.doc.toJSON()),
-              a = analyze(doc);
-            const dec: Decoration[] = [];
-            let i = 0;
-            state.doc.forEach((node, pos) => {
-              const index = i++;
-              const attrs: Record<string, string> = {};
-              if (
-                [5, 6, 7].includes(node.attrs.kind) &&
-                /^(Atmo|SFX|Musik):/i.test(node.textContent)
-              )
-                attrs["data-prefixed"] = "true";
-              if (node.attrs.kind === 4 && /^\(.*\)$/s.test(node.textContent))
-                attrs["data-wrapped"] = "true";
-              if (node.attrs.kind === 4) {
-                if (!node.content.size) {
-                  attrs["data-empty-parens"] = "true";
-                  for (const side of [-1, 1])
-                    dec.push(
-                      Decoration.widget(
-                        pos + 1,
-                        () => {
-                          const bracket = document.createElement("span");
-                          bracket.className = "direction-bracket";
-                          bracket.textContent = side < 0 ? "(" : ")";
-                          bracket.contentEditable = "false";
-                          bracket.setAttribute("aria-hidden", "true");
-                          return bracket;
-                        },
-                        {
-                          side,
-                          key: `direction-${node.attrs.id}-${side}`,
-                          ignoreSelection: true,
-                        },
-                      ),
-                    );
-                }
-                if (node.textContent.trimStart().startsWith("("))
-                  attrs["data-open-paren"] = "true";
-                if (node.textContent.trimEnd().endsWith(")"))
-                  attrs["data-close-paren"] = "true";
-              }
-              if (node.attrs.kind === 0) {
-                attrs["data-number"] = String(a.sceneNumber[index]);
-                attrs["data-cast"] = a.cast[index].join(", ");
-                if (node.content.size)
-                  dec.push(
-                    Decoration.inline(pos + 1, pos + node.nodeSize - 1, {
-                      class: "scene-heading-text",
-                    }),
-                  );
-                if (attrs["data-cast"])
-                  dec.push(
-                    Decoration.widget(
-                      pos + node.nodeSize,
-                      () => {
-                        const box = document.createElement("span");
-                        box.className = "scene-cast";
-                        box.contentEditable = "false";
-                        box.setAttribute("aria-label", "Szenenbesetzung");
-                        const legend = document.createElement("strong");
-                        legend.className = "cast-legend";
-                        legend.textContent = studio.castStyle.label + " ";
-                        const names = document.createElement("span");
-                        names.textContent = a.cast[index]
-                          .join(", ")
-                          .toLocaleUpperCase("de");
-                        box.append(legend, names);
-                        return box;
-                      },
-                      {
-                        side: 1,
-                        key: "cast-" + node.attrs.id + "-" + attrs["data-cast"],
-                        ignoreSelection: true,
-                        stopEvent: () => true,
-                      },
-                    ),
-                  );
-              }
-              if (a.takeNumber[index])
-                attrs["data-take"] = String(a.takeNumber[index]);
-              dec.push(Decoration.node(pos, pos + node.nodeSize, attrs));
-            });
-            return DecorationSet.create(state.doc, dec);
+      new Plugin<DecorationSet>({
+        state: {
+          init: (_, state) => build(state.doc),
+          apply(tr, old, previous) {
+            if (!tr.docChanged) return old;
+            let inlineDialogue = tr.doc.childCount === previous.doc.childCount;
+            for (const map of tr.mapping.maps)
+              map.forEach((a, b, c, d) => {
+                const before = previous.doc
+                    .resolve(Math.min(a, previous.doc.content.size))
+                    .index(0),
+                  after = tr.doc
+                    .resolve(Math.min(c, tr.doc.content.size))
+                    .index(0);
+                if (
+                  previous.doc.maybeChild(before)?.attrs.kind !== 3 ||
+                  tr.doc.maybeChild(after)?.attrs.kind !== 3 ||
+                  previous.doc
+                    .resolve(Math.min(b, previous.doc.content.size))
+                    .index(0) !== before ||
+                  tr.doc.resolve(Math.min(d, tr.doc.content.size)).index(0) !==
+                    after
+                )
+                  inlineDialogue = false;
+              });
+            return inlineDialogue ? old.map(tr.mapping, tr.doc) : build(tr.doc);
           },
         },
+        props: { decorations: (state) => derivedKey.getState(state) },
+        key: derivedKey,
       }),
     ];
+    function build(doc: import("@tiptap/pm/model").Node) {
+      const a = scriptIndex(doc);
+      const dec: Decoration[] = [];
+      let i = 0;
+      doc.forEach((node, pos) => {
+        const index = i++;
+        const attrs: Record<string, string> = {};
+        if (
+          [5, 6, 7].includes(node.attrs.kind) &&
+          /^(Atmo|SFX|Musik):/i.test(node.textContent)
+        )
+          attrs["data-prefixed"] = "true";
+        if (node.attrs.kind === 4 && /^\(.*\)$/s.test(node.textContent))
+          attrs["data-wrapped"] = "true";
+        if (node.attrs.kind === 4) {
+          if (!node.content.size) {
+            attrs["data-empty-parens"] = "true";
+            for (const side of [-1, 1])
+              dec.push(
+                Decoration.widget(
+                  pos + 1,
+                  () => {
+                    const bracket = document.createElement("span");
+                    bracket.className = "direction-bracket";
+                    bracket.textContent = side < 0 ? "(" : ")";
+                    bracket.contentEditable = "false";
+                    bracket.setAttribute("aria-hidden", "true");
+                    return bracket;
+                  },
+                  {
+                    side,
+                    key: `direction-${node.attrs.id}-${side}`,
+                    ignoreSelection: true,
+                  },
+                ),
+              );
+          }
+          if (node.textContent.trimStart().startsWith("("))
+            attrs["data-open-paren"] = "true";
+          if (node.textContent.trimEnd().endsWith(")"))
+            attrs["data-close-paren"] = "true";
+        }
+        if (node.attrs.kind === 0) {
+          attrs["data-number"] = String(a.sceneNumber[index]);
+          attrs["data-cast"] = a.cast[index].join(", ");
+          if (node.content.size)
+            dec.push(
+              Decoration.inline(pos + 1, pos + node.nodeSize - 1, {
+                class: "scene-heading-text",
+              }),
+            );
+          if (attrs["data-cast"])
+            dec.push(
+              Decoration.widget(
+                pos + node.nodeSize,
+                () => {
+                  const box = document.createElement("span");
+                  box.className = "scene-cast";
+                  box.contentEditable = "false";
+                  box.setAttribute("aria-label", "Szenenbesetzung");
+                  const legend = document.createElement("strong");
+                  legend.className = "cast-legend";
+                  legend.textContent = studio.castStyle.label + " ";
+                  const names = document.createElement("span");
+                  names.textContent = a.cast[index]
+                    .join(", ")
+                    .toLocaleUpperCase("de");
+                  box.append(legend, names);
+                  return box;
+                },
+                {
+                  side: 1,
+                  key: "cast-" + node.attrs.id + "-" + attrs["data-cast"],
+                  ignoreSelection: true,
+                  stopEvent: () => true,
+                },
+              ),
+            );
+        }
+        if (a.takeNumber[index])
+          attrs["data-take"] = String(a.takeNumber[index]);
+        if (Object.keys(attrs).length)
+          dec.push(Decoration.node(pos, pos + node.nodeSize, attrs));
+      });
+      return DecorationSet.create(doc, dec);
+    }
   },
 });
 export function download(data: BlobPart, name: string, type: string) {
@@ -382,8 +411,7 @@ export function refine(editor: Editor, persist: () => unknown) {
             const label = document.createElement("label");
             label.textContent = name;
             const copy = original.cloneNode(true) as
-              | HTMLInputElement
-              | HTMLSelectElement;
+              HTMLInputElement | HTMLSelectElement;
             copy.removeAttribute("id");
             copy.removeAttribute("hidden");
             copy.value = original.value;
@@ -683,7 +711,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   };
   function renderCover() {
     document.querySelector("#editor-cover")?.remove();
-    const cover = fromEditor(editor.getJSON()).project?.cover;
+    const cover = project.cover;
     if (!cover?.enabled || document.body.classList.contains("hide-cover"))
       return;
     const page = document.createElement("div");
@@ -734,21 +762,13 @@ export function refine(editor: Editor, persist: () => unknown) {
         "aria-pressed",
         String(editor.isActive(mark)),
       );
-    const doc = fromEditor(editor.getJSON()),
-      a = analyze(doc),
+    const a = scriptIndex(editor.state.doc),
       sel = editor.state.selection;
-    let block = 0;
-    editor.state.doc.forEach((n, p) => {
-      if (p < sel.from) block++;
-    });
-    block = Math.max(0, block - 1);
+    const block = sel.$from.index(0);
     const pages = Number(value("paper").dataset.pages) || 1;
     const breaks: number[] = JSON.parse(value("paper").dataset.breaks ?? "[]");
     const current = 1 + breaks.filter((pos) => pos <= sel.from).length;
-    const headings: number[] = [];
-    editor.state.doc.forEach((node, pos) => {
-      if (node.attrs.kind === 0) headings.push(pos);
-    });
+    const headings = a.scenes.map((s) => s.pos);
     const buttons = [
       ...document.querySelectorAll<HTMLElement>("#scenes button"),
     ];
@@ -768,7 +788,7 @@ export function refine(editor: Editor, persist: () => unknown) {
           page: `Seite ${current} / ${pages}`,
           scene: `Szene ${a.sceneNumber[block] ?? 0} / ${a.scenes.length}`,
           take: `Take ${a.takes.filter((t) => t.block <= block).at(-1)?.number ?? 0} / ${a.takes.length}`,
-          words: `${doc.blocks.reduce((n, b) => n + words(text(b)), 0)} Wörter`,
+          words: `${a.words} Wörter`,
         },
       }),
     );

@@ -509,7 +509,101 @@ try {
     "Ungültige oder abgelaufene Auswahl-Anfrage",
   );
   await pickerPage.close();
+  // Verify writing in the delivered production bundle, not only the dev server.
+  const longFixture = structuredClone(pagesProbe);
+  longFixture.blocks = Array.from({ length: 12 }, (_, i) =>
+    pagesProbe.blocks.map((b, j) => ({
+      ...structuredClone(b),
+      id: `63000000-0000-4000-8000-${String(i * pagesProbe.blocks.length + j + 1).padStart(12, "0")}`,
+    })),
+  ).flat();
+  longFixture.sourceImport = {
+    format: "synthetic-import",
+    xml: "x".repeat(1024 * 1024),
+  };
+  await page
+    .locator("#file")
+    .setInputFiles({
+      name: "SYNTHETISCH-LANG.stromscript",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(longFixture)),
+    });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
+    timeout: 60000,
+  });
+  await page.locator("#zoom").fill("150");
+  await page.locator("#zoom").press("Tab");
+  await expect(page.locator("#paper")).toHaveAttribute(
+    "data-pagination",
+    "ready",
+    { timeout: 60000 },
+  );
+  const longPages = Number(
+    await page.locator("#paper").getAttribute("data-pages"),
+  );
+  expect(longPages).toBeGreaterThanOrEqual(200);
+  const writing063 = [];
+  const dialogue = page.locator('.tiptap p[data-kind="3"]'),
+    total = await dialogue.count();
+  for (const fraction of [0.25, 0.5, 0.75]) {
+    const paragraph = dialogue.nth(Math.floor(total * fraction));
+    await paragraph.scrollIntoViewIfNeeded();
+    const point = await paragraph.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const viewport = document.querySelector("main").getBoundingClientRect();
+      const r = [...range.getClientRects()].find(
+        (r) =>
+          r.width > 30 &&
+          r.height > 0 &&
+          r.height < 40 &&
+          r.top > viewport.top + 5 &&
+          r.bottom < viewport.bottom - 5,
+      );
+      if (!r) throw Error("No visible synthetic text line");
+      return { x: r.left + Math.min(70, r.width / 2), y: r.top + r.height / 2 };
+    });
+    await page.mouse.click(point.x, point.y);
+    const before = await paragraph.evaluate((el) => {
+      const sel = getSelection(),
+        range = document.createRange();
+      range.selectNodeContents(el);
+      range.setEnd(sel.anchorNode, sel.anchorOffset);
+      return { text: el.textContent, offset: range.toString().length };
+    });
+    const started = Date.now();
+    await page.keyboard.type(" flott", { delay: 80 });
+    const typeMs = Date.now() - started;
+    await expect(paragraph).toHaveText(
+      before.text.slice(0, before.offset) +
+        " flott" +
+        before.text.slice(before.offset),
+    );
+    await page.waitForTimeout(600);
+    const stable = await page.evaluate(() => {
+      const sel = getSelection(),
+        r = sel.getRangeAt(0).getBoundingClientRect(),
+        v = document.querySelector("main").getBoundingClientRect();
+      return {
+        visible: r.top >= v.top && r.bottom <= v.bottom,
+        focused: document.activeElement?.classList.contains("tiptap"),
+      };
+    });
+    expect(stable).toEqual({ visible: true, focused: true });
+    await page.screenshot({
+      path: `public-check/Web-Live-Langskript-${fraction}.png`,
+      caret: "initial",
+    });
+    await page.keyboard.press("Control+z");
+    await expect(paragraph).toHaveText(before.text);
+    writing063.push({ fraction, typeMs, ...stable });
+  }
   const evidence = {
+    longWriting063: {
+      pages: longPages,
+      syntheticOnly: true,
+      results: writing063,
+    },
     castingTypography,
     branding,
     uiTypography,

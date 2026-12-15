@@ -153,6 +153,7 @@ test("Rolle, Nummer, Spielanweisung und zwei Dialogzeilen bleiben zusammen; Zoom
         }
         return result;
       });
+    await expect(page.locator("#paper")).toHaveAttribute("data-pagination","ready");
     const first = await measure();
     expect(first).toHaveLength(80);
     for (const row of first) {

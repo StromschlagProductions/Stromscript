@@ -97,7 +97,14 @@ Editor::Editor(QWidget *parent) : QTextEdit(parent) {
   auto timer = new QTimer(this);
   timer->setSingleShot(true);
   connect(this, &QTextEdit::textChanged, timer, [timer] { timer->start(120); });
-  connect(timer, &QTimer::timeout, this, [this] { reflow(); });
+  connect(timer, &QTimer::timeout, this, [this] {
+    // Undo restores its own projection. Never destroy the remaining redo stack
+    // by creating fresh automatic layout commands after history navigation.
+    if (!document()->isRedoAvailable())
+      reflow();
+  });
+  connect(this, &QTextEdit::cursorPositionChanged, this,
+          [this] { typingOperation = 0; });
 }
 Kind Editor::kind(QTextBlock b) {
   return Kind(b.blockFormat().intProperty(Type));
@@ -132,6 +139,8 @@ void Editor::applyProfile(Profile p) {
 }
 
 void Editor::reflow() {
+  const auto source = snapshot();
+  const auto &derived = contentAnalysis();
   bool modified = document()->isModified();
   QSignalBlocker blocker(document());
   QTextCursor c(document());
@@ -151,12 +160,14 @@ void Editor::reflow() {
     if (before != f.alignment())
       QTextCursor(b).setBlockFormat(f);
   }
-  const auto source = snapshot();
-  prepareCast(document(), source, profile);
+  prepareCast(document(), source, profile, &derived);
   if (!continuous)
     paginate(document(), profile, source);
   paper();
   c.endEditBlock();
+  // Reflow changes only derived block geometry, never the serialized content.
+  // Keep the same semantic snapshot/analysis across this layout-only revision.
+  cachedRevision = document()->revision();
   document()->setModified(modified);
   viewport()->update();
 }
@@ -211,6 +222,7 @@ void Editor::align(QString alignment) {
   setFocus();
 }
 void Editor::restore(const Script &s) {
+  cachedRevision = -1;
   dismiss();
   setUndoRedoEnabled(false);
   clear();
@@ -251,6 +263,9 @@ void Editor::restore(const Script &s) {
   reflow();
 }
 Script Editor::snapshot() {
+  if (cachedRevision == document()->revision() && cachedExtras == extras &&
+      cachedSpeakers == speakers)
+    return cachedSnapshot;
   const auto registryBefore =
       extras.value("project").toObject()["roles"].toObject();
   for (auto it = registryBefore.begin(); it != registryBefore.end(); ++it) {
@@ -259,6 +274,7 @@ Script Editor::snapshot() {
       roles[name] = it.key();
   }
   Script s;
+  s.blocks.reserve(document()->blockCount());
   s.extras = extras;
   s.version = sourceVersion;
   s.speakers = speakers;
@@ -301,7 +317,28 @@ Script Editor::snapshot() {
     extras["project"] = project;
     s.extras = extras;
   }
+  cachedSnapshot = s;
+  cachedRevision = document()->revision();
+  cachedExtras = extras;
+  cachedSpeakers = speakers;
+  snapshotSerial++;
   return s;
+}
+const Analysis &Editor::contentAnalysis() {
+  const auto source = snapshot();
+  if (!cachedAnalysis || analysisSerial != snapshotSerial) {
+    cachedAnalysis = std::make_unique<Analysis>(source);
+    analysisSerial = snapshotSerial;
+  }
+  return *cachedAnalysis;
+}
+int Editor::wordCount() {
+  const auto source = snapshot();
+  if (wordsSerial != snapshotSerial) {
+    cachedWords = countScriptWords(source);
+    wordsSerial = snapshotSerial;
+  }
+  return cachedWords;
 }
 void Editor::scale(int percent) { viewZoom = percent; }
 void Editor::wheelEvent(QWheelEvent *e) {
@@ -358,11 +395,13 @@ void Editor::paintEvent(QPaintEvent *e) {
   }
   QTextEdit::paintEvent(e);
   auto s = snapshot();
-  Analysis a(s);
+  const auto &a = contentAnalysis();
+  const QRectF visible(0, verticalScrollBar()->value(), viewport()->width(),
+                       viewport()->height());
   QPainter p(viewport());
   p.translate(-horizontalScrollBar()->value(), -verticalScrollBar()->value());
   if (continuous) {
-    decorate(p, document(), s, profile, a, 0, true);
+    decorate(p, document(), s, profile, a, 0, true, visible);
     return;
   }
   double h = document()->pageSize().height();
@@ -374,7 +413,7 @@ void Editor::paintEvent(QPaintEvent *e) {
       if (gap > 0)
         p.fillRect(QRectF(0, page * h - gap, 210 * mm, gap), QColor("#E8EAEC"));
     }
-    decorate(p, document(), s, profile, a, page);
+    decorate(p, document(), s, profile, a, page, false, visible);
   }
 }
 void Editor::advance(QTextCursor &c) {
@@ -471,7 +510,15 @@ void Editor::acceptRole(bool next) {
 void Editor::inputMethodEvent(QInputMethodEvent *event) {
   compositionActive = !event->preeditString().isEmpty();
   dismiss();
+  auto cursor = textCursor();
+  const bool committed =
+      !event->commitString().isEmpty() || event->replacementLength();
+  if (committed)
+    cursor.beginEditBlock();
   QTextEdit::inputMethodEvent(event);
+  if (committed)
+    cursor.endEditBlock();
+  typingOperation = 0;
   if (!compositionActive)
     suggest();
 }
@@ -564,10 +611,44 @@ void Editor::keyPressEvent(QKeyEvent *e) {
     suggest();
     return;
   }
-  QTextEdit::keyPressEvent(e);
+  const int operation = k == Qt::Key_Backspace ? 2
+                        : k == Qt::Key_Delete  ? 3
+                        : (!e->text().isEmpty() && e->text()[0].isPrint() &&
+                           (!e->modifiers().testFlag(Qt::ControlModifier) ||
+                            e->modifiers().testFlag(Qt::AltModifier)))
+                            ? 1
+                        : e->matches(QKeySequence::Cut) ? 4
+                                                        : 0;
+  if (operation) {
+    // Qt's implicit single-character commands cannot be joined by a later
+    // layout block. Explicit groups keep typing and its derived page formats
+    // in the same undo step; consecutive edits retain normal word grouping.
+    const bool join = operation == typingOperation && !c.hasSelection() &&
+                      c.position() == typingPosition && typingClock.isValid() &&
+                      typingClock.elapsed() < 1000;
+    if (join)
+      c.joinPreviousEditBlock();
+    else
+      c.beginEditBlock();
+    QTextEdit::keyPressEvent(e);
+    c.endEditBlock();
+    typingOperation = operation;
+    typingPosition = textCursor().position();
+    typingClock.restart();
+  } else {
+    typingOperation = 0;
+    QTextEdit::keyPressEvent(e);
+  }
   if ((!e->text().isEmpty() && e->text()[0].isPrint()) ||
       k == Qt::Key_Backspace)
     suggest();
+}
+void Editor::cut() {
+  auto cursor = textCursor();
+  cursor.beginEditBlock();
+  QTextEdit::cut();
+  cursor.endEditBlock();
+  typingOperation = 0;
 }
 QMimeData *Editor::createMimeDataFromSelection() const {
   auto data = new QMimeData;

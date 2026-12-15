@@ -61,11 +61,30 @@ jobs:
               if ($_.Trim()) { Write-Host "::error::$($_.Replace('%','%25'))" }
             }
           }
+      - name: Compare native long-document writing on the same Windows runner
+        run: |
+          node ci/performance/fixture.mjs "$env:RUNNER_TEMP/long063.json"
+          git fetch --depth 1 origin 14750f8a017d930f955e3dfbb8fb9c78e5ff24a7
+          git worktree add --detach "$env:RUNNER_TEMP/strom-before" FETCH_HEAD
+          cmake -S ci/performance -B perf-before -A x64 "-DSTROM_SOURCE_ROOT=$env:RUNNER_TEMP/strom-before" "-DSTROMSCRIPT_DRIVE_CONFIG=$env:STROMSCRIPT_DRIVE_CONFIG"
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build perf-before --target writing_baseline --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force previews
+          $env:STROM_PERF_ONLY_CONTINUOUS="1"
+          perf-before/Release/writing_baseline.exe "$env:RUNNER_TEMP/long063.json" "$pwd/previews/writing-before.json" -platform windows:fontengine=freetype
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item Env:STROM_PERF_ONLY_CONTINUOUS
+          cmake --build build --target writing_performance --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+          $env:STROM_PERF_ENFORCE="1"
+          build/Release/writing_performance.exe "$env:RUNNER_TEMP/long063.json" "$pwd/previews/writing-after.json" -platform windows:fontengine=freetype
+          if ($LASTEXITCODE) { exit 1 }
       - name: Portable package
         run: |
           $ErrorActionPreference = "Stop"
           trap { Write-Host "::error::$($_.Exception.Message)"; exit 1 }
-          mkdir dist
+          New-Item -ItemType Directory -Force dist
           Copy-Item build/Release/Stromscript.exe,START.txt,fonts/OFL.txt,licenses/* dist
           windeployqt --release --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --translations de dist/Stromscript.exe
           if ($LASTEXITCODE) { throw "windeployqt failed" }
@@ -73,7 +92,7 @@ jobs:
           $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
           if (!$crt) { throw 'MSVC runtime missing' }
           Copy-Item "$($crt.FullName)/*.dll" dist
-          $zip = "STROMSCRIPT-v0.6.2-DEV-Windows-x64.zip"
+          $zip = "STROMSCRIPT-v0.6.3-DEV-Windows-x64.zip"
           Compress-Archive dist/* $zip
           Expand-Archive $zip verify
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -97,7 +116,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.qa_only
         uses: actions/upload-artifact@v6
         with:
-          name: Windows-062-QA-visual-proof
+          name: Windows-063-QA-visual-proof
           path: previews/*
       - uses: actions/upload-artifact@v6
         if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
@@ -124,5 +143,6 @@ jobs:
           WEB_RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow web-pages.yml --commit "$GITHUB_SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ -z "$WEB_RUN" ] || [ "$WEB_RUN" = "null" ]; then echo "::error::Matching public web verification is missing"; exit 1; fi
           gh run watch "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
-          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-062-public --dir web-proof
-          gh release create v0.6.2-DEV-Windows-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "STROMSCRIPT 0.6.2 DEV – Windows UI review" --notes "Unpublished Windows package and actual light/dark screenshots for visual review. Not approved for publication yet." STROMSCRIPT-*.zip* previews/*.pdf previews/*.png previews/*.json web-proof/*.png web-proof/*.pdf web-proof/evidence.json
+          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-063-public --dir web-proof
+          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-063-writing --dir writing-proof
+          gh release create v0.6.3-DEV-Windows-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "STROMSCRIPT 0.6.3 DEV – Windows UI review" --notes "Unpublished Windows package and actual light/dark screenshots for visual review. Not approved for publication yet." STROMSCRIPT-*.zip* previews/*.pdf previews/*.png previews/*.json web-proof/*.png web-proof/*.pdf web-proof/evidence.json writing-proof/*.mp4 writing-proof/measurements.json
