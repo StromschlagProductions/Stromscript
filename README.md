@@ -1,4 +1,7 @@
 # STROMSCRIPT · 0.6.4 DEV
+
+**Entwicklung und neue Aufgaben:** [Produktkatalog / gesammelte Ideen](docs/BACKLOG.md) · [Arbeitsregeln](AGENTS.md) · [Neue Beobachtungen / Issue #6](https://github.com/StromschlagProductions/Stromscript/issues/6). Vor einer neuen Aufgabe den Katalog lesen; enthaltene Ideen sind keine pauschale Implementierungsfreigabe.
+
 Audio Drama Writing Studio von Stromschlag Productions
 
 Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.

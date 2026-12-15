@@ -1,5 +1,11 @@
 # Gemeinsame Entwicklung
 
+## Vor jeder neuen Aufgabe
+
+[docs/BACKLOG.md](BACKLOG.md) ist der aktuelle Produktkatalog mit gesammelten Anforderungen, Beobachtungen, Quellen und offenen Entscheidungen. Zusammen mit [AGENTS.md](../AGENTS.md) und dem konkreten Auftrag lesen. [Issue #6](https://github.com/StromschlagProductions/Stromscript/issues/6) dient als Eingang/Verweis.
+
+Relevante Kennungen im Arbeitsplan und Abschluss nennen. Neue bestätigte Anforderungen und nachgewiesene Erledigungen im Katalog pflegen. Historische Roadmap-Versionen sind keine aktuelle Umsetzungsfreigabe. Bereits laufende Sitzungen müssen den neuen Stand ausdrücklich nachlesen; ältere Branches erhalten Änderungen nicht automatisch.
+
 ## Bestandsaufnahme und Zusammenführung
 
 Vor 0.3 enthielt main Desktop 0.2 bei 19032e5 und dev/web-0.1 Web 0.2 bei d9d548a. Gemeinsamer Vorfahr war 675937d. Der Web-Branch ergänzte ausschließlich web/ und seinen Workflow. Die Desktopentwicklung hatte ihre Quellen und Dokumente separat fortgeführt.

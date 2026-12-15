@@ -1,3 +1,11 @@
+# Einstieg in die aktuelle Planung
+
+Der aktuelle, versionierte [Produktkatalog und die Sammelliste](BACKLOG.md) bewahren die konkreten Ideen, Beobachtungen und offenen Entscheidungen. Vor einer neuen Aufgabe dort und in [AGENTS.md](../AGENTS.md) nachlesen. [Issue #6](https://github.com/StromschlagProductions/Stromscript/issues/6) ist die Eingangsstelle.
+
+Die folgenden versionsbezogenen Planungen bleiben als Historie erhalten. Ihre Versionsnummern und Reihenfolgen sind keine automatische Freigabe zur Umsetzung. Maßgeblich für den Arbeitsumfang ist der aktuelle ausdrückliche Auftrag des Anwenders.
+
+---
+
 # Aktueller Auftrag 0.5 DEV
 
 Der ausdrückliche Auftrag 0.5 ersetzt die folgenden historischen Modulstopps: Google Drive und die kompaktere Schreibumgebung sind jetzt Entwicklungsumfang. [Verbindlicher Auftrag](AUFTRAG_05.md) · [Drive-Protokoll](GOOGLE_DRIVE_05.md). Anschließend persönliche Abnahme.

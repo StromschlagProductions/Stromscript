@@ -1,5 +1,11 @@
 # Arbeitsregeln für STROMSCRIPT
 
+## Produktkatalog und Übergaben
+
+Vor einer neuen Aufgabe [docs/BACKLOG.md](docs/BACKLOG.md) lesen. Dort stehen die erhaltenen Funktionsideen, Beobachtungen, Quellen und offenen Entscheidungen; [Issue #6](https://github.com/StromschlagProductions/Stromscript/issues/6) ist die Eingangsstelle dazu. Auf älteren Branches den aktuellen Stand auf main nachlesen, ohne lokale Änderungen zurückzusetzen.
+
+Der Katalog ist keine pauschale Entwicklungsfreigabe: Nur den ausdrücklich beauftragten Umfang umsetzen. Vorhandene Wünsche bei Änderungen berücksichtigen; Konflikte benennen. Neue bestätigte Punkte und Erledigungsnachweise im Katalog pflegen. Übergaben und Abschlussberichte nennen die berührten Kennungen. Sammelliste und Dokumentation ersetzen keine Prüfung des tatsächlichen Implementierungsstands.
+
 - Schreibkomfort hat Vorrang vor Funktionsumfang. Die klassische Drehbuchästhetik, die deutsche Bedienung und die vollständig per Tastatur erreichbaren Schreibfunktionen erhalten.
 - Der Autor schreibt. Das Programm leitet Organisation, Berechnungen und Analysen ab. Keine verpflichtende Datenpflege, Projektassistenten, Dashboards oder Unterbrechungen.
 - Der Editor muss lokal und offline nutzbar bleiben. Keine Telemetrie, keine Übertragung von Skripten. Unveröffentlichte Texte, lokale Schriften und Wörterbücher dürfen weder im Git-Verlauf noch in Logs, Screenshots oder Artefakten landen. Ausschließlich synthetische Beispieldaten verwenden.
