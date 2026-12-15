@@ -378,6 +378,12 @@ test("Speicherortwahl verwendet den offiziellen Picker, erhält fremde Ordner un
   page,
 }) => {
   const google = await fakeGoogle(page);
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "stromscript-picker-api-key",
+      "obsolete-local-setting",
+    ),
+  );
   const foreign = {
     id: "foreign-folder",
     name: "MEIN VORHANDENER ORDNER",
@@ -444,10 +450,18 @@ test("Speicherortwahl verwendet den offiziellen Picker, erhält fremde Ordner un
   await storage
     .getByLabel("Speicherort", { exact: true })
     .selectOption("existing");
-  await storage.getByText("Picker-Konfiguration", { exact: true }).click();
-  await storage
-    .getByLabel("Eingeschränkter Browser-API-Schlüssel", { exact: true })
-    .fill("SYNTHETIC-PUBLIC-KEY");
+  await expect(
+    storage.getByText("Picker-Konfiguration", { exact: true }),
+  ).toHaveCount(0);
+  await expect(storage.getByRole("textbox")).toHaveCount(0);
+  expect(
+    await page.evaluate(async () => {
+      const { pickerKey } = await import(
+        "/Stromscript/src/drive-picker.ts" as string
+      );
+      return /^AIza[A-Za-z0-9_-]{35}$/.test(pickerKey());
+    }),
+  ).toBe(true);
   await storage
     .getByRole("button", {
       name: "Ordner mit Google Picker auswählen",

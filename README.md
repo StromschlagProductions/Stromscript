@@ -1,4 +1,4 @@
-# STROMSCRIPT · 0.5 DEV
+# STROMSCRIPT · 0.5.1 DEV
 Audio Drama Writing Studio von Stromschlag Productions
 
 Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische Schreibfläche, Tastatursteuerung, automatische Nummerierung und lokale Dokumentverarbeitung.
@@ -9,13 +9,13 @@ Ein gemeinsames Produkt mit zwei Implementierungen. Beide bieten eine klassische
 - docs enthält Anforderungen, Roadmap, Architektur, Dateiformat und Prüfberichte.
 - .github/workflows baut beide Anwendungen von main. Frühere Commits und Releases bleiben erhalten.
 
-[Windows 0.5 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.5-DEV/STROMSCRIPT-v0.5-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
+[Windows 0.5.1 DEV](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.5.1-DEV/STROMSCRIPT-v0.5.1-DEV-Windows-x64.zip) · [Web](https://larseickstaedt.de/Stromscript/) · [Startanleitung](START.txt) · [Web-Entwicklung](web/README.md)
 
 ## Google Drive und Schreibumgebung
 
 Optionaler Drive-Abgleich steht unter Datei bereit. Web meldet über Google Identity Services an; Windows verwendet den Systembrowser mit PKCE und benutzergebunden verschlüsselte Zugangsdaten. Zugriff bleibt beim eingeschränkten `drive.file`-Scope für app-eigene oder ausdrücklich ausgewählte Dateien und Ordner. Vollständige Projekte werden als unveränderliche Revisionen abgelegt, Uploads zurückgelesen und Konflikte ohne automatische Überschreibung erhalten. Lokale Sicherung und Schreiben bleiben unabhängig davon möglich. Die echte private Kontoabnahme ist ein gesonderter Praxistest; [Protokoll und Grenzen](docs/GOOGLE_DRIVE_05.md).
 
-Bei der Drive-Ersteinrichtung lässt sich ein STROMSCRIPT-Ordner automatisch anlegen, ein vorhandener Ordner mit Google Picker auswählen oder ein STROMSCRIPT-Unterordner darin erstellen. Änderungen des Standardorts verschieben bestehende Projekte nicht. Für die Picker-Auswahl sind noch die aktivierte Picker API und ein eingeschränkter Browser-API-Schlüssel erforderlich; siehe [Einrichtung](docs/GOOGLE_DRIVE_05.md).
+Bei der Drive-Ersteinrichtung lässt sich ein STROMSCRIPT-Ordner automatisch anlegen, ein vorhandener Ordner mit Google Picker auswählen oder ein STROMSCRIPT-Unterordner darin erstellen. Änderungen des Standardorts verschieben bestehende Projekte nicht. Die Picker-Konfiguration wird aus dem Actions-Secret beim Build integriert. Auch auf neuen Geräten ist keine manuelle Schlüssel- oder Client-ID-Eingabe nötig. [Technische Einrichtung](docs/GOOGLE_DRIVE_05.md).
 
 Die gemeinsame Werkzeugleiste enthält jetzt auch den Skriptzoom. Der Navigator ist frei bis zur vollständigen Arbeitsfläche skalierbar; die frühere untere Statusleiste ist durch seine kompakte, konfigurierbare Anzeige ersetzt. KADAITCHA funktioniert sofort mit eingebetteter Courier Prime. Bohemian Typewriter ist optional. Absatzausrichtung wird unabhängig von den Profileinzügen gespeichert und gedruckt.
 
@@ -28,7 +28,7 @@ Die gemeinsame Werkzeugleiste enthält jetzt auch den Skriptzoom. Der Navigator 
 
 CALVARIA setzt Take-Nummern links und rechts. KADAITCHA verwendet die linke Seite. Rollennamen erscheinen fett und schwarz. Die optionale Szenenbesetzung steht linksbündig, blau und ohne Rahmen in Courier Prime 12 pt unter der Szenenüberschrift. Der Navigator nutzt die volle Seitenleiste; Szenen lassen sich samt Inhalt mit einem Undo-Schritt verschieben. Rollen, Casting und Koordination besitzen kompakte Registerkarten. Ein Layoutwechsel ändert keine Skriptinhalte.
 
-[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder05/) · [Ergebnisbericht](docs/ERGEBNIS_05.md)
+[Gemeinsame visuelle Referenz](docs/DESIGN.md) · [Vergleichsaufnahmen](docs/bilder05/) · [Ergebnisbericht](docs/ERGEBNIS_051.md)
 
 ## Entwickeln und prüfen
 
@@ -50,4 +50,4 @@ Playwright benötigt Chromium und WebKit. Die Cloud-Befehle und die Prüfung bei
 
 Qt wird dynamisch unter LGPLv3 eingebunden. Die vier unveränderten Courier-Prime-Schnitte stehen unter SIL OFL 1.1. Die allgemeine Lizenzentscheidung für STROMSCRIPT bleibt dem Inhaber vorbehalten.
 
-0.5 liefert Desktop und Web gemeinsam. Der [Ergebnisbericht](docs/ERGEBNIS_05.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.
+0.5 liefert Desktop und Web gemeinsam. Der [Ergebnisbericht](docs/ERGEBNIS_051.md) unterscheidet verfügbare Funktionen und noch offene Feinabstimmung.

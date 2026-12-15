@@ -618,42 +618,11 @@ void DriveController::connectDialog() {
     d->layout()->addWidget(
         label("Zuletzt verbunden: " + account["displayName"].toString() +
               " · " + account["emailAddress"].toString()));
-  d->layout()->addWidget(
-      label("Die Anmeldung öffnet den regulären Systembrowser. Eine benötigte "
-            "Desktop-OAuth-JSON wird ausschließlich lokal eingelesen und unter "
-            "Windows zusammen mit den Tokens benutzergebunden verschlüsselt. "
-            "Diese Datei niemals ins Repository oder in einen Chat kopieren."));
+  d->layout()->addWidget(label("Die Anmeldung öffnet den regulären Systembrowser. Zugangsdaten werden unter Windows benutzergebunden verschlüsselt gespeichert."));
   auto info = label({});
   d->layout()->addWidget(info);
   connect(this, &DriveController::statusChanged, d,
           [info](QString s) { info->setText(s); });
-  button(d, "Private Desktop-OAuth-Konfiguration laden …", [this, guard, info] {
-    const auto path = QFileDialog::getOpenFileName(
-        window, "Private Desktop-OAuth-Konfiguration", {},
-        "OAuth-Konfiguration (*.json)");
-    if (path.isEmpty())
-      return;
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly) || f.size() > 1024 * 1024) {
-      info->setText("OAuth-Konfiguration ist nicht lesbar.");
-      return;
-    }
-    const auto installed =
-        QJsonDocument::fromJson(f.readAll()).object()["installed"].toObject();
-    if (installed["client_id"] != driveContract()["desktopClientId"] ||
-        !installed["client_secret"].isString()) {
-      info->setText(
-          "Diese Datei enthält nicht den vorgesehenen Desktop-OAuth-Client.");
-      return;
-    }
-    credentials["clientSecret"] = installed["client_secret"];
-    const auto error = driveCredentialStoreAvailable()
-                           ? saveDriveCredentials(credentials)
-                           : QString();
-    info->setText(error.isEmpty()
-                      ? "Private Desktop-Konfiguration wurde lokal übernommen."
-                      : error);
-  });
   button(d, "Im Systembrowser mit Google anmelden", [this, guard, info] {
     generation++;
     authorization.cancel();
@@ -1045,32 +1014,11 @@ void DriveController::storageDialog() {
     chosen->setText("Eine unterbrochene Einrichtung kann mit Speichern "
                     "fortgesetzt werden.");
   }
-  auto pickerConfig = new QGroupBox("Picker-Konfiguration", d);
-  pickerConfig->setCheckable(true);
-  pickerConfig->setChecked(false);
-  auto configLayout = new QVBoxLayout(pickerConfig);
-  auto configText = label(
-      "Die Ordnerauswahl benötigt die aktivierte Google Picker API und einen "
-      "öffentlichen Browser-API-Schlüssel desselben Google-Cloud-Projekts. Den "
-      "Schlüssel auf die Picker API und https://larseickstaedt.de/* "
-      "beschränken. Kein OAuth-Client-Secret.");
-  configLayout->addWidget(configText);
-  auto key = new QLineEdit(
-      QSettings()
-          .value("drive05PickerKey", driveContract()["pickerApiKey"].toString())
-          .toString(),
-      pickerConfig);
-  key->setPlaceholderText("Eingeschränkter Browser-API-Schlüssel");
-  key->setAccessibleName("Eingeschränkter Browser-API-Schlüssel");
-  configLayout->addWidget(key);
-  d->layout()->addWidget(pickerConfig);
   auto info = label({});
   d->layout()->addWidget(info);
   auto choose = button(d, "Ordner mit Google Picker auswählen", [=] {
-    QSettings().setValue("drive05PickerKey", key->text().trimmed());
     try {
-      const auto url = folderPicker.begin(account["permissionId"].toString(),
-                                          key->text().trimmed());
+      const auto url = folderPicker.begin(account["permissionId"].toString());
       if (!QDesktopServices::openUrl(url)) {
         folderPicker.cancel();
         info->setText("Der Systembrowser konnte nicht geöffnet werden.");
@@ -1114,7 +1062,6 @@ void DriveController::storageDialog() {
     mode->setEnabled(false);
     save->setEnabled(false);
     choose->setEnabled(false);
-    pickerConfig->setEnabled(false);
     folderPicker.cancel();
     const auto selectedMode = mode->currentData().toString(),
                selectedParent = *parent;
@@ -1128,7 +1075,6 @@ void DriveController::storageDialog() {
       mode->setEnabled(true);
       save->setEnabled(true);
       choose->setEnabled(true);
-      pickerConfig->setEnabled(true);
     };
     auto commit = [=](QJsonObject plan) {
       QSettings settings;

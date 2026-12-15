@@ -73,7 +73,7 @@ class DriveFolderPicker : public QObject {
 
 public:
   explicit DriveFolderPicker(QObject *parent = nullptr);
-  QUrl begin(QString accountId, QString browserKey);
+  QUrl begin(QString accountId);
   void cancel();
 signals:
   void selected(QString folderId);

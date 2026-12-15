@@ -19,12 +19,40 @@ try {
   });
   if (!response?.ok())
     throw Error(`Öffentliche Seite lieferte HTTP ${response?.status()}`);
-  await expect(page).toHaveTitle(/0\.5 DEV/);
+  await expect(page).toHaveTitle("STROMSCRIPT");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
   await expect(page.locator("#document-tabs")).toBeVisible();
   for (const id of ["casting", "cover", "reports"])
     await expect(page.locator("#" + id + " svg")).toBeVisible();
+  const iconResponse = await page.request.get(new URL("favicon.ico", url).href);
+  if (
+    !iconResponse.ok() ||
+    !(await iconResponse.body()).equals(
+      await readFile("../assets/stromscript.ico"),
+    )
+  )
+    throw Error(
+      "Das öffentliche Favicon stimmt nicht mit dem Windows-Icon überein.",
+    );
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    "sizes",
+    "180x180",
+  );
+  const manifest = await (
+    await page.request.get(new URL("manifest.webmanifest", url).href)
+  ).json();
+  if (manifest.name !== "STROMSCRIPT" || manifest.icons.length < 2)
+    throw Error("Öffentliches Web-App-Manifest fehlt.");
+  for (const size of [16, 32, 48, 180, 192, 512]) {
+    const response = await page.request.get(
+      new URL(`icons/stromscript-${size}.png`, url).href,
+    );
+    if (!response.ok()) throw Error("Ein öffentliches Web-Icon fehlt.");
+    const bytes = await response.body();
+    if (bytes.readUInt32BE(16) !== size || bytes.readUInt32BE(20) !== size)
+      throw Error("Öffentliches Web-Icon hat eine falsche Größe.");
+  }
   const palette = await page
     .locator("main")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -331,7 +359,7 @@ try {
   );
   if (!pickerResponse?.ok())
     throw Error("Die veröffentlichte Windows-Ordnerauswahl fehlt.");
-  await expect(pickerPage).toHaveTitle("STROMSCRIPT – Drive-Ordner auswählen");
+  await expect(pickerPage).toHaveTitle("STROMSCRIPT");
   await expect(pickerPage.locator("#message")).toContainText(
     "Ungültige oder abgelaufene Auswahl-Anfrage",
   );
@@ -357,6 +385,8 @@ try {
       .evaluate((el) => getComputedStyle(el).backgroundColor),
     menusVerified: true,
     pickerPageVerified: true,
+    faviconMatchesWindows: true,
+    appleTouchIcon: true,
     underlineAvailable: true,
     entries,
     kindLabels: await page

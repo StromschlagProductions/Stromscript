@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(Stromscript VERSION 0.5.0 LANGUAGES C CXX)
+project(Stromscript VERSION 0.5.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 if(MSVC)
@@ -32,7 +32,7 @@ add_test(NAME writing COMMAND writing_tests -platform ${STROM_TEST_PLATFORM} -o 
 
 qt_add_resources(studio branding PREFIX "/" FILES assets/stromschlag-audio-logo-white.png assets/stromscript.ico assets/stromscript-icon.png)
 
-qt_add_resources(studio contracts PREFIX "/" FILES shared/studio.json shared/toolbar.json shared/drive-v1.json shared/cover-classic.json shared/fixtures/sync-v1.json shared/fixtures/studio-v1.json shared/fixtures/studio-042.json shared/fixtures/cover-043.json shared/fixtures/timeline-v1.json shared/fixtures/legacy-roles-v1.json shared/fixtures/import041/v41.fadein shared/fixtures/import041/v42.fadein shared/fixtures/import041/v50.fadein shared/fixtures/import041/sample.fdx shared/fixtures/import043/multiline.fadein shared/fixtures/import043/title-image.fadein)
+qt_add_resources(studio contracts PREFIX "/" FILES shared/studio.json shared/toolbar.json shared/cover-classic.json shared/fixtures/sync-v1.json shared/fixtures/studio-v1.json shared/fixtures/studio-042.json shared/fixtures/cover-043.json shared/fixtures/timeline-v1.json shared/fixtures/legacy-roles-v1.json shared/fixtures/import041/v41.fadein shared/fixtures/import041/v42.fadein shared/fixtures/import041/v50.fadein shared/fixtures/import041/sample.fdx shared/fixtures/import043/multiline.fadein shared/fixtures/import043/title-image.fadein)
 
 qt_add_resources(studio studioicons PREFIX "/" FILES
  shared/icons/new.svg
@@ -48,3 +48,8 @@ qt_add_resources(studio studioicons PREFIX "/" FILES
  shared/icons/underline.svg
  shared/icons/search.svg
  shared/icons/casting.svg shared/icons/cover.svg shared/icons/reports.svg shared/icons/check.svg shared/icons/radio.svg shared/icons/check.png shared/icons/radio.png)
+
+# The release configuration is generated outside the checkout; credentials never enter Git.
+set(STROMSCRIPT_DRIVE_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/shared/drive-v1.json" CACHE FILEPATH "Generated public Drive configuration")
+set_source_files_properties("${STROMSCRIPT_DRIVE_CONFIG}" PROPERTIES QT_RESOURCE_ALIAS "shared/drive-v1.json")
+qt_add_resources(studio driveconfig PREFIX "/" FILES "${STROMSCRIPT_DRIVE_CONFIG}")

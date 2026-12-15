@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 const files = await readdir("dist", { recursive: true });
 const urls = files
-  .filter((p) => /\.(html|js|css|ttf|woff2|txt|png)$/.test(p))
+  .filter((p) => /\.(html|js|css|ttf|woff2|txt|png|ico|webmanifest)$/.test(p))
   .map((p) => "/Stromscript/" + p);
 const hash = createHash("sha256");
 for (const url of urls) hash.update(await readFile("dist/" + url.slice(13)));

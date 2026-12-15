@@ -531,13 +531,19 @@ private slots:
     QVERIFY_EXCEPTION_THROWN(api.configureStorage(existing), DriveFailure);
     QCOMPARE(creates, count);
   }
+  void packagedDrive051() {
+    if(qEnvironmentVariableIsSet("STROM_EXPECT_CONFIGURED_PICKER"))
+      QVERIFY(QRegularExpression("^AIza[A-Za-z0-9_-]{35}$").match(driveContract()["pickerApiKey"].toString()).hasMatch());
+    QCOMPARE(driveContract()["scope"].toString(),QString("https://www.googleapis.com/auth/drive.file"));
+  }
   void folderPicker05() {
     DriveFolderPicker picker;
     QSignalSpy selected(&picker, &DriveFolderPicker::selected);
-    const auto url = picker.begin("synthetic-account", "SYNTHETIC-PUBLIC-KEY");
+    const auto url = picker.begin("synthetic-account");
     QVERIFY(!url.toString().contains("access_token"));
     QCOMPARE(url.scheme(), QString("https"));
     const QUrlQuery fragment(url.fragment());
+    QVERIFY(!fragment.hasQueryItem("key"));
     const QUrl callback(fragment.queryItemValue("callback"));
     QCOMPARE(callback.path(), QString("/drive-folder/callback"));
     QCOMPARE(callback.host(), QString("127.0.0.1"));

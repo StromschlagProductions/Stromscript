@@ -1,8 +1,7 @@
 import { DriveError } from "./drive-client";
 import { driveContract as c } from "./sync-protocol";
 let loading: Promise<void> | undefined;
-export const pickerKey = () =>
-  c.pickerApiKey || localStorage.getItem("stromscript-picker-api-key") || "";
+export const pickerKey = () => c.pickerApiKey;
 export function preparePicker() {
   return (loading ??= new Promise<void>((resolve, reject) => {
     const ready = () => {
@@ -44,7 +43,7 @@ export async function pickFolder(
   if (!key)
     throw new DriveError(
       "invalid",
-      "Für die Google-Ordnerauswahl fehlt der eingeschränkte Browser-API-Schlüssel. Die Einrichtung ist unter Google Drive → Picker-Konfiguration beschrieben.",
+      "Die Google-Ordnerauswahl ist in diesem Build nicht verfügbar. Bitte die aktuelle veröffentlichte STROMSCRIPT-Version verwenden.",
     );
   if (!token) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
   await preparePicker();
@@ -98,7 +97,7 @@ export async function pickFolder(
       reject(
         new DriveError(
           "network",
-          "Die Google-Ordnerauswahl konnte nicht geöffnet werden. Picker API und Browser-Schlüssel prüfen.",
+          "Die Google-Ordnerauswahl konnte nicht geöffnet werden. Bitte erneut versuchen.",
         ),
       );
     }

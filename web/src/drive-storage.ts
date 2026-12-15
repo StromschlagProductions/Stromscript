@@ -1,6 +1,6 @@
 import { get, set, del } from "idb-keyval";
 import { DriveApi, type DriveAccount } from "./drive-client";
-import { pickerKey, pickFolder } from "./drive-picker";
+import { pickFolder } from "./drive-picker";
 import { el, button } from "./dialog";
 export interface StorageLocation {
   id: string;
@@ -37,26 +37,10 @@ export async function configureDriveStorage(
   const chosen = el("p", d, "Noch kein Ordner ausgewählt.");
   const error = el("p", d);
   error.setAttribute("role", "status");
-  const details = el("details", d);
-  el("summary", details, "Picker-Konfiguration");
-  el(
-    "p",
-    details,
-    "Die Ordnerauswahl benötigt die aktivierte Google Picker API und einen öffentlichen Browser-API-Schlüssel desselben Google-Cloud-Projekts. Den Schlüssel auf die Picker API und https://larseickstaedt.de/* beschränken. Er ist kein OAuth-Client-Secret.",
-  );
-  const key = el(
-    "input",
-    el("label", details, "Eingeschränkter Browser-API-Schlüssel"),
-  );
-  key.setAttribute("aria-label", "Eingeschränkter Browser-API-Schlüssel");
-  key.value = pickerKey();
-  key.onchange = () =>
-    localStorage.setItem("stromscript-picker-api-key", key.value.trim());
   const choose = button(d, "Ordner mit Google Picker auswählen", () => {
-    localStorage.setItem("stromscript-picker-api-key", key.value.trim());
     choose.disabled = true;
     d.close();
-    void pickFolder(token, key.value.trim())
+    void pickFolder(token)
       .then(async (id) => {
         if (!id) return;
         const folder = await api.checkFolder(id);

@@ -1,4 +1,4 @@
-STROMSCRIPT 0.5 DEV
+STROMSCRIPT 0.5.1 DEV
 Audio Drama Writing Studio · Stromschlag Productions
 
 ZIP vollständig entpacken und Stromscript.exe starten. Windows x64 benötigt keine lokale Qt-Installation. Projekte und Sicherungen bleiben lokal. Für den ersten Praxistest eine Kopie verwenden und regelmäßig unabhängige .stromscript-Dateien speichern.
@@ -26,8 +26,8 @@ Titelblatt gestalten
 Textfelder und Grafiken auf der weißen Seite auswählen und ziehen. An den Ecken skalieren; Bilder bleiben proportional. Doppelklick bearbeitet Text direkt. Elementausrichtung auf der Seite und Textausrichtung im Feld sind getrennte Befehle. Eigener Titelblattzoom, Undo/Redo, Ebenen und mehrere benannte Vorlagen sind vorhanden. „Fade-In Classic“ ist eine freie Ausgangsvorlage; bestehende Titelblätter bleiben erhalten. Millimeterfelder sind eine zusätzliche Präzisionsoption.
 
 Google Drive
-Datei > Google Drive verbindet freiwillig mit Google. Nur ausdrücklich übernommene Dokumente werden übertragen. Web benötigt nach Tokenablauf eine erneute bewusste Anmeldung. Windows öffnet den Systembrowser; gegebenenfalls wird die private Desktop-OAuth-JSON einmal lokal importiert. Zugangsdaten niemals ins Projekt oder öffentliche Repository kopieren. Lokale Sicherungen stehen unabhängig von Drive bereit.
-Bei der Ersteinrichtung den Speicherort wählen: STROMSCRIPT-Ordner automatisch erstellen/wiederverwenden, bestehenden Ordner auswählen oder einen STROMSCRIPT-Unterordner darin anlegen. Spätere Änderungen unter Google Drive > Speicherort einrichten / ändern gelten nur für neue Projekte; bestehende Historien bleiben an ihrem bisherigen Ort. Die Auswahl vorhandener Ordner benötigt die aktivierte Google Picker API und einen eingeschränkten Browser-API-Schlüssel desselben Google-Cloud-Projekts. Einrichtung: https://github.com/StromschlagProductions/Stromscript/blob/main/docs/GOOGLE_DRIVE_05.md
+Datei > Google Drive verbindet freiwillig mit Google. Nur ausdrücklich übernommene Dokumente werden übertragen. Web benötigt nach Tokenablauf eine erneute bewusste Anmeldung. Windows öffnet den Systembrowser. API-Schlüssel und Client-IDs sind bereits im veröffentlichten Build eingerichtet. Zugangsdaten niemals ins Projekt oder öffentliche Repository kopieren. Lokale Sicherungen stehen unabhängig von Drive bereit.
+Bei der Ersteinrichtung den Speicherort wählen: STROMSCRIPT-Ordner automatisch erstellen/wiederverwenden, bestehenden Ordner auswählen oder einen STROMSCRIPT-Unterordner darin anlegen. Spätere Änderungen unter Google Drive > Speicherort einrichten / ändern gelten nur für neue Projekte; bestehende Historien bleiben an ihrem bisherigen Ort. Eine manuelle API-Konfiguration ist nicht nötig. Hinweise: https://github.com/StromschlagProductions/Stromscript/blob/main/docs/GOOGLE_DRIVE_05.md
 Konflikte erhalten alle Fassungen. Im Drive-Fenster bewusst einen gemeinsamen Stand wählen oder eine Fassung als separates lokales Dokument ansehen. Archivieren erhält die Versionshistorie. Ein bestätigter Sync-Status setzt erfolgreich zurückgelesene Daten voraus. Die persönliche echte Google-Abnahme ist gesondert durchzuführen.
 
 Organisation
@@ -37,7 +37,7 @@ Titelblatt, Berichte, Import und PDF sind über Werkzeugleiste und Menüs erreic
 Die vorhandene Spielzeitschätzung ist unkalibriert; diese Version führt keine neue Zeitengine ein.
 
 Ergebnisbericht, Nachweise und offene Praxistests
-https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_05.md
+https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_051.md
 Web: https://larseickstaedt.de/Stromscript/
 Nach Veröffentlichung gilt Entwicklungsstopp zur persönlichen Abnahme. Positive Tests mit der echten Bohemian Typewriter, den privaten Originalskripten, realen Druckern und physischen Windows-Monitor-/DPI-Wechseln mit Ab-/Anmeldung bleiben gesonderte Praxistests.
 

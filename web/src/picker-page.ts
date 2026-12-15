@@ -78,7 +78,7 @@ try {
   };
   select.onclick = () => {
     select.disabled = true;
-    void pickFolder(session.token(), args.get("key") || undefined)
+    void pickFolder(session.token())
       .then(async (id) => {
         if (!id) {
           message.textContent =

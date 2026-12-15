@@ -110,11 +110,7 @@ DriveHttpResult GoogleDriveClient::request(QByteArray method, QUrl url,
   if (result.status < 200 || result.status >= 300) {
     int retry = result.headers.value("retry-after").toInt();
     if (!authorize && (result.status == 400 || result.status == 401))
-      throw DriveFailure("auth",
-                         "Google-Anmeldung oder Desktop-OAuth-Konfiguration "
-                         "ist nicht mehr gültig. Bitte erneut verbinden "
-                         "beziehungsweise die private Konfiguration laden.",
-                         result.status);
+      throw DriveFailure("auth", "Google-Anmeldung ist nicht mehr gültig. Bitte erneut verbinden.", result.status);
     if (result.status == 401)
       throw DriveFailure(
           "auth",
@@ -154,8 +150,8 @@ QJsonObject GoogleDriveClient::exchange(const QString &code,
       token["expires_in"].toDouble() <= 0)
     throw DriveFailure(
         "auth",
-        "Google-Anmeldung wurde nicht vollständig bestätigt. Gegebenenfalls "
-        "die private Desktop-OAuth-Konfiguration laden.");
+        "Google-Anmeldung wurde nicht vollständig bestätigt. Bitte "
+        "erneut versuchen.");
   if (token.contains("scope") && !token["scope"].toString().split(' ').contains(
                                      driveContract()["scope"].toString()))
     throw DriveFailure(
@@ -638,13 +634,10 @@ DriveFolderPicker::DriveFolderPicker(QObject *parent) : QObject(parent) {
     }
   });
 }
-QUrl DriveFolderPicker::begin(QString accountId, QString browserKey) {
+QUrl DriveFolderPicker::begin(QString accountId) {
   cancel();
-  if (accountId.isEmpty() || browserKey.isEmpty())
-    throw DriveFailure(
-        "invalid",
-        "Für die Ordnerauswahl bitte den eingeschränkten Browser-API-Schlüssel "
-        "in der Picker-Konfiguration hinterlegen.");
+  if (accountId.isEmpty())
+    throw DriveFailure("auth", "Bitte zuerst mit Google anmelden.");
   if (!server.listen(QHostAddress::LocalHost, 0))
     throw DriveFailure("network", "Der lokale Rückkanal für die Ordnerauswahl "
                                   "konnte nicht geöffnet werden.");
@@ -655,9 +648,7 @@ QUrl DriveFolderPicker::begin(QString accountId, QString browserKey) {
       {"callback", "http://127.0.0.1:" + QString::number(server.serverPort()) +
                        "/drive-folder/callback"},
       {"state", state},
-      {"account", accountId},
-      {"key",
-       browserKey}}.query(QUrl::FullyEncoded));
+      {"account", accountId}}.query(QUrl::FullyEncoded));
   expiry.start(300000);
   return url;
 }

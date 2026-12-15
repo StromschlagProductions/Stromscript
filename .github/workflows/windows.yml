@@ -14,6 +14,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-2022
+    env:
+      STROM_EXPECT_CONFIGURED_PICKER: "1"
     steps:
       - uses: actions/checkout@v6
       - uses: jurplel/install-qt-action@v4
@@ -21,8 +23,12 @@ jobs:
           version: '6.8.3'
           arch: win64_msvc2022_64
           cache: true
+      - name: Configure packaged Google Picker
+        run: node ci/configure-drive.mjs "$env:RUNNER_TEMP/stromscript-drive-v1.json"
+        env:
+          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
       - name: Configure
-        run: cmake -S . -B build -A x64
+        run: cmake -S . -B build -A x64 "-DSTROMSCRIPT_DRIVE_CONFIG=$env:STROMSCRIPT_DRIVE_CONFIG"
       - name: Build
         run: |
           cmake --build build --config Release --parallel 3 2>&1 | Tee-Object compiler.log
@@ -62,7 +68,7 @@ jobs:
           $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
           if (!$crt) { throw 'MSVC runtime missing' }
           Copy-Item "$($crt.FullName)/*.dll" dist
-          $zip = "STROMSCRIPT-v0.5-DEV-Windows-x64.zip"
+          $zip = "STROMSCRIPT-v0.5.1-DEV-Windows-x64.zip"
           Compress-Archive dist/* $zip
           Expand-Archive $zip verify
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -105,5 +111,5 @@ jobs:
           WEB_RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow web-pages.yml --commit "$GITHUB_SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ -z "$WEB_RUN" ] || [ "$WEB_RUN" = "null" ]; then echo "::error::Matching public web verification is missing"; exit 1; fi
           gh run watch "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
-          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-05-public --dir web-proof
-          gh release create v0.5-DEV-Windows-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "STROMSCRIPT 0.5 DEV – Windows UI review" --notes "Unpublished Windows package and actual light/dark screenshots for visual review. Not approved for publication yet." STROMSCRIPT-*.zip* previews/*.pdf previews/*.png previews/*.json web-proof/*.png web-proof/*.pdf web-proof/evidence.json
+          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name Web-051-public --dir web-proof
+          gh release create v0.5.1-DEV-Windows-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "STROMSCRIPT 0.5.1 DEV – Windows UI review" --notes "Unpublished Windows package and actual light/dark screenshots for visual review. Not approved for publication yet." STROMSCRIPT-*.zip* previews/*.pdf previews/*.png previews/*.json web-proof/*.png web-proof/*.pdf web-proof/evidence.json
