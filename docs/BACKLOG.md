@@ -44,15 +44,28 @@ Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächst
 | Speichern | Direktes Speichern am gewählten Hauptziel; Drive bevorzugt, lokale Alternative; Öffnen und letzte Projekte mit Ziel. | Erst in einem Verwaltungsdialog „nach Drive übernehmen“ müssen. |
 | Sichtbare Drive-Ablage | Lesbare aktuelle Projektdateien im gewählten Projekte-Ordner, interne Identitäten nicht im Dateinamen; ältere Fassungen getrennt zugänglich. | UUID-Projektordner und kryptische Pflicht-Unterordner als normaler Arbeitsablauf. |
 | Rendering und Geschwindigkeit | Aktuelle, gemessene Lösung und gemeinsame unveränderte Leistungsgrenzen erhalten. | Verworfenes Rendering allein aufgrund alter Architekturtexte wiederherstellen. |
-| Architektur | Aktuell Web und Qt; separat beauftragter Tauri-Prototyp wird geprüft. | Tauri bereits als beschlossene vollständige Ablösung von Qt behandeln. |
+| Architektur | Entwicklungsrichtung bestätigt: gemeinsamer Web-Editor für Browser und Tauri; PR #7 noch zu integrieren, Qt bleibt Rückfallversion. | Parallel neue Produktfunktionen in zwei unabhängigen Editoren entwickeln oder Tauri schon als vollständig fertig ausgelieferten Ersatz behandeln. |
 | Roadmap-Reihenfolge | Nächsten Auftrag ausdrücklich wählen. | Historische Versionsnummern als verbindliche Lieferreihenfolge ausführen. |
 
 Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](EDITOR_BEHAVIOR.md), [DESIGN.md](DESIGN.md), [AUFTRAG_06.md](AUFTRAG_06.md) sowie Berichte [0.6](ERGEBNIS_06.md), [0.6.3](ERGEBNIS_063.md) und [0.6.4](ERGEBNIS_064.md). Alte Abschnitte dieser Dokumente bleiben Entwicklungshistorie.
 
+## Bestätigte Architekturentscheidung vom 15.12.2026
+
+Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Grundlage mit Tauri als Desktop-Hülle entschieden. Ziel ist **ein gemeinsamer Editor und eine gemeinsame Bedienoberfläche**, die als Browseranwendung und als Windows-Anwendung ausgeliefert werden.
+
+- Editor, Formatierung, Pagination, Rollen/Casting/Berichte, Navigationsoberfläche und künftige Laufzeitanzeigen im gemeinsamen Web-Code entwickeln.
+- Tauri ergänzt gezielte Plattformdienste: echte lokale Dateien/Sicherungen, Desktop-Google-Anmeldung über den Systembrowser und später lokale Hilfsprogramme/Ollama. Diese Anbindungen rechtfertigen keinen zweiten Editor.
+- Browser-spezifische Dienste (z. B. Browserablage und Web-Google-Anmeldung) bleiben Adapter derselben Anwendung.
+- Die bisherige Qt-Anwendung als Rückfallversion erhalten. Keine neuen Produktfunktionen parallel in Qt nachbauen; notwendige kritische Bestandspflege getrennt beauftragen.
+- PR #7 ist zum Entscheidungszeitpunkt noch offen und nicht integriert. Die Entscheidung ist eine Freigabe der Entwicklungsrichtung, keine Behauptung, dass Integration, Drive oder produktionsreife Desktop-Auslieferung bereits fertig seien.
+- Der nächste konkrete Entwicklerauftrag soll die vorhandene Tauri-Arbeit kontrolliert in die gemeinsame Entwicklung überführen und die noch fehlenden Desktop-Anbindungen gezielt schließen. Vor regulärer Auslieferung insbesondere Datei-/Startverhalten, Plattform-Sicherheitseinstellungen und die jeweiligen realen Plattformgrenzen berücksichtigen.
+- GEORGE/STEVEN bleiben optionale lokale Dienste. Ihre Oberfläche und der Skriptbezug können im gemeinsamen Frontend liegen; die Desktop-Anbindung startet/erreicht die lokalen Komponenten. Keine Pflichtinstallation für normales Schreiben.
+- Die in B07/B09–B12 und I19/I20 festgehaltenen Bedienungswünsche bleiben erhalten. Keine eigenständige parallele Umsetzung aus diesem Planungs-/Abnahmechat starten.
+
 ## Aktueller Rahmen
 
 - Veröffentlichung 0.6.4 DEV: [Abschlussbericht](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ERGEBNIS_064.md). Persönliche Abnahme offen; automatisierte Prüfungen ersetzen sie nicht.
-- Claude hat laut übergebenem Abschlussbericht den Tauri-Prototyp auf Branch `prototype/tauri-desktop` in [PR #7](https://github.com/StromschlagProductions/Stromscript/pull/7), Abschlusscommit `bdbef55`, zur persönlichen Prüfung übergeben. Die erste negative Schriftbewertung wurde nach direktem Web-/Tauri-Vergleich relativiert (B08); derzeit kein bestätigtes Schrifthindernis. Technische Runner-Prüfungen sind keine vollständige persönliche Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Noch keine Entscheidung zur Ablösung von Qt.
+- Claude hat laut übergebenem Abschlussbericht den Tauri-Prototyp auf Branch `prototype/tauri-desktop` in [PR #7](https://github.com/StromschlagProductions/Stromscript/pull/7), Abschlusscommit `bdbef55`, zur persönlichen Prüfung übergeben. Die erste negative Schriftbewertung wurde nach direktem Web-/Tauri-Vergleich relativiert (B08); derzeit kein bestätigtes Schrifthindernis. Technische Runner-Prüfungen sind keine vollständige persönliche Windows-Abnahme. Eigener Branch und getrenntes Arbeitsverzeichnis, Windows-Testpaket, Langskriptmessung, sichere lokale Dateien/Sicherungen, Druck-/PDF-Vergleich. Kein Merge oder Release aus diesem Auftrag. Die gemeinsame Web-/Tauri-Grundlage ist inzwischen als Entwicklungsrichtung bestätigt; Qt bleibt bis zur einsatzfähigen Umstellung als Rückfallversion erhalten.
 - [Fountain-/Rollen-Korrektur PR #2](https://github.com/StromschlagProductions/Stromscript/pull/2): separat prüfen und integrieren; nicht als Bestandteil von 0.6.4 behandeln.
 - [Bisheriger Drive-Auftrag #1](https://github.com/StromschlagProductions/Stromscript/issues/1) bleibt als Quelle erhalten.
 
@@ -129,7 +142,7 @@ Neue Idee vom 15.12.2026 im Zusammenhang mit I19:
 
 Die hier festgehaltenen Entscheidungen stammen aus der Produktplanung und persönlichen Abnahme. Ein anderer laufender Chat erhält neue Nachrichten oder Repository-Änderungen nicht automatisch.
 
-- Aktueller Tauri-Auftrag: vorhandenen Web-Editor als Windows-Prototyp erproben, keine vollständige neue Editoroberfläche entwickeln. I19/I20 erweitern diesen laufenden Auftrag nicht automatisch.
+- Der abgeschlossene Tauri-Prototyp-Auftrag erprobte den vorhandenen Web-Editor als Windows-Hülle. Die positive Sichtprüfung führt jetzt zur bestätigten gemeinsamen Entwicklungsrichtung. I19/I20 und weitere Bedienungsänderungen brauchen weiterhin einen konkreten Folgeauftrag.
 - Vor der nächsten Bedienungs-/Funktionsentwicklung die relevanten Katalogpunkte aus dem aktuellen main in einen konkreten Auftrag übernehmen und ihren Eingang beim ausführenden Entwickler bestätigen lassen.
 - Bei Übergabe genau benennen, welche Punkte jetzt umgesetzt und welche bewusst zurückgestellt werden; keine bloße allgemeine Zusicherung „alles berücksichtigt“.
 - Bei Wahl der gemeinsamen Web-Grundlage die Bedienungsänderungen dort umsetzen und Browser sowie Desktop-Hülle prüfen. Keine parallele unabhängige Neuerfindung dieser Oberfläche in mehreren Threads.
@@ -367,5 +380,5 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 
 - [MASTERPLAN.md](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/MASTERPLAN.md)
 - [ROADMAP.md](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ROADMAP.md): enthält historische Prioritäten und vorläufige Versionsnummern; nicht ungeprüft als aktuelle Reihenfolge behandeln.
-- Qt-Ablösung erst nach praktisch überzeugendem Prototyp entscheiden.
-- Nächste Funktionsintegration erst anschließend gezielt auswählen.
+- Gemeinsame Web-/Tauri-Entwicklungsrichtung ist bestätigt. Die produktive Ablösung der bisherigen Qt-Ausgabe erst nach Integration, notwendigen Desktop-Funktionen und persönlicher Abnahme vollziehen.
+- Nächste Arbeiten auf den gemeinsamen Editor ausrichten; konkrete Integrations- und Bedienungsaufträge begrenzen.
