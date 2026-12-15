@@ -59,15 +59,20 @@ jobs:
             sleep 8
             if [ "$kind" = tauri ]; then
               STROM_TAURI_EXE="$GITHUB_WORKSPACE/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe" \
-                npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line 2>&1 | tail -45 || true
+                npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line 2>&1 | tail -6 || true
+              if [ ! -f "perf-$kind-$name/measurements.json" ]; then
+                sleep 20
+                STROM_TAURI_EXE="$GITHUB_WORKSPACE/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe" \
+                  npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line 2>&1 | tail -6 || true
+              fi
             else
               npx playwright test -c playwright.webwin.config.ts tests/writing-performance063.spec.ts --reporter=line || true
             fi
             echo "## $kind $name (1920x1080)" | tee -a "$GITHUB_STEP_SUMMARY"
             node ../ci/performance/budget.mjs web "perf-$kind-$name/measurements.json" | tee -a "$GITHUB_STEP_SUMMARY" | grep -E "^\||Alle Grenzen|nicht" || true
           }
-          run tauri ohneEbene ""
           run tauri mitEbene "#paper{will-change:transform !important}"
+          run tauri ohneEbene ""
       - uses: actions/upload-artifact@v6
         if: always()
         with:
