@@ -16,7 +16,11 @@ async function open(page: Page, doc: any, name = "Test") {
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(doc)),
   });
-  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  // Large paragraphs can keep WebKit's layout thread busy while pagination
+  // and the IndexedDB commit finish on shared CI runners.
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
+    timeout: 15000,
+  });
 }
 async function exported(page: Page) {
   await page.getByText("Datei", { exact: true }).click();

@@ -444,6 +444,8 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
+  const previousStatus = status.textContent;
+  status.textContent = "Datei wird geöffnet …";
   try {
     const doc = await importFile(file);
     clearTimeout(timer);
@@ -456,6 +458,8 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
     const warnings = (doc.sourceImport as any)?.warnings;
     if (warnings?.length) alert(warnings.join("\n"));
   } catch (e) {
+    if (status.textContent === "Datei wird geöffnet …")
+      status.textContent = previousStatus;
     alert(`Öffnen fehlgeschlagen: ${(e as Error).message}`);
   } finally {
     input.value = "";

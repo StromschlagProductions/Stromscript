@@ -94,7 +94,10 @@ export function initializeWritingWorkspace() {
     const error = texts.some((t) =>
       /fehl|fehler|konflikt|nicht gesichert|abgelehnt|verweigert/i.test(t!),
     );
-    storage.hidden = !error && !!sync?.textContent;
+    storage.hidden =
+      !error &&
+      storage.textContent !== "Datei wird geöffnet …" &&
+      !!sync?.textContent;
     fallback.classList.toggle("important", error);
     panel.classList.toggle("important", error);
     fallback.hidden =
