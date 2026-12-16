@@ -485,6 +485,21 @@ Besprochener technischer Vorschlag, noch nicht als endgültige Dateiformatentsch
 
 ### I03 / I08 – GEORGE, STEVEN, Creative Room und STORYFORGE
 
+#### Übergreifende Web-Verfügbarkeit und umfassende optionale Assistenten – 16.12.2026
+
+Der Anwender hat am 16.12.2026 ausdrücklich daran erinnert, dass diese Vorgabe bereits bestand und **für sämtliche geeigneten Funktionen** gilt, nicht nur für die Szenen-Timeline oder Erzählmodelle. Die Klarstellung korrigiert eine zu enge Zusammenfassung; sie ist keine neue Entscheidung oder neue Erklärungspflicht des Anwenders:
+
+- Möglichst alle Fachfunktionen im gemeinsamen Web-/Desktop-Kern anbieten. Nicht-KI-Funktionen dürfen weder Ollama-Zugriff noch GEORGE/STEVEN voraussetzen. Die Web-Ausgabe soll so weit technisch möglich denselben fachlichen Umfang erhalten und nicht zu einer bloßen Vorschau oder unnötig reduzierten Schreibfassung werden.
+- Dazu zählen insbesondere Spielzeitberechnung, Timeline, Modellwahl und Schema-Ebenen, regel-/wissensbasierte Dramaturgiehilfen, Rollen-/Szenenanalysen, geeignete Sprachwerkzeuge, Fassungsfunktionen, Casting, Sprecherkoordination und Berichte. Dies konkretisiert das plattformübergreifende Ziel und beauftragt nicht automatisch die sofortige Implementierung sämtlicher Module.
+- GEORGE und STEVEN sollen auf dem Desktop umfassende optionale Unterstützung in allen jeweils fachlich geeigneten Bereichen bieten: aktuelles Skript und vorhandene Projektinformationen einbeziehen, Zusammenhänge erklären und Vorschläge machen. Sie ergänzen die regulären Werkzeuge; das Fehlen, Abschalten oder Scheitern eines Sprachmodells schaltet die unabhängigen Funktionen nicht ab.
+- Die Assistenten sind nicht auf ein isoliertes Gespräch neben dem Skript oder nur die Timeline-Verknüpfung begrenzt. Bereits erhaltene Ziele zu Stoffentwicklung, Treatment, Figuren, Kanon, Mystery, Konsistenz, Regie, hörbarer Vermittlung und Produktion bleiben erhalten. Keine ungefragten Textänderungen oder Pflicht-Metadatenpflege.
+- Ollama ist ein optionaler technischer Anbieter, keine generelle Fachabhängigkeit. Regel-/Wissenshilfen ohne Sprachmodell von zusätzlichen kontextbezogenen KI-Interpretationen und Generierung unterscheiden; keine unechte semantische Analyse vortäuschen.
+- Browserzugänge zu zusätzlichen Assistentenleistungen so weit möglich offenhalten, statt sie aufgrund einer lokal vorgesehenen Ollama-Anbindung pauschal auszuschließen. Eine konkrete weitere Anbindung sowie die bewusste Wahl/Einwilligung für externe Verarbeitung sind damit noch nicht entschieden. Keine kostenpflichtige Voraussetzung fürs Schreiben.
+- Unvermeidbare technische Plattformunterschiede konkret begründen und sauber kapseln. Gemeinsame Fachlogik, Dokumentidentität/Revision und Datenmodell erhalten; zusätzliche Analyse nicht in den kritischen Tastaturpfad legen.
+
+Diese Bestätigung gilt zusätzlich zu I01, I02, I04–I09 und den weiteren geeigneten Bereichen. Zusammenfassend auch in `AGENTS.md` und `docs/MASTERPLAN.md` verankert. **Status:** Bereits bestehendes Entwicklungsprinzip und Funktionsziel gegen die zu enge Zusammenfassung abgesichert; kein Produktcode geändert und kein neuer Nebenauftrag für die laufende Schriftintegration gestartet.
+
+
 Erhaltene Rollenverteilung aus früheren Gesprächen und AUFTRAG_03:
 
 - **GEORGE / Story Architect:** Stoffentwicklung, Geschichte, Figuren, Mythologie/Mystery, Geheimnisse, Dialoge und Erzählstruktur.
@@ -512,7 +527,7 @@ Als frühere besprochene Ausgestaltung rekonstruiert:
 - Bei vorhandener geschätzter Gesamtspielzeit oder bewusst gesetzter Zielspielzeit lassen sich modellabhängige relative Phasen auf die gemeinsame Minutenachse beziehen. Die verwendete Bezugsbasis sichtbar machen; eine vorläufige Laufzeitschätzung und ein unvollständiges Skript nicht als fertige Gesamtstruktur ausgeben. Ohne Zeitbasis bleiben qualitative Hinweise zu Inhalt und Struktur nutzbar.
 - Modellpositionen als Orientierung bzw. modellabhängige Bereiche anzeigen, nicht als universell richtige feste Minuten oder automatisch erkannte Tatsachen. Keine starren Warnungen, Pop-ups oder „Fehler“-Wertungen allein wegen einer Abweichung vom Schema.
 - **GEORGE / Story Architect** kann den gewählten Rahmen mit Figurenentwicklung, Konflikten, Wendepunkten, Treatment und Skriptbezügen verbinden; hilfreiche Fragen und nachvollziehbare Vorschläge geben. **STEVEN / Director** kann dieselben Szenen hinsichtlich hörbarer Vermittlung, Inszenierung, Rhythmus, Spannung, Pausen und Übergängen besprechen. Beide verwenden denselben aktuellen Dokument-/Szenenbezug und kennzeichnen Interpretation/Vorschlag gegenüber bestätigtem Kanon. Keine eigenmächtige Textänderung oder automatische Umformung in ein Schema.
-- Die einfache Modellreferenz und grafische Einblendung sollen ohne KI funktionieren. Weitergehende GEORGE-/STEVEN-Auswertung bleibt optional und folgt der vorhandenen STORYFORGE-/lokalen Modellrichtung; keine kostenpflichtige Voraussetzung und kein obligatorischer Cloudtransfer.
+- Modellreferenz, grafische Einblendung und alle sonstigen geeigneten Fachfunktionen sollen unabhängig von KI im gemeinsamen Web-/Desktop-Kern funktionieren. Weitergehende GEORGE-/STEVEN-Auswertung bleibt eine umfassende optionale Ergänzung über fachlich geeignete Bereiche hinweg. STORYFORGE und eine lokale Ollama-Anbindung sind vorgesehene Bausteine, keine pauschale Desktop-Beschränkung der Fachfunktionen; keine kostenpflichtige Voraussetzung und kein obligatorischer Cloudtransfer.
 - Keine manuelle Beat-, Spannungs- oder Figurenpflege voraussetzen. Eine Zeitproportion allein ist keine automatisch ermittelte Spannungskurve. Spätere analytische Zuordnungen müssen ihre Herkunft/Unsicherheit erkennbar lassen und dürfen nicht als sichere Szenenerkennung vorgetäuscht werden.
 - Vorhandenen Spielzeitadapter wiederverwenden; zusätzliche Modell-/KI-Analyse nicht auf den kritischen Tastaturpfad legen. Nur zur passenden Dokumentidentität und Revision gehörige Ergebnisse anzeigen; bei ausgeblendeter Ansicht unnötige Berechnung vermeiden.
 

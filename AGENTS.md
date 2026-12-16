@@ -22,6 +22,16 @@ Schreibfluss, sichere Ablage und ehrliche Dokumentation nicht fertiger Funktione
 
 Gemeinsame Verträge und Fixtures in Qt Test und Playwright prüfen. Bei Designänderungen beide Anwendungen mit demselben shared/fixtures/studio-v1.json, 1600 × 1000 Pixeln, CALVARIA, 150 % und erster Szene aufnehmen. Unterschiede und nicht ausgeführte Prüfungen benennen. Eine erfolgreiche CI ersetzt keine gestalterische Freigabe durch den Hauptanwender.
 
+## Plattformumfang und optionale KI – bestehende Vorgabe ausdrücklich erhalten
+
+Diese Vorgabe gilt für die gesamte Anwendung und alle geeigneten Funktionen, nicht nur für Timeline und Dramaturgie: **Gemeinsame Fachfunktionen so weit technisch möglich vollständig im Browser und auf dem Desktop anbieten. GEORGE, STEVEN und Ollama sind keine Voraussetzung dafür.**
+
+- Berechnung, Regelprüfungen, Wissens-/Modellreferenzen, Darstellung, Verwaltung und Ausgabe in gemeinsam nutzbaren Modulen halten. Browsergeeignete Funktionen nicht allein wegen ihrer Verbindung zu einem Assistenten als reine Desktop-/Ollama-Funktion entwerfen.
+- GEORGE und STEVEN sollen auf dem Desktop umfassende optionale Unterstützung über alle fachlich geeigneten Bereiche bieten und vorhandene Projekt-/Skriptinformationen nutzen. Sie ergänzen die regulären Werkzeuge; das Deaktivieren oder Fehlen eines Sprachmodells darf diese nicht sperren.
+- Ollama ist eine optionale Modellanbindung, keine fachliche Pflichtabhängigkeit. Zusätzliche modellgestützte Interpretation/Generierung von deterministischen Berechnungen und regel-/wissensbasierten Hilfen unterscheiden; keine künstlich erzeugte Antwort als echte semantische Analyse ausgeben.
+- Auch mögliche Assistentenzugänge im Browser nicht grundsätzlich ausschließen. Tatsächlich verfügbare, ausdrücklich gewählte Modellanbindungen getrennt behandeln; daraus folgt keine pauschale Freigabe zur Übertragung privater Skripte oder Einführung eines kostenpflichtigen Dienstes.
+- Unvermeidliche Betriebssystem-/Browserunterschiede konkret benennen und in Plattformdienste kapseln. Daraus keine zweite unabhängig entwickelte Fachanwendung oder unnötig beschnittene Web-Ausgabe machen. Schreiben bleibt ohne KI vollständig möglich; Hintergrundanalyse darf die Eingabe nicht ausbremsen.
+
 ## Verlässliche Aufträge und überprüfbare Übergaben
 
 Der Anwender beschreibt das gewünschte Verhalten; die vollständige technische Übersetzung und der Abgleich liegen beim formulierenden Agenten. Der Anwender muss technische Aufträge nicht als zweite Qualitätssicherung Wort für Wort prüfen.
