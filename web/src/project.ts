@@ -36,6 +36,7 @@ export function reports(
     doc: ScriptDocument,
     highlight?: string,
   ) => Promise<{ bytes: Uint8Array }>,
+  initialReport = "Szenen",
 ) {
   const { dialog: d } = documentModal("Berichte", false);
   const
@@ -64,7 +65,7 @@ export function reports(
     controls,
     "Bericht",
     types.map((t) => [t, t]),
-    types[0],
+    types.includes(initialReport) ? initialReport : types[0],
     render,
   );
   const csv = () =>

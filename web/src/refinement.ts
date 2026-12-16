@@ -222,10 +222,11 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("pdf", "PDF exportieren", () => void pdf());
   tool("casting", "Rollen & Casting", () => casting(editor, persist));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
-  tool("reports", "Berichte", () => {
+  const openReports = (initialReport = "Szenen") => {
     const settings = outputSettings();
-    reports(editor, (doc, highlight) => produce(doc, highlight, settings));
-  });
+    reports(editor, (doc, highlight) => produce(doc, highlight, settings), initialReport);
+  };
+  tool("reports", "Berichte", () => openReports());
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
   const alignmentIcons = {
     left: "M3 5h18 M3 10h11 M3 15h18 M3 20h11",
@@ -853,5 +854,5 @@ export function refine(editor: Editor, persist: () => unknown) {
   document.querySelector("main")!.addEventListener("strom-pagination", refresh);
   window.addEventListener("strom-statistics-request", () => { lastStatistics = ""; refresh(); });
   loadView();
-  return refresh;
+  return Object.assign(refresh, { openReports });
 }

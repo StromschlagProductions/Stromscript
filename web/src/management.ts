@@ -104,7 +104,7 @@ function orderMove(ids: string[], id: string, before?: string) {
   list.splice(index < 0 ? list.length : index, 0, id);
   return list;
 }
-export function casting(editor: Editor, persist: () => unknown) {
+export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0) {
   const { dialog: d, scope } = documentModal("Rollen, Casting & Koordination");
   d.classList.add("management-dialog");
   const header = el("div", d);
@@ -115,7 +115,7 @@ export function casting(editor: Editor, persist: () => unknown) {
   nav.role = "tablist";
   const content = el("div", d);
   content.className = "management-content";
-  let tab = 0,
+  let tab: number = initialTab,
     search = "",
     castFilter = "all",
     stateFilter = "all",

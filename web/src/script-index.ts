@@ -16,6 +16,7 @@ function build(doc: PMNode) {
       title: string;
       number: number;
     }[] = [],
+    roles = new Map<string, { id: string; name: string; takes: number }>(),
     takes: { block: number; number: number; role: string }[] = [],
     cast: string[][] = [],
     sceneNumber: number[] = [],
@@ -53,6 +54,12 @@ function build(doc: PMNode) {
         .trim()
         .replace(/\s+/g, " ")
         .toLocaleUpperCase("de");
+      const id = node.attrs.role as string;
+      if (id) {
+        const previous = roles.get(id);
+        if (previous) previous.takes++;
+        else roles.set(id, { id, name: role, takes: 1 });
+      }
       takes.push({ block: i, number: takes.length + 1, role });
       takeNumber[i] = takes.length;
       if (head >= 0 && !cast[head].includes(role)) cast[head].push(role);
@@ -61,6 +68,7 @@ function build(doc: PMNode) {
   });
   return {
     blocks,
+    roles: [...roles.values()],
     scenes,
     takes,
     cast,
