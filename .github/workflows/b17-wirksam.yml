@@ -39,18 +39,31 @@ jobs:
         run: |
           node stage.mjs
           cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
-      - name: Messung im Fenster
-        shell: bash
-        working-directory: web
-        env:
-          STROM_TAURI_EXE: ${{ github.workspace }}/desktop-tauri/src-tauri/target/release/stromscript-desktop.exe
+      - name: Testordner mit Darstellungsvarianten zusammenstellen
+        shell: pwsh
         run: |
-          npx playwright test -c playwright.tauri.config.ts tests/b17-wirksam.spec.ts --reporter=line --timeout=180000 --output=test-results/b17 2>&1 | tee b17w.log
-          grep "^B17W" b17w.log >> "$GITHUB_STEP_SUMMARY" || true
+          $o = "dist/STROMSCRIPT-B17-Varianten"
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe "$o/STROMSCRIPT-Desktop-Prototyp.exe"
+          $v = [ordered]@{
+            "0-Ausgangsstand" = ""
+            "1-Zoom-statt-Transform" = "#paper{transform:none !important;will-change:auto !important;zoom:var(--view-zoom) !important}"
+            "2-Papier-deckend" = "#paper{background:#e0e0e0 !important}"
+            "3-Hauptflaeche-und-Papier-deckend" = "main{background:#e0e0e0 !important}#paper{background:#e0e0e0 !important}"
+            "4-Textdarstellung-Legibility" = ".tiptap{text-rendering:optimizeLegibility !important}"
+            "5-Absatz-ohne-Contain" = ".tiptap p{contain:none !important}"
+          }
+          foreach ($k in $v.Keys) {
+            $css = $v[$k]
+            $lines = @("@echo off", "cd /d %~dp0", "set WEBVIEW2_USER_DATA_FOLDER=%TEMP%\strom-b17-$k")
+            if ($css) { $lines += "set STROM_B17_CSS=$css" }
+            $lines += "start """" STROMSCRIPT-Desktop-Prototyp.exe"
+            Set-Content -Path "$o/Start-$k.bat" -Value $lines -Encoding ascii
+          }
+          "Nur Diagnose B17. Jede Start-Datei startet dieselbe App mit einer anderen Darstellungsregel. Keine Release-Version. Build-Commit: $(git rev-parse HEAD)" | Set-Content "$o/LIES-MICH.txt"
       - uses: actions/upload-artifact@v6
-        if: always()
         with:
-          name: B17-Wirksamkeit
-          path: |
-            web/perf-b17/
-            web/b17w.log
+          name: STROMSCRIPT-B17-Varianten
+          path: dist/STROMSCRIPT-B17-Varianten
+          retention-days: 7
+          if-no-files-found: error

@@ -384,6 +384,18 @@ async fn native_drive_pick_folder(
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        // Nur Diagnose B17: STROM_B17_CSS fügt der Seite zusätzliche Stilregeln hinzu, damit
+        // Darstellungsvarianten ohne Neubau am Anwenderrechner verglichen werden können.
+        .on_page_load(|webview, _| {
+            if let Ok(css) = std::env::var("STROM_B17_CSS") {
+                if !css.trim().is_empty() {
+                    let css = serde_json::to_string(&css).unwrap_or_default();
+                    let _ = webview.eval(format!(
+                        "(()=>{{const s=document.createElement('style');s.textContent={css};document.head.appendChild(s);}})()"
+                    ));
+                }
+            }
+        })
         .manage(ScriptedDialogs::from_env())
         .setup(|app| {
             let registry = match &app.state::<ScriptedDialogs>().0 {
