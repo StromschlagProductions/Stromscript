@@ -199,7 +199,19 @@ function prepareCommit() {
   for (const entry of Object.values(workspace.documents)) {
     const stamp = recordStamp(entry), prior = storedEntries.get(entry.id);
     if (!explicitlyDirty.has(entry.id) && prior?.document === entry.document && prior.saved === entry.savedDocument && prior.stamp === stamp) continue;
-    const record = structuredClone(entry);
+    // Author snapshots and revision documents are workspace-owned values:
+    // subsequent edits REPLACE them. Freeze only the mutable entry envelope
+    // here; postMessage already clones the large immutable documents once.
+    // Keeping this envelope isolated also makes a lost-ACK retry identical.
+    const pending = entry.drive?.pending;
+    const record = structuredClone({ ...entry, document: undefined, savedDocument: undefined,
+      drive: entry.drive ? { ...entry.drive, pending: pending ? { ...pending, revision: undefined } : undefined } : undefined }) as unknown as Entry;
+    record.document = entry.document;
+    record.savedDocument = entry.savedDocument;
+    if (pending) record.drive!.pending!.revision = {
+      ...structuredClone({ ...pending.revision, document: undefined }),
+      document: pending.revision.document,
+    };
     delete record.closing;
     record.localPending = false;
     if (record.target === "local" && !record.drive && !entry.closing) {
@@ -382,8 +394,9 @@ export function confirmSaved(
   name: string,
   at = new Date().toISOString(),
 ) {
-  entry.savedSignature = signature(document, name);
-  entry.savedDocument = structuredClone(document);
+  entry.savedSignature = document === entry.document && name === entry.name
+    ? entrySignature(entry) : signature(document, name);
+  entry.savedDocument = document;
   entry.savedName = name;
   entry.savedAt = at;
   entry.changed = entrySignature(entry) !== entry.savedSignature;
@@ -664,7 +677,7 @@ export async function backupEntry(
     name: entry.name,
     at: new Date().toISOString(),
     reason,
-    document: structuredClone(entry.document),
+    document: entry.document,
     pinned,
   };
   await backupOperation("backup-add", backup);

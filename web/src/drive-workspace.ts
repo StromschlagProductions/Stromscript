@@ -440,7 +440,7 @@ async function bindActive(entry = activeEntry()) {
     typeof entry.document.documentId === "string"
       ? entry.document.documentId
       : newId();
-  entry.document.documentId = documentId;
+  entry.document = { ...entry.document, documentId };
   if (entry.id === workspace.active) {
     setDocumentIdentity(documentId);
     capture();
@@ -1143,7 +1143,7 @@ export async function saveToDrive(entry = activeEntry()) {
       (await frozenApi().revisions(original)).length
     ) {
       const id = newId();
-      entry.document.documentId = id;
+      entry.document = { ...entry.document, documentId: id };
       if (entry.id === workspace.active) setDocumentIdentity(id);
     }
     await bindActive(entry);

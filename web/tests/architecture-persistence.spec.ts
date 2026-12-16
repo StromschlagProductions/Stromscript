@@ -122,3 +122,67 @@ test("held recovery coalesces typing and cannot be overwritten by an older queue
   expect(result.sent).toBeLessThanOrEqual(3);
   expect(result.text).toBe("ABC");
 });
+
+test("a lost recovery acknowledgement retries the original content and mutable envelope, then saves newer edits separately", async ({ page }) => {
+  await page.addInitScript(() => {
+    const add = Worker.prototype.addEventListener;
+    Worker.prototype.addEventListener = function(type: string, listener: any, options?: any) {
+      const worker = this;
+      if (type !== "message") return add.call(this, type, listener, options);
+      return add.call(this, type, (event: Event) => {
+        if ((event as MessageEvent).data.id === (window as any).loseRecoveryResponse) {
+          (window as any).loseRecoveryResponse = undefined;
+          (window as any).editAfterRecoveryCommit();
+          worker.dispatchEvent(new Event("messageerror"));
+        } else listener.call(worker, event);
+      }, options);
+    };
+  });
+  await page.goto("./");
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
+  const result = await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    const { readWorkspace } = await import("/Stromscript/src/workspace-commit.ts" as string);
+    const { makeRevision } = await import("/Stromscript/src/sync-protocol.ts" as string);
+    const { newId } = await import("/Stromscript/src/model.ts" as string);
+    const entry = w.activeEntry();
+    editor.commands.insertContent("ALT"); w.capture();
+    entry.name = "Alter Name"; entry.view.profile = "classic";
+    entry.file = { path: "SYNTHETISCH-alt.stromscript" }; entry.target = "file";
+    entry.drive = { accountId: "synthetic-account", documentId: newId(), base: null, acknowledged: "",
+      pending: { revision: makeRevision(newId(), entry.document, entry.name, []), fileId: "alte-datei" } };
+    const sent: any[] = [];
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message: any, ...rest: any[]) {
+      if (message.records?.[entry.id]) {
+        sent.push(structuredClone(message.records[entry.id]));
+        if (sent.length === 1) (window as any).loseRecoveryResponse = message.id;
+      }
+      return (post as any).call(this, message, ...rest);
+    };
+    (window as any).editAfterRecoveryCommit = () => {
+      editor.commands.insertContent("NEU"); w.capture();
+      entry.name = "Neuer Name"; entry.view.profile = "compact";
+      entry.file!.path = "SYNTHETISCH-neu.stromscript";
+      entry.drive!.pending!.fileId = "neue-datei";
+      entry.drive!.pending!.revision.selection = { blockId: entry.document.blocks[0].id, offset: 1 };
+    };
+    await w.persistWorkspace(false);
+    const pending = entry.localPending;
+    const old = await readWorkspace("stromscript-workspace-04");
+    const first = old.documents[entry.id];
+    await w.persistWorkspace(false);
+    const latest = await readWorkspace("stromscript-workspace-04");
+    return { retryIdentical: JSON.stringify(sent[0]) === JSON.stringify(sent[1]), pending,
+      oldName: first.name, oldFile: first.file.path, oldView: first.view.profile,
+      oldPending: first.drive.pending.fileId, oldSelection: first.drive.pending.revision.selection,
+      oldText: first.document.blocks[0].runs.map((r: any) => r[0]).join(""),
+      latestName: latest.documents[entry.id].name,
+      latestText: latest.documents[entry.id].document.blocks[0].runs.map((r: any) => r[0]).join("") };
+  });
+  expect(result).toEqual({ retryIdentical: true, pending: true, oldName: "Alter Name",
+    oldFile: "SYNTHETISCH-alt.stromscript", oldView: "classic", oldPending: "alte-datei",
+    oldSelection: undefined, oldText: "ALT", latestName: "Neuer Name", latestText: "ALTNEU" });
+});
