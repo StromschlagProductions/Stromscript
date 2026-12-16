@@ -14,7 +14,7 @@ export function initializeGdiSurface(editor: Editor) {
   if (!bridge || new URLSearchParams(location.search).get("b17gdi") !== "1") return;
   const main = document.querySelector<HTMLElement>("main")!, paper = document.querySelector<HTMLElement>("#paper")!;
   const layer = document.createElement("div"); layer.id = "b17-gdi-surface"; layer.ariaHidden = "true";
-  Object.assign(layer.style, { position: "fixed", left:"0",top:"0", overflow:"hidden",pointerEvents: "none", zIndex: "10", mixBlendMode:"multiply" }); document.body.append(layer);
+  Object.assign(layer.style, { position: "fixed", left:"0",top:"0", overflow:"hidden",pointerEvents: "none", zIndex: "10" }); document.body.append(layer);
   const style = document.createElement("style");
   style.textContent = `body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
 body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:transparent;text-decoration-color:transparent;}
@@ -26,7 +26,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   status.textContent = "GDI wird vorbereitet …"; document.querySelector("header")!.append(status);
   const counters = { rangeReads: 0, layoutHits: 0, layoutMisses: 0, styleReads: 0 };
   const layout = new GdiLayout(counters);
-  const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", transport: "raw-rgba-lines", renders: 0, stale: 0, runCount: 0, pending: 0, readyMs: 0, lastMs: 0, lastError: "", paintMs: 0, rasterMs: 0, encodeMs: 0, parseMs: 0, geometryMs: 0, serializeMs: 0, transferMs: 0, uptakeMs: 0, bytes: 0, requests: 0, tiles: 0, cacheHits: 0, counters, samples: [] as any[] };
+  const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", transport: "raw-rgba-lines", renders: 0, stale: 0, runCount: 0, pending: 0, readyMs: 0, lastMs: 0, lastError: "", paintMs: 0, rasterMs: 0, encodeMs: 0, parseMs: 0, geometryMs: 0, serializeMs: 0, transferMs: 0, uptakeMs: 0, bytes: 0, requests: 0, tiles: 0, cacheHits: 0, edgeInkTiles:0, maxAdvanceOverflow:0, counters, samples: [] as any[] };
   const containers = new Map<HTMLElement, Container>(), surfaces = new Map<string, LineSurface>();
   const queue = new Map<string, { surface: LineSurface; version: number; tile: any; rasterKey:string }>();
   const rasterCache=new Map<string,ImageData>();let rasterBytes=0,canvasBytes=0;
@@ -71,9 +71,9 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     if (root.matches(targets)) {if(semantic)semanticNodes.add(root);observer.observe(root);}
     for (const el of root.querySelectorAll(targets)){if(semantic)semanticNodes.add(el);observer.observe(el);}
   }
-  function mark(element: Element | null, structure = false) {
+  function mark(element: Element | null, structure = false, geometry = false) {
     const target = element?.closest<HTMLElement>(targets); if (!target) return;
-    const c = containers.get(target); if (c) { c.dirty = true;c.semantic=true; c.geometry = true; c.structure ||= structure; if(!c.visible)for(const surface of c.lines.values()){canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.ready=false;surface.key="";surface.version++;} }
+    const c = containers.get(target); if (c) { c.dirty = true;c.semantic=true; c.geometry ||= geometry; c.structure ||= structure; if(!c.visible)for(const surface of c.lines.values()){canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.ready=false;surface.key="";surface.version++;} }
   }
   const mutations = new MutationObserver(records => {
     let changed = false;
@@ -88,7 +88,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
           for (const el of node.querySelectorAll(targets)) observer.unobserve(el);
         }
       }
-      mark(element,record.type === "childList"); changed = true;
+      mark(element,record.type === "childList",record.type!=="characterData"); changed = true;
     }
     if (changed) { placement = true; schedule(); }
   });
@@ -145,7 +145,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         surface.priority=el===caret?2:bounds.top+line.y*zoom<viewport.bottom&&bounds.top+(line.y+line.height)*zoom>viewport.top?1:0;
         surface.paperX=left;surface.paperY=upper;
         const target=surface;
-        writes.push(()=>{target.canvas.style.left="0";target.canvas.style.top="0";target.canvas.style.width=width+"px";target.canvas.style.height=height+"px";});
+        writes.push(()=>{target.canvas.style.left="0";target.canvas.style.top="0";target.canvas.style.width=width/devicePixelRatio+"px";target.canvas.style.height=height/devicePixelRatio+"px";});
         if (surface.key !== key) {
           const hadPixels=surface.key!=="";surface.key=key;surface.version++;surface.ready=false;
           if((c.semantic||hadPixels)&&surface.priority>0)required.add(surface.id);
@@ -191,6 +191,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         if(!surface||surface.version!==item.version){stats.stale++;continue;}
         paint(surface,image); accepted++;
       } else stats.stale += header.tiles.length;
+      stats.edgeInkTiles=(stats.edgeInkTiles??0)+(header.edgeInkTiles??0);stats.maxAdvanceOverflow=Math.max(stats.maxAdvanceOverflow??0,header.maxAdvanceOverflow??0);
       stats.runCount = batch.reduce((n,item)=>n+item.tile.runs.length,0);
       Object.assign(stats,{engine:header.engine,paintMs:header.paintMs,rasterMs:header.rasterMs,encodeMs:header.encodeMs,parseMs:header.parseMs,uptakeMs:performance.now()-uptake,lastMs:performance.now()-begin,tiles:stats.tiles+accepted,bytes:stats.bytes+header.bytes,cacheHits:stats.cacheHits+header.cacheHits});
       if (accepted) { stats.renders++; if (!stats.readyMs) stats.readyMs=performance.now(); }
@@ -206,8 +207,8 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   const fontsChanged=()=>{layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values())c.dirty=c.geometry=c.semantic=true;invalidate();};
   window.addEventListener('strom-font-resources',fontsChanged);
   // The drawing plane uses physical pixels, outside the CSS-scaled paper.
-  // Its constant 1/DPR density conversion maps each native texel to one display
-  // pixel. Paper/text are not resized; movement only changes pixel placement.
+  // Canvas backing size / CSS size follows the device pixel density, so each
+  // native texel maps to one display pixel. Movement changes placement only.
   function positionPixels(paperBox=paper.getBoundingClientRect(),viewport=main.getBoundingClientRect(),zoom=new DOMMatrixReadOnly(getComputedStyle(paper).transform).a){
     const dpr=devicePixelRatio;
     layer.hidden=!(zoom>0)||document.body.classList.contains("production-area")||document.body.dataset.workspace==="empty";
@@ -219,7 +220,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
       if(surface.canvas.hidden)continue;
       const x=Math.round((paperBox.left+surface.paperX*zoom)*dpr)/dpr-viewport.left;
       const y=Math.round((paperBox.top+surface.paperY*zoom)*dpr)/dpr-viewport.top;
-      const transform=`matrix(${1/dpr},0,0,${1/dpr},${x},${y})`;
+      const transform=`matrix(1,0,0,1,${x},${y})`;
       if(surface.canvas.style.transform!==transform)surface.canvas.style.transform=transform;
     }
   }

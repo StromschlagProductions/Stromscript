@@ -61,7 +61,11 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       // PNG is used only to retain diagnostic evidence, never for normal paint.
       await page.locator("#zoom").focus();
       const tile=await page.locator('#b17-gdi-surface canvas[data-gdi-kind="3"]').first().evaluate((c:HTMLCanvasElement)=>{
-        const r=c.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,physicalWidth:c.width,physicalHeight:c.height,dpr:devicePixelRatio,png:c.toDataURL("image/png").split(",")[1]};
+        const r=c.getBoundingClientRect(),ctx=c.getContext('2d')!,pixels=ctx.getImageData(0,0,c.width,c.height).data;
+        let left=c.width,top=c.height,right=0,bottom=0;
+        for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(pixels[i+3]&&(pixels[i]<255||pixels[i+1]<255||pixels[i+2]<255)){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}}
+        const crop=document.createElement('canvas');crop.width=right-left;crop.height=bottom-top;crop.getContext('2d')!.putImageData(ctx.getImageData(left,top,crop.width,crop.height),0,0);
+        return {x:r.x+left/devicePixelRatio,y:r.y+top/devicePixelRatio,width:crop.width/devicePixelRatio,height:crop.height/devicePixelRatio,physicalWidth:crop.width,physicalHeight:crop.height,dpr:devicePixelRatio,png:crop.toDataURL('image/png').split(',')[1]};
       });
       const expected=info.outputPath(`native-pixels-${zoom}.png`),actual=info.outputPath(`compositor-${zoom}.png`);
       writeFileSync(expected,Buffer.from(tile.png,"base64"));
@@ -82,6 +86,8 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       const stats = await page.evaluate(() => ({ ...(window as any).__STROM_GDI }));
       expect(stats.engine).toContain("QWindowsFontEngine");
       expect(stats.runCount).toBeGreaterThan(0);
+      expect(stats.edgeInkTiles,"Native line padding must not cut off glyphs/underlines").toBe(0);
+      expect(stats.maxAdvanceOverflow).toBe(0);
       await page.screenshot({ path: info.outputPath(`gdi-${zoom}.png`) });
       const result = { zoom, startupMs, inputToNativeImageMs: samples, stats }; observations.push(result);
       console.log("B17_INTEGRATION", JSON.stringify({...result,stats:{...stats,samples:undefined}}));

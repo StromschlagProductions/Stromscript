@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
     const auto tiles = request["tiles"].toArray();
     if (input.size() > 2000000 || tiles.size() > 256) return 4;
     if (request["epoch"].toString() != epoch) { epoch = request["epoch"].toString(); cache.clear(); }
-    QJsonArray reply; QList<QImage> images; int bytes = 0, hits = 0; double rasterMs = 0, encodeMs = 0;
+    QJsonArray reply; QList<QImage> images; int bytes = 0, hits = 0; double rasterMs = 0, encodeMs = 0;int edgeInkTiles=0;double maxAdvanceOverflow=0;
     for (const auto value : tiles) {
       const auto tile = value.toObject(); const int width = tile["width"].toInt(), height = tile["height"].toInt();
       const double scale = tile["scale"].toDouble(); const auto runs = tile["runs"].toArray();
@@ -91,19 +91,31 @@ int main(int argc, char **argv) {
             // Original font design advances preserve 12-pt document geometry.
             // Glyph hinting/raster remains GDI; there is no horizontal scaling.
             QTextLayout layout(text,font,painter.device());QTextOption option;option.setUseDesignMetrics(true);layout.setTextOption(option);layout.beginLayout();auto line=layout.createLine();line.setLineWidth(100000);layout.endLayout();
+            maxAdvanceOverflow=qMax(maxAdvanceOverflow,run["x"].toDouble()+line.horizontalAdvance()-width/scale);
             layout.draw(&painter,QPointF(run["x"].toDouble(),run["y"].toDouble()-line.ascent()));
           }
         }
         rasterMs += work.nsecsElapsed() / 1000000.; work.restart();
-        // Lossless channel reordering only; no alpha extraction, PNG or scaling.
-        image = opaque.convertToFormat(QImage::Format_RGBA8888); encodeMs += work.nsecsElapsed() / 1000000.;
+        // Keep every nonwhite GDI pixel opaque and byte-identical. Only
+        // untouched paper-white becomes transparent, exposing selection/caret
+        // and preventing neighboring line tiles from erasing one another.
+        // No inferred glyph alpha, RGB change, blur, PNG or resampling.
+        image = opaque.convertToFormat(QImage::Format_RGBA8888);
+        for(int y=0;y<image.height();y++){auto row=reinterpret_cast<quint32*>(image.scanLine(y));for(int x=0;x<image.width();x++)if(row[x]==0xffffffffu)row[x]=0x00ffffffu;}
+        encodeMs += work.nsecsElapsed() / 1000000.;
         cache.insert(hash, new QImage(image), image.sizeInBytes());
+      }
+      if(!tile.contains("clip")){
+        bool edge=false;auto ink=[&](int x,int y){const auto p=image.pixelColor(x,y);return p.alpha()&&(p.red()<255||p.green()<255||p.blue()<255);};
+        for(int x=0;x<width;x++)if(ink(x,0)||ink(x,height-1)){edge=true;break;}
+        if(!edge)for(int y=0;y<height;y++)if(ink(0,y)||ink(width-1,y)){edge=true;break;}
+        if(edge)edgeInkTiles++;
       }
       const int size = image.sizeInBytes();
       reply.append(QJsonObject{{"id", tile["id"]}, {"key", tile["key"]}, {"width", width}, {"height", height}, {"offset", bytes}, {"bytes", size}});
       images.append(image); bytes += size;
     }
-    header({{"engine", engine}, {"family", "Courier Prime"}, {"points", 12}, {"bytes", bytes}, {"tiles", reply}, {"cacheHits", hits}, {"parseMs", parseMs}, {"rasterMs", rasterMs}, {"encodeMs", encodeMs}, {"paintMs", clock.nsecsElapsed() / 1000000.}});
+    header({{"engine", engine}, {"family", "Courier Prime"}, {"points", 12}, {"edgeInkTiles",edgeInkTiles},{"maxAdvanceOverflow",maxAdvanceOverflow},{"bytes", bytes}, {"tiles", reply}, {"cacheHits", hits}, {"parseMs", parseMs}, {"rasterMs", rasterMs}, {"encodeMs", encodeMs}, {"paintMs", clock.nsecsElapsed() / 1000000.}});
     for (const auto &image : images) std::cout.write(reinterpret_cast<const char *>(image.constBits()), image.sizeInBytes());
     std::cout.flush();
   }

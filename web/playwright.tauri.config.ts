@@ -4,7 +4,7 @@ import { defineConfig } from "@playwright/test";
 // normale Vite-Server die Seite.
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["tauri-gdi.spec.ts", "tauri-ui-comparison.spec.ts", "tauri-files.spec.ts", "tauri-oauth-config.spec.ts", "writing-performance063.spec.ts", "tauri-sharpness.spec.ts", "resource-lifetime.spec.ts", "output-concurrency.spec.ts"],
+  testMatch: ["b17-screen-pdf.spec.ts", "b17-paced-input.spec.ts", "tauri-gdi.spec.ts", "tauri-ui-comparison.spec.ts", "tauri-files.spec.ts", "tauri-oauth-config.spec.ts", "writing-performance063.spec.ts", "tauri-sharpness.spec.ts", "resource-lifetime.spec.ts", "output-concurrency.spec.ts"],
   workers: 1,
   timeout: 600000,
   use: { baseURL: "http://127.0.0.1:5173/Stromscript/", headless: true },

@@ -2336,3 +2336,6 @@ body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before {
 
 /* Generated numbering uses the document face/size, independent of a 14-pt heading. */
 :is(.tiptap,.script-measure) p[data-number]::before {font-family:"Courier Prime";font-size:12pt;line-height:12pt;}
+
+/* Generated script ink follows the black document text, not shell text. */
+.page-number { color:#000000; }

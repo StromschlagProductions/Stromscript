@@ -30,6 +30,14 @@ jobs:
           version: '6.8.3'
           arch: win64_msvc2022_64
           cache: true
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
       - name: Native paint service (the verified Qt GDI engine)
         shell: pwsh
         run: |
@@ -49,6 +57,7 @@ jobs:
           Get-ChildItem evidence/raster/*.png | ForEach-Object { Write-Host ("GDI_REFERENCE_IMAGE " + $_.Name + " " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))) }
           if ($referenceExit) { throw 'Opaque GDI raster differs from native Qt widget' }
       - name: Build the current common interface and Tauri host
+        id: build
         shell: bash
         run: |
           node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
@@ -74,6 +83,7 @@ jobs:
           path: dist/B17-Integration
           retention-days: 14
       - name: Actual GDI paint after typing, selection, undo, project change and scrolling
+        id: editable
         working-directory: web
         shell: bash
         env:
@@ -100,6 +110,20 @@ jobs:
             cat "perf-gdi-$zoom/budget.md"
           done
           exit "$status"
+      - name: Independent actual PDF and same-snapshot screen geometry
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/gdi-pdf
+      - name: Sustained paced input and repeated delete without paint waits
+        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts --reporter=line --output=test-results/gdi-paced
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -107,6 +131,8 @@ jobs:
           path: |
             evidence/raster/
             web/test-results/gdi/
+            web/test-results/gdi-pdf/
+            web/test-results/gdi-paced/
             web/perf-gdi-*/
           retention-days: 14
 

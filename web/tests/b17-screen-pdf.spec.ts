@@ -1,0 +1,50 @@
+import {test,expect} from './helpers/platform-test';
+import {workshopFixture} from './helpers/workshop-fixture';
+import {writingFixture} from './helpers/writing';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import ts from 'typescript';
+
+test('current screen geometry matches searchable embedded-font PDF of the same snapshot',async({page,nativeApp},info)=>{
+ test.setTimeout(180000);await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const native=!!nativeApp;const failures:any[]=[];
+ if(native)expect(new URL(page.url()).searchParams.get('b17gdi')).toBe('1');
+ const source=ts.transpileModule(readFileSync('src/gdi-layout.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace('export class GdiLayout','window.B17Geometry = class GdiLayout');
+ await page.evaluate(source);
+ const cover=workshopFixture();cover.project.cover={enabled:true,items:[
+  {id:'97000000-0000-4000-8000-000000000001',type:'text',x:20,y:35,width:170,height:28,text:'SYNTHETISCHES TITELBLATT',font:'Courier Prime',size:28,align:'center'},
+  {id:'97000000-0000-4000-8000-000000000002',type:'text',x:25,y:110,width:160,height:24,text:'Originalschrift ÄÖÜäöüß',font:'Courier Prime',size:12,bold:true,italic:true,underline:true,color:'#1234aa',align:'left'},
+  ...(native?[{id:'97000000-0000-4000-8000-000000000003',type:'text',x:25,y:160,width:160,height:24,text:'Windows Original Arial',font:'Arial',size:14,bold:true,align:'left'}]:[])]};
+ for(const [name,fixture] of [['formats',workshopFixture()],['pages',writingFixture(1)],['cover',cover]] as const){
+  await page.locator('#file').setInputFiles({name:`SYNTHETIC-${name}.stromscript`,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  await expect(page.getByRole('tab',{selected:true})).toContainText(`SYNTHETIC-${name}`);
+  await expect(page.locator('.tiptap>p')).toHaveCount(fixture.blocks.length);
+  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+  if(name==='cover')await expect(page.locator('#editor-cover')).toContainText('SYNTHETISCHES TITELBLATT');
+  for(const profile of ['classic','compact']){
+   await page.locator('#profile').selectOption(profile);await page.locator('#zoom').selectOption('125');
+   await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+   if(native)await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+   const folder=info.outputPath(`${name}-${profile}`);mkdirSync(folder,{recursive:true});
+   const geometry=await page.evaluate(()=>{
+    const paper=document.querySelector<HTMLElement>('#paper')!,base=paper.getBoundingClientRect(),zoom=new DOMMatrixReadOnly(getComputedStyle(paper).transform).a;
+    const compiler=new (window as any).B17Geometry({rangeReads:0,layoutHits:0,layoutMisses:0,styleReads:0});
+    const runs:any[]=[],pageStep=297*96/25.4+22,cover=document.querySelector<HTMLElement>('#editor-cover'),coverBase=cover?.getBoundingClientRect();
+    for(const el of document.querySelectorAll<HTMLElement>('#paper .tiptap>p,#paper .scene-cast,#paper .page-number,#paper .page-more,#paper .page-continuation,#editor-cover>[data-gdi-cover=text]')){
+     const texts:Text[]=[];const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode())if(!n.parentElement?.closest('.page-break'))texts.push(n as Text);
+     const r=el.getBoundingClientRect();for(const line of compiler.read(el,texts,r,zoom,-Infinity,Infinity,true,true))for(const ink of line.runs){const isCover=!!el.dataset.gdiCover,origin=isCover?coverBase!:base,y=(r.top-origin.top)/zoom+ink.y,page=isCover?0:Math.floor(y/pageStep)+(cover?1:0);runs.push({...ink,x:((r.left-origin.left)/zoom+ink.x)*.75,y:(y-(isCover?0:(page-(cover?1:0))*pageStep))*.75,page});}
+    }
+    return {runs,pages:Number(paper.dataset.pages)+(cover?1:0),scale:zoom,dpr:devicePixelRatio};
+   });
+   const metadata=join(folder,'screen.json'),pdfPath=resolve(folder,'same-snapshot.pdf');writeFileSync(metadata,JSON.stringify(geometry));
+   nativeApp?.dialogs([pdfPath]);const download=native?undefined:page.waitForEvent('download');
+   await page.locator('#pdf').click();
+   if(native)await expect.poll(()=>existsSync(pdfPath),{timeout:30000}).toBe(true);else await(await download!).saveAs(pdfPath);
+   const result=spawnSync(process.env.PYTHON??'python',['../ci/b17/screen-pdf.py',metadata,pdfPath,folder],{encoding:'utf8'});
+   console.log('B17_SCREEN_PDF',JSON.stringify({name,profile,native,status:result.status,result:result.stdout,error:result.stderr}));
+   if(result.status!==0)failures.push({name,profile,status:result.status});
+  }
+ }
+ expect(failures,'Actual PDF text, fonts, baseline, colors, numbers and page breaks must match the screen').toEqual([]);
+});

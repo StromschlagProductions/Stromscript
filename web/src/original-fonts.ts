@@ -4,14 +4,14 @@
 import type { Document } from './model';
 import { decodeNativeTiles } from './gdi-packet';
 export interface OriginalFont { family:string;style:string;bytes:ArrayBuffer }
-const originals=new Map<string,{bytes:ArrayBuffer;revision:number}>();
+const originals=new Map<string,{bytes:ArrayBuffer;source:ArrayBuffer;revision:number}>();
 const uploaded=new Map<string,number>();
 const system=new Map<string,ArrayBuffer>();
 let revision=0,tail:Promise<unknown>=Promise.resolve();
 export function registerOriginalFont(alias:string,bytes:ArrayBuffer){
   if(bytes.byteLength>15_000_000)throw Error('Originalschrift maximal 15 MB.');
-  if(originals.get(alias)?.bytes===bytes)return;
-  originals.set(alias,{bytes,revision:++revision});
+  if(originals.get(alias)?.source===bytes)return;
+  originals.set(alias,{bytes:bytes.slice(0),source:bytes,revision:++revision});
   window.dispatchEvent(new Event('strom-font-resources'));
 }
 export function removeOriginalFont(alias:string){originals.delete(alias);uploaded.delete(alias);}

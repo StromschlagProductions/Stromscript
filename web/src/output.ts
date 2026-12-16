@@ -330,15 +330,16 @@ export async function output(
       ) {
         if (p.b.kind === 3 && !first) {
           const old = y;
-          y = bottom + 2;
-          push(right - 60, "(MEHR)", "regular", 10);
+          y = bottom + 9;
+          push(W-30*mm-fonts.regular.widthOfTextAtSize("(MEHR)",10), "(MEHR)", "regular", 10);
           y = old;
         }
         page++;
         y = top;
         if (p.b.kind === 3 && !first) {
-          push(left + p.l * mm, roleName + " (FORTS.)", "regular", 10);
-          y += 12;
+          const old=y;y=top-15;
+          push(63*mm, roleName + " (FORTS.)", "regular", 10);
+          y=old;
         }
       }
       if (first) {
