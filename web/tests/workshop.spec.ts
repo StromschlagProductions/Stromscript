@@ -24,7 +24,7 @@ test("real early I19 screenshots: expanded, collapsed and existing role manageme
 test("pure navigation opens existing main work areas and returns to script", async ({ page }) => {
   await start(page);
   await expect(page.locator("#workshop-content")).toBeHidden();
-  await expect(page.locator("#workshop nav button")).toHaveCount(6);
+  await expect(page.locator("#workshop nav button")).toHaveCount(7);
   await expect(page.locator("#workshop")).not.toContainText("Stimme Nord");
   expect(await page.locator("#workshop").evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
   await section(page, 1).click();
@@ -88,7 +88,7 @@ test("work area follows project switches and stale forms cannot write to another
   await page.setViewportSize({ width: 420, height: 650 });
   await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
   await page.locator("#workshop-toggle").focus(); await page.keyboard.press("Enter");
-  await section(page, 0).focus(); await page.keyboard.press("End"); await expect(section(page, 5)).toBeFocused();
+  await section(page, 0).focus(); await page.keyboard.press("End"); await expect(section(page, 6)).toBeFocused();
   await page.keyboard.press("Escape"); await expect(page.locator(".tiptap")).toBeFocused();
   await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
   await page.reload(); await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");

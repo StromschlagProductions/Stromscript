@@ -1,0 +1,31 @@
+/* Scoped to this work area: no editor, font rasterization, header or navigation styling. */
+.scene-timeline { max-width: 1440px; margin: 0 auto; }
+.scene-timeline h1 { margin: 0 0 16px; font-size: 24px; }
+.scene-timeline .timeline-total { font-size: 19px; font-weight: 600; margin: 0 0 10px; }
+.scene-timeline .timeline-status { min-height: 1.4em; color: #b7d5c9; }
+.scene-timeline .timeline-note { color: #b9c1cb; font-size: 14px; line-height: 1.5; }
+.scene-timeline .timeline-overlay-controls:empty, .scene-timeline .timeline-overlay-host:empty { display: none; }
+.scene-timeline .timeline-chart-scroll { overflow-x: auto; margin: 28px 0 12px; padding: 6px 12px 12px; background: #1d232b; border: 1px solid #3c4652; border-radius: 6px; }
+.scene-timeline .timeline-chart-scroll[hidden], .scene-timeline .timeline-table-scroll[hidden] { display: none; }
+.scene-timeline .timeline-plot { min-width: 640px; width: 100%; }
+.scene-timeline .timeline-axis { position: relative; height: 34px; margin-top: 8px; border-bottom: 1px solid #8a98a6; }
+.scene-timeline .timeline-axis span { position: absolute; bottom: 7px; transform: translateX(-50%); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scene-timeline .timeline-axis span:first-child { transform: none; }
+.scene-timeline .timeline-axis span:last-child { transform: translateX(-100%); }
+.scene-timeline .timeline-axis span::after { content: ''; position: absolute; left: 50%; top: 100%; height: 7px; border-left: 1px solid #8a98a6; }
+.scene-timeline .timeline-bars { position: relative; height: 66px; margin: 10px 0 0; }
+.scene-timeline .timeline-bar { position: absolute; top: 0; height: 56px; box-sizing: border-box; overflow: hidden; white-space: nowrap; color: #101923; font-size: 14px; line-height: 56px; text-indent: 8px; box-shadow: inset -1px 0 #15191e; }
+.scene-timeline .timeline-detail { color: #c6d9e8; font-size: 14px; line-height: 1.5; }
+.scene-timeline .timeline-detail:empty { display: none; }
+.scene-timeline .timeline-table-scroll { overflow: auto; max-height: min(52vh, 640px); border: 1px solid #3c4652; }
+.scene-timeline .timeline-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; margin: 0; }
+.scene-timeline .timeline-table caption { text-align: left; padding: 12px; color: #bbc7d1; background: #1d232b; }
+.scene-timeline .timeline-table thead th { position: sticky; top: 0; z-index: 1; background: #252e38; }
+.scene-timeline .timeline-table th, .scene-timeline .timeline-table td { text-align: left; padding: 7px 12px; border-bottom: 1px solid #35404b; }
+.scene-timeline .timeline-table th:first-child { min-width: 160px; max-width: 600px; }
+.scene-timeline .timeline-table td { white-space: nowrap; }
+.scene-timeline .timeline-table button { display: block; width: 100%; min-height: 28px; margin: 0; padding: 5px 8px; border: 0; border-left: 4px solid; border-radius: 0; background: transparent; color: #edf2f7; text-align: left; font-size: inherit; overflow-wrap: anywhere; }
+.scene-timeline .timeline-table button:hover, .scene-timeline .timeline-table button[aria-pressed='true'] { background: #303e4b; }
+.scene-timeline :focus-visible { outline: 2px solid #a9d8f4; outline-offset: 2px; }
+.scene-timeline .timeline-axis span:first-child::after { left: 0; }
+.scene-timeline .timeline-axis span:last-child::after { left: 100%; }
