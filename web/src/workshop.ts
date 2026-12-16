@@ -78,8 +78,10 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   function setOpen(value: boolean, save = false) {
     if (save) {
-      clearTimeout(motionEnd); document.body.classList.add("workshop-moving");
-      motionEnd = setTimeout(() => document.body.classList.remove("workshop-moving"), 620);
+      clearTimeout(motionEnd);
+      const animated = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.body.classList.toggle("workshop-moving", animated);
+      if (animated) motionEnd = setTimeout(() => document.body.classList.remove("workshop-moving"), 620);
     }
     preserveScroll(() => {
       open = value; panel.inert = !open; panel.setAttribute("aria-hidden", String(!open));
@@ -90,15 +92,16 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       document.body.classList.toggle("workshop-open", open);
       if (save) { localStorage.setItem("stromscript-workshop-open", String(open)); toggle.focus({ preventScroll: true }); }
     }, false);
+    schedulePlacement();
   }
   window.addEventListener("strom-document-changed", () => {
     const next = activeEntry();
     if (next !== owner) { owner = next; select(selected); }
+    schedulePlacement();
   });
   window.addEventListener("strom-document-replaced", () => { if (selected) select(0); });
   const narrow = matchMedia("(max-width: 700px)");
   narrow.addEventListener("change", event => { if (event.matches && open) setOpen(false); });
-  setOpen(open);
   // Center the fixed-size sheet within a continuously changing viewport, even
   // when it is wider than that viewport. Manual horizontal panning stays relative
   // to the center; author data, vertical scrolling and pagination are untouched.
@@ -106,23 +109,37 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   main.addEventListener("scroll", () => {
     if (!document.body.classList.contains("workshop-moving") && Math.abs(main.scrollLeft - written) > 1) { pan = main.scrollLeft - center; written = main.scrollLeft; }
   }, { passive: true });
-  const frameElement = document.querySelector("#script-frame")!;
   const widths = new WeakMap<Element, number>();
+  let placementFrame = 0;
+  function schedulePlacement() {
+    if (!placementFrame) placementFrame = requestAnimationFrame(place);
+  }
+  function place() {
+    placementFrame = 0;
+    // Placement belongs to the animation frame, before painting, never to
+    // ResizeObserver delivery. Read this frame's actual viewport and then write
+    // only its scroll offset. No author state or paragraph geometry is touched.
+    const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
+    center = maximum / 2;
+    const next = Math.max(0, Math.min(maximum, center + pan));
+    if (Math.abs(main.scrollLeft - next) > .5) { written = next; main.scrollLeft = next; }
+    if (document.body.classList.contains("workshop-moving")) schedulePlacement();
+  }
   const centering = new ResizeObserver(entries => {
     let changed = false;
     for (const entry of entries) {
       const width = entry.contentRect.width;
       if (widths.get(entry.target) !== width) { widths.set(entry.target, width); changed = true; }
     }
-    if (!changed) return;
-    // Consume the dimensions already delivered by the observer. Reading scroll
-    // extents here can force another layout while WebKit is delivering resize
-    // notifications during a cold document activation.
-    const maximum = Math.max(0, (widths.get(frameElement) ?? 0) - (widths.get(main) ?? 0));
-    center = maximum / 2;
-    const next = Math.max(0, Math.min(maximum, center + pan));
-    if (Math.abs(written - next) > .5) { written = next; main.scrollLeft = next; }
+    if (changed) schedulePlacement();
   });
-  centering.observe(main); centering.observe(frameElement);
+  centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
+  panel.addEventListener("transitionend", event => {
+    if (event.target !== panel || event.propertyName !== "transform") return;
+    clearTimeout(motionEnd); document.body.classList.remove("workshop-moving"); schedulePlacement();
+  });
+  window.addEventListener("resize", schedulePlacement);
+  editor.on("destroy", () => { centering.disconnect(); cancelAnimationFrame(placementFrame); clearTimeout(motionEnd); window.removeEventListener("resize", schedulePlacement); });
+  setOpen(open);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }
