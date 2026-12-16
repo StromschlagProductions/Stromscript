@@ -24,6 +24,20 @@ Diese Datei ist die maßgebliche, versionierte Sammlung der erhaltenen Funktions
 
 Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächstreffern und den unten genannten Projektunterlagen rekonstruiert. Sie ist keine Zusicherung, dass sämtliche jemals geführten Gespräche vollständig zugänglich waren. Historische Dokumente und Berichte bleiben erhalten.
 
+## Bestätigte Präzisierungen vom 16.12.2026: Marke und Übergabe
+
+Diese aktuellen ausdrücklichen Angaben ersetzen widersprechende ältere I19-/I22-Beschreibungen, insbesondere zusätzliche Projektnamen im linken Markenkopf und gemischte Schreibweisen:
+
+- Der sichtbare Markenname lautet ausschließlich **STROMSCRIPT** in Großbuchstaben, in der bereits vereinbarten Markenschrift. Links oben ein größerer weißer Stromschlag-Audio-Logokopf, darunter STROMSCRIPT; kein Projekt-/Skripttitel, Projektbild, Datum, Uhrzeit, Haus-Symbol oder Share-Button. Das Branding rechts entfällt vollständig, auch bei geschlossener Navigation. Navigationseinträge beginnen unter dem Markenkopf auf Höhe des eigentlichen Skriptbereichs unter den Dokumenttabs.
+- Die private Celtx-Aufnahme wurde tatsächlich angesehen: ungefähr eine halbe Sekunde kontinuierliche Bewegung mit sanftem Anlaufen/Abbremsen. Der linke Rand der rechten Menü-/Werkzeug-/Tab-/Arbeitsbereiche bewegt sich gemeinsam; das Blatt bleibt unverändert groß und im veränderten Arbeitsbereich zentriert. Deshalb ist der horizontale Blattweg nicht mit dem Weg der Menüleiste gleichzusetzen. Keine Behauptung, die private Aufnahme sei automatisch für andere Entwickler erreichbar.
+- Das ausdrücklich zur App-Verwendung bereitgestellte Originalbildzeichen ist als unveränderte Datei `assets/StromschlagAudioLogo.webp` auf Branch `assets/i19-original-logo`, Commit `0c6a4db67e4c7ea0423b8927f0e44d1a06afddfd`, für den Empfänger zugänglich; [PR #14](https://github.com/StromschlagProductions/Stromscript/pull/14) zielt auf den Arbeitszweig von PR #13. 780×772 Pixel, 90.510 Bytes, schwarze RGB-Kanäle mit Alpha 0–255; SHA-256 `108a924638ff471072ca76257aea668330036c1b706ff686a768b7703fd8dc2e`. Weißdarstellung ausschließlich am Markenbild erlaubt, z. B. per Farbfilter; keine Neuzeichnung oder Verzerrung. Das Bereitstellen ist noch keine Integration oder gestalterische Abnahme.
+- Der Drei-Punkte-Dialog `toolbar-more` soll nach vollständiger Zuordnung seiner Befehle zu regulären Menüs/Arbeitsbereichen entfallen. Häufige Schreibbefehle bleiben direkt, alle Befehle auch im schmalen Fenster erreichbar. Keine Funktion beim Aufräumen verlieren.
+- Der Anwender verlangt die feste Einbindung der originalen Bohemian Typewriter ohne manuelles Nachladen, einschließlich PDF und Neustart. Das bisherige freiwillige lokale Laden erfüllt diese neue Anforderung nicht. Originaldatei und Verteilungsgrundlage sind noch nicht nachgewiesen; keine Ersatzschrift einsetzen oder lokale Fontdateien ungeprüft veröffentlichen. Die vereinbarte Courier Prime 12 pt für den Skripttext wird dadurch nicht geändert.
+- B17: Originalschrift, echte 12 pt, vollständiges Schriftbild wie Fade In; keine künstliche Verdickung, Kontur, Schatten, Ersatzschrift, Stauchung oder kaschierende Größenänderung. Der Anwender beurteilt die Qt-/GDI-Probe vorläufig als optisch passend, aber Start und Bedienung als sehr langsam. Das ist keine Abnahme der alten Qt-App als Ersatz und kein Nachweis der Übertragbarkeit in Tauri/Browser. Claudes Zoom-/ClearType-Kandidat bleibt ein Teilbefund; Buchstabenhöhe und vollständige Integration sind separat offen. Native Schriftausgabe importierter EXE-Funktionen nicht als eindeutig bewiesen ausgeben.
+- Arbeitsteilung: Der konkret beauftragte Codex führt die Navigation auf aktuellem gemeinsamen Stand fort; Claude untersucht den Schriftweg separat. Der Anwender verlangt wieder einen nutzbaren aktuellen Browserzugang. Dies als Lieferziel berücksichtigen; eine native Windows-Schriftprobe ist kein automatischer Blocker für sämtliche Web-Arbeit. Ein öffentliches Web-Update ist durch diese Dokumentation nicht erfolgt.
+
+Die organisatorischen Übergaberegeln stehen in `AGENTS.md`. Sie erzeugen keine Garantie automatischer Einhaltung und starten keine externe Sitzung. Bestätigte Aufträge müssen in den betreffenden Sitzungen tatsächlich eingelesen werden.
+
 ## Welche Vorgaben gelten heute?
 
 1. Aktuelle ausdrückliche Anwenderentscheidungen haben Vorrang. Danach gelten die aktuellen Verhaltens-/Dateiformatverträge und die belegten Änderungen der neuesten Version.
@@ -38,7 +52,7 @@ Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächst
 | --- | --- | --- |
 | Skriptzoom | Dropdown 50/75/100/125/150/200 %, Standard 150 %, pro Gerät; UI-Skalierung getrennt. | Freies Skript-Prozentfeld, Plus/Minus, Spin-Pfeile und beliebige Zwischenwerte. |
 | Szenenbesetzung | Optional, linksbündig, blau, ohne Rahmen unter dem Szenenkopf. | Rechtsbündige Besetzung, verkleinerte Schrift oder gerahmter „Besetzungskasten“. |
-| KADAITCHA-Schrift | Courier Prime funktioniert ohne Zusatzinstallation; Bohemian Typewriter ist freiwillig lokal nutzbar. | Profil ohne Bohemian Typewriter zum Schreiben/PDF sperren. |
+| KADAITCHA-Schrift | Courier Prime 12 pt bleibt erhalten; feste Einbindung der originalen Bohemian Typewriter zusätzlich verlangt, Originaldatei/Verteilungsgrundlage und Umsetzung noch offen (Nachtrag 16.12.). | Manuelles Nachladen als endgültige Erfüllung; Profil ohne Bohemian zum Schreiben/PDF sperren; ungeprüfte Fontverteilung. |
 | Szenenbeginn | Projektweite neue Seite optional, zunächst aus; zusätzliche Einstellung je Szene. | Jede neue KADAITCHA-Szene zwingend auf einer neuen Seite. |
 | Takes | Nicht leere Rolle erhält sofort eine abgeleitete Take-Nummer; weitere zugehörige Dialogabsätze erzeugen keinen zusätzlichen Take. | Erst nach vorhandenem Dialog eine Take-Nummer vergeben. |
 | Speichern | Direktes Speichern am gewählten Hauptziel; Drive bevorzugt, lokale Alternative; Öffnen und letzte Projekte mit Ziel. | Erst in einem Verwaltungsdialog „nach Drive übernehmen“ müssen. |
@@ -90,6 +104,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Manuelle Umwandlung/Übernahme/Upload als Normalablauf abgelehnt; gemeinsame Projektöffnung und kompakte Liste, Umsetzung offen. |
 | B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | 12 pt und Courier Prime Regular 3.018/400 bestätigt; Laufzeit-Font-/Rastervergleich und gestalterische Abnahme offen. |
+| B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | Ausdrücklicher Formatwunsch; andere Profile und Dialogschrift erhalten, Umsetzung offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -157,6 +172,16 @@ Die kurze Navigation soll bei üblicher Desktop-Fensterhöhe ohne eigene Scrolll
 Die linke Navigation als eigene linke Spalte ab oberem Rand der Anwendungsoberfläche anordnen. Menüzeile, Werkzeugleiste, Dokumenttabs und Editor bilden den rechten Hauptarbeitsbereich; dieser verschiebt sich gemeinsam, wenn die Navigation ein-/ausfährt. Keine links unter einer durchgehend darüberliegenden Werkzeug-/Tabzeile angehängte Navigationsbox. Im eingeklappten Zustand bleiben Pfeil und aktiver Projektname in der obersten Anwendungszeile, getrennt von den Dokumenttabs. Die zusätzliche gleichlautende Projektbeschriftung in der Tabzeile entfällt. Projektwechsel aktualisiert den Kopf, ohne zweite Dokumentidentität zu erzeugen.
 
 Vor weiterem Ausbau Gesamtaufnahme im geöffneten UND geschlossenen Zustand liefern, einschließlich oberer Menü-/Werkzeug-/Tabzeilen. Erst danach kann die Lage beurteilt werden; ein Ausschnitt nur der Bereichsliste genügt nicht. Diese jüngste genaue Ortsangabe ersetzt ältere mehrdeutige „vor den Dokumenttabs“-/„beim Projekttitel“-Auslegungen.
+
+**Logokopf ausdrücklich erhalten (16.12.2026):** In der geöffneten linken Navigation oben einen eigenen ruhigen Kopfbereich für das vorhandene weiße Stromschlag-Audio-Originalbildzeichen reservieren, entsprechend dem Markenbereich oben links der Celtx-Referenz. Danach Projektname und kurze Bereichsnavigation. Das Logo darf bei der Navigationserneuerung nicht verschwinden, nicht durch bloßen Ersatztext ersetzt und nicht durch die Navigationszeilen verdrängt werden. Vorhandenes freigegebenes Logoasset aus I22 weiterverwenden, Proportionen erhalten. Die genaue Größe/Abstände im echten Gesamtbild zeigen, keinen großen leeren Platzhalter als Ersatz liefern.
+
+Im eingeklappten Zustand weiterhin keine leere linke Spalte; den Übergang und den sichtbaren Markenstand im geöffneten/geschlossenen Gesamtbild ausdrücklich vorlegen. Die genaue Logoanordnung bei eingeklappter Navigation ist damit noch nicht gestalterisch abgenommen. Keine zusätzliche feste Leiste quer über der gleitenden Anwendung einführen.
+
+**Neueste exakte Höhen- und Bewegungsvorgabe vom 16.12.2026:** Die Navigationspunkte stehen im gelieferten Bild zu hoch. Der linke Kopf mit dem weißen Stromschlag-Audio-Originalbildzeichen soll die gesamte Höhe der rechts danebenliegenden Menüleiste, Werkzeugleiste und Dokumenttab-Zeile belegen. Die erste Navigationszeile („Skript“) beginnt erst darunter, bündig mit der Oberkante des eigentlichen Skript-Arbeitsbereichs direkt unter den Dokumenttabs. Dafür keinen geratenen großen Leerabstand einbauen, sondern die tatsächliche Höhe dieser rechten Kopfzeilen als gemeinsame Layoutgrenze verwenden. Das rechte Papier muss deswegen nicht nach unten verschoben werden. Frühere ungenaue Reihenfolgen „Logo, dann Projektname, dann Liste“ sind dieser expliziten Höhenvorgabe untergeordnet; der aktive Skripttitel mit Pfeil gehört weiterhin in die rechte obere Anwendungszeile.
+
+Mit „Scrollen“ meinte der Anwender hier ausdrücklich das seitliche Ein-/Ausfahren der linken Navigation, NICHT das vertikale Scrollen im Skript. Diese Bewegung soll wie beschrieben butterweich, durchgehend ohne sichtbare Sprünge oder Stottern erfolgen. Menü, Werkzeuge, Dokumenttabs und Editor gleiten gemeinsam. Eine technisch existierende CSS-Transition oder ein bestandener Tastaturbenchmark allein ist dafür keine Sichtabnahme. Die Bewegungsaufnahme muss offene/geschlossene Gesamtansicht und tatsächlich durchgehende Übergänge zeigen. Keine zusätzlichen Änderungen der vertikalen Skript-Scrollphysik aus dieser Aussage ableiten.
+
+**Offener Liefermangel:** Beim Teststand 78339af fehlt der linke Logokopf in der gelieferten Aufnahme; rechts verbliebenes Toolbarlogo ersetzt ihn nicht. Navigationspunkte beginnen zu hoch, seitliche Bewegung wird vom Anwender als ruckartig bemängelt. I19 bleibt gestalterisch abgelehnt, bis diese konkreten Korrekturen sichtbar geprüft sind.
 
 ## I20 – Projekttitel und optionales Titelbild
 
@@ -351,6 +376,16 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 **Vorgehen:** Zuerst begrenzter tatsächlicher Font-/Schnitt-/Maßstabsvergleich und Laufzeitprüfung der benutzten Fonts; dann nur belegte Ursache korrigieren. Erster Diagnoseabschnitt mit vereinbartem 30-Minuten-Arbeitsbudget statt unbegrenzter CSS-Versuchsreihe; Budget ist keine Fertigstellungszusage. Exaktes Gleichheitsziel beibehalten, technische Erreichbarkeit nicht ungeprüft versprechen. Vorher-/Nachherbild bei identischem Font, Inhalt, Ausschnitt, DPI und Maßstab; Eingabe, Cursor, Zoom und PDF erhalten. Private Referenzbilder/Anwendertexte nicht veröffentlichen. Unabhängige Featureentwicklung nicht durch offene Hardwarediagnose vollständig blockieren.
 
 **Status:** Persönliche Schriftbildabnahme offen; gezielte Ursachenklärung ausdrücklich beauftragt. Die Prüfung dieses Planungs-/Abnahmechats hat noch keinen eindeutigen Laufzeit-Ursachenbeweis erbracht und keine Programmdatei verändert.
+
+**Neueste persönliche Rückmeldung nach Gesamtaufnahme STROMSCRIPT/Fade In (d660602):** Der Anwender bewertet das Schriftbild weiterhin als schlechter. Keine B17-Abnahme und kein positiver Vorher-/Nachher-Nachweis. Die Aufnahme wurde im Zusammenhang mit dem vorgeschlagenen Start ohne GPU gepostet; dessen tatsächliche Aktivierung ist in diesem Chat nicht ausdrücklich bestätigt und darf aus dem Bild nicht als bewiesen gelten. Eine wirksame oder unwirksame GPU-Hypothese daraus nicht endgültig ableiten.
+
+## B18 – KADAITCHA Compact: linke Take-Ziffern fett
+
+**Ausdrücklicher Formatwunsch vom 16.12.2026 nach direktem Fade-In-Vergleich:** Im Layoutprofil KADAITCHA Compact sollen die vorne/links stehenden Take-Ziffern fett gezeichnet werden. Betroffen sind die Take-Nummern, nicht pauschal Szenen- oder Seitennummern. Dieselbe beabsichtigte Formatierung im Editor und in der PDF-Ausgabe vorsehen, echten vorhandenen Bold-Schnitt verwenden. Keine pauschale Verdickung des Dialogtexts und keine künstlichen Kontur-/Schatteneffekte.
+
+Der bisher geprüfte CSS-Pfad setzt Take-Dekorationen auf font-weight:normal. Die konkrete linke Nummernformatierung gezielt korrigieren, andere Profile nicht stillschweigend mitändern. Nummerierung, Positionierung, Text und Undo erhalten.
+
+**Status:** Neuer bestätigter Formatwunsch; Umsetzung offen. Getrennt von B17: Diese ausdrücklich gewünschte echte Fettschrift der Nummern ist keine Freigabe zur künstlichen Verdickung des gesamten Schriftbilds.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
