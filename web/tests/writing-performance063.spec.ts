@@ -256,6 +256,11 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             w.observer063.observe({ type: "longtask", buffered: false });
             if (!w.key063) {
               w.key063 = true;
+              let revision=0;const versions=new WeakMap();
+              if(w.__STROM_GDI){const editor=w.__strom.editor;
+                editor.on('transaction',({transaction}:any)=>{if(!transaction.docChanged)return;versions.set(editor.state.doc,++revision);const key=w.perf063?.keys.at(-1);if(key)key.version=revision;});
+                window.addEventListener('strom-gdi-painted',(event:any)=>{if(event.detail.doc!==editor.state.doc)return;const version=versions.get(event.detail.doc);if(!version)return;for(const key of w.perf063.keys)if(key.version&&key.version<=version&&!key.paint&&!key.scheduled){key.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.paint=performance.now()-key.at));}});
+              }
               document.addEventListener(
                 "keydown",
                 (e) => {
@@ -265,16 +270,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                       trusted: e.isTrusted,
                       at,
                       delay: Math.max(0, at - e.timeStamp),
-                      paint: 0,
+                      paint: 0,version:0,scheduled:false,
                     };
                   w.perf063.keys.push(rec);
-                  const painted = () => requestAnimationFrame(() => requestAnimationFrame(() => (rec.paint = performance.now() - at)));
-                  // In the integration experiment a DOM frame is not proof that
-                  // the native glyph image has arrived. Include pipe transport,
-                  // Qt rasterization, raw-pixel uptake and the following paint frame.
-                  if (w.__STROM_GDI && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)
-                    window.addEventListener("strom-gdi-painted", painted, { once: true });
-                  else painted();
+                  // Every document-changing key, including Undo/Enter/Tab,
+                  // waits for valid native ink. Cursor-only commands still use
+                  // the unchanged two-frame caret measurement.
+                  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!w.__STROM_GDI||!rec.version)rec.paint=performance.now()-at;}));
                 },
                 true,
               );
@@ -465,6 +467,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             textAdded: after.text.length - before.text.length,
           });
           save();
+          if(after.gdi)console.log("GDI_CASE_PHASES",JSON.stringify({copies,mode,drive,location,samples:after.gdi.samples}));
           console.log(
             JSON.stringify({
               copies,

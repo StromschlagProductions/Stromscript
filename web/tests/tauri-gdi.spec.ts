@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
-import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { assertNativePixels } from "./helpers/gdi-proof";
 import { launchReal } from "./helpers/native-app";
 import { workshopFixture } from "./helpers/workshop-fixture";
 
@@ -23,7 +23,8 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await cdp.detach();
     } catch {}
     await page.setViewportSize({ width: 1600, height: 1000 });
-    await page.locator("#file").setInputFiles({ name: "GDI-SYNTHETISCH.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(workshopFixture())) });
+    const fixture=workshopFixture();fixture.blocks.find((b:any)=>b.kind===3).runs.push([' ORIGINAL',true,true]);
+    await page.locator("#file").setInputFiles({ name: "GDI-SYNTHETISCH.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
     console.log("B17_INITIAL_GDI_READY", JSON.stringify({ sinceProcessLaunchMs: Date.now() - launched }));
@@ -35,9 +36,10 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       const text = await page.evaluate(() => (window as any).__strom.editor.state.doc.textContent);
       const samples: number[] = [];
       for (const character of " GDI Schreibprobe") {
-        const before = await page.evaluate(() => (window as any).__STROM_GDI.renders);
+        await page.evaluate(character=>{const w=window as any,e=w.__strom.editor,expected=e.state.tr.insertText(character).doc;
+          w.expectedInk=new Promise<void>((resolve,reject)=>{const timeout=setTimeout(()=>{window.removeEventListener('strom-gdi-painted',done);reject(Error('Expected current document ink missing'));},3000);function done(event:any){if(event.detail.doc===e.state.doc&&event.detail.doc.eq(expected)){clearTimeout(timeout);window.removeEventListener('strom-gdi-painted',done);resolve();}}window.addEventListener('strom-gdi-painted',done);});},character);
         const begin = Date.now(); await page.keyboard.insertText(character);
-        await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.renders), { intervals: [1, 2, 5, 10] }).toBeGreaterThan(before);
+        await page.evaluate(()=>(window as any).expectedInk);
         samples.push(Date.now() - begin);
       }
       await expect(page.locator(".tiptap")).toContainText("GDI Schreibprobe");
@@ -57,32 +59,9 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.evaluate(() => { const main = document.querySelector("main")!; main.scrollTop = 0; });
       await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.status)).toBe("ready");
       await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
-      // Actual compositor capture vs native RGBA at identical physical pixels.
-      // PNG is used only to retain diagnostic evidence, never for normal paint.
-      await page.locator("#zoom").focus();
-      const tile=await page.locator('#b17-gdi-surface canvas[data-gdi-kind="3"]').first().evaluate((c:HTMLCanvasElement)=>{
-        const r=c.getBoundingClientRect(),ctx=c.getContext('2d')!,pixels=ctx.getImageData(0,0,c.width,c.height).data;
-        let left=c.width,top=c.height,right=0,bottom=0;
-        for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(pixels[i+3]&&(pixels[i]<255||pixels[i+1]<255||pixels[i+2]<255)){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}}
-        const crop=document.createElement('canvas');crop.width=right-left;crop.height=bottom-top;crop.getContext('2d')!.putImageData(ctx.getImageData(left,top,crop.width,crop.height),0,0);
-        return {x:r.x+left/devicePixelRatio,y:r.y+top/devicePixelRatio,width:crop.width/devicePixelRatio,height:crop.height/devicePixelRatio,physicalWidth:crop.width,physicalHeight:crop.height,dpr:devicePixelRatio,png:crop.toDataURL('image/png').split(',')[1]};
-      });
-      const expected=info.outputPath(`native-pixels-${zoom}.png`),actual=info.outputPath(`compositor-${zoom}.png`);
-      writeFileSync(expected,Buffer.from(tile.png,"base64"));
-      await page.screenshot({path:actual,clip:{x:tile.x,y:tile.y,width:tile.width,height:tile.height},animations:"disabled"});
-      const comparison=spawnSync(join(dirname(process.env.STROM_TAURI_EXE!),"gdi","stromscript-gdi.exe"),["--compare-images",expected,actual],{encoding:"utf8"});
-      console.log("B17_ACTUAL_COMPOSITOR",JSON.stringify({zoom,tile:{...tile,png:undefined},exit:comparison.status,result:comparison.stdout,error:comparison.stderr}));
-      if(comparison.status!==0){
-        console.log('B17_PIXEL_IMAGE native-'+zoom+' '+tile.png);
-        for(const mode of ['unchanged','no-blend','per-tile-blend']){
-          await page.evaluate(mode=>{const layer=document.querySelector<HTMLElement>('#b17-gdi-surface')!;layer.style.mixBlendMode=mode==='unchanged'?'multiply':'normal';layer.querySelectorAll<HTMLElement>('canvas').forEach(c=>c.style.mixBlendMode=mode==='per-tile-blend'?'multiply':'normal');},mode);
-          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-          const captured=await page.screenshot({path:info.outputPath(`compositor-${zoom}-${mode}.png`),clip:{x:tile.x,y:tile.y,width:tile.width,height:tile.height}});
-          const check=spawnSync(join(dirname(process.env.STROM_TAURI_EXE!),"gdi","stromscript-gdi.exe"),['--compare-images',expected,info.outputPath(`compositor-${zoom}-${mode}.png`)],{encoding:'utf8'});
-          console.log('B17_PIXEL_VARIANT',JSON.stringify({zoom,mode,exit:check.status,result:check.stdout}));console.log('B17_PIXEL_IMAGE '+mode+'-'+zoom+' '+captured.toString('base64'));
-        }
-      }
-      expect(comparison.status,"Physical native raster must reach actual screen unchanged").toBe(0);
+      for(const kind of ['0','2','3','4'])await assertNativePixels(page,info,`classic-${kind}-${zoom}`,`#b17-gdi-surface canvas[data-gdi-kind="${kind}"]`);
+      await assertNativePixels(page,info,`cast-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind^="scene-cast"]');
+      await assertNativePixels(page,info,`page-number-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind="page-number"]');
       const stats = await page.evaluate(() => ({ ...(window as any).__STROM_GDI }));
       expect(stats.engine).toContain("QWindowsFontEngine");
       expect(stats.runCount).toBeGreaterThan(0);
@@ -91,6 +70,15 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.screenshot({ path: info.outputPath(`gdi-${zoom}.png`) });
       const result = { zoom, startupMs, inputToNativeImageMs: samples, stats }; observations.push(result);
       console.log("B17_INTEGRATION", JSON.stringify({...result,stats:{...stats,samples:undefined}}));
+    }
+    await page.locator('#profile').selectOption('compact');
+    for(const zoom of [125,150]){
+      await page.locator('#zoom').selectOption(String(zoom));await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+      await page.evaluate(()=>document.querySelector('main')!.scrollTop=0);
+      await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
+      await assertNativePixels(page,info,`compact-scene-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind="0"]');
+      await assertNativePixels(page,info,`compact-left-take-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind="2"]',1);
+      await page.screenshot({path:info.outputPath(`compact-${zoom}.png`)});
     }
     const previous = await page.evaluate(() => (window as any).__STROM_GDI.renders);
     const other = workshopFixture(); other.title = "ZWEITES SYNTHETISCHES PROJEKT";
@@ -103,4 +91,23 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
     const shot = await app.page.screenshot({ path: info.outputPath("last-actual-app.png") }).catch(() => null);
     if (shot) console.log("B17_SYNTHETIC_SCREENSHOT_BASE64 " + shot.toString("base64"));
     mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("integration.json"), JSON.stringify(observations, null, 2)); await app.stop(); }
+});
+
+test('native glyph pixels retain physical density at browser device scales 125 and 150 percent',async({},info)=>{
+ test.skip(!process.env.STROM_TAURI_EXE,'Actual Windows compositor only');
+ for(const density of [1.25,1.5]){
+  const app=await launchReal(mkdtempSync(join(tmpdir(),'strom-gdi-density-')),9357,`--force-device-scale-factor=${density}`);
+  try{
+   const page=app.page;await expect(page.locator('#status')).toHaveText('Lokal bereit');
+   const metrics=await page.context().newCDPSession(page);await metrics.send('Emulation.setDeviceMetricsOverride',{width:1600,height:1000,deviceScaleFactor:density,mobile:false});await metrics.detach();
+   expect(await page.evaluate(()=>devicePixelRatio)).toBe(density);
+   await page.locator('#file').setInputFiles({name:'SYNTH-DENSITY.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workshopFixture()))});
+   await expect(page.getByRole('tab',{selected:true})).toContainText('SYNTH-DENSITY');
+   for(const zoom of [125,150]){
+    await page.locator('#zoom').selectOption(String(zoom));await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
+    for(const kind of ['0','2','3','4'])await assertNativePixels(page,info,`density-${density}-zoom-${zoom}-kind-${kind}`,`#b17-gdi-surface canvas[data-gdi-kind="${kind}"]`);
+   }
+  }finally{await app.stop();}
+ }
 });

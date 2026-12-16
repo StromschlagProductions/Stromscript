@@ -43,10 +43,10 @@ static int referenceProbe(QApplication &app,const QString &directory) {
   const auto advance=metricLine.horizontalAdvance();
   std::cout<<"ORIGINAL_FONT_ADVANCE "<<advance<<" hinted "<<hintedAdvance<<" expected "<<10.*16.*1228./2048.<<std::endl;
   if(qAbs(advance-10.*16.*1228./2048.)>.1)return 12;
-  for(const bool glyphs:{false,true})for (const double zoom:{1.25,1.5}) {
+  for(const bool glyphs:{false,true})for (const double zoom:{1.25,1.5,1.5625,1.875,2.25}) {
     ReferenceWidget widget;widget.factor=zoom;widget.useDesign=!glyphs;widget.setWindowFlags(Qt::FramelessWindowHint);widget.resize(qMin(900,app.primaryScreen()->availableGeometry().width()-40),qMin(420,app.primaryScreen()->availableGeometry().height()-40));widget.move(20,20);widget.setAttribute(Qt::WA_OpaquePaintEvent);
-    for (int i=0;i<5;i++) widget.runs.append(QJsonObject{{"text",i==4?"BESETZUNG: MARA, JONAS  (FORTS.)":"Hamburgefonstiv ÄÖÜäöüß 0123456789"},{"x",20},{"y",35+i*42},{"points",12},{"bold",i==1||i==3||i==4},{"italic",i==2||i==3},{"underline",i==1},{"color",i==4?"#0000cc":"#000000"}});
-    if(glyphs){const auto rows=widget.runs;widget.runs={};for(const auto value:rows){const auto row=value.toObject();const auto text=row["text"].toString();for(int index=0;index<text.size();index++){auto one=row;one["text"]=QString(text[index]);one["x"]=20+index*13;one["underline"]=false;widget.runs.append(one);}}}
+    for (int i=0;i<5;i++) widget.runs.append(QJsonObject{{"text",i==4?"BESETZUNG: MARA, JONAS  (FORTS.)":"Hamburgefonstiv ÄÖÜäöüß 0123456789"},{"x",20},{"y",35+i*36},{"points",12},{"bold",i==1||i==3||i==4},{"italic",i==2||i==3},{"underline",i==1},{"color",i==4?"#0000cc":"#000000"}});
+    if(glyphs){const auto rows=widget.runs;widget.runs={};for(const auto value:rows){const auto row=value.toObject();const auto text=row["text"].toString();for(int index=0;index<text.size();index++){auto one=row;one["text"]=QString(text[index]);one["x"]=20+index*12;one["underline"]=false;widget.runs.append(one);}}}
     widget.show();app.processEvents();
     QEventLoop loop;QTimer::singleShot(150,&loop,&QEventLoop::quit);loop.exec();
     const double dpr=widget.devicePixelRatioF();

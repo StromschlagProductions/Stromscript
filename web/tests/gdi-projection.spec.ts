@@ -1,5 +1,7 @@
+import {pacedKeys} from "./helpers/paced-keys";
 import { test, expect } from "@playwright/test";
 import { workshopFixture } from "./helpers/workshop-fixture";
+test.beforeEach(({browserName})=>test.skip(browserName!=="chromium","Native transport/controller targets Chromium/WebView2"));
 // Protocol-only local checks. Mocked pixels are not evidence of GDI rendering.
 test("native paint adapter collects current visible text without mutating editor state", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./");
@@ -10,7 +12,7 @@ test("native paint adapter collects current visible text without mutating editor
     const w = window as any, { editor } = await import("/Stromscript/src/main.ts" as string);
     await document.fonts.ready;
     w.beforeNativeProjection = { doc: editor.state.doc, selection: editor.state.selection.toJSON() };
-    w.nativePaintRequests = [];
+    w.nativePaintRequests = [];w.mockEditor=editor;window.addEventListener("strom-gdi-painted",(event:any)=>w.nativePublishedDoc=event.detail.doc);
     w.__TAURI__ = { core: { invoke: async (_: string, args: any) => {
       const request=JSON.parse(new TextDecoder().decode(args)); w.nativePaintRequests.push(request);
       if(w.paintFault)throw Error('SYNTHETIC PAINT FAILURE');
@@ -39,9 +41,14 @@ test("native paint adapter collects current visible text without mutating editor
     const w=window as any;w.nativePaintRequests=[];const {editor}=await import('/Stromscript/src/main.ts' as string);editor.commands.focus('end');
   });
   await page.keyboard.type('x');
-  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  await page.waitForFunction(()=>{const w=window as any;return w.nativePublishedDoc===w.mockEditor.state.doc;});
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
   const tiles=await page.evaluate(()=>(window as any).nativePaintRequests.flatMap((r:any)=>r.tiles).length);
   expect(tiles,'One character must not repaint the full viewport').toBeLessThan(6);
+  const beforeMovement=await page.evaluate(()=>(window as any).nativePaintRequests.length);
+  await page.locator('#workshop-toggle').click();await page.waitForTimeout(600);
+  expect(await page.evaluate(()=>(window as any).nativePaintRequests.length),'Moving navigation reuses line pixels').toBe(beforeMovement);
+  await page.evaluate(async()=>(await import('/Stromscript/src/main.ts' as string)).editor.commands.focus());
   const before=await page.evaluate(()=>(window as any).nativePaintRequests.length);
   await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(100);
@@ -68,4 +75,16 @@ test("native paint adapter collects current visible text without mutating editor
   await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
   expect(await page.evaluate(async()=>(await import('/Stromscript/src/main.ts' as string)).editor.isEditable)).toBe(true);
   expect(await page.locator('.tiptap').textContent()).toBe(preserved);
+});
+
+test('fixed-deadline controller sends trusted text and repeated delete without waiting for paint',async({page})=>{
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await page.locator('#file').setInputFiles({name:'SYNTH.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workshopFixture()))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ await page.locator('.tiptap').press('Control+End');
+ const before=await page.locator('.tiptap').textContent();
+ await page.evaluate(()=>{(window as any).trustedKeys=[];document.addEventListener('keydown',e=>(window as any).trustedKeys.push({key:e.key,trusted:e.isTrusted,repeat:e.repeat,at:performance.now(),stamp:e.timeStamp}));});
+ const text=' ABC abc.';await pacedKeys(page,text,80);await expect(page.locator('.tiptap')).toContainText('ABC abc.');await pacedKeys(page,text,20,true);
+ expect(await page.locator('.tiptap').textContent()).toBe(before);
+ const keys=await page.evaluate(()=>(window as any).trustedKeys);expect(keys).toHaveLength(text.length*2);expect(keys.every((k:any)=>k.trusted)).toBe(true);expect(keys.some((k:any)=>k.repeat)).toBe(true);
+ expect(Math.max(...keys.map((k:any)=>k.at-k.stamp))).toBeLessThan(100);
 });

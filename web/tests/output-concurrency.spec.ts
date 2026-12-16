@@ -31,7 +31,8 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
       if (event.ctrlKey || event.metaKey || event.key.length !== 1) return;
       const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, paint: 0, delay: Math.max(0, start - event.timeStamp) };
       state.outputProbe.keys.push(record);
-      requestAnimationFrame(() => requestAnimationFrame(() => record.paint = performance.now() - start));
+      const painted=()=>requestAnimationFrame(() => requestAnimationFrame(() => record.paint = performance.now() - start));
+      if(state.__STROM_GDI)window.addEventListener('strom-gdi-painted',painted,{once:true});else painted();
     }, true);
   });
   page.on("pageerror", error => console.log("OUTPUT_PAGE_ERROR " + error.message));
@@ -57,6 +58,7 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   const pdf = await PDFDocument.load(bytes);
   expect(pdf.getPageCount()).toBeGreaterThan(100);
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.waitForFunction(()=>(window as any).outputProbe.keys.length===8&&(window as any).outputProbe.keys.every((k:any)=>k.paint>0));
   const result = await page.evaluate(() => { const state = window as any; state.outputObserver.disconnect(); return state.outputProbe; });
   const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,
     pages: pdf.getPageCount(), stall, functionalVerified: false, complete: false,
@@ -65,7 +67,9 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   try {
     expect(digest(await authorText())).toBe(digest(before + " messbar"));
     for (const [name, key, expected] of [["Undo", "Control+z", before], ["Redo", "Control+Shift+z", before + " messbar"]]) {
+      await page.evaluate(()=>{const w=window as any;w.commandPaint=w.__STROM_GDI?new Promise<void>(resolve=>window.addEventListener('strom-gdi-painted',()=>resolve(),{once:true})):Promise.resolve();});
       const start = Date.now(); await page.keyboard.press(key);
+      await page.evaluate(()=>(window as any).commandPaint);
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       record.commands.push({ name, duration: Date.now() - start });
       expect(digest(await authorText())).toBe(digest(expected));
