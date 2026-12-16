@@ -35,6 +35,7 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
       devicePixelRatio, paperTransform: paper.transform, paperWillChange: paper.willChange, userAgent: navigator.userAgent };
   });
   writeFileSync(join(folder, "font-facts.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE, platform: native ? "Windows WebView2" : "Chromium", actualFonts, raster, limitation: "Does not identify the user's Fade In font or rasterizer" }, null, 2));
+  console.log("FONT_FACTS " + JSON.stringify({ actualFonts, raster }));
   await cdp.detach();
   await page.screenshot({ path: join(folder, "01-expanded.png"), caret: "hide" });
   await page.waitForTimeout(600);
@@ -48,5 +49,9 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await page.locator("#workshop-section-1").click();
   await expect(page.locator("#role-table tbody tr")).toHaveCount(2);
   await page.screenshot({ path: join(folder, "03-roles.png"), caret: "hide" });
+  await page.locator("#workshop-section-0").click();
+  await page.locator("#open").evaluate((el: HTMLButtonElement) => el.click());
+  await expect(page.locator(".project-picker")).toBeVisible();
+  await page.screenshot({ path: join(folder, "04-projects.png"), caret: "hide" });
   writeFileSync(join(folder, "capture.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE ?? "working-candidate", actualApplication: true, platform: native ? "Windows WebView2" : "Chromium", syntheticFixture: "studio-v1 with synthetic production metadata", viewport: "1600x1000", zoom: 150 }, null, 2));
 }

@@ -11,7 +11,7 @@ export const test = process.env.STROM_TAURI_EXE
   ? base.extend({
       page: async ({}, use) => {
         const app = await launchReal(
-          join(process.env.RUNNER_TEMP ?? tmpdir(), "stromscript-perf"),
+          join(process.env.RUNNER_TEMP ?? tmpdir(), process.env.STROM_PERF_PROFILE ?? "stromscript-perf"),
           9334,
         );
         const page = app.page;
@@ -52,8 +52,7 @@ export const test = process.env.STROM_TAURI_EXE
         const home = page.url().replace(/[^/]*$/, "");
         page.goto = ((url: string, options?: any) =>
           goto(new URL(url, home).toString(), options)) as typeof page.goto;
-        await use(page);
-        await app.stop();
+        try { await use(page); } finally { await app.stop(); }
       },
     })
   : process.env.STROM_PERF_CSS

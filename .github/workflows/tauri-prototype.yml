@@ -4,6 +4,11 @@ name: Tauri-Prototyp (Windows)
 # Kein Release, kein Deployment, keine Repository-Secrets, kein pull_request_target.
 on:
   workflow_dispatch:
+    inputs:
+      compare_only:
+        description: Nur festen Vorgängervergleich ausführen, vorhandene Builds verwenden
+        type: boolean
+        default: false
   # Kein push-Auslöser: Für denselben Commit läuft sonst jede Prüfung doppelt (push und pull_request).
   pull_request:
     branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar]
@@ -24,7 +29,17 @@ env:
   GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
   FORCE_COLOR: "0"
 jobs:
+  predecessor:
+    if: inputs.compare_only == true
+    uses: ./.github/workflows/navigation-comparison.yml
+    permissions:
+      contents: read
+      actions: read
+    with:
+      candidate_run: '49850410370'
+      candidate_sha: 'fe94b288e254e72a0d5d55240e9691e980eaf126'
   windows:
+    if: inputs.compare_only != true
     name: Windows · Build, Dateisicherheit, Schreibgeschwindigkeit, PDF
     runs-on: windows-2022
     timeout-minutes: 75
