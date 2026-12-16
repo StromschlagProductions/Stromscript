@@ -503,6 +503,22 @@ Als frühere besprochene Ausgestaltung rekonstruiert:
 
 **Erzählmodelle:** Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle. Inhaltliche Orientierung auch ohne Zielspielzeit; zeitliche Orientierung bei vorhandener Laufzeitbasis. Keine verpflichtende Strukturwahl, Projektfragebögen, Figurenpflege, Beats, Szenenkarten oder manuelle Spannungsbewertung.
 
+#### Zuschaltbare Erzählmodell-Ebene auf der Szenen-Timeline – 16.12.2026
+
+**Neue konkrete Verbindung von I03/I08 und I01:** Der Anwender möchte ein Erzählmodell auswählen und dessen dramaturgische Phasen, Orientierungspunkte und mögliche Wendepunktbereiche über/oberhalb der farbigen Szenenbalken auf derselben Timeline einblenden können. So lässt sich freiwillig vergleichen, wie die eigene Geschichte zeitlich zum gewählten Schema steht. Es handelt sich um eine Analysehilfe im über I19 erreichbaren Hauptarbeitsbereich, nicht um eine neue Pflichtstruktur des Skripts.
+
+- Die bereits bestätigten Modelle erhalten: **Save the Cat, Hero's Journey/Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle**. Weitere Modelle über einen erweiterbaren Modellkatalog ergänzen können. Keine vollständige Liste aller je erwähnten Modelle oder „tausender“ implementierter Schemata behaupten; gesicherte vorhandene Definitionen und gewünschte Erweiterungen getrennt führen.
+- Schema-Ebene unabhängig ein-/ausblendbar; Szene, Dauer und kumulierter Zeitbezug bleiben lesbar. Ein Wechsel des Modells verändert weder Skripttext noch Szenenreihenfolge, Laufzeitprognose oder verbindlichen Kanon. Freies Schreiben ohne gewähltes Modell bleibt vollständig möglich.
+- Bei vorhandener geschätzter Gesamtspielzeit oder bewusst gesetzter Zielspielzeit lassen sich modellabhängige relative Phasen auf die gemeinsame Minutenachse beziehen. Die verwendete Bezugsbasis sichtbar machen; eine vorläufige Laufzeitschätzung und ein unvollständiges Skript nicht als fertige Gesamtstruktur ausgeben. Ohne Zeitbasis bleiben qualitative Hinweise zu Inhalt und Struktur nutzbar.
+- Modellpositionen als Orientierung bzw. modellabhängige Bereiche anzeigen, nicht als universell richtige feste Minuten oder automatisch erkannte Tatsachen. Keine starren Warnungen, Pop-ups oder „Fehler“-Wertungen allein wegen einer Abweichung vom Schema.
+- **GEORGE / Story Architect** kann den gewählten Rahmen mit Figurenentwicklung, Konflikten, Wendepunkten, Treatment und Skriptbezügen verbinden; hilfreiche Fragen und nachvollziehbare Vorschläge geben. **STEVEN / Director** kann dieselben Szenen hinsichtlich hörbarer Vermittlung, Inszenierung, Rhythmus, Spannung, Pausen und Übergängen besprechen. Beide verwenden denselben aktuellen Dokument-/Szenenbezug und kennzeichnen Interpretation/Vorschlag gegenüber bestätigtem Kanon. Keine eigenmächtige Textänderung oder automatische Umformung in ein Schema.
+- Die einfache Modellreferenz und grafische Einblendung sollen ohne KI funktionieren. Weitergehende GEORGE-/STEVEN-Auswertung bleibt optional und folgt der vorhandenen STORYFORGE-/lokalen Modellrichtung; keine kostenpflichtige Voraussetzung und kein obligatorischer Cloudtransfer.
+- Keine manuelle Beat-, Spannungs- oder Figurenpflege voraussetzen. Eine Zeitproportion allein ist keine automatisch ermittelte Spannungskurve. Spätere analytische Zuordnungen müssen ihre Herkunft/Unsicherheit erkennbar lassen und dürfen nicht als sichere Szenenerkennung vorgetäuscht werden.
+- Vorhandenen Spielzeitadapter wiederverwenden; zusätzliche Modell-/KI-Analyse nicht auf den kritischen Tastaturpfad legen. Nur zur passenden Dokumentidentität und Revision gehörige Ergebnisse anzeigen; bei ausgeblendeter Ansicht unnötige Berechnung vermeiden.
+
+**Status:** Als konkrete gewünschte Funktionsverbindung gespeichert. Die Detailauswahl der Modellvarianten und die Ausgestaltung der Hinweise sind noch offen. Keine Implementierung behauptet, keine neue Nebenaufgabe für den laufenden B17-Schriftauftrag gestartet.
+
+
 ### I07 – Lokales Diktieren
 
 Rekonstruierte Nutzerwünsche und AUFTRAG_02:
@@ -518,6 +534,8 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 ### I01 – Laufzeit und Live-Timeline
 
 #### Szenen-Timeline nach ACTORIST-Referenz – konkretisiert am 16.12.2026
+
+**Erweiterung:** Zuschaltbare Erzählmodell-Ebene (Save the Cat, Heldenreise usw.) auf derselben Zeitachse mit Verknüpfung zu GEORGE/STEVEN ist ausdrücklich gewünscht; verbindliche Beschreibung im Abschnitt I03/I08. Die rein zeitliche Szenenansicht bleibt ohne Modell und ohne KI nutzbar.
 
 Der Anwender hat die ACTORIST-Timeline für „Erben der Finsternis“ beschrieben und ein zugehöriges Bild gezeigt. Laufzeitprognose und ACTORIST-Referenzen waren bereits erhalten; ausdrücklich ergänzt ist jetzt ein auswählbarer Eintrag in der aufklappbaren linken Navigation, der diese visuelle Analyse als eigenen Hauptarbeitsbereich öffnet. Unter I01 führen, keinen parallelen Laufzeitkern oder eine weitere unabhängig gepflegte Ideenliste anlegen.
 
