@@ -159,6 +159,10 @@ Die linke Navigation als eigene linke Spalte ab oberem Rand der Anwendungsoberfl
 
 Vor weiterem Ausbau Gesamtaufnahme im geöffneten UND geschlossenen Zustand liefern, einschließlich oberer Menü-/Werkzeug-/Tabzeilen. Erst danach kann die Lage beurteilt werden; ein Ausschnitt nur der Bereichsliste genügt nicht. Diese jüngste genaue Ortsangabe ersetzt ältere mehrdeutige „vor den Dokumenttabs“-/„beim Projekttitel“-Auslegungen.
 
+**Logokopf ausdrücklich erhalten (16.12.2026):** In der geöffneten linken Navigation oben einen eigenen ruhigen Kopfbereich für das vorhandene weiße Stromschlag-Audio-Originalbildzeichen reservieren, entsprechend dem Markenbereich oben links der Celtx-Referenz. Danach Projektname und kurze Bereichsnavigation. Das Logo darf bei der Navigationserneuerung nicht verschwinden, nicht durch bloßen Ersatztext ersetzt und nicht durch die Navigationszeilen verdrängt werden. Vorhandenes freigegebenes Logoasset aus I22 weiterverwenden, Proportionen erhalten. Die genaue Größe/Abstände im echten Gesamtbild zeigen, keinen großen leeren Platzhalter als Ersatz liefern.
+
+Im eingeklappten Zustand weiterhin keine leere linke Spalte; den Übergang und den sichtbaren Markenstand im geöffneten/geschlossenen Gesamtbild ausdrücklich vorlegen. Die genaue Logoanordnung bei eingeklappter Navigation ist damit noch nicht gestalterisch abgenommen. Keine zusätzliche feste Leiste quer über der gleitenden Anwendung einführen.
+
 ## I20 – Projekttitel und optionales Titelbild
 
 Neue Idee vom 15.12.2026 im Zusammenhang mit I19:
