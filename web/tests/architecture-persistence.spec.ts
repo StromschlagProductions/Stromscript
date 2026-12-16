@@ -186,3 +186,38 @@ test("a lost recovery acknowledgement retries the original content and mutable e
     oldFile: "SYNTHETISCH-alt.stromscript", oldView: "classic", oldPending: "alte-datei",
     oldSelection: undefined, oldText: "ALT", latestName: "Neuer Name", latestText: "ALTNEU" });
 });
+
+test("two lost committed acknowledgements are verified by the exact durable intent without loosening CAS", async ({ page }) => {
+  await page.addInitScript(() => {
+    const add = Worker.prototype.addEventListener;
+    Worker.prototype.addEventListener = function(type: string, listener: any, options?: any) {
+      const worker = this;
+      if (type !== "message") return add.call(this, type, listener, options);
+      return add.call(this, type, (event: Event) => {
+        const test = window as any;
+        if (test.loseRecoveryAcks > 0 && test.lostRecoveryIds?.includes((event as MessageEvent).data.id)) {
+          test.loseRecoveryAcks--; worker.dispatchEvent(new Event("messageerror"));
+        } else listener.call(worker, event);
+      }, options);
+    };
+  });
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await ensureDocument(page);
+  const result = await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    const test = window as any;
+    w.activeEntry().target = "local";
+    editor.commands.insertContent("ZWEI VERLORENE QUITTUNGEN");
+    test.loseRecoveryAcks = 2; test.lostRecoveryIds = [];
+    const commits: string[] = [], post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message: any, ...rest: any[]) {
+      if (message.records && test.loseRecoveryAcks > 0) { test.lostRecoveryIds.push(message.id); commits.push(message.commit); }
+      return (post as any).call(this, message, ...rest);
+    };
+    await w.persistWorkspace(false);
+    return { attempts: commits.length, identical: commits.every(commit => commit === commits[0]), pending: w.activeEntry().localPending, dirty: w.hasUnsaved() };
+  });
+  expect(result).toEqual({ attempts: 2, identical: true, pending: false, dirty: false });
+  await page.reload();
+  await expect(page.locator(".tiptap")).toHaveText("ZWEI VERLORENE QUITTUNGEN");
+});

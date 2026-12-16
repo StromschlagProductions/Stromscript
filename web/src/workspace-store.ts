@@ -1,6 +1,7 @@
 import { storeBackup, backupHeaders, readBackup } from "./backup-records";
 import type { LocalBackup } from "./workspace";
 import { commitWorkspace, commitWorkspacePatch } from "./workspace-commit";
+import { get } from "idb-keyval";
 
 export interface StoreRequest {
   id: number;
@@ -112,12 +113,31 @@ export async function writeWorkspace(
   } catch (error) {
     if (!(error instanceof WorkerFailure)) throw error;
     // Retry the same frozen snapshot/intent, never an unconditional overwrite.
-    if ((await request(payload)).commit !== commit)
-      throw new WorkerFailure("Ungültige Speicherbestätigung.");
+    try {
+      if ((await request(payload)).commit !== commit)
+        throw new WorkerFailure("Ungültige Speicherbestätigung.");
+    } catch (retryError) {
+      // Both acknowledgements can be lost AFTER the same atomic commit. The
+      // schema-5 manifest is small; verify that unique intent directly before
+      // declaring it uncertain. Never change the expected head or overwrite.
+      if (retryError instanceof WorkerFailure && (await get(key))?.commit === commit) return;
+      throw retryError;
+    }
   }
 }
 
-export async function backupOperation<T = unknown>(operation: NonNullable<StoreRequest["operation"]>, backup?: LocalBackup, backupId?: string): Promise<T> {
+let backupTail: Promise<unknown> = Promise.resolve();
+export function backupOperation<T = unknown>(operation: NonNullable<StoreRequest["operation"]>, backup?: LocalBackup, backupId?: string): Promise<T> {
+  const frozen = backup ? { ...backup } : undefined;
+  const run = () => executeBackupOperation<T>(operation, frozen, backupId);
+  if (operation !== "backup-add") return run();
+  // Keep author-owned immutable snapshot references while queued, rather than
+  // cloning every large backup into the worker at once. Recovery can interleave.
+  const result = backupTail.then(run);
+  backupTail = result.then(() => undefined, () => undefined);
+  return result;
+}
+async function executeBackupOperation<T>(operation: NonNullable<StoreRequest["operation"]>, backup?: LocalBackup, backupId?: string): Promise<T> {
   if (typeof Worker === "undefined") {
     if (operation === "backup-add") return await storeBackup(backup!) as T;
     if (operation === "backup-list") return await backupHeaders() as T;

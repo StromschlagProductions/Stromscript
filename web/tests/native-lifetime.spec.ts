@@ -1,0 +1,91 @@
+import { test, expect, type Page } from "@playwright/test";
+import { ensureDocument } from "./helpers/document";
+
+async function heldNative(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__TAURI__ = { core: { invoke: async (command: string, args: any, options: any) => {
+      if (command === "native_info") return { version: "SYNTHETIC", keepBackups: 10 };
+      if (command === "native_choose_save") return { path: "SYNTHETISCH.stromscript", grant: "88000000-0000-4000-8000-000000000001", version: "missing" };
+      if (command === "native_write") {
+        w.sentNative = JSON.parse(new TextDecoder().decode(args));
+        return new Promise(resolve => { w.releaseNative = () => resolve({ path: "SYNTHETISCH.stromscript", bytes: args.length,
+          backup: null, version: "sha256:" + "a".repeat(64), commit: options.headers["x-commit"] }); });
+      }
+      throw Error("Unexpected synthetic native command " + command);
+    } }, window: { getCurrentWindow: () => ({ onCloseRequested: async (handler: any) => { w.nativeClose = handler; },
+      destroy: async () => { w.nativeDestroyed = true; } }) } };
+  });
+  await page.goto("./");
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
+  await page.locator(".tiptap").pressSequentially("SYNTHETISCHER TEXT");
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    const { nativeSave } = await import("/Stromscript/src/native-files.ts" as string);
+    (window as any).nativeSaving = nativeSave(editor);
+  });
+  await page.waitForFunction(() => !!(window as any).releaseNative);
+}
+
+test("closing a tab waits for its in-flight file snapshot and retains the confirmed target on reopening", async ({ page }) => {
+  await heldNative(page);
+  await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    const test = window as any;
+    test.targetEntry = w.activeEntry().id;
+    test.tabClosing = w.closeDocument(test.targetEntry).then((result: boolean) => { test.tabClosed = result; });
+  });
+  expect(await page.evaluate(() => (window as any).tabClosed)).toBeUndefined();
+  await expect(page.getByRole("tab", { selected: true })).toHaveCount(1);
+  await expect(page.getByRole("dialog", { name: "Änderungen speichern" })).toHaveCount(0);
+  const result = await page.evaluate(async () => {
+    const test = window as any;
+    test.releaseNative(); await test.nativeSaving; await test.tabClosing;
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    const closed = w.workspace.order.length === 0;
+    await w.reopenEntry(test.targetEntry);
+    return { closed, tabClosed: test.tabClosed, file: w.activeEntry().file,
+      text: w.activeEntry().document.blocks.map((b: any) => b.runs.map((r: any) => r[0]).join("")).join("") };
+  });
+  expect(result.closed).toBe(true); expect(result.tabClosed).toBe(true);
+  expect(result.file).toEqual({ path: "SYNTHETISCH.stromscript", grant: "88000000-0000-4000-8000-000000000001", version: "sha256:" + "a".repeat(64) });
+  expect(result.text).toBe("SYNTHETISCHER TEXT");
+});
+
+test("window close waits for the file operation, asks about newer text and commits recovery before destroying", async ({ page }) => {
+  await heldNative(page);
+  await page.evaluate(async () => {
+    const test = window as any;
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    editor.commands.insertContent(" NEUER TEXT");
+    const post = Worker.prototype.postMessage;
+    let held = false;
+    Worker.prototype.postMessage = function(message: any, ...rest: any[]) {
+      if (message.records && !held) {
+        held = true; test.releaseRecovery = () => (post as any).call(this, message, ...rest); return;
+      }
+      return (post as any).call(this, message, ...rest);
+    };
+    test.nativeClosing = test.nativeClose({ preventDefault: () => { test.closePrevented = true; } });
+  });
+  expect(await page.evaluate(() => (window as any).closePrevented)).toBe(true);
+  expect(await page.evaluate(() => (window as any).nativeDestroyed)).toBeUndefined();
+  await page.evaluate(() => (window as any).releaseNative());
+  // nativeSave itself first waits for recovery; release this confirmation.
+  await page.waitForFunction(() => !!(window as any).releaseRecovery);
+  expect(await page.evaluate(() => (window as any).nativeDestroyed)).toBeUndefined();
+  await page.evaluate(() => (window as any).releaseRecovery());
+  await expect(page.locator('[data-action="close-discard"]')).toBeVisible();
+  await page.locator('[data-action="close-discard"]').click();
+  const result = await page.evaluate(async () => {
+    await (window as any).nativeClosing;
+    const { readWorkspace } = await import("/Stromscript/src/workspace-commit.ts" as string);
+    const stored = await readWorkspace("stromscript-workspace-04");
+    return { destroyed: (window as any).nativeDestroyed,
+      recovery: stored.documents[stored.active].document.blocks.map((b: any) => b.runs.map((r: any) => r[0]).join("")).join(""),
+      sent: (window as any).sentNative.blocks.map((b: any) => b.runs.map((r: any) => r[0]).join("")).join("") };
+  });
+  expect(result).toEqual({ destroyed: true, recovery: "SYNTHETISCHER TEXT NEUER TEXT", sent: "SYNTHETISCHER TEXT" });
+});

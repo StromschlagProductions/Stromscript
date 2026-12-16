@@ -97,3 +97,32 @@ test("lost committed backup acknowledgement retries the same ID without duplicat
   });
   expect(result).toEqual({ requests: 2, matching: 1, exact: true });
 });
+
+test("queued large backup intents clone only one worker payload at a time and allow recovery to interleave", async ({ page }) => {
+  await ready(page);
+  const result = await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    const entry = w.activeEntry(), original = entry.document;
+    const post = Worker.prototype.postMessage;
+    let posts = 0, release: (() => void) | undefined;
+    Worker.prototype.postMessage = function(message: any, ...rest: any[]) {
+      if (message.operation === "backup-add" && ++posts === 1) { release = () => (post as any).call(this, message, ...rest); return; }
+      return (post as any).call(this, message, ...rest);
+    };
+    const backups = [];
+    for (let i = 0; i < 8; i++) {
+      entry.document = { ...original, sourceImport: { xml: "x".repeat(1024 * 1024) },
+        blocks: [{ ...original.blocks[0], runs: [[`SNAPSHOT ${i}`, false, false]] }] };
+      backups.push(w.backupEntry(entry, "QUEUE", true));
+    }
+    entry.document = original;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const whileHeld = posts;
+    await w.persistWorkspace(false); // Must not wait behind eight backup bodies.
+    release!();
+    const saved = await Promise.all(backups);
+    const restored = await w.loadLocalBackup(saved[7].id);
+    return { whileHeld, posts, selected: restored.document.blocks[0].runs[0][0], headers: (await w.localBackups()).filter((b: any) => b.reason === "QUEUE").length };
+  });
+  expect(result).toEqual({ whileHeld: 1, posts: 8, selected: "SNAPSHOT 7", headers: 8 });
+});

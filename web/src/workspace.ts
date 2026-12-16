@@ -1,4 +1,5 @@
 import type { BackupHeader } from "./backup-records";
+import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
 import { sessions, type DocumentIntent } from "./session";
 import { get, set, update } from "idb-keyval";
@@ -273,6 +274,7 @@ export function persistWorkspace(changed = true, automatic = false): Promise<voi
 function releaseClosed(id: string) {
   const entry = workspace.documents[id];
   if (!entry) return;
+  if (operationWork.has(entry)) return;
   workspace.closed ??= {};
   workspace.closed[id] = entryHeader(entry);
   delete workspace.documents[id];
@@ -323,7 +325,7 @@ function installDocument(document: Document) {
     doc: editor.schema.nodeFromJSON(toEditor(document)),
   }));
 }
-export function activate(id: string) {
+export function activate(id: string, persist = true) {
   if (id === workspace.active) return;
   if (!workspace.documents[id] || !workspace.order.includes(id)) return;
   capture();
@@ -353,10 +355,14 @@ export function activate(id: string) {
   window.dispatchEvent(new Event("strom-document-changed"));
   drawTabs();
   editor.view.focus();
+  const intent = sessions.intent(id, editor);
+  const restoredScroll = document.querySelector("main")!.scrollTop;
   requestAnimationFrame(() => {
-    document.querySelector("main")!.scrollTop = entry.scroll ?? 0;
+    const main = document.querySelector("main")!;
+    if (sessions.accepts(intent, workspace.active, editor) && main.scrollTop === restoredScroll)
+      main.scrollTop = entry.scroll ?? 0;
   });
-  void persistWorkspace(false).catch(() => {});
+  if (persist) void persistWorkspace(false).catch(() => {});
 }
 export function addDocument(doc?: Document, name = "Unbenannt") {
   capture();
@@ -402,9 +408,39 @@ export function confirmSaved(
   entry.changed = entrySignature(entry) !== entry.savedSignature;
   drawTabs();
 }
+const closeRequests = new WeakSet<Entry>();
+class CloseCanceled extends Error {}
 export async function closeDocument(id: string) {
   const entry = workspace.documents[id];
-  if (!entry || !workspace.order.includes(id)) return false;
+  if (!entry || !workspace.order.includes(id) || closeRequests.has(entry)) return false;
+  closeRequests.add(entry);
+  try {
+    if (operationWork.has(entry)) await operationWork.wait(entry);
+    if (workspace.documents[id] !== entry || !workspace.order.includes(id)) return false;
+    return await performCloseDocument(id, entry);
+  } catch (error) {
+    if (error instanceof CloseCanceled) {
+      status.textContent = "Schließen abgebrochen – neuere Änderungen bleiben erhalten";
+      return false;
+    }
+    status.textContent = "Dokument nicht geschlossen – Ablage nicht bestätigt";
+    status.setAttribute("title", String(error));
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-label", "Dokument nicht geschlossen");
+    const title = document.createElement("h2"); title.textContent = "Dokument nicht geschlossen";
+    const info = document.createElement("p"); info.textContent = String(error) + " Das Dokument bleibt geöffnet.";
+    const back = document.createElement("button"); back.textContent = "Zurück"; back.onclick = () => dialog.close();
+    dialog.append(title, info, back); dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog); dialog.showModal();
+    window.dispatchEvent(new Event("strom-document-changed"));
+    return false;
+  } finally {
+    entry.closing = false;
+    closeRequests.delete(entry);
+    if (workspace.documents[id] === entry && workspace.order.includes(id)) window.dispatchEvent(new Event("strom-close-resumed"));
+  }
+}
+async function performCloseDocument(id: string, entry: Entry) {
   activate(id);
   capture();
   if (hasUnsaved(entry)) {
@@ -434,14 +470,14 @@ export async function closeDocument(id: string) {
       d.onclose = () => {
         resolve(d.returnValue || "cancel");
         d.remove();
+        if (workspace.active === id) editor.view.focus();
       };
       document.body.append(d);
       d.showModal();
     });
     if (answer === "cancel") {
       entry.closing = false;
-      window.dispatchEvent(new Event("strom-close-resumed"));
-      void persistWorkspace(false);
+      void persistWorkspace(false).catch(() => {});
       return false;
     }
     if (answer === "save") {
@@ -449,36 +485,63 @@ export async function closeDocument(id: string) {
       if (!(await saveHandler(entry)) || hasUnsaved(entry)) return false;
     }
     if (answer === "discard") {
+      capture();
+      const expected = { document: entry.document, revision: documentRevision(entry), name: entry.name, saved: entry.savedDocument };
       await backupEntry(entry, "Vor bewusstem Verwerfen", true);
+      if (workspace.active === id) capture();
+      if (workspace.documents[id] !== entry || !workspace.order.includes(id) ||
+          entry.document !== expected.document || documentRevision(entry) !== expected.revision ||
+          entry.name !== expected.name || entry.savedDocument !== expected.saved || operationWork.has(entry)) {
+        status.textContent = "Schließen abgebrochen – neuere Änderungen bleiben erhalten";
+        return false;
+      }
       if (entry.drive) entry.discarded = true;
       if (entry.savedDocument) {
-        entry.document = structuredClone(entry.savedDocument);
+        entry.document = entry.savedDocument;
         entry.name = entry.savedName ?? entry.name;
-
         states.delete(id);
-        switching = true;
-        installDocument(entry.document);
-        bindMetadata(editor.state.doc.attrs.native);
-        sessions.observe(id, editor.state.doc);
-        switching = false;
+        if (workspace.active === id) {
+          switching = true;
+          try {
+            installDocument(entry.document);
+            bindMetadata(editor.state.doc.attrs.native);
+            sessions.observe(id, editor.state.doc);
+          } finally { switching = false; }
+        }
       }
       entry.changed = false;
       entry.closing = false;
     }
   }
-  try {
-    await persistWorkspace(false);
-  } catch {
-    return false;
-  }
-  workspace.order = workspace.order.filter(v => v !== id);
-  if (workspace.active === id) {
-    if (workspace.order.length) activate(workspace.order[0]);
-    else deactivate();
-  }
-  states.delete(id);
-  drawTabs();
-  await persistWorkspace(false);
+  capture();
+  const expected = { revision: documentRevision(entry), name: entry.name, document: entry.document };
+  // Stage the close INSIDE the serialized recovery job. Rollback happens
+  // before the next queued write can capture an uncommitted tab removal.
+  await new Promise<void>((resolve, reject) => {
+    const run = async () => {
+      if (workspace.documents[id] !== entry || !workspace.order.includes(id) ||
+          documentRevision(entry) !== expected.revision || entry.name !== expected.name ||
+          entry.document !== expected.document || operationWork.has(entry)) throw new CloseCanceled();
+      const index = workspace.order.indexOf(id);
+      workspace.order = workspace.order.filter(value => value !== id);
+      try {
+        if (workspace.active === id) {
+          if (workspace.order.length) activate(workspace.order[0], false);
+          else deactivate();
+        }
+        drawTabs();
+        await prepareCommit()();
+      } catch (error) {
+        if (!workspace.order.includes(id)) workspace.order.splice(Math.min(index, workspace.order.length), 0, id);
+        workspace.documents[id] = entry;
+        if (!workspace.active) activate(id, false);
+        drawTabs();
+        throw error;
+      }
+    };
+    storeJobs.push({ run, resolve: [resolve], reject: [reject], automatic: false });
+    void drainStore();
+  });
   return true;
 }
 export async function reopenEntry(id: string) {

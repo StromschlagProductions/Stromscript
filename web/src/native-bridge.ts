@@ -1,5 +1,6 @@
 /// Kleine, klar getrennte Schnittstelle zur Tauri-Hülle (nur im Windows-Prototyp).
 /// Im Browser ist `isNative` falsch und nichts hiervon wird verwendet.
+import { operationWork } from "./operation-work";
 interface TauriGlobal {
   core: {
     invoke(
@@ -45,7 +46,11 @@ export const nativeBackups = (grant: string): Promise<NativeBackup[]> =>
   call("native_backups", { grant });
 export const nativeReadBackup = (grant: string, id: string): Promise<string> =>
   call("native_read_backup", { grant, id });
-export async function nativeExport(
+const exportOwner = {};
+export function nativeExport(data: BlobPart, name: string): Promise<string | null> {
+  return operationWork.track(exportOwner, performNativeExport(data, name));
+}
+async function performNativeExport(
   data: BlobPart,
   name: string,
 ): Promise<string | null> {

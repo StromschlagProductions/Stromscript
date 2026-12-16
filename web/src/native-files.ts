@@ -3,6 +3,7 @@
 /// Der Editor selbst bleibt unverändert; dieses Modul nutzt nur die vorhandene
 /// Arbeitsbereichs-Schnittstelle (workspace.ts).
 import { type Editor } from "@tiptap/core";
+import { operationWork } from "./operation-work";
 import {
   activate,
   activeEntry,
@@ -52,10 +53,18 @@ const unsavedEntries = () =>
 let saving = false;
 /// Speichert in die zugeordnete Datei; ohne Datei oder bei „Speichern unter“
 /// über den Windows-Dateidialog. Gibt nur bei bestätigter Schreibung true zurück.
-export async function nativeSave(
+export function nativeSave(
   editor: Editor,
   entry: Entry = activeEntry(),
   as = false,
+): Promise<boolean> {
+  if (saving || !entry) return Promise.resolve(false);
+  return operationWork.track(entry, performNativeSave(editor, entry, as));
+}
+async function performNativeSave(
+  editor: Editor,
+  entry: Entry,
+  as: boolean,
 ): Promise<boolean> {
   if (saving || !entry) return false;
   saving = true;
@@ -334,16 +343,31 @@ export function initializeNativeFiles(editor: Editor) {
   );
   note.disabled = true;
   document.querySelector("#recent-projects")?.after(note);
+  let windowClosing = false;
   void currentWindow().onCloseRequested(async (event: any) => {
-    capture();
-    const open = unsavedEntries();
-    if (!open.length) return;
     event.preventDefault();
-    const answer = await askBeforeClose(open.map((e) => e.name));
-    if (answer === "cancel") return;
-    if (answer === "save")
-      for (const entry of open) if (!(await nativeSave(editor, entry))) return;
-    await currentWindow().destroy();
+    if (windowClosing) return;
+    windowClosing = true;
+    try {
+      await operationWork.waitAll();
+      capture();
+      const open = unsavedEntries();
+      if (open.length) {
+        const answer = await askBeforeClose(open.map((e) => e.name));
+        if (answer === "cancel") return;
+        if (answer === "save")
+          for (const entry of open) if (!(await nativeSave(editor, entry))) return;
+      }
+      try { await persistWorkspace(false); }
+      catch {
+        const dialog = modal("Beenden · Wiederherstellung nicht gesichert");
+        el("p", dialog, "Die lokale Wiederherstellung konnte nicht bestätigt werden. Bereits bestätigt gespeicherte Dateien bleiben erhalten. Noch ungesicherte Änderungen können beim Beenden verloren gehen.");
+        button(dialog, "Zurück", () => dialog.close());
+        button(dialog, "Ohne Wiederherstellung beenden", () => { dialog.close(); void currentWindow().destroy(); });
+        return;
+      }
+      await currentWindow().destroy();
+    } finally { windowClosing = false; }
   });
   void nativeInfo().then((info) =>
     document.body.setAttribute("data-native", info.version),
