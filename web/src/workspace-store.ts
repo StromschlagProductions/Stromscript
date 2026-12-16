@@ -1,6 +1,8 @@
 import { storeBackup, backupHeaders, readBackup } from "./backup-records";
 import type { LocalBackup } from "./workspace";
 import { commitWorkspace, commitWorkspacePatch } from "./workspace-commit";
+import type { RetainedField } from "./workspace-commit";
+export type { RetainedField } from "./workspace-commit";
 import { get } from "idb-keyval";
 
 export interface StoreRequest {
@@ -10,6 +12,7 @@ export interface StoreRequest {
   expected?: string;
   commit: string;
   records?: Record<string, object>;
+  retainedFields?: Record<string, RetainedField[]>;
   operation?: "backup-add" | "backup-list" | "backup-read";
   backup?: LocalBackup;
   backupId?: string;
@@ -100,13 +103,14 @@ export async function writeWorkspace(
   expected: string | undefined,
   commit: string,
   records?: Record<string, object>,
+  retainedFields?: Record<string, RetainedField[]>,
 ) {
   if (typeof Worker === "undefined") {
-    if (records) await commitWorkspacePatch(key, snapshot, records, expected, commit);
+    if (records) await commitWorkspacePatch(key, snapshot, records, expected, commit, retainedFields);
     else await commitWorkspace(key, snapshot, expected, commit);
     return;
   }
-  const payload = { key, snapshot, expected, commit, records };
+  const payload = { key, snapshot, expected, commit, records, retainedFields };
   try {
     if ((await request(payload)).commit !== commit)
       throw new WorkerFailure("Ungültige Speicherbestätigung.");

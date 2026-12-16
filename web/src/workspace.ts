@@ -6,7 +6,7 @@ import { deviceView, restoreLegacyView, viewProjection } from "./view-state";
 import { closeHistory } from "@tiptap/pm/history";
 import { documentEditOpen, DocumentInUse, flushDocumentControls, closeDocumentDialogs } from "./edit-leases";
 import { get, set, update } from "idb-keyval";
-import { writeWorkspace, backupOperation } from "./workspace-store";
+import { writeWorkspace, backupOperation, type RetainedField } from "./workspace-store";
 import {
   canonical,
   signature,
@@ -182,7 +182,8 @@ export function capture(force = false) {
   entry.scroll = document.querySelector("main")!.scrollTop;
   states.set(entry.id, editor.state);
 }
-const storedEntries = new Map<string, { document: Document; saved: Document | undefined; stamp: string }>();
+const storedEntries = new Map<string, { document: Document; saved: Document | undefined; stamp: string;
+  fields?: { savedSignature?: string; acknowledged?: string; pendingDocument?: Document } }>();
 const explicitlyDirty = new Set<string>();
 export function markEntryDirty(entry: Entry) { explicitlyDirty.add(entry.id); }
 function entryHeader(entry: Entry): EntryHeader {
@@ -214,6 +215,7 @@ async function drainStore() {
 function prepareCommit() {
   capture();
   const records: Record<string, Entry> = {}, checks = new Map<string, { document: Document; saved: Document | undefined; stamp: string; revision: number }>();
+  const payloads: Record<string, object> = {}, retainedFields: Record<string, RetainedField[]> = {};
   for (const entry of Object.values(workspace.documents)) {
     const stamp = recordStamp(entry), prior = storedEntries.get(entry.id);
     if (!explicitlyDirty.has(entry.id) && prior?.document === entry.document && prior.saved === entry.savedDocument && prior.stamp === stamp) continue;
@@ -222,10 +224,12 @@ function prepareCommit() {
     // here; postMessage already clones the large immutable documents once.
     // Keeping this envelope isolated also makes a lost-ACK retry identical.
     const pending = entry.drive?.pending;
-    const record = structuredClone({ ...entry, document: undefined, savedDocument: undefined,
-      drive: entry.drive ? { ...entry.drive, pending: pending ? { ...pending, revision: undefined } : undefined } : undefined }) as unknown as Entry;
+    const record = structuredClone({ ...entry, document: undefined, savedDocument: undefined, savedSignature: undefined,
+      drive: entry.drive ? { ...entry.drive, acknowledged: undefined, pending: pending ? { ...pending, revision: undefined } : undefined } : undefined }) as unknown as Entry;
     record.document = entry.document;
     record.savedDocument = entry.savedDocument;
+    record.savedSignature = entry.savedSignature;
+    if (record.drive) record.drive.acknowledged = entry.drive!.acknowledged;
     if (pending) record.drive!.pending!.revision = {
       ...structuredClone({ ...pending.revision, document: undefined }),
       document: pending.revision.document,
@@ -238,6 +242,22 @@ function prepareCommit() {
       record.savedName = record.name; record.savedAt = new Date().toISOString(); record.changed = false;
     }
     records[entry.id] = record;
+    const payload = { ...record }, fields: RetainedField[] = [];
+    if (prior?.fields) {
+      if (record.savedDocument && prior.saved === record.savedDocument) { delete payload.savedDocument; fields.push("savedDocument"); }
+      if (typeof record.savedSignature === "string" && prior.fields.savedSignature === record.savedSignature) { delete payload.savedSignature; fields.push("savedSignature"); }
+      if (record.drive) {
+        payload.drive = { ...record.drive };
+        if (typeof record.drive.acknowledged === "string" && prior.fields.acknowledged === record.drive.acknowledged) { delete (payload.drive as Partial<typeof record.drive>).acknowledged; fields.push("driveAcknowledged"); }
+        if (record.drive.pending && prior.fields.pendingDocument === record.drive.pending.revision.document) {
+          payload.drive.pending = { ...record.drive.pending, revision: { ...record.drive.pending.revision } };
+          delete (payload.drive.pending.revision as Partial<typeof record.drive.pending.revision>).document;
+          fields.push("pendingDocument");
+        }
+      }
+    }
+    payloads[entry.id] = payload;
+    if (fields.length) retainedFields[entry.id] = fields;
     checks.set(entry.id, { document: entry.document, saved: entry.savedDocument, stamp, revision: documentRevision(entry) });
   }
   const headers: Record<string, EntryHeader> = { ...workspace.closed };
@@ -247,19 +267,23 @@ function prepareCommit() {
   return async () => {
     const commit = newId();
     try {
-      await writeWorkspace(key, manifest, lastCommit, commit, records);
+      await writeWorkspace(key, manifest, lastCommit, commit, payloads, retainedFields);
       lastCommit = commit;
       workspace.split = true;
       for (const [id, check] of checks) {
         const entry = workspace.documents[id], saved = records[id];
         if (!entry) continue;
-        if (entry.document === check.document && recordStamp(entry) === check.stamp && documentRevision(entry) === check.revision) {
+        if (entry.document === check.document && entry.savedDocument === check.saved && recordStamp(entry) === check.stamp && documentRevision(entry) === check.revision) {
           entry.localPending = false;
           if (saved.target === "local" && !saved.drive && !entry.closing)
             confirmSaved(entry, saved.document, saved.name, saved.savedAt);
           explicitlyDirty.delete(id);
-          storedEntries.set(id, { document: entry.document, saved: entry.savedDocument, stamp: recordStamp(entry) });
         }
+        // Transport reuse is based on the actual confirmed frozen record,
+        // even if the author typed again while it was being written.
+        storedEntries.set(id, { document: saved.document, saved: saved.savedDocument, stamp: recordStamp(saved),
+          fields: { savedSignature: saved.savedSignature, acknowledged: saved.drive?.acknowledged,
+            pendingDocument: saved.drive?.pending?.revision.document } });
       }
       // Entries outside order are retained on disk, not as active object graphs.
       for (const id of Object.keys(workspace.documents)) if (!workspace.order.includes(id)) releaseClosed(id);

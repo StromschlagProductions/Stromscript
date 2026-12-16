@@ -22,31 +22,63 @@ export async function commitWorkspace(
 
 const splitStore = createStore("keyval-store", "keyval");
 export const entryKey = (key: string, id: string) => `${key}:entry:${id}`;
+export type RetainedField = "savedDocument" | "savedSignature" | "driveAcknowledged" | "pendingDocument";
 
 /** Schema 5: small manifest + changed entries, in the SAME CAS transaction.
  * Existing schema-4 data remains available in the pre-migration backup. */
 export async function commitWorkspacePatch(
   key: string, manifest: object, records: Record<string, object>,
   expected: string | undefined, commit: string,
+  retainedFields: Record<string, RetainedField[]> = {},
 ) {
   return splitStore("readwrite", store => new Promise<void>((resolve, reject) => {
     let failure: unknown;
     const tx = store.transaction;
+    const abort = (error: unknown) => { failure ??= error; try { tx.abort(); } catch { /* already aborting */ } };
     tx.oncomplete = () => resolve();
     tx.onabort = tx.onerror = () => reject(failure ?? tx.error ?? Error("Lokale Transaktion abgebrochen."));
     const request = store.get(key);
-    request.onerror = () => { failure = request.error; tx.abort(); };
+    request.onerror = () => abort(request.error);
     request.onsuccess = () => {
       const current = request.result;
       if (current?.commit === commit) return;
       if (current?.commit !== expected) {
-        failure = Error("Ablage in einem anderen Browserfenster geändert. Bitte zuerst exportieren.");
-        tx.abort(); return;
+        abort(Error("Ablage in einem anderen Browserfenster geändert. Bitte zuerst exportieren.")); return;
+      }
+      const allowed = new Set(["savedDocument", "savedSignature", "driveAcknowledged", "pendingDocument"]);
+      if (!retainedFields || typeof retainedFields !== "object" || Array.isArray(retainedFields) || Object.entries(retainedFields).some(([id, fields]) => !Object.hasOwn(records, id) ||
+          !Array.isArray(fields) || new Set(fields).size !== fields.length || fields.some(field => !allowed.has(field)))) {
+        abort(Error("Ungültige lokale Fortschreibung.")); return;
       }
       const retained = (manifest as { documents?: Record<string, unknown> }).documents ?? {};
       if (current?.version === 5) for (const id of Object.keys(current.documents))
         if (!(id in retained)) store.delete(entryKey(key, id));
-      for (const [id, record] of Object.entries(records)) store.put(record, entryKey(key, id));
+      for (const [id, record] of Object.entries(records)) {
+        const fields = retainedFields[id] ?? [];
+        if (!fields.length) { store.put(record, entryKey(key, id)); continue; }
+        const read = store.get(entryKey(key, id));
+        read.onerror = () => abort(read.error);
+        read.onsuccess = () => {
+          try {
+            const previous = read.result, value = { ...record } as any;
+            if (!previous || !retained[id]) throw Error("Lokaler Ausgangsdatensatz fehlt; Fortschreibung abgebrochen.");
+            for (const field of fields) {
+              if (field === "savedDocument" || field === "savedSignature") {
+                if (field in value || previous[field] === undefined) throw Error("Widersprüchliche lokale Fortschreibung.");
+                value[field] = previous[field];
+              } else if (field === "driveAcknowledged") {
+                if (!value.drive || "acknowledged" in value.drive || typeof previous.drive?.acknowledged !== "string") throw Error("Widersprüchliche Drive-Fortschreibung.");
+                value.drive = { ...value.drive, acknowledged: previous.drive.acknowledged };
+              } else if (field === "pendingDocument") {
+                if (!value.drive?.pending?.revision || "document" in value.drive.pending.revision || !previous.drive?.pending?.revision?.document) throw Error("Widersprüchliche Upload-Fortschreibung.");
+                value.drive = { ...value.drive, pending: { ...value.drive.pending,
+                  revision: { ...value.drive.pending.revision, document: previous.drive.pending.revision.document } } };
+              } else throw Error("Unbekannte lokale Fortschreibung.");
+            }
+            store.put(value, entryKey(key, id));
+          } catch (error) { abort(error); }
+        };
+      }
       store.put({ ...manifest, version: 5, commit }, key);
     };
   }));

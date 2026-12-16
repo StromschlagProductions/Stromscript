@@ -19,21 +19,29 @@ export async function runSequence(
   out: string,
 ) {
   const measure = () =>
-    page.evaluate(() =>
-      ([...document.querySelectorAll(".tiptap p")].slice(0, 6) as HTMLElement[]).map(
+    page.evaluate(() => {
+      const main = document.querySelector<HTMLElement>("main"), box = main?.getBoundingClientRect();
+      const left = Math.max(0, box ? box.left + main!.clientLeft : 0),
+        top = Math.max(0, box ? box.top + main!.clientTop : 0),
+        right = Math.min(innerWidth, box ? box.left + main!.clientLeft + main!.clientWidth : innerWidth),
+        bottom = Math.min(innerHeight, box ? box.top + main!.clientTop + main!.clientHeight : innerHeight);
+      return ([...document.querySelectorAll(".tiptap p")].slice(0, 6) as HTMLElement[]).map(
         (p) => {
           const r = p.getBoundingClientRect();
+          const x = Math.max(left, r.left), y = Math.max(top, r.top),
+            width = Math.max(0, Math.min(right, r.right) - x), height = Math.max(0, Math.min(bottom, r.bottom) - y);
           return {
-            rx: +r.left.toFixed(2),
-            ry: +r.top.toFixed(2),
-            x: Math.max(0, r.left),
-            y: Math.max(0, r.top),
-            width: Math.max(1, r.width),
-            height: Math.max(1, r.height),
+            // Logical positions exclude intentional viewport scrolling. The
+            // sampled rectangle is strictly its intersection with the editor,
+            // never toolbar/sidebar pixels from a clipped-away paragraph.
+            rx: +(r.left + (main?.scrollLeft ?? 0)).toFixed(2),
+            ry: +(r.top + (main?.scrollTop ?? 0)).toFixed(2),
+            x, y, width, height, visible: width > 1 && height > 1,
+            clipped: x !== r.left || y !== r.top || width !== r.width || height !== r.height,
           };
         },
-      ),
-    );
+      );
+    });
   async function shot(label: string) {
     const rects = await measure();
     const png = await page.screenshot({ type: "png", caret: "initial", animations: "allow" });
@@ -49,8 +57,8 @@ export async function runSequence(
         const g = c.getContext("2d")!;
         g.drawImage(bmp, 0, 0);
         const k = bmp.width / innerWidth;
-        // ASCII-Ausschnitt von Absatz 2 (linke obere Ecke) zur Sichtprüfung im Protokoll
-        const r1 = rs[1];
+        // ASCII excerpt from the first actually visible region.
+        const r1 = rs.find((r: any) => r.visible) ?? { x: 0, y: 0 };
         const ax = Math.floor(r1.x * k) + 2,
           ay = Math.floor(r1.y * k),
           aw = 56,
@@ -68,6 +76,7 @@ export async function runSequence(
           rows.push(row);
         }
         const edges = rs.map((r: any) => {
+          if (!r.visible) return `0.0/0.00/-1,-1@${r.rx},${r.ry}`;
           const x = Math.floor(r.x * k),
             y = Math.floor(r.y * k),
             w = Math.min(Math.max(2, Math.floor(r.width * k)), bmp.width - x),
@@ -100,6 +109,7 @@ export async function runSequence(
         });
         return {
           edges,
+          regions: rs.map((r: any) => ({ visible: r.visible, clipped: r.clipped, x: r.x, y: r.y, width: r.width, height: r.height })),
           ascii: rows.join("\n"),
           dpr: devicePixelRatio,
           iw: innerWidth,
@@ -116,22 +126,24 @@ export async function runSequence(
       [png.toString("base64"), rects],
     );
     console.log(
-      `ZUSTAND skala=${scale} ${name} ${tag} ${label} dpr=${res.dpr} iw=${res.iw} zoom=${res.zoom} wc=${res.wc} edge=${res.edges.join(",")}`,
+      `ZUSTAND skala=${scale} ${name} ${tag} ${label} dpr=${res.dpr} iw=${res.iw} zoom=${res.zoom} wc=${res.wc} edge=${res.edges.join(",")} regions=${JSON.stringify(res.regions)}`,
     );
     if (process.env.STROM_SHARP_ASCII)
       console.log(`ASCII ${scale} ${name} ${tag} ${label}\n${res.ascii}`);
     if (label === "0-start") console.log(`SCHRIFTEN ${res.font}`);
-    // Abnahmeprüfung (Fehler B08): Überall dieselbe Glättung. Sichtbare Absätze (Kantenstärke > 2)
-    // müssen Farbsäume der ClearType-Glättung zeigen, nicht nur dort, wo der Cursor war.
-    if (process.env.STROM_SHARP_ASSERT)
+    // Keep the existing diagnostic criterion. This is not personal B08
+    // acceptance; grayscale/colored text and viewport coverage remain limits.
+    if (process.env.STROM_SHARP_ASSERT) {
+      expect(res.regions.some((region: any) => region.visible), "No paragraph is in the script viewport; sharpness is unmeasured").toBe(true);
       res.edges.forEach((v: string, i: number) => {
         const [e, c] = v.split("/").map(Number);
         if (e > 2)
           expect(
             c,
-            `Absatz ${i + 1} im Zustand ${label} (${tag}) hat keine ClearType-Glättung (weiche Schrift)`,
+            `Sichtbare Probe ${i + 1} im Zustand ${label} (${tag}) unterschreitet das bisherige Farbkriterium; manuelle B08-Abnahme offen`,
           ).toBeGreaterThanOrEqual(3);
       });
+    }
     return res.edges as any;
   }
   const clickWord = async (p: number, w: number) => {
@@ -157,7 +169,18 @@ export async function runSequence(
           if (started && to <= offset + t.length) { r.setEnd(t, to - offset); break; }
           offset += t.length;
         }
-        const b = r.getBoundingClientRect();
+        const main = document.querySelector<HTMLElement>("main")!;
+        const viewport = main.getBoundingClientRect(), left = Math.max(0, viewport.left + main.clientLeft),
+          top = Math.max(0, viewport.top + main.clientTop),
+          right = Math.min(innerWidth, viewport.left + main.clientLeft + main.clientWidth),
+          bottom = Math.min(innerHeight, viewport.top + main.clientTop + main.clientHeight);
+        let b = r.getBoundingClientRect();
+        const dx = b.left < left ? b.left - left - 2 : b.right > right ? b.right - right + 2 : 0;
+        const dy = b.top < top ? b.top - top - 2 : b.bottom > bottom ? b.bottom - bottom + 2 : 0;
+        main.scrollLeft += dx; main.scrollTop += dy;
+        b = r.getBoundingClientRect();
+        if (b.left < left - 1 || b.right > right + 1 || b.top < top - 1 || b.bottom > bottom + 1)
+          throw Error("Synthetic word is outside the script viewport; no toolbar/sidebar click permitted");
         return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
       },
       [p, w],
