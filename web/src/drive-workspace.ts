@@ -557,7 +557,28 @@ function connectionSummary(parent: Element) {
   );
   update();
 }
+let interactiveConnections = 0, nativeRestoring = false, nativeRetryAt = 0;
 export async function connectDrive() {
+  interactiveConnections++; nativeRetryAt = 0;
+  if (nativeRestoring) session.disconnect(session.generation, false);
+  try { return await connectDriveDialog(); }
+  finally { interactiveConnections--; }
+}
+async function restoreNativeSession() {
+  if (!isNative || !account || !workspace || session.token() || nativeRestoring || interactiveConnections || !navigator.onLine || Date.now() < nativeRetryAt) return;
+  nativeRestoring = true; hadSession = true;
+  const expected = account.permissionId, before = session.generation;
+  try {
+    await session.prepare(); requireGeneration(before);
+    const pending = session.authorize(false, false, expected), generation = session.generation;
+    const restored = await pending; requireGeneration(generation); account = restored;
+    await set("stromscript-drive-account-05", restored); requireGeneration(generation);
+    storage = await frozenApi().storage(); requireGeneration(generation);
+    state(); if (storage) void syncAll();
+  } catch { nativeRetryAt = Date.now() + 30000; state(); }
+  finally { nativeRestoring = false; }
+}
+async function connectDriveDialog() {
   const d = dialog("Google Drive verbinden");
   const setupLifetime = new AbortController();
   let accepting = false,
@@ -1282,33 +1303,18 @@ export async function initializeDrive(editor: Editor) {
   window.addEventListener("strom-edit-resumed", resumeDeferred);
   window.addEventListener("strom-unsaved", state);
   window.addEventListener("strom-document-changed", state);
-  const resumeVisible = () => { if (!document.hidden) void syncAll(); };
+  const resumeVisible = () => { if (!document.hidden) void restoreNativeSession().then(() => syncAll()); };
   window.addEventListener("focus", resumeVisible);
   document.addEventListener("visibilitychange", resumeVisible);
-  window.addEventListener("online", () => void syncAll());
+  window.addEventListener("online", () => { nativeRetryAt = 0; void restoreNativeSession().then(() => syncAll()); });
   window.addEventListener("offline", state);
-  // Native refresh uses only an already protected grant. It cannot open a
-  // browser, choose another account or opt older local projects into upload.
-  if (isNative && account) {
-    const expected = account.permissionId, before = session.generation;
-    let restoredGeneration = before;
-    hadSession = true;
-    void session.prepare().then(() => {
-      requireGeneration(before);
-      const result = session.authorize(false, false, expected);
-      restoredGeneration = session.generation; return result;
-    }).then(async restored => {
-      requireGeneration(restoredGeneration); account = restored;
-      await set("stromscript-drive-account-05", restored); requireGeneration(restoredGeneration);
-      storage = await frozenApi().storage(); requireGeneration(restoredGeneration);
-      state(); if (storage) void syncAll();
-    }).catch(() => { state(); });
-  }
+  // The protected native grant may resume after offline startup without a popup.
+  void restoreNativeSession();
   setInterval(() => {
     if (!document.hidden) state();
   }, 1000);
   setInterval(() => {
-    if (!document.hidden) void syncAll();
+    if (!document.hidden) void restoreNativeSession().then(() => syncAll());
   }, 30000);
   state();
 }

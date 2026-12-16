@@ -186,8 +186,9 @@ test("normal save adds device sharing to a legacy native file while keeping its 
     await fakeGoogle(page); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await ensureDocument(page);
     await page.evaluate(() => {
       const state = window as any, original = state.__TAURI__.core.invoke;
+      state.restoreCalls = [];
       state.__TAURI__.core.invoke = (command: string, args: any, options: any) => {
-        if (command === "native_drive_authorize") return Promise.resolve({ authorizationId: args.requestId, access_token: "SYNTHETIC_ACCESS_TOKEN", expires_in: 3600, scope: "https://www.googleapis.com/auth/drive.file" });
+        if (command === "native_drive_authorize") { state.restoreCalls.push(args.silent); return Promise.resolve({ authorizationId: args.requestId, access_token: "SYNTHETIC_ACCESS_TOKEN", expires_in: 3600, scope: "https://www.googleapis.com/auth/drive.file" }); }
         if (command === "native_drive_accept") return Promise.resolve({ warning: null });
         if (command === "native_drive_cancel" || command === "native_drive_disconnect") return Promise.resolve();
         return original(command, args, options);
@@ -208,6 +209,13 @@ test("normal save adds device sharing to a legacy native file while keeping its 
     await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
     await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
     expect(readFileSync(file, "utf8")).toContain("WEITERE FASSUNG");
+    await page.evaluate(() => {
+      const now = Date.now(); Date.now = () => now + 4000000;
+      window.dispatchEvent(new Event("online"));
+    });
+    await expect.poll(() => page.evaluate(() => (window as any).restoreCalls.includes(true))).toBe(true);
+    await expect(page.getByRole("dialog", { name: "Google Drive verbinden", exact: true })).toHaveCount(0);
+    await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
   } finally { await app.stop(); }
 });
 
