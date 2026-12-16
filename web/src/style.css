@@ -2331,3 +2331,5 @@ body[data-workspace="empty"] main::before {
   flex: 0 0 32px;
 }
 #view-mode[aria-pressed="true"] { background: #d4e5df; color: #206957; }
+/* B18: original Bold face for the left take label in KADAITCHA Compact. */
+body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before { font-weight:700; }

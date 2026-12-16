@@ -330,7 +330,7 @@ export async function output(
         if (a.takeNumber[p.i]) {
           const position = options.takePosition ?? layout.takePosition;
           if (position === "left" || position === "both")
-            push(left - 12 * mm, String(a.takeNumber[p.i]));
+            push(left - 12 * mm, String(a.takeNumber[p.i]), profile === "compact" ? "bold" : "regular");
           if (position === "right" || position === "both")
             push(right + 3 * mm, String(a.takeNumber[p.i]));
         }

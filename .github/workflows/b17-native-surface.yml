@@ -41,12 +41,11 @@ jobs:
           Copy-Item build-gdi/Release/stromscript-gdi.exe dist/B17-Integration/gdi/
           windeployqt dist/B17-Integration/gdi/stromscript-gdi.exe --release --no-translations --no-system-d3d-compiler --no-opengl-sw
           if ($LASTEXITCODE) { exit 1 }
-          $request = @{ width = 800; height = 100; scale = 1.5; runs = @(@{ text = 'SYNTHETIC Qt GDI 12 pt'; x = 10; y = 30; points = 12; color = '#000000' }) } | ConvertTo-Json -Depth 5 -Compress
-          $reply = $request | & dist/B17-Integration/gdi/stromscript-gdi.exe
-          if ($LASTEXITCODE) { throw "GDI service exited with code $LASTEXITCODE" }
-          $probe = $reply | ConvertFrom-Json
-          Write-Host "GDI_SERVICE Engine=$($probe.engine) Family=$($probe.family) Points=$($probe.points) PaintMs=$($probe.paintMs)"
-          if ($probe.engine -notmatch 'QWindowsFontEngine' -or $probe.points -ne 12 -or !$probe.png) { throw 'GDI service not proven' }
+          node ci/b17/line-protocol.mjs dist/B17-Integration/gdi/stromscript-gdi.exe evidence/raster
+          if ($LASTEXITCODE) { exit 1 }
+          & dist/B17-Integration/gdi/stromscript-gdi.exe --reference-probe evidence/raster
+          Get-Content evidence/raster/reference.json
+          if ($LASTEXITCODE) { throw 'Opaque GDI raster differs from native Qt widget' }
       - name: Build the current common interface and Tauri host
         shell: bash
         run: |
@@ -85,24 +84,28 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
           STROM_PERF: ${{ github.workspace }}/web/perf-gdi
           STROM_PERF_SIZES: '12'
-          STROM_PERF_DRIVES: off,upload
+          STROM_PERF_DRIVES: off
           STROM_PERF_LOCATIONS: middle,end
           STROM_PERF_RECORD: '0'
           STROM_PERF_RUNTIME: '1'
           STROM_PERF_SOURCE: ${{ github.sha }}
         run: |
+          status=0
           for zoom in 125 150; do
-            STROM_PERF_ZOOM=$zoom npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/gdi-perf-$zoom
-            node ../ci/performance/budget.mjs web perf-gdi/measurements.json
-            mv perf-gdi/measurements.json perf-gdi/measurements-$zoom.json
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="gdi-lines-$zoom" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/gdi-perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-gdi-$zoom/measurements.json" > "perf-gdi-$zoom/budget.md" || status=1
+            cat "perf-gdi-$zoom/budget.md"
           done
+          exit "$status"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: B17-Integration-Evidence
           path: |
+            evidence/raster/
             web/test-results/gdi/
-            web/perf-gdi/
+            web/perf-gdi-*/
           retention-days: 14
 
   prebuilt:
