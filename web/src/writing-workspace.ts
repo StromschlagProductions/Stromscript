@@ -145,13 +145,10 @@ export function initializeWritingWorkspace() {
     const hidden =
       document.body.classList.contains("no-nav") ||
       document.body.classList.contains("focus");
-    root.style.setProperty(
-      "--navigator-width",
-      (hidden ? 0 : currentWidth) + "px",
-    );
-    separator.setAttribute("aria-valuemin", "0");
-    separator.setAttribute("aria-valuemax", String(available()));
-    separator.setAttribute("aria-valuenow", String(Math.round(currentWidth)));
+    const value = (hidden ? 0 : currentWidth) + "px";
+    if (root.style.getPropertyValue("--navigator-width") !== value) root.style.setProperty("--navigator-width", value);
+    for (const [name, value] of [["aria-valuemin", "0"], ["aria-valuemax", String(available())], ["aria-valuenow", String(Math.round(currentWidth))]])
+      if (separator.getAttribute(name) !== value) separator.setAttribute(name, value);
     if (save)
       localStorage.setItem("stromscript-navigator-width", String(currentWidth));
     updateStatus();
@@ -201,16 +198,26 @@ export function initializeWritingWorkspace() {
     { attributes: true, attributeFilter: ["class"] },
   );
   const chrome = () => {
-    root.style.setProperty("--menubar-height", document.querySelector("header")!.getBoundingClientRect().height + "px");
+    const menuHeight = document.querySelector("header")!.getBoundingClientRect().height + "px";
+    if (root.style.getPropertyValue("--menubar-height") !== menuHeight) root.style.setProperty("--menubar-height", menuHeight);
     const top = [
       ...document.querySelectorAll<HTMLElement>(
         "header,.refinement,#document-tabs",
       ),
     ].reduce((n, el) => n + el.getBoundingClientRect().height, 0);
-    root.style.setProperty("--workspace-top", top + "px");
+    if (root.style.getPropertyValue("--workspace-top") !== top + "px") root.style.setProperty("--workspace-top", top + "px");
     width(currentWidth, false);
   };
-  const resize = new ResizeObserver(chrome);
+  const heights = new WeakMap<Element, number>();
+  const resize = new ResizeObserver(entries => {
+    let changed = false;
+    for (const entry of entries) {
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+      if (heights.get(entry.target) !== height) { heights.set(entry.target, height); changed = true; }
+    }
+    // Horizontal shell motion changes widths every frame, not writing geometry.
+    if (changed) chrome();
+  });
   document
     .querySelectorAll<HTMLElement>("header,.refinement,#document-tabs")
     .forEach((el) => resize.observe(el));

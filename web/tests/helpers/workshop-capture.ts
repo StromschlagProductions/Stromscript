@@ -53,5 +53,10 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await page.locator("#open").evaluate((el: HTMLButtonElement) => el.click());
   await expect(page.locator(".project-picker")).toBeVisible();
   await page.screenshot({ path: join(folder, "04-projects.png"), caret: "hide" });
+  await page.locator(".project-picker").getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.locator("#workshop-section-4").click();
+  await page.getByRole("button", { name: "Castingtext erzeugen", exact: true }).click();
+  await expect(page.getByLabel("Bearbeitbarer Castingtext", { exact: true })).toHaveValue(/Casting:/);
+  await page.screenshot({ path: join(folder, "05-casting-text.png"), caret: "hide" });
   writeFileSync(join(folder, "capture.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE ?? "working-candidate", actualApplication: true, platform: native ? "Windows WebView2" : "Chromium", syntheticFixture: "studio-v1 with synthetic production metadata", viewport: "1600x1000", zoom: 150 }, null, 2));
 }

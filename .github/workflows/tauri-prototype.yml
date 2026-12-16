@@ -9,6 +9,14 @@ on:
         description: Nur festen Vorgängervergleich ausführen, vorhandene Builds verwenden
         type: boolean
         default: false
+      candidate_run:
+        description: Workflow-Lauf des zu vergleichenden vorhandenen Builds
+        type: string
+        default: '49850410370'
+      candidate_sha:
+        description: Vollständiger Build-Commit des vorhandenen Builds
+        type: string
+        default: 'fe94b288e254e72a0d5d55240e9691e980eaf126'
   # Kein push-Auslöser: Für denselben Commit läuft sonst jede Prüfung doppelt (push und pull_request).
   pull_request:
     branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar]
@@ -36,8 +44,8 @@ jobs:
       contents: read
       actions: read
     with:
-      candidate_run: '49850410370'
-      candidate_sha: 'fe94b288e254e72a0d5d55240e9691e980eaf126'
+      candidate_run: ${{ inputs.candidate_run }}
+      candidate_sha: ${{ inputs.candidate_sha }}
   windows:
     if: inputs.compare_only != true
     name: Windows · Build, Dateisicherheit, Schreibgeschwindigkeit, PDF
@@ -66,7 +74,7 @@ jobs:
       - name: Speicher- und Anmeldedienste (Rust) unter Windows prüfen
         working-directory: desktop-tauri/src-tauri/filestore
         run: cargo test -p stromscript-filestore -p stromscript-desktop-services
-      - name: Web-Editor bauen (unverändert)
+      - name: Gemeinsamen Web-Editor bauen
         shell: bash
         working-directory: web
         run: |

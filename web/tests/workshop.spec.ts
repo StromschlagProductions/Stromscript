@@ -37,7 +37,7 @@ test("pure navigation opens existing main work areas and returns to script", asy
   await page.getByRole("checkbox", { name: "Takes eingereicht: MARA", exact: true }).check();
   await section(page, 0).click(); await section(page, 3).click();
   await expect(page.getByRole("checkbox", { name: "Takes eingereicht: MARA", exact: true })).toBeChecked();
-  await section(page, 4).click(); await expect(page.locator("#workshop-content")).toContainText("noch nicht verfügbar");
+  await section(page, 4).click(); await expect(page.getByRole("button", { name: "Castingtext erzeugen", exact: true })).toBeVisible();
   await section(page, 5).click();
   await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Sprecher");
   await expect(page.getByRole("button", { name: "Sprecherskript PDF", exact: true })).toHaveCount(1);
@@ -138,4 +138,18 @@ test("printing in focus mode has identical geometry with the workshop open or co
   await page.keyboard.press("F11"); const closed = await snapshot(); await page.keyboard.press("F11");
   await page.locator("#workshop-toggle").click(); await page.keyboard.press("F11");
   expect(await snapshot()).toEqual(closed);
+});
+
+test("horizontal navigation motion does not repeatedly rewrite unchanged workspace geometry", async ({ page }) => {
+  await start(page); await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    const w = window as any; w.geometryWrites = 0;
+    w.geometryObserver = new MutationObserver(records => w.geometryWrites += records.length);
+    w.geometryObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    w.geometryObserver.observe(document.querySelector("#workspace-separator"), { attributes: true });
+  });
+  await page.locator("#workshop-toggle").click(); await page.waitForTimeout(350);
+  const writes = await page.evaluate(() => { const w = window as any; w.geometryObserver.disconnect(); return w.geometryWrites; });
+  console.log("SHELL_GEOMETRY_WRITES " + writes);
+  expect(writes).toBeLessThanOrEqual(6);
 });

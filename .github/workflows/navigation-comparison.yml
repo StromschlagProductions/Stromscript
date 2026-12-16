@@ -87,7 +87,7 @@ jobs:
               npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/compare-$index" || status=1
               code=0
               node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md" || code=$?
-              cat "$STROM_PERF/budget.md" >> "$GITHUB_STEP_SUMMARY"
+              cat "$STROM_PERF/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
               if [ "$kind" = candidate ] && [ "$code" != 0 ]; then status=1; fi
             done
           done
@@ -105,8 +105,11 @@ jobs:
           for zoom in 125 150; do
             export STROM_PERF="$GITHUB_WORKSPACE/comparison/measurements/slide-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="strom-slide-$zoom"
             npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/slide-$zoom" || status=1
-            node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md" || status=1
-            cat "$STROM_PERF/budget.md" >> "$GITHUB_STEP_SUMMARY"
+            if ! node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md"; then
+              status=1
+              STROM_PERF="$GITHUB_WORKSPACE/comparison/measurements/slide-profile-$zoom" STROM_PERF_RECORD=1 STROM_PERF_TRACE=1 npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/slide-profile-$zoom" || true
+            fi
+            cat "$STROM_PERF/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           exit $status
       - uses: actions/upload-artifact@v6

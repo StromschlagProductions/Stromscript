@@ -248,7 +248,7 @@ function askBeforeClose(names: string[], shared = false) {
     el(
       "p",
       d,
-      `Diese Dokumente enthalten Änderungen, die noch nicht in einer Datei gesichert sind: ${names.join(", ")}.`,
+      `Diese Projekte haben noch ausstehende Speicher- oder Gerätebestätigungen: ${names.join(", ")}.`,
     );
     const done = (value: "save" | "discard" | "cancel" | "defer") => {
       d.dataset.answer = value;
@@ -262,7 +262,7 @@ function askBeforeClose(names: string[], shared = false) {
     button(d, "Abbrechen", () => done("cancel")).dataset.action =
       "close-cancel";
     d.addEventListener("close", () =>
-      resolve((d.dataset.answer as "save") ?? "cancel"),
+      resolve((d.dataset.answer as "save" | "discard" | "cancel" | "defer") ?? "cancel"),
     );
   });
 }

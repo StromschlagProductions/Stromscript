@@ -1,6 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import { activeEntry } from "./workspace";
 import { casting } from "./management";
+import { castingText } from "./casting-text";
 import { el, button } from "./dialog";
 import { flushDocumentControls } from "./edit-leases";
 import "./workshop.css";
@@ -67,10 +68,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (open && innerWidth <= 1050) setOpen(false, true);
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
     else if (index === 5) openReports("Sprecher", content);
-    else {
-      el("h2", content, "Castingtexte");
-      el("p", content, "Der Castingtext-Generator ist in diesem Zwischenstand noch nicht verfügbar. Rollenbeschreibungen und Bewerbungen stehen unter Casting und Bewerber bereit.");
-    }
+    else castingText(editor, persist, content);
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
     // The existing dialog's title is contextual when embedded in this area.
