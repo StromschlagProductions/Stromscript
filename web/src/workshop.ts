@@ -69,7 +69,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       open = value; panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open));
       document.body.classList.toggle("workshop-open", open);
       if (save) localStorage.setItem("stromscript-workshop-open", String(open));
-      if (open) refresh(); else toggle.focus({ preventScroll: true });
+      toggle.title = open ? "Projektbereiche einklappen" : "Projektbereiche öffnen";
+      if (open) { refresh(); if (save) buttons[selected].focus(); }
+      else toggle.focus({ preventScroll: true });
     });
   }
   function refresh() {

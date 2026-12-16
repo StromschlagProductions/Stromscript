@@ -28,7 +28,9 @@ test("areas use existing casting, coordination and report commands, preserving p
   await section(page, 2).click(); await page.getByRole("button", { name: "Sprecherkoordination öffnen", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Koordination", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".management-dialog")).toContainText("Stimme Nord");
+  await page.getByRole("checkbox", { name: "Takes eingereicht: MARA", exact: true }).check();
   await page.locator(".management-dialog").getByRole("button", { name: "Schließen", exact: true }).click();
+  await expect(page.locator("#workshop-content")).toContainText("1 von 1 besetzten Rollen: Takes eingereicht");
   await section(page, 3).click(); await expect(page.locator("#workshop-content")).toContainText("noch nicht vorhanden");
   await section(page, 4).click(); await page.getByRole("button", { name: "Sprecherunterlagen öffnen", exact: true }).click();
   await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Sprecher");
@@ -72,7 +74,10 @@ test("tab switches rebind overview, stale actions and forms cannot change anothe
   await page.evaluate(async () => { const { workspace, activate } = await import("/Stromscript/src/workspace.ts" as string); activate(workspace.order[0]); });
   await expect(page.locator(".management-dialog[open]")).toHaveCount(0);
   await page.evaluate(() => (window as any).oldRoleAction.click()); await expect(page.locator("dialog[open]")).toHaveCount(0);
-  await page.setViewportSize({ width: 420, height: 650 }); await section(page, 0).focus(); await page.keyboard.press("End");
+  await page.setViewportSize({ width: 420, height: 650 });
+  await page.getByRole("button", { name: "Projektbereiche einklappen", exact: true }).click();
+  await page.locator("#workshop-toggle").focus(); await page.keyboard.press("Enter");
+  await expect(section(page, 0)).toBeFocused(); await page.keyboard.press("End");
   await expect(section(page, 4)).toBeFocused(); await page.keyboard.press("Escape"); await expect(page.locator(".tiptap")).toBeFocused();
   await page.getByRole("button", { name: "Projektbereiche einklappen", exact: true }).click();
   await page.reload(); await expect(page.locator("#workshop")).toBeHidden(); await page.locator("#workshop-toggle").click(); await expect(page.locator("#workshop")).toBeVisible();
