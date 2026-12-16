@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Synthetische Drive-Konfiguration
         run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
-      - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs
+      - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs ../ci/performance/profile-summary.test.mjs
       - run: npm ci
       - name: Unveränderter Spielzeitkern und Adapterdeklarationen
         run: |

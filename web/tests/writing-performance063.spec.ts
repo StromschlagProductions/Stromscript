@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fakeGoogle, ready, connect } from "./helpers/drive";
 import { writingFixture } from "./helpers/writing";
+import { cpuSummary, mainThreadSummary } from "../../ci/performance/profile-summary.mjs";
 // The full matrix can be long; an individual hidden/blocked UI action must
 // still fail promptly and retain the current stage instead of hanging 30 min.
 test.use({ actionTimeout: 15000 });
@@ -391,10 +392,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             };
           });
           if (video && cdp) {
-            writeFileSync(
-              join(folder, `cpu-${copies}-${drive}.json`),
-              JSON.stringify((await cdp.send("Profiler.stop")).profile),
-            );
+            const profile = (await cdp.send("Profiler.stop")).profile;
+            writeFileSync(join(folder, `cpu-${copies}-${drive}.json`), JSON.stringify(profile));
+            console.log("CPU_PROFILE_SUMMARY", JSON.stringify(cpuSummary(profile)));
             if (process.env.STROM_PERF_TRACE) {
               const complete = new Promise<any>((r) =>
                 cdp.once("Tracing.tracingComplete", r),
@@ -408,6 +408,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                 if (chunk.eof) break;
               }
               await cdp.send("IO.close", { handle: stream });
+              console.log("MAIN_THREAD_SUMMARY", JSON.stringify(mainThreadSummary(JSON.parse(json))));
               writeFileSync(
                 join(folder, `trace-${copies}-${drive}.json`),
                 json,
