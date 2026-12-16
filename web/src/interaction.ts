@@ -1,3 +1,4 @@
+import { insertParenthetical } from "./dialogue-commands";
 import { refreshFloatingMenus } from "./menus";
 import { operationIntent, acceptsIntent } from "./workspace";
 import type { Editor } from "@tiptap/core";
@@ -271,6 +272,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     .querySelectorAll("nav > details")[1]
     .querySelector(".menu-items")!;
   editMenu.prepend(
+    button("Spielanweisung im Dialog einfügen · Strg+Enter", () => { insertParenthetical(editor); }, "insert-direction"),
     button(
       "Ausschneiden · Strg+X",
       () => void copySelection(false, true),

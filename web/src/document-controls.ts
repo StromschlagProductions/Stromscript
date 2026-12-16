@@ -9,7 +9,7 @@ export function initializeDocumentControls() {
     document.body.dataset.workspace = available ? "document" : "empty";
     const ids = ["kind", "save", "save-as", "download-copy", "pdf", "preview", "print",
       "bold", "italic", "underline", "undo", "redo", "casting", "reports", "search",
-      "cut", "copy", "paste", "paste-current", "cover", "cover-toggle", "fountain-export",
+      "cut", "copy", "paste", "paste-current", "insert-direction", "cover", "cover-toggle", "fountain-export",
       "page-settings", "profile", "view-mode", "zoom", "take-position", "cast-toggle",
       "locations", "format-colors"];
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(

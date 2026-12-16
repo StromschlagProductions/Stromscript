@@ -276,7 +276,7 @@ Eine Figur beginnt z. B. wütend und spricht später lächelnd weiter. Solche Sp
 
 Vor einer Umsetzung den Ablauf an leerem/geschriebenem Dialog, mitten im Text, mit offenen Vorschlägen, nach Formatwechsel und mit Undo/Redo prüfen. Der neue Einfügebefehl soll ohne Maus benutzbar sein.
 
-Status: **im Katalog gesichert, noch keine Programmänderung und kein umgesetztes Tastenkürzel.**
+Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+Enter im Dialog, erhaltener Resttext und Take, gezielte Undo-/Grenz-/Formatwechselprüfungen bestanden. Persönliche Prüfung und Plattformgesamtstand offen.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 

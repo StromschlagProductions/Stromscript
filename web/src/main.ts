@@ -41,6 +41,7 @@ import "./style.css";
 import { pagination } from "./pagination";
 import { refine, derived } from "./refinement";
 import { isNative } from "./native-bridge";
+import { insertParenthetical, continueParenthetical } from "./dialogue-commands";
 import { initializeDocumentControls } from "./document-controls";
 let updateRefinement: (() => void) | undefined;
 /// <reference types="vite/client" />
@@ -161,8 +162,10 @@ const keys = Extension.create({
   priority: 1000,
   addKeyboardShortcuts() {
     return {
+      "Mod-Enter": () => insertParenthetical(editor),
       Enter: () => {
         if (editor.view.composing) return false;
+        if (continueParenthetical(editor)) return true;
         const replacingSelection = !editor.state.selection.empty;
         if (replacingSelection) editor.commands.deleteSelection();
         const { $from } = editor.state.selection;
@@ -313,6 +316,9 @@ function refresh() {
     select.append(option);
   }
   select.value = String(kind);
+  const direction = document.querySelector<HTMLButtonElement>("#insert-direction");
+  const directionUnavailable = kind !== 3 || !editor.state.selection.$from.sameParent(editor.state.selection.$to);
+  if (direction && direction.disabled !== directionUnavailable) direction.disabled = directionUnavailable;
   const index = scriptIndex(editor.state.doc);
   const sceneNames = index.scenes.map((s) => s.title);
   const before: string[] = [],
@@ -386,7 +392,8 @@ function refresh() {
   document.querySelector("#hint")!.textContent =
     candidates.length && !dismissed
       ? `${candidates[suggestionIndex].toLocaleUpperCase("de")} · Tab übernimmt · Pfeile wählen · Esc verwirft`
-      : "Enter: nächstes Element · Tab: Elementwechsel";
+      : kind === 3 ? "Strg+Enter: Spielanweisung im Dialog · Enter: nächste Rolle"
+        : "Enter: nächstes Element · Tab: Elementwechsel";
   let popup = document.getElementById("suggestions");
   if (!popup) {
     popup = document.createElement("div");
