@@ -7,7 +7,7 @@ body.workshop-open { --workshop-space: var(--workshop-width); }
 #workshop-toggle[aria-expanded="true"] { color: #77c4a2; }
 #workshop-brand { height: var(--workspace-top); min-height: 0; box-sizing: border-box; display: grid; grid-template-rows: minmax(0,1fr) auto; gap: 3px; justify-items: center; padding: 5px 12px 7px; }
 #workshop-brand img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: brightness(0) invert(1); }
-#workshop-brand strong { font: 700 calc(22px * var(--ui-scale))/1.1 "Selawik", sans-serif; text-transform: none; font-variant: normal; color: #eee; }
+#workshop-brand strong { font: 700 min(calc(22px * var(--ui-scale)), calc((var(--workshop-width) - 24px) / 7))/1.1 "Selawik", sans-serif; text-transform: none; font-variant: normal; color: #eee; }
 #workshop { position: fixed; left: 0; top: 0; bottom: 0; width: var(--workshop-width); box-sizing: border-box; overflow: hidden; display: grid; grid-template-rows: var(--workspace-top) minmax(0,1fr); z-index: 21; color: #eee; background: linear-gradient(90deg,#181d23,#15191e); border-right: 1px solid #39434d; transform: translateX(-100%); transition: transform var(--workshop-motion) cubic-bezier(.4,0,.2,1); pointer-events: none; }
 body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
 #workshop nav { display: block; height: auto; min-height: 0; overflow: auto; padding: 0 0 12px; }
