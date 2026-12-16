@@ -8,7 +8,9 @@ using System; using System.Runtime.InteropServices;
 public static class Native { [DllImport("gdi32.dll", CharSet=CharSet.Unicode)] public static extern int AddFontResourceEx(string f, uint fl, IntPtr r); }
 "@
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
-$null = [Native]::AddFontResourceEx($Font, 0x10, [IntPtr]::Zero)
+$r = [Native]::AddFontResourceEx($Font, 0, [IntPtr]::Zero)
+Write-Host "AddFontResourceEx: $r"
+Start-Sleep -Seconds 2
 $pfc = New-Object System.Drawing.Text.PrivateFontCollection
 $pfc.AddFontFile($Font)
 $fam = $pfc.Families[0]
@@ -29,6 +31,7 @@ foreach ($k in $samples.Keys) {
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.Clear([System.Drawing.Color]::White)
   $f = New-Object System.Drawing.Font("Courier Prime", 24, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+  Write-Host ("GDI-Schrift: " + $f.Name + " / " + $f.OriginalFontName)
   [System.Windows.Forms.TextRenderer]::DrawText($g, $samples[$k], $f, (New-Object System.Drawing.Point 4, 8), [System.Drawing.Color]::Black, [System.Windows.Forms.TextFormatFlags]::NoPadding)
   $bmp.Save((Join-Path $Out "gdi-textrenderer-$k.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose()
