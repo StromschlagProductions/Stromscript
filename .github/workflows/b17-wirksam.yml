@@ -1,0 +1,56 @@
+name: B17 Wirksamkeit (Diagnose, gebaute Tauri-App)
+# Misst im gebauten Tauri-Fenster bei 150 %, welche Textglättung tatsächlich wirkt.
+# Synthetischer Text, kein Release, kein Deployment, keine Secrets, kein pull_request_target.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/b17-wirksamkeit]
+permissions:
+  contents: read
+concurrency:
+  group: b17w-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FORCE_COLOR: "0"
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web-Editor bauen
+        shell: bash
+        working-directory: web
+        run: |
+          node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          npm ci
+          npm run build
+      - name: Tauri-Anwendung bauen
+        shell: bash
+        working-directory: desktop-tauri
+        run: |
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Messung im Fenster
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/desktop-tauri/src-tauri/target/release/stromscript-desktop.exe
+        run: |
+          npx playwright test -c playwright.tauri.config.ts tests/b17-wirksam.spec.ts --reporter=line --timeout=180000 --output=test-results/b17 2>&1 | tee b17w.log
+          grep "^B17W" b17w.log >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B17-Wirksamkeit
+          path: |
+            web/perf-b17/
+            web/b17w.log
