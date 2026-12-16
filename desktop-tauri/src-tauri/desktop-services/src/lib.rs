@@ -362,6 +362,12 @@ impl DesktopServices {
         let _active = Active(self, &work);
         self.authorize_with(&work, select_account, loopback::system_browser)
     }
+    /// Reuse an existing protected grant without ever opening the browser.
+    /// A missing/expired grant requires a later explicit user login.
+    pub fn restore(&self, work: Work) -> Result<Candidate, String> {
+        let _active = Active(self, &work);
+        self.authorize_with(&work, false, |_| Err("Bitte erneut mit Google anmelden; die lokale Fassung bleibt erhalten.".into()))
+    }
     fn authorize_with(
         &self,
         work: &Work,

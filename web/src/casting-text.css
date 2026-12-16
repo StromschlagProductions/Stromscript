@@ -1,0 +1,9 @@
+.casting-call-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 12px; padding: 14px 0; }
+.casting-text-dialog label { display: block; }
+.casting-call-fields input, .casting-call-fields textarea { width: 100%; }
+.casting-role-choice { padding: 10px 0; border-bottom: 1px solid #39434d; }
+.casting-role-choice > label { display: inline-flex; gap: 8px; align-items: center; margin-right: 16px; }
+.casting-role-choice details { margin: 6px 0 0 26px; }
+.casting-role-choice details label { padding: 8px 0; white-space: pre-wrap; }
+.casting-call-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 18px 0 12px; }
+.casting-text-dialog > label > textarea { display: block; width: 100%; min-height: 280px; resize: vertical; font: 15px/1.5 ui-monospace,monospace; }

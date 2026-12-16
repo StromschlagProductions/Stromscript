@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { launchFake } from "./helpers/native-app";
@@ -33,7 +33,7 @@ test("native authorization shares Drive protocol and file Save As preserves clou
     await page.locator(".tiptap").press("Control+s");
     const choose = page.getByRole("dialog", { name: "Speichern unter", exact: true });
     await choose.getByLabel("Projektname", { exact: true }).fill("NATIVES DRIVE PROJEKT");
-    await choose.getByLabel("Speicherziel", { exact: true }).selectOption("drive");
+    await choose.getByLabel("Geräteabgleich", { exact: true }).check();
     await choose.getByRole("button", { name: "Speichern", exact: true }).click();
     await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
     await expect(page.locator("#native-target")).toBeHidden();
@@ -175,4 +175,61 @@ test("successful account acceptance preserves a session-only native configuratio
     expect(result.connected).toBe(true);
     expect(result.warning).toContain("Desktop-Konfiguration nur für diese Sitzung");
   } finally { await app.stop(); }
+});
+
+test("normal save adds device sharing to a legacy native file while keeping its file receipt independent", async ({ browserName }) => {
+  test.skip(browserName !== "chromium", "Native bridge replacement");
+  const folder = mkdtempSync(join(tmpdir(), "strom-native-combined-")), file = join(folder, "GEMEINSAM.stromscript");
+  writeFileSync(file, JSON.stringify({ format: "stromscript", version: 1, blocks: [{ id: "99000000-0000-4000-8000-000000000001", kind: 3, runs: [["SYNTHETISCHE DATEI", false, false]] }] }));
+  const app = await launchFake(folder), { page } = app;
+  try {
+    await fakeGoogle(page); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await ensureDocument(page);
+    await page.evaluate(() => {
+      const state = window as any, original = state.__TAURI__.core.invoke;
+      state.restoreCalls = [];
+      state.__TAURI__.core.invoke = (command: string, args: any, options: any) => {
+        if (command === "native_drive_authorize") { state.restoreCalls.push(args.silent); return Promise.resolve({ authorizationId: args.requestId, access_token: "SYNTHETIC_ACCESS_TOKEN", expires_in: 3600, scope: "https://www.googleapis.com/auth/drive.file" }); }
+        if (command === "native_drive_accept") return Promise.resolve({ warning: null });
+        if (command === "native_drive_cancel" || command === "native_drive_disconnect") return Promise.resolve();
+        return original(command, args, options);
+      };
+    });
+    app.dialogs([file]); await page.locator("#open").evaluate((el: HTMLButtonElement) => el.click());
+    await page.locator('[data-action="native-open"]').click();
+    await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
+    await connect(page); await page.locator(".tiptap").press("Control+s");
+    const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+    await expect(choice.getByLabel("Geräteabgleich")).toBeChecked();
+    await choice.getByRole("button", { name: "Speichern", exact: true }).click();
+    await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
+    await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
+    const id = await page.evaluate(async () => (await import("/Stromscript/src/workspace.ts" as string)).activeEntry().drive.documentId);
+    expect(JSON.parse(readFileSync(file, "utf8")).documentId).toBe(id);
+    await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" WEITERE FASSUNG"); await page.keyboard.press("Control+s");
+    await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
+    await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
+    expect(readFileSync(file, "utf8")).toContain("WEITERE FASSUNG");
+    await page.evaluate(() => {
+      const now = Date.now(); Date.now = () => now + 4000000;
+      window.dispatchEvent(new Event("online"));
+    });
+    await expect.poll(() => page.evaluate(() => (window as any).restoreCalls.includes(true))).toBe(true);
+    await expect(page.getByRole("dialog", { name: "Google Drive verbinden", exact: true })).toHaveCount(0);
+    await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
+  } finally { await app.stop(); }
+});
+
+test("silent account restoration discards a mismatched account before acceptance", async ({ page }) => {
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await ensureDocument(page);
+  const result = await page.evaluate(async () => {
+    const { GoogleSession } = await import("/Stromscript/src/drive-client.ts" as string);
+    let accepted = false, discarded = false, interactive: boolean | undefined;
+    const provider = { prepare: async () => {}, authorize: async (_select: boolean, _signal: AbortSignal, show?: boolean) => { interactive = show; return { access_token: "SYNTHETIC", expires_in: 3600, scope: "https://www.googleapis.com/auth/drive.file" }; },
+      accept: async () => { accepted = true; return undefined; }, discard: async () => { discarded = true; } };
+    const session = new GoogleSession(provider, async () => new Response(JSON.stringify({ user: { permissionId: "OTHER_ACCOUNT" } }), { status: 200 }));
+    const error = await session.authorize(false, false, "EXPECTED_ACCOUNT").then(() => "", (error: Error) => error.message);
+    return { accepted, discarded, interactive, connected: !!session.token(), error };
+  });
+  expect(result).toMatchObject({ accepted: false, discarded: true, interactive: false, connected: false });
+  expect(result.error).toContain("stimmt nicht überein");
 });

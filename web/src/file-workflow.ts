@@ -1,3 +1,4 @@
+import { openProjectPicker } from "./project-picker";
 import { type Editor } from "@tiptap/core";
 import {
   activeEntry,
@@ -12,7 +13,9 @@ import {
   type Entry,
 } from "./workspace";
 import {
-  saveToDrive,
+  saveSharedProject,
+  prepareSharedProject,
+  sharedSaveDeferred,
   driveManager,
   connectDrive,
   isDriveConnected,
@@ -20,7 +23,7 @@ import {
   openDriveProject,
 } from "./drive-workspace";
 import { refreshDocumentAvailability } from "./workspace";
-import { fromEditor } from "./model";
+import { fromEditor, newId } from "./model";
 import { el, button } from "./dialog";
 import { download } from "./refinement";
 import { projectFilename } from "./sync-protocol";
@@ -42,14 +45,15 @@ export function initializeFileWorkflow(editor: Editor) {
   async function save(entry = activeEntry(), as = false): Promise<boolean> {
     if (saving || !entry) return false;
     flushDocumentControls();
-    if (isNative && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as);
+    const offerSharing = !as && !entry.drive && !entry.sharing && !!entry.target && localStorage.getItem("stromscript-shared-projects") === "true";
+    if (isNative && !offerSharing && entry.sharing !== "shared" && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as);
     saving = true;
     document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
     document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
     try {
       if (entry.id !== workspace.active) activate(entry.id);
       capture();
-      if (as || (!entry.target && !entry.drive)) {
+      if (as || offerSharing || (!entry.target && !entry.drive)) {
         const choice = await new Promise<
           { name: string; target: string } | undefined
         >((resolve) => {
@@ -58,20 +62,22 @@ export function initializeFileWorkflow(editor: Editor) {
           const name = el("input", el("label", d, "Projektname"));
           name.value = entry.name;
           name.setAttribute("aria-label", "Projektname");
-          const target = el("select", el("label", d, "Speicherziel"));
-          target.setAttribute("aria-label", "Speicherziel");
-          target.innerHTML =
-            '<option value="drive">Google Drive</option>' + (isNative ? '<option value="file">Lokale Datei</option>' : '<option value="local">Lokal in diesem Browser</option>');
-          const preferred = entry.drive
-            ? "drive"
-            : (entry.target ??
-              localStorage.getItem("stromscript-save-target06") ??
-              "drive");
-          target.value = isNative && preferred === "local" ? "file" : !isNative && preferred === "file" ? "local" : preferred;
+          let target: HTMLSelectElement | undefined, shared: HTMLInputElement | undefined;
+          if (as) {
+            target = el("select", el("label", d, "Speicherziel"));
+            target.setAttribute("aria-label", "Speicherziel");
+            target.innerHTML = '<option value="drive">Gemeinsames Projekt (Google Drive)</option>' + (isNative ? '<option value="file">Separate lokale Datei</option>' : '<option value="local">Nur auf diesem Gerät</option>');
+            target.value = entry.drive ? "drive" : entry.target === "file" && !isNative ? "local" : entry.target === "local" && isNative ? "file" : entry.target ?? "drive";
+          } else {
+            const label = el("label", d); shared = el("input", label); shared.type = "checkbox";
+            shared.setAttribute("aria-label", "Geräteabgleich");
+            shared.checked = localStorage.getItem("stromscript-shared-projects") === "true" || (localStorage.getItem("stromscript-save-target06") ?? "drive") === "drive";
+            el("span", label, "Auf meinen Geräten abgleichen (Google Drive)");
+          }
           const info = el(
             "p",
             d,
-            "Lokale Wiederherstellung bleibt immer aktiv. Eine Downloadkopie ändert die Zuordnung nicht.",
+            "Speichern sichert das Projekt lokal. Ein eingeschalteter Geräteabgleich überträgt Änderungen automatisch, sobald Verbindung und Anmeldung verfügbar sind. Nur dieses Projekt wird einbezogen.",
           );
           info.className = "secondary";
           const accept = button(d, "Speichern", () => {
@@ -82,7 +88,7 @@ export function initializeFileWorkflow(editor: Editor) {
           d.onclose = () => {
             resolve(
               d.returnValue === "save"
-                ? { name: name.value.trim(), target: target.value }
+                ? { name: name.value.trim(), target: target?.value ?? (shared?.checked ? "drive" : isNative ? "file" : "local") }
                 : undefined,
             );
             d.remove();
@@ -94,17 +100,22 @@ export function initializeFileWorkflow(editor: Editor) {
         if (entry.drive && choice.target !== "drive") {
           // Save As deliberately changes the active target; the old cloud project/history stays untouched.
           const { addDocument } = await import("./workspace");
-          addDocument(structuredClone(entry.document), choice.name);
+          addDocument({ ...structuredClone(entry.document), documentId: newId() }, choice.name);
           entry = activeEntry();
         }
         entry.name = choice.name;
-        entry.target = choice.target as "drive" | "local" | "file";
+        entry.target = choice.target === "drive" && entry.file ? "file" : choice.target as "drive" | "local" | "file";
+        entry.sharing = choice.target === "drive" ? "shared" : "local";
+        if (entry.sharing === "shared") localStorage.setItem("stromscript-shared-projects", "true");
         localStorage.setItem("stromscript-save-target06", choice.target);
         entry.changed = true;
       }
       let ok = false;
-      if (entry.drive || entry.target === "drive")
-        ok = await saveToDrive(entry);
+      if (entry.drive || entry.sharing === "shared" || entry.target === "drive") {
+        prepareSharedProject(entry);
+        if (isNative && entry.file && !(await nativeSave(editor, entry))) return false;
+        ok = await saveSharedProject(entry);
+      }
       else if (isNative) ok = await nativeSave(editor, entry, as);
       else {
         capture();
@@ -114,12 +125,12 @@ export function initializeFileWorkflow(editor: Editor) {
         ok = true;
       }
       window.dispatchEvent(new Event("strom-document-changed"));
-      if (!ok && !entry.discarded) {
+      if (!ok && !entry.discarded && !sharedSaveDeferred(entry)) {
         const d = modal("Speichern nicht abgeschlossen");
         el(
           "p",
           d,
-          "Der aktuelle Stand wurde am gewählten Speicherziel noch nicht bestätigt. Lokale Wiederherstellung bleibt erhalten. Bei Offlinebetrieb oder abgelaufener Anmeldung erneut verbinden und speichern.",
+          "Der aktuelle Stand wurde noch nicht an allen gewählten Ablagen bestätigt. Lokale Sicherungen bleiben erhalten. Ausstehender Geräteabgleich wird nach wiederhergestellter Verbindung und Anmeldung automatisch fortgesetzt. Konflikte oder verweigerte Rechte müssen geprüft werden.",
         );
         button(d, "Schließen", () => d.close());
         d.onclose = () => d.remove();
@@ -193,7 +204,7 @@ export function initializeFileWorkflow(editor: Editor) {
       item.title = projectLocation(entry);
       const name = el("span", item, entry.name);
       name.className = "recent-project-name";
-      const location = el("span", item, entry.drive ? "Google Drive / Projekte" : entry.file ? "Lokale Datei" : entry.target === "local" ? "Browserablage" : "Speicherziel offen");
+      const location = el("span", item, entry.drive ? "Google Drive / Projekte" : entry.sharing === "shared" ? "Geräteabgleich vorgemerkt" : entry.file ? "Lokale Datei" : entry.target === "local" ? "Browserablage" : "Speicherziel offen");
       location.className = "recent-project-location";
       if (workspace.order.includes(entry.id)) {
         item.setAttribute("aria-current", entry.id === workspace.active ? "true" : "false");
@@ -211,22 +222,7 @@ export function initializeFileWorkflow(editor: Editor) {
   });
   const open = document.querySelector<HTMLButtonElement>("#open")!;
   open.after(recent);
-  open.onclick = () => {
-    const d = modal("Öffnen");
-    button(d, "Google-Drive-Projekt öffnen", () => {
-      d.close();
-      void (async () => {
-        if (!isDriveConnected() && !(await connectDrive())) return;
-        await driveManager();
-      })();
-    });
-    button(d, "Lokale Datei öffnen / importieren", () => {
-      d.close();
-      document.querySelector<HTMLInputElement>("#file")!.click();
-    });
-    button(d, "Abbrechen", () => d.close());
-    d.onclose = () => d.remove();
-  };
+  open.onclick = () => openProjectPicker(() => document.querySelector<HTMLInputElement>("#file")!.click());
   const exports = document.createElement("details");
   exports.className = "submenu";
   exports.innerHTML =

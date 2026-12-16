@@ -14,7 +14,7 @@ test("the packaged app cold-loads optional workers and PDF fonts offline after a
   await page.locator(".tiptap").pressSequentially("SYNTHETISCHES OFFLINEPROJEKT");
   await page.keyboard.press("Control+s");
   const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await choice.getByLabel("Speicherziel", { exact: true }).selectOption("local");
+  await choice.getByLabel("Geräteabgleich", { exact: true }).uncheck();
   await choice.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   // No online PDF export or worker warm-up. Only the installed package cache

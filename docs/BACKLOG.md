@@ -79,17 +79,18 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B04 | Flüssige Eingabe und stabile Schreibstelle im langen Originalprojekt, einschließlich Undo/Redo und Speichern, praktisch bestätigen. | Erste positive Rückmeldung zu 0.6.3; umfassende persönliche Abnahme offen. |
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
-| B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | I21-Testzweig: gemeinsame Top-Layer-Untermenüs und Tastaturpfade implementiert; Chromium/WebKit geprüft, persönliche Abnahme offen. |
-| B08 | Wechselnde Schriftschärfe (weich/scharf je nach Cursorposition, Klicks und Schreiben) und scheinbar verschobener Text, Web **und** Tauri; Abschnitt unten. | 15.12.2026: im Tauri-Prototyp reproduziert, Korrekturkandidat nur für Tauri (Lauf 49634121698), persönliche Prüfung offen. Am selben Abend auch in der öffentlichen Web-Anwendung nach Strg+F5 beobachtet; Web-Ursache und -Korrektur offen. |
-| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | I21-Testzweig: nachgewiesene generationsübergreifende Papier-/Rahmeninkonsistenz strukturell beseitigt; kalte Erstaktivierung und warme Rückkehr getrennt geprüft. Persönliche Sichtabnahme und Zusammenhang mit B08 offen. |
-| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | I21-Testzweig: echter leerer Zustand einschließlich Neustart, Neu/Öffnen und Schließschutz implementiert; Browsergesamtprüfung sowie wiederholtes Schließen aller großen Projekte in echter Windows-App bestanden. Persönliche Abnahme offen. |
-| B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | I21-Testzweig: festes Icon, Tooltip und zugänglicher Zustand implementiert; Nachbargeometrie bei UI 100/150/200 % geprüft, persönliche Abnahme offen. |
-| B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | I21-Testzweig: Strg/Cmd+Enter mit erhaltenem Resttext, Take und Undo implementiert; beide Profile geprüft, persönliche Abnahme offen. |
-| B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Folge-Teststand 5f4550f: umgesetzt, Chromium/WebKit und echte Windows-App geprüft; persönliche Abnahme offen. Siehe UI_COMPARISON.md. |
-| B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
-| B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Manuelle Umwandlung/Übernahme/Upload als Normalablauf abgelehnt; gemeinsame Projektöffnung und kompakte Liste, Umsetzung offen. |
-| B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
+| B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
+| B08 | Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument; später auch im Browser beobachtet, Erstaktivierung nach Neuladen getrennt berücksichtigen. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
+| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
+| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
+| B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
+| B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
+| B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Neuer bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
+| B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Folge-PR #12 umgesetzt und gezielt einschließlich Undo/Redo geprüft; persönliche Prüfung offen. |
+| B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Folge-PR #12: gemeinsamer normaler Speicherweg und kompakte Öffnen-Liste umgesetzt; echter persönlicher Gerätewechsel und Legacy-Sonderfälle offen. |
+| B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Folge-PR #12 teilweise umgesetzt: Exportnamen, interne Windows-Sicherungen und vergängliche Windows-Sperren. Crash-Temporärdateien/Unix-Locks offen, keine vollständige Abnahme. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | 12 pt und Courier Prime Regular 3.018/400 bestätigt; Laufzeit-Font-/Rastervergleich und gestalterische Abnahme offen. |
+| B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | Ausdrücklicher Formatwunsch; andere Profile und Dialogschrift erhalten, Umsetzung offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -99,11 +100,11 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 
 | Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
 | --- | --- | --- | --- |
-| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Unveränderter Kern/Adapter aus 97578b9 im I21-Testzweig integriert; optionale Anzeige mit revisionsgebundenem Worker. Kalibrierung, weitere Produktwünsche und Markus-Qualitätsvergleich offen. |
+| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Kern plus Web-/Tauri-Adapter vorbereitet (97578b9); Editorintegration, Kalibrierung und Markus-Qualitätsvergleich offen. |
 | I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
-| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Castingverwaltung vorhanden; Aufruf-/Anschreibengenerator weiterhin offen. |
+| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Folge-PR #12: erster bearbeitbarer BBCode/HTML/Text-Aufruf samt Rollen/Proben und Export umgesetzt. Abschluss-/Sprecherbriefe und lokale Coverübernahme offen. |
 | I06 | Sprecherunterlagen, Übersichten und Produktion | Vollständige Sprecher-PDFs mit Hervorhebung (gewünscht gelb), Sammelausgabe, mehrere Rollen je Sprecher, relevante Szenen mit Kontext, Nachaufnahme-Unterlagen; Rollen-/Besetzungs-/Szenenübersichten und Berichte mit Takes, Wörtern, Seiten und Sprechzeiten. Bereits implementierte Teile verbessern; Vorhandenes und Fehlendes vor Umsetzung abgleichen. | Berichte/Verwaltung teilweise vorhanden; weitergehende PDF-/SOLO-/Batch-Wünsche abgleichen. |
 | I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, 0 für Handlung/Regie, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. | Erhaltener Wunsch; keine fertige Integration nachgewiesen. |
 | I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Erhaltener Wunsch; Teilideen im separaten Kreativmodul, kein vollständiger Editorworkflow nachgewiesen. |
@@ -117,10 +118,10 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I16 | Fixierte Produktionsnummern | Nach Freigabe Take-Nummern fixieren können, statt durch spätere Einfügungen alle Produktionsreferenzen umzunummerieren. Historisch ausdrücklich als späteres Merkmal dokumentiert. | Erhaltener Wunsch; keine vorhandene Nummernsperre nachgewiesen. |
 | I17 | Intelligentes Einfügen und Austausch | Strukturiertes Kopieren/Einfügen, HTML-Auszeichnungen, Fountain und Hörspielzeilen; bewusste Alternative zum Einfügen im aktuellen Format; Quellen/Metadaten erhalten. Bereits vorhandene Wege erhalten, Interoperabilität mit Fremdprogrammen gesondert absichern. | Grundfunktionen vorhanden; Fountain-Korrektur PR #2 noch offen. |
 | I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
-| I19 | Einklappbare linke Werkstattleiste | Projektname, Bereiche und kompakte Übersichten; vorhandene Verwaltung und Ausgaben direkt erreichbar, Szenen rechts erhalten. | Testfassung d660602 auf PR #10, Folge-PR #11: benutzbar; Webprüfungen erfolgreich. Windows-P95 bei 125/200 % 126/128 ms > 120 ms, Leistungsabnahme offen. Castingtextgenerator fehlt. Siehe WORKSHOP_RESULT.md. |
+| I19 | Einklappbare linke Bereichsnavigation | Nur Projektkopf und kurze Navigationsliste; Details im eigenen Arbeitsbereich, gleitendes Auf-/Zuklappen. | Folge-PR #12 korrigiert: reine Bereichszeilen, oberster Projektkopf und gleitende Platzverschiebung. Persönliche Prüfung offen. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
-| I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Prüfung PR #8, zusammenhängende Testumsetzung PR #9. Gesamturteil, Nachweise und ausdrückliche offene Abnahmen in ARCHITECTURE_RESULT.md; keine Produktfreigabe. |
-| I22 | Gemeinsames dunkles Gehäuse | Leicht plastische Web-/Tauri-Oberfläche, neutralgraue Auswahl, sichtbare sparsame Grünakzente und weiße Originalmarke; weißes Papier und Skriptfarben erhalten. | Teststand 5f4550f, vollständige Web-/Windows-/PDF-Prüfungen erfolgreich; persönliche Gestaltungssicht offen. Folge-PR #10, siehe UI_COMPARISON.md. |
+| I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
+| I22 | Dunkler Gehäuselook mit leichten Verläufen | Weißes Papier und Formatfarben erhalten; aktive Tabs/Szenen nach neuer Korrektur neutral grau statt Gold/Braun. | Erster Entwurf nicht freigegeben; Auswahlkorrektur angefordert. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -134,7 +135,29 @@ Neue Anwenderidee vom 15.12.2026 nach Vergleich anderer Skriptoberflächen:
 - Bestehende Daten und Verwaltungsfunktionen weiterverwenden. Vor einer Umsetzung entscheiden, welche Details sinnvoll in die Seitenleiste passen und welche einen eigenen Arbeitsbereich benötigen.
 - „Werkstatt“ ist eine vorläufige Bezeichnung des Bedienentwurfs, keine festgelegte Produktbenennung.
 - Gewünschter Arbeitsablauf für solche Gestaltungsentscheidungen: zunächst rasch einen separaten anklickbaren Entwurf zeigen, Rückmeldung einarbeiten, anschließend erst den tatsächlichen Editorumbau und dessen vollständige Absicherung beauftragen.
-- Status: Erste echte Integration im ausdrücklich beauftragten Folgebranch `feature/workshop-sidebar` auf PR #10. Fünf Bereiche, kompakte aktive Projektübersichten, vorhandene Verwaltung und Berichte angebunden; Castingtextgenerator ausdrücklich noch nicht vorhanden. Projektname enthalten, optionales I20-Cover später. Gerätebezogener Klappzustand, kleine Fenster als reversible Überlagerung. Nachweise und Grenzen in WORKSHOP_RESULT.md; persönliche Abnahme offen.
+- Status: im Katalog gesichert; ein eigenständiger Bedienentwurf mit synthetischen Beispielen wurde im Gespräch erstellt. Dieser ist keine Integration in STROMSCRIPT und kein Funktionsnachweis der echten Anwendung.
+
+**Verbindliche Bewegungskorrektur vom 16.12.2026 nach erster I19-Testfassung:** Der Anwender lehnt hartes An-/Ausblenden der linken Leiste ausdrücklich ab. Gewünscht ist die im Celtx-Vergleich beobachtete flüssige, zusammenhängende Ein-/Ausfahrbewegung: linke Leiste fährt hinein/heraus, der umgebende Schreibbereich gibt entsprechend gleitend Platz frei bzw. nimmt ihn wieder ein. Keine bloße sofortige display-Umschaltung oder ausschließliches Verblassen. Kurze ruhige Bewegung in beide Richtungen; bei schneller erneuter Betätigung aus dem aktuellen Zustand umkehren, keine Animationswarteschlange. Die tatsächliche gestalterische Ausführung muss der Anwender prüfen; Gleichheit mit nicht vorliegendem Bewegungsvideo ist nicht schon bewiesen.
+
+Diese ausdrücklich gewünschte funktionale Übergangsanimation hat Vorrang vor früherer pauschaler Formulierung „keine Animationen“ im Gehäuse-Themenauftrag. Das ist keine Freigabe für Effekte an Schrift und Papier: Zoom, Schriftzeichnung, Dokument-/PDF-Geometrie und Seitenumbrüche nicht mitanimieren oder skalieren. Schrift während/nach Bewegung stabil erhalten; Cursor, Auswahl, Scrollanker und Undo nicht verändern. Auf großen Fenstern die Platzverschiebung zeigen; das bewusst abweichende Verhalten schmaler Überlagerungen benennen. Betriebssystempräferenz für reduzierte Bewegung berücksichtigen. Keine Behauptung, eine Animation sei grundsätzlich kostenlos; neue Transition mit tatsächlicher Eingabe und den bestehenden Budgets prüfen.
+
+**Status dieser Ergänzung:** Ursprüngliche Bewegung abgelehnt; umkehrbarer weicher Übergang in Folge-PR #12 umgesetzt. Keine persönliche I19-Gestaltungsfreigabe.
+
+**Verbindliche Inhalts-/Anordnungskorrektur nach tatsächlichem KADAITCHA-Appbild vom 16.12.2026:** Die erste Umsetzung ist gestalterisch ausdrücklich abgelehnt. Projektkopf, Navigationszeilen UND Rollen-/Takes-/Besetzungsdetails in einer gemeinsamen scrollenden Leiste entsprechen nicht der Celtx-Referenz. Die frühere Auftragsvorgabe, bereits Übersichten/Rollenlisten direkt unter der Navigation zu zeigen, ist durch diese Rückmeldung überholt.
+
+Die linke Leiste ist ausschließlich Projektkopf plus kurze, ruhige Bereichsnavigation. Keine Rollen-/Bewerberlisten, Takezahlen, Statistiken, Erklärtexte, fehlende-Funktion-Hinweise oder Verwaltungsbuttons unter der Navigation. Kein gesamter Verwaltungsdialog in der schmalen Leiste. Bereichswahl öffnet einen getrennten Hauptarbeitsbereich; ein klarer „Skript“-Eintrag kehrt zum Editor zurück. Die bestehenden fachlichen Funktionen und Daten bleiben erhalten. Die rechte Szenenliste gehört zum Skriptbereich und wird nicht in die linke Leiste verschoben.
+
+Ein kompakter Pfeil direkt beim Projekttitel steuert die bereits verlangte sanfte Bewegung. Zusätzlichen „Projektbereiche“-Textbutton vor den Dokumenttabs, redundante Beschriftung „Projekt“ und großen separaten „Einklappen“-Button nicht gleichzeitig als Navigation ausgeben. Projektname, Bereichszeilen und wenige klare Zustände genügen. Die genaue Kurzbenennung/Gruppierung ist noch gestalterisch abzustimmen; keine Celtx-Funktionen wie Storyboard/Budget ungefragt übernehmen.
+
+Die kurze Navigation soll bei üblicher Desktop-Fensterhöhe ohne eigene Scrollleiste passen. Lange Fachlisten dürfen im separaten Inhaltsbereich scrollen. Den aktuellen Überlauf nicht durch bloßes Verstecken des Scrollbalkens oder Abschneiden von Bedienelementen kaschieren; bei extrem kleiner Fensterhöhe Tastaturzugang erhalten. Auf-/Zuklappen muss den Arbeitsbereich gleitend verschieben und darf Text nicht skalieren oder weichzeichnen. Zuerst echte App-Gesamtaufnahme und kurze Bewegungsaufzeichnung dieser bereinigten Struktur liefern, bevor Details weiter ausgebaut werden. Private Skript-/Referenzbilder bleiben außerhalb des öffentlichen Repositorys.
+
+**Abnahme vor Folge-PR #12:** Technische Erstfassung vorhanden, aber Inhalt/Anordnung und harte Umschaltung vom Anwender abgelehnt. **Neuer Teststand:** reine Navigation, oberer Projektkopf und gleitende Platzverschiebung in #12 umgesetzt; neue Aufnahmen/Prüfungen im Ergebnisbericht. Weiterhin keine persönliche Gestaltungsfreigabe. Windows-Leistungsbefunde bleiben separat ausgewiesen.
+
+**Exakte vertikale Anordnung, Präzisierung nach neuem Vergleichsbild vom 16.12.2026:** Auch die bereinigte Fassung mit Pfeil/Projektname neben den Dokumentreitern ist ausdrücklich falsch. „Kopfzeile“ bezeichnet die oberste Anwendungszeile auf Höhe der Hauptmenüs, NICHT die Dokumenttab-Zeile unter der Werkzeugleiste. Die Referenz zeigt Pfeil und Skripttitel zusammen mit File/Edit/View in der oberen Anwendungszeile. Die native Betriebssystem-Titelleiste ist nicht gemeint.
+
+Die linke Navigation als eigene linke Spalte ab oberem Rand der Anwendungsoberfläche anordnen. Menüzeile, Werkzeugleiste, Dokumenttabs und Editor bilden den rechten Hauptarbeitsbereich; dieser verschiebt sich gemeinsam, wenn die Navigation ein-/ausfährt. Keine links unter einer durchgehend darüberliegenden Werkzeug-/Tabzeile angehängte Navigationsbox. Im eingeklappten Zustand bleiben Pfeil und aktiver Projektname in der obersten Anwendungszeile, getrennt von den Dokumenttabs. Die zusätzliche gleichlautende Projektbeschriftung in der Tabzeile entfällt. Projektwechsel aktualisiert den Kopf, ohne zweite Dokumentidentität zu erzeugen.
+
+Vor weiterem Ausbau Gesamtaufnahme im geöffneten UND geschlossenen Zustand liefern, einschließlich oberer Menü-/Werkzeug-/Tabzeilen. Erst danach kann die Lage beurteilt werden; ein Ausschnitt nur der Bereichsliste genügt nicht. Diese jüngste genaue Ortsangabe ersetzt ältere mehrdeutige „vor den Dokumenttabs“-/„beim Projekttitel“-Auslegungen.
 
 ## I20 – Projekttitel und optionales Titelbild
 
@@ -181,24 +204,7 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Screenshot liegt im privaten Chat vor; nicht öffentlich ins Repository hochgeladen.
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
 
-## B08 – Wechselnde Schriftschärfe und scheinbare Textverschiebung (Web und Tauri)
-
-**Neue Reproduktion im laufenden I21-Auftrag:** Nach Strg+F5 zuerst „Unbenannt“ aktiv; LOTTE, „erklärt“ und blaue Besetzung wechseln beim Cursorwechsel weich/scharf. Wechsel zum langen importierten CALVARIA: kurz graues Papier, danach scharf. Rückkehr zum unveränderten „Unbenannt“: dauerhaft scharf. Anfangszustand vor JEDEM vorbereitenden Tabwechsel erfassen und getrennt mit erneuter Aktivierung vergleichen. Tabwechsel oder erzwungenes Neuladen sind keine Benutzerlösung. Software-GPU-/CI-Grenzen widerlegen die Anwenderbeobachtung nicht. B08 bleibt bis geeignetem technischen Nachweis und persönlicher Bestätigung offen.
-
-Von Anwender am 15.12.2026 beobachtet, zuerst im Tauri-Prototyp, nach Strg+F5 auch in der öffentlichen Web-Anwendung. Die frühere Entwarnung („Browser stabil, nur Tauri betroffen“, „Schrift unverändert lassen“) ist **überholt**.
-
-- Beobachtung: Beim Schreiben und Cursorwechsel werden einzelne Wörter („erklärt“), Rollennamen (LOTTE) und die Besetzungszeile abwechselnd weich und scharf; im Web zusätzlich scheint sich Text zu verschieben. Besonders deutlich in einem neuen „Unbenannt“-Dokument mit kurzem eingefügtem Text; im importierten langen CALVARIA-Skript zunächst scharf.
-- Messung Tauri (WebView2, echte App, synthetischer Text, 100 % und 125 % Bildschirmskalierung, neu angelegt und importiert; Lauf 49632631491): `will-change: transform` auf `#paper` (Geschwindigkeitskorrektur 0.6.3) schaltet die ClearType-Glättung der skalierten Fläche ab. Nicht berührte Absätze sind grau geglättet; Absätze, in denen der Cursor war, werden neu gezeichnet und zeigen ClearType. Ohne die Ebene ist die Glättung überall gleich; die Eingabegrenzen blieben in WebView2 bei 224 Seiten eingehalten. Ersatzebenen (`translateZ(0)`, `backface-visibility`, `will-change: opacity`) lösten es nicht oder verfehlten die Grenzen. CSS `zoom` ist wegen abweichender Seitenübergänge ausgeschlossen (PERFORMANCE_063).
-- Tauri-Korrekturkandidat: `will-change` nur unter `body.native-shell` zurückgenommen (Commit 48d058d, PR #7). Persönliche Prüfung offen. Fenster mit 150 % Skalierung wurden nicht gemessen.
-- Web: **Ursache nicht bestätigt.** Dieselbe Ebene (`will-change: transform` plus `transform: scale`) ist die erste Prüfspur, ebenso Rasterung, Compositing, Pixelpositionen und aktive Absätze. Die Tauri-Korrektur wird nicht ungeprüft auf den Browser übertragen: dort wurde die Ebene für die Tippgeschwindigkeit eingeführt. Zu prüfen: gleicher Kurztext und gleiche Cursoraktionen mit und ohne Ebene, Schärfe, Positionsstabilität und Schreiblatenz am langen Dokument gemeinsam, in Edge/Chrome unter Windows.
-- Messstand Web (15.12.2026, Edge unter Windows direkt gestartet, 100 % und 125 %, Läufe 49641780233 und 49643456599): Schärfe und Textposition in allen Zuständen (Klicks, Pfeiltasten, Neuladen) pixelgleich, kein Verschieben, kein Wechsel weich/scharf. **Der Fehler ist dort nicht reproduziert**; mögliche Ursache in der Umgebung des Anwenders (Grafikbeschleunigung, Skalierung 150 %, Browser), nicht ermittelt. Ohne die Ebene verfehlt der Browser die Eingabegrenzen deutlich (längstes Zeichen 358 bis 393 ms bei 1280 × 720 und 1920 × 1080, Grenze 200 ms); mit Ebene 40 bis 57 ms. Deckende Fläche ohne Schatten und `translateZ(0)` ändern die Glättung in Tauri nicht. Die Tauri-Korrektur (ohne Ebene) hält die Grenzen auch im 1920 × 1080-Fenster (längstes Zeichen 85 ms, Lauf 49645254435). Eine Web-Korrektur ist **nicht** bereitgestellt: ohne Reproduktion nicht prüfbar. Nächster Schritt (nicht beauftragt): Umschalter für die Ebene in der Web-Vorschau, damit der Anwender in seinem Browser vergleicht, plus Angabe von Browser, Version, Skalierung und Grafikkarte.
-- Erwartung: durchgehend scharfe und stabile Schrift bei 150 %, auch beim Klicken und Schreiben, bei weiterhin flüssiger Eingabe (B04).
-- Status: **offen für Web und Tauri; keine ungeprüfte Veröffentlichung.**
-
-<details>
-<summary>Erhaltener früherer Befund und Prüfauftrag (durch den aktuellen Stand ergänzt)</summary>
-
-### Historischer Vorbefund vor dem Browserbefund
+## B08 – Dynamisch wechselnde Schriftunschärfe im Tauri-Prototyp: wieder offen
 
 **Neuester Nutzerbefund vom 15.12.2026:** Die Schärfe ändert sich in Tauri abhängig von Cursorposition und Klicks. Einzelne Wörter, Absätze, Rollenname oder Besetzung wirken dann weich oder ausgefranst. Im Browser bleibt die Schrift bei vergleichbaren Cursorbewegungen laut Anwender gleich scharf.
 
@@ -225,11 +231,6 @@ Dieser Vergleich stützt den Befund und liefert den Referenzfall für eine Korre
 
 **Ergänzung zum Claude-Auftrag:** Die bisherige Anweisung „B08 derzeit kein Hindernis, kein vorsorglicher Schriftumbau“ ist durch diesen konkreten neuen Befund überholt. B08 vor produktiver Ablösung der bisherigen Desktop-Ausgabe gezielt untersuchen. Keine weiteren Render-Experimente ohne Reproduktion beginnen.
 
-
-</details>
-
-Aktuelle Abnahmepriorität des Anwenders für I21/B08: 125 und 150 % sind Hauptarbeitsgrößen, 100 % gelegentlich, 200 % selten. 50/75 % bleiben mit unveränderten Grenzen geprüft. Sollten nach Behebung der strukturellen Dekorationsschleife ausschließlich diese unteren Stufen auffällig bleiben, als Einschränkung dokumentieren; kein unbegrenzter Aufschub des Gesamtabschlusses und kein Entfernen oder stilles Umdeuten der Stufen als Fehlerbehebung.
-
 ## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
 
 Nutzerbeobachtung vom 15.12.2026:
@@ -240,7 +241,7 @@ Nutzerbeobachtung vom 15.12.2026:
 - Erwartung: Die Skriptseite bleibt beim Tabwechsel durchgehend weiß. Kein grauer Zwischenzustand oder sichtbares Aufblitzen.
 - Gemeinsamen Web-Editor als mögliche Fehlerstelle untersuchen; Ursache noch nicht bestimmt. Nicht pauschal als Tauri- oder Schriftproblem behandeln.
 - Bei einer späteren Korrektur mehrfaches Wechseln zwischen kurzen und langen Dokumenten, Seiten-/fortlaufende Ansicht und den üblichen Arbeitszoom prüfen. Cursor, Scrollposition, Undo-Zustand, Fokus und Eingabegeschwindigkeit erhalten.
-- Status im ausdrücklich beauftragten I21-Testzweig: **nachgewiesene Papier-/Rahmeninkonsistenz durch zusammengehörige Seitenpräsentation beseitigt**. Erstaktivierung ohne vorbereitenden Tabwechsel und spätere Rückkehr getrennt geprüft. Persönliche Sichtabnahme weiter offen; B08-Ursache daraus nicht abgeleitet. Technische Nachweise in ARCHITECTURE_IMPLEMENTATION.md und Gesamturteil in ARCHITECTURE_RESULT.md.
+- Status: **konkreter offener Darstellungsfehler; im Katalog gesammelt, keine Korrektur oder erfolgreiche Abnahme nachgewiesen.**
 
 ## B10 – Alle Dokumente schließen: echter Zustand ohne offenes Skript
 
@@ -251,7 +252,7 @@ Nutzerwunsch vom 15.12.2026:
 - Erst eine bewusste Aktion „Neu“, „Öffnen“, „Importieren“ oder Wiederöffnen legt ein Dokument an/öffnet es. Kein Pflicht-Startassistent.
 - Speichern/Verwerfen/Abbrechen bei ungesicherten Änderungen erhalten. Fehlgeschlagenes oder abgebrochenes Speichern schließt das Dokument nicht.
 - Zustand ohne Dokument muss beim späteren Wiederöffnen eines Skripts und bei einem Neustart einer bewusst leeren Sitzung sinnvoll funktionieren; bestehende lokale Wiederherstellung erhalten.
-- Status: im ausdrücklich beauftragten I21-Testzweig implementiert und gezielt geprüft; siehe ARCHITECTURE_IMPLEMENTATION.md. Historische gestoppte Code-Lesung ist keine aktuelle Umsetzungsgrenze. Noch keine persönliche Produktabnahme.
+- Status: gesammelt, keine Programmänderung erfolgt. Eine in diesem Chat begonnene Code-Lesung wurde auf Wunsch des Anwenders gestoppt.
 
 ## B11 – Seitenansicht / fortlaufende Ansicht: ruhiger, konstanter Button
 
@@ -263,7 +264,7 @@ Nutzerbeobachtung vom 15.12.2026:
 - Verständlicher Tooltip, zugänglicher Name und eindeutige Zustandsanzeige. „Seitenansicht“ / „Fortlaufende Ansicht“ sind mögliche klare Bezeichnungen; endgültige Gestaltung bei der nächsten Oberflächenrunde prüfen.
 - Beide Ansichten bleiben erhalten; Umschalten verändert keinen Skriptinhalt.
 - Im Zusammenhang mit der späteren linken Navigation die gesamte Anordnung prüfen, diesen konkreten Breitenfehler aber nicht von einem kompletten Oberflächenneubau abhängig machen.
-- Status: B11 im I21-Testzweig als festes Icon mit Tooltip, zugänglichem Namen und Zustand implementiert. Nachbargeometrie bei UI 100/150/200 % geprüft; persönliche Abnahme offen.
+- Status: gesammelt, noch nicht implementiert.
 
 ## B12 – Spielanweisung innerhalb eines Dialogs / desselben Takes
 
@@ -284,7 +285,7 @@ Eine Figur beginnt z. B. wütend und spricht später lächelnd weiter. Solche Sp
 
 Vor einer Umsetzung den Ablauf an leerem/geschriebenem Dialog, mitten im Text, mit offenen Vorschlägen, nach Formatwechsel und mit Undo/Redo prüfen. Der neue Einfügebefehl soll ohne Maus benutzbar sein.
 
-Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+Enter im Dialog, erhaltener Resttext und Take, gezielte Undo-/Grenz-/Formatwechselprüfungen bestanden. Gemeinsame Chromium-/WebKit-Gesamtprüfungen erfolgreich; persönliche Prüfung bleibt offen.
+Status: **im Katalog gesichert, noch keine Programmänderung und kein umgesetztes Tastenkürzel.**
 
 ## B13 – Letzte Projekte als direktes Untermenü
 
@@ -292,7 +293,7 @@ Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+
 
 Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation verständlich, ohne die Liste mit langen technischen Statusangaben zu überladen. Vorhandene Projektidentitäten, Wiederherstellung und Schutz ungesicherter Änderungen erhalten. Das Untermenü muss wie bei B07 korrekt überlagern und an Bildschirmrändern erreichbar bleiben.
 
-**Status:** Im beauftragten Folgebranch `feature/dark-shell-recent-projects` umgesetzt: direkte vertikale Top-Layer-Liste mit sicheren Projekt-IDs, schmutzigen Tabs, Wiederöffnung, langen Namen, Bildschirmrändern und Tastaturbedienung geprüft. Kein Auswahldialog. Persönliche Abnahme offen; Nachweise in [UI_COMPARISON.md](UI_COMPARISON.md). Nur synthetische App-Screenshots verwenden; private Vorlagen bleiben privat.
+**Status:** Neuer bestätigter Wunsch, Umsetzung offen. Bestandteil der gemeinsamen Web-/Tauri-Bedienung. Diese Dokumentation ist keine zusätzliche parallele Programmänderung und ändert die Priorität des laufenden Kernumbaus nicht. Screenshots bleiben privat; nur der Bedienwunsch ist hier dokumentiert.
 
 ## B14 – Tab im leeren Dialog führt zur Sprechanweisung
 
@@ -304,7 +305,7 @@ Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation ve
 - B12/Strg+Enter für das Einfügen einer Sprechanweisung mitten in vorhandenem Dialog bleibt zusätzlich erhalten. Bestehenden Text und Auszeichnungen nicht löschen oder umdeuten.
 - Abnahmefolge: Rolle eingeben, Enter, Tab, Anweisung schreiben, Enter, Dialog schreiben, Tab → SFX; Undo/Redo und bestehende Vorschlagsbedienung berücksichtigen. Keine pauschale Neubelegung von Tab in anderen Kontexten.
 
-**Status:** Gesammelt, Umsetzung offen; gezielte Ergänzung für den gemeinsamen Web-/Tauri-Editor. Kein paralleler Programmeingriff durch den Planungs-/Abnahmechat.
+**Status:** In Folge-PR #12 umgesetzt und gezielt einschließlich Undo/Redo geprüft; persönliche Erprobung offen.
 
 ## B15 – Ein Projekt, normales Speichern, automatischer Geräteabgleich
 
@@ -320,7 +321,7 @@ Intern dürfen und müssen lokale Dauerhaftigkeit, ausstehende Übertragung und 
 
 **Abnahme:** Neues/importiertes Projekt → normales Speichern → anderes Gerät öffnen → dort ändern/speichern → am ersten Gerät wieder aufnehmen, ohne „Übernehmen“, „Hochladen“ oder „Jetzt synchronisieren“. Zusätzlich Offlineeingabe, Neustart, Wiederverbindung, offene lokale Änderungen beim Empfang, zwei Geräte und unterbrochene Übertragungen prüfen. Der vorhandene Datei-/Revisions-/Konfliktkern soll wiederverwendet werden.
 
-**Status:** Produktanforderung präzisiert, Umsetzung offen; ersetzt die vorgeschlagene bloße Zielauswahl als vollständige Lösung. Screenshotreferenzen bleiben privat. Bereits dokumentierte Regel „Drive bevorzugt, direkt speichern ohne Verwaltungsübernahme“ wird hier konkretisiert.
+**Status:** Gemeinsamer normaler Speicherweg und kompakte Projektliste in Folge-PR #12 umgesetzt; persönliche echte Zweigeräteabnahme und konservative Legacy-Konfliktfälle bleiben offen. Screenshotreferenzen bleiben privat.
 
 ## B16 – Exportname aus Projektname; ausschließlich bewusst gespeicherte Dateien im Zielordner
 
@@ -336,7 +337,7 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 
 **Abnahme:** benanntes/importiertes/unbenanntes Projekt, PDF-Auftrag mit anschließendem Tabwechsel, mehrfaches Speichern desselben Ziels, zwei Schreiber, Fehler/Abbruch/Prozessende und Aufräumen eigener Altartefakte prüfen. Keine technischen Dateien neben normaler PDF/Projektdatei zurücklassen. Bestehende Projekt-/Exportinhalte erhalten.
 
-**Status:** Bestätigter Bedienbefund, im Code eingegrenzt; Korrektur offen. Keine parallele Programmänderung durch diesen Planungschat.
+**Status:** Folge-PR #12 teilweise umgesetzt: eingefrorene Exportnamen, interne neue Windows-Sicherungen, sichere vergängliche Windows-Sperren. Sichere Crash-Temporärbereinigung und Unix-Lockverhalten bleiben offen; keine vollständige B16-Abnahme.
 
 ## B17 – Schriftbild im direkten Vergleich mit Fade In
 
@@ -351,6 +352,16 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 **Vorgehen:** Zuerst begrenzter tatsächlicher Font-/Schnitt-/Maßstabsvergleich und Laufzeitprüfung der benutzten Fonts; dann nur belegte Ursache korrigieren. Erster Diagnoseabschnitt mit vereinbartem 30-Minuten-Arbeitsbudget statt unbegrenzter CSS-Versuchsreihe; Budget ist keine Fertigstellungszusage. Exaktes Gleichheitsziel beibehalten, technische Erreichbarkeit nicht ungeprüft versprechen. Vorher-/Nachherbild bei identischem Font, Inhalt, Ausschnitt, DPI und Maßstab; Eingabe, Cursor, Zoom und PDF erhalten. Private Referenzbilder/Anwendertexte nicht veröffentlichen. Unabhängige Featureentwicklung nicht durch offene Hardwarediagnose vollständig blockieren.
 
 **Status:** Persönliche Schriftbildabnahme offen; gezielte Ursachenklärung ausdrücklich beauftragt. Die Prüfung dieses Planungs-/Abnahmechats hat noch keinen eindeutigen Laufzeit-Ursachenbeweis erbracht und keine Programmdatei verändert.
+
+**Neueste persönliche Rückmeldung nach Gesamtaufnahme STROMSCRIPT/Fade In (d660602):** Der Anwender bewertet das Schriftbild weiterhin als schlechter. Keine B17-Abnahme und kein positiver Vorher-/Nachher-Nachweis. Die Aufnahme wurde im Zusammenhang mit dem vorgeschlagenen Start ohne GPU gepostet; dessen tatsächliche Aktivierung ist in diesem Chat nicht ausdrücklich bestätigt und darf aus dem Bild nicht als bewiesen gelten. Eine wirksame oder unwirksame GPU-Hypothese daraus nicht endgültig ableiten.
+
+## B18 – KADAITCHA Compact: linke Take-Ziffern fett
+
+**Ausdrücklicher Formatwunsch vom 16.12.2026 nach direktem Fade-In-Vergleich:** Im Layoutprofil KADAITCHA Compact sollen die vorne/links stehenden Take-Ziffern fett gezeichnet werden. Betroffen sind die Take-Nummern, nicht pauschal Szenen- oder Seitennummern. Dieselbe beabsichtigte Formatierung im Editor und in der PDF-Ausgabe vorsehen, echten vorhandenen Bold-Schnitt verwenden. Keine pauschale Verdickung des Dialogtexts und keine künstlichen Kontur-/Schatteneffekte.
+
+Der bisher geprüfte CSS-Pfad setzt Take-Dekorationen auf font-weight:normal. Die konkrete linke Nummernformatierung gezielt korrigieren, andere Profile nicht stillschweigend mitändern. Nummerierung, Positionierung, Text und Undo erhalten.
+
+**Status:** Neuer bestätigter Formatwunsch; Umsetzung offen. Getrennt von B17: Diese ausdrücklich gewünschte echte Fettschrift der Nummern ist keine Freigabe zur künstlichen Verdickung des gesamten Schriftbilds.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
@@ -367,17 +378,19 @@ Anwenderforderung vom 15.12.2026: Nach Abschluss des laufenden Entwicklungsauftr
 - Verständliche Bestandsaufnahme und einen priorisierten, begrenzten Umsetzungsplan liefern; keine bloße Sammlung unverbundener Mikro-Patches.
 - Geeignete Programmiersprachen allein garantieren keine gute Architektur. Entscheidend sind Datenfluss, Arbeit pro Ereignis, klare Zuständigkeiten, Wartbarkeit und praktisch geprüfte Qualität.
 
-Status: **Architekturprüfung in PR #8 dokumentiert; ausdrücklich beauftragter Teststand 326e556 in Draft PR #9 umgesetzt und automatisch geprüft.** Der Auftrag umfasst den gemeinsamen Kern, Ablage, Darstellung, Plattformdienste und den ersten Runtimeadapter. Fertige Teilabschnitte und verbleibende Grenzen sind in ARCHITECTURE_IMPLEMENTATION.md getrennt ausgewiesen; Die eigenständig ausführbaren Reparaturen/automatischen Prüfungen sind abgeschlossen; B08 und externe Produktabnahmen bleiben offen. I21 erhält keine pauschale Produktfreigabe.
+Status: **Anforderung gesichert. Architekturprüfung oder Neuimplementierung wurden in diesem Chat nicht begonnen.** Der laufende Entwicklerauftrag wird damit nicht stillschweigend durch einen sofortigen Gesamtneustart ersetzt. Vor der anschließenden Integration weiterer großer Module konkret beauftragen.
 
-Erster Modulanschluss im I21-Testzweig: Der vorbereitete Spielzeitadapter aus `97578b9` ist unverändert übernommen und optional in der vorhandenen Navigatoranzeige erreichbar. Hintergrundberechnung, revisionsgebundene Antwortübernahme und gecachte Cursor-/Szenenprojektion; keine neue Seitenleiste oder Änderung des Rechenkerns. Prognosegüte/Markus-Vergleich bleiben offen. Prüfungen und Plattformgrenzen in ARCHITECTURE_IMPLEMENTATION.md; kein pauschaler Abschluss von I01/I21.
+## I22 – Dunkler Gehäuselook, plastische Verläufe und neutrale Auswahl
 
-Native Drive-Anbindung im I21-Testzweig implementiert: fester Systembrowser-OAuth-/Pickerdienst, gemeinsame Konto-/Dokumentkoordination und vorhandenes Revisions-/ETag-/Rückleseprotokoll, benutzergebunden geschützte erneuerbare Anmeldung. Kein zweiter Desktopeditor, keine pauschalen Dateisystem-/Shellrechte. Synthetische Dienst-/Brückenprüfungen sowie Windows-Bau einschließlich DPAPI-/Dateiprüfungen erfolgreich; echte Google-Konto-/Client-/Picker-/CORS-Abnahme bleibt extern offen. Keine Cloud-Einstellungen geändert. Echter Windows-Anwendernachweis eaf9803: invalid_request wegen fehlendem Desktop-client_secret bestätigt. Einmalige lokale Einrichtung über Auswahl der originalen installed-JSON des vorhandenen Google-Desktop-Clients ergänzt; danach ohne Umgebungsvariablen oder Neustart. Windows-DPAPI schützt die lokale Konfiguration; echte Anmeldung nach Einrichtung bleibt separat zu bestätigen. Einzelheiten und Restabhängigkeiten in ARCHITECTURE_IMPLEMENTATION.md.
+**Gestaltungswunsch vom 16.12.2026:** Die Umgebung des Skripts soll die dunkle Farbwelt der Stromschlag-Pluginserie mit ausdrücklich gewünschten leichten plastischen Verläufen, feinen Licht-/Schattenkanten und zurückhaltend gewölbten Bedienelementen aufnehmen. Kein ausschließlich flacher Look. Das Papier bleibt reinweiß (#FFFFFF); Skripttext, sämtliche Formatfarben, Schriftgeometrie, PDF und Druck bleiben erhalten.
 
-Weitere I21-Konsolidierung: Verwaltungsdialoge sind an ihre Dokumentinkarnation gebunden; fokussierte Texte werden vor ausdrücklichem Speichern/Wechsel übernommen, späte Bild-/UI-Aktionen verwerfen kein fremdes Projekt. Eine integrierte PDF-/Tippmessung hat eine bisher übersehene 3,35-s-Blockade aufgedeckt; Ausgabe erfolgt jetzt in einem eigenen Worker mit begrenzten ausdrücklichen Aufträgen und nativer Zustellbarriere. Mehrfaches Öffnen/Bearbeiten/Speichern/Schließen von 18 großen Projekten ist in Chromium und echter Windows-App geprüft. Kein Stunden-/Hardware-/Google-Vollnachweis daraus abgeleitet.
+Vom Anwender gelieferte Ausgangspalette: Gehäuse #15191E; dunkle Displays #090D11; Bedienelemente #272D34; Gold #E0AA5A; ursprüngliche aktive Fläche #76542C; Signalgrün #77C4A2; Statusgrün #79D5A0; Dynamikgold #D6A057; Graublau #8296A8; Haupttext #EEEEEE; Sekundärtext #AAB4BE; Rahmen #39434D.
 
-HTTPS-Testvorschau vorerst blockiert; auf ausdrücklichen Nutzerwunsch keine weitere Hostingsuche. Startbare Windowsartefakte und getrenntes lokales Webpaket werden geliefert, öffentliche Anwendung und main bleiben unverändert. Gesamtentscheidung und priorisierter Übergang: ARCHITECTURE_RESULT.md. B08 und persönliche/externe Abnahmen verschwinden dadurch nicht aus dem Katalog.
+**Aktuelle Korrektur nach erstem App-Screenshot:** Gold für den aktiven Dokumenttab und die aktuelle Szene gefällt ausdrücklich nicht. Diese Auswahlzustände neutral in hellerem Grau gestalten, orientiert an der Nebeninfo-Farbe #AAB4BE. Die ursprüngliche Zuordnung von Gold/Braun zu diesen Auswahlzuständen ist damit überholt. Für Text, Markierung und Auswahlfläche passende Kontraste getrennt festlegen; keine unbesehene Kombination heller Schrift auf heller grauer Vollfläche. Die genaue neue Grau-Flächenfarbe ist noch nicht persönlich bestätigt. Auch der Gesamteindruck des ersten Entwurfs ist noch nicht freigegeben.
 
-Reale native Anmeldung mit a84a9ab: Anwender bestätigt Google-Zustimmung und erfolgreichen Loopbackrückkanal, danach HTTP 400 am Google-Token-Endpunkt. Bestätigter Anmeldefehler, kein allgemeiner Drive-Speicherfehler. Der alte Build verwarf die konkrete Fehlerantwort. Nachfolgeimplementierung wertet ausschließlich erlaubte OAuth-Fehlercodes/feste Ursachen aus und lädt eine gebundene native installed-Konfiguration getrennt von Web und Projektdateien. Fehlendes client_secret bleibt ohne konkrete Serverdiagnose eine Hypothese. Private Kontodaten und Screenshots werden nicht in den Katalog übernommen; tatsächliche erneute Anmeldung bleibt zu bestätigen.
+Statische Verläufe betreffen das Gehäuse um den Editor. Keine neuen Filter, Animationen oder Compositing-Einstellungen an Papier/Text. Der gemeinsame Web-/Tauri-Look wird an tatsächlichen App-Aufnahmen mit synthetischen Inhalten beurteilt. Screenshotreferenzen bleiben privat.
+
+**Status:** Folgegestaltung beauftragt/erster Entwurf gezeigt; neue neutrale Auswahl angefordert, persönliche Gestaltungsabnahme offen. Nicht Bestandteil einer pauschalen Freigabe des Kernumbaus.
 
 ## Vollständigkeit und Pflege
 
@@ -551,36 +564,20 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - Gemeinsame Web-/Tauri-Entwicklungsrichtung ist bestätigt. Die produktive Ablösung der bisherigen Qt-Ausgabe erst nach Integration, notwendigen Desktop-Funktionen und persönlicher Abnahme vollziehen.
 - Nächste Arbeiten auf den gemeinsamen Editor ausrichten; konkrete Integrations- und Bedienungsaufträge begrenzen.
 
-### I21 · unveröffentlichte Testumsetzung
 
-[Draft PR #9](https://github.com/StromschlagProductions/Stromscript/pull/9), eigener Branch `feature/architecture-consolidation`. Fortschritt, feste Quellen und Prüfgrenzen in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Dokument-/Clipboard-/Speicherquittungskern sowie erste inkrementelle Browserablage geprüft; weitere Speicher-/Darstellungs-/Plattformarbeiten laufen. B07–B12 und I21 nicht pauschal erledigt. Keine öffentliche Veröffentlichung, kein Merge nach main, keine vollständige Produktfreigabe.
+## Arbeitslauf 16.12.2026 – Folge-PR #12, begrenzte Umsetzung
 
-### I21 · weitere Nachweise und fremder Branchfortschritt
+Eigenes Arbeitsverzeichnis und `feature/navigation-workflow`, auf PR #11 (`5e06974`, Programm `d660602`) aufbauend. Aktuelle Regeln und main-Katalog bis `8bb9c8e` eingelesen. Zwei-Stunden-Budget: 16:13:36–18:13:36 UTC. Kein Merge, Release oder produktives Deployment. Die öffentliche Anwendung bleibt unverändert. Ausführliche Nachweise, unveränderte Grenzen und verbleibende Arbeiten: [NAVIGATION_RESULT.md](NAVIGATION_RESULT.md).
 
-Weitere Testabschnitte: gemeinsame Seitenpläne und begrenzte Absatzmetriken je offenem Editorzustand, abgegrenzte UI-Projektionen, grant-/versionsgebundene native Dateiziele, prozessübergreifende Schreibsperren, konkrete CSP und Befehlsrechte. Lokale Nachweise und noch ausstehende Plattform-/Lebensdauer-/Drive-/Runtimearbeiten stehen getrennt in ARCHITECTURE_IMPLEMENTATION.md. Der bekannte Windowsstand f577c57 ist erfolgreich; Browser-CI hatte eine offene WebKit-Reaktivierung, der folgende Stand zusätzlich einen inzwischen gezielt korrigierten Statistik-Initialisierungsfehler. B08 und I21 bleiben offen.
+- **I19 als neue Testfassung umgesetzt:** reine Navigation links ab Fensteroberkante, Pfeil und tatsächlicher Projektname auf Menüleistenhöhe, auch eingeklappt. Menü, Werkzeuge, Dokumenttabs und Editor teilen die Platzverschiebung. Bestehende Verwaltungen im getrennten Hauptbereich; Skript erhält Auswahl, Scrollanker und Undo. Umkehrbare Bewegung, Tastaturzugang, reduzierte Bewegung, schmale Fenster. Keine persönliche gestalterische Abnahme behauptet.
+- **B14 umgesetzt und gezielt geprüft:** nach Rolle/Enter führt Tab im leeren Dialog zur Spielanweisung, danach Dialog desselben Takes. Geschriebener Dialog/Tab bleibt SFX. Ctrl+Enter bleibt erhalten.
+- **B15 erster durchgängiger gemeinsamer Speicherweg umgesetzt:** normales Speichern mit Geräteabgleich, persistierter expliziter Freigabeabsicht, gemeinsamer kompakter Öffnen-Liste, Wiederaufnahme nach Offlinephase, getrennten lokalen/Datei-/Cloudquittungen. Kein ungefragtes Hochladen alter Bestände bei Anmeldung. Native geschützte Anmeldung kann ohne Browserdialog wiederaufgenommen werden; Kontowechsel und späte Ergebnisse bleiben geprüft. Persönlicher echter Google-Zweigeräteablauf und seltene Legacy-Zuordnungen bleiben offen. Bestehende Konfliktschutzmechanismen bleiben erhalten.
+- **B16 teilweise umgesetzt:** auftragsgebundene Projektnamen für Ausgaben; neue Windows-Sicherungen intern, exklusive Windows-Sperre am selben Handle beim Schließen entfernt. Nichtleere/fremde Sperrdateien und echte alte Sicherungen werden nicht pauschal gelöscht. Sicherer Umgang mit nach Prozessabbruch liegengebliebenen atomaren Temporärdateien noch offen; persistentes Unix-Lockverhalten unverändert. Daher keine vollständige B16-Abnahme.
+- **B17 begrenzt untersucht, nicht gelöst:** tatsächlich geladener Courier-Prime-Regular-Schnitt, 16 px/12 pt, Gewicht 400 bestätigt. Kein belastbarer bytegenauer Vergleich zur tatsächlich von Fade In geladenen lokalen Datei und dessen Rasterpfad. Keine künstliche Verdickung und keine neuen Papier-/Schrifteinstellungen.
+- **I05 erste benutzbare Generatorstufe umgesetzt:** Rollen und Probetakes auswählen, Castingaufruf erzeugen, vollständig bearbeiten, BBCode/HTML/Text kopieren und exportieren. Bestehende Projektdaten, keine zweite Rollenhaltung, keine Veröffentlichung. Abschluss-/Sprecherbriefe und lokale eingebettete Coverübernahme bleiben offen; öffentliche HTTPS-Coveradresse wird unterstützt.
+- **B18 bleibt offen:** neu auf main präzisierter echter Bold-Schnitt ausschließlich für linke KADAITCHA-Take-Ziffern samt PDF; keine beiläufige Schriftänderung in diesem Lauf.
 
-B07: Kontext-Untermenüs verwenden im Testzweig dieselbe Top-Layer-Platzierung wie die Hauptmenüs; Scroll-Clipping, kleine Fenster und Tastaturpfade mit zweistufigem Escape bei UI 100/150/200 % geprüft. B11: feste Iconbreite ohne Verschiebung von Profil-/Zoomnachbarn geprüft. Zwölf betroffene bestehende/neue Prüfungen bestanden; keine persönliche Designfreigabe behauptet.
-
-Nach erneutem Remoteabgleich liegt `prototype/tauri-desktop` bei **8f66d8242dddd0fcb119c5a46a3efa9714c938fb**, nicht mehr bei 1c2b177. Die zwei zusätzlichen Commits 9b9b0c3/8f66d82 betreffen ausschließlich eine Diagnose, deren Workflow und diesen Katalog. Claudes dort dokumentierter Lauf 49648854074 zeigt unter Tauri mit Ebene selektive Schärfung nach Neuzeichnen: Absätze 2/4 werden scharf, andere bleiben weich. Das ist Claudes Nachweis, kein eigener Webnachweis und keine Bestätigung, dass ein echter Tabwechsel alle Absätze schärft. Diagnose-Nudges vor der ersten Aufnahme erfassen einen anderen Versuchsfall als der hier geforderte unveränderte Anfangszustand. Nicht als Reparatur übernommen; die echte Erstaktivierungs-/Rückkehrfolge bleibt erhalten. Keine fremde laufende Messung abgebrochen.
-
-
-### I21 · fester Teststand 326e556
-
-Gemeinsamer Kern, Ablage-/Dateiquittungen, Dialog-/Auftragslebensdauer, Seitenkoordination, PDF-Worker, begrenzte Dekorationskorrektur, native Desktop-Einrichtung und optionaler unveränderter Spielzeitadapter geprüft. PR 49766163197: 362 Browserfälle erfolgreich, 100 ausdrücklich bedingt übersprungen; Windows 49766163246 einschließlich echter Datei-/DPAPI-/Einrichtungsfälle und unabhängigem PDF-Vergleich erfolgreich. Alle sechs Skriptzoomstufen bestehen unveränderte Schreibbudgets; Hauptgrößen 125/150 % P95 45/47 ms. Kein Nachweis beliebiger GPU-/DPI-Kombinationen und keine persönliche B08-Abnahme. Aktuelle Quellen, Testversion und verbleibende Grenzen in ARCHITECTURE_RESULT.md und ARCHITECTURE_IMPLEMENTATION.md. Keine öffentliche Veröffentlichung oder Zusammenführung. B13 gehörte nicht zum Grundumbau 326e556; die spätere getrennte Umsetzung steht im Folgeabschnitt I22/B13.
+Windows-Leistungsgrenzen bleiben unverändert. Bestandenes Testteilgebiet ist keine persönliche Abnahme. Bekannte 50/75-%-Probleme, nicht abgeschlossene Windows-Vorgängervergleiche und Fontnachweise werden ausdrücklich im Ergebnisbericht geführt. Neue Hosting-Suche unterbleibt; HTTPS-Vorschau bleibt blockiert.
 
 
-## I22 – Gemeinsames dunkles Gehäuse (begrenzter Folgeauftrag)
-
-App-Basis **326e556**, Folgebranch auf dessen Dokumentationsstand c5954c2. Kopf-/Werkzeugleisten und Buttons leicht plastisch mit statischen Anthrazitverläufen und Kanten; Seitenleisten ruhiger, Menüs/Dialoge derselben Materialsprache. Aktive Dokumenttabs, aktuelle Szene und ausgewählte Menüeinträge einschließlich Letzte Projekte **neutralgrau/anthrazit**, Markierung #AAB4BE. Das ersetzt hierfür ausdrücklich den zunächst vorgeschlagenen Gold-/Braunton. Signalgrün #77C4A2 sichtbar und sparsam für eingeschaltete Funktionen/kleine Akzente; Erfolgsgrün #79D5A0 nur für bestätigte Verbindung bzw. bestätigtes Speicherziel, beides getrennt. Stromschlag-audio-Originalmarke in der Leiste weiß.
-
-Papier #FFFFFF, vorhandene Skriptfarben, Typografie, Geometrie, Zoom, Umbrüche, PDF und Druck erhalten. Keine Animationen, Unschärfe oder neuen Compositing-Regeln auf Papier/Text. Kein Bau der Werkstattleiste I19/I20. Nur separater Testbranch, Vergleichsbuild und Folge-PR; keine Veröffentlichung oder Zusammenführung. Offene Abnahmen des Grundumbaus einschließlich B08 und echter Google-Anmeldung bleiben unabhängig offen. [Nachweise](UI_COMPARISON.md).
-
-
-### I19 – Abgrenzung der ersten benutzbaren Fassung
-
-60-Minuten-Arbeitsbudget ab 14:53 UTC. Celtx-Anordnung als Referenz für schmale Projektnavigation mit echten Beschriftungen, keine Kacheln oder Symbolsammlung. Höchstens 20 Rollen als kompakte Vorschau, vollständige Daten in bestehender Verwaltung; keine Formulare in die schmale Navigation quetschen. Reine Bereichsauswahl liest einen bereits gebildeten Index und erzeugt weder Dokumentänderung noch zusätzliche Vollanalyse. Vorhandene Dokument-/Dialog-/Ausgabeabsicherung wiederverwenden. B14, B15, B16, B17 (Schriftvergleich) und sämtliche offenen B08-/Grundumbauabnahmen bleiben erhalten und durch I19 unerledigt. Keine künstliche Schriftverdickung, keine Renderänderung nebenbei, kein I20-Cover, kein neuer Castingtextgenerator, keine Veröffentlichung oder Zusammenführung.
-
-
-### I19 – Ergebnis des 60-Minuten-Abschnitts
-
-Benutzbarer Programmstand d660602, Folge-PR #11; echte Aufnahmen (offen/geschlossen/Rollenverwaltung), Windows-Testversion mit Commitdatei. Rollen/Besetzung, Bewerbungsübersicht, Koordination und vorhandene Sprecher-/Berichtsausgaben angebunden; Castingtextgenerator ehrlich als fehlend markiert. Web: 388 bestanden, 106 bedingt übersprungen, Schreibbudgets 125/150 % bestanden. Windows: Funktions-/Datei-/UI-/Ressourcen-/PDF-Prüfungen bestanden, aber 125/200 % überschreiten P95 mit 126/128 ms die unveränderte 120-ms-Grenze. I19 deshalb als Testfassung mit offener Leistungsabnahme führen, nicht pauschal erledigen. Priorisierte Restliste und feste Quellen in WORKSHOP_RESULT.md. Keine zusätzliche Funktion am Budgetende, keine Schriftkaschierung oder parallele B14–B17-Reparatur.
+Abschlussquittung Programm `78339af` / Folge-PR #12: Web 417 bestanden, 107 bedingt übersprungen; native Dienst-/Dateiprüfungen und 18-Projekte-Dauerlauf bestanden. Windows mit aktivierter Spielzeit: 100/125/150/200 % bestehen, **50/75 % bleiben mit P95 145/146 ms über 120 ms**, Gesamtjob daher rot. Separater fester Vorgängervergleich, Bewegung 125/150 % und tatsächliche native Dateibindung 125/150 % bestehen. Keine Grenzlockerung; B17/B18, vollständiges B16 und weitere I05-Briefe bleiben wie oben offen. Artefakt-/Messlinks und genaue Grenzen in NAVIGATION_RESULT.md.

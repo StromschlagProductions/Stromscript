@@ -79,7 +79,7 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
         await page.keyboard.press("Control+s");
         if (!nativeApp) {
           const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-          await choice.getByLabel("Speicherziel", { exact: true }).selectOption("local");
+          await choice.getByLabel("Geräteabgleich", { exact: true }).uncheck();
           await choice.getByRole("button", { name: "Speichern", exact: true }).click();
           await expect(page.locator("#sync-status")).toContainText("Lokal gesichert");
         } else {

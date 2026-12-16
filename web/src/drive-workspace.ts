@@ -70,6 +70,12 @@ function drivePresentation(): { text: string; confirmed: boolean } {
   const entry = activeEntry();
   const pending = (text: string) => ({ text, confirmed: false });
   const confirmed = (text: string) => ({ text, confirmed: true });
+  if (entry?.sharing === "shared" && !entry.drive) {
+    if (entry.sharingAccount && account && entry.sharingAccount !== account.permissionId)
+      return pending("◷ Lokal gesichert · Geräteabgleich gehört zu einem anderen Google-Konto");
+    if (messages.has(entry.id)) return pending("⚠ Geräteabgleich ausstehend · " + messages.get(entry.id));
+    return pending(entry.localPending ? "○ Lokale Sicherung ausstehend" : "◷ Lokal gesichert · Geräteabgleich ausstehend");
+  }
   if (isNative && !entry?.drive && entry?.target !== "drive") return pending("");
   if (!entry?.drive)
     return entry?.target === "local" && !entry.localPending
@@ -130,13 +136,13 @@ function schedule() {
     !workspace ||
     !Object.values(workspace.documents).some(
       (e) =>
-        e.drive &&
+        (e.drive || e.sharing === "shared") &&
         !e.discarded &&
         !e.closing &&
-        !e.drive.archived &&
-        !e.drive.conflict?.length &&
+        !e.drive?.archived &&
+        !e.drive?.conflict?.length &&
         !blocked.has(e.id) &&
-        dirty(e),
+        (!e.drive || dirty(e)),
     )
   ) {
     state();
@@ -287,6 +293,46 @@ async function synchronizeEntry(job: EntryOperation) {
     await publish(job, await job.wait(api.download(remote[0])));
   }
 }
+/** A durable sharing intent belongs to one project and one chosen account.
+ * Account connection alone never opts any older local project into upload. */
+export const sharedSaveDeferred = (entry: Entry) => entry.sharing === "shared" && !entry.localPending &&
+  !entry.drive?.conflict?.length && !messages.has(entry.id) && (!entry.drive || entry.drive.accountId === account?.permissionId);
+function adoptSharedIntent(entry: Entry) {
+  if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id)) return;
+  if (entry.drive || entry.sharing !== "shared" || !account || entry.closing || entry.discarded) return;
+  if (entry.sharingAccount && entry.sharingAccount !== account.permissionId) {
+    messages.set(entry.id, "Der vorgemerkte Geräteabgleich gehört zu einem anderen Google-Konto."); return;
+  }
+  const identity = entry.document.documentId;
+  if (typeof identity !== "string") throw Error("Projektidentität für den Geräteabgleich fehlt.");
+  entry.sharingAccount = account.permissionId;
+  entry.drive = { accountId: account.permissionId, documentId: identity, base: null, acknowledged: "" };
+  if (!entry.file) entry.target = "drive";
+  markEntryDirty(entry);
+}
+export function prepareSharedProject(entry: Entry) {
+  capture(); entry.sharing = "shared";
+  if (typeof entry.document.documentId !== "string") {
+    const identity = newId();
+    if (entry === activeEntry()) { setDocumentIdentity(identity); capture(); }
+    else entry.document = { ...entry.document, documentId: identity };
+  }
+  if (!entry.sharingAccount) entry.sharingAccount = entry.drive?.accountId ?? account?.permissionId;
+}
+export async function saveSharedProject(entry = activeEntry()) {
+  if (!entry || workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id)) return false;
+  prepareSharedProject(entry);
+  if (!entry.drive) await backupEntry(entry, "Vor Geräteabgleich", true);
+  adoptSharedIntent(entry);
+  await persistWorkspace(false); // The intent and latest author snapshot precede every network request.
+  if (!navigator.onLine) { state(); return false; }
+  if (!session.token() && !(await connectDrive())) { state(); return false; }
+  if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id) || entry.closing || entry.discarded) return false;
+  adoptSharedIntent(entry);
+  await persistWorkspace(false);
+  if (!entry.drive || entry.drive.accountId !== account?.permissionId) { state(); return false; }
+  return saveToDrive(entry);
+}
 export async function syncAll(manual = false, only?: readonly string[]) {
   if (manual) {
     blocked.clear();
@@ -306,6 +352,13 @@ export async function syncAll(manual = false, only?: readonly string[]) {
   busy = true;
   const g = session.generation;
   try {
+    for (const id of workspace.order) {
+      const entry = workspace.documents[id];
+      if ((!only || only.includes(id)) && entry.sharing === "shared" && !entry.drive && !entry.closing && !entry.discarded && (!entry.sharingAccount || entry.sharingAccount === account.permissionId)) {
+        await backupEntry(entry, "Vor Geräteabgleich", true); requireGeneration(g);
+        adoptSharedIntent(entry);
+      }
+    }
     await persistWorkspace(false);
     requireGeneration(g);
     // Keep identifiers across network waits, not all closed document graphs.
@@ -374,8 +427,8 @@ export async function syncAll(manual = false, only?: readonly string[]) {
           e.drive &&
           !e.discarded &&
           !e.closing &&
-          !e.drive.archived &&
-          !e.drive.conflict?.length &&
+          !e.drive?.archived &&
+          !e.drive?.conflict?.length &&
           dirty(e),
       )
     )
@@ -504,7 +557,28 @@ function connectionSummary(parent: Element) {
   );
   update();
 }
+let interactiveConnections = 0, nativeRestoring = false, nativeRetryAt = 0;
 export async function connectDrive() {
+  interactiveConnections++; nativeRetryAt = 0;
+  if (nativeRestoring) session.disconnect(session.generation, false);
+  try { return await connectDriveDialog(); }
+  finally { interactiveConnections--; }
+}
+async function restoreNativeSession() {
+  if (!isNative || !account || !workspace || session.token() || nativeRestoring || interactiveConnections || !navigator.onLine || Date.now() < nativeRetryAt) return;
+  nativeRestoring = true; hadSession = true;
+  const expected = account.permissionId, before = session.generation;
+  try {
+    await session.prepare(); requireGeneration(before);
+    const pending = session.authorize(false, false, expected), generation = session.generation;
+    const restored = await pending; requireGeneration(generation); account = restored;
+    await set("stromscript-drive-account-05", restored); requireGeneration(generation);
+    storage = await frozenApi().storage(); requireGeneration(generation);
+    state(); if (storage) void syncAll();
+  } catch { nativeRetryAt = Date.now() + 30000; state(); }
+  finally { nativeRestoring = false; }
+}
+async function connectDriveDialog() {
   const d = dialog("Google Drive verbinden");
   const setupLifetime = new AbortController();
   let accepting = false,
@@ -612,6 +686,7 @@ export async function connectDrive() {
       if (!location) location = await configureDriveStorage(api, session.token(), a);
       requireGeneration(g);
       storage = location;
+      if (storage) localStorage.setItem("stromscript-shared-projects", "true");
       state();
       done(!!storage);
       void syncAll();
@@ -642,12 +717,13 @@ export async function connectDrive() {
   return result;
 }
 
-async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
+async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[], wanted: () => void = () => {}) {
+  wanted();
   if (!account) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
   const g = session.generation, a = account, api = frozenApi();
   const known = recentEntries().find(e => e.drive?.documentId === info.documentId && e.drive.accountId === a.permissionId);
-  const existing = known ? await loadEntry(known.id) : undefined;
-  requireGeneration(g);
+  const existing = known ? await loadEntry(known.id, wanted) : undefined;
+  requireGeneration(g); wanted();
   if (existing) {
     if (existing.discarded) {
       if (busy) await new Promise<void>(resolve => {
@@ -656,12 +732,12 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
         };
         window.addEventListener("strom-drive-status", check); check();
       });
-      requireGeneration(g);
+      requireGeneration(g); wanted();
       await withEntry(existing, async job => {
         const fresh = heads(await job.wait(job.api.revisions(info.documentId)), info.documentId);
         if (!fresh.length || fresh[0].deleted) throw Error("Das Projekt ist nicht mehr aktiv auf Drive. Gesicherte Fassungen können als Kopie geöffnet werden.");
         const revision = await job.wait(job.api.download(fresh[0]));
-        await job.wait(replaceEntryDocument(existing, revision, { reopenDiscarded: true, check: job.check }));
+        await job.wait(replaceEntryDocument(existing, revision, { reopenDiscarded: true, check: () => { job.check(); wanted(); } }));
         existing.drive!.base = revision.revisionId;
         existing.drive!.acknowledged = signature(revision.document, revision.name);
         delete existing.drive!.pending;
@@ -670,18 +746,18 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
         await job.wait(record(existing));
       }, true);
     }
-    requireGeneration(g);
+    requireGeneration(g); wanted();
     if (workspace.documents[existing.id] !== existing || !workspace.order.includes(existing.id) || existing.closing) throw superseded();
     activate(existing.id);
     await syncAll();
     return;
   }
   const revision = await api.download(info);
-  requireGeneration(g);
+  requireGeneration(g); wanted();
   if (revision.deleted) throw Error("Diese Fassung ist archiviert. Sie kann als lokale Kopie wiederhergestellt werden.");
   // Recheck after the download: two opening commands may have raced.
   const opened = recentEntries().find(e => e.drive?.documentId === revision.documentId && e.drive.accountId === a.permissionId);
-  if (opened) { await openRemote(info, remoteHeads); return; }
+  if (opened) { await openRemote(info, remoteHeads, wanted); return; }
   addDocument(revision.document, revision.name);
   const entry = activeEntry();
   entry.drive = {
@@ -696,7 +772,7 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
   entry.target = "drive";
   confirmSaved(entry, revision.document, revision.name);
   await record(entry);
-  requireGeneration(g);
+  requireGeneration(g); wanted();
   await syncAll(true);
 }
 async function resolveConflict(entry: Entry, chosen?: RevisionInfo) {
@@ -1069,7 +1145,24 @@ export async function backupsDialog() {
     showError(d, e);
   }
 }
-export async function openDriveProject(documentId: string) {
+/** Metadata-only catalogue for the common project opener. The callbacks retain
+ * the account generation that produced the list, never a later signed-in user. */
+export const driveCatalogueKey = () => `${session.generation}:${account?.permissionId ?? ""}:${!!session.token()}`;
+export async function driveProjectChoices() {
+  if (!session.token() || !account) return [];
+  const g = session.generation, accountId = account.permissionId;
+  const revisions = await frozenApi().revisions(); requireGeneration(g);
+  return [...new Set(revisions.map(r => r.documentId))].flatMap(documentId => {
+    const tips = heads(revisions, documentId), info = tips[0];
+    if (!info || (tips.length === 1 && info.deleted)) return [];
+    return [{ key: `${accountId}:${documentId}`, name: info.name, at: info.createdAt,
+      place: tips.length > 1 ? "Drive · Konflikt prüfen" : "Google Drive",
+      open: async (wanted: () => void) => { requireGeneration(g); wanted(); await openRemote(info, tips.length > 1 ? tips : undefined, wanted); } }];
+  });
+}
+
+export async function openDriveProject(documentId: string, wanted: () => void = () => {}) {
+  wanted();
   if (!session.token() && !(await connectDrive())) return;
   const g = session.generation;
   const tips = heads(await frozenApi().revisions(documentId), documentId);
@@ -1078,7 +1171,8 @@ export async function openDriveProject(documentId: string) {
     throw Error(
       "Das Drive-Projekt ist nicht erreichbar. Lokale Sicherungen bleiben erhalten.",
     );
-  await openRemote(tips[0], tips.length > 1 ? tips : undefined);
+  wanted();
+  await openRemote(tips[0], tips.length > 1 ? tips : undefined, wanted);
 }
 export async function saveToDrive(entry = activeEntry()) {
   if (!entry) return false;
@@ -1133,12 +1227,14 @@ export async function saveToDrive(entry = activeEntry()) {
   return isCurrent() && !!entry.drive && verified.has(entry.id) && !entry.drive.pending &&
     !entry.drive.conflict?.length && !dirty(entry) && !messages.has(entry.id);
 }
-export function projectLocation(entry: { name: string; target?: string; file?: { path: string }; drive?: { documentId: string } } | undefined = activeEntry()) {
+export function projectLocation(entry: { name: string; target?: string; sharing?: "shared" | "local"; file?: { path: string }; drive?: { documentId: string } } | undefined = activeEntry()) {
   return entry
     ? entry.name +
         " · " +
         (entry.drive
-          ? "Google Drive / Projekte"
+          ? entry.file ? "Gemeinsames Projekt · Datei " + entry.file.path + " · Google Drive" : "Gemeinsames Projekt · Google Drive"
+          : entry.sharing === "shared"
+            ? "Geräteabgleich vorgemerkt"
           : entry.file
             ? "Datei " + entry.file.path
             : entry.target === "local"
@@ -1207,13 +1303,18 @@ export async function initializeDrive(editor: Editor) {
   window.addEventListener("strom-edit-resumed", resumeDeferred);
   window.addEventListener("strom-unsaved", state);
   window.addEventListener("strom-document-changed", state);
-  window.addEventListener("online", () => void syncAll());
+  const resumeVisible = () => { if (!document.hidden) void restoreNativeSession().then(() => syncAll()); };
+  window.addEventListener("focus", resumeVisible);
+  document.addEventListener("visibilitychange", resumeVisible);
+  window.addEventListener("online", () => { nativeRetryAt = 0; void restoreNativeSession().then(() => syncAll()); });
   window.addEventListener("offline", state);
+  // The protected native grant may resume after offline startup without a popup.
+  void restoreNativeSession();
   setInterval(() => {
     if (!document.hidden) state();
   }, 1000);
   setInterval(() => {
-    if (!document.hidden) void syncAll();
+    if (!document.hidden) void restoreNativeSession().then(() => syncAll());
   }, 30000);
   state();
 }

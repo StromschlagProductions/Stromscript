@@ -1,3 +1,6 @@
+import { snapshotHash, rememberFileReceipt, fileUnconfirmed } from "./file-receipt";
+import { signature } from "./sync-protocol";
+import { openProjectPicker } from "./project-picker";
 /// Echte Dateien im Windows-Prototyp: Öffnen, Speichern, Speichern unter,
 /// Sicherungen, Anzeige des Speicherziels und Schutz beim Schließen.
 /// Der Editor selbst bleibt unverändert; dieses Modul nutzt nur die vorhandene
@@ -17,6 +20,8 @@ import {
   refreshDocumentAvailability,
   workspace,
   type Entry,
+  entrySignature,
+  markEntryDirty,
 } from "./workspace";
 import { validate } from "./model";
 import { button, el, modal } from "./dialog";
@@ -75,13 +80,6 @@ async function performNativeSave(
   try {
     if (entry.id !== workspace.active) activate(entry.id);
     capture(true);
-    if (entry.drive && !as) {
-      message(
-        "Google Drive nicht verfügbar",
-        "Dieses Projekt gehört zu Google Drive. Der Prototyp kann Drive noch nicht. Mit „Speichern unter …“ als Datei sichern.",
-      );
-      return false;
-    }
     const writtenDocument = structuredClone(entry.document);
     let target: NativeTarget | undefined = !as && entry.file?.grant && entry.file.version ? { ...entry.file, grant: entry.file.grant, version: entry.file.version } : undefined;
     if (!target) {
@@ -102,12 +100,16 @@ async function performNativeSave(
       entry.target = "file";
       entry.name = baseName(path);
     }
-    entry.file = { path, grant: target.grant, version: result.version };
+    const writtenName = entry.name, writtenSignature = signature(writtenDocument, writtenName);
+    const receiptHash = await snapshotHash(writtenSignature);
+    if (workspace.active === entry.id) capture();
+    entry.file = { path, grant: target.grant, version: result.version, snapshotHash: receiptHash };
+    rememberFileReceipt(entry, receiptHash, writtenSignature, entrySignature(entry));
     for (const other of Object.values(workspace.documents)) {
       if (other !== entry && other.file && sameFile(other.file, { path, grant: target.grant }) && other.file.version !== result.version)
         other.file = { ...other.file, outdated: true };
     }
-    confirmSaved(entry, writtenDocument, entry.name);
+    confirmSaved(entry, writtenDocument, writtenName);
     try { await persistWorkspace(false); }
     catch {
       message("Datei gespeichert, Wiederherstellung ausstehend",
@@ -115,7 +117,7 @@ async function performNativeSave(
     }
     window.dispatchEvent(new Event("strom-storage-changed"));
     if (target.warning || result.warning) message("Datei gespeichert · zusätzlicher Hinweis", [target.warning, result.warning].filter(Boolean).join("\n"));
-    return !hasUnsaved(entry);
+    return entrySignature(entry) === writtenSignature;
   } catch (e) {
     message(
       "Speichern fehlgeschlagen",
@@ -245,27 +247,28 @@ async function backupsDialog(editor: Editor) {
   }
 }
 
-function askBeforeClose(names: string[]) {
-  return new Promise<"save" | "discard" | "cancel">((resolve) => {
+function askBeforeClose(names: string[], shared = false) {
+  return new Promise<"save" | "discard" | "cancel" | "defer">((resolve) => {
     const d = modal("Ungesicherte Änderungen");
     d.querySelector<HTMLButtonElement>(":scope > button")!.hidden = true;
     el(
       "p",
       d,
-      `Diese Dokumente enthalten Änderungen, die noch nicht in einer Datei gesichert sind: ${names.join(", ")}.`,
+      `Diese Projekte haben noch ausstehende Speicher- oder Gerätebestätigungen: ${names.join(", ")}.`,
     );
-    const done = (value: "save" | "discard" | "cancel") => {
+    const done = (value: "save" | "discard" | "cancel" | "defer") => {
       d.dataset.answer = value;
       d.close();
     };
     button(d, "Speichern und beenden", () => done("save")).dataset.action =
       "close-save";
+    if (shared) button(d, "Lokal sichern und beenden · Geräteabgleich später", () => done("defer")).dataset.action = "close-defer";
     button(d, "Verwerfen und beenden", () => done("discard")).dataset.action =
       "close-discard";
     button(d, "Abbrechen", () => done("cancel")).dataset.action =
       "close-cancel";
     d.addEventListener("close", () =>
-      resolve((d.dataset.answer as "save") ?? "cancel"),
+      resolve((d.dataset.answer as "save" | "discard" | "cancel" | "defer") ?? "cancel"),
     );
   });
 }
@@ -277,9 +280,9 @@ function initializeIndicator() {
   target.setAttribute("role", "status");
   const render = () => {
     const entry = activeEntry();
-    target.hidden = !entry || !!entry.drive;
-    if (!entry || entry.drive) { target.textContent = ""; return; }
-    const unsaved = hasUnsaved(entry);
+    target.hidden = !entry || (!!entry.drive && !entry.file);
+    if (!entry || (entry.drive && !entry.file)) { target.textContent = ""; return; }
+    const unsaved = entry.file ? fileUnconfirmed(entry, () => entrySignature(entry)) : hasUnsaved(entry);
     const place = entry.file
       ? `Datei: ${entry.file.path}`
       : "Noch keiner Datei zugeordnet";
@@ -316,24 +319,24 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
   if (notice)
     notice.textContent =
       "Tauri-Testversion · Gemeinsamer Editor, lokale Dateien und Google Drive. Anmeldung und Ordnerauswahl im Systembrowser. Lokale Zusatzprogramme (GEORGE/STEVEN) sind noch nicht angebunden.";
+  // Migrate only the intermediate comparison build's unbounded receipt field.
+  for (const entry of Object.values(workspace.documents)) {
+    const file = entry.file;
+    if (typeof file?.savedSignature !== "string") continue;
+    void snapshotHash(file.savedSignature).then(hash => {
+      if (workspace.documents[entry.id] !== entry || entry.file !== file) return;
+      const { savedSignature: legacy, ...target } = file;
+      entry.file = { ...target, snapshotHash: hash }; markEntryDirty(entry);
+      void persistWorkspace(false).catch(() => {});
+    }).catch(() => {});
+  }
   initializeIndicator();
   const menu = document.querySelector("nav > details .menu-items")!;
   const open = document.querySelector<HTMLButtonElement>("#open")!;
-  open.onclick = () => {
-    const d = modal("Öffnen");
-    button(d, "Projektdatei öffnen (.stromscript) …", () => {
-      d.close();
-      void openProject(editor);
-    }).dataset.action = "native-open";
-    button(d, "Importieren (Fade In, Fountain, FDX, Text) …", () => {
-      d.close();
-      const input = document.querySelector<HTMLInputElement>("#file")!;
-      input.accept = ".stromscript,.fadein,.fountain,.fdx,.txt";
-      input.click();
-    });
-    button(d, "Google-Drive-Projekt öffnen", () => { d.close(); void openDrive().catch(error => message("Google Drive", String(error))); });
-    button(d, "Abbrechen", () => d.close());
-  };
+  open.onclick = () => openProjectPicker(() => void openProject(editor), () => {
+    const input = document.querySelector<HTMLInputElement>("#file")!;
+    input.accept = ".stromscript,.fadein,.fountain,.fdx,.txt"; input.click();
+  });
   const backups = button(
     menu,
     "Sicherungen dieser Datei …",
@@ -360,7 +363,7 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
       capture();
       const open = unsavedEntries();
       if (open.length) {
-        const answer = await askBeforeClose(open.map((e) => e.name));
+        const answer = await askBeforeClose(open.map((e) => e.name), open.every(e => e.sharing === "shared" || !!e.drive));
         if (answer === "cancel") return;
         if (answer === "save") for (const entry of open) {
           entry.closing = false;

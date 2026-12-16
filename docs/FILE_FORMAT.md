@@ -100,3 +100,12 @@ Keine Formatmigration. Seitenflächen, Umbruchabstände, leere Klammerzeichen un
 ## Korrektur 0.6.2
 
 Keine Formatmigration. Bestehende IDs und gespeicherte Fassungen bleiben erhalten. Der bedingte Ersatz einer aktuellen Drive-Datei verwendet das v2-JSON-ETag statt eines vorausgesetzten v3-Antwortheaders. [Vertrag und Wiederaufnahme](DRIVE_CONDITIONAL_062.md).
+
+
+## Gemeinsamer Speicherweg und Castingaufrufe – Folge-PR #12
+
+Formatversion 2 bleibt unverändert. `documentId` bleibt die gemeinsame Projektidentität. Die frühere manuelle Drive-Übernahme ist nicht mehr der normale Weg: Eine bewusst gewählte Geräteabgleich-Einstellung beim normalen Speichern hinterlegt eine kontoabhängige Freigabeabsicht in der lokalen Arbeitsablage. Eine Projekt-UUID allein oder eine Anmeldung lädt ältere lokale Bestände weiterhin nicht ungefragt hoch. Datei- und Drivebindung können gleichzeitig dasselbe Projekt referenzieren; ihre Quittungen sind unabhängig. Zugangstoken, Freigabeabsicht und lokale Dateiquittungen gehören nicht in die exportierte Projektdatei.
+
+Optionales `project.castingText` enthält `intro`, `genre`, `duration`, `production`, `editing`, `conditions`, `contact`, `deadline`, `coverUrl`, ausgewählte `roleIds`/`takeIds` und vollständig bearbeitete `drafts` nach `bbcode`/`html`/`text`. Es verwendet vorhandene Rollen-/Absatz-IDs. Diese Angaben und Entwürfe sind Projektdaten; nur der bewusst erzeugte Aufruf wird kopiert/exportiert. Private Bewerbernotizen und Personenangaben werden nicht automatisch in öffentliche Castingtexte übernommen. Unbekannte Projektdaten bleiben erhalten.
+
+Die lokale native Dateiquittung verwendet einen begrenzten SHA-256-Hash des bestätigten kanonischen Schreibauftrags. Sie enthält keine zweite vollständige Dokumentkopie. Der Hash ersetzt weder die Datei-CAS-Version noch die unveränderlichen Drive-Revisionen. Alte Zwischenstandsquittungen mit vollständiger Signatur werden lokal einmalig auf den Hash umgestellt.

@@ -124,3 +124,10 @@ Enter am Ende einer Spielanweisung setzt einen bereits folgenden Dialog am Texta
 Ein im Dateidialog gewähltes Projektziel bleibt dem Dokument mit der tatsächlich gelesenen oder geschriebenen Dateiversion zugeordnet. Eine zwischenzeitlich geänderte Datei wird nicht still überschrieben, auch nicht beim Speichern während des Fensterschließens. Der Text im Editor bleibt erhalten; „Speichern unter …“ kann ihn unabhängig sichern. Eine ausdrücklich geöffnete Sicherung bleibt ein eigener Reiter. Speichert sie in das Originalziel, werden bekannte ältere Reiter desselben Ziels als Dateikonflikt gekennzeichnet. Die ältere Fassung erhält dadurch keine Quittung für den neueren Dateiinhalt.
 
 Dateierfolg und zusätzliche Ablage-/Sicherungsbereinigung werden getrennt gemeldet. Altbestände ohne native Zielfreigabe/Versionswert brauchen beim nächsten Speichern erneut eine bewusste Zielauswahl. Diese Appdatenmigration ändert das Autoren-Dateiformat nicht.
+
+
+## B14 / I19 – Folge-PR #12 (Web/Tauri)
+
+Nach einer nichtleeren Rolle → Enter im unmittelbar folgenden leeren Dialog erzeugt Tab eine Spielanweisung desselben Sprechers/Takes. Enter setzt danach den Dialog fort. Der bestehende Ablauf nach geschriebenem Dialog bleibt Tab → SFX; Ctrl+Enter bleibt für eine Spielanweisung im bestehenden Dialog verfügbar. Ein sichtbarer Rollenvorschlag hat weiterhin Vorrang bei Tab.
+
+Die linke Werkstattnavigation ist eine Geräteeinstellung und keine Skriptänderung. Pfeil und tatsächlicher aktiver Projektname stehen in der obersten Anwendungszeile auch eingeklappt. Bereiche öffnen vorhandene besitzergebundene Verwaltungsfunktionen im Hauptbereich. Skript führt zum erhaltenen Editor zurück; reine Bereichsauswahl erzeugt weder Text-/Undo-Änderungen noch eine zusätzliche Vollanalyse.

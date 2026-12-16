@@ -48,8 +48,12 @@ export class NativeAuthorization implements AuthorizationProvider {
       return status.configured;
     });
   }
-  authorize(selectAccount: boolean, signal: AbortSignal) {
-    return this.forgetting.then(() => cancellable(signal, id => nativeDriveAuthorize(id, selectAccount)));
+  authorize(selectAccount: boolean, signal: AbortSignal, interactive = true) {
+    return this.forgetting.then(() => cancellable(signal, id => nativeDriveAuthorize(id, selectAccount, !interactive)));
+  }
+  async discard(candidate: AccessCandidate) {
+    const id = (candidate as AccessCandidate & { authorizationId?: string }).authorizationId;
+    if (id) await nativeDriveCancel(id);
   }
   async accept(candidate: AccessCandidate, account: DriveAccount) {
     const id = (candidate as AccessCandidate & { authorizationId?: string }).authorizationId;

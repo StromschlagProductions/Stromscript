@@ -1,3 +1,4 @@
+import { fileUnconfirmed } from "./file-receipt";
 import type { BackupHeader } from "./backup-records";
 import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
@@ -38,15 +39,17 @@ export interface Entry {
   closing?: boolean;
   localPending?: boolean;
   target?: "drive" | "local" | "file";
+  sharing?: "shared" | "local";
+  sharingAccount?: string;
   /// Windows-Prototyp: echte Projektdatei (nur wenn target === "file").
-  file?: { path: string; grant?: string; version?: string; outdated?: boolean };
+  file?: { path: string; grant?: string; version?: string; outdated?: boolean; snapshotHash?: string; savedSignature?: string };
   savedSignature?: string;
   savedDocument?: Document;
   savedName?: string;
   savedAt?: string;
   drive?: Binding & { archived?: boolean };
 }
-export type EntryHeader = Pick<Entry, "id" | "name" | "view" | "target" | "file" | "changed" | "discarded" | "savedAt"> & {
+export type EntryHeader = Pick<Entry, "id" | "name" | "view" | "target" | "sharing" | "sharingAccount" | "file" | "changed" | "discarded" | "savedAt"> & {
   drive?: Pick<Binding, "documentId" | "accountId">;
 };
 interface Workspace {
@@ -188,7 +191,7 @@ const explicitlyDirty = new Set<string>();
 export function markEntryDirty(entry: Entry) { explicitlyDirty.add(entry.id); }
 function entryHeader(entry: Entry): EntryHeader {
   return { id: entry.id, name: entry.name, view: entry.view, target: entry.target,
-    file: entry.file, changed: entry.changed, discarded: entry.discarded, savedAt: entry.savedAt,
+    file: entry.file, sharing: entry.sharing, sharingAccount: entry.sharingAccount, changed: entry.changed, discarded: entry.discarded, savedAt: entry.savedAt,
     ...(entry.drive ? { drive: { documentId: entry.drive.documentId, accountId: entry.drive.accountId } } : {}) };
 }
 function recordStamp(entry: Entry) {
@@ -326,8 +329,9 @@ function releaseClosed(id: string) {
 export function recentEntries(): (Entry | EntryHeader)[] {
   return [...Object.values(workspace.closed ?? {}), ...Object.values(workspace.documents)];
 }
-export async function loadEntry(id: string): Promise<Entry | undefined> {
+export async function loadEntry(id: string, wanted: () => void = () => {}): Promise<Entry | undefined> {
   const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;
+  wanted();
   if (!loaded || loaded.id !== id) throw Error("Lokales Dokument ist nicht verfügbar.");
   validate(loaded.document);
   workspace.documents[id] = loaded;
@@ -433,6 +437,8 @@ export function hasUnsaved(entry = activeEntry()) {
   return (
     !!entry &&
     (!!entry.changed ||
+      (entry.sharing === "shared" && !entry.drive) ||
+      fileUnconfirmed(entry, () => entrySignature(entry)) ||
       !!entry.drive?.pending ||
       !!entry.drive?.conflict?.length ||
       (!!entry.drive && entrySignature(entry) !== entry.drive.acknowledged))
@@ -593,8 +599,10 @@ async function performCloseDocument(id: string, entry: Entry) {
   });
   return true;
 }
-export async function reopenEntry(id: string) {
-  const entry = await loadEntry(id);
+export async function reopenEntry(id: string, wanted: () => void = () => {}) {
+  wanted();
+  const entry = await loadEntry(id, wanted);
+  wanted();
   if (!entry) return;
   delete workspace.closed?.[id];
   if (!workspace.order.includes(id)) workspace.order.push(id);

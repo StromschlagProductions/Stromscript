@@ -33,7 +33,7 @@ async function save(page: Page, first = false) {
       name: "Speichern unter",
       exact: true,
     });
-    await expect(d.getByLabel("Speicherziel")).toHaveValue("drive");
+    await expect(d.getByLabel("Geräteabgleich")).toBeChecked();
     await d.getByRole("button", { name: "Speichern", exact: true }).click();
   }
 }
@@ -126,7 +126,7 @@ test("Lokale Zielwahl, unabhängige Downloadkopie, Speichern/Verwerfen/Abbrechen
   await importScript(page, "LOKALES TESTPROJEKT.txt");
   await page.locator(".tiptap").press("Control+s");
   const d = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await d.getByLabel("Speicherziel").selectOption("local");
+  await d.getByLabel("Geräteabgleich").uncheck();
   await d.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.locator("#sync-status")).toHaveText("✓ Lokal gesichert");
   await expect(page.locator("#drive-account-status")).toContainText(

@@ -50,7 +50,8 @@ test("Präfix bleibt neue Rolle, Typwechsel und Fokus", async ({ page }) => {
   await e.press("Enter");
   await expect(e.locator('p[data-kind="2"]').last()).toHaveText("AN");
   await e.press("Tab");
-  await expect(page.locator("#kind")).toHaveValue("6");
+  // B14: this is still the empty dialogue immediately after the new role.
+  await expect(page.locator("#kind")).toHaveValue("4");
   await e.press("F11");
   await expect(page.locator("header")).toBeHidden();
   await e.press("F11");

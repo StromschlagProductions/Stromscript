@@ -1,3 +1,4 @@
+import { outputFilename } from "./output-filename";
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
 import { FontSlot } from "./font-slot";
 import { bindDocumentDialog } from "./document-dialog";
@@ -222,9 +223,9 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("pdf", "PDF exportieren", () => void pdf());
   tool("casting", "Rollen & Casting", () => casting(editor, persist));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
-  const openReports = (initialReport = "Szenen") => {
+  const openReports = (initialReport = "Szenen", host?: HTMLElement) => {
     const settings = outputSettings();
-    reports(editor, (doc, highlight) => produce(doc, highlight, settings), initialReport);
+    reports(editor, (doc, highlight) => produce(doc, highlight, settings), initialReport, host);
   };
   tool("reports", "Berichte", () => openReports());
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
@@ -678,10 +679,10 @@ export function refine(editor: Editor, persist: () => unknown) {
 
   async function pdf() {
     try {
-      const request = outputRequest();
+      const request = outputRequest(), filename = outputFilename(activeEntry()?.name, "pdf");
       await outputTask(async () => {
         const r = await generateOutput(request);
-        await download(r.bytes as unknown as BlobPart, "Drehbuch.pdf", "application/pdf");
+        await download(r.bytes as unknown as BlobPart, filename, "application/pdf");
       });
     } catch (e) {
       if (!(e instanceof OutputCancelled)) alert(`Ausgabe fehlgeschlagen: ${String(e)}`);
@@ -691,7 +692,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   value("fountain-export").onclick = () =>
     download(
       exportFountain(fromEditor(editor.getJSON())),
-      "Drehbuch.fountain",
+      outputFilename(activeEntry()?.name, "fountain"),
       "text/plain;charset=utf-8",
     );
   value("preview").onclick = async () => {

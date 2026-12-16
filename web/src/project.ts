@@ -1,3 +1,5 @@
+import { activeEntry } from "./workspace";
+import { outputFilename } from "./output-filename";
 import type { Document as ScriptDocument } from "./model";
 import type { Editor } from "@tiptap/core";
 import { documentModal } from "./document-dialog";
@@ -37,8 +39,10 @@ export function reports(
     highlight?: string,
   ) => Promise<{ bytes: Uint8Array }>,
   initialReport = "Szenen",
+  host?: HTMLElement,
 ) {
-  const { dialog: d } = documentModal("Berichte", false);
+  const projectName = activeEntry()?.name;
+  const { dialog: d } = documentModal("Berichte", false, host);
   const
     doc = fromEditor(editor.getJSON()),
     a = analyze(doc),
@@ -73,7 +77,7 @@ export function reports(
       .map((r) => r.map((s) => '"' + s.replaceAll('"', '""') + '"').join(";"))
       .join("\r\n");
   button(controls, "CSV ↓", () =>
-    download("\uFEFF" + csv(), `${select.value}.csv`, "text/csv;charset=utf-8"),
+    download("\uFEFF" + csv(), outputFilename(projectName, "csv", select.value), "text/csv;charset=utf-8"),
   );
   button(controls, "Kopieren", () => {
     void navigator.clipboard
@@ -90,7 +94,7 @@ export function reports(
       const result = await generateOutput({ document: snapshot, profile: "classic" });
       await download(
         result.bytes as unknown as BlobPart,
-        `${name}.pdf`,
+        outputFilename(projectName, "pdf", name),
         "application/pdf",
       );
     }).catch((e) => { if (!(e instanceof OutputCancelled)) alert(String(e)); });
@@ -214,7 +218,7 @@ export function reports(
               const result = await projection(doc, ids.join("\n"));
               await download(
                   result.bytes as unknown as BlobPart,
-                  "Sprechfassung.pdf",
+                  outputFilename(projectName, "pdf", type === "Rollen" ? row[0] : row[1]),
                   "application/pdf",
                 );
             }).catch((e) => { if (!(e instanceof OutputCancelled)) alert(String(e)); });
@@ -233,7 +237,7 @@ export function reports(
               version: blocks.some((b) => b.kind === 10) ? 2 : 1,
               blocks,
             }),
-            `Szene-${scene}.stromscript`,
+            outputFilename(projectName, "stromscript", `Szene ${scene}`),
             "application/json",
           );
         });

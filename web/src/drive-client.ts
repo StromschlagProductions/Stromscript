@@ -785,7 +785,8 @@ export interface AccessCandidate { access_token: string; expires_in: number; sco
  * session ownership are shared; credentials never become author/project data. */
 export interface AuthorizationProvider {
   prepare(): Promise<void>;
-  authorize(selectAccount: boolean, signal: AbortSignal): Promise<AccessCandidate>;
+  authorize(selectAccount: boolean, signal: AbortSignal, interactive?: boolean): Promise<AccessCandidate>;
+  discard?(candidate: AccessCandidate): Promise<void>;
   disconnect?(): void;
   accept?(candidate: AccessCandidate, account: DriveAccount): Promise<string | undefined>;
   warning?: string;
@@ -871,18 +872,22 @@ export class GoogleSession {
     return this.provider.prepare();
   }
   // Call this directly from a click after prepare(), retaining browser popup permission.
-  authorize(selectAccount = false): Promise<DriveAccount> {
+  authorize(selectAccount = false, interactive = true, expectedAccount?: string): Promise<DriveAccount> {
     this.disconnect(this.generation, false);
     const generation = ++this.generation;
     const signal = this.signal;
     // Invoke the provider synchronously to retain browser popup permission.
-    return this.provider.authorize(selectAccount, signal).then(async r => {
+    return this.provider.authorize(selectAccount, signal, interactive).then(async r => {
       if (signal.aborted || generation !== this.generation) throw superseded();
       if (!r.access_token || !String(r.scope ?? "").split(" ").includes(c.scope) ||
           !Number.isFinite(Number(r.expires_in)) || Number(r.expires_in) <= 30)
         throw new DriveError("auth", "Google-Anmeldung wurde nicht vollständig bestätigt.");
       const a = await new DriveApi(() => r.access_token, this.fetcher, signal).account();
       if (signal.aborted || generation !== this.generation) throw superseded();
+      if (expectedAccount && a.permissionId !== expectedAccount) {
+        try { await this.provider.discard?.(r); } catch { /* No credential is accepted. */ }
+        throw new DriveError("auth", "Gespeichertes Google-Konto stimmt nicht überein. Bitte bewusst erneut anmelden.");
+      }
       const warning = await this.provider.accept?.(r, a);
       if (signal.aborted || generation !== this.generation) throw superseded();
       this.acceptedWarning = warning;

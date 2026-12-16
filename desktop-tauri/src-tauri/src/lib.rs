@@ -328,12 +328,14 @@ async fn native_drive_authorize(
     app: tauri::AppHandle,
     request_id: String,
     select_account: bool,
+    silent: Option<bool>,
 ) -> Result<stromscript_desktop_services::Candidate, String> {
     let work = app.state::<DesktopDrive>().services()?.begin(&request_id)?;
     tauri::async_runtime::spawn_blocking(move || {
-        app.state::<DesktopDrive>()
-            .services()?
-            .authorize(work, select_account)
+        let state = app.state::<DesktopDrive>();
+        let service = state.services()?;
+        if silent.unwrap_or(false) { service.restore(work) }
+        else { service.authorize(work, select_account) }
     })
     .await
     .map_err(|_| "Desktop-Anmeldung wurde unterbrochen.".to_string())?
@@ -393,6 +395,7 @@ pub fn run() {
                     .join("native-data/file-grants-v1.json"),
                 None => app.path().app_data_dir()?.join("file-grants-v1.json"),
             };
+            store::configure_private_storage(registry.parent().ok_or("Interne Ablage fehlt")?)?;
             app.manage(FileGrants::new(registry));
             let auth_path = match &app.state::<ScriptedDialogs>().0 {
                 Some(queue) => queue

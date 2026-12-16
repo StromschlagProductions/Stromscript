@@ -4,9 +4,22 @@ name: Tauri-Prototyp (Windows)
 # Kein Release, kein Deployment, keine Repository-Secrets, kein pull_request_target.
 on:
   workflow_dispatch:
+    inputs:
+      compare_only:
+        description: Nur festen Vorgängervergleich ausführen, vorhandene Builds verwenden
+        type: boolean
+        default: false
+      candidate_run:
+        description: Workflow-Lauf des zu vergleichenden vorhandenen Builds
+        type: string
+        default: '49850410370'
+      candidate_sha:
+        description: Vollständiger Build-Commit des vorhandenen Builds
+        type: string
+        default: 'fe94b288e254e72a0d5d55240e9691e980eaf126'
   # Kein push-Auslöser: Für denselben Commit läuft sonst jede Prüfung doppelt (push und pull_request).
   pull_request:
-    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects]
+    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar]
     paths:
       - 'desktop-tauri/**'
       - 'web/**'
@@ -24,7 +37,17 @@ env:
   GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
   FORCE_COLOR: "0"
 jobs:
+  predecessor:
+    if: inputs.compare_only == true
+    uses: ./.github/workflows/navigation-comparison.yml
+    permissions:
+      contents: read
+      actions: read
+    with:
+      candidate_run: ${{ inputs.candidate_run }}
+      candidate_sha: ${{ inputs.candidate_sha }}
   windows:
+    if: inputs.compare_only != true
     name: Windows · Build, Dateisicherheit, Schreibgeschwindigkeit, PDF
     runs-on: windows-2022
     timeout-minutes: 75
@@ -51,7 +74,7 @@ jobs:
       - name: Speicher- und Anmeldedienste (Rust) unter Windows prüfen
         working-directory: desktop-tauri/src-tauri/filestore
         run: cargo test -p stromscript-filestore -p stromscript-desktop-services
-      - name: Web-Editor bauen (unverändert)
+      - name: Gemeinsamen Web-Editor bauen
         shell: bash
         working-directory: web
         run: |
@@ -85,12 +108,12 @@ jobs:
           (Get-Item "$out/STROMSCRIPT-Desktop-Prototyp.exe").Length
           "Build-Commit: $(git rev-parse HEAD)" | Set-Content "$out/VERSION.txt"
           "Workflow-Commit: ${{ github.sha }}" | Add-Content "$out/VERSION.txt"
-          if ("${{ github.head_ref || github.ref_name }}" -eq "feature/workshop-sidebar") {
-            "WERKSTATTLEISTE I19. Basis PR10 / 1a75266, Programmstand 5f4550f; kein Release. Eigenen Testordner verwenden. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
+          if ("${{ github.head_ref || github.ref_name }}" -eq "feature/navigation-workflow") {
+            "NAVIGATION I19 KORREKTUR. Basis PR11 / 5e06974, Programmstand d660602; kein Release. Eigenen Testordner verwenden. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ (github.head_ref == 'feature/workshop-sidebar' || github.ref_name == 'feature/workshop-sidebar') && 'STROMSCRIPT-Werkstattleiste-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
+          name: ${{ (github.head_ref == 'feature/navigation-workflow' || github.ref_name == 'feature/navigation-workflow') && 'STROMSCRIPT-Navigation-I19-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
           path: dist/STROMSCRIPT-Tauri-Testversion
           retention-days: 14
           if-no-files-found: error

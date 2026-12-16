@@ -19,6 +19,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   if (process.env.STROM_PERF_RUNTIME) await page.addInitScript(() => {
     localStorage.setItem("stromscript-status-display", JSON.stringify(["runtimeTotal", "runtimeScene", "runtimeCursor"]));
   });
+  if (process.env.STROM_PERF_WORKSHOP_OPEN) await page.addInitScript(open => {
+    localStorage.setItem("stromscript-workshop-open", open);
+  }, process.env.STROM_PERF_WORKSHOP_OPEN);
   await ready(page);
   const cdp =
     browserName === "chromium"
@@ -102,6 +105,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
         "data-pagination",
         "ready",
       );
+    }
+    if (process.env.STROM_PERF_FILE && process.env.STROM_TAURI_EXE) {
+      await page.locator(".tiptap").press("Control+s");
+      const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+      await choice.getByLabel("Geräteabgleich", { exact: true }).uncheck();
+      await choice.getByRole("button", { name: "Speichern", exact: true }).click();
+      await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
     }
     for (const mode of (
       process.env.STROM_PERF_MODES ?? "pages,continuous"
@@ -284,6 +294,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               text: editor.state.doc.textContent,
               from: editor.state.selection.from,
               environment: {
+                viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+                main: { left: document.querySelector("main")!.getBoundingClientRect().left, width: document.querySelector("main")!.getBoundingClientRect().width },
+                navigationOpen: document.querySelector("#workshop-toggle")?.getAttribute("aria-expanded"),
                 paperZoom: getComputedStyle(document.querySelector("#paper")!)
                   .zoom,
                 paperTransform: getComputedStyle(
@@ -315,6 +328,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                 );
               }, 180);
             });
+          if (process.env.STROM_PERF_NAV_SLIDE) await page.evaluate(() => {
+            document.querySelector<HTMLButtonElement>("#workshop-toggle")!.click();
+            document.querySelector<HTMLElement>(".tiptap")!.focus({ preventScroll: true });
+          });
           const t = Date.now();
           await page.keyboard.type(typedWord, { delay: keyIntervalMs });
           const typeMs = Date.now() - t;
@@ -423,6 +440,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             drive,
             location,
             typeMs,
+            navigationSliding: !!process.env.STROM_PERF_NAV_SLIDE,
+            nativeFile: !!process.env.STROM_PERF_FILE,
             environment: before.environment,
             zoom: process.env.STROM_PERF_ZOOM ?? "150",
             typed,

@@ -11,7 +11,7 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.keyboard.press("Control+s");
   const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await save.getByLabel("Speicherziel", { exact: true }).selectOption(native ? "file" : "local");
+  await save.getByLabel("Geräteabgleich", { exact: true }).uncheck();
   if (native) native.dialogs([join(native.root, "Leuchtturmprobe.stromscript")]);
   await save.getByRole("button", { name: "Speichern", exact: true }).click();
   if (native) await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
@@ -22,14 +22,41 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await expect(page.locator("#workshop-project")).toHaveText("Leuchtturmprobe");
-  const navBox = await page.locator("#workshop nav").boundingBox(), contentBox = await page.locator("#workshop-content").boundingBox();
-  expect(navBox!.y + navBox!.height).toBeLessThanOrEqual(contentBox!.y + 1);
+  await page.waitForTimeout(300);
+  await expect(page.locator("#workshop-content")).toBeHidden();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const root = await cdp.send("DOM.getDocument");
+  const node = await cdp.send("DOM.querySelector", { nodeId: root.root.nodeId, selector: '.tiptap p[data-kind="3"]' });
+  const actualFonts = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: node.nodeId });
+  const raster = await page.locator('.tiptap p[data-kind="3"]').first().evaluate(el => {
+    const css = getComputedStyle(el), paper = getComputedStyle(document.querySelector("#paper")!);
+    return { fontFamily: css.fontFamily, fontSize: css.fontSize, weight: css.fontWeight, lineHeight: css.lineHeight,
+      devicePixelRatio, paperTransform: paper.transform, paperWillChange: paper.willChange, userAgent: navigator.userAgent };
+  });
+  writeFileSync(join(folder, "font-facts.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE, platform: native ? "Windows WebView2" : "Chromium", actualFonts, raster, limitation: "Does not identify the user's Fade In font or rasterizer" }, null, 2));
+  console.log("FONT_FACTS " + JSON.stringify({ actualFonts, raster }));
+  await cdp.detach();
   await page.screenshot({ path: join(folder, "01-expanded.png"), caret: "hide" });
-  await page.getByRole("button", { name: "Projektbereiche einklappen", exact: true }).click();
-  await expect(page.locator("#workshop")).toBeHidden();
+  await page.waitForTimeout(600);
+  await page.locator("#workshop-toggle").click();
+  await page.waitForTimeout(400);
+  await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
   await page.screenshot({ path: join(folder, "02-collapsed.png"), caret: "hide" });
-  await page.locator("#workshop-toggle").click(); await page.getByRole("button", { name: "Rollen verwalten", exact: true }).click();
+  await page.waitForTimeout(600);
+  await page.locator("#workshop-toggle").click();
+  await page.waitForTimeout(400);
+  await page.locator("#workshop-section-1").click();
   await expect(page.locator("#role-table tbody tr")).toHaveCount(2);
   await page.screenshot({ path: join(folder, "03-roles.png"), caret: "hide" });
+  await page.locator("#workshop-section-0").click();
+  await page.locator("#open").evaluate((el: HTMLButtonElement) => el.click());
+  await expect(page.locator(".project-picker")).toBeVisible();
+  await page.screenshot({ path: join(folder, "04-projects.png"), caret: "hide" });
+  await page.locator(".project-picker").getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.locator("#workshop-section-4").click();
+  await page.getByRole("button", { name: "Castingtext erzeugen", exact: true }).click();
+  await expect(page.getByLabel("Bearbeitbarer Castingtext", { exact: true })).toHaveValue(/Casting:/);
+  await page.screenshot({ path: join(folder, "05-casting-text.png"), caret: "hide" });
   writeFileSync(join(folder, "capture.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE ?? "working-candidate", actualApplication: true, platform: native ? "Windows WebView2" : "Chromium", syntheticFixture: "studio-v1 with synthetic production metadata", viewport: "1600x1000", zoom: 150 }, null, 2));
 }

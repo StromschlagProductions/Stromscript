@@ -55,6 +55,8 @@ export async function launchReal(
   port = 9333,
   extraArgs = "",
 ): Promise<NativeApp> {
+  const occupied = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(600) }).catch(() => undefined);
+  if (occupied?.ok) throw Error(`Debug-Port ${port} ist bereits belegt; keine Verbindung mit einer älteren App.`);
   mkdirSync(work, { recursive: true });
   const queue = join(work, "dialogs.json");
   if (!existsSync(queue)) writeFileSync(queue, "[]");
@@ -109,6 +111,11 @@ export async function launchReal(
     stop: async () => {
       await browser.close().catch(() => {});
       if (exitCode === undefined) child.kill();
+      await until(async () => exitCode !== undefined ? true : undefined, 10000);
+      await until(async () => {
+        const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(600) }).catch(() => undefined);
+        return response?.ok ? undefined : true;
+      }, 10000);
     },
     restart: async function () {
       await this.stop();

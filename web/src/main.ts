@@ -132,6 +132,10 @@ function tab(backwards: boolean) {
   const { $from, empty } = editor.state.selection;
   if (!empty) return true;
   const kind = $from.parent.attrs.kind;
+  if (!backwards && kind === 3 && !$from.parent.content.size && $from.index(-1) > 0) {
+    const previous = $from.node(-1).child($from.index(-1) - 1);
+    if (previous.attrs.kind === 2 && previous.textContent.trim()) return insertParenthetical(editor);
+  }
   if (
     $from.parent.content.size &&
     [2, 3, 4].includes(kind) &&
@@ -513,7 +517,7 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
 };
 window.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
-    if (document.querySelector("dialog[open]")) {
+    if (document.querySelector("dialog:modal")) {
       e.preventDefault();
       return;
     }
@@ -590,7 +594,7 @@ await initializeDrive(editor);
 initializeFileWorkflow(editor);
 initializePageSettings(editor);
 initializeMenus();
-initializeWorkshop(editor, persist, type => updateRefinement?.openReports(type));
+initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host));
 initializeWritingWorkspace();
 initializeRuntime(editor);
 updateRefinement?.();

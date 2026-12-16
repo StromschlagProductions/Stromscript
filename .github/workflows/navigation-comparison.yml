@@ -1,0 +1,141 @@
+name: I19 · fester Windows-Vorgängervergleich
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: Workflow-Lauf mit dem Windows-Vergleichsbuild
+        required: true
+        default: '49850410370'
+      candidate_sha:
+        description: Vollständiger Build-Commit aus VERSION.txt
+        required: true
+        default: 'fe94b288e254e72a0d5d55240e9691e980eaf126'
+  workflow_call:
+    inputs:
+      candidate_run:
+        type: string
+        required: true
+      candidate_sha:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: navigation-comparison-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_MODES: pages
+      STROM_PERF_DRIVES: off
+      STROM_PERF_LOCATIONS: middle
+      STROM_PERF_WINDOW: 1920x1080
+      STROM_PERF_WORKSHOP_OPEN: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Werkstattleiste-Windows
+          run-id: 49832722288
+          github-token: ${{ github.token }}
+          path: comparison/baseline
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Navigation-I19-Windows
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+          path: comparison/candidate
+      - name: Programmstände und Binärhashes kontrollieren
+        shell: pwsh
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          $versions = @{ baseline = 'd660602dd512b59562cf4dc6b05432a957c34661'; candidate = $env:CANDIDATE_SHA }
+          foreach ($kind in @('baseline','candidate')) {
+            if (!(Get-Content "comparison/$kind/VERSION.txt" | Select-String -SimpleMatch "Build-Commit: $($versions[$kind])")) { throw "Falscher Programmstand: $kind" }
+            $actual = (Get-FileHash "comparison/$kind/STROMSCRIPT-Desktop-Prototyp.exe" -Algorithm SHA256).Hash
+            if (!(Get-Content "comparison/$kind/SHA256.txt" | Select-String -SimpleMatch $actual)) { throw "Falscher Binaerhash: $kind" }
+          }
+      - name: Unveränderte Vektoren · 125 und 200 Prozent · ABBA
+        shell: bash
+        working-directory: web
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          status=0
+          index=0
+          for zoom in 125 200; do
+            for kind in baseline candidate candidate baseline; do
+              index=$((index+1))
+              export STROM_TAURI_EXE="$GITHUB_WORKSPACE/comparison/$kind/STROMSCRIPT-Desktop-Prototyp.exe"
+              export STROM_PERF_SOURCE="$CANDIDATE_SHA"
+              if [ "$kind" = baseline ]; then export STROM_PERF_SOURCE=d660602dd512b59562cf4dc6b05432a957c34661; fi
+              export STROM_PERF="$GITHUB_WORKSPACE/comparison/measurements/$index-$kind-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="strom-compare-$index"
+              npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/compare-$index" || status=1
+              code=0
+              node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md" || code=$?
+              cat "$STROM_PERF/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
+              if [ "$kind" = candidate ] && [ "$code" != 0 ]; then status=1; fi
+            done
+          done
+          exit $status
+      - name: Eingabe während der Navigationsbewegung · 125 und 150 Prozent
+        if: always() && !cancelled()
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/comparison/candidate/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_PERF_SOURCE: ${{ inputs.candidate_sha }}
+          STROM_PERF_NAV_SLIDE: '1'
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/comparison/measurements/slide-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="strom-slide-$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/slide-$zoom" || status=1
+            if ! node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md"; then
+              status=1
+              STROM_PERF="$GITHUB_WORKSPACE/comparison/measurements/slide-profile-$zoom" STROM_PERF_RECORD=1 STROM_PERF_TRACE=1 npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/slide-profile-$zoom" || true
+            fi
+            cat "$STROM_PERF/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          exit $status
+      - name: Gebundene lokale Projektdatei · Eingabe bei 125 und 150 Prozent
+        if: always() && !cancelled()
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/comparison/candidate/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_PERF_SOURCE: ${{ inputs.candidate_sha }}
+          STROM_PERF_FILE: '1'
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/comparison/measurements/file-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="strom-file-$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/file-$zoom" || status=1
+            node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md" || status=1
+            cat "$STROM_PERF/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          exit $status
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: I19-Windows-Vorgaengervergleich
+          path: |
+            comparison/measurements/
+            comparison/*/VERSION.txt
+            comparison/*/SHA256.txt
+            web/test-results/
+          retention-days: 14

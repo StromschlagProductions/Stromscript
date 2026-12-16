@@ -224,7 +224,13 @@ export interface CoverData {
   items: CoverItem[];
   templateInitialized?: boolean;
 }
+export interface CastingTextData {
+  intro?: string; genre?: string; duration?: string; production?: string; editing?: string;
+  conditions?: string; contact?: string; deadline?: string; coverUrl?: string;
+  roleIds?: string[]; takeIds?: string[]; drafts?: Partial<Record<"bbcode" | "html" | "text", string>>;
+}
 export interface Project {
+  castingText?: CastingTextData;
   id?: string;
   roleOrder?: string[];
   roleExtensions?: string[];
