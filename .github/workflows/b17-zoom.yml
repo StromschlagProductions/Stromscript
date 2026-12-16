@@ -1,0 +1,93 @@
+name: B17 Zoom im Tauri-Fenster (Prüfung)
+# Prüft den CSS-zoom-Kandidaten: Geometrie gegen bisherigen transform, Schreibgeschwindigkeit, Schärfe.
+# Synthetischer Text, kein Release, kein Deployment, keine Secrets, kein pull_request_target.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/b17-zoom-native]
+permissions:
+  contents: read
+concurrency:
+  group: b17z-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FORCE_COLOR: "0"
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      STROM_TAURI_EXE: ${{ github.workspace }}/desktop-tauri/src-tauri/target/release/stromscript-desktop.exe
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Web-Editor bauen
+        shell: bash
+        working-directory: web
+        run: |
+          node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          npm ci
+          npm run build
+      - name: Tauri-Anwendung bauen
+        id: native_build
+        shell: bash
+        working-directory: desktop-tauri
+        run: |
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Geometrie zoom gegen transform
+        if: steps.native_build.outcome == 'success'
+        shell: bash
+        working-directory: web
+        run: |
+          npx playwright test -c playwright.tauri.config.ts tests/b17-geometrie.spec.ts --reporter=line --timeout=300000 2>&1 | tee geo.log
+          grep "^B17G" geo.log >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Schreibgeschwindigkeit (WebView2, 224 Seiten)
+        if: always() && steps.native_build.outcome == 'success'
+        shell: bash
+        working-directory: web
+        env:
+          STROM_PERF: ${{ github.workspace }}/web/perf
+          STROM_PERF_RECORD: "0"
+          STROM_PERF_SIZES: "12"
+          STROM_PERF_MODES: pages,continuous
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+        run: npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=list --output=test-results/performance
+      - name: Grenzwerte prüfen
+        if: always() && steps.native_build.outcome == 'success'
+        shell: bash
+        working-directory: web
+        run: |
+          mkdir -p perf
+          node ../ci/performance/budget.mjs web perf/measurements.json > perf/budget.md
+          code=$?
+          cat perf/budget.md
+          exit "$code"
+      - name: Schärfe (neu und importiert)
+        if: always() && steps.native_build.outcome == 'success'
+        shell: bash
+        working-directory: web
+        env:
+          STROM_SHARP_SCALES: "1,1.25"
+          STROM_SHARP_VARIANTS: basis
+          STROM_SHARP_ASSERT: "1"
+          STROM_SHARP_OUT: perf-schaerfe
+        run: |
+          npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line --output=test-results/sharpness 2>&1 | tee sharp.log
+          grep "SCHAERFE" sharp.log | sed 's/>/ /g' >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B17-Zoom-Pruefung
+          path: |
+            web/geo.log
+            web/perf/
+          if-no-files-found: ignore

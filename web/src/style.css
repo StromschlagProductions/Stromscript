@@ -2377,7 +2377,11 @@ aside {
    ClearType-Glättung ab. Text wäre dann grau-weich und würde nur in Absätzen scharf, die der
    Cursor neu gezeichnet hat. In WebView2 hält die Messung (224 Seiten) die Eingabegrenzen auch
    ohne diese Ebene ein; der Browser behält die Ebene aus der Geschwindigkeitskorrektur 0.6.3. */
-body.native-shell #paper { will-change: auto; }
+/* B17 (Tauri/WebView2): Jede Vergrößerung per transform: scale() zeichnet den Text dort in Graustufen
+   statt mit ClearType (am Anwenderrechner belegt: gleiche Schrift ohne Transform scharf, mit Transform
+   grau). Im Tauri-Fenster wird die Skriptfläche deshalb über CSS-zoom in der Zielgröße gezeichnet.
+   Der Browser behält transform + will-change aus der Geschwindigkeitskorrektur 0.6.3. */
+body.native-shell #paper { will-change: auto; transform: none; zoom: var(--view-zoom); }
 /* Windows-Prototyp (Tauri): Speicherziel deutlich anzeigen, Drive ausblenden */
 body.native-shell #native-target { font-weight: 600; margin-left: 1em; }
 body.native-shell #native-target[data-state="unsaved"] { color: #b3261e; }
