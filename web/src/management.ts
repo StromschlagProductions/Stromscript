@@ -104,8 +104,8 @@ function orderMove(ids: string[], id: string, before?: string) {
   list.splice(index < 0 ? list.length : index, 0, id);
   return list;
 }
-export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0) {
-  const { dialog: d, scope } = documentModal("Rollen, Casting & Koordination");
+export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0, host?: HTMLElement) {
+  const { dialog: d, scope } = documentModal("Rollen, Casting & Koordination", true, host);
   d.classList.add("management-dialog");
   const header = el("div", d);
   header.className = "management-header";

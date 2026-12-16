@@ -1,31 +1,38 @@
-/* I19 changes the surrounding workspace only; logical paper geometry and fonts
-   retain their existing rules. On small screens navigation is a temporary overlay. */
+/* Only surrounding chrome moves: paper, text, zoom and pagination keep their
+   existing geometry. CSS transitions reverse from their current position. */
+:root { --workshop-width: min(calc(252px * var(--ui-scale)), 320px, calc(100vw - 32px)); --workshop-space: 0px; --workshop-motion: 220ms; }
+body.workshop-open { --workshop-space: var(--workshop-width); }
 #document-strip { display: flex; min-width: 0; background: #090d11; }
 #document-strip #document-tabs { flex: 1; min-width: 0; }
-#workshop-toggle { flex: none; font-size: calc(14px * var(--ui-scale)); padding: 1px 8px; margin: 0; white-space: nowrap; border-radius: 0; }
+#workshop-heading { display: flex; align-items: center; gap: 5px; max-width: var(--workshop-width); min-width: 0; padding-right: 10px; background: linear-gradient(#2b323a,#181d23); }
+#workshop-toggle { flex: none; font-size: 24px; line-height: 1; padding: 0 8px; margin: 0; border-radius: 0; }
 #workshop-toggle[aria-expanded="true"] { color: #77c4a2; }
-#workshop { position: fixed; left: 0; top: var(--workspace-top); bottom: 0; width: min(calc(276px * var(--ui-scale)), 360px, calc(100vw - 16px)); box-sizing: border-box; overflow: auto; z-index: 8; color: #eee; background: #15191e; border-right: 1px solid #39434d; }
-#workshop[hidden] { display: none; }
-.workshop-header { padding: calc(14px * var(--ui-scale)); background: linear-gradient(180deg, #2b323a, #20262d 58%, #181d23); box-shadow: inset 0 1px #ffffff12, inset 0 -1px #00000066; }
-#workshop-project { margin: 4px 0 12px; font-size: calc(18px * var(--ui-scale)); line-height: 1.3; overflow-wrap: anywhere; }
-#workshop .secondary { color: #aab4be; font-size: calc(14px * var(--ui-scale)); }
-#workshop nav { display: block; height: auto; padding: 6px 0; border-bottom: 1px solid #39434d; }
-#workshop nav button { display: flex; align-items: center; min-height: calc(54px * var(--ui-scale)); padding: calc(8px * var(--ui-scale)) calc(14px * var(--ui-scale)); width: 100%; text-align: left; line-height: 1.3; border: 0; border-radius: 0; box-shadow: none; color: #eee; background: transparent; }
+#workshop-project { color: #eee; font-size: calc(14px * var(--ui-scale)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#workshop { position: fixed; left: 0; top: var(--workspace-top); bottom: 0; width: var(--workshop-width); box-sizing: border-box; overflow: auto; z-index: 8; color: #eee; background: linear-gradient(90deg,#181d23,#15191e); border-right: 1px solid #39434d; transform: translateX(-100%); transition: transform var(--workshop-motion) ease; pointer-events: none; }
+body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
+#workshop nav { display: block; height: auto; padding: 12px 0; }
+#workshop nav button { display: flex; align-items: center; min-height: calc(46px * var(--ui-scale)); padding: calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale)); width: 100%; text-align: left; line-height: 1.3; border: 0; border-radius: 0; box-shadow: none; color: #eee; background: transparent; }
 #workshop nav button:hover { background: #272d34; }
-#workshop nav button[aria-current="true"] { background: linear-gradient(180deg, #39434d, #2b323a 60%, #22282f); box-shadow: inset 2px 0 #aab4be; }
-#workshop-content { padding: calc(14px * var(--ui-scale)); }
-#workshop h3 { margin: 0 0 10px; font-size: calc(16px * var(--ui-scale)); }
-.workshop-summary { color: #aab4be; font-size: calc(14px * var(--ui-scale)); line-height: 1.45; margin: 8px 0 14px; }
-.workshop-list { list-style: none; padding: 0; margin: 0 0 12px; }
-.workshop-list li { padding: 10px 0; border-bottom: 1px solid #39434d; overflow-wrap: anywhere; }
-.workshop-list strong, .workshop-list span { display: block; }
-.workshop-list span { color: #aab4be; font-size: calc(14px * var(--ui-scale)); line-height: 1.4; margin-top: 3px; }
-#workshop .workshop-action { display: block; width: 100%; text-align: left; margin: 8px 0; white-space: normal; }
-#workshop .workshop-back { margin: 0 calc(14px * var(--ui-scale)) calc(14px * var(--ui-scale)); white-space: normal; }
-@media screen and (min-width: 1051px) {
-  body.workshop-open main { left: min(calc(276px * var(--ui-scale)), 360px); width: max(0px, calc(100% - var(--navigator-width) - 6px - min(calc(276px * var(--ui-scale)), 360px))); }
+#workshop nav button[aria-current="true"] { background: linear-gradient(#39434d,#2b323a 60%,#22282f); box-shadow: inset 2px 0 #aab4be; }
+@media screen {
+  body.workshop-moving main { transition: left var(--workshop-motion) ease, width var(--workshop-motion) ease; }
+  body main { left: var(--workshop-space); width: max(0px,calc(100% - var(--navigator-width) - 6px - var(--workshop-space))); }
+  body.production-area main, body.production-area > aside, body.production-area #workspace-separator { visibility: hidden; }
+  body.focus main, body.focus.workshop-open main { left: 0; width: 100%; }
 }
-@media screen and (max-width: 1050px) { #workshop { box-shadow: 6px 0 18px #00000066; z-index: 10; } }
+#workshop-content { position: fixed; top: var(--workspace-top); bottom: 0; left: var(--workshop-space); right: 0; overflow: auto; padding: 24px; color: #eee; background: #15191e; }
+body.workshop-moving #workshop-content { transition: left var(--workshop-motion) ease; }
+#workshop-content[hidden] { display: none; }
+#workshop-content .workspace-dialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; box-sizing: border-box; border: 0; box-shadow: none; padding: 0; }
+#workshop-content .workspace-dialog .dialog-tabs { display: none; }
+#workshop-content .management-content { overflow: visible; max-height: none; }
+#workshop-content h2 { margin-top: 0; }
+@media screen and (max-width: 1050px) {
+  body { --workshop-space: 0px; }
+  body.workshop-open { --workshop-space: 0px; }
+  #workshop { box-shadow: 6px 0 18px #00000066; z-index: 10; }
+  #workshop-content { padding: 16px; }
+}
 body.focus #workshop, body.focus #document-strip { display: none; }
-@media screen { body.focus.workshop-open main { left: 0; width: 100%; } }
-@media print { #workshop, #document-strip { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root { --workshop-motion: 0ms; } }
+@media print { #workshop, #document-strip, #workshop-content { display: none !important; } body.production-area main { visibility: visible; } }

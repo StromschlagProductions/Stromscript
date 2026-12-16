@@ -56,14 +56,15 @@ export function choose(
   s.onchange = guardDialogAction(parent, () => change(s.value));
   return s;
 }
-export function modal(title: string) {
-  const d = el("dialog", document.body);
+export function modal(title: string, host?: HTMLElement) {
+  const d = el("dialog", host ?? document.body);
   d.className = "project-dialog";
   d.setAttribute("aria-label", title);
   button(d, "Schließen", () => d.close());
   d.addEventListener("close", () => d.remove());
   el("h2", d, title);
-  d.showModal();
+  if (host) { d.classList.add("workspace-dialog"); d.show(); }
+  else d.showModal();
   return d;
 }
 export function check(

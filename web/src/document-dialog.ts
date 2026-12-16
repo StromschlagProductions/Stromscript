@@ -45,7 +45,7 @@ export function bindDocumentDialog(dialog: HTMLDialogElement, editing = true) {
   queueMicrotask(() => { if (!dialog.isConnected) dispose(); });
   return { owner, valid, dispose };
 }
-export function documentModal(title: string, editing = true) {
-  const dialog = modal(title);
+export function documentModal(title: string, editing = true, host?: HTMLElement) {
+  const dialog = modal(title, host);
   return { dialog, scope: bindDocumentDialog(dialog, editing) };
 }

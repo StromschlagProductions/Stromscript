@@ -513,7 +513,7 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
 };
 window.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
-    if (document.querySelector("dialog[open]")) {
+    if (document.querySelector("dialog:modal")) {
       e.preventDefault();
       return;
     }
@@ -590,7 +590,7 @@ await initializeDrive(editor);
 initializeFileWorkflow(editor);
 initializePageSettings(editor);
 initializeMenus();
-initializeWorkshop(editor, persist, type => updateRefinement?.openReports(type));
+initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host));
 initializeWritingWorkspace();
 initializeRuntime(editor);
 updateRefinement?.();

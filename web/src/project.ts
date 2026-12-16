@@ -37,8 +37,9 @@ export function reports(
     highlight?: string,
   ) => Promise<{ bytes: Uint8Array }>,
   initialReport = "Szenen",
+  host?: HTMLElement,
 ) {
-  const { dialog: d } = documentModal("Berichte", false);
+  const { dialog: d } = documentModal("Berichte", false, host);
   const
     doc = fromEditor(editor.getJSON()),
     a = analyze(doc),

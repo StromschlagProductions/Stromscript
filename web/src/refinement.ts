@@ -222,9 +222,9 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("pdf", "PDF exportieren", () => void pdf());
   tool("casting", "Rollen & Casting", () => casting(editor, persist));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
-  const openReports = (initialReport = "Szenen") => {
+  const openReports = (initialReport = "Szenen", host?: HTMLElement) => {
     const settings = outputSettings();
-    reports(editor, (doc, highlight) => produce(doc, highlight, settings), initialReport);
+    reports(editor, (doc, highlight) => produce(doc, highlight, settings), initialReport, host);
   };
   tool("reports", "Berichte", () => openReports());
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());

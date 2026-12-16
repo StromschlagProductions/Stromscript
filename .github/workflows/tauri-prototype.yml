@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   # Kein push-Auslöser: Für denselben Commit läuft sonst jede Prüfung doppelt (push und pull_request).
   pull_request:
-    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects]
+    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar]
     paths:
       - 'desktop-tauri/**'
       - 'web/**'
@@ -85,12 +85,12 @@ jobs:
           (Get-Item "$out/STROMSCRIPT-Desktop-Prototyp.exe").Length
           "Build-Commit: $(git rev-parse HEAD)" | Set-Content "$out/VERSION.txt"
           "Workflow-Commit: ${{ github.sha }}" | Add-Content "$out/VERSION.txt"
-          if ("${{ github.head_ref || github.ref_name }}" -eq "feature/workshop-sidebar") {
-            "WERKSTATTLEISTE I19. Basis PR10 / 1a75266, Programmstand 5f4550f; kein Release. Eigenen Testordner verwenden. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
+          if ("${{ github.head_ref || github.ref_name }}" -eq "feature/navigation-workflow") {
+            "NAVIGATION I19 KORREKTUR. Basis PR11 / 5e06974, Programmstand d660602; kein Release. Eigenen Testordner verwenden. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ (github.head_ref == 'feature/workshop-sidebar' || github.ref_name == 'feature/workshop-sidebar') && 'STROMSCRIPT-Werkstattleiste-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
+          name: ${{ (github.head_ref == 'feature/navigation-workflow' || github.ref_name == 'feature/navigation-workflow') && 'STROMSCRIPT-Navigation-I19-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
           path: dist/STROMSCRIPT-Tauri-Testversion
           retention-days: 14
           if-no-files-found: error
