@@ -15,7 +15,7 @@ body.b17-gdi-ready .tiptap p::before, body.b17-gdi-ready .tiptap p::after { -web
   document.head.append(style);
   const context = canvas.getContext("2d")!, measure = document.createElement("canvas").getContext("2d")!;
   let frame = 0, revision = 0, busy = false, rerun = false, destroyed = false;
-  const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", renders: 0, stale: 0, lastMs: 0, runCount: 0, paintMs: 0, readyMs: 0, limitation: "Experimental text-node projection; generated decorations still use WebView2. Not B17 acceptance." };
+  const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", renders: 0, stale: 0, lastError: "", lastMs: 0, runCount: 0, paintMs: 0, readyMs: 0, limitation: "Experimental text-node projection; generated decorations still use WebView2. Not B17 acceptance." };
   const reset = () => { document.body.classList.remove("b17-gdi-ready"); context.clearRect(0, 0, canvas.width, canvas.height); };
   const schedule = () => { revision++; if (busy) { rerun = true; return; } if (!frame) frame = requestAnimationFrame(render); };
   async function render() {
@@ -23,6 +23,7 @@ body.b17-gdi-ready .tiptap p::before, body.b17-gdi-ready .tiptap p::after { -web
     const token = revision, doc = editor.state.doc, start = performance.now(), viewport = main.getBoundingClientRect();
     if (document.body.classList.contains("production-area") || document.body.classList.contains("workshop-moving")) { reset(); return; }
     const zoom = paper.getBoundingClientRect().width / paper.offsetWidth, dpr = devicePixelRatio;
+    if (!(zoom > 0) || viewport.width < 1 || viewport.height < 1) { reset(); stats.status = "idle"; return; }
     const runs: any[] = [], paragraphs = new Set<HTMLElement>();
     // Hit-test the visible viewport instead of walking every paragraph in a
     // 284-page document. Paragraph boxes cover the writing column.
@@ -36,6 +37,8 @@ body.b17-gdi-ready .tiptap p::before, body.b17-gdi-ready .tiptap p::after { -web
       const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let node: Node | null;
       while ((node = walker.nextNode())) {
         const parent = node.parentElement!, css = getComputedStyle(parent);
+        // A locally imported different face must never be silently substituted.
+        if (!css.fontFamily.toLowerCase().includes("courier prime")) { reset(); stats.status = "unsupported-font"; return; }
         const pixels = Number.parseFloat(css.fontSize), points = pixels * .75;
         measure.font = `${css.fontStyle} ${css.fontWeight} ${pixels}px "Courier Prime"`;
         const ascent = measure.measureText("Mg").fontBoundingBoxAscent;
@@ -48,7 +51,7 @@ body.b17-gdi-ready .tiptap p::before, body.b17-gdi-ready .tiptap p::after { -web
           const y = (box.top - viewport.top) / zoom + ascent;
           const text = css.textTransform === "uppercase" ? character.toUpperCase() : character;
           if (current && Math.abs(current.y - y) < .2) current.text += text;
-          else { current = { text, x: (box.left - viewport.left) / zoom, y, points, color, bold: Number(css.fontWeight) >= 600, italic: css.fontStyle === "italic", underline: css.textDecorationLine.includes("underline") }; runs.push(current); }
+          else { current = { text, x: (box.left - viewport.left) / zoom, y, points, color, bold: Number(css.fontWeight) >= 600, italic: css.fontStyle === "italic", underline: false }; runs.push(current); }
         }
       }
     }
@@ -64,10 +67,11 @@ body.b17-gdi-ready .tiptap p::before, body.b17-gdi-ready .tiptap p::after { -web
       Object.assign(stats, { status: "ready", engine: reply.engine, renders: stats.renders + 1, lastMs: performance.now() - start, runCount: runs.length, paintMs: reply.paintMs });
       if (!stats.readyMs) stats.readyMs = performance.now();
       window.dispatchEvent(new Event("strom-gdi-painted"));
-    } catch { reset(); stats.status = "failed"; }
+    } catch (error) { reset(); stats.status = "failed"; stats.lastError = String(error).slice(0, 160); }
     finally { busy = false; if (rerun) { rerun = false; schedule(); } }
   }
   editor.on("update", schedule);
+  main.addEventListener("strom-pagination", schedule);
   main.addEventListener("scroll", () => { reset(); schedule(); }, { passive: true });
   window.addEventListener("resize", () => { reset(); schedule(); });
   window.addEventListener("strom-document-changed", () => { reset(); schedule(); });

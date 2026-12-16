@@ -12,10 +12,13 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
   const observations: any[] = [];
   try {
     const page = app.page;
-    await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
+    await expect(page.locator("#status")).toHaveText("Lokal bereit");
     const startupMs = Date.now() - launched;
+    console.log("B17_STARTUP", JSON.stringify({ startupMs }));
     await page.locator("#file").setInputFiles({ name: "GDI-SYNTHETISCH.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(workshopFixture())) });
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+    await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
+    console.log("B17_INITIAL_GDI_READY", JSON.stringify({ sinceProcessLaunchMs: Date.now() - launched }));
     for (const zoom of [125, 150]) {
       await page.locator("#zoom").selectOption(String(zoom));
       await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
@@ -34,6 +37,12 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await expect.poll(() => page.evaluate(() => (window as any).__strom.editor.state.doc.textContent)).toBe(text);
       await page.keyboard.press("Control+y");
       await expect(page.locator(".tiptap")).toContainText("GDI Schreibprobe");
+      const beforePaste = await page.evaluate(() => (window as any).__strom.editor.state.doc.textContent);
+      await page.keyboard.press("Control+Shift+ArrowLeft"); await page.keyboard.press("Control+c");
+      await page.keyboard.press("ArrowRight"); await page.keyboard.press("Control+v");
+      await expect.poll(() => page.evaluate(() => (window as any).__strom.editor.state.doc.textContent)).toBe(beforePaste + "Schreibprobe");
+      await page.keyboard.press("Control+z");
+      await expect.poll(() => page.evaluate(() => (window as any).__strom.editor.state.doc.textContent)).toBe(beforePaste);
       const selection = await page.evaluate(() => { const e = (window as any).__strom.editor; e.commands.selectAll(); return e.state.selection.toJSON(); });
       expect(selection).toBeTruthy();
       await page.keyboard.press("ArrowRight");
@@ -43,7 +52,18 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       expect(stats.engine).toContain("QWindowsFontEngine");
       expect(stats.runCount).toBeGreaterThan(0);
       await page.screenshot({ path: info.outputPath(`gdi-${zoom}.png`) });
-      observations.push({ zoom, startupMs, inputToNativeImageMs: samples, stats });
+      const result = { zoom, startupMs, inputToNativeImageMs: samples, stats }; observations.push(result);
+      console.log("B17_INTEGRATION", JSON.stringify(result));
     }
-  } finally { mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("integration.json"), JSON.stringify(observations, null, 2)); await app.stop(); }
+    const previous = await page.evaluate(() => (window as any).__STROM_GDI.renders);
+    const other = workshopFixture(); other.title = "ZWEITES SYNTHETISCHES PROJEKT";
+    await page.locator("#file").setInputFiles({ name: "GDI-PROJEKT-B.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(other)) });
+    await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+    await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.renders)).toBeGreaterThan(previous);
+    await expect(page.locator("#document-tabs [aria-selected=true]")).toContainText("GDI-PROJEKT-B");
+  } finally {
+    console.log("B17_LAST_STATE", JSON.stringify(await app.page.evaluate(() => (window as any).__STROM_GDI).catch(() => null)));
+    const shot = await app.page.screenshot({ path: info.outputPath("last-actual-app.png") }).catch(() => null);
+    if (shot) console.log("B17_SYNTHETIC_SCREENSHOT_BASE64 " + shot.toString("base64"));
+    mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("integration.json"), JSON.stringify(observations, null, 2)); await app.stop(); }
 });

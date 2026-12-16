@@ -39,6 +39,12 @@ jobs:
           Copy-Item build-gdi/Release/stromscript-gdi.exe dist/B17-Integration/gdi/
           windeployqt dist/B17-Integration/gdi/stromscript-gdi.exe --release --no-translations --no-system-d3d-compiler --no-opengl-sw
           if ($LASTEXITCODE) { exit 1 }
+          $request = @{ width = 800; height = 100; scale = 1.5; runs = @(@{ text = 'SYNTHETIC Qt GDI 12 pt'; x = 10; y = 30; points = 12; color = '#000000' }) } | ConvertTo-Json -Depth 5 -Compress
+          $reply = $request | & dist/B17-Integration/gdi/stromscript-gdi.exe
+          if ($LASTEXITCODE) { throw "GDI service exited with code $LASTEXITCODE" }
+          $probe = $reply | ConvertFrom-Json
+          Write-Host "GDI_SERVICE Engine=$($probe.engine) Family=$($probe.family) Points=$($probe.points) PaintMs=$($probe.paintMs)"
+          if ($probe.engine -notmatch 'QWindowsFontEngine' -or $probe.points -ne 12 -or !$probe.png) { throw 'GDI service not proven' }
       - name: Build the current common interface and Tauri host
         shell: bash
         run: |
