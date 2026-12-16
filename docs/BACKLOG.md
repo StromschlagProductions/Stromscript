@@ -87,6 +87,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
 | B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Neuer bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
 | B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
+| B15 | Drive-Verwaltung mit großen Projektblöcken und verstecktem Speicherzielwechsel ersetzen. | Kompakte such-/sortierbare Liste, Versionsdetails auf Auswahl und klare Zielwahl unter Speichern unter gewünscht; offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -280,6 +281,16 @@ Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation ve
 - Abnahmefolge: Rolle eingeben, Enter, Tab, Anweisung schreiben, Enter, Dialog schreiben, Tab → SFX; Undo/Redo und bestehende Vorschlagsbedienung berücksichtigen. Keine pauschale Neubelegung von Tab in anderen Kontexten.
 
 **Status:** Gesammelt, Umsetzung offen; gezielte Ergänzung für den gemeinsamen Web-/Tauri-Editor. Kein paralleler Programmeingriff durch den Planungs-/Abnahmechat.
+
+## B15 – Drive-Dateiliste und Speicherzielwahl verständlich und kompakt
+
+**Nutzerbefund vom 16.12.2026:** Nach erfolgreicher nativer Anmeldung ist nicht offensichtlich, wie ein bereits lokal zugeordnetes Dokument auf Drive gespeichert wird. Speichern/„Speichern unter“ führen dort unmittelbar zum Dateidialog; der Drive-Wechsel ist in „Google Drive – Dokumente und Einstellungen“ hinter „Aktuelles lokales Dokument nach Drive übernehmen“ versteckt. Zusätzlich zeigt die Verwaltung jedes Projekt als hohen, stark auseinandergezogenen Block mit wiederholtem Speicherort, Öffnen und Versionsbereich. Der Anwender lehnt dies angesichts künftig 50–100 Projekten ausdrücklich ab.
+
+**Erforderliche Richtung:** Projektbestand platzsparend als kompakte senkrechte Datei-/Tabellenliste präsentieren, nicht als große Karten. Die Dialoggröße an das Fenster begrenzen; ein Scrollbereich für die Dateiliste bleibt zulässig, die Zeilen dürfen nicht über die ganze Höhe verteilt werden. Dateisuche und nachvollziehbare Sortierung vorsehen. Name als Haupteintrag, Änderungszeit/Status soweit tatsächlich bekannt. Versionsdetails nur für ein bewusst gewähltes Projekt anzeigen. Globale Konto-/Einrichtungsaktionen von der Dateiauswahl trennen. Keine automatischen Löschungen, Umbenennungen oder Zusammenfassung gleichnamiger Projektidentitäten.
+
+„Speichern unter …“ soll auch für bereits lokale Dateien die verständliche Zielwahl „Lokale Datei / Google Drive“ anbieten. Bestehende Datei und Cloud-Projekt/Historie erhalten; vor Speicherung Ziel und Wirkung eindeutig benennen. Normales Speichern verwendet die bestehende Zuordnung, zeigt diese aber verständlich an. Keine Verwechslung zwischen Verbindung, Wiederherstellung und bestätigter Zielspeicherung.
+
+**Status:** Konkreter Bedienbefund und Verbesserungswunsch; noch nicht umgesetzt. Der sichtbare Screenshot beweist weder, dass jedes jemals geöffnete Projekt aufgelistet wird, noch einen Speicherfehler. Referenz bleibt privat. Bei Umsetzung 50–100 synthetische Projekte, Suche, Auswahl, Versionsanzeige, Tastaturbedienung und Speicherzielwechsel gezielt prüfen. Speicher-/Konfliktkern erhalten; keine neue vollständige Architekturprüfung aus diesem Bedienpaket ableiten.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
