@@ -16,9 +16,17 @@ static QJsonObject fontProbe() {
   QJsonObject probe{{"family", QFontInfo(font).family()},
                     {"pointSize", QFontInfo(font).pointSizeF()},
                     {"platform", QGuiApplication::platformName()},
-                    {"qpa", qEnvironmentVariable("QT_QPA_PLATFORM")}};
+                    {"qpa", qEnvironmentVariable("QT_QPA_PLATFORM")},
+                    {"arguments", QCoreApplication::arguments().mid(1).join(' ')}};
 #ifdef STROM_ENGINE_PROBE
   if (auto engine = QFontPrivate::get(font)->engineForScript(QChar::Script_Latin)) {
+    // Der Fallback-Verbund (QFontEngineMulti) enthält an Position 0 die eigentliche Schriftausgabe.
+    if (engine->type() == QFontEngine::Multi) {
+      auto multi = static_cast<QFontEngineMulti *>(engine);
+      multi->ensureEngineAt(0);
+      probe["wrapper"] = QString::fromLatin1(typeid(*engine).name());
+      engine = multi->engine(0);
+    }
     probe["engineClass"] = QString::fromLatin1(typeid(*engine).name());
     probe["engineType"] = int(engine->type());
   }

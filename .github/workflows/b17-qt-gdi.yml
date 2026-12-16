@@ -66,8 +66,8 @@ jobs:
           foreach ($f in Get-ChildItem messung/writing-*.json) {
             $m = Get-Content $f -Raw | ConvertFrom-Json
             $cls = $m.fontProbe.engineClass
-            Write-Host "$($f.Name): Engine=$cls  QPA=$($m.fontProbe.qpa)  Schrift=$($m.fontProbe.family) $($m.fontProbe.pointSize) pt  Zoom=$($m.zoomPercent)  Rasterprobe Tinte=$($m.fontProbe.rasterInk) x-Hoehe=$($m.fontProbe.rasterXHeight) Farbsaeume=$($m.fontProbe.rasterChroma)"
-            if ($f.Name -like "*-gdi-*" -and ($cls -notmatch "QWindowsFontEngine" -or $cls -match "DirectWrite|FT")) { Write-Host "::error::$($f.Name): GDI nicht nachgewiesen ($cls)"; $fail = $true }
+            Write-Host "$($f.Name): Engine=$cls  Argumente=$($m.fontProbe.arguments)  Schrift=$($m.fontProbe.family) $($m.fontProbe.pointSize) pt  Zoom=$($m.zoomPercent)  Rasterprobe Tinte=$($m.fontProbe.rasterInk) x-Hoehe=$($m.fontProbe.rasterXHeight) Farbsaeume=$($m.fontProbe.rasterChroma)"
+            if ($f.Name -like "*-gdi-*" -and ($cls -notmatch "QWindowsFontEngine" -or $cls -match "DirectWrite|FT|Multi")) { Write-Host "::error::$($f.Name): GDI nicht nachgewiesen ($cls)"; $fail = $true }
             if ($f.Name -like "*-freetype-*" -and $cls -notmatch "FT|Freetype") { Write-Host "::error::$($f.Name): FreeType nicht nachgewiesen ($cls)"; $fail = $true }
             if ($m.fontProbe.family -ne "Courier Prime") { Write-Host "::error::$($f.Name): Schrift ist nicht Courier Prime"; $fail = $true }
           }
