@@ -342,6 +342,21 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 
 **Noch kein Ursachenbeweis:** Dieselbe angezeigte Fontbezeichnung ist kein Byte-/Versionsnachweis der tatsächlich von Fade In geladenen lokalen Datei. Diese Datei bzw. ihr tatsächlicher Hash und die Laufzeit-Fontauswahl von WebView2 wurden hier noch nicht am Benutzerrechner abgeglichen. Größe/Strichstärke/Pixelraster und Layoutbreite getrennt vergleichen; ähnliche Gesamthöhe des Blocks beweist keine identische Geometrie, im gelieferten Bild weichen Umbrüche ab.
 
+**Diagnose 16.12.2026 (Branch `fix/b17-schriftbild`, Workflow `b17-font.yml`, Läufe 49845510655 und 49846407134; GitHub-Windows-Testrechner, synthetischer Text, kein Fade-In-Zugriff):**
+Gleiche Datei (`CourierPrime-Regular.ttf`, SHA-256 `72f79337…978af`, 3.018, Gewicht 400, mit Hinting-Programmen fpgm/prep/cvt und `gasp` 15), 24 px Schriftgrad (= 12 pt bei 150 %), schwarz auf weiß. Gemessen: Tintenmenge der Textprobe und Stammbreite (16 große „I“).
+| Verfahren | Tinte | Stammbreite (px) | Farbsäume |
+|---|---|---|---|
+| Chromium 24 px / 16 px × DPR 1,5 / 16 px mit `transform: scale(1.5)` | 1874,7 | 1,62 | ja |
+| Chromium mit `transform: scale(1.5)` und `will-change: transform` | 1865,2 | 1,61 | nein (Graustufen) |
+| GDI+ `ClearTypeGridFit` | 1875,0 | 1,50 | ja |
+| GDI+ `AntiAlias` (Graustufen) | 1899,9 | 1,65 | nein |
+| GDI (`TextRenderer`, wie `CreateFontIndirectW`-Zeichnen) | 2804,0 | 2,93 | kaum (Graustufen) |
+- **Belegt:** (1) Skalierungsweg (24 px direkt, DPR 1,5, `scale(1.5)`) ändert Tinte und Stammbreite nicht (identisch). (2) `will-change` ändert nur die Antialias-Art (Graustufen statt Farbsäume), die Tintenmenge um 0,5 %, keine Strichdicke. (3) Chromium und GDI+ liefern bei derselben Datei praktisch dieselbe Strichstärke (Differenz 0,02 %). (4) Die Windows-GDI-Ausgabe mit demselben Font ist deutlich kräftiger (+50 % Tinte, Stämme ca. 2,9 statt 1,6 px) und hat ganzzahlige Zeichenabstände (14 statt 14,4 px, Zeilenbreite 435 statt 446 px).
+- **Begründete Hypothese (nicht bewiesen):** Fade In zeichnet laut Binärprüfung über GDI/GDI+-Funktionen. Der sichtbare Unterschied „dünner“ entspräche dann dem GDI-Hinting (Stammbreiten werden auf ganze Pixel gerundet), das Chromium/DirectWrite hier nicht anwendet. Eine Messung mit GDI+ allein erklärt es nicht.
+- **Fehlende Belege:** das Vergleichsbild und die Fade-In.exe lagen nur hinter ChatGPT-Bibliothekslinks (hier nicht zugänglich); tatsächlich von Fade In geladene Fontdatei/Hash; welche Zeichen-API der Skriptbereich wirklich nutzt; Anzeigeskalierung und ClearType-Einstellung am Anwenderrechner.
+- **Korrektur:** Mit bloßen CSS-Mitteln in Chromium/WebView2 ist GDI-Hinting nicht einschaltbar. Zulässige Mittel (keine Verdickung, Kontur, Schatten, Ersatzschrift, andere Größe) bleiben ohne Wirkung auf die Strichdicke; deshalb **kein Produktcode geändert**. Offene Entscheidung für den Hauptentwickler: Rendering über einen Pfad mit GDI-Hinting (nur nativ denkbar) oder Abnahme der Abweichung. Gestalterische Abnahme durch den Hauptanwender bleibt offen.
+
+
 **Vorgehen:** Zuerst begrenzter tatsächlicher Font-/Schnitt-/Maßstabsvergleich und Laufzeitprüfung der benutzten Fonts; dann nur belegte Ursache korrigieren. Erster Diagnoseabschnitt mit vereinbartem 30-Minuten-Arbeitsbudget statt unbegrenzter CSS-Versuchsreihe; Budget ist keine Fertigstellungszusage. Exaktes Gleichheitsziel beibehalten, technische Erreichbarkeit nicht ungeprüft versprechen. Vorher-/Nachherbild bei identischem Font, Inhalt, Ausschnitt, DPI und Maßstab; Eingabe, Cursor, Zoom und PDF erhalten. Private Referenzbilder/Anwendertexte nicht veröffentlichen. Unabhängige Featureentwicklung nicht durch offene Hardwarediagnose vollständig blockieren.
 
 **Status:** Persönliche Schriftbildabnahme offen; gezielte Ursachenklärung ausdrücklich beauftragt. Die Prüfung dieses Planungs-/Abnahmechats hat noch keinen eindeutigen Laufzeit-Ursachenbeweis erbracht und keine Programmdatei verändert.
