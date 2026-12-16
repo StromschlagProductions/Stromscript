@@ -106,7 +106,10 @@ export class GdiLayout {
       const baseline = absolute ? leading + parentFont.ascent : (side === "::before" ? first : last)?.runs[0]?.y ?? parentFont.ascent;
       const top = baseline - font.ascent;
       if (bounds.top + (top + parseFloat(css.fontSize)) * scale < clipTop || bounds.top + top * scale > clipBottom) continue;
-      lines.push({ x, y: top, width: w, height: parseFloat(css.fontSize) * 1.4, runs: [{ ...font.run, text: value, x, y: baseline }] });
+      const run={ ...font.run, text: value, x, y: baseline };
+      const neighbour=lines.find(line=>Math.abs(line.runs[0].y-baseline)<.5 && x+w>=line.x-6 && x<=line.x+line.width+6);
+      if(neighbour){const right=Math.max(neighbour.x+neighbour.width,x+w);neighbour.x=Math.min(neighbour.x,x);neighbour.width=right-neighbour.x;neighbour.y=Math.min(neighbour.y,top);neighbour.height=Math.max(neighbour.height,top+parseFloat(css.fontSize)*1.4-neighbour.y);neighbour.runs.push(run);}
+      else lines.push({ x, y: top, width: w, height: parseFloat(css.fontSize) * 1.4, runs: [run] });
     }
     return lines;
   }

@@ -13,11 +13,11 @@ export function initializeGdiSurface(editor: Editor) {
   if (!bridge || new URLSearchParams(location.search).get("b17gdi") !== "1") return;
   const main = document.querySelector<HTMLElement>("main")!, paper = document.querySelector<HTMLElement>("#paper")!;
   const layer = document.createElement("div"); layer.id = "b17-gdi-surface"; layer.ariaHidden = "true";
-  Object.assign(layer.style, { position: "absolute", inset: "0", pointerEvents: "none", zIndex: "3" }); paper.append(layer);
+  Object.assign(layer.style, { position: "absolute", inset: "0", pointerEvents: "none", zIndex: "3", mixBlendMode:"multiply" }); paper.append(layer);
   const style = document.createElement("style");
   style.textContent = `body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
 body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:transparent;text-decoration-color:transparent;}
-#b17-gdi-surface canvas { position:absolute; pointer-events:none; mix-blend-mode:multiply; }
+#b17-gdi-surface canvas { position:absolute; pointer-events:none; }
 @media print {#b17-gdi-surface {display:none!important} body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation),body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;}}`;
   document.head.append(style); document.body.classList.add("b17-gdi-enabled");
   const status = document.createElement("span"); status.id = "gdi-status"; status.role = "status";
@@ -117,7 +117,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         const runs = line.runs.map(run => ({...run,x:run.x+(bounds.left-paperBox.left)/zoom-left,y:run.y+(bounds.top-paperBox.top)/zoom-upper}));
         const key = JSON.stringify([width,height,scale,runs],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v); const slot = `${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
         let surface = c.lines.get(slot);
-        if (!surface) { const canvas = document.createElement("canvas"); canvas.ariaHidden = "true"; writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
+        if (!surface) { const canvas = document.createElement("canvas"); canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className; writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
         const target = surface;
         writes.push(()=>{
           for (const [property,value] of [["left",left],["top",upper],["width",width/scale],["height",height/scale]] as const) if (target.canvas.style[property] !== value+"px") target.canvas.style[property]=value+"px";

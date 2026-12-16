@@ -63,7 +63,8 @@ int main(int argc, char **argv) {
             if (family != "Courier Prime") { header({{"error", "Originalschrift nicht im Zeichendienst geladen"}, {"bytes", 0}}); std::cout.flush(); return 7; }
             QFont font(family); font.setPointSizeF(points); font.setBold(run["bold"].toBool()); font.setItalic(run["italic"].toBool()); font.setUnderline(run["underline"].toBool());
             painter.setFont(font); painter.setPen(QColor(run["color"].toString()));
-            painter.drawText(QPointF(run["x"].toDouble(), run["y"].toDouble()), text);
+            QTextLayout layout(text,font,painter.device());layout.beginLayout();auto line=layout.createLine();line.setLineWidth(100000);layout.endLayout();
+            layout.draw(&painter,QPointF(run["x"].toDouble(),run["y"].toDouble()-line.ascent()));
           }
         }
         rasterMs += work.nsecsElapsed() / 1000000.; work.restart();
