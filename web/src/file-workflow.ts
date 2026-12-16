@@ -1,3 +1,4 @@
+import { openProjectPicker } from "./project-picker";
 import { type Editor } from "@tiptap/core";
 import {
   activeEntry,
@@ -211,22 +212,7 @@ export function initializeFileWorkflow(editor: Editor) {
   });
   const open = document.querySelector<HTMLButtonElement>("#open")!;
   open.after(recent);
-  open.onclick = () => {
-    const d = modal("Öffnen");
-    button(d, "Google-Drive-Projekt öffnen", () => {
-      d.close();
-      void (async () => {
-        if (!isDriveConnected() && !(await connectDrive())) return;
-        await driveManager();
-      })();
-    });
-    button(d, "Lokale Datei öffnen / importieren", () => {
-      d.close();
-      document.querySelector<HTMLInputElement>("#file")!.click();
-    });
-    button(d, "Abbrechen", () => d.close());
-    d.onclose = () => d.remove();
-  };
+  open.onclick = () => openProjectPicker(() => document.querySelector<HTMLInputElement>("#file")!.click());
   const exports = document.createElement("details");
   exports.className = "submenu";
   exports.innerHTML =

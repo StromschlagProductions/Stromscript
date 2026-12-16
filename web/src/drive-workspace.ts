@@ -642,12 +642,13 @@ export async function connectDrive() {
   return result;
 }
 
-async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
+async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[], wanted: () => void = () => {}) {
+  wanted();
   if (!account) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
   const g = session.generation, a = account, api = frozenApi();
   const known = recentEntries().find(e => e.drive?.documentId === info.documentId && e.drive.accountId === a.permissionId);
-  const existing = known ? await loadEntry(known.id) : undefined;
-  requireGeneration(g);
+  const existing = known ? await loadEntry(known.id, wanted) : undefined;
+  requireGeneration(g); wanted();
   if (existing) {
     if (existing.discarded) {
       if (busy) await new Promise<void>(resolve => {
@@ -656,12 +657,12 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
         };
         window.addEventListener("strom-drive-status", check); check();
       });
-      requireGeneration(g);
+      requireGeneration(g); wanted();
       await withEntry(existing, async job => {
         const fresh = heads(await job.wait(job.api.revisions(info.documentId)), info.documentId);
         if (!fresh.length || fresh[0].deleted) throw Error("Das Projekt ist nicht mehr aktiv auf Drive. Gesicherte Fassungen können als Kopie geöffnet werden.");
         const revision = await job.wait(job.api.download(fresh[0]));
-        await job.wait(replaceEntryDocument(existing, revision, { reopenDiscarded: true, check: job.check }));
+        await job.wait(replaceEntryDocument(existing, revision, { reopenDiscarded: true, check: () => { job.check(); wanted(); } }));
         existing.drive!.base = revision.revisionId;
         existing.drive!.acknowledged = signature(revision.document, revision.name);
         delete existing.drive!.pending;
@@ -670,18 +671,18 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
         await job.wait(record(existing));
       }, true);
     }
-    requireGeneration(g);
+    requireGeneration(g); wanted();
     if (workspace.documents[existing.id] !== existing || !workspace.order.includes(existing.id) || existing.closing) throw superseded();
     activate(existing.id);
     await syncAll();
     return;
   }
   const revision = await api.download(info);
-  requireGeneration(g);
+  requireGeneration(g); wanted();
   if (revision.deleted) throw Error("Diese Fassung ist archiviert. Sie kann als lokale Kopie wiederhergestellt werden.");
   // Recheck after the download: two opening commands may have raced.
   const opened = recentEntries().find(e => e.drive?.documentId === revision.documentId && e.drive.accountId === a.permissionId);
-  if (opened) { await openRemote(info, remoteHeads); return; }
+  if (opened) { await openRemote(info, remoteHeads, wanted); return; }
   addDocument(revision.document, revision.name);
   const entry = activeEntry();
   entry.drive = {
@@ -696,7 +697,7 @@ async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
   entry.target = "drive";
   confirmSaved(entry, revision.document, revision.name);
   await record(entry);
-  requireGeneration(g);
+  requireGeneration(g); wanted();
   await syncAll(true);
 }
 async function resolveConflict(entry: Entry, chosen?: RevisionInfo) {
@@ -1069,7 +1070,24 @@ export async function backupsDialog() {
     showError(d, e);
   }
 }
-export async function openDriveProject(documentId: string) {
+/** Metadata-only catalogue for the common project opener. The callbacks retain
+ * the account generation that produced the list, never a later signed-in user. */
+export const driveCatalogueKey = () => `${session.generation}:${account?.permissionId ?? ""}:${!!session.token()}`;
+export async function driveProjectChoices() {
+  if (!session.token() || !account) return [];
+  const g = session.generation, accountId = account.permissionId;
+  const revisions = await frozenApi().revisions(); requireGeneration(g);
+  return [...new Set(revisions.map(r => r.documentId))].flatMap(documentId => {
+    const tips = heads(revisions, documentId), info = tips[0];
+    if (!info || (tips.length === 1 && info.deleted)) return [];
+    return [{ key: `${accountId}:${documentId}`, name: info.name, at: info.createdAt,
+      place: tips.length > 1 ? "Drive · Konflikt prüfen" : "Google Drive",
+      open: async (wanted: () => void) => { requireGeneration(g); wanted(); await openRemote(info, tips.length > 1 ? tips : undefined, wanted); } }];
+  });
+}
+
+export async function openDriveProject(documentId: string, wanted: () => void = () => {}) {
+  wanted();
   if (!session.token() && !(await connectDrive())) return;
   const g = session.generation;
   const tips = heads(await frozenApi().revisions(documentId), documentId);
@@ -1078,7 +1096,8 @@ export async function openDriveProject(documentId: string) {
     throw Error(
       "Das Drive-Projekt ist nicht erreichbar. Lokale Sicherungen bleiben erhalten.",
     );
-  await openRemote(tips[0], tips.length > 1 ? tips : undefined);
+  wanted();
+  await openRemote(tips[0], tips.length > 1 ? tips : undefined, wanted);
 }
 export async function saveToDrive(entry = activeEntry()) {
   if (!entry) return false;

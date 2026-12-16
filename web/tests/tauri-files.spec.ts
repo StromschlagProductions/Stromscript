@@ -34,6 +34,7 @@ const note = (path: string) => readFileSync(path, "utf8");
 const has = (path: string, text: string) => note(path).includes(text);
 const blocks = (path: string) => JSON.parse(note(path)).blocks.length;
 let app: NativeApp;
+let backupDirectory: string;
 const target = () => app.page.locator("#native-target");
 async function start() {
   app = mode() === "fake" ? await launchFake(work) : await launchReal(work);
@@ -117,7 +118,14 @@ test("Ändern zeigt „Ungesichert“; Speichern schreibt in die geöffnete Date
   });
   expect(has(a, "MARKEEINS äöüß")).toBe(true);
   expect(blocks(a)).toBeGreaterThanOrEqual(original);
-  const dir = join(files, "Hörspiel ä.sicherungen");
+  if (mode() === "fake") backupDirectory = join(files, "Hörspiel ä.sicherungen");
+  else {
+    const root = join(work, "native-data", "file-backups-v2");
+    const directories = readdirSync(root, { withFileTypes: true }).filter(e => e.isDirectory());
+    expect(directories).toHaveLength(1); backupDirectory = join(root, directories[0].name);
+    expect(existsSync(join(files, "Hörspiel ä.sicherungen"))).toBe(false);
+  }
+  const dir = backupDirectory;
   expect(readdirSync(dir)).toHaveLength(1);
   expect(readFileSync(join(dir, readdirSync(dir)[0]), "utf8")).not.toContain(
     "MARKEEINS",
@@ -133,9 +141,9 @@ test("Zweites Speichern: zweite Sicherung, Dateiinhalt bleibt gültiges Projekt"
   const text = note(a);
   expect(text.includes("MARKEZWEI")).toBe(true);
   expect(() => JSON.parse(text)).not.toThrow();
-  expect(readdirSync(join(files, "Hörspiel ä.sicherungen"))).toHaveLength(2);
+  expect(readdirSync(backupDirectory)).toHaveLength(2);
   expect(
-    readdirSync(files).filter((f) => f.endsWith(".tmp") || (f.startsWith(".") && !f.endsWith(".stromscript-lock"))),
+    readdirSync(files).filter((f) => f.endsWith(".tmp") || f.endsWith(".stromscript-lock") || (f.startsWith(".") && !f.endsWith(".stromscript-lock"))),
   ).toEqual([]);
 });
 
@@ -197,7 +205,7 @@ test("Wiederherstellung: älteste Sicherung öffnen, speichern, Datei hat wieder
   expect(restored.includes("MARKEEINS")).toBe(false);
   expect(restored.includes("MARKEZWEI")).toBe(false);
   // Die vorherige (neueste) Fassung ist dabei selbst gesichert worden.
-  const dir = join(files, "Hörspiel ä.sicherungen");
+  const dir = backupDirectory;
   expect(readdirSync(dir)).toHaveLength(3);
 });
 

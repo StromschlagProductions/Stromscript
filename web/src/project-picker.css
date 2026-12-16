@@ -1,0 +1,11 @@
+.project-picker { width: min(940px, calc(100vw - 24px)); }
+.project-picker-actions, .project-picker-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 12px 0; }
+.project-picker-controls label:first-child { flex: 1; min-width: 180px; }
+.project-picker-controls input { width: 100%; }
+.project-picker-list { overflow: auto; max-height: 55vh; border: 1px solid #39434d; }
+.project-picker-list table { width: 100%; border-collapse: collapse; }
+.project-picker-list th { text-align: left; position: sticky; top: 0; background: #090d11; }
+.project-picker-list td { padding: 6px 10px; }
+.project-picker-list td:first-child { width: 55%; }
+.project-picker-name { display: block; width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; min-height: 32px; }
+@media (max-width: 600px) { .project-picker-list th:last-child, .project-picker-list td:last-child { display: none; } }

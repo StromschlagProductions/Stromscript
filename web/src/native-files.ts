@@ -1,3 +1,4 @@
+import { openProjectPicker } from "./project-picker";
 /// Echte Dateien im Windows-Prototyp: Öffnen, Speichern, Speichern unter,
 /// Sicherungen, Anzeige des Speicherziels und Schutz beim Schließen.
 /// Der Editor selbst bleibt unverändert; dieses Modul nutzt nur die vorhandene
@@ -319,21 +320,10 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
   initializeIndicator();
   const menu = document.querySelector("nav > details .menu-items")!;
   const open = document.querySelector<HTMLButtonElement>("#open")!;
-  open.onclick = () => {
-    const d = modal("Öffnen");
-    button(d, "Projektdatei öffnen (.stromscript) …", () => {
-      d.close();
-      void openProject(editor);
-    }).dataset.action = "native-open";
-    button(d, "Importieren (Fade In, Fountain, FDX, Text) …", () => {
-      d.close();
-      const input = document.querySelector<HTMLInputElement>("#file")!;
-      input.accept = ".stromscript,.fadein,.fountain,.fdx,.txt";
-      input.click();
-    });
-    button(d, "Google-Drive-Projekt öffnen", () => { d.close(); void openDrive().catch(error => message("Google Drive", String(error))); });
-    button(d, "Abbrechen", () => d.close());
-  };
+  open.onclick = () => openProjectPicker(() => void openProject(editor), () => {
+    const input = document.querySelector<HTMLInputElement>("#file")!;
+    input.accept = ".stromscript,.fadein,.fountain,.fdx,.txt"; input.click();
+  });
   const backups = button(
     menu,
     "Sicherungen dieser Datei …",

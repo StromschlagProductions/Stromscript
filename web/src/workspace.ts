@@ -326,8 +326,9 @@ function releaseClosed(id: string) {
 export function recentEntries(): (Entry | EntryHeader)[] {
   return [...Object.values(workspace.closed ?? {}), ...Object.values(workspace.documents)];
 }
-export async function loadEntry(id: string): Promise<Entry | undefined> {
+export async function loadEntry(id: string, wanted: () => void = () => {}): Promise<Entry | undefined> {
   const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;
+  wanted();
   if (!loaded || loaded.id !== id) throw Error("Lokales Dokument ist nicht verfügbar.");
   validate(loaded.document);
   workspace.documents[id] = loaded;
@@ -593,8 +594,10 @@ async function performCloseDocument(id: string, entry: Entry) {
   });
   return true;
 }
-export async function reopenEntry(id: string) {
-  const entry = await loadEntry(id);
+export async function reopenEntry(id: string, wanted: () => void = () => {}) {
+  wanted();
+  const entry = await loadEntry(id, wanted);
+  wanted();
   if (!entry) return;
   delete workspace.closed?.[id];
   if (!workspace.order.includes(id)) workspace.order.push(id);

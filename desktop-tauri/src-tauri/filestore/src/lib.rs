@@ -5,7 +5,8 @@
 //!    und mit `sync_all` auf den Datenträger gezwungen.
 //! 2. Die temporäre Datei wird zurückgelesen und mit den Eingangsdaten verglichen.
 //! 3. Die bisherige Fassung (falls vorhanden und abweichend) wird in den
-//!    Sicherungsordner `<Name>.sicherungen` neben der Datei kopiert.
+//!    internen Anwendungsdatenordner kopiert. Alte benachbarte Sicherungen
+//!    bleiben lesbar und werden weder verschoben noch gelöscht.
 //! 4. Erst danach ersetzt ein Umbenennen die Zieldatei. Bei jedem Fehler vorher
 //!    bleibt die vorhandene Datei unverändert und die temporäre Datei wird entfernt.
 
@@ -15,6 +16,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Anzahl der gehaltenen vorherigen Fassungen je Datei.
@@ -41,12 +43,45 @@ pub struct BackupInfo {
     pub at_ms: u128,
 }
 
-pub fn backup_dir(path: &Path) -> PathBuf {
-    let stem = path
-        .file_stem()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "Projekt".into());
+static PRIVATE_STORAGE: OnceLock<PathBuf> = OnceLock::new();
+/// The application supplies its private data directory before exposing file
+/// commands. Standalone legacy callers retain their existing private-file API.
+pub fn configure_private_storage(root: &Path) -> io::Result<()> {
+    if root.exists() && fs::symlink_metadata(root)?.file_type().is_symlink() {
+        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "Interne Ablage ist umgeleitet."));
+    }
+    fs::create_dir_all(root)?;
+    let root = fs::canonicalize(root)?;
+    if let Some(existing) = PRIVATE_STORAGE.get() {
+        if existing == &root { return Ok(()); }
+        return Err(io::Error::new(io::ErrorKind::AlreadyExists, "Interne Ablage wurde bereits eingerichtet."));
+    }
+    PRIVATE_STORAGE.set(root).map_err(|_| io::Error::new(io::ErrorKind::AlreadyExists, "Interne Ablage wurde bereits eingerichtet."))
+}
+fn private_storage() -> Option<&'static Path> {
+    #[cfg(test)] {
+        static TEST_ROOT: OnceLock<PathBuf> = OnceLock::new();
+        Some(TEST_ROOT.get_or_init(|| {
+            let root = std::env::temp_dir().join(format!("stromscript-private-test-{}", uuid::Uuid::new_v4()));
+            fs::create_dir_all(root.join("file-backups-v2")).unwrap(); root
+        }).as_path())
+    }
+    #[cfg(not(test))] { PRIVATE_STORAGE.get().map(PathBuf::as_path) }
+}
+fn legacy_backup_dir(path: &Path) -> PathBuf {
+    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Projekt".into());
     path.with_file_name(format!("{stem}.sicherungen"))
+}
+pub fn backup_dir(path: &Path) -> PathBuf {
+    if let Some(root) = private_storage() {
+        // Existing targets resolve aliases to the same actual path. New targets
+        // have no previous version; their canonical parent is sufficient.
+        let identity = fs::canonicalize(path).unwrap_or_else(|_| {
+            fs::canonicalize(path.parent().unwrap_or(Path::new("."))).unwrap_or_default().join(path.file_name().unwrap_or_default())
+        });
+        let key: String = Sha256::digest(identity.as_os_str().as_encoded_bytes()).iter().map(|b| format!("{b:02x}")).collect();
+        root.join("file-backups-v2").join(key)
+    } else { legacy_backup_dir(path) }
 }
 
 fn now_ms() -> u128 {
@@ -118,8 +153,9 @@ pub fn version(path: &Path) -> io::Result<String> {
 }
 
 /// Canonical parent and target identity are shared by all cooperating writers.
-/// The lock file deliberately remains: unlinking a live lock would permit a
-/// second inode/lock. OS file locks are released even if the process crashes.
+/// Unix retains its inode lock. Windows exclusively opens the legacy lock name
+/// and marks that same handle for deletion after verifying it is empty. No
+/// other handle can survive the deletion, including an older application.
 struct TargetLock(File);
 impl Drop for TargetLock {
     fn drop(&mut self) {
@@ -140,12 +176,37 @@ fn lock_target(path: &Path) -> io::Result<(PathBuf, TargetLock)> {
         )
     };
     let name = path.file_name().unwrap().to_string_lossy();
-    let lock = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .open(path.with_file_name(format!(".{name}.stromscript-lock")))?;
+    let lock_path = path.with_file_name(format!(".{name}.stromscript-lock"));
+    let mut options = OpenOptions::new();
+    options.read(true).write(true).create(true).truncate(false);
+    #[cfg(windows)] {
+        use std::os::windows::fs::OpenOptionsExt;
+        // DELETE access and no sharing: even an unlocked handle from an older
+        // process prevents cleanup. OPEN_REPARSE_POINT avoids following links.
+        options.access_mode(0x80000000 | 0x40000000 | 0x00010000).share_mode(0).custom_flags(0x00200000);
+    }
+    let lock = options.open(&lock_path).map_err(|error| {
+        #[cfg(windows)] if error.raw_os_error() == Some(32) || error.raw_os_error() == Some(33) || error.raw_os_error() == Some(5) {
+            return io::Error::new(io::ErrorKind::WouldBlock, "Speicherziel ist gesperrt oder nicht zugänglich. Bitte erneut speichern.");
+        }
+        error
+    })?;
+    #[cfg(windows)] {
+        use std::os::windows::io::AsRawHandle;
+        use std::ffi::c_void;
+        #[repr(C)] struct Disposition { delete_file: i32 }
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn SetFileInformationByHandle(handle: *mut c_void, class: i32, info: *const c_void, size: u32) -> i32;
+        }
+        if !lock.metadata()?.is_file() || lock.metadata()?.len() != 0 || fs::symlink_metadata(&lock_path)?.file_type().is_symlink() {
+            return Err(io::Error::new(io::ErrorKind::PermissionDenied, "Sperrpfad enthält fremde Daten oder eine Verknüpfung; keine Bereinigung."));
+        }
+        let disposition = Disposition { delete_file: 1 };
+        if unsafe { SetFileInformationByHandle(lock.as_raw_handle(), 4, &disposition as *const _ as *const c_void, std::mem::size_of::<Disposition>() as u32) } == 0 {
+            return Err(io::Error::last_os_error());
+        }
+    }
     lock.try_lock().map_err(|error| match error {
         std::fs::TryLockError::WouldBlock => io::Error::new(
             io::ErrorKind::WouldBlock,
@@ -185,27 +246,21 @@ fn backup_order(id: &str) -> Option<(u128, u64)> {
     Some((time.parse().ok()?, counter.parse().ok()?))
 }
 
-fn checked_backup_dir(path: &Path, create: bool) -> io::Result<PathBuf> {
-    let dir = backup_dir(path);
-    if create {
-        fs::create_dir_all(&dir)?;
+fn checked_dir(dir: PathBuf, parent: &Path, create: bool) -> io::Result<PathBuf> {
+    if parent.exists() && fs::symlink_metadata(parent)?.file_type().is_symlink() {
+        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "Sicherungsablage ist umgeleitet."));
     }
-    if dir.exists() {
-        let parent = fs::canonicalize(
-            path.parent()
-                .filter(|p| !p.as_os_str().is_empty())
-                .unwrap_or(Path::new(".")),
-        )?;
-        if fs::symlink_metadata(&dir)?.file_type().is_symlink()
-            || fs::canonicalize(&dir)?.parent() != Some(parent.as_path())
-        {
-            return Err(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                "Sicherungsordner ist ein umgeleitetes Ziel.",
-            ));
-        }
+    if create { fs::create_dir_all(&dir)?; }
+    if dir.exists() && (fs::symlink_metadata(&dir)?.file_type().is_symlink()
+        || fs::canonicalize(&dir)?.parent() != Some(fs::canonicalize(parent)?.as_path())) {
+        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "Sicherungsordner ist ein umgeleitetes Ziel."));
     }
     Ok(dir)
+}
+fn checked_backup_dir(path: &Path, create: bool) -> io::Result<PathBuf> {
+    let dir = backup_dir(path);
+    let parent = dir.parent().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "Sicherungsablage fehlt."))?;
+    checked_dir(dir.clone(), parent, create)
 }
 
 /// Speichert `bytes` atomar nach `path` und sichert die vorherige Fassung.
@@ -352,41 +407,40 @@ fn prune(dir: &Path) -> io::Result<()> {
 
 /// Vorherige Fassungen, neueste zuerst.
 pub fn list_backups(path: &Path) -> io::Result<Vec<BackupInfo>> {
-    let dir = checked_backup_dir(path, false)?;
-    if !dir.is_dir() {
-        return Ok(vec![]);
+    let internal = checked_backup_dir(path, false)?;
+    let mut dirs = vec![(internal.clone(), "")];
+    let legacy = legacy_backup_dir(path);
+    if legacy != internal && legacy.exists() {
+        let parent = path.parent().unwrap_or(Path::new("."));
+        dirs.push((checked_dir(legacy, parent, false)?, "legacy:"));
     }
     let mut out = vec![];
-    for e in fs::read_dir(&dir)? {
-        let e = e?;
-        let id = e.file_name().to_string_lossy().into_owned();
-        if backup_order(&id).is_none() || !e.file_type()?.is_file() {
-            continue;
+    for (dir, prefix) in dirs {
+        if !dir.is_dir() { continue; }
+        for entry in fs::read_dir(&dir)? {
+            let entry = entry?;
+            let id = entry.file_name().to_string_lossy().into_owned();
+            let Some((at_ms, _)) = backup_order(&id) else { continue; };
+            if !entry.file_type()?.is_file() { continue; }
+            out.push(BackupInfo { bytes: entry.metadata()?.len(), id: format!("{prefix}{id}"), at_ms });
         }
-        let at_ms = id
-            .split(['-', '.'])
-            .next()
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(0);
-        out.push(BackupInfo {
-            bytes: e.metadata()?.len(),
-            id,
-            at_ms,
-        });
     }
-    out.sort_by_key(|item| std::cmp::Reverse(backup_order(&item.id)));
+    out.sort_by_key(|item| std::cmp::Reverse(backup_order(item.id.strip_prefix("legacy:").unwrap_or(&item.id))));
     Ok(out)
 }
 
 /// Liest eine Sicherung. `id` darf nur ein Dateiname aus [`list_backups`] sein.
 pub fn read_backup(path: &Path, id: &str) -> io::Result<Vec<u8>> {
+    let (legacy, id) = id.strip_prefix("legacy:").map_or((false, id), |id| (true, id));
     if backup_order(id).is_none() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "Ungültige Sicherungskennung.",
         ));
     }
-    let dir = checked_backup_dir(path, false)?;
+    let dir = if legacy {
+        checked_dir(legacy_backup_dir(path), path.parent().unwrap_or(Path::new(".")), false)?
+    } else { checked_backup_dir(path, false)? };
     let source = dir.join(id);
     if fs::symlink_metadata(&source)?.file_type().is_symlink() {
         return Err(io::Error::new(
@@ -431,6 +485,38 @@ mod tests {
         ));
         fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn internal_backups_preserve_legacy_history_without_new_side_directories() {
+        let d = dir("private-backups"); let p = d.join("project.stromscript");
+        fs::write(&p, b"original").unwrap();
+        let legacy = legacy_backup_dir(&p);
+        fs::create_dir(&legacy).unwrap();
+        fs::write(legacy.join("00000000000000000001.stromscript"), b"historic").unwrap();
+        save_checked(&p, b"new", &version(&p).unwrap(), true).unwrap();
+        assert_ne!(backup_dir(&p).parent(), Some(d.as_path()));
+        let copies = list_backups(&p).unwrap();
+        assert_eq!(copies.len(), 2);
+        assert_eq!(read_backup(&p, "legacy:00000000000000000001.stromscript").unwrap(), b"historic");
+        assert_eq!(fs::read_dir(legacy).unwrap().count(), 1);
+        let names: Vec<_> = fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        assert!(!names.iter().any(|name| name.ends_with(".tmp")));
+        #[cfg(windows)] assert!(!names.iter().any(|name| name.ends_with(".stromscript-lock")));
+    }
+    #[cfg(windows)]
+    #[test]
+    fn legacy_locks_are_cleaned_only_without_other_handles_or_user_data() {
+        let d = dir("legacy-lock-cleanup"); let p = d.join("project.stromscript");
+        let lock = d.join(".project.stromscript.stromscript-lock");
+        fs::write(&lock, b"user data").unwrap();
+        assert!(save_plain(&p, b"new").is_err());
+        assert_eq!(fs::read(&lock).unwrap(), b"user data");
+        fs::write(&lock, b"").unwrap();
+        let older_process_handle = OpenOptions::new().read(true).write(true).open(&lock).unwrap();
+        assert!(save_plain(&p, b"new").is_err());
+        assert!(lock.exists()); drop(older_process_handle);
+        save_plain(&p, b"new").unwrap(); assert!(!lock.exists());
     }
 
     #[test]

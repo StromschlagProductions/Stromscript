@@ -393,6 +393,7 @@ pub fn run() {
                     .join("native-data/file-grants-v1.json"),
                 None => app.path().app_data_dir()?.join("file-grants-v1.json"),
             };
+            store::configure_private_storage(registry.parent().ok_or("Interne Ablage fehlt")?)?;
             app.manage(FileGrants::new(registry));
             let auth_path = match &app.state::<ScriptedDialogs>().0 {
                 Some(queue) => queue
