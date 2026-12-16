@@ -14,7 +14,7 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
   const top = await page.locator("main").evaluate(el => el.getBoundingClientRect().top);
   expect(await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().top)).toBe(top);
   expect(await page.locator("#workshop-brand").evaluate(el => el.getBoundingClientRect().bottom)).toBe(top);
-  await expect(page.locator("#workshop-brand strong")).toHaveText("Stromscript");
+  await expect(page.locator("#workshop-brand strong")).toHaveText("STROMSCRIPT");
   await expect(page.locator("#workshop-brand strong")).toHaveCSS("text-transform", "none");
   await expect(page.locator("#workshop-brand strong")).toHaveCSS("font-variant", "normal");
   await expect(page.locator("#workshop-brand")).not.toContainText("Synthetische");

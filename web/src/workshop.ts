@@ -17,7 +17,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   panel.setAttribute("aria-label", "Projektbereiche");
   const brand = el("div", panel); brand.id = "workshop-brand";
   const logo = el("img", brand); logo.src = "/Stromscript/logo.png"; logo.alt = "Stromschlag Audio";
-  const wordmark = el("strong", brand); wordmark.textContent = "Stromscript";
+  const wordmark = el("strong", brand); wordmark.textContent = "STROMSCRIPT";
   const nav = el("nav", panel); nav.setAttribute("aria-label", "Projektbereich auswählen");
   const content = el("section", document.body); content.id = "workshop-content";
   content.setAttribute("aria-label", "Projektarbeitsbereich"); content.hidden = true;
