@@ -578,3 +578,6 @@ Eigenes Arbeitsverzeichnis und `feature/navigation-workflow`, auf PR #11 (`5e069
 - **B18 bleibt offen:** neu auf main präzisierter echter Bold-Schnitt ausschließlich für linke KADAITCHA-Take-Ziffern samt PDF; keine beiläufige Schriftänderung in diesem Lauf.
 
 Windows-Leistungsgrenzen bleiben unverändert. Bestandenes Testteilgebiet ist keine persönliche Abnahme. Bekannte 50/75-%-Probleme, nicht abgeschlossene Windows-Vorgängervergleiche und Fontnachweise werden ausdrücklich im Ergebnisbericht geführt. Neue Hosting-Suche unterbleibt; HTTPS-Vorschau bleibt blockiert.
+
+
+Abschlussquittung Programm `78339af` / Folge-PR #12: Web 417 bestanden, 107 bedingt übersprungen; native Dienst-/Dateiprüfungen und 18-Projekte-Dauerlauf bestanden. Windows mit aktivierter Spielzeit: 100/125/150/200 % bestehen, **50/75 % bleiben mit P95 145/146 ms über 120 ms**, Gesamtjob daher rot. Separater fester Vorgängervergleich, Bewegung 125/150 % und tatsächliche native Dateibindung 125/150 % bestehen. Keine Grenzlockerung; B17/B18, vollständiges B16 und weitere I05-Briefe bleiben wie oben offen. Artefakt-/Messlinks und genaue Grenzen in NAVIGATION_RESULT.md.

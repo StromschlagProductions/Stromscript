@@ -55,7 +55,7 @@ Fehlend: die **tatsächlich von Fade In geladene lokale Fontdatei samt Hash/Vers
 
 1. Persönliche Prüfung der neuen Navigation und echter Google-Gerätewechsel; die automatischen Tests ersetzen diese Abnahme nicht. Legacy-Datei-/Cloudzuordnung ohne bekannte gemeinsame Basis bleibt vorsichtig konfliktbehaftet statt automatisch überschrieben.
 2. B16 vollständig schließen: sichere Behandlung nach Prozessabbruch übrig gebliebener atomarer `.tmp`-Dateien; Unix-Locks unverändert persistent. Alte echte Sicherungsordner werden absichtlich nicht gelöscht. Deshalb kein vollständiges Versprechen „unter allen Abbrüchen nur Nutzdateien“.
-3. Windows-Bewegungs-/Vorgängervergleich und abschließender Speicher-Dauerlauf müssen am endgültigen Programmstand bestanden sein. 50/75-%-Probleme bleiben als nachrangige Einschränkung ausgewiesen, falls sie bestehen; Stufen wurden nicht entfernt.
+3. Windows-Bewegungs-/Vorgängervergleich und Speicher-Dauerlauf des endgültigen Programms sind bestanden. Die zusätzlichen Zoomstufen **50 und 75 %** überschreiten weiterhin die unveränderte P95-Grenze. 100/125/150/200 % bestehen. 50/75 % bleiben nachrangige Einschränkung, wurden nicht entfernt und nicht als behoben ausgegeben.
 4. B17 und B18 wie oben. Keine persönliche Schriftabnahme aus Testpixeln ableiten.
 5. I05 weitere Briefvorlagen und lokale Coverübernahme offen. GEORGE/STEVEN und andere große Module wurden nicht zusätzlich integriert.
 6. Separate HTTPS-Vorschau bleibt blockiert; keine weitere Hosting-Suche. Web-Testpaket ist ein Download und keine Online-Vorschau.
@@ -64,7 +64,7 @@ Die Prüfung deckt konkrete synthetische Abläufe ab, keine Garantie beliebiger 
 
 ## Abschließende CI- und Buildquittung
 
-Finaler Windows-Lauf: [49864728334](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728334). Finaler Web-Lauf: [49864728551](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728551). Beide sind auf Programm `78339afcb34ffe43d5dced9895be761b66cfadaf` gebunden. Ausstehende Ergebnisse werden innerhalb des Arbeitsbudgets ergänzt; bis dahin nicht als bestanden behandeln.
+Finaler Windows-Lauf: [49864728334](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728334). Finaler Web-Lauf: [49864728551](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728551). Windows baut ausdrücklich Programm `78339afcb34ffe43d5dced9895be761b66cfadaf`; der Web-Lauf prüft den unten ausgewiesenen GitHub-Prüf-Merge mit diesem Programm. Web- und Vorgängervergleich sind abgeschlossen; verbleibende Windows-Teilbefunde werden separat quittiert.
 
 
 ### Lokale Endmessung des eingefrorenen Programms
@@ -75,3 +75,44 @@ Finaler Windows-Lauf: [49864728334](https://github.com/StromschlagProductions/St
 Schreiben während tatsächlichem Ein-/Ausfahren am finalen lokalen Stand: **125 % P95 76 ms, 150 % P95 83 ms**, jeweils alle unveränderten Grenzen bestanden. [125 %](reviews/navigation-78339af/motion-125/budget.md), [Rohdaten](reviews/navigation-78339af/motion-125/measurements.json), [150 %](reviews/navigation-78339af/motion-150/budget.md), [Rohdaten](reviews/navigation-78339af/motion-150/measurements.json). Diese Linux-Browsermessung ist kein Ersatz des offenen Windows-Vergleichs. Finale CI-Webprüfung: P95 **27 ms bei 125 %**, **31 ms bei 150 %**, alle Grenzen bestanden (Jobs `153658932210` und `153658932215`).
 
 Hinweis zur mit älteren Testpaketen mitgelieferten START-Datei: Die alte Anweisung, lokale Projekte eigens nach Drive zu übernehmen, ist für den neuen normalen Speicherweg überholt. Normales Speichern verwendet die ausdrücklich gewählte Geräteabgleich-Einstellung; die bisherige manuelle Verwaltung bleibt nur ein erweiterter Weg. Die lokale Desktop-Client-JSON-Einrichtung bleibt unverändert notwendig, sofern auf diesem Windows-Benutzer noch keine Betreiberkonfiguration eingerichtet ist.
+
+
+### Bereitgestellte Testpakete
+
+- **Windows-Vergleichsbuild `78339af`:** [STROMSCRIPT-Navigation-I19-Windows](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728334/artifacts/17032776247). ZIP vollständig in einen eigenen Testordner entpacken, `STROMSCRIPT-Desktop-Prototyp.exe` starten. `VERSION.txt` nennt den vollständigen Build-Commit, `SHA256.txt` den Binärhash. Kein Installer/Release und keine automatische Aktualisierung der öffentlichen Anwendung.
+- **Web-Testpaket desselben Laufs:** [STROMSCRIPT-Web-Testversion](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728334/artifacts/17030434991). Dies ist keine öffentlich gehostete HTTPS-Vorschau.
+- **Endgültiger Windows-Vorgängervergleich:** [49866316638](https://github.com/StromschlagProductions/Stromscript/actions/runs/49866316638), Harness `4f86b42`, Kandidat ausdrücklich `78339afcb34ffe43d5dced9895be761b66cfadaf` aus Lauf `49864728334`; Vorläufer fest `d660602dd512b59562cf4dc6b05432a957c34661`. Binärhash-/Versionsprüfung, ABBA 125/200 %, Bewegung 125/150 %, tatsächliche native Datei 125/150 %. Abgeschlossen; Kandidatenresultate und ein fehlgeschlagener Vorläuferlauf sind unten vollständig eingeordnet.
+
+Einmalige native Google-Konfiguration, wenn noch nicht vorhanden: originale JSON des vorhandenen OAuth-Desktop-Clients (`client_secret_<Client-ID>.json`, Wurzel `installed`) lokal über **Datei → Google Drive → Verbinden → Desktop-Anmeldung einrichten** wählen. Keine Umgebungsvariablen erforderlich. Die Datei bleibt außerhalb von Git/Projekt/Webpaket; benötigte Parameter werden Windows-benutzergebunden verschlüsselt. Danach anmelden und beim normalen Speichern den Geräteabgleich verwenden. Ohne echte Betreiberdatei sind in CI nur synthetische Protokollprüfungen möglich; das Paket enthält keine Betreiberzugangsdaten.
+
+
+### Abgeschlossene Web- und Vergleichsprüfungen
+
+Finaler Web-Lauf `49864728551`: **417 Browserprüfungen bestanden, 107 bedingt übersprungen**, keine Fehler. Getestet wurde GitHubs Prüf-Merge `340b1e656a25e9f627714b25fa6605e3bb97c72c` aus Programm `78339af` und dessen Basis `5e06974`; dies ist kein Merge nach main. Native Tests und explizite Messläufe werden in den dafür vorgesehenen separaten Jobs ausgeführt, nicht durch die 107 Überspringungen als bestanden ausgegeben. Produktionsbuild, anschließende Aufnahmen, große PDF-Ausgabe mit Eingabe/Undo und Browser-Dauertest bestanden. Nach 18 geschlossenen großen Projekten: JS-Heap ca. **6,05 → 6,64 MB**, Listener konstant 258, Worker konstant 1, keine Dokumentkörper im kleinen geschlossenen Manifest. Die Qt-Windows-Prüfungen desselben Laufs sind ebenfalls bestanden; Qt ist nicht der Tauri-Nachweis.
+
+Der endgültige Windows-Vergleich `49866316638` ist **abgeschlossen**. Kandidat `78339af` hat alle unveränderten Grenzwerte bestanden. Die Vergleichslast verwendet Seitenansicht, Drive aus, Position Mitte, 224 Seiten, offene Navigation, 1920 × 1080; optionale Spielzeitanzeige hier aus. Die separaten Hauptmessungen laufen mit aktivierter Spielzeit. Je frisches Profil, Reihenfolge Vorläufer/Kandidat/Kandidat/Vorläufer:
+
+| Zoom | Vorläufer P95 / P95 (ms) | Kandidat P95 / P95 (ms) | Einordnung |
+| --- | --- | --- | --- |
+| 125 % | 56 / **246** | 72 / 75 | Vorläufer im zweiten Lauf über Zeichen-/P95-/Staugrenze (681 ms Stau). Beide Kandidatenläufe bestehen. |
+| 200 % | 45 / 45 | 46 / 52 | Alle vier Läufe bestehen. |
+
+Dies belegt aktuelle Grenzerfüllung des Kandidaten in diesen Vektoren, **keine generelle Beschleunigung gegenüber jedem Vorläuferlauf** und keine Erklärung sämtlicher früherer Ausreißer. Der fehlgeschlagene Vorläuferlauf bleibt im Ergebnis erhalten; der grüne Workflow wertet den Vorläufer ausdrücklich nur als Vergleich, den Kandidaten als Abnahmekriterium.
+
+Windows-Eingabe während Navigation: **125 % P95 81 ms / Stau 492 ms**, **150 % 70 ms / Stau 405 ms**; alle Grenzen bestanden. Tatsächliche native Dateibindung einschließlich 1 MiB Importmetadaten: **125 % P95 67 ms**, **150 % 69 ms**, alle Grenzen bestanden. [Rohdaten, Budgets, Profile und Quittungen](https://github.com/StromschlagProductions/Stromscript/actions/runs/49866316638/artifacts/17030718493). Kein Wiederholungslauf ersetzt einen Fehlschlag des Kandidaten; alle hier genannten Kandidaten-Abnahmeläufe bestanden beim ersten Durchlauf.
+
+
+### Abschließender nativer Nachweis (18:10 UTC)
+
+Windows-Programm `78339af`: **24 Rust-Diensttests, 22 Filestoretests, 10 echte Dateisicherheits-/Einrichtungstests, echte UI-Aufnahme, 3 Schärfestabilitätstests, große PDF-Ausgabe mit Eingabe/Undo und der Speicherdauerlauf bestanden.** Die Schärfeprüfungen sind softwarebasierte Runnerprüfungen und keine persönliche B17-Abnahme.
+
+Die vollständige Zoomserie mit aktivierter Spielzeit hält bei **100 % (P95 52 ms), 125 % (65 ms), 150 % (40 ms) und 200 % (47 ms)** sämtliche Budgets ein. **50 % (P95 145 ms) und 75 % (146 ms)** überschreiten die unveränderte P95-Grenze 120 ms. Deshalb ist der native Gesamtjob **rot**; weder Grenzen noch Zoomauswahl wurden geändert. Nachgelagerte Profiling-Läufe ersetzen die fehlgeschlagenen Messungen nicht. [Unveränderte Messungen und Profile](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728334/artifacts/17031552537). Die nachrangigen Stufen halten den begrenzten Arbeitslauf nicht weiter auf.
+
+**Nativer Speicherdauerlauf:** 18 große Projekte über sechs Chargen tatsächlich öffnen, Tabs wechseln, Titelblatt öffnen/schließen, tippen, Undo/Redo, in ihre echten Dateien schreiben, schließen und zuletzt unabhängig wieder öffnen: bestanden. JS-Heap nach GC in den Stichproben ca. **18,92 / 19,23 / 19,32 / 7,00 / 19,47 / 7,10 MB**; Listener konstant 260, Worker konstant 1, keine Inline-Dokumente im kleinen geschlossenen Manifest. Das zuvor beobachtete Wachstum auf 93,1 MB nach neun geschlossenen Dokumenten tritt in diesem Nachtest nicht mehr auf. Dies ist ein begrenzter JS-Heap-Nachweis, keine Aussage zum gesamten Windows-Prozessspeicher oder beliebig langen echten Sitzungen.
+
+Windows bestätigt im tatsächlich gebauten Programm ebenfalls `CourierPrime-Regular`, Custom-Font, 16 px/400, DPR 1; diese native Papierfläche hat `will-change: auto`. Der Linux-Browser meldet dagegen die bestehende `will-change: transform`-Variante. Beides stammt aus den Plattformvorgaben vor dieser Navigation; es wurde hier nicht vereinheitlicht. Ein Zusammenhang mit dem persönlich bemängelten Fade-In-Unterschied ist damit nicht bewiesen. [Echte synthetische Windows-Aufnahmen und Fontdaten](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728334/artifacts/17032836458).
+
+
+**Unabhängiger finaler PDF-Vergleich bestanden:** Windows-WebView2 gegen Chromium, 19/19 Seiten, A4 595,276 × 841,89 pt, 2.167/2.167 Wörter, identischer Text und Seitenzuordnung, maximale Wortverschiebung **0,000 pt**. [Vergleich und PDFs](https://github.com/StromschlagProductions/Stromscript/actions/runs/49864728334/artifacts/17031518668).
+
+**Arbeitslauf abgeschlossen innerhalb des Zwei-Stunden-Budgets.** Alle oben genannten finalen CI-Läufe sind beendet; der native Gesamtjob bleibt wegen 50/75 % rot. Weitere Implementierung wurde nach dem eingefrorenen Programmstand nicht begonnen. B17, B18, vollständiges B16, persönliche Geräte-/Gestaltungsabnahmen und weitere I05-Ausbaustufen bleiben ausdrücklich offen. Keine HTTPS-Vorschau, kein Merge, Release oder produktives Deployment.
