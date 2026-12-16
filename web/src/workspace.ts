@@ -318,8 +318,7 @@ export function activate(id: string) {
   switching = true;
   workspace.active = id;
   refreshDocumentAvailability();
-  const entry = activeEntry(),
-    content = toEditor(entry.document);
+  const entry = activeEntry();
   sessions.activate(id);
   const old = states.get(id);
   editor.view.updateState(
@@ -327,7 +326,7 @@ export function activate(id: string) {
       EditorState.create({
         schema: editor.schema,
         plugins: editor.state.plugins,
-        doc: editor.schema.nodeFromJSON(content),
+        doc: editor.schema.nodeFromJSON(toEditor(entry.document)),
       }),
   );
   if (!old && entry.selection)

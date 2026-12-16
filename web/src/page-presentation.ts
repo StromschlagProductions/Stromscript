@@ -1,0 +1,83 @@
+export interface PagePresentation {
+  count: number;
+  breaks: number[];
+  continuations: { page: number; role: string }[];
+  continuous: boolean;
+  height: number;
+  gap: number;
+  top: number;
+  bottom: number;
+  geometry: string;
+}
+
+/** Paint one complete derived layout. This owns DOM surfaces and extent, never
+ * author text, history or document identity. There is no global document cache. */
+export class PagePresenter {
+  private last?: PagePresentation;
+  constructor(private page: HTMLElement, private frame: HTMLElement) {}
+  extent() {
+    const scale = Number(getComputedStyle(document.documentElement).getPropertyValue("--view-zoom")) || 1;
+    const height = this.page.offsetHeight * scale + "px";
+    if (this.frame.style.height !== height) this.frame.style.height = height;
+  }
+  clear() {
+    this.last = undefined;
+    this.page.querySelectorAll(".page-surface,.page-number,.page-more,.page-continuation").forEach(node => node.remove());
+    this.page.dataset.pages = "0"; this.page.dataset.breaks = "[]";
+    delete this.page.dataset.continuations;
+    this.page.style.minHeight = ""; this.frame.style.height = "0px";
+  }
+  bootstrap() {
+    if (document.body.dataset.workspace === "empty") { this.clear(); return; }
+    const mm = 96 / 25.4;
+    this.apply({ count: 1, breaks: [], continuations: [],
+      continuous: document.body.dataset.view === "continuous",
+      height: 297 * mm, gap: 22, top: 0, bottom: 0, geometry: "bootstrap" });
+  }
+  apply(plan: PagePresentation) {
+    if (this.last === plan) { this.extent(); return; }
+    this.last = plan;
+    const { count, breaks, continuations, continuous, height, gap, top, bottom } = plan;
+    this.page.dataset.pages = String(count);
+    this.page.dataset.breaks = JSON.stringify(breaks);
+    this.page.style.minHeight = continuous ? "" : count * height + (count - 1) * gap + "px";
+    const surfaces = [...this.page.querySelectorAll<HTMLElement>(".page-surface")];
+    const numbers = [...this.page.querySelectorAll<HTMLElement>(".page-number")];
+    for (let i = 0; i < Math.max(surfaces.length, numbers.length, continuous ? 0 : count); i++) {
+      if (continuous || i >= count) { surfaces[i]?.remove(); numbers[i]?.remove(); continue; }
+      if (!surfaces[i]) {
+        const surface = document.createElement("div");
+        surface.className = "page-surface"; surface.setAttribute("aria-hidden", "true");
+        this.page.append(surface);
+        surfaces[i] = surface;
+      }
+      if (!numbers[i]) {
+        const number = document.createElement("span");
+        number.className = "page-number"; number.textContent = `${i + 1}.`;
+        this.page.append(number);
+        numbers[i] = number;
+      }
+      const surfaceTop = i * (height + gap) + "px";
+      const numberTop = i * (height + gap) + 12 * 96 / 25.4 + "px";
+      if (surfaces[i].style.top !== surfaceTop) surfaces[i].style.top = surfaceTop;
+      if (surfaces[i].style.height !== height + "px") surfaces[i].style.height = height + "px";
+      if (numbers[i].style.top !== numberTop) numbers[i].style.top = numberTop;
+    }
+    const labelKey = continuous ? "" : JSON.stringify([continuations, height, gap, top, bottom]);
+    if (this.page.dataset.continuations !== labelKey) {
+      this.page.querySelectorAll(".page-more,.page-continuation").forEach(node => node.remove());
+      if (!continuous) for (const continuation of continuations) {
+        const more = document.createElement("span"); more.className = "page-more";
+        more.textContent = "(MEHR)";
+        more.style.top = continuation.page * height + (continuation.page - 1) * gap - bottom + 12 + "px";
+        const label = document.createElement("span"); label.className = "page-continuation";
+        label.textContent = continuation.role + " (FORTS.)";
+        label.style.top = continuation.page * (height + gap) + top - 20 + "px";
+        more.setAttribute("aria-hidden", "true"); label.setAttribute("aria-hidden", "true");
+        this.page.append(more, label);
+      }
+      this.page.dataset.continuations = labelKey;
+    }
+    this.extent();
+  }
+}
