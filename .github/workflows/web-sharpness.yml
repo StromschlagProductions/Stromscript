@@ -1,5 +1,5 @@
 name: Web-Schärfeprüfung (B08, Browser unter Windows)
-# Diagnose im Browser (installierter Edge): gleiche Schreibfolge und Tippmessung mit und ohne
+# Diagnose im Browser (installierter Edge): echte Erstaktivierung/Rückkehr und Tippmessung mit und ohne
 # die Darstellungsebene (Lauf mit aktueller Messhilfe). Synthetische Daten, kein Release, kein Deployment, keine Secrets.
 on:
   workflow_dispatch:
@@ -52,7 +52,7 @@ jobs:
           git rev-parse HEAD > perf-web-sharp/SOURCE.txt
           node --version >> perf-web-sharp/SOURCE.txt
           npx playwright test -c playwright.webwin.config.ts tests/web-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
-          grep "SCHAERFE\|SCHRIFTEN" sharp.log >> "$GITHUB_STEP_SUMMARY" || true
+          grep "AKTIVIERUNG\|SCHAERFE\|SCHRIFTEN" sharp.log >> "$GITHUB_STEP_SUMMARY" || true
       - name: Schreibgeschwindigkeit 224 Seiten, mit und ohne Ebene
         if: always() && !cancelled()
         shell: bash

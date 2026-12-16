@@ -1,15 +1,14 @@
-import { test, expect, chromium } from "@playwright/test";
+import { test, chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { prepareActivationWorkspace, compareInitialActivation } from "./helpers/activation-sharpness";
-import { lines, runSequence } from "./helpers/sharpness";
 
 test.skip(process.platform !== "win32", "Windows/Edge sharpness diagnostic; portable activation protocol is tested separately");
 
-// B08 im Browser (Edge/Chrome unter Windows): gleiche Schreibfolge wie in der Tauri-Prüfung,
+// B08 im Browser: tatsächliche Erstaktivierung vor Cursor-/Tabaktionen und Wiederaktivierung,
 // mit und ohne die Darstellungsebene. Nur synthetischer Text. Keine Veröffentlichung.
 const scales = (process.env.STROM_SHARP_SCALES ?? "1,1.25").split(",");
 const noShadow = "#paper,.editor-cover{box-shadow:none !important}";
@@ -59,27 +58,9 @@ for (const scale of scales)
         }
         const ctx = browser!.contexts()[0];
         const page = ctx.pages()[0] ?? (await ctx.newPage());
-        const url = "http://127.0.0.1:5173/Stromscript/";
         await prepareActivationWorkspace(page);
-        await compareInitialActivation(page, join(out, `${scale}-${name}-activation`), css);
-        await page.goto(url);
-        await expect(page.locator("#status")).toHaveText(/Lokal/, {
-          timeout: 60000,
-        });
-        if (css) await page.addStyleTag({ content: css });
-        await page.locator(".tiptap").click();
-        await page.keyboard.press("Control+a");
-        for (const l of lines) {
-          await page.keyboard.insertText(l);
-          await page.keyboard.press("Enter");
-        }
-        await runSequence(page, scale, name, "neu", out);
-        await page.reload();
-        await expect(page.locator("#status")).toHaveText(/Lokal/, {
-          timeout: 60000,
-        });
-        if (css) await page.addStyleTag({ content: css });
-        await runSequence(page, scale, name, "neugeladen", out);
+        const result = await compareInitialActivation(page, join(out, `${scale}-${name}-activation`), css);
+        console.log(`AKTIVIERUNG skala=${scale} variante=${name} reihenfolge=${result.order.join(" > ")} aufnahmen=${result.samples.length}; Diagnoseprotokoll, keine B08-Abnahme`);
         await browser!.close().catch(() => undefined);
       } finally {
         child.kill();
