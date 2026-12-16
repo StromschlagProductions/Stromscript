@@ -287,3 +287,23 @@ test("a zero-length scene next to timed material has zero graphic width and a fu
   await expect(page.locator(".timeline-detail")).toContainText("NULLSZENE: Dauer ≈ 0:00");
   expect(await name.evaluate(e => e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(28);
 });
+
+test("returning from Timeline restores an actual selected text range, not just a collapsed cursor", async ({ page }) => {
+  await start(page, fixture(20));
+  const before = await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    let position = 1;
+    editor.state.doc.forEach((node: any, pos: number) => { if (node.attrs.id === "00000000-0000-4000-8000-000000000003") position = pos + 1; });
+    editor.commands.setTextSelection({from:position + 3, to:position + 18}); editor.view.focus();
+    return {selection:editor.state.selection.toJSON(), text:window.getSelection()?.toString()};
+  });
+  expect(before.text?.length).toBeGreaterThan(0);
+  await select(page, 6); await ready(page);
+  await page.locator(".timeline-table button").first().focus(); await page.keyboard.press("Enter");
+  await select(page, 0);
+  const after = await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    return {selection:editor.state.selection.toJSON(), text:window.getSelection()?.toString()};
+  });
+  expect(after).toEqual(before);
+});
