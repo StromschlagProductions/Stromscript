@@ -85,6 +85,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | I21-Testzweig: echter leerer Zustand einschließlich Neustart, Neu/Öffnen und Schließschutz implementiert; Browsergesamtprüfung sowie wiederholtes Schließen aller großen Projekte in echter Windows-App bestanden. Persönliche Abnahme offen. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | I21-Testzweig: festes Icon, Tooltip und zugänglicher Zustand implementiert; Nachbargeometrie bei UI 100/150/200 % geprüft, persönliche Abnahme offen. |
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | I21-Testzweig: Strg/Cmd+Enter mit erhaltenem Resttext, Take und Undo implementiert; beide Profile geprüft, persönliche Abnahme offen. |
+| B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Neuer bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -277,6 +278,14 @@ Eine Figur beginnt z. B. wütend und spricht später lächelnd weiter. Solche Sp
 Vor einer Umsetzung den Ablauf an leerem/geschriebenem Dialog, mitten im Text, mit offenen Vorschlägen, nach Formatwechsel und mit Undo/Redo prüfen. Der neue Einfügebefehl soll ohne Maus benutzbar sein.
 
 Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+Enter im Dialog, erhaltener Resttext und Take, gezielte Undo-/Grenz-/Formatwechselprüfungen bestanden. Gemeinsame Chromium-/WebKit-Gesamtprüfungen erfolgreich; persönliche Prüfung bleibt offen.
+
+## B13 – Letzte Projekte als direktes Untermenü
+
+**Bestätigter Bedienwunsch vom 16.12.2026:** Die bisherige zentrale Dialogbox „Letzte Projekte“ mit nebeneinander angeordneten Projektbuttons ist umständlich. Gewünscht ist stattdessen **Datei → Letzte Projekte → senkrechte Liste**, entsprechend dem vom Anwender gezeigten Fade-In-Beispiel. Ein Projekt direkt aus dem Untermenü wählen; kein zusätzlicher mittiger Auswahldialog.
+
+Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation verständlich, ohne die Liste mit langen technischen Statusangaben zu überladen. Vorhandene Projektidentitäten, Wiederherstellung und Schutz ungesicherter Änderungen erhalten. Das Untermenü muss wie bei B07 korrekt überlagern und an Bildschirmrändern erreichbar bleiben.
+
+**Status:** Neuer bestätigter Wunsch, Umsetzung offen. Bestandteil der gemeinsamen Web-/Tauri-Bedienung. Diese Dokumentation ist keine zusätzliche parallele Programmänderung und ändert die Priorität des laufenden Kernumbaus nicht. Screenshots bleiben privat; nur der Bedienwunsch ist hier dokumentiert.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
