@@ -14,6 +14,7 @@ import { DriveOperation } from "./drive-operation";
 import { isNative } from "./native-bridge";
 import { NativeAuthorization } from "./native-authorization";
 import { operationWork } from "./operation-work";
+import { documentEditOpen, DocumentInUse } from "./edit-leases";
 import {
   heads,
   decide,
@@ -51,6 +52,7 @@ const retryAt = new Map<string, number>(),
   blocked = new Set<string>();
 const verified = new Set<string>(),
   messages = new Map<string, string>();
+const deferred = new Set<string>();
 let instance: Editor;
 let hadSession = false;
 export const accountStatus = () =>
@@ -74,6 +76,7 @@ export const driveStatus = () => {
   if (entry.drive.conflict?.length) return "⚠ Konflikt";
   if (entry.drive.archived)
     return "Auf Drive archiviert – lokale Fassung erhalten";
+  if (deferred.has(entry.id)) return "◷ Drive-Aktualisierung wartet auf die Dokumentverwaltung";
   if (messages.has(entry.id))
     return "⚠ Speichern fehlgeschlagen · " + messages.get(entry.id)!;
   if (entry.localPending) return "○ Noch nicht gespeichert";
@@ -99,7 +102,7 @@ function dirty(entry: Entry) {
 function state() {
   const open = new Set(workspace?.order ?? []);
   for (const map of [retryAt, messages]) for (const id of map.keys()) if (!open.has(id)) map.delete(id);
-  for (const set of [blocked, verified]) for (const id of set) if (!open.has(id)) set.delete(id);
+  for (const set of [blocked, verified, deferred]) for (const id of set) if (!open.has(id)) set.delete(id);
   window.dispatchEvent(
     new CustomEvent("strom-drive-status", { detail: driveStatus() }),
   );
@@ -250,6 +253,7 @@ async function synchronizeEntry(job: EntryOperation) {
     return;
   }
   if (decision === "download") {
+    if (documentEditOpen(entry)) { deferred.add(entry.id); verified.delete(entry.id); state(); return; }
     const revision = await job.wait(api.download(remote[0]));
     capture();
     if (dirty(entry)) {
@@ -287,13 +291,13 @@ async function synchronizeEntry(job: EntryOperation) {
     await publish(job, await job.wait(api.download(remote[0])));
   }
 }
-export async function syncAll(manual = false) {
+export async function syncAll(manual = false, only?: readonly string[]) {
   if (manual) {
     blocked.clear();
     retryAt.clear();
   }
   if (
-    (!manual && !automaticSync()) ||
+    (!manual && !only?.length && !automaticSync()) ||
     busy ||
     !account ||
     !session.token() ||
@@ -310,6 +314,7 @@ export async function syncAll(manual = false) {
     requireGeneration(g);
     // Keep identifiers across network waits, not all closed document graphs.
     for (const id of [...workspace.order]) {
+      if (only && !only.includes(id)) continue;
       const entry = workspace.documents[id];
       if (
         !entry?.drive ||
@@ -323,11 +328,13 @@ export async function syncAll(manual = false) {
       try {
         requireGeneration(g);
         syncingEntry = entry.id;
+        deferred.delete(entry.id);
         messages.delete(entry.id);
         await withEntry(entry, synchronizeEntry);
       } catch (e) {
         if (session.generation !== g) break;
         if (e instanceof DriveError && e.kind === "superseded") continue;
+        if (e instanceof DocumentInUse) { deferred.add(entry.id); verified.delete(entry.id); continue; }
         messages.set(
           entry.id,
           e instanceof Error
@@ -363,6 +370,7 @@ export async function syncAll(manual = false) {
     busy = false;
     syncingEntry = undefined;
     state();
+    resumeDeferred();
     if (
       session.token() &&
       Object.values(workspace.documents).some(
@@ -377,6 +385,15 @@ export async function syncAll(manual = false) {
     )
       schedule();
   }
+}
+function resumeDeferred() {
+  if (!session.token() || !navigator.onLine) return;
+  const ready = [...deferred].filter(id => {
+    const entry = workspace.documents[id];
+    return entry && entry.drive?.accountId === account?.permissionId && workspace.order.includes(id) && !entry.discarded && !entry.closing && !entry.drive?.archived &&
+      !blocked.has(id) && Date.now() >= (retryAt.get(id) ?? 0) && !documentEditOpen(entry);
+  });
+  if (ready.length && !busy) queueMicrotask(() => void syncAll(false, ready));
 }
 async function bindActive(entry = activeEntry()) {
   if (!entry) throw Error("Zuerst ein Dokument öffnen oder neu anlegen.");
@@ -1160,7 +1177,8 @@ export async function initializeDrive(editor: Editor) {
     );
   });
   window.addEventListener("strom-saved", schedule);
-  window.addEventListener("strom-close-resumed", () => void syncAll());
+  window.addEventListener("strom-close-resumed", () => { resumeDeferred(); void syncAll(); });
+  window.addEventListener("strom-edit-resumed", resumeDeferred);
   window.addEventListener("strom-unsaved", state);
   window.addEventListener("strom-document-changed", state);
   window.addEventListener("online", () => void syncAll());

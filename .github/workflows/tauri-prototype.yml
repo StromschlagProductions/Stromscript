@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -81,7 +82,8 @@ jobs:
           Copy-Item desktop-tauri/START.txt "$out/START.txt"
           Get-FileHash "$out/STROMSCRIPT-Desktop-Prototyp.exe" -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  STROMSCRIPT-Desktop-Prototyp.exe" } | Set-Content "$out/SHA256.txt"
           (Get-Item "$out/STROMSCRIPT-Desktop-Prototyp.exe").Length
-          "Build-Commit: ${{ github.sha }}" | Set-Content "$out/VERSION.txt"
+          "Build-Commit: $(git rev-parse HEAD)" | Set-Content "$out/VERSION.txt"
+          "Workflow-Commit: ${{ github.sha }}" | Add-Content "$out/VERSION.txt"
       - uses: actions/upload-artifact@v6
         with:
           name: STROMSCRIPT-Tauri-Testversion-Windows
@@ -95,7 +97,7 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
           STROM_TAURI_PDF_OUT: ${{ github.workspace }}/dist/pdf-windows.pdf
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/tauri-files-junit.xml
-        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts --reporter=list,junit --timeout=120000
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts --reporter=list,junit --timeout=120000 --output=test-results/files
       - name: PDF-Verfügbarkeit für unabhängigen Vergleich
         id: pdf_status
         if: always() && !cancelled() && steps.native_build.outcome == 'success'
@@ -119,7 +121,7 @@ jobs:
           STROM_PERF_MODES: pages,continuous
           STROM_PERF_DRIVES: off
           STROM_PERF_LOCATIONS: middle,end
-        run: npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=list
+        run: npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=list --output=test-results/performance
       - name: Grenzwerte prüfen (dieselben wie im Web-PR-Check)
         if: always() && !cancelled() && steps.native_build.outcome == 'success'
         shell: bash
@@ -142,7 +144,7 @@ jobs:
           STROM_SHARP_ASSERT: "1"
           STROM_SHARP_OUT: perf-schaerfe
         run: |
-          npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
+          npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line --output=test-results/sharpness 2>&1 | tee sharp.log
           grep "SCHAERFE" sharp.log | sed 's/>/ /g' >> "$GITHUB_STEP_SUMMARY" || true
       - name: Übrige Zoomstufen im großen Fenster (50, 75, 100, 125, 200 %)
         if: always() && !cancelled() && steps.native_build.outcome == 'success'
@@ -162,12 +164,22 @@ jobs:
           for zoom in 50 75 100 125 200; do
             export STROM_PERF="$GITHUB_WORKSPACE/web/perf-zoom-$zoom" STROM_PERF_ZOOM="$zoom"
             sleep 10
-            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line || status=1
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/zoom-$zoom" || status=1
             echo "## Zoom $zoom %" >> "$GITHUB_STEP_SUMMARY"
             node ../ci/performance/budget.mjs web "perf-zoom-$zoom/measurements.json" > "perf-zoom-$zoom/budget.md" || status=1
             cat "perf-zoom-$zoom/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           exit $status
+      - name: Große Dokumente wiederholt öffnen, bearbeiten, speichern und freigeben
+        if: always() && !cancelled() && steps.native_build.outcome == 'success'
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_SOAK: "1"
+        run: |
+          export STROM_SOAK_SOURCE="$(git rev-parse HEAD)"
+          npx playwright test -c playwright.tauri.config.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/resources
       - uses: actions/upload-artifact@v6
         if: always()
         with:

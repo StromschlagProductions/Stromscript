@@ -121,3 +121,34 @@ test("new typing during final window recovery prevents destruction and remains r
   });
   expect(result.closing).toBe(false); expect(result.text).toContain("ALLERNEUESTER TEXT");
 });
+
+test("an author form opened during final recovery cannot be silently destroyed with uncommitted text", async ({ page }) => {
+  await heldNative(page);
+  await page.evaluate(async () => { const state = window as any; state.releaseNative(); await state.nativeSaving; });
+  await page.evaluate(() => {
+    const state = window as any, post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message: any, ...rest: any[]) {
+      if (message.records) {
+        Worker.prototype.postMessage = post;
+        state.releaseFinalRecovery = () => (post as any).call(this, message, ...rest);
+        return;
+      }
+      return (post as any).call(this, message, ...rest);
+    };
+    state.nativeClosing = state.nativeClose({ preventDefault() {} });
+  });
+  await page.waitForFunction(() => !!(window as any).releaseFinalRecovery);
+  await page.locator("#cover").click();
+  await expect(page.locator(".cover-visual-page")).toBeVisible();
+  await page.getByLabel("Titelblatttext", { exact: true }).fill("NEUER TITEL WÄHREND FENSTERSICHERUNG");
+  await page.evaluate(async () => { const state = window as any; state.releaseFinalRecovery(); await state.nativeClosing; });
+  expect(await page.evaluate(() => !!(window as any).nativeDestroyed)).toBe(false);
+  await expect(page.getByRole("dialog", { name: "Beenden abgebrochen", exact: true })).toBeVisible();
+  const saved = await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string); await w.persistWorkspace(false);
+    const { readWorkspace } = await import("/Stromscript/src/workspace-commit.ts" as string);
+    const stored = await readWorkspace("stromscript-workspace-04");
+    return JSON.stringify(stored.documents[stored.active].document.project.cover);
+  });
+  expect(saved).toContain("NEUER TITEL WÄHREND FENSTERSICHERUNG");
+});

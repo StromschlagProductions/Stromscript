@@ -1,5 +1,6 @@
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
 import { FontSlot } from "./font-slot";
+import { bindDocumentDialog } from "./document-dialog";
 import { scriptIndex } from "./script-index";
 import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
@@ -220,7 +221,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("pdf", "PDF exportieren", () => void pdf());
   tool("casting", "Rollen & Casting", () => casting(editor, persist));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
-  tool("reports", "Berichte", () => reports(editor, produce));
+  tool("reports", "Berichte", () => {
+    const settings = outputSettings();
+    reports(editor, (doc, highlight) => produce(doc, highlight, settings));
+  });
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
   const alignmentIcons = {
     left: "M3 5h18 M3 10h11 M3 15h18 M3 20h11",
@@ -318,6 +322,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   value("locations").onclick = () => locations(editor);
   value("format-colors").onclick = () => {
     const dialog = document.createElement("dialog");
+    const scope = bindDocumentDialog(dialog);
     dialog.className = "project-dialog";
     dialog.innerHTML = "<h2>Formatfarben</h2>";
     for (const id of studio.uiKinds.filter((id) => id !== 2)) {
@@ -329,6 +334,7 @@ export function refine(editor: Editor, persist: () => unknown) {
         project.layout?.colors?.[id] ??
         studio.elementColors[id];
       color.onchange = () => {
+        if (!scope.valid()) return;
         const colors = {
           ...project.layout?.colors,
           [id]: color.value,
@@ -651,16 +657,18 @@ export function refine(editor: Editor, persist: () => unknown) {
       }
     })
     .catch(() => {});
+  function outputSettings() {
+    return { profile, font: profile === "hybrid" ? hybridFontBytes : fontBytes,
+      options: { cast, takePosition, colors: { ...project.layout?.colors } } };
+  }
   async function produce(
     d: Document = fromEditor(editor.getJSON()),
     highlight?: string,
+    settings = outputSettings(),
   ) {
     // Capture text AND all output options before the first asynchronous boundary.
     const request = {
-      document: d, profile,
-      font: profile === "hybrid" ? hybridFontBytes : fontBytes,
-      highlight, options: { cast, takePosition,
-        colors: { ...project.layout?.colors } },
+      document: d, ...settings, highlight,
     };
     const { output } = await import("./output");
     return output(request.document, request.profile, request.font, request.highlight, request.options);
@@ -742,7 +750,9 @@ export function refine(editor: Editor, persist: () => unknown) {
     dialog.addEventListener("close", () => dialog.remove());
     dialog.showModal();
   };
+  let renderedCover: unknown;
   function renderCover() {
+    renderedCover = editor.state.doc.attrs.native?.project?.cover;
     document.querySelector("#editor-cover")?.remove();
     const cover = project.cover;
     if (!cover?.enabled || document.body.classList.contains("hide-cover"))
@@ -786,6 +796,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let parsedBreaks: { value: string; positions: number[] } | undefined;
   let lastStatistics = "";
   function refresh() {
+    if (renderedCover !== editor.state.doc.attrs.native?.project?.cover) renderCover();
     if (authorViewStamp !== authorStamp()) loadView();
     if (!activeEntry()) {
       lastBands = undefined; parsedBreaks = undefined; lastStatistics = "";

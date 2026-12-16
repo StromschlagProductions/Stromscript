@@ -1,0 +1,83 @@
+{
+  "sourceCommit": "a84a9ab-dialog-resource-candidate",
+  "platform": "chromium",
+  "plannedBatches": 6,
+  "completedBatches": 6,
+  "completedDocuments": 18,
+  "reopened": true,
+  "complete": true,
+  "samples": [
+    {
+      "batch": 0,
+      "usedHeap": 7290124,
+      "totalHeap": 8753152,
+      "domDocuments": 2,
+      "nodes": 573,
+      "jsEventListeners": 233,
+      "workers": 1,
+      "open": 0,
+      "closed": 3,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 1,
+      "usedHeap": 7570568,
+      "totalHeap": 9015296,
+      "domDocuments": 2,
+      "nodes": 579,
+      "jsEventListeners": 233,
+      "workers": 1,
+      "open": 0,
+      "closed": 6,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 2,
+      "usedHeap": 7670476,
+      "totalHeap": 9277440,
+      "domDocuments": 2,
+      "nodes": 585,
+      "jsEventListeners": 233,
+      "workers": 1,
+      "open": 0,
+      "closed": 9,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 3,
+      "usedHeap": 7782404,
+      "totalHeap": 9015296,
+      "domDocuments": 2,
+      "nodes": 591,
+      "jsEventListeners": 233,
+      "workers": 1,
+      "open": 0,
+      "closed": 12,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 4,
+      "usedHeap": 7823068,
+      "totalHeap": 9277440,
+      "domDocuments": 2,
+      "nodes": 597,
+      "jsEventListeners": 233,
+      "workers": 1,
+      "open": 0,
+      "closed": 15,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 5,
+      "usedHeap": 7885068,
+      "totalHeap": 8753152,
+      "domDocuments": 2,
+      "nodes": 607,
+      "jsEventListeners": 233,
+      "workers": 1,
+      "open": 0,
+      "closed": 18,
+      "inlineDocuments": 0
+    }
+  ]
+}

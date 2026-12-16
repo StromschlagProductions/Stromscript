@@ -10,7 +10,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 }
 export function button(parent: Element, label: string, action: () => void) {
   const b = el("button", parent, label);
-  b.onclick = action;
+  b.onclick = guardDialogAction(parent, action);
   return b;
 }
 export function input(
@@ -25,7 +25,7 @@ export function input(
   i.type = type;
   i.value = value;
   i.setAttribute("aria-label", label);
-  i.onchange = () => change(i.value);
+  i.onchange = guardDialogAction(parent, () => change(i.value));
   return i;
 }
 export function area(
@@ -38,7 +38,7 @@ export function area(
     i = el("textarea", l);
   i.value = value;
   i.setAttribute("aria-label", label);
-  i.onchange = () => change(i.value);
+  i.onchange = guardDialogAction(parent, () => change(i.value));
   return i;
 }
 export function choose(
@@ -53,7 +53,7 @@ export function choose(
   s.setAttribute("aria-label", label);
   for (const [v, t] of values) s.add(new Option(t, v));
   s.value = value;
-  s.onchange = () => change(s.value);
+  s.onchange = guardDialogAction(parent, () => change(s.value));
   return s;
 }
 export function modal(title: string) {
@@ -76,6 +76,7 @@ export function check(
     i = el("input", l);
   i.type = "checkbox";
   i.checked = value;
-  i.onchange = () => change(i.checked);
+  i.onchange = guardDialogAction(parent, () => change(i.checked));
   el("span", l, label);
 }
+import { guardDialogAction } from "./dialog-guards";

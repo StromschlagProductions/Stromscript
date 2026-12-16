@@ -4,6 +4,7 @@ import { readWorkspace, readEntry } from "./workspace-commit";
 import { sessions, type DocumentIntent } from "./session";
 import { deviceView, restoreLegacyView, viewProjection } from "./view-state";
 import { closeHistory } from "@tiptap/pm/history";
+import { documentEditOpen, DocumentInUse, flushDocumentControls, closeDocumentDialogs } from "./edit-leases";
 import { get, set, update } from "idb-keyval";
 import { writeWorkspace, backupOperation } from "./workspace-store";
 import {
@@ -159,6 +160,7 @@ export function entrySignature(entry: Entry) {
   return value;
 }
 export function capture(force = false) {
+  if (force) flushDocumentControls();
   if (!workspace || switching || !activeEntry()) return;
   if (force) commitMetadata();
   const entry = activeEntry(),
@@ -343,6 +345,7 @@ function installDocument(document: Document) {
 export function activate(id: string, persist = true) {
   if (id === workspace.active) return;
   if (!workspace.documents[id] || !workspace.order.includes(id)) return;
+  flushDocumentControls();
   capture();
   switching = true;
   workspace.active = id;
@@ -381,6 +384,7 @@ export function activate(id: string, persist = true) {
   if (persist) void persistWorkspace(false).catch(() => {});
 }
 export function addDocument(doc?: Document, name = "Unbenannt") {
+  flushDocumentControls();
   capture();
   const id = newId();
   workspace.documents[id] = {
@@ -431,6 +435,7 @@ export async function closeDocument(id: string) {
   if (!entry || !workspace.order.includes(id) || closeRequests.has(entry)) return false;
   closeRequests.add(entry);
   try {
+    flushDocumentControls();
     operationWork.cancel(entry);
     if (operationWork.has(entry)) await operationWork.wait(entry);
     if (workspace.documents[id] !== entry || !workspace.order.includes(id)) return false;
@@ -459,6 +464,9 @@ export async function closeDocument(id: string) {
 }
 async function performCloseDocument(id: string, entry: Entry) {
   activate(id);
+  flushDocumentControls();
+  entry.closing = true;
+  closeDocumentDialogs(id);
   capture();
   if (hasUnsaved(entry)) {
     entry.closing = true;
@@ -771,17 +779,20 @@ export async function loadLocalBackup(id: string): Promise<LocalBackup> {
   return backupOperation<LocalBackup>("backup-read", undefined, id);
 }
 export async function replaceEntryDocument(entry: Entry, revision: Revision, options: { reopenDiscarded?: boolean; check?: () => void } = {}) {
+  if (documentEditOpen(entry)) throw new DocumentInUse();
   capture();
   const expectedDiscarded = !!entry.discarded;
   const expectedRevision = documentRevision(entry);
   const expectedDocument = entry.document;
   await backupEntry(entry, "Vor Übernahme einer Drive-Fassung", true);
   options.check?.();
+  if (documentEditOpen(entry)) throw new DocumentInUse();
   if (entry.id === workspace.active) capture();
   if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id) ||
       documentRevision(entry) !== expectedRevision || entry.document !== expectedDocument ||
       entry.closing || !!entry.discarded !== expectedDiscarded || (expectedDiscarded && !options.reopenDiscarded))
     throw Error("Dokument während der Sicherung geändert. Die lokale Fassung bleibt erhalten; Übernahme abgebrochen.");
+  window.dispatchEvent(new CustomEvent("strom-document-replaced", { detail: { id: entry.id } }));
   entry.document = structuredClone(revision.document);
   entry.name = revision.name;
   confirmSaved(entry, revision.document, revision.name);

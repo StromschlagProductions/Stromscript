@@ -26,6 +26,8 @@ import { download } from "./refinement";
 import { projectFilename } from "./sync-protocol";
 import { isNative } from "./native-bridge";
 import { initializeNativeFiles, nativeSave } from "./native-files";
+import { flushDocumentControls } from "./edit-leases";
+import { bindDocumentDialog } from "./document-dialog";
 function modal(title: string) {
   const d = document.createElement("dialog");
   d.setAttribute("aria-label", title);
@@ -38,6 +40,7 @@ export function initializeFileWorkflow(editor: Editor) {
   let saving = false;
   async function save(entry = activeEntry(), as = false): Promise<boolean> {
     if (saving || !entry) return false;
+    flushDocumentControls();
     if (isNative && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as);
     saving = true;
     document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
@@ -50,6 +53,7 @@ export function initializeFileWorkflow(editor: Editor) {
           { name: string; target: string } | undefined
         >((resolve) => {
           const d = modal("Speichern unter");
+          bindDocumentDialog(d);
           const name = el("input", el("label", d, "Projektname"));
           name.value = entry.name;
           name.setAttribute("aria-label", "Projektname");
@@ -224,6 +228,7 @@ export function initializeFileWorkflow(editor: Editor) {
   });
   else
     window.addEventListener("beforeunload", (e) => {
+      flushDocumentControls();
       capture();
       if (
         Object.values(workspace.documents).some(

@@ -4,6 +4,7 @@
 /// Arbeitsbereichs-Schnittstelle (workspace.ts).
 import { type Editor } from "@tiptap/core";
 import { operationWork } from "./operation-work";
+import { flushDocumentControls, closeDocumentDialogs, documentEditOpen } from "./edit-leases";
 import {
   activate,
   activeEntry,
@@ -345,13 +346,17 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
     event.preventDefault();
     if (windowClosing) return;
     windowClosing = true;
+    flushDocumentControls();
     const paused = new Map(workspace.order.map(id => {
       const entry = workspace.documents[id], previous = entry.closing;
       entry.closing = true; return [entry, previous] as const;
     }));
+    closeDocumentDialogs();
     try {
       operationWork.cancelAll();
       await operationWork.waitAll();
+      flushDocumentControls();
+      closeDocumentDialogs();
       capture();
       const open = unsavedEntries();
       if (open.length) {
@@ -377,9 +382,10 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
         button(dialog, "Ohne Wiederherstellung beenden", () => { dialog.close(); void currentWindow().destroy(); });
         return;
       }
+      flushDocumentControls();
       capture();
       if (workspace.order.length !== order.length || workspace.order.some((id, index) => id !== order[index]) ||
-          expected.some(value => workspace.documents[value.entry.id] !== value.entry || value.entry.document !== value.document ||
+          expected.some(value => documentEditOpen(value.entry) || workspace.documents[value.entry.id] !== value.entry || value.entry.document !== value.document ||
             documentRevision(value.entry) !== value.revision || value.entry.name !== value.name || value.entry.view !== value.view ||
             value.entry.file !== value.file || value.entry.target !== value.target)) {
         message("Beenden abgebrochen", "Während der letzten Sicherung wurden weitere Änderungen vorgenommen. Sie bleiben geöffnet; bitte erneut speichern beziehungsweise beenden.");

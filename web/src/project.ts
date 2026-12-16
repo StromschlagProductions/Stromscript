@@ -1,5 +1,6 @@
 import type { Document as ScriptDocument } from "./model";
 import type { Editor } from "@tiptap/core";
+import { documentModal } from "./document-dialog";
 import {
   project,
   fromEditor,
@@ -35,7 +36,8 @@ export function reports(
     highlight?: string,
   ) => Promise<{ bytes: Uint8Array }>,
 ) {
-  const d = modal("Berichte"),
+  const { dialog: d } = documentModal("Berichte", false);
+  const
     doc = fromEditor(editor.getJSON()),
     a = analyze(doc),
     types = [
@@ -52,6 +54,7 @@ export function reports(
       "Sounddesign",
       "Dialoge",
     ];
+  const project = doc.project ?? {}, speakers = doc.speakers ?? {};
   const controls = el("div", d),
     content = el("div", d);
   let rows: string[][] = [],
@@ -76,23 +79,20 @@ export function reports(
       .catch(() => alert("Zwischenablage nicht verfügbar. CSV verwenden."));
   });
   button(controls, "PDF ↓", () => {
+    const name = select.value;
+    const snapshot: ScriptDocument = {
+      format: "stromscript", version: 1,
+      blocks: rows.map(row => ({ id: newId(), kind: 1, runs: [[row.join(" · "), false, false]] })),
+    };
     void (async () => {
       const { output } = await import("./output");
       const result = await output(
-        {
-          format: "stromscript",
-          version: 1,
-          blocks: rows.map((r) => ({
-            id: newId(),
-            kind: 1,
-            runs: [[r.join(" · "), false, false]],
-          })),
-        },
+        snapshot,
         "classic",
       );
       download(
         result.bytes as unknown as BlobPart,
-        `${select.value}.pdf`,
+        `${name}.pdf`,
         "application/pdf",
       );
     })().catch((e) => alert(String(e)));

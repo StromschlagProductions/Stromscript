@@ -1,6 +1,7 @@
-import { get, set } from "idb-keyval";
+import { get, update } from "idb-keyval";
 import { project, newId, type CoverItem, type CoverData } from "./model";
-import { el, button, input, choose, modal, check } from "./dialog";
+import { el, button, input, choose, check } from "./dialog";
+import { documentModal } from "./document-dialog";
 import classic from "../../shared/cover-classic.json" with { type: "json" };
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const key = "stromscript-cover-templates";
@@ -42,7 +43,7 @@ function instantiate(source: CoverData): CoverData {
   return copy;
 }
 export async function coverDesigner(persist: () => unknown) {
-  const d = modal("Titelblatt gestalten");
+  const { dialog: d, scope } = documentModal("Titelblatt gestalten");
   d.classList.add("cover-editor");
   const tools = el("div", d);
   tools.className = "cover-toolbar";
@@ -56,6 +57,7 @@ export async function coverDesigner(persist: () => unknown) {
   let history = [clone(cover)],
     at = 0;
   let templates: Record<string, CoverData> = (await get(key)) ?? {};
+  if (!scope.valid()) return;
   try {
     const old = JSON.parse(
       localStorage.getItem("stromscript-cover-template") ?? "null",
@@ -64,19 +66,21 @@ export async function coverDesigner(persist: () => unknown) {
       templates["Altvorlage 0.4"] = { enabled: false, items: old };
   } catch {}
   const save = () => {
+    if (!scope.valid()) return;
     project.cover = clone(cover);
     void persist();
     window.dispatchEvent(new Event("strom-layout"));
   };
   const commit = () => {
+    if (!scope.valid()) return;
     if (JSON.stringify(cover) !== JSON.stringify(history[at])) {
       history = history.slice(0, at + 1);
       history.push(clone(cover));
       at++;
+      save();
     }
     undo.disabled = !at;
     redo.disabled = at + 1 >= history.length;
-    save();
   };
   const current = () => cover.items.find((i) => i.id === selected);
   check(tools, "Titelblatt im PDF", cover.enabled, (on) => {
@@ -84,6 +88,7 @@ export async function coverDesigner(persist: () => unknown) {
     commit();
   });
   const add = (item: CoverItem) => {
+    if (!scope.valid()) return;
     cover.items.push(item);
     selected = item.id;
     commit();
@@ -106,6 +111,12 @@ export async function coverDesigner(persist: () => unknown) {
     });
   button(tools, "Textfeld hinzufügen", () => addText());
   let imageName = "Grafik";
+  const readers = new Set<FileReader>(), images = new Set<HTMLImageElement>();
+  d.addEventListener("close", () => {
+    for (const reader of readers) if (reader.readyState === FileReader.LOADING) reader.abort();
+    for (const image of images) { image.onload = null; image.src = ""; }
+    readers.clear(); images.clear();
+  }, { once: true });
   const file = el("input", tools);
   file.type = "file";
   file.accept = "image/png,image/jpeg";
@@ -113,18 +124,26 @@ export async function coverDesigner(persist: () => unknown) {
   file.ariaLabel = "Titelbild einfügen";
   file.onchange = async () => {
     const f = file.files?.[0];
-    if (!f) return;
+    if (!f || !scope.valid()) return;
+    const requestedName = imageName;
     if (f.size > 5_000_000) {
       alert("Bild maximal 5 MB.");
       return;
     }
     const reader = new FileReader();
+    readers.add(reader);
+    reader.onloadend = () => readers.delete(reader);
     reader.onload = () => {
+      if (!scope.valid()) return;
       const im = new Image();
-      im.onload = () =>
+      images.add(im);
+      im.onerror = () => images.delete(im);
+      im.onload = () => {
+        images.delete(im);
+        if (!scope.valid()) return;
         add({
           id: newId(),
-          name: imageName,
+          name: requestedName,
           type: "image",
           x:
             (210 - Math.min(120, (180 * im.naturalWidth) / im.naturalHeight)) /
@@ -135,6 +154,7 @@ export async function coverDesigner(persist: () => unknown) {
           src: String(reader.result),
           aspectRatio: im.naturalWidth / im.naturalHeight,
         });
+      };
       im.src = String(reader.result);
     };
     reader.readAsDataURL(f);
@@ -243,8 +263,10 @@ export async function coverDesigner(persist: () => unknown) {
   button(templateBar, "Vorlage speichern", async () => {
     const n = templateName.value.trim();
     if (!n) return;
-    templates[n] = clone(cover);
-    await set(key, templates);
+    const saved = clone(cover);
+    await update<Record<string, CoverData>>(key, current => ({ ...current, [n]: saved }));
+    if (!scope.valid()) return;
+    templates[n] = saved;
     if (![...template.options].some((o) => o.value === n))
       template.add(new Option(n, n));
     template.value = n;
@@ -329,8 +351,13 @@ export async function coverDesigner(persist: () => unknown) {
           content.focus();
         };
         content.oninput = () => (item.text = content.textContent ?? "");
+        content.addEventListener("strom-flush", () => {
+          if (!editing || !scope.valid()) return;
+          item.text = content.innerText;
+          commit();
+        });
         content.onblur = () => {
-          if (!editing) return;
+          if (!editing || !scope.valid()) return;
           editing = false;
           content.contentEditable = "false";
           item.text = content.innerText;

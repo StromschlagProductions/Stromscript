@@ -3,12 +3,14 @@ import { project, draftMetadata } from "./model";
 import { closeHistory } from "@tiptap/pm/history";
 import { markWorkspaceChanged, persistWorkspace } from "./workspace";
 import { el, button } from "./dialog";
+import { bindDocumentDialog } from "./document-dialog";
 export function initializePageSettings(editor: Editor) {
   const menu = document
     .querySelectorAll("nav > details")[2]
     .querySelector(".menu-items")!;
   const open = () => {
     const d = document.createElement("dialog");
+    const scope = bindDocumentDialog(d);
     d.setAttribute("aria-label", "Seitenumbrüche");
     el("h2", d, "Seitenumbrüche");
     const label = el("label", d),
@@ -30,6 +32,7 @@ export function initializePageSettings(editor: Editor) {
       editor.state.doc.nodeAt(scenePos)?.attrs.extra?.pageBreakBefore === true;
     sceneLabel.append("Seitenumbruch vor dieser Szene");
     const apply = button(d, "Übernehmen", async () => {
+      if (!scope.valid()) return;
       apply.disabled = true;
       all.disabled = true;
       scene.disabled = true;

@@ -1,4 +1,6 @@
 import { renameRole } from "./session";
+import { documentModal } from "./document-dialog";
+import { guardDialogAction } from "./dialog-guards";
 import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import {
@@ -92,7 +94,7 @@ function toggle(
   i.type = "checkbox";
   i.checked = value;
   i.setAttribute("aria-label", label);
-  i.onchange = () => fn(i.checked);
+  i.onchange = guardDialogAction(parent, () => fn(i.checked));
   return i;
 }
 function orderMove(ids: string[], id: string, before?: string) {
@@ -103,7 +105,7 @@ function orderMove(ids: string[], id: string, before?: string) {
   return list;
 }
 export function casting(editor: Editor, persist: () => unknown) {
-  const d = modal("Rollen, Casting & Koordination");
+  const { dialog: d, scope } = documentModal("Rollen, Casting & Koordination");
   d.classList.add("management-dialog");
   const header = el("div", d);
   header.className = "management-header";
@@ -128,6 +130,7 @@ export function casting(editor: Editor, persist: () => unknown) {
   project.credits ??= [];
   migratePeople();
   const save = () => {
+    if (!scope.valid()) return;
     void persist();
     window.dispatchEvent(new Event("strom-project-changed"));
   };
@@ -175,10 +178,10 @@ export function casting(editor: Editor, persist: () => unknown) {
     const toolbar = el("div", content);
     toolbar.className = "management-tools";
     const searchInput = input(toolbar, "Suche", search, () => {});
-    searchInput.oninput = () => {
+    searchInput.oninput = guardDialogAction(toolbar, () => {
       search = searchInput.value;
       renderRows();
-    };
+    });
     let renderRows = () => {};
     if (tab === 0) {
       const name = input(toolbar, "Neue Rolle", "", () => {});
@@ -551,14 +554,14 @@ export function casting(editor: Editor, persist: () => unknown) {
             assignment(id) ? "Besetzt" : "Offen",
           ])
             el("td", tr, value);
-          tr.onclick = () => {
+          tr.onclick = guardDialogAction(t.body, () => {
             detail(id);
             for (const row of t.body.querySelectorAll("tr"))
               row.setAttribute(
                 "aria-selected",
                 String((row as HTMLElement).dataset.roleId === id),
               );
-          };
+          });
           tr.onkeydown = (e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
@@ -719,7 +722,7 @@ export function casting(editor: Editor, persist: () => unknown) {
   render();
 }
 export function locations(editor: Editor) {
-  const d = modal("Schauplätze");
+  const { dialog: d } = documentModal("Schauplätze", false);
   d.classList.add("locations-dialog");
   const filter = input(d, "Schauplätze filtern", "", () => {});
   const t = table(d, ["Szene / Schauplatz"], "location-table");
@@ -742,8 +745,8 @@ export function locations(editor: Editor) {
     });
     return { tr, title: scene.title };
   });
-  filter.oninput = () => {
+  filter.oninput = guardDialogAction(d, () => {
     for (const r of rows)
       r.tr.hidden = !normalize(r.title).includes(normalize(filter.value));
-  };
+  });
 }
