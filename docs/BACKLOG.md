@@ -139,6 +139,8 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
+**Ergänzung vom 16.12.2026:** Eigener auswählbarer Zugang zur Szenen-/Spielzeit-Timeline im Hauptarbeitsbereich ist gewünscht; konkrete ACTORIST-Referenz und Umfang unter I01. Die Timeline selbst nicht in die schmale Navigation quetschen. Der Anwender beurteilt den aktuellen Look und das seitliche Ein-/Ausfahren inzwischen als vorerst ausreichend; fachliche Inhalte/Sortierung der Produktionsbereiche bleiben separat offen. Keine neue kosmetische Animationsrunde aus dieser Timeline-Idee ableiten.
+
 Neue Anwenderidee vom 15.12.2026 nach Vergleich anderer Skriptoberflächen:
 
 - Links eine vollständig ein-/ausklappbare Leiste als geordneter Zugang zu Rollen, Casting/Bewerbern, bereits vergebenen Rollen, Sprecherkoordination, Casting-Textgenerator sowie Berichten/Sprecherunterlagen.
@@ -514,6 +516,23 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 - Schlanke Web-Nutzung unterwegs mit demselben Dokument war ebenfalls gewünscht; lokale KI/Diktat sind dadurch keine Pflichtfunktionen des Browsers.
 
 ### I01 – Laufzeit und Live-Timeline
+
+#### Szenen-Timeline nach ACTORIST-Referenz – konkretisiert am 16.12.2026
+
+Der Anwender hat die ACTORIST-Timeline für „Erben der Finsternis“ beschrieben und ein zugehöriges Bild gezeigt. Laufzeitprognose und ACTORIST-Referenzen waren bereits erhalten; ausdrücklich ergänzt ist jetzt ein auswählbarer Eintrag in der aufklappbaren linken Navigation, der diese visuelle Analyse als eigenen Hauptarbeitsbereich öffnet. Unter I01 führen, keinen parallelen Laufzeitkern oder eine weitere unabhängig gepflegte Ideenliste anlegen.
+
+**Bestätigter Funktionswunsch:**
+- Szenen als aufeinanderfolgende, unterscheidbare Balken auf einer gemeinsamen Zeitachse in Minuten darstellen. Balkenbreite entspricht der geschätzten Szenendauer. Das Referenzbild zeigt sechs farbige Szenenblöcke, eine Gesamtspielzeit sowie darunter eine Tabelle mit Szenenbezeichnung, Dauer und kumulierter Zeit.
+- Während des Schreibens und für fertige Skripte nutzbar. Änderungen anhand des aktuellen Dokumentstands aktualisieren; geschätzte Gesamtspielzeit sowie einzelne und kumulierte Szenenzeiten zugänglich machen.
+- Linke Navigation bietet den Zugang; die eigentliche Grafik und Tabelle gehören in den Hauptbereich, nicht als weitere lange Detail-/Rollenliste in die schmale Seitenleiste. Rückkehr zum Skript erhält Dokument, Cursor, Auswahl, Scrollposition und Undo.
+- Zweck: Der Autor kann zeitliche Verteilung, lange/kurze Szenen und dramaturgische Proportionen selbst beurteilen. Eine Szenendauer allein ist kein Nachweis einer automatisch erkannten Spannung oder Dramaturgiequalität; keine verpflichtenden Spannungsbewertungen/Beats/Metadaten hinzufügen.
+- Vorhandenen Spielzeitkern und Adapter wiederverwenden. Anzeige nicht mit Modellgüte verwechseln und keine bereits vorhandene Prognose durch eine einfachere Balkenberechnung ersetzen. Keine vollständige Neuanalyse oder Chart-Neuerstellung bei jedem Tastendruck; Hintergrundauswertung und dokument-/revisionsgebundene Ergebnisse verwenden und die bestehenden Schreibgrenzen erhalten. Bei geschlossener Ansicht unnötige Darstellungsarbeit vermeiden.
+- Sinnvolle Bedienergänzung als Vorschlag, noch nicht als ausdrücklich abgenommene Detailfunktion: Auswahl eines Szenenbalkens führt zur betreffenden Szene bzw. zeigt deren Zeiten. Die genaue Detailgestaltung wird separat festgelegt.
+
+**Quelle und Zahlen sauber erhalten:** Vom Anwender verlinktes öffentliches Referenzbild: https://www.hoer-talk.de/attachments/timeline-erben-der-finsternis-jpg.51076/ . Der Webabruf scheiterte; das danach direkt im Chat bereitgestellte Bild wurde angesehen und nicht in dieses Repository kopiert. Gemeldete reale Hörspiellänge 49:46; Prognose laut Bild 48:21,5 (im Begleittext auf 48:21 verkürzt). Bei Bezug auf die reale Länge ergeben 84,5 Sekunden Differenz rund **2,83 %**, bei 48:21 genau 85 Sekunden rund **2,85 %**. Die im Begleittext genannten 1,62 % folgen nicht aus diesen beiden Zeitangaben; eine andere Berechnungsgrundlage ist nicht mitgeteilt. Dies sind gemeldete externe Referenzwerte, kein eigener Qualitätsnachweis und keine zugesicherte Genauigkeit unseres Modells. Die bisherigen Anforderungen zu Kalibrierung, probabilistischen Lücken und ACTORIST-/Markus-Vergleich bleiben erhalten.
+
+**Status:** Als konkrete Erweiterung von I01 mit I19-Zugang im Katalog aufgenommen, nicht implementiert. Diese Ergänzung startet keinen zusätzlichen Arbeitsauftrag und unterbricht die laufende Schriftkorrektur B17 nicht.
+
 
 #### Neuer Adapterstand – 15.12.2026
 
