@@ -42,6 +42,21 @@ jobs:
         run: |
           node stage.mjs
           cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Testversion zusammenstellen (Doppelklick, keine Einstellungen nötig)
+        if: steps.native_build.outcome == 'success'
+        shell: pwsh
+        run: |
+          $o = "dist/STROMSCRIPT-B17-Schriftvergleich"
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe "$o/STROMSCRIPT-Desktop-Prototyp.exe"
+          "Nur Vergleichsstand fuer B17 (Schrift mit ClearType per CSS-zoom). Kein Release. Einfach die EXE starten; Programmdaten wie bei den bisherigen Testversionen. Build-Commit: $(git rev-parse HEAD)" | Set-Content "$o/VERSION.txt"
+      - uses: actions/upload-artifact@v6
+        if: steps.native_build.outcome == 'success'
+        with:
+          name: STROMSCRIPT-B17-Schriftvergleich
+          path: dist/STROMSCRIPT-B17-Schriftvergleich
+          retention-days: 7
+          if-no-files-found: error
       - name: Geometrie zoom gegen transform
         if: steps.native_build.outcome == 'success'
         shell: bash
