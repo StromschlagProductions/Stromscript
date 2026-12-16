@@ -81,7 +81,8 @@ export class GdiLayout {
           }
         }
       }
-      this.nodes.set(node, { text, style: font.signature, width, fragments });
+      const kept = fragments.filter(f=>bounds.top+(f.top+f.height)*scale >= clipTop-250 && bounds.top+f.top*scale <= clipBottom+250);
+      this.nodes.set(node, { text, style: font.signature, width, fragments:kept });
       pieces.push(...fragments.filter(f => bounds.top + (f.top + f.height) * scale >= clipTop && bounds.top + f.top * scale <= clipBottom));
     }
     const lines: InkLine[] = [];

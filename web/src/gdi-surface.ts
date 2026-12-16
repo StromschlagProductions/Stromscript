@@ -27,14 +27,16 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   const layout = new GdiLayout(counters);
   const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", transport: "raw-rgba-lines", renders: 0, stale: 0, runCount: 0, pending: 0, readyMs: 0, lastMs: 0, lastError: "", paintMs: 0, rasterMs: 0, encodeMs: 0, parseMs: 0, geometryMs: 0, serializeMs: 0, transferMs: 0, uptakeMs: 0, bytes: 0, requests: 0, tiles: 0, cacheHits: 0, counters, samples: [] as any[] };
   const containers = new Map<HTMLElement, Container>(), surfaces = new Map<string, LineSurface>();
-  const queue = new Map<string, { surface: LineSurface; version: number; tile: any }>();
+  const queue = new Map<string, { surface: LineSurface; version: number; tile: any; rasterKey:string }>();
+  const rasterCache=new Map<string,ImageData>();let rasterBytes=0;
+  function cache(key:string,image:ImageData){const old=rasterCache.get(key);if(old)rasterBytes-=old.data.byteLength;rasterCache.delete(key);rasterCache.set(key,image);rasterBytes+=image.data.byteLength;while(rasterBytes>16*1024*1024||rasterCache.size>256){const [k,v]=rasterCache.entries().next().value!;rasterBytes-=v.data.byteLength;rasterCache.delete(k);}}
   let engineReady=false, ioSeen=false;
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
   let scheduledAt = 0;
   const schedule = () => { if (!frame && !disposed) { scheduledAt = performance.now(); frame = requestAnimationFrame(update); } };
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { surface.canvas.remove(); surfaces.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
-    epoch++; queue.clear(); for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
+    epoch++; queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
     observer.disconnect(); watch(paper); placement = true; schedule();
   }
   const observer = new IntersectionObserver(entries => {
@@ -101,7 +103,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         while ((node = walker.nextNode())) if (!node.parentElement?.closest(".page-break")) c.texts.push(node as Text);
         c.structure = false;
       }
-      const lines = c.dirty || c.geometry ? layout.read(el,c.texts,bounds,zoom,top,bottom,c.dirty,c.geometry) : c.cached;
+      const lines = c.dirty || c.geometry || bounds.height>viewport.height ? layout.read(el,c.texts,bounds,zoom,top,bottom,c.dirty,c.geometry) : c.cached;
       c.cached = lines;
       const used = new Set<string>();
       for (let index = 0; index < lines.length; index++) {
@@ -113,21 +115,29 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         const padding = Math.ceil(3*scale)/scale, left = (x-paperBox.left)/zoom - padding, upper = (y-paperBox.top)/zoom - padding;
         const width = Math.max(1,Math.ceil((line.width + 2*padding + 2)*scale)), height = Math.max(1,Math.ceil((line.height + 2*padding + 2)*scale));
         const runs = line.runs.map(run => ({...run,x:run.x+(bounds.left-paperBox.left)/zoom-left,y:run.y+(bounds.top-paperBox.top)/zoom-upper}));
-        const key = JSON.stringify([width,height,scale,runs],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v); const slot = String(index); used.add(slot);
+        const key = JSON.stringify([width,height,scale,runs],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v); const slot = `${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
         let surface = c.lines.get(slot);
         if (!surface) { const canvas = document.createElement("canvas"); canvas.ariaHidden = "true"; writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
         const target = surface;
         writes.push(()=>{
           for (const [property,value] of [["left",left],["top",upper],["width",width/scale],["height",height/scale]] as const) if (target.canvas.style[property] !== value+"px") target.canvas.style[property]=value+"px";
         });
-        if (surface.key !== key) { surface.key = key; surface.version++; queue.set(surface.id,{surface,version:surface.version,tile:{id:surface.id,key:String(surface.version),width,height,scale,runs}}); }
+        if (surface.key !== key) {
+          surface.key=key;surface.version++;
+          const saved=rasterCache.get(key);
+          if(saved){rasterCache.delete(key);rasterCache.set(key,saved);queue.delete(surface.id);const target=surface;
+            writes.push(()=>{target.canvas.width=saved.width;target.canvas.height=saved.height;target.canvas.getContext("2d")!.putImageData(saved,0,0);target.ready=true;stats.cacheHits++;stats.renders++;});
+          } else queue.set(surface.id,{surface,version:surface.version,rasterKey:key,tile:{id:surface.id,key:String(surface.version),width,height,scale,runs}});
+        }
       }
       for (const [slot,surface] of c.lines) if (!used.has(slot)) { writes.push(()=>surface.canvas.remove()); surfaces.delete(surface.id); queue.delete(surface.id); c.lines.delete(slot); }
       c.dirty = c.geometry = false; c.touched = performance.now();
     }
     // Bound lifetime across scroll sessions, not only across document closure.
     if (containers.size > 160) for (const c of [...containers.values()].filter(c => !c.visible).sort((a,b)=>a.touched-b.touched)) { clearContainer(c); containers.delete(c.element); if (containers.size <= 128) break; }
+    const beforeRenders=stats.renders;
     for (const write of writes) write();
+    if(stats.renders>beforeRenders&&!queue.size&&!busy)window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:editor.state.doc}}));
     placement = false; stats.geometryMs = performance.now()-started; stats.pending = queue.size;
     if (!busy && queue.size) void send(scale);
     else if (!busy && engineReady && ioSeen && !queue.size) stats.status="ready";
@@ -147,10 +157,12 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
       const uptake = performance.now(); let accepted = 0;
       if (sentEpoch === epoch && !disposed) for (const tile of header.tiles) {
         const item = batch.find(b=>b.surface.id===tile.id), surface = surfaces.get(tile.id);
-        if (!item || !surface || surface.version !== item.version) { stats.stale++; continue; }
+        if(!item)continue;
         const rgba = new Uint8ClampedArray(pixels.buffer as ArrayBuffer,pixels.byteOffset+tile.offset,tile.bytes);
+        const image=new ImageData(new Uint8ClampedArray(rgba),tile.width,tile.height);cache(item.rasterKey,image);
+        if(!surface||surface.version!==item.version){stats.stale++;continue;}
         surface.canvas.width = tile.width; surface.canvas.height = tile.height;
-        surface.canvas.getContext("2d")!.putImageData(new ImageData(rgba,tile.width,tile.height),0,0);
+        surface.canvas.getContext("2d")!.putImageData(image,0,0);
         surface.ready = true; accepted++;
       } else stats.stale += header.tiles.length;
       stats.runCount = batch.reduce((n,item)=>n+item.tile.runs.length,0);

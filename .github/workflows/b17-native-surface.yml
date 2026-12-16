@@ -44,8 +44,10 @@ jobs:
           node ci/b17/line-protocol.mjs dist/B17-Integration/gdi/stromscript-gdi.exe evidence/raster
           if ($LASTEXITCODE) { exit 1 }
           & dist/B17-Integration/gdi/stromscript-gdi.exe --reference-probe evidence/raster
+          $referenceExit = $LASTEXITCODE
           Get-Content evidence/raster/reference.json
-          if ($LASTEXITCODE) { throw 'Opaque GDI raster differs from native Qt widget' }
+          Get-ChildItem evidence/raster/*.png | ForEach-Object { Write-Host ("GDI_REFERENCE_IMAGE " + $_.Name + " " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))) }
+          if ($referenceExit) { throw 'Opaque GDI raster differs from native Qt widget' }
       - name: Build the current common interface and Tauri host
         shell: bash
         run: |
