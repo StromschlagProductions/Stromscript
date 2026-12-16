@@ -26,6 +26,7 @@
     "limitsChanged": false
   },
   "files": {
+    "validation.json": "bee65b024e33481e05400e9e8b38c3b2f30d15a88abdae3efd032f2009282039",
     "resources-chromium.json": "ba762ffab59f258c94bec8d9fccf1f2d4fac1c300140d2821ca17f9514acd6ed",
     "web/02-recent-projects.png": "397abc24536a460125a3cefe96774376f5e60ec35c2d47e499f191e5f5e5fdb7",
     "web/03-dialog.png": "c6aefc60302f40437459cad9c01b82592114e54891858c3031032176958edc78",
@@ -71,5 +72,6 @@
       "textPageAssignment": "identical",
       "embeddedFonts": "identical"
     }
-  }
+  },
+  "finalValidation": "validation.json"
 }
