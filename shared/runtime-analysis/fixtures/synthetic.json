@@ -1,0 +1,19 @@
+{
+  "format": "stromscript",
+  "version": 2,
+  "blocks": [
+    {"id":"10000000-0000-4000-8000-000000000001","kind":0,"runs":[["SYNTHETISCHER WALD",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000002","kind":5,"runs":[["Wind in den Bäumen",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000003","kind":2,"role":"20000000-0000-4000-8000-000000000001","runs":[["Ada",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000004","kind":4,"runs":[["langsam",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000005","kind":3,"runs":[["Wir warten hier. [Pause: 2 s] Hörst du das?",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000006","kind":6,"runs":[["Ein Ast knackt. [parallel] [Dauer: 1 s]",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000007","kind":2,"role":"20000000-0000-4000-8000-000000000002","runs":[["Ben",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000008","kind":3,"runs":[["Ja, hinter uns.",true,false,true]]},
+    {"id":"10000000-0000-4000-8000-000000000009","kind":7,"runs":[["Instrumentaler Übergang [solo] [Dauer: 5–7 s]",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000010","kind":0,"runs":[["SYNTHETISCHE HÖHLE",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000011","kind":1,"runs":[["Die Figuren tasten sich durch die Dunkelheit.",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000012","kind":10,"runs":[["Pause: 0,5 min",false,false]]},
+    {"id":"10000000-0000-4000-8000-000000000013","kind":9,"runs":[["Notiz: 900 Sekunden sind keine Spielzeit.",false,false]]}
+  ]
+}

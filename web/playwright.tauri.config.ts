@@ -1,0 +1,27 @@
+import { defineConfig } from "@playwright/test";
+// Eigene Konfiguration für die Prüfungen der Tauri-Anwendung. Ohne Entwicklungsserver:
+// Die App bringt ihre Dateien selbst mit; im Ersatzmodus (STROM_TAURI=fake) startet der
+// normale Vite-Server die Seite.
+export default defineConfig({
+  testDir: "./tests",
+  testMatch: ["tauri-files.spec.ts", "tauri-oauth-config.spec.ts", "writing-performance063.spec.ts", "tauri-sharpness.spec.ts", "resource-lifetime.spec.ts", "output-concurrency.spec.ts"],
+  workers: 1,
+  timeout: 600000,
+  use: { baseURL: "http://127.0.0.1:5173/Stromscript/", headless: true },
+  webServer: process.env.STROM_TAURI_EXE
+    ? undefined
+    : {
+        command: "npm run dev -- --port 5173",
+        url: "http://127.0.0.1:5173/Stromscript/",
+        reuseExistingServer: true,
+      },
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        browserName: "chromium",
+        launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+      },
+    },
+  ],
+});

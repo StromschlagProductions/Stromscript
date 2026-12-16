@@ -1,8 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/perf-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fakeGoogle, ready, connect } from "./helpers/drive";
 import { writingFixture } from "./helpers/writing";
+import { cpuSummary, mainThreadSummary } from "../../ci/performance/profile-summary.mjs";
+// The full matrix can be long; an individual hidden/blocked UI action must
+// still fail promptly and retain the current stage instead of hanging 30 min.
+test.use({ actionTimeout: 15000 });
 test("063 real keyboard and mouse long-writing measurement", async ({
   page,
   browserName,
@@ -12,6 +16,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   const folder = process.env.STROM_PERF!;
   mkdirSync(folder, { recursive: true });
   const google = await fakeGoogle(page);
+  if (process.env.STROM_PERF_RUNTIME) await page.addInitScript(() => {
+    localStorage.setItem("stromscript-status-display", JSON.stringify(["runtimeTotal", "runtimeScene", "runtimeCursor"]));
+  });
   await ready(page);
   const cdp =
     browserName === "chromium"
@@ -27,6 +34,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       .length *
     (process.env.STROM_PERF_LOCATIONS ?? "start,middle,end").split(",").length;
   let activeCase: unknown;
+  let stage = "initializing";
   let frameIndex = 0,
     frames: any[] = [],
     recording = false,
@@ -42,7 +50,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           expectedCases,
           complete,
           activeCase: complete ? undefined : activeCase,
+          stage,
           browser: browserName,
+          runtimeEnabled: !!process.env.STROM_PERF_RUNTIME,
           recordedAt: new Date().toISOString(),
           results,
         },
@@ -84,6 +94,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       {},
       { timeout: 120000 },
     );
+    if (process.env.STROM_PERF_RUNTIME)
+      await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈", { timeout: 30000 });
     if (process.env.STROM_PERF_ZOOM) {
       await page.locator("#zoom").selectOption(process.env.STROM_PERF_ZOOM);
       await expect(page.locator("#paper")).toHaveAttribute(
@@ -100,6 +112,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       for (const drive of (
         process.env.STROM_PERF_DRIVES ?? "off,connected,upload"
       ).split(",")) {
+        activeCase = { copies, mode, drive }; stage = "drive-transition"; save();
         if (
           drive === "off" &&
           (await page.locator("#drive-account-status").textContent())?.includes(
@@ -120,18 +133,20 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             .click();
         }
         if (drive !== "off") {
+          stage = "drive-connect"; save();
           if (
             !(
               await page.locator("#drive-account-status").textContent()
             )?.includes("Drive verbunden")
           )
             await connect(page);
-          await page.evaluate(async () => {
+          stage = "drive-save"; save();
+          await test.step("Confirm Drive before typing", () => page.evaluate(async () => {
             const { saveToDrive } = await import(
               "/Stromscript/src/drive-workspace.ts" as string
             );
             await saveToDrive();
-          });
+          }), { timeout: 120000 });
           if (drive === "upload") {
             google.holdNextUpload();
             await page.locator(".tiptap").click();
@@ -148,6 +163,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           process.env.STROM_PERF_LOCATIONS ?? "start,middle,end"
         ).split(",")) {
           activeCase = { copies, mode, drive, location };
+          stage = "writing-case";
           save();
           const editor = page.locator(".tiptap"),
             paragraphs = editor.locator('p[data-kind="3"]'),
@@ -257,12 +273,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               });
           }
           const before = await page.evaluate(async () => {
-            const { editor } = await import(
-              "/Stromscript/src/main.ts" as string
-            );
-            const { beginHistoryProbe } = await import(
-              "/Stromscript/tests/helpers/history063.ts" as string
-            );
+            const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor;
+            const beginHistoryProbe = (window as any).beginHistoryProbe ??
+              (await import("/Stromscript/tests/helpers/history063.ts" as string)).beginHistoryProbe;
             (window as any).before063 = editor.state.doc;
             (window as any).expectedTyped063 =
               editor.state.tr.insertText(" messbar").doc;
@@ -307,9 +320,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           const typeMs = Date.now() - t;
           await page.waitForTimeout(600);
           const typed = await page.evaluate(async () => {
-            const { editor } = await import(
-                "/Stromscript/src/main.ts" as string
-              ),
+            const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor,
               main = document.querySelector("main")!.getBoundingClientRect(),
               r = editor.view.coordsAtPos(editor.state.selection.head);
             return {
@@ -361,9 +372,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           await page.keyboard.press("Tab");
           await page.waitForTimeout(600);
           const after = await page.evaluate(async () => {
-            const { editor } = await import(
-                "/Stromscript/src/main.ts" as string
-              ),
+            const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor,
               main = document.querySelector("main")!,
               pos = editor.state.selection.from,
               rect = editor.view.coordsAtPos(pos),
@@ -383,10 +392,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             };
           });
           if (video && cdp) {
-            writeFileSync(
-              join(folder, `cpu-${copies}-${drive}.json`),
-              JSON.stringify((await cdp.send("Profiler.stop")).profile),
-            );
+            const profile = (await cdp.send("Profiler.stop")).profile;
+            writeFileSync(join(folder, `cpu-${copies}-${drive}.json`), JSON.stringify(profile));
+            console.log("CPU_PROFILE_SUMMARY", JSON.stringify(cpuSummary(profile)));
             if (process.env.STROM_PERF_TRACE) {
               const complete = new Promise<any>((r) =>
                 cdp.once("Tracing.tracingComplete", r),
@@ -400,6 +408,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                 if (chunk.eof) break;
               }
               await cdp.send("IO.close", { handle: stream });
+              console.log("MAIN_THREAD_SUMMARY", JSON.stringify(mainThreadSummary(JSON.parse(json))));
               writeFileSync(
                 join(folder, `trace-${copies}-${drive}.json`),
                 json,
@@ -469,9 +478,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           for (; undoSteps < history.states - 1 && !restored; undoSteps++) {
             await page.keyboard.press("Control+z");
             const state = await page.evaluate(async () => {
-              const { editor } = await import(
-                "/Stromscript/src/main.ts" as string
-              );
+              const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor;
               const w = window as any,
                 probe = w.historyProbe063;
               const changed = !editor.state.doc.eq(w.lastUndoDoc063);

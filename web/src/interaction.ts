@@ -1,3 +1,6 @@
+import { insertParenthetical } from "./dialogue-commands";
+import { refreshFloatingMenus } from "./menus";
+import { operationIntent, acceptsIntent } from "./workspace";
 import type { Editor } from "@tiptap/core";
 import { Fragment, Slice } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
@@ -12,7 +15,7 @@ import {
 } from "./model";
 import { htmlDocument, nativeHTML } from "./import";
 import { textDocument } from "./textflow";
-import { parseFountain, exportFountain } from "./fountain";
+import { parseFountain, exportFountain, looksLikeFountain } from "./fountain";
 const mime = "application/x-stromscript-v1";
 export function selectedDocument(editor: Editor): Document {
   const { from, to } = editor.state.selection;
@@ -101,15 +104,12 @@ export function pasteData(
   if (!doc && html) {
     const result = htmlDocument(html, current, known(editor));
     doc =
-      !result.structured &&
-      /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(text)
+      !result.structured && looksLikeFountain(text)
         ? parseFountain(text)
         : result.doc;
   }
   if (!doc) {
-    const fountain = /^(?:\.(?!\.)\S|@\S|!(?:Atmo|SFX|Musik|REGIE):)/im.test(
-      text,
-    );
+    const fountain = looksLikeFountain(text);
     doc = fountain
       ? parseFountain(text)
       : textDocument(text, current, known(editor)).doc;
@@ -148,14 +148,24 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     },
     true,
   );
-  function fallback(mode: "smart" | "fountain" | "current") {
+  function changedTarget(intent: ReturnType<typeof operationIntent>) {
+    if (acceptsIntent(intent)) return false;
+    const notice = document.createElement("p");
+    notice.role = "alert";
+    notice.className = "operation-notice";
+    notice.textContent = "Zwischenablage abgebrochen: Dokument oder Auswahl wurde geändert. Bitte erneut ausführen.";
+    document.body.append(notice);
+    setTimeout(() => notice.remove(), 6000);
+    return true;
+  }
+  function fallback(mode: "smart" | "fountain" | "current", intent = operationIntent()) {
     const dialog = document.createElement("dialog");
     dialog.className = "clipboard-dialog";
     dialog.innerHTML =
       '<form method="dialog"><h2>Text einfügen</h2><p>Hier mit Strg+V einfügen und übernehmen.</p><textarea aria-label="Text zum Einfügen" rows="12"></textarea><div><button value="cancel">Abbrechen</button><button value="paste">Einfügen</button></div></form>';
     document.body.append(dialog);
     dialog.addEventListener("close", () => {
-      if (dialog.returnValue === "paste")
+      if (dialog.returnValue === "paste" && !changedTarget(intent))
         pasteData(
           editor,
           dialog.querySelector("textarea")!.value,
@@ -169,6 +179,8 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     dialog.querySelector("textarea")!.focus();
   }
   async function paste(mode: "smart" | "fountain" | "current" = "smart") {
+    const intent = operationIntent();
+    if (!intent) return;
     try {
       if (mode === "smart" && navigator.clipboard.read) {
         const items = await navigator.clipboard.read();
@@ -180,15 +192,18 @@ export function interaction(editor: Editor, change: (k: number) => void) {
           if (item.types.includes("text/html"))
             html = await (await item.getType("text/html")).text();
         }
-        pasteData(editor, text, html);
-      } else
-        pasteData(editor, await navigator.clipboard.readText(), "", "", mode);
+        if (!changedTarget(intent)) pasteData(editor, text, html);
+      } else {
+        const text = await navigator.clipboard.readText();
+        if (!changedTarget(intent)) pasteData(editor, text, "", "", mode);
+      }
     } catch {
-      fallback(mode);
+      if (!changedTarget(intent)) fallback(mode, intent);
     }
   }
   async function copySelection(fountain = false, cut = false) {
     if (editor.state.selection.empty) return;
+    const intent = operationIntent();
     const d = selectedDocument(editor),
       text = fountain
         ? exportFountain(d)
@@ -202,7 +217,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
           }),
         ]);
       else await navigator.clipboard.writeText(text);
-      if (cut) editor.chain().focus().deleteSelection().run();
+      if (cut && !changedTarget(intent)) editor.chain().focus().deleteSelection().run();
     } catch {
       const dialog = document.createElement("dialog");
       dialog.className = "clipboard-dialog";
@@ -232,18 +247,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
   };
   function showSubmenu(d: HTMLDetailsElement) {
     d.open = true;
-    const box = d.lastElementChild as HTMLElement;
-    box.style.left = "100%";
-    box.style.right = "auto";
-    box.style.top = "0";
-    let r = box.getBoundingClientRect();
-    if (r.right > innerWidth - 8) {
-      box.style.left = "auto";
-      box.style.right = "100%";
-    }
-    r = box.getBoundingClientRect();
-    if (r.bottom > innerHeight - 8)
-      box.style.top = Math.min(0, innerHeight - 8 - r.bottom) + "px";
+    refreshFloatingMenus();
   }
   const fountainMenu = () => {
     const d = document.createElement("details");
@@ -268,6 +272,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     .querySelectorAll("nav > details")[1]
     .querySelector(".menu-items")!;
   editMenu.prepend(
+    button("Spielanweisung im Dialog einfügen · Strg+Enter", () => { insertParenthetical(editor); }, "insert-direction"),
     button(
       "Ausschneiden · Strg+X",
       () => void copySelection(false, true),
@@ -289,6 +294,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       .forEach((d) => (d.open = false));
     context?.remove();
     context = undefined;
+    refreshFloatingMenus();
   };
   dom.addEventListener("contextmenu", (e) => {
     e.preventDefault();
@@ -298,7 +304,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       if (pos) editor.commands.setTextSelection(pos.pos);
     }
     context = document.createElement("div");
-    context.className = "context-menu";
+    context.className = "context-menu floating-menu";
     context.role = "menu";
     context.append(
       button("Ausschneiden", () => void copySelection(false, true)),
@@ -316,15 +322,35 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     formats.onpointerenter = () => showSubmenu(formats);
     context.append(formats);
     document.body.append(context);
+    refreshFloatingMenus();
+    context.addEventListener("keydown", event => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const panel = event.currentTarget as HTMLElement;
+      const items = [...panel.querySelectorAll<HTMLElement>("button:not([disabled]),summary")]
+        .filter(item => item.closest(".floating-menu") === panel);
+      if (!items.length) return;
+      event.preventDefault(); event.stopPropagation();
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      items[event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 :
+        (at + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length].focus();
+    });
     context.style.left =
       Math.max(0, Math.min(e.clientX, innerWidth - context.offsetWidth - 8)) +
       "px";
     context.style.top =
       Math.max(0, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) +
       "px";
+    context.querySelector<HTMLElement>("button:not([disabled])")?.focus();
     context.addEventListener("click", (ev) => {
       if ((ev.target as Element).closest("button")) close();
     });
+  });
+  dom.addEventListener("keydown", e => {
+    if (e.key !== "ContextMenu" && !(e.shiftKey && e.key === "F10")) return;
+    e.preventDefault();
+    const caret = editor.view.coordsAtPos(editor.state.selection.head);
+    dom.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true,
+      clientX: caret.left, clientY: caret.bottom }));
   });
   const menus = [
     ...document.querySelectorAll<HTMLDetailsElement>("nav > details"),
@@ -356,18 +382,20 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       if (e.key === "Escape" && (context || menus.some((m) => m.open))) {
         const nested = [
           ...document.querySelectorAll<HTMLDetailsElement>(
-            "nav details.submenu[open]",
+            "nav details.submenu[open],.context-menu details.submenu[open]",
           ),
         ].at(-1);
-        if (nested) {
+        if (nested && (!context || nested.contains(document.activeElement))) {
           nested.open = false;
           nested.querySelector<HTMLElement>("summary")!.focus();
         } else {
           const summary = menus
             .find((m) => m.open)
             ?.querySelector<HTMLElement>("summary");
+          const fromContext = !!context;
           close();
-          summary?.focus();
+          if (fromContext) editor.view.focus();
+          else summary?.focus();
         }
         e.preventDefault();
         e.stopImmediatePropagation();

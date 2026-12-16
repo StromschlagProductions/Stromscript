@@ -4,9 +4,9 @@ import {
   workspace,
   capture,
   persistWorkspace,
-  confirmSaved,
   registerSaveHandler,
   reopenEntry,
+  recentEntries,
   activate,
   hasUnsaved,
   type Entry,
@@ -19,10 +19,15 @@ import {
   projectLocation,
   openDriveProject,
 } from "./drive-workspace";
+import { refreshDocumentAvailability } from "./workspace";
 import { fromEditor } from "./model";
 import { el, button } from "./dialog";
 import { download } from "./refinement";
 import { projectFilename } from "./sync-protocol";
+import { isNative } from "./native-bridge";
+import { initializeNativeFiles, nativeSave } from "./native-files";
+import { flushDocumentControls } from "./edit-leases";
+import { bindDocumentDialog } from "./document-dialog";
 function modal(title: string) {
   const d = document.createElement("dialog");
   d.setAttribute("aria-label", title);
@@ -34,9 +39,12 @@ function modal(title: string) {
 export function initializeFileWorkflow(editor: Editor) {
   let saving = false;
   async function save(entry = activeEntry(), as = false): Promise<boolean> {
-    if (saving) return false;
+    if (saving || !entry) return false;
+    flushDocumentControls();
+    if (isNative && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as);
     saving = true;
     document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
+    document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
     try {
       if (entry.id !== workspace.active) activate(entry.id);
       capture();
@@ -45,18 +53,20 @@ export function initializeFileWorkflow(editor: Editor) {
           { name: string; target: string } | undefined
         >((resolve) => {
           const d = modal("Speichern unter");
+          bindDocumentDialog(d);
           const name = el("input", el("label", d, "Projektname"));
           name.value = entry.name;
           name.setAttribute("aria-label", "Projektname");
           const target = el("select", el("label", d, "Speicherziel"));
           target.setAttribute("aria-label", "Speicherziel");
           target.innerHTML =
-            '<option value="drive">Google Drive</option><option value="local">Lokal in diesem Browser</option>';
-          target.value = entry.drive
+            '<option value="drive">Google Drive</option>' + (isNative ? '<option value="file">Lokale Datei</option>' : '<option value="local">Lokal in diesem Browser</option>');
+          const preferred = entry.drive
             ? "drive"
             : (entry.target ??
               localStorage.getItem("stromscript-save-target06") ??
               "drive");
+          target.value = isNative && preferred === "local" ? "file" : !isNative && preferred === "file" ? "local" : preferred;
           const info = el(
             "p",
             d,
@@ -80,25 +90,26 @@ export function initializeFileWorkflow(editor: Editor) {
           name.select();
         });
         if (!choice) return false;
-        if (entry.drive && choice.target === "local") {
+        if (entry.drive && choice.target !== "drive") {
           // Save As deliberately changes the active target; the old cloud project/history stays untouched.
           const { addDocument } = await import("./workspace");
           addDocument(structuredClone(entry.document), choice.name);
           entry = activeEntry();
         }
         entry.name = choice.name;
-        entry.target = choice.target as "drive" | "local";
+        entry.target = choice.target as "drive" | "local" | "file";
         localStorage.setItem("stromscript-save-target06", choice.target);
         entry.changed = true;
       }
       let ok = false;
       if (entry.drive || entry.target === "drive")
         ok = await saveToDrive(entry);
+      else if (isNative) ok = await nativeSave(editor, entry, as);
       else {
         capture();
         await persistWorkspace(false);
-        confirmSaved(entry, entry.document, entry.name);
-        await persistWorkspace(false);
+        // Recovery acknowledges its own dispatched snapshot. Do not mark a
+        // newer mutable entry as saved or write the same workspace twice.
         ok = true;
       }
       window.dispatchEvent(new Event("strom-document-changed"));
@@ -121,7 +132,8 @@ export function initializeFileWorkflow(editor: Editor) {
       return false;
     } finally {
       saving = false;
-      document.querySelector<HTMLButtonElement>("#save")!.disabled = false;
+      document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "false";
+      refreshDocumentAvailability();
       editor.view.focus();
     }
   }
@@ -151,7 +163,7 @@ export function initializeFileWorkflow(editor: Editor) {
   as.after(copy);
   const recent = add("recent-projects", "Letzte Projekte", () => {
     const d = modal("Letzte Projekte");
-    for (const entry of Object.values(workspace.documents).reverse())
+    for (const entry of recentEntries().reverse())
       button(d, projectLocation(entry), () => {
         if (entry.drive && entry.discarded) {
           d.close();
@@ -159,7 +171,7 @@ export function initializeFileWorkflow(editor: Editor) {
             alert(String(e)),
           );
         } else {
-          reopenEntry(entry.id);
+          void reopenEntry(entry.id).catch(error => alert(String(error)));
           d.close();
         }
       });
@@ -210,15 +222,21 @@ export function initializeFileWorkflow(editor: Editor) {
     },
     true,
   );
-  window.addEventListener("beforeunload", (e) => {
-    capture();
-    if (
-      Object.values(workspace.documents).some(
-        (entry) => workspace.order.includes(entry.id) && hasUnsaved(entry),
-      )
-    ) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
+  if (isNative) initializeNativeFiles(editor, entry => save(entry), async () => {
+    if (!isDriveConnected() && !(await connectDrive())) return;
+    await driveManager();
   });
+  else
+    window.addEventListener("beforeunload", (e) => {
+      flushDocumentControls();
+      capture();
+      if (
+        Object.values(workspace.documents).some(
+          (entry) => workspace.order.includes(entry.id) && hasUnsaved(entry),
+        )
+      ) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
 }

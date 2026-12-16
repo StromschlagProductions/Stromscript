@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -8,6 +9,7 @@ const studio = JSON.parse(
 async function ready(page: Page) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
 }
 async function open(page: Page, name: string, buffer: Buffer) {
   await page

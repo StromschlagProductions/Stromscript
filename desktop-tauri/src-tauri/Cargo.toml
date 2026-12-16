@@ -1,0 +1,30 @@
+[workspace]
+members = [".", "filestore", "desktop-services"]
+
+[package]
+name = "stromscript-desktop"
+version = "0.1.0"
+edition = "2021"
+description = "STROMSCRIPT Desktop (Tauri-Prototyp): Hülle um den vorhandenen Web-Editor"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+stromscript-filestore = { path = "filestore" }
+stromscript-desktop-services = { path = "desktop-services" }
+
+[features]
+# Von „tauri build“ gesetzt; bei einem Build mit cargo muss es ausdrücklich angegeben werden.
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

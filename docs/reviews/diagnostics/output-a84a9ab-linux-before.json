@@ -1,0 +1,67 @@
+{
+  "sourceCommit": "a84a9ab624361b6f8ac08298363ef9b2ef627d93",
+  "pages": 225,
+  "stall": 3938,
+  "functionalVerified": false,
+  "keys": [
+    {
+      "key": " ",
+      "trusted": true,
+      "paint": 93,
+      "delay": 6.300000004470348
+    },
+    {
+      "key": "m",
+      "trusted": true,
+      "paint": 62.30000000447035,
+      "delay": 1.3999999985098839
+    },
+    {
+      "key": "e",
+      "trusted": true,
+      "paint": 56.400000005960464,
+      "delay": 1.5
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 59.70000000298023,
+      "delay": 11.5
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 52.70000000298023,
+      "delay": 2.7000000029802322
+    },
+    {
+      "key": "b",
+      "trusted": true,
+      "paint": 98.30000000447035,
+      "delay": 6.100000001490116
+    },
+    {
+      "key": "a",
+      "trusted": true,
+      "paint": 51.20000000298023,
+      "delay": 2.7999999970197678
+    },
+    {
+      "key": "r",
+      "trusted": true,
+      "paint": 173.89999999850988,
+      "delay": 7.600000001490116
+    }
+  ],
+  "tasks": [
+    66,
+    124,
+    3352,
+    160,
+    131,
+    120,
+    154,
+    237,
+    84
+  ]
+}

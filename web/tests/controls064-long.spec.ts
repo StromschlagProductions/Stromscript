@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import { writingFixture } from "./helpers/writing";
 
@@ -8,6 +9,7 @@ test("064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stab
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page
     .locator("#file")
     .setInputFiles({

@@ -1,13 +1,16 @@
 import type { Editor } from "@tiptap/core";
-import { project } from "./model";
+import { project, draftMetadata } from "./model";
+import { closeHistory } from "@tiptap/pm/history";
 import { markWorkspaceChanged, persistWorkspace } from "./workspace";
 import { el, button } from "./dialog";
+import { bindDocumentDialog } from "./document-dialog";
 export function initializePageSettings(editor: Editor) {
   const menu = document
     .querySelectorAll("nav > details")[2]
     .querySelector(".menu-items")!;
   const open = () => {
     const d = document.createElement("dialog");
+    const scope = bindDocumentDialog(d);
     d.setAttribute("aria-label", "Seitenumbrüche");
     el("h2", d, "Seitenumbrüche");
     const label = el("label", d),
@@ -29,23 +32,24 @@ export function initializePageSettings(editor: Editor) {
       editor.state.doc.nodeAt(scenePos)?.attrs.extra?.pageBreakBefore === true;
     sceneLabel.append("Seitenumbruch vor dieser Szene");
     const apply = button(d, "Übernehmen", async () => {
+      if (!scope.valid()) return;
       apply.disabled = true;
       all.disabled = true;
       scene.disabled = true;
       try {
-        project.layout = { ...project.layout, sceneStartNewPage: all.checked };
+        const native = draftMetadata(editor.state.doc.attrs.native);
+        native.project ??= {};
+        native.project.layout = { ...native.project.layout, sceneStartNewPage: all.checked };
+        const tr = closeHistory(editor.state.tr).setDocAttribute("native", native);
         if (scenePos !== undefined) {
           const node = editor.state.doc.nodeAt(scenePos)!;
           const extra = { ...node.attrs.extra };
           if (scene.checked) extra.pageBreakBefore = true;
           else delete extra.pageBreakBefore;
-          editor.view.dispatch(
-            editor.state.tr.setNodeMarkup(scenePos, undefined, {
-              ...node.attrs,
-              extra,
-            }),
-          );
+          tr.setNodeMarkup(scenePos, undefined, { ...node.attrs, extra });
         }
+        editor.view.dispatch(tr);
+        editor.view.dispatch(closeHistory(editor.state.tr));
         markWorkspaceChanged();
         await persistWorkspace(false);
         window.dispatchEvent(new Event("strom-layout"));

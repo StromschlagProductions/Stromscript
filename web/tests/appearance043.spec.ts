@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
 const big = JSON.parse(
@@ -7,6 +8,7 @@ async function ready(page: Page) {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#file").setInputFiles({
     name: "Synthetische-UI.stromscript",
     mimeType: "application/json",
@@ -72,6 +74,7 @@ test("UI-Skalierung bleibt frei eingebbar; Skriptzoom-Dropdown bleibt unabhängi
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await expect(page.locator("html")).toHaveAttribute("data-ui-scale", "133");
   await expect(page.locator("#zoom")).toHaveValue("125");
 });
@@ -142,6 +145,7 @@ test("Fade-In trennt eindeutige Präfixe im mehrzeiligen Atmo-Absatz ohne Text- 
 }) => {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const bytes = readFileSync("../shared/fixtures/import043/multiline.fadein");
   const result = await page.evaluate(
     async (data) => {
@@ -171,6 +175,7 @@ test("Take-Nummer erscheint beim Rollennamen, leere Spielanweisung zeigt beide K
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   const e = page.locator(".tiptap");
   await page.selectOption("#kind", "2");
   await e.click();

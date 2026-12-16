@@ -1,5 +1,12 @@
+import type { BackupHeader } from "./backup-records";
+import { operationWork } from "./operation-work";
+import { readWorkspace, readEntry } from "./workspace-commit";
+import { sessions, type DocumentIntent } from "./session";
+import { deviceView, restoreLegacyView, viewProjection } from "./view-state";
+import { closeHistory } from "@tiptap/pm/history";
+import { documentEditOpen, DocumentInUse, flushDocumentControls, closeDocumentDialogs } from "./edit-leases";
 import { get, set, update } from "idb-keyval";
-import { writeWorkspace } from "./workspace-store";
+import { writeWorkspace, backupOperation, type RetainedField } from "./workspace-store";
 import {
   canonical,
   signature,
@@ -10,6 +17,9 @@ import { EditorState } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/core";
 import {
   fromEditor,
+  bindMetadata,
+  draftMetadata,
+  registerIdentityWriter,
   toEditor,
   newId,
   validate,
@@ -27,19 +37,26 @@ export interface Entry {
   discarded?: boolean;
   closing?: boolean;
   localPending?: boolean;
-  target?: "drive" | "local";
+  target?: "drive" | "local" | "file";
+  /// Windows-Prototyp: echte Projektdatei (nur wenn target === "file").
+  file?: { path: string; grant?: string; version?: string; outdated?: boolean };
   savedSignature?: string;
   savedDocument?: Document;
   savedName?: string;
   savedAt?: string;
   drive?: Binding & { archived?: boolean };
 }
+export type EntryHeader = Pick<Entry, "id" | "name" | "view" | "target" | "file" | "changed" | "discarded" | "savedAt"> & {
+  drive?: Pick<Binding, "documentId" | "accountId">;
+};
 interface Workspace {
   version: 4;
   commit?: string;
   active: string;
   order: string[];
   documents: Record<string, Entry>;
+  closed?: Record<string, EntryHeader>;
+  split?: boolean;
 }
 let key =
   localStorage.getItem("stromscript-workspace-key") ||
@@ -48,8 +65,9 @@ export let workspace: Workspace;
 let lastCommit: string | undefined;
 let mutation = 0;
 export function markWorkspaceChanged(fileChanged = true) {
-  if (!workspace) return;
+  if (!workspace || !activeEntry()) return;
   mutation++;
+  if (editor) sessions.observe(workspace.active, editor.state.doc);
   if (status) status.textContent = "Ungesicherte Änderungen";
   if (fileChanged) {
     activeEntry().changed = true;
@@ -59,26 +77,60 @@ export function markWorkspaceChanged(fileChanged = true) {
 }
 let editor: Editor,
   status: Element,
-  queue = Promise.resolve(),
-  revision = 0,
   switching = false;
 const states = new Map<string, EditorState>();
 export const activeEntry = () => workspace?.documents[workspace.active];
+/** Metadata is committed as a transaction, never while projecting snapshots. */
+export function commitMetadata() {
+  if (!editor || !activeEntry() || switching) return;
+  const native = editor.state.doc.attrs.native as Document | null;
+  if (!native) return;
+  const draft = draftMetadata(native);
+  if (canonical(native.project ?? {}) !== canonical(draft.project ?? {}) ||
+      canonical(native.speakers ?? {}) !== canonical(draft.speakers ?? {}))
+    editor.view.dispatch(editor.state.tr.setDocAttribute("native", draft));
+}
+export function operationIntent(): DocumentIntent | undefined {
+  const entry = activeEntry();
+  return entry ? sessions.intent(entry.id, editor) : undefined;
+}
+export function acceptsIntent(intent: DocumentIntent | undefined, selection = true) {
+  return !!intent && sessions.accepts(intent, activeEntry()?.id, editor, selection);
+}
+export function documentRevision(entry = activeEntry()) {
+  if (!entry) return -1;
+  if (entry.id === workspace.active) sessions.observe(entry.id, editor.state.doc);
+  return sessions.revision(entry.id);
+}
 export function saveView(value: Record<string, any>) {
-  if (workspace && !switching) {
-    activeEntry().view = structuredClone(value);
-    const previous = canonical(project.layout ?? {});
-    project.layout = {
-      ...project.layout,
-      profile: value.profile,
-      font: value.font,
-      colors: value.colors,
-      takePosition: value.takePosition,
-      cast: value.cast,
-    };
-    markWorkspaceChanged(previous !== canonical(project.layout));
+  if (workspace && activeEntry() && !switching) {
+    activeEntry().view = structuredClone(deviceView(value));
+    markWorkspaceChanged(false);
     void persistWorkspace(false).catch(() => {});
   }
+}
+export function currentView(entry = activeEntry()) {
+  if (!entry) return {};
+  return viewProjection(entry.id === workspace.active ? editor.state.doc.attrs.native : entry.document, entry.view);
+}
+/** An author layout change is one ordinary document/history transaction. */
+export function updateAuthorLayout(patch: Record<string, unknown>) {
+  if (!activeEntry() || switching) return;
+  const native = editor.state.doc.attrs.native as Document;
+  const layout = { ...native.project?.layout, ...structuredClone(patch) };
+  if (canonical(layout) === canonical(native.project?.layout ?? {})) return;
+  const next = { ...native, project: { ...native.project, layout } };
+  editor.view.dispatch(closeHistory(editor.state.tr).setDocAttribute("native", next));
+  editor.view.dispatch(closeHistory(editor.state.tr));
+}
+function prepareView(entry: Entry) {
+  const restored = restoreLegacyView(entry.document, entry.view);
+  if (restored.document !== entry.document) {
+    entry.document = restored.document;
+    if (entry.savedSignature) entry.changed = true;
+    markEntryDirty(entry);
+  }
+  entry.view = restored.view;
 }
 const captures = new WeakMap<
   Entry,
@@ -108,14 +160,15 @@ export function entrySignature(entry: Entry) {
   return value;
 }
 export function capture(force = false) {
-  if (!workspace || switching) return;
+  if (force) flushDocumentControls();
+  if (!workspace || switching || !activeEntry()) return;
+  if (force) commitMetadata();
   const entry = activeEntry(),
     old = captures.get(entry);
   if (
     force ||
     !old ||
-    old.doc !== editor.state.doc ||
-    old.mutation !== mutation
+    old.doc !== editor.state.doc
   ) {
     entry.document = fromEditor(editor.getJSON());
     captures.set(entry, { doc: editor.state.doc, mutation });
@@ -129,69 +182,208 @@ export function capture(force = false) {
   entry.scroll = document.querySelector("main")!.scrollTop;
   states.set(entry.id, editor.state);
 }
-export function persistWorkspace(changed = true) {
-  capture(changed);
-  if (changed) markWorkspaceChanged();
-  const localSignatures = new Map(
-    Object.values(workspace.documents)
-      .filter(
-        (entry) => entry.target === "local" && !entry.drive && !entry.closing,
-      )
-      .map((entry) => [entry.id, entrySignature(entry)]),
-  );
-  const snapshot = structuredClone(workspace),
-    rev = ++revision,
-    savedMutation = mutation;
-  for (const entry of Object.values(snapshot.documents)) {
-    entry.localPending = false;
-    if (entry.target === "local" && !entry.drive && !entry.closing) {
-      entry.savedSignature = localSignatures.get(entry.id);
-      entry.savedDocument = structuredClone(entry.document);
-      entry.savedName = entry.name;
-      entry.savedAt = new Date().toISOString();
-      entry.changed = false;
-    }
-    delete entry.closing;
-  }
-  drawTabs();
-  queue = queue
-    .catch(() => {})
-    .then(async () => {
-      const commit = newId();
-      await writeWorkspace(key, snapshot, lastCommit, commit);
-      lastCommit = commit;
-      if (rev === revision && savedMutation === mutation) {
-        for (const entry of Object.values(workspace.documents)) {
-          entry.localPending = false;
-          const saved = snapshot.documents[entry.id];
-          if (saved?.target === "local" && !saved.drive && !entry.closing)
-            confirmSaved(entry, saved.document, saved.name, saved.savedAt);
-        }
-        status.textContent = "Lokal gespeichert";
-        window.dispatchEvent(new Event("strom-saved"));
-      }
-    })
-    .catch((e) => {
-      status.textContent = "Speichern fehlgeschlagen – bitte exportieren!";
-      status.setAttribute("title", String(e));
-      throw e;
-    });
-  return queue;
+const storedEntries = new Map<string, { document: Document; saved: Document | undefined; stamp: string;
+  fields?: { savedSignature?: string; acknowledged?: string; pendingDocument?: Document } }>();
+const explicitlyDirty = new Set<string>();
+export function markEntryDirty(entry: Entry) { explicitlyDirty.add(entry.id); }
+function entryHeader(entry: Entry): EntryHeader {
+  return { id: entry.id, name: entry.name, view: entry.view, target: entry.target,
+    file: entry.file, changed: entry.changed, discarded: entry.discarded, savedAt: entry.savedAt,
+    ...(entry.drive ? { drive: { documentId: entry.drive.documentId, accountId: entry.drive.accountId } } : {}) };
 }
-export function activate(id: string) {
+function recordStamp(entry: Entry) {
+  return canonical({ ...entry, document: undefined, savedDocument: undefined, savedSignature: undefined,
+    documentId: entry.document.documentId,
+    drive: entry.drive ? { ...entry.drive, acknowledged: undefined,
+      pending: entry.drive.pending ? { ...entry.drive.pending,
+        revision: { revisionId: entry.drive.pending.revision.revisionId } } : undefined } : undefined });
+}
+interface StoreJob { run: () => Promise<void>; resolve: (() => void)[]; reject: ((e: unknown) => void)[]; automatic: boolean }
+const storeJobs: StoreJob[] = [];
+let storeRunning = false;
+async function drainStore() {
+  if (storeRunning) return;
+  storeRunning = true;
+  try {
+    while (storeJobs.length) {
+      const job = storeJobs.shift()!;
+      try { await job.run(); job.resolve.forEach(resolve => resolve()); }
+      catch (error) { job.reject.forEach(reject => reject(error)); }
+    }
+  } finally { storeRunning = false; }
+}
+function prepareCommit() {
+  capture();
+  const records: Record<string, Entry> = {}, checks = new Map<string, { document: Document; saved: Document | undefined; stamp: string; revision: number }>();
+  const payloads: Record<string, object> = {}, retainedFields: Record<string, RetainedField[]> = {};
+  for (const entry of Object.values(workspace.documents)) {
+    const stamp = recordStamp(entry), prior = storedEntries.get(entry.id);
+    if (!explicitlyDirty.has(entry.id) && prior?.document === entry.document && prior.saved === entry.savedDocument && prior.stamp === stamp) continue;
+    // Author snapshots and revision documents are workspace-owned values:
+    // subsequent edits REPLACE them. Freeze only the mutable entry envelope
+    // here; postMessage already clones the large immutable documents once.
+    // Keeping this envelope isolated also makes a lost-ACK retry identical.
+    const pending = entry.drive?.pending;
+    const record = structuredClone({ ...entry, document: undefined, savedDocument: undefined, savedSignature: undefined,
+      drive: entry.drive ? { ...entry.drive, acknowledged: undefined, pending: pending ? { ...pending, revision: undefined } : undefined } : undefined }) as unknown as Entry;
+    record.document = entry.document;
+    record.savedDocument = entry.savedDocument;
+    record.savedSignature = entry.savedSignature;
+    if (record.drive) record.drive.acknowledged = entry.drive!.acknowledged;
+    if (pending) record.drive!.pending!.revision = {
+      ...structuredClone({ ...pending.revision, document: undefined }),
+      document: pending.revision.document,
+    };
+    delete record.closing;
+    record.localPending = false;
+    if (record.target === "local" && !record.drive && !entry.closing) {
+      record.savedSignature = entrySignature(entry);
+      record.savedDocument = record.document;
+      record.savedName = record.name; record.savedAt = new Date().toISOString(); record.changed = false;
+    }
+    records[entry.id] = record;
+    const payload = { ...record }, fields: RetainedField[] = [];
+    if (prior?.fields) {
+      if (record.savedDocument && prior.saved === record.savedDocument) { delete payload.savedDocument; fields.push("savedDocument"); }
+      if (typeof record.savedSignature === "string" && prior.fields.savedSignature === record.savedSignature) { delete payload.savedSignature; fields.push("savedSignature"); }
+      if (record.drive) {
+        payload.drive = { ...record.drive };
+        if (typeof record.drive.acknowledged === "string" && prior.fields.acknowledged === record.drive.acknowledged) { delete (payload.drive as Partial<typeof record.drive>).acknowledged; fields.push("driveAcknowledged"); }
+        if (record.drive.pending && prior.fields.pendingDocument === record.drive.pending.revision.document) {
+          payload.drive.pending = { ...record.drive.pending, revision: { ...record.drive.pending.revision } };
+          delete (payload.drive.pending.revision as Partial<typeof record.drive.pending.revision>).document;
+          fields.push("pendingDocument");
+        }
+      }
+    }
+    payloads[entry.id] = payload;
+    if (fields.length) retainedFields[entry.id] = fields;
+    checks.set(entry.id, { document: entry.document, saved: entry.savedDocument, stamp, revision: documentRevision(entry) });
+  }
+  const headers: Record<string, EntryHeader> = { ...workspace.closed };
+  for (const entry of Object.values(workspace.documents)) headers[entry.id] = entryHeader(records[entry.id] ?? entry);
+  const { documents: _documents, closed: _closed, split: _split, ...metadata } = workspace;
+  const manifest = structuredClone({ ...metadata, documents: headers, version: 5 });
+  return async () => {
+    const commit = newId();
+    try {
+      await writeWorkspace(key, manifest, lastCommit, commit, payloads, retainedFields);
+      lastCommit = commit;
+      workspace.split = true;
+      for (const [id, check] of checks) {
+        const entry = workspace.documents[id], saved = records[id];
+        if (!entry) continue;
+        if (entry.document === check.document && entry.savedDocument === check.saved && recordStamp(entry) === check.stamp && documentRevision(entry) === check.revision) {
+          entry.localPending = false;
+          if (saved.target === "local" && !saved.drive && !entry.closing)
+            confirmSaved(entry, saved.document, saved.name, saved.savedAt);
+          explicitlyDirty.delete(id);
+        }
+        // Transport reuse is based on the actual confirmed frozen record,
+        // even if the author typed again while it was being written.
+        storedEntries.set(id, { document: saved.document, saved: saved.savedDocument, stamp: recordStamp(saved),
+          fields: { savedSignature: saved.savedSignature, acknowledged: saved.drive?.acknowledged,
+            pendingDocument: saved.drive?.pending?.revision.document } });
+      }
+      // Entries outside order are retained on disk, not as active object graphs.
+      for (const id of Object.keys(workspace.documents)) if (!workspace.order.includes(id)) releaseClosed(id);
+      status.textContent = activeEntry()?.localPending ? "Ungesicherte Änderungen" : "Lokal gespeichert";
+      window.dispatchEvent(new CustomEvent("strom-saved", { detail: { pending: Object.values(workspace.documents).some(entry => entry.localPending) } }));
+      drawTabs();
+    } catch (error) {
+      status.textContent = "Speichern fehlgeschlagen – bitte exportieren!";
+      status.setAttribute("title", String(error));
+      throw error;
+    }
+  };
+}
+export function persistWorkspace(changed = true, automatic = false): Promise<void> {
+  if (changed) commitMetadata();
+  capture();
+  if (changed && activeEntry()) markWorkspaceChanged();
+  return new Promise<void>((resolve, reject) => {
+    const pending = automatic ? storeJobs.find(job => job.automatic) : undefined;
+    if (pending) { pending.resolve.push(resolve); pending.reject.push(reject); return; }
+    // Recovery is materialized at dispatch for ALL barriers. A queued automatic
+    // latest-state write must never be followed by an older explicit recovery.
+    // File/Drive commands freeze their own snapshots independently of this queue.
+    const run = () => prepareCommit()();
+    storeJobs.push({ run, resolve: [resolve], reject: [reject], automatic });
+    void drainStore();
+  });
+}
+function releaseClosed(id: string) {
+  const entry = workspace.documents[id];
+  if (!entry) return;
+  if (operationWork.has(entry)) return;
+  workspace.closed ??= {};
+  workspace.closed[id] = entryHeader(entry);
+  delete workspace.documents[id];
+  storedEntries.delete(id); explicitlyDirty.delete(id);
+  captures.delete(entry); signatures.delete(entry);
+  states.delete(id); sessions.release(id);
+}
+export function recentEntries(): (Entry | EntryHeader)[] {
+  return [...Object.values(workspace.closed ?? {}), ...Object.values(workspace.documents)];
+}
+export async function loadEntry(id: string): Promise<Entry | undefined> {
+  const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;
+  if (!loaded || loaded.id !== id) throw Error("Lokales Dokument ist nicht verfügbar.");
+  validate(loaded.document);
+  workspace.documents[id] = loaded;
+  // Both callers are explicit open operations. Register the lifetime before
+  // yielding back: a concurrent recovery must not release this newly loaded tab.
+  if (!workspace.order.includes(id)) workspace.order.push(id);
+  delete workspace.closed?.[id];
+  return loaded;
+}
+let availabilityHandler: (available: boolean) => void = () => {};
+export function registerAvailabilityHandler(handler: typeof availabilityHandler) { availabilityHandler = handler; }
+export function refreshDocumentAvailability() {
+  const available = !!activeEntry();
+  availabilityHandler(available);
+  editor.setEditable(available && document.body.dataset.fontMissing !== "true", false);
+}
+function deactivate() {
+  switching = true;
+  workspace.active = "";
+  sessions.activate(undefined);
+  bindMetadata(undefined);
+  editor.view.updateState(EditorState.create({ schema: editor.schema,
+    plugins: editor.state.plugins,
+    doc: editor.schema.nodeFromJSON({ type: "doc", content: [{ type: "paragraph", attrs: { id: newId(), kind: 1 } }] }),
+  }));
+  refreshDocumentAvailability();
+  switching = false;
+  document.querySelector("main")!.scrollTop = 0;
+  window.dispatchEvent(new Event("strom-document-changed"));
+  drawTabs();
+}
+function installDocument(document: Document) {
+  editor.view.updateState(EditorState.create({
+    schema: editor.schema,
+    plugins: editor.state.plugins,
+    doc: editor.schema.nodeFromJSON(toEditor(document)),
+  }));
+}
+export function activate(id: string, persist = true) {
   if (id === workspace.active) return;
+  if (!workspace.documents[id] || !workspace.order.includes(id)) return;
+  flushDocumentControls();
   capture();
   switching = true;
   workspace.active = id;
-  const entry = activeEntry(),
-    content = toEditor(entry.document);
+  refreshDocumentAvailability();
+  const entry = activeEntry();
+  prepareView(entry);
+  sessions.activate(id);
   const old = states.get(id);
   editor.view.updateState(
     old ??
       EditorState.create({
         schema: editor.schema,
         plugins: editor.state.plugins,
-        doc: editor.schema.nodeFromJSON(content),
+        doc: editor.schema.nodeFromJSON(toEditor(entry.document)),
       }),
   );
   if (!old && entry.selection)
@@ -199,17 +391,24 @@ export function activate(id: string) {
       from: entry.selection.anchor,
       to: entry.selection.head,
     });
+  bindMetadata(editor.state.doc.attrs.native);
+  sessions.observe(id, editor.state.doc);
   switching = false;
   document.querySelector("main")!.scrollTop = entry.scroll ?? 0;
   window.dispatchEvent(new Event("strom-document-changed"));
   drawTabs();
   editor.view.focus();
+  const intent = sessions.intent(id, editor);
+  const restoredScroll = document.querySelector("main")!.scrollTop;
   requestAnimationFrame(() => {
-    document.querySelector("main")!.scrollTop = entry.scroll ?? 0;
+    const main = document.querySelector("main")!;
+    if (sessions.accepts(intent, workspace.active, editor) && main.scrollTop === restoredScroll)
+      main.scrollTop = entry.scroll ?? 0;
   });
-  void persistWorkspace(false).catch(() => {});
+  if (persist) void persistWorkspace(false).catch(() => {});
 }
 export function addDocument(doc?: Document, name = "Unbenannt") {
+  flushDocumentControls();
   capture();
   const id = newId();
   workspace.documents[id] = {
@@ -220,7 +419,7 @@ export function addDocument(doc?: Document, name = "Unbenannt") {
       version: 1,
       blocks: [{ id: newId(), kind: 0, runs: [] }],
     },
-    view: structuredClone(doc?.project?.layout ?? {}),
+    view: {},
     changed: !!doc,
   };
   workspace.order.push(id);
@@ -245,16 +444,53 @@ export function confirmSaved(
   name: string,
   at = new Date().toISOString(),
 ) {
-  entry.savedSignature = signature(document, name);
-  entry.savedDocument = structuredClone(document);
+  entry.savedSignature = document === entry.document && name === entry.name
+    ? entrySignature(entry) : signature(document, name);
+  entry.savedDocument = document;
   entry.savedName = name;
   entry.savedAt = at;
   entry.changed = entrySignature(entry) !== entry.savedSignature;
   drawTabs();
 }
+const closeRequests = new WeakSet<Entry>();
+class CloseCanceled extends Error {}
 export async function closeDocument(id: string) {
   const entry = workspace.documents[id];
+  if (!entry || !workspace.order.includes(id) || closeRequests.has(entry)) return false;
+  closeRequests.add(entry);
+  try {
+    flushDocumentControls();
+    operationWork.cancel(entry);
+    if (operationWork.has(entry)) await operationWork.wait(entry);
+    if (workspace.documents[id] !== entry || !workspace.order.includes(id)) return false;
+    return await performCloseDocument(id, entry);
+  } catch (error) {
+    if (error instanceof CloseCanceled) {
+      status.textContent = "Schließen abgebrochen – neuere Änderungen bleiben erhalten";
+      return false;
+    }
+    status.textContent = "Dokument nicht geschlossen – Ablage nicht bestätigt";
+    status.setAttribute("title", String(error));
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-label", "Dokument nicht geschlossen");
+    const title = document.createElement("h2"); title.textContent = "Dokument nicht geschlossen";
+    const info = document.createElement("p"); info.textContent = String(error) + " Das Dokument bleibt geöffnet.";
+    const back = document.createElement("button"); back.textContent = "Zurück"; back.onclick = () => dialog.close();
+    dialog.append(title, info, back); dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog); dialog.showModal();
+    window.dispatchEvent(new Event("strom-document-changed"));
+    return false;
+  } finally {
+    entry.closing = false;
+    closeRequests.delete(entry);
+    if (workspace.documents[id] === entry && workspace.order.includes(id)) window.dispatchEvent(new Event("strom-close-resumed"));
+  }
+}
+async function performCloseDocument(id: string, entry: Entry) {
   activate(id);
+  flushDocumentControls();
+  entry.closing = true;
+  closeDocumentDialogs(id);
   capture();
   if (hasUnsaved(entry)) {
     entry.closing = true;
@@ -283,14 +519,14 @@ export async function closeDocument(id: string) {
       d.onclose = () => {
         resolve(d.returnValue || "cancel");
         d.remove();
+        if (workspace.active === id) editor.view.focus();
       };
       document.body.append(d);
       d.showModal();
     });
     if (answer === "cancel") {
       entry.closing = false;
-      window.dispatchEvent(new Event("strom-close-resumed"));
-      void persistWorkspace(false);
+      void persistWorkspace(false).catch(() => {});
       return false;
     }
     if (answer === "save") {
@@ -298,38 +534,69 @@ export async function closeDocument(id: string) {
       if (!(await saveHandler(entry)) || hasUnsaved(entry)) return false;
     }
     if (answer === "discard") {
+      capture();
+      const expected = { document: entry.document, revision: documentRevision(entry), name: entry.name, saved: entry.savedDocument };
       await backupEntry(entry, "Vor bewusstem Verwerfen", true);
+      if (workspace.active === id) capture();
+      if (workspace.documents[id] !== entry || !workspace.order.includes(id) ||
+          entry.document !== expected.document || documentRevision(entry) !== expected.revision ||
+          entry.name !== expected.name || entry.savedDocument !== expected.saved || operationWork.has(entry)) {
+        status.textContent = "Schließen abgebrochen – neuere Änderungen bleiben erhalten";
+        return false;
+      }
       if (entry.drive) entry.discarded = true;
       if (entry.savedDocument) {
-        entry.document = structuredClone(entry.savedDocument);
+        entry.document = entry.savedDocument;
         entry.name = entry.savedName ?? entry.name;
-
         states.delete(id);
-        switching = true;
-        editor.commands.setContent(toEditor(entry.document), {
-          emitUpdate: false,
-        });
-        switching = false;
+        if (workspace.active === id) {
+          switching = true;
+          try {
+            installDocument(entry.document);
+            bindMetadata(editor.state.doc.attrs.native);
+            sessions.observe(id, editor.state.doc);
+          } finally { switching = false; }
+        }
       }
       entry.changed = false;
       entry.closing = false;
     }
   }
-  try {
-    await persistWorkspace(false);
-  } catch {
-    return false;
-  }
-  if (workspace.order.length === 1) addDocument();
-  if (workspace.active === id) activate(workspace.order.find((v) => v !== id)!);
-  workspace.order = workspace.order.filter((v) => v !== id);
-  states.delete(id);
-  drawTabs();
-  await persistWorkspace(false);
+  capture();
+  const expected = { revision: documentRevision(entry), name: entry.name, document: entry.document };
+  // Stage the close INSIDE the serialized recovery job. Rollback happens
+  // before the next queued write can capture an uncommitted tab removal.
+  await new Promise<void>((resolve, reject) => {
+    const run = async () => {
+      if (workspace.documents[id] !== entry || !workspace.order.includes(id) ||
+          documentRevision(entry) !== expected.revision || entry.name !== expected.name ||
+          entry.document !== expected.document || operationWork.has(entry)) throw new CloseCanceled();
+      const index = workspace.order.indexOf(id);
+      workspace.order = workspace.order.filter(value => value !== id);
+      try {
+        if (workspace.active === id) {
+          if (workspace.order.length) activate(workspace.order[0], false);
+          else deactivate();
+        }
+        drawTabs();
+        await prepareCommit()();
+      } catch (error) {
+        if (!workspace.order.includes(id)) workspace.order.splice(Math.min(index, workspace.order.length), 0, id);
+        workspace.documents[id] = entry;
+        if (!workspace.active) activate(id, false);
+        drawTabs();
+        throw error;
+      }
+    };
+    storeJobs.push({ run, resolve: [resolve], reject: [reject], automatic: false });
+    void drainStore();
+  });
   return true;
 }
-export function reopenEntry(id: string) {
-  if (!workspace.documents[id]) return;
+export async function reopenEntry(id: string) {
+  const entry = await loadEntry(id);
+  if (!entry) return;
+  delete workspace.closed?.[id];
   if (!workspace.order.includes(id)) workspace.order.push(id);
   activate(id);
   drawTabs();
@@ -376,18 +643,28 @@ export async function initializeWorkspace(
 ) {
   editor = instance;
   status = indicator;
+  registerIdentityWriter(id => {
+    if (!activeEntry()) return;
+    const native = editor.state.doc.attrs.native as Document;
+    editor.view.dispatch(editor.state.tr.setDocAttribute("native", { ...native, documentId: id }));
+  });
+  editor.on("transaction", () => {
+    if (!switching && activeEntry()) {
+      bindMetadata(editor.state.doc.attrs.native);
+      sessions.observe(workspace.active, editor.state.doc);
+    }
+  });
   const bar = document.createElement("div");
   bar.id = "document-tabs";
   bar.role = "tablist";
   document.querySelector(".refinement")!.after(bar);
-  const saved = await get(key);
+  const saved = await readWorkspace(key);
   if (saved) {
     if (
       saved.version !== 4 ||
       !Array.isArray(saved.order) ||
-      !saved.order.length ||
       new Set(saved.order).size !== saved.order.length ||
-      !saved.order.includes(saved.active)
+      (saved.order.length ? !saved.order.includes(saved.active) : saved.active !== "")
     )
       throw Error("Lokale Dokumentablage ist beschädigt.");
     for (const id of Object.keys(saved.documents)) {
@@ -395,7 +672,7 @@ export async function initializeWorkspace(
         throw Error("Dokumentreferenz ist beschädigt.");
       validate(saved.documents[id].document);
     }
-    if (!(await get("stromscript-workspace-before-05")))
+    if (!saved.split && !(await get("stromscript-workspace-before-05")))
       await set("stromscript-workspace-before-05", structuredClone(saved));
     workspace = saved;
     lastCommit = saved.commit;
@@ -405,16 +682,12 @@ export async function initializeWorkspace(
     workspace = {
       version: 4,
       commit: newId(),
-      active: id,
-      order: [id],
-      documents: {
-        [id]: {
-          id,
-          name: legacy ? "Wiederhergestelltes Skript" : "Unbenannt",
-          document: legacy ? validate(legacy) : fromEditor(editor.getJSON()),
-          view: (await get("stromscript-view-02")) ?? {},
-        },
-      },
+      active: legacy ? id : "",
+      order: legacy ? [id] : [],
+      documents: legacy ? { [id]: {
+        id, name: "Wiederhergestelltes Skript", document: validate(legacy),
+        view: (await get("stromscript-view-02")) ?? {},
+      } } : {},
     };
     let resolved = workspace;
     await update(key, (stored) => {
@@ -424,19 +697,26 @@ export async function initializeWorkspace(
     workspace = resolved;
     lastCommit = workspace.commit;
   }
-  editor.commands.setContent(toEditor(activeEntry().document), {
-    emitUpdate: false,
-  });
-  if (activeEntry().selection)
-    editor.commands.setTextSelection({
-      from: activeEntry().selection!.anchor,
-      to: activeEntry().selection!.head,
-    });
-  document.querySelector("main")!.scrollTop = activeEntry().scroll ?? 0;
+  if (!workspace.split && !(await get(`stromscript-workspace-before-i21:${key}`)))
+    await set(`stromscript-workspace-before-i21:${key}`, structuredClone(workspace));
+  if (activeEntry()) {
+    prepareView(activeEntry());
+    refreshDocumentAvailability();
+    installDocument(activeEntry().document);
+    bindMetadata(editor.state.doc.attrs.native);
+    sessions.activate(workspace.active);
+    sessions.observe(workspace.active, editor.state.doc);
+    if (activeEntry().selection)
+      editor.commands.setTextSelection({
+        from: activeEntry().selection!.anchor,
+        to: activeEntry().selection!.head,
+      });
+    document.querySelector("main")!.scrollTop = activeEntry().scroll ?? 0;
+  } else deactivate();
   drawTabs();
   window.dispatchEvent(new Event("strom-document-changed"));
   window.addEventListener("keydown", (e) => {
-    if (document.querySelector("dialog[open]")) return;
+    if (document.querySelector("dialog[open]") || !workspace.order.length) return;
     if (
       e.ctrlKey &&
       (e.key === "Tab" || (e.altKey && e.key.toLowerCase() === "arrowright"))
@@ -452,6 +732,9 @@ export async function initializeWorkspace(
       );
     }
   });
+  if (!workspace.split) await persistWorkspace(false);
+  else for (const entry of Object.values(workspace.documents))
+    storedEntries.set(entry.id, { document: entry.document, saved: entry.savedDocument, stamp: recordStamp(entry) });
   return workspace;
 }
 
@@ -479,9 +762,11 @@ export async function recoveryWorkspace() {
   await set(key, structuredClone(workspace));
   lastCommit = workspace.commit;
   localStorage.setItem("stromscript-workspace-key", key);
-  editor.commands.setContent(toEditor(activeEntry().document), {
-    emitUpdate: false,
-  });
+  refreshDocumentAvailability();
+  installDocument(activeEntry().document);
+  bindMetadata(editor.state.doc.attrs.native);
+  sessions.activate(workspace.active);
+  sessions.observe(workspace.active, editor.state.doc);
   drawTabs();
 }
 
@@ -505,31 +790,37 @@ export async function backupEntry(
     name: entry.name,
     at: new Date().toISOString(),
     reason,
-    document: structuredClone(entry.document),
+    document: entry.document,
     pinned,
   };
-  await update<LocalBackup[]>("stromscript-backups-05", (old) => {
-    const all = [...(old ?? []), backup];
-    const ordinary = all
-      .filter((b) => b.entryId === entry.id && !b.pinned)
-      .map((b) => b.id);
-    const keep = new Set(ordinary.slice(-20));
-    return all.filter(
-      (b) => b.entryId !== entry.id || b.pinned || keep.has(b.id),
-    );
-  });
+  await backupOperation("backup-add", backup);
   return backup;
 }
-export async function localBackups(): Promise<LocalBackup[]> {
-  return (await get("stromscript-backups-05")) ?? [];
+export async function localBackups(): Promise<BackupHeader[]> {
+  return backupOperation<BackupHeader[]>("backup-list");
 }
-export async function replaceEntryDocument(entry: Entry, revision: Revision) {
+export async function loadLocalBackup(id: string): Promise<LocalBackup> {
+  return backupOperation<LocalBackup>("backup-read", undefined, id);
+}
+export async function replaceEntryDocument(entry: Entry, revision: Revision, options: { reopenDiscarded?: boolean; check?: () => void } = {}) {
+  if (documentEditOpen(entry)) throw new DocumentInUse();
   capture();
+  const expectedDiscarded = !!entry.discarded;
+  const expectedRevision = documentRevision(entry);
+  const expectedDocument = entry.document;
   await backupEntry(entry, "Vor Übernahme einer Drive-Fassung", true);
+  options.check?.();
+  if (documentEditOpen(entry)) throw new DocumentInUse();
+  if (entry.id === workspace.active) capture();
+  if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id) ||
+      documentRevision(entry) !== expectedRevision || entry.document !== expectedDocument ||
+      entry.closing || !!entry.discarded !== expectedDiscarded || (expectedDiscarded && !options.reopenDiscarded))
+    throw Error("Dokument während der Sicherung geändert. Die lokale Fassung bleibt erhalten; Übernahme abgebrochen.");
+  window.dispatchEvent(new CustomEvent("strom-document-replaced", { detail: { id: entry.id } }));
   entry.document = structuredClone(revision.document);
   entry.name = revision.name;
   confirmSaved(entry, revision.document, revision.name);
-  entry.view = { ...entry.view, ...revision.document.project?.layout };
+  entry.view = deviceView(entry.view);
   states.delete(entry.id);
   if (entry.id === workspace.active) {
     const content = toEditor(entry.document);
@@ -540,6 +831,8 @@ export async function replaceEntryDocument(entry: Entry, revision: Revision) {
         doc: editor.schema.nodeFromJSON(content),
       }),
     );
+    bindMetadata(editor.state.doc.attrs.native);
+    sessions.observe(entry.id, editor.state.doc);
     if (revision.selection) {
       editor.state.doc.forEach((node, pos) => {
         if (node.attrs.id === revision.selection!.blockId)

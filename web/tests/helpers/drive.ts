@@ -1,3 +1,4 @@
+import { ensureDocument } from "./document";
 import { expect, type Page } from "@playwright/test";
 export type Stored = { meta: any; revision?: any };
 let deviceCounter = 0;
@@ -249,6 +250,7 @@ export async function fakeGoogle(
 export async function ready(page: Page) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
 }
 export async function connect(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
@@ -276,7 +278,7 @@ export async function connect(page: Page) {
   // An empty marker list requires the user's storage choice before saving.
   const marker = await (await storageLookup).json();
   if (!(marker.files ?? []).length) await expect(storage).toBeVisible();
-  else await page.waitForLoadState("networkidle");
+  else await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
   if (await storage.count()) {
     await expect(storage).toBeVisible();
     await storage

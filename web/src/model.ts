@@ -1,4 +1,5 @@
 import studio from "../../shared/studio.json" with { type: "json" };
+import { registryName } from "./roles";
 export const kinds = studio.labels;
 export const uiKinds = studio.uiKinds;
 export const next = studio.enter;
@@ -226,6 +227,7 @@ export interface CoverData {
 export interface Project {
   id?: string;
   roleOrder?: string[];
+  roleExtensions?: string[];
   revision?: number;
   roles?: Record<string, RoleInfo>;
   people?: Record<string, Person>;
@@ -243,33 +245,50 @@ export interface Project {
   layout?: Record<string, unknown> & { colors?: Record<number, string> };
 }
 let original: Document | undefined;
+let identityWriter: ((id: string) => void) | undefined;
+export function registerIdentityWriter(writer: (id: string) => void) { identityWriter = writer; }
 export function setDocumentIdentity(id: string) {
-  if (original) original.documentId = id;
+  if (identityWriter) identityWriter(id);
+  else if (original) original = { ...original, documentId: id };
 }
 export let project: Project = {};
 export function registeredRoles() {
   return Object.values(project.roles ?? {}).map((r) => r.name);
 }
 export let speakers: Record<string, string> = {};
-const roleIds = new Map<string, string>();
+/** Compatibility drafts for existing synchronous UI commands. Authoritative metadata
+ * lives on the ProseMirror document and is committed through the session host. */
+let metadataReference: unknown;
+export function bindMetadata(native: Document | undefined) {
+  if (!native) {
+    metadataReference = undefined; original = undefined;
+    project = {}; speakers = {};
+    return;
+  }
+  if (native === metadataReference) return;
+  metadataReference = native;
+  original = native;
+  project = structuredClone(native.project ?? {});
+  speakers = { ...native.speakers };
+}
+export function draftMetadata(native: Document): Document {
+  return { ...native,
+    ...(native.project || Object.keys(project).length ? { project: structuredClone(project) } : {}),
+    ...(native.speakers || Object.keys(speakers).length ? { speakers: { ...speakers } } : {}),
+    blocks: [] };
+}
 export function toEditor(d: Document) {
-  original = structuredClone(d);
-  project = structuredClone(d.project ?? {});
-  speakers = { ...d.speakers };
-  roleIds.clear();
-  for (const b of d.blocks)
-    if (b.kind === 2 && b.role)
-      roleIds.set(normalize(b.runs.map((r) => r[0]).join("")), b.role);
-  for (const [id, r] of Object.entries(project.roles ?? {}))
-    if (!roleIds.has(normalize(r.name))) roleIds.set(normalize(r.name), id);
+  const native = { ...d, blocks: [] };
   return {
     type: "doc",
+    attrs: { native },
     content: d.blocks.map((b) => ({
       type: "paragraph",
       attrs: {
         kind: b.kind,
         id: b.id,
         role: b.role ?? null,
+        roleKey: b.kind === 2 ? normalize(b.runs.map(r => r[0]).join("")) : null,
         extra: Object.fromEntries(
           Object.entries(b).filter(
             ([k]) => !["kind", "id", "role", "runs"].includes(k),
@@ -311,14 +330,13 @@ export function toEditor(d: Document) {
   };
 }
 export function fromEditor(json: any): Document {
-  const roles = roleIds;
-  for (const [id, r] of Object.entries(project.roles ?? {}))
-    if (!roles.has(normalize(r.name))) roles.set(normalize(r.name), id);
+  const native: Document = json.attrs?.native ?? original ?? { format: "stromscript", version: 1, blocks: [] };
+  const metadata = native.project ?? {};
   const result: Document = {
-    ...original,
+    ...native,
     format: "stromscript",
     version:
-      Object.keys(project).length ||
+      Object.keys(metadata).length ||
       json.content.some(
         (b: any) =>
           b.attrs.kind === 10 ||
@@ -327,11 +345,9 @@ export function fromEditor(json: any): Document {
           ),
       )
         ? 2
-        : (original?.version ?? 1),
-    ...(Object.keys(project).length ? { project } : {}),
-    ...(Object.keys(speakers).length || original?.speakers
-      ? { speakers: { ...speakers } }
-      : {}),
+        : (native.version ?? 1),
+    ...(native.project ? { project: structuredClone(metadata) } : {}),
+    ...(native.speakers ? { speakers: { ...native.speakers } } : {}),
     blocks: json.content.map((b: any) => {
       const runs: Run[] = (b.content ?? []).map((n: any) => [
         n.type === "hardBreak" ? "\u2028" : (n.text ?? ""),
@@ -342,8 +358,8 @@ export function fromEditor(json: any): Document {
           : []),
       ]);
       const name = normalize(runs.map((r) => r[0]).join(""));
-      if (b.attrs.kind === 2 && name && !roles.has(name))
-        roles.set(name, newId());
+      if (!b.attrs.id || (b.attrs.kind === 2 && name && !b.attrs.role))
+        throw Error("Dokumentidentität ist noch nicht normalisiert.");
       const merged: typeof runs = [];
       for (const r of runs) {
         const last = merged.at(-1);
@@ -358,25 +374,13 @@ export function fromEditor(json: any): Document {
       }
       return {
         ...b.attrs.extra,
-        id: b.attrs.id ?? newId(),
+        id: b.attrs.id,
         kind: b.attrs.kind ?? 0,
-        ...(b.attrs.kind === 2 && name ? { role: roles.get(name) } : {}),
+        ...(b.attrs.kind === 2 && name ? { role: b.attrs.role } : {}),
         runs: merged,
       };
     }),
   };
-  const seen = new Set<string>();
-  for (const b of result.blocks)
-    if (
-      b.kind === 2 &&
-      b.role &&
-      project.roles?.[b.role] &&
-      !seen.has(b.role)
-    ) {
-      project.roles[b.role].name = b.runs.map((r) => r[0]).join("");
-      seen.add(b.role);
-    }
-  if (result.project) result.project = structuredClone(project);
   return result;
 }
 
@@ -388,4 +392,16 @@ export function newId() {
       (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))
     ).toString(16),
   );
+}
+
+/** Register display names, derived without altering project data. */
+export function roleNames(d: Document, extensions: readonly string[] = []) {
+  const all = new Map<string, string[]>();
+  for (const b of d.blocks) if (b.kind === 2 && b.role) {
+    const name = b.runs.map(r => r[0]).join("");
+    if (!name.trim()) continue;
+    if (!all.has(b.role)) all.set(b.role, []);
+    all.get(b.role)!.push(name);
+  }
+  return new Map([...all].map(([id, names]) => [id, registryName(names, extensions)]));
 }

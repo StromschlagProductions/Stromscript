@@ -2276,7 +2276,7 @@ aside {
 }
 
 /* 0.6: menus live in the browser top layer, independent from parent scrolling. */
-nav .floating-menu:popover-open {
+.floating-menu:popover-open {
   display: block !important;
   position: fixed !important;
   margin: 0;
@@ -2293,8 +2293,8 @@ nav .floating-menu:popover-open {
   color: #20262c;
   box-shadow: 0 6px 20px #0003;
 }
-nav .floating-menu button,
-nav .floating-menu summary {
+.floating-menu button,
+.floating-menu summary {
   white-space: normal;
   overflow-wrap: anywhere;
   width: 100%;
@@ -2373,3 +2373,31 @@ nav .floating-menu summary {
   box-sizing: border-box;
 }
 #suggestions button { white-space: nowrap; }
+/* B08 (Tauri/WebView2): will-change:transform schaltet auf der skalierten Skriptfläche die
+   ClearType-Glättung ab. Text wäre dann grau-weich und würde nur in Absätzen scharf, die der
+   Cursor neu gezeichnet hat. In WebView2 hält die Messung (224 Seiten) die Eingabegrenzen auch
+   ohne diese Ebene ein; der Browser behält die Ebene aus der Geschwindigkeitskorrektur 0.6.3. */
+body.native-shell #paper { will-change: auto; }
+/* Windows-Prototyp (Tauri): Speicherziel deutlich anzeigen, Drive ausblenden */
+body.native-shell #native-target { font-weight: 600; margin-left: 1em; }
+body.native-shell #native-target[data-state="unsaved"] { color: #b3261e; }
+body.native-shell #native-target[data-state="no-file"] { color: #8a5a00; }
+body.native-shell #native-target[data-state="saved"] { color: #1b6b2f; }
+
+/* An empty workspace is an actual session state, not an implicit new script. */
+body[data-workspace="empty"] :is(#script-frame, .editor-cover) { display: none; }
+body[data-workspace="empty"] main::before {
+  content: "Kein Dokument geöffnet";
+  display: block;
+  color: #53645e;
+  text-align: center;
+  margin-top: 15vh;
+}
+
+.refinement #view-mode {
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  flex: 0 0 32px;
+}
+#view-mode[aria-pressed="true"] { background: #d4e5df; color: #206957; }

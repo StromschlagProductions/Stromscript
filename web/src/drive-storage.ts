@@ -13,6 +13,7 @@ export async function configureDriveStorage(
   account: DriveAccount,
   current?: StorageLocation,
 ): Promise<StorageLocation | undefined> {
+  api.check();
   const d = el("dialog", document.body);
   d.className = "project-dialog drive-storage";
   d.setAttribute("aria-label", "Google-Drive-Speicherort");
@@ -40,10 +41,12 @@ export async function configureDriveStorage(
   const choose = button(d, "Ordner mit Google Picker auswählen", () => {
     choose.disabled = true;
     d.close();
-    void pickFolder(token)
+    void pickFolder(token, undefined, api.signal, account.permissionId)
       .then(async (id) => {
+        api.check();
         if (!id) return;
         const folder = await api.checkFolder(id);
+        api.check();
         parent = id;
         selectedMode = mode.value;
         chosen.textContent = `Ausgewählt: ${folder.name}`;
@@ -53,7 +56,7 @@ export async function configureDriveStorage(
       })
       .finally(() => {
         choose.disabled = false;
-        d.showModal();
+        if (d.isConnected && !api.signal?.aborted) d.showModal();
       });
   });
   choose.hidden = true;
@@ -63,7 +66,9 @@ export async function configureDriveStorage(
     chosen.textContent = "Noch kein Ordner ausgewählt.";
   };
   const pendingKey = `stromscript-storage-plan-05:${account.permissionId}`;
-  const remembered = await get<Plan>(pendingKey);
+  let remembered: Plan | undefined;
+  try { remembered = await get<Plan>(pendingKey); api.check(); }
+  catch (error) { d.remove(); throw error; }
   if (remembered) {
     mode.value = remembered.mode;
     parent = remembered.parent;
@@ -78,10 +83,13 @@ export async function configureDriveStorage(
     const finish = (value?: StorageLocation) => {
       if (finished) return;
       finished = true;
+      api.signal?.removeEventListener("abort", cancelJob);
       d.close();
       d.remove();
       resolve(value);
     };
+    const cancelJob = () => finish();
+    api.signal?.addEventListener("abort", cancelJob, { once: true });
     const save = button(d, "Speicherort speichern", () => {
       if (saving) return;
       if (mode.value !== "auto" && (!parent || selectedMode !== mode.value)) {
@@ -96,6 +104,7 @@ export async function configureDriveStorage(
       mode.disabled = true;
       void (async () => {
         let plan = await get<Plan>(pendingKey);
+        api.check();
         if (!plan || plan.mode !== mode.value || plan.parent !== parent) {
           plan = {
             mode: mode.value,
@@ -103,14 +112,17 @@ export async function configureDriveStorage(
             ids: [await api.generateId(), await api.generateId()],
           };
           await set(pendingKey, plan);
+          api.check();
         }
         const location = await api.configureStorage(plan);
+        api.check();
         await set(`stromscript-storage-05:${account.permissionId}`, location);
+        api.check();
         await del(pendingKey);
         finish(location);
       })()
         .catch((e) => {
-          error.textContent = e.message;
+          if (!finished) error.textContent = e.message;
         })
         .finally(() => {
           saving = false;

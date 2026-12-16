@@ -1,4 +1,5 @@
-import { keepThrough } from "./pagination-rules";
+import { PagePresenter, type PagePresentation } from "./page-presentation";
+import { keepPlan } from "./pagination-rules";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
 import studio from "../../shared/studio.json" with { type: "json" };
@@ -6,7 +7,27 @@ import { Extension } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-const key = new PluginKey<DecorationSet>("editablePages");
+const fontIds = new WeakMap<FontFace, number>();
+let fontSequence = 0;
+// Keep ONLY the current set strongly referenced. WebKit may otherwise collect
+// JS wrappers of still-present CSS FontFaces and expose fresh wrappers later,
+// invalidating WeakMap identities despite unchanged fonts and layout.
+let currentFonts: FontFace[] = [];
+function fontSignature() {
+  currentFonts = [...document.fonts];
+  return currentFonts.map(face => {
+    if (!fontIds.has(face)) fontIds.set(face, ++fontSequence);
+    return [fontIds.get(face), face.family, face.weight, face.style, face.stretch,
+      face.status, face.featureSettings,
+      (face as FontFace & { variationSettings?: string }).variationSettings ?? ""].join(":");
+  }).join("|");
+}
+interface PageState {
+  owner: { geometry: string; metrics: WeakMap<PMNode, Map<string, Metrics>> };
+  pages: DecorationSet;
+  presentation?: PagePresentation;
+}
+const key = new PluginKey<PageState>("editablePages");
 type Metrics = {
   margin: number;
   height: number;
@@ -18,26 +39,28 @@ export const pagination = Extension.create({
   name: "editablePages",
   addProseMirrorPlugins() {
     return [
-      new Plugin<DecorationSet>({
+      new Plugin<PageState>({
         key,
         state: {
-          init: () => DecorationSet.empty,
+          init: () => ({ owner: { geometry: "", metrics: new WeakMap() }, pages: DecorationSet.empty }),
           apply(tr, old) {
-            return (
-              tr.getMeta(key) ??
-              (tr.docChanged ? old.map(tr.mapping, tr.doc) : old)
-            );
+            const planned = tr.getMeta(key) as { pages: DecorationSet; presentation: PagePresentation } | undefined;
+            if (planned) return { ...old, ...planned };
+            if (!tr.docChanged) return old;
+            return { owner: old.owner, pages: old.pages.map(tr.mapping, tr.doc) };
           },
         },
-        props: { decorations: (state) => key.getState(state) },
+        props: { decorations: state => {
+          const layout = key.getState(state);
+          return layout?.presentation?.continuous || document.body.dataset.view === "continuous"
+            ? DecorationSet.empty : layout?.pages;
+        } },
         view(view) {
           let generation = 0,
             frame = 0,
             destroyed = false,
-            fontEpoch = 0,
             followCaret = false,
-            geometry = "",
-            cache = new WeakMap<PMNode, Map<string, Metrics>>();
+            measurements = key.getState(view.state)!.owner;
           const page = document.querySelector<HTMLElement>("#paper")!,
             main = document.querySelector<HTMLElement>("main")!,
             frameElement =
@@ -62,33 +85,54 @@ export const pagination = Extension.create({
           main.addEventListener("pointerdown", pointing);
           main.addEventListener("wheel", browsing, { passive: true });
           main.addEventListener("touchmove", browsing, { passive: true });
-          function extent() {
-            const scale =
-              Number(
-                getComputedStyle(document.documentElement).getPropertyValue(
-                  "--view-zoom",
-                ),
-              ) || 1;
-            const height = page.offsetHeight * scale + "px";
-            if (frameElement.style.height !== height)
-              frameElement.style.height = height;
+          const presenter = new PagePresenter(page, frameElement);
+          function configuration() {
+            const root = getComputedStyle(document.documentElement);
+            const scale = Number(root.getPropertyValue("--view-zoom")) || 1;
+            // Text layout uses the logical CSS box. A transformed viewport
+            // rectangle can acquire subpixel rounding from scroll/activation;
+            // it must not invalidate an unchanged paragraph layout.
+            const logicalWidth = parseFloat(getComputedStyle(view.dom).width);
+            const width = Number.isFinite(logicalWidth) ? logicalWidth : view.dom.getBoundingClientRect().width / scale;
+            return { width, value: [width, document.body.dataset.profile, document.body.dataset.cast,
+              root.getPropertyValue("--heading-font"), root.getPropertyValue("--hybrid-font"), fontSignature()].join("|") };
           }
-          function schedule() {
-            page.dataset.pagination = "pending";
+          function schedule(reuse = false) {
+            if (destroyed) return;
             const current = ++generation;
             cancelAnimationFrame(frame);
+            if (document.body.dataset.workspace === "empty") {
+              presenter.clear(); page.dataset.pagination = "ready"; return;
+            }
+            const state = key.getState(view.state)!;
+            if (reuse && state.presentation && state.presentation.geometry === configuration().value) {
+              const continuous = document.body.dataset.view === "continuous";
+              if (state.presentation.continuous !== continuous)
+                view.dispatch(view.state.tr.setMeta(key, { pages: state.pages,
+                  presentation: { ...state.presentation, continuous } }));
+              else presenter.apply(state.presentation);
+              page.dataset.pagination = "ready";
+              return;
+            }
+            page.dataset.pagination = "pending";
             frame = requestAnimationFrame(() =>
-              setTimeout(() => void measure(current), 0),
+              setTimeout(() => void measure(current).catch(error => {
+                if (error === canceled || destroyed || current !== generation) return;
+                page.dataset.pagination = "failed";
+                window.dispatchEvent(new CustomEvent("strom-layout-failed", { detail: String(error) }));
+              }), 0),
             );
           }
-          function metrics(
+          const canceled = Symbol("canceled layout");
+          async function metrics(
             node: PMNode,
             pos: number,
             first: boolean,
             cast: string,
-          ): Metrics {
+            ticket: number,
+          ): Promise<Metrics> {
             const signature = (first ? "first:" : "") + cast;
-            let saved = cache.get(node);
+            let saved = measurements.metrics.get(node);
             const existing = saved?.get(signature);
             if (existing) return existing;
             const live = view.nodeDOM(pos) as HTMLElement;
@@ -130,7 +174,18 @@ export const pagination = Extension.create({
               copy,
               NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
             );
-            let offset = 0;
+            let offset = 0, slice = performance.now();
+            const checkpoint = async () => {
+              if (performance.now() - slice < 8) return;
+              await new Promise(resolve => setTimeout(resolve, 0));
+              if (destroyed || ticket !== generation) {
+                // A newer job may already own the shared mirror. Never remove
+                // its nodes or commit this canceled paragraph's measurements.
+                if (mirror.contains(copy)) mirror.replaceChildren();
+                throw canceled;
+              }
+              slice = performance.now();
+            };
             for (
               let child = walker.nextNode();
               child;
@@ -169,6 +224,7 @@ export const pagination = Extension.create({
                   bottom: r.bottom - bounds.top,
                   offset: offset + low,
                 });
+                if (performance.now() - slice >= 8) await checkpoint();
               }
               offset += value.length;
             }
@@ -193,23 +249,25 @@ export const pagination = Extension.create({
             }
             if (!saved) {
               saved = new Map();
-              cache.set(node, saved);
+              measurements.metrics.set(node, saved);
             }
+            // A scene heading can stay alive through arbitrarily many role
+            // edits. Do not retain every historical cast string on that node.
+            if (!saved.has(signature) && saved.size >= 4) saved.delete(saved.keys().next().value!);
             saved.set(signature, result);
             mirror.replaceChildren();
             return result;
           }
           async function measure(ticket: number) {
             if (destroyed || ticket !== generation) return;
+            if (document.body.dataset.workspace === "empty") {
+              presenter.clear();
+              page.dataset.pagination = "ready";
+              return;
+            }
             const doc = view.state.doc,
               index = scriptIndex(doc),
               style = getComputedStyle(page);
-            const viewScale =
-              Number(
-                getComputedStyle(document.documentElement).getPropertyValue(
-                  "--view-zoom",
-                ),
-              ) || 1;
             const editorStyle = getComputedStyle(view.dom);
             for (const property of [
               "whiteSpace",
@@ -218,25 +276,13 @@ export const pagination = Extension.create({
               "fontVariantLigatures",
               "fontFeatureSettings",
             ] as const)
-              mirror.style[property] = editorStyle[property];
-            const width = view.dom.getBoundingClientRect().width / viewScale;
-            const config = [
-              width,
-              document.body.dataset.profile,
-              document.body.dataset.cast,
-              getComputedStyle(document.documentElement).getPropertyValue(
-                "--heading-font",
-              ),
-              getComputedStyle(document.documentElement).getPropertyValue(
-                "--hybrid-font",
-              ),
-              fontEpoch,
-            ].join("|");
-            if (config !== geometry) {
-              geometry = config;
-              cache = new WeakMap();
-              mirror.style.width = width + "px";
+              if (mirror.style[property] !== editorStyle[property]) mirror.style[property] = editorStyle[property];
+            const { width, value: config } = configuration();
+            if (config !== measurements.geometry) {
+              measurements.geometry = config;
+              measurements.metrics = new WeakMap();
             }
+            if (mirror.style.width !== width + "px") mirror.style.width = width + "px";
             const profile =
               studio.profiles[
                 document.body.dataset.profile === "compact"
@@ -271,7 +317,7 @@ export const pagination = Extension.create({
                 kind = node.attrs.kind;
               if (kind === 0) role = "";
               if (kind === 2) role = block.text.toLocaleUpperCase("de");
-              const m = metrics(node, pos, i === 0, index.cast[i].join(", "));
+              const m = await metrics(node, pos, i === 0, index.cast[i].join(", "), ticket);
               y += m.margin;
               m.lines.forEach((line, n) =>
                 rows.push({
@@ -303,9 +349,10 @@ export const pagination = Extension.create({
             let count = 1,
               shift = 0,
               lastPos = -1;
+            const groups = keepPlan(rows);
             for (const [i, row] of rows.entries()) {
               const limit = count * height + (count - 1) * gap - bottom,
-                keepBottom = rows[keepThrough(rows, i)].bottom;
+                keepBottom = rows[groups[i]].bottom;
               if (
                 !(row.forced && row.first && i > 0) &&
                 row.bottom + shift <= limit &&
@@ -353,72 +400,13 @@ export const pagination = Extension.create({
                 caret.bottom >= viewport.top && caret.top <= viewport.bottom;
             }
             const continuous = document.body.dataset.view === "continuous";
-            const planned = continuous ? [] : decorations;
-            const previous = key.getState(view.state)?.find() ?? [];
-            const positions = new Map(
-              previous.map((d) => [d.spec.key, d.from]),
-            );
-            if (
-              previous.length !== planned.length ||
-              planned.some((d) => positions.get(d.spec.key) !== d.from)
-            )
-              view.dispatch(
-                view.state.tr.setMeta(key, DecorationSet.create(doc, planned)),
-              );
-            page.dataset.pages = String(count);
-            page.dataset.breaks = JSON.stringify(breaks);
-            page.style.minHeight = continuous
-              ? ""
-              : count * height + (count - 1) * gap + "px";
-            const surfaces = [
-                ...page.querySelectorAll<HTMLElement>(".page-surface"),
-              ],
-              numbers = [...page.querySelectorAll<HTMLElement>(".page-number")];
-            for (
-              let i = 0;
-              i < Math.max(surfaces.length, continuous ? 0 : count);
-              i++
-            ) {
-              if (continuous || i >= count) {
-                surfaces[i]?.remove();
-                numbers[i]?.remove();
-                continue;
-              }
-              if (surfaces[i]) continue;
-              const surface = document.createElement("div");
-              surface.className = "page-surface";
-              surface.setAttribute("aria-hidden", "true");
-              surface.style.top = i * (height + gap) + "px";
-              surface.style.height = height + "px";
-              const n = document.createElement("span");
-              n.className = "page-number";
-              n.textContent = `${i + 1}.`;
-              n.style.top = i * (height + gap) + 12 * mm + "px";
-              page.append(surface, n);
-            }
-            const labelKey = continuous ? "" : JSON.stringify(continuations);
-            if (page.dataset.continuations !== labelKey) {
-              page
-                .querySelectorAll(".page-more,.page-continuation")
-                .forEach((n) => n.remove());
-              if (!continuous)
-                for (const c of continuations) {
-                  const more = document.createElement("span");
-                  more.className = "page-more";
-                  more.textContent = "(MEHR)";
-                  more.style.top =
-                    c.page * height + (c.page - 1) * gap - bottom + 12 + "px";
-                  const label = document.createElement("span");
-                  label.className = "page-continuation";
-                  label.textContent = c.role + " (FORTS.)";
-                  label.style.top = c.page * (height + gap) + top - 20 + "px";
-                  more.setAttribute("aria-hidden", "true");
-                  label.setAttribute("aria-hidden", "true");
-                  page.append(more, label);
-                }
-              page.dataset.continuations = labelKey;
-            }
-            extent();
+            // The complete plan travels with the EditorState. Re-activation
+            // restores its decorations, surfaces and extent in one synchronous
+            // view update; history does not accumulate a separate global cache.
+            view.dispatch(view.state.tr.setMeta(key, {
+              pages: DecorationSet.create(doc, decorations),
+              presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config } satisfies PagePresentation,
+            }));
             // Use the CURRENT logical selection at commit, never a saved pixel offset.
             if ((visible || followCaret) && view.hasFocus()) {
               const caret = view.coordsAtPos(view.state.selection.head),
@@ -437,16 +425,27 @@ export const pagination = Extension.create({
             page.dataset.pagination = "ready";
             main.dispatchEvent(new Event("strom-pagination"));
           }
-          const fonts = () => {
-            fontEpoch++;
-            schedule();
-          };
-          window.addEventListener("strom-layout", schedule);
+          const fonts = () => schedule(true);
+          const layoutChanged = () => schedule(true);
+          window.addEventListener("strom-layout", layoutChanged);
           document.fonts.addEventListener("loadingdone", fonts);
-          document.fonts.ready.then(schedule);
-          schedule();
+          document.fonts.addEventListener("loadingerror", fonts);
+          const initial = key.getState(view.state)!;
+          if (initial.presentation) presenter.apply(initial.presentation);
+          else presenter.bootstrap();
+          schedule(true);
           return {
             update(v, prev) {
+              const current = key.getState(v.state)!, previous = key.getState(prev)!;
+              if (current.owner !== previous.owner) {
+                measurements = current.owner;
+                followCaret = false;
+                if (current.presentation) presenter.apply(current.presentation);
+                else presenter.bootstrap();
+                schedule(true);
+                return;
+              }
+              if (current.presentation && current.presentation !== previous.presentation) presenter.apply(current.presentation);
               if (v.state.doc !== prev.doc) schedule();
             },
             destroy() {
@@ -458,8 +457,9 @@ export const pagination = Extension.create({
               main.removeEventListener("pointerdown", pointing);
               main.removeEventListener("wheel", browsing);
               main.removeEventListener("touchmove", browsing);
-              window.removeEventListener("strom-layout", schedule);
+              window.removeEventListener("strom-layout", layoutChanged);
               document.fonts.removeEventListener("loadingdone", fonts);
+              document.fonts.removeEventListener("loadingerror", fonts);
             },
           };
         },

@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -47,6 +48,7 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   page.on("dialog", (d) => d.accept());
   await page.locator("#file").setInputFiles({
     name: "Studio.stromscript",

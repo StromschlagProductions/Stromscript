@@ -79,12 +79,12 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B04 | Flüssige Eingabe und stabile Schreibstelle im langen Originalprojekt, einschließlich Undo/Redo und Speichern, praktisch bestätigen. | Erste positive Rückmeldung zu 0.6.3; umfassende persönliche Abnahme offen. |
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
-| B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
-| B08 | Tauri-Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument mit eingefügtem Text; Browser laut Vergleich stabil. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
-| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
-| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
-| B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
-| B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
+| B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | I21-Testzweig: gemeinsame Top-Layer-Untermenüs und Tastaturpfade implementiert; Chromium/WebKit geprüft, persönliche Abnahme offen. |
+| B08 | Wechselnde Schriftschärfe (weich/scharf je nach Cursorposition, Klicks und Schreiben) und scheinbar verschobener Text, Web **und** Tauri; Abschnitt unten. | 15.12.2026: im Tauri-Prototyp reproduziert, Korrekturkandidat nur für Tauri (Lauf 49634121698), persönliche Prüfung offen. Am selben Abend auch in der öffentlichen Web-Anwendung nach Strg+F5 beobachtet; Web-Ursache und -Korrektur offen. |
+| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | I21-Testzweig: nachgewiesene generationsübergreifende Papier-/Rahmeninkonsistenz strukturell beseitigt; kalte Erstaktivierung und warme Rückkehr getrennt geprüft. Persönliche Sichtabnahme und Zusammenhang mit B08 offen. |
+| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | I21-Testzweig: echter leerer Zustand einschließlich Neustart, Neu/Öffnen und Schließschutz implementiert; Browsergesamtprüfung sowie wiederholtes Schließen aller großen Projekte in echter Windows-App bestanden. Persönliche Abnahme offen. |
+| B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | I21-Testzweig: festes Icon, Tooltip und zugänglicher Zustand implementiert; Nachbargeometrie bei UI 100/150/200 % geprüft, persönliche Abnahme offen. |
+| B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | I21-Testzweig: Strg/Cmd+Enter mit erhaltenem Resttext, Take und Undo implementiert; beide Profile geprüft, persönliche Abnahme offen. |
 | B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Neuer bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
@@ -95,7 +95,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 
 | Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
 | --- | --- | --- | --- |
-| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Kern plus Web-/Tauri-Adapter vorbereitet (97578b9); Editorintegration, Kalibrierung und Markus-Qualitätsvergleich offen. |
+| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Unveränderter Kern/Adapter aus 97578b9 im I21-Testzweig integriert; optionale Anzeige mit revisionsgebundenem Worker. Kalibrierung, weitere Produktwünsche und Markus-Qualitätsvergleich offen. |
 | I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
@@ -115,7 +115,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
 | I19 | Einklappbare linke Werkstattleiste | Rollen, Casting, Sprecherkoordination, Casting-Text und Berichte geordnet direkt zugänglich; rechte Szenenübersicht erhalten, Schreibfläche bei Nichtgebrauch freigeben. | Neu gesammelt; separater Bedienentwurf, kein Editorumbau beauftragt. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
-| I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
+| I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Prüfung PR #8, zusammenhängende Testumsetzung PR #9. Gesamturteil, Nachweise und ausdrückliche offene Abnahmen in ARCHITECTURE_RESULT.md; keine Produktfreigabe. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -176,7 +176,24 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Screenshot liegt im privaten Chat vor; nicht öffentlich ins Repository hochgeladen.
 - Status: **gesammelt und konkretisiert, noch keine Implementierung beauftragt.**
 
-## B08 – Dynamisch wechselnde Schriftunschärfe im Tauri-Prototyp: wieder offen
+## B08 – Wechselnde Schriftschärfe und scheinbare Textverschiebung (Web und Tauri)
+
+**Neue Reproduktion im laufenden I21-Auftrag:** Nach Strg+F5 zuerst „Unbenannt“ aktiv; LOTTE, „erklärt“ und blaue Besetzung wechseln beim Cursorwechsel weich/scharf. Wechsel zum langen importierten CALVARIA: kurz graues Papier, danach scharf. Rückkehr zum unveränderten „Unbenannt“: dauerhaft scharf. Anfangszustand vor JEDEM vorbereitenden Tabwechsel erfassen und getrennt mit erneuter Aktivierung vergleichen. Tabwechsel oder erzwungenes Neuladen sind keine Benutzerlösung. Software-GPU-/CI-Grenzen widerlegen die Anwenderbeobachtung nicht. B08 bleibt bis geeignetem technischen Nachweis und persönlicher Bestätigung offen.
+
+Von Anwender am 15.12.2026 beobachtet, zuerst im Tauri-Prototyp, nach Strg+F5 auch in der öffentlichen Web-Anwendung. Die frühere Entwarnung („Browser stabil, nur Tauri betroffen“, „Schrift unverändert lassen“) ist **überholt**.
+
+- Beobachtung: Beim Schreiben und Cursorwechsel werden einzelne Wörter („erklärt“), Rollennamen (LOTTE) und die Besetzungszeile abwechselnd weich und scharf; im Web zusätzlich scheint sich Text zu verschieben. Besonders deutlich in einem neuen „Unbenannt“-Dokument mit kurzem eingefügtem Text; im importierten langen CALVARIA-Skript zunächst scharf.
+- Messung Tauri (WebView2, echte App, synthetischer Text, 100 % und 125 % Bildschirmskalierung, neu angelegt und importiert; Lauf 49632631491): `will-change: transform` auf `#paper` (Geschwindigkeitskorrektur 0.6.3) schaltet die ClearType-Glättung der skalierten Fläche ab. Nicht berührte Absätze sind grau geglättet; Absätze, in denen der Cursor war, werden neu gezeichnet und zeigen ClearType. Ohne die Ebene ist die Glättung überall gleich; die Eingabegrenzen blieben in WebView2 bei 224 Seiten eingehalten. Ersatzebenen (`translateZ(0)`, `backface-visibility`, `will-change: opacity`) lösten es nicht oder verfehlten die Grenzen. CSS `zoom` ist wegen abweichender Seitenübergänge ausgeschlossen (PERFORMANCE_063).
+- Tauri-Korrekturkandidat: `will-change` nur unter `body.native-shell` zurückgenommen (Commit 48d058d, PR #7). Persönliche Prüfung offen. Fenster mit 150 % Skalierung wurden nicht gemessen.
+- Web: **Ursache nicht bestätigt.** Dieselbe Ebene (`will-change: transform` plus `transform: scale`) ist die erste Prüfspur, ebenso Rasterung, Compositing, Pixelpositionen und aktive Absätze. Die Tauri-Korrektur wird nicht ungeprüft auf den Browser übertragen: dort wurde die Ebene für die Tippgeschwindigkeit eingeführt. Zu prüfen: gleicher Kurztext und gleiche Cursoraktionen mit und ohne Ebene, Schärfe, Positionsstabilität und Schreiblatenz am langen Dokument gemeinsam, in Edge/Chrome unter Windows.
+- Messstand Web (15.12.2026, Edge unter Windows direkt gestartet, 100 % und 125 %, Läufe 49641780233 und 49643456599): Schärfe und Textposition in allen Zuständen (Klicks, Pfeiltasten, Neuladen) pixelgleich, kein Verschieben, kein Wechsel weich/scharf. **Der Fehler ist dort nicht reproduziert**; mögliche Ursache in der Umgebung des Anwenders (Grafikbeschleunigung, Skalierung 150 %, Browser), nicht ermittelt. Ohne die Ebene verfehlt der Browser die Eingabegrenzen deutlich (längstes Zeichen 358 bis 393 ms bei 1280 × 720 und 1920 × 1080, Grenze 200 ms); mit Ebene 40 bis 57 ms. Deckende Fläche ohne Schatten und `translateZ(0)` ändern die Glättung in Tauri nicht. Die Tauri-Korrektur (ohne Ebene) hält die Grenzen auch im 1920 × 1080-Fenster (längstes Zeichen 85 ms, Lauf 49645254435). Eine Web-Korrektur ist **nicht** bereitgestellt: ohne Reproduktion nicht prüfbar. Nächster Schritt (nicht beauftragt): Umschalter für die Ebene in der Web-Vorschau, damit der Anwender in seinem Browser vergleicht, plus Angabe von Browser, Version, Skalierung und Grafikkarte.
+- Erwartung: durchgehend scharfe und stabile Schrift bei 150 %, auch beim Klicken und Schreiben, bei weiterhin flüssiger Eingabe (B04).
+- Status: **offen für Web und Tauri; keine ungeprüfte Veröffentlichung.**
+
+<details>
+<summary>Erhaltener früherer Befund und Prüfauftrag (durch den aktuellen Stand ergänzt)</summary>
+
+### Historischer Vorbefund vor dem Browserbefund
 
 **Neuester Nutzerbefund vom 15.12.2026:** Die Schärfe ändert sich in Tauri abhängig von Cursorposition und Klicks. Einzelne Wörter, Absätze, Rollenname oder Besetzung wirken dann weich oder ausgefranst. Im Browser bleibt die Schrift bei vergleichbaren Cursorbewegungen laut Anwender gleich scharf.
 
@@ -203,6 +220,11 @@ Dieser Vergleich stützt den Befund und liefert den Referenzfall für eine Korre
 
 **Ergänzung zum Claude-Auftrag:** Die bisherige Anweisung „B08 derzeit kein Hindernis, kein vorsorglicher Schriftumbau“ ist durch diesen konkreten neuen Befund überholt. B08 vor produktiver Ablösung der bisherigen Desktop-Ausgabe gezielt untersuchen. Keine weiteren Render-Experimente ohne Reproduktion beginnen.
 
+
+</details>
+
+Aktuelle Abnahmepriorität des Anwenders für I21/B08: 125 und 150 % sind Hauptarbeitsgrößen, 100 % gelegentlich, 200 % selten. 50/75 % bleiben mit unveränderten Grenzen geprüft. Sollten nach Behebung der strukturellen Dekorationsschleife ausschließlich diese unteren Stufen auffällig bleiben, als Einschränkung dokumentieren; kein unbegrenzter Aufschub des Gesamtabschlusses und kein Entfernen oder stilles Umdeuten der Stufen als Fehlerbehebung.
+
 ## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
 
 Nutzerbeobachtung vom 15.12.2026:
@@ -213,7 +235,7 @@ Nutzerbeobachtung vom 15.12.2026:
 - Erwartung: Die Skriptseite bleibt beim Tabwechsel durchgehend weiß. Kein grauer Zwischenzustand oder sichtbares Aufblitzen.
 - Gemeinsamen Web-Editor als mögliche Fehlerstelle untersuchen; Ursache noch nicht bestimmt. Nicht pauschal als Tauri- oder Schriftproblem behandeln.
 - Bei einer späteren Korrektur mehrfaches Wechseln zwischen kurzen und langen Dokumenten, Seiten-/fortlaufende Ansicht und den üblichen Arbeitszoom prüfen. Cursor, Scrollposition, Undo-Zustand, Fokus und Eingabegeschwindigkeit erhalten.
-- Status: **konkreter offener Darstellungsfehler; im Katalog gesammelt, keine Korrektur oder erfolgreiche Abnahme nachgewiesen.**
+- Status im ausdrücklich beauftragten I21-Testzweig: **nachgewiesene Papier-/Rahmeninkonsistenz durch zusammengehörige Seitenpräsentation beseitigt**. Erstaktivierung ohne vorbereitenden Tabwechsel und spätere Rückkehr getrennt geprüft. Persönliche Sichtabnahme weiter offen; B08-Ursache daraus nicht abgeleitet. Technische Nachweise in ARCHITECTURE_IMPLEMENTATION.md und Gesamturteil in ARCHITECTURE_RESULT.md.
 
 ## B10 – Alle Dokumente schließen: echter Zustand ohne offenes Skript
 
@@ -224,7 +246,7 @@ Nutzerwunsch vom 15.12.2026:
 - Erst eine bewusste Aktion „Neu“, „Öffnen“, „Importieren“ oder Wiederöffnen legt ein Dokument an/öffnet es. Kein Pflicht-Startassistent.
 - Speichern/Verwerfen/Abbrechen bei ungesicherten Änderungen erhalten. Fehlgeschlagenes oder abgebrochenes Speichern schließt das Dokument nicht.
 - Zustand ohne Dokument muss beim späteren Wiederöffnen eines Skripts und bei einem Neustart einer bewusst leeren Sitzung sinnvoll funktionieren; bestehende lokale Wiederherstellung erhalten.
-- Status: gesammelt, keine Programmänderung erfolgt. Eine in diesem Chat begonnene Code-Lesung wurde auf Wunsch des Anwenders gestoppt.
+- Status: im ausdrücklich beauftragten I21-Testzweig implementiert und gezielt geprüft; siehe ARCHITECTURE_IMPLEMENTATION.md. Historische gestoppte Code-Lesung ist keine aktuelle Umsetzungsgrenze. Noch keine persönliche Produktabnahme.
 
 ## B11 – Seitenansicht / fortlaufende Ansicht: ruhiger, konstanter Button
 
@@ -236,7 +258,7 @@ Nutzerbeobachtung vom 15.12.2026:
 - Verständlicher Tooltip, zugänglicher Name und eindeutige Zustandsanzeige. „Seitenansicht“ / „Fortlaufende Ansicht“ sind mögliche klare Bezeichnungen; endgültige Gestaltung bei der nächsten Oberflächenrunde prüfen.
 - Beide Ansichten bleiben erhalten; Umschalten verändert keinen Skriptinhalt.
 - Im Zusammenhang mit der späteren linken Navigation die gesamte Anordnung prüfen, diesen konkreten Breitenfehler aber nicht von einem kompletten Oberflächenneubau abhängig machen.
-- Status: gesammelt, noch nicht implementiert.
+- Status: B11 im I21-Testzweig als festes Icon mit Tooltip, zugänglichem Namen und Zustand implementiert. Nachbargeometrie bei UI 100/150/200 % geprüft; persönliche Abnahme offen.
 
 ## B12 – Spielanweisung innerhalb eines Dialogs / desselben Takes
 
@@ -257,7 +279,7 @@ Eine Figur beginnt z. B. wütend und spricht später lächelnd weiter. Solche Sp
 
 Vor einer Umsetzung den Ablauf an leerem/geschriebenem Dialog, mitten im Text, mit offenen Vorschlägen, nach Formatwechsel und mit Undo/Redo prüfen. Der neue Einfügebefehl soll ohne Maus benutzbar sein.
 
-Status: **im Katalog gesichert, noch keine Programmänderung und kein umgesetztes Tastenkürzel.**
+Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+Enter im Dialog, erhaltener Resttext und Take, gezielte Undo-/Grenz-/Formatwechselprüfungen bestanden. Gemeinsame Chromium-/WebKit-Gesamtprüfungen erfolgreich; persönliche Prüfung bleibt offen.
 
 ## B13 – Letzte Projekte als direktes Untermenü
 
@@ -282,7 +304,17 @@ Anwenderforderung vom 15.12.2026: Nach Abschluss des laufenden Entwicklungsauftr
 - Verständliche Bestandsaufnahme und einen priorisierten, begrenzten Umsetzungsplan liefern; keine bloße Sammlung unverbundener Mikro-Patches.
 - Geeignete Programmiersprachen allein garantieren keine gute Architektur. Entscheidend sind Datenfluss, Arbeit pro Ereignis, klare Zuständigkeiten, Wartbarkeit und praktisch geprüfte Qualität.
 
-Status: **Anforderung gesichert. Architekturprüfung oder Neuimplementierung wurden in diesem Chat nicht begonnen.** Der laufende Entwicklerauftrag wird damit nicht stillschweigend durch einen sofortigen Gesamtneustart ersetzt. Vor der anschließenden Integration weiterer großer Module konkret beauftragen.
+Status: **Architekturprüfung in PR #8 dokumentiert; ausdrücklich beauftragter Teststand 326e556 in Draft PR #9 umgesetzt und automatisch geprüft.** Der Auftrag umfasst den gemeinsamen Kern, Ablage, Darstellung, Plattformdienste und den ersten Runtimeadapter. Fertige Teilabschnitte und verbleibende Grenzen sind in ARCHITECTURE_IMPLEMENTATION.md getrennt ausgewiesen; Die eigenständig ausführbaren Reparaturen/automatischen Prüfungen sind abgeschlossen; B08 und externe Produktabnahmen bleiben offen. I21 erhält keine pauschale Produktfreigabe.
+
+Erster Modulanschluss im I21-Testzweig: Der vorbereitete Spielzeitadapter aus `97578b9` ist unverändert übernommen und optional in der vorhandenen Navigatoranzeige erreichbar. Hintergrundberechnung, revisionsgebundene Antwortübernahme und gecachte Cursor-/Szenenprojektion; keine neue Seitenleiste oder Änderung des Rechenkerns. Prognosegüte/Markus-Vergleich bleiben offen. Prüfungen und Plattformgrenzen in ARCHITECTURE_IMPLEMENTATION.md; kein pauschaler Abschluss von I01/I21.
+
+Native Drive-Anbindung im I21-Testzweig implementiert: fester Systembrowser-OAuth-/Pickerdienst, gemeinsame Konto-/Dokumentkoordination und vorhandenes Revisions-/ETag-/Rückleseprotokoll, benutzergebunden geschützte erneuerbare Anmeldung. Kein zweiter Desktopeditor, keine pauschalen Dateisystem-/Shellrechte. Synthetische Dienst-/Brückenprüfungen sowie Windows-Bau einschließlich DPAPI-/Dateiprüfungen erfolgreich; echte Google-Konto-/Client-/Picker-/CORS-Abnahme bleibt extern offen. Keine Cloud-Einstellungen geändert. Echter Windows-Anwendernachweis eaf9803: invalid_request wegen fehlendem Desktop-client_secret bestätigt. Einmalige lokale Einrichtung über Auswahl der originalen installed-JSON des vorhandenen Google-Desktop-Clients ergänzt; danach ohne Umgebungsvariablen oder Neustart. Windows-DPAPI schützt die lokale Konfiguration; echte Anmeldung nach Einrichtung bleibt separat zu bestätigen. Einzelheiten und Restabhängigkeiten in ARCHITECTURE_IMPLEMENTATION.md.
+
+Weitere I21-Konsolidierung: Verwaltungsdialoge sind an ihre Dokumentinkarnation gebunden; fokussierte Texte werden vor ausdrücklichem Speichern/Wechsel übernommen, späte Bild-/UI-Aktionen verwerfen kein fremdes Projekt. Eine integrierte PDF-/Tippmessung hat eine bisher übersehene 3,35-s-Blockade aufgedeckt; Ausgabe erfolgt jetzt in einem eigenen Worker mit begrenzten ausdrücklichen Aufträgen und nativer Zustellbarriere. Mehrfaches Öffnen/Bearbeiten/Speichern/Schließen von 18 großen Projekten ist in Chromium und echter Windows-App geprüft. Kein Stunden-/Hardware-/Google-Vollnachweis daraus abgeleitet.
+
+HTTPS-Testvorschau vorerst blockiert; auf ausdrücklichen Nutzerwunsch keine weitere Hostingsuche. Startbare Windowsartefakte und getrenntes lokales Webpaket werden geliefert, öffentliche Anwendung und main bleiben unverändert. Gesamtentscheidung und priorisierter Übergang: ARCHITECTURE_RESULT.md. B08 und persönliche/externe Abnahmen verschwinden dadurch nicht aus dem Katalog.
+
+Reale native Anmeldung mit a84a9ab: Anwender bestätigt Google-Zustimmung und erfolgreichen Loopbackrückkanal, danach HTTP 400 am Google-Token-Endpunkt. Bestätigter Anmeldefehler, kein allgemeiner Drive-Speicherfehler. Der alte Build verwarf die konkrete Fehlerantwort. Nachfolgeimplementierung wertet ausschließlich erlaubte OAuth-Fehlercodes/feste Ursachen aus und lädt eine gebundene native installed-Konfiguration getrennt von Web und Projektdateien. Fehlendes client_secret bleibt ohne konkrete Serverdiagnose eine Hypothese. Private Kontodaten und Screenshots werden nicht in den Katalog übernommen; tatsächliche erneute Anmeldung bleibt zu bestätigen.
 
 ## Vollständigkeit und Pflege
 
@@ -455,3 +487,20 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - [ROADMAP.md](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ROADMAP.md): enthält historische Prioritäten und vorläufige Versionsnummern; nicht ungeprüft als aktuelle Reihenfolge behandeln.
 - Gemeinsame Web-/Tauri-Entwicklungsrichtung ist bestätigt. Die produktive Ablösung der bisherigen Qt-Ausgabe erst nach Integration, notwendigen Desktop-Funktionen und persönlicher Abnahme vollziehen.
 - Nächste Arbeiten auf den gemeinsamen Editor ausrichten; konkrete Integrations- und Bedienungsaufträge begrenzen.
+
+### I21 · unveröffentlichte Testumsetzung
+
+[Draft PR #9](https://github.com/StromschlagProductions/Stromscript/pull/9), eigener Branch `feature/architecture-consolidation`. Fortschritt, feste Quellen und Prüfgrenzen in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Dokument-/Clipboard-/Speicherquittungskern sowie erste inkrementelle Browserablage geprüft; weitere Speicher-/Darstellungs-/Plattformarbeiten laufen. B07–B12 und I21 nicht pauschal erledigt. Keine öffentliche Veröffentlichung, kein Merge nach main, keine vollständige Produktfreigabe.
+
+### I21 · weitere Nachweise und fremder Branchfortschritt
+
+Weitere Testabschnitte: gemeinsame Seitenpläne und begrenzte Absatzmetriken je offenem Editorzustand, abgegrenzte UI-Projektionen, grant-/versionsgebundene native Dateiziele, prozessübergreifende Schreibsperren, konkrete CSP und Befehlsrechte. Lokale Nachweise und noch ausstehende Plattform-/Lebensdauer-/Drive-/Runtimearbeiten stehen getrennt in ARCHITECTURE_IMPLEMENTATION.md. Der bekannte Windowsstand f577c57 ist erfolgreich; Browser-CI hatte eine offene WebKit-Reaktivierung, der folgende Stand zusätzlich einen inzwischen gezielt korrigierten Statistik-Initialisierungsfehler. B08 und I21 bleiben offen.
+
+B07: Kontext-Untermenüs verwenden im Testzweig dieselbe Top-Layer-Platzierung wie die Hauptmenüs; Scroll-Clipping, kleine Fenster und Tastaturpfade mit zweistufigem Escape bei UI 100/150/200 % geprüft. B11: feste Iconbreite ohne Verschiebung von Profil-/Zoomnachbarn geprüft. Zwölf betroffene bestehende/neue Prüfungen bestanden; keine persönliche Designfreigabe behauptet.
+
+Nach erneutem Remoteabgleich liegt `prototype/tauri-desktop` bei **8f66d8242dddd0fcb119c5a46a3efa9714c938fb**, nicht mehr bei 1c2b177. Die zwei zusätzlichen Commits 9b9b0c3/8f66d82 betreffen ausschließlich eine Diagnose, deren Workflow und diesen Katalog. Claudes dort dokumentierter Lauf 49648854074 zeigt unter Tauri mit Ebene selektive Schärfung nach Neuzeichnen: Absätze 2/4 werden scharf, andere bleiben weich. Das ist Claudes Nachweis, kein eigener Webnachweis und keine Bestätigung, dass ein echter Tabwechsel alle Absätze schärft. Diagnose-Nudges vor der ersten Aufnahme erfassen einen anderen Versuchsfall als der hier geforderte unveränderte Anfangszustand. Nicht als Reparatur übernommen; die echte Erstaktivierungs-/Rückkehrfolge bleibt erhalten. Keine fremde laufende Messung abgebrochen.
+
+
+### I21 · fester Teststand 326e556
+
+Gemeinsamer Kern, Ablage-/Dateiquittungen, Dialog-/Auftragslebensdauer, Seitenkoordination, PDF-Worker, begrenzte Dekorationskorrektur, native Desktop-Einrichtung und optionaler unveränderter Spielzeitadapter geprüft. PR 49766163197: 362 Browserfälle erfolgreich, 100 ausdrücklich bedingt übersprungen; Windows 49766163246 einschließlich echter Datei-/DPAPI-/Einrichtungsfälle und unabhängigem PDF-Vergleich erfolgreich. Alle sechs Skriptzoomstufen bestehen unveränderte Schreibbudgets; Hauptgrößen 125/150 % P95 45/47 ms. Kein Nachweis beliebiger GPU-/DPI-Kombinationen und keine persönliche B08-Abnahme. Aktuelle Quellen, Testversion und verbleibende Grenzen in ARCHITECTURE_RESULT.md und ARCHITECTURE_IMPLEMENTATION.md. Keine öffentliche Veröffentlichung oder Zusammenführung. B13 unverändert zusätzlicher Wunsch.

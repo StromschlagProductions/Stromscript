@@ -1,5 +1,7 @@
 # Google Drive – Protokoll und Speicherablauf 0.6
 
+I21-Testzweig: Der gemeinsame Web-/Tauri-Pfad und native Systembrowser-Dienst sind in Draft PR #9 angeschlossen. Konkrete Implementierung, Abbruch-/Quittungsvertrag, DPAPI-Nachweise und offene echte Google-Abnahme: [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Die nachfolgenden ursprünglichen Qt-/Web-Nachweise sind keine nachträgliche Tauri-Produktfreigabe.
+
 ## Berechtigungen und Anmeldung
 
 Die öffentlichen Web-/Desktop-Client-IDs und der ausschließlich verwendete Scope `https://www.googleapis.com/auth/drive.file` stehen in `shared/drive-v1.json`. Client-IDs sind keine Zugangstoken oder vertraulichen Client-Secrets. Web-Origin ist `https://larseickstaedt.de`; Entwicklung unter anderen Origins erhält dadurch keine Google-Freigabe.

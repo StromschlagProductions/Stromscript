@@ -1,0 +1,111 @@
+STROMSCRIPT Desktop – Tauri-Prototyp (Testversion, KEIN Ersatz für die Qt-Anwendung)
+=====================================================================================
+
+Start
+-----
+1. Den Ordner an einen beliebigen Ort entpacken (z. B. Desktop).
+2. STROMSCRIPT-Desktop-Prototyp.exe doppelklicken. Es wird nichts installiert.
+   Windows 10/11 mit Edge-WebView2-Laufzeit (bei Windows 11 und aktuellem Windows 10 vorhanden).
+   Beim ersten Start meldet SmartScreen eventuell „Unbekannter Herausgeber“:
+   „Weitere Informationen“ → „Trotzdem ausführen“. Die Datei ist nicht signiert.
+3. Es ist keine Internetverbindung nötig. Die App ändert keine Daten der Qt-Anwendung.
+
+Testablauf (ca. 15 Minuten)
+---------------------------
+A. Neu und Speichern
+   1. Bewusst ein neues Dokument anlegen, etwas schreiben, Strg+S.
+      Speicherziel „Lokale Datei“ wählen; danach erscheint der Windows-Speicherdialog.
+   2. Unten im Navigator steht „Datei: <Pfad>“ und „In Datei gesichert“. Weiterschreiben: „Ungesichert“.
+B. Öffnen
+   1. Datei → Öffnen → „Projektdatei öffnen (.stromscript)“. Eine vorhandene Qt- oder Web-Datei wählen.
+   2. Speichern schreibt in diese Datei. „Speichern unter …“ (Strg+Umschalt+S) wählt ein neues Ziel.
+   3. Wurde die Datei inzwischen anderswo oder durch eine Wiederherstellung geändert, wird sie
+      nicht still überschrieben. Die eigene Fassung lässt sich mit „Speichern unter …“ separat erhalten.
+C. Sicherungen
+   1. Dieselbe Datei zweimal ändern und speichern.
+   2. Neben der Datei liegt jetzt ein Ordner „<Name>.sicherungen“ mit den letzten 10 Fassungen.
+   3. Datei → „Sicherungen dieser Datei …“ → eine Fassung wählen: sie öffnet sich in einem neuen Tab
+      und ersetzt die Datei erst, wenn Sie speichern.
+D. Schließen
+   1. Etwas ändern, Fenster schließen: Es erscheint „Ungesicherte Änderungen“.
+   2. Abbrechen, Verwerfen oder Speichern ausprobieren. Beim nächsten Start ist eine verworfene
+      Änderung noch als Wiederherstellungskopie vorhanden, aber als „Ungesichert“ markiert.
+E. Schreiben
+   1. Ein langes Skript öffnen (200+ Seiten) und mitten im Text tippen, Enter, Tab, Rückgängig,
+      Pfeiltasten. Auffälligkeiten (Verzögerung, springende Schreibstelle) bitte notieren.
+F. PDF und Druck
+   1. Datei → Exportieren → PDF exportieren. Die PDF mit der Ausgabe der Qt-Anwendung vergleichen.
+   2. Ansicht → Drucken / PDF (Windows-Druckdialog) bitte besonders prüfen; das ist nicht automatisch getestet.
+G. Rechtschreibung
+   1. Ein falsch geschriebenes Wort tippen: Wird es unterstrichen? Rechtsklick bietet Korrekturen?
+      (nicht automatisch getestet)
+H. Google Drive (optionale Onlinefunktion)
+   1. Datei → „Mit Google Drive verbinden …“. Anmeldung erfolgt im Systembrowser,
+      nicht durch eine Google-Anmeldeseite im eingebetteten Editor.
+   2. Erst nach geprüfter Kontoidentität ist die Verbindung aktiv. Eine aktive Verbindung
+      ist noch keine Bestätigung, dass dieses Dokument auf Drive gespeichert wurde.
+   3. Neue Dokumente können beim ersten Speichern „Google Drive“ wählen; vorhandene lokale
+      Dateien über Datei → Google Drive → „Aktuelles lokales Dokument nach Drive übernehmen“.
+      Die bisherige lokale Datei bleibt dabei auf der Festplatte unverändert.
+   4. Zugriffstoken bleiben im Speicher. Erneuerbare Anmeldung liegt unter Windows
+      benutzergebunden verschlüsselt in den eigenen Appdaten. Trennen entfernt sie dort.
+      Fehlende/defekte geschützte Ablage erlaubt nur eine Sitzung, mit gesondertem Hinweis.
+   5. Vorhandene Ordner werden über die feste öffentliche Picker-Hilfsseite im Systembrowser
+      ausgewählt; sie muss dieselbe Kontoidentität bestätigen. Keine Token in der Rückgabe-URL.
+   Grenze: Keine echte Google-Kontoabnahme in CI. Freigabe des vorhandenen Desktop-Clients,
+   Google-Netzwerkzugriff und die öffentliche Picker-Konfiguration müssen beim Besitzer funktionieren.
+   Bei einem Fehler nennt die App HTTP-Status und einen erlaubten OAuth-Fehlercode, z. B.
+   invalid_request, invalid_client oder invalid_grant. Das betrifft den Tokenaustausch der Anmeldung,
+   keine bereits fehlgeschlagene Drive-Dateischreibung. Der rohe Antworttext wird nicht ausgegeben.
+   Für einen Fehlerbericht genügen diese Kennungen; Anmeldecode, Tokens und Clientparameter bleiben lokal.
+
+   Einmalige Desktop-Einrichtung (Betreiber)
+   Der echte Google-Test mit eaf9803 bestätigt invalid_request wegen fehlendem client_secret.
+   Benötigt wird die originale Download-JSON des BEREITS VORHANDENEN OAuth-2.0-Clients vom Typ
+   „Desktop-App“, nicht die Web-Konfiguration, ein API-Key oder ein Dienstkonto-Schlüssel.
+   Google Cloud Console → Google Auth Platform → Clients → vorhandenen Desktop-Client öffnen
+   → JSON herunterladen (alternativ APIs & Dienste → Anmeldedaten → OAuth-2.0-Client-IDs).
+   Der Download heißt gewöhnlich client_secret_<Client-ID>.json und enthält ein Objekt "installed"
+   mit client_id und client_secret. Die erforderliche vorhandene Client-ID zeigt der Appdialog an;
+   sie muss exakt übereinstimmen. Keinen neuen Client oder andere Redirect-URLs auf Verdacht anlegen.
+
+   In STROMSCRIPT: Datei → Google Drive → Verbinden → „Desktop-Anmeldung einrichten …“.
+   Die eben heruntergeladene JSON-Datei im lokalen Windows-Dateidialog auswählen.
+   Falsche Datei/Kennung: erkennbare Ablehnung, bisherige Konfiguration bleibt erhalten.
+   Danach im selben Dialog „Mit Google anmelden“ klicken. Kein Neustart, keine Konsole und
+   keine manuell gesetzten Umgebungsvariablen erforderlich. Eine spätere Änderung ist im
+   getrennten Anmeldedialog über „Desktop-Konfiguration ändern …“ möglich.
+
+   Nur die benötigten Clientparameter werden benutzergebunden mit Windows-DPAPI verschlüsselt:
+   %APPDATA%\de.stromschlag.stromscript.prototype\desktop-client-v1.dpapi
+   Das Original wird nur gelesen und bleibt unverändert (der Google-Download selbst ist Klartext).
+   Es darf nicht in Git, Chat, Vorschau, Projektdateien oder öffentliche Artefakte gelangen.
+   Das Testpaket enthält keine echte Betreiberdatei. Ohne deren einmalige lokale Auswahl kann
+   dieses Paket keine vollständige Google-Anmeldung durchführen. Andere Anwender brauchen
+   keinen eigenen Google-Cloud-Client; diese Einrichtung gehört zum vorhandenen Betreiberclient.
+   Die verschlüsselte Ablage ist Windows-benutzergebunden und keine portable Betreiberdatei.
+   Bei Benutzer-/Gerätewechsel bei Bedarf über die originale Google-JSON erneut einrichten.
+   Fehlschlagen der geschützten Ablage wird ausdrücklich als „nur für diese Sitzung“ angezeigt;
+   keine Klartext-Ersatzdatei und keine falsche dauerhafte Erfolgsquittung. Vorhandene beschädigte
+   Ablage wird beim ausdrücklich gewählten Ersatz unverändert als Vorfassung gesichert; konkurrierende
+   Änderungen werden nicht überschrieben. Einrichtung allein aktiviert kein Google-Konto.
+
+   Ältere lokale desktop-oauth.json bzw. STROMSCRIPT_DESKTOP_OAUTH_CONFIG/
+   STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET bleiben als Kompatibilitätswege unterstützt,
+   solange keine geschützte Einrichtung vorhanden ist. Sie sind nicht der normale Bedienweg.
+   Die öffentliche Web-App und ihr Anmeldeverfahren bleiben unverändert.
+I. Spielzeit
+   Anzeige im Navigator → Spielzeit / Szenenzeit / Dialogposition. Lokale Workerberechnung,
+   experimentelles, nicht empirisch kalibriertes Modell. „Offen“ bezeichnet eine unbekannte
+   Obergrenze; angegebene Spannen sind keine Wahrscheinlichkeitsintervalle.
+
+Nicht enthalten / nicht funktionsfähig in dieser Testversion
+------------------------------------------------------------
+- Lokale Zusatzprogramme (GEORGE/STEVEN), Dual Dialog und weitere große Module.
+- Persönliche B08-Schärfeabnahme auf dem Arbeitsplatz steht weiter aus. Automatische Runner
+  und ihre Pixelmessungen ersetzen sie nicht.
+- Bohemian-Typewriter-Import bleibt lokal: Die Schrift wird nur in den Programmdaten dieser App abgelegt.
+- Die Programmdaten (Wiederherstellungskopie) liegen unter %LOCALAPPDATA%\de.stromschlag.stromscript.prototype
+  und sind getrennt von Browser und Qt-Anwendung.
+- Native Dateigrants und geschützte erneuerbare Anmeldung verwenden den Tauri-Appdatenpfad
+  %APPDATA%\de.stromschlag.stromscript.prototype. Testautomatisierung nutzt ein eigenes temporäres Profil.

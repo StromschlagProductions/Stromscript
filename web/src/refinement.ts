@@ -1,6 +1,11 @@
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
+import { FontSlot } from "./font-slot";
+import { bindDocumentDialog } from "./document-dialog";
+import { generateOutput, outputTask, disposeOutput, OutputCancelled } from "./output-host";
 import { scriptIndex } from "./script-index";
+import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
+import { isNative, nativeExport } from "./native-bridge";
 import { coverTextStyle } from "./cover";
 import { initializeUiScale } from "./ui-scale";
 import { Extension, type Editor } from "@tiptap/core";
@@ -11,7 +16,7 @@ import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
-import { activeEntry, saveView, workspace, activate } from "./workspace";
+import { activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { casting, coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
 
@@ -145,6 +150,11 @@ export const derived = Extension.create({
   },
 });
 export function download(data: BlobPart, name: string, type: string) {
+  if (isNative) {
+    return nativeExport(data, name).catch((e) =>
+      alert(`Speichern fehlgeschlagen: ${(e as Error).message ?? e}`),
+    );
+  }
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement("a");
   a.href = url;
@@ -153,6 +163,7 @@ export function download(data: BlobPart, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export function refine(editor: Editor, persist: () => unknown) {
+  editor.on("destroy", disposeOutput);
   initializeUiScale();
   let zoom = 150,
     profile: Profile = "classic",
@@ -164,7 +175,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let hybridFontBytes: ArrayBuffer | undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
-  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" title="Seitenansicht / fortlaufend · Strg+Alt+A">Seiten</button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select><div class="toolbar-brand"><strong>STROMSCRIPT</strong><img class="brand-logo" src="/Stromscript/logo.png" alt="Stromschlag Audio"></div>`;
+  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select><div class="toolbar-brand"><strong>STROMSCRIPT</strong><img class="brand-logo" src="/Stromscript/logo.png" alt="Stromschlag Audio"></div>`;
   document.querySelector("header")!.after(tools);
   tools
     .querySelector(".quick-tools")!
@@ -211,7 +222,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("pdf", "PDF exportieren", () => void pdf());
   tool("casting", "Rollen & Casting", () => casting(editor, persist));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
-  tool("reports", "Berichte", () => reports(editor, produce));
+  tool("reports", "Berichte", () => {
+    const settings = outputSettings();
+    reports(editor, (doc, highlight) => produce(doc, highlight, settings));
+  });
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
   const alignmentIcons = {
     left: "M3 5h18 M3 10h11 M3 15h18 M3 20h11",
@@ -309,6 +323,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   value("locations").onclick = () => locations(editor);
   value("format-colors").onclick = () => {
     const dialog = document.createElement("dialog");
+    const scope = bindDocumentDialog(dialog);
     dialog.className = "project-dialog";
     dialog.innerHTML = "<h2>Formatfarben</h2>";
     for (const id of studio.uiKinds.filter((id) => id !== 2)) {
@@ -317,19 +332,15 @@ export function refine(editor: Editor, persist: () => unknown) {
       const color = document.createElement("input");
       color.type = "color";
       color.value =
-        activeEntry()?.view.colors?.[id] ??
         project.layout?.colors?.[id] ??
         studio.elementColors[id];
       color.onchange = () => {
+        if (!scope.valid()) return;
         const colors = {
           ...project.layout?.colors,
-          ...activeEntry()?.view.colors,
           [id]: color.value,
         };
-        project.layout = { ...project.layout, colors };
-        void persist();
-        document.documentElement.style.setProperty("--kind-" + id, color.value);
-        settings({ colors });
+        updateAuthorLayout({ colors });
       };
       label.append(color);
       dialog.append(label);
@@ -443,10 +454,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     saveView({
       ...activeEntry()?.view,
       zoom,
-      profile,
       mode,
-      takePosition,
-      cast,
       ...extra,
     });
   }
@@ -456,7 +464,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];
     value("paper").style.paddingBottom = geometry.bottom + "mm";
     document.body.dataset.fontMissing = "false";
-    if (!editor.isEditable) editor.setEditable(true, false);
+    editor.setEditable(!!activeEntry(), false);
     document.body.dataset.view = mode;
     document.body.dataset.cast = cast ? "visible" : "hidden";
     document.body.dataset.takePosition = takePosition;
@@ -467,13 +475,28 @@ export function refine(editor: Editor, persist: () => unknown) {
     value<HTMLSelectElement>("zoom").value = String(zoom);
     value<HTMLSelectElement>("profile").value = profile;
     value<HTMLSelectElement>("take-position").value = takePosition;
-    value("view-mode").textContent =
-      mode === "pages" ? "Seiten" : "Fortlaufend";
+    const viewMode = value("view-mode");
+    const label = mode === "pages" ? "Seitenansicht" : "Fortlaufende Ansicht";
+    viewMode.setAttribute("aria-label", label);
+    viewMode.setAttribute("aria-pressed", String(mode === "pages"));
+    viewMode.title = label + " · Strg+Alt+A";
+    viewMode.dataset.mode = mode;
     if (save) settings();
     window.dispatchEvent(new Event("strom-layout"));
   }
+  let authorViewStamp = "";
+  let observedAuthorLayout: unknown, observedAuthorStamp = "";
+  const authorStamp = () => {
+    const layout = editor.state.doc.attrs.native?.project?.layout;
+    if (layout !== observedAuthorLayout) {
+      observedAuthorLayout = layout;
+      observedAuthorStamp = JSON.stringify([layout?.profile, layout?.font, layout?.colors, layout?.takePosition, layout?.cast]);
+    }
+    return observedAuthorStamp;
+  };
   function loadView() {
-    const v = activeEntry()?.view ?? {};
+    const v = currentView();
+    authorViewStamp = authorStamp();
     // Device preference takes precedence over historic per-document view values.
     let saved: string | null = null;
     try {
@@ -512,14 +535,13 @@ export function refine(editor: Editor, persist: () => unknown) {
       "--hybrid-font",
       legacy ? `LegacyHeading${Number(v.font)}` : "Courier Prime",
     );
-    mode = v.mode ?? "pages";
+    mode = v.mode === "continuous" ? "continuous" : "pages";
     cast = v.cast !== false;
-    takePosition = v.takePosition ?? "both";
+    takePosition = ["both", "left", "right", "hidden"].includes(String(v.takePosition)) ? String(v.takePosition) : "both";
     for (const id of studio.uiKinds)
       document.documentElement.style.setProperty(
         `--kind-${id}`,
-        v.colors?.[id] ??
-          project.layout?.colors?.[id] ??
+        project.layout?.colors?.[id] ??
           studio.elementColors[id],
       );
     apply(false);
@@ -527,9 +549,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   window.addEventListener("strom-document-changed", loadView);
   value<HTMLSelectElement>("profile").onchange = (e) => {
     const selected = (e.target as HTMLSelectElement).value as Profile;
-    profile = selected;
-    takePosition = profile === "compact" ? "left" : "both";
-    apply();
+    updateAuthorLayout({ profile: selected, takePosition: selected === "compact" ? "left" : "both" });
   };
   value("view-mode").onclick = () => {
     mode = mode === "pages" ? "continuous" : "pages";
@@ -558,43 +578,52 @@ export function refine(editor: Editor, persist: () => unknown) {
     { passive: false },
   );
   value<HTMLSelectElement>("take-position").onchange = (e) => {
-    takePosition = (e.target as HTMLSelectElement).value;
-    apply();
+    updateAuthorLayout({ takePosition: (e.target as HTMLSelectElement).value });
   };
   value("cast-toggle").onclick = () => {
-    cast = !cast;
-    apply();
+    updateAuthorLayout({ cast: !cast });
   };
   value("font-import").onclick = () =>
     value<HTMLInputElement>("font-file").click();
-  async function loadFont(bytes: ArrayBuffer) {
-    const { default: fontkit } = await import("@pdf-lib/fontkit");
-    const f = (fontkit as any).create(new Uint8Array(bytes));
-    if (
-      !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
-      ![..."ÄÖÜäöüß"].every((c) => f.hasGlyphForCodePoint(c.codePointAt(0)))
-    )
-      throw Error(
-        "Datei ist keine Bohemian Typewriter mit vollständigen deutschen Umlauten.",
-      );
-    const face = new FontFace("Bohemian Typewriter", bytes);
-    await face.load();
-    document.fonts.add(face);
+  const bohemian = new FontSlot("Bohemian Typewriter");
+  editor.on("destroy", () => bohemian.dispose());
+  let fontWrites = Promise.resolve();
+  async function loadFont(bytes: ArrayBuffer, ticket: number) {
+    const face = await bohemian.replace(ticket, bytes, async () => {
+      const { default: fontkit } = await import("@pdf-lib/fontkit");
+      const f = (fontkit as any).create(new Uint8Array(bytes));
+      if (
+        !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
+        ![..."ÄÖÜäöüß"].every((c) => f.hasGlyphForCodePoint(c.codePointAt(0)))
+      )
+        throw Error(
+          "Datei ist keine Bohemian Typewriter mit vollständigen deutschen Umlauten.",
+        );
+    });
+    if (!face) return;
     fontBytes = bytes;
     document.documentElement.style.setProperty(
       "--heading-font",
       '"Bohemian Typewriter"',
     );
+    return face;
   }
   value<HTMLInputElement>("font-file").onchange = async (e) => {
     const i = e.target as HTMLInputElement;
     try {
       const file = i.files?.[0];
       if (!file) return;
+      const ticket = bohemian.reserve();
       if (file.size > 15_000_000) throw Error("Schrift maximal 15 MB.");
       const bytes = await file.arrayBuffer();
-      await loadFont(bytes);
-      await set("stromscript-bohemian-local", bytes);
+      const face = await loadFont(bytes, ticket);
+      if (!face) return;
+      const write = fontWrites.then(async () => {
+        if (bohemian.current === face) await set("stromscript-bohemian-local", bytes);
+      });
+      fontWrites = write.catch(() => {});
+      await write;
+      if (bohemian.current !== face) return;
       loadView();
       alert("Bohemian Typewriter wurde lokal geprüft und geladen.");
     } catch (e) {
@@ -619,41 +648,42 @@ export function refine(editor: Editor, persist: () => unknown) {
       loadView();
     })
     .catch(() => {});
+  // Reserve before IndexedDB returns: a slow startup read cannot supersede a
+  // font the author deliberately selected in the meantime.
+  const restoreFontTicket = bohemian.reserve();
   void get("stromscript-bohemian-local")
     .then(async (bytes) => {
       if (bytes) {
-        await loadFont(bytes);
-        loadView();
+        if (await loadFont(bytes, restoreFontTicket)) loadView();
       }
     })
     .catch(() => {});
-  async function produce(
+  function outputSettings() {
+    return { profile, font: profile === "hybrid" ? hybridFontBytes : fontBytes,
+      options: { cast, takePosition, colors: { ...project.layout?.colors } } };
+  }
+  function outputRequest(
     d: Document = fromEditor(editor.getJSON()),
     highlight?: string,
+    settings = outputSettings(),
   ) {
-    const { output } = await import("./output");
-    return output(
-      d,
-      profile,
-      profile === "hybrid" ? hybridFontBytes : fontBytes,
-      highlight,
-      {
-        cast,
-        takePosition,
-        colors: { ...project.layout?.colors, ...activeEntry()?.view.colors },
-      },
-    );
+    // Capture text AND all output options before the first asynchronous boundary.
+    return {
+      document: d, ...settings, highlight,
+    };
   }
+  const produce = (d: Document, highlight: string | undefined, settings: ReturnType<typeof outputSettings>) =>
+    generateOutput(outputRequest(d, highlight, settings));
+
   async function pdf() {
     try {
-      const r = await produce();
-      download(
-        r.bytes as unknown as BlobPart,
-        "Drehbuch.pdf",
-        "application/pdf",
-      );
+      const request = outputRequest();
+      await outputTask(async () => {
+        const r = await generateOutput(request);
+        await download(r.bytes as unknown as BlobPart, "Drehbuch.pdf", "application/pdf");
+      });
     } catch (e) {
-      alert(`Ausgabe fehlgeschlagen: ${String(e)}`);
+      if (!(e instanceof OutputCancelled)) alert(`Ausgabe fehlgeschlagen: ${String(e)}`);
     }
   }
   value("print").onclick = () => void pdf();
@@ -665,28 +695,31 @@ export function refine(editor: Editor, persist: () => unknown) {
     );
   value("preview").onclick = async () => {
     try {
-      const r = await produce(),
-        d = document.createElement("dialog");
-      d.id = "report-dialog";
-      const close = document.createElement("button");
-      close.textContent = "Schließen";
-      close.onclick = () => d.close();
-      d.append(close);
-      const frame = document.createElement("iframe");
-      const url = URL.createObjectURL(
-        new Blob([r.bytes as unknown as BlobPart], { type: "application/pdf" }),
-      );
-      frame.src = url;
-      frame.style.cssText = "width:80vw;height:80vh";
-      d.append(frame);
-      document.body.append(d);
-      d.addEventListener("close", () => {
-        URL.revokeObjectURL(url);
-        d.remove();
+      const name = activeEntry()?.name ?? "Drehbuch", request = outputRequest();
+      await outputTask(async () => {
+        const r = await generateOutput(request), d = document.createElement("dialog");
+        d.id = "report-dialog";
+        d.setAttribute("aria-label", "PDF-Vorschau · " + name);
+        const close = document.createElement("button");
+        close.textContent = "Schließen";
+        close.onclick = () => d.close();
+        d.append(close);
+        const frame = document.createElement("iframe");
+        const url = URL.createObjectURL(
+          new Blob([r.bytes as unknown as BlobPart], { type: "application/pdf" }),
+        );
+        frame.src = url;
+        frame.style.cssText = "width:80vw;height:80vh";
+        d.append(frame);
+        document.body.append(d);
+        d.addEventListener("close", () => {
+          URL.revokeObjectURL(url);
+          d.remove();
+        });
+        d.showModal();
       });
-      d.showModal();
     } catch (e) {
-      alert(String(e));
+      if (!(e instanceof OutputCancelled)) alert(String(e));
     }
   };
   value("cover-toggle").onclick = () => {
@@ -695,7 +728,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     renderCover();
   };
   value("archive").onclick = () => {
-    const closed = Object.values(workspace.documents).filter(
+    const closed = recentEntries().filter(
       (d) => !workspace.order.includes(d.id),
     );
     if (!closed.length) {
@@ -707,8 +740,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       const b = document.createElement("button");
       b.textContent = entry.name;
       b.onclick = () => {
-        workspace.order.push(entry.id);
-        activate(entry.id);
+        void reopenEntry(entry.id).catch(error => alert(String(error)));
         dialog.close();
       };
       dialog.append(b);
@@ -721,7 +753,9 @@ export function refine(editor: Editor, persist: () => unknown) {
     dialog.addEventListener("close", () => dialog.remove());
     dialog.showModal();
   };
+  let renderedCover: unknown;
   function renderCover() {
+    renderedCover = editor.state.doc.attrs.native?.project?.cover;
     document.querySelector("#editor-cover")?.remove();
     const cover = project.cover;
     if (!cover?.enabled || document.body.classList.contains("hide-cover"))
@@ -761,51 +795,63 @@ export function refine(editor: Editor, persist: () => unknown) {
       value("view-mode").click();
     }
   });
+  let lastBands: { scenes: ReturnType<typeof scriptIndex>["scenes"]; breaks: string; pages: number; first: Element | null } | undefined;
+  let parsedBreaks: { value: string; positions: number[] } | undefined;
+  let lastStatistics = "";
   function refresh() {
+    if (renderedCover !== editor.state.doc.attrs.native?.project?.cover) renderCover();
+    if (authorViewStamp !== authorStamp()) loadView();
+    if (!activeEntry()) {
+      lastBands = undefined; parsedBreaks = undefined; lastStatistics = "";
+      window.dispatchEvent(new CustomEvent("strom-statistics", { detail: {
+        page: "Seite 0 / 0", scene: "Szene 0 / 0", take: "Take 0 / 0", words: "0 Wörter",
+      } }));
+      return;
+    }
     const alignment =
       editor.state.selection.$from.parent.attrs.extra?.alignment ?? "default";
-    for (const key of ["left", "center", "right", "justify", "default"])
-      value("quick-align-" + key).setAttribute(
-        "aria-pressed",
-        String(key === alignment),
-      );
-    for (const mark of ["bold", "italic", "underline"])
-      value("quick-" + mark).setAttribute(
-        "aria-pressed",
-        String(editor.isActive(mark)),
-      );
+    for (const key of ["left", "center", "right", "justify", "default"]) {
+      const button = value("quick-align-" + key), pressed = String(key === alignment);
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+    }
+    for (const mark of ["bold", "italic", "underline"]) {
+      const button = value("quick-" + mark), pressed = String(editor.isActive(mark));
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+    }
     const a = scriptIndex(editor.state.doc),
       sel = editor.state.selection;
     const block = sel.$from.index(0);
     const pages = Number(value("paper").dataset.pages) || 1;
-    const breaks: number[] = JSON.parse(value("paper").dataset.breaks ?? "[]");
-    const current = 1 + breaks.filter((pos) => pos <= sel.from).length;
-    const headings = a.scenes.map((s) => s.pos);
-    const buttons = [
-      ...document.querySelectorAll<HTMLElement>("#scenes button"),
-    ];
-    headings.forEach((pos, i) => {
-      const start = 1 + breaks.filter((at) => at <= pos + 1).length;
-      const end =
-        i + 1 < headings.length
-          ? 1 + breaks.filter((at) => at < headings[i + 1]).length
-          : pages;
-      if (buttons[i])
-        buttons[i].dataset.pages =
-          `${start === end ? "Seite " + start : "Seite " + start + "–" + end} · ${end - start + 1} ${start === end ? "Seite" : "Seiten"}`;
-    });
-    window.dispatchEvent(
-      new CustomEvent("strom-statistics", {
-        detail: {
+    const rawBreaks = value("paper").dataset.breaks ?? "[]";
+    if (parsedBreaks?.value !== rawBreaks) parsedBreaks = { value: rawBreaks, positions: JSON.parse(rawBreaks) };
+    const breaks = parsedBreaks.positions;
+    const current = 1 + upperBound(breaks, sel.from);
+    const navigator = value("scenes");
+    if (lastBands?.scenes !== a.scenes || lastBands.breaks !== rawBreaks || lastBands.pages !== pages || lastBands.first !== navigator.firstElementChild) {
+      const buttons = navigator.children;
+      a.scenes.forEach((scene, i) => {
+        const start = 1 + upperBound(breaks, scene.pos + 1);
+        const end = i + 1 < a.scenes.length ? 1 + lowerBound(breaks, a.scenes[i + 1].pos) : pages;
+        const label = `${start === end ? "Seite " + start : "Seite " + start + "–" + end} · ${end - start + 1} ${start === end ? "Seite" : "Seiten"}`;
+        const button = buttons[i] as HTMLElement | undefined;
+        if (button && button.dataset.pages !== label) button.dataset.pages = label;
+      });
+      lastBands = { scenes: a.scenes, breaks: rawBreaks, pages, first: navigator.firstElementChild };
+    }
+    const detail = {
           page: `Seite ${current} / ${pages}`,
           scene: `Szene ${a.sceneNumber[block] ?? 0} / ${a.scenes.length}`,
-          take: `Take ${a.takes.filter((t) => t.block <= block).at(-1)?.number ?? 0} / ${a.takes.length}`,
+          take: `Take ${a.currentTakeNumber[block] ?? 0} / ${a.takes.length}`,
           words: `${a.words} Wörter`,
-        },
-      }),
-    );
+    };
+    const statistics = JSON.stringify(detail);
+    if (lastStatistics !== statistics) {
+      lastStatistics = statistics;
+      window.dispatchEvent(new CustomEvent("strom-statistics", { detail }));
+    }
   }
   document.querySelector("main")!.addEventListener("strom-pagination", refresh);
+  window.addEventListener("strom-statistics-request", () => { lastStatistics = ""; refresh(); });
   loadView();
   return refresh;
 }

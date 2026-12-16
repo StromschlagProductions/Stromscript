@@ -1562,7 +1562,9 @@ private slots:
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const auto oldPath = QSettings().value("workspaceFile04"),
-               oldAuto = QSettings().value("drive05AutoSync");
+               oldAuto = QSettings().value("drive05AutoSync"),
+               oldStorage = QSettings().value("drive05Storage/synthetic-account"),
+               oldPlan = QSettings().value("drive05StoragePlan/synthetic-account");
     const auto restore = qScopeGuard([&] {
       clearDriveCredentials();
       if (oldPath.isValid())
@@ -1573,9 +1575,16 @@ private slots:
         QSettings().setValue("drive05AutoSync", oldAuto);
       else
         QSettings().remove("drive05AutoSync");
+      for (const auto &item : {qMakePair(QString("drive05Storage/synthetic-account"), oldStorage),
+                               qMakePair(QString("drive05StoragePlan/synthetic-account"), oldPlan)}) {
+        if (item.second.isValid()) QSettings().setValue(item.first, item.second);
+        else QSettings().remove(item.first);
+      }
     });
     QSettings().setValue("workspaceFile04", dir.filePath("workspace.json"));
     QSettings().setValue("drive05AutoSync", false);
+    QSettings().remove("drive05Storage/synthetic-account");
+    QSettings().remove("drive05StoragePlan/synthetic-account");
     clearDriveCredentials();
     const QString id = "50000000-0000-4000-8000-000000000001";
     QFile fixture(":/shared/fixtures/cover-043.json");
@@ -1616,7 +1625,9 @@ private slots:
                                   QMap<QByteArray, QByteArray> headers) {
       return state->request(method, url, bytes, headers);
     };
+    bool loginStartedSync = false;
     auto login = [&](Window &window) {
+      loginStartedSync = false;
       auto controller = window.findChild<DriveController *>();
       QVERIFY(controller);
       auto auth = window.findChild<DriveAuthorization *>();
@@ -1641,6 +1652,10 @@ private slots:
                        .toByteArray()
                        .isEmpty());
       if (auto d = window.findChild<QDialog *>("drive-storage-dialog")) {
+        // Saving the initial storage already starts sync(true). A second
+        // manual sync can acknowledge the deliberately lost response before
+        // this test observes the required error/pending state.
+        loginStartedSync = true;
         d->findChild<QPushButton *>("drive-storage-save")->click();
         QTRY_VERIFY(!window.findChild<QDialog *>("drive-storage-dialog"));
       }
@@ -1651,7 +1666,7 @@ private slots:
       window.show();
       login(window);
       auto controller = window.findChild<DriveController *>();
-      controller->sync(true);
+      if (!loginStartedSync) controller->sync(true);
       QTRY_VERIFY_WITH_TIMEOUT(
           controller->status().contains("nicht erreichbar"), 10000);
       QFile saved(dir.filePath("workspace.json"));
@@ -1673,7 +1688,7 @@ private slots:
       window.show();
       login(window);
       auto controller = window.findChild<DriveController *>();
-      controller->sync(true);
+      if (!loginStartedSync) controller->sync(true);
       QTRY_VERIFY_WITH_TIMEOUT(
           controller->status().contains("Auf Drive gespeichert"), 10000);
       QCOMPARE(window.edit->snapshot().extras["project"],

@@ -1,0 +1,76 @@
+{
+  "sourceCommit": "ea97914-output-worker-cold-fixed-candidate",
+  "platform": "chromium",
+  "pages": 225,
+  "stall": 498,
+  "functionalVerified": true,
+  "complete": true,
+  "commands": [
+    {
+      "name": "Undo",
+      "duration": 112
+    },
+    {
+      "name": "Redo",
+      "duration": 83
+    }
+  ],
+  "keys": [
+    {
+      "key": " ",
+      "trusted": true,
+      "paint": 98.60000000149012,
+      "delay": 5.399999998509884
+    },
+    {
+      "key": "m",
+      "trusted": true,
+      "paint": 107.39999999850988,
+      "delay": 0.5
+    },
+    {
+      "key": "e",
+      "trusted": true,
+      "paint": 105.70000000298023,
+      "delay": 1.2999999970197678
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 96.10000000149012,
+      "delay": 1.3999999985098839
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 82.80000000447035,
+      "delay": 0.3999999985098839
+    },
+    {
+      "key": "b",
+      "trusted": true,
+      "paint": 86.39999999850988,
+      "delay": 0.20000000298023224
+    },
+    {
+      "key": "a",
+      "trusted": true,
+      "paint": 62.100000001490116,
+      "delay": 0.29999999701976776
+    },
+    {
+      "key": "r",
+      "trusted": true,
+      "paint": 67.5,
+      "delay": 0.3999999985098839
+    }
+  ],
+  "tasks": [
+    62,
+    66,
+    60,
+    61,
+    54,
+    50
+  ]
+}

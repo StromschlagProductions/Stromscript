@@ -1,4 +1,4 @@
-import { keepThrough } from "./pagination-rules";
+import { keepPlan } from "./pagination-rules";
 import {
   PDFDocument,
   StandardFonts,
@@ -273,10 +273,9 @@ export async function output(
     starts.push(offset);
     offset += p.content.length + p.cast.length;
   }
-  const keepHeight = (index: number) =>
-    flat
-      .slice(index, keepThrough(flat, index) + 1)
-      .reduce((n, r) => n + r.height, 0);
+  const groups = keepPlan(flat), heights = [0];
+  for (const row of flat) heights.push(heights.at(-1)! + row.height);
+  const keepHeight = (index: number) => heights[groups[index] + 1] - heights[index];
   for (let k = 0; k < prepared.length; k++) {
     const p = prepared[k];
     currentColor =

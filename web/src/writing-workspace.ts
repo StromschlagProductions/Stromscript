@@ -29,6 +29,9 @@ export function initializeWritingWorkspace() {
     scene: "Szene und Szenenzahl",
     take: "Take und Takezahl",
     words: "Wortanzahl",
+    runtimeTotal: "Spielzeit (experimentelle Schätzung)",
+    runtimeScene: "Spielzeit der Szene",
+    runtimeCursor: "Zeitposition im Dialog",
   };
   let selected: string[] = [];
   try {
@@ -39,11 +42,12 @@ export function initializeWritingWorkspace() {
   } catch {}
   let values: Record<string, string> = {};
   const render = () => {
-    stats.textContent = selected
+    const text = selected
       .map((k) => values[k])
       .filter(Boolean)
       .join(" · ");
-    stats.hidden = !stats.textContent;
+    if (stats.textContent !== text) stats.textContent = text;
+    if (stats.hidden !== !text) stats.hidden = !text;
   };
   for (const [key, label] of Object.entries(choices)) {
     const item = document.createElement("label"),
@@ -59,6 +63,7 @@ export function initializeWritingWorkspace() {
         JSON.stringify(selected),
       );
       render();
+      window.dispatchEvent(new Event("strom-display-changed"));
     };
     item.append(check, label);
     menu.lastElementChild!.append(item);
@@ -66,6 +71,9 @@ export function initializeWritingWorkspace() {
   row.append(menu);
   panel.append(row, documentStatus);
   if (location) panel.append(location);
+  // Windows-Prototyp: Speicherziel und Änderungszustand der echten Datei.
+  const nativeTarget = document.querySelector<HTMLElement>("#native-target");
+  if (nativeTarget) panel.append(nativeTarget);
   panel.append(stats);
   aside.append(panel);
   document.querySelector("#timeline")?.remove();
@@ -87,7 +95,7 @@ export function initializeWritingWorkspace() {
     fallback.textContent = [
       account?.textContent,
       ...texts,
-      location?.textContent,
+      nativeTarget && !nativeTarget.hidden ? nativeTarget.textContent : location?.textContent,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -113,9 +121,14 @@ export function initializeWritingWorkspace() {
   window.addEventListener("strom-statistics", ((
     e: CustomEvent<Record<string, string>>,
   ) => {
-    values = e.detail;
+    values = { ...values, ...e.detail };
     render();
   }) as EventListener);
+  stats.title = "Spielzeit: lokales, noch nicht empirisch kalibriertes Modell. Spannen sind keine Wahrscheinlichkeitsintervalle; ‚offen‘ bedeutet unbekannte Obergrenze.";
+  window.addEventListener("strom-runtime", ((e: CustomEvent<Record<string, string>>) => {
+    values = { ...values, ...e.detail }; render();
+  }) as EventListener);
+  window.dispatchEvent(new Event("strom-statistics-request"));
   let currentWidth = 0,
     lastWidth = 260;
   const separator = document.createElement("div");

@@ -1,5 +1,6 @@
 import studio from "../../shared/studio.json" with { type: "json" };
 import { newId, normalize, type Block, type Document, type Run } from "./model";
+import { assignRole } from "./roles";
 export const namedKind = (name: string): number | undefined => {
   const n = normalize(name).replace(/[._-]/g, " ");
   const groups = [
@@ -155,14 +156,13 @@ export function textDocument(
     if (kind === 2 && runs.at(-1)?.[0].endsWith(":"))
       runs.at(-1)![0] = runs.at(-1)![0].slice(0, -1);
     const name = normalize(runs.map((r) => r[0]).join(""));
-    if (kind === 2 && name) {
-      names.add(name);
-      if (!ids.has(name)) ids.set(name, newId());
-    }
+    if (kind === 2 && name) names.add(name);
     blocks.push({
       id: newId(),
       kind,
-      ...(kind === 2 && name ? { role: ids.get(name) } : {}),
+      ...(kind === 2 && name
+        ? { role: assignRole(ids, runs.map((r) => r[0]).join(""), newId) }
+        : {}),
       runs,
     });
   }

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "baseline": "88be326",
+  "candidate": "working tree after 88be326: keepPlan and PDF prefix heights",
+  "scope": "Algorithm experiment with a Proxy counting array reads; timings include instrumentation and are not user input latencies.",
+  "results": [
+    {
+      "length": 1000,
+      "mode": "old",
+      "reads": 500500,
+      "ms": 186.07
+    },
+    {
+      "length": 1000,
+      "mode": "new",
+      "reads": 3998,
+      "ms": 2.82
+    },
+    {
+      "length": 2000,
+      "mode": "old",
+      "reads": 2001000,
+      "ms": 759.02
+    },
+    {
+      "length": 2000,
+      "mode": "new",
+      "reads": 7998,
+      "ms": 2.44
+    },
+    {
+      "length": 4000,
+      "mode": "old",
+      "reads": 8002000,
+      "ms": 3857.3
+    },
+    {
+      "length": 4000,
+      "mode": "new",
+      "reads": 15998,
+      "ms": 4.72
+    }
+  ]
+}

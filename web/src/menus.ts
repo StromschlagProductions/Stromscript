@@ -1,3 +1,6 @@
+let updateMenus: () => void = () => {};
+export const refreshFloatingMenus = () => updateMenus();
+
 /** Top-layer menus escape the scrolling main menu; no submenu is clipped by its parent. */
 export function initializeMenus() {
   const panels = new Map<HTMLDetailsElement, HTMLElement>();
@@ -47,8 +50,12 @@ export function initializeMenus() {
     update();
   }
   function update() {
+    for (const [owner, panel] of panels) if (!owner.isConnected) {
+      if (panel.matches(":popover-open")) panel.hidePopover();
+      panels.delete(owner);
+    }
     for (const owner of document.querySelectorAll<HTMLDetailsElement>(
-      "nav details",
+      "nav details,.context-menu details",
     )) {
       const panel = [...owner.children].find(
         (n) =>
@@ -118,6 +125,7 @@ export function initializeMenus() {
       } else if (panel.matches(":popover-open")) panel.hidePopover();
     }
   }
+  updateMenus = update;
   const observer = new MutationObserver(update);
   observer.observe(document.querySelector("nav")!, {
     subtree: true,

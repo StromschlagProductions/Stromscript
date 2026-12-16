@@ -1,0 +1,549 @@
+{
+  "description": "Synthetische Fountain-, FDX-, Fade-In- und Rollenzusatz-Prüffälle (0.6.2 Korrektur). Textfelder verwenden U+2028 für weiche Zeilen.",
+  "standard": {
+    "source": "Title: Synthetischer Test\nAuthor: Niemand\n\nINT. LEUCHTTURM - NACHT\n\nMara steigt die Treppe hinauf.\nSie bleibt stehen.\n\nMARA\n(flüsternd)\nHörst du das?\nDie Glocke.\n  \nSie schlägt drei.\n\nNiemand antwortet. Ein Fenster klappert.\n\nJONAS (O.S.)\nHier unten!\n\nMARA (CONT'D)\n(ruft hinunter,\n außer Atem)\nJonas?\n\nJONAS (JUNG)\n**Ich** bin *hier*.\n\nSFX: Drei Schritte auf Stein.\nAtmo: Brandung.\n\nJONAS\nHILFE!\n\nDAS FENSTER SCHLÄGT ZU.\n\nCUT TO:\n\nEXT. KLIPPE - MORGEN\n\n> FADE OUT.\n",
+    "blocks": [
+      [
+        1,
+        "Title: Synthetischer Test Author: Niemand"
+      ],
+      [
+        0,
+        "INT. LEUCHTTURM - NACHT"
+      ],
+      [
+        1,
+        "Mara steigt die Treppe hinauf. Sie bleibt stehen."
+      ],
+      [
+        2,
+        "MARA"
+      ],
+      [
+        4,
+        "flüsternd"
+      ],
+      [
+        3,
+        "Hörst du das? Die Glocke."
+      ],
+      [
+        3,
+        "Sie schlägt drei."
+      ],
+      [
+        1,
+        "Niemand antwortet. Ein Fenster klappert."
+      ],
+      [
+        2,
+        "JONAS (O.S.)"
+      ],
+      [
+        3,
+        "Hier unten!"
+      ],
+      [
+        2,
+        "MARA (CONT'D)"
+      ],
+      [
+        4,
+        "ruft hinunter, außer Atem"
+      ],
+      [
+        3,
+        "Jonas?"
+      ],
+      [
+        2,
+        "JONAS (JUNG)"
+      ],
+      [
+        3,
+        "Ich bin hier."
+      ],
+      [
+        6,
+        "Drei Schritte auf Stein."
+      ],
+      [
+        5,
+        "Brandung."
+      ],
+      [
+        2,
+        "JONAS"
+      ],
+      [
+        3,
+        "HILFE!"
+      ],
+      [
+        1,
+        "DAS FENSTER SCHLÄGT ZU."
+      ],
+      [
+        8,
+        "CUT TO:"
+      ],
+      [
+        0,
+        "EXT. KLIPPE - MORGEN"
+      ],
+      [
+        8,
+        "FADE OUT."
+      ]
+    ],
+    "sameRole": [
+      [
+        3,
+        10
+      ],
+      [
+        8,
+        17
+      ]
+    ],
+    "differentRole": [
+      [
+        3,
+        8
+      ],
+      [
+        8,
+        13
+      ],
+      [
+        3,
+        13
+      ]
+    ],
+    "sceneCast": [
+      [
+        "MARA",
+        "JONAS",
+        "JONAS (JUNG)"
+      ],
+      []
+    ]
+  },
+  "legacy": {
+    "source": ".WALD - NACHT\n\n!Atmo: Wind\n\n@IDA\n\n(leise)\n\nHörst du das?\n\nDa!\n\n!SFX: Ast knackt\n\n@IDA (TELEFON)\n\nHallo?\n",
+    "blocks": [
+      [
+        0,
+        "WALD - NACHT"
+      ],
+      [
+        5,
+        "Wind"
+      ],
+      [
+        2,
+        "IDA"
+      ],
+      [
+        4,
+        "leise"
+      ],
+      [
+        3,
+        "Hörst du das?"
+      ],
+      [
+        3,
+        "Da!"
+      ],
+      [
+        6,
+        "Ast knackt"
+      ],
+      [
+        2,
+        "IDA (TELEFON)"
+      ],
+      [
+        3,
+        "Hallo?"
+      ]
+    ],
+    "sameRole": [
+      [
+        2,
+        7
+      ]
+    ]
+  },
+  "export": {
+    "blocks": [
+      {
+        "kind": 0,
+        "runs": [
+          [
+            "INT. LEUCHTTURM - NACHT",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 5,
+        "runs": [
+          [
+            "Brandung",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 2,
+        "runs": [
+          [
+            "MARA",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 4,
+        "runs": [
+          [
+            "leise",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 3,
+        "runs": [
+          [
+            "Hörst du ",
+            false,
+            false
+          ],
+          [
+            "das? Die",
+            true,
+            false
+          ],
+          [
+            " Glocke.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 3,
+        "runs": [
+          [
+            "Sie schlägt drei.",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 4,
+        "runs": [
+          [
+            "Pause",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 3,
+        "runs": [
+          [
+            "Hörst du ",
+            false,
+            false
+          ],
+          [
+            "jetzt",
+            false,
+            true
+          ],
+          [
+            "?",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 3,
+        "runs": []
+      },
+      {
+        "kind": 6,
+        "runs": [
+          [
+            "Schritte",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 2,
+        "runs": [
+          [
+            "MARA (TELEFON)",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 3,
+        "runs": [
+          [
+            "Jonas, ",
+            false,
+            false
+          ],
+          [
+            "bitte",
+            false,
+            false,
+            true
+          ],
+          [
+            "!",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 10,
+        "runs": [
+          [
+            "Leise weiter",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 8,
+        "runs": [
+          [
+            "CUT TO:",
+            false,
+            false
+          ]
+        ]
+      },
+      {
+        "kind": 1,
+        "runs": [
+          [
+            "Das Licht erlischt.",
+            false,
+            false
+          ]
+        ]
+      }
+    ],
+    "fountain": ".INT. LEUCHTTURM - NACHT\n\n!Atmo: Brandung\n\n@MARA\n(leise)\nHörst du **das?**\n**Die** Glocke.\n  \nSie schlägt drei.\n(Pause)\nHörst du *jetzt*?\n\n!SFX: Schritte\n\n@MARA (TELEFON)\nJonas, _bitte_!\n\n!REGIE: Leise weiter\n\n>CUT TO:\n\n!Das Licht erlischt.\n",
+    "roundtrip": [
+      [
+        0,
+        "INT. LEUCHTTURM - NACHT"
+      ],
+      [
+        5,
+        "Brandung"
+      ],
+      [
+        2,
+        "MARA"
+      ],
+      [
+        4,
+        "leise"
+      ],
+      [
+        3,
+        "Hörst du das? Die Glocke."
+      ],
+      [
+        3,
+        "Sie schlägt drei."
+      ],
+      [
+        4,
+        "Pause"
+      ],
+      [
+        3,
+        "Hörst du jetzt?"
+      ],
+      [
+        6,
+        "Schritte"
+      ],
+      [
+        2,
+        "MARA (TELEFON)"
+      ],
+      [
+        3,
+        "Jonas, bitte!"
+      ],
+      [
+        10,
+        "Leise weiter"
+      ],
+      [
+        8,
+        "CUT TO:"
+      ],
+      [
+        1,
+        "Das Licht erlischt."
+      ]
+    ],
+    "sameRole": [
+      [
+        2,
+        9
+      ]
+    ]
+  },
+  "fdx": {
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><FinalDraft DocumentType=\"Script\" Version=\"5\"><Content>\n<Paragraph Type=\"Scene Heading\"><Text>INT. FUNKRAUM – NACHT</Text></Paragraph>\n<Paragraph Type=\"Character\"><Text>IDA</Text></Paragraph><Paragraph Type=\"Dialogue\"><Text>Hallo?</Text></Paragraph>\n<Paragraph Type=\"Character\"><Text>IDA (FUNKGERÄT)</Text></Paragraph><Paragraph Type=\"Dialogue\"><Text>Hört mich jemand?</Text></Paragraph>\n<Paragraph Type=\"Character\"><Text>IDA (V.O.)</Text></Paragraph><Paragraph Type=\"Dialogue\"><Text>Niemand.</Text></Paragraph>\n<Paragraph Type=\"Character\"><Text>IDA (JUNG)</Text></Paragraph><Paragraph Type=\"Dialogue\"><Text>Doch.</Text></Paragraph>\n</Content><SmartType><Characters><Character>IDA</Character></Characters><Extensions><Extension>(V.O.)</Extension><Extension>(FUNKGERÄT)</Extension></Extensions></SmartType></FinalDraft>",
+    "sameRole": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "differentRole": [
+      [
+        1,
+        7
+      ]
+    ],
+    "takes": 4,
+    "roleIdentities": 2,
+    "roleNames": [
+      "IDA",
+      "IDA (JUNG)"
+    ]
+  },
+  "fadein": {
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<document type=\"Open Screenplay Format document\" version=\"50\">\n<styles><style name=\"Scene Heading\" builtin_index=\"0\"/><style name=\"Character\" builtin_index=\"2\"/><style name=\"Dialogue\" builtin_index=\"3\"/></styles>\n<paragraphs>\n<para><style basestyle=\"0\"/><text>INT. KÜCHE – TAG</text></para>\n<para><style basestyle=\"2\"/><text>BEN (TELEFON)</text></para><para><style basestyle=\"3\"/><text>Bist du da?</text></para>\n<para><style basestyle=\"2\"/><text>BEN</text></para><para><style basestyle=\"3\"/><text>Ich komme.</text></para>\n<para><style basestyle=\"2\"/><text>BEN (ALT)</text></para><para><style basestyle=\"3\"/><text>Zu spät.</text></para>\n</paragraphs></document>",
+    "sameRole": [
+      [
+        1,
+        3
+      ]
+    ],
+    "differentRole": [
+      [
+        1,
+        5
+      ]
+    ]
+  },
+  "nativeLegacy": {
+    "document": {
+      "format": "stromscript",
+      "version": 2,
+      "project": {
+        "id": "00000063-0000-4000-8000-000000000063",
+        "roles": {
+          "00000001-0000-4000-8000-000000000001": {
+            "name": "IDA"
+          },
+          "00000002-0000-4000-8000-000000000002": {
+            "name": "IDA (TELEFON)"
+          }
+        }
+      },
+      "speakers": {
+        "00000001-0000-4000-8000-000000000001": "SPRECHERIN A",
+        "00000002-0000-4000-8000-000000000002": "SPRECHERIN B"
+      },
+      "blocks": [
+        {
+          "id": "0000000a-0000-4000-8000-00000000000a",
+          "kind": 0,
+          "runs": [
+            [
+              "INT. ALTBESTAND – TAG",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "0000000b-0000-4000-8000-00000000000b",
+          "kind": 2,
+          "role": "00000001-0000-4000-8000-000000000001",
+          "runs": [
+            [
+              "IDA",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "0000000c-0000-4000-8000-00000000000c",
+          "kind": 3,
+          "runs": [
+            [
+              "Hallo.",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "0000000d-0000-4000-8000-00000000000d",
+          "kind": 2,
+          "role": "00000002-0000-4000-8000-000000000002",
+          "runs": [
+            [
+              "IDA (TELEFON)",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "0000000e-0000-4000-8000-00000000000e",
+          "kind": 3,
+          "runs": [
+            [
+              "Hörst du mich?",
+              false,
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    "paste": "@IDA (FUNK)\nNeu.\n",
+    "pasteRole": "00000001-0000-4000-8000-000000000001",
+    "keptRoles": {
+      "IDA": "00000001-0000-4000-8000-000000000001",
+      "IDA (TELEFON)": "00000002-0000-4000-8000-000000000002"
+    }
+  }
+}

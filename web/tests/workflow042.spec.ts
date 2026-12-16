@@ -1,3 +1,4 @@
+import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -13,6 +14,7 @@ test.setTimeout(90000);
 async function open(page: Page, doc = big) {
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await page.locator("#file").setInputFiles({
     name: "Synthetisches Großprojekt.stromscript",
     mimeType: "application/json",
@@ -222,6 +224,7 @@ test("Individuelle Rollenreihenfolge per Ziehen bleibt nach Neustart erhalten", 
   ]);
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   await management(page);
   await expect(page.locator("#role-table tbody tr").nth(2)).toHaveAttribute(
     "data-drag-id",
@@ -291,6 +294,7 @@ test("Castingübersicht, ausgewählte Details und Bewerber aktualisieren Koordin
   });
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await ensureDocument(page);
   expect((await save(page)).project).toEqual(d.project);
 });
 test("Direkte Mehrfachbesetzung und Credits verwenden eine gemeinsame Person ohne zusätzliche Bewerbungen", async ({

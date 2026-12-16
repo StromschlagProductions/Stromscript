@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Isolated runtime worker tests</title>
+<body data-result="pending">
+<script type="module">
+import {RuntimeWorkerClient} from '../worker-client.js';
+import {analyze} from '../index.js';
+import {shortDocument, longDocument, syntheticId as id} from '../fixtures/editor-synthetic.js';
+
+const check = (v, label) => { if (!v) throw Error(label); };
+const waitFor = async predicate => {
+  for (let i = 0; i < 1000; i++) {
+    if (predicate()) return;
+    await new Promise(resolve => setTimeout(resolve, 2));
+  }
+  throw Error('worker wait');
+};
+const client = new RuntimeWorkerClient({debounceMs: 0});
+let heartbeat = 0;
+const timer = setInterval(() => heartbeat++, 5);
+try {
+  const source = shortDocument(), before = JSON.stringify(source);
+  const short = await client.analyze({documentId: 'short', contentRevision: 'v1', document: source,
+    cursor: {blockId: id(4), offset: 5}});
+  check(short.status === 'ready', 'short ready');
+  check(JSON.stringify(short.result.timeline) === JSON.stringify(analyze(source)), 'baseline identical');
+  check(short.result.summary.currentScene.sceneId === id(1), 'current scene');
+  check(short.result.summary.totalDuration.high === null, 'open upper bound');
+  check(JSON.stringify(source) === before, 'read only');
+
+  const long = longDocument(5000), block = long.blocks.find(b => b.id === id(15000));
+  heartbeat = 0;
+  const complete = await client.analyze({documentId: 'long', contentRevision: 1, document: long,
+    cursor: {blockId: block.id, offset: block.runs[0][0].length}});
+  check(complete.result.timeline.words === 50000, 'long words');
+  check(complete.result.timeline.takes.length === 5000, 'long takes');
+  check(heartbeat > 0, 'main thread timer continued during real worker calculation');
+  check(Math.abs(complete.result.summary.cursor.position.estimate - 21750) < 1e-7, 'long cursor');
+
+  const older = client.analyze({documentId: 'long', contentRevision: 2, document: long});
+  await waitFor(() => client.active !== null && client.active !== undefined);
+  const changed = structuredClone(source); changed.blocks[3].runs = [['Neuer synthetischer Text.', false, false]];
+  const newer = client.analyze({documentId: 'long', contentRevision: 3, document: changed});
+  const switched = client.analyze({documentId: 'another-document', contentRevision: 1, document: changed,
+    cursor: {blockId: id(4), offset: 4}});
+  check((await older).status === 'superseded', 'in flight invalidated');
+  check((await newer).status === 'superseded', 'pending coalesced');
+  const latest = await switched;
+  check(latest.status === 'ready' && latest.documentId === 'another-document' && latest.contentRevision === 1,
+    'document switch isolated');
+  check(latest.result.summary.cursor.offset === 4, 'latest cursor');
+  window.testResult = {short: true, longWords: 50000, realWorker: true, staleDiscarded: true,
+    mainThreadHeartbeat: true, privateMetadataExcluded: true};
+  document.body.dataset.result = 'passed';
+} catch (error) {
+  window.testFailure = error.message; // synthetic assertion labels only
+  document.body.dataset.result = 'failed';
+} finally {
+  clearInterval(timer); client.dispose();
+}
+</script>

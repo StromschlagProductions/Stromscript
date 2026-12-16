@@ -1,13 +1,15 @@
+import { identityPlugin } from "./session";
 import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
 import { initializePageSettings } from "./page-settings";
 import { initializeMenus } from "./menus";
 import { initializeFileWorkflow } from "./file-workflow";
 import { initializeWritingWorkspace } from "./writing-workspace";
+import { initializeRuntime } from "./runtime-host";
 import { initializeDrive } from "./drive-workspace";
 import { Editor, Extension } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
-import { Plugin } from "@tiptap/pm/state";
+import { Plugin, type EditorState } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import {
   initializeWorkspace,
@@ -17,6 +19,7 @@ import {
   capture,
   recoveryWorkspace,
   markWorkspaceChanged,
+  refreshDocumentAvailability,
 } from "./workspace";
 import { cycle } from "./workflow";
 import { sceneSuggestions } from "./textflow";
@@ -38,7 +41,11 @@ import {
 import "./style.css";
 import { pagination } from "./pagination";
 import { refine, derived } from "./refinement";
+import { isNative } from "./native-bridge";
+import { insertParenthetical, continueParenthetical } from "./dialogue-commands";
+import { initializeDocumentControls } from "./document-controls";
 let updateRefinement: (() => void) | undefined;
+let refreshedState: EditorState | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
 root.inert = true;
@@ -49,6 +56,7 @@ root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6.4 DEV</small></s
   )}</select></label></header><main><div id="script-frame"><section id="paper" aria-label="Drehbuch"></section></div><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fadein,.fountain,.fdx,.txt,application/json,text/plain" hidden>`;
 const status = document.querySelector("#status")!;
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
+let maximumSaveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false,
   timer: ReturnType<typeof setTimeout>,
   dismissed = false,
@@ -57,29 +65,11 @@ let dirty = false,
 const attrs = Extension.create({
   name: "screenplay",
   addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        appendTransaction: (_transactions, _old, state) => {
-          if (!_transactions.some((t) => t.docChanged)) return null;
-          const seen = new Set<string>();
-          const tr = state.tr;
-          state.doc.descendants((node, pos) => {
-            if (node.type.name === "paragraph") {
-              let id = node.attrs.id;
-              if (!id || seen.has(id)) {
-                id = newId();
-                tr.setNodeMarkup(pos, undefined, { ...node.attrs, id });
-              }
-              seen.add(id);
-            }
-          });
-          return tr.docChanged ? tr : null;
-        },
-      }),
-    ];
+    return [identityPlugin()];
   },
   addGlobalAttributes() {
     return [
+      { types: ["doc"], attributes: { native: { default: null, rendered: false } } },
       {
         types: ["paragraph"],
         attributes: {
@@ -90,6 +80,7 @@ const attrs = Extension.create({
           },
           id: { default: null },
           role: { default: null },
+          roleKey: { default: null, rendered: false },
           extra: {
             default: null,
             renderHTML: (attrs) => {
@@ -105,6 +96,7 @@ const attrs = Extension.create({
   },
 });
 function type(kind: number) {
+  if (!activeEntry()) return;
   editor.view.dispatch(closeHistory(editor.state.tr));
   editor
     .chain()
@@ -172,8 +164,10 @@ const keys = Extension.create({
   priority: 1000,
   addKeyboardShortcuts() {
     return {
+      "Mod-Enter": () => insertParenthetical(editor),
       Enter: () => {
         if (editor.view.composing) return false;
+        if (continueParenthetical(editor)) return true;
         const replacingSelection = !editor.state.selection.empty;
         if (replacingSelection) editor.commands.deleteSelection();
         const { $from } = editor.state.selection;
@@ -280,30 +274,47 @@ export const editor: Editor = new Editor({
     },
   },
   onUpdate() {
+    if (!activeEntry()) return;
     dirty = true;
     markWorkspaceChanged();
     dismissed = false;
     suggestionIndex = 0;
     status.textContent = "Ungesicherte Änderungen";
     clearTimeout(timer);
-    timer = setTimeout(() => persist(false), 400);
-    refresh();
+    timer = setTimeout(() => persist(false, true), 400);
+    maximumSaveTimer ??= setTimeout(() => persist(false, true), 5000);
+    refreshFromState();
   },
   onSelectionUpdate() {
     dismissed = false;
     suggestionIndex = 0;
-    refresh();
+    refreshFromState();
   },
 });
-function persist(changed = true) {
+function persist(changed = true, automatic = false) {
+  clearTimeout(timer); clearTimeout(maximumSaveTimer); maximumSaveTimer = undefined;
   if (!activeEntry()) return Promise.resolve();
-  return persistWorkspace(changed).catch(() => {});
+  return persistWorkspace(changed, automatic).catch(() => {});
+}
+function refreshFromState() {
+  if (refreshedState !== editor.state) refresh();
 }
 function refresh() {
+  refreshedState = editor.state;
+  if (!activeEntry()) {
+    document.querySelector("#scenes")!.replaceChildren();
+    document.querySelector("#scenes")!.removeAttribute("data-content");
+    document.querySelector("#hint")!.textContent = "";
+    const popup = document.querySelector<HTMLElement>("#suggestions");
+    if (popup) popup.hidden = true;
+    updateRefinement?.();
+    return;
+  }
   const { $from } = editor.state.selection;
   const kind = $from.parent.attrs.kind;
-  select.querySelector("option[data-legacy]")?.remove();
-  if (!uiKinds.includes(kind)) {
+  const legacyOption = select.querySelector<HTMLOptionElement>("option[data-legacy]");
+  if (legacyOption && Number(legacyOption.value) !== kind) legacyOption.remove();
+  if (!uiKinds.includes(kind) && (!legacyOption || Number(legacyOption.value) !== kind)) {
     const option = document.createElement("option");
     option.value = String(kind);
     option.textContent = kinds[kind] + " (Altbestand)";
@@ -312,13 +323,16 @@ function refresh() {
     select.append(option);
   }
   select.value = String(kind);
+  const direction = document.querySelector<HTMLButtonElement>("#insert-direction");
+  const directionUnavailable = kind !== 3 || !editor.state.selection.$from.sameParent(editor.state.selection.$to);
+  if (direction && direction.disabled !== directionUnavailable) direction.disabled = directionUnavailable;
   const index = scriptIndex(editor.state.doc);
-  const sceneNames = index.scenes.map((s) => s.title);
+  const sceneNames = index.sceneNames;
   const before: string[] = [],
     after: string[] = [],
     inScene: string[] = [];
   const scenes = document.querySelector<HTMLElement>("#scenes")!;
-  const sceneKey = index.scenes.map((s) => s.id + ":" + s.title).join("\n");
+  const sceneKey = index.sceneKey;
   if (scenes.dataset.content !== sceneKey) {
     const sceneScroll = scenes.scrollTop;
     scenes.replaceChildren();
@@ -346,12 +360,15 @@ function refresh() {
     scenes.scrollTop = sceneScroll;
   }
   const block = $from.index(0);
-  const activeScene = index.scenes.filter((s) => s.index <= block).at(-1);
+  const activeScene = index.scenes[(index.sceneNumber[block] ?? 0) - 1];
   const activeSceneButton = activeScene
     ? scenes.children[activeScene.number - 1]
     : undefined;
-  for (const button of scenes.children)
-    if (button !== activeSceneButton) button.removeAttribute("aria-current");
+  const previousSceneButton = scenes.querySelector('[aria-current="true"]');
+  if (previousSceneButton !== activeSceneButton) {
+    previousSceneButton?.removeAttribute("aria-current");
+    activeSceneButton?.setAttribute("aria-current", "true");
+  }
   if (kind === 2) {
     for (const take of index.takes) {
       if (take.block < block) {
@@ -381,11 +398,13 @@ function refresh() {
     suggestionIndex,
     Math.max(0, candidates.length - 1),
   );
-  activeSceneButton?.setAttribute("aria-current", "true");
-  document.querySelector("#hint")!.textContent =
+  const hint = document.querySelector("#hint")!;
+  const hintText =
     candidates.length && !dismissed
       ? `${candidates[suggestionIndex].toLocaleUpperCase("de")} · Tab übernimmt · Pfeile wählen · Esc verwirft`
-      : "Enter: nächstes Element · Tab: Elementwechsel";
+      : kind === 3 ? "Strg+Enter: Spielanweisung im Dialog · Enter: nächste Rolle"
+        : "Enter: nächstes Element · Tab: Elementwechsel";
+  if (hint.textContent !== hintText) hint.textContent = hintText;
   let popup = document.getElementById("suggestions");
   if (!popup) {
     popup = document.createElement("div");
@@ -394,10 +413,9 @@ function refresh() {
     popup.setAttribute("aria-label", "Schreibvorschläge");
     document.body.append(popup);
   }
-  popup.replaceChildren();
-  popup.hidden = dismissed || !candidates.length || !editor.isFocused;
-  if (!popup.hidden) {
-    const coords = editor.view.coordsAtPos($from.pos);
+  const optionsKey = JSON.stringify(candidates);
+  if (popup.dataset.options !== optionsKey) {
+    popup.replaceChildren();
     for (const [i, n] of candidates.entries()) {
       const b = document.createElement("button");
       b.role = "option";
@@ -410,6 +428,17 @@ function refresh() {
       };
       popup.append(b);
     }
+    popup.dataset.options = optionsKey;
+  } else {
+    [...popup.children].forEach((button, i) => {
+      const selected = String(i === suggestionIndex);
+      if (button.getAttribute("aria-selected") !== selected) button.setAttribute("aria-selected", selected);
+    });
+  }
+  const hidden = dismissed || !candidates.length || !editor.isFocused;
+  if (popup.hidden !== hidden) popup.hidden = hidden;
+  if (!popup.hidden) {
+    const coords = editor.view.coordsAtPos($from.pos);
     // Measure the actual longest label before clamping to the viewport.
     const box = popup.getBoundingClientRect();
     popup.style.left =
@@ -503,7 +532,7 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("beforeunload", (e) => {
-  if (dirty) {
+  if (dirty && !isNative) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -511,6 +540,9 @@ window.addEventListener("beforeunload", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && dirty) void persist();
 });
+// Prototyp: die automatische Schreibmessung braucht den Editor in der gebauten App.
+if (isNative) (window as unknown as { __strom: unknown }).__strom = { editor };
+initializeDocumentControls();
 updateRefinement = refine(editor, persist);
 interaction(editor, type);
 sortable(
@@ -549,17 +581,18 @@ window.addEventListener("strom-project-changed", refresh);
 window.addEventListener("strom-unsaved", () => {
   dirty = true;
 });
-window.addEventListener("strom-saved", () => {
-  dirty = false;
+window.addEventListener("strom-saved", (event) => {
+  dirty = !!(event as CustomEvent).detail?.pending;
 });
 await initializeDrive(editor);
 initializeFileWorkflow(editor);
 initializePageSettings(editor);
 initializeMenus();
 initializeWritingWorkspace();
+initializeRuntime(editor);
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
-editor.setEditable(document.body.dataset.fontMissing !== "true", false);
+refreshDocumentAvailability();
 refresh();
 root.inert = false;
 status.textContent = workspaceReady
@@ -567,7 +600,7 @@ status.textContent = workspaceReady
   : "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
 editor.view.focus();
 
-if (import.meta.env.PROD && "serviceWorker" in navigator)
+if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register(`${import.meta.env.BASE_URL}sw.js`)
     .catch(() => {

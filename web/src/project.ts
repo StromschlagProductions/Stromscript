@@ -1,9 +1,12 @@
 import type { Document as ScriptDocument } from "./model";
 import type { Editor } from "@tiptap/core";
+import { documentModal } from "./document-dialog";
+import { generateOutput, outputTask, OutputCancelled } from "./output-host";
 import {
   project,
   fromEditor,
   registeredRoles,
+  roleNames,
   speakers,
   newId,
   normalize,
@@ -34,7 +37,8 @@ export function reports(
     highlight?: string,
   ) => Promise<{ bytes: Uint8Array }>,
 ) {
-  const d = modal("Berichte"),
+  const { dialog: d } = documentModal("Berichte", false);
+  const
     doc = fromEditor(editor.getJSON()),
     a = analyze(doc),
     types = [
@@ -51,6 +55,7 @@ export function reports(
       "Sounddesign",
       "Dialoge",
     ];
+  const project = doc.project ?? {}, speakers = doc.speakers ?? {};
   const controls = el("div", d),
     content = el("div", d);
   let rows: string[][] = [],
@@ -75,36 +80,25 @@ export function reports(
       .catch(() => alert("Zwischenablage nicht verfügbar. CSV verwenden."));
   });
   button(controls, "PDF ↓", () => {
-    void (async () => {
-      const { output } = await import("./output");
-      const result = await output(
-        {
-          format: "stromscript",
-          version: 1,
-          blocks: rows.map((r) => ({
-            id: newId(),
-            kind: 1,
-            runs: [[r.join(" · "), false, false]],
-          })),
-        },
-        "classic",
-      );
-      download(
+    const name = select.value;
+    const snapshot: ScriptDocument = {
+      format: "stromscript", version: 1,
+      blocks: rows.map(row => ({ id: newId(), kind: 1, runs: [[row.join(" · "), false, false]] })),
+    };
+    void outputTask(async () => {
+      const result = await generateOutput({ document: snapshot, profile: "classic" });
+      await download(
         result.bytes as unknown as BlobPart,
-        `${select.value}.pdf`,
+        `${name}.pdf`,
         "application/pdf",
       );
-    })().catch((e) => alert(String(e)));
+    }).catch((e) => { if (!(e instanceof OutputCancelled)) alert(String(e)); });
   });
   function render() {
     content.replaceChildren();
     indices = [];
     const type = select.value;
-    const roles = new Map(
-      doc.blocks
-        .filter((b) => b.kind === 2 && b.role)
-        .map((b) => [b.role!, text(b)]),
-    );
+    const roles = roleNames(doc, project.roleExtensions ?? []);
     for (const [id, r] of Object.entries(project.roles ?? {}))
       if (!roles.has(id)) roles.set(id, r.name);
     if (type === "Szenen" || type === "Schauplätze") {
@@ -215,15 +209,14 @@ export function reports(
           el("td", tr),
           type === "Rollen" ? "Rollenskript PDF" : "Sprecherskript PDF",
           () => {
-            void projection(doc, ids.join("\n"))
-              .then((result) =>
-                download(
+            void outputTask(async () => {
+              const result = await projection(doc, ids.join("\n"));
+              await download(
                   result.bytes as unknown as BlobPart,
                   "Sprechfassung.pdf",
                   "application/pdf",
-                ),
-              )
-              .catch((e) => alert(String(e)));
+                );
+            }).catch((e) => { if (!(e instanceof OutputCancelled)) alert(String(e)); });
           },
         );
       }

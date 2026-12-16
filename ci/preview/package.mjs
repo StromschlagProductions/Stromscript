@@ -1,0 +1,12 @@
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+const root = resolve(import.meta.dirname, '../..');
+const folder = resolve(root, 'dist/STROMSCRIPT-Web-Testversion');
+mkdirSync(folder, { recursive: true });
+cpSync(resolve(root, 'web/dist'), resolve(folder, 'Stromscript'), { recursive: true });
+cpSync(resolve(import.meta.dirname, 'serve.mjs'), resolve(folder, 'serve.mjs'));
+const source = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+writeFileSync(resolve(folder, 'VERSION.txt'), `Build-Commit: ${source}\n`);
+writeFileSync(resolve(folder, 'START.txt'), `STROMSCRIPT · getrennte lokale Web-Testversion\nBuild-Commit: ${source}\n\nVoraussetzung: Node.js 24.\nIm entpackten Ordner ausführen: node serve.mjs\nDann im eigenen Browser öffnen: http://127.0.0.1:4173/Stromscript/\nBeenden: Strg+C im Terminal.\n\nDies ist ein Testzwischenstand, keine Veröffentlichung oder Produktfreigabe.\nEr benutzt einen getrennten Browserursprung und übernimmt keine Daten der öffentlichen App.\nGoogle-Konfiguration aus CI ist synthetisch; echte Anmeldung/Drive ist hier kein Abnahmenachweis.\nB08 bleibt bis technischer Reproduktion und persönlicher Bestätigung offen.\n`);
+console.log(folder);
