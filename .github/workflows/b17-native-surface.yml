@@ -59,6 +59,9 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+          Copy-Item licenses dist/B17-Integration/licenses -Recurse
+          Copy-Item fonts/OFL.txt dist/B17-Integration/licenses/CourierPrime-OFL.txt
+          Copy-Item README.md dist/B17-Integration/SOURCE-AND-LICENSE.md
           "Build-Commit: $(git rev-parse HEAD)" | Set-Content dist/B17-Integration/VERSION.txt
           "EDITABLE B17 INTEGRATION EXPERIMENT. Qt/GDI paints text nodes; ProseMirror owns edits and history. Generated decorations still use WebView2. Not an accepted font solution. Do not replace the working application. No release." | Set-Content dist/B17-Integration/EXPERIMENT.txt
           Get-FileHash dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash) STROMSCRIPT-B17-Experiment.exe" } | Set-Content dist/B17-Integration/SHA256.txt

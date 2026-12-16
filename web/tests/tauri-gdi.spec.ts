@@ -15,6 +15,13 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
     await expect(page.locator("#status")).toHaveText("Lokal bereit");
     const startupMs = Date.now() - launched;
     console.log("B17_STARTUP", JSON.stringify({ startupMs }));
+    try {
+      const cdp = await page.context().newCDPSession(page);
+      const { windowId } = await cdp.send("Browser.getWindowForTarget");
+      await cdp.send("Browser.setWindowBounds", { windowId, bounds: { width: 1640, height: 1060, windowState: "normal" } });
+      await cdp.detach();
+    } catch {}
+    await page.setViewportSize({ width: 1600, height: 1000 });
     await page.locator("#file").setInputFiles({ name: "GDI-SYNTHETISCH.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(workshopFixture())) });
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");

@@ -1,6 +1,7 @@
 fn main() {
     let attributes =
         tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(&[
+            "native_gdi_render",
             "native_info",
             "native_open",
             "native_choose_save",
