@@ -57,6 +57,7 @@ jobs:
         run: |
           node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
           npm ci
+          node --test scripts/pm-view-patch.test.mjs
           npm run build
       - name: Getrennte lokale Web-Testversion desselben Editorstands
         run: node ci/preview/package.mjs
@@ -171,7 +172,8 @@ jobs:
         run: |
           status=0
           sleep 20
-          for zoom in 50 75 100 125 200; do
+          # 150 % is covered above; verify the main working sizes first.
+          for zoom in 125 100 200 50 75; do
             export STROM_PERF="$GITHUB_WORKSPACE/web/perf-zoom-$zoom" STROM_PERF_ZOOM="$zoom"
             sleep 10
             npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/zoom-$zoom" || status=1

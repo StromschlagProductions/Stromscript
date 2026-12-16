@@ -223,6 +223,8 @@ Dieser Vergleich stützt den Befund und liefert den Referenzfall für eine Korre
 
 </details>
 
+Aktuelle Abnahmepriorität des Anwenders für I21/B08: 125 und 150 % sind Hauptarbeitsgrößen, 100 % gelegentlich, 200 % selten. 50/75 % bleiben mit unveränderten Grenzen geprüft. Sollten nach Behebung der strukturellen Dekorationsschleife ausschließlich diese unteren Stufen auffällig bleiben, als Einschränkung dokumentieren; kein unbegrenzter Aufschub des Gesamtabschlusses und kein Entfernen oder stilles Umdeuten der Stufen als Fehlerbehebung.
+
 ## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
 
 Nutzerbeobachtung vom 15.12.2026:

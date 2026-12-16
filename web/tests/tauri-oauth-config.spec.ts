@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { launchReal, mode, type NativeApp } from "./helpers/native-app";
-import configuration from "../../shared/drive-v1.json";
+const configuration = JSON.parse(readFileSync("../shared/drive-v1.json", "utf8"));
 
 test("Windows local OAuth setup rejects wrong files, preserves source and reloads protected configuration without environment setup", async () => {
   test.skip(mode() !== "real", "Requires the built Windows app and actual DPAPI; fake storage is not evidence.");
@@ -39,8 +39,9 @@ test("Windows local OAuth setup rejects wrong files, preserves source and reload
     expect(await app.page.locator("body").textContent()).not.toContain("SYNTHETIC_NOT_RENDERED");
     await expect(app.page.locator("#drive-account-status")).toContainText("Nicht verbunden");
     await dialog.getByRole("button", { name: "Schließen", exact: true }).click();
-    await app.stop();
+    await app.closeWindow();
     expect(await app.exited()).toBe(true);
+    await app.stop();
     // A different CDP port prevents a dying previous WebView from falsely
     // satisfying the reload check.
     app = await launchReal(folder, 9334);

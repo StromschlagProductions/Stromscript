@@ -37,6 +37,8 @@ jobs:
         run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
       - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs ../ci/performance/profile-summary.test.mjs
       - run: npm ci
+      - name: Gepinnte Renderer-Abhängigkeit und Dekorationsgrenzen
+        run: node --test scripts/pm-view-patch.test.mjs
       - name: Unveränderter Spielzeitkern und Adapterdeklarationen
         run: |
           node --test ../shared/runtime-analysis/test/*.test.js

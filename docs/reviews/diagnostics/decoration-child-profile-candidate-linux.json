@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "method": "Explicitly profiled diagnostic runs, same Linux Chromium 156 software-GPU environment, 1600x1000, 224 pages, 75%, pages/off/middle, runtime on. Sampled inclusive costs overlap; recorded runs are not acceptance runs.",
+  "baselineCommit": "30621cad7f31275dec98fac24933a49f4acb930f",
+  "candidate": "Working-tree candidate based on baseline: byte-pinned ProseMirror 1.44.3 patch. Not a fixed-commit claim.",
+  "rows": [
+    {
+      "label": "before",
+      "forChildSelfMs": 188.7,
+      "cpu": {
+        "sampledMs": 3118,
+        "bySelf": [
+          {
+            "name": "(program)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 1056,
+            "inclusiveMs": 1056
+          },
+          {
+            "name": "(idle)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 941.8,
+            "inclusiveMs": 941.8
+          },
+          {
+            "name": "forChild",
+            "line": 4150,
+            "column": 10,
+            "selfMs": 184,
+            "inclusiveMs": 184
+          },
+          {
+            "name": "get offsetHeight",
+            "line": -1,
+            "column": -1,
+            "selfMs": 93.1,
+            "inclusiveMs": 93.1
+          },
+          {
+            "name": "collapse",
+            "line": -1,
+            "column": -1,
+            "selfMs": 85.4,
+            "inclusiveMs": 85.4
+          },
+          {
+            "name": "measure",
+            "line": 217,
+            "column": 32,
+            "selfMs": 66.2,
+            "inclusiveMs": 548.3
+          },
+          {
+            "name": "(anonymous)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 65.8,
+            "inclusiveMs": 65.8
+          },
+          {
+            "name": "(garbage collector)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 61.8,
+            "inclusiveMs": 61.8
+          },
+          {
+            "name": "iterDeco",
+            "line": 1842,
+            "column": 17,
+            "selfMs": 31.3,
+            "inclusiveMs": 312.2
+          },
+          {
+            "name": "(anonymous)",
+            "line": 51,
+            "column": 43,
+            "selfMs": 31,
+            "inclusiveMs": 31
+          },
+          {
+            "name": "getBoundingClientRect",
+            "line": -1,
+            "column": -1,
+            "selfMs": 28.8,
+            "inclusiveMs": 28.8
+          },
+          {
+            "name": "takeSpansForNode",
+            "line": 4391,
+            "column": 25,
+            "selfMs": 28.2,
+            "inclusiveMs": 28.2
+          },
+          {
+            "name": "(anonymous)",
+            "line": 6,
+            "column": 14,
+            "selfMs": 27.6,
+            "inclusiveMs": 29.5
+          },
+          {
+            "name": "metrics",
+            "line": 115,
+            "column": 32,
+            "selfMs": 21.9,
+            "inclusiveMs": 54.7
+          },
+          {
+            "name": "dispatchEvent",
+            "line": -1,
+            "column": -1,
+            "selfMs": 20.5,
+            "inclusiveMs": 27.3
+          }
+        ],
+        "byInclusive": [
+          {
+            "name": "(root)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 0,
+            "inclusiveMs": 3118
+          },
+          {
+            "name": "(program)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 1056,
+            "inclusiveMs": 1056
+          },
+          {
+            "name": "(idle)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 941.8,
+            "inclusiveMs": 941.8
+          },
+          {
+            "name": "dispatchTransaction",
+            "line": 6464,
+            "column": 21,
+            "selfMs": 1.2,
+            "inclusiveMs": 627
+          },
+          {
+            "name": "EditorView.dispatch",
+            "line": 5455,
+            "column": 40,
+            "selfMs": 0,
+            "inclusiveMs": 627
+          },
+          {
+            "name": "measure",
+            "line": 217,
+            "column": 32,
+            "selfMs": 66.2,
+            "inclusiveMs": 548.3
+          },
+          {
+            "name": "updateStateInner",
+            "line": 5143,
+            "column": 18,
+            "selfMs": 0,
+            "inclusiveMs": 521.2
+          },
+          {
+            "name": "updateState",
+            "line": 5140,
+            "column": 13,
+            "selfMs": 0,
+            "inclusiveMs": 521.2
+          },
+          {
+            "name": "stopped",
+            "line": 4824,
+            "column": 9,
+            "selfMs": 0.5,
+            "inclusiveMs": 495.6
+          },
+          {
+            "name": "(anonymous)",
+            "line": 5171,
+            "column": 31,
+            "selfMs": 0,
+            "inclusiveMs": 400.3
+          },
+          {
+            "name": "updateChildren",
+            "line": 1213,
+            "column": 16,
+            "selfMs": 5.3,
+            "inclusiveMs": 334.4
+          },
+          {
+            "name": "updateInner",
+            "line": 1295,
+            "column": 13,
+            "selfMs": 0,
+            "inclusiveMs": 334.1
+          },
+          {
+            "name": "update",
+            "line": 1289,
+            "column": 8,
+            "selfMs": 0,
+            "inclusiveMs": 334.1
+          },
+          {
+            "name": "iterDeco",
+            "line": 1842,
+            "column": 17,
+            "selfMs": 31.3,
+            "inclusiveMs": 312.2
+          },
+          {
+            "name": "(anonymous)",
+            "line": 4782,
+            "column": 48,
+            "selfMs": 1.1,
+            "inclusiveMs": 217.9
+          }
+        ]
+      },
+      "mainThreadEvents": [
+        {
+          "name": "EventDispatch",
+          "count": 86,
+          "inclusiveMs": 1067.6,
+          "longestMs": 62.5
+        },
+        {
+          "name": "FunctionCall",
+          "count": 359,
+          "inclusiveMs": 451.9,
+          "longestMs": 46
+        },
+        {
+          "name": "Layout",
+          "count": 68,
+          "inclusiveMs": 254,
+          "longestMs": 28.2
+        },
+        {
+          "name": "Paint",
+          "count": 142,
+          "inclusiveMs": 100.5,
+          "longestMs": 7.9
+        },
+        {
+          "name": "PrePaint",
+          "count": 68,
+          "inclusiveMs": 70.6,
+          "longestMs": 12.8
+        },
+        {
+          "name": "Layerize",
+          "count": 37,
+          "inclusiveMs": 47.3,
+          "longestMs": 5.1
+        },
+        {
+          "name": "UpdateLayoutTree",
+          "count": 49,
+          "inclusiveMs": 21.8,
+          "longestMs": 2.3
+        },
+        {
+          "name": "MinorGC",
+          "count": 2,
+          "inclusiveMs": 13.2,
+          "longestMs": 6.8
+        },
+        {
+          "name": "MajorGC",
+          "count": 1,
+          "inclusiveMs": 13.1,
+          "longestMs": 13.1
+        }
+      ]
+    },
+    {
+      "label": "after",
+      "forChildSelfMs": 7.1,
+      "cpu": {
+        "sampledMs": 2832.4,
+        "bySelf": [
+          {
+            "name": "(idle)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 1150,
+            "inclusiveMs": 1150
+          },
+          {
+            "name": "(program)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 931.6,
+            "inclusiveMs": 931.6
+          },
+          {
+            "name": "get offsetHeight",
+            "line": -1,
+            "column": -1,
+            "selfMs": 68.7,
+            "inclusiveMs": 68.7
+          },
+          {
+            "name": "collapse",
+            "line": -1,
+            "column": -1,
+            "selfMs": 58.2,
+            "inclusiveMs": 58.2
+          },
+          {
+            "name": "(anonymous)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 51.6,
+            "inclusiveMs": 51.6
+          },
+          {
+            "name": "getBoundingClientRect",
+            "line": -1,
+            "column": -1,
+            "selfMs": 36.9,
+            "inclusiveMs": 36.9
+          },
+          {
+            "name": "(anonymous)",
+            "line": 6,
+            "column": 14,
+            "selfMs": 34,
+            "inclusiveMs": 34.8
+          },
+          {
+            "name": "measure",
+            "line": 217,
+            "column": 32,
+            "selfMs": 31.6,
+            "inclusiveMs": 284.8
+          },
+          {
+            "name": "takeSpansForNode",
+            "line": 4394,
+            "column": 25,
+            "selfMs": 31.4,
+            "inclusiveMs": 31.4
+          },
+          {
+            "name": "(garbage collector)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 28.6,
+            "inclusiveMs": 28.6
+          },
+          {
+            "name": "(anonymous)",
+            "line": 51,
+            "column": 43,
+            "selfMs": 22.9,
+            "inclusiveMs": 22.9
+          },
+          {
+            "name": "(anonymous)",
+            "line": 54,
+            "column": 21,
+            "selfMs": 19.8,
+            "inclusiveMs": 19.8
+          },
+          {
+            "name": "dispatchEvent",
+            "line": -1,
+            "column": -1,
+            "selfMs": 15.1,
+            "inclusiveMs": 24.5
+          },
+          {
+            "name": "normalize",
+            "line": 6,
+            "column": 25,
+            "selfMs": 15.1,
+            "inclusiveMs": 15.1
+          },
+          {
+            "name": "metrics",
+            "line": 115,
+            "column": 32,
+            "selfMs": 14.9,
+            "inclusiveMs": 53.6
+          }
+        ],
+        "byInclusive": [
+          {
+            "name": "(root)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 0,
+            "inclusiveMs": 2832.4
+          },
+          {
+            "name": "(idle)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 1150,
+            "inclusiveMs": 1150
+          },
+          {
+            "name": "(program)",
+            "line": -1,
+            "column": -1,
+            "selfMs": 931.6,
+            "inclusiveMs": 931.6
+          },
+          {
+            "name": "dispatchTransaction",
+            "line": 6464,
+            "column": 21,
+            "selfMs": 0,
+            "inclusiveMs": 383.9
+          },
+          {
+            "name": "EditorView.dispatch",
+            "line": 5458,
+            "column": 40,
+            "selfMs": 0,
+            "inclusiveMs": 383.9
+          },
+          {
+            "name": "measure",
+            "line": 217,
+            "column": 32,
+            "selfMs": 31.6,
+            "inclusiveMs": 284.8
+          },
+          {
+            "name": "updateStateInner",
+            "line": 5146,
+            "column": 18,
+            "selfMs": 0,
+            "inclusiveMs": 252.4
+          },
+          {
+            "name": "updateState",
+            "line": 5143,
+            "column": 13,
+            "selfMs": 0,
+            "inclusiveMs": 252.4
+          },
+          {
+            "name": "stopped",
+            "line": 4827,
+            "column": 9,
+            "selfMs": 0,
+            "inclusiveMs": 211.4
+          },
+          {
+            "name": "flush",
+            "line": 4862,
+            "column": 7,
+            "selfMs": 0.7,
+            "inclusiveMs": 142.8
+          },
+          {
+            "name": "(anonymous)",
+            "line": 5174,
+            "column": 31,
+            "selfMs": 0,
+            "inclusiveMs": 139.4
+          },
+          {
+            "name": "readDOMChange",
+            "line": 4544,
+            "column": 22,
+            "selfMs": 0,
+            "inclusiveMs": 139.3
+          },
+          {
+            "name": "view.dom.addEventListener.view.input.eventHandlers.<computed>",
+            "line": 2953,
+            "column": 71,
+            "selfMs": 3.2,
+            "inclusiveMs": 138.6
+          },
+          {
+            "name": "(anonymous)",
+            "line": 4785,
+            "column": 48,
+            "selfMs": 0,
+            "inclusiveMs": 136.3
+          },
+          {
+            "name": "editHandlers.keydown",
+            "line": 3018,
+            "column": 23,
+            "selfMs": 0,
+            "inclusiveMs": 135.5
+          }
+        ]
+      },
+      "mainThreadEvents": [
+        {
+          "name": "EventDispatch",
+          "count": 85,
+          "inclusiveMs": 788.1,
+          "longestMs": 57
+        },
+        {
+          "name": "FunctionCall",
+          "count": 349,
+          "inclusiveMs": 415.6,
+          "longestMs": 54.9
+        },
+        {
+          "name": "Layout",
+          "count": 62,
+          "inclusiveMs": 196.2,
+          "longestMs": 20.4
+        },
+        {
+          "name": "Paint",
+          "count": 106,
+          "inclusiveMs": 84.4,
+          "longestMs": 5.7
+        },
+        {
+          "name": "Layerize",
+          "count": 33,
+          "inclusiveMs": 50.8,
+          "longestMs": 7.2
+        },
+        {
+          "name": "PrePaint",
+          "count": 60,
+          "inclusiveMs": 47.3,
+          "longestMs": 10.7
+        },
+        {
+          "name": "MinorGC",
+          "count": 3,
+          "inclusiveMs": 24.8,
+          "longestMs": 11.5
+        },
+        {
+          "name": "UpdateLayoutTree",
+          "count": 43,
+          "inclusiveMs": 15.2,
+          "longestMs": 2.4
+        }
+      ]
+    }
+  ]
+}

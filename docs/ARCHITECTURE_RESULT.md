@@ -10,7 +10,7 @@ Das bedeutet keine vollständige Produktfreigabe. **B08 ist weiterhin offen:** D
 
 | Bestandteil | Ergebnis / Empfehlung |
 | --- | --- |
-| ProseMirror/Tiptap: Text, Auswahl, IME-Grundlage, History | Erhalten. Text und native Metadaten liegen gemeinsam im autoritativen Dokumentzustand; Rollenbefehle und Autorenlayout verwenden Transaktionen. |
+| ProseMirror/Tiptap: Text, Auswahl, IME-Grundlage, History | Erhalten. Text und native Metadaten liegen gemeinsam im autoritativen Dokumentzustand; Rollenbefehle und Autorenlayout verwenden Transaktionen. Die nachgewiesene quadratische Kinddekorationssuche benötigt einen kleinen geprüften, versionsgebundenen Bibliothekspatch. |
 | Frühere globale Metadaten-/Identitätskoordination | Als maßgebliches Modell ersetzt. Bestehende Verwaltungsoberflächen besitzen noch synchrone Kompatibilitätsentwürfe; deren Commit, Dialogbesitz und asynchrone Grenzen sind ausdrücklich gebunden. Neue Module dürfen diese Entwürfe nicht als asynchronen Datenspeicher benutzen. |
 | Native Dateiformate und vorhandene Austauschfunktionen | Erhalten, unbekannte Felder und Originalimporte bleiben erhalten. Keine Umdeutung von Tab-, Dokument-, Projekt- und Rollenidentität. |
 | Gesamtsnapshot des Browserbestands / monolithische Sicherungsarrays | Durch kleines Manifest, einzelne Dokument-/Backupdatensätze und wiederanlaufbare Migration ersetzt. Atomare CAS- und Commit-ID-Grenzen bleiben erhalten. |
@@ -35,6 +35,8 @@ Es gibt weiterhin lineare Arbeiten an einem großen tatsächlich geänderten Dok
 ## Cache-, CSS- und Zeitregeln
 
 Die Absatz-/Seitenplancaches beseitigen erneute Range-Vermessung bei warmem Tabwechsel; sie halten nur zum offenen Zustand gehörende Varianten und werden durch tatsächliche Geometrie-/Schriftänderungen ungültig. Eine instrumentierte warme Rückkehr misst null Absätze, die erste gewöhnliche Texteingabe danach genau den geänderten Absatz. Das ist eine vermiedene Arbeit, keine bloß verspätete Neuberechnung.
+
+Eine weitere quadratische Arbeit lag innerhalb des Renderers: Kindabfragen prüften pro Absatz alle Wurzeldekorationen. Der gepinnte Bibliothekspatch bestimmt je unveränderlichem Set, ob dort überhaupt vererbbare Inline-Dekorationen vorkommen. Ohne solche Einträge entfällt die Schleife tatsächlich (bei 2.052 Absätzen 4.210.704 → null entsprechende Arrayzugriffe). Knotenattribute und Widgets bleiben erhalten; echte übergreifende Inline-Spannen behalten ihren bisherigen Pfad. Kosten der Erstellung und Wartung der kleinen Paketkorrektur bleiben ausdrücklich bestehen, ebenso die linearen Dokumentarbeiten. Das ist keine Raster-/DPI-Sonderregel und kein B08-Nachweis.
 
 Wiederherstellungs- und Analysepausen fassen automatische Ableitungen zusammen. Die maximale Dirty-Dauer und ausdrückliche Save-/Close-Barrieren verhindern, dass kontinuierliches Schreiben beliebig lange nur im Speicher bleibt. Fehlgeschlagene Wiederherstellung und erfolgreiche Zieldateischreibung haben verschiedene Ergebnisse. Ein Zeitlimit ist keine Speicherquittung.
 
@@ -76,3 +78,5 @@ HTTPS-Vorschau ist vorerst blockiert; auf ausdrücklichen Wunsch des Anwenders w
 ## Ergänzung: bestätigte native Clientkonfiguration
 
 Der echte eaf9803-Anmeldeversuch bestätigt invalid_request wegen fehlendem Desktop-client_secret. Die Hülle bietet dafür eine einmalige lokale Einrichtung mit der originalen installed-JSON des vorhandenen Google-Desktop-App-Clients; Client-ID und feste Google-Endpunkte werden geprüft. Der Parameter bleibt nativ, wird unter Windows benutzergebunden verschlüsselt gespeichert und ist sofort ohne Umgebungsvariablen oder Neustart nutzbar. Auswahlabbruch, Konfigurationsfehler und Speicherwarnung aktivieren kein Konto. Der genaue Betreiberdownload und sichere Bedienweg stehen in desktop-tauri/START.txt. Das Testpaket enthält keinen echten Betreiberdownload; die tatsächliche Kontoanmeldung nach dieser Einrichtung bleibt eine ausdrückliche externe Prüfgrenze.
+
+Aktuelle Abnahmegewichtung des Anwenders: zuerst 125/150 %, danach 100 %; 200 % selten benötigt. 50/75 % bleiben im vollständigen Raster und behalten ihre Grenzen. Ein nach struktureller Dekorationskorrektur ausschließlich dort verbleibender Fehler wird als Einschränkung ausgewiesen, statt den Gesamtabschluss unbegrenzt aufzuhalten. Das ist keine geänderte Bestehensgrenze und kein Lösungsnachweis durch Weglassen.

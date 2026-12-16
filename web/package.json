@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "postinstall": "node scripts/patch-pm-view.mjs",
+    "predev": "node scripts/patch-pm-view.mjs",
+    "prebuild": "node scripts/patch-pm-view.mjs",
+    "pretest": "node scripts/patch-pm-view.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
@@ -20,5 +24,8 @@
     "@playwright/test": "^1.57.0",
     "typescript": "^5.9.0",
     "vite": "^7.2.0"
+  },
+  "overrides": {
+    "prosemirror-view": "1.44.3"
   }
 }

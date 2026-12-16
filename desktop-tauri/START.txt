@@ -86,7 +86,7 @@ H. Google Drive (optionale Onlinefunktion)
    Die verschlüsselte Ablage ist an Windows-Benutzer und Rechner gebunden, nicht portabel.
    Fehlschlagen der geschützten Ablage wird ausdrücklich als „nur für diese Sitzung“ angezeigt;
    keine Klartext-Ersatzdatei und keine falsche dauerhafte Erfolgsquittung. Vorhandene beschädigte
-   Ablage wird beim ausdrücklich gewählten Ersatz verschlüsselt gesichert; konkurrierende
+   Ablage wird beim ausdrücklich gewählten Ersatz unverändert als Vorfassung gesichert; konkurrierende
    Änderungen werden nicht überschrieben. Einrichtung allein aktiviert kein Google-Konto.
 
    Ältere lokale desktop-oauth.json bzw. STROMSCRIPT_DESKTOP_OAUTH_CONFIG/
