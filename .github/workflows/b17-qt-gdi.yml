@@ -1,0 +1,56 @@
+name: B17 Qt-Vergleichsstand (GDI-Schriftausgabe)
+# Baut die bestehende Qt-App als Ordner mit Start-Dateien für GDI-, Standard- und FreeType-Schriftausgabe.
+# Nur Vergleichsstand, kein Release, kein Deployment, keine Secrets, kein pull_request_target.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/b17-qt-gdi]
+permissions:
+  contents: read
+concurrency:
+  group: b17qt-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Konfigurieren (synthetischer Picker-Schlüssel, kein Secret)
+        shell: pwsh
+        env:
+          GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+        run: |
+          node ci/configure-drive.mjs "$env:RUNNER_TEMP/stromscript-drive-v1.json"
+          cmake -S . -B build -A x64 "-DSTROMSCRIPT_DRIVE_CONFIG=$env:STROMSCRIPT_DRIVE_CONFIG"
+      - name: Bauen
+        shell: pwsh
+        run: cmake --build build --config Release --target Stromscript --parallel 3
+      - name: Ordner mit Start-Dateien zusammenstellen
+        shell: pwsh
+        run: |
+          $o = "dist/STROMSCRIPT-B17-Qt-Vergleich"
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Copy-Item build/Release/Stromscript.exe "$o/Stromscript.exe"
+          windeployqt "$o/Stromscript.exe" --release --no-translations --no-system-d3d-compiler --no-opengl-sw
+          $b = @{ "Start-GDI-wie-Fade-In" = "windows:fontengine=gdi"; "Start-Standard" = ""; "Start-FreeType" = "windows:fontengine=freetype" }
+          foreach ($k in $b.Keys) {
+            $lines = @("@echo off", "cd /d %~dp0")
+            if ($b[$k]) { $lines += "set QT_QPA_PLATFORM=$($b[$k])" }
+            $lines += "start """" Stromscript.exe"
+            Set-Content -Path "$o/$k.bat" -Value $lines -Encoding ascii
+          }
+          "Nur Vergleichsstand fuer B17. Start-GDI-wie-Fade-In zeichnet Schrift ueber die Windows-GDI-Schriftausgabe. Kein Release. Build-Commit: $(git rev-parse HEAD)" | Set-Content "$o/LIES-MICH.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-B17-Qt-Vergleich
+          path: dist/STROMSCRIPT-B17-Qt-Vergleich
+          retention-days: 7
+          if-no-files-found: error
