@@ -13,7 +13,7 @@ import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
-import { activeEntry, saveView, workspace, activate, recentEntries, reopenEntry } from "./workspace";
+import { activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { casting, coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
 
@@ -325,19 +325,14 @@ export function refine(editor: Editor, persist: () => unknown) {
       const color = document.createElement("input");
       color.type = "color";
       color.value =
-        activeEntry()?.view.colors?.[id] ??
         project.layout?.colors?.[id] ??
         studio.elementColors[id];
       color.onchange = () => {
         const colors = {
           ...project.layout?.colors,
-          ...activeEntry()?.view.colors,
           [id]: color.value,
         };
-        project.layout = { ...project.layout, colors };
-        void persist();
-        document.documentElement.style.setProperty("--kind-" + id, color.value);
-        settings({ colors });
+        updateAuthorLayout({ colors });
       };
       label.append(color);
       dialog.append(label);
@@ -451,10 +446,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     saveView({
       ...activeEntry()?.view,
       zoom,
-      profile,
       mode,
-      takePosition,
-      cast,
       ...extra,
     });
   }
@@ -484,8 +476,19 @@ export function refine(editor: Editor, persist: () => unknown) {
     if (save) settings();
     window.dispatchEvent(new Event("strom-layout"));
   }
+  let authorViewStamp = "";
+  let observedAuthorLayout: unknown, observedAuthorStamp = "";
+  const authorStamp = () => {
+    const layout = editor.state.doc.attrs.native?.project?.layout;
+    if (layout !== observedAuthorLayout) {
+      observedAuthorLayout = layout;
+      observedAuthorStamp = JSON.stringify([layout?.profile, layout?.font, layout?.colors, layout?.takePosition, layout?.cast]);
+    }
+    return observedAuthorStamp;
+  };
   function loadView() {
-    const v = activeEntry()?.view ?? {};
+    const v = currentView();
+    authorViewStamp = authorStamp();
     // Device preference takes precedence over historic per-document view values.
     let saved: string | null = null;
     try {
@@ -524,14 +527,13 @@ export function refine(editor: Editor, persist: () => unknown) {
       "--hybrid-font",
       legacy ? `LegacyHeading${Number(v.font)}` : "Courier Prime",
     );
-    mode = v.mode ?? "pages";
+    mode = v.mode === "continuous" ? "continuous" : "pages";
     cast = v.cast !== false;
-    takePosition = v.takePosition ?? "both";
+    takePosition = ["both", "left", "right", "hidden"].includes(String(v.takePosition)) ? String(v.takePosition) : "both";
     for (const id of studio.uiKinds)
       document.documentElement.style.setProperty(
         `--kind-${id}`,
-        v.colors?.[id] ??
-          project.layout?.colors?.[id] ??
+        project.layout?.colors?.[id] ??
           studio.elementColors[id],
       );
     apply(false);
@@ -539,9 +541,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   window.addEventListener("strom-document-changed", loadView);
   value<HTMLSelectElement>("profile").onchange = (e) => {
     const selected = (e.target as HTMLSelectElement).value as Profile;
-    profile = selected;
-    takePosition = profile === "compact" ? "left" : "both";
-    apply();
+    updateAuthorLayout({ profile: selected, takePosition: selected === "compact" ? "left" : "both" });
   };
   value("view-mode").onclick = () => {
     mode = mode === "pages" ? "continuous" : "pages";
@@ -570,12 +570,10 @@ export function refine(editor: Editor, persist: () => unknown) {
     { passive: false },
   );
   value<HTMLSelectElement>("take-position").onchange = (e) => {
-    takePosition = (e.target as HTMLSelectElement).value;
-    apply();
+    updateAuthorLayout({ takePosition: (e.target as HTMLSelectElement).value });
   };
   value("cast-toggle").onclick = () => {
-    cast = !cast;
-    apply();
+    updateAuthorLayout({ cast: !cast });
   };
   value("font-import").onclick = () =>
     value<HTMLInputElement>("font-file").click();
@@ -648,7 +646,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       document: d, profile,
       font: profile === "hybrid" ? hybridFontBytes : fontBytes,
       highlight, options: { cast, takePosition,
-        colors: { ...project.layout?.colors, ...activeEntry()?.view.colors } },
+        colors: { ...project.layout?.colors } },
     };
     const { output } = await import("./output");
     return output(request.document, request.profile, request.font, request.highlight, request.options);
@@ -774,6 +772,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let parsedBreaks: { value: string; positions: number[] } | undefined;
   let lastStatistics = "";
   function refresh() {
+    if (authorViewStamp !== authorStamp()) loadView();
     if (!activeEntry()) {
       lastBands = undefined; parsedBreaks = undefined; lastStatistics = "";
       window.dispatchEvent(new CustomEvent("strom-statistics", { detail: {

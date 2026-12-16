@@ -2,6 +2,8 @@ import type { BackupHeader } from "./backup-records";
 import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
 import { sessions, type DocumentIntent } from "./session";
+import { deviceView, restoreLegacyView, viewProjection } from "./view-state";
+import { closeHistory } from "@tiptap/pm/history";
 import { get, set, update } from "idb-keyval";
 import { writeWorkspace, backupOperation } from "./workspace-store";
 import {
@@ -101,20 +103,33 @@ export function documentRevision(entry = activeEntry()) {
 }
 export function saveView(value: Record<string, any>) {
   if (workspace && activeEntry() && !switching) {
-    activeEntry().view = structuredClone(value);
-    const previous = canonical(project.layout ?? {});
-    project.layout = {
-      ...project.layout,
-      profile: value.profile,
-      font: value.font,
-      colors: value.colors,
-      takePosition: value.takePosition,
-      cast: value.cast,
-    };
-    if (previous !== canonical(project.layout)) commitMetadata();
+    activeEntry().view = structuredClone(deviceView(value));
     markWorkspaceChanged(false);
     void persistWorkspace(false).catch(() => {});
   }
+}
+export function currentView(entry = activeEntry()) {
+  if (!entry) return {};
+  return viewProjection(entry.id === workspace.active ? editor.state.doc.attrs.native : entry.document, entry.view);
+}
+/** An author layout change is one ordinary document/history transaction. */
+export function updateAuthorLayout(patch: Record<string, unknown>) {
+  if (!activeEntry() || switching) return;
+  const native = editor.state.doc.attrs.native as Document;
+  const layout = { ...native.project?.layout, ...structuredClone(patch) };
+  if (canonical(layout) === canonical(native.project?.layout ?? {})) return;
+  const next = { ...native, project: { ...native.project, layout } };
+  editor.view.dispatch(closeHistory(editor.state.tr).setDocAttribute("native", next));
+  editor.view.dispatch(closeHistory(editor.state.tr));
+}
+function prepareView(entry: Entry) {
+  const restored = restoreLegacyView(entry.document, entry.view);
+  if (restored.document !== entry.document) {
+    entry.document = restored.document;
+    if (entry.savedSignature) entry.changed = true;
+    markEntryDirty(entry);
+  }
+  entry.view = restored.view;
 }
 const captures = new WeakMap<
   Entry,
@@ -333,6 +348,7 @@ export function activate(id: string, persist = true) {
   workspace.active = id;
   refreshDocumentAvailability();
   const entry = activeEntry();
+  prepareView(entry);
   sessions.activate(id);
   const old = states.get(id);
   editor.view.updateState(
@@ -375,7 +391,7 @@ export function addDocument(doc?: Document, name = "Unbenannt") {
       version: 1,
       blocks: [{ id: newId(), kind: 0, runs: [] }],
     },
-    view: structuredClone(doc?.project?.layout ?? {}),
+    view: {},
     changed: !!doc,
   };
   workspace.order.push(id);
@@ -652,6 +668,7 @@ export async function initializeWorkspace(
   if (!workspace.split && !(await get(`stromscript-workspace-before-i21:${key}`)))
     await set(`stromscript-workspace-before-i21:${key}`, structuredClone(workspace));
   if (activeEntry()) {
+    prepareView(activeEntry());
     refreshDocumentAvailability();
     installDocument(activeEntry().document);
     bindMetadata(editor.state.doc.attrs.native);
@@ -768,7 +785,7 @@ export async function replaceEntryDocument(entry: Entry, revision: Revision, opt
   entry.document = structuredClone(revision.document);
   entry.name = revision.name;
   confirmSaved(entry, revision.document, revision.name);
-  entry.view = { ...entry.view, ...revision.document.project?.layout };
+  entry.view = deviceView(entry.view);
   states.delete(entry.id);
   if (entry.id === workspace.active) {
     const content = toEditor(entry.document);

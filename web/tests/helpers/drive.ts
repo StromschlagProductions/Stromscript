@@ -278,7 +278,7 @@ export async function connect(page: Page) {
   // An empty marker list requires the user's storage choice before saving.
   const marker = await (await storageLookup).json();
   if (!(marker.files ?? []).length) await expect(storage).toBeVisible();
-  else await page.waitForLoadState("networkidle");
+  else await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
   if (await storage.count()) {
     await expect(storage).toBeVisible();
     await storage
