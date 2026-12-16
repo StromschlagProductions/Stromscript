@@ -80,15 +80,15 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
-| B08 | Tauri-Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument mit eingefügtem Text; Browser laut Vergleich stabil. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
+| B08 | Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument; später auch im Browser beobachtet, Erstaktivierung nach Neuladen getrennt berücksichtigen. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
 | B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Neuer bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
-| B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
-| B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Manuelle Umwandlung/Übernahme/Upload als Normalablauf abgelehnt; gemeinsame Projektöffnung und kompakte Liste, Umsetzung offen. |
-| B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
+| B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Folge-PR #12 umgesetzt und gezielt einschließlich Undo/Redo geprüft; persönliche Prüfung offen. |
+| B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Folge-PR #12: gemeinsamer normaler Speicherweg und kompakte Öffnen-Liste umgesetzt; echter persönlicher Gerätewechsel und Legacy-Sonderfälle offen. |
+| B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Folge-PR #12 teilweise umgesetzt: Exportnamen, interne Windows-Sicherungen und vergängliche Windows-Sperren. Crash-Temporärdateien/Unix-Locks offen, keine vollständige Abnahme. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | 12 pt und Courier Prime Regular 3.018/400 bestätigt; Laufzeit-Font-/Rastervergleich und gestalterische Abnahme offen. |
 | B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | Ausdrücklicher Formatwunsch; andere Profile und Dialogschrift erhalten, Umsetzung offen. |
 
@@ -104,7 +104,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
-| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Castingverwaltung vorhanden; Aufruf-/Anschreibengenerator weiterhin offen. |
+| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Folge-PR #12: erster bearbeitbarer BBCode/HTML/Text-Aufruf samt Rollen/Proben und Export umgesetzt. Abschluss-/Sprecherbriefe und lokale Coverübernahme offen. |
 | I06 | Sprecherunterlagen, Übersichten und Produktion | Vollständige Sprecher-PDFs mit Hervorhebung (gewünscht gelb), Sammelausgabe, mehrere Rollen je Sprecher, relevante Szenen mit Kontext, Nachaufnahme-Unterlagen; Rollen-/Besetzungs-/Szenenübersichten und Berichte mit Takes, Wörtern, Seiten und Sprechzeiten. Bereits implementierte Teile verbessern; Vorhandenes und Fehlendes vor Umsetzung abgleichen. | Berichte/Verwaltung teilweise vorhanden; weitergehende PDF-/SOLO-/Batch-Wünsche abgleichen. |
 | I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, 0 für Handlung/Regie, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. | Erhaltener Wunsch; keine fertige Integration nachgewiesen. |
 | I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Erhaltener Wunsch; Teilideen im separaten Kreativmodul, kein vollständiger Editorworkflow nachgewiesen. |
@@ -118,7 +118,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I16 | Fixierte Produktionsnummern | Nach Freigabe Take-Nummern fixieren können, statt durch spätere Einfügungen alle Produktionsreferenzen umzunummerieren. Historisch ausdrücklich als späteres Merkmal dokumentiert. | Erhaltener Wunsch; keine vorhandene Nummernsperre nachgewiesen. |
 | I17 | Intelligentes Einfügen und Austausch | Strukturiertes Kopieren/Einfügen, HTML-Auszeichnungen, Fountain und Hörspielzeilen; bewusste Alternative zum Einfügen im aktuellen Format; Quellen/Metadaten erhalten. Bereits vorhandene Wege erhalten, Interoperabilität mit Fremdprogrammen gesondert absichern. | Grundfunktionen vorhanden; Fountain-Korrektur PR #2 noch offen. |
 | I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
-| I19 | Einklappbare linke Bereichsnavigation | Nur Projektkopf und kurze Navigationsliste; Details im eigenen Arbeitsbereich, gleitendes Auf-/Zuklappen. | Technische Erstfassung vorhanden, gezeigte überfüllte Leiste ausdrücklich abgelehnt; Korrektur offen. |
+| I19 | Einklappbare linke Bereichsnavigation | Nur Projektkopf und kurze Navigationsliste; Details im eigenen Arbeitsbereich, gleitendes Auf-/Zuklappen. | Folge-PR #12 korrigiert: reine Bereichszeilen, oberster Projektkopf und gleitende Platzverschiebung. Persönliche Prüfung offen. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
 | I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
 | I22 | Dunkler Gehäuselook mit leichten Verläufen | Weißes Papier und Formatfarben erhalten; aktive Tabs/Szenen nach neuer Korrektur neutral grau statt Gold/Braun. | Erster Entwurf nicht freigegeben; Auswahlkorrektur angefordert. |
@@ -141,7 +141,7 @@ Neue Anwenderidee vom 15.12.2026 nach Vergleich anderer Skriptoberflächen:
 
 Diese ausdrücklich gewünschte funktionale Übergangsanimation hat Vorrang vor früherer pauschaler Formulierung „keine Animationen“ im Gehäuse-Themenauftrag. Das ist keine Freigabe für Effekte an Schrift und Papier: Zoom, Schriftzeichnung, Dokument-/PDF-Geometrie und Seitenumbrüche nicht mitanimieren oder skalieren. Schrift während/nach Bewegung stabil erhalten; Cursor, Auswahl, Scrollanker und Undo nicht verändern. Auf großen Fenstern die Platzverschiebung zeigen; das bewusst abweichende Verhalten schmaler Überlagerungen benennen. Betriebssystempräferenz für reduzierte Bewegung berücksichtigen. Keine Behauptung, eine Animation sei grundsätzlich kostenlos; neue Transition mit tatsächlicher Eingabe und den bestehenden Budgets prüfen.
 
-**Status dieser Ergänzung:** Erste Werkstattleiste benutzbar geliefert, Bewegung vom Anwender abgelehnt; weicher Übergang als Korrektur offen. Keine pauschale I19-Gestaltungsfreigabe.
+**Status dieser Ergänzung:** Ursprüngliche Bewegung abgelehnt; umkehrbarer weicher Übergang in Folge-PR #12 umgesetzt. Keine persönliche I19-Gestaltungsfreigabe.
 
 **Verbindliche Inhalts-/Anordnungskorrektur nach tatsächlichem KADAITCHA-Appbild vom 16.12.2026:** Die erste Umsetzung ist gestalterisch ausdrücklich abgelehnt. Projektkopf, Navigationszeilen UND Rollen-/Takes-/Besetzungsdetails in einer gemeinsamen scrollenden Leiste entsprechen nicht der Celtx-Referenz. Die frühere Auftragsvorgabe, bereits Übersichten/Rollenlisten direkt unter der Navigation zu zeigen, ist durch diese Rückmeldung überholt.
 
@@ -151,7 +151,7 @@ Ein kompakter Pfeil direkt beim Projekttitel steuert die bereits verlangte sanft
 
 Die kurze Navigation soll bei üblicher Desktop-Fensterhöhe ohne eigene Scrollleiste passen. Lange Fachlisten dürfen im separaten Inhaltsbereich scrollen. Den aktuellen Überlauf nicht durch bloßes Verstecken des Scrollbalkens oder Abschneiden von Bedienelementen kaschieren; bei extrem kleiner Fensterhöhe Tastaturzugang erhalten. Auf-/Zuklappen muss den Arbeitsbereich gleitend verschieben und darf Text nicht skalieren oder weichzeichnen. Zuerst echte App-Gesamtaufnahme und kurze Bewegungsaufzeichnung dieser bereinigten Struktur liefern, bevor Details weiter ausgebaut werden. Private Skript-/Referenzbilder bleiben außerhalb des öffentlichen Repositorys.
 
-**Aktuelle Abnahme:** I19 als benutzbare technische Erstfassung vorhanden, aber Inhalt/Anordnung und bisherige harte Umschaltung vom Anwender abgelehnt. Keine Gestaltungsfreigabe. Die gemeldeten Windows-Leistungsüberschreitungen bleiben separat offen.
+**Abnahme vor Folge-PR #12:** Technische Erstfassung vorhanden, aber Inhalt/Anordnung und harte Umschaltung vom Anwender abgelehnt. **Neuer Teststand:** reine Navigation, oberer Projektkopf und gleitende Platzverschiebung in #12 umgesetzt; neue Aufnahmen/Prüfungen im Ergebnisbericht. Weiterhin keine persönliche Gestaltungsfreigabe. Windows-Leistungsbefunde bleiben separat ausgewiesen.
 
 **Exakte vertikale Anordnung, Präzisierung nach neuem Vergleichsbild vom 16.12.2026:** Auch die bereinigte Fassung mit Pfeil/Projektname neben den Dokumentreitern ist ausdrücklich falsch. „Kopfzeile“ bezeichnet die oberste Anwendungszeile auf Höhe der Hauptmenüs, NICHT die Dokumenttab-Zeile unter der Werkzeugleiste. Die Referenz zeigt Pfeil und Skripttitel zusammen mit File/Edit/View in der oberen Anwendungszeile. Die native Betriebssystem-Titelleiste ist nicht gemeint.
 
@@ -305,7 +305,7 @@ Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation ve
 - B12/Strg+Enter für das Einfügen einer Sprechanweisung mitten in vorhandenem Dialog bleibt zusätzlich erhalten. Bestehenden Text und Auszeichnungen nicht löschen oder umdeuten.
 - Abnahmefolge: Rolle eingeben, Enter, Tab, Anweisung schreiben, Enter, Dialog schreiben, Tab → SFX; Undo/Redo und bestehende Vorschlagsbedienung berücksichtigen. Keine pauschale Neubelegung von Tab in anderen Kontexten.
 
-**Status:** Gesammelt, Umsetzung offen; gezielte Ergänzung für den gemeinsamen Web-/Tauri-Editor. Kein paralleler Programmeingriff durch den Planungs-/Abnahmechat.
+**Status:** In Folge-PR #12 umgesetzt und gezielt einschließlich Undo/Redo geprüft; persönliche Erprobung offen.
 
 ## B15 – Ein Projekt, normales Speichern, automatischer Geräteabgleich
 
@@ -321,7 +321,7 @@ Intern dürfen und müssen lokale Dauerhaftigkeit, ausstehende Übertragung und 
 
 **Abnahme:** Neues/importiertes Projekt → normales Speichern → anderes Gerät öffnen → dort ändern/speichern → am ersten Gerät wieder aufnehmen, ohne „Übernehmen“, „Hochladen“ oder „Jetzt synchronisieren“. Zusätzlich Offlineeingabe, Neustart, Wiederverbindung, offene lokale Änderungen beim Empfang, zwei Geräte und unterbrochene Übertragungen prüfen. Der vorhandene Datei-/Revisions-/Konfliktkern soll wiederverwendet werden.
 
-**Status:** Produktanforderung präzisiert, Umsetzung offen; ersetzt die vorgeschlagene bloße Zielauswahl als vollständige Lösung. Screenshotreferenzen bleiben privat. Bereits dokumentierte Regel „Drive bevorzugt, direkt speichern ohne Verwaltungsübernahme“ wird hier konkretisiert.
+**Status:** Gemeinsamer normaler Speicherweg und kompakte Projektliste in Folge-PR #12 umgesetzt; persönliche echte Zweigeräteabnahme und konservative Legacy-Konfliktfälle bleiben offen. Screenshotreferenzen bleiben privat.
 
 ## B16 – Exportname aus Projektname; ausschließlich bewusst gespeicherte Dateien im Zielordner
 
@@ -337,7 +337,7 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 
 **Abnahme:** benanntes/importiertes/unbenanntes Projekt, PDF-Auftrag mit anschließendem Tabwechsel, mehrfaches Speichern desselben Ziels, zwei Schreiber, Fehler/Abbruch/Prozessende und Aufräumen eigener Altartefakte prüfen. Keine technischen Dateien neben normaler PDF/Projektdatei zurücklassen. Bestehende Projekt-/Exportinhalte erhalten.
 
-**Status:** Bestätigter Bedienbefund, im Code eingegrenzt; Korrektur offen. Keine parallele Programmänderung durch diesen Planungschat.
+**Status:** Folge-PR #12 teilweise umgesetzt: eingefrorene Exportnamen, interne neue Windows-Sicherungen, sichere vergängliche Windows-Sperren. Sichere Crash-Temporärbereinigung und Unix-Lockverhalten bleiben offen; keine vollständige B16-Abnahme.
 
 ## B17 – Schriftbild im direkten Vergleich mit Fade In
 
