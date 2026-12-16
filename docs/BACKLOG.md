@@ -90,6 +90,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Manuelle Umwandlung/Übernahme/Upload als Normalablauf abgelehnt; gemeinsame Projektöffnung und kompakte Liste, Umsetzung offen. |
 | B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | 12 pt und Courier Prime Regular 3.018/400 bestätigt; Laufzeit-Font-/Rastervergleich und gestalterische Abnahme offen. |
+| B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | Ausdrücklicher Formatwunsch; andere Profile und Dialogschrift erhalten, Umsetzung offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -351,6 +352,16 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 **Vorgehen:** Zuerst begrenzter tatsächlicher Font-/Schnitt-/Maßstabsvergleich und Laufzeitprüfung der benutzten Fonts; dann nur belegte Ursache korrigieren. Erster Diagnoseabschnitt mit vereinbartem 30-Minuten-Arbeitsbudget statt unbegrenzter CSS-Versuchsreihe; Budget ist keine Fertigstellungszusage. Exaktes Gleichheitsziel beibehalten, technische Erreichbarkeit nicht ungeprüft versprechen. Vorher-/Nachherbild bei identischem Font, Inhalt, Ausschnitt, DPI und Maßstab; Eingabe, Cursor, Zoom und PDF erhalten. Private Referenzbilder/Anwendertexte nicht veröffentlichen. Unabhängige Featureentwicklung nicht durch offene Hardwarediagnose vollständig blockieren.
 
 **Status:** Persönliche Schriftbildabnahme offen; gezielte Ursachenklärung ausdrücklich beauftragt. Die Prüfung dieses Planungs-/Abnahmechats hat noch keinen eindeutigen Laufzeit-Ursachenbeweis erbracht und keine Programmdatei verändert.
+
+**Neueste persönliche Rückmeldung nach Gesamtaufnahme STROMSCRIPT/Fade In (d660602):** Der Anwender bewertet das Schriftbild weiterhin als schlechter. Keine B17-Abnahme und kein positiver Vorher-/Nachher-Nachweis. Die Aufnahme wurde im Zusammenhang mit dem vorgeschlagenen Start ohne GPU gepostet; dessen tatsächliche Aktivierung ist in diesem Chat nicht ausdrücklich bestätigt und darf aus dem Bild nicht als bewiesen gelten. Eine wirksame oder unwirksame GPU-Hypothese daraus nicht endgültig ableiten.
+
+## B18 – KADAITCHA Compact: linke Take-Ziffern fett
+
+**Ausdrücklicher Formatwunsch vom 16.12.2026 nach direktem Fade-In-Vergleich:** Im Layoutprofil KADAITCHA Compact sollen die vorne/links stehenden Take-Ziffern fett gezeichnet werden. Betroffen sind die Take-Nummern, nicht pauschal Szenen- oder Seitennummern. Dieselbe beabsichtigte Formatierung im Editor und in der PDF-Ausgabe vorsehen, echten vorhandenen Bold-Schnitt verwenden. Keine pauschale Verdickung des Dialogtexts und keine künstlichen Kontur-/Schatteneffekte.
+
+Der bisher geprüfte CSS-Pfad setzt Take-Dekorationen auf font-weight:normal. Die konkrete linke Nummernformatierung gezielt korrigieren, andere Profile nicht stillschweigend mitändern. Nummerierung, Positionierung, Text und Undo erhalten.
+
+**Status:** Neuer bestätigter Formatwunsch; Umsetzung offen. Getrennt von B17: Diese ausdrücklich gewünschte echte Fettschrift der Nummern ist keine Freigabe zur künstlichen Verdickung des gesamten Schriftbilds.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
