@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "sourceCommit": "326e556e714424e4b88a93d60a3e346b9e5abb94",
+  "sourceTree": "be27271f5b58748c0c35fbb477f4cac7b0cf7aaa",
+  "pullRequestMergeCommit": "d3ad5c4ccc5fc4d270c1ca0219beefed156f573f",
+  "mergeTreeIdentical": true,
+  "method": "Summary transcribed from decoded completed GitHub job logs; original workflow/artifact links retain their complete individual results. Earlier failed runs remain documented separately.",
+  "runs": {
+    "pr": {
+      "id": 49766163197,
+      "conclusion": "success",
+      "browserJob": 153313025694,
+      "passed": 362,
+      "skipped": 100,
+      "skipMeaning": "Explicit platform or opt-in conditions; reasons remain in individual test reports. Native cases run separately below.",
+      "rendererInvariantTests": 4,
+      "runtimeTests": 54,
+      "configurationAndBudgetTests": 14,
+      "typescript": "passed",
+      "offlinePackage": "passed",
+      "qtFallback": "passed",
+      "webKeyboard": {
+        "job": 153313026598,
+        "pages": 224,
+        "runtime": true,
+        "cases": 8,
+        "modes": [
+          "pages",
+          "continuous"
+        ],
+        "drives": [
+          "off",
+          "held upload"
+        ],
+        "locations": [
+          "middle",
+          "end"
+        ],
+        "zoom": 150,
+        "p95Ms": 32,
+        "longestCharacterMs": 46,
+        "longestCommandMs": 78,
+        "maxStallMs": 137,
+        "maxLongTaskMs": 0,
+        "budgetsUnchanged": true
+      },
+      "resources": {
+        "projects": 18,
+        "concurrentlyOpen": 3,
+        "eventListeners": 235,
+        "remainingWorkers": 1,
+        "openDocumentGraphsInManifest": 0,
+        "heapAfterGcBytes": {
+          "first": 5948916,
+          "last": 6576032,
+          "maxObserved": 14393748
+        }
+      },
+      "pdfConcurrency": {
+        "pages": 225,
+        "functionalVerified": true,
+        "maxCharacterMs": 46.9,
+        "stallMs": 203,
+        "undoMs": 56,
+        "redoMs": 56,
+        "longTasks": 0
+      }
+    },
+    "windows": {
+      "id": 49766163246,
+      "conclusion": "success",
+      "nativeJob": 153313026322,
+      "pdfJob": 153319738915,
+      "desktopServiceRustTests": 23,
+      "fileStoreRustTests": 20,
+      "rendererInvariantTests": 4,
+      "nativeFileAndConfigurationCases": 10,
+      "configurationCase": "Built app, synthetic installed JSON, scripted native chooser answer: cancel and wrong file preserve state; correct file stays unchanged; DPAPI target contains no plaintext secret; subsequent clean process restart uses it without environment changes. No real Google account used.",
+      "keyboard": {
+        "pages": 224,
+        "runtime": true,
+        "normal150Cases": 4,
+        "otherZoomCasesEach": 1,
+        "otherZoomProtocol": "pages, Drive off, middle, large window; 150 additionally pages/continuous and middle/end",
+        "p95MsByScriptZoom": {
+          "50": 87,
+          "75": 44,
+          "100": 57,
+          "125": 45,
+          "150": 47,
+          "200": 38
+        },
+        "allUnchangedBudgetsPassed": true
+      },
+      "sharpness": {
+        "diagnosticCases": 3,
+        "deviceScaleFactors": [
+          1,
+          1.25,
+          1.5
+        ],
+        "result": "passed diagnostic criterion",
+        "notB08Acceptance": true,
+        "limits": "Forced WebView device scales on the runner; not a full physical DPI/GPU/script-zoom combination matrix or personal visual approval."
+      },
+      "resources": {
+        "projects": 18,
+        "concurrentlyOpen": 3,
+        "eventListeners": 237,
+        "remainingWorkers": 1,
+        "openDocumentGraphsInManifest": 0,
+        "heapAfterGcBytes": {
+          "first": 18875752,
+          "last": 7054404,
+          "minObserved": 6714320,
+          "maxObserved": 19390344
+        }
+      },
+      "pdfConcurrency": {
+        "pages": 225,
+        "functionalVerified": true,
+        "maxCharacterMs": 63.4,
+        "stallMs": 359,
+        "undoMs": 66,
+        "redoMs": 67,
+        "longTasks": 0
+      },
+      "pdfComparison": {
+        "windowsAndChromiumPages": 19,
+        "words": 2167,
+        "pageSize": "A4",
+        "textAndPageAssignment": "identical",
+        "maxWordShiftPt": 0,
+        "wordTolerancePt": 0.05,
+        "fonts": "identical embedded Courier Prime regular/bold/italic"
+      },
+      "artifacts": {
+        "windows": 16982677930,
+        "webLocalPackage": 16981914204,
+        "pdfComparison": 16983901798
+      }
+    },
+    "windowsBrowserSharpness": {
+      "id": 49766163210,
+      "conclusion": "success"
+    }
+  },
+  "limits": [
+    "B08 technical reproduction on suitable user hardware and personal confirmation remain open in browser and Tauri.",
+    "Real Google account, operator JSON, Picker and actual Drive If-Match/CORS verification remain external.",
+    "Physical print and runtime empirical calibration are not established.",
+    "Resource sessions are short systematic tests, not an eight-hour or OS-RAM guarantee.",
+    "HTTPS preview remains blocked; no additional hosting search.",
+    "Main, public deployment and release remain unchanged."
+  ]
+}

@@ -1,6 +1,6 @@
 # I21 · Gesamturteil nach der Konsolidierung
 
-Status: unveröffentlichter Umsetzungszweig von PR #9. Dieses Dokument beschreibt das zusammenhängende Ergebnis; das zeitliche Arbeits- und Fehlerprotokoll steht in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Die unabhängige Ausgangsprüfung in PR #8 bleibt historisch unverändert. Aktuelle Restpunkte sind insbesondere die inzwischen auf fehlende native Clientkonfiguration eingegrenzte Google-Anmeldung, B08 und die getrennt ausgewiesenen Performancefehlläufe; neue feste Prüfungen laufen weiter.
+Status: geprüfter unveröffentlichter Code-/Paketstand **326e556e714424e4b88a93d60a3e346b9e5abb94**, Draft PR #9. Die eigenständig ausführbaren Kernreparaturen und automatischen Gesamtprüfungen dieses Teststands sind abgeschlossen. Das ist keine Produktfreigabe: B08 und die unten genannten externen Abnahmen bleiben offen. Dieses Dokument beschreibt das zusammenhängende Ergebnis; das zeitliche Arbeits- und Fehlerprotokoll steht in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Die unabhängige Ausgangsprüfung in PR #8 bleibt historisch unverändert.
 
 ## Entscheidung
 
@@ -54,13 +54,25 @@ Spielzeit zeigt, dass eine vorbereitete Ableitung ohne zweite Autorhistorie und 
 
 ## Prüfstand und Aussagegrenzen
 
+Fester Abschlussnachweis der automatischen Prüfung: [326e556-validation.json](reviews/diagnostics/326e556-validation.json). [PR-Lauf 49766163197](https://github.com/StromschlagProductions/Stromscript/actions/runs/49766163197), [Windows einschließlich PDF 49766163246](https://github.com/StromschlagProductions/Stromscript/actions/runs/49766163246) und Windows-Browserdiagnose 49766163210 vollständig erfolgreich. Browser 362 bestanden, 100 mit ausdrücklicher Plattform-/Opt-in-Bedingung übersprungen; native Abläufe werden separat im gebauten Windowsprogramm geprüft. Hinzu kommen 23 native Anmeldedienst-, 20 Dateidienst-, vier Renderer-Vertrags- und 54 unveränderte Runtimefälle. Der PR-Mergecommit d3ad5c4 besitzt nachweislich denselben Dateibaum wie der Paketcommit 326e556.
+
+Alle unveränderten Schreibgrenzen bestehen, auch 50/75 %. Windows-P95 nach Skriptzoom:
+
+| Zoom | 125 % | 150 % | 100 % | 200 % | 50 % | 75 % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| P95 in ms | 45 | 47 | 57 | 38 | 87 | 44 |
+
+150 % umfasst das reguläre vierteilige native Raster; die weiteren Stufen prüfen jeweils den Seiten-/Mitte-Vektor im großen Fenster. Das achtteilige Webraster mit optionaler Spielzeit und gehaltenem Upload hat P95 32 ms, längstes Zeichen 46 ms. Frühere Fehlläufe werden dadurch nicht aus der Historie entfernt und keine universelle Kausalität aus einzelnen Laufunterschieden abgeleitet. Die unabhängige PDF-Prüfung bestätigt 19 A4-Seiten, 2.167 identische Wörter samt Seitenzuordnung und maximal 0,000 pt Lageabweichung. Zusätzlich besteht die Eingabe-/Undo-/Wiederherstellungskonkurrenz während einer 225-Seiten-PDF-Erzeugung.
+
+Der native Einrichtungsablauf ist mit synthetischer Betreiberdatei im gebauten Windowsprogramm geprüft: falsche Datei, Abbruch, unveränderte Quelle, geschützte Ablage und neuer Prozess ohne Umgebungsänderung. Das bestätigt keine echte Google-Kontoanmeldung. Die Farbdiagnose nutzt erzwungene Geräteskalafaktoren 1/1,25/1,5; sie ist weder die vollständige physische DPI/GPU-/Skriptzoom-Kombinationsmatrix noch ein allgemeiner Schärfebeweis.
+
 Die [laufende Implementierungsdokumentation](ARCHITECTURE_IMPLEMENTATION.md) enthält feste Quellstände, Fehlläufe und die zugehörigen Artefakte. Beispiele für die erweiterte Aussagekraft:
 
 - Gehaltene Sicherung nach Drive-Download, neuer Text während Dateischreibung, fremde Antwort nach Tab-/Auswahl-/Kontowechsel, Schließen während letzter Wiederherstellung und verspätete Formular-/Bildaktionen werden kombiniert geprüft.
 - Wiederholte Sitzungen mit 18 großen Projekten, jeweils drei gleichzeitig, prüfen echte Eingabe, Undo/Redo, Speichern, Formulare, Schließen und Wiederöffnen. Chromium und die echte Windows-App geben geschlossene Editorgraphen und Analyseworker frei; Ereignisbehandler bleiben konstant. Das ist ein kurzer systematischer Ressourcennachweis, kein Achtstundentest oder OS-RAM-Maß. Dauerhafte geschlossene Projekte und Sicherungen bleiben beabsichtigt erhalten. Die temporäre Titelblatt-History besitzt nun ebenfalls eine Grenze von 100 Änderungen und kopiert unveränderte Bildstrings nicht für jeden Positionsschritt neu.
 - Die zusätzliche PDF-/Eingabemessung fand eine vom bisherigen Raster übersehene 3.352-ms-Hauptthreadblockade und 3.938 ms Eingabestau. Der Worker-Kandidat erfüllt die unveränderten Grenzen auch mit kaltem Entwicklungscache: größte Einzelblockade 66 ms, P95/längstes Zeichen rund 107 ms, Stau 498 ms, Undo/Redo 112/83 ms. Rohbelege enthalten ausdrücklich Kandidatenkennungen und den fehlgeschlagenen Ausgangsstand; sie werden nicht als fester CI-Bau ausgegeben.
 - Die lokale Produktionspaketprüfung bestätigt Service-Worker-Installation, Offline-Neuladen, unaufgewärmten Spielzeit-/PDF-Worker, Schriften, Bearbeitung und erneutes Wiederöffnen zusammen. Derselbe Ablauf ist in CI angeschlossen. Eine Browserprüfung am Entwicklungsserver allein würde diese Grenze verfehlen.
-- Die Windows-Zoomprüfung bei ea97914 bleibt rot: P95 124 ms bei 50 %, 159 ms bei 75 %, Grenze 120 ms. Reguläres Raster, übrige Zoomstufen, Ressourcen, Dateisicherheit und PDF bestanden. Solche Einzelverletzungen werden weder mit Gesamtmittelwerten aufgehoben noch durch einen neueren grünen Lauf kausal erklärt. Der nächste feste Gesamtstand wird erneut geprüft; bei einer Verletzung entsteht ein separates Diagnoseprofil, das den ursprünglichen Fehllauf nicht ersetzt.
+- Die Windows-Zoomprüfung bei ea97914 bleibt rot: P95 124 ms bei 50 %, 159 ms bei 75 %, Grenze 120 ms. Reguläres Raster, übrige Zoomstufen, Ressourcen, Dateisicherheit und PDF bestanden. Solche Einzelverletzungen werden weder mit Gesamtmittelwerten aufgehoben noch durch einen neueren grünen Lauf kausal erklärt. Der feste Stand 326e556 besteht diese Grenzen; getrennte Diagnoseprofile und ursprüngliche Fehlläufe bleiben erhalten.
 
 Die ursprünglichen Tests prüften viele tatsächliche Eigenschaften, kombinierten aber Zustandsgrenzen zu selten. Rename ohne folgenden Tabwechsel/Undo, Netzwerkverzögerung ohne anschließende Sicherungsverzögerung, warmer Tippbenchmark ohne PDF und Schärfebild ohne fehlerhaften Anfangszustand konnten die beobachteten Fehler nicht erfassen. Roundtrips des eigenen Formats und Pixelgleichheit bleiben nützliche Teilprüfungen; unabhängige Text-/ID-Erwartungen, echte Tastaturpfade, tatsächliche Windowsdateien, PDF-Rücklesen und die Nutzerbeobachtung ergänzen sie.
 
