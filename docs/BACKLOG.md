@@ -117,6 +117,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I19 | Einklappbare linke Werkstattleiste | Rollen, Casting, Sprecherkoordination, Casting-Text und Berichte geordnet direkt zugänglich; rechte Szenenübersicht erhalten, Schreibfläche bei Nichtgebrauch freigeben. | Neu gesammelt; separater Bedienentwurf, kein Editorumbau beauftragt. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
 | I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
+| I22 | Dunkler Gehäuselook mit leichten Verläufen | Weißes Papier und Formatfarben erhalten; aktive Tabs/Szenen nach neuer Korrektur neutral grau statt Gold/Braun. | Erster Entwurf nicht freigegeben; Auswahlkorrektur angefordert. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -296,6 +297,18 @@ Anwenderforderung vom 15.12.2026: Nach Abschluss des laufenden Entwicklungsauftr
 - Geeignete Programmiersprachen allein garantieren keine gute Architektur. Entscheidend sind Datenfluss, Arbeit pro Ereignis, klare Zuständigkeiten, Wartbarkeit und praktisch geprüfte Qualität.
 
 Status: **Anforderung gesichert. Architekturprüfung oder Neuimplementierung wurden in diesem Chat nicht begonnen.** Der laufende Entwicklerauftrag wird damit nicht stillschweigend durch einen sofortigen Gesamtneustart ersetzt. Vor der anschließenden Integration weiterer großer Module konkret beauftragen.
+
+## I22 – Dunkler Gehäuselook, plastische Verläufe und neutrale Auswahl
+
+**Gestaltungswunsch vom 16.12.2026:** Die Umgebung des Skripts soll die dunkle Farbwelt der Stromschlag-Pluginserie mit ausdrücklich gewünschten leichten plastischen Verläufen, feinen Licht-/Schattenkanten und zurückhaltend gewölbten Bedienelementen aufnehmen. Kein ausschließlich flacher Look. Das Papier bleibt reinweiß (#FFFFFF); Skripttext, sämtliche Formatfarben, Schriftgeometrie, PDF und Druck bleiben erhalten.
+
+Vom Anwender gelieferte Ausgangspalette: Gehäuse #15191E; dunkle Displays #090D11; Bedienelemente #272D34; Gold #E0AA5A; ursprüngliche aktive Fläche #76542C; Signalgrün #77C4A2; Statusgrün #79D5A0; Dynamikgold #D6A057; Graublau #8296A8; Haupttext #EEEEEE; Sekundärtext #AAB4BE; Rahmen #39434D.
+
+**Aktuelle Korrektur nach erstem App-Screenshot:** Gold für den aktiven Dokumenttab und die aktuelle Szene gefällt ausdrücklich nicht. Diese Auswahlzustände neutral in hellerem Grau gestalten, orientiert an der Nebeninfo-Farbe #AAB4BE. Die ursprüngliche Zuordnung von Gold/Braun zu diesen Auswahlzuständen ist damit überholt. Für Text, Markierung und Auswahlfläche passende Kontraste getrennt festlegen; keine unbesehene Kombination heller Schrift auf heller grauer Vollfläche. Die genaue neue Grau-Flächenfarbe ist noch nicht persönlich bestätigt. Auch der Gesamteindruck des ersten Entwurfs ist noch nicht freigegeben.
+
+Statische Verläufe betreffen das Gehäuse um den Editor. Keine neuen Filter, Animationen oder Compositing-Einstellungen an Papier/Text. Der gemeinsame Web-/Tauri-Look wird an tatsächlichen App-Aufnahmen mit synthetischen Inhalten beurteilt. Screenshotreferenzen bleiben privat.
+
+**Status:** Folgegestaltung beauftragt/erster Entwurf gezeigt; neue neutrale Auswahl angefordert, persönliche Gestaltungsabnahme offen. Nicht Bestandteil einer pauschalen Freigabe des Kernumbaus.
 
 ## Vollständigkeit und Pflege
 
