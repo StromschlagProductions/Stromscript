@@ -89,6 +89,7 @@ jobs:
         env:
           STROM_PERF: ${{ github.workspace }}/web/perf
           STROM_PERF_RECORD: "0"
+          STROM_PERF_RUNTIME: "1"
           STROM_PERF_SIZES: "12"
           STROM_PERF_MODES: pages,continuous
           STROM_PERF_DRIVES: off,upload

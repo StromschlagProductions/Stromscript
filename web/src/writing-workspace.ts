@@ -29,6 +29,9 @@ export function initializeWritingWorkspace() {
     scene: "Szene und Szenenzahl",
     take: "Take und Takezahl",
     words: "Wortanzahl",
+    runtimeTotal: "Spielzeit (experimentelle Schätzung)",
+    runtimeScene: "Spielzeit der Szene",
+    runtimeCursor: "Zeitposition im Dialog",
   };
   let selected: string[] = [];
   try {
@@ -60,6 +63,7 @@ export function initializeWritingWorkspace() {
         JSON.stringify(selected),
       );
       render();
+      window.dispatchEvent(new Event("strom-display-changed"));
     };
     item.append(check, label);
     menu.lastElementChild!.append(item);
@@ -117,8 +121,12 @@ export function initializeWritingWorkspace() {
   window.addEventListener("strom-statistics", ((
     e: CustomEvent<Record<string, string>>,
   ) => {
-    values = e.detail;
+    values = { ...values, ...e.detail };
     render();
+  }) as EventListener);
+  stats.title = "Spielzeit: lokales, noch nicht empirisch kalibriertes Modell. Spannen sind keine Wahrscheinlichkeitsintervalle; ‚offen‘ bedeutet unbekannte Obergrenze.";
+  window.addEventListener("strom-runtime", ((e: CustomEvent<Record<string, string>>) => {
+    values = { ...values, ...e.detail }; render();
   }) as EventListener);
   window.dispatchEvent(new Event("strom-statistics-request"));
   let currentWidth = 0,

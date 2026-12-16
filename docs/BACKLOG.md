@@ -295,6 +295,8 @@ Anwenderforderung vom 15.12.2026: Nach Abschluss des laufenden Entwicklungsauftr
 
 Status: **Architekturprüfung in PR #8 dokumentiert; ausdrücklich beauftragte Testumsetzung läuft in Draft PR #9.** Der Auftrag umfasst den gemeinsamen Kern, Ablage, Darstellung, Plattformdienste und den ersten Runtimeadapter. Fertige Teilabschnitte und verbleibende Grenzen sind in ARCHITECTURE_IMPLEMENTATION.md getrennt ausgewiesen; I21 ist nicht abgeschlossen.
 
+Erster Modulanschluss im I21-Testzweig: Der vorbereitete Spielzeitadapter aus `97578b9` ist unverändert übernommen und optional in der vorhandenen Navigatoranzeige erreichbar. Hintergrundberechnung, revisionsgebundene Antwortübernahme und gecachte Cursor-/Szenenprojektion; keine neue Seitenleiste oder Änderung des Rechenkerns. Prognosegüte/Markus-Vergleich bleiben offen. Prüfungen und Plattformgrenzen in ARCHITECTURE_IMPLEMENTATION.md; kein pauschaler Abschluss von I01/I21.
+
 ## Vollständigkeit und Pflege
 
 Die Sammelliste enthält Überblickspunkte und einzelne konkrete Anforderungen. Sie ersetzt nicht die Details in MASTERPLAN, historischer ROADMAP, Modulübergaben und bisherigen Auftrags-/Ergebnisberichten. Insbesondere waren Erzählmodelle wie Save the Cat schon im Masterplan enthalten; sie waren in der Erstanlage dieser Liste lediglich zu stark zusammengefasst.

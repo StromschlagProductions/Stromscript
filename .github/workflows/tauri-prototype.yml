@@ -28,6 +28,8 @@ jobs:
     name: Windows · Build, Dateisicherheit, Schreibgeschwindigkeit, PDF
     runs-on: windows-2022
     timeout-minutes: 75
+    env:
+      STROM_PERF_RUNTIME: "1"
     outputs:
       pdf_ready: ${{ steps.pdf_status.outputs.ready }}
     steps:

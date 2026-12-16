@@ -12,6 +12,9 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   const folder = process.env.STROM_PERF!;
   mkdirSync(folder, { recursive: true });
   const google = await fakeGoogle(page);
+  if (process.env.STROM_PERF_RUNTIME) await page.addInitScript(() => {
+    localStorage.setItem("stromscript-status-display", JSON.stringify(["runtimeTotal", "runtimeScene", "runtimeCursor"]));
+  });
   await ready(page);
   const cdp =
     browserName === "chromium"
@@ -43,6 +46,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           complete,
           activeCase: complete ? undefined : activeCase,
           browser: browserName,
+          runtimeEnabled: !!process.env.STROM_PERF_RUNTIME,
           recordedAt: new Date().toISOString(),
           results,
         },
@@ -84,6 +88,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       {},
       { timeout: 120000 },
     );
+    if (process.env.STROM_PERF_RUNTIME)
+      await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈", { timeout: 30000 });
     if (process.env.STROM_PERF_ZOOM) {
       await page.locator("#zoom").selectOption(process.env.STROM_PERF_ZOOM);
       await expect(page.locator("#paper")).toHaveAttribute(
