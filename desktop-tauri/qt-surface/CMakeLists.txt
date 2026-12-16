@@ -1,0 +1,9 @@
+cmake_minimum_required(VERSION 3.21)
+project(StromGdiSurface LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Gui GuiPrivate)
+add_executable(stromscript-gdi main.cpp)
+target_link_libraries(stromscript-gdi PRIVATE Qt6::Gui Qt6::GuiPrivate)
+qt_add_resources(stromscript-gdi fonts PREFIX "/" BASE "${CMAKE_CURRENT_SOURCE_DIR}/../.." FILES
+  ../../fonts/CourierPrime-Regular.ttf ../../fonts/CourierPrime-Bold.ttf
+  ../../fonts/CourierPrime-Italic.ttf ../../fonts/CourierPrime-BoldItalic.ttf)

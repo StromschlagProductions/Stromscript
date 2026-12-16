@@ -11,8 +11,8 @@
     "windows": [
       {
         "label": "main",
-        "title": "STROMSCRIPT Desktop · Tauri-Prototyp",
-        "url": "Stromscript/index.html",
+        "title": "STROMSCRIPT \u00b7 B17 Qt/GDI integration experiment",
+        "url": "Stromscript/index.html?b17gdi=1",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
@@ -26,6 +26,9 @@
   },
   "bundle": {
     "active": false,
-    "icon": ["icons/icon.ico", "icons/icon.png"]
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
   }
 }

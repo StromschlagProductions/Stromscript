@@ -1,0 +1,95 @@
+name: B17 native Qt-GDI integration attempt
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/b17-native-surface]
+permissions:
+  contents: read
+concurrency:
+  group: b17-native-surface-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Native paint service (the verified Qt GDI engine)
+        shell: pwsh
+        run: |
+          cmake -S desktop-tauri/qt-surface -B build-gdi -A x64
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build-gdi --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force dist/B17-Integration/gdi | Out-Null
+          Copy-Item build-gdi/Release/stromscript-gdi.exe dist/B17-Integration/gdi/
+          windeployqt dist/B17-Integration/gdi/stromscript-gdi.exe --release --no-translations --no-system-d3d-compiler --no-opengl-sw
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Build the current common interface and Tauri host
+        shell: bash
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Package isolated editable experiment (not a release)
+        shell: pwsh
+        run: |
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+          "Build-Commit: $(git rev-parse HEAD)" | Set-Content dist/B17-Integration/VERSION.txt
+          "EDITABLE B17 INTEGRATION EXPERIMENT. Qt/GDI paints text nodes; ProseMirror owns edits and history. Generated decorations still use WebView2. Not an accepted font solution. Do not replace the working application. No release." | Set-Content dist/B17-Integration/EXPERIMENT.txt
+          Get-FileHash dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash) STROMSCRIPT-B17-Experiment.exe" } | Set-Content dist/B17-Integration/SHA256.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-B17-Editable-Integration-Experiment
+          path: dist/B17-Integration
+          retention-days: 14
+      - name: Actual GDI paint after typing, selection, undo, project change and scrolling
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/gdi
+      - name: Existing unchanged writing limits, integrated build, 125 and 150 percent
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+          STROM_PERF: ${{ github.workspace }}/web/perf-gdi
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off,upload
+          STROM_PERF_SAMPLES: '64'
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_SOURCE: ${{ github.sha }}
+        run: |
+          for zoom in 125 150; do
+            STROM_PERF_ZOOM=$zoom npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/gdi-perf-$zoom
+            node ../ci/performance/budget.mjs web perf-gdi/measurements.json
+            mv perf-gdi/measurements.json perf-gdi/measurements-$zoom.json
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B17-Integration-Evidence
+          path: |
+            web/test-results/gdi/
+            web/perf-gdi/
+          retention-days: 14
