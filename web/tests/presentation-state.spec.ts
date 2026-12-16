@@ -2,6 +2,30 @@ import { test, expect } from "@playwright/test";
 import { ready } from "./helpers/drive";
 import { writingFixture } from "./helpers/writing";
 
+test("new break positions reuse unchanged page surfaces without rescanning every page", async ({ page }) => {
+  await ready(page);
+  const result = await page.evaluate(async () => {
+    const { PagePresenter } = await import("/Stromscript/src/page-presentation.ts" as string);
+    const frame = document.createElement("div"), paper = document.createElement("div");
+    frame.append(paper); document.body.append(frame);
+    const presenter = new PagePresenter(paper, frame),
+      plan = { count: 400, breaks: [5, 10], continuations: [], continuous: false, height: 1000, gap: 22, top: 90, bottom: 85, geometry: "SYNTHETIC" };
+    presenter.apply(plan);
+    const query = paper.querySelectorAll.bind(paper);
+    let surfaceScans = 0;
+    paper.querySelectorAll = ((selector: string) => {
+      if (selector === ".page-surface" || selector === ".page-number") surfaceScans++;
+      return query(selector);
+    }) as typeof paper.querySelectorAll;
+    for (let index = 1; index <= 10; index++) presenter.apply({ ...plan, breaks: [5 + index, 10 + index] });
+    const result = { surfaceScans, surfaces: query(".page-surface").length,
+      lastTop: (query(".page-surface")[399] as HTMLElement).style.top, breaks: paper.dataset.breaks };
+    frame.remove(); return result;
+  });
+  console.log("PAGE_SURFACE_WORK " + JSON.stringify(result));
+  expect(result).toEqual({ surfaceScans: 0, surfaces: 400, lastTop: "407778px", breaks: "[15,20]" });
+});
+
 test("reactivation restores complete page geometry synchronously without remeasuring a warm document", async ({ page }) => {
   test.setTimeout(120000);
   await ready(page);

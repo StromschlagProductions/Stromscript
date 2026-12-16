@@ -81,8 +81,8 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | I21-Testzweig: gemeinsame Top-Layer-Untermenüs und Tastaturpfade implementiert; Chromium/WebKit geprüft, persönliche Abnahme offen. |
 | B08 | Wechselnde Schriftschärfe (weich/scharf je nach Cursorposition, Klicks und Schreiben) und scheinbar verschobener Text, Web **und** Tauri; Abschnitt unten. | 15.12.2026: im Tauri-Prototyp reproduziert, Korrekturkandidat nur für Tauri (Lauf 49634121698), persönliche Prüfung offen. Am selben Abend auch in der öffentlichen Web-Anwendung nach Strg+F5 beobachtet; Web-Ursache und -Korrektur offen. |
-| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | Offen. I21-Testzweig: neue Erstaktivierungs-/Rückkehrdiagnose belegt zeitweise neue Absätze mit alten Seitenflächen und alter Rahmenhöhe; Zusammenhang mit B08 noch unbewiesen. |
-| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | I21-Testzweig: echter leerer Zustand einschließlich Neustart, Neu/Öffnen und Schließschutz implementiert; gezielte Chromium-Prüfung bestanden. Windows-/Gesamtprüfung des neuen Standes folgt, persönliche Abnahme offen. |
+| B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | I21-Testzweig: nachgewiesene generationsübergreifende Papier-/Rahmeninkonsistenz strukturell beseitigt; kalte Erstaktivierung und warme Rückkehr getrennt geprüft. Persönliche Sichtabnahme und Zusammenhang mit B08 offen. |
+| B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | I21-Testzweig: echter leerer Zustand einschließlich Neustart, Neu/Öffnen und Schließschutz implementiert; Browsergesamtprüfung sowie wiederholtes Schließen aller großen Projekte in echter Windows-App bestanden. Persönliche Abnahme offen. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | I21-Testzweig: festes Icon, Tooltip und zugänglicher Zustand implementiert; Nachbargeometrie bei UI 100/150/200 % geprüft, persönliche Abnahme offen. |
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | I21-Testzweig: Strg/Cmd+Enter mit erhaltenem Resttext, Take und Undo implementiert; beide Profile geprüft, persönliche Abnahme offen. |
 
@@ -94,7 +94,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 
 | Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
 | --- | --- | --- | --- |
-| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Kern plus Web-/Tauri-Adapter vorbereitet (97578b9); Editorintegration, Kalibrierung und Markus-Qualitätsvergleich offen. |
+| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Unveränderter Kern/Adapter aus 97578b9 im I21-Testzweig integriert; optionale Anzeige mit revisionsgebundenem Worker. Kalibrierung, weitere Produktwünsche und Markus-Qualitätsvergleich offen. |
 | I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
@@ -114,7 +114,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
 | I19 | Einklappbare linke Werkstattleiste | Rollen, Casting, Sprecherkoordination, Casting-Text und Berichte geordnet direkt zugänglich; rechte Szenenübersicht erhalten, Schreibfläche bei Nichtgebrauch freigeben. | Neu gesammelt; separater Bedienentwurf, kein Editorumbau beauftragt. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
-| I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
+| I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Prüfung PR #8, zusammenhängende Testumsetzung PR #9. Gesamturteil, Nachweise und ausdrückliche offene Abnahmen in ARCHITECTURE_RESULT.md; keine Produktfreigabe. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -232,7 +232,7 @@ Nutzerbeobachtung vom 15.12.2026:
 - Erwartung: Die Skriptseite bleibt beim Tabwechsel durchgehend weiß. Kein grauer Zwischenzustand oder sichtbares Aufblitzen.
 - Gemeinsamen Web-Editor als mögliche Fehlerstelle untersuchen; Ursache noch nicht bestimmt. Nicht pauschal als Tauri- oder Schriftproblem behandeln.
 - Bei einer späteren Korrektur mehrfaches Wechseln zwischen kurzen und langen Dokumenten, Seiten-/fortlaufende Ansicht und den üblichen Arbeitszoom prüfen. Cursor, Scrollposition, Undo-Zustand, Fokus und Eingabegeschwindigkeit erhalten.
-- Status: **konkreter offener Darstellungsfehler; im Katalog gesammelt, keine Korrektur oder erfolgreiche Abnahme nachgewiesen.**
+- Status im ausdrücklich beauftragten I21-Testzweig: **nachgewiesene Papier-/Rahmeninkonsistenz durch zusammengehörige Seitenpräsentation beseitigt**. Erstaktivierung ohne vorbereitenden Tabwechsel und spätere Rückkehr getrennt geprüft. Persönliche Sichtabnahme weiter offen; B08-Ursache daraus nicht abgeleitet. Technische Nachweise in ARCHITECTURE_IMPLEMENTATION.md und Gesamturteil in ARCHITECTURE_RESULT.md.
 
 ## B10 – Alle Dokumente schließen: echter Zustand ohne offenes Skript
 
@@ -276,7 +276,7 @@ Eine Figur beginnt z. B. wütend und spricht später lächelnd weiter. Solche Sp
 
 Vor einer Umsetzung den Ablauf an leerem/geschriebenem Dialog, mitten im Text, mit offenen Vorschlägen, nach Formatwechsel und mit Undo/Redo prüfen. Der neue Einfügebefehl soll ohne Maus benutzbar sein.
 
-Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+Enter im Dialog, erhaltener Resttext und Take, gezielte Undo-/Grenz-/Formatwechselprüfungen bestanden. Persönliche Prüfung und Plattformgesamtstand offen.
+Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+Enter im Dialog, erhaltener Resttext und Take, gezielte Undo-/Grenz-/Formatwechselprüfungen bestanden. Gemeinsame Chromium-/WebKit-Gesamtprüfungen erfolgreich; persönliche Prüfung bleibt offen.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
@@ -297,7 +297,11 @@ Status: **Architekturprüfung in PR #8 dokumentiert; ausdrücklich beauftragte T
 
 Erster Modulanschluss im I21-Testzweig: Der vorbereitete Spielzeitadapter aus `97578b9` ist unverändert übernommen und optional in der vorhandenen Navigatoranzeige erreichbar. Hintergrundberechnung, revisionsgebundene Antwortübernahme und gecachte Cursor-/Szenenprojektion; keine neue Seitenleiste oder Änderung des Rechenkerns. Prognosegüte/Markus-Vergleich bleiben offen. Prüfungen und Plattformgrenzen in ARCHITECTURE_IMPLEMENTATION.md; kein pauschaler Abschluss von I01/I21.
 
-Native Drive-Anbindung im I21-Testzweig implementiert: fester Systembrowser-OAuth-/Pickerdienst, gemeinsame Konto-/Dokumentkoordination und vorhandenes Revisions-/ETag-/Rückleseprotokoll, benutzergebunden geschützte erneuerbare Anmeldung. Kein zweiter Desktopeditor, keine pauschalen Dateisystem-/Shellrechte. Synthetische Dienst-/Brückenprüfungen erfolgreich; nächste echte Windowsprüfung und persönliche Google-Abnahme getrennt offen. Keine Cloud-Einstellungen geändert. Einzelheiten und externe Restabhängigkeiten in ARCHITECTURE_IMPLEMENTATION.md.
+Native Drive-Anbindung im I21-Testzweig implementiert: fester Systembrowser-OAuth-/Pickerdienst, gemeinsame Konto-/Dokumentkoordination und vorhandenes Revisions-/ETag-/Rückleseprotokoll, benutzergebunden geschützte erneuerbare Anmeldung. Kein zweiter Desktopeditor, keine pauschalen Dateisystem-/Shellrechte. Synthetische Dienst-/Brückenprüfungen sowie Windows-Bau einschließlich DPAPI-/Dateiprüfungen erfolgreich; echte Google-Konto-/Client-/Picker-/CORS-Abnahme bleibt extern offen. Keine Cloud-Einstellungen geändert. Einzelheiten und Restabhängigkeiten in ARCHITECTURE_IMPLEMENTATION.md.
+
+Weitere I21-Konsolidierung: Verwaltungsdialoge sind an ihre Dokumentinkarnation gebunden; fokussierte Texte werden vor ausdrücklichem Speichern/Wechsel übernommen, späte Bild-/UI-Aktionen verwerfen kein fremdes Projekt. Eine integrierte PDF-/Tippmessung hat eine bisher übersehene 3,35-s-Blockade aufgedeckt; Ausgabe erfolgt jetzt in einem eigenen Worker mit begrenzten ausdrücklichen Aufträgen und nativer Zustellbarriere. Mehrfaches Öffnen/Bearbeiten/Speichern/Schließen von 18 großen Projekten ist in Chromium und echter Windows-App geprüft. Kein Stunden-/Hardware-/Google-Vollnachweis daraus abgeleitet.
+
+HTTPS-Testvorschau vorerst blockiert; auf ausdrücklichen Nutzerwunsch keine weitere Hostingsuche. Startbare Windowsartefakte und getrenntes lokales Webpaket werden geliefert, öffentliche Anwendung und main bleiben unverändert. Gesamtentscheidung und priorisierter Übergang: ARCHITECTURE_RESULT.md. B08 und persönliche/externe Abnahmen verschwinden dadurch nicht aus dem Katalog.
 
 ## Vollständigkeit und Pflege
 

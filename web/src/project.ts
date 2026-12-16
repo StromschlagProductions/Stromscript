@@ -1,6 +1,7 @@
 import type { Document as ScriptDocument } from "./model";
 import type { Editor } from "@tiptap/core";
 import { documentModal } from "./document-dialog";
+import { generateOutput, outputTask, OutputCancelled } from "./output-host";
 import {
   project,
   fromEditor,
@@ -84,18 +85,14 @@ export function reports(
       format: "stromscript", version: 1,
       blocks: rows.map(row => ({ id: newId(), kind: 1, runs: [[row.join(" · "), false, false]] })),
     };
-    void (async () => {
-      const { output } = await import("./output");
-      const result = await output(
-        snapshot,
-        "classic",
-      );
-      download(
+    void outputTask(async () => {
+      const result = await generateOutput({ document: snapshot, profile: "classic" });
+      await download(
         result.bytes as unknown as BlobPart,
         `${name}.pdf`,
         "application/pdf",
       );
-    })().catch((e) => alert(String(e)));
+    }).catch((e) => { if (!(e instanceof OutputCancelled)) alert(String(e)); });
   });
   function render() {
     content.replaceChildren();
@@ -212,15 +209,14 @@ export function reports(
           el("td", tr),
           type === "Rollen" ? "Rollenskript PDF" : "Sprecherskript PDF",
           () => {
-            void projection(doc, ids.join("\n"))
-              .then((result) =>
-                download(
+            void outputTask(async () => {
+              const result = await projection(doc, ids.join("\n"));
+              await download(
                   result.bytes as unknown as BlobPart,
                   "Sprechfassung.pdf",
                   "application/pdf",
-                ),
-              )
-              .catch((e) => alert(String(e)));
+                );
+            }).catch((e) => { if (!(e instanceof OutputCancelled)) alert(String(e)); });
           },
         );
       }

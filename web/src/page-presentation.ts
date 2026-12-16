@@ -14,6 +14,7 @@ export interface PagePresentation {
  * author text, history or document identity. There is no global document cache. */
 export class PagePresenter {
   private last?: PagePresentation;
+  private surfaceGeometry?: string;
   constructor(private page: HTMLElement, private frame: HTMLElement) {}
   extent() {
     const scale = Number(getComputedStyle(document.documentElement).getPropertyValue("--view-zoom")) || 1;
@@ -22,6 +23,7 @@ export class PagePresenter {
   }
   clear() {
     this.last = undefined;
+    this.surfaceGeometry = undefined;
     this.page.querySelectorAll(".page-surface,.page-number,.page-more,.page-continuation").forEach(node => node.remove());
     this.page.dataset.pages = "0"; this.page.dataset.breaks = "[]";
     delete this.page.dataset.continuations;
@@ -38,30 +40,37 @@ export class PagePresenter {
     if (this.last === plan) { this.extent(); return; }
     this.last = plan;
     const { count, breaks, continuations, continuous, height, gap, top, bottom } = plan;
-    this.page.dataset.pages = String(count);
-    this.page.dataset.breaks = JSON.stringify(breaks);
-    this.page.style.minHeight = continuous ? "" : count * height + (count - 1) * gap + "px";
-    const surfaces = [...this.page.querySelectorAll<HTMLElement>(".page-surface")];
-    const numbers = [...this.page.querySelectorAll<HTMLElement>(".page-number")];
-    for (let i = 0; i < Math.max(surfaces.length, numbers.length, continuous ? 0 : count); i++) {
-      if (continuous || i >= count) { surfaces[i]?.remove(); numbers[i]?.remove(); continue; }
-      if (!surfaces[i]) {
-        const surface = document.createElement("div");
-        surface.className = "page-surface"; surface.setAttribute("aria-hidden", "true");
-        this.page.append(surface);
-        surfaces[i] = surface;
+    if (this.page.dataset.pages !== String(count)) this.page.dataset.pages = String(count);
+    const positions = JSON.stringify(breaks);
+    if (this.page.dataset.breaks !== positions) this.page.dataset.breaks = positions;
+    // Author positions change on ordinary typing; sheet geometry usually does
+    // not. Updating the navigation positions must not walk every sheet's DOM.
+    const surfaceGeometry = [continuous, count, height, gap].join(":");
+    if (this.surfaceGeometry !== surfaceGeometry) {
+      this.page.style.minHeight = continuous ? "" : count * height + (count - 1) * gap + "px";
+      const surfaces = [...this.page.querySelectorAll<HTMLElement>(".page-surface")];
+      const numbers = [...this.page.querySelectorAll<HTMLElement>(".page-number")];
+      for (let i = 0; i < Math.max(surfaces.length, numbers.length, continuous ? 0 : count); i++) {
+        if (continuous || i >= count) { surfaces[i]?.remove(); numbers[i]?.remove(); continue; }
+        if (!surfaces[i]) {
+          const surface = document.createElement("div");
+          surface.className = "page-surface"; surface.setAttribute("aria-hidden", "true");
+          this.page.append(surface);
+          surfaces[i] = surface;
+        }
+        if (!numbers[i]) {
+          const number = document.createElement("span");
+          number.className = "page-number"; number.textContent = `${i + 1}.`;
+          this.page.append(number);
+          numbers[i] = number;
+        }
+        const surfaceTop = i * (height + gap) + "px";
+        const numberTop = i * (height + gap) + 12 * 96 / 25.4 + "px";
+        if (surfaces[i].style.top !== surfaceTop) surfaces[i].style.top = surfaceTop;
+        if (surfaces[i].style.height !== height + "px") surfaces[i].style.height = height + "px";
+        if (numbers[i].style.top !== numberTop) numbers[i].style.top = numberTop;
       }
-      if (!numbers[i]) {
-        const number = document.createElement("span");
-        number.className = "page-number"; number.textContent = `${i + 1}.`;
-        this.page.append(number);
-        numbers[i] = number;
-      }
-      const surfaceTop = i * (height + gap) + "px";
-      const numberTop = i * (height + gap) + 12 * 96 / 25.4 + "px";
-      if (surfaces[i].style.top !== surfaceTop) surfaces[i].style.top = surfaceTop;
-      if (surfaces[i].style.height !== height + "px") surfaces[i].style.height = height + "px";
-      if (numbers[i].style.top !== numberTop) numbers[i].style.top = numberTop;
+      this.surfaceGeometry = surfaceGeometry;
     }
     const labelKey = continuous ? "" : JSON.stringify([continuations, height, gap, top, bottom]);
     if (this.page.dataset.continuations !== labelKey) {

@@ -1,6 +1,7 @@
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
 import { FontSlot } from "./font-slot";
 import { bindDocumentDialog } from "./document-dialog";
+import { generateOutput, outputTask, disposeOutput, OutputCancelled } from "./output-host";
 import { scriptIndex } from "./script-index";
 import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
@@ -150,10 +151,9 @@ export const derived = Extension.create({
 });
 export function download(data: BlobPart, name: string, type: string) {
   if (isNative) {
-    void nativeExport(data, name).catch((e) =>
+    return nativeExport(data, name).catch((e) =>
       alert(`Speichern fehlgeschlagen: ${(e as Error).message ?? e}`),
     );
-    return;
   }
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement("a");
@@ -163,6 +163,7 @@ export function download(data: BlobPart, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export function refine(editor: Editor, persist: () => unknown) {
+  editor.on("destroy", disposeOutput);
   initializeUiScale();
   let zoom = 150,
     profile: Profile = "classic",
@@ -661,29 +662,28 @@ export function refine(editor: Editor, persist: () => unknown) {
     return { profile, font: profile === "hybrid" ? hybridFontBytes : fontBytes,
       options: { cast, takePosition, colors: { ...project.layout?.colors } } };
   }
-  async function produce(
+  function outputRequest(
     d: Document = fromEditor(editor.getJSON()),
     highlight?: string,
     settings = outputSettings(),
   ) {
     // Capture text AND all output options before the first asynchronous boundary.
-    const request = {
+    return {
       document: d, ...settings, highlight,
     };
-    const { output } = await import("./output");
-    return output(request.document, request.profile, request.font, request.highlight, request.options);
   }
+  const produce = (d: Document, highlight: string | undefined, settings: ReturnType<typeof outputSettings>) =>
+    generateOutput(outputRequest(d, highlight, settings));
 
   async function pdf() {
     try {
-      const r = await produce();
-      download(
-        r.bytes as unknown as BlobPart,
-        "Drehbuch.pdf",
-        "application/pdf",
-      );
+      const request = outputRequest();
+      await outputTask(async () => {
+        const r = await generateOutput(request);
+        await download(r.bytes as unknown as BlobPart, "Drehbuch.pdf", "application/pdf");
+      });
     } catch (e) {
-      alert(`Ausgabe fehlgeschlagen: ${String(e)}`);
+      if (!(e instanceof OutputCancelled)) alert(`Ausgabe fehlgeschlagen: ${String(e)}`);
     }
   }
   value("print").onclick = () => void pdf();
@@ -695,28 +695,31 @@ export function refine(editor: Editor, persist: () => unknown) {
     );
   value("preview").onclick = async () => {
     try {
-      const r = await produce(),
-        d = document.createElement("dialog");
-      d.id = "report-dialog";
-      const close = document.createElement("button");
-      close.textContent = "Schließen";
-      close.onclick = () => d.close();
-      d.append(close);
-      const frame = document.createElement("iframe");
-      const url = URL.createObjectURL(
-        new Blob([r.bytes as unknown as BlobPart], { type: "application/pdf" }),
-      );
-      frame.src = url;
-      frame.style.cssText = "width:80vw;height:80vh";
-      d.append(frame);
-      document.body.append(d);
-      d.addEventListener("close", () => {
-        URL.revokeObjectURL(url);
-        d.remove();
+      const name = activeEntry()?.name ?? "Drehbuch", request = outputRequest();
+      await outputTask(async () => {
+        const r = await generateOutput(request), d = document.createElement("dialog");
+        d.id = "report-dialog";
+        d.setAttribute("aria-label", "PDF-Vorschau · " + name);
+        const close = document.createElement("button");
+        close.textContent = "Schließen";
+        close.onclick = () => d.close();
+        d.append(close);
+        const frame = document.createElement("iframe");
+        const url = URL.createObjectURL(
+          new Blob([r.bytes as unknown as BlobPart], { type: "application/pdf" }),
+        );
+        frame.src = url;
+        frame.style.cssText = "width:80vw;height:80vh";
+        d.append(frame);
+        document.body.append(d);
+        d.addEventListener("close", () => {
+          URL.revokeObjectURL(url);
+          d.remove();
+        });
+        d.showModal();
       });
-      d.showModal();
     } catch (e) {
-      alert(String(e));
+      if (!(e instanceof OutputCancelled)) alert(String(e));
     }
   };
   value("cover-toggle").onclick = () => {

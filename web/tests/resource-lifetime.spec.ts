@@ -1,20 +1,8 @@
-import { test as base, expect } from "@playwright/test";
+import { test, expect } from "./helpers/platform-test";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { launchReal, type NativeApp } from "./helpers/native-app";
 import { writingFixture } from "./helpers/writing";
-
-const test = base.extend<{ nativeApp: NativeApp | undefined }>({
-  nativeApp: async ({}, use) => {
-    if (!process.env.STROM_TAURI_EXE) { await use(undefined); return; }
-    const app = await launchReal(mkdtempSync(join(tmpdir(), "strom-resource-app-")), 9336);
-    const goto = app.page.goto.bind(app.page), home = app.page.url().replace(/[^/]*$/, "");
-    app.page.goto = ((url: string, options?: any) => goto(new URL(url, home).toString(), options)) as typeof app.page.goto;
-    try { await use(app); } finally { await app.stop(); }
-  },
-  ...(process.env.STROM_TAURI_EXE ? { page: async ({ nativeApp }: { nativeApp: NativeApp | undefined }, use: (page: NativeApp["page"]) => Promise<void>) => { await use(nativeApp!.page); } } : {}),
-});
 
 test("large-document sessions release closed editors, runtime workers and DOM while keeping durable projects", async ({ page, nativeApp, browserName }, testInfo) => {
   test.skip(!process.env.STROM_SOAK || browserName !== "chromium", "Explicit Chromium/WebView2 resource recording");

@@ -139,13 +139,23 @@ jobs:
         working-directory: web
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
-          STROM_SHARP_SCALES: "1,1.25"
+          STROM_SHARP_SCALES: "1,1.25,1.5"
           STROM_SHARP_VARIANTS: basis
           STROM_SHARP_ASSERT: "1"
           STROM_SHARP_OUT: perf-schaerfe
         run: |
           npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line --output=test-results/sharpness 2>&1 | tee sharp.log
           grep "SCHAERFE" sharp.log | sed 's/>/ /g' >> "$GITHUB_STEP_SUMMARY" || true
+      - name: PDF-Ausgabe gleichzeitig mit Eingabe, Undo und Wiederherstellung
+        if: always() && !cancelled() && steps.native_build.outcome == 'success'
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_OUTPUT_PERF: "1"
+        run: |
+          export STROM_OUTPUT_SOURCE="$(git rev-parse HEAD)"
+          npx playwright test -c playwright.tauri.config.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/output-concurrency
       - name: Übrige Zoomstufen im großen Fenster (50, 75, 100, 125, 200 %)
         if: always() && !cancelled() && steps.native_build.outcome == 'success'
         shell: bash
@@ -166,7 +176,12 @@ jobs:
             sleep 10
             npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/zoom-$zoom" || status=1
             echo "## Zoom $zoom %" >> "$GITHUB_STEP_SUMMARY"
-            node ../ci/performance/budget.mjs web "perf-zoom-$zoom/measurements.json" > "perf-zoom-$zoom/budget.md" || status=1
+            if ! node ../ci/performance/budget.mjs web "perf-zoom-$zoom/measurements.json" > "perf-zoom-$zoom/budget.md"; then
+              status=1
+              # One separate diagnostic of this failing vector. Its profiled
+              # timings never replace the original failing acceptance result.
+              STROM_PERF="$GITHUB_WORKSPACE/web/perf-trace-zoom-$zoom" STROM_PERF_RECORD=1 STROM_PERF_TRACE=1 npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/zoom-trace-$zoom" || true
+            fi
             cat "perf-zoom-$zoom/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           exit $status
@@ -188,6 +203,7 @@ jobs:
             web/perf/measurements.json
             web/perf/budget.md
             web/perf-zoom-*/
+            web/perf-trace-zoom-*/
             web/perf-schaerfe/
             web/results/
             web/test-results/

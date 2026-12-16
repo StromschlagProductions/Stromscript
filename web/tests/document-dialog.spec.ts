@@ -125,7 +125,7 @@ test("author Undo and Redo update the live cover outside its closed designer", a
   await expect(page.locator("#editor-cover")).toContainText("TITEL MIT UNDO");
 });
 
-test("a newer Drive revision waits for an author form then resumes without a tab switch", async ({ page }) => {
+async function newerDriveRevision(page: Page) {
   const google = await fakeGoogle(page); await open(page); await connect(page);
   const d = await manager(page);
   await d.getByRole("button", { name: "Aktuelles lokales Dokument nach Drive übernehmen", exact: true }).click();
@@ -136,6 +136,10 @@ test("a newer Drive revision waits for an author form then resumes without a tab
   remoteDoc.blocks[0].runs = [["NEUER REMOTESTAND", false, false]];
   const remote = makeRevision(base.revision.documentId, remoteDoc, "A", [base.revision.revisionId]);
   google.files.set("synthetic-newer-version", { meta: { id: "synthetic-newer-version", parents: base.meta.parents, ...metadata(remote) }, revision: remote });
+  return google;
+}
+test("a newer Drive revision waits for an author form then resumes without a tab switch", async ({ page }) => {
+  await newerDriveRevision(page);
   await cover(page);
   await page.evaluate(async () => (await import("/Stromscript/src/drive-workspace.ts" as string)).syncAll(true));
   await expect(page.locator("#sync-status")).toContainText("wartet auf die Dokumentverwaltung");
@@ -143,4 +147,22 @@ test("a newer Drive revision waits for an author form then resumes without a tab
   await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
   await expect(page.locator(".tiptap")).toContainText("NEUER REMOTESTAND");
   await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
+});
+
+test("deferred account A work cannot reschedule indefinitely after B signs in", async ({ page }) => {
+  const google = await newerDriveRevision(page); await cover(page);
+  await page.evaluate(async () => (await import("/Stromscript/src/drive-workspace.ts" as string)).syncAll(true));
+  await expect(page.locator("#sync-status")).toContainText("wartet auf die Dokumentverwaltung");
+  google.setAccount("synthetic-account-b");
+  await page.evaluate(async () => { void (await import("/Stromscript/src/drive-workspace.ts" as string)).connectDrive(); });
+  await page.getByRole("dialog", { name: "Google Drive verbinden", exact: true }).getByRole("button", { name: "Konto wechseln", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Google Drive verbinden", exact: true })).toHaveCount(0);
+  const storage = page.getByRole("dialog", { name: "Google-Drive-Speicherort", exact: true });
+  await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
+  if (await storage.count()) await storage.getByRole("button", { name: "Speicherort speichern", exact: true }).click();
+  await expect(page.locator("#sync-status")).toContainText("anderes Drive-Konto aktiv");
+  await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" WEITER SCHREIBBAR");
+  await expect(page.locator(".tiptap")).toContainText("WEITER SCHREIBBAR");
+  await expect(page.locator(".tiptap")).not.toContainText("NEUER REMOTESTAND");
 });

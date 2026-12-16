@@ -152,3 +152,34 @@ test("an author form opened during final recovery cannot be silently destroyed w
   });
   expect(saved).toContain("NEUER TITEL WÄHREND FENSTERSICHERUNG");
 });
+
+test("window close waits across PDF generation, native export choice and the final file write", async ({ page }) => {
+  await heldNative(page);
+  await page.evaluate(async () => {
+    const state = window as any; state.releaseNative(); await state.nativeSaving;
+    const RealWorker = Worker, invoke = state.__TAURI__.core.invoke;
+    state.Worker = function(url: URL, options: WorkerOptions) {
+      if (!String(url).includes("output-worker")) return new RealWorker(url, options);
+      return { postMessage(message: any) {
+        state.releasePDF = () => (this as any).onmessage({ data: { id: message.id, ok: true,
+          bytes: new Uint8Array([37, 80, 68, 70]), pageCount: 1, scriptPageCount: 1 } });
+      }, terminate() { state.pdfWorkerTerminated = true; } };
+    };
+    state.__TAURI__.core.invoke = (command: string, args: any, options: any) => {
+      if (command === "native_choose_save" && args.kind === "pdf") return Promise.resolve({
+        path: "SYNTHETISCH.pdf", grant: "88000000-0000-4000-8000-000000000002", version: "missing" });
+      if (command === "native_write_export") return new Promise(resolve => { state.releasePDFWrite = () => resolve({}); });
+      return invoke(command, args, options);
+    };
+    document.querySelector<HTMLButtonElement>("#pdf")!.click();
+    state.nativeClosing = state.nativeClose({ preventDefault() {} });
+  });
+  await page.waitForFunction(() => !!(window as any).releasePDF);
+  expect(await page.evaluate(() => !!(window as any).nativeDestroyed)).toBe(false);
+  await page.evaluate(() => (window as any).releasePDF());
+  await page.waitForFunction(() => !!(window as any).releasePDFWrite);
+  expect(await page.evaluate(() => !!(window as any).pdfWorkerTerminated)).toBe(true);
+  expect(await page.evaluate(() => !!(window as any).nativeDestroyed)).toBe(false);
+  await page.evaluate(async () => { const state = window as any; state.releasePDFWrite(); await state.nativeClosing; });
+  expect(await page.evaluate(() => !!(window as any).nativeDestroyed)).toBe(true);
+});

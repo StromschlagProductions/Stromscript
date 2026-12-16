@@ -5,6 +5,10 @@ import { documentModal } from "./document-dialog";
 import classic from "../../shared/cover-classic.json" with { type: "json" };
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const key = "stromscript-cover-templates";
+// Form history is temporary and uses the same 100-change horizon as the author
+// editor. Item strings (including images) are immutable; do not JSON-copy their
+// potentially large bytes into every position/size history checkpoint.
+const historyCopy = (data: CoverData): CoverData => ({ ...data, items: data.items.map(item => ({ ...item })) });
 const blocks = [
   "Titel",
   "Untertitel",
@@ -54,7 +58,7 @@ export async function coverDesigner(persist: () => unknown) {
     scale = 60,
     snap = true,
     editing = false;
-  let history = [clone(cover)],
+  let history = [historyCopy(cover)],
     at = 0;
   let templates: Record<string, CoverData> = (await get(key)) ?? {};
   if (!scope.valid()) return;
@@ -75,8 +79,9 @@ export async function coverDesigner(persist: () => unknown) {
     if (!scope.valid()) return;
     if (JSON.stringify(cover) !== JSON.stringify(history[at])) {
       history = history.slice(0, at + 1);
-      history.push(clone(cover));
-      at++;
+      history.push(historyCopy(cover));
+      if (history.length > 101) history.shift();
+      at = history.length - 1;
       save();
     }
     undo.disabled = !at;
@@ -183,7 +188,7 @@ export async function coverDesigner(persist: () => unknown) {
   historyBar.className = "cover-toolbar";
   const undo = button(historyBar, "Rückgängig", () => {
     if (at) {
-      cover = clone(history[--at]);
+      cover = historyCopy(history[--at]);
       selected = cover.items[0]?.id;
       save();
       render();
@@ -193,7 +198,7 @@ export async function coverDesigner(persist: () => unknown) {
   });
   const redo = button(historyBar, "Wiederholen", () => {
     if (at + 1 < history.length) {
-      cover = clone(history[++at]);
+      cover = historyCopy(history[++at]);
       save();
       render();
     }

@@ -76,6 +76,8 @@ export const driveStatus = () => {
   if (entry.drive.conflict?.length) return "⚠ Konflikt";
   if (entry.drive.archived)
     return "Auf Drive archiviert – lokale Fassung erhalten";
+  if (session.token() && account && entry.drive.accountId !== account.permissionId)
+    return "◷ Lokal gesichert · anderes Drive-Konto aktiv";
   if (deferred.has(entry.id)) return "◷ Drive-Aktualisierung wartet auf die Dokumentverwaltung";
   if (messages.has(entry.id))
     return "⚠ Speichern fehlgeschlagen · " + messages.get(entry.id)!;

@@ -1,0 +1,90 @@
+import { test, expect } from "./helpers/platform-test";
+import { readFileSync, mkdirSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { PDFDocument } from "pdf-lib";
+import { createHash } from "node:crypto";
+import { writingFixture } from "./helpers/writing";
+import { ready } from "./helpers/drive";
+const budgets = JSON.parse(readFileSync("../ci/performance/budgets.json", "utf8")).web;
+
+test("PDF generation of a large document leaves real keyboard input, author Undo and recovery responsive", async ({ page, nativeApp, browserName }, info) => {
+  test.skip(!process.env.STROM_OUTPUT_PERF || browserName !== "chromium", "Explicit PDF/input concurrency measurement");
+  test.setTimeout(120000);
+  await ready(page);
+  await page.locator("#file").setInputFiles({ name: "SYNTH-PDF.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(writingFixture(12))) });
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready", { timeout: 60000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator(".tiptap").press("Control+End");
+  const authorText = () => page.evaluate(async () => {
+    const editor = (window as any).__strom?.editor ?? (await import("/Stromscript/src/main.ts" as string)).editor;
+    return editor.state.doc.textContent as string;
+  });
+  const digest = (text: string) => createHash("sha256").update(text).digest("hex");
+  const before = await authorText();
+  await page.evaluate(() => {
+    const state = window as any;
+    state.outputProbe = { keys: [], tasks: [] };
+    state.outputObserver = new PerformanceObserver(list => state.outputProbe.tasks.push(...list.getEntries().map(item => item.duration)));
+    state.outputObserver.observe({ type: "longtask" });
+    document.addEventListener("keydown", event => {
+      if (event.ctrlKey || event.metaKey || event.key.length !== 1) return;
+      const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, paint: 0, delay: Math.max(0, start - event.timeStamp) };
+      state.outputProbe.keys.push(record);
+      requestAnimationFrame(() => requestAnimationFrame(() => record.paint = performance.now() - start));
+    }, true);
+  });
+  page.on("pageerror", error => console.log("OUTPUT_PAGE_ERROR " + error.message));
+  page.on("console", message => { if (message.type() === "error" || /page reload|Outdated Optimize Dep/.test(message.text())) console.log("OUTPUT_DIAGNOSTIC " + message.text().slice(0, 300)); });
+  const error = new Promise<never>((_, reject) => page.on("dialog", dialog => {
+    console.log("OUTPUT_DIALOG " + dialog.type());
+    reject(Error(dialog.message() || dialog.type())); void dialog.dismiss();
+  }));
+  void error.catch(() => {}); // The event may precede the awaited typing command.
+  const pdfPath = join(mkdtempSync(join(tmpdir(), "strom-output-files-")), "SYNTH-PDF.pdf");
+  nativeApp?.dialogs([pdfPath]);
+  const downloaded = nativeApp ? undefined : page.waitForEvent("download", { timeout: 30000 });
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>("#pdf")!.click());
+  const start = Date.now();
+  await page.keyboard.type(" messbar", { delay: 80 });
+  const stall = Date.now() - start - 640;
+  const bytes = await Promise.race([error, (async () => {
+    if (nativeApp) { await expect.poll(() => existsSync(pdfPath), { timeout: 30000 }).toBe(true); return readFileSync(pdfPath); }
+    const stream = await (await downloaded!).createReadStream(), chunks = [];
+    for await (const chunk of stream!) chunks.push(chunk);
+    return Buffer.concat(chunks);
+  })()]);
+  const pdf = await PDFDocument.load(bytes);
+  expect(pdf.getPageCount()).toBeGreaterThan(100);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const result = await page.evaluate(() => { const state = window as any; state.outputObserver.disconnect(); return state.outputProbe; });
+  const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,
+    pages: pdf.getPageCount(), stall, functionalVerified: false, complete: false,
+    commands: [] as { name: string; duration: number }[], ...result };
+  const path = info.outputPath("output-concurrency.json"); mkdirSync(info.outputDir, { recursive: true });
+  try {
+    expect(digest(await authorText())).toBe(digest(before + " messbar"));
+    for (const [name, key, expected] of [["Undo", "Control+z", before], ["Redo", "Control+Shift+z", before + " messbar"]]) {
+      const start = Date.now(); await page.keyboard.press(key);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      record.commands.push({ name, duration: Date.now() - start });
+      expect(digest(await authorText())).toBe(digest(expected));
+    }
+    await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+    record.functionalVerified = true;
+    expect(result.keys).toHaveLength(8);
+    expect(result.keys.every((key: any) => key.trusted)).toBe(true);
+    const paints = result.keys.map((key: any) => key.paint).sort((a: number, b: number) => a - b);
+    expect(paints[Math.ceil(paints.length * .95) - 1]).toBeLessThanOrEqual(budgets.typingP95Ms);
+    expect(Math.max(...paints)).toBeLessThanOrEqual(budgets.typingMaxMs);
+    expect(Math.max(...result.keys.map((key: any) => key.delay))).toBeLessThanOrEqual(budgets.inputDelayMaxMs);
+    expect(stall).toBeLessThanOrEqual(budgets.typingStallMs);
+    expect(Math.max(0, ...result.tasks)).toBeLessThanOrEqual(budgets.longTaskMaxMs);
+    expect(Math.max(...record.commands.map(command => command.duration))).toBeLessThanOrEqual(budgets.commandMaxMs);
+    record.complete = true;
+  } finally {
+    writeFileSync(path, JSON.stringify(record, null, 2));
+    console.log("OUTPUT_CONCURRENCY " + JSON.stringify(record));
+    await info.attach("output-concurrency", { path, contentType: "application/json" });
+  }
+});
