@@ -57,6 +57,9 @@ for (const scale of scales)
         // als Datei sichern, damit dasselbe Dokument anschließend importiert werden kann
         app.dialogs([file]);
         await page.keyboard.press("Control+s");
+        const target = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+        await target.getByLabel("Speicherziel", { exact: true }).selectOption("file");
+        await target.getByRole("button", { name: "Speichern", exact: true }).click();
         await expect(page.locator("#native-target")).toHaveAttribute(
           "data-state",
           "saved",

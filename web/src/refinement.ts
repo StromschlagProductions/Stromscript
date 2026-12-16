@@ -1,4 +1,5 @@
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
+import { FontSlot } from "./font-slot";
 import { scriptIndex } from "./script-index";
 import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
@@ -577,34 +578,45 @@ export function refine(editor: Editor, persist: () => unknown) {
   };
   value("font-import").onclick = () =>
     value<HTMLInputElement>("font-file").click();
-  async function loadFont(bytes: ArrayBuffer) {
-    const { default: fontkit } = await import("@pdf-lib/fontkit");
-    const f = (fontkit as any).create(new Uint8Array(bytes));
-    if (
-      !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
-      ![..."ÄÖÜäöüß"].every((c) => f.hasGlyphForCodePoint(c.codePointAt(0)))
-    )
-      throw Error(
-        "Datei ist keine Bohemian Typewriter mit vollständigen deutschen Umlauten.",
-      );
-    const face = new FontFace("Bohemian Typewriter", bytes);
-    await face.load();
-    document.fonts.add(face);
+  const bohemian = new FontSlot("Bohemian Typewriter");
+  editor.on("destroy", () => bohemian.dispose());
+  let fontWrites = Promise.resolve();
+  async function loadFont(bytes: ArrayBuffer, ticket: number) {
+    const face = await bohemian.replace(ticket, bytes, async () => {
+      const { default: fontkit } = await import("@pdf-lib/fontkit");
+      const f = (fontkit as any).create(new Uint8Array(bytes));
+      if (
+        !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
+        ![..."ÄÖÜäöüß"].every((c) => f.hasGlyphForCodePoint(c.codePointAt(0)))
+      )
+        throw Error(
+          "Datei ist keine Bohemian Typewriter mit vollständigen deutschen Umlauten.",
+        );
+    });
+    if (!face) return;
     fontBytes = bytes;
     document.documentElement.style.setProperty(
       "--heading-font",
       '"Bohemian Typewriter"',
     );
+    return face;
   }
   value<HTMLInputElement>("font-file").onchange = async (e) => {
     const i = e.target as HTMLInputElement;
     try {
       const file = i.files?.[0];
       if (!file) return;
+      const ticket = bohemian.reserve();
       if (file.size > 15_000_000) throw Error("Schrift maximal 15 MB.");
       const bytes = await file.arrayBuffer();
-      await loadFont(bytes);
-      await set("stromscript-bohemian-local", bytes);
+      const face = await loadFont(bytes, ticket);
+      if (!face) return;
+      const write = fontWrites.then(async () => {
+        if (bohemian.current === face) await set("stromscript-bohemian-local", bytes);
+      });
+      fontWrites = write.catch(() => {});
+      await write;
+      if (bohemian.current !== face) return;
       loadView();
       alert("Bohemian Typewriter wurde lokal geprüft und geladen.");
     } catch (e) {
@@ -629,11 +641,13 @@ export function refine(editor: Editor, persist: () => unknown) {
       loadView();
     })
     .catch(() => {});
+  // Reserve before IndexedDB returns: a slow startup read cannot supersede a
+  // font the author deliberately selected in the meantime.
+  const restoreFontTicket = bohemian.reserve();
   void get("stromscript-bohemian-local")
     .then(async (bytes) => {
       if (bytes) {
-        await loadFont(bytes);
-        loadView();
+        if (await loadFont(bytes, restoreFontTicket)) loadView();
       }
     })
     .catch(() => {});
