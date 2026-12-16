@@ -1,6 +1,7 @@
 #pragma once
 #include <QtWidgets>
 #include <QTextLayout>
+#include <iostream>
 // Diagnostic only. Compares saved synthetic captures at their physical size;
 // never resizes, smooths, thresholds or changes either raster.
 static int compareImages(const QString &left,const QString &right){

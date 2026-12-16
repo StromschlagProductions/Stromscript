@@ -1,7 +1,6 @@
 import { keepPlan } from "./pagination-rules";
 import {
   PDFDocument,
-  StandardFonts,
   type PDFFont,
   rgb,
   pushGraphicsState,
@@ -43,6 +42,7 @@ export async function output(
     takePosition?: string;
     colors?: Record<string, string>;
     cover?: boolean;
+    originalFonts?: import("./original-fonts").OriginalFont[];
   } = {},
 ) {
   if (profile === "compact" && headingFont) {
@@ -449,22 +449,15 @@ export async function output(
             ? "italic"
             : "regular";
         const family = item.font ?? "Courier Prime";
-        const standard = ["Arial", "Helvetica", "Sans Serif"].includes(family)
-          ? {
-              regular: StandardFonts.Helvetica,
-              bold: StandardFonts.HelveticaBold,
-              italic: StandardFonts.HelveticaOblique,
-              bolditalic: StandardFonts.HelveticaBoldOblique,
-            }[style]
-          : ["Times New Roman", "Times Roman", "Serif"].includes(family)
-            ? {
-                regular: StandardFonts.TimesRoman,
-                bold: StandardFonts.TimesRomanBold,
-                italic: StandardFonts.TimesRomanItalic,
-                bolditalic: StandardFonts.TimesRomanBoldItalic,
-              }[style]
-            : undefined;
-        const font = standard ? await pdf.embedFont(standard) : fonts[style];
+        const actualFamily=["Helvetica","Sans Serif"].includes(family)?"Arial":["Times Roman","Serif"].includes(family)?"Times New Roman":family;
+        let font=fonts[style],fontMetrics=metrics[style];
+        if(actualFamily!=="Courier Prime"){
+          const original=options.originalFonts?.find(f=>f.family===actualFamily&&f.style===style);
+          if(!original)throw Error(`Originalschrift „${actualFamily}“ für das Titelblatt fehlt; keine Ersatzschrift verwendet.`);
+          fontMetrics=(fontkit as any).create(new Uint8Array(original.bytes));
+          if((fontMetrics as any)['OS/2']?.fsType&2)throw Error(`Die Originalschrift „${actualFamily}“ erlaubt keine PDF-Einbettung.`);
+          font=await pdf.embedFont(original.bytes,{subset:true});
+        }
         const hex = /^#[0-9a-f]{6}$/i.test(item.color ?? "")
           ? item.color!
           : "#000000";
@@ -475,7 +468,8 @@ export async function output(
         );
         const size = item.size ?? 12;
         let lineIndex = 0;
-        fonts.cover = font;
+        fonts.cover = font;metrics.cover=fontMetrics;
+        const coverBaseline=baselineOffset("cover",size,size*1.2);
         const coverLines = lines(
           [{ text: item.text ?? "", font: "cover" }],
           item.width * mm,
@@ -504,7 +498,7 @@ export async function output(
                   : 0;
           sheet.drawText(line, {
             x: item.x * mm + align,
-            y: H - item.y * mm - size - lineIndex++ * size * 1.2,
+            y: H - item.y * mm - coverBaseline - lineIndex++ * size * 1.2,
             font,
             size,
             color: ink,
@@ -513,11 +507,11 @@ export async function output(
             sheet.drawLine({
               start: {
                 x: item.x * mm + align,
-                y: H - item.y * mm - size - (lineIndex - 1) * size * 1.2 - 1,
+                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * size * 1.2 - 1,
               },
               end: {
                 x: item.x * mm + align + width,
-                y: H - item.y * mm - size - (lineIndex - 1) * size * 1.2 - 1,
+                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * size * 1.2 - 1,
               },
               color: ink,
               thickness: 0.5,

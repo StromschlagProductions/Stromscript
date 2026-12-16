@@ -11,3 +11,16 @@ for(const request of requests){const size=child.stdout.readUInt32LE(offset);offs
  let ink=0;for(let i=0;i<pixels.length;i+=4){assert.equal(pixels[i+3],255);if(pixels[i]<250)ink++;}assert.ok(ink>100);results.push({...meta,ink});
 }
 assert.equal(results[1].cacheHits,1);assert.equal(offset,child.stdout.length);writeFileSync(out+'/protocol.json',JSON.stringify(results,null,2));console.log('RAW_GDI_PROTOCOL',JSON.stringify(results.map(({tiles,...rest})=>rest)));
+// A locally selected original font is uploaded once as binary, never base64 or
+// a sidecar. Alias rendering must preserve the identical original raster.
+const {readFileSync}=await import('node:fs');
+const original=readFileSync('fonts/CourierPrime-Regular.ttf');
+const localTile={...tile,key:'local',runs:tile.runs.map(r=>({...r,family:'SyntheticLocalAlias'}))};
+const fontInput=Buffer.concat([Buffer.from(JSON.stringify({font:{alias:'SyntheticLocalAlias',bytes:original.length}})+'\n'),original,Buffer.from('\n'+JSON.stringify({epoch:'font',tiles:[tile,localTile]})+'\n'+JSON.stringify({systemFont:{family:'Arial',bold:false,italic:false}})+'\n')]);
+const fonts=spawnSync(exe,[],{input:fontInput,maxBuffer:20_000_000,windowsHide:true});assert.equal(fonts.status,0,`Original fonts exit ${fonts.status}`);
+let p=0;const frames=[];
+while(p<fonts.stdout.length){const n=fonts.stdout.readUInt32LE(p);p+=4;const meta=JSON.parse(fonts.stdout.subarray(p,p+n));p+=n;const bytes=fonts.stdout.subarray(p,p+meta.bytes);p+=meta.bytes;frames.push({meta,bytes});}
+assert.equal(frames[0].meta.fontLoaded,true);assert.equal(frames[1].meta.tiles.length,2);
+const first=frames[1].meta.tiles[0],second=frames[1].meta.tiles[1];assert.deepEqual(frames[1].bytes.subarray(first.offset,first.offset+first.bytes),frames[1].bytes.subarray(second.offset,second.offset+second.bytes));
+assert.equal(frames[2].meta.fontFamily,'Arial');assert.ok(frames[2].bytes.length>10000);assert.equal(frames[2].bytes.readUInt32BE(0),0x00010000);
+console.log('ORIGINAL_FONT_PROTOCOL',JSON.stringify({binaryUpload:true,identicalAliasRaster:true,installedOriginal:'Arial',installedBytes:frames[2].bytes.length}));

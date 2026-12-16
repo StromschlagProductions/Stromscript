@@ -13,6 +13,8 @@ test("native paint adapter collects current visible text without mutating editor
     w.nativePaintRequests = [];
     w.__TAURI__ = { core: { invoke: async (_: string, args: any) => {
       const request=JSON.parse(new TextDecoder().decode(args)); w.nativePaintRequests.push(request);
+      if(w.paintFault)throw Error('SYNTHETIC PAINT FAILURE');
+      if(w.holdPaint&&request.tiles.length){w.heldPaint=true;await new Promise(resolve=>w.releasePaint=resolve);}
       let offset=0;
       const tiles=request.tiles.map((tile:any)=>{const entry={id:tile.id,key:tile.key,width:tile.width,height:tile.height,offset,bytes:tile.width*tile.height*4};offset+=entry.bytes;return entry;});
       const meta=new TextEncoder().encode(JSON.stringify({engine:"QWindowsFontEngine",points:12,family:"Courier Prime",paintMs:0,rasterMs:0,encodeMs:0,parseMs:0,bytes:offset,tiles,cacheHits:0}));
@@ -32,4 +34,38 @@ test("native paint adapter collects current visible text without mutating editor
   await page.locator(".tiptap").click(); await page.keyboard.press("Control+End"); await page.keyboard.insertText(" NATIVE-ADAPTER");
   await expect.poll(() => page.evaluate(() => (window as any).nativePaintRequests.flatMap((r:any)=>r.tiles.flatMap((t:any)=>t.runs)).map((r: any) => r.text).join(" "))).toContain("NATIVE-ADAPTER");
   await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap")).not.toContainText("NATIVE-ADAPTER");
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
+  const incremental=await page.evaluate(async()=>{
+    const w=window as any;w.nativePaintRequests=[];const {editor}=await import('/Stromscript/src/main.ts' as string);editor.commands.focus('end');
+  });
+  await page.keyboard.type('x');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  const tiles=await page.evaluate(()=>(window as any).nativePaintRequests.flatMap((r:any)=>r.tiles).length);
+  expect(tiles,'One character must not repaint the full viewport').toBeLessThan(6);
+  const before=await page.evaluate(()=>(window as any).nativePaintRequests.length);
+  await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(()=>(window as any).nativePaintRequests.length)).toBe(before);
+  // Late output may not qualify another project, even when titles/contents
+  // differ. The editor remains the source of truth and web ink stays hidden.
+  await page.evaluate(()=>{(window as any).holdPaint=true;});await page.keyboard.type('y');
+  await expect.poll(()=>page.evaluate(()=>(window as any).heldPaint)).toBe(true);
+  const next=workshopFixture();next.blocks[0].runs=[['NEUES SYNTHETISCHES PROJEKT',false,false]];
+  await page.locator('#file').setInputFiles({name:'PROJECT-B.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(next))});
+  await expect(page.locator('.tiptap')).toContainText('NEUES SYNTHETISCHES PROJEKT');
+  await page.evaluate(()=>{const w=window as any;w.holdPaint=false;w.releasePaint();});
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  expect(await page.evaluate(()=>document.body.classList.contains('b17-gdi-enabled'))).toBe(true);
+  expect(await page.evaluate(()=>(window as any).__STROM_GDI.stale)).toBeGreaterThan(0);
+  // A paint outage must protect typing instead of accepting invisible edits.
+  await page.evaluate(async()=>{(window as any).paintFault=true;(await import('/Stromscript/src/main.ts' as string)).editor.commands.focus('end');});
+  await page.keyboard.type('Z');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('failed');
+  expect(await page.evaluate(async()=>(await import('/Stromscript/src/main.ts' as string)).editor.isEditable)).toBe(false);
+  await page.waitForTimeout(600);
+  const preserved=await page.locator('.tiptap').textContent();await page.keyboard.type('NO INVISIBLE EDIT');expect(await page.locator('.tiptap').textContent()).toBe(preserved);
+  await page.evaluate(()=>{(window as any).paintFault=false;});await page.getByRole('button',{name:'GDI erneut versuchen'}).click();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  expect(await page.evaluate(async()=>(await import('/Stromscript/src/main.ts' as string)).editor.isEditable)).toBe(true);
+  expect(await page.locator('.tiptap').textContent()).toBe(preserved);
 });

@@ -10,3 +10,7 @@ target_link_libraries(stromscript-gdi PRIVATE Qt6::Gui Qt6::GuiPrivate Qt6::Widg
 qt_add_resources(stromscript-gdi fonts PREFIX "/" BASE "${CMAKE_CURRENT_SOURCE_DIR}/../.." FILES
   ../../fonts/CourierPrime-Regular.ttf ../../fonts/CourierPrime-Bold.ttf
   ../../fonts/CourierPrime-Italic.ttf ../../fonts/CourierPrime-BoldItalic.ttf)
+
+if(WIN32)
+  target_link_libraries(stromscript-gdi PRIVATE gdi32)
+endif()

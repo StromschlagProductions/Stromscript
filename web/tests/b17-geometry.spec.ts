@@ -42,3 +42,14 @@ test('actual screen lines and generated numbers match the embedded PDF geometry'
  }
 });
 test.beforeEach(async({page})=>page.addInitScript(f=>(window as any).__gdiFixture=f,workshopFixture()));
+
+test('PDF refuses unavailable original cover faces instead of silently substituting',async({page})=>{
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const result=await page.evaluate(async()=>{
+  const {output}=await import('/Stromscript/src/output.ts' as string);
+  const d=(window as any).__gdiFixture;
+  d.project.cover={enabled:true,items:[{id:'synthetic',type:'text',x:20,y:20,width:100,height:20,text:'Originalschrift',font:'Arial',size:12}]};
+  try{await output(d,'classic');return 'unexpected substitute';}catch(e){return String(e);}
+ });
+ expect(result).toContain('Originalschrift „Arial“');expect(result).toContain('keine Ersatzschrift');
+});

@@ -1,9 +1,10 @@
+import { nativePaint } from "./original-fonts";
 import type { Editor } from "@tiptap/core";
 import { activeEntry } from "./workspace";
 import { decodeNativeTiles } from "./gdi-packet";
 import { GdiLayout, type InkLine } from "./gdi-layout";
 
-const targets = ".tiptap > p,.scene-cast,.page-number,.page-more,.page-continuation";
+const targets = ".tiptap > p,.scene-cast,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]";
 interface Container { element: HTMLElement; texts: Text[]; structure: boolean; dirty: boolean; geometry: boolean; visible: boolean; semantic:boolean; lines: Map<string, LineSurface>; touched: number; cached: InkLine[] }
 interface LineSurface { id: string; key: string; canvas: HTMLCanvasElement; version: number; ready: boolean; priority:number; paperX:number;paperY:number }
 /** One bounded, disposable projection. The author editor owns every edit and
@@ -15,10 +16,10 @@ export function initializeGdiSurface(editor: Editor) {
   const layer = document.createElement("div"); layer.id = "b17-gdi-surface"; layer.ariaHidden = "true";
   Object.assign(layer.style, { position: "fixed", left:"0",top:"0", overflow:"hidden",pointerEvents: "none", zIndex: "10", mixBlendMode:"multiply" }); document.body.append(layer);
   const style = document.createElement("style");
-  style.textContent = `body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
+  style.textContent = `body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
 body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:transparent;text-decoration-color:transparent;}
 #b17-gdi-surface canvas { position:absolute; pointer-events:none;transform-origin:0 0; }
-@media print {#b17-gdi-surface {display:none!important} body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation),body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;}}`;
+@media print {#b17-gdi-surface {display:none!important} body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]),body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;}}`;
   document.head.append(style); document.body.classList.add("b17-gdi-enabled");
   const status = document.createElement("span"); status.id = "gdi-status"; status.role = "status";
   status.style.cssText = "font-size:11px;color:#aab4be;position:absolute;right:8px;top:3px;pointer-events:none";
@@ -35,16 +36,27 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   let compiledDoc=editor.state.doc,publishedDoc:unknown;
   function notify(){
     for(const id of required){const s=surfaces.get(id);if(!s||s.ready)required.delete(id);}
-    if(engineReady&&ioSeen&&!required.size&&compiledDoc===editor.state.doc){stats.status="ready";if(publishedDoc!==compiledDoc){publishedDoc=compiledDoc;semanticNodes=new WeakSet();window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:compiledDoc}}));}}
+    if(!failed&&engineReady&&ioSeen&&!required.size&&compiledDoc===editor.state.doc){
+      if(locked){locked=false;editor.setEditable(wasEditable,false);}stats.status="ready";if(publishedDoc!==compiledDoc){publishedDoc=compiledDoc;semanticNodes=new WeakSet();window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:compiledDoc}}));}}
   }
-  let engineReady=false, ioSeen=false;
+  let engineReady=false, ioSeen=false,failed=false,locked=false,wasEditable=false,retries=0;
+  let retryTimer:ReturnType<typeof setTimeout>|undefined;
+  const retry=document.createElement('button');retry.type='button';retry.textContent='GDI erneut versuchen';retry.hidden=true;
+  retry.style.cssText='position:absolute;right:8px;top:20px;z-index:20';document.querySelector('header')!.append(retry);
+  function fail(error:unknown){
+    failed=true;stats.status='failed';stats.lastError=String(error).slice(0,160);status.textContent='GDI-Ausgabe unterbrochen · Eingabe geschützt';status.style.color='#ff9090';
+    if(!locked){wasEditable=editor.isEditable;locked=true;editor.setEditable(false,false);}
+    retry.hidden=false;
+    if(retries++<2)retryTimer=setTimeout(()=>retry.click(),200);
+  }
+  retry.onclick=()=>{if(disposed||busy)return;failed=false;engineReady=false;ioSeen=false;retry.hidden=true;reset();void handshake();};
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
   let scheduledAt = 0;
   const schedule = () => { if (!frame && !disposed) { scheduledAt = performance.now(); frame = requestAnimationFrame(update); } };
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
     epoch++;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
-    observer.disconnect(); watch(paper,true); placement = true; schedule();
+    observer.disconnect(); watch(main,true); placement = true; schedule();
   }
   const observer = new IntersectionObserver(entries => {
     ioSeen=true;
@@ -68,6 +80,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     for (const record of records) {
       const element = record.target instanceof Element ? record.target : record.target.parentElement;
       if (element && layer.contains(element)) continue;
+      if(!element?.closest('#paper,#editor-cover')&&!(record.type==='childList'&&[...record.addedNodes,...record.removedNodes].some(n=>n instanceof Element&&(n.matches('#editor-cover')||n.querySelector('#editor-cover')))))continue;
       if (record.type === "childList") {
         for (const node of record.addedNodes) if (node instanceof Element && node !== layer) watch(node,true);
         for (const node of record.removedNodes) if (node instanceof Element) {
@@ -79,7 +92,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     }
     if (changed) { placement = true; schedule(); }
   });
-  mutations.observe(paper, { subtree: true, childList: true, characterData: true, attributes: true,
+  mutations.observe(main, { subtree: true, childList: true, characterData: true, attributes: true,
     attributeFilter: ["class","style","data-kind","data-take","data-number","data-cast","data-prefixed","data-wrapped","data-empty-parens","data-open-paren","data-close-paren"] });
   const bodyChanges = new MutationObserver(() => {
     const key = [document.body.dataset.profile,document.body.dataset.takePosition,document.body.dataset.cast,document.body.dataset.view,
@@ -125,7 +138,8 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         const padding = Math.ceil(3*scale)/scale, left = (x-paperBox.left)/zoom - padding, upper = (y-paperBox.top)/zoom - padding;
         const width = Math.max(1,Math.ceil((line.width + 2*padding + 2)*scale)), height = Math.max(1,Math.ceil((line.height + 2*padding + 2)*scale));
         const runs = line.runs.map(run => ({...run,x:run.x+(bounds.left-paperBox.left)/zoom-left,y:run.y+(bounds.top-paperBox.top)/zoom-upper}));
-        const key = JSON.stringify([width,height,scale,runs],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v); const slot = `${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
+        const clip=el.dataset.gdiCover?{x:(bounds.left-paperBox.left)/zoom-left,y:(bounds.top-paperBox.top)/zoom-upper,width:bounds.width/zoom,height:bounds.height/zoom}:undefined;
+        const key = JSON.stringify([width,height,scale,runs,clip],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v); const slot = `${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
         let surface = c.lines.get(slot);
         if (!surface) { const canvas = document.createElement("canvas"); canvas.width=0;canvas.height=0;canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className; writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false,priority:0,paperX:0,paperY:0 }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
         surface.priority=el===caret?2:bounds.top+line.y*zoom<viewport.bottom&&bounds.top+(line.y+line.height)*zoom>viewport.top?1:0;
@@ -138,7 +152,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
           const saved=rasterCache.get(key);
           if(saved){rasterCache.delete(key);rasterCache.set(key,saved);queue.delete(surface.id);const target=surface;
             writes.push(()=>{paint(target,saved);stats.cacheHits++;stats.renders++;});
-          } else queue.set(surface.id,{surface,version:surface.version,rasterKey:key,tile:{id:surface.id,key:String(surface.version),width,height,scale,runs}});
+          } else queue.set(surface.id,{surface,version:surface.version,rasterKey:key,tile:{id:surface.id,key:String(surface.version),width,height,scale,runs,...(clip?{clip}:{})}});
         }
       }
       for (const [slot,surface] of c.lines) if (!used.has(slot)) { writes.push(()=>{canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove();}); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); c.lines.delete(slot); }
@@ -151,11 +165,11 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     positionPixels(paperBox,viewport,zoom);
     compiledDoc=editor.state.doc;notify();
     placement = false; stats.geometryMs = performance.now()-started; (stats as any).rasterCacheBytes=rasterBytes;(stats as any).canvasBytes=canvasBytes;(stats as any).containers=containers.size;stats.pending = queue.size;
-    if (!busy && queue.size) void send(scale);
-    else if (!busy && engineReady && ioSeen && !queue.size) {stats.status="ready";notify();}
+    if (!failed && !busy && queue.size) void send(scale);
+    else if (!failed && !busy && engineReady && ioSeen && !queue.size) {stats.status="ready";notify();}
   }
   async function send(_scale: number) {
-    if (disposed || busy || !queue.size) return;
+    if (disposed || failed || busy || !queue.size) return;
     const ordered=[...queue.values()].sort((a,b)=>b.surface.priority-a.surface.priority);
     const batch:typeof ordered=[];let batchBytes=0;
     for(const item of ordered){const bytes=item.tile.width*item.tile.height*4;if(batch.length&&(batchBytes+bytes>768*1024||batch.length>=24))break;batch.push(item);batchBytes+=bytes;} for (const item of batch) queue.delete(item.surface.id);
@@ -164,7 +178,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     const serialization = performance.now(); const encoded = new TextEncoder().encode(JSON.stringify(request)); stats.serializeMs = performance.now()-serialization;
     const transfer = performance.now();
     try {
-      const buffer = await bridge.invoke("native_gdi_render",encoded) as ArrayBuffer;
+      const buffer = await nativePaint(encoded) as ArrayBuffer;
       const returned = performance.now(), {header,pixels} = decodeNativeTiles(buffer); stats.transferMs = returned-transfer;
       if (frame) await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
       if (!header.engine.includes("QWindowsFontEngine") || header.points !== 12 || header.family !== "Courier Prime") throw Error("GDI-Schriftausgabe nicht bestätigt.");
@@ -185,10 +199,12 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
       stats.samples.push({at:performance.now(),ms:stats.lastMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes});
       if (stats.samples.length>256) stats.samples.shift();
       notify();
-    } catch (error) { stats.status="failed";stats.lastError=String(error).slice(0,160);status.textContent="GDI-Ausgabe unterbrochen";status.style.color="#ff9090"; }
+    } catch (error) { fail(error); }
     finally { busy=false; if (queue.size) schedule(); }
   }
   editor.on("update",schedule);
+  const fontsChanged=()=>{layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values())c.dirty=c.geometry=c.semantic=true;invalidate();};
+  window.addEventListener('strom-font-resources',fontsChanged);
   // The drawing plane uses physical pixels, outside the CSS-scaled paper.
   // Its constant 1/DPR density conversion maps each native texel to one display
   // pixel. Paper/text are not resized; movement only changes pixel placement.
@@ -214,10 +230,11 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   main.addEventListener("strom-pagination",invalidate); main.addEventListener("scroll",scrolled,{passive:true});
   window.addEventListener("resize",invalidate);
   const resize = new ResizeObserver(()=>{positionPixels();invalidate();});resize.observe(main);resize.observe(paper);
-  watch(paper,true); document.fonts.ready.then(invalidate);
-  void bridge.invoke("native_gdi_render",new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]}))).then((data: ArrayBuffer)=>{
+  watch(main,true); document.fonts.ready.then(invalidate);
+  async function handshake(){busy=true;return nativePaint(new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]}))).then((data: ArrayBuffer)=>{
     const {header}=decodeNativeTiles(data); if (!header.engine.includes("QWindowsFontEngine")) throw Error("GDI nicht aktiv");
     engineReady=true; stats.engine=header.engine; stats.status=queue.size?"rendering":ioSeen?"ready":"starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
-  }).catch((error:unknown)=>{stats.status="failed";stats.lastError=String(error).slice(0,160);status.textContent="GDI-Ausgabe nicht verfügbar";status.style.color="#ff9090";}).finally(()=>{busy=false;schedule();});
-  editor.on("destroy",()=>{disposed=true;observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);});
+  }).catch(fail).finally(()=>{busy=false;schedule();});}
+  void handshake();
+  editor.on("destroy",()=>{disposed=true;clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
 }

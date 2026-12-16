@@ -1,3 +1,4 @@
+import { outputOriginalFonts } from "./original-fonts";
 import type { Document } from "./model";
 import type { output, Profile } from "./output";
 import { operationWork } from "./operation-work";
@@ -42,7 +43,10 @@ function start() {
     current.onerror = event => { event.preventDefault(); finish(job, Error("Die PDF-Erzeugung ist fehlgeschlagen. Das Dokument bleibt erhalten.")); };
     current.onmessageerror = () => finish(job, Error("Das PDF-Ergebnis konnte nicht übertragen werden."));
     timer = setTimeout(() => finish(job, Error("Die PDF-Erzeugung hat zu lange gedauert. Bitte erneut versuchen.")), 120000);
-    current.postMessage({ id: job.id, request: job.request });
+    const deliver=()=>{if(active===job&&worker===current)current.postMessage({id:job.id,request:job.request});};
+    if(job.request.document.project?.cover?.enabled&&job.request.document.project.cover.items.some(i=>i.type==='text'&&i.font&&i.font!=='Courier Prime')){
+      void outputOriginalFonts(job.request.document).then(fonts=>{job.request.options={...job.request.options,originalFonts:fonts};deliver();}).catch(error=>finish(job,error));
+    }else deliver();
   } catch (error) { finish(job, error instanceof Error ? error : Error("PDF-Worker nicht verfügbar.")); }
 }
 /** Freeze the explicit output intent before queuing. Import sources and unrelated

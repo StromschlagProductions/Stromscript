@@ -14,7 +14,12 @@ pub struct Surface(Mutex<Option<Renderer>>);
 #[tauri::command]
 pub async fn native_gdi_render(surface: State<'_,Arc<Surface>>, request: Request<'_>) -> Result<Response,String> {
     let encoded=match request.body(){InvokeBody::Raw(bytes)=>bytes.clone(),_=>return Err("Binärer GDI-Auftrag erforderlich.".into())};
-    if encoded.len()>2_000_000{return Err("Zeichenauftrag zu groß.".into())}
+    if encoded.len()>2_000_000 {
+        let end=encoded.iter().position(|b|*b==b'\n').filter(|n|*n<4096).ok_or("Zeichenauftrag zu groß.")?;
+        let meta:Value=serde_json::from_slice(&encoded[..end]).map_err(|_|"Ungültiger Schriftauftrag.")?;
+        let n=meta["font"]["bytes"].as_u64().ok_or("Ungültiger Schriftumfang.")? as usize;
+        if n>15_000_000||encoded.len()!=end+1+n{return Err("Originalschrift maximal 15 MB.".into())}
+    }
     let surface=Arc::clone(surface.inner());drop(request);
     let bytes=tauri::async_runtime::spawn_blocking(move||exchange(&surface,encoded)).await.map_err(|_|"Zeichendienst unterbrochen.".to_string())??;
     Ok(Response::new(bytes))

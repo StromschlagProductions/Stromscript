@@ -1,6 +1,7 @@
 // Bounded native line painter. No document, history, file or network ownership.
 #include <QtGui>
 #include "reference.h"
+#include "fonts.h"
 #include <QtGui/private/qfont_p.h>
 #include <QtGui/private/qfontengine_p.h>
 #include <iostream>
@@ -35,10 +36,31 @@ int main(int argc, char **argv) {
   if (app.arguments().contains("--compare-images")) {const auto i=app.arguments().indexOf("--compare-images");return compareImages(app.arguments().value(i+1),app.arguments().value(i+2));}
   QCache<QByteArray, QImage> cache(24 * 1024 * 1024);
   QString epoch; std::string input;
+  struct LoadedFont{int id;QString family;int bytes;};QHash<QString,LoadedFont> loaded;
+  auto meta=[&](int bytes){return QJsonObject{{"engine",engine},{"family","Courier Prime"},{"points",12},{"bytes",bytes},{"tiles",QJsonArray{}},{"cacheHits",0},{"parseMs",0},{"rasterMs",0},{"encodeMs",0},{"paintMs",0}};};
   while (std::getline(std::cin, input)) {
+    if(input.empty())continue;
     QElapsedTimer clock; clock.start();
     const auto request = QJsonDocument::fromJson(QByteArray::fromStdString(input)).object();
     const double parseMs = clock.nsecsElapsed() / 1000000.;
+    if(request.contains("font")){
+      const auto spec=request["font"].toObject();const auto alias=spec["alias"].toString();const int size=spec["bytes"].toInt();
+      int total=size;for(auto i=loaded.cbegin();i!=loaded.cend();++i)if(i.key()!=alias)total+=i->bytes;
+      if(size<1||size>15000000||alias.isEmpty()||alias=="Courier Prime"||alias.size()>80||total>32000000||(!loaded.contains(alias)&&loaded.size()>=8))return 5;
+      QByteArray bytes(size,Qt::Uninitialized);std::cin.read(bytes.data(),size);if(std::cin.gcount()!=size)return 5;
+      const int id=QFontDatabase::addApplicationFontFromData(bytes);const auto families=QFontDatabase::applicationFontFamilies(id);
+      if(id<0||families.isEmpty()){header({{"error","Originalschrift nicht lesbar"},{"bytes",0}});std::cout.flush();return 7;}
+      if(loaded.contains(alias))QFontDatabase::removeApplicationFont(loaded[alias].id);
+      loaded.insert(alias,{id,families.first(),size});cache.clear();auto reply=meta(0);reply["fontLoaded"]=true;header(reply);std::cout.flush();continue;
+    }
+    if(request.contains("systemFont")){
+      const auto spec=request["systemFont"].toObject();const auto family=spec["family"].toString();QByteArray bytes;
+#ifdef Q_OS_WIN
+      bytes=installedFont(family,spec["bold"].toBool(),spec["italic"].toBool());
+#endif
+      if(bytes.isEmpty()){header({{"error","Originalschrift nicht verfuegbar"},{"bytes",0}});std::cout.flush();return 7;}
+      auto reply=meta(bytes.size());reply["fontFamily"]=family;header(reply);std::cout.write(bytes.constData(),bytes.size());std::cout.flush();continue;
+    }
     const auto tiles = request["tiles"].toArray();
     if (input.size() > 2000000 || tiles.size() > 256) return 4;
     if (request["epoch"].toString() != epoch) { epoch = request["epoch"].toString(); cache.clear(); }
@@ -57,11 +79,13 @@ int main(int argc, char **argv) {
         // Same opaque white raster target as the accepted native GDI reference.
         QImage opaque(width, height, QImage::Format_RGB32); opaque.setDotsPerMeterX(qRound(96 / .0254)); opaque.setDotsPerMeterY(qRound(96 / .0254)); opaque.fill(Qt::white);
         { QPainter painter(&opaque); painter.scale(scale, scale);
+          if(tile.contains("clip")){const auto clip=tile["clip"].toObject();painter.setClipRect(QRectF(clip["x"].toDouble(),clip["y"].toDouble(),clip["width"].toDouble(),clip["height"].toDouble()));}
           for (const auto v : runs) {
             const auto run = v.toObject(); const auto text = run["text"].toString(); const double points = run["points"].toDouble(12);
             if (text.size() > 8192 || points < 6 || points > 72) return 5;
-            const auto family = run["family"].toString("Courier Prime");
-            if (family != "Courier Prime") { header({{"error", "Originalschrift nicht im Zeichendienst geladen"}, {"bytes", 0}}); std::cout.flush(); return 7; }
+            const auto alias = run["family"].toString("Courier Prime");
+            const auto family=loaded.contains(alias)?loaded[alias].family:alias;
+            if ((family!="Courier Prime"&&family!="Arial"&&family!="Times New Roman"&&!loaded.contains(alias))||!hasOriginalStyle(family,run["bold"].toBool(),run["italic"].toBool())) { header({{"error", "Gewaehlter Originalschriftschnitt nicht verfuegbar"}, {"bytes", 0}}); std::cout.flush(); return 7; }
             QFont font(family); font.setPointSizeF(points); font.setBold(run["bold"].toBool()); font.setItalic(run["italic"].toBool()); font.setUnderline(run["underline"].toBool());
             painter.setFont(font); painter.setPen(QColor(run["color"].toString()));
             // Original font design advances preserve 12-pt document geometry.
