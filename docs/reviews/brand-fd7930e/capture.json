@@ -1,0 +1,21 @@
+{
+  "source": "fd7930e45007731f6d111270533ce6141063e531",
+  "actualApplication": true,
+  "platform": "Chromium",
+  "syntheticFixture": "studio-v1 with synthetic production metadata",
+  "viewport": "1600x1000",
+  "zoom": 150,
+  "brandAsset": {
+    "path": "web/public/logo.png",
+    "actualSize": [
+      202,
+      200
+    ],
+    "requiredOriginalSize": [
+      780,
+      772
+    ],
+    "originalWebpAvailable": false
+  },
+  "wordmark": "STROMSCRIPT"
+}
