@@ -132,6 +132,10 @@ function tab(backwards: boolean) {
   const { $from, empty } = editor.state.selection;
   if (!empty) return true;
   const kind = $from.parent.attrs.kind;
+  if (!backwards && kind === 3 && !$from.parent.content.size && $from.index(-1) > 0) {
+    const previous = $from.node(-1).child($from.index(-1) - 1);
+    if (previous.attrs.kind === 2 && previous.textContent.trim()) return insertParenthetical(editor);
+  }
   if (
     $from.parent.content.size &&
     [2, 3, 4].includes(kind) &&

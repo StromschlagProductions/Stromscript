@@ -56,6 +56,7 @@ test("navigation exploration and collapse do not analyze, change text, selection
     const forEach = editor.state.doc.forEach.bind(editor.state.doc); editor.state.doc.forEach = (...args: any[]) => { w.workshopScans++; return forEach(...args); };
     const getJSON = editor.getJSON.bind(editor); editor.getJSON = () => { w.workshopJSON++; return getJSON(); };
   });
+  for (const i of [1, 2, 3, 4, 0]) await section(page, i).click();
   await section(page, 0).focus(); await page.keyboard.press("End"); await page.keyboard.press("Home");
   await page.locator("#workshop-toggle").click(); await page.locator("#workshop-toggle").click();
   await page.waitForTimeout(300);
@@ -85,7 +86,7 @@ test("work area follows project switches and stale forms cannot write to another
   await expect(page.locator("dialog:modal")).toHaveCount(0);
   await section(page, 0).click();
   await page.setViewportSize({ width: 420, height: 650 });
-  await page.locator("#workshop-toggle").click();
+  await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
   await page.locator("#workshop-toggle").focus(); await page.keyboard.press("Enter");
   await section(page, 0).focus(); await page.keyboard.press("End"); await expect(section(page, 5)).toBeFocused();
   await page.keyboard.press("Escape"); await expect(page.locator(".tiptap")).toBeFocused();

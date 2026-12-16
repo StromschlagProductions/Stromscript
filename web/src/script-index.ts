@@ -16,7 +16,7 @@ function build(doc: PMNode) {
       title: string;
       number: number;
     }[] = [],
-    roles = new Map<string, { id: string; name: string; takes: number }>(),
+    roles = new Map<string, { id: string; name: string; takes: number; words: number; scenes: Set<number> }>(),
     takes: { block: number; number: number; role: string }[] = [],
     cast: string[][] = [],
     sceneNumber: number[] = [],
@@ -25,6 +25,7 @@ function build(doc: PMNode) {
   let scene = 0,
     head = -1,
     totalWords = 0;
+  let activeRole: string | undefined;
   doc.forEach((node, pos) => {
     let value = paragraphCache.get(node);
     if (!value) {
@@ -38,6 +39,7 @@ function build(doc: PMNode) {
     cast[i] = [];
     if (node.attrs.kind === 0) {
       scene++;
+      activeRole = undefined;
       head = i;
       scenes.push({
         index: i,
@@ -49,6 +51,7 @@ function build(doc: PMNode) {
     }
     sceneNumber[i] = scene;
     takeNumber[i] = 0;
+    if (node.attrs.kind === 2) activeRole = undefined;
     if (node.attrs.kind === 2 && value.text.trim()) {
       const role = value.text
         .trim()
@@ -57,18 +60,20 @@ function build(doc: PMNode) {
       const id = node.attrs.role as string;
       if (id) {
         const previous = roles.get(id);
-        if (previous) previous.takes++;
-        else roles.set(id, { id, name: role, takes: 1 });
+        activeRole = id;
+        if (previous) { previous.takes++; previous.scenes.add(scene); }
+        else roles.set(id, { id, name: value.text, takes: 1, words: 0, scenes: new Set([scene]) });
       }
       takes.push({ block: i, number: takes.length + 1, role });
       takeNumber[i] = takes.length;
       if (head >= 0 && !cast[head].includes(role)) cast[head].push(role);
     }
+    if (node.attrs.kind === 3 && activeRole) roles.get(activeRole)!.words += value.words;
     currentTakeNumber[i] = takes.length;
   });
   return {
     blocks,
-    roles: [...roles.values()],
+    roles: [...roles.values()].map(role => ({ ...role, scenes: [...role.scenes] })),
     scenes,
     takes,
     cast,

@@ -92,3 +92,27 @@ test(`B12 direction boundaries and selection replacement preserve one take: ${lo
   await page.keyboard.type("Fortsetzung");
   await expect(page.locator('.tiptap p[data-kind="2"][data-take="1"]')).toHaveCount(1);
 });
+
+for (const profile of ["classic", "compact"]) test(`B14 role Enter Tab direction remains in the same take, with independent undo: ${profile}`, async ({ page }) => {
+  await ready(page);
+  await page.locator("#file").setInputFiles({ name: "B14.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ...fixture, blocks: fixture.blocks.slice(0, 2) })) });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await page.locator("#profile").selectOption(profile);
+  await page.locator('.tiptap p[data-kind="2"]').click(); await page.keyboard.press("End"); await page.keyboard.press("Enter");
+  await expect(page.locator("#kind")).toHaveValue("3");
+  const before = await snapshot(page);
+  await page.keyboard.press("Tab"); await expect(page.locator("#kind")).toHaveValue("4");
+  const guide = await snapshot(page);
+  expect(guide.blocks.filter((b: any) => b.kind === 2)).toHaveLength(1);
+  expect(guide.blocks.at(-1).id).toBe(before.blocks.at(-1).id);
+  await page.keyboard.press("Control+z"); expect(await snapshot(page)).toEqual(before);
+  await page.keyboard.press("Control+Shift+z"); expect(await snapshot(page)).toEqual(guide);
+  await page.keyboard.type("flüsternd"); await page.keyboard.press("Enter");
+  await expect(page.locator("#kind")).toHaveValue("3");
+  await page.keyboard.type("Die Probe bleibt erhalten."); await page.keyboard.press("Tab");
+  await expect(page.locator("#kind")).toHaveValue("6");
+  const after = await snapshot(page);
+  expect(after.blocks.filter((b: any) => b.kind === 2)).toHaveLength(1);
+  expect(after.blocks.find((b: any) => b.kind === 2).role).toBe(before.blocks.find((b: any) => b.kind === 2).role);
+  expect(after.blocks.filter((b: any) => b.kind === 3).map((b: any) => b.runs.flat().filter((v: any) => typeof v === "string").join(""))).toContain("Die Probe bleibt erhalten.");
+});

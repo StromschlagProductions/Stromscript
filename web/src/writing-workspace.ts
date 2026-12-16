@@ -201,6 +201,7 @@ export function initializeWritingWorkspace() {
     { attributes: true, attributeFilter: ["class"] },
   );
   const chrome = () => {
+    root.style.setProperty("--menubar-height", document.querySelector("header")!.getBoundingClientRect().height + "px");
     const top = [
       ...document.querySelectorAll<HTMLElement>(
         "header,.refinement,#document-tabs",

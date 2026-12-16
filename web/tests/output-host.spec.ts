@@ -70,7 +70,8 @@ test("native close barriers include the entire output delivery and reject excess
   expect(result).toEqual({ excess: "Es laufen bereits zwei Ausgaben. Bitte deren Abschluss abwarten.", called: false, afterFirst: false, secondStartedEarly: false, closed: true, retry: "C" });
 });
 
-test("queued exports retain the document and profile chosen at the click even after another tab becomes active", async ({ page }) => {
+test("queued exports retain the document, profile and project filename chosen at the click even after another tab becomes active", async ({ page }) => {
+  const names: string[] = []; page.on("download", file => names.push(file.suggestedFilename()));
   await ready(page);
   await page.evaluate(async () => {
     const state = window as any, RealWorker = Worker;
@@ -102,5 +103,6 @@ test("queued exports retain the document and profile chosen at the click even af
   });
   expect(first).toEqual({ text: "DOKUMENT A", profile: "classic" });
   expect(second).toEqual({ text: "DOKUMENT B", profile: "compact" });
+  await expect.poll(() => names).toEqual(["DOKUMENT A.pdf", "DOKUMENT B.pdf"]);
   await expect(page.locator(".tiptap")).toHaveText("DOKUMENT C");
 });

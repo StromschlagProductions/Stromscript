@@ -24,6 +24,18 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await expect(page.locator("#workshop-project")).toHaveText("Leuchtturmprobe");
   await page.waitForTimeout(300);
   await expect(page.locator("#workshop-content")).toBeHidden();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
+  const root = await cdp.send("DOM.getDocument");
+  const node = await cdp.send("DOM.querySelector", { nodeId: root.root.nodeId, selector: '.tiptap p[data-kind="3"]' });
+  const actualFonts = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: node.nodeId });
+  const raster = await page.locator('.tiptap p[data-kind="3"]').first().evaluate(el => {
+    const css = getComputedStyle(el), paper = getComputedStyle(document.querySelector("#paper")!);
+    return { fontFamily: css.fontFamily, fontSize: css.fontSize, weight: css.fontWeight, lineHeight: css.lineHeight,
+      devicePixelRatio, paperTransform: paper.transform, paperWillChange: paper.willChange, userAgent: navigator.userAgent };
+  });
+  writeFileSync(join(folder, "font-facts.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE, platform: native ? "Windows WebView2" : "Chromium", actualFonts, raster, limitation: "Does not identify the user's Fade In font or rasterizer" }, null, 2));
+  await cdp.detach();
   await page.screenshot({ path: join(folder, "01-expanded.png"), caret: "hide" });
   await page.waitForTimeout(600);
   await page.locator("#workshop-toggle").click();

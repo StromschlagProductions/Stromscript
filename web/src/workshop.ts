@@ -98,6 +98,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   });
   window.addEventListener("strom-document-replaced", () => { if (selected) select(0); });
   for (const event of ["strom-project-changed", "strom-saved"]) window.addEventListener(event, updateTitle);
+  const narrow = matchMedia("(max-width: 1050px)");
+  narrow.addEventListener("change", event => { if (event.matches && open) setOpen(false); });
   setOpen(open); updateTitle();
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }

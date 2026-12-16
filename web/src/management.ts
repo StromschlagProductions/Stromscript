@@ -1,3 +1,4 @@
+import { scriptIndex } from "./script-index";
 import { renameRole } from "./session";
 import { documentModal } from "./document-dialog";
 import { guardDialogAction } from "./dialog-guards";
@@ -17,13 +18,8 @@ import { el, button, input, area, choose, modal } from "./dialog";
 import { sortable } from "./reorder";
 function registry(editor: Editor) {
   project.roles ??= {};
-  const d = fromEditor(editor.getJSON()),
-    seen = new Set<string>();
-  for (const b of d.blocks)
-    if (b.kind === 2 && b.role && !seen.has(b.role)) {
-      project.roles[b.role] = { ...project.roles[b.role], name: text(b) };
-      seen.add(b.role);
-    }
+  for (const role of scriptIndex(editor.state.doc).roles)
+    project.roles[role.id] = { ...project.roles[role.id], name: role.name };
   return project.roles;
 }
 export function roleOrder(roles: Record<string, RoleInfo>) {
@@ -159,22 +155,12 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
     content.replaceChildren();
     const roles = registry(editor),
       order = roleOrder(roles),
-      doc = fromEditor(editor.getJSON()),
-      a = analyze(doc);
-    const stats = new Map(
-      order.map((id) => {
-        const takes = a.takes.filter((t) => t.id === id);
-        return [
-          id,
-          {
-            takes: takes.length,
-            words: takes.reduce((n, t) => n + t.words, 0),
-            scenes: [...new Set(takes.map((t) => t.scene))],
-            used: doc.blocks.some((b) => b.kind === 2 && b.role === id),
-          },
-        ];
-      }),
-    );
+      index = scriptIndex(editor.state.doc),
+      used = new Map(index.roles.map(role => [role.id, role])),
+      stats = new Map(order.map(id => {
+        const role = used.get(id);
+        return [id, { takes: role?.takes ?? 0, words: role?.words ?? 0, scenes: role?.scenes ?? [], used: !!role }];
+      }));
     const toolbar = el("div", content);
     toolbar.className = "management-tools";
     const searchInput = input(toolbar, "Suche", search, () => {});
@@ -376,7 +362,8 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
         const sceneList = el("div", appearances);
         sceneList.className = "appearance-list";
         for (const number of s.scenes) {
-          const scene = a.scenes.find((scene) => scene.number === number)!;
+          const scene = index.scenes.find((scene) => scene.number === number);
+          if (!scene) continue;
           button(sceneList, `${number}. ${scene.title}`, () => {
             d.close();
             let i = 0;
