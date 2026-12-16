@@ -4,7 +4,7 @@ Eigener Folgebranch `feature/workshop-sidebar`, Basis PR #10 / 1a75266 (Programm
 
 ## Tatsächlich implementiert
 
-Schmale linke Projektnavigation mit echtem aktivem Projektnamen, fünf einheitlichen beschrifteten Zeilen, neutralgrauer Auswahl und sparsamen grünen Akzenten. Rechts bleibt der Szenennavigator. Vollständig einklappbar; Schalter vor den Dokumenttabs bleibt sichtbar. Zustand und Bereichsauswahl werden ausschließlich pro Gerät gespeichert. Auf großen Fenstern zunächst offen, bei kleinen Fenstern zunächst geschlossen; bewusst gespeicherte Präferenz geht vor. Unter 1051 Pixeln reversible Überlagerung, keine neue Papier-/Schrift-/Zoomregel.
+Schmale linke Projektnavigation mit echtem aktivem Projektnamen, fünf einheitlichen beschrifteten Zeilen, neutralgrauer Auswahl und sparsamen grünen Akzenten. Rechts bleibt der Szenennavigator. Vollständig einklappbar; Schalter vor den Dokumenttabs bleibt sichtbar. Zustand und Bereichsauswahl werden ausschließlich pro Gerät gespeichert. Auf großen Fenstern zunächst offen, bei kleinen Fenstern zunächst geschlossen; bewusst gespeicherte Präferenz geht vor. Unter 1051 Pixeln reversible Überlagerung; Escape oder „Zurück zum Schreiben“ klappen sie ein, damit der Editor sichtbar ist. Keine neue Papier-/Schrift-/Zoomregel.
 
 - Rollen/Besetzung: vorhandene Rollen mit Alias, Takezahl und offen/besetzt-Übersicht; sichere Rollenverwaltung direkt öffnen.
 - Casting/Bewerber: vorhandene Bewerbungszahlen und Besetzung; vorhandene Casting-Verwaltung direkt im richtigen Register.

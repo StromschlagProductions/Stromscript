@@ -79,6 +79,7 @@ test("tab switches rebind overview, stale actions and forms cannot change anothe
   await page.locator("#workshop-toggle").focus(); await page.keyboard.press("Enter");
   await expect(section(page, 0)).toBeFocused(); await page.keyboard.press("End");
   await expect(section(page, 4)).toBeFocused(); await page.keyboard.press("Escape"); await expect(page.locator(".tiptap")).toBeFocused();
+  await expect(page.locator("#workshop")).toBeHidden(); await page.locator("#workshop-toggle").click();
   await page.getByRole("button", { name: "Projektbereiche einklappen", exact: true }).click();
   await page.reload(); await expect(page.locator("#workshop")).toBeHidden(); await page.locator("#workshop-toggle").click(); await expect(page.locator("#workshop")).toBeVisible();
 });

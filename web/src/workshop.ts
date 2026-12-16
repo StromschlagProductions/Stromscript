@@ -62,6 +62,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     });
   }
   function returnToWriting() {
+    if (open && innerWidth <= 1050) setOpen(false, true);
     if (activeEntry()) preserveScroll(() => editor.view.focus());
   }
   function setOpen(value: boolean, save = false) {
