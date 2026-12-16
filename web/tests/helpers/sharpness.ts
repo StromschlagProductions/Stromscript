@@ -40,7 +40,10 @@ export async function runSequence(
     writeFileSync(join(out, `${scale}-${name}-${tag}-${label}.png`), png);
     const res = await page.evaluate(
       async ([b64, rs]: any) => {
-        const blob = await (await fetch("data:image/png;base64," + b64)).blob();
+        // Decode the already captured bytes locally. Fetching a data: URL is
+        // governed by connect-src and is correctly blocked by native CSP.
+        const bytes = Uint8Array.from(atob(b64), character => character.charCodeAt(0));
+        const blob = new Blob([bytes], { type: "image/png" });
         const bmp = await createImageBitmap(blob);
         const c = new OffscreenCanvas(bmp.width, bmp.height);
         const g = c.getContext("2d")!;

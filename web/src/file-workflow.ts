@@ -4,7 +4,6 @@ import {
   workspace,
   capture,
   persistWorkspace,
-  confirmSaved,
   registerSaveHandler,
   reopenEntry,
   recentEntries,
@@ -103,8 +102,8 @@ export function initializeFileWorkflow(editor: Editor) {
       else {
         capture();
         await persistWorkspace(false);
-        confirmSaved(entry, entry.document, entry.name);
-        await persistWorkspace(false);
+        // Recovery acknowledges its own dispatched snapshot. Do not mark a
+        // newer mutable entry as saved or write the same workspace twice.
         ok = true;
       }
       window.dispatchEvent(new Event("strom-document-changed"));
