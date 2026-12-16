@@ -21,8 +21,8 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await page.locator("#workshop-section-0").click();
   await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
-  await expect(page.locator("#workshop-project")).toHaveText("Leuchtturmprobe");
-  await page.waitForTimeout(300);
+  await expect(page.locator("#workshop-brand")).toContainText("STROMSCRIPT");
+  await page.waitForTimeout(700);
   await expect(page.locator("#workshop-content")).toBeHidden();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("DOM.enable"); await cdp.send("CSS.enable");
@@ -40,12 +40,12 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await page.screenshot({ path: join(folder, "01-expanded.png"), caret: "hide" });
   await page.waitForTimeout(600);
   await page.locator("#workshop-toggle").click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(700);
   await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
   await page.screenshot({ path: join(folder, "02-collapsed.png"), caret: "hide" });
   await page.waitForTimeout(600);
   await page.locator("#workshop-toggle").click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(700);
   await page.locator("#workshop-section-1").click();
   await expect(page.locator("#role-table tbody tr")).toHaveCount(2);
   await page.screenshot({ path: join(folder, "03-roles.png"), caret: "hide" });

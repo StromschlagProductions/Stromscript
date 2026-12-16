@@ -59,7 +59,7 @@ test("navigation exploration and collapse do not analyze, change text, selection
   for (const i of [1, 2, 3, 4, 0]) await section(page, i).click();
   await section(page, 0).focus(); await page.keyboard.press("End"); await page.keyboard.press("Home");
   await page.locator("#workshop-toggle").click(); await page.locator("#workshop-toggle").click();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(700);
   expect(await page.evaluate(() => (window as any).workshopScans)).toBe(0);
   expect(await page.evaluate(() => (window as any).workshopJSON)).toBe(0);
   await section(page, 0).click();
@@ -78,7 +78,7 @@ test("work area follows project switches and stale forms cannot write to another
   await page.locator("#role-table").getByRole("button", { name: /umbenennen/i }).first().evaluate(el => (window as any).oldRoleAction = el);
   const other = workshopFixture(); other.project.people[Object.keys(other.project.people)[0]].alias = "Stimme Süd"; other.speakers = {};
   await load(page, "Zweites Projekt", other);
-  await expect(page.locator("#workshop-project")).toHaveText("Zweites Projekt");
+  await expect(page.getByRole("tab", {selected: true})).toContainText("Zweites Projekt");
   await section(page, 2).click();
   await expect(page.locator("#workshop-content")).toContainText("Stimme Süd");
   await expect(page.locator("#workshop-content")).not.toContainText("Stimme Nord");
@@ -95,7 +95,7 @@ test("work area follows project switches and stale forms cannot write to another
 });
 
 test("slide reverses in place, moves the workspace and respects reduced motion", async ({ page }) => {
-  await start(page); await page.waitForTimeout(300);
+  await start(page); await page.waitForTimeout(700);
   const geometry = () => page.evaluate(() => {
     const panel = document.querySelector("#workshop")!, main = document.querySelector("main")!;
     return { panel: panel.getBoundingClientRect().x, main: main.getBoundingClientRect().x, paper: getComputedStyle(document.querySelector("#paper")!).transform };
@@ -111,14 +111,12 @@ test("slide reverses in place, moves the workspace and respects reduced motion",
   expect(moving.main).toBeLessThan(expanded.main); expect(moving.main).toBeGreaterThan(0);
   expect(moving.paper).toBe(expanded.paper);
   await page.locator("#workshop-toggle").evaluate((el: HTMLButtonElement) => el.click());
-  await page.waitForTimeout(300); expect(await geometry()).toEqual(expanded);
+  await page.waitForTimeout(700); expect(await geometry()).toEqual(expanded);
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await page.locator("#workshop").evaluate(el => getComputedStyle(el).transitionDuration)).toBe("0s");
   await page.locator("#workshop-toggle").click(); expect((await geometry()).main).toBe(0);
-  await expect(page.locator("#workshop-project")).toBeVisible();
-  const titleEnd = await page.locator("#workshop-project").evaluate(el => el.getBoundingClientRect().right);
-  const firstMenu = await page.locator("header > nav > details > summary").first().evaluate(el => el.getBoundingClientRect().left);
-  expect(firstMenu).toBeGreaterThanOrEqual(titleEnd);
+  await expect(page.locator("#workshop-brand")).not.toBeInViewport();
+  await expect(page.locator("#toolbar-more,.toolbar-overflow,.toolbar-brand,#workshop-project")).toHaveCount(0);
 });
 
 test("printing in focus mode has identical geometry with the workshop open or collapsed", async ({ page }) => {
@@ -145,7 +143,7 @@ test("printing in focus mode has identical geometry with the workshop open or co
 });
 
 test("horizontal navigation motion does not repeatedly rewrite unchanged workspace geometry", async ({ page }) => {
-  await start(page); await page.waitForTimeout(300);
+  await start(page); await page.waitForTimeout(700);
   await page.evaluate(() => {
     const w = window as any; w.geometryWrites = 0;
     w.geometryObserver = new MutationObserver(records => w.geometryWrites += records.length);

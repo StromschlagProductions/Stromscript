@@ -1,0 +1,105 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { test, expect } from "@playwright/test";
+import { workshopFixture } from "./helpers/workshop-fixture";
+
+for (const zoom of [125, 150]) test(`brand header and continuous centered motion at ${zoom} percent`, async ({ page }, info) => {
+  await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./");
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await page.locator("#file").setInputFiles({ name: "Synthetische Bewegungsprobe.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(workshopFixture())) });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await page.locator("#zoom").selectOption(String(zoom));
+  await page.evaluate(async () => { await document.fonts.ready; });
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+  await page.waitForTimeout(700);
+  const top = await page.locator("main").evaluate(el => el.getBoundingClientRect().top);
+  const rowHeight = await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().height);
+  expect(await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().top)).toBe(top + rowHeight);
+  expect(await page.locator("#workshop-brand").evaluate(el => el.getBoundingClientRect().bottom)).toBe(top + rowHeight);
+  const alignment = await page.locator("#workshop-brand").evaluate(el => {
+    const brand = el.getBoundingClientRect(), image = el.querySelector("img")!.getBoundingClientRect(), name = el.querySelector("strong")!.getBoundingClientRect();
+    return { x: (image.x + image.width / 2) - (name.x + name.width / 2), y: (image.y + name.bottom) / 2 - (brand.y + brand.height / 2) };
+  });
+  expect(Math.abs(alignment.x)).toBeLessThan(1); expect(Math.abs(alignment.y)).toBeLessThan(1);
+  await expect(page.locator("#workshop-brand strong")).toHaveText("STROMSCRIPT");
+  await expect(page.locator("#workshop-brand strong")).toHaveCSS("text-transform", "none");
+  await expect(page.locator("#workshop-brand strong")).toHaveCSS("font-variant", "normal");
+  await expect(page.locator("#workshop-brand")).not.toContainText("Synthetische");
+  await expect(page.locator("#toolbar-more,.toolbar-overflow,.toolbar-brand,#workshop-project")).toHaveCount(0);
+  await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string); const w = window as any;
+    w.before = { doc: editor.state.doc, selection: editor.state.selection.toJSON(), top: document.querySelector("main")!.scrollTop };
+    w.scans = w.serializations = w.paragraphMeasures = w.writes = w.horizontalWrites = 0;
+    const main = document.querySelector("main")!;
+    const scroll = Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft")!;
+    Object.defineProperty(main, "scrollLeft", { configurable: true, get() { return scroll.get!.call(main); }, set(value) { w.horizontalWrites++; scroll.set!.call(main, value); } });
+    const scan = editor.state.doc.forEach.bind(editor.state.doc); editor.state.doc.forEach = (...args: any[]) => { w.scans++; return scan(...args); };
+    const json = editor.getJSON.bind(editor); editor.getJSON = () => { w.serializations++; return json(); };
+    const rect = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function() { if (this.matches(".tiptap p,.script-measure p")) w.paragraphMeasures++; return rect.call(this); };
+    const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function(...args: any[]) { w.writes++; return put.apply(this, args as any); };
+  });
+  const frames = await page.evaluate(async () => {
+    const samples: any[] = [], main = document.querySelector<HTMLElement>("main")!, paper = document.querySelector("#paper")!;
+    let direction = 0, start = performance.now();
+    const sample = () => {
+      const sheet = paper.getBoundingClientRect(), viewport = main.getBoundingClientRect();
+      samples.push({ direction, time: performance.now() - start, left: viewport.x, width: viewport.width,
+        sheetWidth: sheet.width, centerError: sheet.x + sheet.width / 2 - (viewport.x + main.clientWidth / 2),
+        chrome: ["header", ".refinement", "#document-tabs"].map(s => document.querySelector(s)!.getBoundingClientRect().x), top: main.scrollTop });
+    };
+    // ResizeObserver reads final layout after the application's scroll placement.
+    // A separate RAF sampler counts motion positions without claiming its
+    // pre-layout scroll coordinates are already the image that will be painted.
+    const observer = new ResizeObserver(sample); observer.observe(main);
+    let frame = 0, sampling = true;
+    const positions: any[] = [];
+    const tick = () => { positions.push({ direction, left: main.getBoundingClientRect().x }); if (sampling) frame = requestAnimationFrame(tick); };
+    frame = requestAnimationFrame(tick);
+    for (direction = 0; direction < 2; direction++) {
+      start = performance.now(); (document.querySelector("#workshop-toggle") as HTMLButtonElement).click();
+      await new Promise(resolve => setTimeout(resolve, 550)); sample();
+      await new Promise(resolve => setTimeout(resolve, 80)); sample();
+      await new Promise(resolve => setTimeout(resolve, 90)); sample();
+    }
+    sampling = false; cancelAnimationFrame(frame); observer.disconnect();
+    (window as any).motionPositions = positions;
+    return samples;
+  });
+  mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("motion.json"), JSON.stringify({ zoom, frames }, null, 2));
+  await info.attach("motion-frames", { body: JSON.stringify({ zoom, frames }, null, 2), contentType: "application/json" });
+  console.log("NAVIGATION_FRAME_COUNTS", JSON.stringify([0, 1].map(direction => ({ direction, count: frames.filter(f => f.direction === direction).length, positions: [...new Set(frames.filter(f => f.direction === direction).map(f => Math.round(f.left)))] }))));
+  for (const frame of frames) {
+    for (const chrome of frame.chrome) expect(Math.abs(chrome - frame.left)).toBeLessThan(1);
+    expect(Math.abs(frame.sheetWidth - frames[0].sheetWidth)).toBeLessThan(.05);
+    expect(Math.abs(frame.centerError)).toBeLessThan(1.6);
+    expect(frame.top).toBe(frames[0].top);
+  }
+  const positions = await page.evaluate(() => (window as any).motionPositions as { direction: number, left: number }[]);
+  for (const direction of [0, 1]) {
+    const path = frames.filter(f => f.direction === direction);
+    expect(new Set(positions.filter(f => f.direction === direction).map(f => Math.round(f.left))).size).toBeGreaterThan(8);
+    const finished = path.filter(f => f.time >= 550);
+    expect(Math.max(...finished.map(f => f.left)) - Math.min(...finished.map(f => f.left))).toBeLessThan(.1);
+  }
+  const horizontalWrites = await page.evaluate(() => (window as any).horizontalWrites);
+  console.log("NAVIGATION_SCROLL_WRITES", JSON.stringify({ zoom, horizontalWrites }));
+  if (zoom === 125) expect(horizontalWrites).toBe(0);
+  expect(await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string); const w = window as any;
+    return { doc: editor.state.doc === w.before.doc, selection: JSON.stringify(editor.state.selection.toJSON()) === JSON.stringify(w.before.selection), scans: w.scans, json: w.serializations, paragraphMeasures: w.paragraphMeasures, writes: w.writes };
+  })).toEqual({ doc: true, selection: true, scans: 0, json: 0, paragraphMeasures: 0, writes: 0 });
+});
+
+test("all former overflow commands remain reachable in ordinary menus on a narrow window", async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 650 }); await page.goto("./");
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  for (const [menu, selectors] of [
+    ["Datei", ["#new", "#open", "#save", "#menu-pdf", "#fountain-export", "#preview", "#print", "#menu-cover"]],
+    ["Bearbeiten", ["#undo", "#redo", "#bold", "#italic", "#underline", "#menu-quick-search", "#menu-kind", "#menu-quick-align-left", "#menu-quick-align-center", "#menu-quick-align-right", "#menu-quick-align-justify", "#menu-quick-align-default"]],
+    ["Ansicht", ["#menu-profile", "#menu-view-mode", "#menu-zoom", "#focus", "#cast-toggle", "#cover-toggle", "#take-position"]],
+    ["Werkzeuge", ["#menu-casting", "#menu-reports", "#locations", "#format-colors", "#archive"]],
+  ] as const) {
+    await page.getByText(menu, { exact: true }).click();
+    for (const selector of selectors) { await expect(page.locator(selector)).toBeVisible(); await page.locator(selector).focus(); await expect(page.locator(selector)).toBeInViewport(); }
+    await page.keyboard.press("Escape");
+  }
+});

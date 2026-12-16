@@ -44,7 +44,7 @@ test("selected roles and samples produce an editable, persistent casting call wi
   expect(Buffer.concat(chunks).toString("utf8")).toBe(edited);
   await page.getByRole("button", { name: "Castingtext erzeugen", exact: true }).evaluate(el => (window as any).retiredCastingGenerate = el);
   await page.locator("#file").setInputFiles({ name: "ANDERES PROJEKT.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(workshopFixture())) });
-  await expect(page.locator("#workshop-project")).toHaveText("ANDERES PROJEKT");
+  await expect(page.getByRole("tab", {selected: true})).toHaveText(/^ANDERES PROJEKT(?: •)?$/);
   await page.evaluate(() => (window as any).retiredCastingGenerate.click());
   const foreign = await page.evaluate(async () => (await import("/Stromscript/src/main.ts" as string)).editor.state.doc.attrs.native.project.castingText);
   expect(foreign).toBeUndefined();

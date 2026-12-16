@@ -1,3 +1,4 @@
+import { distributeToolbarCommands } from "./toolbar-menus";
 import { outputFilename } from "./output-filename";
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
 import { FontSlot } from "./font-slot";
@@ -176,7 +177,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let hybridFontBytes: ArrayBuffer | undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
-  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select><div class="toolbar-brand"><strong>STROMSCRIPT</strong><img class="brand-logo" src="/Stromscript/logo.png" alt="Stromschlag Audio"></div>`;
+  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
   document.querySelector("header")!.after(tools);
   tools
     .querySelector(".quick-tools")!
@@ -388,65 +389,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   tools.prepend(commands);
   quick.remove();
-  const overflow = document.createElement("button");
-  overflow.id = "toolbar-more";
-  overflow.textContent = "⋯";
-  overflow.title = "Weitere Werkzeuge";
-  overflow.setAttribute("aria-label", "Weitere Werkzeuge");
-  overflow.onclick = () => {
-    const dialog = document.createElement("dialog");
-    dialog.className = "toolbar-overflow";
-    dialog.setAttribute("aria-label", "Alle Werkzeuge");
-    const heading = document.createElement("h2");
-    heading.textContent = "Alle Werkzeuge";
-    dialog.append(heading);
-    for (const group of commands.children) {
-      const section = document.createElement("section");
-      group
-        .querySelectorAll<
-          HTMLButtonElement | HTMLSelectElement | HTMLInputElement
-        >("button,select,input")
-        .forEach((original) => {
-          const name =
-            original.getAttribute("aria-label") ||
-            original.title ||
-            original.textContent ||
-            original.id;
-          if (original instanceof HTMLButtonElement) {
-            const button = document.createElement("button");
-            button.textContent = name;
-            button.onclick = () => {
-              dialog.close();
-              original.click();
-            };
-            section.append(button);
-          } else {
-            const label = document.createElement("label");
-            label.textContent = name;
-            const copy = original.cloneNode(true) as
-              HTMLInputElement | HTMLSelectElement;
-            copy.removeAttribute("id");
-            copy.removeAttribute("hidden");
-            copy.value = original.value;
-            copy.onchange = () => {
-              original.value = copy.value;
-              original.dispatchEvent(new Event("change", { bubbles: true }));
-            };
-            label.append(copy);
-            section.append(label);
-          }
-        });
-      dialog.append(section);
-    }
-    const close = document.createElement("button");
-    close.textContent = "Schließen";
-    close.onclick = () => dialog.close();
-    dialog.append(close);
-    dialog.onclose = () => dialog.remove();
-    document.body.append(dialog);
-    dialog.showModal();
-  };
-  tools.insertBefore(overflow, tools.querySelector(".toolbar-brand"));
+  distributeToolbarCommands();
   const timeline = document.createElement("span");
   timeline.id = "timeline";
   document.querySelector("footer")!.append(timeline);

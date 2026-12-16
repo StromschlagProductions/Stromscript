@@ -80,7 +80,7 @@ test("Alle ersten Takes nach Seitenumbruch behalten linke und rechte Nummer; lin
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.evaluate(() => document.fonts.ready);
   await check(page);
-  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.getByText("Ansicht", { exact: true }).click();
   await page.locator("#take-position").selectOption("left");
   await page.keyboard.press("Escape");
   const left = await check(page);

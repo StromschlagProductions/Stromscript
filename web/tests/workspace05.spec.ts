@@ -127,25 +127,16 @@ test("Schmale Fenster behalten alle Werkzeuge; Navigator folgt echten Mausbewegu
   await page.mouse.up();
   expect((await page.locator("aside").boundingBox())!.width).toBeLessThan(3);
   await expect(handle).toBeVisible();
-  await page.locator("#toolbar-more").click();
-  const menu = page.getByRole("dialog", { name: "Alle Werkzeuge" });
-  await expect(menu).toBeVisible();
-  await menu
-    .getByLabel("Layoutprofil", { exact: true })
-    .selectOption("compact");
+  await page.getByText("Ansicht", { exact: true }).click();
+  await page.locator("#menu-profile").selectOption("compact");
   await expect(page.locator("body")).toHaveAttribute("data-profile", "compact");
-  await menu.getByLabel("Skriptzoom", { exact: true }).selectOption("125");
+  await page.locator("#menu-zoom").selectOption("125");
   await expect(page.locator("#zoom")).toHaveValue("125");
+  await page.getByText("Datei", { exact: true }).click();
   const downloaded = page.waitForEvent("download");
-  await menu
-    .getByRole("button", { name: "PDF exportieren", exact: true })
-    .click();
+  await page.locator("#menu-pdf").click();
   expect((await downloaded).suggestedFilename()).toMatch(/\.pdf$/);
-  await expect(menu).toHaveCount(0);
-  await page.locator("#toolbar-more").click();
-  await page
-    .getByRole("dialog", { name: "Alle Werkzeuge" })
-    .getByRole("button", { name: "Rollen & Casting", exact: true })
-    .click();
+  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.locator("#menu-casting").click();
   await expect(page.locator(".management-dialog")).toBeVisible();
 });
