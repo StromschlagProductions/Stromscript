@@ -1,0 +1,35 @@
+import { expect, type Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { workshopFixture } from "./workshop-fixture";
+export async function captureWorkshop(page: Page, native?: { root: string; dialogs(paths: string[]): void }) {
+  const folder = process.env.STROM_WORKSHOP_SHOTS!; mkdirSync(folder, { recursive: true });
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  if (!native) await page.goto("./");
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await page.locator("#file").setInputFiles({ name: "Leuchtturmprobe.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(workshopFixture())) });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await page.keyboard.press("Control+s");
+  const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+  await save.getByLabel("Speicherziel", { exact: true }).selectOption(native ? "file" : "local");
+  if (native) native.dialogs([join(native.root, "Leuchtturmprobe.stromscript")]);
+  await save.getByRole("button", { name: "Speichern", exact: true }).click();
+  if (native) await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
+  else await expect(page.locator("#sync-status")).toContainText("Lokal gesichert");
+  await page.locator("#profile").selectOption("classic"); await page.locator("#zoom").selectOption("150");
+  if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
+  await page.locator("#workshop-section-0").click();
+  await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+  await expect(page.locator("#workshop-project")).toHaveText("Leuchtturmprobe");
+  const navBox = await page.locator("#workshop nav").boundingBox(), contentBox = await page.locator("#workshop-content").boundingBox();
+  expect(navBox!.y + navBox!.height).toBeLessThanOrEqual(contentBox!.y + 1);
+  await page.screenshot({ path: join(folder, "01-expanded.png"), caret: "hide" });
+  await page.getByRole("button", { name: "Projektbereiche einklappen", exact: true }).click();
+  await expect(page.locator("#workshop")).toBeHidden();
+  await page.screenshot({ path: join(folder, "02-collapsed.png"), caret: "hide" });
+  await page.locator("#workshop-toggle").click(); await page.getByRole("button", { name: "Rollen verwalten", exact: true }).click();
+  await expect(page.locator("#role-table tbody tr")).toHaveCount(2);
+  await page.screenshot({ path: join(folder, "03-roles.png"), caret: "hide" });
+  writeFileSync(join(folder, "capture.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE ?? "working-candidate", actualApplication: true, platform: native ? "Windows WebView2" : "Chromium", syntheticFixture: "studio-v1 with synthetic production metadata", viewport: "1600x1000", zoom: 150 }, null, 2));
+}

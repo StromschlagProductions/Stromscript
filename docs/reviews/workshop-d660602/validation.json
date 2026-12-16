@@ -1,0 +1,347 @@
+{
+  "applicationCommit": "d660602dd512b59562cf4dc6b05432a957c34661",
+  "baseCommit": "1a75266d627c734acd2ec00a2a0276850143e84d",
+  "mergeTree": "44a3b9b8418ed1ca516f723a7cf0e9a64345a9b0",
+  "mergeTreeEqualsProgramTree": true,
+  "webWorkflow": {
+    "id": 49832722567,
+    "result": "success",
+    "browserPassed": 388,
+    "browserSkippedExplicitlyConditional": 106,
+    "browserFailed": 0,
+    "zoom125P95Ms": 27,
+    "zoom150P95Ms": 35
+  },
+  "nativeWorkflow": {
+    "id": 49832722288,
+    "result": "failure",
+    "failure": "125% and 200% P95 exceeded unchanged 120 ms budget",
+    "rustServiceAndFileCasesPassed": 43,
+    "realFileAndConfigurationCasesPassed": 10,
+    "uiCapture": "passed",
+    "nativeZoomP95Ms": {
+      "50": 57,
+      "75": 52,
+      "100": 44,
+      "125": 126,
+      "150": 42,
+      "200": 128
+    },
+    "functionalTypingAndUndo": "passed; performance acceptance remains open",
+    "resources": "passed",
+    "pdfComparison": "passed"
+  },
+  "unchangedLimits": {
+    "p95": 120,
+    "maxCharacter": 200,
+    "stall": 600,
+    "eventQueue": 100,
+    "longTask": 250,
+    "command": 300
+  },
+  "windowsArtifact": 17016544134,
+  "windowsScreenshots": 17016509249,
+  "webScreenshots": 17017806399,
+  "pdf": {
+    "pages": 19,
+    "words": 2167,
+    "maxWordShiftPt": 0,
+    "fontTextPageAssignment": "identical"
+  },
+  "webResources": [
+    {
+      "batch": 0,
+      "usedHeap": 14104820,
+      "totalHeap": 15081472,
+      "domDocuments": 2,
+      "nodes": 623,
+      "jsEventListeners": 255,
+      "workers": 1,
+      "open": 0,
+      "closed": 3,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 1,
+      "usedHeap": 14221604,
+      "totalHeap": 15867904,
+      "domDocuments": 2,
+      "nodes": 629,
+      "jsEventListeners": 255,
+      "workers": 1,
+      "open": 0,
+      "closed": 6,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 2,
+      "usedHeap": 14381256,
+      "totalHeap": 16130048,
+      "domDocuments": 2,
+      "nodes": 635,
+      "jsEventListeners": 255,
+      "workers": 1,
+      "open": 0,
+      "closed": 9,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 3,
+      "usedHeap": 14454664,
+      "totalHeap": 16130048,
+      "domDocuments": 2,
+      "nodes": 641,
+      "jsEventListeners": 255,
+      "workers": 1,
+      "open": 0,
+      "closed": 12,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 4,
+      "usedHeap": 14559216,
+      "totalHeap": 16392192,
+      "domDocuments": 2,
+      "nodes": 647,
+      "jsEventListeners": 255,
+      "workers": 1,
+      "open": 0,
+      "closed": 15,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 5,
+      "usedHeap": 14570408,
+      "totalHeap": 16130048,
+      "domDocuments": 2,
+      "nodes": 653,
+      "jsEventListeners": 255,
+      "workers": 1,
+      "open": 0,
+      "closed": 18,
+      "inlineDocuments": 0
+    }
+  ],
+  "nativeResources": [
+    {
+      "batch": 0,
+      "usedHeap": 6480044,
+      "totalHeap": 8884224,
+      "domDocuments": 2,
+      "nodes": 545,
+      "jsEventListeners": 257,
+      "workers": 1,
+      "open": 0,
+      "closed": 3,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 1,
+      "usedHeap": 19179332,
+      "totalHeap": 21311488,
+      "domDocuments": 2,
+      "nodes": 553,
+      "jsEventListeners": 257,
+      "workers": 1,
+      "open": 0,
+      "closed": 6,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 2,
+      "usedHeap": 19393336,
+      "totalHeap": 21311488,
+      "domDocuments": 2,
+      "nodes": 559,
+      "jsEventListeners": 257,
+      "workers": 1,
+      "open": 0,
+      "closed": 9,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 3,
+      "usedHeap": 19419640,
+      "totalHeap": 21311488,
+      "domDocuments": 2,
+      "nodes": 565,
+      "jsEventListeners": 257,
+      "workers": 1,
+      "open": 0,
+      "closed": 12,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 4,
+      "usedHeap": 7051500,
+      "totalHeap": 9146368,
+      "domDocuments": 2,
+      "nodes": 569,
+      "jsEventListeners": 257,
+      "workers": 1,
+      "open": 0,
+      "closed": 15,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 5,
+      "usedHeap": 19536216,
+      "totalHeap": 21835776,
+      "domDocuments": 2,
+      "nodes": 577,
+      "jsEventListeners": 257,
+      "workers": 1,
+      "open": 0,
+      "closed": 18,
+      "inlineDocuments": 0
+    }
+  ],
+  "webOutputConcurrency": {
+    "sourceCommit": "44a3b9b8418ed1ca516f723a7cf0e9a64345a9b0",
+    "platform": "chromium",
+    "pages": 225,
+    "stall": 257,
+    "functionalVerified": true,
+    "complete": true,
+    "commands": [
+      {
+        "name": "Undo",
+        "duration": 65
+      },
+      {
+        "name": "Redo",
+        "duration": 68
+      }
+    ],
+    "keys": [
+      {
+        "key": " ",
+        "trusted": true,
+        "paint": 74.79999999993015,
+        "delay": 0.40000000002328306
+      },
+      {
+        "key": "m",
+        "trusted": true,
+        "paint": 42.29999999993015,
+        "delay": 0.30000000004656613
+      },
+      {
+        "key": "e",
+        "trusted": true,
+        "paint": 45.699999999953434,
+        "delay": 0.30000000004656613
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "paint": 47.60000000009313,
+        "delay": 0.19999999995343387
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "paint": 40.20000000006985,
+        "delay": 0.19999999995343387
+      },
+      {
+        "key": "b",
+        "trusted": true,
+        "paint": 51.800000000046566,
+        "delay": 0.09999999997671694
+      },
+      {
+        "key": "a",
+        "trusted": true,
+        "paint": 42.40000000002328,
+        "delay": 0.19999999995343387
+      },
+      {
+        "key": "r",
+        "trusted": true,
+        "paint": 50,
+        "delay": 0.2000000000698492
+      }
+    ],
+    "tasks": []
+  },
+  "nativeOutputConcurrency": {
+    "sourceCommit": "d660602dd512b59562cf4dc6b05432a957c34661",
+    "platform": "WebView2",
+    "pages": 225,
+    "stall": 523,
+    "functionalVerified": true,
+    "complete": true,
+    "commands": [
+      {
+        "name": "Undo",
+        "duration": 78
+      },
+      {
+        "name": "Redo",
+        "duration": 77
+      }
+    ],
+    "keys": [
+      {
+        "key": " ",
+        "trusted": true,
+        "paint": 71.30000000004657,
+        "delay": 0.5
+      },
+      {
+        "key": "m",
+        "trusted": true,
+        "paint": 52.09999999997672,
+        "delay": 0.2000000000698492
+      },
+      {
+        "key": "e",
+        "trusted": true,
+        "paint": 51.59999999997672,
+        "delay": 0.2999999999301508
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "paint": 47.40000000002328,
+        "delay": 0.30000000004656613
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "paint": 51.09999999997672,
+        "delay": 0.2999999999301508
+      },
+      {
+        "key": "b",
+        "trusted": true,
+        "paint": 47.09999999997672,
+        "delay": 0.40000000002328306
+      },
+      {
+        "key": "a",
+        "trusted": true,
+        "paint": 50.90000000002328,
+        "delay": 0.2000000000698492
+      },
+      {
+        "key": "r",
+        "trusted": true,
+        "paint": 43.29999999993015,
+        "delay": 0.30000000004656613
+      }
+    ],
+    "tasks": []
+  },
+  "remaining": [
+    "Windows 125%/200% performance: reproduce and identify cause; do not relax budgets",
+    "Casting text generator absent",
+    "20-role preview; detailed editing in existing manager",
+    "I20 cover later",
+    "B14/B15/B16/B17 unchanged open",
+    "Personal I19 and prior architecture acceptances remain open"
+  ],
+  "budgetStartUTC": "2026-12-16 14:53:05",
+  "budgetMinutes": 60
+}
