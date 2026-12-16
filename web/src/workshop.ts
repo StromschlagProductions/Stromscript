@@ -5,11 +5,13 @@ import { castingText } from "./casting-text";
 import { el, button } from "./dialog";
 import { flushDocumentControls } from "./edit-leases";
 import "./workshop.css";
+import { createTimeline } from "./timeline/view";
+import type { RuntimeSource, TimelineView } from "./timeline/contracts";
 
-const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte"];
+const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Timeline"];
 /** Device navigation owns no document data. Existing entry-bound author forms
  * are presented in the main work area; the live editor and its history survive. */
-export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown) {
+export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown, runtime: RuntimeSource) {
   const heading = el("div", document.body); heading.id = "workshop-heading";
   const toggle = button(heading, "‹", () => setOpen(!open, true));
   toggle.id = "workshop-toggle"; toggle.setAttribute("aria-controls", "workshop");
@@ -22,6 +24,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   const content = el("section", document.body); content.id = "workshop-content";
   content.setAttribute("aria-label", "Projektarbeitsbereich"); content.hidden = true;
   let selected = 0, generation = 0;
+  let timeline: TimelineView | undefined;
   let motionEnd: ReturnType<typeof setTimeout> | undefined;
   let owner = activeEntry();
   let open = localStorage.getItem("stromscript-workshop-open") === null
@@ -56,11 +59,12 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   function select(index: number) {
     const token = ++generation;
+    timeline?.dispose(); timeline = undefined;
     flushDocumentControls();
     content.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(d => d.close());
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
-    const producing = index !== 0 && !!activeEntry();
+    const producing = index !== 0 && (!!activeEntry() || index === 6);
     preserveScroll(() => {
       document.body.classList.toggle("production-area", producing);
       main.inert = producing; main.setAttribute("aria-hidden", String(producing)); content.hidden = !producing;
@@ -70,7 +74,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (open && innerWidth <= 700) setOpen(false, true);
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
     else if (index === 5) openReports("Sprecher", content);
-    else castingText(editor, persist, content);
+    else if (index === 4) castingText(editor, persist, content);
+    else if (index === 6) timeline = createTimeline(content, runtime);
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
     // The existing dialog's title is contextual when embedded in this area.
@@ -97,7 +102,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     const next = activeEntry();
     if (next !== owner) { owner = next; select(selected); }
   });
-  window.addEventListener("strom-document-replaced", () => { if (selected) select(0); });
+  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(0); });
   const narrow = matchMedia("(max-width: 700px)");
   narrow.addEventListener("change", event => { if (event.matches && open) setOpen(false); });
   // Center the fixed-size sheet within a continuously changing viewport, even
@@ -123,7 +128,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (Math.abs(main.scrollLeft - written) > .5) main.scrollLeft = written;
   });
   centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
-  editor.on("destroy", () => { centering.disconnect(); clearTimeout(motionEnd); });
+  editor.on("destroy", () => { timeline?.dispose(); centering.disconnect(); clearTimeout(motionEnd); });
   setOpen(open);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }
