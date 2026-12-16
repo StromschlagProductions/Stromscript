@@ -100,6 +100,10 @@ test("slide reverses in place, moves the workspace and respects reduced motion",
     return { panel: panel.getBoundingClientRect().x, main: main.getBoundingClientRect().x, paper: getComputedStyle(document.querySelector("#paper")!).transform };
   });
   const expanded = await geometry();
+  const chrome = await page.evaluate(() => ["header", ".refinement", "#document-tabs", "main"].map(s => document.querySelector(s)!.getBoundingClientRect().x));
+  expect(chrome).toEqual([expanded.main, expanded.main, expanded.main, expanded.main]);
+  expect(await page.locator("#workshop-heading").evaluate(el => el.getBoundingClientRect().y)).toBe(0);
+  expect(await page.locator("#workshop").evaluate(el => el.getBoundingClientRect().y)).toBe(0);
   await page.locator("#workshop-toggle").evaluate((el: HTMLButtonElement) => el.click());
   await page.waitForTimeout(70); const moving = await geometry();
   expect(moving.panel).toBeLessThan(0); expect(moving.panel).toBeGreaterThan(-expanded.main);

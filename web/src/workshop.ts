@@ -9,13 +9,10 @@ const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Spr
 /** Device navigation owns no document data. Existing entry-bound author forms
  * are presented in the main work area; the live editor and its history survive. */
 export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown) {
-  const tabs = document.querySelector<HTMLElement>("#document-tabs")!;
-  const strip = el("div", document.body); strip.id = "document-strip"; tabs.before(strip);
-  const heading = el("div", strip); heading.id = "workshop-heading";
+  const heading = el("div", document.body); heading.id = "workshop-heading";
   const toggle = button(heading, "‹", () => setOpen(!open, true));
   toggle.id = "workshop-toggle"; toggle.setAttribute("aria-controls", "workshop");
   const title = el("span", heading); title.id = "workshop-project";
-  strip.append(tabs);
   const panel = el("section", document.body); panel.id = "workshop";
   panel.setAttribute("aria-label", "Projektbereiche");
   const nav = el("nav", panel); nav.setAttribute("aria-label", "Projektbereich auswählen");
