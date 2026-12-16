@@ -12,21 +12,23 @@ test('current screen geometry matches searchable embedded-font PDF of the same s
  if(native)expect(new URL(page.url()).searchParams.get('b17gdi')).toBe('1');
  const source=ts.transpileModule(readFileSync('src/gdi-layout.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace('export class GdiLayout','window.B17Geometry = class GdiLayout');
  await page.evaluate(source);
+ const formats=workshopFixture();formats.project.layout={colors:{0:'#123456',3:'#334455'}};
+ const dialogue=formats.blocks.find((b:any)=>b.kind===3);dialogue.runs=[['FETT KURSIV',true,true,true],[' und originaler Skripttext.',false,false]];
  const cover=workshopFixture();cover.project.cover={enabled:true,items:[
   {id:'97000000-0000-4000-8000-000000000001',type:'text',x:20,y:35,width:170,height:28,text:'SYNTHETISCHES TITELBLATT',font:'Courier Prime',size:28,align:'center'},
   {id:'97000000-0000-4000-8000-000000000002',type:'text',x:25,y:110,width:160,height:24,text:'Originalschrift ÄÖÜäöüß',font:'Courier Prime',size:12,bold:true,italic:true,underline:true,color:'#1234aa',align:'left'},
   ...(native?[{id:'97000000-0000-4000-8000-000000000003',type:'text',x:25,y:160,width:160,height:24,text:'Windows Original Arial',font:'Arial',size:14,bold:true,align:'left'}]:[])]};
- for(const [name,fixture] of [['formats',workshopFixture()],['pages',writingFixture(1)],['cover',cover]] as const){
+ for(const [name,fixture] of [['formats',formats],['pages',writingFixture(1)],['cover',cover]] as const){
   await page.locator('#file').setInputFiles({name:`SYNTHETIC-${name}.stromscript`,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await expect(page.getByRole('tab',{selected:true})).toContainText(`SYNTHETIC-${name}`);
   await expect(page.locator('.tiptap>p')).toHaveCount(fixture.blocks.length);
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
   if(name==='cover')await expect(page.locator('#editor-cover')).toContainText('SYNTHETISCHES TITELBLATT');
-  for(const profile of ['classic','compact']){
-   await page.locator('#profile').selectOption(profile);await page.locator('#zoom').selectOption('125');
+  for(const profile of ['classic','compact'])for(const zoom of [125,150]){
+   await page.locator('#profile').selectOption(profile);await page.locator('#zoom').selectOption(String(zoom));
    await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
    if(native)await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
-   const folder=info.outputPath(`${name}-${profile}`);mkdirSync(folder,{recursive:true});
+   const folder=info.outputPath(`${name}-${profile}-${zoom}`);mkdirSync(folder,{recursive:true});
    const geometry=await page.evaluate(()=>{
     const paper=document.querySelector<HTMLElement>('#paper')!,base=paper.getBoundingClientRect(),zoom=new DOMMatrixReadOnly(getComputedStyle(paper).transform).a;
     const compiler=new (window as any).B17Geometry({rangeReads:0,layoutHits:0,layoutMisses:0,styleReads:0});
@@ -42,8 +44,8 @@ test('current screen geometry matches searchable embedded-font PDF of the same s
    await page.locator('#pdf').click();
    if(native)await expect.poll(()=>existsSync(pdfPath),{timeout:30000}).toBe(true);else await(await download!).saveAs(pdfPath);
    const result=spawnSync(process.env.PYTHON??'python',['../ci/b17/screen-pdf.py',metadata,pdfPath,folder],{encoding:'utf8'});
-   console.log('B17_SCREEN_PDF',JSON.stringify({name,profile,native,status:result.status,result:result.stdout,error:result.stderr}));
-   if(result.status!==0)failures.push({name,profile,status:result.status});
+   console.log('B17_SCREEN_PDF',JSON.stringify({name,profile,zoom,native,status:result.status,result:result.stdout,error:result.stderr}));
+   if(result.status!==0)failures.push({name,profile,zoom,status:result.status});
   }
  }
  expect(failures,'Actual PDF text, fonts, baseline, colors, numbers and page breaks must match the screen').toEqual([]);

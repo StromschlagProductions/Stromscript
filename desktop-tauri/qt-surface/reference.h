@@ -25,6 +25,7 @@ struct ReferenceWidget : QWidget {
     QPainter painter(this); painter.fillRect(rect(),Qt::white); painter.scale(factor,factor);
     for (const auto value:runs) {
       const auto run=value.toObject(); QFont font("Courier Prime");font.setPointSizeF(run["points"].toDouble(12));font.setBold(run["bold"].toBool());font.setItalic(run["italic"].toBool());font.setUnderline(run["underline"].toBool());
+      if(useDesign)font=originalLayoutFont(font);
       QTextLayout text(run["text"].toString(),font,painter.device());QTextOption option;option.setUseDesignMetrics(useDesign);text.setTextOption(option);text.beginLayout();auto line=text.createLine();line.setLineWidth(100000);text.endLayout();
       painter.setPen(QColor(run["color"].toString()));text.draw(&painter,QPointF(run["x"].toDouble(),run["y"].toDouble()-line.ascent()));
     }
@@ -34,11 +35,13 @@ static int referenceProbe(QApplication &app,const QString &directory) {
   QDir().mkpath(directory);QJsonArray results;
   QImage metricDevice(100,50,QImage::Format_RGB32);metricDevice.setDotsPerMeterX(qRound(96/.0254));metricDevice.setDotsPerMeterY(qRound(96/.0254));
   QFont metricFont("Courier Prime");metricFont.setPointSizeF(12);
+  const auto hintedAdvance=QFontMetricsF(metricFont).horizontalAdvance("MMMMMMMMMM");
+  metricFont=originalLayoutFont(metricFont);if(metricFont.family()!="Courier Prime")return 13;
   QTextLayout metric("MMMMMMMMMM",metricFont,&metricDevice);QTextOption design;design.setUseDesignMetrics(true);metric.setTextOption(design);metric.beginLayout();auto metricLine=metric.createLine();metricLine.setLineWidth(100000);metric.endLayout();
   // Original hmtx advance: 1228 / 2048 em. Confirms original 12-pt
   // positioning instead of GDI's rounded 10px screen advance at 96dpi.
   const auto advance=metricLine.horizontalAdvance();
-  std::cout<<"ORIGINAL_FONT_ADVANCE "<<advance<<" expected "<<10.*16.*1228./2048.<<std::endl;
+  std::cout<<"ORIGINAL_FONT_ADVANCE "<<advance<<" hinted "<<hintedAdvance<<" expected "<<10.*16.*1228./2048.<<std::endl;
   if(qAbs(advance-10.*16.*1228./2048.)>.1)return 12;
   for(const bool glyphs:{false,true})for (const double zoom:{1.25,1.5}) {
     ReferenceWidget widget;widget.factor=zoom;widget.useDesign=!glyphs;widget.setWindowFlags(Qt::FramelessWindowHint);widget.resize(qMin(900,app.primaryScreen()->availableGeometry().width()-40),qMin(420,app.primaryScreen()->availableGeometry().height()-40));widget.move(20,20);widget.setAttribute(Qt::WA_OpaquePaintEvent);
@@ -50,7 +53,7 @@ static int referenceProbe(QApplication &app,const QString &directory) {
     auto actual=widget.screen()->grabWindow(widget.winId()).toImage().convertToFormat(QImage::Format_RGB32);
     QImage expected(actual.size(),QImage::Format_RGB32);expected.setDotsPerMeterX(qRound(96/.0254));expected.setDotsPerMeterY(qRound(96/.0254));expected.fill(Qt::white);
     {QPainter painter(&expected);painter.scale(zoom*dpr,zoom*dpr);
-      for(const auto value:widget.runs){const auto r=value.toObject();QFont font("Courier Prime");font.setPointSizeF(12);font.setBold(r["bold"].toBool());font.setItalic(r["italic"].toBool());font.setUnderline(r["underline"].toBool());painter.setFont(font);painter.setPen(QColor(r["color"].toString()));QTextLayout text(r["text"].toString(),font,painter.device());QTextOption option;option.setUseDesignMetrics(true);text.setTextOption(option);text.beginLayout();auto line=text.createLine();line.setLineWidth(100000);text.endLayout();text.draw(&painter,QPointF(r["x"].toDouble(),r["y"].toDouble()-line.ascent()));}}
+      for(const auto value:widget.runs){const auto r=value.toObject();QFont font("Courier Prime");font.setPointSizeF(12);font.setBold(r["bold"].toBool());font.setItalic(r["italic"].toBool());font.setUnderline(r["underline"].toBool());font=originalLayoutFont(font);painter.setFont(font);painter.setPen(QColor(r["color"].toString()));QTextLayout text(r["text"].toString(),font,painter.device());QTextOption option;option.setUseDesignMetrics(true);text.setTextOption(option);text.beginLayout();auto line=text.createLine();line.setLineWidth(100000);text.endLayout();text.draw(&painter,QPointF(r["x"].toDouble(),r["y"].toDouble()-line.ascent()));}}
     auto rgba=expected.convertToFormat(QImage::Format_RGBA8888);
     for(int y=0;y<rgba.height();y++){auto row=reinterpret_cast<quint32*>(rgba.scanLine(y));for(int x=0;x<rgba.width();x++)if(row[x]==0xffffffffu)row[x]=0x00ffffffu;}
     expected.fill(Qt::white);{QPainter painter(&expected);painter.drawImage(0,0,rgba);}

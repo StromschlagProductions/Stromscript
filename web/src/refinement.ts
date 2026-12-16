@@ -1,4 +1,4 @@
-import { registerOriginalFont, removeOriginalFont } from "./original-fonts";
+import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
 import { distributeToolbarCommands } from "./toolbar-menus";
 import { outputFilename } from "./output-filename";
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
@@ -620,7 +620,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   ) {
     // Capture text AND all output options before the first asynchronous boundary.
     return {
-      document: d, ...settings, highlight,
+      document: d, ...settings, options:{...settings.options,originalFonts:captureOutputFonts(d)},highlight,
     };
   }
   const produce = (d: Document, highlight: string | undefined, settings: ReturnType<typeof outputSettings>) =>

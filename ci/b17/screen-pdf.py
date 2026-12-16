@@ -40,7 +40,9 @@ for run in screen['runs']:
   found=False
   for path in page.get_drawings():
    for item in path['items']:
-    if item[0]=='l' and abs(item[1].y-(first['y']+1))<.2 and abs(item[1].x-first['x'])<.4:found=True
+    if item[0]=='l' and abs(item[1].y-(first['y']+1))<.2 and abs(item[1].x-first['x'])<.4:
+     found=True
+     if max(abs(a-b) for a,b in zip(expected,path['color']))>1/255:errors.append({'underlineColor':text,'screen':expected,'pdf':path['color']})
   if not found:errors.append({'underlineMissing':text,'page':page_no})
  checked+=1
 report={'checkedRuns':checked,'screenPages':screen['pages'],'pdfPages':len(pdf),'maxStartXPt':max_x,'maxBaselinePt':max_y,'geometryTolerancePt':.4,'fontResources':font_info,'errors':errors}

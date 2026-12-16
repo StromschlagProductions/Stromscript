@@ -1,5 +1,6 @@
 // Bounded native line painter. No document, history, file or network ownership.
 #include <QtGui>
+#include "metrics.h"
 #include "reference.h"
 #include "fonts.h"
 #include <QtGui/private/qfont_p.h>
@@ -43,6 +44,11 @@ int main(int argc, char **argv) {
     QElapsedTimer clock; clock.start();
     const auto request = QJsonDocument::fromJson(QByteArray::fromStdString(input)).object();
     const double parseMs = clock.nsecsElapsed() / 1000000.;
+    if(request.contains("forgetFonts")){
+      const auto aliases=request["forgetFonts"].toArray();if(aliases.size()>8)return 5;
+      for(const auto &value:aliases){const auto alias=value.toString();if(loaded.contains(alias)){QFontDatabase::removeApplicationFont(loaded.take(alias).id);}}
+      cache.clear();header(meta(0));std::cout.flush();continue;
+    }
     if(request.contains("font")){
       const auto spec=request["font"].toObject();const auto alias=spec["alias"].toString();const int size=spec["bytes"].toInt();
       int total=size;for(auto i=loaded.cbegin();i!=loaded.cend();++i)if(i.key()!=alias)total+=i->bytes;
@@ -87,6 +93,8 @@ int main(int argc, char **argv) {
             const auto family=loaded.contains(alias)?loaded[alias].family:alias;
             if ((family!="Courier Prime"&&family!="Arial"&&family!="Times New Roman"&&!loaded.contains(alias))||!hasOriginalStyle(family,run["bold"].toBool(),run["italic"].toBool())) { header({{"error", "Gewaehlter Originalschriftschnitt nicht verfuegbar"}, {"bytes", 0}}); std::cout.flush(); return 7; }
             QFont font(family); font.setPointSizeF(points); font.setBold(run["bold"].toBool()); font.setItalic(run["italic"].toBool()); font.setUnderline(run["underline"].toBool());
+            font=originalLayoutFont(font);
+            if(family=="Courier Prime"&&font.family()!="Courier Prime"){header({{"error","GDI hat nicht den gebuendelten Originalschriftschnitt gewaehlt"},{"bytes",0}});std::cout.flush();return 7;}
             painter.setFont(font); painter.setPen(QColor(run["color"].toString()));
             // Original font design advances preserve 12-pt document geometry.
             // Glyph hinting/raster remains GDI; there is no horizontal scaling.

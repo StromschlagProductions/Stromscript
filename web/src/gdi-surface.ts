@@ -204,7 +204,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     finally { busy=false; if (queue.size) schedule(); }
   }
   editor.on("update",schedule);
-  const fontsChanged=()=>{layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values())c.dirty=c.geometry=c.semantic=true;invalidate();};
+  const fontsChanged=()=>{epoch++;publishedDoc=undefined;layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values()){clearContainer(c);c.dirty=c.geometry=c.semantic=true;}invalidate();};
   window.addEventListener('strom-font-resources',fontsChanged);
   // The drawing plane uses physical pixels, outside the CSS-scaled paper.
   // Canvas backing size / CSS size follows the device pixel density, so each

@@ -456,8 +456,9 @@ export async function output(
           const original=options.originalFonts?.find(f=>f.family===actualFamily&&f.style===style);
           if(!original)throw Error(`Originalschrift „${actualFamily}“ für das Titelblatt fehlt; keine Ersatzschrift verwendet.`);
           fontMetrics=(fontkit as any).create(new Uint8Array(original.bytes));
-          if((fontMetrics as any)['OS/2']?.fsType&2)throw Error(`Die Originalschrift „${actualFamily}“ erlaubt keine PDF-Einbettung.`);
-          font=await pdf.embedFont(original.bytes,{subset:true});
+          const rights=(fontMetrics as any)['OS/2']?.fsType;
+          if(rights?.noEmbedding||rights?.bitmapOnly)throw Error(`Die Originalschrift „${actualFamily}“ erlaubt keine PDF-Einbettung.`);
+          font=await pdf.embedFont(original.bytes,{subset:!rights?.noSubsetting});
         }
         const hex = /^#[0-9a-f]{6}$/i.test(item.color ?? "")
           ? item.color!
@@ -543,6 +544,7 @@ export async function output(
           y: H - (p.baseline??p.y+p.size) - 1,
         },
         thickness: 0.5,
+        color:rgb(...([1,3,5].map(i=>parseInt((p.color??'#000000').slice(i,i+2),16)/255) as [number,number,number])),
       });
   }
   return {

@@ -1,4 +1,4 @@
-import { outputOriginalFonts } from "./original-fonts";
+import { outputOriginalFonts, captureOutputFonts } from "./original-fonts";
 import type { Document } from "./model";
 import type { output, Profile } from "./output";
 import { operationWork } from "./operation-work";
@@ -45,7 +45,7 @@ function start() {
     timer = setTimeout(() => finish(job, Error("Die PDF-Erzeugung hat zu lange gedauert. Bitte erneut versuchen.")), 120000);
     const deliver=()=>{if(active===job&&worker===current)current.postMessage({id:job.id,request:job.request});};
     if(job.request.document.project?.cover?.enabled&&job.request.document.project.cover.items.some(i=>i.type==='text'&&i.font&&i.font!=='Courier Prime')){
-      void outputOriginalFonts(job.request.document).then(fonts=>{job.request.options={...job.request.options,originalFonts:fonts};deliver();}).catch(error=>finish(job,error));
+      void outputOriginalFonts(job.request.document,job.request.options?.originalFonts).then(fonts=>{job.request.options={...job.request.options,originalFonts:fonts};deliver();}).catch(error=>finish(job,error));
     }else deliver();
   } catch (error) { finish(job, error instanceof Error ? error : Error("PDF-Worker nicht verfügbar.")); }
 }
@@ -57,7 +57,7 @@ export function generateOutput(request: OutputRequest): Promise<OutputResult> {
   let frozen: OutputRequest;
   try {
     const doc = request.document;
-    frozen = structuredClone({ ...request, document: { format: doc.format, version: doc.version,
+    frozen = structuredClone({ ...request,options:{...request.options,originalFonts:request.options?.originalFonts??captureOutputFonts(doc)}, document: { format: doc.format, version: doc.version,
       blocks: doc.blocks, speakers: doc.speakers,
       project: doc.project ? { cover: doc.project.cover, roleExtensions: doc.project.roleExtensions,
         layout: { sceneStartNewPage: doc.project.layout?.sceneStartNewPage } } : undefined } });
