@@ -136,6 +136,12 @@ Neue Anwenderidee vom 15.12.2026 nach Vergleich anderer Skriptoberflächen:
 - Gewünschter Arbeitsablauf für solche Gestaltungsentscheidungen: zunächst rasch einen separaten anklickbaren Entwurf zeigen, Rückmeldung einarbeiten, anschließend erst den tatsächlichen Editorumbau und dessen vollständige Absicherung beauftragen.
 - Status: im Katalog gesichert; ein eigenständiger Bedienentwurf mit synthetischen Beispielen wurde im Gespräch erstellt. Dieser ist keine Integration in STROMSCRIPT und kein Funktionsnachweis der echten Anwendung.
 
+**Verbindliche Bewegungskorrektur vom 16.12.2026 nach erster I19-Testfassung:** Der Anwender lehnt hartes An-/Ausblenden der linken Leiste ausdrücklich ab. Gewünscht ist die im Celtx-Vergleich beobachtete flüssige, zusammenhängende Ein-/Ausfahrbewegung: linke Leiste fährt hinein/heraus, der umgebende Schreibbereich gibt entsprechend gleitend Platz frei bzw. nimmt ihn wieder ein. Keine bloße sofortige display-Umschaltung oder ausschließliches Verblassen. Kurze ruhige Bewegung in beide Richtungen; bei schneller erneuter Betätigung aus dem aktuellen Zustand umkehren, keine Animationswarteschlange. Die tatsächliche gestalterische Ausführung muss der Anwender prüfen; Gleichheit mit nicht vorliegendem Bewegungsvideo ist nicht schon bewiesen.
+
+Diese ausdrücklich gewünschte funktionale Übergangsanimation hat Vorrang vor früherer pauschaler Formulierung „keine Animationen“ im Gehäuse-Themenauftrag. Das ist keine Freigabe für Effekte an Schrift und Papier: Zoom, Schriftzeichnung, Dokument-/PDF-Geometrie und Seitenumbrüche nicht mitanimieren oder skalieren. Schrift während/nach Bewegung stabil erhalten; Cursor, Auswahl, Scrollanker und Undo nicht verändern. Auf großen Fenstern die Platzverschiebung zeigen; das bewusst abweichende Verhalten schmaler Überlagerungen benennen. Betriebssystempräferenz für reduzierte Bewegung berücksichtigen. Keine Behauptung, eine Animation sei grundsätzlich kostenlos; neue Transition mit tatsächlicher Eingabe und den bestehenden Budgets prüfen.
+
+**Status dieser Ergänzung:** Erste Werkstattleiste benutzbar geliefert, Bewegung vom Anwender abgelehnt; weicher Übergang als Korrektur offen. Keine pauschale I19-Gestaltungsfreigabe.
+
 ## I20 – Projekttitel und optionales Titelbild
 
 Neue Idee vom 15.12.2026 im Zusammenhang mit I19:
