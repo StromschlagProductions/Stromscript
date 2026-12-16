@@ -83,3 +83,26 @@ test("tab switches rebind overview, stale actions and forms cannot change anothe
   await page.getByRole("button", { name: "Projektbereiche einklappen", exact: true }).click();
   await page.reload(); await expect(page.locator("#workshop")).toBeHidden(); await page.locator("#workshop-toggle").click(); await expect(page.locator("#workshop")).toBeVisible();
 });
+
+test("printing in focus mode has identical geometry with the workshop open or collapsed", async ({ page }) => {
+  await start(page);
+  await page.evaluate(async () => { await document.fonts.ready; });
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+  const snapshot = async () => {
+    const paint = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const measure = () => page.evaluate(() => {
+      return ["main", "#script-frame", "#paper", ".tiptap"].map(selector => {
+        const element = document.querySelector(selector)!, style = getComputedStyle(element), rect = element.getBoundingClientRect();
+        return { selector, box: [rect.x, rect.y, rect.width, rect.height], font: style.fontFamily, size: style.fontSize, transform: style.transform };
+      });
+    });
+    await paint(); const screen = await measure();
+    await page.emulateMedia({ media: "print" }); await paint(); const print = await measure();
+    await page.emulateMedia({ media: "screen" }); await paint();
+    return { screen, print };
+  };
+  await page.getByRole("button", { name: "Projektbereiche einklappen", exact: true }).click();
+  await page.keyboard.press("F11"); const closed = await snapshot(); await page.keyboard.press("F11");
+  await page.locator("#workshop-toggle").click(); await page.keyboard.press("F11");
+  expect(await snapshot()).toEqual(closed);
+});

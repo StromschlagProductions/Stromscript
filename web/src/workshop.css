@@ -27,5 +27,5 @@
 }
 @media screen and (max-width: 1050px) { #workshop { box-shadow: 6px 0 18px #00000066; z-index: 10; } }
 body.focus #workshop, body.focus #document-strip { display: none; }
-body.focus.workshop-open main { left: 0; width: calc(100% - var(--navigator-width) - 6px); }
+@media screen { body.focus.workshop-open main { left: 0; width: 100%; } }
 @media print { #workshop, #document-strip { display: none !important; } }
