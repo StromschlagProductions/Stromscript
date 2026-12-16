@@ -824,6 +824,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     }
   }
   document.querySelector("main")!.addEventListener("strom-pagination", refresh);
+  window.addEventListener("strom-statistics-request", () => { lastStatistics = ""; refresh(); });
   loadView();
   return refresh;
 }

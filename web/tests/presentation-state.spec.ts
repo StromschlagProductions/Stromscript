@@ -19,11 +19,23 @@ test("reactivation restores complete page geometry synchronously without remeasu
   }
   const result = await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string);
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
     const before = w.activeEntry().id;
     const count = () => ({ pages: Number(document.querySelector<HTMLElement>("#paper")!.dataset.pages),
       surfaces: document.querySelectorAll(".page-surface").length,
       frame: document.querySelector<HTMLElement>("#script-frame")!.style.height,
       pending: document.querySelector<HTMLElement>("#paper")!.dataset.pagination });
+    const geometry = () => {
+      const state = (w as any).activeEntry();
+      const paper = document.querySelector<HTMLElement>("#paper")!;
+      const root = getComputedStyle(document.documentElement);
+      return { id: state.id, profile: document.body.dataset.profile, cast: document.body.dataset.cast,
+        stored: editor.state.plugins.find((plugin: any) => plugin.key.startsWith("editablePages"))?.getState(editor.state)?.presentation?.geometry,
+        width: document.querySelector(".tiptap")!.getBoundingClientRect().width / Number(root.getPropertyValue("--view-zoom")),
+        logicalWidth: getComputedStyle(document.querySelector(".tiptap")!).width,
+        heading: root.getPropertyValue("--heading-font"), hybrid: root.getPropertyValue("--hybrid-font"),
+        fonts: [...document.fonts].map(face => [face.family, face.weight, face.style, face.status]), pagination: paper.dataset.pagination };
+    };
     const original = Range.prototype.getClientRects;
     let measurements = 0;
     const measuredParagraphs = new Set<Node>();
@@ -39,19 +51,21 @@ test("reactivation restores complete page geometry synchronously without remeasu
     (window as any).warmMeasurements = () => ({ calls: measurements, paragraphs: measuredParagraphs.size });
     (window as any).restoreWarmProbe = () => { Range.prototype.getClientRects = original; };
     const long = count();
+    const longGeometry = geometry();
     w.activate(Object.values<any>(w.workspace.documents).find(e => e.name === "KURZ").id);
     const smallSync = count();
+    const smallGeometry = geometry();
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const smallAfterPaint = count();
     w.activate(before);
     const longSync = count();
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return { long, smallSync, smallAfterPaint, longSync, measurements };
+    return { long, smallSync, smallAfterPaint, longSync, measurements, longGeometry, smallGeometry };
   });
   expect(result.long.pages).toBeGreaterThan(200);
   expect(result.smallSync.pages).toBeLessThan(3);
   expect(result.smallSync.surfaces).toBe(result.smallSync.pages);
-  expect(result.smallSync.pending).toBe("ready");
+  expect(result.smallSync.pending, JSON.stringify(result)).toBe("ready");
   expect(result.smallAfterPaint).toEqual(result.smallSync);
   expect(result.longSync).toEqual(result.long);
   expect(result.measurements).toBe(0);

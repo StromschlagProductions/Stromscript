@@ -84,7 +84,11 @@ export const pagination = Extension.create({
           function configuration() {
             const root = getComputedStyle(document.documentElement);
             const scale = Number(root.getPropertyValue("--view-zoom")) || 1;
-            const width = Math.round(view.dom.getBoundingClientRect().width / scale * 1000) / 1000;
+            // Text layout uses the logical CSS box. A transformed viewport
+            // rectangle can acquire subpixel rounding from scroll/activation;
+            // it must not invalidate an unchanged paragraph layout.
+            const logicalWidth = parseFloat(getComputedStyle(view.dom).width);
+            const width = Number.isFinite(logicalWidth) ? logicalWidth : view.dom.getBoundingClientRect().width / scale;
             return { width, value: [width, document.body.dataset.profile, document.body.dataset.cast,
               root.getPropertyValue("--heading-font"), root.getPropertyValue("--hybrid-font"), fontSignature()].join("|") };
           }

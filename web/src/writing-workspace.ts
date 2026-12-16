@@ -120,6 +120,7 @@ export function initializeWritingWorkspace() {
     values = e.detail;
     render();
   }) as EventListener);
+  window.dispatchEvent(new Event("strom-statistics-request"));
   let currentWidth = 0,
     lastWidth = 260;
   const separator = document.createElement("div");
