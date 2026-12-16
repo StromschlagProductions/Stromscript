@@ -56,7 +56,10 @@ jobs:
             }
           }
           $codes -join " " | Set-Content messung/codes.txt
+          # Bewertung erfolgt in der Gegenüberstellung; die Messung selbst bricht nicht ab.
+          exit 0
       - name: GDI tatsächlich aktiv? (Engine-Klasse je Lauf)
+        if: always() && !cancelled()
         shell: pwsh
         run: |
           $fail = $false
@@ -77,6 +80,8 @@ jobs:
           node ci/b17/qt-compare.mjs messung @codes | Tee-Object messung/vergleich.md
           Get-Content messung/vergleich.md | Add-Content $env:GITHUB_STEP_SUMMARY
           foreach ($f in Get-ChildItem messung/budget-*.md) { "`n### $($f.BaseName)`n" | Add-Content $env:GITHUB_STEP_SUMMARY; Get-Content $f | Add-Content $env:GITHUB_STEP_SUMMARY }
+          if ($codes | Where-Object { $_ -notmatch ":0$" }) { Write-Host "::error::Mindestens ein Lauf hält die Grenzwerte nicht ein"; exit 1 }
+          exit 0
       - name: Vergleichsversion zusammenstellen
         if: always() && !cancelled()
         shell: pwsh
