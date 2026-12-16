@@ -23,6 +23,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
     localStorage.setItem("stromscript-workshop-open", open);
   }, process.env.STROM_PERF_WORKSHOP_OPEN);
   await ready(page);
+  if (new URL(page.url()).searchParams.get("b17gdi") === "1") {
+    await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
+    console.log("PERF_GDI_ACTIVE", JSON.stringify(await page.evaluate(() => (window as any).__STROM_GDI)));
+  }
   const cdp =
     browserName === "chromium"
       ? await page.context().newCDPSession(page)
