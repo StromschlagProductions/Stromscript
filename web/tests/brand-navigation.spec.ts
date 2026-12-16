@@ -12,8 +12,14 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await page.waitForTimeout(700);
   const top = await page.locator("main").evaluate(el => el.getBoundingClientRect().top);
-  expect(await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().top)).toBe(top);
-  expect(await page.locator("#workshop-brand").evaluate(el => el.getBoundingClientRect().bottom)).toBe(top);
+  const rowHeight = await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().height);
+  expect(await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().top)).toBe(top + rowHeight);
+  expect(await page.locator("#workshop-brand").evaluate(el => el.getBoundingClientRect().bottom)).toBe(top + rowHeight);
+  const alignment = await page.locator("#workshop-brand").evaluate(el => {
+    const brand = el.getBoundingClientRect(), image = el.querySelector("img")!.getBoundingClientRect(), name = el.querySelector("strong")!.getBoundingClientRect();
+    return { x: (image.x + image.width / 2) - (name.x + name.width / 2), y: (image.y + name.bottom) / 2 - (brand.y + brand.height / 2) };
+  });
+  expect(Math.abs(alignment.x)).toBeLessThan(1); expect(Math.abs(alignment.y)).toBeLessThan(1);
   await expect(page.locator("#workshop-brand strong")).toHaveText("STROMSCRIPT");
   await expect(page.locator("#workshop-brand strong")).toHaveCSS("text-transform", "none");
   await expect(page.locator("#workshop-brand strong")).toHaveCSS("font-variant", "normal");
@@ -22,7 +28,10 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
   await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string); const w = window as any;
     w.before = { doc: editor.state.doc, selection: editor.state.selection.toJSON(), top: document.querySelector("main")!.scrollTop };
-    w.scans = w.serializations = w.paragraphMeasures = w.writes = 0;
+    w.scans = w.serializations = w.paragraphMeasures = w.writes = w.horizontalWrites = 0;
+    const main = document.querySelector("main")!;
+    const scroll = Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft")!;
+    Object.defineProperty(main, "scrollLeft", { configurable: true, get() { return scroll.get!.call(main); }, set(value) { w.horizontalWrites++; scroll.set!.call(main, value); } });
     const scan = editor.state.doc.forEach.bind(editor.state.doc); editor.state.doc.forEach = (...args: any[]) => { w.scans++; return scan(...args); };
     const json = editor.getJSON.bind(editor); editor.getJSON = () => { w.serializations++; return json(); };
     const rect = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function() { if (this.matches(".tiptap p,.script-measure p")) w.paragraphMeasures++; return rect.call(this); };
@@ -63,6 +72,9 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
     const finished = path.filter(f => f.time >= 550);
     expect(Math.max(...finished.map(f => f.left)) - Math.min(...finished.map(f => f.left))).toBeLessThan(.1);
   }
+  const horizontalWrites = await page.evaluate(() => (window as any).horizontalWrites);
+  console.log("NAVIGATION_SCROLL_WRITES", JSON.stringify({ zoom, horizontalWrites }));
+  if (zoom === 125) expect(horizontalWrites).toBe(0);
   expect(await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string); const w = window as any;
     return { doc: editor.state.doc === w.before.doc, selection: JSON.stringify(editor.state.selection.toJSON()) === JSON.stringify(w.before.selection), scans: w.scans, json: w.serializations, paragraphMeasures: w.paragraphMeasures, writes: w.writes };

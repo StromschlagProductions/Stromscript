@@ -1,17 +1,17 @@
 /* Only surrounding chrome moves: paper, text, zoom and pagination keep their
    existing geometry. CSS transitions reverse from their current position. */
-:root { --workshop-width: min(calc(252px * var(--ui-scale)), 320px, calc(100vw - 32px)); --workshop-space: 0px; --workshop-motion: 500ms; }
+:root { --workshop-width: min(calc(252px * var(--ui-scale)), 320px, calc(100vw - 32px)); --workshop-space: 0px; --workshop-motion: 500ms; --workshop-row: calc(46px * var(--ui-scale)); --workshop-head: calc(var(--workspace-top) + var(--workshop-row)); --workshop-wordmark: min(calc(22px * var(--ui-scale)), calc((var(--workshop-width) - 24px) / 7)); }
 body.workshop-open { --workshop-space: var(--workshop-width); }
 #workshop-heading { position: fixed; top: 0; left: var(--workshop-space); z-index: 22; height: var(--menubar-height, 30px); width: 30px; display: flex; align-items: center; }
 #workshop-toggle { flex: none; font-size: 24px; line-height: 1; padding: 0 8px; margin: 0; border-radius: 0; }
 #workshop-toggle[aria-expanded="true"] { color: #77c4a2; }
-#workshop-brand { height: var(--workspace-top); min-height: 0; box-sizing: border-box; display: grid; grid-template-rows: minmax(0,1fr) auto; gap: 3px; justify-items: center; padding: 5px 12px 7px; }
-#workshop-brand img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: brightness(0) invert(1); }
-#workshop-brand strong { font: 700 min(calc(22px * var(--ui-scale)), calc((var(--workshop-width) - 24px) / 7))/1.1 "Selawik", sans-serif; text-transform: none; font-variant: normal; color: #eee; }
-#workshop { position: fixed; left: 0; top: 0; bottom: 0; width: var(--workshop-width); box-sizing: border-box; overflow: hidden; display: grid; grid-template-rows: var(--workspace-top) minmax(0,1fr); z-index: 21; color: #eee; background: linear-gradient(90deg,#181d23,#15191e); border-right: 1px solid #39434d; transform: translateX(-100%); transition: transform var(--workshop-motion) cubic-bezier(.4,0,.2,1); pointer-events: none; }
+#workshop-brand { height: var(--workshop-head); min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; }
+#workshop-brand img { width: auto; height: min(calc(88px * var(--ui-scale)), calc(var(--workshop-head) - var(--workshop-wordmark) * 1.1 - 28px)); max-width: 100%; min-height: 0; object-fit: contain; filter: brightness(0) invert(1); }
+#workshop-brand strong { font: 700 var(--workshop-wordmark)/1.1 "Selawik", sans-serif; text-transform: none; font-variant: normal; color: #eee; }
+#workshop { position: fixed; left: 0; top: 0; bottom: 0; width: var(--workshop-width); box-sizing: border-box; overflow: hidden; display: grid; grid-template-rows: var(--workshop-head) minmax(0,1fr); z-index: 21; color: #eee; background: linear-gradient(90deg,#181d23,#15191e); border-right: 1px solid #39434d; transform: translateX(-100%); transition: transform var(--workshop-motion) cubic-bezier(.4,0,.2,1); pointer-events: none; }
 body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
 #workshop nav { display: block; height: auto; min-height: 0; overflow: auto; padding: 0 0 12px; }
-#workshop nav button { display: flex; align-items: center; min-height: calc(46px * var(--ui-scale)); padding: calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale)); width: 100%; text-align: left; line-height: 1.3; border: 0; border-radius: 0; box-shadow: none; color: #eee; background: transparent; }
+#workshop nav button { display: flex; align-items: center; min-height: var(--workshop-row); padding: calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale)); width: 100%; text-align: left; line-height: 1.3; border: 0; border-radius: 0; box-shadow: none; color: #eee; background: transparent; }
 #workshop nav button:hover { background: #272d34; }
 #workshop nav button[aria-current="true"] { background: linear-gradient(#39434d,#2b323a 60%,#22282f); box-shadow: inset 2px 0 #aab4be; }
 @media screen {

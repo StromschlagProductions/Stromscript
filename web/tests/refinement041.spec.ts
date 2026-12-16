@@ -281,12 +281,12 @@ test("Besetzungszeile ist abgeleitet, blau und ausblendbar; Navigator nutzt die 
     page.locator("#sidebar-tools,#sidebar-collapse,.sidebar-splitter"),
   ).toHaveCount(0);
   await expect(page.locator("#scenes button")).toHaveCount(2);
-  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.getByText("Ansicht", { exact: true }).click();
   await page.locator("#cast-toggle").click();
   await expect(box).toBeHidden();
   const d = await save(page);
   expect(d.blocks).toEqual(studio.blocks);
-  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.getByText("Ansicht", { exact: true }).click();
   await page.locator("#cast-toggle").click();
   await expect(box).toBeVisible();
   if (info.project.name === "chromium" && process.env.STROM_SHOTS)

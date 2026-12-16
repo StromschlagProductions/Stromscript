@@ -117,7 +117,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
     center = maximum / 2;
     written = Math.max(0, Math.min(maximum, center + pan));
-    main.scrollLeft = written;
+    // A redundant scroll setter can invalidate scrollbar geometry in WebKit
+    // while ResizeObserver is delivering. Most desktop frames need no pan.
+    if (Math.abs(main.scrollLeft - written) > .5) main.scrollLeft = written;
   });
   centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);

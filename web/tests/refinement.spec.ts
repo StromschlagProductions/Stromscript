@@ -100,7 +100,7 @@ test("A4-Vorschau, PDF und alte Typen bleiben lesbar", async ({ page }) => {
   });
   await open(page, d);
   await expect(page.locator("#kind option:not([disabled])")).toHaveCount(8);
-  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.getByText("Datei", { exact: true }).click();
   await page.locator("#preview").click();
   await expect(page.locator("#report-dialog iframe")).toBeVisible();
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
