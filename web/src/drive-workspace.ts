@@ -8,7 +8,9 @@ import {
   DriveApi,
   DriveError,
   type DriveAccount,
+  superseded,
 } from "./drive-client";
+import { DriveOperation } from "./drive-operation";
 import {
   heads,
   decide,
@@ -89,6 +91,9 @@ function dirty(entry: Entry) {
   return !!entry.drive && entrySignature(entry) !== entry.drive.acknowledged;
 }
 function state() {
+  const open = new Set(workspace?.order ?? []);
+  for (const map of [retryAt, messages]) for (const id of map.keys()) if (!open.has(id)) map.delete(id);
+  for (const set of [blocked, verified]) for (const id of set) if (!open.has(id)) set.delete(id);
   window.dispatchEvent(
     new CustomEvent("strom-drive-status", { detail: driveStatus() }),
   );
@@ -96,14 +101,20 @@ function state() {
 function frozenApi() {
   const token = session.token();
   if (!token) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
-  return new DriveApi(() => token);
+  return new DriveApi(() => token, fetch, session.signal);
 }
 function requireGeneration(g: number) {
   if (session.generation !== g)
-    throw new DriveError(
-      "auth",
-      "Google-Verbindung wurde geändert. Die lokale Fassung bleibt erhalten.",
-    );
+    throw superseded();
+}
+type EntryOperation = DriveOperation & { entry: Entry; binding: NonNullable<Entry["drive"]> };
+async function withEntry<T>(entry: Entry, run: (job: EntryOperation) => Promise<T>, reopenDiscarded = false) {
+  const binding = entry.drive!, g = session.generation, identity = entry.document.documentId;
+  const job = new DriveOperation(entry, session.token(), session.signal, () =>
+    session.generation === g && workspace.documents[entry.id] === entry && workspace.order.includes(entry.id) &&
+    entry.drive === binding && entry.document.documentId === identity && !entry.closing && (!entry.discarded || reopenDiscarded));
+  try { job.check(); return await run(Object.assign(job, { entry, binding })); }
+  finally { job.dispose(); }
 }
 const automaticSync = () =>
   localStorage.getItem("stromscript-drive-auto-sync") !== "false";
@@ -141,207 +152,133 @@ function selection(entry: Entry) {
   return { blockId: s.parent.attrs.id, offset: s.parentOffset };
 }
 async function stage(
-  entry: Entry,
+  job: EntryOperation,
   parents: string[],
   deleted = false,
-  document = entry.document,
-  name = entry.name,
+  document = job.entry.document,
+  name = job.entry.name,
 ) {
-  await backupEntry(
-    entry,
-    deleted ? "Vor Archivierung auf Drive" : "Vor Drive-Synchronisation",
-  );
-  entry.drive!.pending = {
-    revision: makeRevision(
-      entry.drive!.documentId,
-      document,
-      name,
-      parents,
-      deleted,
-      selection(entry),
-    ),
-  };
-  await record(entry);
+  const { entry, binding } = job;
+  job.check();
+  const position = selection(entry);
+  await job.wait(backupEntry(entry, deleted ? "Vor Archivierung auf Drive" : "Vor Drive-Synchronisation"));
+  binding.pending = { revision: makeRevision(binding.documentId, document, name, parents, deleted, position) };
+  await job.wait(record(entry));
 }
-async function completePending(entry: Entry, api: DriveApi, g: number) {
-  const binding = entry.drive!,
-    pending = binding.pending;
+async function completePending(job: EntryOperation) {
+  const { entry, binding, api } = job, pending = binding.pending;
+  job.check();
   if (!pending) return;
   if (!pending.fileId) {
-    pending.fileId = await api.generateId();
-    requireGeneration(g);
-    await record(entry);
+    pending.fileId = await job.wait(api.generateId());
+    await job.wait(record(entry));
   }
   if (!pending.folderId) {
     if (!binding.folderId) {
-      if (binding.base)
-        binding.folderId = await api.revisionFolder(
-          binding.documentId,
-          binding.base,
-        );
+      if (binding.base) binding.folderId = await job.wait(api.revisionFolder(binding.documentId, binding.base));
       else {
         if (!binding.folderPlan) {
-          storage = await api.storage();
-          requireGeneration(g);
-          if (!storage)
-            throw new DriveError(
-              "invalid",
-              "Bitte den Google-Drive-Speicherort einrichten. Lokale Änderungen bleiben erhalten.",
-            );
-          binding.folderPlan = {
-            root: storage.id,
-            ids: [
-              await api.generateId(),
-              await api.generateId(),
-              await api.generateId(),
-            ],
-          };
-          requireGeneration(g);
-          await record(entry);
+          const location = await job.wait(api.storage());
+          if (!location) throw new DriveError("invalid", "Bitte den Google-Drive-Speicherort einrichten. Lokale Änderungen bleiben erhalten.");
+          const ids = [await job.wait(api.generateId()), await job.wait(api.generateId()), await job.wait(api.generateId())];
+          storage = location;
+          binding.folderPlan = { root: location.id, ids };
+          await job.wait(record(entry));
         }
-        binding.folderId = await api.projectFolder(
-          binding.folderPlan.root,
-          binding.documentId,
-          binding.folderPlan.ids,
-        );
+        binding.folderId = await job.wait(api.projectFolder(binding.folderPlan.root, binding.documentId, binding.folderPlan.ids));
       }
     }
-    requireGeneration(g);
     pending.folderId = binding.folderId;
-    await record(entry);
+    await job.wait(record(entry));
   }
   messages.delete(entry.id);
   state();
-  const confirmed = await api.putNew(
-    pending.fileId,
-    pending.folderId,
-    pending.revision,
-  );
-  requireGeneration(g);
+  const confirmed = await job.wait(api.putNew(pending.fileId, pending.folderId, pending.revision));
   binding.base = confirmed.revisionId;
   binding.acknowledged = signature(confirmed.document, confirmed.name);
   binding.archived = confirmed.deleted;
   delete binding.pending;
   delete binding.conflict;
   verified.delete(entry.id);
-  await record(entry);
+  await job.wait(record(entry));
 }
-async function publish(
-  entry: Entry,
-  revision: Revision,
-  api: DriveApi,
-  g: number,
-) {
-  const binding = entry.drive!;
-  if (revision.deleted || entry.discarded || entry.closing) return;
+async function publish(job: EntryOperation, revision: Revision) {
+  const { entry, binding, api } = job;
+  job.check();
+  if (revision.deleted) return;
   if (!binding.layout06) {
-    binding.layout06 = {
-      ids: [
-        await api.generateId(),
-        await api.generateId(),
-        await api.generateId(),
-      ],
-    };
-    requireGeneration(g);
-    await record(entry);
+    const ids = [await job.wait(api.generateId()), await job.wait(api.generateId()), await job.wait(api.generateId())];
+    binding.layout06 = { ids };
+    await job.wait(record(entry));
   }
-  const folder =
-    binding.folderId ??
-    (await api.revisionFolder(binding.documentId, revision.revisionId));
-  const result = await api.publishCurrent(
-    revision,
-    folder,
-    binding.layout06.ids,
-  );
-  requireGeneration(g);
-  if (entry.closing || entry.discarded) {
-    await record(entry);
-    return;
-  }
+  const folder = binding.folderId ?? await job.wait(api.revisionFolder(binding.documentId, revision.revisionId));
+  const result = await job.wait(api.publishCurrent(revision, folder, binding.layout06.ids));
   binding.folderId = result.folderId;
   Object.assign(binding.layout06, result);
   binding.savedAt = new Date().toISOString();
   confirmSaved(entry, revision.document, revision.name, binding.savedAt);
   messages.delete(entry.id);
   verified.add(entry.id);
-  await record(entry);
+  await job.wait(record(entry));
 }
-async function synchronizeEntry(entry: Entry, api: DriveApi, g: number) {
+async function synchronizeEntry(job: EntryOperation) {
+  const { entry, binding, api } = job;
+  job.check();
   capture();
-  const binding = entry.drive;
-  if (!binding || binding.archived || entry.discarded || entry.closing) return;
+  if (binding.archived) return;
   if (binding.accountId !== account?.permissionId)
-    throw new DriveError(
-      "permission",
-      "Dieses Dokument gehört zu einem anderen Google-Konto. Keine automatische Übertragung.",
-    );
+    throw new DriveError("permission", "Dieses Dokument gehört zu einem anderen Google-Konto. Keine automatische Übertragung.");
   // Pending bodies/file IDs are durable before the first upload byte; retry is idempotent.
-  if (binding.pending) await completePending(entry, api, g);
-  if (entry.discarded || entry.closing) return;
-  const remote = heads(
-    await api.revisions(binding.documentId),
-    binding.documentId,
-  );
-  requireGeneration(g);
+  if (binding.pending) await completePending(job);
+  job.check();
+  const remote = heads(await job.wait(api.revisions(binding.documentId)), binding.documentId);
   capture();
   const decision = decide(binding.base, dirty(entry), remote);
   if (decision === "missing")
-    throw new DriveError(
-      "invalid",
-      "Die zugehörige Drive-Historie fehlt. Lokale Daten bleiben erhalten; keine automatische Neuerstellung.",
-    );
+    throw new DriveError("invalid", "Die zugehörige Drive-Historie fehlt. Lokale Daten bleiben erhalten; keine automatische Neuerstellung.");
   if (decision === "conflict") {
-    await backupEntry(entry, "Synchronisationskonflikt", true);
+    await job.wait(backupEntry(entry, "Synchronisationskonflikt", true));
     binding.conflict = remote;
     messages.delete(entry.id);
-    await record(entry);
+    await job.wait(record(entry));
     return;
   }
   if (decision === "download") {
-    const revision = await api.download(remote[0]);
-    requireGeneration(g);
+    const revision = await job.wait(api.download(remote[0]));
     capture();
-    // Typing can continue while the download is in flight. Never replace newly changed text.
     if (dirty(entry)) {
+      await job.wait(backupEntry(entry, "Änderung während Drive-Download", true));
       binding.conflict = remote;
-      await backupEntry(entry, "Änderung während Drive-Download", true);
-      await record(entry);
+      await job.wait(record(entry));
       return;
     }
     if (revision.deleted) {
       binding.archived = true;
       binding.base = revision.revisionId;
-      await record(entry);
+      await job.wait(record(entry));
       return;
     }
-    await replaceEntryDocument(entry, revision);
+    await job.wait(replaceEntryDocument(entry, revision, { check: job.check }));
     binding.base = revision.revisionId;
     binding.acknowledged = signature(revision.document, revision.name);
     delete binding.conflict;
     messages.delete(entry.id);
-    await publish(entry, revision, api, g);
+    await publish(job, revision);
     return;
   }
   if (decision === "create" || decision === "upload") {
-    if (binding.conflict?.length || entry.discarded || entry.closing) return;
-    await stage(
-      entry,
-      remote.map((r) => r.revisionId),
-    );
-    await completePending(entry, api, g);
-    const after = heads(
-      await api.revisions(binding.documentId),
-      binding.documentId,
-    );
-    requireGeneration(g);
+    if (binding.conflict?.length) return;
+    await stage(job, remote.map(r => r.revisionId));
+    await completePending(job);
+    const after = heads(await job.wait(api.revisions(binding.documentId)), binding.documentId);
     if (after.length !== 1 || after[0].revisionId !== binding.base) {
+      await job.wait(backupEntry(entry, "Gleichzeitige Drive-Änderung", true));
       binding.conflict = after;
-      await backupEntry(entry, "Gleichzeitige Drive-Änderung", true);
-      await record(entry);
-    } else await publish(entry, await api.download(after[0]), api, g);
+      await job.wait(record(entry));
+    } else await publish(job, await job.wait(api.download(after[0])));
   } else {
     delete binding.conflict;
-    await publish(entry, await api.download(remote[0]), api, g);
+    await publish(job, await job.wait(api.download(remote[0])));
   }
 }
 export async function syncAll(manual = false) {
@@ -361,13 +298,15 @@ export async function syncAll(manual = false) {
     return;
   }
   busy = true;
-  const g = session.generation,
-    api = frozenApi();
+  const g = session.generation;
   try {
     await persistWorkspace(false);
-    for (const entry of Object.values(workspace.documents)) {
+    requireGeneration(g);
+    // Keep identifiers across network waits, not all closed document graphs.
+    for (const id of [...workspace.order]) {
+      const entry = workspace.documents[id];
       if (
-        !entry.drive ||
+        !entry?.drive ||
         entry.discarded ||
         entry.closing ||
         entry.drive.archived ||
@@ -376,10 +315,13 @@ export async function syncAll(manual = false) {
       )
         continue;
       try {
+        requireGeneration(g);
         syncingEntry = entry.id;
         messages.delete(entry.id);
-        await synchronizeEntry(entry, api, g);
+        await withEntry(entry, synchronizeEntry);
       } catch (e) {
+        if (session.generation !== g) break;
+        if (e instanceof DriveError && e.kind === "superseded") continue;
         messages.set(
           entry.id,
           e instanceof Error
@@ -389,7 +331,7 @@ export async function syncAll(manual = false) {
         state();
         if (e instanceof DriveError) {
           if (e.kind === "auth") {
-            session.disconnect();
+            session.disconnect(g);
             break;
           }
           if (e.kind === "permission" || e.kind === "invalid")
@@ -404,6 +346,7 @@ export async function syncAll(manual = false) {
       if (session.generation !== g) break;
     }
   } catch (e) {
+    if (session.generation !== g || e instanceof DriveError && e.kind === "superseded") return;
     for (const entry of Object.values(workspace.documents))
       if (entry.drive)
         messages.set(
@@ -435,7 +378,9 @@ async function bindActive(entry = activeEntry()) {
     throw new DriveError("auth", "Bitte zuerst mit Google Drive verbinden.");
   if (entry.drive) return;
   capture();
-  await backupEntry(entry, "Vor Übernahme nach Google Drive", true);
+  const g = session.generation, a = account;
+  await withEntry(entry, async job => {
+    await job.wait(backupEntry(entry, "Vor Übernahme nach Google Drive", true));
   const documentId =
     typeof entry.document.documentId === "string"
       ? entry.document.documentId
@@ -446,13 +391,16 @@ async function bindActive(entry = activeEntry()) {
     capture();
   }
   entry.drive = {
-    accountId: account.permissionId,
+    accountId: a.permissionId,
     documentId,
     base: null,
     acknowledged: "",
   };
-  await record(entry);
   entry.target = "drive";
+  await record(entry);
+  });
+  requireGeneration(g);
+  if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id) || entry.closing || entry.discarded) throw superseded();
   if (busy)
     await new Promise<void>((resolve) => {
       const check = () => {
@@ -534,12 +482,17 @@ export async function connectDrive() {
   const d = dialog("Google Drive verbinden");
   let accepting = false,
     preparing = false;
+  let attempt: number | undefined;
   let done!: (ok: boolean) => void;
   const result = new Promise<boolean>((resolve) => {
     done = resolve;
   });
   d.addEventListener("close", () => {
-    if (!accepting) done(false);
+    if (!accepting) {
+      if (attempt !== undefined) session.disconnect(attempt);
+      state();
+      done(false);
+    }
   });
   connectionSummary(d);
   el(
@@ -573,6 +526,7 @@ export async function connectDrive() {
       if (!d.isConnected) return;
       sign.textContent = "Mit Google anmelden";
     } catch (e) {
+      if (!d.isConnected) return;
       showError(d, e);
       sign.textContent = "Erneut versuchen";
     } finally {
@@ -584,24 +538,35 @@ export async function connectDrive() {
     preparing = true;
     update();
     try {
-      const a = await session.authorize(selectAccount);
-      accepting = true;
+      const authorization = session.authorize(selectAccount);
+      const g = attempt = session.generation;
+      state();
+      const a = await authorization;
+      requireGeneration(g);
+      if (!d.isConnected) throw superseded();
+      await set("stromscript-drive-account-05", a);
+      requireGeneration(g);
+      if (!d.isConnected) throw superseded();
       hadSession = true;
       account = a;
       storage = undefined;
       messages.clear();
       verified.clear();
-      await set("stromscript-drive-account-05", a);
+      accepting = true;
       d.close();
       state();
       const api = frozenApi();
-      storage = await api.storage();
-      if (!storage)
-        storage = await configureDriveStorage(api, session.token(), a);
+      let location = await api.storage();
+      requireGeneration(g);
+      if (!location) location = await configureDriveStorage(api, session.token(), a);
+      requireGeneration(g);
+      storage = location;
       state();
       done(!!storage);
       void syncAll();
     } catch (e) {
+      if (e instanceof DriveError && e.kind === "superseded") { done(false); return; }
+      if (attempt !== session.generation && !d.isConnected) { done(false); return; }
       if (d.isConnected) showError(d, e);
       else
         alert(
@@ -627,146 +592,97 @@ export async function connectDrive() {
 
 async function openRemote(info: RevisionInfo, remoteHeads?: RevisionInfo[]) {
   if (!account) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
-  const known = recentEntries().find(
-    (e) =>
-      e.drive?.documentId === info.documentId &&
-      e.drive.accountId === account!.permissionId,
-  );
+  const g = session.generation, a = account, api = frozenApi();
+  const known = recentEntries().find(e => e.drive?.documentId === info.documentId && e.drive.accountId === a.permissionId);
   const existing = known ? await loadEntry(known.id) : undefined;
+  requireGeneration(g);
   if (existing) {
     if (existing.discarded) {
-      if (busy)
-        await new Promise<void>((resolve) => {
-          const check = () => {
-            if (!busy) {
-              window.removeEventListener("strom-drive-status", check);
-              resolve();
-            }
-          };
-          window.addEventListener("strom-drive-status", check);
-          check();
-        });
-      const g = session.generation;
-      const fresh = heads(
-        await frozenApi().revisions(info.documentId),
-        info.documentId,
-      );
-      if (!fresh.length || fresh[0].deleted)
-        throw Error(
-          "Das Projekt ist nicht mehr aktiv auf Drive. Gesicherte Fassungen können als Kopie geöffnet werden.",
-        );
-      info = fresh[0];
-      remoteHeads = fresh.length > 1 ? fresh : undefined;
-      const revision = await frozenApi().download(info);
+      if (busy) await new Promise<void>(resolve => {
+        const check = () => {
+          if (!busy || session.generation !== g) { window.removeEventListener("strom-drive-status", check); resolve(); }
+        };
+        window.addEventListener("strom-drive-status", check); check();
+      });
       requireGeneration(g);
-      await replaceEntryDocument(existing, revision, { reopenDiscarded: true });
-      existing.drive!.base = revision.revisionId;
-      existing.drive!.acknowledged = signature(
-        revision.document,
-        revision.name,
-      );
-      delete existing.drive!.pending;
-      delete existing.drive!.conflict;
-      existing.discarded = false;
-      await record(existing);
+      await withEntry(existing, async job => {
+        const fresh = heads(await job.wait(job.api.revisions(info.documentId)), info.documentId);
+        if (!fresh.length || fresh[0].deleted) throw Error("Das Projekt ist nicht mehr aktiv auf Drive. Gesicherte Fassungen können als Kopie geöffnet werden.");
+        const revision = await job.wait(job.api.download(fresh[0]));
+        await job.wait(replaceEntryDocument(existing, revision, { reopenDiscarded: true, check: job.check }));
+        existing.drive!.base = revision.revisionId;
+        existing.drive!.acknowledged = signature(revision.document, revision.name);
+        delete existing.drive!.pending;
+        existing.drive!.conflict = fresh.length > 1 ? fresh : undefined;
+        existing.discarded = false;
+        await job.wait(record(existing));
+      }, true);
     }
-    if (!workspace.order.includes(existing.id))
-      workspace.order.push(existing.id);
+    requireGeneration(g);
+    if (workspace.documents[existing.id] !== existing || !workspace.order.includes(existing.id) || existing.closing) throw superseded();
     activate(existing.id);
     await syncAll();
     return;
   }
-  const api = frozenApi(),
-    g = session.generation,
-    revision = await api.download(info);
+  const revision = await api.download(info);
   requireGeneration(g);
-  if (revision.deleted)
-    throw Error(
-      "Diese Fassung ist archiviert. Sie kann als lokale Kopie wiederhergestellt werden.",
-    );
+  if (revision.deleted) throw Error("Diese Fassung ist archiviert. Sie kann als lokale Kopie wiederhergestellt werden.");
+  // Recheck after the download: two opening commands may have raced.
+  const opened = recentEntries().find(e => e.drive?.documentId === revision.documentId && e.drive.accountId === a.permissionId);
+  if (opened) { await openRemote(info, remoteHeads); return; }
   addDocument(revision.document, revision.name);
   const entry = activeEntry();
   entry.drive = {
-    accountId: account.permissionId,
-    documentId: revision.documentId,
-    base: revision.revisionId,
-    acknowledged: signature(revision.document, revision.name),
+    accountId: a.permissionId, documentId: revision.documentId,
+    base: revision.revisionId, acknowledged: signature(revision.document, revision.name),
     ...(remoteHeads && remoteHeads.length > 1 ? { conflict: remoteHeads } : {}),
   };
-  // Apply the shared block/offset position after the document is active.
-  if (revision.selection)
-    instance.state.doc.forEach((node, pos) => {
-      if (node.attrs.id === revision.selection!.blockId)
-        instance.commands.setTextSelection(
-          pos + 1 + Math.min(node.content.size, revision.selection!.offset),
-        );
-    });
+  if (revision.selection) instance.state.doc.forEach((node, pos) => {
+    if (node.attrs.id === revision.selection!.blockId)
+      instance.commands.setTextSelection(pos + 1 + Math.min(node.content.size, revision.selection!.offset));
+  });
   entry.target = "drive";
   confirmSaved(entry, revision.document, revision.name);
   await record(entry);
+  requireGeneration(g);
   await syncAll(true);
 }
 async function resolveConflict(entry: Entry, chosen?: RevisionInfo) {
   if (busy) throw Error("Bitte den laufenden Datenaustausch abwarten.");
-  const api = frozenApi(),
-    g = session.generation;
   busy = true;
   try {
-    await persistWorkspace(false);
-    const binding = entry.drive!;
-    const remote = heads(
-      await api.revisions(binding.documentId),
-      binding.documentId,
-    );
-    requireGeneration(g);
-    let source = entry.document,
-      name = entry.name;
-    if (chosen) {
-      const r = await api.download(chosen);
-      requireGeneration(g);
-      source = r.document;
-      name = r.name;
-    }
-    if (
-      !confirm(
-        `„${name}“ als gemeinsamen Stand übernehmen? Alle bisherigen Fassungen bleiben als Revisionen und lokale Sicherung erhalten.`,
-      )
-    )
-      return;
-    await backupEntry(entry, "Vor bewusster Konfliktauflösung", true);
-    if (chosen) {
-      const r = makeRevision(
-        binding.documentId,
-        source,
-        name,
-        remote.map((v) => v.revisionId),
-      );
-      await replaceEntryDocument(entry, r);
-    }
-    await stage(
-      entry,
-      remote.map((v) => v.revisionId),
-      false,
-      source,
-      name,
-    );
-    await completePending(entry, api, g);
-    const remaining = heads(
-      await api.revisions(binding.documentId),
-      binding.documentId,
-    );
-    requireGeneration(g);
-    if (remaining.length !== 1 || remaining[0].revisionId !== binding.base)
-      binding.conflict = remaining;
-    else await publish(entry, await api.download(remaining[0]), api, g);
-    await record(entry);
-  } finally {
-    busy = false;
-    syncingEntry = undefined;
-    state();
-  }
+    await withEntry(entry, async job => {
+      const { api, binding } = job;
+      await job.wait(persistWorkspace(false));
+      const remote = heads(await job.wait(api.revisions(binding.documentId)), binding.documentId);
+      capture();
+      let source = entry.document, name = entry.name;
+      if (chosen) {
+        const r = await job.wait(api.download(chosen));
+        source = r.document; name = r.name;
+      }
+      capture();
+      const accepted = { document: entry.document, name: entry.name };
+      if (!confirm(`„${name}“ als gemeinsamen Stand übernehmen? Alle bisherigen Fassungen bleiben als Revisionen und lokale Sicherung erhalten.`)) return;
+      await job.wait(backupEntry(entry, "Vor bewusster Konfliktauflösung", true));
+      if (chosen) {
+        capture();
+        if (entry.document !== accepted.document || entry.name !== accepted.name)
+          throw Error("Neuere Eingabe bleibt erhalten. Bitte die Konfliktfassung erneut bewusst auswählen.");
+        const r = makeRevision(binding.documentId, source, name, remote.map(v => v.revisionId));
+        await job.wait(replaceEntryDocument(entry, r, { check: job.check }));
+      }
+      await stage(job, remote.map(v => v.revisionId), false, source, name);
+      await completePending(job);
+      const remaining = heads(await job.wait(api.revisions(binding.documentId)), binding.documentId);
+      if (remaining.length !== 1 || remaining[0].revisionId !== binding.base) binding.conflict = remaining;
+      else await publish(job, await job.wait(api.download(remaining[0])));
+      await job.wait(record(entry));
+    });
+  } finally { busy = false; syncingEntry = undefined; state(); }
 }
 async function conflicts(entry: Entry) {
+  const g = session.generation;
   const d = dialog("Synchronisationskonflikt – Fassungen bleiben erhalten");
   el(
     "p",
@@ -804,6 +720,8 @@ async function conflicts(entry: Entry) {
         void frozenApi()
           .download(info)
           .then((r) => {
+            requireGeneration(g);
+            if (!d.isConnected) return;
             selectRecoveredDocument(r.document, r.name + " – Drive-Kopie");
             d.close();
           })
@@ -821,41 +739,23 @@ async function conflicts(entry: Entry) {
 }
 async function archiveActive() {
   const entry = activeEntry();
-  if (!entry.drive || busy) return;
-  if (
-    !confirm(
-      `„${entry.name}“ auf Drive archivieren? Die lokale Fassung und alle bisherigen Drive-Revisionen bleiben erhalten.`,
-    )
-  )
-    return;
-  const api = frozenApi(),
-    g = session.generation;
+  if (!entry?.drive || busy) return;
+  if (!confirm(`„${entry.name}“ auf Drive archivieren? Die lokale Fassung und alle bisherigen Drive-Revisionen bleiben erhalten.`)) return;
   busy = true;
   try {
-    await persistWorkspace(false);
-    const remote = heads(
-      await api.revisions(entry.drive.documentId),
-      entry.drive.documentId,
-    );
-    requireGeneration(g);
-    if (remote.length !== 1 || remote[0].revisionId !== entry.drive.base) {
-      entry.drive.conflict = remote;
-      await record(entry);
-      throw Error(
-        "Drive wurde inzwischen geändert. Bitte zuerst die Fassungen prüfen.",
-      );
-    }
-    await stage(
-      entry,
-      remote.map((r) => r.revisionId),
-      true,
-    );
-    await completePending(entry, api, g);
-  } finally {
-    busy = false;
-    syncingEntry = undefined;
-    state();
-  }
+    await withEntry(entry, async job => {
+      const { api, binding } = job;
+      await job.wait(persistWorkspace(false));
+      const remote = heads(await job.wait(api.revisions(binding.documentId)), binding.documentId);
+      if (remote.length !== 1 || remote[0].revisionId !== binding.base) {
+        binding.conflict = remote;
+        await job.wait(record(entry));
+        throw Error("Drive wurde inzwischen geändert. Bitte zuerst die Fassungen prüfen.");
+      }
+      await stage(job, remote.map(r => r.revisionId), true);
+      await completePending(job);
+    });
+  } finally { busy = false; syncingEntry = undefined; state(); }
 }
 export async function driveManager() {
   const d = dialog("Google Drive – gemeinsame Dokumente");
@@ -905,9 +805,10 @@ export async function driveManager() {
         id: "",
         name: "Bisheriger Speicherort nicht erreichbar – bitte neu auswählen",
       }))
-      .then((current) =>
-        configureDriveStorage(api, session.token(), a, current),
-      )
+      .then((current) => {
+        requireGeneration(g);
+        return configureDriveStorage(api, session.token(), a, current);
+      })
       .then((value) => {
         requireGeneration(g);
         if (value) storage = value;
@@ -1049,6 +950,8 @@ export async function driveManager() {
               void api
                 .download(tip)
                 .then((r) => {
+                  requireGeneration(g);
+                  if (!d.isConnected) return;
                   selectRecoveredDocument(
                     r.document,
                     r.name + " – Wiederherstellung",
@@ -1070,6 +973,8 @@ export async function driveManager() {
             void api
               .download(rev)
               .then((r) => {
+                requireGeneration(g);
+                if (!d.isConnected) return;
                 selectRecoveredDocument(
                   r.document,
                   r.name + " – gesicherte Version",
@@ -1114,7 +1019,9 @@ export async function backupsDialog() {
 }
 export async function openDriveProject(documentId: string) {
   if (!session.token() && !(await connectDrive())) return;
+  const g = session.generation;
   const tips = heads(await frozenApi().revisions(documentId), documentId);
+  requireGeneration(g);
   if (!tips.length)
     throw Error(
       "Das Drive-Projekt ist nicht erreichbar. Lokale Sicherungen bleiben erhalten.",
@@ -1123,67 +1030,56 @@ export async function openDriveProject(documentId: string) {
 }
 export async function saveToDrive(entry = activeEntry()) {
   if (!entry) return false;
+  capture();
+  const originalBinding = entry.drive;
+  const isCurrent = () => workspace.documents[entry.id] === entry && workspace.order.includes(entry.id) && !entry.closing && !entry.discarded;
   if (!session.token() && !(await connectDrive())) return false;
-  if (!storage) {
-    storage = await frozenApi().storage();
-    if (!storage && account)
-      storage = await configureDriveStorage(
-        frozenApi(),
-        session.token(),
-        account,
-      );
-    if (!storage) return false;
-  }
-  if (entry.id !== workspace.active) activate(entry.id);
+  if (!isCurrent() || entry.drive !== originalBinding) return false;
+  const g = session.generation;
+  await withEntry(entry, async job => {
+    if (!storage) {
+      let location = await job.wait(job.api.storage());
+      if (!location && account) location = await job.wait(configureDriveStorage(job.api, session.token(), account));
+      storage = location;
+    }
+  });
+  if (!storage) return false;
   let boundHere = false;
   if (!entry.drive) {
-    const original = entry.document.documentId;
-    if (
-      typeof original === "string" &&
-      (await frozenApi().revisions(original)).length
-    ) {
-      const id = newId();
-      entry.document = { ...entry.document, documentId: id };
-      if (entry.id === workspace.active) setDocumentIdentity(id);
-    }
+    await withEntry(entry, async job => {
+      const original = entry.document.documentId;
+      if (typeof original === "string" && (await job.wait(job.api.revisions(original))).length) {
+        const id = newId();
+        entry.document = { ...entry.document, documentId: id };
+        if (entry.id === workspace.active) setDocumentIdentity(id);
+      }
+    });
+    requireGeneration(g);
+    if (!isCurrent()) return false;
     await bindActive(entry);
     boundHere = true;
   }
-  if (busy)
-    await new Promise<void>((resolve) => {
-      const check = () => {
-        if (!busy) {
-          window.removeEventListener("strom-drive-status", check);
-          resolve();
-        }
-      };
-      window.addEventListener("strom-drive-status", check);
-      check();
-    });
+  if (busy) await new Promise<void>(resolve => {
+    const check = () => {
+      if (!busy || session.generation !== g || !isCurrent()) {
+        window.removeEventListener("strom-drive-status", check); resolve();
+      }
+    };
+    window.addEventListener("strom-drive-status", check); check();
+  });
+  requireGeneration(g);
+  if (!isCurrent()) return false;
   if (!boundHere) await syncAll(true);
   capture();
-  for (
-    let attempt = 0;
-    attempt < 2 &&
-    !entry.discarded &&
-    dirty(entry) &&
-    !entry.drive?.conflict?.length &&
-    !messages.has(entry.id) &&
-    session.token();
-    attempt++
-  ) {
+  for (let attempt = 0; attempt < 2 && isCurrent() && session.generation === g && dirty(entry) &&
+      !entry.drive?.conflict?.length && !messages.has(entry.id) && session.token(); attempt++) {
     await syncAll(true);
     capture();
   }
+  requireGeneration(g);
   state();
-  return (
-    !!entry.drive &&
-    verified.has(entry.id) &&
-    !entry.drive.pending &&
-    !entry.drive.conflict?.length &&
-    !dirty(entry) &&
-    !messages.has(entry.id)
-  );
+  return isCurrent() && !!entry.drive && verified.has(entry.id) && !entry.drive.pending &&
+    !entry.drive.conflict?.length && !dirty(entry) && !messages.has(entry.id);
 }
 export function projectLocation(entry: { name: string; target?: string; file?: { path: string }; drive?: { documentId: string } } | undefined = activeEntry()) {
   return entry

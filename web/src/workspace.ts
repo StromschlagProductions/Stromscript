@@ -415,6 +415,7 @@ export async function closeDocument(id: string) {
   if (!entry || !workspace.order.includes(id) || closeRequests.has(entry)) return false;
   closeRequests.add(entry);
   try {
+    operationWork.cancel(entry);
     if (operationWork.has(entry)) await operationWork.wait(entry);
     if (workspace.documents[id] !== entry || !workspace.order.includes(id)) return false;
     return await performCloseDocument(id, entry);
@@ -752,12 +753,13 @@ export async function localBackups(): Promise<BackupHeader[]> {
 export async function loadLocalBackup(id: string): Promise<LocalBackup> {
   return backupOperation<LocalBackup>("backup-read", undefined, id);
 }
-export async function replaceEntryDocument(entry: Entry, revision: Revision, options: { reopenDiscarded?: boolean } = {}) {
+export async function replaceEntryDocument(entry: Entry, revision: Revision, options: { reopenDiscarded?: boolean; check?: () => void } = {}) {
   capture();
   const expectedDiscarded = !!entry.discarded;
   const expectedRevision = documentRevision(entry);
   const expectedDocument = entry.document;
   await backupEntry(entry, "Vor Übernahme einer Drive-Fassung", true);
+  options.check?.();
   if (entry.id === workspace.active) capture();
   if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id) ||
       documentRevision(entry) !== expectedRevision || entry.document !== expectedDocument ||

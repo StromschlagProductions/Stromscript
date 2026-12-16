@@ -11,7 +11,7 @@ import {
   type RevisionInfo,
 } from "./sync-protocol";
 export type DriveFailure =
-  "auth" | "offline" | "permission" | "quota" | "network" | "invalid";
+  "auth" | "offline" | "permission" | "quota" | "network" | "invalid" | "superseded";
 export class DriveError extends Error {
   constructor(
     public kind: DriveFailure,
@@ -37,8 +37,13 @@ export class DriveApi {
   constructor(
     private token: () => string,
     private fetcher: typeof fetch = fetch,
+    readonly signal?: AbortSignal,
   ) {}
+  check() {
+    if (this.signal?.aborted) throw superseded();
+  }
   private async request(url: string, init: RequestInit = {}) {
+    this.check();
     const token = this.token();
     if (!token) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
     const parsed = new URL(url);
@@ -51,13 +56,14 @@ export class DriveApi {
     try {
       r = await this.fetcher.call(globalThis, url, {
         ...init,
-        signal: AbortSignal.timeout(120000),
+        signal: AbortSignal.any([AbortSignal.timeout(120000), ...[this.signal, init.signal].filter((s): s is AbortSignal => !!s)]),
         redirect: "error",
         credentials: "omit",
         cache: "no-store",
         headers: { ...init.headers, Authorization: `Bearer ${token}` },
       });
     } catch {
+      this.check();
       throw new DriveError(
         navigator.onLine ? "network" : "offline",
         navigator.onLine
@@ -65,6 +71,7 @@ export class DriveApi {
           : "Offline – lokal gespeichert.",
       );
     }
+    this.check();
     if (!r.ok) {
       const retry = Number(r.headers.get("Retry-After")) || 0;
       if (r.status === 412)
@@ -772,28 +779,20 @@ export class DriveApi {
   }
 }
 // Tokens intentionally never enter localStorage, IndexedDB, project files or logs.
-export class GoogleSession {
-  private access = "";
-  private expires = 0;
-  private client: any;
+export const superseded = () => new DriveError("superseded", "Der ursprüngliche Drive-Auftrag wurde beendet. Die lokale Fassung bleibt erhalten.");
+export interface AccessCandidate { access_token: string; expires_in: number; scope: string; }
+/** Platform authorization supplies a candidate only. Account verification and
+ * session ownership are shared; credentials never become author/project data. */
+export interface AuthorizationProvider {
+  prepare(): Promise<void>;
+  authorize(selectAccount: boolean, signal: AbortSignal): Promise<AccessCandidate>;
+  disconnect?(): void;
+}
+export class BrowserAuthorization implements AuthorizationProvider {
   private loading?: Promise<void>;
-  generation = 0;
-  api = new DriveApi(() => this.token());
-  token() {
-    return Date.now() < this.expires ? this.access : "";
-  }
-  disconnect() {
-    this.access = "";
-    this.expires = 0;
-    this.generation++;
-    this.client = undefined;
-  }
   prepare() {
     return (this.loading ??= new Promise<void>((resolve, reject) => {
-      if ((window as any).google?.accounts?.oauth2) {
-        resolve();
-        return;
-      }
+      if ((window as any).google?.accounts?.oauth2) { resolve(); return; }
       const s = document.createElement("script");
       s.src = "https://accounts.google.com/gsi/client";
       s.async = true;
@@ -801,73 +800,80 @@ export class GoogleSession {
       s.onerror = () => {
         this.loading = undefined;
         s.remove();
-        reject(
-          new DriveError(
-            "network",
-            "Google-Anmeldung konnte nicht geladen werden. Lokales Schreiben bleibt möglich.",
-          ),
-        );
+        reject(new DriveError("network", "Google-Anmeldung konnte nicht geladen werden. Lokales Schreiben bleibt möglich."));
       };
       document.head.append(s);
     }));
   }
+  authorize(selectAccount: boolean, signal: AbortSignal): Promise<AccessCandidate> {
+    const google = (window as any).google;
+    if (!google?.accounts?.oauth2) return Promise.reject(new DriveError("auth", "Google-Anmeldung bitte zunächst laden."));
+    return new Promise((resolve, reject) => {
+      let finished = false;
+      const finish = (candidate?: AccessCandidate, error?: unknown) => {
+        if (finished) return;
+        finished = true;
+        signal.removeEventListener("abort", cancel);
+        if (error) reject(error); else resolve(candidate!);
+      };
+      const cancel = () => finish(undefined, superseded());
+      signal.addEventListener("abort", cancel, { once: true });
+      if (signal.aborted) { cancel(); return; }
+      try {
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: c.webClientId, scope: c.scope, include_granted_scopes: false,
+          callback: (r: AccessCandidate & { error?: string }) => r.error
+            ? finish(undefined, new DriveError("auth", "Google-Anmeldung wurde nicht vollständig bestätigt.")) : finish(r),
+          error_callback: () => finish(undefined, new DriveError("auth", "Google-Anmeldung wurde abgebrochen oder das Fenster blockiert.")),
+        });
+        client.requestAccessToken({ prompt: selectAccount ? "select_account" : "" });
+      } catch (error) { finish(undefined, error); }
+    });
+  }
+}
+export class GoogleSession {
+  private access = "";
+  private expires = 0;
+  private lifetime = new AbortController();
+  constructor(private provider: AuthorizationProvider = new BrowserAuthorization(), private fetcher: typeof fetch = fetch) {}
+  generation = 0;
+  api = new DriveApi(() => this.token());
+  get signal() { return this.lifetime.signal; }
+  token() {
+    return Date.now() < this.expires ? this.access : "";
+  }
+  disconnect(expected = this.generation) {
+    if (expected !== this.generation) return;
+    this.lifetime.abort();
+    this.lifetime = new AbortController();
+    this.access = "";
+    this.expires = 0;
+    this.generation++;
+    this.provider.disconnect?.();
+  }
+  prepare() {
+    return this.provider.prepare();
+  }
   // Call this directly from a click after prepare(), retaining browser popup permission.
   authorize(selectAccount = false): Promise<DriveAccount> {
-    const google = (window as any).google;
-    if (!google?.accounts?.oauth2)
-      return Promise.reject(
-        new DriveError("auth", "Google-Anmeldung bitte zunächst laden."),
-      );
+    this.disconnect();
     const generation = ++this.generation;
-    return new Promise((resolve, reject) => {
-      this.client = google.accounts.oauth2.initTokenClient({
-        client_id: c.webClientId,
-        scope: c.scope,
-        include_granted_scopes: false,
-        callback: async (r: any) => {
-          if (generation !== this.generation)
-            return reject(new DriveError("auth", "Anmeldung wurde beendet."));
-          if (
-            r.error ||
-            !r.access_token ||
-            !String(r.scope ?? "")
-              .split(" ")
-              .includes(c.scope)
-          )
-            return reject(
-              new DriveError(
-                "auth",
-                "Google-Anmeldung wurde nicht vollständig bestätigt.",
-              ),
-            );
-          try {
-            const token = r.access_token;
-            const a = await new DriveApi(() =>
-              generation === this.generation ? token : "",
-            ).account();
-            if (generation !== this.generation)
-              throw new DriveError("auth", "Google-Verbindung wurde geändert.");
-            // An unverified token is not yet a confirmed account session.
-            this.access = r.access_token;
-            this.expires =
-              Date.now() + Math.max(0, Number(r.expires_in) - 30) * 1000;
-            resolve(a);
-          } catch (e) {
-            this.disconnect();
-            reject(e);
-          }
-        },
-        error_callback: () =>
-          reject(
-            new DriveError(
-              "auth",
-              "Google-Anmeldung wurde abgebrochen oder das Fenster blockiert.",
-            ),
-          ),
-      });
-      this.client.requestAccessToken({
-        prompt: selectAccount ? "select_account" : "",
-      });
+    const signal = this.signal;
+    // Invoke the provider synchronously to retain browser popup permission.
+    return this.provider.authorize(selectAccount, signal).then(async r => {
+      if (signal.aborted || generation !== this.generation) throw superseded();
+      if (!r.access_token || !String(r.scope ?? "").split(" ").includes(c.scope) ||
+          !Number.isFinite(Number(r.expires_in)) || Number(r.expires_in) <= 30)
+        throw new DriveError("auth", "Google-Anmeldung wurde nicht vollständig bestätigt.");
+      const a = await new DriveApi(() => r.access_token, this.fetcher, signal).account();
+      if (signal.aborted || generation !== this.generation) throw superseded();
+      this.access = r.access_token;
+      this.expires = Date.now() + (Number(r.expires_in) - 30) * 1000;
+      return a;
+    }).catch(error => {
+      // A late A failure must never disconnect an already verified B session.
+      this.disconnect(generation);
+      throw error;
     });
   }
 }

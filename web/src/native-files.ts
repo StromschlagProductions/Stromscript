@@ -349,6 +349,7 @@ export function initializeNativeFiles(editor: Editor) {
     if (windowClosing) return;
     windowClosing = true;
     try {
+      operationWork.cancelAll();
       await operationWork.waitAll();
       capture();
       const open = unsavedEntries();
