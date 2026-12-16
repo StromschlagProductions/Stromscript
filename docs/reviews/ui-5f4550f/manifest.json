@@ -1,0 +1,75 @@
+{
+  "sourceCommit": "5f4550fef15dfe13633d1a8deb8b60aa8867db0a",
+  "applicationBase": "326e556e714424e4b88a93d60a3e346b9e5abb94",
+  "syntheticOnly": true,
+  "tests": {
+    "localWorkflows": 20,
+    "additionalAppearanceFontsContract": 9,
+    "repeatedPrintPixelsContrast": 6,
+    "latestControlsRecentStatusCapture": {
+      "passed": 15,
+      "failed": 1,
+      "failure": "print media transition before first snapshot; corrected to use the same paint boundary on both sides; repeated three times successfully"
+    },
+    "offlinePackage": "passed: real service worker installation followed by cold optional worker/PDF/font use offline",
+    "resourceLifetime": "passed: 18 large documents, six batches, close/reopen with persisted identity",
+    "correctedSceneSelectionAndUnchangedPrivatePdf": "local Chromium passed"
+  },
+  "performance": {
+    "zoom": [
+      125,
+      150
+    ],
+    "pages": 224,
+    "casesPerZoom": 8,
+    "runtimeEnabled": true,
+    "limitsChanged": false
+  },
+  "files": {
+    "resources-chromium.json": "ba762ffab59f258c94bec8d9fccf1f2d4fac1c300140d2821ca17f9514acd6ed",
+    "web/02-recent-projects.png": "397abc24536a460125a3cefe96774376f5e60ec35c2d47e499f191e5f5e5fdb7",
+    "web/03-dialog.png": "c6aefc60302f40437459cad9c01b82592114e54891858c3031032176958edc78",
+    "web/01-overview.png": "54c1159d5ccc9383771242a176d9a6ee68176ac5bf91e0cf7b839369f02dcd0a",
+    "web/capture.json": "031a9ffd37dc4c4febbf4d33c667bd8d2cc9625a36eb98b10930d315fc9166ad",
+    "performance/web150.json": "bbca559b397fa48882fb1f3a785151d68200e97f451577da0fac2cc88163a25f",
+    "performance/web125.md": "47a8b1bf957377d62f898b2bd5b80f11c475d86f3879d76bfafef4fa3f182f1e",
+    "performance/web125.json": "d202aa74dc17f8e11a555e261fe6f534000d2a3184c99934d8f7b7c185c094e9",
+    "performance/web150.md": "88599e09777b251313c4ddc933edbb5754bcee969284544f1be60ae6da7fb479"
+  },
+  "ci": {
+    "pullRequest": 10,
+    "webWorkflow": 49797974466,
+    "nativeWorkflow": 49797974107,
+    "webSharpnessWindows": 49797974284,
+    "windowsBuildArtifact": 17000010885,
+    "windowsScreenshotsArtifact": 17000175606,
+    "nativeComplete": true,
+    "nativeJobs": [
+      153422346831,
+      153429800209
+    ],
+    "prMergeTree": "6af1ffe39d6afd580c879f50652fcf5480ce274e",
+    "prMergeTreeEqualsApplicationCommitTree": true,
+    "browserFirstRun": {
+      "passed": 378,
+      "skippedConditional": 104,
+      "failed": 2,
+      "reason": "same obsolete light solid scene selection assertion, one per engine; updated to neutral gradient without changing application code"
+    },
+    "nativeP95Ms": {
+      "150MainMatrix": 33,
+      "50LargeWindow": 55,
+      "75LargeWindow": 46,
+      "100LargeWindow": 40,
+      "125LargeWindow": 90,
+      "200LargeWindow": 96
+    },
+    "pdfComparison": {
+      "pages": 19,
+      "words": 2167,
+      "maxWordShiftPt": 0,
+      "textPageAssignment": "identical",
+      "embeddedFonts": "identical"
+    }
+  }
+}

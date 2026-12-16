@@ -86,6 +86,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | I21-Testzweig: festes Icon, Tooltip und zugänglicher Zustand implementiert; Nachbargeometrie bei UI 100/150/200 % geprüft, persönliche Abnahme offen. |
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | I21-Testzweig: Strg/Cmd+Enter mit erhaltenem Resttext, Take und Undo implementiert; beide Profile geprüft, persönliche Abnahme offen. |
 | B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Neuer bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
+| B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -289,6 +290,18 @@ Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+
 Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation verständlich, ohne die Liste mit langen technischen Statusangaben zu überladen. Vorhandene Projektidentitäten, Wiederherstellung und Schutz ungesicherter Änderungen erhalten. Das Untermenü muss wie bei B07 korrekt überlagern und an Bildschirmrändern erreichbar bleiben.
 
 **Status:** Im beauftragten Folgebranch `feature/dark-shell-recent-projects` umgesetzt: direkte vertikale Top-Layer-Liste mit sicheren Projekt-IDs, schmutzigen Tabs, Wiederöffnung, langen Namen, Bildschirmrändern und Tastaturbedienung geprüft. Kein Auswahldialog. Persönliche Abnahme offen; Nachweise in [UI_COMPARISON.md](UI_COMPARISON.md). Nur synthetische App-Screenshots verwenden; private Vorlagen bleiben privat.
+
+## B14 – Tab im leeren Dialog führt zur Sprechanweisung
+
+**Bestätigter Bedienwunsch vom 16.12.2026:** Gewohnter Fade-In-Ablauf: Rollenname → Enter → leerer Dialog → Tab → leere Spiel-/Sprechanweisung. Hier ist Strg+Enter dem Anwender zu umständlich; Tab soll unmittelbar funktionieren.
+
+- Im noch leeren Dialog unmittelbar nach einem Rollenabsatz führt Tab zur Sprechanweisung statt zu SFX. Keine neue Rolle und kein neuer Take; Cursor zwischen den dargestellten Klammern.
+- Enter am Ende der Sprechanweisung führt zum Dialog desselben Sprechers/Takes zurück.
+- Am Ende eines bereits geschriebenen Dialogs bleibt Tab → SFX ausdrücklich erhalten.
+- B12/Strg+Enter für das Einfügen einer Sprechanweisung mitten in vorhandenem Dialog bleibt zusätzlich erhalten. Bestehenden Text und Auszeichnungen nicht löschen oder umdeuten.
+- Abnahmefolge: Rolle eingeben, Enter, Tab, Anweisung schreiben, Enter, Dialog schreiben, Tab → SFX; Undo/Redo und bestehende Vorschlagsbedienung berücksichtigen. Keine pauschale Neubelegung von Tab in anderen Kontexten.
+
+**Status:** Gesammelt, Umsetzung offen; gezielte Ergänzung für den gemeinsamen Web-/Tauri-Editor. Kein paralleler Programmeingriff durch den Planungs-/Abnahmechat.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 

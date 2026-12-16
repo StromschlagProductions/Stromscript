@@ -128,6 +128,8 @@ jobs:
       - name: Synthetische Drive-Konfiguration
         run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
       - run: npm ci
+      - name: Use official Ubuntu package sources
+        run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium
       - name: Vorhandenes Messraster als PR-Teilmenge
         # 224 Seiten, Seiten- und fortlaufende Ansicht, ohne und mit gehaltenem
