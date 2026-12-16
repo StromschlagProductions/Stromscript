@@ -303,6 +303,8 @@ Weitere I21-Konsolidierung: Verwaltungsdialoge sind an ihre Dokumentinkarnation 
 
 HTTPS-Testvorschau vorerst blockiert; auf ausdrücklichen Nutzerwunsch keine weitere Hostingsuche. Startbare Windowsartefakte und getrenntes lokales Webpaket werden geliefert, öffentliche Anwendung und main bleiben unverändert. Gesamtentscheidung und priorisierter Übergang: ARCHITECTURE_RESULT.md. B08 und persönliche/externe Abnahmen verschwinden dadurch nicht aus dem Katalog.
 
+Reale native Anmeldung mit a84a9ab: Anwender bestätigt Google-Zustimmung und erfolgreichen Loopbackrückkanal, danach HTTP 400 am Google-Token-Endpunkt. Bestätigter Anmeldefehler, kein allgemeiner Drive-Speicherfehler. Der alte Build verwarf die konkrete Fehlerantwort. Nachfolgeimplementierung wertet ausschließlich erlaubte OAuth-Fehlercodes/feste Ursachen aus und lädt eine gebundene native installed-Konfiguration getrennt von Web und Projektdateien. Fehlendes client_secret bleibt ohne konkrete Serverdiagnose eine Hypothese. Private Kontodaten und Screenshots werden nicht in den Katalog übernommen; tatsächliche erneute Anmeldung bleibt zu bestätigen.
+
 ## Vollständigkeit und Pflege
 
 Die Sammelliste enthält Überblickspunkte und einzelne konkrete Anforderungen. Sie ersetzt nicht die Details in MASTERPLAN, historischer ROADMAP, Modulübergaben und bisherigen Auftrags-/Ergebnisberichten. Insbesondere waren Erzählmodelle wie Save the Cat schon im Masterplan enthalten; sie waren in der Erstanlage dieser Liste lediglich zu stark zusammengefasst.

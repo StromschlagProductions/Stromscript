@@ -1,6 +1,6 @@
 # I21 · Gesamturteil nach der Konsolidierung
 
-Status: unveröffentlichter Umsetzungszweig von PR #9. Dieses Dokument beschreibt das zusammenhängende Ergebnis; das zeitliche Arbeits- und Fehlerprotokoll steht in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Die unabhängige Ausgangsprüfung in PR #8 bleibt historisch unverändert. Abschließende CI des neuen Ausgabeabschnitts steht noch aus.
+Status: unveröffentlichter Umsetzungszweig von PR #9. Dieses Dokument beschreibt das zusammenhängende Ergebnis; das zeitliche Arbeits- und Fehlerprotokoll steht in [ARCHITECTURE_IMPLEMENTATION.md](ARCHITECTURE_IMPLEMENTATION.md). Die unabhängige Ausgangsprüfung in PR #8 bleibt historisch unverändert. Aktuelle Restpunkte sind insbesondere die reale native HTTP-400-Anmeldung, B08 und die getrennt ausgewiesenen Performancefehlläufe; neue feste Prüfungen laufen weiter.
 
 ## Entscheidung
 

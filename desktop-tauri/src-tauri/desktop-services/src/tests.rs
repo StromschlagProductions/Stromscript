@@ -10,7 +10,7 @@ struct FakeTransport {
     calls: Mutex<Vec<Vec<(String, String)>>>,
 }
 impl TokenTransport for FakeTransport {
-    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, String> {
+    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure> {
         self.calls.lock().unwrap().push(
             form.iter()
                 .map(|(key, value)| (key.to_string(), value.to_string()))
@@ -34,6 +34,87 @@ fn service() -> (Arc<DesktopServices>, Arc<FakeTransport>, PathBuf) {
     service.client_secret = Zeroizing::new(String::new());
     service.transport = fake.clone();
     (Arc::new(service), fake, folder)
+}
+
+#[test]
+fn google_token_request_uses_fixed_https_endpoint_and_exact_form_encoding() {
+    let client = reqwest::blocking::Client::builder().https_only(true).build().unwrap();
+    let form = [("client_id", "SYNTH.apps.googleusercontent.com"),
+        ("grant_type", "authorization_code"), ("code", "4/SYNTH+ code%&=value"),
+        ("code_verifier", "SYNTHETIC_verifier-abcdefghijklmnopqrstuvwxyz_12345"),
+        ("redirect_uri", "http://127.0.0.1:49123/oauth2/callback"), ("client_secret", "SYNTHETIC_+&=SECRET")];
+    let request = token_request(&client, &form).build().unwrap();
+    assert_eq!(request.url().as_str(), TOKEN_URL);
+    assert_eq!(request.method(), reqwest::Method::POST);
+    assert_eq!(request.headers()["content-type"], "application/x-www-form-urlencoded");
+    assert!(!request.url().as_str().contains("SYNTH"));
+    let body = request.body().unwrap().as_bytes().unwrap();
+    let decoded: Vec<_> = url::form_urlencoded::parse(body).collect();
+    assert_eq!(decoded.len(), form.len());
+    for (key, value) in form {
+        assert!(decoded.iter().filter(|(name, actual)| name == key && actual == value).count() == 1);
+    }
+}
+
+#[test]
+fn configured_native_client_parameter_applies_to_code_and_refresh_exchange() {
+    let (mut service, transport, folder) = service();
+    Arc::get_mut(&mut service).unwrap().client_secret = Zeroizing::new("SYNTHETIC_NATIVE_SECRET".into());
+    for grant in ["authorization_code", "refresh_token"] {
+        service.exchange(&[("client_id", &service.config.desktop_client_id), ("grant_type", grant)]).unwrap();
+    }
+    let calls = transport.calls.lock().unwrap();
+    assert_eq!(calls.len(), 2);
+    for form in calls.iter() {
+        assert!(form.iter().filter(|(key, value)| key == "client_secret" && value == "SYNTHETIC_NATIVE_SECRET").count() == 1);
+    }
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn native_service_loads_the_installed_file_without_writing_or_exporting_it() {
+    let folder = std::env::temp_dir().join(format!("strom-client-service-{}", nonce().unwrap()));
+    fs::create_dir(&folder).unwrap();
+    let config = Config::bundled().unwrap();
+    let bytes = serde_json::to_vec(&serde_json::json!({"installed": {
+        "client_id": config.desktop_client_id, "client_secret": "SYNTHETIC_FILE_SECRET",
+        "token_uri": TOKEN_URL, "redirect_uris": ["http://localhost"] }})).unwrap();
+    fs::write(folder.join("desktop-oauth.json"), &bytes).unwrap();
+    let fake = Arc::new(FakeTransport { calls: Mutex::new(Vec::new()) });
+    let mut service = DesktopServices::new(folder.join("refresh.dpapi")).unwrap();
+    service.transport = fake.clone();
+    service.exchange(&[("client_id", &service.config.desktop_client_id), ("grant_type", "authorization_code")]).unwrap();
+    assert!(fake.calls.lock().unwrap()[0].iter().any(|(key, value)| key == "client_secret" && value == "SYNTHETIC_FILE_SECRET"));
+    assert_eq!(fs::read(folder.join("desktop-oauth.json")).unwrap(), bytes);
+    assert!(!folder.join("refresh.dpapi").exists());
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[cfg(windows)]
+#[test]
+fn refresh_configuration_errors_never_open_repeated_consent_but_expired_grants_can_reauthorize() {
+    struct RejectRefresh(&'static str);
+    impl TokenTransport for RejectRefresh {
+        fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure> {
+            if form.iter().any(|(key, value)| *key == "grant_type" && *value == "refresh_token") {
+                return Err(token_error::failure(400, format!(r#"{{"error":"{}","error_description":"PRIVATE_ECHO"}}"#, self.0).as_bytes(), true));
+            }
+            Ok(Tokens { access_token: "SYNTHETIC_NEW_ACCESS".into(), refresh_token: "SYNTHETIC_NEW_REFRESH".into(), expires_in: 3600, scope: SCOPE.into() })
+        }
+    }
+    for code in ["invalid_client", "invalid_request", "invalid_grant"] {
+        let (mut service, _, folder) = service();
+        Arc::get_mut(&mut service).unwrap().transport = Arc::new(RejectRefresh(code));
+        service.store.save(&Credential { refresh: "SYNTHETIC_OLD_REFRESH".into(), account: "account-a".into(), scope: SCOPE.into() }, "missing").unwrap();
+        let original = fs::read(folder.join("refresh.dpapi")).unwrap();
+        let work = service.begin("refresh-error").unwrap(); let mut opened = false;
+        let result = service.authorize_with(&work, false, |url| { opened = true; respond(url); Ok(()) });
+        service.finish(&work);
+        if code == "invalid_grant" { assert!(result.is_ok()); assert!(opened); }
+        else { let message = result.err().unwrap(); assert!(message.contains(code)); assert!(!message.contains("PRIVATE")); assert!(!opened); }
+        assert_eq!(fs::read(folder.join("refresh.dpapi")).unwrap(), original);
+        fs::remove_dir_all(folder).unwrap();
+    }
 }
 fn send(url: &Url, target: &str, host_override: Option<&str>) -> u16 {
     let host = format!("127.0.0.1:{}", url.port().unwrap());
@@ -317,7 +398,7 @@ fn cancelled_token_exchange_cannot_leave_late_candidate_or_refresh_file() {
         gate: Condvar,
     }
     impl TokenTransport for Held {
-        fn exchange(&self, _: &[(&str, &str)]) -> Result<Tokens, String> {
+        fn exchange(&self, _: &[(&str, &str)]) -> Result<Tokens, TokenFailure> {
             self.started.store(true, Ordering::Release);
             let guard = self.release.lock().unwrap();
             let (guard, _) = self

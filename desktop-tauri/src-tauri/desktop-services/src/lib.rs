@@ -2,8 +2,11 @@
 //! Drive revisions, ETags, uploads and readback remain in the common editor.
 mod loopback;
 mod protected;
+mod token_error;
+mod client_config;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use protected::ProtectedStore;
+use token_error::Failure as TokenFailure;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -104,36 +107,38 @@ pub struct Acceptance {
 
 /// No Debug impl: transport errors and credentials must never be logged.
 trait TokenTransport: Send + Sync {
-    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, String>;
+    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure>;
 }
 struct GoogleTransport;
+fn token_request<'a>(client: &reqwest::blocking::Client, form: &[(&'a str, &'a str)]) -> reqwest::blocking::RequestBuilder {
+    client.post(TOKEN_URL).form(form)
+}
 impl TokenTransport for GoogleTransport {
-    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, String> {
+    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure> {
         let client = reqwest::blocking::Client::builder()
             .https_only(true)
             .redirect(reqwest::redirect::Policy::none())
             .timeout(Duration::from_secs(20))
             .build()
             .map_err(|_| "Google-Anmeldung konnte nicht vorbereitet werden.")?;
-        let response = client.post(TOKEN_URL).form(form).send().map_err(|_| {
+        let response = token_request(&client, form).send().map_err(|_| {
             "Google-Anmeldung ist momentan nicht erreichbar. Lokales Schreiben bleibt möglich."
         })?;
-        if !response.status().is_success() {
-            // Do not return Google's response body, code, verifier or request URL.
-            return Err(format!("Google hat die Desktop-Anmeldung abgewiesen (HTTP {}). Bitte Desktop-OAuth-Konfiguration beziehungsweise Anmeldung prüfen.", response.status().as_u16()));
-        }
-        let mut bytes = Vec::new();
+        let status = response.status();
+        let mut bytes = Zeroizing::new(Vec::new());
         response
             .take(65_537)
             .read_to_end(&mut bytes)
             .map_err(|_| "Google-Anmeldung wurde unterbrochen.")?;
         if bytes.len() > 65_536 {
-            bytes.zeroize();
             return Err("Ungültige Google-Anmeldeantwort.".into());
         }
+        if !status.is_success() {
+            return Err(token_error::failure(status.as_u16(), &bytes,
+                form.iter().any(|(key, value)| *key == "client_secret" && !value.is_empty())));
+        }
         let tokens = serde_json::from_slice(&bytes)
-            .map_err(|_| "Ungültige Google-Anmeldeantwort.".to_string());
-        bytes.zeroize();
+            .map_err(|_| TokenFailure::from("Ungültige Google-Anmeldeantwort."));
         tokens
     }
 }
@@ -186,22 +191,20 @@ impl Drop for Active<'_> {
 }
 impl DesktopServices {
     pub fn new(path: PathBuf) -> Result<Self, String> {
-        // Optional installed-client configuration supplied by the owner at
-        // launch, never compiled into Web assets or copied into project data.
-        let client_secret =
-            std::env::var("STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET").unwrap_or_default();
-        if client_secret.len() > 4096 {
-            return Err("Ungültige lokale Desktop-OAuth-Konfiguration.".into());
-        }
+        let config = Config::bundled()?;
+        let client_secret = client_config::load(&config.desktop_client_id,
+            &path.with_file_name("desktop-oauth.json"),
+            std::env::var_os("STROMSCRIPT_DESKTOP_OAUTH_CONFIG"),
+            std::env::var_os("STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET"))?;
         Ok(Self {
-            config: Config::bundled()?,
+            config,
             store: ProtectedStore(path),
             state: Mutex::new(State::default()),
             transport: Arc::new(GoogleTransport),
-            client_secret: Zeroizing::new(client_secret),
+            client_secret,
         })
     }
-    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, String> {
+    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure> {
         let mut form = form.to_vec();
         if !self.client_secret.is_empty() {
             form.push(("client_secret", &self.client_secret));
@@ -281,20 +284,22 @@ impl DesktopServices {
         let mut tokens = None;
         if !select_account {
             if let Some(credential) = &snapshot.credential {
-                if let Ok(mut result) = self.exchange(&[
+                let result = self.exchange(&[
                     ("client_id", &self.config.desktop_client_id),
                     ("grant_type", "refresh_token"),
                     ("refresh_token", &credential.refresh),
-                ]) {
-                    work.check()?;
-                    if result.scope.is_empty() {
-                        result.scope = credential.scope.clone();
-                    }
-                    if result.validate().is_ok() {
+                ]);
+                work.check()?;
+                match result {
+                    Ok(mut result) => {
+                        if result.scope.is_empty() { result.scope = credential.scope.clone(); }
+                        result.validate()?;
                         account = credential.account.clone();
                         *refresh = credential.refresh.clone();
                         tokens = Some(result);
-                    }
+                    },
+                    Err(error) if error.reauthorize => {},
+                    Err(error) => return Err(error.into()),
                 }
             }
         }

@@ -54,9 +54,23 @@ H. Google Drive (optionale Onlinefunktion)
       ausgewählt; sie muss dieselbe Kontoidentität bestätigen. Keine Token in der Rückgabe-URL.
    Grenze: Keine echte Google-Kontoabnahme in CI. Freigabe des vorhandenen Desktop-Clients,
    Google-Netzwerkzugriff und die öffentliche Picker-Konfiguration müssen beim Besitzer funktionieren.
-   Falls Googles installierter Desktop-Client zusätzlich einen client_secret verlangt, kann der
-   Besitzer STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET vor dem Start lokal setzen. Keine Zugangsdaten
-   in Projektdateien, Quellcode, Vorschau oder Fehlermeldungen eintragen.
+   Bei einem Fehler nennt die App HTTP-Status und einen erlaubten OAuth-Fehlercode, z. B.
+   invalid_request, invalid_client oder invalid_grant. Das betrifft den Tokenaustausch der Anmeldung,
+   keine bereits fehlgeschlagene Drive-Dateischreibung. Der rohe Antworttext wird nicht ausgegeben.
+   Für einen Fehlerbericht genügen diese Kennungen; Anmeldecode, Tokens und Clientparameter bleiben lokal.
+
+   Native OAuth-Konfiguration (Betreiber, nicht Web-Konfiguration)
+   Die originale Google-JSON des vorhandenen Desktop-Clients (Objekt "installed") kann lokal unter
+   %APPDATA%\de.stromschlag.stromscript.prototype\desktop-oauth.json liegen. Alternativ vor dem
+   Start STROMSCRIPT_DESKTOP_OAUTH_CONFIG auf den absoluten lokalen Dateipfad setzen.
+   Die Datei muss zur bereits verwendeten Desktop-Client-ID gehören; "web"-Konfiguration,
+   andere Token-Endpunkte, falsche Kennungen und unvollständige Dateien werden zurückgewiesen.
+   Danach die App neu starten. Die Datei wird nur gelesen, nicht in Web-Build, Vorschau,
+   EXE oder Projektdateien eingebettet. Dieses Testpaket enthält keine solche Betreiberdatei.
+   Der bisherige lokale Parameter STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET wird weiter unterstützt;
+   nicht gleichzeitig mit einem ausdrücklich gesetzten Konfigurationsdateipfad verwenden.
+   Fehlt ein von Google verlangter Clientparameter, muss die zugehörige lokale Betreiberkonfiguration
+   bereitgestellt werden. PKCE ersetzt bei Google nicht in jedem Clienttyp diese Konfiguration.
 I. Spielzeit
    Anzeige im Navigator → Spielzeit / Szenenzeit / Dialogposition. Lokale Workerberechnung,
    experimentelles, nicht empirisch kalibriertes Modell. „Offen“ bezeichnet eine unbekannte
@@ -70,3 +84,5 @@ Nicht enthalten / nicht funktionsfähig in dieser Testversion
 - Bohemian-Typewriter-Import bleibt lokal: Die Schrift wird nur in den Programmdaten dieser App abgelegt.
 - Die Programmdaten (Wiederherstellungskopie) liegen unter %LOCALAPPDATA%\de.stromschlag.stromscript.prototype
   und sind getrennt von Browser und Qt-Anwendung.
+- Native Dateigrants und geschützte erneuerbare Anmeldung verwenden den Tauri-Appdatenpfad
+  %APPDATA%\de.stromschlag.stromscript.prototype. Testautomatisierung nutzt ein eigenes temporäres Profil.

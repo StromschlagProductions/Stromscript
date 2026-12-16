@@ -160,7 +160,7 @@ test("deferred account A work cannot reschedule indefinitely after B signs in", 
   const storage = page.getByRole("dialog", { name: "Google-Drive-Speicherort", exact: true });
   await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
   if (await storage.count()) await storage.getByRole("button", { name: "Speicherort speichern", exact: true }).click();
-  await expect(page.locator("#sync-status")).toContainText("anderes Drive-Konto aktiv");
+  await expect(page.locator("#sync-status")).toContainText("anderen Google-Konto");
   await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
   await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" WEITER SCHREIBBAR");
   await expect(page.locator(".tiptap")).toContainText("WEITER SCHREIBBAR");
