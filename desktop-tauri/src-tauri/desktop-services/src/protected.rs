@@ -76,11 +76,11 @@ impl ProtectedStore {
 }
 
 #[cfg(not(windows))]
-fn protect(_: &[u8]) -> Result<Vec<u8>, String> {
+pub(crate) fn protect(_: &[u8]) -> Result<Vec<u8>, String> {
     Err("Geschützte Anmeldung ist auf dieser Entwicklungsplattform nicht angebunden; Verbindung nur für diese Sitzung.".into())
 }
 #[cfg(not(windows))]
-fn unprotect(_: &[u8]) -> Result<Vec<u8>, String> {
+pub(crate) fn unprotect(_: &[u8]) -> Result<Vec<u8>, String> {
     Err("Geschützte Anmeldung ist hier nicht verfügbar.".into())
 }
 
@@ -172,11 +172,11 @@ fn dpapi(bytes: &[u8], encrypt: bool) -> Result<Vec<u8>, String> {
     result
 }
 #[cfg(windows)]
-fn protect(bytes: &[u8]) -> Result<Vec<u8>, String> {
+pub(crate) fn protect(bytes: &[u8]) -> Result<Vec<u8>, String> {
     dpapi(bytes, true)
 }
 #[cfg(windows)]
-fn unprotect(bytes: &[u8]) -> Result<Vec<u8>, String> {
+pub(crate) fn unprotect(bytes: &[u8]) -> Result<Vec<u8>, String> {
     dpapi(bytes, false)
 }
 

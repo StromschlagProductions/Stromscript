@@ -511,6 +511,7 @@ function connectionSummary(parent: Element) {
 }
 export async function connectDrive() {
   const d = dialog("Google Drive verbinden");
+  const setupLifetime = new AbortController();
   let accepting = false,
     preparing = false;
   let attempt: number | undefined;
@@ -519,6 +520,7 @@ export async function connectDrive() {
     done = resolve;
   });
   d.addEventListener("close", () => {
+    setupLifetime.abort();
     if (!accepting) {
       if (attempt !== undefined) session.disconnect(attempt);
       state();
@@ -537,10 +539,17 @@ export async function connectDrive() {
     void authorize(true);
   });
   const disconnect = button(d, "Verbindung trennen", disconnectDrive);
+  const setup = button(d, "Desktop-Konfiguration ändern …", () => void configure());
+  const setupInfo = el("p", d);
+  setupInfo.className = "desktop-oauth-setup";
   const update = () => {
     const active = !!session.token();
     sign.hidden = active;
     sign.disabled = preparing;
+    setup.hidden = !session.setupAvailable || session.configurationRequired || active;
+    setup.disabled = change.disabled = disconnect.disabled = preparing;
+    setupInfo.hidden = !session.setupAvailable || !session.configurationRequired;
+    setupInfo.textContent = `Einmalige lokale Einrichtung: Die von Google heruntergeladene JSON-Datei des bestehenden OAuth-Clients vom Typ „Desktop-App“ auswählen. Die Datei bleibt lokal. Benötigte Client-ID: ${session.clientId ?? "wird geladen …"}. Keine Web- oder Dienstkonto-Datei verwenden.`;
     change.hidden = disconnect.hidden = !active;
   };
   window.addEventListener("strom-drive-status", update);
@@ -555,7 +564,8 @@ export async function connectDrive() {
     try {
       await session.prepare();
       if (!d.isConnected) return;
-      sign.textContent = "Mit Google anmelden";
+      sign.textContent = session.configurationRequired ? "Desktop-Anmeldung einrichten …" : "Mit Google anmelden";
+      state();
     } catch (e) {
       if (!d.isConnected) return;
       showError(d, e);
@@ -564,6 +574,21 @@ export async function connectDrive() {
       preparing = false;
       update();
     }
+  }
+  async function configure() {
+    preparing = true; update();
+    try {
+      const configured = await session.configure(setupLifetime.signal);
+      if (!d.isConnected || setupLifetime.signal.aborted) return;
+      sign.textContent = session.configurationRequired ? "Desktop-Anmeldung einrichten …" : "Mit Google anmelden";
+      if (configured) {
+        d.querySelector(".drive-error")?.remove();
+        if (session.warning) showError(d, new Error(session.warning));
+      }
+      state();
+    } catch (error) {
+      if (d.isConnected && !setupLifetime.signal.aborted) showError(d, error);
+    } finally { preparing = false; update(); }
   }
   async function authorize(selectAccount = false) {
     preparing = true;
@@ -611,6 +636,7 @@ export async function connectDrive() {
   }
   sign.onclick = () => {
     if (sign.textContent === "Erneut versuchen") void prepare();
+    else if (session.configurationRequired) void configure();
     else void authorize();
   };
   update();

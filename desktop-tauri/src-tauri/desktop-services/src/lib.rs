@@ -1,12 +1,11 @@
 //! Narrow platform authorization/selection services. Document semantics and
 //! Drive revisions, ETags, uploads and readback remain in the common editor.
+mod client_config;
 mod loopback;
 mod protected;
 mod token_error;
-mod client_config;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use protected::ProtectedStore;
-use token_error::Failure as TokenFailure;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -19,6 +18,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
+use token_error::Failure as TokenFailure;
 use url::Url;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
@@ -110,7 +110,10 @@ trait TokenTransport: Send + Sync {
     fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure>;
 }
 struct GoogleTransport;
-fn token_request<'a>(client: &reqwest::blocking::Client, form: &[(&'a str, &'a str)]) -> reqwest::blocking::RequestBuilder {
+fn token_request<'a>(
+    client: &reqwest::blocking::Client,
+    form: &[(&'a str, &'a str)],
+) -> reqwest::blocking::RequestBuilder {
     client.post(TOKEN_URL).form(form)
 }
 impl TokenTransport for GoogleTransport {
@@ -134,8 +137,12 @@ impl TokenTransport for GoogleTransport {
             return Err("Ungültige Google-Anmeldeantwort.".into());
         }
         if !status.is_success() {
-            return Err(token_error::failure(status.as_u16(), &bytes,
-                form.iter().any(|(key, value)| *key == "client_secret" && !value.is_empty())));
+            return Err(token_error::failure(
+                status.as_u16(),
+                &bytes,
+                form.iter()
+                    .any(|(key, value)| *key == "client_secret" && !value.is_empty()),
+            ));
         }
         let tokens = serde_json::from_slice(&bytes)
             .map_err(|_| TokenFailure::from("Ungültige Google-Anmeldeantwort."));
@@ -176,12 +183,23 @@ struct State {
     accepted: Option<(String, String, Option<String>)>,
     account: Option<String>,
 }
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClientConfiguration {
+    pub configured: bool,
+    pub client_id: String,
+    pub warning: Option<String>,
+}
+struct ClientState {
+    secret: Zeroizing<String>,
+    warning: Option<String>,
+}
 pub struct DesktopServices {
     config: Config,
     store: ProtectedStore,
     state: Mutex<State>,
     transport: Arc<dyn TokenTransport>,
-    client_secret: Zeroizing<String>,
+    client: Mutex<ClientState>,
 }
 struct Active<'a>(&'a DesktopServices, &'a Work);
 impl Drop for Active<'_> {
@@ -192,24 +210,98 @@ impl Drop for Active<'_> {
 impl DesktopServices {
     pub fn new(path: PathBuf) -> Result<Self, String> {
         let config = Config::bundled()?;
-        let client_secret = client_config::load(&config.desktop_client_id,
-            &path.with_file_name("desktop-oauth.json"),
-            std::env::var_os("STROMSCRIPT_DESKTOP_OAUTH_CONFIG"),
-            std::env::var_os("STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET"))?;
+        let secret = match client_config::load_protected(
+            &config.desktop_client_id,
+            &path.with_file_name("desktop-client-v1.dpapi"),
+        ) {
+            Ok(Some(secret)) => Ok(secret),
+            Ok(None) => client_config::load(
+                &config.desktop_client_id,
+                &path.with_file_name("desktop-oauth.json"),
+                std::env::var_os("STROMSCRIPT_DESKTOP_OAUTH_CONFIG"),
+                std::env::var_os("STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET"),
+            ),
+            Err(error) => Err(error),
+        };
+        let (secret, warning) = match secret {
+            Ok(secret) => (secret, None),
+            Err(error) => (Zeroizing::new(String::new()), Some(error)),
+        };
         Ok(Self {
             config,
             store: ProtectedStore(path),
             state: Mutex::new(State::default()),
             transport: Arc::new(GoogleTransport),
-            client_secret,
+            client: Mutex::new(ClientState { secret, warning }),
         })
     }
     fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure> {
-        let mut form = form.to_vec();
-        if !self.client_secret.is_empty() {
-            form.push(("client_secret", &self.client_secret));
+        let secret = self
+            .client
+            .lock()
+            .map_err(|_| TokenFailure::from("Desktop-Konfiguration ist nicht verfügbar."))?
+            .secret
+            .clone();
+        if secret.is_empty() {
+            return Err(TokenFailure::from(
+                "Desktop-Anmeldung bitte zuerst über die lokale Google-JSON einrichten.",
+            ));
         }
+        let mut form = form.to_vec();
+        form.push(("client_secret", &secret));
         self.transport.exchange(&form)
+    }
+    pub fn configuration(&self) -> Result<ClientConfiguration, String> {
+        let client = self
+            .client
+            .lock()
+            .map_err(|_| "Desktop-Konfiguration ist nicht verfügbar.")?;
+        Ok(ClientConfiguration {
+            configured: !client.secret.is_empty(),
+            client_id: self.config.desktop_client_id.clone(),
+            warning: client.warning.clone(),
+        })
+    }
+    /// The caller supplies only a native chooser, never a renderer-selected path.
+    /// One active native work owns chooser, validation and the atomic local write.
+    pub fn configure(
+        &self,
+        work: Work,
+        choose: impl FnOnce() -> Option<PathBuf>,
+    ) -> Result<Option<ClientConfiguration>, String> {
+        let _active = Active(self, &work);
+        work.check()?;
+        let path = self.store.0.with_file_name("desktop-client-v1.dpapi");
+        let expected = client_config::snapshot(&path).map(|(_, version)| version);
+        let Some(chosen) = choose() else {
+            return Ok(None);
+        };
+        work.check()?;
+        let secret = client_config::read_installed(&chosen, &self.config.desktop_client_id)?;
+        work.check()?;
+        // Serialize the short local commit against cancellation/disconnect. No
+        // lock is held during the chooser or file parsing; no account activates.
+        let state = self
+            .state
+            .lock()
+            .map_err(|_| "Desktop-Anmeldedienst nicht verfügbar.")?;
+        work.check()?;
+        if state.epoch != work.epoch {
+            return Err("Desktop-Einrichtung wurde inzwischen beendet.".into());
+        }
+        let persisted = expected.and_then(|expected| {
+            client_config::save_protected(&self.config.desktop_client_id, &path, &secret, &expected)
+        });
+        let warning = persisted.err().map(|_| "Desktop-Konfiguration nur für diese Sitzung aktiv: Die geschützte Ablage ist nicht verfügbar oder wurde inzwischen geändert. Vorhandene Daten bleiben erhalten; nach Neustart erneut einrichten.".to_string());
+        let mut client = self
+            .client
+            .lock()
+            .map_err(|_| "Desktop-Konfiguration ist nicht verfügbar.")?;
+        client.secret = secret;
+        client.warning = warning;
+        drop(client);
+        drop(state);
+        self.configuration().map(Some)
     }
     pub fn begin(&self, id: &str) -> Result<Work, String> {
         if !identifier(id) {
@@ -277,6 +369,11 @@ impl DesktopServices {
         open: impl FnOnce(&Url) -> Result<(), String>,
     ) -> Result<Candidate, String> {
         work.check()?;
+        if !self.configuration()?.configured {
+            return Err(
+                "Desktop-Anmeldung bitte zuerst über die lokale Google-JSON einrichten.".into(),
+            );
+        }
         let snapshot = self.store.snapshot()?;
         work.check()?;
         let mut account = String::new();
@@ -292,13 +389,15 @@ impl DesktopServices {
                 work.check()?;
                 match result {
                     Ok(mut result) => {
-                        if result.scope.is_empty() { result.scope = credential.scope.clone(); }
+                        if result.scope.is_empty() {
+                            result.scope = credential.scope.clone();
+                        }
                         result.validate()?;
                         account = credential.account.clone();
                         *refresh = credential.refresh.clone();
                         tokens = Some(result);
-                    },
-                    Err(error) if error.reauthorize => {},
+                    }
+                    Err(error) if error.reauthorize => {}
                     Err(error) => return Err(error.into()),
                 }
             }

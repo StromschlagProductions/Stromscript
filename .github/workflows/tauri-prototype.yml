@@ -97,7 +97,7 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
           STROM_TAURI_PDF_OUT: ${{ github.workspace }}/dist/pdf-windows.pdf
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/tauri-files-junit.xml
-        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts --reporter=list,junit --timeout=120000 --output=test-results/files
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=list,junit --timeout=120000 --output=test-results/files
       - name: PDF-Verfügbarkeit für unabhängigen Vergleich
         id: pdf_status
         if: always() && !cancelled() && steps.native_build.outcome == 'success'

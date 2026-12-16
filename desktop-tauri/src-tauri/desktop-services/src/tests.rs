@@ -31,42 +31,71 @@ fn service() -> (Arc<DesktopServices>, Arc<FakeTransport>, PathBuf) {
         calls: Mutex::new(Vec::new()),
     });
     let mut service = DesktopServices::new(folder.join("refresh.dpapi")).unwrap();
-    service.client_secret = Zeroizing::new(String::new());
+    service.client.lock().unwrap().secret = Zeroizing::new("SYNTHETIC_DEFAULT_SECRET".into());
     service.transport = fake.clone();
     (Arc::new(service), fake, folder)
 }
 
 #[test]
 fn google_token_request_uses_fixed_https_endpoint_and_exact_form_encoding() {
-    let client = reqwest::blocking::Client::builder().https_only(true).build().unwrap();
-    let form = [("client_id", "SYNTH.apps.googleusercontent.com"),
-        ("grant_type", "authorization_code"), ("code", "4/SYNTH+ code%&=value"),
-        ("code_verifier", "SYNTHETIC_verifier-abcdefghijklmnopqrstuvwxyz_12345"),
-        ("redirect_uri", "http://127.0.0.1:49123/oauth2/callback"), ("client_secret", "SYNTHETIC_+&=SECRET")];
+    let client = reqwest::blocking::Client::builder()
+        .https_only(true)
+        .build()
+        .unwrap();
+    let form = [
+        ("client_id", "SYNTH.apps.googleusercontent.com"),
+        ("grant_type", "authorization_code"),
+        ("code", "4/SYNTH+ code%&=value"),
+        (
+            "code_verifier",
+            "SYNTHETIC_verifier-abcdefghijklmnopqrstuvwxyz_12345",
+        ),
+        ("redirect_uri", "http://127.0.0.1:49123/oauth2/callback"),
+        ("client_secret", "SYNTHETIC_+&=SECRET"),
+    ];
     let request = token_request(&client, &form).build().unwrap();
     assert_eq!(request.url().as_str(), TOKEN_URL);
     assert_eq!(request.method(), reqwest::Method::POST);
-    assert_eq!(request.headers()["content-type"], "application/x-www-form-urlencoded");
+    assert_eq!(
+        request.headers()["content-type"],
+        "application/x-www-form-urlencoded"
+    );
     assert!(!request.url().as_str().contains("SYNTH"));
     let body = request.body().unwrap().as_bytes().unwrap();
     let decoded: Vec<_> = url::form_urlencoded::parse(body).collect();
     assert_eq!(decoded.len(), form.len());
     for (key, value) in form {
-        assert!(decoded.iter().filter(|(name, actual)| name == key && actual == value).count() == 1);
+        assert!(
+            decoded
+                .iter()
+                .filter(|(name, actual)| name == key && actual == value)
+                .count()
+                == 1
+        );
     }
 }
 
 #[test]
 fn configured_native_client_parameter_applies_to_code_and_refresh_exchange() {
-    let (mut service, transport, folder) = service();
-    Arc::get_mut(&mut service).unwrap().client_secret = Zeroizing::new("SYNTHETIC_NATIVE_SECRET".into());
+    let (service, transport, folder) = service();
+    service.client.lock().unwrap().secret = Zeroizing::new("SYNTHETIC_NATIVE_SECRET".into());
     for grant in ["authorization_code", "refresh_token"] {
-        service.exchange(&[("client_id", &service.config.desktop_client_id), ("grant_type", grant)]).unwrap();
+        service
+            .exchange(&[
+                ("client_id", &service.config.desktop_client_id),
+                ("grant_type", grant),
+            ])
+            .unwrap();
     }
     let calls = transport.calls.lock().unwrap();
     assert_eq!(calls.len(), 2);
     for form in calls.iter() {
-        assert!(form.iter().filter(|(key, value)| key == "client_secret" && value == "SYNTHETIC_NATIVE_SECRET").count() == 1);
+        assert!(
+            form.iter()
+                .filter(|(key, value)| key == "client_secret" && value == "SYNTHETIC_NATIVE_SECRET")
+                .count()
+                == 1
+        );
     }
     fs::remove_dir_all(folder).unwrap();
 }
@@ -78,13 +107,23 @@ fn native_service_loads_the_installed_file_without_writing_or_exporting_it() {
     let config = Config::bundled().unwrap();
     let bytes = serde_json::to_vec(&serde_json::json!({"installed": {
         "client_id": config.desktop_client_id, "client_secret": "SYNTHETIC_FILE_SECRET",
-        "token_uri": TOKEN_URL, "redirect_uris": ["http://localhost"] }})).unwrap();
+        "token_uri": TOKEN_URL, "redirect_uris": ["http://localhost"] }}))
+    .unwrap();
     fs::write(folder.join("desktop-oauth.json"), &bytes).unwrap();
-    let fake = Arc::new(FakeTransport { calls: Mutex::new(Vec::new()) });
+    let fake = Arc::new(FakeTransport {
+        calls: Mutex::new(Vec::new()),
+    });
     let mut service = DesktopServices::new(folder.join("refresh.dpapi")).unwrap();
     service.transport = fake.clone();
-    service.exchange(&[("client_id", &service.config.desktop_client_id), ("grant_type", "authorization_code")]).unwrap();
-    assert!(fake.calls.lock().unwrap()[0].iter().any(|(key, value)| key == "client_secret" && value == "SYNTHETIC_FILE_SECRET"));
+    service
+        .exchange(&[
+            ("client_id", &service.config.desktop_client_id),
+            ("grant_type", "authorization_code"),
+        ])
+        .unwrap();
+    assert!(fake.calls.lock().unwrap()[0]
+        .iter()
+        .any(|(key, value)| key == "client_secret" && value == "SYNTHETIC_FILE_SECRET"));
     assert_eq!(fs::read(folder.join("desktop-oauth.json")).unwrap(), bytes);
     assert!(!folder.join("refresh.dpapi").exists());
     fs::remove_dir_all(folder).unwrap();
@@ -96,22 +135,60 @@ fn refresh_configuration_errors_never_open_repeated_consent_but_expired_grants_c
     struct RejectRefresh(&'static str);
     impl TokenTransport for RejectRefresh {
         fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, TokenFailure> {
-            if form.iter().any(|(key, value)| *key == "grant_type" && *value == "refresh_token") {
-                return Err(token_error::failure(400, format!(r#"{{"error":"{}","error_description":"PRIVATE_ECHO"}}"#, self.0).as_bytes(), true));
+            if form
+                .iter()
+                .any(|(key, value)| *key == "grant_type" && *value == "refresh_token")
+            {
+                return Err(token_error::failure(
+                    400,
+                    format!(
+                        r#"{{"error":"{}","error_description":"PRIVATE_ECHO"}}"#,
+                        self.0
+                    )
+                    .as_bytes(),
+                    true,
+                ));
             }
-            Ok(Tokens { access_token: "SYNTHETIC_NEW_ACCESS".into(), refresh_token: "SYNTHETIC_NEW_REFRESH".into(), expires_in: 3600, scope: SCOPE.into() })
+            Ok(Tokens {
+                access_token: "SYNTHETIC_NEW_ACCESS".into(),
+                refresh_token: "SYNTHETIC_NEW_REFRESH".into(),
+                expires_in: 3600,
+                scope: SCOPE.into(),
+            })
         }
     }
     for code in ["invalid_client", "invalid_request", "invalid_grant"] {
         let (mut service, _, folder) = service();
         Arc::get_mut(&mut service).unwrap().transport = Arc::new(RejectRefresh(code));
-        service.store.save(&Credential { refresh: "SYNTHETIC_OLD_REFRESH".into(), account: "account-a".into(), scope: SCOPE.into() }, "missing").unwrap();
+        service
+            .store
+            .save(
+                &Credential {
+                    refresh: "SYNTHETIC_OLD_REFRESH".into(),
+                    account: "account-a".into(),
+                    scope: SCOPE.into(),
+                },
+                "missing",
+            )
+            .unwrap();
         let original = fs::read(folder.join("refresh.dpapi")).unwrap();
-        let work = service.begin("refresh-error").unwrap(); let mut opened = false;
-        let result = service.authorize_with(&work, false, |url| { opened = true; respond(url); Ok(()) });
+        let work = service.begin("refresh-error").unwrap();
+        let mut opened = false;
+        let result = service.authorize_with(&work, false, |url| {
+            opened = true;
+            respond(url);
+            Ok(())
+        });
         service.finish(&work);
-        if code == "invalid_grant" { assert!(result.is_ok()); assert!(opened); }
-        else { let message = result.err().unwrap(); assert!(message.contains(code)); assert!(!message.contains("PRIVATE")); assert!(!opened); }
+        if code == "invalid_grant" {
+            assert!(result.is_ok());
+            assert!(opened);
+        } else {
+            let message = result.err().unwrap();
+            assert!(message.contains(code));
+            assert!(!message.contains("PRIVATE"));
+            assert!(!opened);
+        }
         assert_eq!(fs::read(folder.join("refresh.dpapi")).unwrap(), original);
         fs::remove_dir_all(folder).unwrap();
     }
@@ -514,5 +591,163 @@ fn windows_refresh_reuses_protected_credential_without_browser_and_rejects_chang
         .warning
         .is_none());
     service.disconnect().unwrap();
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn native_setup_preflights_missing_configuration_and_owns_cancellation_and_validation() {
+    let (service, transport, folder) = service();
+    service.client.lock().unwrap().secret.clear();
+    let work = service.begin("missing-config").unwrap();
+    let result = service.authorize_with(&work, false, |_| {
+        panic!("Consent must not open before local setup")
+    });
+    service.finish(&work);
+    assert!(result.err().unwrap().contains("zuerst"));
+    assert!(transport.calls.lock().unwrap().is_empty());
+    let installed = folder.join("downloaded.json");
+    let bytes = serde_json::to_vec(&serde_json::json!({"installed": {
+        "client_id": service.config.desktop_client_id, "client_secret": "SYNTHETIC_IMPORT_SECRET", "token_uri": TOKEN_URL
+    }})).unwrap();
+    fs::write(&installed, &bytes).unwrap();
+    let work = service.begin("cancel-setup").unwrap();
+    assert!(service
+        .configure(work, || {
+            service.cancel("cancel-setup");
+            Some(installed.clone())
+        })
+        .is_err());
+    assert!(!service.configuration().unwrap().configured);
+    assert!(!folder.join("desktop-client-v1.dpapi").exists());
+    let work = service.begin("dismiss-setup").unwrap();
+    assert!(service.configure(work, || None).unwrap().is_none());
+    fs::write(
+        &installed,
+        br#"{"web":{"client_id":"WRONG","client_secret":"PRIVATE_NOT_FOR_RENDERER"}}"#,
+    )
+    .unwrap();
+    let work = service.begin("wrong-setup").unwrap();
+    let error = service
+        .configure(work, || Some(installed.clone()))
+        .err()
+        .unwrap();
+    assert!(!error.contains("PRIVATE"));
+    assert!(!service.configuration().unwrap().configured);
+    fs::write(&installed, &bytes).unwrap();
+    let work = service.begin("valid-setup").unwrap();
+    let status = service
+        .configure(work, || Some(installed.clone()))
+        .unwrap()
+        .unwrap();
+    assert!(status.configured);
+    let status_json = serde_json::to_string(&status).unwrap();
+    assert!(!status_json.contains("SYNTHETIC_IMPORT_SECRET"));
+    assert!(!status_json.contains("downloaded.json"));
+    assert_eq!(fs::read(&installed).unwrap(), bytes);
+    // The configuration is immediately usable, without env changes or restart.
+    let work = service.begin("after-setup").unwrap();
+    let candidate = service
+        .authorize_with(&work, true, |url| {
+            respond(url);
+            Ok(())
+        })
+        .unwrap();
+    service.finish(&work);
+    assert_eq!(candidate.access_token, "SYNTHETIC_ACCESS");
+    assert!(transport.calls.lock().unwrap()[0]
+        .iter()
+        .any(|(key, value)| key == "client_secret" && value == "SYNTHETIC_IMPORT_SECRET"));
+    #[cfg(not(windows))]
+    {
+        assert!(status.warning.unwrap().contains("nur für diese Sitzung"));
+        assert!(!folder.join("desktop-client-v1.dpapi").exists());
+    }
+    #[cfg(windows)]
+    {
+        assert!(status.warning.is_none());
+        let encrypted = fs::read(folder.join("desktop-client-v1.dpapi")).unwrap();
+        assert!(!encrypted
+            .windows(b"SYNTHETIC_IMPORT_SECRET".len())
+            .any(|bytes| bytes == b"SYNTHETIC_IMPORT_SECRET"));
+        let reloaded = DesktopServices::new(folder.join("refresh.dpapi")).unwrap();
+        assert!(reloaded.configuration().unwrap().configured);
+        assert_eq!(
+            reloaded.client.lock().unwrap().secret.as_str(),
+            "SYNTHETIC_IMPORT_SECRET"
+        );
+    }
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[cfg(windows)]
+#[test]
+fn protected_client_repair_backs_up_damage_and_rejects_concurrent_changes() {
+    let (service, _, folder) = service();
+    let path = folder.join("desktop-client-v1.dpapi");
+    let damaged = b"SYNTHETIC damaged encrypted config";
+    fs::write(&path, damaged).unwrap();
+    let missing = DesktopServices::new(folder.join("refresh.dpapi")).unwrap();
+    assert!(!missing.configuration().unwrap().configured);
+    assert!(missing.configuration().unwrap().warning.is_some());
+    let installed = folder.join("downloaded.json");
+    fs::write(
+        &installed,
+        serde_json::to_vec(&serde_json::json!({"installed": {
+            "client_id": service.config.desktop_client_id, "client_secret": "SYNTHETIC_NEW_SECRET"
+        }}))
+        .unwrap(),
+    )
+    .unwrap();
+    let work = missing.begin("repair-client").unwrap();
+    assert!(missing
+        .configure(work, || Some(installed.clone()))
+        .unwrap()
+        .unwrap()
+        .warning
+        .is_none());
+    let backups = stromscript_filestore::list_backups(&path).unwrap();
+    assert!(!backups.is_empty());
+    assert_eq!(
+        stromscript_filestore::read_backup(&path, &backups[0].id).unwrap(),
+        damaged
+    );
+    let snapshot = client_config::snapshot(&path).unwrap().1;
+    client_config::save_protected(
+        &service.config.desktop_client_id,
+        &path,
+        "SYNTHETIC_CONCURRENT_SECRET",
+        &snapshot,
+    )
+    .unwrap();
+    assert!(client_config::save_protected(
+        &service.config.desktop_client_id,
+        &path,
+        "STALE",
+        &snapshot
+    )
+    .is_err());
+    assert_eq!(
+        client_config::load_protected(&service.config.desktop_client_id, &path)
+            .unwrap()
+            .unwrap()
+            .as_str(),
+        "SYNTHETIC_CONCURRENT_SECRET"
+    );
+    let before = fs::read(&path).unwrap();
+    let work = missing.begin("concurrent-client").unwrap();
+    let configured = missing
+        .configure(work, || {
+            fs::write(&path, b"CONCURRENT").unwrap();
+            Some(installed.clone())
+        })
+        .unwrap()
+        .unwrap();
+    assert!(configured.configured);
+    assert!(configured
+        .warning
+        .unwrap()
+        .contains("nur für diese Sitzung"));
+    assert_eq!(fs::read(&path).unwrap(), b"CONCURRENT");
+    assert_ne!(before, b"CONCURRENT");
     fs::remove_dir_all(folder).unwrap();
 }

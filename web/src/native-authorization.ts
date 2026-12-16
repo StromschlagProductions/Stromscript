@@ -1,5 +1,5 @@
 import { DriveError, superseded, type AuthorizationProvider, type AccessCandidate, type DriveAccount } from "./drive-client";
-import { nativeDriveAuthorize, nativeDriveAccept, nativeDriveDisconnect, nativeDriveCancel, nativeDrivePickFolder } from "./native-bridge";
+import { nativeDriveAuthorize, nativeDriveAccept, nativeDriveDisconnect, nativeDriveCancel, nativeDrivePickFolder, nativeDriveConfigure, nativeDriveConfiguration } from "./native-bridge";
 import { operationWork } from "./operation-work";
 
 const nativeAuthorizationOwner = {};
@@ -24,9 +24,30 @@ function cancellable<T>(signal: AbortSignal | undefined, invoke: (id: string) =>
   });
 }
 export class NativeAuthorization implements AuthorizationProvider {
-  warning?: string;
+  private clientWarning?: string;
+  private authWarning?: string;
+  get warning() { return [...new Set([this.clientWarning, this.authWarning].filter(Boolean))].join(" · ") || undefined; }
   private forgetting: Promise<void> = Promise.resolve();
-  prepare() { return this.forgetting; }
+  configurationRequired = true;
+  clientId?: string;
+  private configurationEpoch = 0;
+  async prepare() {
+    const epoch = ++this.configurationEpoch;
+    await this.forgetting;
+    const status = await nativeDriveConfiguration();
+    if (epoch !== this.configurationEpoch) return;
+    this.configurationRequired = !status.configured; this.clientId = status.clientId;
+    this.clientWarning = status.warning ?? undefined;
+  }
+  configure(signal: AbortSignal) {
+    const epoch = ++this.configurationEpoch;
+    return cancellable(signal, id => operationWork.track(nativeAuthorizationOwner, nativeDriveConfigure(id))).then(status => {
+      if (!status || signal.aborted || epoch !== this.configurationEpoch) return false;
+      this.configurationRequired = !status.configured; this.clientId = status.clientId;
+      this.clientWarning = status.warning ?? undefined;
+      return status.configured;
+    });
+  }
   authorize(selectAccount: boolean, signal: AbortSignal) {
     return this.forgetting.then(() => cancellable(signal, id => nativeDriveAuthorize(id, selectAccount)));
   }
@@ -34,11 +55,11 @@ export class NativeAuthorization implements AuthorizationProvider {
     const id = (candidate as AccessCandidate & { authorizationId?: string }).authorizationId;
     if (!id) throw new DriveError("auth", "Native Kontobestätigung fehlt.");
     const result = await nativeDriveAccept(id, account.permissionId);
-    this.warning = result.warning ?? undefined;
+    this.authWarning = result.warning ?? undefined;
     return this.warning;
   }
   disconnect() {
-    this.forgetting = this.forgetting.then(() => nativeDriveDisconnect()).catch(error => { this.warning = String(error); });
+    this.forgetting = this.forgetting.then(() => nativeDriveDisconnect()).then(() => { this.authWarning = undefined; }).catch(error => { this.authWarning = String(error); });
   }
 }
 export const nativePickFolder = (accountId: string, signal?: AbortSignal) =>

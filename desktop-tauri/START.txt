@@ -59,18 +59,40 @@ H. Google Drive (optionale Onlinefunktion)
    keine bereits fehlgeschlagene Drive-Dateischreibung. Der rohe Antworttext wird nicht ausgegeben.
    Für einen Fehlerbericht genügen diese Kennungen; Anmeldecode, Tokens und Clientparameter bleiben lokal.
 
-   Native OAuth-Konfiguration (Betreiber, nicht Web-Konfiguration)
-   Die originale Google-JSON des vorhandenen Desktop-Clients (Objekt "installed") kann lokal unter
-   %APPDATA%\de.stromschlag.stromscript.prototype\desktop-oauth.json liegen. Alternativ vor dem
-   Start STROMSCRIPT_DESKTOP_OAUTH_CONFIG auf den absoluten lokalen Dateipfad setzen.
-   Die Datei muss zur bereits verwendeten Desktop-Client-ID gehören; "web"-Konfiguration,
-   andere Token-Endpunkte, falsche Kennungen und unvollständige Dateien werden zurückgewiesen.
-   Danach die App neu starten. Die Datei wird nur gelesen, nicht in Web-Build, Vorschau,
-   EXE oder Projektdateien eingebettet. Dieses Testpaket enthält keine solche Betreiberdatei.
-   Der bisherige lokale Parameter STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET wird weiter unterstützt;
-   nicht gleichzeitig mit einem ausdrücklich gesetzten Konfigurationsdateipfad verwenden.
-   Fehlt ein von Google verlangter Clientparameter, muss die zugehörige lokale Betreiberkonfiguration
-   bereitgestellt werden. PKCE ersetzt bei Google nicht in jedem Clienttyp diese Konfiguration.
+   Einmalige Desktop-Einrichtung (Betreiber)
+   Der echte Google-Test mit eaf9803 bestätigt invalid_request wegen fehlendem client_secret.
+   Benötigt wird die originale Download-JSON des BEREITS VORHANDENEN OAuth-2.0-Clients vom Typ
+   „Desktop-App“, nicht die Web-Konfiguration, ein API-Key oder ein Dienstkonto-Schlüssel.
+   Google Cloud Console → Google Auth Platform → Clients → vorhandenen Desktop-Client öffnen
+   → JSON herunterladen (alternativ APIs & Dienste → Anmeldedaten → OAuth-2.0-Client-IDs).
+   Der Download heißt gewöhnlich client_secret_<Client-ID>.json und enthält ein Objekt "installed"
+   mit client_id und client_secret. Die erforderliche vorhandene Client-ID zeigt der Appdialog an;
+   sie muss exakt übereinstimmen. Keinen neuen Client oder andere Redirect-URLs auf Verdacht anlegen.
+
+   In STROMSCRIPT: Datei → Google Drive → Verbinden → „Desktop-Anmeldung einrichten …“.
+   Die eben heruntergeladene JSON-Datei im lokalen Windows-Dateidialog auswählen.
+   Falsche Datei/Kennung: erkennbare Ablehnung, bisherige Konfiguration bleibt erhalten.
+   Danach im selben Dialog „Mit Google anmelden“ klicken. Kein Neustart, keine Konsole und
+   keine manuell gesetzten Umgebungsvariablen erforderlich. Eine spätere Änderung ist im
+   getrennten Anmeldedialog über „Desktop-Konfiguration ändern …“ möglich.
+
+   Nur die benötigten Clientparameter werden benutzergebunden mit Windows-DPAPI verschlüsselt:
+   %APPDATA%\de.stromschlag.stromscript.prototype\desktop-client-v1.dpapi
+   Das Original wird nur gelesen und bleibt unverändert (der Google-Download selbst ist Klartext).
+   Es darf nicht in Git, Chat, Vorschau, Projektdateien oder öffentliche Artefakte gelangen.
+   Das Testpaket enthält keine echte Betreiberdatei. Ohne deren einmalige lokale Auswahl kann
+   dieses Paket keine vollständige Google-Anmeldung durchführen. Andere Anwender brauchen
+   keinen eigenen Google-Cloud-Client; diese Einrichtung gehört zum vorhandenen Betreiberclient.
+   Die verschlüsselte Ablage ist an Windows-Benutzer und Rechner gebunden, nicht portabel.
+   Fehlschlagen der geschützten Ablage wird ausdrücklich als „nur für diese Sitzung“ angezeigt;
+   keine Klartext-Ersatzdatei und keine falsche dauerhafte Erfolgsquittung. Vorhandene beschädigte
+   Ablage wird beim ausdrücklich gewählten Ersatz verschlüsselt gesichert; konkurrierende
+   Änderungen werden nicht überschrieben. Einrichtung allein aktiviert kein Google-Konto.
+
+   Ältere lokale desktop-oauth.json bzw. STROMSCRIPT_DESKTOP_OAUTH_CONFIG/
+   STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET bleiben als Kompatibilitätswege unterstützt,
+   solange keine geschützte Einrichtung vorhanden ist. Sie sind nicht der normale Bedienweg.
+   Die öffentliche Web-App und ihr Anmeldeverfahren bleiben unverändert.
 I. Spielzeit
    Anzeige im Navigator → Spielzeit / Szenenzeit / Dialogposition. Lokale Workerberechnung,
    experimentelles, nicht empirisch kalibriertes Modell. „Offen“ bezeichnet eine unbekannte

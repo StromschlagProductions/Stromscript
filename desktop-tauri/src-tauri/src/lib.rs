@@ -294,6 +294,36 @@ impl DesktopDrive {
 }
 
 #[tauri::command]
+fn native_drive_configuration(
+    app: tauri::AppHandle,
+) -> Result<stromscript_desktop_services::ClientConfiguration, String> {
+    app.state::<DesktopDrive>().services()?.configuration()
+}
+#[tauri::command]
+async fn native_drive_configure(
+    app: tauri::AppHandle,
+    request_id: String,
+) -> Result<Option<stromscript_desktop_services::ClientConfiguration>, String> {
+    let work = app.state::<DesktopDrive>().services()?.begin(&request_id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<DesktopDrive>().services()?.configure(work, || {
+            match app.state::<ScriptedDialogs>().next() {
+                Some(scripted) => scripted,
+                None => app
+                    .dialog()
+                    .file()
+                    .set_title("Google-Desktop-Client einrichten")
+                    .add_filter("Google-OAuth-Konfiguration", &["json"])
+                    .blocking_pick_file()
+                    .and_then(|path| path.into_path().ok()),
+            }
+        })
+    })
+    .await
+    .map_err(|_| "Desktop-Einrichtung wurde unterbrochen.".to_string())?
+}
+
+#[tauri::command]
 async fn native_drive_authorize(
     app: tauri::AppHandle,
     request_id: String,
@@ -382,6 +412,8 @@ pub fn run() {
             native_write_export,
             native_backups,
             native_read_backup,
+            native_drive_configuration,
+            native_drive_configure,
             native_drive_authorize,
             native_drive_cancel,
             native_drive_accept,

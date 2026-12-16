@@ -7,6 +7,7 @@
     "core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-destroy",
     "allow-native-info", "allow-native-open", "allow-native-choose-save", "allow-native-write",
     "allow-native-write-export", "allow-native-backups", "allow-native-read-backup",
+    "allow-native-drive-configuration", "allow-native-drive-configure",
     "allow-native-drive-authorize", "allow-native-drive-cancel", "allow-native-drive-accept",
     "allow-native-drive-disconnect", "allow-native-drive-pick-folder"
   ]

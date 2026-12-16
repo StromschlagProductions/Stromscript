@@ -91,3 +91,88 @@ test("closing native login cancels opaque request and late candidate never activ
     await expect(page.getByRole("dialog")).toHaveCount(0);
   } finally { await app.stop(); }
 });
+
+test("native setup is local, usable immediately and a closed setup cannot activate a late result", async ({ browserName }) => {
+  test.skip(browserName !== "chromium", "Native bridge replacement runs in Chromium.");
+  const app = await launchFake(mkdtempSync(join(tmpdir(), "strom-native-setup-")));
+  const { page } = app;
+  try {
+    await expect(page.locator("#status")).toHaveText("Lokal bereit");
+    await page.evaluate(() => {
+      const state = window as any, original = state.__TAURI__.core.invoke;
+      state.configured = false; state.setupCalls = [];
+      state.__TAURI__.core.invoke = (command: string, args: any, options: any) => {
+        state.setupCalls.push({ command, args });
+        if (command === "native_drive_configuration") return Promise.resolve({ configured: state.configured, clientId: "SYNTH.apps.googleusercontent.com", warning: null });
+        if (command === "native_drive_configure") return new Promise(resolve => {
+          state.setupRequest = args.requestId;
+          state.finishSetup = (configured: boolean | null) => {
+            if (configured !== null) state.configured = configured;
+            resolve(configured === null ? null : { configured, clientId: "SYNTH.apps.googleusercontent.com", warning: null });
+          };
+        });
+        if (command === "native_drive_cancel") { state.cancelSetup = args.requestId; return Promise.resolve(); }
+        if (command === "native_drive_disconnect") return Promise.resolve();
+        return original(command, args, options);
+      };
+    });
+    const open = async () => {
+      await page.getByText("Datei", { exact: true }).click(); await page.locator("#drive-connect").click();
+      return page.getByRole("dialog", { name: "Google Drive verbinden", exact: true });
+    };
+    let dialog = await open();
+    await dialog.getByRole("button", { name: "Desktop-Anmeldung einrichten …", exact: true }).click();
+    await page.waitForFunction(() => !!(window as any).finishSetup);
+    await page.evaluate(() => (window as any).finishSetup(null));
+    await expect(dialog.getByRole("button", { name: "Desktop-Anmeldung einrichten …", exact: true })).toBeEnabled();
+    await dialog.getByRole("button", { name: "Desktop-Anmeldung einrichten …", exact: true }).click();
+    await page.evaluate(() => (window as any).finishSetup(true));
+    await expect(dialog.getByRole("button", { name: "Mit Google anmelden", exact: true })).toBeEnabled();
+    await expect(page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+    await dialog.getByRole("button", { name: "Desktop-Konfiguration ändern …", exact: true }).click();
+    await dialog.getByRole("button", { name: "Schließen", exact: true }).click();
+    await page.waitForFunction(() => (window as any).cancelSetup === (window as any).setupRequest);
+    const pending = await page.evaluate(async () => {
+      const { operationWork } = await import("/Stromscript/src/operation-work.ts" as string);
+      const state = window as any;
+      state.waitedSetup = false; void operationWork.waitAll().then(() => state.waitedSetup = true);
+      await Promise.resolve(); return state.waitedSetup;
+    });
+    expect(pending).toBe(false);
+    await page.evaluate(() => (window as any).finishSetup(true));
+    await page.waitForFunction(() => (window as any).waitedSetup);
+    await expect(page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+    dialog = await open();
+    await expect(dialog.getByRole("button", { name: "Mit Google anmelden", exact: true })).toBeEnabled();
+    expect(await page.evaluate(() => (window as any).setupCalls.some((call: any) => call.command === "native_drive_authorize"))).toBe(false);
+  } finally { await app.stop(); }
+});
+
+test("successful account acceptance preserves a session-only native configuration warning", async ({ browserName }) => {
+  test.skip(browserName !== "chromium", "Native bridge replacement runs in Chromium.");
+  const app = await launchFake(mkdtempSync(join(tmpdir(), "strom-native-config-warning-")));
+  try {
+    await expect(app.page.locator("#status")).toHaveText("Lokal bereit");
+    const result = await app.page.evaluate(async () => {
+      const state = window as any, original = state.__TAURI__.core.invoke;
+      state.__TAURI__.core.invoke = (command: string, args: any, options: any) => {
+        if (command === "native_drive_configuration") return Promise.resolve({ configured: true,
+          clientId: "SYNTH.apps.googleusercontent.com", warning: "Desktop-Konfiguration nur für diese Sitzung aktiv." });
+        if (command === "native_drive_authorize") return Promise.resolve({ authorizationId: args.requestId,
+          access_token: "SYNTHETIC_ACCESS_TOKEN", expires_in: 3600, scope: "https://www.googleapis.com/auth/drive.file" });
+        if (command === "native_drive_accept") return Promise.resolve({ warning: null });
+        if (command === "native_drive_disconnect") return Promise.resolve();
+        return original(command, args, options);
+      };
+      const { NativeAuthorization } = await import("/Stromscript/src/native-authorization.ts" as string);
+      const { GoogleSession } = await import("/Stromscript/src/drive-client.ts" as string);
+      const provider = new NativeAuthorization();
+      const session = new GoogleSession(provider, async () => new Response(JSON.stringify({ user: {
+        permissionId: "synthetic-account-a", displayName: "Synthetisches Testkonto" } }), { status: 200 }));
+      await session.prepare(); await session.authorize();
+      return { connected: !!session.token(), warning: session.warning };
+    });
+    expect(result.connected).toBe(true);
+    expect(result.warning).toContain("Desktop-Konfiguration nur für diese Sitzung");
+  } finally { await app.stop(); }
+});

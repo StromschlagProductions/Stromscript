@@ -789,6 +789,9 @@ export interface AuthorizationProvider {
   disconnect?(): void;
   accept?(candidate: AccessCandidate, account: DriveAccount): Promise<string | undefined>;
   warning?: string;
+  configurationRequired?: boolean;
+  clientId?: string;
+  configure?(signal: AbortSignal): Promise<boolean>;
 }
 export class BrowserAuthorization implements AuthorizationProvider {
   private loading?: Promise<void>;
@@ -842,6 +845,14 @@ export class GoogleSession {
   generation = 0;
   api = new DriveApi(() => this.token());
   get signal() { return this.lifetime.signal; }
+  get setupAvailable() { return !!this.provider.configure; }
+  get configurationRequired() { return !!this.provider.configurationRequired; }
+  get clientId() { return this.provider.clientId; }
+  async configure(signal: AbortSignal) {
+    const configured = await (this.provider.configure?.(signal) ?? Promise.resolve(false));
+    if (configured && !signal.aborted) this.acceptedWarning = undefined;
+    return configured;
+  }
   get warning() { return this.acceptedWarning ?? this.provider.warning; }
   token() {
     return Date.now() < this.expires ? this.access : "";

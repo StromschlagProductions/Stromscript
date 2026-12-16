@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::{ffi::OsString, fs::File, io::Read, path::Path};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
@@ -25,7 +25,7 @@ fn secret(value: String) -> Result<Zeroizing<String>, String> {
     }
     Ok(value)
 }
-fn parse(bytes: &[u8], client_id: &str) -> Result<Zeroizing<String>, String> {
+pub(crate) fn parse(bytes: &[u8], client_id: &str) -> Result<Zeroizing<String>, String> {
     let mut config: ClientFile = serde_json::from_slice(bytes).map_err(|_| INVALID)?;
     let installed = &mut config.installed;
     if installed.client_id != client_id
@@ -132,4 +132,70 @@ mod tests {
         );
         std::fs::remove_dir_all(folder).unwrap();
     }
+}
+
+// Only the two required values are persisted, never the source Google file.
+#[derive(Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
+struct LocalClient {
+    client_id: String,
+    client_secret: String,
+}
+const PROTECTED_INVALID: &str = "Die geschützte Desktop-Konfiguration ist nicht lesbar. Sie bleibt bis zu einer ausdrücklich gewählten neuen Einrichtung erhalten.";
+pub(crate) fn snapshot(path: &Path) -> Result<(Option<Zeroizing<Vec<u8>>>, String), String> {
+    use sha2::{Digest, Sha256};
+    let file = match File::open(path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok((None, "missing".into()))
+        }
+        Err(_) => return Err(PROTECTED_INVALID.into()),
+    };
+    let mut bytes = Zeroizing::new(Vec::new());
+    file.take(65_537)
+        .read_to_end(&mut bytes)
+        .map_err(|_| PROTECTED_INVALID)?;
+    if bytes.len() > 65_536 {
+        return Err(PROTECTED_INVALID.into());
+    }
+    let hash: String = Sha256::digest(&*bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    Ok((Some(bytes), format!("sha256:{hash}")))
+}
+pub(crate) fn load_protected(
+    client_id: &str,
+    path: &Path,
+) -> Result<Option<Zeroizing<String>>, String> {
+    let (bytes, _) = snapshot(path)?;
+    let Some(bytes) = bytes else { return Ok(None) };
+    let clear = Zeroizing::new(super::protected::unprotect(&bytes).map_err(|_| PROTECTED_INVALID)?);
+    let mut config: LocalClient = serde_json::from_slice(&clear).map_err(|_| PROTECTED_INVALID)?;
+    if config.client_id != client_id {
+        return Err(PROTECTED_INVALID.into());
+    }
+    Ok(Some(secret(std::mem::take(&mut config.client_secret))?))
+}
+pub(crate) fn save_protected(
+    client_id: &str,
+    path: &Path,
+    value: &str,
+    expected: &str,
+) -> Result<(), String> {
+    let config = LocalClient {
+        client_id: client_id.into(),
+        client_secret: value.into(),
+    };
+    let bytes = Zeroizing::new(serde_json::to_vec(&config).map_err(|_| INVALID)?);
+    let encrypted = super::protected::protect(&bytes)?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|_| PROTECTED_INVALID)?;
+    }
+    stromscript_filestore::save_checked(path, &encrypted, expected, true).map_err(|_| {
+        "Desktop-Konfiguration wurde inzwischen geändert oder konnte nicht gespeichert werden."
+    })?;
+    Ok(())
+}
+pub(crate) fn read_installed(path: &Path, client_id: &str) -> Result<Zeroizing<String>, String> {
+    load(client_id, path, Some(path.into()), None)
 }

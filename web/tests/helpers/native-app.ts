@@ -162,6 +162,9 @@ export async function launchFake(work: string): Promise<NativeApp> {
       const selected = headers?.["x-grant"] ? grants.get(decodeURIComponent(headers["x-grant"])) : undefined;
       const path = selected?.path;
       switch (cmd) {
+        // OAuth protocol tests override the native provider explicitly; this
+        // fake has no credential store or Google-console configuration.
+        case "native_drive_configuration": return { configured: true, clientId: "SYNTH.apps.googleusercontent.com", warning: null };
         case "native_info":
           return { version: "fake", keepBackups: 10, scriptedDialogs: true };
         case "native_open": {

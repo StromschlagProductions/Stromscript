@@ -81,3 +81,7 @@ export const nativeDriveAccept = (authorizationId: string, accountId: string): P
 export const nativeDriveDisconnect = (): Promise<void> => call("native_drive_disconnect");
 export const nativeDrivePickFolder = (requestId: string, accountId: string): Promise<string | null> =>
   call("native_drive_pick_folder", { requestId, accountId });
+
+export interface NativeDriveConfiguration { configured: boolean; clientId: string; warning?: string | null; }
+export const nativeDriveConfiguration = (): Promise<NativeDriveConfiguration> => call("native_drive_configuration");
+export const nativeDriveConfigure = (requestId: string): Promise<NativeDriveConfiguration | null> => call("native_drive_configure", { requestId });
