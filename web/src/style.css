@@ -1802,26 +1802,6 @@ aside h2 {
   font-style: normal;
   font-display: swap;
 }
-.toolbar-brand {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: calc(8px * var(--ui-scale));
-  flex-shrink: 0;
-}
-.refinement .toolbar-brand strong {
-  display: block;
-  font-family: "Selawik", sans-serif;
-  font-size: calc(20px * var(--ui-scale));
-  font-weight: 700;
-  letter-spacing: 0;
-  margin: 0;
-}
-.toolbar-brand .brand-logo {
-  width: calc(44px * var(--ui-scale));
-  height: calc(44px * var(--ui-scale));
-}
-
 /* Number anchors follow the first text line, after a leading page spacer. */
 :is(.tiptap, .script-measure) p[data-take]::before,
 :is(.tiptap, .script-measure) p[data-take]::after,
@@ -1936,17 +1916,6 @@ header summary {
 }
 .refinement #view-mode {
   width: auto;
-}
-.refinement .toolbar-brand {
-  gap: 6px;
-  padding-left: 4px;
-}
-.refinement .toolbar-brand strong {
-  font-size: 20px;
-}
-.toolbar-brand .brand-logo {
-  width: 40px;
-  height: 40px;
 }
 .refinement .zoom {
   display: flex;
@@ -2139,9 +2108,7 @@ aside h2 {
   flex-wrap: wrap;
 }
 @media (max-width: 1300px) {
-  .refinement .toolbar-brand strong {
-    display: none;
-  }
+
 }
 @media print {
   #workspace-separator,
@@ -2210,43 +2177,6 @@ aside {
   overflow: visible;
   overflow-wrap: anywhere;
 }
-#toolbar-more {
-  flex: none;
-  font-size: 22px;
-  width: 32px;
-  height: 34px;
-  padding: 0;
-  line-height: 1;
-}
-.toolbar-overflow {
-  width: min(720px, 94vw);
-  max-height: 90dvh;
-  overflow: auto;
-  padding: 16px;
-}
-.toolbar-overflow section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  border-bottom: 1px solid #a7b0b8;
-  padding: 8px 0;
-}
-.toolbar-overflow section button,
-.toolbar-overflow label,
-.toolbar-overflow select,
-.toolbar-overflow input {
-  font-size: calc(16px * var(--ui-scale));
-}
-.toolbar-overflow label {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.toolbar-overflow input {
-  width: 6em;
-}
-
 /* The storage choice remains usable with large UI text on narrow screens. */
 .drive-storage {
   box-sizing: border-box;

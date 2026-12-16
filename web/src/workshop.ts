@@ -13,9 +13,11 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   const heading = el("div", document.body); heading.id = "workshop-heading";
   const toggle = button(heading, "‹", () => setOpen(!open, true));
   toggle.id = "workshop-toggle"; toggle.setAttribute("aria-controls", "workshop");
-  const title = el("span", heading); title.id = "workshop-project";
   const panel = el("section", document.body); panel.id = "workshop";
   panel.setAttribute("aria-label", "Projektbereiche");
+  const brand = el("div", panel); brand.id = "workshop-brand";
+  const logo = el("img", brand); logo.src = "/Stromscript/logo.png"; logo.alt = "Stromschlag Audio";
+  const wordmark = el("strong", brand); wordmark.textContent = "Stromscript";
   const nav = el("nav", panel); nav.setAttribute("aria-label", "Projektbereich auswählen");
   const content = el("section", document.body); content.id = "workshop-content";
   content.setAttribute("aria-label", "Projektarbeitsbereich"); content.hidden = true;
@@ -40,15 +42,15 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     buttons[next].focus();
   };
   panel.addEventListener("keydown", event => {
-    if (event.key === "Escape") { event.preventDefault(); if (innerWidth <= 1050) setOpen(false, true); select(0); }
+    if (event.key === "Escape") { event.preventDefault(); if (innerWidth <= 700) setOpen(false, true); select(0); }
   });
-  function preserveScroll(action: () => void) {
+  function preserveScroll(action: () => void, horizontal = true) {
     const current = activeEntry(), top = main.scrollTop, left = main.scrollLeft;
-    action(); main.scrollTop = top; main.scrollLeft = left;
+    action(); main.scrollTop = top; if (horizontal) main.scrollLeft = left;
     const afterTop = main.scrollTop, afterLeft = main.scrollLeft;
     requestAnimationFrame(() => {
       if (activeEntry() === current && main.scrollTop === afterTop && main.scrollLeft === afterLeft) {
-        main.scrollTop = top; main.scrollLeft = left;
+        main.scrollTop = top; if (horizontal) main.scrollLeft = left;
       }
     });
   }
@@ -65,7 +67,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     });
     if (!producing) { preserveScroll(() => editor.view.focus()); return; }
     content.setAttribute("aria-labelledby", buttons[index].id);
-    if (open && innerWidth <= 1050) setOpen(false, true);
+    if (open && innerWidth <= 700) setOpen(false, true);
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
     else if (index === 5) openReports("Sprecher", content);
     else castingText(editor, persist, content);
@@ -77,7 +79,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   function setOpen(value: boolean, save = false) {
     if (save) {
       clearTimeout(motionEnd); document.body.classList.add("workshop-moving");
-      motionEnd = setTimeout(() => document.body.classList.remove("workshop-moving"), 260);
+      motionEnd = setTimeout(() => document.body.classList.remove("workshop-moving"), 620);
     }
     preserveScroll(() => {
       open = value; panel.inert = !open; panel.setAttribute("aria-hidden", String(!open));
@@ -87,17 +89,36 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       toggle.title = open ? "Projektbereiche einklappen" : "Projektbereiche öffnen";
       document.body.classList.toggle("workshop-open", open);
       if (save) { localStorage.setItem("stromscript-workshop-open", String(open)); toggle.focus({ preventScroll: true }); }
-    });
+    }, false);
   }
-  function updateTitle() { title.textContent = activeEntry()?.name ?? "Kein Projekt geöffnet"; title.title = title.textContent; }
   window.addEventListener("strom-document-changed", () => {
-    const next = activeEntry(); updateTitle();
+    const next = activeEntry();
     if (next !== owner) { owner = next; select(selected); }
   });
   window.addEventListener("strom-document-replaced", () => { if (selected) select(0); });
-  for (const event of ["strom-project-changed", "strom-saved"]) window.addEventListener(event, updateTitle);
-  const narrow = matchMedia("(max-width: 1050px)");
+  const narrow = matchMedia("(max-width: 700px)");
   narrow.addEventListener("change", event => { if (event.matches && open) setOpen(false); });
-  setOpen(open); updateTitle();
+  setOpen(open);
+  // Center the fixed-size sheet within a continuously changing viewport, even
+  // when it is wider than that viewport. Manual horizontal panning stays relative
+  // to the center; author data, vertical scrolling and pagination are untouched.
+  let center = 0, written = main.scrollLeft, pan = 0;
+  main.addEventListener("scroll", () => {
+    if (!document.body.classList.contains("workshop-moving") && Math.abs(main.scrollLeft - written) > 1) { pan = main.scrollLeft - center; written = main.scrollLeft; }
+  }, { passive: true });
+  const widths = new WeakMap<Element, number>();
+  const centering = new ResizeObserver(entries => {
+    let changed = false;
+    for (const entry of entries) {
+      const width = entry.contentRect.width;
+      if (widths.get(entry.target) !== width) { widths.set(entry.target, width); changed = true; }
+    }
+    if (!changed) return;
+    const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
+    center = maximum / 2;
+    written = Math.max(0, Math.min(maximum, center + pan));
+    main.scrollLeft = written;
+  });
+  centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }

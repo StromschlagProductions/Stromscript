@@ -5,7 +5,7 @@ name: PR-Prüfungen
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar]
+    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar, feature/navigation-workflow]
 permissions:
   contents: read
 concurrency:

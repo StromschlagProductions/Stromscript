@@ -229,8 +229,7 @@ test("kompakte Kopfzeile bleibt bei UI 100/150/200 lesbar und ohne Branding-Übe
         "#document-tabs",
         "main",
         ".toolbar-commands",
-        ".toolbar-brand",
-        "#toolbar-more",
+        "#workshop-heading",
       ];
       return {
         boxes: Object.fromEntries(
@@ -243,12 +242,8 @@ test("kompakte Kopfzeile bleibt bei UI 100/150/200 lesbar und ohne Branding-Übe
       };
     });
     expect(geometry.font).toBe(`${(16 * scale) / 100}px`);
-    expect(geometry.boxes[".toolbar-commands"].right).toBeLessThanOrEqual(
-      geometry.boxes["#toolbar-more"].left + 1,
-    );
-    expect(geometry.boxes["#toolbar-more"].right).toBeLessThanOrEqual(
-      geometry.boxes[".toolbar-brand"].left + 1,
-    );
+    expect(geometry.boxes[".toolbar-commands"].right).toBeLessThanOrEqual(geometry.boxes[".refinement"].right + 1);
+    await expect(page.locator("#toolbar-more,.toolbar-overflow,.toolbar-brand")).toHaveCount(0);
     rows.push({ scale, ...geometry });
     if (process.env.STROM_SHOTS && info.project.name === "chromium") {
       mkdirSync(process.env.STROM_SHOTS, { recursive: true });

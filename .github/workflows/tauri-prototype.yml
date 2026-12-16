@@ -19,7 +19,7 @@ on:
         default: 'fe94b288e254e72a0d5d55240e9691e980eaf126'
   # Kein push-Auslöser: Für denselben Commit läuft sonst jede Prüfung doppelt (push und pull_request).
   pull_request:
-    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar]
+    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar, feature/navigation-workflow]
     paths:
       - 'desktop-tauri/**'
       - 'web/**'
@@ -111,9 +111,12 @@ jobs:
           if ("${{ github.head_ref || github.ref_name }}" -eq "feature/navigation-workflow") {
             "NAVIGATION I19 KORREKTUR. Basis PR11 / 5e06974, Programmstand d660602; kein Release. Eigenen Testordner verwenden. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
           }
+          if ("${{ github.head_ref || github.ref_name }}" -eq "feature/brand-navigation") {
+            "MARKENKOPF UND NAVIGATION. Folge auf Programm 78339af. Kein Release. Original-Bohemian-Typewriter fehlt; bestehende 202x200-Logodatei provisorisch. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
+          }
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ (github.head_ref == 'feature/navigation-workflow' || github.ref_name == 'feature/navigation-workflow') && 'STROMSCRIPT-Navigation-I19-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
+          name: ${{ (github.head_ref == 'feature/brand-navigation' || github.ref_name == 'feature/brand-navigation') && 'STROMSCRIPT-Markenkopf-Windows' || (github.head_ref == 'feature/navigation-workflow' || github.ref_name == 'feature/navigation-workflow') && 'STROMSCRIPT-Navigation-I19-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
           path: dist/STROMSCRIPT-Tauri-Testversion
           retention-days: 14
           if-no-files-found: error

@@ -76,8 +76,6 @@
   .toolbar-group, .quick-tools button:nth-child(3), .quick-tools button:nth-child(5), .quick-tools button:nth-child(7) {
     border-color: var(--shell-line);
   }
-  /* Only the UI brand image is recolored; the original alpha/shape remains. */
-  .toolbar-brand .brand-logo { filter: brightness(0) invert(1); }
   #casting { color: var(--shell-signal); }
   .quick-tools #cover { color: var(--shell-gold); }
   header details[open] > summary { background: var(--shell-control); color: var(--shell-selection-accent); }
