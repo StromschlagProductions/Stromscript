@@ -115,6 +115,10 @@ test("slide reverses in place, moves the workspace and respects reduced motion",
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await page.locator("#workshop").evaluate(el => getComputedStyle(el).transitionDuration)).toBe("0s");
   await page.locator("#workshop-toggle").click(); expect((await geometry()).main).toBe(0);
+  await expect(page.locator("#workshop-project")).toBeVisible();
+  const titleEnd = await page.locator("#workshop-project").evaluate(el => el.getBoundingClientRect().right);
+  const firstMenu = await page.locator("header > nav > details > summary").first().evaluate(el => el.getBoundingClientRect().left);
+  expect(firstMenu).toBeGreaterThanOrEqual(titleEnd);
 });
 
 test("printing in focus mode has identical geometry with the workshop open or collapsed", async ({ page }) => {

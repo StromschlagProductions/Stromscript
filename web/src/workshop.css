@@ -2,10 +2,10 @@
    existing geometry. CSS transitions reverse from their current position. */
 :root { --workshop-width: min(calc(252px * var(--ui-scale)), 320px, calc(100vw - 32px)); --workshop-space: 0px; --workshop-motion: 220ms; }
 body.workshop-open { --workshop-space: var(--workshop-width); }
-#workshop-heading { position: fixed; top: 0; left: 0; z-index: 22; height: var(--menubar-height, 30px); width: var(--workshop-space); min-width: 28px; display: flex; align-items: center; gap: 5px; overflow: hidden; background: linear-gradient(#2b323a,#181d23); }
+#workshop-heading { position: fixed; top: 0; left: 0; z-index: 22; height: var(--menubar-height, 30px); width: min(var(--workshop-width), 40vw); min-width: 28px; display: flex; align-items: center; gap: 5px; overflow: hidden; background: linear-gradient(#2b323a,#181d23); }
 body.workshop-open #workshop-heading { width: var(--workshop-width); }
 body.workshop-moving #workshop-heading { transition: width var(--workshop-motion) ease; }
-body:not(.workshop-open) #workshop-project { visibility: hidden; }
+
 
 #workshop-toggle { flex: none; font-size: 24px; line-height: 1; padding: 0 8px; margin: 0; border-radius: 0; }
 #workshop-toggle[aria-expanded="true"] { color: #77c4a2; }
@@ -19,6 +19,7 @@ body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
 @media screen {
   body header, body .refinement, body #document-tabs { margin-left: var(--workshop-space); width: calc(100% - var(--workshop-space)); }
   body header { padding-left: 32px; }
+  body:not(.workshop-open) header { padding-left: calc(min(var(--workshop-width), 40vw) + 8px); }
   body.workshop-moving header, body.workshop-moving .refinement, body.workshop-moving #document-tabs { transition: margin-left var(--workshop-motion) ease, width var(--workshop-motion) ease; }
   body.workshop-moving main { transition: left var(--workshop-motion) ease, width var(--workshop-motion) ease; }
   body main { left: var(--workshop-space); width: max(0px,calc(100% - var(--navigator-width) - 6px - var(--workshop-space))); }
