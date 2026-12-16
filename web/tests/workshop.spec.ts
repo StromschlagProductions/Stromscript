@@ -153,3 +153,18 @@ test("horizontal navigation motion does not repeatedly rewrite unchanged workspa
   console.log("SHELL_GEOMETRY_WRITES " + writes);
   expect(writes).toBeLessThanOrEqual(6);
 });
+
+test("loaded empty role paragraphs still protect their referenced production registry", async ({ page }) => {
+  await start(page);
+  const doc = workshopFixture(), id = Object.entries(doc.project.roles).find(([, role]: any) => role.name === "MARA")![0];
+  for (const block of doc.blocks) if (block.kind === 2 && block.role === id) block.runs = [];
+  await load(page, "LEERE ROLLENREFERENZ", doc);
+  const present = await page.evaluate(async (id: string) => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    const { scriptIndex } = await import("/Stromscript/src/script-index.ts" as string);
+    return scriptIndex(editor.state.doc).roleReferences.has(id);
+  }, id);
+  expect(present).toBe(true);
+  await section(page, 1).click();
+  await expect(page.getByRole("button", { name: "Löschen: MARA", exact: true })).toBeDisabled();
+});

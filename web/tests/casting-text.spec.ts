@@ -18,6 +18,9 @@ test("selected roles and samples produce an editable, persistent casting call wi
   await page.locator("#file").setInputFiles({ name: "Leuchtturmprobe.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.locator("#workshop-section-4").click();
+  await page.getByLabel("Ausgabeformat", { exact: true }).selectOption("html");
+  await page.getByLabel("Ausgabeformat", { exact: true }).selectOption("bbcode");
+  expect(await page.evaluate(async () => (await import("/Stromscript/src/main.ts" as string)).editor.state.doc.attrs.native.project.castingText)).toBeUndefined();
   await expect(page.getByRole("checkbox", { name: "Castingrolle: JONAS", exact: true })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "Castingrolle: MARA", exact: true })).not.toBeChecked();
   await page.getByText("Angaben zum Casting-Aufruf (optional)", { exact: true }).click();

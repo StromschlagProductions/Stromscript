@@ -306,7 +306,6 @@ function adoptSharedIntent(entry: Entry) {
   const identity = entry.document.documentId;
   if (typeof identity !== "string") throw Error("Projektidentität für den Geräteabgleich fehlt.");
   entry.sharingAccount = account.permissionId;
-  if (entry.file && !entry.file.savedSignature) entry.file = { ...entry.file, savedSignature: entry.savedSignature };
   entry.drive = { accountId: account.permissionId, documentId: identity, base: null, acknowledged: "" };
   if (!entry.file) entry.target = "drive";
   markEntryDirty(entry);
@@ -1207,12 +1206,14 @@ export async function saveToDrive(entry = activeEntry()) {
   return isCurrent() && !!entry.drive && verified.has(entry.id) && !entry.drive.pending &&
     !entry.drive.conflict?.length && !dirty(entry) && !messages.has(entry.id);
 }
-export function projectLocation(entry: { name: string; target?: string; file?: { path: string }; drive?: { documentId: string } } | undefined = activeEntry()) {
+export function projectLocation(entry: { name: string; target?: string; sharing?: "shared" | "local"; file?: { path: string }; drive?: { documentId: string } } | undefined = activeEntry()) {
   return entry
     ? entry.name +
         " · " +
         (entry.drive
           ? entry.file ? "Gemeinsames Projekt · Datei " + entry.file.path + " · Google Drive" : "Gemeinsames Projekt · Google Drive"
+          : entry.sharing === "shared"
+            ? "Geräteabgleich vorgemerkt"
           : entry.file
             ? "Datei " + entry.file.path
             : entry.target === "local"

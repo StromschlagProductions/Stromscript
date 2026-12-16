@@ -130,7 +130,7 @@ export function initializeFileWorkflow(editor: Editor) {
         el(
           "p",
           d,
-          "Der aktuelle Stand wurde am gewählten Speicherziel noch nicht bestätigt. Lokale Wiederherstellung bleibt erhalten. Bei Offlinebetrieb oder abgelaufener Anmeldung erneut verbinden und speichern.",
+          "Der aktuelle Stand wurde noch nicht an allen gewählten Ablagen bestätigt. Lokale Sicherungen bleiben erhalten. Ausstehender Geräteabgleich wird nach wiederhergestellter Verbindung und Anmeldung automatisch fortgesetzt. Konflikte oder verweigerte Rechte müssen geprüft werden.",
         );
         button(d, "Schließen", () => d.close());
         d.onclose = () => d.remove();
@@ -204,7 +204,7 @@ export function initializeFileWorkflow(editor: Editor) {
       item.title = projectLocation(entry);
       const name = el("span", item, entry.name);
       name.className = "recent-project-name";
-      const location = el("span", item, entry.drive ? "Google Drive / Projekte" : entry.file ? "Lokale Datei" : entry.target === "local" ? "Browserablage" : "Speicherziel offen");
+      const location = el("span", item, entry.drive ? "Google Drive / Projekte" : entry.sharing === "shared" ? "Geräteabgleich vorgemerkt" : entry.file ? "Lokale Datei" : entry.target === "local" ? "Browserablage" : "Speicherziel offen");
       location.className = "recent-project-location";
       if (workspace.order.includes(entry.id)) {
         item.setAttribute("aria-current", entry.id === workspace.active ? "true" : "false");

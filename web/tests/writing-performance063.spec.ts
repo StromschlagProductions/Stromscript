@@ -106,6 +106,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
         "ready",
       );
     }
+    if (process.env.STROM_PERF_FILE && process.env.STROM_TAURI_EXE) {
+      await page.locator(".tiptap").press("Control+s");
+      const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+      await choice.getByLabel("Geräteabgleich", { exact: true }).uncheck();
+      await choice.getByRole("button", { name: "Speichern", exact: true }).click();
+      await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
+    }
     for (const mode of (
       process.env.STROM_PERF_MODES ?? "pages,continuous"
     ).split(",")) {
@@ -434,6 +441,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             location,
             typeMs,
             navigationSliding: !!process.env.STROM_PERF_NAV_SLIDE,
+            nativeFile: !!process.env.STROM_PERF_FILE,
             environment: before.environment,
             zoom: process.env.STROM_PERF_ZOOM ?? "150",
             typed,

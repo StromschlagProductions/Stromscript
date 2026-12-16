@@ -1,3 +1,4 @@
+import { fileUnconfirmed } from "./file-receipt";
 import type { BackupHeader } from "./backup-records";
 import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
@@ -41,7 +42,7 @@ export interface Entry {
   sharing?: "shared" | "local";
   sharingAccount?: string;
   /// Windows-Prototyp: echte Projektdatei (nur wenn target === "file").
-  file?: { path: string; grant?: string; version?: string; outdated?: boolean; savedSignature?: string };
+  file?: { path: string; grant?: string; version?: string; outdated?: boolean; snapshotHash?: string; savedSignature?: string };
   savedSignature?: string;
   savedDocument?: Document;
   savedName?: string;
@@ -437,7 +438,7 @@ export function hasUnsaved(entry = activeEntry()) {
     !!entry &&
     (!!entry.changed ||
       (entry.sharing === "shared" && !entry.drive) ||
-      (!!entry.file?.savedSignature && entrySignature(entry) !== entry.file.savedSignature) ||
+      fileUnconfirmed(entry, () => entrySignature(entry)) ||
       !!entry.drive?.pending ||
       !!entry.drive?.conflict?.length ||
       (!!entry.drive && entrySignature(entry) !== entry.drive.acknowledged))

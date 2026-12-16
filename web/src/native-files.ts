@@ -1,3 +1,4 @@
+import { snapshotHash, rememberFileReceipt, fileUnconfirmed } from "./file-receipt";
 import { signature } from "./sync-protocol";
 import { openProjectPicker } from "./project-picker";
 /// Echte Dateien im Windows-Prototyp: Öffnen, Speichern, Speichern unter,
@@ -20,6 +21,7 @@ import {
   workspace,
   type Entry,
   entrySignature,
+  markEntryDirty,
 } from "./workspace";
 import { validate } from "./model";
 import { button, el, modal } from "./dialog";
@@ -98,12 +100,16 @@ async function performNativeSave(
       entry.target = "file";
       entry.name = baseName(path);
     }
-    entry.file = { path, grant: target.grant, version: result.version, savedSignature: signature(writtenDocument, entry.name) };
+    const writtenName = entry.name, writtenSignature = signature(writtenDocument, writtenName);
+    const receiptHash = await snapshotHash(writtenSignature);
+    if (workspace.active === entry.id) capture();
+    entry.file = { path, grant: target.grant, version: result.version, snapshotHash: receiptHash };
+    rememberFileReceipt(entry, receiptHash, writtenSignature, entrySignature(entry));
     for (const other of Object.values(workspace.documents)) {
       if (other !== entry && other.file && sameFile(other.file, { path, grant: target.grant }) && other.file.version !== result.version)
         other.file = { ...other.file, outdated: true };
     }
-    confirmSaved(entry, writtenDocument, entry.name);
+    confirmSaved(entry, writtenDocument, writtenName);
     try { await persistWorkspace(false); }
     catch {
       message("Datei gespeichert, Wiederherstellung ausstehend",
@@ -111,7 +117,7 @@ async function performNativeSave(
     }
     window.dispatchEvent(new Event("strom-storage-changed"));
     if (target.warning || result.warning) message("Datei gespeichert · zusätzlicher Hinweis", [target.warning, result.warning].filter(Boolean).join("\n"));
-    return entrySignature(entry) === entry.file.savedSignature;
+    return entrySignature(entry) === writtenSignature;
   } catch (e) {
     message(
       "Speichern fehlgeschlagen",
@@ -276,7 +282,7 @@ function initializeIndicator() {
     const entry = activeEntry();
     target.hidden = !entry || (!!entry.drive && !entry.file);
     if (!entry || (entry.drive && !entry.file)) { target.textContent = ""; return; }
-    const unsaved = entry.file?.savedSignature ? entrySignature(entry) !== entry.file.savedSignature : hasUnsaved(entry);
+    const unsaved = entry.file ? fileUnconfirmed(entry, () => entrySignature(entry)) : hasUnsaved(entry);
     const place = entry.file
       ? `Datei: ${entry.file.path}`
       : "Noch keiner Datei zugeordnet";
@@ -313,6 +319,17 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
   if (notice)
     notice.textContent =
       "Tauri-Testversion · Gemeinsamer Editor, lokale Dateien und Google Drive. Anmeldung und Ordnerauswahl im Systembrowser. Lokale Zusatzprogramme (GEORGE/STEVEN) sind noch nicht angebunden.";
+  // Migrate only the intermediate comparison build's unbounded receipt field.
+  for (const entry of Object.values(workspace.documents)) {
+    const file = entry.file;
+    if (typeof file?.savedSignature !== "string") continue;
+    void snapshotHash(file.savedSignature).then(hash => {
+      if (workspace.documents[entry.id] !== entry || entry.file !== file) return;
+      const { savedSignature: legacy, ...target } = file;
+      entry.file = { ...target, snapshotHash: hash }; markEntryDirty(entry);
+      void persistWorkspace(false).catch(() => {});
+    }).catch(() => {});
+  }
   initializeIndicator();
   const menu = document.querySelector("nav > details .menu-items")!;
   const open = document.querySelector<HTMLButtonElement>("#open")!;

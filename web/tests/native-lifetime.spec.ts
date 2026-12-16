@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
+import { canonical } from "../src/sync-protocol";
 import { test, expect, type Page } from "@playwright/test";
 import { ensureDocument } from "./helpers/document";
 
-async function heldNative(page: Page) {
+async function heldNative(page: Page, large = false) {
   await page.addInitScript(() => {
     const w = window as any;
     w.__TAURI__ = { core: { invoke: async (command: string, args: any, options: any) => {
@@ -21,6 +23,10 @@ async function heldNative(page: Page) {
   await ensureDocument(page);
   await page.locator(".tiptap").pressSequentially("SYNTHETISCHER TEXT");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  if (large) await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    editor.view.dispatch(editor.state.tr.setDocAttribute("native", { ...editor.state.doc.attrs.native, sourceImport: { xml: "SYNTH".repeat(210000) } }));
+  });
   await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);
     const { nativeSave } = await import("/Stromscript/src/native-files.ts" as string);
@@ -46,11 +52,11 @@ test("closing a tab waits for its in-flight file snapshot and retains the confir
     const w = await import("/Stromscript/src/workspace.ts" as string);
     const closed = w.workspace.order.length === 0;
     await w.reopenEntry(test.targetEntry);
-    return { closed, tabClosed: test.tabClosed, file: w.activeEntry().file,
+    return { closed, tabClosed: test.tabClosed, file: w.activeEntry().file, written: test.sentNative,
       text: w.activeEntry().document.blocks.map((b: any) => b.runs.map((r: any) => r[0]).join("")).join("") };
   });
   expect(result.closed).toBe(true); expect(result.tabClosed).toBe(true);
-  expect(result.file).toEqual({ path: "SYNTHETISCH.stromscript", grant: "88000000-0000-4000-8000-000000000001", version: "sha256:" + "a".repeat(64) });
+  expect(result.file).toEqual({ path: "SYNTHETISCH.stromscript", grant: "88000000-0000-4000-8000-000000000001", version: "sha256:" + "a".repeat(64), snapshotHash: "sha256:" + createHash("sha256").update(canonical({ document: result.written, name: "SYNTHETISCH" })).digest("hex") });
   expect(result.text).toBe("SYNTHETISCHER TEXT");
 });
 
@@ -182,4 +188,17 @@ test("window close waits across PDF generation, native export choice and the fin
   expect(await page.evaluate(() => !!(window as any).nativeDestroyed)).toBe(false);
   await page.evaluate(async () => { const state = window as any; state.releasePDFWrite(); await state.nativeClosing; });
   expect(await page.evaluate(() => !!(window as any).nativeDestroyed)).toBe(true);
+});
+
+test("native file receipt stays bounded with a megabyte of private import metadata", async ({ page }) => {
+  await heldNative(page, true);
+  const receipt = await page.evaluate(async () => {
+    const state = window as any; state.releaseNative(); await state.nativeSaving;
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    return { file: w.activeEntry().file, unconfirmed: w.hasUnsaved(), sentBytes: JSON.stringify(state.sentNative).length };
+  });
+  expect(receipt.sentBytes).toBeGreaterThan(1000000);
+  expect(JSON.stringify(receipt.file).length).toBeLessThan(400);
+  expect(receipt.file.snapshotHash).toMatch(/^sha256:[a-f0-9]{64}$/);
+  expect(receipt.file.savedSignature).toBeUndefined(); expect(receipt.unconfirmed).toBe(false);
 });

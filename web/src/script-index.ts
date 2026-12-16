@@ -16,6 +16,7 @@ function build(doc: PMNode) {
       title: string;
       number: number;
     }[] = [],
+    roleReferences = new Set<string>(),
     roles = new Map<string, { id: string; name: string; takes: number; words: number; scenes: Set<number> }>(),
     takes: { block: number; number: number; role: string }[] = [],
     cast: string[][] = [],
@@ -51,7 +52,10 @@ function build(doc: PMNode) {
     }
     sceneNumber[i] = scene;
     takeNumber[i] = 0;
-    if (node.attrs.kind === 2) activeRole = undefined;
+    if (node.attrs.kind === 2) {
+      activeRole = undefined;
+      if (typeof node.attrs.role === "string") roleReferences.add(node.attrs.role);
+    }
     if (node.attrs.kind === 2 && value.text.trim()) {
       const role = value.text
         .trim()
@@ -73,6 +77,7 @@ function build(doc: PMNode) {
   });
   return {
     blocks,
+    roleReferences,
     roles: [...roles.values()].map(role => ({ ...role, scenes: [...role.scenes] })),
     scenes,
     takes,

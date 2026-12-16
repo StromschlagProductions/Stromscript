@@ -159,7 +159,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
       used = new Map(index.roles.map(role => [role.id, role])),
       stats = new Map(order.map(id => {
         const role = used.get(id);
-        return [id, { takes: role?.takes ?? 0, words: role?.words ?? 0, scenes: role?.scenes ?? [], used: !!role }];
+        return [id, { takes: role?.takes ?? 0, words: role?.words ?? 0, scenes: role?.scenes ?? [], used: index.roleReferences.has(id) }];
       }));
     const toolbar = el("div", content);
     toolbar.className = "management-tools";

@@ -112,6 +112,23 @@ jobs:
             cat "$STROM_PERF/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           exit $status
+      - name: Gebundene lokale Projektdatei · Eingabe bei 125 und 150 Prozent
+        if: always() && !cancelled()
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/comparison/candidate/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_PERF_SOURCE: ${{ inputs.candidate_sha }}
+          STROM_PERF_FILE: '1'
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/comparison/measurements/file-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="strom-file-$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/file-$zoom" || status=1
+            node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md" || status=1
+            cat "$STROM_PERF/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          exit $status
       - uses: actions/upload-artifact@v6
         if: always()
         with:

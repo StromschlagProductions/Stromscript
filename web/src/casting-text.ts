@@ -74,7 +74,7 @@ export function castingText(editor: Editor, persist: () => unknown, host?: HTMLE
   const output = area(d, "Bearbeitbarer Castingtext", "", value => save({ drafts: { ...config().drafts, [shownFormat]: value } })); output.rows = 18;
   const status = el("p", d); status.role = "status";
   const load = () => {
-    if (loaded && output.value !== config().drafts?.[shownFormat]) save({ drafts: { ...config().drafts, [shownFormat]: output.value } });
+    if (loaded && output.value !== config().drafts?.[shownFormat] && (output.value || typeof config().drafts?.[shownFormat] === "string")) save({ drafts: { ...config().drafts, [shownFormat]: output.value } });
     shownFormat = format.value as CastingFormat; loaded = true;
     const draft = config().drafts?.[shownFormat]; output.value = typeof draft === "string" ? draft : "";
   };
