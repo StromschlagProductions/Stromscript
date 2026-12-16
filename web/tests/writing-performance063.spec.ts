@@ -263,11 +263,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                       paint: 0,
                     };
                   w.perf063.keys.push(rec);
-                  requestAnimationFrame(() =>
-                    requestAnimationFrame(
-                      () => (rec.paint = performance.now() - at),
-                    ),
-                  );
+                  const painted = () => requestAnimationFrame(() => requestAnimationFrame(() => (rec.paint = performance.now() - at)));
+                  // In the integration experiment a DOM frame is not proof that
+                  // the native glyph image has arrived. Include pipe transport,
+                  // Qt rasterization, PNG decode and the following paint frame.
+                  if (w.__STROM_GDI && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)
+                    window.addEventListener("strom-gdi-painted", painted, { once: true });
+                  else painted();
                 },
                 true,
               );

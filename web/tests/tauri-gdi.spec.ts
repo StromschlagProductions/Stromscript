@@ -41,6 +41,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.status)).toBe("ready");
       const stats = await page.evaluate(() => ({ ...(window as any).__STROM_GDI }));
       expect(stats.engine).toContain("QWindowsFontEngine");
+      expect(stats.runCount).toBeGreaterThan(0);
       await page.screenshot({ path: info.outputPath(`gdi-${zoom}.png`) });
       observations.push({ zoom, startupMs, inputToNativeImageMs: samples, stats });
     }

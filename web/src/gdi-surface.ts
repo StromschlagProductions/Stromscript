@@ -63,6 +63,7 @@ body.b17-gdi-ready .tiptap p::before, body.b17-gdi-ready .tiptap p::after { -web
       context.drawImage(image, 0, 0); document.body.classList.add("b17-gdi-ready");
       Object.assign(stats, { status: "ready", engine: reply.engine, renders: stats.renders + 1, lastMs: performance.now() - start, runCount: runs.length, paintMs: reply.paintMs });
       if (!stats.readyMs) stats.readyMs = performance.now();
+      window.dispatchEvent(new Event("strom-gdi-painted"));
     } catch { reset(); stats.status = "failed"; }
     finally { busy = false; if (rerun) { rerun = false; schedule(); } }
   }

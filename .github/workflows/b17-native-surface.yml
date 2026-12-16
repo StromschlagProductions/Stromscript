@@ -75,7 +75,7 @@ jobs:
           STROM_PERF: ${{ github.workspace }}/web/perf-gdi
           STROM_PERF_SIZES: '12'
           STROM_PERF_DRIVES: off,upload
-          STROM_PERF_SAMPLES: '64'
+          STROM_PERF_LOCATIONS: middle,end
           STROM_PERF_RECORD: '0'
           STROM_PERF_RUNTIME: '1'
           STROM_PERF_SOURCE: ${{ github.sha }}
