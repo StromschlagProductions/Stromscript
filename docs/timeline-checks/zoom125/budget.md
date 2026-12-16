@@ -10,4 +10,3 @@ Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 60 über 32 Zeichen) · längs
 | 224 S. · fortlaufend · Drive off · end | 26 | 32 | 146 | 1 | 0 | 35 | ✅ |
 
 **Alle Grenzen eingehalten.**
-
