@@ -9,8 +9,13 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 const fontIds = new WeakMap<FontFace, number>();
 let fontSequence = 0;
+// Keep ONLY the current set strongly referenced. WebKit may otherwise collect
+// JS wrappers of still-present CSS FontFaces and expose fresh wrappers later,
+// invalidating WeakMap identities despite unchanged fonts and layout.
+let currentFonts: FontFace[] = [];
 function fontSignature() {
-  return [...document.fonts].map(face => {
+  currentFonts = [...document.fonts];
+  return currentFonts.map(face => {
     if (!fontIds.has(face)) fontIds.set(face, ++fontSequence);
     return [fontIds.get(face), face.family, face.weight, face.style, face.stretch,
       face.status, face.featureSettings,

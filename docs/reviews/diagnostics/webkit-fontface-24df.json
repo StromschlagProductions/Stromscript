@@ -1,0 +1,120 @@
+{
+  "sourceCommit": "24dfd4b3bda1801a6413178a9792475a1a5cc741",
+  "run": 49723151671,
+  "job": 153171287123,
+  "synthetic": true,
+  "observation": "Same logical width and font descriptors/status, different ephemeral FontFace identity keys on warm activation. Cache readiness assertions unchanged.",
+  "raw": {
+    "long": {
+      "pages": 224,
+      "surfaces": 224,
+      "frame": "384525px",
+      "pending": "ready"
+    },
+    "smallSync": {
+      "pages": 1,
+      "surfaces": 1,
+      "frame": "1684.5px",
+      "pending": "pending"
+    },
+    "smallAfterPaint": {
+      "pages": 1,
+      "surfaces": 1,
+      "frame": "1684.5px",
+      "pending": "ready"
+    },
+    "longSync": {
+      "pages": 224,
+      "surfaces": 224,
+      "frame": "384525px",
+      "pending": "pending"
+    },
+    "measurements": 17,
+    "longGeometry": {
+      "id": "86f104c5-ee2e-4c40-bcf4-bc7b660d139c",
+      "profile": "classic",
+      "cast": "visible",
+      "stored": "567.6875|classic|visible|\"Courier Prime\", monospace|Courier Prime|21:Courier Prime:normal:normal:normal:loaded:normal:|22:Courier Prime:700:normal:normal:loaded:normal:|23:Courier Prime:normal:italic:normal:loaded:normal:|24:Courier Prime:700:italic:normal:unloaded:normal:|25:Selawik:700:normal:normal:loaded:normal:",
+      "width": 567.6875,
+      "logicalWidth": "567.6875px",
+      "heading": "\"Courier Prime\", monospace",
+      "hybrid": "Courier Prime",
+      "fonts": [
+        [
+          "Courier Prime",
+          "normal",
+          "normal",
+          "loaded"
+        ],
+        [
+          "Courier Prime",
+          "700",
+          "normal",
+          "loaded"
+        ],
+        [
+          "Courier Prime",
+          "normal",
+          "italic",
+          "loaded"
+        ],
+        [
+          "Courier Prime",
+          "700",
+          "italic",
+          "unloaded"
+        ],
+        [
+          "Selawik",
+          "700",
+          "normal",
+          "loaded"
+        ]
+      ],
+      "pagination": "ready"
+    },
+    "smallGeometry": {
+      "id": "542a2eb2-a9e0-4e95-ac4c-b1c3e9178884",
+      "profile": "classic",
+      "cast": "visible",
+      "stored": "567.6875|classic|visible|\"Courier Prime\", monospace|Courier Prime|16:Courier Prime:normal:normal:normal:loaded:normal:|17:Courier Prime:700:normal:normal:loaded:normal:|18:Courier Prime:normal:italic:normal:loaded:normal:|19:Courier Prime:700:italic:normal:unloaded:normal:|20:Selawik:700:normal:normal:loaded:normal:",
+      "width": 567.6875,
+      "logicalWidth": "567.6875px",
+      "heading": "\"Courier Prime\", monospace",
+      "hybrid": "Courier Prime",
+      "fonts": [
+        [
+          "Courier Prime",
+          "normal",
+          "normal",
+          "loaded"
+        ],
+        [
+          "Courier Prime",
+          "700",
+          "normal",
+          "loaded"
+        ],
+        [
+          "Courier Prime",
+          "normal",
+          "italic",
+          "loaded"
+        ],
+        [
+          "Courier Prime",
+          "700",
+          "italic",
+          "unloaded"
+        ],
+        [
+          "Selawik",
+          "700",
+          "normal",
+          "loaded"
+        ]
+      ],
+      "pagination": "pending"
+    }
+  }
+}
