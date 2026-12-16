@@ -163,6 +163,12 @@ Vor weiterem Ausbau Gesamtaufnahme im geöffneten UND geschlossenen Zustand lief
 
 Im eingeklappten Zustand weiterhin keine leere linke Spalte; den Übergang und den sichtbaren Markenstand im geöffneten/geschlossenen Gesamtbild ausdrücklich vorlegen. Die genaue Logoanordnung bei eingeklappter Navigation ist damit noch nicht gestalterisch abgenommen. Keine zusätzliche feste Leiste quer über der gleitenden Anwendung einführen.
 
+**Neueste exakte Höhen- und Bewegungsvorgabe vom 16.12.2026:** Die Navigationspunkte stehen im gelieferten Bild zu hoch. Der linke Kopf mit dem weißen Stromschlag-Audio-Originalbildzeichen soll die gesamte Höhe der rechts danebenliegenden Menüleiste, Werkzeugleiste und Dokumenttab-Zeile belegen. Die erste Navigationszeile („Skript“) beginnt erst darunter, bündig mit der Oberkante des eigentlichen Skript-Arbeitsbereichs direkt unter den Dokumenttabs. Dafür keinen geratenen großen Leerabstand einbauen, sondern die tatsächliche Höhe dieser rechten Kopfzeilen als gemeinsame Layoutgrenze verwenden. Das rechte Papier muss deswegen nicht nach unten verschoben werden. Frühere ungenaue Reihenfolgen „Logo, dann Projektname, dann Liste“ sind dieser expliziten Höhenvorgabe untergeordnet; der aktive Skripttitel mit Pfeil gehört weiterhin in die rechte obere Anwendungszeile.
+
+Mit „Scrollen“ meinte der Anwender hier ausdrücklich das seitliche Ein-/Ausfahren der linken Navigation, NICHT das vertikale Scrollen im Skript. Diese Bewegung soll wie beschrieben butterweich, durchgehend ohne sichtbare Sprünge oder Stottern erfolgen. Menü, Werkzeuge, Dokumenttabs und Editor gleiten gemeinsam. Eine technisch existierende CSS-Transition oder ein bestandener Tastaturbenchmark allein ist dafür keine Sichtabnahme. Die Bewegungsaufnahme muss offene/geschlossene Gesamtansicht und tatsächlich durchgehende Übergänge zeigen. Keine zusätzlichen Änderungen der vertikalen Skript-Scrollphysik aus dieser Aussage ableiten.
+
+**Offener Liefermangel:** Beim Teststand 78339af fehlt der linke Logokopf in der gelieferten Aufnahme; rechts verbliebenes Toolbarlogo ersetzt ihn nicht. Navigationspunkte beginnen zu hoch, seitliche Bewegung wird vom Anwender als ruckartig bemängelt. I19 bleibt gestalterisch abgelehnt, bis diese konkreten Korrekturen sichtbar geprüft sind.
+
 ## I20 – Projekttitel und optionales Titelbild
 
 Neue Idee vom 15.12.2026 im Zusammenhang mit I19:
