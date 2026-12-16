@@ -1,0 +1,66 @@
+{
+  "applicationCommit": "d660602dd512b59562cf4dc6b05432a957c34661",
+  "baseCommit": "1a75266d627c734acd2ec00a2a0276850143e84d",
+  "baseApplicationCommit": "5f4550fef15dfe13633d1a8deb8b60aa8867db0a",
+  "mainRequirementsRead": "8fc794e",
+  "syntheticOnly": true,
+  "budgetStartUTC": "2026-12-16 14:53:05",
+  "budgetMinutes": 60,
+  "localChecks": {
+    "targetedWorkflows": 17,
+    "latestWorkshopWorkflows": 4,
+    "build": "passed",
+    "typeScript": "passed",
+    "offlinePackage": "passed",
+    "capture": "passed",
+    "navigationDocumentPasses": 0,
+    "navigationSerializationCalls": 0,
+    "performanceCasesPerZoom": 8,
+    "performanceZoom": [
+      125,
+      150
+    ],
+    "performanceBudgetsChanged": false,
+    "currentWorkshopThemeAndFocusPrintCases": 7
+  },
+  "sourceNote": "Local timing raw data belongs to edc983e (the 125-percent file uses its unique prefix). d660602 changes only the focus/print viewport guard and adds its geometry regression; its current CI performance matrices are recorded separately. Screenshot source d660602 resolves to the full application commit above.",
+  "ci": {
+    "pr": 11,
+    "webRun": 49832722567,
+    "nativeRun": 49832722288,
+    "sharpnessWindowsRun": 49832722289
+  },
+  "files": {
+    "validation.json": "aa8122aa00a3b0da93e0e5611f4703d8c768012a03b5a99eefca3e96cc129823",
+    "web/03-roles.png": "35ad4815b49115ea3d8a032bd2aab3f5a83040529c64de81e0832e44e7d9df6b",
+    "web/capture.json": "8b02835ffa31f5353cfed3f63e222cce6bfa1a2f1f0aa07891a8a8c7bd289902",
+    "web/01-expanded.png": "d58a41cb98a5d29c0638d797e09d56cdb7101600f665c08c3cd02152020be8a1",
+    "web/02-collapsed.png": "8fb49550205c1ed30d9bde4250dcc60244271189f96b4424e8040ff12b6224ff",
+    "performance/web150.json": "7671ae58374911eda0047595832c5d2eedc34d11d73e04c6e9358302a559af89",
+    "performance/web125.md": "84ed19dd2aa5c1b0a2d35a81354e7f5e34e5b130575612a74224d1904f23a61e",
+    "performance/web125.json": "ccfe6eebd454da0614dc2835042ceb1debdbf812fc380e78dcc1f481bf241787",
+    "performance/web150.md": "6a9ae1f562d111f765702ea403614b93981836cc8bc6ab1434a7d2b751f1d6d2"
+  },
+  "precedingProgramCommit": "edc983ecac92faf4ac0732bf4c21ade0c774fa99",
+  "localPerformanceCommit": "edc983ecac92faf4ac0732bf4c21ade0c774fa99",
+  "precedingCompletedCi": {
+    "program": "edc983e",
+    "webRun": 49829277466,
+    "nativeRun": 49829277592,
+    "sharpnessWindowsRun": 49829277467
+  },
+  "mainRequirementsFinalRead": "dd87a5f",
+  "prMergeTree": "44a3b9b8418ed1ca516f723a7cf0e9a64345a9b0",
+  "prMergeTreeEqualsProgramTree": true,
+  "fontSHA256": "72f793376f8e2841656bf21d77a5de010f2929bd6956a22ee848ad0c7eb978af",
+  "openRequirements": [
+    "B14",
+    "B15",
+    "B16",
+    "B17",
+    "I20 cover",
+    "Casting text generator"
+  ],
+  "finalValidation": "validation.json",
+  "performanceAcceptance": "open: native 125%/200% exceed unchanged P95 limit"
+}
