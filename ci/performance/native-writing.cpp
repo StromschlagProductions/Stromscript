@@ -3,6 +3,57 @@
 #include "drive_workspace.h"
 #include "window.h"
 #include <QtTest>
+#include <typeinfo>
+#ifdef STROM_ENGINE_PROBE
+#include <QtGui/private/qfont_p.h>
+#include <QtGui/private/qfontengine_p.h>
+#endif
+// B17-Vergleich: tatsächlich verwendete Schriftausgabe und eine Rasterprobe
+// derselben Schrift festhalten (nur Protokoll, keine Bewertung).
+static QJsonObject fontProbe() {
+  QFont font("Courier Prime");
+  font.setPointSizeF(12);
+  QJsonObject probe{{"family", QFontInfo(font).family()},
+                    {"pointSize", QFontInfo(font).pointSizeF()},
+                    {"platform", QGuiApplication::platformName()},
+                    {"qpa", qEnvironmentVariable("QT_QPA_PLATFORM")}};
+#ifdef STROM_ENGINE_PROBE
+  if (auto engine = QFontPrivate::get(font)->engineForScript(QChar::Script_Latin)) {
+    probe["engineClass"] = QString::fromLatin1(typeid(*engine).name());
+    probe["engineType"] = int(engine->type());
+  }
+#else
+  probe["engineClass"] = "nicht ermittelbar (private Qt-Kopfdateien fehlen)";
+#endif
+  // Rasterprobe: 24 px Schriftgrad (12 pt bei 150 %), schwarz auf weiss.
+  QFont px("Courier Prime");
+  px.setPixelSize(24);
+  QImage image(560, 60, QImage::Format_RGB32);
+  image.fill(Qt::white);
+  {
+    QPainter painter(&image);
+    painter.setFont(px);
+    painter.setPen(Qt::black);
+    painter.drawText(4, 40, "Hamburgefonstiv xxxxxxxx");
+  }
+  double ink = 0, chroma = 0;
+  int count = 0, top = 1000, bottom = -1, xTop = 1000;
+  for (int y = 0; y < image.height(); ++y)
+    for (int x = 0; x < image.width(); ++x) {
+      const QRgb c = image.pixel(x, y);
+      const double dark = (255 - (0.3 * qRed(c) + 0.59 * qGreen(c) + 0.11 * qBlue(c))) / 255;
+      if (dark > 0.02) {
+        ink += dark; chroma += qAbs(qRed(c) - qBlue(c)); ++count;
+        top = qMin(top, y); bottom = qMax(bottom, y);
+        if (x > 240 && x < 345) xTop = qMin(xTop, y); // nur die acht x
+      }
+    }
+  probe["rasterInk"] = qRound(ink * 10) / 10.;
+  probe["rasterChroma"] = count ? qRound(chroma / count * 100) / 100. : 0;
+  probe["rasterHeight"] = bottom - top + 1;
+  probe["rasterXHeight"] = bottom >= xTop ? 40 - xTop : -1;
+  return probe;
+}
 #ifndef Q_OS_WIN
 #include <execinfo.h>
 #include <signal.h>
@@ -26,6 +77,9 @@ int main(int argc, char **argv) {
                      directory.path());
   QSettings().setValue("workspaceFile04", directory.filePath("workspace.json"));
   QSettings().setValue("drive05AutoSync", false);
+  // B17-Vergleich: Skriptzoom vor dem Aufbau des Fensters setzen (Gerätevorgabe zoom02).
+  if (qEnvironmentVariableIsSet("STROM_PERF_ZOOM"))
+    QSettings().setValue("zoom02", qEnvironmentVariableIntValue("STROM_PERF_ZOOM"));
   installAppearance();
   loadFonts();
   QApplication::setCursorFlashTime(0);
@@ -47,6 +101,17 @@ int main(int argc, char **argv) {
   window.newDocument(source);
   qInfo("long document loaded");
   const int canonicalPages = window.edit->document()->pageCount();
+  const QJsonObject probe = fontProbe();
+  int zoomPercent = -1;
+  double viewScale = -1;
+  for (auto view : window.findChildren<QGraphicsView *>())
+    if (auto pane = dynamic_cast<ZoomView *>(view)) {
+      zoomPercent = pane->percent;
+      viewScale = pane->transform().m11();
+    }
+  qInfo("B17PROBE %s zoomPercent=%d viewScale=%.4f",
+        QJsonDocument(probe).toJson(QJsonDocument::Compact).constData(),
+        zoomPercent, viewScale);
   bool valid = true;
   if (qEnvironmentVariableIsSet("STROM_PERF_ONLY_CONTINUOUS"))
     window.edit->setContinuous(true);
@@ -72,6 +137,9 @@ int main(int argc, char **argv) {
                               {"platform", QSysInfo::prettyProductName()},
                               {"qt", QT_VERSION_STR},
                               {"syntheticOnly", true},
+                              {"fontProbe", probe},
+                              {"zoomPercent", zoomPercent},
+                              {"viewScale", viewScale},
                               {"results", results}})
                   .toJson());
     return true;

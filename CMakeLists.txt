@@ -58,6 +58,12 @@ qt_add_resources(studio driveconfig PREFIX "/" FILES "${STROMSCRIPT_DRIVE_CONFIG
 add_executable(writing_performance EXCLUDE_FROM_ALL ci/performance/native-writing.cpp)
 target_include_directories(writing_performance PRIVATE tests)
 target_link_libraries(writing_performance PRIVATE studio Qt6::Test)
+# B17-Vergleich: Klasse der tatsächlich verwendeten Schriftausgabe protokollieren (nur Messprogramm).
+find_package(Qt6 QUIET COMPONENTS GuiPrivate)
+if(TARGET Qt6::GuiPrivate)
+  target_link_libraries(writing_performance PRIVATE Qt6::GuiPrivate)
+  target_compile_definitions(writing_performance PRIVATE STROM_ENGINE_PROBE)
+endif()
 
 if(NOT WIN32)
   target_link_options(writing_performance PRIVATE -rdynamic)

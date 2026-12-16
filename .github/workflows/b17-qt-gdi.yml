@@ -1,6 +1,8 @@
-name: B17 Qt-Vergleichsstand (GDI-Schriftausgabe)
-# Baut die bestehende Qt-App als Ordner mit Start-Dateien für GDI-, Standard- und FreeType-Schriftausgabe.
-# Nur Vergleichsstand, kein Release, kein Deployment, keine Secrets, kein pull_request_target.
+name: B17 Qt-Schreibvergleich GDI gegen FreeType
+# Ein einzelner Vergleichslauf: dieselbe Qt-App, dasselbe lange synthetische Dokument,
+# dieselben unveränderten Grenzwerte (budgets.json, native), Skriptzoom 125 und 150 %,
+# Schriftausgabe FreeType (bisheriger Standard) und GDI. Kein Release, kein Deployment,
+# keine Secrets, kein pull_request_target.
 on:
   workflow_dispatch:
   push:
@@ -11,9 +13,9 @@ concurrency:
   group: b17qt-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
+  vergleich:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,50 +32,74 @@ jobs:
         run: |
           node ci/configure-drive.mjs "$env:RUNNER_TEMP/stromscript-drive-v1.json"
           cmake -S . -B build -A x64 "-DSTROMSCRIPT_DRIVE_CONFIG=$env:STROMSCRIPT_DRIVE_CONFIG"
-      - name: Bauen
-        shell: pwsh
-        run: cmake --build build --config Release --target Stromscript --parallel 3
-      - name: Ordner mit Start-Dateien zusammenstellen
+      - name: Bauen (App und Messprogramm)
         shell: pwsh
         run: |
-          $o = "dist/STROMSCRIPT-B17-Qt-Vergleich"
+          cmake --build build --config Release --target Stromscript writing_performance --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Schreibmessung (langes Dokument, je Schriftausgabe und Zoom)
+        shell: pwsh
+        run: |
+          node ci/performance/fixture.mjs "$env:RUNNER_TEMP/long063.json"
+          New-Item -ItemType Directory -Force messung | Out-Null
+          $env:STROM_PERF_SOURCE = $env:GITHUB_SHA
+          $codes = @()
+          foreach ($engine in @("freetype", "gdi")) {
+            foreach ($zoom in @(125, 150)) {
+              $env:STROM_PERF_ZOOM = "$zoom"
+              $out = "$pwd/messung/writing-$engine-$zoom.json"
+              $sw = [Diagnostics.Stopwatch]::StartNew()
+              build/Release/writing_performance.exe "$env:RUNNER_TEMP/long063.json" $out -platform "windows:fontengine=$engine" 2>&1 | Tee-Object "messung/log-$engine-$zoom.txt" | Select-String "B17PROBE|loaded"
+              Write-Host "Laufzeit $engine $zoom %: $($sw.Elapsed.TotalSeconds) s, Exitcode $LASTEXITCODE"
+              node ci/performance/budget.mjs native $out | Tee-Object "messung/budget-$engine-$zoom.md"
+              $codes += "${engine}:${zoom}:$LASTEXITCODE"
+            }
+          }
+          $codes -join " " | Set-Content messung/codes.txt
+      - name: GDI tatsächlich aktiv? (Engine-Klasse je Lauf)
+        shell: pwsh
+        run: |
+          $fail = $false
+          foreach ($f in Get-ChildItem messung/writing-*.json) {
+            $m = Get-Content $f -Raw | ConvertFrom-Json
+            $cls = $m.fontProbe.engineClass
+            Write-Host "$($f.Name): Engine=$cls  QPA=$($m.fontProbe.qpa)  Schrift=$($m.fontProbe.family) $($m.fontProbe.pointSize) pt  Zoom=$($m.zoomPercent)  Rasterprobe Tinte=$($m.fontProbe.rasterInk) x-Hoehe=$($m.fontProbe.rasterXHeight) Farbsaeume=$($m.fontProbe.rasterChroma)"
+            if ($f.Name -like "*-gdi-*" -and ($cls -notmatch "QWindowsFontEngine" -or $cls -match "DirectWrite|FT")) { Write-Host "::error::$($f.Name): GDI nicht nachgewiesen ($cls)"; $fail = $true }
+            if ($f.Name -like "*-freetype-*" -and $cls -notmatch "FT|Freetype") { Write-Host "::error::$($f.Name): FreeType nicht nachgewiesen ($cls)"; $fail = $true }
+            if ($m.fontProbe.family -ne "Courier Prime") { Write-Host "::error::$($f.Name): Schrift ist nicht Courier Prime"; $fail = $true }
+          }
+          if ($fail) { exit 1 }
+      - name: Gegenüberstellung
+        if: always() && !cancelled()
+        shell: pwsh
+        run: |
+          $codes = (Get-Content messung/codes.txt -Raw).Trim() -split " "
+          node ci/b17/qt-compare.mjs messung @codes | Tee-Object messung/vergleich.md
+          Get-Content messung/vergleich.md | Add-Content $env:GITHUB_STEP_SUMMARY
+          foreach ($f in Get-ChildItem messung/budget-*.md) { "`n### $($f.BaseName)`n" | Add-Content $env:GITHUB_STEP_SUMMARY; Get-Content $f | Add-Content $env:GITHUB_STEP_SUMMARY }
+      - name: Vergleichsversion zusammenstellen
+        if: always() && !cancelled()
+        shell: pwsh
+        run: |
+          $o = "dist/STROMSCRIPT-B17-Qt-GDI-Vergleichsversion"
           New-Item -ItemType Directory -Force $o | Out-Null
           Copy-Item build/Release/Stromscript.exe "$o/Stromscript.exe"
           windeployqt "$o/Stromscript.exe" --release --no-translations --no-system-d3d-compiler --no-opengl-sw
-          $b = @{ "Start-GDI-wie-Fade-In" = "windows:fontengine=gdi"; "Start-Standard" = ""; "Start-FreeType" = "windows:fontengine=freetype" }
+          $b = [ordered]@{ "Start-GDI-wie-Fade-In" = "windows:fontengine=gdi"; "Start-FreeType-bisher" = "windows:fontengine=freetype" }
           foreach ($k in $b.Keys) {
-            $lines = @("@echo off", "cd /d %~dp0")
-            if ($b[$k]) { $lines += "set QT_QPA_PLATFORM=$($b[$k])" }
-            $lines += "start """" Stromscript.exe"
-            Set-Content -Path "$o/$k.bat" -Value $lines -Encoding ascii
+            Set-Content -Path "$o/$k.bat" -Value @("@echo off", "cd /d %~dp0", "set QT_QPA_PLATFORM=$($b[$k])", "start """" Stromscript.exe") -Encoding ascii
           }
-          "Nur Vergleichsstand fuer B17. Start-GDI-wie-Fade-In zeichnet Schrift ueber die Windows-GDI-Schriftausgabe. Kein Release. Build-Commit: $(git rev-parse HEAD)" | Set-Content "$o/LIES-MICH.txt"
-      - name: Startzeit bis zum sichtbaren Fenster (3 Läufe je Schriftausgabe)
-        shell: pwsh
-        run: |
-          $dir = Resolve-Path "dist/STROMSCRIPT-B17-Qt-Vergleich"
-          foreach ($engine in @("gdi", "freetype", "directwrite")) {
-            foreach ($n in 1..3) {
-              $env:QT_QPA_PLATFORM = "windows:fontengine=$engine"
-              $env:APPDATA = Join-Path $env:RUNNER_TEMP "qtdata-$engine-$n"
-              $sw = [Diagnostics.Stopwatch]::StartNew()
-              $p = Start-Process -FilePath "$dir/Stromscript.exe" -PassThru
-              $ms = -1
-              while ($sw.Elapsed.TotalSeconds -lt 60) {
-                $p.Refresh()
-                if ($p.HasExited) { $ms = -2; break }
-                if ($p.MainWindowHandle -ne 0) { $ms = $sw.ElapsedMilliseconds; break }
-                Start-Sleep -Milliseconds 50
-              }
-              Write-Host "STARTZEIT $engine lauf=$n ms=$ms"
-              "STARTZEIT $engine lauf=$n ms=$ms" | Add-Content $env:GITHUB_STEP_SUMMARY
-              if (-not $p.HasExited) { $p.Kill() }
-              Start-Sleep -Seconds 1
-            }
-          }
+          "B17-Vergleichsversion (Qt, Schriftausgabe GDI bzw. FreeType). Nur Vergleich, keine Freigabe, kein Ersatz der Tauri-Anwendung. Build-Commit: $(git rev-parse HEAD)" | Set-Content "$o/VERSION.txt"
       - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
         with:
-          name: STROMSCRIPT-B17-Qt-Vergleich
-          path: dist/STROMSCRIPT-B17-Qt-Vergleich
+          name: STROMSCRIPT-B17-Qt-GDI-Vergleichsversion
+          path: dist/STROMSCRIPT-B17-Qt-GDI-Vergleichsversion
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: B17-Qt-Schreibmessung
+          path: messung/
+          retention-days: 14
