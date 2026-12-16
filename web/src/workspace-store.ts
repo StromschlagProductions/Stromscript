@@ -1,3 +1,5 @@
+import { storeBackup, backupHeaders, readBackup } from "./backup-records";
+import type { LocalBackup } from "./workspace";
 import { commitWorkspace, commitWorkspacePatch } from "./workspace-commit";
 
 export interface StoreRequest {
@@ -7,9 +9,12 @@ export interface StoreRequest {
   expected?: string;
   commit: string;
   records?: Record<string, object>;
+  operation?: "backup-add" | "backup-list" | "backup-read";
+  backup?: LocalBackup;
+  backupId?: string;
 }
 export type StoreResponse =
-  | { id: number; ok: true; commit: string }
+  | { id: number; ok: true; commit: string; value?: unknown }
   | { id: number; ok: false; message: string };
 
 class WorkerFailure extends Error {}
@@ -18,7 +23,7 @@ let sequence = 0;
 const pending = new Map<
   number,
   {
-    resolve: (value: string) => void;
+    resolve: (value: { commit: string; value?: unknown }) => void;
     reject: (error: Error) => void;
     timer: ReturnType<typeof setTimeout>;
   }
@@ -62,7 +67,7 @@ function connection() {
     if (!request) return;
     pending.delete(response.id);
     clearTimeout(request.timer);
-    if (response.ok) request.resolve(response.commit);
+    if (response.ok) request.resolve(response);
     else request.reject(new Error(response.message));
   });
   return current;
@@ -71,7 +76,7 @@ function connection() {
 function request(payload: Omit<StoreRequest, "id">) {
   const current = connection();
   const id = ++sequence;
-  return new Promise<string>((resolve, reject) => {
+  return new Promise<{ commit: string; value?: unknown }>((resolve, reject) => {
     const timer = setTimeout(() => {
       // Termination aborts an unfinished transaction. An already committed
       // intent is recognized by its commit ID when retried below.
@@ -102,12 +107,29 @@ export async function writeWorkspace(
   }
   const payload = { key, snapshot, expected, commit, records };
   try {
-    if ((await request(payload)) !== commit)
+    if ((await request(payload)).commit !== commit)
       throw new WorkerFailure("Ungültige Speicherbestätigung.");
   } catch (error) {
     if (!(error instanceof WorkerFailure)) throw error;
     // Retry the same frozen snapshot/intent, never an unconditional overwrite.
-    if ((await request(payload)) !== commit)
+    if ((await request(payload)).commit !== commit)
       throw new WorkerFailure("Ungültige Speicherbestätigung.");
   }
+}
+
+export async function backupOperation<T = unknown>(operation: NonNullable<StoreRequest["operation"]>, backup?: LocalBackup, backupId?: string): Promise<T> {
+  if (typeof Worker === "undefined") {
+    if (operation === "backup-add") return await storeBackup(backup!) as T;
+    if (operation === "backup-list") return await backupHeaders() as T;
+    return await readBackup(backupId!) as T;
+  }
+  const payload = { key: "", snapshot: {}, commit: backup?.id ?? String(++sequence), operation, backup, backupId };
+  let response;
+  try { response = await request(payload); }
+  catch (error) {
+    if (!(error instanceof WorkerFailure)) throw error;
+    response = await request(payload);
+  }
+  if (response.commit !== payload.commit) throw new WorkerFailure("Ungültige Sicherungsbestätigung.");
+  return response.value as T;
 }

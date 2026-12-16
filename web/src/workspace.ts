@@ -1,7 +1,8 @@
+import type { BackupHeader } from "./backup-records";
 import { readWorkspace, readEntry } from "./workspace-commit";
 import { sessions, type DocumentIntent } from "./session";
 import { get, set, update } from "idb-keyval";
-import { writeWorkspace } from "./workspace-store";
+import { writeWorkspace, backupOperation } from "./workspace-store";
 import {
   canonical,
   signature,
@@ -667,20 +668,14 @@ export async function backupEntry(
     document: structuredClone(entry.document),
     pinned,
   };
-  await update<LocalBackup[]>("stromscript-backups-05", (old) => {
-    const all = [...(old ?? []), backup];
-    const ordinary = all
-      .filter((b) => b.entryId === entry.id && !b.pinned)
-      .map((b) => b.id);
-    const keep = new Set(ordinary.slice(-20));
-    return all.filter(
-      (b) => b.entryId !== entry.id || b.pinned || keep.has(b.id),
-    );
-  });
+  await backupOperation("backup-add", backup);
   return backup;
 }
-export async function localBackups(): Promise<LocalBackup[]> {
-  return (await get("stromscript-backups-05")) ?? [];
+export async function localBackups(): Promise<BackupHeader[]> {
+  return backupOperation<BackupHeader[]>("backup-list");
+}
+export async function loadLocalBackup(id: string): Promise<LocalBackup> {
+  return backupOperation<LocalBackup>("backup-read", undefined, id);
 }
 export async function replaceEntryDocument(entry: Entry, revision: Revision, options: { reopenDiscarded?: boolean } = {}) {
   capture();

@@ -63,6 +63,21 @@ test("clipboard intent expires on tab switch and cannot paste into another docum
 
 for (const action of ["type", "close"] as const)
 test(`takeover backup expires when its target is changed or closed: ${action}`, async ({ page }) => {
+  await page.addInitScript(() => {
+    const add = Worker.prototype.addEventListener;
+    Worker.prototype.addEventListener = function(type: string, listener: any, options?: any) {
+      const worker = this;
+      if (type !== "message") return add.call(this, type, listener, options);
+      return add.call(this, type, (event: Event) => {
+        if ((event as MessageEvent).data.id === (window as any).heldBackupId) {
+          (window as any).releaseBackup = () => {
+            (window as any).heldBackupId = undefined;
+            listener.call(worker, event);
+          };
+        } else listener.call(worker, event);
+      }, options);
+    };
+  });
   await load(page);
   if (action === "close") await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string);
@@ -70,17 +85,13 @@ test(`takeover backup expires when its target is changed or closed: ${action}`, 
   });
   await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string); w.capture();
-    const put = IDBObjectStore.prototype.put;
-    const complete = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, "oncomplete")!;
-    IDBObjectStore.prototype.put = function(value: any, key?: IDBValidKey) {
-      const request = put.call(this, value, key);
-      if (key === "stromscript-backups-05") {
-        IDBObjectStore.prototype.put = put;
-        Object.defineProperty(this.transaction, "oncomplete", { configurable: true, set(fn) {
-          complete.set!.call(this, function(event: Event) { (window as any).releaseBackup = () => fn.call(this, event); });
-        } });
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message: any, ...rest: any[]) {
+      if (message.operation === "backup-add") {
+        Worker.prototype.postMessage = post;
+        (window as any).heldBackupId = message.id;
       }
-      return request;
+      return (post as any).call(this, message, ...rest);
     };
     const document = structuredClone(w.activeEntry().document);
     document.blocks[2].runs = [["REMOTE", false, false]];

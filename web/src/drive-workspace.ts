@@ -28,6 +28,7 @@ import {
   activate,
   backupEntry,
   localBackups,
+  loadLocalBackup,
   replaceEntryDocument,
   selectRecoveredDocument,
   type Entry,
@@ -1100,11 +1101,11 @@ export async function backupsDialog() {
         d,
         `${item.name} · ${new Date(item.at).toLocaleString("de")} · ${item.reason}`,
         () => {
-          selectRecoveredDocument(
-            item.document,
-            item.name + " – lokale Sicherung",
-          );
-          d.close();
+          void loadLocalBackup(item.id).then(backup => {
+            if (!d.isConnected || !d.open) return;
+            selectRecoveredDocument(backup.document, backup.name + " – lokale Sicherung");
+            d.close();
+          }).catch(error => showError(d, error));
         },
       );
   } catch (e) {

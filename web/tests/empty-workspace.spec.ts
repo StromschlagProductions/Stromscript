@@ -33,7 +33,10 @@ test("B10 fresh and last-closed workspace stay empty across reload; only explici
   const state = await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string);
     return { active: w.workspace.active, loaded: Object.keys(w.workspace.documents),
-      backups: (await w.localBackups()).map((b: any) => b.document.blocks.map((p: any) => p.runs.map((r: any) => r[0]).join("")).join("\n")) };
+      backups: await Promise.all((await w.localBackups()).map(async (header: any) => {
+        const b = await w.loadLocalBackup(header.id);
+        return b.document.blocks.map((p: any) => p.runs.map((r: any) => r[0]).join("")).join("\n");
+      })) };
   });
   expect(state.active).toBe("");
   expect(state.loaded).toEqual([]);
