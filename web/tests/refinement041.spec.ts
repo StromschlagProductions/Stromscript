@@ -58,7 +58,13 @@ test("Ein Hauptmenü, Hoverwechsel, Escape und Außenklick mit Cursorwirkung", a
   await page.keyboard.press("Escape");
   await expect(page.locator("nav > details[open]")).toHaveCount(0);
   await page.getByText("Datei", { exact: true }).click();
-  await e.locator("p").click();
+  const mainBox = await page.locator("main").boundingBox(), paragraphBox = await e.locator("p").boundingBox();
+  // The left navigation moves the menu over the old paragraph centre. Click
+  // the actual exposed paragraph area, rather than a menu item covering it.
+  const x = Math.min(mainBox!.x + mainBox!.width - 16, paragraphBox!.x + paragraphBox!.width - 16);
+  const y = paragraphBox!.y + paragraphBox!.height / 2;
+  expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".tiptap"), { x, y })).toBe(true);
+  await page.mouse.click(x, y);
   await expect(page.locator("nav > details[open]")).toHaveCount(0);
   await expect(e).toBeFocused();
   await page.getByText("Datei", { exact: true }).click();

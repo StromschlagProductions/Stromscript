@@ -33,7 +33,7 @@ test("empty and closed projects are represented directly; reopened identity and 
   await page.keyboard.press("Escape");
   await add(page, "GESICHERTE FASSUNG", "SYNTHETISCHE FASSUNG");
   await page.keyboard.press("Control+s"); const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await save.getByLabel("Speicherziel", { exact: true }).selectOption("local"); await save.getByRole("button", { name: "Speichern", exact: true }).click();
+  await save.getByLabel("Geräteabgleich", { exact: true }).uncheck(); await save.getByRole("button", { name: "Speichern", exact: true }).click();
   panel = await recent(page); const id = await panel.getByRole("button", { name: /GESICHERTE FASSUNG/ }).getAttribute("data-entry-id");
   await panel.getByRole("button", { name: /GESICHERTE FASSUNG/ }).click();
   await page.getByRole("button", { name: "GESICHERTE FASSUNG schließen", exact: true }).click();

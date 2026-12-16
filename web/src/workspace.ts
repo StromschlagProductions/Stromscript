@@ -38,15 +38,17 @@ export interface Entry {
   closing?: boolean;
   localPending?: boolean;
   target?: "drive" | "local" | "file";
+  sharing?: "shared" | "local";
+  sharingAccount?: string;
   /// Windows-Prototyp: echte Projektdatei (nur wenn target === "file").
-  file?: { path: string; grant?: string; version?: string; outdated?: boolean };
+  file?: { path: string; grant?: string; version?: string; outdated?: boolean; savedSignature?: string };
   savedSignature?: string;
   savedDocument?: Document;
   savedName?: string;
   savedAt?: string;
   drive?: Binding & { archived?: boolean };
 }
-export type EntryHeader = Pick<Entry, "id" | "name" | "view" | "target" | "file" | "changed" | "discarded" | "savedAt"> & {
+export type EntryHeader = Pick<Entry, "id" | "name" | "view" | "target" | "sharing" | "sharingAccount" | "file" | "changed" | "discarded" | "savedAt"> & {
   drive?: Pick<Binding, "documentId" | "accountId">;
 };
 interface Workspace {
@@ -188,7 +190,7 @@ const explicitlyDirty = new Set<string>();
 export function markEntryDirty(entry: Entry) { explicitlyDirty.add(entry.id); }
 function entryHeader(entry: Entry): EntryHeader {
   return { id: entry.id, name: entry.name, view: entry.view, target: entry.target,
-    file: entry.file, changed: entry.changed, discarded: entry.discarded, savedAt: entry.savedAt,
+    file: entry.file, sharing: entry.sharing, sharingAccount: entry.sharingAccount, changed: entry.changed, discarded: entry.discarded, savedAt: entry.savedAt,
     ...(entry.drive ? { drive: { documentId: entry.drive.documentId, accountId: entry.drive.accountId } } : {}) };
 }
 function recordStamp(entry: Entry) {
@@ -434,6 +436,8 @@ export function hasUnsaved(entry = activeEntry()) {
   return (
     !!entry &&
     (!!entry.changed ||
+      (entry.sharing === "shared" && !entry.drive) ||
+      (!!entry.file?.savedSignature && entrySignature(entry) !== entry.file.savedSignature) ||
       !!entry.drive?.pending ||
       !!entry.drive?.conflict?.length ||
       (!!entry.drive && entrySignature(entry) !== entry.drive.acknowledged))

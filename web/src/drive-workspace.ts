@@ -70,6 +70,12 @@ function drivePresentation(): { text: string; confirmed: boolean } {
   const entry = activeEntry();
   const pending = (text: string) => ({ text, confirmed: false });
   const confirmed = (text: string) => ({ text, confirmed: true });
+  if (entry?.sharing === "shared" && !entry.drive) {
+    if (entry.sharingAccount && account && entry.sharingAccount !== account.permissionId)
+      return pending("◷ Lokal gesichert · Geräteabgleich gehört zu einem anderen Google-Konto");
+    if (messages.has(entry.id)) return pending("⚠ Geräteabgleich ausstehend · " + messages.get(entry.id));
+    return pending(entry.localPending ? "○ Lokale Sicherung ausstehend" : "◷ Lokal gesichert · Geräteabgleich ausstehend");
+  }
   if (isNative && !entry?.drive && entry?.target !== "drive") return pending("");
   if (!entry?.drive)
     return entry?.target === "local" && !entry.localPending
@@ -130,13 +136,13 @@ function schedule() {
     !workspace ||
     !Object.values(workspace.documents).some(
       (e) =>
-        e.drive &&
+        (e.drive || e.sharing === "shared") &&
         !e.discarded &&
         !e.closing &&
-        !e.drive.archived &&
-        !e.drive.conflict?.length &&
+        !e.drive?.archived &&
+        !e.drive?.conflict?.length &&
         !blocked.has(e.id) &&
-        dirty(e),
+        (!e.drive || dirty(e)),
     )
   ) {
     state();
@@ -287,6 +293,47 @@ async function synchronizeEntry(job: EntryOperation) {
     await publish(job, await job.wait(api.download(remote[0])));
   }
 }
+/** A durable sharing intent belongs to one project and one chosen account.
+ * Account connection alone never opts any older local project into upload. */
+export const sharedSaveDeferred = (entry: Entry) => entry.sharing === "shared" && !entry.localPending &&
+  !entry.drive?.conflict?.length && !messages.has(entry.id) && (!entry.drive || entry.drive.accountId === account?.permissionId);
+function adoptSharedIntent(entry: Entry) {
+  if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id)) return;
+  if (entry.drive || entry.sharing !== "shared" || !account || entry.closing || entry.discarded) return;
+  if (entry.sharingAccount && entry.sharingAccount !== account.permissionId) {
+    messages.set(entry.id, "Der vorgemerkte Geräteabgleich gehört zu einem anderen Google-Konto."); return;
+  }
+  const identity = entry.document.documentId;
+  if (typeof identity !== "string") throw Error("Projektidentität für den Geräteabgleich fehlt.");
+  entry.sharingAccount = account.permissionId;
+  if (entry.file && !entry.file.savedSignature) entry.file = { ...entry.file, savedSignature: entry.savedSignature };
+  entry.drive = { accountId: account.permissionId, documentId: identity, base: null, acknowledged: "" };
+  if (!entry.file) entry.target = "drive";
+  markEntryDirty(entry);
+}
+export function prepareSharedProject(entry: Entry) {
+  capture(); entry.sharing = "shared";
+  if (typeof entry.document.documentId !== "string") {
+    const identity = newId();
+    if (entry === activeEntry()) { setDocumentIdentity(identity); capture(); }
+    else entry.document = { ...entry.document, documentId: identity };
+  }
+  if (!entry.sharingAccount) entry.sharingAccount = entry.drive?.accountId ?? account?.permissionId;
+}
+export async function saveSharedProject(entry = activeEntry()) {
+  if (!entry || workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id)) return false;
+  prepareSharedProject(entry);
+  if (!entry.drive) await backupEntry(entry, "Vor Geräteabgleich", true);
+  adoptSharedIntent(entry);
+  await persistWorkspace(false); // The intent and latest author snapshot precede every network request.
+  if (!navigator.onLine) { state(); return false; }
+  if (!session.token() && !(await connectDrive())) { state(); return false; }
+  if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id) || entry.closing || entry.discarded) return false;
+  adoptSharedIntent(entry);
+  await persistWorkspace(false);
+  if (!entry.drive || entry.drive.accountId !== account?.permissionId) { state(); return false; }
+  return saveToDrive(entry);
+}
 export async function syncAll(manual = false, only?: readonly string[]) {
   if (manual) {
     blocked.clear();
@@ -306,6 +353,13 @@ export async function syncAll(manual = false, only?: readonly string[]) {
   busy = true;
   const g = session.generation;
   try {
+    for (const id of workspace.order) {
+      const entry = workspace.documents[id];
+      if ((!only || only.includes(id)) && entry.sharing === "shared" && !entry.drive && !entry.closing && !entry.discarded && (!entry.sharingAccount || entry.sharingAccount === account.permissionId)) {
+        await backupEntry(entry, "Vor Geräteabgleich", true); requireGeneration(g);
+        adoptSharedIntent(entry);
+      }
+    }
     await persistWorkspace(false);
     requireGeneration(g);
     // Keep identifiers across network waits, not all closed document graphs.
@@ -374,8 +428,8 @@ export async function syncAll(manual = false, only?: readonly string[]) {
           e.drive &&
           !e.discarded &&
           !e.closing &&
-          !e.drive.archived &&
-          !e.drive.conflict?.length &&
+          !e.drive?.archived &&
+          !e.drive?.conflict?.length &&
           dirty(e),
       )
     )
@@ -612,6 +666,7 @@ export async function connectDrive() {
       if (!location) location = await configureDriveStorage(api, session.token(), a);
       requireGeneration(g);
       storage = location;
+      if (storage) localStorage.setItem("stromscript-shared-projects", "true");
       state();
       done(!!storage);
       void syncAll();
@@ -1157,7 +1212,7 @@ export function projectLocation(entry: { name: string; target?: string; file?: {
     ? entry.name +
         " · " +
         (entry.drive
-          ? "Google Drive / Projekte"
+          ? entry.file ? "Gemeinsames Projekt · Datei " + entry.file.path + " · Google Drive" : "Gemeinsames Projekt · Google Drive"
           : entry.file
             ? "Datei " + entry.file.path
             : entry.target === "local"
@@ -1226,8 +1281,28 @@ export async function initializeDrive(editor: Editor) {
   window.addEventListener("strom-edit-resumed", resumeDeferred);
   window.addEventListener("strom-unsaved", state);
   window.addEventListener("strom-document-changed", state);
+  const resumeVisible = () => { if (!document.hidden) void syncAll(); };
+  window.addEventListener("focus", resumeVisible);
+  document.addEventListener("visibilitychange", resumeVisible);
   window.addEventListener("online", () => void syncAll());
   window.addEventListener("offline", state);
+  // Native refresh uses only an already protected grant. It cannot open a
+  // browser, choose another account or opt older local projects into upload.
+  if (isNative && account) {
+    const expected = account.permissionId, before = session.generation;
+    let restoredGeneration = before;
+    hadSession = true;
+    void session.prepare().then(() => {
+      requireGeneration(before);
+      const result = session.authorize(false, false, expected);
+      restoredGeneration = session.generation; return result;
+    }).then(async restored => {
+      requireGeneration(restoredGeneration); account = restored;
+      await set("stromscript-drive-account-05", restored); requireGeneration(restoredGeneration);
+      storage = await frozenApi().storage(); requireGeneration(restoredGeneration);
+      state(); if (storage) void syncAll();
+    }).catch(() => { state(); });
+  }
   setInterval(() => {
     if (!document.hidden) state();
   }, 1000);

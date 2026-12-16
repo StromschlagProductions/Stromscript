@@ -18,7 +18,7 @@ export async function captureComparison(page: Page, native?: { root: string; dia
     // Real local commit, not a fabricated green status or Google connection.
     await page.keyboard.press("Control+s");
     const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-    await save.getByLabel("Speicherziel", { exact: true }).selectOption(native ? "file" : "local");
+    await save.getByLabel("Geräteabgleich", { exact: true }).uncheck();
     if (native) native.dialogs([join(native.root, "Studio-Vergleich.stromscript")]);
     await save.getByRole("button", { name: "Speichern", exact: true }).click();
     if (native) await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");

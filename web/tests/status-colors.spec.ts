@@ -12,7 +12,7 @@ test("connection success and confirmed storage are independent; held and failed 
   await page.locator(".tiptap").pressSequentially("SYNTHETISCHER STATUSNACHWEIS");
   google.holdNextUpload(); await page.keyboard.press("Control+s");
   const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await save.getByLabel("Speicherziel", { exact: true }).selectOption("drive"); await save.getByRole("button", { name: "Speichern", exact: true }).click();
+  await save.getByLabel("Geräteabgleich", { exact: true }).check(); await save.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect.poll(() => google.held).toBe(true);
   await expect(page.locator("#sync-status")).not.toHaveClass(/confirmed/);
   google.releaseUpload(); await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
@@ -35,7 +35,7 @@ test("actual toggles expose signal green, the UI logo is white and a real local 
   await expect(page.locator(".toolbar-brand .brand-logo")).toHaveCSS("filter", "brightness(0) invert(1)");
   await page.locator(".tiptap").pressSequentially("LOKALE PRUEFDATEI"); await page.keyboard.press("Control+s");
   const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await save.getByLabel("Speicherziel", { exact: true }).selectOption("local"); await save.getByRole("button", { name: "Speichern", exact: true }).click();
+  await save.getByLabel("Geräteabgleich", { exact: true }).uncheck(); await save.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.locator("#sync-status")).toContainText("Lokal gesichert");
   await expect(page.locator("#sync-status")).toHaveClass(/confirmed/);
   await expect(page.locator("#sync-status")).toHaveCSS("color", "rgb(121, 213, 160)");

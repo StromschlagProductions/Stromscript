@@ -11,7 +11,7 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.keyboard.press("Control+s");
   const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await save.getByLabel("Speicherziel", { exact: true }).selectOption(native ? "file" : "local");
+  await save.getByLabel("Geräteabgleich", { exact: true }).uncheck();
   if (native) native.dialogs([join(native.root, "Leuchtturmprobe.stromscript")]);
   await save.getByRole("button", { name: "Speichern", exact: true }).click();
   if (native) await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");

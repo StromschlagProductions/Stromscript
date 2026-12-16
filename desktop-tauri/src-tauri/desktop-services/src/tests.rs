@@ -751,3 +751,16 @@ fn protected_client_repair_backs_up_damage_and_rejects_concurrent_changes() {
     assert_ne!(before, b"CONCURRENT");
     fs::remove_dir_all(folder).unwrap();
 }
+
+#[test]
+fn silent_restore_without_a_protected_grant_never_starts_an_oauth_exchange() {
+    let (service, transport, folder) = service();
+    let work = service.begin("silent-restore").unwrap();
+    let result = service.restore(work);
+    assert!(result.is_err());
+    assert!(transport.calls.lock().unwrap().is_empty());
+    assert!(service.state.lock().unwrap().active.is_none());
+    assert!(service.state.lock().unwrap().pending.is_none());
+    assert!(!folder.join("refresh.dpapi").exists());
+    fs::remove_dir_all(folder).unwrap();
+}

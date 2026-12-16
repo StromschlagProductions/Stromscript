@@ -12,6 +12,9 @@ test("B11 view icon keeps its width and neighboring controls fixed", async ({ pa
     const rects = () => page.locator("#view-mode,#profile,#zoom").evaluateAll(nodes => nodes.map(n => {
       const r = n.getBoundingClientRect(); return { id: n.id, x: r.x, y: r.y, width: r.width, height: r.height };
     }));
+    // The narrower workspace may need toolbar scrolling. Establish a visible
+    // control before measuring icon stability; scrolling is not icon movement.
+    await page.locator("#view-mode").scrollIntoViewIfNeeded();
     const before = await rects();
     const pressed = await page.locator("#view-mode").getAttribute("aria-pressed");
     await page.locator("#view-mode").click();

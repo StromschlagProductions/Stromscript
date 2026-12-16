@@ -1,3 +1,4 @@
+import { signature } from "./sync-protocol";
 import { openProjectPicker } from "./project-picker";
 /// Echte Dateien im Windows-Prototyp: Öffnen, Speichern, Speichern unter,
 /// Sicherungen, Anzeige des Speicherziels und Schutz beim Schließen.
@@ -18,6 +19,7 @@ import {
   refreshDocumentAvailability,
   workspace,
   type Entry,
+  entrySignature,
 } from "./workspace";
 import { validate } from "./model";
 import { button, el, modal } from "./dialog";
@@ -76,13 +78,6 @@ async function performNativeSave(
   try {
     if (entry.id !== workspace.active) activate(entry.id);
     capture(true);
-    if (entry.drive && !as) {
-      message(
-        "Google Drive nicht verfügbar",
-        "Dieses Projekt gehört zu Google Drive. Der Prototyp kann Drive noch nicht. Mit „Speichern unter …“ als Datei sichern.",
-      );
-      return false;
-    }
     const writtenDocument = structuredClone(entry.document);
     let target: NativeTarget | undefined = !as && entry.file?.grant && entry.file.version ? { ...entry.file, grant: entry.file.grant, version: entry.file.version } : undefined;
     if (!target) {
@@ -103,7 +98,7 @@ async function performNativeSave(
       entry.target = "file";
       entry.name = baseName(path);
     }
-    entry.file = { path, grant: target.grant, version: result.version };
+    entry.file = { path, grant: target.grant, version: result.version, savedSignature: signature(writtenDocument, entry.name) };
     for (const other of Object.values(workspace.documents)) {
       if (other !== entry && other.file && sameFile(other.file, { path, grant: target.grant }) && other.file.version !== result.version)
         other.file = { ...other.file, outdated: true };
@@ -116,7 +111,7 @@ async function performNativeSave(
     }
     window.dispatchEvent(new Event("strom-storage-changed"));
     if (target.warning || result.warning) message("Datei gespeichert · zusätzlicher Hinweis", [target.warning, result.warning].filter(Boolean).join("\n"));
-    return !hasUnsaved(entry);
+    return entrySignature(entry) === entry.file.savedSignature;
   } catch (e) {
     message(
       "Speichern fehlgeschlagen",
@@ -246,8 +241,8 @@ async function backupsDialog(editor: Editor) {
   }
 }
 
-function askBeforeClose(names: string[]) {
-  return new Promise<"save" | "discard" | "cancel">((resolve) => {
+function askBeforeClose(names: string[], shared = false) {
+  return new Promise<"save" | "discard" | "cancel" | "defer">((resolve) => {
     const d = modal("Ungesicherte Änderungen");
     d.querySelector<HTMLButtonElement>(":scope > button")!.hidden = true;
     el(
@@ -255,12 +250,13 @@ function askBeforeClose(names: string[]) {
       d,
       `Diese Dokumente enthalten Änderungen, die noch nicht in einer Datei gesichert sind: ${names.join(", ")}.`,
     );
-    const done = (value: "save" | "discard" | "cancel") => {
+    const done = (value: "save" | "discard" | "cancel" | "defer") => {
       d.dataset.answer = value;
       d.close();
     };
     button(d, "Speichern und beenden", () => done("save")).dataset.action =
       "close-save";
+    if (shared) button(d, "Lokal sichern und beenden · Geräteabgleich später", () => done("defer")).dataset.action = "close-defer";
     button(d, "Verwerfen und beenden", () => done("discard")).dataset.action =
       "close-discard";
     button(d, "Abbrechen", () => done("cancel")).dataset.action =
@@ -278,9 +274,9 @@ function initializeIndicator() {
   target.setAttribute("role", "status");
   const render = () => {
     const entry = activeEntry();
-    target.hidden = !entry || !!entry.drive;
-    if (!entry || entry.drive) { target.textContent = ""; return; }
-    const unsaved = hasUnsaved(entry);
+    target.hidden = !entry || (!!entry.drive && !entry.file);
+    if (!entry || (entry.drive && !entry.file)) { target.textContent = ""; return; }
+    const unsaved = entry.file?.savedSignature ? entrySignature(entry) !== entry.file.savedSignature : hasUnsaved(entry);
     const place = entry.file
       ? `Datei: ${entry.file.path}`
       : "Noch keiner Datei zugeordnet";
@@ -350,7 +346,7 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
       capture();
       const open = unsavedEntries();
       if (open.length) {
-        const answer = await askBeforeClose(open.map((e) => e.name));
+        const answer = await askBeforeClose(open.map((e) => e.name), open.every(e => e.sharing === "shared" || !!e.drive));
         if (answer === "cancel") return;
         if (answer === "save") for (const entry of open) {
           entry.closing = false;

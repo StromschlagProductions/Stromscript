@@ -53,7 +53,7 @@ for (const direct of [false, true]) test(`primary save commits focused ${direct 
   } else await page.getByLabel("Titelblatttext", { exact: true }).fill("UNGESCHLOSSENER INSPEKTOR");
   await page.keyboard.press("Control+s");
   const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });
-  await choice.getByLabel("Speicherziel", { exact: true }).selectOption("local");
+  await choice.getByLabel("Geräteabgleich", { exact: true }).uncheck();
   await choice.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   const stored = await page.evaluate(async titleId => {
