@@ -39,11 +39,12 @@ export function initializeWritingWorkspace() {
   } catch {}
   let values: Record<string, string> = {};
   const render = () => {
-    stats.textContent = selected
+    const text = selected
       .map((k) => values[k])
       .filter(Boolean)
       .join(" · ");
-    stats.hidden = !stats.textContent;
+    if (stats.textContent !== text) stats.textContent = text;
+    if (stats.hidden !== !text) stats.hidden = !text;
   };
   for (const [key, label] of Object.entries(choices)) {
     const item = document.createElement("label"),

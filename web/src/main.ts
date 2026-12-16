@@ -8,7 +8,7 @@ import { initializeWritingWorkspace } from "./writing-workspace";
 import { initializeDrive } from "./drive-workspace";
 import { Editor, Extension } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
-import { Plugin } from "@tiptap/pm/state";
+import { Plugin, type EditorState } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import {
   initializeWorkspace,
@@ -44,6 +44,7 @@ import { isNative } from "./native-bridge";
 import { insertParenthetical, continueParenthetical } from "./dialogue-commands";
 import { initializeDocumentControls } from "./document-controls";
 let updateRefinement: (() => void) | undefined;
+let refreshedState: EditorState | undefined;
 /// <reference types="vite/client" />
 const root = document.querySelector<HTMLDivElement>("#app")!;
 root.inert = true;
@@ -281,12 +282,12 @@ export const editor: Editor = new Editor({
     clearTimeout(timer);
     timer = setTimeout(() => persist(false, true), 400);
     maximumSaveTimer ??= setTimeout(() => persist(false, true), 5000);
-    refresh();
+    refreshFromState();
   },
   onSelectionUpdate() {
     dismissed = false;
     suggestionIndex = 0;
-    refresh();
+    refreshFromState();
   },
 });
 function persist(changed = true, automatic = false) {
@@ -294,7 +295,11 @@ function persist(changed = true, automatic = false) {
   if (!activeEntry()) return Promise.resolve();
   return persistWorkspace(changed, automatic).catch(() => {});
 }
+function refreshFromState() {
+  if (refreshedState !== editor.state) refresh();
+}
 function refresh() {
+  refreshedState = editor.state;
   if (!activeEntry()) {
     document.querySelector("#scenes")!.replaceChildren();
     document.querySelector("#scenes")!.removeAttribute("data-content");
@@ -306,8 +311,9 @@ function refresh() {
   }
   const { $from } = editor.state.selection;
   const kind = $from.parent.attrs.kind;
-  select.querySelector("option[data-legacy]")?.remove();
-  if (!uiKinds.includes(kind)) {
+  const legacyOption = select.querySelector<HTMLOptionElement>("option[data-legacy]");
+  if (legacyOption && Number(legacyOption.value) !== kind) legacyOption.remove();
+  if (!uiKinds.includes(kind) && (!legacyOption || Number(legacyOption.value) !== kind)) {
     const option = document.createElement("option");
     option.value = String(kind);
     option.textContent = kinds[kind] + " (Altbestand)";
@@ -320,12 +326,12 @@ function refresh() {
   const directionUnavailable = kind !== 3 || !editor.state.selection.$from.sameParent(editor.state.selection.$to);
   if (direction && direction.disabled !== directionUnavailable) direction.disabled = directionUnavailable;
   const index = scriptIndex(editor.state.doc);
-  const sceneNames = index.scenes.map((s) => s.title);
+  const sceneNames = index.sceneNames;
   const before: string[] = [],
     after: string[] = [],
     inScene: string[] = [];
   const scenes = document.querySelector<HTMLElement>("#scenes")!;
-  const sceneKey = index.scenes.map((s) => s.id + ":" + s.title).join("\n");
+  const sceneKey = index.sceneKey;
   if (scenes.dataset.content !== sceneKey) {
     const sceneScroll = scenes.scrollTop;
     scenes.replaceChildren();
@@ -353,12 +359,15 @@ function refresh() {
     scenes.scrollTop = sceneScroll;
   }
   const block = $from.index(0);
-  const activeScene = index.scenes.filter((s) => s.index <= block).at(-1);
+  const activeScene = index.scenes[(index.sceneNumber[block] ?? 0) - 1];
   const activeSceneButton = activeScene
     ? scenes.children[activeScene.number - 1]
     : undefined;
-  for (const button of scenes.children)
-    if (button !== activeSceneButton) button.removeAttribute("aria-current");
+  const previousSceneButton = scenes.querySelector('[aria-current="true"]');
+  if (previousSceneButton !== activeSceneButton) {
+    previousSceneButton?.removeAttribute("aria-current");
+    activeSceneButton?.setAttribute("aria-current", "true");
+  }
   if (kind === 2) {
     for (const take of index.takes) {
       if (take.block < block) {
@@ -388,12 +397,13 @@ function refresh() {
     suggestionIndex,
     Math.max(0, candidates.length - 1),
   );
-  activeSceneButton?.setAttribute("aria-current", "true");
-  document.querySelector("#hint")!.textContent =
+  const hint = document.querySelector("#hint")!;
+  const hintText =
     candidates.length && !dismissed
       ? `${candidates[suggestionIndex].toLocaleUpperCase("de")} · Tab übernimmt · Pfeile wählen · Esc verwirft`
       : kind === 3 ? "Strg+Enter: Spielanweisung im Dialog · Enter: nächste Rolle"
         : "Enter: nächstes Element · Tab: Elementwechsel";
+  if (hint.textContent !== hintText) hint.textContent = hintText;
   let popup = document.getElementById("suggestions");
   if (!popup) {
     popup = document.createElement("div");
@@ -402,10 +412,9 @@ function refresh() {
     popup.setAttribute("aria-label", "Schreibvorschläge");
     document.body.append(popup);
   }
-  popup.replaceChildren();
-  popup.hidden = dismissed || !candidates.length || !editor.isFocused;
-  if (!popup.hidden) {
-    const coords = editor.view.coordsAtPos($from.pos);
+  const optionsKey = JSON.stringify(candidates);
+  if (popup.dataset.options !== optionsKey) {
+    popup.replaceChildren();
     for (const [i, n] of candidates.entries()) {
       const b = document.createElement("button");
       b.role = "option";
@@ -418,6 +427,17 @@ function refresh() {
       };
       popup.append(b);
     }
+    popup.dataset.options = optionsKey;
+  } else {
+    [...popup.children].forEach((button, i) => {
+      const selected = String(i === suggestionIndex);
+      if (button.getAttribute("aria-selected") !== selected) button.setAttribute("aria-selected", selected);
+    });
+  }
+  const hidden = dismissed || !candidates.length || !editor.isFocused;
+  if (popup.hidden !== hidden) popup.hidden = hidden;
+  if (!popup.hidden) {
+    const coords = editor.view.coordsAtPos($from.pos);
     // Measure the actual longest label before clamping to the viewport.
     const box = popup.getBoundingClientRect();
     popup.style.left =

@@ -1,9 +1,11 @@
-import type { Node as PMNode } from "@tiptap/pm/model";
+import type { Node as PMNode, Fragment } from "@tiptap/pm/model";
 import { words } from "./production";
 // ProseMirror nodes are immutable. Reuse unchanged paragraphs and whole indexes
 // for cursor/decoration-only transactions; never serialize private project data.
 const paragraphCache = new WeakMap<PMNode, { text: string; words: number }>();
-const indexes = new WeakMap<PMNode, ReturnType<typeof build>>();
+// Root metadata transactions retain the same paragraph fragment. Casting and
+// project options do not change this text/structure projection.
+const indexes = new WeakMap<Fragment, ReturnType<typeof build>>();
 function build(doc: PMNode) {
   const blocks: { node: PMNode; pos: number; text: string; words: number }[] =
       [],
@@ -17,7 +19,8 @@ function build(doc: PMNode) {
     takes: { block: number; number: number; role: string }[] = [],
     cast: string[][] = [],
     sceneNumber: number[] = [],
-    takeNumber: number[] = [];
+    takeNumber: number[] = [],
+    currentTakeNumber: number[] = [];
   let scene = 0,
     head = -1,
     totalWords = 0;
@@ -54,6 +57,7 @@ function build(doc: PMNode) {
       takeNumber[i] = takes.length;
       if (head >= 0 && !cast[head].includes(role)) cast[head].push(role);
     }
+    currentTakeNumber[i] = takes.length;
   });
   return {
     blocks,
@@ -62,14 +66,17 @@ function build(doc: PMNode) {
     cast,
     sceneNumber,
     takeNumber,
+    currentTakeNumber,
+    sceneNames: scenes.map(scene => scene.title),
+    sceneKey: scenes.map(scene => scene.id + ":" + scene.title).join("\n"),
     words: totalWords,
   };
 }
 export function scriptIndex(doc: PMNode) {
-  let value = indexes.get(doc);
+  let value = indexes.get(doc.content);
   if (!value) {
     value = build(doc);
-    indexes.set(doc, value);
+    indexes.set(doc.content, value);
   }
   return value;
 }

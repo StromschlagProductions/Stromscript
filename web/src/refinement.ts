@@ -1,5 +1,6 @@
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
 import { scriptIndex } from "./script-index";
+import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
 import { isNative, nativeExport } from "./native-bridge";
 import { coverTextStyle } from "./cover";
@@ -769,8 +770,12 @@ export function refine(editor: Editor, persist: () => unknown) {
       value("view-mode").click();
     }
   });
+  let lastBands: { scenes: ReturnType<typeof scriptIndex>["scenes"]; breaks: string; pages: number; first: Element | null } | undefined;
+  let parsedBreaks: { value: string; positions: number[] } | undefined;
+  let lastStatistics = "";
   function refresh() {
     if (!activeEntry()) {
+      lastBands = undefined; parsedBreaks = undefined; lastStatistics = "";
       window.dispatchEvent(new CustomEvent("strom-statistics", { detail: {
         page: "Seite 0 / 0", scene: "Szene 0 / 0", take: "Take 0 / 0", words: "0 Wörter",
       } }));
@@ -778,46 +783,45 @@ export function refine(editor: Editor, persist: () => unknown) {
     }
     const alignment =
       editor.state.selection.$from.parent.attrs.extra?.alignment ?? "default";
-    for (const key of ["left", "center", "right", "justify", "default"])
-      value("quick-align-" + key).setAttribute(
-        "aria-pressed",
-        String(key === alignment),
-      );
-    for (const mark of ["bold", "italic", "underline"])
-      value("quick-" + mark).setAttribute(
-        "aria-pressed",
-        String(editor.isActive(mark)),
-      );
+    for (const key of ["left", "center", "right", "justify", "default"]) {
+      const button = value("quick-align-" + key), pressed = String(key === alignment);
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+    }
+    for (const mark of ["bold", "italic", "underline"]) {
+      const button = value("quick-" + mark), pressed = String(editor.isActive(mark));
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+    }
     const a = scriptIndex(editor.state.doc),
       sel = editor.state.selection;
     const block = sel.$from.index(0);
     const pages = Number(value("paper").dataset.pages) || 1;
-    const breaks: number[] = JSON.parse(value("paper").dataset.breaks ?? "[]");
-    const current = 1 + breaks.filter((pos) => pos <= sel.from).length;
-    const headings = a.scenes.map((s) => s.pos);
-    const buttons = [
-      ...document.querySelectorAll<HTMLElement>("#scenes button"),
-    ];
-    headings.forEach((pos, i) => {
-      const start = 1 + breaks.filter((at) => at <= pos + 1).length;
-      const end =
-        i + 1 < headings.length
-          ? 1 + breaks.filter((at) => at < headings[i + 1]).length
-          : pages;
-      if (buttons[i])
-        buttons[i].dataset.pages =
-          `${start === end ? "Seite " + start : "Seite " + start + "–" + end} · ${end - start + 1} ${start === end ? "Seite" : "Seiten"}`;
-    });
-    window.dispatchEvent(
-      new CustomEvent("strom-statistics", {
-        detail: {
+    const rawBreaks = value("paper").dataset.breaks ?? "[]";
+    if (parsedBreaks?.value !== rawBreaks) parsedBreaks = { value: rawBreaks, positions: JSON.parse(rawBreaks) };
+    const breaks = parsedBreaks.positions;
+    const current = 1 + upperBound(breaks, sel.from);
+    const navigator = value("scenes");
+    if (lastBands?.scenes !== a.scenes || lastBands.breaks !== rawBreaks || lastBands.pages !== pages || lastBands.first !== navigator.firstElementChild) {
+      const buttons = navigator.children;
+      a.scenes.forEach((scene, i) => {
+        const start = 1 + upperBound(breaks, scene.pos + 1);
+        const end = i + 1 < a.scenes.length ? 1 + lowerBound(breaks, a.scenes[i + 1].pos) : pages;
+        const label = `${start === end ? "Seite " + start : "Seite " + start + "–" + end} · ${end - start + 1} ${start === end ? "Seite" : "Seiten"}`;
+        const button = buttons[i] as HTMLElement | undefined;
+        if (button && button.dataset.pages !== label) button.dataset.pages = label;
+      });
+      lastBands = { scenes: a.scenes, breaks: rawBreaks, pages, first: navigator.firstElementChild };
+    }
+    const detail = {
           page: `Seite ${current} / ${pages}`,
           scene: `Szene ${a.sceneNumber[block] ?? 0} / ${a.scenes.length}`,
-          take: `Take ${a.takes.filter((t) => t.block <= block).at(-1)?.number ?? 0} / ${a.takes.length}`,
+          take: `Take ${a.currentTakeNumber[block] ?? 0} / ${a.takes.length}`,
           words: `${a.words} Wörter`,
-        },
-      }),
-    );
+    };
+    const statistics = JSON.stringify(detail);
+    if (lastStatistics !== statistics) {
+      lastStatistics = statistics;
+      window.dispatchEvent(new CustomEvent("strom-statistics", { detail }));
+    }
   }
   document.querySelector("main")!.addEventListener("strom-pagination", refresh);
   loadView();
