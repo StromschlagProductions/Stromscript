@@ -120,12 +120,12 @@ test(`takeover backup expires when its target is changed or closed: ${action}`, 
 
 test("native save acknowledges its sent snapshot while newer typing remains unsaved", async ({ page }) => {
   await page.addInitScript(() => {
-    (window as any).__TAURI__ = { core: { invoke: async (command: string, args: any) => {
+    (window as any).__TAURI__ = { core: { invoke: async (command: string, args: any, options: any) => {
       if (command === "native_info") return { version: "SYNTHETIC", keepBackups: 10 };
-      if (command === "native_choose_save") return "C:\\SYNTHETISCH\\review.stromscript";
+      if (command === "native_choose_save") return { path: "C:\\SYNTHETISCH\\review.stromscript", grant: "88000000-0000-4000-8000-000000000001", version: "missing" };
       if (command === "native_write") {
         (window as any).writtenText = new TextDecoder().decode(args);
-        return new Promise(resolve => { (window as any).releaseWrite = () => resolve({ path: "C:\\SYNTHETISCH\\review.stromscript", bytes: args.length, backup: null }); });
+        return new Promise(resolve => { (window as any).releaseWrite = () => resolve({ path: "C:\\SYNTHETISCH\\review.stromscript", bytes: args.length, backup: null, version: "sha256:" + "a".repeat(64), commit: options.headers["x-commit"] }); });
       }
       throw Error("Unexpected synthetic command");
     } }, window: { getCurrentWindow: () => ({ onCloseRequested: async () => {}, destroy: async () => {} }) } };

@@ -132,7 +132,7 @@ test("Zweites Speichern: zweite Sicherung, Dateiinhalt bleibt gültiges Projekt"
   expect(() => JSON.parse(text)).not.toThrow();
   expect(readdirSync(join(files, "Hörspiel ä.sicherungen"))).toHaveLength(2);
   expect(
-    readdirSync(files).filter((f) => f.endsWith(".tmp") || f.startsWith(".")),
+    readdirSync(files).filter((f) => f.endsWith(".tmp") || (f.startsWith(".") && !f.endsWith(".stromscript-lock"))),
   ).toEqual([]);
 });
 
@@ -214,6 +214,8 @@ test("PDF-Export des Vergleichsdokuments schreibt über den Speicherdialog eine 
     writeFileSync(process.env.STROM_TAURI_PDF_OUT, readFileSync(pdf));
   // Die aktive Datei für den folgenden Schließtest wieder auf das Hörspiel stellen.
   await tab("Hörspiel ä").first().click();
+  await expect(target()).toHaveAttribute("data-state", "file-changed");
+  await expect(target()).toContainText("Dateikonflikt");
 });
 
 test("Schließen: Schutz bei ungesicherten Änderungen (Abbrechen, Verwerfen, Wiederherstellungskopie, Speichern)", async () => {
@@ -243,6 +245,18 @@ test("Schließen: Schutz bei ungesicherten Änderungen (Abbrechen, Verwerfen, Wi
   await expect(app.page.locator(".tiptap")).toContainText("MARKEFUENF");
   await app.closeWindow();
   await app.page.locator('[data-action="close-save"]').click();
+  // This is the older tab of the SAME file restored in the backup test.
+  // Closing must not silently overwrite that newer on-disk restoration.
+  await expect(alertTitle("Speichern fehlgeschlagen")).toBeVisible();
+  expect(note(a)).toBe(before);
+  expect(await app.exited(500)).toBe(false);
+  await app.page.keyboard.press("Escape");
+  const separate = join(files, "Erhaltene Schließfassung.stromscript");
+  app.dialogs([separate]);
+  await app.page.keyboard.press("Control+Shift+s");
+  await expect(target()).toHaveAttribute("data-state", "saved");
+  await app.closeWindow();
   expect(await app.exited(20000)).toBe(true);
-  expect(has(a, "MARKEFUENF")).toBe(true);
+  expect(note(a)).toBe(before);
+  expect(has(separate, "MARKEFUENF")).toBe(true);
 });

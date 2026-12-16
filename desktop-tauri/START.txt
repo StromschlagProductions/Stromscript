@@ -18,6 +18,8 @@ A. Neu und Speichern
 B. Öffnen
    1. Datei → Öffnen → „Projektdatei öffnen (.stromscript)“. Eine vorhandene Qt- oder Web-Datei wählen.
    2. Speichern schreibt in diese Datei. „Speichern unter …“ (Strg+Umschalt+S) wählt ein neues Ziel.
+   3. Wurde die Datei inzwischen anderswo oder durch eine Wiederherstellung geändert, wird sie
+      nicht still überschrieben. Die eigene Fassung lässt sich mit „Speichern unter …“ separat erhalten.
 C. Sicherungen
    1. Dieselbe Datei zweimal ändern und speichern.
    2. Neben der Datei liegt jetzt ein Ordner „<Name>.sicherungen“ mit den letzten 10 Fassungen.

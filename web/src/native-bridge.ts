@@ -19,30 +19,32 @@ export interface NativeBackup {
 }
 const call = (command: string, args?: unknown) =>
   tauri!.core.invoke(command, args);
-const raw = (command: string, path: string, bytes: Uint8Array) =>
+export interface NativeTarget { path: string; grant: string; version: string; warning?: string | null }
+const raw = (command: string, target: NativeTarget, bytes: Uint8Array, commit: string) =>
   tauri!.core.invoke(command, bytes, {
-    headers: { "x-path": encodeURIComponent(path) },
+    headers: { "x-grant": encodeURIComponent(target.grant), "x-expected": encodeURIComponent(target.version), "x-commit": commit },
   });
 export const nativeInfo = (): Promise<{
   version: string;
   keepBackups: number;
   scriptedDialogs: boolean;
 }> => call("native_info");
-export const nativeOpen = (): Promise<{ path: string; text: string } | null> =>
+export const nativeOpen = (): Promise<(NativeTarget & { text: string }) | null> =>
   call("native_open");
 export const nativeChooseSave = (
   suggested: string,
-  kind: "project" | "pdf" | "fountain" | "csv" | "other",
-): Promise<string | null> => call("native_choose_save", { suggested, kind });
+  kind: "project" | "copy" | "pdf" | "fountain" | "csv" | "other",
+): Promise<NativeTarget | null> => call("native_choose_save", { suggested, kind });
 export const nativeWrite = (
-  path: string,
+  target: NativeTarget,
   text: string,
-): Promise<{ path: string; bytes: number; backup: string | null }> =>
-  raw("native_write", path, new TextEncoder().encode(text));
-export const nativeBackups = (path: string): Promise<NativeBackup[]> =>
-  call("native_backups", { path });
-export const nativeReadBackup = (path: string, id: string): Promise<string> =>
-  call("native_read_backup", { path, id });
+  commit: string,
+): Promise<{ path: string; bytes: number; backup: string | null; version: string; commit: string; warning?: string | null }> =>
+  raw("native_write", target, new TextEncoder().encode(text), commit);
+export const nativeBackups = (grant: string): Promise<NativeBackup[]> =>
+  call("native_backups", { grant });
+export const nativeReadBackup = (grant: string, id: string): Promise<string> =>
+  call("native_read_backup", { grant, id });
 export async function nativeExport(
   data: BlobPart,
   name: string,
@@ -57,11 +59,11 @@ export async function nativeExport(
         : ext === "csv"
           ? "csv"
           : ext === "stromscript"
-            ? "project"
+            ? "copy"
             : "other";
-  const path = await nativeChooseSave(name, kind);
-  if (!path) return null;
-  await raw("native_write_export", path, bytes);
-  return path;
+  const target = await nativeChooseSave(name, kind);
+  if (!target) return null;
+  await raw("native_write_export", target, bytes, crypto.randomUUID());
+  return target.path;
 }
 export const currentWindow = () => tauri!.window.getCurrentWindow();

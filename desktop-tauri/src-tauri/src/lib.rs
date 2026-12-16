@@ -7,6 +7,7 @@
 
 use serde::Serialize;
 use std::path::{Path, PathBuf};
+use store::grants::{FileGrants, Target};
 use stromscript_filestore as store;
 use tauri::ipc::{InvokeBody, Request};
 use tauri::Manager as _;
@@ -44,7 +45,8 @@ impl ScriptedDialogs {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Opened {
-    path: String,
+    #[serde(flatten)]
+    target: Target,
     text: String,
 }
 
@@ -54,6 +56,9 @@ struct Saved {
     path: String,
     bytes: usize,
     backup: Option<String>,
+    version: String,
+    commit: String,
+    warning: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -132,9 +137,13 @@ async fn native_open(app: tauri::AppHandle) -> Result<Option<Opened>, String> {
             .and_then(|p| p.into_path().ok()),
     };
     let Some(path) = chosen else { return Ok(None) };
-    let text_ = store::read_project(&path).map_err(text)?;
+    let (text_, version) = store::read_project_version(&path).map_err(text)?;
+    let target = app
+        .state::<FileGrants>()
+        .issue(&path, true, Some(version))
+        .map_err(text)?;
     Ok(Some(Opened {
-        path: path.to_string_lossy().into_owned(),
+        target,
         text: text_,
     }))
 }
@@ -145,9 +154,14 @@ async fn native_choose_save(
     app: tauri::AppHandle,
     suggested: String,
     kind: String,
-) -> Result<Option<String>, String> {
+) -> Result<Option<Target>, String> {
     let (title, label, ext) = match kind.as_str() {
         "project" => ("Speichern unter", "STROMSCRIPT-Projekt", "stromscript"),
+        "copy" => (
+            "Projektkopie speichern",
+            "STROMSCRIPT-Projekt",
+            "stromscript",
+        ),
         "pdf" => ("PDF speichern", "PDF", "pdf"),
         "fountain" => ("Fountain speichern", "Fountain", "fountain"),
         "csv" => ("Tabelle speichern", "CSV", "csv"),
@@ -167,65 +181,123 @@ async fn native_choose_save(
             dialog.blocking_save_file().and_then(|p| p.into_path().ok())
         }
     };
-    Ok(chosen.map(|p| {
-        let p = if ext.is_empty() {
-            p
-        } else {
-            with_extension(p, ext)
-        };
-        p.to_string_lossy().into_owned()
-    }))
+    chosen
+        .map(|p| {
+            let p = if ext.is_empty() {
+                p
+            } else {
+                with_extension(p, ext)
+            };
+            app.state::<FileGrants>()
+                .issue(&p, kind == "project", None)
+                .map_err(text)
+        })
+        .transpose()
 }
 
-/// Schreibt ein Projekt atomar. Rohdaten im Rumpf, Zielpfad in `x-path`.
-#[tauri::command]
-async fn native_write(request: Request<'_>) -> Result<Saved, String> {
-    let path = PathBuf::from(header(&request, "x-path")?);
-    let bytes = body(&request)?;
-    let report = store::save(&path, &bytes).map_err(text)?;
-    Ok(Saved {
-        path: path.to_string_lossy().into_owned(),
-        bytes: report.bytes,
-        backup: report.backup,
+async fn write_granted(
+    app: tauri::AppHandle,
+    bytes: Vec<u8>,
+    grant: String,
+    expected: String,
+    commit: String,
+    project: bool,
+) -> Result<Saved, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let service = app.state::<FileGrants>();
+        let path = service.resolve(&grant, project).map_err(text)?;
+        let report = service
+            .write(&grant, &bytes, &expected, &commit, project)
+            .map_err(text)?;
+        Ok(Saved {
+            path: path.to_string_lossy().into_owned(),
+            bytes: report.bytes,
+            backup: report.backup,
+            version: report.version,
+            warning: report.warning,
+            commit,
+        })
     })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+/// No renderer path is accepted: the native dialog issued this capability.
+#[tauri::command]
+async fn native_write(app: tauri::AppHandle, request: Request<'_>) -> Result<Saved, String> {
+    let grant = header(&request, "x-grant")?;
+    let expected = header(&request, "x-expected")?;
+    let commit = header(&request, "x-commit")?;
+    let bytes = body(&request)?;
+    drop(request);
+    write_granted(app, bytes, grant, expected, commit, true).await
 }
 
 /// Exporte (PDF, Fountain, CSV, Kopie): Zielpfad kam aus `native_choose_save`.
 #[tauri::command]
-async fn native_write_export(request: Request<'_>) -> Result<Saved, String> {
-    let path = PathBuf::from(header(&request, "x-path")?);
+async fn native_write_export(app: tauri::AppHandle, request: Request<'_>) -> Result<Saved, String> {
+    let grant = header(&request, "x-grant")?;
+    let expected = header(&request, "x-expected")?;
+    let commit = header(&request, "x-commit")?;
     let bytes = body(&request)?;
-    let report = store::save_plain(&path, &bytes).map_err(text)?;
-    Ok(Saved {
-        path: path.to_string_lossy().into_owned(),
-        bytes: report.bytes,
-        backup: None,
+    drop(request);
+    write_granted(app, bytes, grant, expected, commit, false).await
+}
+
+#[tauri::command]
+async fn native_backups(app: tauri::AppHandle, grant: String) -> Result<Vec<Backup>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = app
+            .state::<FileGrants>()
+            .resolve(&grant, true)
+            .map_err(text)?;
+        Ok(store::list_backups(&path)
+            .map_err(text)?
+            .into_iter()
+            .map(|b| Backup {
+                id: b.id,
+                bytes: b.bytes,
+                at_ms: b.at_ms as f64,
+            })
+            .collect())
     })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
-async fn native_backups(path: String) -> Result<Vec<Backup>, String> {
-    Ok(store::list_backups(Path::new(&path))
-        .map_err(text)?
-        .into_iter()
-        .map(|b| Backup {
-            id: b.id,
-            bytes: b.bytes,
-            at_ms: b.at_ms as f64,
-        })
-        .collect())
-}
-
-#[tauri::command]
-async fn native_read_backup(path: String, id: String) -> Result<String, String> {
-    let bytes = store::read_backup(Path::new(&path), &id).map_err(text)?;
-    String::from_utf8(bytes).map_err(|_| "Die Sicherung ist kein gültiger UTF-8-Text.".into())
+async fn native_read_backup(
+    app: tauri::AppHandle,
+    grant: String,
+    id: String,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = app
+            .state::<FileGrants>()
+            .resolve(&grant, true)
+            .map_err(text)?;
+        let bytes = store::read_backup(&path, &id).map_err(text)?;
+        String::from_utf8(bytes).map_err(|_| "Die Sicherung ist kein gültiger UTF-8-Text.".into())
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
+        .setup(|app| {
+            let registry = match &app.state::<ScriptedDialogs>().0 {
+                Some(queue) => queue
+                    .parent()
+                    .unwrap_or(Path::new("."))
+                    .join("native-data/file-grants-v1.json"),
+                None => app.path().app_data_dir()?.join("file-grants-v1.json"),
+            };
+            app.manage(FileGrants::new(registry));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             native_info,
             native_open,

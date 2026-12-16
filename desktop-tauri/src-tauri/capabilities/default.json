@@ -3,5 +3,9 @@
   "identifier": "default",
   "description": "Nur Ereignisse und Fenster; Dateizugriff läuft ausschließlich über die eigenen, begrenzten Befehle.",
   "windows": ["main"],
-  "permissions": ["core:event:default", "core:window:default", "core:window:allow-destroy"]
+  "permissions": [
+    "core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-destroy",
+    "allow-native-info", "allow-native-open", "allow-native-choose-save", "allow-native-write",
+    "allow-native-write-export", "allow-native-backups", "allow-native-read-backup"
+  ]
 }

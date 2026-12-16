@@ -25,9 +25,11 @@ import {
   nativeOpen,
   nativeReadBackup,
   nativeWrite,
+  type NativeTarget,
 } from "./native-bridge";
 
-const sameFile = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+const sameFile = (a: NonNullable<Entry["file"]>, b: NonNullable<Entry["file"]>) =>
+  a.grant && b.grant ? a.grant === b.grant : a.path === b.path;
 const baseName = (path: string) =>
   (path.split(/[\\/]/).at(-1) ?? path).replace(/\.stromscript$/i, "");
 const clock = (iso?: string) =>
@@ -70,22 +72,29 @@ export async function nativeSave(
       return false;
     }
     const writtenDocument = structuredClone(entry.document);
-    let path = !as && entry.file ? entry.file.path : undefined;
-    if (!path) {
+    let target: NativeTarget | undefined = !as && entry.file?.grant && entry.file.version ? { ...entry.file, grant: entry.file.grant, version: entry.file.version } : undefined;
+    if (!target) {
       const chosen = await nativeChooseSave(
         `${entry.name || "Unbenannt"}.stromscript`,
         "project",
       );
       if (!chosen) return false;
-      path = chosen;
+      target = chosen;
     }
-    await nativeWrite(path, JSON.stringify(writtenDocument));
+    const commit = crypto.randomUUID();
+    const result = await nativeWrite(target, JSON.stringify(writtenDocument), commit);
+    if (result.commit !== commit || !/^sha256:[a-f0-9]{64}$/.test(result.version)) throw Error("Ungültige Speicherbestätigung.");
+    const path = result.path;
     if (workspace.active === entry.id) capture();
     // Erst nach bestätigter Schreibung wechselt das Ziel.
     if (entry.file?.path !== path || as) {
-      entry.file = { path };
       entry.target = "file";
       entry.name = baseName(path);
+    }
+    entry.file = { path, grant: target.grant, version: result.version };
+    for (const other of Object.values(workspace.documents)) {
+      if (other !== entry && other.file && sameFile(other.file, { path, grant: target.grant }) && other.file.version !== result.version)
+        other.file = { ...other.file, outdated: true };
     }
     confirmSaved(entry, writtenDocument, entry.name);
     try { await persistWorkspace(false); }
@@ -94,6 +103,7 @@ export async function nativeSave(
         "Die Datei wurde geschrieben. Die zusätzliche lokale Wiederherstellung konnte nicht bestätigt werden. Die Datei bleibt erhalten.");
     }
     window.dispatchEvent(new Event("strom-storage-changed"));
+    if (target.warning || result.warning) message("Datei gespeichert · zusätzlicher Hinweis", [target.warning, result.warning].filter(Boolean).join("\n"));
     return !hasUnsaved(entry);
   } catch (e) {
     message(
@@ -115,9 +125,16 @@ async function openProject(editor: Editor) {
     if (!opened) return;
     const existing = workspace.order
       .map((id) => workspace.documents[id])
-      .find((e) => e.file && sameFile(e.file.path, opened.path));
-    if (existing) return activate(existing.id);
-    openText(editor, opened.text, opened.path, baseName(opened.path));
+      .find((e) => e.file && sameFile(e.file, opened));
+    if (existing) {
+      existing.file = { ...existing.file!, path: opened.path, grant: opened.grant, outdated: existing.file?.version !== opened.version };
+      activate(existing.id);
+      window.dispatchEvent(new Event("strom-storage-changed"));
+      void persistWorkspace(false).catch(() => {});
+      return;
+    }
+    openText(editor, opened.text, opened, baseName(opened.path));
+    if (opened.warning) message("Datei geöffnet · zusätzlicher Hinweis", opened.warning);
   } catch (e) {
     message(
       "Öffnen fehlgeschlagen",
@@ -131,7 +148,7 @@ async function openProject(editor: Editor) {
 function openText(
   editor: Editor,
   text: string,
-  path: string,
+  target: NativeTarget,
   name: string,
   unsaved = false,
 ) {
@@ -147,7 +164,7 @@ function openText(
   }
   addDocument(document, name);
   const entry = activeEntry();
-  entry.file = { path };
+  entry.file = { path: target.path, grant: target.grant, version: target.version };
   entry.target = "file";
   confirmSaved(entry, entry.document, entry.name);
   if (unsaved) {
@@ -169,8 +186,11 @@ async function backupsDialog(editor: Editor) {
     return;
   }
   const path = entry.file.path;
+  const target = { ...entry.file };
   try {
-    const all = await nativeBackups(path);
+    if (!target.grant || !target.version) throw Error("Dateiziel bitte zuerst erneut über den Dateidialog öffnen oder speichern.");
+    const selectedTarget: NativeTarget = { ...target, grant: target.grant, version: target.version };
+    const all = await nativeBackups(selectedTarget.grant);
     const d = modal("Sicherungen dieser Datei");
     el("p", d, `Datei: ${path}`);
     if (!all.length)
@@ -190,8 +210,8 @@ async function backupsDialog(editor: Editor) {
             try {
               openText(
                 editor,
-                await nativeReadBackup(path, b.id),
-                path,
+                await nativeReadBackup(selectedTarget.grant, b.id),
+                selectedTarget,
                 `${baseName(path)} (Sicherung ${when})`,
                 true,
               );
@@ -255,9 +275,11 @@ function initializeIndicator() {
       ? "no-file"
       : unsaved
         ? "unsaved"
-        : "saved";
+        : entry.file.outdated ? "file-changed" : "saved";
     const text = !entry.file
       ? `● Nicht in einer Datei · ${place} · Strg+S wählt eine Datei`
+      : entry.file.outdated
+        ? `⚠ Dateikonflikt · Datei inzwischen geändert; diese Fassung bleibt erhalten · ${place}`
       : unsaved
         ? `● Ungesichert · ${place}`
         : `✓ In Datei gesichert${entry.savedAt ? " um " + clock(entry.savedAt) : ""} · ${place}`;

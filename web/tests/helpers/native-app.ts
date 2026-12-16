@@ -15,6 +15,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
 
 export interface NativeApp {
   page: Page;
@@ -128,6 +129,15 @@ export async function launchFake(work: string): Promise<NativeApp> {
   let queue: (string | null)[] = [];
   let destroyed = false;
   const next = () => (queue.length ? queue.shift()! : null);
+  const registry = join(work, "fake-file-grants.json");
+  const grants = new Map<string, { path: string; project: boolean }>(existsSync(registry) ? Object.entries(JSON.parse(readFileSync(registry, "utf8"))) : []);
+  const version = (path: string) => existsSync(path) ? "sha256:" + createHash("sha256").update(readFileSync(path)).digest("hex") : "missing";
+  const issue = (path: string, project: boolean) => {
+    const grant = project ? [...grants].find(([, v]) => v.path === path && v.project)?.[0] ?? randomUUID() : randomUUID();
+    grants.set(grant, { path, project });
+    if (project) writeFileSync(registry, JSON.stringify(Object.fromEntries([...grants].filter(([, v]) => v.project))));
+    return { path, grant, version: version(path) };
+  };
   const backups = (p: string) =>
     join(dirname(p), basename(p).replace(/\.[^.]*$/, "") + ".sicherungen");
   const writeAtomic = (p: string, b: Buffer, keep: boolean) => {
@@ -149,35 +159,43 @@ export async function launchFake(work: string): Promise<NativeApp> {
   await page.exposeFunction(
     "__nativeCall",
     (cmd: string, args: any, headers: Record<string, string> | undefined) => {
-      const path = headers?.["x-path"]
-        ? decodeURIComponent(headers["x-path"])
-        : undefined;
+      const selected = headers?.["x-grant"] ? grants.get(decodeURIComponent(headers["x-grant"])) : undefined;
+      const path = selected?.path;
       switch (cmd) {
         case "native_info":
           return { version: "fake", keepBackups: 10, scriptedDialogs: true };
         case "native_open": {
           const p = next();
-          return p ? { path: p, text: readFileSync(p, "utf8") } : null;
+          return p ? { ...issue(p, true), text: readFileSync(p, "utf8") } : null;
         }
-        case "native_choose_save":
-          return next();
+        case "native_choose_save": {
+          const path = next(); return path ? issue(path, args.kind === "project") : null;
+        }
         case "native_write":
-          return writeAtomic(path!, Buffer.from(args), true);
-        case "native_write_export":
-          return writeAtomic(path!, Buffer.from(args), false);
-        case "native_backups":
-          return existsSync(backups(args.path))
-            ? readdirSync(backups(args.path))
+        case "native_write_export": {
+          const project = cmd === "native_write";
+          if (!path || selected?.project !== project) throw Error("Dateifreigabe fehlt.");
+          const bytes = Buffer.from(args);
+          if (decodeURIComponent(headers!["x-expected"]) !== version(path) && !(existsSync(path) && readFileSync(path).equals(bytes))) throw Error("Datei wurde außerhalb dieses Dokumentstands geändert.");
+          return { ...writeAtomic(path, bytes, project), version: version(path), commit: headers!["x-commit"] };
+        }
+        case "native_backups": {
+          const target = grants.get(args.grant); if (!target?.project) throw Error("Dateifreigabe fehlt.");
+          return existsSync(backups(target.path))
+            ? readdirSync(backups(target.path))
                 .sort()
                 .reverse()
                 .map((id) => ({
                   id,
-                  bytes: statSync(join(backups(args.path), id)).size,
+                  bytes: statSync(join(backups(target.path), id)).size,
                   atMs: Number(id.split(".")[0]),
                 }))
             : [];
-        case "native_read_backup":
-          return readFileSync(join(backups(args.path), args.id), "utf8");
+        }
+        case "native_read_backup": {
+          const target = grants.get(args.grant); if (!target?.project) throw Error("Dateifreigabe fehlt.");
+          return readFileSync(join(backups(target.path), args.id), "utf8");
+        }
       }
       throw Error("Unbekannter Befehl " + cmd);
     },
