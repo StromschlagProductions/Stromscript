@@ -46,29 +46,37 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
         sheetWidth: sheet.width, centerError: sheet.x + sheet.width / 2 - (viewport.x + main.clientWidth / 2),
         chrome: ["header", ".refinement", "#document-tabs"].map(s => document.querySelector(s)!.getBoundingClientRect().x), top: main.scrollTop });
     };
-    // Observe after the application's viewport-placement callback. RAF runs
-    // before ResizeObserver and would sample a box before its final paint placement.
+    // ResizeObserver reads final layout after the application's scroll placement.
+    // A separate RAF sampler counts motion positions without claiming its
+    // pre-layout scroll coordinates are already the image that will be painted.
     const observer = new ResizeObserver(sample); observer.observe(main);
+    let frame = 0, sampling = true;
+    const positions: any[] = [];
+    const tick = () => { positions.push({ direction, left: main.getBoundingClientRect().x }); if (sampling) frame = requestAnimationFrame(tick); };
+    frame = requestAnimationFrame(tick);
     for (direction = 0; direction < 2; direction++) {
       start = performance.now(); (document.querySelector("#workshop-toggle") as HTMLButtonElement).click();
       await new Promise(resolve => setTimeout(resolve, 550)); sample();
       await new Promise(resolve => setTimeout(resolve, 80)); sample();
       await new Promise(resolve => setTimeout(resolve, 90)); sample();
     }
-    observer.disconnect();
+    sampling = false; cancelAnimationFrame(frame); observer.disconnect();
+    (window as any).motionPositions = positions;
     return samples;
   });
   mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("motion.json"), JSON.stringify({ zoom, frames }, null, 2));
   await info.attach("motion-frames", { body: JSON.stringify({ zoom, frames }, null, 2), contentType: "application/json" });
+  console.log("NAVIGATION_FRAME_COUNTS", JSON.stringify([0, 1].map(direction => ({ direction, count: frames.filter(f => f.direction === direction).length, positions: [...new Set(frames.filter(f => f.direction === direction).map(f => Math.round(f.left)))] }))));
   for (const frame of frames) {
     for (const chrome of frame.chrome) expect(Math.abs(chrome - frame.left)).toBeLessThan(1);
     expect(Math.abs(frame.sheetWidth - frames[0].sheetWidth)).toBeLessThan(.05);
     expect(Math.abs(frame.centerError)).toBeLessThan(1.6);
     expect(frame.top).toBe(frames[0].top);
   }
+  const positions = await page.evaluate(() => (window as any).motionPositions as { direction: number, left: number }[]);
   for (const direction of [0, 1]) {
     const path = frames.filter(f => f.direction === direction);
-    expect(new Set(path.map(f => Math.round(f.left))).size).toBeGreaterThan(8);
+    expect(new Set(positions.filter(f => f.direction === direction).map(f => Math.round(f.left))).size).toBeGreaterThan(8);
     const finished = path.filter(f => f.time >= 550);
     expect(Math.max(...finished.map(f => f.left)) - Math.min(...finished.map(f => f.left))).toBeLessThan(.1);
   }

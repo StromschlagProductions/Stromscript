@@ -92,12 +92,10 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       document.body.classList.toggle("workshop-open", open);
       if (save) { localStorage.setItem("stromscript-workshop-open", String(open)); toggle.focus({ preventScroll: true }); }
     }, false);
-    schedulePlacement();
   }
   window.addEventListener("strom-document-changed", () => {
     const next = activeEntry();
     if (next !== owner) { owner = next; select(selected); }
-    schedulePlacement();
   });
   window.addEventListener("strom-document-replaced", () => { if (selected) select(0); });
   const narrow = matchMedia("(max-width: 700px)");
@@ -110,36 +108,22 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (!document.body.classList.contains("workshop-moving") && Math.abs(main.scrollLeft - written) > 1) { pan = main.scrollLeft - center; written = main.scrollLeft; }
   }, { passive: true });
   const widths = new WeakMap<Element, number>();
-  let placementFrame = 0;
-  function schedulePlacement() {
-    if (!placementFrame) placementFrame = requestAnimationFrame(place);
-  }
-  function place() {
-    placementFrame = 0;
-    // Placement belongs to the animation frame, before painting, never to
-    // ResizeObserver delivery. Read this frame's actual viewport and then write
-    // only its scroll offset. No author state or paragraph geometry is touched.
-    const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
-    center = maximum / 2;
-    const next = Math.max(0, Math.min(maximum, center + pan));
-    if (Math.abs(main.scrollLeft - next) > .5) { written = next; main.scrollLeft = next; }
-    if (document.body.classList.contains("workshop-moving")) schedulePlacement();
-  }
   const centering = new ResizeObserver(entries => {
     let changed = false;
     for (const entry of entries) {
       const width = entry.contentRect.width;
       if (widths.get(entry.target) !== width) { widths.set(entry.target, width); changed = true; }
     }
-    if (changed) schedulePlacement();
+    if (!changed) return;
+    const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
+    center = maximum / 2;
+    written = Math.max(0, Math.min(maximum, center + pan));
+    // A redundant scroll setter can invalidate scrollbar geometry in WebKit
+    // while ResizeObserver is delivering. Most desktop frames need no pan.
+    if (Math.abs(main.scrollLeft - written) > .5) main.scrollLeft = written;
   });
   centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
-  panel.addEventListener("transitionend", event => {
-    if (event.target !== panel || event.propertyName !== "transform") return;
-    clearTimeout(motionEnd); document.body.classList.remove("workshop-moving"); schedulePlacement();
-  });
-  window.addEventListener("resize", schedulePlacement);
-  editor.on("destroy", () => { centering.disconnect(); cancelAnimationFrame(placementFrame); clearTimeout(motionEnd); window.removeEventListener("resize", schedulePlacement); });
+  editor.on("destroy", () => { centering.disconnect(); clearTimeout(motionEnd); });
   setOpen(open);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }

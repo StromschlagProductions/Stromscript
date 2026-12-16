@@ -208,6 +208,10 @@ export function initializeWritingWorkspace() {
     if (root.style.getPropertyValue("--workspace-top") !== top + "px") root.style.setProperty("--workspace-top", top + "px");
     width(currentWidth, false);
   };
+  let chromeFrame = 0;
+  const scheduleChrome = () => {
+    if (!chromeFrame) chromeFrame = requestAnimationFrame(() => { chromeFrame = 0; chrome(); });
+  };
   const heights = new WeakMap<Element, number>();
   const resize = new ResizeObserver(entries => {
     let changed = false;
@@ -216,12 +220,14 @@ export function initializeWritingWorkspace() {
       if (heights.get(entry.target) !== height) { heights.set(entry.target, height); changed = true; }
     }
     // Horizontal shell motion changes widths every frame, not writing geometry.
-    if (changed) chrome();
+    // A height update can itself resize the observed chrome (status wrapping,
+    // tab activation). Apply it before the next paint, outside RO delivery.
+    if (changed) scheduleChrome();
   });
   document
     .querySelectorAll<HTMLElement>("header,.refinement,#document-tabs")
     .forEach((el) => resize.observe(el));
-  window.addEventListener("resize", chrome);
+  window.addEventListener("resize", scheduleChrome);
   chrome();
   // Reopening via F6 restores a completely collapsed navigator as well.
   document.querySelector("#nav")?.addEventListener("click", () => {
