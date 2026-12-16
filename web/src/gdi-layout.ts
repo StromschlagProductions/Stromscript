@@ -9,7 +9,7 @@ const hex = (color: string) => "#" + (color.match(/[\d.]+/g) ?? ["0","0","0"]).s
 const quoted = (content: string) => content === "none" || content === "normal" ? "" : content.replace(/^['"]|['"]$/g, "");
 export class GdiLayout {
   private nodes = new WeakMap<Text, NodeLayout>();
-  private styles = new WeakMap<Element, { signature: string; run: Omit<InkRun, "x"|"y"|"text">; ascent: number; advance: number }>();
+  private styles = new WeakMap<Element, { signature: string; run: Omit<InkRun, "x"|"y"|"text">; ascent: number; baseline:number; advance: number }>();
   private metric = document.createElement("canvas").getContext("2d")!;
   constructor(public counters: LayoutCounters) {}
   invalidate() { this.nodes = new WeakMap(); this.styles = new WeakMap(); }
@@ -20,9 +20,11 @@ export class GdiLayout {
     let underlined = css.textDecorationLine.includes("underline");
     if (!pseudo) for (let parent = el.parentElement; parent && !parent.matches(".tiptap,#paper"); parent = parent.parentElement)
       if (getComputedStyle(parent).textDecorationLine.includes("underline")) { underlined = true; break; }
-    const run = { points: pixels * .75, family: css.fontFamily.split(/,(?![^\"]*\")/)[0].replace(/["']/g, "").trim(), color: hex(css.color), bold: +css.fontWeight >= 600, italic: css.fontStyle === "italic", underline: underlined };
+    const run = { points: Math.round(pixels * .75 * 1000)/1000, family: css.fontFamily.split(/,(?![^\"]*\")/)[0].replace(/["']/g, "").trim(), color: hex(css.color), bold: +css.fontWeight >= 600, italic: css.fontStyle === "italic", underline: underlined };
     this.metric.font = `${css.fontStyle} ${css.fontWeight} ${pixels}px ${css.fontFamily}`;
-    const value = { signature: JSON.stringify([run,css.textTransform,css.textAlign,css.letterSpacing]), run, ascent: this.metric.measureText("Mg").fontBoundingBoxAscent, advance: this.metric.measureText("M").width };
+    const measured=this.metric.measureText("Mg"),lineHeight=parseFloat(css.lineHeight);
+    const baseline=measured.fontBoundingBoxAscent+(Number.isFinite(lineHeight)?Math.floor((lineHeight-measured.fontBoundingBoxAscent-measured.fontBoundingBoxDescent)/2):0);
+    const value = { baseline, signature: JSON.stringify([run,css.textTransform,css.textAlign,css.letterSpacing]), run, ascent: this.metric.measureText("Mg").fontBoundingBoxAscent, advance: this.metric.measureText("M").width };
     if (!pseudo) this.styles.set(el, value);
     return value;
   }
@@ -50,7 +52,8 @@ export class GdiLayout {
       let start = 0;
       if (old && !geometry && old.style === font.signature && old.width === width && (old.fragments[0]?.start === 0 || !old.fragments.length || bounds.top + old.fragments[0].top * scale <= clipTop)) {
         let prefix = 0; while (prefix < Math.min(old.text.length,text.length) && old.text.charCodeAt(prefix) === text.charCodeAt(prefix)) prefix++;
-        for (const f of old.fragments) { if (f.end >= prefix) break; fragments.push(f); start = f.end; }
+        const affectedTop=old.fragments.find(f=>f.end>=prefix)?.top??Infinity;
+        for (const f of old.fragments) { if (f.top>=affectedTop-.5) break; fragments.push(f); start = f.end; }
       }
       // For a text node spanning many lines, jump directly to the viewport.
       if (text.length > 2048 && this.rect(node,start).bottom < clipTop) {
@@ -67,14 +70,17 @@ export class GdiLayout {
         const box = this.rect(node,start,end), raw = text.slice(start,end).replace(/[\r\n\u2028]/g, "");
         const transform = getComputedStyle(parent).textTransform;
         const label = transform === "uppercase" ? raw.toLocaleUpperCase("de") : raw;
-        const f: Fragment = { start, end, x: (box.left - bounds.left) / scale, top: (initial.top - bounds.top) / scale, width: box.width / scale, height: initial.height / scale,
-          run: { ...font.run, text: label, x: (box.left - bounds.left) / scale, y: (initial.top - bounds.top) / scale + font.ascent } };
-        fragments.push(f); start = end;
+        const make=(from:number,to:number,rect:DOMRect,label:string):Fragment=>({start:from,end:to,x:(rect.left-bounds.left)/scale,top:(initial.top-bounds.top)/scale,width:rect.width/scale,height:initial.height/scale,
+          run:{...font.run,text:label,x:(rect.left-bounds.left)/scale,y:(initial.top-bounds.top)/scale+font.ascent}});
+        if(getComputedStyle(parent).textAlign==="justify"||raw.includes("\t")){
+          let offset=start;for(const match of text.slice(start,end).matchAll(/\S+|[ \t]+/g)){const chunk=match[0],from=start+match.index!,to=from+chunk.length;if(chunk.trim())fragments.push(make(from,to,this.rect(node,from,to),transform==="uppercase"?chunk.toLocaleUpperCase("de"):chunk));offset=to;}
+          if(offset<end)fragments.push(make(offset,end,this.rect(node,offset,end),text.slice(offset,end)));
+        }else fragments.push(make(start,end,box,label));start=end;
         // Stop once the unchanged suffix has the same line boundary. Positions
         // may shift vertically, but text and native raster remain reusable.
         if (old && old.style === font.signature && old.width === width) {
-          const delta = text.length - old.text.length, match = old.fragments.find(q => q.start + delta === start && old.text.slice(q.start) === text.slice(start));
-          if (match) {
+          const delta = text.length - old.text.length, match = old.fragments.find((q,index) => (index===0||old.fragments[index-1].top<q.top-.5)&&q.start + delta === start && old.text.slice(q.start) === text.slice(start));
+          if (match && Math.abs((this.rect(node,start).left-bounds.left)/scale-match.x)<.01) {
             const anchor = this.rect(node,start), dx = (anchor.left - bounds.left) / scale - match.x, dy = (anchor.top - bounds.top) / scale - match.top;
             for (const q of old.fragments.filter(q => q.start >= match.start)) fragments.push({ ...q, start: q.start + delta, end: q.end + delta, x: q.x + dx, top: q.top + dy, run: { ...q.run, x: q.run.x + dx, y: q.run.y + dy } });
             break;
@@ -103,7 +109,7 @@ export class GdiLayout {
       let x = absolute ? parseFloat(css.left) : side === "::before" ? (first?.x ?? 0) - w : (last ? last.x + last.width : 0);
       if (!Number.isFinite(x)) x = 0;
       const leading = parseFloat(css.top) || 0;
-      const baseline = absolute ? leading + parentFont.ascent : (side === "::before" ? first : last)?.runs[0]?.y ?? parentFont.ascent;
+      const baseline = absolute ? leading + font.baseline : (side === "::before" ? first : last)?.runs[0]?.y ?? parentFont.ascent;
       const top = baseline - font.ascent;
       if (bounds.top + (top + parseFloat(css.fontSize)) * scale < clipTop || bounds.top + top * scale > clipBottom) continue;
       const run={ ...font.run, text: value, x, y: baseline };

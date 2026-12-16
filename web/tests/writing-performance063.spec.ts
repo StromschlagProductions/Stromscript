@@ -244,6 +244,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           await page.evaluate(() => {
             const w = window as any;
             w.perf063 = { keys: [], long: [] };
+            if(w.__STROM_GDI)w.__STROM_GDI.samples=[];
             w.observer063?.disconnect();
             w.observer063 = new PerformanceObserver((list) =>
               w.perf063.long.push(
@@ -270,7 +271,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                   const painted = () => requestAnimationFrame(() => requestAnimationFrame(() => (rec.paint = performance.now() - at)));
                   // In the integration experiment a DOM frame is not proof that
                   // the native glyph image has arrived. Include pipe transport,
-                  // Qt rasterization, PNG decode and the following paint frame.
+                  // Qt rasterization, raw-pixel uptake and the following paint frame.
                   if (w.__STROM_GDI && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)
                     window.addEventListener("strom-gdi-painted", painted, { once: true });
                   else painted();
@@ -402,6 +403,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               viewport = main.getBoundingClientRect();
             return {
               metrics: (window as any).perf063,
+              gdi: (window as any).__STROM_GDI,
               text: editor.state.doc.textContent,
               from: pos,
               scroll: main.scrollTop,
@@ -452,6 +454,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             zoom: process.env.STROM_PERF_ZOOM ?? "150",
             typed,
             frameSamples: after.metrics.keys,
+            gdi: after.gdi,
             blocking: after.metrics.long,
             pages: after.pages,
             blocks: after.blocks,
@@ -470,6 +473,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               location,
               pages: after.pages,
               typeMs,
+              gdi:after.gdi?{...after.gdi,samples:undefined}:undefined,
               paintMax: Math.max(
                 ...after.metrics.keys.map((x: any) => x.paint),
               ),

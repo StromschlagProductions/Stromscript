@@ -4,8 +4,8 @@ import { decodeNativeTiles } from "./gdi-packet";
 import { GdiLayout, type InkLine } from "./gdi-layout";
 
 const targets = ".tiptap > p,.scene-cast,.page-number,.page-more,.page-continuation";
-interface Container { element: HTMLElement; texts: Text[]; structure: boolean; dirty: boolean; geometry: boolean; visible: boolean; lines: Map<string, LineSurface>; touched: number; cached: InkLine[] }
-interface LineSurface { id: string; key: string; canvas: HTMLCanvasElement; version: number; ready: boolean }
+interface Container { element: HTMLElement; texts: Text[]; structure: boolean; dirty: boolean; geometry: boolean; visible: boolean; semantic:boolean; lines: Map<string, LineSurface>; touched: number; cached: InkLine[] }
+interface LineSurface { id: string; key: string; canvas: HTMLCanvasElement; version: number; ready: boolean; priority:number; paperX:number;paperY:number }
 /** One bounded, disposable projection. The author editor owns every edit and
  * history operation. Position changes reuse pixels; dirty lines use binary RGBA. */
 export function initializeGdiSurface(editor: Editor) {
@@ -13,11 +13,11 @@ export function initializeGdiSurface(editor: Editor) {
   if (!bridge || new URLSearchParams(location.search).get("b17gdi") !== "1") return;
   const main = document.querySelector<HTMLElement>("main")!, paper = document.querySelector<HTMLElement>("#paper")!;
   const layer = document.createElement("div"); layer.id = "b17-gdi-surface"; layer.ariaHidden = "true";
-  Object.assign(layer.style, { position: "absolute", inset: "0", pointerEvents: "none", zIndex: "3", mixBlendMode:"multiply" }); paper.append(layer);
+  Object.assign(layer.style, { position: "fixed", left:"0",top:"0", overflow:"hidden",pointerEvents: "none", zIndex: "10", mixBlendMode:"multiply" }); document.body.append(layer);
   const style = document.createElement("style");
   style.textContent = `body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
 body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:transparent;text-decoration-color:transparent;}
-#b17-gdi-surface canvas { position:absolute; pointer-events:none; }
+#b17-gdi-surface canvas { position:absolute; pointer-events:none;transform-origin:0 0; }
 @media print {#b17-gdi-surface {display:none!important} body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation),body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;}}`;
   document.head.append(style); document.body.classList.add("b17-gdi-enabled");
   const status = document.createElement("span"); status.id = "gdi-status"; status.role = "status";
@@ -28,33 +28,40 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", transport: "raw-rgba-lines", renders: 0, stale: 0, runCount: 0, pending: 0, readyMs: 0, lastMs: 0, lastError: "", paintMs: 0, rasterMs: 0, encodeMs: 0, parseMs: 0, geometryMs: 0, serializeMs: 0, transferMs: 0, uptakeMs: 0, bytes: 0, requests: 0, tiles: 0, cacheHits: 0, counters, samples: [] as any[] };
   const containers = new Map<HTMLElement, Container>(), surfaces = new Map<string, LineSurface>();
   const queue = new Map<string, { surface: LineSurface; version: number; tile: any; rasterKey:string }>();
-  const rasterCache=new Map<string,ImageData>();let rasterBytes=0;
+  const rasterCache=new Map<string,ImageData>();let rasterBytes=0,canvasBytes=0;
+  function paint(surface:LineSurface,image:ImageData){canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=image.width;surface.canvas.height=image.height;surface.canvas.getContext("2d")!.putImageData(image,0,0);canvasBytes+=image.data.byteLength;surface.ready=true;}
   function cache(key:string,image:ImageData){const old=rasterCache.get(key);if(old)rasterBytes-=old.data.byteLength;rasterCache.delete(key);rasterCache.set(key,image);rasterBytes+=image.data.byteLength;while(rasterBytes>16*1024*1024||rasterCache.size>256){const [k,v]=rasterCache.entries().next().value!;rasterBytes-=v.data.byteLength;rasterCache.delete(k);}}
+  let semanticNodes=new WeakSet<Element>();const required=new Set<string>();
+  let compiledDoc=editor.state.doc,publishedDoc:unknown;
+  function notify(){
+    for(const id of required){const s=surfaces.get(id);if(!s||s.ready)required.delete(id);}
+    if(engineReady&&ioSeen&&!required.size&&compiledDoc===editor.state.doc){stats.status="ready";if(publishedDoc!==compiledDoc){publishedDoc=compiledDoc;semanticNodes=new WeakSet();window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:compiledDoc}}));}}
+  }
   let engineReady=false, ioSeen=false;
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
   let scheduledAt = 0;
   const schedule = () => { if (!frame && !disposed) { scheduledAt = performance.now(); frame = requestAnimationFrame(update); } };
-  function clearContainer(c: Container) { for (const surface of c.lines.values()) { surface.canvas.remove(); surfaces.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
+  function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
-    epoch++; queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
-    observer.disconnect(); watch(paper); placement = true; schedule();
+    epoch++;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
+    observer.disconnect(); watch(paper,true); placement = true; schedule();
   }
   const observer = new IntersectionObserver(entries => {
     ioSeen=true;
     for (const item of entries) {
       const el = item.target as HTMLElement; let c = containers.get(el);
-      if (!c && item.isIntersecting) { c = { element: el, texts: [], structure: true, dirty: true, geometry: true, visible: true, lines: new Map(), cached: [], touched: performance.now() }; containers.set(el,c); }
-      if (c) { c.visible = item.isIntersecting; if (c.visible) { c.geometry = true; c.touched = performance.now(); } }
+      if (!c && item.isIntersecting) { c = { element: el, texts: [], structure: true, dirty: true, geometry: true, visible: true, semantic:semanticNodes.has(el), lines: new Map(), cached: [], touched: performance.now() }; containers.set(el,c); }
+      if (c) { c.visible = item.isIntersecting;for(const surface of c.lines.values())surface.canvas.hidden=!c.visible; if (c.visible) { c.geometry = true; c.touched = performance.now(); } }
     }
     placement = true; schedule();
   }, { root: main, rootMargin: "250px 0px" });
-  function watch(root: Element) {
-    if (root.matches(targets)) observer.observe(root);
-    for (const el of root.querySelectorAll(targets)) observer.observe(el);
+  function watch(root: Element, semantic=false) {
+    if (root.matches(targets)) {if(semantic)semanticNodes.add(root);observer.observe(root);}
+    for (const el of root.querySelectorAll(targets)){if(semantic)semanticNodes.add(el);observer.observe(el);}
   }
   function mark(element: Element | null, structure = false) {
     const target = element?.closest<HTMLElement>(targets); if (!target) return;
-    const c = containers.get(target); if (c) { c.dirty = true; c.geometry = true; c.structure ||= structure; }
+    const c = containers.get(target); if (c) { c.dirty = true;c.semantic=true; c.geometry = true; c.structure ||= structure; if(!c.visible)for(const surface of c.lines.values()){canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.ready=false;surface.key="";surface.version++;} }
   }
   const mutations = new MutationObserver(records => {
     let changed = false;
@@ -62,7 +69,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
       const element = record.target instanceof Element ? record.target : record.target.parentElement;
       if (element && layer.contains(element)) continue;
       if (record.type === "childList") {
-        for (const node of record.addedNodes) if (node instanceof Element && node !== layer) watch(node);
+        for (const node of record.addedNodes) if (node instanceof Element && node !== layer) watch(node,true);
         for (const node of record.removedNodes) if (node instanceof Element) {
           if (node.matches(targets)) observer.unobserve(node);
           for (const el of node.querySelectorAll(targets)) observer.unobserve(el);
@@ -76,23 +83,26 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     attributeFilter: ["class","style","data-kind","data-take","data-number","data-cast","data-prefixed","data-wrapped","data-empty-parens","data-open-paren","data-close-paren"] });
   const bodyChanges = new MutationObserver(() => {
     const key = [document.body.dataset.profile,document.body.dataset.takePosition,document.body.dataset.cast,document.body.dataset.view,
-      document.documentElement.style.getPropertyValue("--heading-font"),document.documentElement.style.getPropertyValue("--hybrid-font")].join("|");
-    if (key !== metricKey) { metricKey = key; layout.invalidate(); for (const c of containers.values()) c.dirty = c.geometry = true; }
+      document.documentElement.style.getPropertyValue("--heading-font"),document.documentElement.style.getPropertyValue("--hybrid-font"),...[0,2,3,4,5,6,7,10].map(i=>document.documentElement.style.getPropertyValue(`--kind-${i}`))].join("|");
+    if (key !== metricKey) { metricKey = key; layout.invalidate(); for (const c of containers.values()) c.dirty = c.geometry = c.semantic = true; }
     placement = true; schedule();
   });
-  bodyChanges.observe(document.body,{attributes:true,attributeFilter:["data-profile","data-take-position","data-cast","data-view"]});
+  bodyChanges.observe(document.body,{attributes:true,attributeFilter:["class","data-profile","data-take-position","data-cast","data-view"]});
   bodyChanges.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});
   let scaleKey = "";
   function update() {
     frame = 0; if (disposed) return;
     const started = performance.now(), paperBox = paper.getBoundingClientRect(), viewport = main.getBoundingClientRect();
-    const zoom = paper.offsetWidth ? paperBox.width / paper.offsetWidth : 0, scale = zoom * devicePixelRatio;
+    const transform = new DOMMatrixReadOnly(getComputedStyle(paper).transform);
+    const zoom = paper.offsetWidth ? transform.a : 0, scale = zoom * devicePixelRatio;
     if (!(scale > 0) || document.body.classList.contains("production-area")) { layer.hidden = true; stats.status = "idle"; return; }
     layer.hidden = false;
     const nextScale = `${scale}:${paper.offsetWidth}`;
-    if (nextScale !== scaleKey) { scaleKey = nextScale; epoch++; layout.invalidate(); for (const c of containers.values()) { c.dirty = c.geometry = true; clearContainer(c); } }
+    if (nextScale !== scaleKey) { scaleKey = nextScale; epoch++; layout.invalidate(); for (const c of containers.values()) { c.dirty = c.geometry = c.semantic = true; clearContainer(c); } }
     const top = viewport.top - 250, bottom = viewport.bottom + 250;
     const writes: (()=>void)[] = [];
+    const caretNode=editor.view.domAtPos(editor.state.selection.head).node;
+    const caret=(caretNode instanceof Element?caretNode:caretNode.parentElement)?.closest(targets);
     const positions = new Map([...containers].filter(([,c])=>c.visible).map(([el])=>[el,el.getBoundingClientRect()]));
     for (const [el,c] of containers) {
       if (!el.isConnected) { clearContainer(c); containers.delete(el); continue; }
@@ -117,35 +127,39 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         const runs = line.runs.map(run => ({...run,x:run.x+(bounds.left-paperBox.left)/zoom-left,y:run.y+(bounds.top-paperBox.top)/zoom-upper}));
         const key = JSON.stringify([width,height,scale,runs],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v); const slot = `${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
         let surface = c.lines.get(slot);
-        if (!surface) { const canvas = document.createElement("canvas"); canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className; writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
-        const target = surface;
-        writes.push(()=>{
-          for (const [property,value] of [["left",left],["top",upper],["width",width/scale],["height",height/scale]] as const) if (target.canvas.style[property] !== value+"px") target.canvas.style[property]=value+"px";
-        });
+        if (!surface) { const canvas = document.createElement("canvas"); canvas.width=0;canvas.height=0;canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className; writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false,priority:0,paperX:0,paperY:0 }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
+        surface.priority=el===caret?2:bounds.top+line.y*zoom<viewport.bottom&&bounds.top+(line.y+line.height)*zoom>viewport.top?1:0;
+        surface.paperX=left;surface.paperY=upper;
+        const target=surface;
+        writes.push(()=>{target.canvas.style.left="0";target.canvas.style.top="0";target.canvas.style.width=width+"px";target.canvas.style.height=height+"px";});
         if (surface.key !== key) {
-          surface.key=key;surface.version++;
+          const hadPixels=surface.key!=="";surface.key=key;surface.version++;surface.ready=false;
+          if((c.semantic||hadPixels)&&surface.priority>0)required.add(surface.id);
           const saved=rasterCache.get(key);
           if(saved){rasterCache.delete(key);rasterCache.set(key,saved);queue.delete(surface.id);const target=surface;
-            writes.push(()=>{target.canvas.width=saved.width;target.canvas.height=saved.height;target.canvas.getContext("2d")!.putImageData(saved,0,0);target.ready=true;stats.cacheHits++;stats.renders++;});
+            writes.push(()=>{paint(target,saved);stats.cacheHits++;stats.renders++;});
           } else queue.set(surface.id,{surface,version:surface.version,rasterKey:key,tile:{id:surface.id,key:String(surface.version),width,height,scale,runs}});
         }
       }
-      for (const [slot,surface] of c.lines) if (!used.has(slot)) { writes.push(()=>surface.canvas.remove()); surfaces.delete(surface.id); queue.delete(surface.id); c.lines.delete(slot); }
-      c.dirty = c.geometry = false; c.touched = performance.now();
+      for (const [slot,surface] of c.lines) if (!used.has(slot)) { writes.push(()=>{canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove();}); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); c.lines.delete(slot); }
+      c.dirty = c.geometry = c.semantic = false; c.touched = performance.now();
     }
     // Bound lifetime across scroll sessions, not only across document closure.
-    if (containers.size > 160) for (const c of [...containers.values()].filter(c => !c.visible).sort((a,b)=>a.touched-b.touched)) { clearContainer(c); containers.delete(c.element); if (containers.size <= 128) break; }
+    if (containers.size > 160||canvasBytes>32*1024*1024) for (const c of [...containers.values()].filter(c => !c.visible).sort((a,b)=>a.touched-b.touched)) { clearContainer(c); containers.delete(c.element); if (containers.size <= 128&&canvasBytes<=32*1024*1024) break; }
     const beforeRenders=stats.renders;
     for (const write of writes) write();
-    if(stats.renders>beforeRenders&&!queue.size&&!busy)window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:editor.state.doc}}));
-    placement = false; stats.geometryMs = performance.now()-started; stats.pending = queue.size;
+    positionPixels(paperBox,viewport,zoom);
+    compiledDoc=editor.state.doc;notify();
+    placement = false; stats.geometryMs = performance.now()-started; (stats as any).rasterCacheBytes=rasterBytes;(stats as any).canvasBytes=canvasBytes;(stats as any).containers=containers.size;stats.pending = queue.size;
     if (!busy && queue.size) void send(scale);
-    else if (!busy && engineReady && ioSeen && !queue.size) stats.status="ready";
+    else if (!busy && engineReady && ioSeen && !queue.size) {stats.status="ready";notify();}
   }
   async function send(_scale: number) {
     if (disposed || busy || !queue.size) return;
-    const batch = [...queue.values()].slice(0,128); for (const item of batch) queue.delete(item.surface.id);
-    const sentEpoch = epoch, begin = performance.now(); busy = true; stats.status = "rendering"; stats.requests++;
+    const ordered=[...queue.values()].sort((a,b)=>b.surface.priority-a.surface.priority);
+    const batch:typeof ordered=[];let batchBytes=0;
+    for(const item of ordered){const bytes=item.tile.width*item.tile.height*4;if(batch.length&&(batchBytes+bytes>768*1024||batch.length>=24))break;batch.push(item);batchBytes+=bytes;} for (const item of batch) queue.delete(item.surface.id);
+    const sentEpoch = epoch, begin = performance.now(); busy = true; if(required.size)stats.status = "rendering"; stats.requests++;
     const request = { epoch:String(epoch),tiles:batch.map(item=>item.tile) };
     const serialization = performance.now(); const encoded = new TextEncoder().encode(JSON.stringify(request)); stats.serializeMs = performance.now()-serialization;
     const transfer = performance.now();
@@ -161,31 +175,49 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
         const rgba = new Uint8ClampedArray(pixels.buffer as ArrayBuffer,pixels.byteOffset+tile.offset,tile.bytes);
         const image=new ImageData(new Uint8ClampedArray(rgba),tile.width,tile.height);cache(item.rasterKey,image);
         if(!surface||surface.version!==item.version){stats.stale++;continue;}
-        surface.canvas.width = tile.width; surface.canvas.height = tile.height;
-        surface.canvas.getContext("2d")!.putImageData(image,0,0);
-        surface.ready = true; accepted++;
+        paint(surface,image); accepted++;
       } else stats.stale += header.tiles.length;
       stats.runCount = batch.reduce((n,item)=>n+item.tile.runs.length,0);
       Object.assign(stats,{engine:header.engine,paintMs:header.paintMs,rasterMs:header.rasterMs,encodeMs:header.encodeMs,parseMs:header.parseMs,uptakeMs:performance.now()-uptake,lastMs:performance.now()-begin,tiles:stats.tiles+accepted,bytes:stats.bytes+header.bytes,cacheHits:stats.cacheHits+header.cacheHits});
       if (accepted) { stats.renders++; if (!stats.readyMs) stats.readyMs=performance.now(); }
-      stats.pending = queue.size; stats.status = queue.size ? "rendering" : "ready";
+      stats.pending = queue.size; stats.status = required.size ? "rendering" : "ready";
       status.textContent = "Qt/GDI"; status.style.color = "#77c4a2";
-      stats.samples.push({at:performance.now(),ms:stats.lastMs,geometry:stats.geometryMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes});
+      stats.samples.push({at:performance.now(),ms:stats.lastMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes});
       if (stats.samples.length>256) stats.samples.shift();
-      if (accepted && !queue.size) window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:editor.state.doc}}));
+      notify();
     } catch (error) { stats.status="failed";stats.lastError=String(error).slice(0,160);status.textContent="GDI-Ausgabe unterbrochen";status.style.color="#ff9090"; }
     finally { busy=false; if (queue.size) schedule(); }
+  }
+  editor.on("update",schedule);
+  // The drawing plane uses physical pixels, outside the CSS-scaled paper.
+  // Its constant 1/DPR density conversion maps each native texel to one display
+  // pixel. Paper/text are not resized; movement only changes pixel placement.
+  function positionPixels(paperBox=paper.getBoundingClientRect(),viewport=main.getBoundingClientRect(),zoom=new DOMMatrixReadOnly(getComputedStyle(paper).transform).a){
+    const dpr=devicePixelRatio;
+    layer.hidden=!(zoom>0)||document.body.classList.contains("production-area")||document.body.dataset.workspace==="empty";
+    const root=`matrix(1,0,0,1,${viewport.left},${viewport.top})`;
+    if(layer.style.transform!==root)layer.style.transform=root;
+    if(layer.style.width!==main.clientWidth+"px")layer.style.width=main.clientWidth+"px";
+    if(layer.style.height!==main.clientHeight+"px")layer.style.height=main.clientHeight+"px";
+    for(const surface of surfaces.values()){
+      if(surface.canvas.hidden)continue;
+      const x=Math.round((paperBox.left+surface.paperX*zoom)*dpr)/dpr-viewport.left;
+      const y=Math.round((paperBox.top+surface.paperY*zoom)*dpr)/dpr-viewport.top;
+      const transform=`matrix(${1/dpr},0,0,${1/dpr},${x},${y})`;
+      if(surface.canvas.style.transform!==transform)surface.canvas.style.transform=transform;
+    }
   }
   const invalidate = () => { placement=true; schedule(); };
   const documentChanged = () => { const next=activeEntry(); if(next!==owner) {owner=next;reset();} else invalidate(); };
   window.addEventListener("strom-document-changed",documentChanged);
-  main.addEventListener("strom-pagination",invalidate); main.addEventListener("scroll",invalidate,{passive:true});
+  const scrolled=()=>{positionPixels();invalidate();};
+  main.addEventListener("strom-pagination",invalidate); main.addEventListener("scroll",scrolled,{passive:true});
   window.addEventListener("resize",invalidate);
-  const resize = new ResizeObserver(invalidate);resize.observe(main);resize.observe(paper);
-  watch(paper); document.fonts.ready.then(invalidate);
+  const resize = new ResizeObserver(()=>{positionPixels();invalidate();});resize.observe(main);resize.observe(paper);
+  watch(paper,true); document.fonts.ready.then(invalidate);
   void bridge.invoke("native_gdi_render",new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]}))).then((data: ArrayBuffer)=>{
     const {header}=decodeNativeTiles(data); if (!header.engine.includes("QWindowsFontEngine")) throw Error("GDI nicht aktiv");
     engineReady=true; stats.engine=header.engine; stats.status=queue.size?"rendering":ioSeen?"ready":"starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
   }).catch((error:unknown)=>{stats.status="failed";stats.lastError=String(error).slice(0,160);status.textContent="GDI-Ausgabe nicht verfügbar";status.style.color="#ff9090";}).finally(()=>{busy=false;schedule();});
-  editor.on("destroy",()=>{disposed=true;observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",invalidate);window.removeEventListener("resize",invalidate);});
+  editor.on("destroy",()=>{disposed=true;observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);});
 }

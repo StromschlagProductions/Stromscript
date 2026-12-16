@@ -2333,3 +2333,6 @@ body[data-workspace="empty"] main::before {
 #view-mode[aria-pressed="true"] { background: #d4e5df; color: #206957; }
 /* B18: original Bold face for the left take label in KADAITCHA Compact. */
 body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before { font-weight:700; }
+
+/* Generated numbering uses the document face/size, independent of a 14-pt heading. */
+:is(.tiptap,.script-measure) p[data-number]::before {font-family:"Courier Prime";font-size:12pt;line-height:12pt;}

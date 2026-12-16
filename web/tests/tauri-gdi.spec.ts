@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { spawnSync } from "node:child_process";
 import { launchReal } from "./helpers/native-app";
 import { workshopFixture } from "./helpers/workshop-fixture";
 
@@ -55,12 +56,25 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.keyboard.press("ArrowRight");
       await page.evaluate(() => { const main = document.querySelector("main")!; main.scrollTop = 0; });
       await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.status)).toBe("ready");
+      await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
+      // Actual compositor capture vs native RGBA at identical physical pixels.
+      // PNG is used only to retain diagnostic evidence, never for normal paint.
+      await page.locator("#zoom").focus();
+      const tile=await page.locator('#b17-gdi-surface canvas[data-gdi-kind="3"]').first().evaluate((c:HTMLCanvasElement)=>{
+        const r=c.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,physicalWidth:c.width,physicalHeight:c.height,dpr:devicePixelRatio,png:c.toDataURL("image/png").split(",")[1]};
+      });
+      const expected=info.outputPath(`native-pixels-${zoom}.png`),actual=info.outputPath(`compositor-${zoom}.png`);
+      writeFileSync(expected,Buffer.from(tile.png,"base64"));
+      await page.screenshot({path:actual,clip:{x:tile.x,y:tile.y,width:tile.width,height:tile.height},animations:"disabled"});
+      const comparison=spawnSync(join(dirname(process.env.STROM_TAURI_EXE!),"gdi","stromscript-gdi.exe"),["--compare-images",expected,actual],{encoding:"utf8"});
+      console.log("B17_ACTUAL_COMPOSITOR",JSON.stringify({zoom,tile:{...tile,png:undefined},exit:comparison.status,result:comparison.stdout,error:comparison.stderr}));
+      expect(comparison.status,"Physical native raster must reach actual screen unchanged").toBe(0);
       const stats = await page.evaluate(() => ({ ...(window as any).__STROM_GDI }));
       expect(stats.engine).toContain("QWindowsFontEngine");
       expect(stats.runCount).toBeGreaterThan(0);
       await page.screenshot({ path: info.outputPath(`gdi-${zoom}.png`) });
       const result = { zoom, startupMs, inputToNativeImageMs: samples, stats }; observations.push(result);
-      console.log("B17_INTEGRATION", JSON.stringify(result));
+      console.log("B17_INTEGRATION", JSON.stringify({...result,stats:{...stats,samples:undefined}}));
     }
     const previous = await page.evaluate(() => (window as any).__STROM_GDI.renders);
     const other = workshopFixture(); other.title = "ZWEITES SYNTHETISCHES PROJEKT";
@@ -69,7 +83,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
     await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.renders)).toBeGreaterThan(previous);
     await expect(page.locator("#document-tabs [aria-selected=true]")).toContainText("GDI-PROJEKT-B");
   } finally {
-    console.log("B17_LAST_STATE", JSON.stringify(await app.page.evaluate(() => (window as any).__STROM_GDI).catch(() => null)));
+    console.log("B17_LAST_STATE", JSON.stringify(await app.page.evaluate(() => ({...(window as any).__STROM_GDI,samples:undefined})).catch(() => null)));
     const shot = await app.page.screenshot({ path: info.outputPath("last-actual-app.png") }).catch(() => null);
     if (shot) console.log("B17_SYNTHETIC_SCREENSHOT_BASE64 " + shot.toString("base64"));
     mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("integration.json"), JSON.stringify(observations, null, 2)); await app.stop(); }

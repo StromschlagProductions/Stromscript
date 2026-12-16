@@ -32,6 +32,7 @@ int main(int argc, char **argv) {
   const auto engine = engineName(original);
   if (!engine.contains("QWindowsFontEngine") || engine.contains("DirectWrite") || engine.contains("FT")) return 3;
   if (app.arguments().contains("--reference-probe")) return referenceProbe(app,app.arguments().value(app.arguments().indexOf("--reference-probe")+1));
+  if (app.arguments().contains("--compare-images")) {const auto i=app.arguments().indexOf("--compare-images");return compareImages(app.arguments().value(i+1),app.arguments().value(i+2));}
   QCache<QByteArray, QImage> cache(24 * 1024 * 1024);
   QString epoch; std::string input;
   while (std::getline(std::cin, input)) {
@@ -63,7 +64,9 @@ int main(int argc, char **argv) {
             if (family != "Courier Prime") { header({{"error", "Originalschrift nicht im Zeichendienst geladen"}, {"bytes", 0}}); std::cout.flush(); return 7; }
             QFont font(family); font.setPointSizeF(points); font.setBold(run["bold"].toBool()); font.setItalic(run["italic"].toBool()); font.setUnderline(run["underline"].toBool());
             painter.setFont(font); painter.setPen(QColor(run["color"].toString()));
-            QTextLayout layout(text,font,painter.device());layout.beginLayout();auto line=layout.createLine();line.setLineWidth(100000);layout.endLayout();
+            // Original font design advances preserve 12-pt document geometry.
+            // Glyph hinting/raster remains GDI; there is no horizontal scaling.
+            QTextLayout layout(text,font,painter.device());QTextOption option;option.setUseDesignMetrics(true);layout.setTextOption(option);layout.beginLayout();auto line=layout.createLine();line.setLineWidth(100000);layout.endLayout();
             layout.draw(&painter,QPointF(run["x"].toDouble(),run["y"].toDouble()-line.ascent()));
           }
         }
