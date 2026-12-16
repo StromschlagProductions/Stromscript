@@ -74,7 +74,7 @@ test("B17 Schriftzeichnung: GDI/GDI+ gegen Chromium", async () => {
   const results: string[] = [];
   const fontB64 = readFileSync(FONT).toString("base64");
   const exe = EDGE.find((p) => existsSync(p))!;
-  async function withEdge(scale: number, fn: (page: any) => Promise<void>) {
+  async function withEdge(scale: number, fn: (page: any) => Promise<void>, extra: string[] = []) {
     const port = 9600 + Math.floor(Math.random() * 300);
     const child = spawn(
       exe,
@@ -83,6 +83,7 @@ test("B17 Schriftzeichnung: GDI/GDI+ gegen Chromium", async () => {
         `--user-data-dir=${mkdtempSync(join(tmpdir(), "edge-"))}`,
         `--force-device-scale-factor=${scale}`,
         "--window-size=900,500",
+        ...extra,
         "--no-first-run",
         "--no-default-browser-check",
         "about:blank",
@@ -129,7 +130,12 @@ test("B17 Schriftzeichnung: GDI/GDI+ gegen Chromium", async () => {
     ["chromium-16px-scale1.5-dpr1", 1, "16px", "transform:scale(1.5);transform-origin:0 0;"],
     ["chromium-16px-scale1.5-willchange-dpr1", 1, "16px", "transform:scale(1.5);transform-origin:0 0;will-change:transform;"],
   ];
-  for (const [name, scale, size, extra] of variants)
+  const flagged: [string, number, string, string][] = [
+    ["chromium-ohne-subpixelpositionierung-24px-dpr1", 1, "24px", ""],
+    ["chromium-ohne-subpixelpositionierung-16px-dpr1.5", 1.5, "16px", ""],
+    ["chromium-ohne-subpixelpositionierung-16px-scale1.5", 1, "16px", "transform:scale(1.5);transform-origin:0 0;"],
+  ];
+  for (const [name, scale, size, extra] of [...variants, ...flagged])
     await withEdge(scale, async (page) => {
       await page.setContent(
         `<style>${css(extra, size)}</style><div id="w" style="width:900px;height:200px;overflow:hidden"><div class="s" id="text">${SAMPLES.text}</div></div><div id="w2" style="width:900px;height:200px;overflow:hidden"><div class="s" id="stems">${SAMPLES.stems}</div></div>`,
@@ -141,6 +147,6 @@ test("B17 Schriftzeichnung: GDI/GDI+ gegen Chromium", async () => {
         const m = await measure(page, png.toString("base64"), kind);
         results.push(`B17 ${name}-${kind} ${JSON.stringify(m)}`);
       }
-    });
+    }, name.includes("ohne-subpixel") ? ["--disable-font-subpixel-positioning"] : []);
   console.log(results.join("\n"));
 });
