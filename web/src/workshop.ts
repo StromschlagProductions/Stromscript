@@ -106,6 +106,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   main.addEventListener("scroll", () => {
     if (!document.body.classList.contains("workshop-moving") && Math.abs(main.scrollLeft - written) > 1) { pan = main.scrollLeft - center; written = main.scrollLeft; }
   }, { passive: true });
+  const frameElement = document.querySelector("#script-frame")!;
   const widths = new WeakMap<Element, number>();
   const centering = new ResizeObserver(entries => {
     let changed = false;
@@ -114,13 +115,14 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       if (widths.get(entry.target) !== width) { widths.set(entry.target, width); changed = true; }
     }
     if (!changed) return;
-    const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
+    // Consume the dimensions already delivered by the observer. Reading scroll
+    // extents here can force another layout while WebKit is delivering resize
+    // notifications during a cold document activation.
+    const maximum = Math.max(0, (widths.get(frameElement) ?? 0) - (widths.get(main) ?? 0));
     center = maximum / 2;
-    written = Math.max(0, Math.min(maximum, center + pan));
-    // A redundant scroll setter can invalidate scrollbar geometry in WebKit
-    // while ResizeObserver is delivering. Most desktop frames need no pan.
-    if (Math.abs(main.scrollLeft - written) > .5) main.scrollLeft = written;
+    const next = Math.max(0, Math.min(maximum, center + pan));
+    if (Math.abs(written - next) > .5) { written = next; main.scrollLeft = next; }
   });
-  centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
+  centering.observe(main); centering.observe(frameElement);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }
