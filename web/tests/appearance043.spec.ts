@@ -78,12 +78,14 @@ test("UI-Skalierung bleibt frei eingebbar; Skriptzoom-Dropdown bleibt unabhängi
   await expect(page.locator("html")).toHaveAttribute("data-ui-scale", "133");
   await expect(page.locator("#zoom")).toHaveValue("125");
 });
-test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und helle Flächen im dunklen Browserdesign", async ({
+test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mit weißem Papier unabhängig vom Browserdesign", async ({
   page,
 }, info) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await ready(page);
-  expect(await css(page, "html", "color-scheme")).toBe("light");
+  expect(await css(page, "html", "color-scheme")).toBe("dark");
+  expect(await css(page, "#script-frame", "color-scheme")).toBe("light");
+  await expect(page.locator(".page-surface").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await page.locator("#casting").click();
   await expect(page.locator("#role-table tbody tr")).toHaveCount(30);
   expect(await css(page, ".management-header h2", "font-size")).toBe("22px");

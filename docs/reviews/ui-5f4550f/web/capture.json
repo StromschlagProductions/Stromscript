@@ -1,0 +1,12 @@
+{
+  "source": "5f4550fef15dfe13633d1a8deb8b60aa8867db0a",
+  "actualApplication": true,
+  "syntheticFixture": "shared/fixtures/studio-v1.json",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "profile": "classic",
+  "scriptZoom": 150,
+  "platform": "chromium"
+}

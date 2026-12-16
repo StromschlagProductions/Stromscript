@@ -1,0 +1,182 @@
+{
+  "applicationCommit": "5f4550fef15dfe13633d1a8deb8b60aa8867db0a",
+  "checkedCommit": "edf3a87be6edbe8af51872e2c830be49359cd7af",
+  "applicationFilesIdentical": true,
+  "webRun": 49800757718,
+  "nativeRun": 49797974107,
+  "webSharpnessWindowsRun": 49797974284,
+  "allWorkflowsSuccessful": true,
+  "browser": {
+    "passed": 380,
+    "skippedExplicitlyConditional": 104,
+    "failed": 0
+  },
+  "webPerformance": {
+    "zoom125P95Ms": 29,
+    "zoom150P95Ms": 23,
+    "unchangedBudgets": true
+  },
+  "nativePerformance": {
+    "zoom150MainP95Ms": 33,
+    "zoom125LargeWindowP95Ms": 90,
+    "allSixZoomsPass": true
+  },
+  "pdf": {
+    "pages": 19,
+    "words": 2167,
+    "maxWordShiftPt": 0,
+    "fontsTextPageAssignment": "identical"
+  },
+  "resources": [
+    {
+      "batch": 0,
+      "usedHeap": 5984876,
+      "totalHeap": 7032832,
+      "domDocuments": 2,
+      "nodes": 585,
+      "jsEventListeners": 242,
+      "workers": 1,
+      "open": 0,
+      "closed": 3,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 1,
+      "usedHeap": 6306116,
+      "totalHeap": 7819264,
+      "domDocuments": 2,
+      "nodes": 591,
+      "jsEventListeners": 242,
+      "workers": 1,
+      "open": 0,
+      "closed": 6,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 2,
+      "usedHeap": 6419820,
+      "totalHeap": 7557120,
+      "domDocuments": 2,
+      "nodes": 597,
+      "jsEventListeners": 242,
+      "workers": 1,
+      "open": 0,
+      "closed": 9,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 3,
+      "usedHeap": 6510556,
+      "totalHeap": 8081408,
+      "domDocuments": 2,
+      "nodes": 603,
+      "jsEventListeners": 242,
+      "workers": 1,
+      "open": 0,
+      "closed": 12,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 4,
+      "usedHeap": 6549544,
+      "totalHeap": 8081408,
+      "domDocuments": 2,
+      "nodes": 609,
+      "jsEventListeners": 242,
+      "workers": 1,
+      "open": 0,
+      "closed": 15,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 5,
+      "usedHeap": 6587776,
+      "totalHeap": 7557120,
+      "domDocuments": 2,
+      "nodes": 615,
+      "jsEventListeners": 242,
+      "workers": 1,
+      "open": 0,
+      "closed": 18,
+      "inlineDocuments": 0
+    }
+  ],
+  "outputConcurrency": {
+    "sourceCommit": "edf3a87be6edbe8af51872e2c830be49359cd7af",
+    "platform": "chromium",
+    "pages": 225,
+    "stall": 175,
+    "functionalVerified": true,
+    "complete": true,
+    "commands": [
+      {
+        "name": "Undo",
+        "duration": 81
+      },
+      {
+        "name": "Redo",
+        "duration": 57
+      }
+    ],
+    "keys": [
+      {
+        "key": " ",
+        "trusted": true,
+        "paint": 44,
+        "delay": 0.2000000000698492
+      },
+      {
+        "key": "m",
+        "trusted": true,
+        "paint": 37.40000000002328,
+        "delay": 0.09999999997671694
+      },
+      {
+        "key": "e",
+        "trusted": true,
+        "paint": 32.199999999953434,
+        "delay": 0.19999999995343387
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "paint": 28.20000000006985,
+        "delay": 0.09999999997671694
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "paint": 22.900000000023283,
+        "delay": 0.09999999997671694
+      },
+      {
+        "key": "b",
+        "trusted": true,
+        "paint": 33.90000000002328,
+        "delay": 0.09999999997671694
+      },
+      {
+        "key": "a",
+        "trusted": true,
+        "paint": 26.300000000046566,
+        "delay": 0.09999999997671694
+      },
+      {
+        "key": "r",
+        "trusted": true,
+        "paint": 24.5,
+        "delay": 0.09999999997671694
+      }
+    ],
+    "tasks": []
+  },
+  "remainingAcceptances": [
+    "Personal UI approval",
+    "B08 on user's real GPU/DPI",
+    "Prior real-Google and physical-print/runtime-calibration acceptances"
+  ],
+  "notImplemented": [
+    "B14",
+    "I19/I20"
+  ]
+}

@@ -64,39 +64,33 @@ export const accountStatus = () =>
       ? "◷ Anmeldung abgelaufen"
       : "○ Nicht verbunden";
 export const isDriveConnected = () => !!session.token();
-export const driveStatus = () => {
+// Presentation only: a connection is not a storage receipt. The existing
+// save/conflict conditions select both wording and its confirmed-state color.
+function drivePresentation(): { text: string; confirmed: boolean } {
   const entry = activeEntry();
-  if (isNative && !entry?.drive && entry?.target !== "drive") return "";
+  const pending = (text: string) => ({ text, confirmed: false });
+  const confirmed = (text: string) => ({ text, confirmed: true });
+  if (isNative && !entry?.drive && entry?.target !== "drive") return pending("");
   if (!entry?.drive)
     return entry?.target === "local" && !entry.localPending
-      ? entry.changed
-        ? "● Noch nicht gespeichert"
-        : "✓ Lokal gesichert"
-      : "○ Noch nicht gespeichert";
-  if (entry.drive.conflict?.length) return "⚠ Konflikt";
-  if (entry.drive.archived)
-    return "Auf Drive archiviert – lokale Fassung erhalten";
+      ? entry.changed ? pending("● Noch nicht gespeichert") : confirmed("✓ Lokal gesichert")
+      : pending("○ Noch nicht gespeichert");
+  if (entry.drive.conflict?.length) return pending("⚠ Konflikt");
+  if (entry.drive.archived) return pending("Auf Drive archiviert – lokale Fassung erhalten");
   if (session.token() && account && entry.drive.accountId !== account.permissionId)
-    return "◷ Lokal gesichert · dieses Projekt gehört zu einem anderen Google-Konto";
-  if (deferred.has(entry.id)) return "◷ Drive-Aktualisierung wartet auf die Dokumentverwaltung";
-  if (messages.has(entry.id))
-    return "⚠ Speichern fehlgeschlagen · " + messages.get(entry.id)!;
-  if (entry.localPending) return "○ Noch nicht gespeichert";
-  if (!navigator.onLine || !session.token())
-    return "◷ Lokal gesichert · Drive ausstehend";
-  if (busy && syncingEntry === entry.id)
-    return "↑ Wird auf Drive gespeichert …";
+    return pending("◷ Lokal gesichert · dieses Projekt gehört zu einem anderen Google-Konto");
+  if (deferred.has(entry.id)) return pending("◷ Drive-Aktualisierung wartet auf die Dokumentverwaltung");
+  if (messages.has(entry.id)) return pending("⚠ Speichern fehlgeschlagen · " + messages.get(entry.id)!);
+  if (entry.localPending) return pending("○ Noch nicht gespeichert");
+  if (!navigator.onLine || !session.token()) return pending("◷ Lokal gesichert · Drive ausstehend");
+  if (busy && syncingEntry === entry.id) return pending("↑ Wird auf Drive gespeichert …");
   if (entry.drive.pending || entry.changed || dirty(entry))
-    return busy
-      ? "↑ Wird auf Drive gespeichert …"
-      : "◷ Lokal gesichert · Drive ausstehend";
+    return pending(busy ? "↑ Wird auf Drive gespeichert …" : "◷ Lokal gesichert · Drive ausstehend");
   return verified.has(entry.id)
-    ? "✓ Auf Drive gespeichert · " +
-        new Date(
-          entry.drive.savedAt ?? entry.savedAt ?? Date.now(),
-        ).toLocaleTimeString("de", { hour: "2-digit", minute: "2-digit" })
-    : "◷ Drive-Stand wird geprüft";
-};
+    ? confirmed("✓ Auf Drive gespeichert · " + new Date(entry.drive.savedAt ?? entry.savedAt ?? Date.now()).toLocaleTimeString("de", { hour: "2-digit", minute: "2-digit" }))
+    : pending("◷ Drive-Stand wird geprüft");
+}
+export const driveStatus = () => drivePresentation().text;
 
 function dirty(entry: Entry) {
   return !!entry.drive && entrySignature(entry) !== entry.drive.acknowledged;
@@ -495,6 +489,7 @@ function connectionSummary(parent: Element) {
   const update = () => {
     line.textContent = connectionText();
     line.classList.toggle("connected", !!session.token());
+    line.classList.toggle("warning", !!session.warning);
     history.textContent =
       !session.token() && account
         ? `Zuletzt verwendetes Konto (keine aktive Verbindung): ${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`
@@ -1186,9 +1181,12 @@ export async function initializeDrive(editor: Editor) {
   indicator.onclick = () => void driveManager();
   indicator.setAttribute("aria-label", "Google-Drive-Synchronisationsstatus");
   window.addEventListener("strom-drive-status", () => {
-    indicator.textContent = driveStatus();
+    const presentation = drivePresentation();
+    indicator.textContent = presentation.text;
+    indicator.classList.toggle("confirmed", presentation.confirmed);
     accountIndicator.textContent = accountStatus();
     accountIndicator.classList.toggle("connected", !!session.token());
+    accountIndicator.classList.toggle("warning", !!session.warning);
     document.querySelector("#drive-connect")!.textContent = session.token()
       ? "Google Drive – Konto verwalten …"
       : hadSession

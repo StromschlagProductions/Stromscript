@@ -1,3 +1,11 @@
+# Aktuelle beauftragte Testgestaltung I22
+
+Der Folgebranch verwendet das dunkle, leicht plastische Gehäuse der Stromschlag-Pluginserie: #15191E außen, #090D11 vertieft, #272D34 für Bedienelemente, feine Licht-/Dunkelkanten und statische Anthrazitverläufe. Neutralgraue Auswahl und Fokus (#AAB4BE), Signalgrün #77C4A2 an eingeschalteten Funktionen und kleinen Akzenten, Erfolgsgrün #79D5A0 ausschließlich an tatsächlichen Verbindungs-/Speicherquittungen. Verbindung und Speicherung werden getrennt angezeigt. Weiße Originalmarke ohne helle Platte; keine neue Anordnung oder Werkstattleiste.
+
+Nur die Umgebung ändert sich: weißes Papier und sämtliche Skriptfarben/-metriken bleiben bestehen. Die folgenden hellen Gestaltungsstände sind Historie, keine Vorgabe zum Rückbau des ausdrücklich beauftragten dunklen Gehäuses. Siehe [UI_COMPARISON.md](UI_COMPARISON.md) und BACKLOG I22/B13.
+
+---
+
 # Aktuelle Gestaltung 0.5
 
 [Auftrag](AUFTRAG_05.md) und `shared/toolbar.json` ersetzen die früheren Begrenzungen: eine schmale gruppierte Werkzeugleiste, rechts Selawik Bold 20 px und Originalmarke 40 px, niedrige Dokumentregister, keine durchgehende untere Statusleiste. Navigator frei bis zur ganzen Arbeitsfläche; Standardbreite Web 260 px, Desktop bisherige gespeicherte Aufteilung oder 224 px. Statushöhe nur nach Inhalt, zusätzliche Metriken optional. Die allgemeine UI-Schrift bleibt 16 px, sekundär mindestens 14 px vor UI-Skalierung. Logos und Werkzeugleistensymbole wachsen nicht blind mit allen Abständen mit.

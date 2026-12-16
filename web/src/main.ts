@@ -39,6 +39,7 @@ import {
   fromEditor,
 } from "./model";
 import "./style.css";
+import "./shell-theme.css";
 import { pagination } from "./pagination";
 import { refine, derived } from "./refinement";
 import { isNative } from "./native-bridge";

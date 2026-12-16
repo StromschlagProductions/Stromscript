@@ -378,11 +378,14 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   expect(
     (await page.locator("#navigator-status").boundingBox())!.height,
   ).toBeLessThan(64);
-  expect(
-    await page
-      .locator('#scenes button[aria-current="true"]')
-      .evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe("rgb(224, 226, 228)");
+  // I22 intentionally replaces the historical pale solid selection with a
+  // neutral anthracite gradient. Script/PDF color requirements above/below stay.
+  const sceneSelection = await page.locator('#scenes button[aria-current="true"]')
+    .evaluate(el => ({ image: getComputedStyle(el).backgroundImage, color: getComputedStyle(el).color }));
+  expect(sceneSelection.image).toMatch(/^linear-gradient\(/);
+  for (const stop of ["rgb(57, 67, 77)", "rgb(43, 50, 58)", "rgb(34, 40, 47)"])
+    expect(sceneSelection.image).toContain(stop);
+  expect(sceneSelection.color).toBe("rgb(238, 238, 238)");
   const result = await page.evaluate(async (doc) => {
     const { output } = await import("/Stromscript/src/output.ts" as string);
     const p = await output(doc, "classic");

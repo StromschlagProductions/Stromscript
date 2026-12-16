@@ -1,0 +1,43 @@
+import { test, expect } from "@playwright/test";
+import { fakeGoogle, ready, connect } from "./helpers/drive";
+
+test("connection success and confirmed storage are independent; held and failed uploads never inherit success green", async ({ page }) => {
+  const google = await fakeGoogle(page); await ready(page);
+  await expect(page.locator("#drive-account-status")).not.toHaveClass(/connected/);
+  await expect(page.locator("#sync-status")).not.toHaveClass(/confirmed/);
+  await connect(page);
+  await expect(page.locator("#drive-account-status")).toHaveClass(/connected/);
+  await expect(page.locator("#drive-account-status")).toHaveCSS("color", "rgb(121, 213, 160)");
+  await expect(page.locator("#sync-status")).not.toHaveClass(/confirmed/);
+  await page.locator(".tiptap").pressSequentially("SYNTHETISCHER STATUSNACHWEIS");
+  google.holdNextUpload(); await page.keyboard.press("Control+s");
+  const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+  await save.getByLabel("Speicherziel", { exact: true }).selectOption("drive"); await save.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect.poll(() => google.held).toBe(true);
+  await expect(page.locator("#sync-status")).not.toHaveClass(/confirmed/);
+  google.releaseUpload(); await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
+  await expect(page.locator("#sync-status")).toHaveClass(/confirmed/);
+  await expect(page.locator("#sync-status")).toHaveCSS("color", "rgb(121, 213, 160)");
+  await page.locator(".tiptap").pressSequentially(" WEITER");
+  await expect(page.locator("#sync-status")).not.toHaveClass(/confirmed/);
+  google.failNextUpload(); await page.keyboard.press("Control+s");
+  await expect(page.locator("#sync-status")).toContainText("Speichern fehlgeschlagen");
+  await expect(page.locator("#sync-status")).not.toHaveClass(/confirmed/);
+  await expect(page.locator("#sync-status")).toHaveCSS("color", "rgb(255, 170, 170)");
+  await expect(page.locator("#drive-account-status")).toHaveClass(/connected/);
+});
+test("actual toggles expose signal green, the UI logo is white and a real local receipt exposes success green", async ({ page }) => {
+  await ready(page);
+  await expect(page.locator("#view-mode")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#view-mode")).toHaveCSS("color", "rgb(119, 196, 162)");
+  await page.locator("#view-mode").click(); await expect(page.locator("#view-mode")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#view-mode")).not.toHaveCSS("color", "rgb(119, 196, 162)");
+  await expect(page.locator(".toolbar-brand .brand-logo")).toHaveCSS("filter", "brightness(0) invert(1)");
+  await page.locator(".tiptap").pressSequentially("LOKALE PRUEFDATEI"); await page.keyboard.press("Control+s");
+  const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+  await save.getByLabel("Speicherziel", { exact: true }).selectOption("local"); await save.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.locator("#sync-status")).toContainText("Lokal gesichert");
+  await expect(page.locator("#sync-status")).toHaveClass(/confirmed/);
+  await expect(page.locator("#sync-status")).toHaveCSS("color", "rgb(121, 213, 160)");
+  await expect(page.locator("#drive-account-status")).not.toHaveClass(/connected/);
+});

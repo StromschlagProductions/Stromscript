@@ -4,7 +4,7 @@ name: Web-Schärfeprüfung (B08, Browser unter Windows)
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches: [main, feature/architecture-consolidation]
     paths:
       - '.github/workflows/web-sharpness.yml'
       - 'web/tests/web-sharpness.spec.ts'

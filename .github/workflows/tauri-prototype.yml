@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   # Kein push-Auslöser: Für denselben Commit läuft sonst jede Prüfung doppelt (push und pull_request).
   pull_request:
-    branches: [main]
+    branches: [main, feature/architecture-consolidation]
     paths:
       - 'desktop-tauri/**'
       - 'web/**'
@@ -85,9 +85,12 @@ jobs:
           (Get-Item "$out/STROMSCRIPT-Desktop-Prototyp.exe").Length
           "Build-Commit: $(git rev-parse HEAD)" | Set-Content "$out/VERSION.txt"
           "Workflow-Commit: ${{ github.sha }}" | Add-Content "$out/VERSION.txt"
+          if ("${{ github.head_ref || github.ref_name }}" -eq "feature/dark-shell-recent-projects") {
+            "OBERFLAECHENVERGLEICH: I22 / B13. App-Basis 326e556; kein Release. Eigenen Testordner verwenden. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
+          }
       - uses: actions/upload-artifact@v6
         with:
-          name: STROMSCRIPT-Tauri-Testversion-Windows
+          name: ${{ (github.base_ref == 'feature/architecture-consolidation' || github.ref_name == 'feature/dark-shell-recent-projects') && 'STROMSCRIPT-Oberflaechenvergleich-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
           path: dist/STROMSCRIPT-Tauri-Testversion
           retention-days: 14
           if-no-files-found: error
@@ -99,6 +102,21 @@ jobs:
           STROM_TAURI_PDF_OUT: ${{ github.workspace }}/dist/pdf-windows.pdf
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/tauri-files-junit.xml
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=list,junit --timeout=120000 --output=test-results/files
+      - name: Echte gemeinsame Oberfläche aufnehmen (synthetische Daten)
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_UI_SHOTS: ${{ github.workspace }}/ui-shots/windows
+          STROM_UI_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-ui-comparison.spec.ts --reporter=line --timeout=120000 --output=test-results/ui-comparison
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Oberflaechenvergleich-Screenshots-Windows
+          path: ui-shots/windows/
+          retention-days: 14
+          if-no-files-found: ignore
       - name: PDF-Verfügbarkeit für unabhängigen Vergleich
         id: pdf_status
         if: always() && !cancelled() && steps.native_build.outcome == 'success'
