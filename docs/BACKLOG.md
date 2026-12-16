@@ -24,6 +24,20 @@ Diese Datei ist die maßgebliche, versionierte Sammlung der erhaltenen Funktions
 
 Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächstreffern und den unten genannten Projektunterlagen rekonstruiert. Sie ist keine Zusicherung, dass sämtliche jemals geführten Gespräche vollständig zugänglich waren. Historische Dokumente und Berichte bleiben erhalten.
 
+## Bestätigte Präzisierungen vom 16.12.2026: Marke und Übergabe
+
+Diese aktuellen ausdrücklichen Angaben ersetzen widersprechende ältere I19-/I22-Beschreibungen, insbesondere zusätzliche Projektnamen im linken Markenkopf und gemischte Schreibweisen:
+
+- Der sichtbare Markenname lautet ausschließlich **STROMSCRIPT** in Großbuchstaben, in der bereits vereinbarten Markenschrift. Links oben ein größerer weißer Stromschlag-Audio-Logokopf, darunter STROMSCRIPT; kein Projekt-/Skripttitel, Projektbild, Datum, Uhrzeit, Haus-Symbol oder Share-Button. Das Branding rechts entfällt vollständig, auch bei geschlossener Navigation. Navigationseinträge beginnen unter dem Markenkopf auf Höhe des eigentlichen Skriptbereichs unter den Dokumenttabs.
+- Die private Celtx-Aufnahme wurde tatsächlich angesehen: ungefähr eine halbe Sekunde kontinuierliche Bewegung mit sanftem Anlaufen/Abbremsen. Der linke Rand der rechten Menü-/Werkzeug-/Tab-/Arbeitsbereiche bewegt sich gemeinsam; das Blatt bleibt unverändert groß und im veränderten Arbeitsbereich zentriert. Deshalb ist der horizontale Blattweg nicht mit dem Weg der Menüleiste gleichzusetzen. Keine Behauptung, die private Aufnahme sei automatisch für andere Entwickler erreichbar.
+- Das ausdrücklich zur App-Verwendung bereitgestellte Originalbildzeichen ist als unveränderte Datei `assets/StromschlagAudioLogo.webp` auf Branch `assets/i19-original-logo`, Commit `0c6a4db67e4c7ea0423b8927f0e44d1a06afddfd`, für den Empfänger zugänglich; [PR #14](https://github.com/StromschlagProductions/Stromscript/pull/14) zielt auf den Arbeitszweig von PR #13. 780×772 Pixel, 90.510 Bytes, schwarze RGB-Kanäle mit Alpha 0–255; SHA-256 `108a924638ff471072ca76257aea668330036c1b706ff686a768b7703fd8dc2e`. Weißdarstellung ausschließlich am Markenbild erlaubt, z. B. per Farbfilter; keine Neuzeichnung oder Verzerrung. Das Bereitstellen ist noch keine Integration oder gestalterische Abnahme.
+- Der Drei-Punkte-Dialog `toolbar-more` soll nach vollständiger Zuordnung seiner Befehle zu regulären Menüs/Arbeitsbereichen entfallen. Häufige Schreibbefehle bleiben direkt, alle Befehle auch im schmalen Fenster erreichbar. Keine Funktion beim Aufräumen verlieren.
+- Der Anwender verlangt die feste Einbindung der originalen Bohemian Typewriter ohne manuelles Nachladen, einschließlich PDF und Neustart. Das bisherige freiwillige lokale Laden erfüllt diese neue Anforderung nicht. Originaldatei und Verteilungsgrundlage sind noch nicht nachgewiesen; keine Ersatzschrift einsetzen oder lokale Fontdateien ungeprüft veröffentlichen. Die vereinbarte Courier Prime 12 pt für den Skripttext wird dadurch nicht geändert.
+- B17: Originalschrift, echte 12 pt, vollständiges Schriftbild wie Fade In; keine künstliche Verdickung, Kontur, Schatten, Ersatzschrift, Stauchung oder kaschierende Größenänderung. Der Anwender beurteilt die Qt-/GDI-Probe vorläufig als optisch passend, aber Start und Bedienung als sehr langsam. Das ist keine Abnahme der alten Qt-App als Ersatz und kein Nachweis der Übertragbarkeit in Tauri/Browser. Claudes Zoom-/ClearType-Kandidat bleibt ein Teilbefund; Buchstabenhöhe und vollständige Integration sind separat offen. Native Schriftausgabe importierter EXE-Funktionen nicht als eindeutig bewiesen ausgeben.
+- Arbeitsteilung: Der konkret beauftragte Codex führt die Navigation auf aktuellem gemeinsamen Stand fort; Claude untersucht den Schriftweg separat. Der Anwender verlangt wieder einen nutzbaren aktuellen Browserzugang. Dies als Lieferziel berücksichtigen; eine native Windows-Schriftprobe ist kein automatischer Blocker für sämtliche Web-Arbeit. Ein öffentliches Web-Update ist durch diese Dokumentation nicht erfolgt.
+
+Die organisatorischen Übergaberegeln stehen in `AGENTS.md`. Sie erzeugen keine Garantie automatischer Einhaltung und starten keine externe Sitzung. Bestätigte Aufträge müssen in den betreffenden Sitzungen tatsächlich eingelesen werden.
+
 ## Welche Vorgaben gelten heute?
 
 1. Aktuelle ausdrückliche Anwenderentscheidungen haben Vorrang. Danach gelten die aktuellen Verhaltens-/Dateiformatverträge und die belegten Änderungen der neuesten Version.
@@ -38,7 +52,7 @@ Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächst
 | --- | --- | --- |
 | Skriptzoom | Dropdown 50/75/100/125/150/200 %, Standard 150 %, pro Gerät; UI-Skalierung getrennt. | Freies Skript-Prozentfeld, Plus/Minus, Spin-Pfeile und beliebige Zwischenwerte. |
 | Szenenbesetzung | Optional, linksbündig, blau, ohne Rahmen unter dem Szenenkopf. | Rechtsbündige Besetzung, verkleinerte Schrift oder gerahmter „Besetzungskasten“. |
-| KADAITCHA-Schrift | Courier Prime funktioniert ohne Zusatzinstallation; Bohemian Typewriter ist freiwillig lokal nutzbar. | Profil ohne Bohemian Typewriter zum Schreiben/PDF sperren. |
+| KADAITCHA-Schrift | Courier Prime 12 pt bleibt erhalten; feste Einbindung der originalen Bohemian Typewriter zusätzlich verlangt, Originaldatei/Verteilungsgrundlage und Umsetzung noch offen (Nachtrag 16.12.). | Manuelles Nachladen als endgültige Erfüllung; Profil ohne Bohemian zum Schreiben/PDF sperren; ungeprüfte Fontverteilung. |
 | Szenenbeginn | Projektweite neue Seite optional, zunächst aus; zusätzliche Einstellung je Szene. | Jede neue KADAITCHA-Szene zwingend auf einer neuen Seite. |
 | Takes | Nicht leere Rolle erhält sofort eine abgeleitete Take-Nummer; weitere zugehörige Dialogabsätze erzeugen keinen zusätzlichen Take. | Erst nach vorhandenem Dialog eine Take-Nummer vergeben. |
 | Speichern | Direktes Speichern am gewählten Hauptziel; Drive bevorzugt, lokale Alternative; Öffnen und letzte Projekte mit Ziel. | Erst in einem Verwaltungsdialog „nach Drive übernehmen“ müssen. |
@@ -80,15 +94,15 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
-| B08 | Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument; später auch im Browser beobachtet, Erstaktivierung nach Neuladen getrennt berücksichtigen. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
+| B08 | Tauri-Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument mit eingefügtem Text; Browser laut Vergleich stabil. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
 | B12 | Spielanweisung mitten in einem laufenden Dialog schnell einfügen und beim selben Sprecher weiterschreiben. | Konkreter Bedienwunsch; direktes Tastenkürzel vorgeschlagen, noch nicht implementiert. |
 | B13 | Letzte Projekte direkt als senkrechtes Untermenü unter Datei statt zentralem Auswahldialog. | Neuer bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
-| B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Folge-PR #12 umgesetzt und gezielt einschließlich Undo/Redo geprüft; persönliche Prüfung offen. |
-| B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Folge-PR #12: gemeinsamer normaler Speicherweg und kompakte Öffnen-Liste umgesetzt; echter persönlicher Gerätewechsel und Legacy-Sonderfälle offen. |
-| B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Folge-PR #12 teilweise umgesetzt: Exportnamen, interne Windows-Sicherungen und vergängliche Windows-Sperren. Crash-Temporärdateien/Unix-Locks offen, keine vollständige Abnahme. |
+| B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
+| B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Manuelle Umwandlung/Übernahme/Upload als Normalablauf abgelehnt; gemeinsame Projektöffnung und kompakte Liste, Umsetzung offen. |
+| B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | 12 pt und Courier Prime Regular 3.018/400 bestätigt; Laufzeit-Font-/Rastervergleich und gestalterische Abnahme offen. |
 | B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | Ausdrücklicher Formatwunsch; andere Profile und Dialogschrift erhalten, Umsetzung offen. |
 
@@ -100,11 +114,11 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 
 | Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
 | --- | --- | --- | --- |
-| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Kern plus Web-/Tauri-Adapter vorbereitet (97578b9); Editorintegration, Kalibrierung und Markus-Qualitätsvergleich offen. |
+| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Szenen-Timeline im Feature-Stand A integriert; Bericht [TIMELINE_RESULT.md](TIMELINE_RESULT.md). B-Overlay-/B17-Integration, Kalibrierung und Markus-Qualitätsvergleich offen. |
 | I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
-| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Folge-PR #12: erster bearbeitbarer BBCode/HTML/Text-Aufruf samt Rollen/Proben und Export umgesetzt. Abschluss-/Sprecherbriefe und lokale Coverübernahme offen. |
+| I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Castingverwaltung vorhanden; Aufruf-/Anschreibengenerator weiterhin offen. |
 | I06 | Sprecherunterlagen, Übersichten und Produktion | Vollständige Sprecher-PDFs mit Hervorhebung (gewünscht gelb), Sammelausgabe, mehrere Rollen je Sprecher, relevante Szenen mit Kontext, Nachaufnahme-Unterlagen; Rollen-/Besetzungs-/Szenenübersichten und Berichte mit Takes, Wörtern, Seiten und Sprechzeiten. Bereits implementierte Teile verbessern; Vorhandenes und Fehlendes vor Umsetzung abgleichen. | Berichte/Verwaltung teilweise vorhanden; weitergehende PDF-/SOLO-/Batch-Wünsche abgleichen. |
 | I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, 0 für Handlung/Regie, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. | Erhaltener Wunsch; keine fertige Integration nachgewiesen. |
 | I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Erhaltener Wunsch; Teilideen im separaten Kreativmodul, kein vollständiger Editorworkflow nachgewiesen. |
@@ -118,12 +132,14 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I16 | Fixierte Produktionsnummern | Nach Freigabe Take-Nummern fixieren können, statt durch spätere Einfügungen alle Produktionsreferenzen umzunummerieren. Historisch ausdrücklich als späteres Merkmal dokumentiert. | Erhaltener Wunsch; keine vorhandene Nummernsperre nachgewiesen. |
 | I17 | Intelligentes Einfügen und Austausch | Strukturiertes Kopieren/Einfügen, HTML-Auszeichnungen, Fountain und Hörspielzeilen; bewusste Alternative zum Einfügen im aktuellen Format; Quellen/Metadaten erhalten. Bereits vorhandene Wege erhalten, Interoperabilität mit Fremdprogrammen gesondert absichern. | Grundfunktionen vorhanden; Fountain-Korrektur PR #2 noch offen. |
 | I18 | Schreibnavigation und Register | Mehrere Dokumente mit eigenem Undo/Cursorzustand, Szenen verschieben und anspringen, vollständige Szenenüberschriften, getrennte UI-/Skriptgröße. Bereits vorhandene Funktionen bei einem Plattformwechsel nicht verlieren. | Vorhandener Bestand, bei Wechsel erhalten. |
-| I19 | Einklappbare linke Bereichsnavigation | Nur Projektkopf und kurze Navigationsliste; Details im eigenen Arbeitsbereich, gleitendes Auf-/Zuklappen. | PR #12 gestalterisch abgelehnt; PR #13 korrigiert Markenkopf, Höhe, Bewegung und Menüzugänge. Originaldateien und persönliche Abnahme offen. |
+| I19 | Einklappbare linke Bereichsnavigation | Nur Projektkopf und kurze Navigationsliste; Details im eigenen Arbeitsbereich, gleitendes Auf-/Zuklappen. | Technische Erstfassung vorhanden, gezeigte überfüllte Leiste ausdrücklich abgelehnt; Korrektur offen. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
 | I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
 | I22 | Dunkler Gehäuselook mit leichten Verläufen | Weißes Papier und Formatfarben erhalten; aktive Tabs/Szenen nach neuer Korrektur neutral grau statt Gold/Braun. | Erster Entwurf nicht freigegeben; Auswahlkorrektur angefordert. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
+
+**Ergänzung vom 16.12.2026:** Eigener auswählbarer Zugang zur Szenen-/Spielzeit-Timeline im Hauptarbeitsbereich ist gewünscht; konkrete ACTORIST-Referenz und Umfang unter I01. Die Timeline selbst nicht in die schmale Navigation quetschen. Der Anwender beurteilt den aktuellen Look und das seitliche Ein-/Ausfahren inzwischen als vorerst ausreichend; fachliche Inhalte/Sortierung der Produktionsbereiche bleiben separat offen. Keine neue kosmetische Animationsrunde aus dieser Timeline-Idee ableiten.
 
 Neue Anwenderidee vom 15.12.2026 nach Vergleich anderer Skriptoberflächen:
 
@@ -141,7 +157,7 @@ Neue Anwenderidee vom 15.12.2026 nach Vergleich anderer Skriptoberflächen:
 
 Diese ausdrücklich gewünschte funktionale Übergangsanimation hat Vorrang vor früherer pauschaler Formulierung „keine Animationen“ im Gehäuse-Themenauftrag. Das ist keine Freigabe für Effekte an Schrift und Papier: Zoom, Schriftzeichnung, Dokument-/PDF-Geometrie und Seitenumbrüche nicht mitanimieren oder skalieren. Schrift während/nach Bewegung stabil erhalten; Cursor, Auswahl, Scrollanker und Undo nicht verändern. Auf großen Fenstern die Platzverschiebung zeigen; das bewusst abweichende Verhalten schmaler Überlagerungen benennen. Betriebssystempräferenz für reduzierte Bewegung berücksichtigen. Keine Behauptung, eine Animation sei grundsätzlich kostenlos; neue Transition mit tatsächlicher Eingabe und den bestehenden Budgets prüfen.
 
-**Status dieser Ergänzung:** Ursprüngliche Bewegung abgelehnt; umkehrbarer weicher Übergang in Folge-PR #12 umgesetzt. Keine persönliche I19-Gestaltungsfreigabe.
+**Status dieser Ergänzung:** Erste Werkstattleiste benutzbar geliefert, Bewegung vom Anwender abgelehnt; weicher Übergang als Korrektur offen. Keine pauschale I19-Gestaltungsfreigabe.
 
 **Verbindliche Inhalts-/Anordnungskorrektur nach tatsächlichem KADAITCHA-Appbild vom 16.12.2026:** Die erste Umsetzung ist gestalterisch ausdrücklich abgelehnt. Projektkopf, Navigationszeilen UND Rollen-/Takes-/Besetzungsdetails in einer gemeinsamen scrollenden Leiste entsprechen nicht der Celtx-Referenz. Die frühere Auftragsvorgabe, bereits Übersichten/Rollenlisten direkt unter der Navigation zu zeigen, ist durch diese Rückmeldung überholt.
 
@@ -151,7 +167,7 @@ Ein kompakter Pfeil direkt beim Projekttitel steuert die bereits verlangte sanft
 
 Die kurze Navigation soll bei üblicher Desktop-Fensterhöhe ohne eigene Scrollleiste passen. Lange Fachlisten dürfen im separaten Inhaltsbereich scrollen. Den aktuellen Überlauf nicht durch bloßes Verstecken des Scrollbalkens oder Abschneiden von Bedienelementen kaschieren; bei extrem kleiner Fensterhöhe Tastaturzugang erhalten. Auf-/Zuklappen muss den Arbeitsbereich gleitend verschieben und darf Text nicht skalieren oder weichzeichnen. Zuerst echte App-Gesamtaufnahme und kurze Bewegungsaufzeichnung dieser bereinigten Struktur liefern, bevor Details weiter ausgebaut werden. Private Skript-/Referenzbilder bleiben außerhalb des öffentlichen Repositorys.
 
-**Abnahme vor Folge-PR #12:** Technische Erstfassung vorhanden, aber Inhalt/Anordnung und harte Umschaltung vom Anwender abgelehnt. **Neuer Teststand:** reine Navigation, oberer Projektkopf und gleitende Platzverschiebung in #12 umgesetzt; neue Aufnahmen/Prüfungen im Ergebnisbericht. Weiterhin keine persönliche Gestaltungsfreigabe. Windows-Leistungsbefunde bleiben separat ausgewiesen.
+**Aktuelle Abnahme:** I19 als benutzbare technische Erstfassung vorhanden, aber Inhalt/Anordnung und bisherige harte Umschaltung vom Anwender abgelehnt. Keine Gestaltungsfreigabe. Die gemeldeten Windows-Leistungsüberschreitungen bleiben separat offen.
 
 **Exakte vertikale Anordnung, Präzisierung nach neuem Vergleichsbild vom 16.12.2026:** Auch die bereinigte Fassung mit Pfeil/Projektname neben den Dokumentreitern ist ausdrücklich falsch. „Kopfzeile“ bezeichnet die oberste Anwendungszeile auf Höhe der Hauptmenüs, NICHT die Dokumenttab-Zeile unter der Werkzeugleiste. Die Referenz zeigt Pfeil und Skripttitel zusammen mit File/Edit/View in der oberen Anwendungszeile. Die native Betriebssystem-Titelleiste ist nicht gemeint.
 
@@ -168,7 +184,6 @@ Im eingeklappten Zustand weiterhin keine leere linke Spalte; den Übergang und d
 Mit „Scrollen“ meinte der Anwender hier ausdrücklich das seitliche Ein-/Ausfahren der linken Navigation, NICHT das vertikale Scrollen im Skript. Diese Bewegung soll wie beschrieben butterweich, durchgehend ohne sichtbare Sprünge oder Stottern erfolgen. Menü, Werkzeuge, Dokumenttabs und Editor gleiten gemeinsam. Eine technisch existierende CSS-Transition oder ein bestandener Tastaturbenchmark allein ist dafür keine Sichtabnahme. Die Bewegungsaufnahme muss offene/geschlossene Gesamtansicht und tatsächlich durchgehende Übergänge zeigen. Keine zusätzlichen Änderungen der vertikalen Skript-Scrollphysik aus dieser Aussage ableiten.
 
 **Offener Liefermangel:** Beim Teststand 78339af fehlt der linke Logokopf in der gelieferten Aufnahme; rechts verbliebenes Toolbarlogo ersetzt ihn nicht. Navigationspunkte beginnen zu hoch, seitliche Bewegung wird vom Anwender als ruckartig bemängelt. I19 bleibt gestalterisch abgelehnt, bis diese konkreten Korrekturen sichtbar geprüft sind.
-
 
 ## I20 – Projekttitel und optionales Titelbild
 
@@ -316,7 +331,7 @@ Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation ve
 - B12/Strg+Enter für das Einfügen einer Sprechanweisung mitten in vorhandenem Dialog bleibt zusätzlich erhalten. Bestehenden Text und Auszeichnungen nicht löschen oder umdeuten.
 - Abnahmefolge: Rolle eingeben, Enter, Tab, Anweisung schreiben, Enter, Dialog schreiben, Tab → SFX; Undo/Redo und bestehende Vorschlagsbedienung berücksichtigen. Keine pauschale Neubelegung von Tab in anderen Kontexten.
 
-**Status:** In Folge-PR #12 umgesetzt und gezielt einschließlich Undo/Redo geprüft; persönliche Erprobung offen.
+**Status:** Gesammelt, Umsetzung offen; gezielte Ergänzung für den gemeinsamen Web-/Tauri-Editor. Kein paralleler Programmeingriff durch den Planungs-/Abnahmechat.
 
 ## B15 – Ein Projekt, normales Speichern, automatischer Geräteabgleich
 
@@ -332,7 +347,7 @@ Intern dürfen und müssen lokale Dauerhaftigkeit, ausstehende Übertragung und 
 
 **Abnahme:** Neues/importiertes Projekt → normales Speichern → anderes Gerät öffnen → dort ändern/speichern → am ersten Gerät wieder aufnehmen, ohne „Übernehmen“, „Hochladen“ oder „Jetzt synchronisieren“. Zusätzlich Offlineeingabe, Neustart, Wiederverbindung, offene lokale Änderungen beim Empfang, zwei Geräte und unterbrochene Übertragungen prüfen. Der vorhandene Datei-/Revisions-/Konfliktkern soll wiederverwendet werden.
 
-**Status:** Gemeinsamer normaler Speicherweg und kompakte Projektliste in Folge-PR #12 umgesetzt; persönliche echte Zweigeräteabnahme und konservative Legacy-Konfliktfälle bleiben offen. Screenshotreferenzen bleiben privat.
+**Status:** Produktanforderung präzisiert, Umsetzung offen; ersetzt die vorgeschlagene bloße Zielauswahl als vollständige Lösung. Screenshotreferenzen bleiben privat. Bereits dokumentierte Regel „Drive bevorzugt, direkt speichern ohne Verwaltungsübernahme“ wird hier konkretisiert.
 
 ## B16 – Exportname aus Projektname; ausschließlich bewusst gespeicherte Dateien im Zielordner
 
@@ -348,7 +363,7 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 
 **Abnahme:** benanntes/importiertes/unbenanntes Projekt, PDF-Auftrag mit anschließendem Tabwechsel, mehrfaches Speichern desselben Ziels, zwei Schreiber, Fehler/Abbruch/Prozessende und Aufräumen eigener Altartefakte prüfen. Keine technischen Dateien neben normaler PDF/Projektdatei zurücklassen. Bestehende Projekt-/Exportinhalte erhalten.
 
-**Status:** Folge-PR #12 teilweise umgesetzt: eingefrorene Exportnamen, interne neue Windows-Sicherungen, sichere vergängliche Windows-Sperren. Sichere Crash-Temporärbereinigung und Unix-Lockverhalten bleiben offen; keine vollständige B16-Abnahme.
+**Status:** Bestätigter Bedienbefund, im Code eingegrenzt; Korrektur offen. Keine parallele Programmänderung durch diesen Planungschat.
 
 ## B17 – Schriftbild im direkten Vergleich mit Fade In
 
@@ -470,6 +485,21 @@ Besprochener technischer Vorschlag, noch nicht als endgültige Dateiformatentsch
 
 ### I03 / I08 – GEORGE, STEVEN, Creative Room und STORYFORGE
 
+#### Übergreifende Web-Verfügbarkeit und umfassende optionale Assistenten – 16.12.2026
+
+Der Anwender hat am 16.12.2026 ausdrücklich daran erinnert, dass diese Vorgabe bereits bestand und **für sämtliche geeigneten Funktionen** gilt, nicht nur für die Szenen-Timeline oder Erzählmodelle. Die Klarstellung korrigiert eine zu enge Zusammenfassung; sie ist keine neue Entscheidung oder neue Erklärungspflicht des Anwenders:
+
+- Möglichst alle Fachfunktionen im gemeinsamen Web-/Desktop-Kern anbieten. Nicht-KI-Funktionen dürfen weder Ollama-Zugriff noch GEORGE/STEVEN voraussetzen. Die Web-Ausgabe soll so weit technisch möglich denselben fachlichen Umfang erhalten und nicht zu einer bloßen Vorschau oder unnötig reduzierten Schreibfassung werden.
+- Dazu zählen insbesondere Spielzeitberechnung, Timeline, Modellwahl und Schema-Ebenen, regel-/wissensbasierte Dramaturgiehilfen, Rollen-/Szenenanalysen, geeignete Sprachwerkzeuge, Fassungsfunktionen, Casting, Sprecherkoordination und Berichte. Dies konkretisiert das plattformübergreifende Ziel und beauftragt nicht automatisch die sofortige Implementierung sämtlicher Module.
+- GEORGE und STEVEN sollen auf dem Desktop umfassende optionale Unterstützung in allen jeweils fachlich geeigneten Bereichen bieten: aktuelles Skript und vorhandene Projektinformationen einbeziehen, Zusammenhänge erklären und Vorschläge machen. Sie ergänzen die regulären Werkzeuge; das Fehlen, Abschalten oder Scheitern eines Sprachmodells schaltet die unabhängigen Funktionen nicht ab.
+- Die Assistenten sind nicht auf ein isoliertes Gespräch neben dem Skript oder nur die Timeline-Verknüpfung begrenzt. Bereits erhaltene Ziele zu Stoffentwicklung, Treatment, Figuren, Kanon, Mystery, Konsistenz, Regie, hörbarer Vermittlung und Produktion bleiben erhalten. Keine ungefragten Textänderungen oder Pflicht-Metadatenpflege.
+- Ollama ist ein optionaler technischer Anbieter, keine generelle Fachabhängigkeit. Regel-/Wissenshilfen ohne Sprachmodell von zusätzlichen kontextbezogenen KI-Interpretationen und Generierung unterscheiden; keine unechte semantische Analyse vortäuschen.
+- Browserzugänge zu zusätzlichen Assistentenleistungen so weit möglich offenhalten, statt sie aufgrund einer lokal vorgesehenen Ollama-Anbindung pauschal auszuschließen. Eine konkrete weitere Anbindung sowie die bewusste Wahl/Einwilligung für externe Verarbeitung sind damit noch nicht entschieden. Keine kostenpflichtige Voraussetzung fürs Schreiben.
+- Unvermeidbare technische Plattformunterschiede konkret begründen und sauber kapseln. Gemeinsame Fachlogik, Dokumentidentität/Revision und Datenmodell erhalten; zusätzliche Analyse nicht in den kritischen Tastaturpfad legen.
+
+Diese Bestätigung gilt zusätzlich zu I01, I02, I04–I09 und den weiteren geeigneten Bereichen. Zusammenfassend auch in `AGENTS.md` und `docs/MASTERPLAN.md` verankert. **Status:** Bereits bestehendes Entwicklungsprinzip und Funktionsziel gegen die zu enge Zusammenfassung abgesichert; kein Produktcode geändert und kein neuer Nebenauftrag für die laufende Schriftintegration gestartet.
+
+
 Erhaltene Rollenverteilung aus früheren Gesprächen und AUFTRAG_03:
 
 - **GEORGE / Story Architect:** Stoffentwicklung, Geschichte, Figuren, Mythologie/Mystery, Geheimnisse, Dialoge und Erzählstruktur.
@@ -488,6 +518,22 @@ Als frühere besprochene Ausgestaltung rekonstruiert:
 
 **Erzählmodelle:** Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle. Inhaltliche Orientierung auch ohne Zielspielzeit; zeitliche Orientierung bei vorhandener Laufzeitbasis. Keine verpflichtende Strukturwahl, Projektfragebögen, Figurenpflege, Beats, Szenenkarten oder manuelle Spannungsbewertung.
 
+#### Zuschaltbare Erzählmodell-Ebene auf der Szenen-Timeline – 16.12.2026
+
+**Neue konkrete Verbindung von I03/I08 und I01:** Der Anwender möchte ein Erzählmodell auswählen und dessen dramaturgische Phasen, Orientierungspunkte und mögliche Wendepunktbereiche über/oberhalb der farbigen Szenenbalken auf derselben Timeline einblenden können. So lässt sich freiwillig vergleichen, wie die eigene Geschichte zeitlich zum gewählten Schema steht. Es handelt sich um eine Analysehilfe im über I19 erreichbaren Hauptarbeitsbereich, nicht um eine neue Pflichtstruktur des Skripts.
+
+- Die bereits bestätigten Modelle erhalten: **Save the Cat, Hero's Journey/Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle**. Weitere Modelle über einen erweiterbaren Modellkatalog ergänzen können. Keine vollständige Liste aller je erwähnten Modelle oder „tausender“ implementierter Schemata behaupten; gesicherte vorhandene Definitionen und gewünschte Erweiterungen getrennt führen.
+- Schema-Ebene unabhängig ein-/ausblendbar; Szene, Dauer und kumulierter Zeitbezug bleiben lesbar. Ein Wechsel des Modells verändert weder Skripttext noch Szenenreihenfolge, Laufzeitprognose oder verbindlichen Kanon. Freies Schreiben ohne gewähltes Modell bleibt vollständig möglich.
+- Bei vorhandener geschätzter Gesamtspielzeit oder bewusst gesetzter Zielspielzeit lassen sich modellabhängige relative Phasen auf die gemeinsame Minutenachse beziehen. Die verwendete Bezugsbasis sichtbar machen; eine vorläufige Laufzeitschätzung und ein unvollständiges Skript nicht als fertige Gesamtstruktur ausgeben. Ohne Zeitbasis bleiben qualitative Hinweise zu Inhalt und Struktur nutzbar.
+- Modellpositionen als Orientierung bzw. modellabhängige Bereiche anzeigen, nicht als universell richtige feste Minuten oder automatisch erkannte Tatsachen. Keine starren Warnungen, Pop-ups oder „Fehler“-Wertungen allein wegen einer Abweichung vom Schema.
+- **GEORGE / Story Architect** kann den gewählten Rahmen mit Figurenentwicklung, Konflikten, Wendepunkten, Treatment und Skriptbezügen verbinden; hilfreiche Fragen und nachvollziehbare Vorschläge geben. **STEVEN / Director** kann dieselben Szenen hinsichtlich hörbarer Vermittlung, Inszenierung, Rhythmus, Spannung, Pausen und Übergängen besprechen. Beide verwenden denselben aktuellen Dokument-/Szenenbezug und kennzeichnen Interpretation/Vorschlag gegenüber bestätigtem Kanon. Keine eigenmächtige Textänderung oder automatische Umformung in ein Schema.
+- Modellreferenz, grafische Einblendung und alle sonstigen geeigneten Fachfunktionen sollen unabhängig von KI im gemeinsamen Web-/Desktop-Kern funktionieren. Weitergehende GEORGE-/STEVEN-Auswertung bleibt eine umfassende optionale Ergänzung über fachlich geeignete Bereiche hinweg. STORYFORGE und eine lokale Ollama-Anbindung sind vorgesehene Bausteine, keine pauschale Desktop-Beschränkung der Fachfunktionen; keine kostenpflichtige Voraussetzung und kein obligatorischer Cloudtransfer.
+- Keine manuelle Beat-, Spannungs- oder Figurenpflege voraussetzen. Eine Zeitproportion allein ist keine automatisch ermittelte Spannungskurve. Spätere analytische Zuordnungen müssen ihre Herkunft/Unsicherheit erkennbar lassen und dürfen nicht als sichere Szenenerkennung vorgetäuscht werden.
+- Vorhandenen Spielzeitadapter wiederverwenden; zusätzliche Modell-/KI-Analyse nicht auf den kritischen Tastaturpfad legen. Nur zur passenden Dokumentidentität und Revision gehörige Ergebnisse anzeigen; bei ausgeblendeter Ansicht unnötige Berechnung vermeiden.
+
+**Status:** Als konkrete gewünschte Funktionsverbindung gespeichert. Die Detailauswahl der Modellvarianten und die Ausgestaltung der Hinweise sind noch offen. Keine Implementierung behauptet, keine neue Nebenaufgabe für den laufenden B17-Schriftauftrag gestartet.
+
+
 ### I07 – Lokales Diktieren
 
 Rekonstruierte Nutzerwünsche und AUFTRAG_02:
@@ -501,6 +547,29 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 - Schlanke Web-Nutzung unterwegs mit demselben Dokument war ebenfalls gewünscht; lokale KI/Diktat sind dadurch keine Pflichtfunktionen des Browsers.
 
 ### I01 – Laufzeit und Live-Timeline
+
+**Lieferstand Auftrag A:** Auf `feature/scene-timeline` als echte Web-/Tauri-Arbeitsansicht umgesetzt: Timeline-Eintrag, zeitproportionale Szenenbalken, Minutenachse, Gesamtspielzeit und Tabelle. Derselbe Runtime-Host bedient Fußanzeigen und Timeline; dokument-/revisionsgebundener Snapshot- und Achsenvertrag für B. Geprüfter Feature- und Integrationsstand: [TIMELINE_RESULT.md](TIMELINE_RESULT.md). Noch nicht mit B oder B17 zusammengeführt und nicht produktiv veröffentlicht. Fachliche Kalibrierung/ACTORIST-Gleichstand bleiben offen.
+
+**Aktueller Umsetzungsauftrag vom 16.12.2026:** Auf ausdrücklichen Wunsch jetzt zwei zusätzliche Entwickler parallel zu B17 einsetzen: A implementiert die nutzbare Szenen-Timeline, B die Erzählmodelle und anschließend deren gemeinsame Feature-Integration. Verbindliche Aufgabenabgrenzung, Codebasis, Schnittstelle und Nachweise: [PARALLEL_TIMELINE_AUFTRAG.md](PARALLEL_TIMELINE_AUFTRAG.md). Frühere Aussagen, diese Ideen starteten noch keinen Auftrag, beschreiben den damaligen Stand. Diese Dokumentation startet keine externen Sitzungen automatisch; Produktcode ist dadurch noch nicht umgesetzt.
+
+#### Szenen-Timeline nach ACTORIST-Referenz – konkretisiert am 16.12.2026
+
+**Erweiterung:** Zuschaltbare Erzählmodell-Ebene (Save the Cat, Heldenreise usw.) auf derselben Zeitachse mit Verknüpfung zu GEORGE/STEVEN ist ausdrücklich gewünscht; verbindliche Beschreibung im Abschnitt I03/I08. Die rein zeitliche Szenenansicht bleibt ohne Modell und ohne KI nutzbar.
+
+Der Anwender hat die ACTORIST-Timeline für „Erben der Finsternis“ beschrieben und ein zugehöriges Bild gezeigt. Laufzeitprognose und ACTORIST-Referenzen waren bereits erhalten; ausdrücklich ergänzt ist jetzt ein auswählbarer Eintrag in der aufklappbaren linken Navigation, der diese visuelle Analyse als eigenen Hauptarbeitsbereich öffnet. Unter I01 führen, keinen parallelen Laufzeitkern oder eine weitere unabhängig gepflegte Ideenliste anlegen.
+
+**Bestätigter Funktionswunsch:**
+- Szenen als aufeinanderfolgende, unterscheidbare Balken auf einer gemeinsamen Zeitachse in Minuten darstellen. Balkenbreite entspricht der geschätzten Szenendauer. Das Referenzbild zeigt sechs farbige Szenenblöcke, eine Gesamtspielzeit sowie darunter eine Tabelle mit Szenenbezeichnung, Dauer und kumulierter Zeit.
+- Während des Schreibens und für fertige Skripte nutzbar. Änderungen anhand des aktuellen Dokumentstands aktualisieren; geschätzte Gesamtspielzeit sowie einzelne und kumulierte Szenenzeiten zugänglich machen.
+- Linke Navigation bietet den Zugang; die eigentliche Grafik und Tabelle gehören in den Hauptbereich, nicht als weitere lange Detail-/Rollenliste in die schmale Seitenleiste. Rückkehr zum Skript erhält Dokument, Cursor, Auswahl, Scrollposition und Undo.
+- Zweck: Der Autor kann zeitliche Verteilung, lange/kurze Szenen und dramaturgische Proportionen selbst beurteilen. Eine Szenendauer allein ist kein Nachweis einer automatisch erkannten Spannung oder Dramaturgiequalität; keine verpflichtenden Spannungsbewertungen/Beats/Metadaten hinzufügen.
+- Vorhandenen Spielzeitkern und Adapter wiederverwenden. Anzeige nicht mit Modellgüte verwechseln und keine bereits vorhandene Prognose durch eine einfachere Balkenberechnung ersetzen. Keine vollständige Neuanalyse oder Chart-Neuerstellung bei jedem Tastendruck; Hintergrundauswertung und dokument-/revisionsgebundene Ergebnisse verwenden und die bestehenden Schreibgrenzen erhalten. Bei geschlossener Ansicht unnötige Darstellungsarbeit vermeiden.
+- Sinnvolle Bedienergänzung als Vorschlag, noch nicht als ausdrücklich abgenommene Detailfunktion: Auswahl eines Szenenbalkens führt zur betreffenden Szene bzw. zeigt deren Zeiten. Die genaue Detailgestaltung wird separat festgelegt.
+
+**Quelle und Zahlen sauber erhalten:** Vom Anwender verlinktes öffentliches Referenzbild: https://www.hoer-talk.de/attachments/timeline-erben-der-finsternis-jpg.51076/ . Der Webabruf scheiterte; das danach direkt im Chat bereitgestellte Bild wurde angesehen und nicht in dieses Repository kopiert. Gemeldete reale Hörspiellänge 49:46; Prognose laut Bild 48:21,5 (im Begleittext auf 48:21 verkürzt). Bei Bezug auf die reale Länge ergeben 84,5 Sekunden Differenz rund **2,83 %**, bei 48:21 genau 85 Sekunden rund **2,85 %**. Die im Begleittext genannten 1,62 % folgen nicht aus diesen beiden Zeitangaben; eine andere Berechnungsgrundlage ist nicht mitgeteilt. Dies sind gemeldete externe Referenzwerte, kein eigener Qualitätsnachweis und keine zugesicherte Genauigkeit unseres Modells. Die bisherigen Anforderungen zu Kalibrierung, probabilistischen Lücken und ACTORIST-/Markus-Vergleich bleiben erhalten.
+
+**Status:** Als konkrete Erweiterung von I01 mit I19-Zugang im Katalog aufgenommen, nicht implementiert. Diese Ergänzung startet keinen zusätzlichen Arbeitsauftrag und unterbricht die laufende Schriftkorrektur B17 nicht.
+
 
 #### Neuer Adapterstand – 15.12.2026
 
@@ -574,44 +643,3 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - [ROADMAP.md](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ROADMAP.md): enthält historische Prioritäten und vorläufige Versionsnummern; nicht ungeprüft als aktuelle Reihenfolge behandeln.
 - Gemeinsame Web-/Tauri-Entwicklungsrichtung ist bestätigt. Die produktive Ablösung der bisherigen Qt-Ausgabe erst nach Integration, notwendigen Desktop-Funktionen und persönlicher Abnahme vollziehen.
 - Nächste Arbeiten auf den gemeinsamen Editor ausrichten; konkrete Integrations- und Bedienungsaufträge begrenzen.
-
-
-## Arbeitslauf 16.12.2026 – Folge-PR #12, begrenzte Umsetzung
-
-Eigenes Arbeitsverzeichnis und `feature/navigation-workflow`, auf PR #11 (`5e06974`, Programm `d660602`) aufbauend. Aktuelle Regeln und main-Katalog bis `8bb9c8e` eingelesen. Zwei-Stunden-Budget: 16:13:36–18:13:36 UTC. Kein Merge, Release oder produktives Deployment. Die öffentliche Anwendung bleibt unverändert. Ausführliche Nachweise, unveränderte Grenzen und verbleibende Arbeiten: [NAVIGATION_RESULT.md](NAVIGATION_RESULT.md).
-
-- **I19 als neue Testfassung umgesetzt:** reine Navigation links ab Fensteroberkante, Pfeil und tatsächlicher Projektname auf Menüleistenhöhe, auch eingeklappt. Menü, Werkzeuge, Dokumenttabs und Editor teilen die Platzverschiebung. Bestehende Verwaltungen im getrennten Hauptbereich; Skript erhält Auswahl, Scrollanker und Undo. Umkehrbare Bewegung, Tastaturzugang, reduzierte Bewegung, schmale Fenster. Keine persönliche gestalterische Abnahme behauptet.
-- **B14 umgesetzt und gezielt geprüft:** nach Rolle/Enter führt Tab im leeren Dialog zur Spielanweisung, danach Dialog desselben Takes. Geschriebener Dialog/Tab bleibt SFX. Ctrl+Enter bleibt erhalten.
-- **B15 erster durchgängiger gemeinsamer Speicherweg umgesetzt:** normales Speichern mit Geräteabgleich, persistierter expliziter Freigabeabsicht, gemeinsamer kompakter Öffnen-Liste, Wiederaufnahme nach Offlinephase, getrennten lokalen/Datei-/Cloudquittungen. Kein ungefragtes Hochladen alter Bestände bei Anmeldung. Native geschützte Anmeldung kann ohne Browserdialog wiederaufgenommen werden; Kontowechsel und späte Ergebnisse bleiben geprüft. Persönlicher echter Google-Zweigeräteablauf und seltene Legacy-Zuordnungen bleiben offen. Bestehende Konfliktschutzmechanismen bleiben erhalten.
-- **B16 teilweise umgesetzt:** auftragsgebundene Projektnamen für Ausgaben; neue Windows-Sicherungen intern, exklusive Windows-Sperre am selben Handle beim Schließen entfernt. Nichtleere/fremde Sperrdateien und echte alte Sicherungen werden nicht pauschal gelöscht. Sicherer Umgang mit nach Prozessabbruch liegengebliebenen atomaren Temporärdateien noch offen; persistentes Unix-Lockverhalten unverändert. Daher keine vollständige B16-Abnahme.
-- **B17 begrenzt untersucht, nicht gelöst:** tatsächlich geladener Courier-Prime-Regular-Schnitt, 16 px/12 pt, Gewicht 400 bestätigt. Kein belastbarer bytegenauer Vergleich zur tatsächlich von Fade In geladenen lokalen Datei und dessen Rasterpfad. Keine künstliche Verdickung und keine neuen Papier-/Schrifteinstellungen.
-- **I05 erste benutzbare Generatorstufe umgesetzt:** Rollen und Probetakes auswählen, Castingaufruf erzeugen, vollständig bearbeiten, BBCode/HTML/Text kopieren und exportieren. Bestehende Projektdaten, keine zweite Rollenhaltung, keine Veröffentlichung. Abschluss-/Sprecherbriefe und lokale eingebettete Coverübernahme bleiben offen; öffentliche HTTPS-Coveradresse wird unterstützt.
-- **B18 bleibt offen:** neu auf main präzisierter echter Bold-Schnitt ausschließlich für linke KADAITCHA-Take-Ziffern samt PDF; keine beiläufige Schriftänderung in diesem Lauf.
-
-Windows-Leistungsgrenzen bleiben unverändert. Bestandenes Testteilgebiet ist keine persönliche Abnahme. Bekannte 50/75-%-Probleme, nicht abgeschlossene Windows-Vorgängervergleiche und Fontnachweise werden ausdrücklich im Ergebnisbericht geführt. Neue Hosting-Suche unterbleibt; HTTPS-Vorschau bleibt blockiert.
-
-
-Abschlussquittung Programm `78339af` / Folge-PR #12: Web 417 bestanden, 107 bedingt übersprungen; native Dienst-/Dateiprüfungen und 18-Projekte-Dauerlauf bestanden. Windows mit aktivierter Spielzeit: 100/125/150/200 % bestehen, **50/75 % bleiben mit P95 145/146 ms über 120 ms**, Gesamtjob daher rot. Separater fester Vorgängervergleich, Bewegung 125/150 % und tatsächliche native Dateibindung 125/150 % bestehen. Keine Grenzlockerung; B17/B18, vollständiges B16 und weitere I05-Briefe bleiben wie oben offen. Artefakt-/Messlinks und genaue Grenzen in NAVIGATION_RESULT.md.
-
-
-## Oberflächenfolgeauftrag 16.12.2026 – PR #13
-
-Eigener Folgebranch `feature/brand-navigation` auf PR #12 (`9c275b1`, Programm `78339af`). Neueste main-Präzisierungen bis `17fcc8e` gelesen; Claudes parallele Schriftuntersuchung bleibt unberührt. Umfang ausschließlich Markenkopf, Anordnung/Bewegung und Auflösung des zusätzlichen Werkzeugdialogs. Kein Merge, Release oder produktives Deployment.
-
-Die neueste direkte Vorgabe ersetzt ältere Projektkopf-Varianten: Links oben ausschließlich originales weißes Stromschlag-Audio-Logo und **„STROMSCRIPT“ vollständig in Großbuchstaben**. Keine Wiederholung des Projekttitels, keine Zusatzmetadaten. Rechts kein Ersatzbranding. Die neueste direkte Präzisierung ersetzt die frühere bündige Anordnung: Navigationszeilen beginnen eine vorhandene Zeilenhöhe tiefer als die rechte Skriptoberkante; der höhere Markenkopf zentriert Logo/Wortmarke. Rechte Kopfzeilen und Editor rücken nicht nach unten. Pfeil auf oberer Menüleistenhöhe. Weiche umkehrbare Bewegung um 500 ms, gemeinsame linke Kante der rechten Umgebung, kontinuierliche Breite und unveränderte zentrierte Blattgröße. Bei sehr schmalen Fenstern bis 700 px bleibt eine bewusst abweichende temporäre Überlagerung mit erreichbarem Pfeil; dies ist keine persönliche Abnahme.
-
-**Teststand `fd7930e`:** Anordnung, 500-ms-Bewegung und reguläre Menüzugänge statt `toolbar-more` umgesetzt. 24 gezielte Prüfungen im Vorstand, anschließend 11 Navigations-/Bewegungsprüfungen einschließlich echter App-Aufnahmen am eingefrorenen Endstand sowie die UI-100/150/200-Kopfprüfung bestanden. Typ-/Produktionsbuild und Web-Testpaket bestanden. Die neue Breitenbeobachtung liest ausschließlich die äußere Arbeitsfläche/den bestehenden Rahmen; Öffnen/Schließen verändert weder Dokument noch Auswahl/vertikalen Scrollstand und löst keine zusätzliche Vollanalyse, Absatzmessung oder Dokumentablage aus. Einzelheiten und Messquittungen in [BRAND_NAVIGATION_RESULT.md](BRAND_NAVIGATION_RESULT.md).
-
-**Offene Originaldateien:** Die im Chat gezeigte/benannte `StromschlagAudioLogo.webp` (780 × 772) liegt hier noch nicht als zugängliche Originaldatei vor. Die Testfassung zeigt ausdrücklich provisorisch das bisherige 202 × 200-PNG, weiß per Filter und mit unveränderten Proportionen. Die aktuelle Größen-/Originaldateianforderung ist dadurch nicht vollständig erfüllt. Die originale Bohemian-Typewriter-TTF/OTF fehlt ebenfalls. Ihre neu verlangte feste Einbindung ohne Zusatzinstallation/Dateiauswahl, einschließlich Neustart/PDF, ist deshalb **blockiert**; keine Ersatzschrift eingebunden. Courier Prime 12 pt bleibt unverändert. Persönliche Sichtabnahme weiterhin offen; frühere B14–B18- und I05-Restarbeiten bleiben erhalten.
-
-Die direkte jüngste Korrektur des Anwenders lautet ausdrücklich **STROMSCRIPT**, alle Buchstaben groß; sie ersetzt die zwischenzeitliche falsche Interpretation des Assistenten als „Stromscript“. Keine Änderung der Skriptschrift.
-
-
-Bereitstellung PR #13 / Programm `fd7930e`: Windows-Artefakt `STROMSCRIPT-Markenkopf-Windows` aus Lauf `49886024785` verfügbar. Lokale finale 224-Seiten-Schreibprüfung 125/150 % P95 57/58 ms, unabhängige finale CI-Webprüfung 44/33 ms, jeweils alle unveränderten Grenzen bestanden. Ein früher lokaler Zwischenlauf hatte 238 ms längstes Zeichen und 614 ms Stau; Ursache nicht abschließend belegt, Rohdaten bleiben im Ergebnisbericht. Original-WebP/Bohemian und persönliche Abnahme weiterhin offen; keine pauschale Fehlerfreiheits-/Performancefreigabe.
-
-
-Aktueller Menüstand **`b826f34`**: zusätzlicher Kopfplatz und um eine Zeilenhöhe tiefere Navigation umgesetzt; 12 lokale gezielte Chromium-Prüfungen und vier fokussierte WebKit-CI-Fälle (kalter Wechsel, Bewegung 125/150 %, schmale Menüwege) bestanden. Die ResizeObserver-Rückkopplung der Kopfzeilen wird außerhalb ihrer Zustellung aktualisiert; fehlgeschlagene reine Zentrierungs-RAF-/Cacheversuche sind im Ergebnisbericht dokumentiert. Windows-Paket und echte neue Aufnahmen dort verlinkt. Persönliche Bewegungsabnahme, Original-WebP und feste Original-Bohemian-Einbindung bleiben offen. B17 nun als eigener Hauptauftrag auf isoliertem Folgebranch/PR #15 begonnen; Qt-/GDI-Referenz `0e06526` / Lauf 49891779903 ist keine Leistungsquittung dieser Integration. Keine zweite Qt-Produktlinie, kein Merge/Release/Produktdeployment.
-
-Endquittung Web `b826f34` / Lauf 49896400451: **423 bestanden, 107 bedingt übersprungen**, zusätzliche fokussierte WebKit-Fälle, Offlinepaket, 18-Projekte-Ressourcenlauf und PDF/Eingabe/Undo bestanden; 125/150 % P95 **34/26 ms**, alle unveränderten Grenzen. Native Windows-Endquittung und unabhängiger PDF-Vergleich getrennt ergänzen. Diese Menümessungen sind kein B17-Nachweis.
-
-Menüstand `b826f34`: Windows-Lauf 49896400668 einschließlich Dateisicherheit, B08-Softwaretest, parallelem PDF/Eingabe/Undo, 18-Projekte-Ressourcenlauf und **unabhängigem Windows-/Chromium-PDF-Vergleich erfolgreich**. Native 150 % P95 37 ms/32 Zeichen, 125 % 56 ms/8 Zeichen; weitere Stufen 100/200/50/75 % bestehen. Stichprobengrößen und historische Fehlmessungen im Ergebnisbericht; keine pauschale B17-/Gestaltungsabnahme.
