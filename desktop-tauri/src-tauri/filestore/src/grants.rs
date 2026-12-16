@@ -290,7 +290,7 @@ mod tests {
     #[test]
     fn only_issued_capabilities_survive_restart_and_exports_do_not_grant_project_access() {
         let (dir, service) = fixture();
-        let project = dir.join("project.stromscript");
+        let project = fs::canonicalize(&dir).unwrap().join("project.stromscript");
         assert!(service.resolve(&project.to_string_lossy(), true).is_err());
         let selected = service.issue(&project, true, None).unwrap();
         assert_eq!(

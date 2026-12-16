@@ -28,6 +28,8 @@ jobs:
     name: Windows · Build, Dateisicherheit, Schreibgeschwindigkeit, PDF
     runs-on: windows-2022
     timeout-minutes: 75
+    outputs:
+      pdf_ready: ${{ steps.pdf_status.outputs.ready }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -62,6 +64,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - name: Tauri-Anwendung bauen
+        id: native_build
         shell: bash
         working-directory: desktop-tauri
         run: |
@@ -91,13 +94,19 @@ jobs:
           STROM_TAURI_PDF_OUT: ${{ github.workspace }}/dist/pdf-windows.pdf
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/tauri-files-junit.xml
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts --reporter=list,junit --timeout=120000
+      - name: PDF-Verfügbarkeit für unabhängigen Vergleich
+        id: pdf_status
+        if: always() && !cancelled() && steps.native_build.outcome == 'success'
+        shell: bash
+        run: |
+          if test -f dist/pdf-windows.pdf; then echo 'ready=true' >> "$GITHUB_OUTPUT"; fi
       - name: Ergebnis im Pull Request
         if: always()
         shell: bash
         working-directory: web
         run: node ../ci/pr/junit-summary.mjs "Tauri-Dateisicherheit (Windows)" results/tauri-files-junit.xml || true
       - name: Schreibgeschwindigkeit in der echten Anwendung (WebView2)
-        if: always() && !cancelled()
+        if: always() && !cancelled() && steps.native_build.outcome == 'success'
         shell: bash
         working-directory: web
         env:
@@ -110,7 +119,7 @@ jobs:
           STROM_PERF_LOCATIONS: middle,end
         run: npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=list
       - name: Grenzwerte prüfen (dieselben wie im Web-PR-Check)
-        if: always() && !cancelled()
+        if: always() && !cancelled() && steps.native_build.outcome == 'success'
         shell: bash
         working-directory: web
         run: |
@@ -121,7 +130,7 @@ jobs:
           cat perf/budget.md
           exit "$code"
       - name: Schärfe (B08) in der gebauten Anwendung, neu angelegt und importiert
-        if: always() && !cancelled()
+        if: always() && !cancelled() && steps.native_build.outcome == 'success'
         shell: bash
         working-directory: web
         env:
@@ -134,7 +143,7 @@ jobs:
           npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line 2>&1 | tee sharp.log
           grep "SCHAERFE" sharp.log | sed 's/>/ /g' >> "$GITHUB_STEP_SUMMARY" || true
       - name: Übrige Zoomstufen im großen Fenster (50, 75, 100, 125, 200 %)
-        if: always() && !cancelled()
+        if: always() && !cancelled() && steps.native_build.outcome == 'success'
         shell: bash
         working-directory: web
         env:
@@ -151,8 +160,7 @@ jobs:
           for zoom in 50 75 100 125 200; do
             export STROM_PERF="$GITHUB_WORKSPACE/web/perf-zoom-$zoom" STROM_PERF_ZOOM="$zoom"
             sleep 10
-            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line \
-              || { sleep 20; npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line; } || status=1
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line || status=1
             echo "## Zoom $zoom %" >> "$GITHUB_STEP_SUMMARY"
             node ../ci/performance/budget.mjs web "perf-zoom-$zoom/measurements.json" > "perf-zoom-$zoom/budget.md" || status=1
             cat "perf-zoom-$zoom/budget.md" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -176,7 +184,7 @@ jobs:
   pdf-vergleich:
     name: PDF · Windows (WebView2) gegen Chromium
     needs: windows
-    if: always() && needs.windows.result != 'skipped'
+    if: always() && !cancelled() && needs.windows.outputs.pdf_ready == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

@@ -656,21 +656,24 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn failed_retention_reports_a_warning_after_the_file_was_saved() {
+        use std::os::windows::fs::OpenOptionsExt;
         let d = dir("retention-warning");
         let p = d.join("a.stromscript");
         for i in 0..=KEEP_BACKUPS {
             save(&p, format!("version {i}").as_bytes()).unwrap();
         }
         let oldest = backup_dir(&p).join(&list_backups(&p).unwrap().last().unwrap().id);
-        let mut permissions = fs::metadata(&oldest).unwrap().permissions();
-        permissions.set_readonly(true);
-        fs::set_permissions(&oldest, permissions).unwrap();
+        // Modern Rust can delete a read-only Windows file. Hold a real handle
+        // without FILE_SHARE_DELETE to cause an actual sharing violation.
+        let held = OpenOptions::new()
+            .read(true)
+            .share_mode(1)
+            .open(&oldest)
+            .unwrap();
         let report = save(&p, b"committed version").unwrap();
         assert_eq!(fs::read(&p).unwrap(), b"committed version");
         assert!(report.warning.is_some());
-        let mut permissions = fs::metadata(&oldest).unwrap().permissions();
-        permissions.set_readonly(false);
-        fs::set_permissions(&oldest, permissions).unwrap();
+        drop(held);
     }
 
     #[test]
