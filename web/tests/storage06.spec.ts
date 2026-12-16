@@ -158,7 +158,7 @@ test("Lokale Zielwahl, unabhängige Downloadkopie, Speichern/Verwerfen/Abbrechen
   await page.getByText("Datei", { exact: true }).click();
   await page.locator("#recent-projects").click();
   await page
-    .getByRole("dialog", { name: "Letzte Projekte", exact: true })
+    .getByRole("group", { name: "Letzte Projekte", exact: true })
     .getByRole("button", { name: /LOKALES TESTPROJEKT/ })
     .click();
   await expect(page.locator(".tiptap")).not.toContainText("ZU VERWERFEN");
@@ -499,7 +499,7 @@ test("Verwerfen stoppt einen noch nicht gestarteten Drive-Upload; erneutes Öffn
   await page.getByText("Datei", { exact: true }).click();
   await page.locator("#recent-projects").click();
   await page
-    .getByRole("dialog", { name: "Letzte Projekte", exact: true })
+    .getByRole("group", { name: "Letzte Projekte", exact: true })
     .getByRole("button", { name: /CALVARIA/ })
     .click();
   await expect(page.locator(".tiptap")).toContainText(

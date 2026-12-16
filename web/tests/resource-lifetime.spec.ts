@@ -100,7 +100,7 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
       await page.locator("#open").click(); await page.locator('[data-action="native-open"]').click();
     } else {
       await page.getByText("Datei", { exact: true }).click(); await page.locator("#recent-projects").click();
-      await page.getByRole("dialog", { name: "Letzte Projekte", exact: true }).getByRole("button", { name: new RegExp(latestName) }).click();
+      await page.getByRole("group", { name: "Letzte Projekte", exact: true }).getByRole("button", { name: new RegExp(latestName) }).click();
     }
     await expect(page.locator(".tiptap")).toContainText(" TEST");
     reopened = true;

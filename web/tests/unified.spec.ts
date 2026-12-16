@@ -73,7 +73,9 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   const color = await page
     .locator("main")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(color).toBe("rgb(232, 234, 236)");
+  // I22 changes only the surrounding shell; paper remains pure white.
+  expect(color).toBe("rgb(21, 25, 30)");
+  await expect(page.locator(".page-surface").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
   const folder =
     info.project.name === "chromium" ? process.env.STROM_SHOTS : undefined;
   const file = folder ? resolve(folder, "Web.png") : info.outputPath("Web.png");

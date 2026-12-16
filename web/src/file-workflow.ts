@@ -28,6 +28,7 @@ import { isNative } from "./native-bridge";
 import { initializeNativeFiles, nativeSave } from "./native-files";
 import { flushDocumentControls } from "./edit-leases";
 import { bindDocumentDialog } from "./document-dialog";
+import { refreshFloatingMenus } from "./menus";
 function modal(title: string) {
   const d = document.createElement("dialog");
   d.setAttribute("aria-label", title);
@@ -161,22 +162,52 @@ export function initializeFileWorkflow(editor: Editor) {
     );
   });
   as.after(copy);
-  const recent = add("recent-projects", "Letzte Projekte", () => {
-    const d = modal("Letzte Projekte");
-    for (const entry of recentEntries().reverse())
-      button(d, projectLocation(entry), () => {
-        if (entry.drive && entry.discarded) {
-          d.close();
-          void openDriveProject(entry.drive.documentId).catch((e) =>
-            alert(String(e)),
-          );
-        } else {
-          void reopenEntry(entry.id).catch(error => alert(String(error)));
-          d.close();
-        }
+  const recent = document.createElement("details");
+  recent.className = "submenu";
+  const recentSummary = el("summary", recent, "Letzte Projekte");
+  recentSummary.id = "recent-projects";
+  const recentList = el("div", recent);
+  recentList.className = "submenu-items recent-projects-list";
+  recentList.setAttribute("role", "group");
+  recentList.setAttribute("aria-label", "Letzte Projekte");
+  const populateRecent = () => {
+    recentList.replaceChildren();
+    const entries = recentEntries().reverse();
+    if (!entries.length) {
+      const empty = button(recentList, "Keine letzten Projekte", () => {});
+      empty.disabled = true;
+    }
+    for (const entry of entries) {
+      // Capture the stable entry ID. A later tab or array order never chooses
+      // the target; existing reopen/Drive paths retain their safety barriers.
+      const id = entry.id, driveDocumentId = entry.drive?.documentId, discarded = !!entry.discarded;
+      const item = button(recentList, "", () => {
+        if (!item.isConnected) return;
+        if (driveDocumentId && discarded)
+          void openDriveProject(driveDocumentId).catch(error => alert(String(error)));
+        else void reopenEntry(id).then(() => {
+          if (workspace.active === id) editor.view.focus();
+        }).catch(error => alert(String(error)));
       });
-    button(d, "Schließen", () => d.close());
-    d.onclose = () => d.remove();
+      item.dataset.entryId = entry.id;
+      item.title = projectLocation(entry);
+      const name = el("span", item, entry.name);
+      name.className = "recent-project-name";
+      const location = el("span", item, entry.drive ? "Google Drive / Projekte" : entry.file ? "Lokale Datei" : entry.target === "local" ? "Browserablage" : "Speicherziel offen");
+      location.className = "recent-project-location";
+      if (workspace.order.includes(entry.id)) {
+        item.setAttribute("aria-current", entry.id === workspace.active ? "true" : "false");
+        location.textContent += entry.id === workspace.active ? " · Aktiv" : " · Geöffnet";
+      }
+    }
+  };
+  recent.addEventListener("strom-menu-opening", populateRecent);
+  recent.addEventListener("toggle", () => { if (!recent.open) recentList.replaceChildren(); });
+  recentSummary.addEventListener("click", event => {
+    // Hover already opens a desktop submenu; its ensuing click must not close
+    // it again through the native details toggle.
+    event.preventDefault(); recent.open = true; refreshFloatingMenus();
+    if (event.detail === 0) recentList.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
   });
   const open = document.querySelector<HTMLButtonElement>("#open")!;
   open.after(recent);

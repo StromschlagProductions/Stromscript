@@ -1,0 +1,157 @@
+/* Shared Web/Tauri shell. Screen-only material/color changes: no script font,
+   dimensions, zoom, transforms, containment, compositing or animation rules. */
+@media screen {
+  :root {
+    --shell: #15191e;
+    --shell-well: #090d11;
+    --shell-control: #272d34;
+    --shell-gold: #e0aa5a;
+    --shell-selection: linear-gradient(180deg, #39434d, #2b323a 60%, #22282f);
+    --shell-selection-accent: #aab4be;
+    --shell-signal: #77c4a2;
+    --shell-success: #79d5a0;
+    --shell-blue: #8296a8;
+    --shell-text: #eeeeee;
+    --shell-secondary: #aab4be;
+    --shell-line: #39434d;
+    --shell-error: #ffaaaa;
+    --shell-raised: linear-gradient(180deg, #303740, #272d34 48%, #20262c);
+    --shell-edge: inset 0 1px #ffffff12, inset 0 -1px #00000066;
+    color-scheme: dark;
+  }
+  body { background: var(--shell); color: var(--shell-text); }
+  main, .cover-workspace { background: var(--shell); }
+  header, .refinement, .management-header, .cover-editor .cover-toolbar {
+    background: linear-gradient(180deg, #2b323a, #20262d 58%, #181d23);
+    color: var(--shell-text);
+    box-shadow: var(--shell-edge);
+  }
+  #document-tabs, .management-dialog .dialog-tabs {
+    background: var(--shell-well);
+    border-color: var(--shell-line);
+    color: var(--shell-secondary);
+  }
+  .document-tab { border-color: var(--shell-line); }
+  .document-tab button { background: transparent; color: var(--shell-secondary); box-shadow: none; }
+  .document-tab [aria-selected="true"], .management-dialog .dialog-tabs button[aria-selected="true"] {
+    background: var(--shell-selection);
+    color: var(--shell-selection-accent);
+    box-shadow: inset 0 -3px var(--shell-selection-accent), inset 0 1px #ffffff0a;
+  }
+  button, select {
+    color: var(--shell-text);
+    background: var(--shell-raised);
+    border-color: var(--shell-line);
+    box-shadow: var(--shell-edge), 0 1px 2px #00000033;
+  }
+  input, textarea, dialog input, dialog textarea, dialog select,
+  .management-dialog input:not([type="checkbox"]), .management-dialog textarea, .management-dialog select {
+    color: var(--shell-text);
+    background: var(--shell-well);
+    border-color: var(--shell-line);
+    box-shadow: inset 0 1px 3px #00000055;
+  }
+  input::placeholder, textarea::placeholder { color: var(--shell-secondary); opacity: 1; }
+  option, .zoom select option { color: var(--shell-text); background: var(--shell-control); }
+  .zoom select { color: var(--shell-text); }
+  .zoom select {
+    background-position: right 6px center, 0 0;
+    background-repeat: no-repeat;
+    background-size: 12px 12px, auto;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23eeeeee' stroke-width='1.5'/%3E%3C/svg%3E"), var(--shell-raised);
+  }
+  button:hover, summary:hover { background: #343e48; color: var(--shell-text); }
+  button:active, button[aria-pressed="true"], .quick-tools button[aria-pressed="true"], #view-mode[aria-pressed="true"] {
+    background: var(--shell-selection);
+    color: var(--shell-text);
+    box-shadow: inset 0 1px 4px #00000088, inset 0 -1px #ffffff12;
+  }
+  button:disabled { background: var(--shell-control); color: var(--shell-blue); box-shadow: none; }
+  :focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+    outline-color: var(--shell-selection-accent);
+  }
+  input[type="checkbox"], .management-dialog input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--shell-signal);
+  }
+  .toolbar-group, .quick-tools button:nth-child(3), .quick-tools button:nth-child(5), .quick-tools button:nth-child(7) {
+    border-color: var(--shell-line);
+  }
+  /* Only the UI brand image is recolored; the original alpha/shape remains. */
+  .toolbar-brand .brand-logo { filter: brightness(0) invert(1); }
+  #casting { color: var(--shell-signal); }
+  .quick-tools #cover { color: var(--shell-gold); }
+  header details[open] > summary { background: var(--shell-control); color: var(--shell-selection-accent); }
+  aside, #navigator-status, footer, .status-options {
+    color: var(--shell-text);
+    background: var(--shell);
+    border-color: var(--shell-line);
+  }
+  aside h2, #hint, .notice, .management-summary, .role-statistics, .secondary,
+  .role-detail h4, .coordination-detail label, #project-location, #navigator-statistics,
+  #scenes button::before, #scenes button::after {
+    color: var(--shell-secondary);
+  }
+  #scenes button { background: transparent; color: var(--shell-text); border-color: var(--shell-line); box-shadow: none; }
+  #scenes button:hover { background: var(--shell-control); }
+  #scenes button[aria-current="true"], #scenes button[aria-current="true"]:hover {
+    background: var(--shell-selection); color: var(--shell-text); box-shadow: inset 2px 0 var(--shell-selection-accent);
+  }
+  #scenes button[aria-current="true"]::before, #scenes button[aria-current="true"]::after { color: var(--shell-text); }
+  #workspace-separator { background: var(--shell-line); }
+  #workspace-separator:hover, #workspace-separator:focus-visible, .drop-line { background: var(--shell-gold); }
+  #status { color: var(--shell-secondary); }
+  #drive-account-status, #navigator-status #sync-status { color: var(--shell-secondary); }
+  #drive-account-status.connected, .drive-connection-state.connected,
+  body.native-shell #native-target[data-state="saved"] { color: var(--shell-success); }
+  body.native-shell #native-target[data-state="no-file"] { color: var(--shell-gold); }
+  body.native-shell #native-target[data-state="unsaved"], .important { color: var(--shell-error) !important; }
+  .drive-error, #navigator-status #sync-status.critical { color: var(--shell-error); background: #351c23; }
+  body[data-workspace="empty"] main::before { color: var(--shell-secondary); }
+  dialog, .management-dialog, .floating-menu:popover-open, nav .menu-items, .submenu-items,
+  .context-menu, #suggestions, .status-options, #font-required {
+    color: var(--shell-text);
+    background: var(--shell-control);
+    border-color: var(--shell-line);
+    box-shadow: inset 0 1px #ffffff12, 0 8px 24px #00000066;
+  }
+  dialog label, .management-dialog label, .role-detail h3, .coordination-detail h3 { color: var(--shell-text); }
+  dialog fieldset, dialog td, dialog th, .management-dialog td, .management-dialog th,
+  .dialog-tabs, .table-scroll, .role-detail, .management-tools, .applicant-detail, .coordination-detail, .credit-form,
+  .toolbar-overflow section, .drive-document { border-color: var(--shell-line); }
+  dialog th, .management-dialog th, .management-tools, .table-scroll thead { color: var(--shell-secondary); background: var(--shell-well); }
+  .management-dialog tbody tr:nth-child(even) { background: #20262d; }
+  .management-dialog tbody tr:hover { background: #343e48; }
+  .management-dialog tr.selected, .management-dialog tr[aria-selected="true"] { background: var(--shell-selection); color: var(--shell-text); }
+  .management-dialog button:hover:not(:disabled) { background: #343e48; }
+  .management-dialog tr[aria-selected="true"] .secondary { color: var(--shell-text); }
+  .drag-handle { color: var(--shell-blue); }
+  nav .menu-items button, .floating-menu button, .context-menu button, #suggestions button,
+  .management-dialog .dialog-tabs button, .appearance-list button, .locations-dialog td button {
+    color: var(--shell-text); background: transparent; box-shadow: none;
+  }
+  nav .menu-items button:hover, .floating-menu button:hover, .floating-menu summary:hover,
+  .context-menu button:hover, #suggestions button:hover, .floating-menu button:focus-visible { background: var(--shell-selection); }
+  #suggestions button[aria-selected="true"] { color: var(--shell-text); background: var(--shell-selection); }
+  .floating-menu summary { color: var(--shell-text); }
+  .floating-menu .submenu[open] > summary { background: #343e48; color: var(--shell-selection-accent); }
+  .toolbar-commands button[aria-pressed="true"], #view-mode[aria-pressed="true"] {
+    color: var(--shell-signal); background: var(--shell-selection);
+    box-shadow: inset 0 1px 4px #00000088, inset 0 -1px #ffffff12;
+  }
+  #navigator-status #sync-status.confirmed { color: var(--shell-success); }
+  #drive-account-status.warning, .drive-connection-state.warning { color: var(--shell-gold); }
+  /* Paper and preview text inherit exactly the former UI base color; explicit
+     script/author colors still override it. No sizing or layer rule lives here. */
+  :is(#script-frame, .tiptap, .script-measure, .editor-cover, .cover-canvas, .output-page) { color: #20262c; color-scheme: light; }
+}
+
+/* B13: a bounded, vertical menu. Names remain complete and wrap at the edge. */
+.recent-projects-list { width: min(calc(400px * var(--ui-scale)), calc(100vw - 16px)); }
+.floating-menu.recent-projects-list button { display: block; text-align: left; white-space: normal; }
+.recent-project-name { display: block; overflow-wrap: anywhere; }
+.recent-project-location { display: block; font-size: calc(14px * var(--ui-scale)); }
+@media screen {
+  .recent-projects-list [aria-current="true"] .recent-project-location { color: var(--shell-text); }
+  .recent-project-location { color: var(--shell-secondary); }
+  .floating-menu.recent-projects-list [aria-current="true"], .floating-menu.recent-projects-list [aria-current="true"]:hover { background: var(--shell-selection); box-shadow: inset 2px 0 var(--shell-selection-accent); }
+}

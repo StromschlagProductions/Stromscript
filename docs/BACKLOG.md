@@ -116,6 +116,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I19 | Einklappbare linke Werkstattleiste | Rollen, Casting, Sprecherkoordination, Casting-Text und Berichte geordnet direkt zugänglich; rechte Szenenübersicht erhalten, Schreibfläche bei Nichtgebrauch freigeben. | Neu gesammelt; separater Bedienentwurf, kein Editorumbau beauftragt. |
 | I20 | Projekttitel und optionales Cover | Projektnamen und optional wählbares Titel-/Coverbild im Kopf der linken Leiste anzeigen. | Neu gesammelt; genaue Gestaltung offen. |
 | I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Prüfung PR #8, zusammenhängende Testumsetzung PR #9. Gesamturteil, Nachweise und ausdrückliche offene Abnahmen in ARCHITECTURE_RESULT.md; keine Produktfreigabe. |
+| I22 | Gemeinsames dunkles Gehäuse | Leicht plastische Web-/Tauri-Oberfläche, neutralgraue Auswahl, sichtbare sparsame Grünakzente, weiße Originalmarke; weißes Papier und Skriptfarben erhalten. | Beauftragter Folgebranch auf App-Basis 326e556; technische Prüfung und Windows-Vergleich, persönliche Gestaltungssicht offen. Siehe UI_COMPARISON.md. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -287,7 +288,7 @@ Status: **im ausdrücklich beauftragten I21-Testzweig implementiert**: Strg/Cmd+
 
 Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation verständlich, ohne die Liste mit langen technischen Statusangaben zu überladen. Vorhandene Projektidentitäten, Wiederherstellung und Schutz ungesicherter Änderungen erhalten. Das Untermenü muss wie bei B07 korrekt überlagern und an Bildschirmrändern erreichbar bleiben.
 
-**Status:** Neuer bestätigter Wunsch, Umsetzung offen. Bestandteil der gemeinsamen Web-/Tauri-Bedienung. Diese Dokumentation ist keine zusätzliche parallele Programmänderung und ändert die Priorität des laufenden Kernumbaus nicht. Screenshots bleiben privat; nur der Bedienwunsch ist hier dokumentiert.
+**Status:** Im beauftragten Folgebranch `feature/dark-shell-recent-projects` umgesetzt: direkte vertikale Top-Layer-Liste mit sicheren Projekt-IDs, schmutzigen Tabs, Wiederöffnung, langen Namen, Bildschirmrändern und Tastaturbedienung geprüft. Kein Auswahldialog. Persönliche Abnahme offen; Nachweise in [UI_COMPARISON.md](UI_COMPARISON.md). Nur synthetische App-Screenshots verwenden; private Vorlagen bleiben privat.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
@@ -504,3 +505,10 @@ Nach erneutem Remoteabgleich liegt `prototype/tauri-desktop` bei **8f66d8242dddd
 ### I21 · fester Teststand 326e556
 
 Gemeinsamer Kern, Ablage-/Dateiquittungen, Dialog-/Auftragslebensdauer, Seitenkoordination, PDF-Worker, begrenzte Dekorationskorrektur, native Desktop-Einrichtung und optionaler unveränderter Spielzeitadapter geprüft. PR 49766163197: 362 Browserfälle erfolgreich, 100 ausdrücklich bedingt übersprungen; Windows 49766163246 einschließlich echter Datei-/DPAPI-/Einrichtungsfälle und unabhängigem PDF-Vergleich erfolgreich. Alle sechs Skriptzoomstufen bestehen unveränderte Schreibbudgets; Hauptgrößen 125/150 % P95 45/47 ms. Kein Nachweis beliebiger GPU-/DPI-Kombinationen und keine persönliche B08-Abnahme. Aktuelle Quellen, Testversion und verbleibende Grenzen in ARCHITECTURE_RESULT.md und ARCHITECTURE_IMPLEMENTATION.md. Keine öffentliche Veröffentlichung oder Zusammenführung. B13 unverändert zusätzlicher Wunsch.
+
+
+## I22 – Gemeinsames dunkles Gehäuse (begrenzter Folgeauftrag)
+
+App-Basis **326e556**, Folgebranch auf dessen Dokumentationsstand c5954c2. Kopf-/Werkzeugleisten und Buttons leicht plastisch mit statischen Anthrazitverläufen und Kanten; Seitenleisten ruhiger, Menüs/Dialoge derselben Materialsprache. Aktive Dokumenttabs, aktuelle Szene und ausgewählte Menüeinträge einschließlich Letzte Projekte **neutralgrau/anthrazit**, Markierung #AAB4BE. Das ersetzt hierfür ausdrücklich den zunächst vorgeschlagenen Gold-/Braunton. Signalgrün #77C4A2 sichtbar und sparsam für eingeschaltete Funktionen/kleine Akzente; Erfolgsgrün #79D5A0 nur für bestätigte Verbindung bzw. bestätigtes Speicherziel, beides getrennt. Stromschlag-audio-Originalmarke in der Leiste weiß.
+
+Papier #FFFFFF, vorhandene Skriptfarben, Typografie, Geometrie, Zoom, Umbrüche, PDF und Druck erhalten. Keine Animationen, Unschärfe oder neuen Compositing-Regeln auf Papier/Text. Kein Bau der Werkstattleiste I19/I20. Nur separater Testbranch, Vergleichsbuild und Folge-PR; keine Veröffentlichung oder Zusammenführung. Offene Abnahmen des Grundumbaus einschließlich B08 und echter Google-Anmeldung bleiben unabhängig offen. [Nachweise](UI_COMPARISON.md).
