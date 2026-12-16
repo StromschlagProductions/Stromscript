@@ -90,6 +90,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Manuelle Umwandlung/Übernahme/Upload als Normalablauf abgelehnt; gemeinsame Projektöffnung und kompakte Liste, Umsetzung offen. |
 | B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | 12 pt und Courier Prime Regular 3.018/400 bestätigt; Laufzeit-Font-/Rastervergleich und gestalterische Abnahme offen. |
+| B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | Ausdrücklicher Formatwunsch; andere Profile und Dialogschrift erhalten, Umsetzung offen. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -151,6 +152,12 @@ Ein kompakter Pfeil direkt beim Projekttitel steuert die bereits verlangte sanft
 Die kurze Navigation soll bei üblicher Desktop-Fensterhöhe ohne eigene Scrollleiste passen. Lange Fachlisten dürfen im separaten Inhaltsbereich scrollen. Den aktuellen Überlauf nicht durch bloßes Verstecken des Scrollbalkens oder Abschneiden von Bedienelementen kaschieren; bei extrem kleiner Fensterhöhe Tastaturzugang erhalten. Auf-/Zuklappen muss den Arbeitsbereich gleitend verschieben und darf Text nicht skalieren oder weichzeichnen. Zuerst echte App-Gesamtaufnahme und kurze Bewegungsaufzeichnung dieser bereinigten Struktur liefern, bevor Details weiter ausgebaut werden. Private Skript-/Referenzbilder bleiben außerhalb des öffentlichen Repositorys.
 
 **Aktuelle Abnahme:** I19 als benutzbare technische Erstfassung vorhanden, aber Inhalt/Anordnung und bisherige harte Umschaltung vom Anwender abgelehnt. Keine Gestaltungsfreigabe. Die gemeldeten Windows-Leistungsüberschreitungen bleiben separat offen.
+
+**Exakte vertikale Anordnung, Präzisierung nach neuem Vergleichsbild vom 16.12.2026:** Auch die bereinigte Fassung mit Pfeil/Projektname neben den Dokumentreitern ist ausdrücklich falsch. „Kopfzeile“ bezeichnet die oberste Anwendungszeile auf Höhe der Hauptmenüs, NICHT die Dokumenttab-Zeile unter der Werkzeugleiste. Die Referenz zeigt Pfeil und Skripttitel zusammen mit File/Edit/View in der oberen Anwendungszeile. Die native Betriebssystem-Titelleiste ist nicht gemeint.
+
+Die linke Navigation als eigene linke Spalte ab oberem Rand der Anwendungsoberfläche anordnen. Menüzeile, Werkzeugleiste, Dokumenttabs und Editor bilden den rechten Hauptarbeitsbereich; dieser verschiebt sich gemeinsam, wenn die Navigation ein-/ausfährt. Keine links unter einer durchgehend darüberliegenden Werkzeug-/Tabzeile angehängte Navigationsbox. Im eingeklappten Zustand bleiben Pfeil und aktiver Projektname in der obersten Anwendungszeile, getrennt von den Dokumenttabs. Die zusätzliche gleichlautende Projektbeschriftung in der Tabzeile entfällt. Projektwechsel aktualisiert den Kopf, ohne zweite Dokumentidentität zu erzeugen.
+
+Vor weiterem Ausbau Gesamtaufnahme im geöffneten UND geschlossenen Zustand liefern, einschließlich oberer Menü-/Werkzeug-/Tabzeilen. Erst danach kann die Lage beurteilt werden; ein Ausschnitt nur der Bereichsliste genügt nicht. Diese jüngste genaue Ortsangabe ersetzt ältere mehrdeutige „vor den Dokumenttabs“-/„beim Projekttitel“-Auslegungen.
 
 ## I20 – Projekttitel und optionales Titelbild
 
@@ -345,6 +352,16 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 **Vorgehen:** Zuerst begrenzter tatsächlicher Font-/Schnitt-/Maßstabsvergleich und Laufzeitprüfung der benutzten Fonts; dann nur belegte Ursache korrigieren. Erster Diagnoseabschnitt mit vereinbartem 30-Minuten-Arbeitsbudget statt unbegrenzter CSS-Versuchsreihe; Budget ist keine Fertigstellungszusage. Exaktes Gleichheitsziel beibehalten, technische Erreichbarkeit nicht ungeprüft versprechen. Vorher-/Nachherbild bei identischem Font, Inhalt, Ausschnitt, DPI und Maßstab; Eingabe, Cursor, Zoom und PDF erhalten. Private Referenzbilder/Anwendertexte nicht veröffentlichen. Unabhängige Featureentwicklung nicht durch offene Hardwarediagnose vollständig blockieren.
 
 **Status:** Persönliche Schriftbildabnahme offen; gezielte Ursachenklärung ausdrücklich beauftragt. Die Prüfung dieses Planungs-/Abnahmechats hat noch keinen eindeutigen Laufzeit-Ursachenbeweis erbracht und keine Programmdatei verändert.
+
+**Neueste persönliche Rückmeldung nach Gesamtaufnahme STROMSCRIPT/Fade In (d660602):** Der Anwender bewertet das Schriftbild weiterhin als schlechter. Keine B17-Abnahme und kein positiver Vorher-/Nachher-Nachweis. Die Aufnahme wurde im Zusammenhang mit dem vorgeschlagenen Start ohne GPU gepostet; dessen tatsächliche Aktivierung ist in diesem Chat nicht ausdrücklich bestätigt und darf aus dem Bild nicht als bewiesen gelten. Eine wirksame oder unwirksame GPU-Hypothese daraus nicht endgültig ableiten.
+
+## B18 – KADAITCHA Compact: linke Take-Ziffern fett
+
+**Ausdrücklicher Formatwunsch vom 16.12.2026 nach direktem Fade-In-Vergleich:** Im Layoutprofil KADAITCHA Compact sollen die vorne/links stehenden Take-Ziffern fett gezeichnet werden. Betroffen sind die Take-Nummern, nicht pauschal Szenen- oder Seitennummern. Dieselbe beabsichtigte Formatierung im Editor und in der PDF-Ausgabe vorsehen, echten vorhandenen Bold-Schnitt verwenden. Keine pauschale Verdickung des Dialogtexts und keine künstlichen Kontur-/Schatteneffekte.
+
+Der bisher geprüfte CSS-Pfad setzt Take-Dekorationen auf font-weight:normal. Die konkrete linke Nummernformatierung gezielt korrigieren, andere Profile nicht stillschweigend mitändern. Nummerierung, Positionierung, Text und Undo erhalten.
+
+**Status:** Neuer bestätigter Formatwunsch; Umsetzung offen. Getrennt von B17: Diese ausdrücklich gewünschte echte Fettschrift der Nummern ist keine Freigabe zur künstlichen Verdickung des gesamten Schriftbilds.
 
 ## I21 – Grundlegende Architekturprüfung statt fortgesetzter Einzelkorrekturen
 
@@ -547,10 +564,17 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - Gemeinsame Web-/Tauri-Entwicklungsrichtung ist bestätigt. Die produktive Ablösung der bisherigen Qt-Ausgabe erst nach Integration, notwendigen Desktop-Funktionen und persönlicher Abnahme vollziehen.
 - Nächste Arbeiten auf den gemeinsamen Editor ausrichten; konkrete Integrations- und Bedienungsaufträge begrenzen.
 
-## Arbeitslauf 16.12.2026 – I19-Korrektur, Folge-PR #12
 
-Basis: PR #11 / `5e06974`, Programm `d660602`; aktuelle Katalogpräzisierungen von main `ff8304b` gelesen und übernommen. Eigenes Arbeitsverzeichnis, Branch `feature/navigation-workflow`. Gesamtbudget dieses Laufs maximal zwei Stunden, Beginn 16:13 UTC, Ende spätestens 18:13 UTC. Navigation zuerst; nicht abgeschlossene Punkte bleiben ausdrücklich offen.
+## Arbeitslauf 16.12.2026 – Folge-PR #12, begrenzte Umsetzung
 
-Erster korrigierter Programmstand `f9b03c3`: Projektkopf ganz oben links auf Menüleistenhöhe; Navigation vom oberen Fensterrand. Menü, Werkzeuge, Dokumenttabs und Editor teilen die gleitende Platzverschiebung. Sechs kurze Navigationszeilen, keine Rollenlisten/Statistiken/Verwaltungsbuttons in der Navigation. Bestehende sichere Rollen-/Casting-/Koordinationsverwaltung und Berichte öffnen im eigenen Hauptarbeitsbereich; Skript-Eintrag erhält den bestehenden Editor mit Cursor und Undo. Bei schmalen Fenstern bewusste Überlagerung mit Rückzug nach Bereichswahl; reduzierte Bewegung wird berücksichtigt. Keine Papier-/Schrifttransformation hinzugefügt. Reale synthetische Aufnahmen und Bewegung: `docs/reviews/navigation-f9b03c3/`.
+Eigenes Arbeitsverzeichnis und `feature/navigation-workflow`, auf PR #11 (`5e06974`, Programm `d660602`) aufbauend. Aktuelle Regeln und main-Katalog bis `8bb9c8e` eingelesen. Zwei-Stunden-Budget: 16:13:36–18:13:36 UTC. Kein Merge, Release oder produktives Deployment. Die öffentliche Anwendung bleibt unverändert. Ausführliche Nachweise, unveränderte Grenzen und verbleibende Arbeiten: [NAVIGATION_RESULT.md](NAVIGATION_RESULT.md).
 
-I19 bleibt bis zur persönlichen gestalterischen Prüfung eine Testfassung. B14, B15, B16, B17 und I05 sind durch diese Navigation nicht erledigt. Alte Windows-Performanceüberschreitungen bei 125/200 % bleiben offen; neue Prüfungen laufen ohne gelockerte Grenzen. Die öffentliche Anwendung bleibt unverändert.
+- **I19 als neue Testfassung umgesetzt:** reine Navigation links ab Fensteroberkante, Pfeil und tatsächlicher Projektname auf Menüleistenhöhe, auch eingeklappt. Menü, Werkzeuge, Dokumenttabs und Editor teilen die Platzverschiebung. Bestehende Verwaltungen im getrennten Hauptbereich; Skript erhält Auswahl, Scrollanker und Undo. Umkehrbare Bewegung, Tastaturzugang, reduzierte Bewegung, schmale Fenster. Keine persönliche gestalterische Abnahme behauptet.
+- **B14 umgesetzt und gezielt geprüft:** nach Rolle/Enter führt Tab im leeren Dialog zur Spielanweisung, danach Dialog desselben Takes. Geschriebener Dialog/Tab bleibt SFX. Ctrl+Enter bleibt erhalten.
+- **B15 erster durchgängiger gemeinsamer Speicherweg umgesetzt:** normales Speichern mit Geräteabgleich, persistierter expliziter Freigabeabsicht, gemeinsamer kompakter Öffnen-Liste, Wiederaufnahme nach Offlinephase, getrennten lokalen/Datei-/Cloudquittungen. Kein ungefragtes Hochladen alter Bestände bei Anmeldung. Native geschützte Anmeldung kann ohne Browserdialog wiederaufgenommen werden; Kontowechsel und späte Ergebnisse bleiben geprüft. Persönlicher echter Google-Zweigeräteablauf und seltene Legacy-Zuordnungen bleiben offen. Bestehende Konfliktschutzmechanismen bleiben erhalten.
+- **B16 teilweise umgesetzt:** auftragsgebundene Projektnamen für Ausgaben; neue Windows-Sicherungen intern, exklusive Windows-Sperre am selben Handle beim Schließen entfernt. Nichtleere/fremde Sperrdateien und echte alte Sicherungen werden nicht pauschal gelöscht. Sicherer Umgang mit nach Prozessabbruch liegengebliebenen atomaren Temporärdateien noch offen; persistentes Unix-Lockverhalten unverändert. Daher keine vollständige B16-Abnahme.
+- **B17 begrenzt untersucht, nicht gelöst:** tatsächlich geladener Courier-Prime-Regular-Schnitt, 16 px/12 pt, Gewicht 400 bestätigt. Kein belastbarer bytegenauer Vergleich zur tatsächlich von Fade In geladenen lokalen Datei und dessen Rasterpfad. Keine künstliche Verdickung und keine neuen Papier-/Schrifteinstellungen.
+- **I05 erste benutzbare Generatorstufe umgesetzt:** Rollen und Probetakes auswählen, Castingaufruf erzeugen, vollständig bearbeiten, BBCode/HTML/Text kopieren und exportieren. Bestehende Projektdaten, keine zweite Rollenhaltung, keine Veröffentlichung. Abschluss-/Sprecherbriefe und lokale eingebettete Coverübernahme bleiben offen; öffentliche HTTPS-Coveradresse wird unterstützt.
+- **B18 bleibt offen:** neu auf main präzisierter echter Bold-Schnitt ausschließlich für linke KADAITCHA-Take-Ziffern samt PDF; keine beiläufige Schriftänderung in diesem Lauf.
+
+Windows-Leistungsgrenzen bleiben unverändert. Bestandenes Testteilgebiet ist keine persönliche Abnahme. Bekannte 50/75-%-Probleme, nicht abgeschlossene Windows-Vorgängervergleiche und Fontnachweise werden ausdrücklich im Ergebnisbericht geführt. Neue Hosting-Suche unterbleibt; HTTPS-Vorschau bleibt blockiert.
