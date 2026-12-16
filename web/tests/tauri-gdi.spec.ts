@@ -68,6 +68,16 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.screenshot({path:actual,clip:{x:tile.x,y:tile.y,width:tile.width,height:tile.height},animations:"disabled"});
       const comparison=spawnSync(join(dirname(process.env.STROM_TAURI_EXE!),"gdi","stromscript-gdi.exe"),["--compare-images",expected,actual],{encoding:"utf8"});
       console.log("B17_ACTUAL_COMPOSITOR",JSON.stringify({zoom,tile:{...tile,png:undefined},exit:comparison.status,result:comparison.stdout,error:comparison.stderr}));
+      if(comparison.status!==0){
+        console.log('B17_PIXEL_IMAGE native-'+zoom+' '+tile.png);
+        for(const mode of ['unchanged','no-blend','per-tile-blend']){
+          await page.evaluate(mode=>{const layer=document.querySelector<HTMLElement>('#b17-gdi-surface')!;layer.style.mixBlendMode=mode==='unchanged'?'multiply':'normal';layer.querySelectorAll<HTMLElement>('canvas').forEach(c=>c.style.mixBlendMode=mode==='per-tile-blend'?'multiply':'normal');},mode);
+          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+          const captured=await page.screenshot({path:info.outputPath(`compositor-${zoom}-${mode}.png`),clip:{x:tile.x,y:tile.y,width:tile.width,height:tile.height}});
+          const check=spawnSync(join(dirname(process.env.STROM_TAURI_EXE!),"gdi","stromscript-gdi.exe"),['--compare-images',expected,info.outputPath(`compositor-${zoom}-${mode}.png`)],{encoding:'utf8'});
+          console.log('B17_PIXEL_VARIANT',JSON.stringify({zoom,mode,exit:check.status,result:check.stdout}));console.log('B17_PIXEL_IMAGE '+mode+'-'+zoom+' '+captured.toString('base64'));
+        }
+      }
       expect(comparison.status,"Physical native raster must reach actual screen unchanged").toBe(0);
       const stats = await page.evaluate(() => ({ ...(window as any).__STROM_GDI }));
       expect(stats.engine).toContain("QWindowsFontEngine");

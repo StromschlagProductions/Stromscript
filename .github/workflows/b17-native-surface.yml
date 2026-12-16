@@ -126,36 +126,20 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: STROMSCRIPT-B17-Editable-Integration-Experiment
-          run-id: 49901780317
+          run-id: 49923321972
           github-token: ${{ github.token }}
           path: dist/B17-Verification
       - run: npm ci
         working-directory: web
-      - name: Both zooms with verified active GDI, unchanged native matrix and limits
-        shell: bash
+      - name: Physical compositor diagnostics on unchanged edd2df5 program
         working-directory: web
+        shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
-          STROM_PERF_SOURCE: b1ea4e9b98e1bb2c60ffea6afe58346ca3211100
-          STROM_PERF_SIZES: '12'
-          STROM_PERF_MODES: pages,continuous
-          STROM_PERF_DRIVES: off
-          STROM_PERF_LOCATIONS: middle,end
-          STROM_PERF_RUNTIME: '1'
-          STROM_PERF_RECORD: '0'
-          STROM_PERF_WINDOW: 1920x1080
-        run: |
-          status=0
-          for zoom in 125 150; do
-            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="gdi-verify-$zoom"
-            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/prebuilt-$zoom || status=1
-            node ../ci/performance/budget.mjs web "perf-gdi-$zoom/measurements.json" > "perf-gdi-$zoom/budget.md" || status=1
-            cat "perf-gdi-$zoom/budget.md"
-          done
-          exit "$status"
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/prebuilt-compositor
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: B17-Actual-GDI-125-150
-          path: web/perf-gdi-*/
+          name: B17-edd2df5-Compositor-Evidence
+          path: web/test-results/prebuilt-compositor/
           retention-days: 14
