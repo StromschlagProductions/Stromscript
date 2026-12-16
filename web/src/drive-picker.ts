@@ -1,5 +1,7 @@
 import { DriveError } from "./drive-client";
 import { driveContract as c } from "./sync-protocol";
+import { isNative } from "./native-bridge";
+import { nativePickFolder } from "./native-authorization";
 let loading: Promise<void> | undefined;
 export const pickerKey = () => c.pickerApiKey;
 export function preparePicker() {
@@ -39,7 +41,13 @@ export function preparePicker() {
 export async function pickFolder(
   token: string,
   key = pickerKey(),
+  signal?: AbortSignal,
+  accountId?: string,
 ): Promise<string | undefined> {
+  if (isNative) {
+    if (!accountId) throw new DriveError("auth", "Google-Konto für die Ordnerauswahl fehlt.");
+    return nativePickFolder(accountId, signal);
+  }
   if (!key)
     throw new DriveError(
       "invalid",
@@ -47,6 +55,7 @@ export async function pickFolder(
     );
   if (!token) throw new DriveError("auth", "Google-Anmeldung erforderlich.");
   await preparePicker();
+  if (signal?.aborted) throw new DriveError("superseded", "Ordnerauswahl wurde beendet.");
   return new Promise((resolve, reject) => {
     const p = (window as any).google.picker;
     let picker: any,
@@ -54,9 +63,13 @@ export async function pickFolder(
     const complete = (id?: string) => {
       if (finished) return;
       finished = true;
+      signal?.removeEventListener("abort", cancel);
       picker?.dispose();
       resolve(id);
     };
+    const cancel = () => complete();
+    signal?.addEventListener("abort", cancel, { once: true });
+    if (signal?.aborted) { cancel(); return; }
     try {
       const view = new p.DocsView(p.ViewId.FOLDERS)
         .setIncludeFolders(true)
@@ -81,6 +94,7 @@ export async function pickFolder(
               !/^[a-zA-Z0-9_-]+$/.test(id)
             ) {
               picker?.dispose();
+              signal?.removeEventListener("abort", cancel);
               finished = true;
               reject(
                 new DriveError(
@@ -94,6 +108,7 @@ export async function pickFolder(
         .build();
       picker.setVisible(true);
     } catch {
+      signal?.removeEventListener("abort", cancel);
       reject(
         new DriveError(
           "network",

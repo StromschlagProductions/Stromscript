@@ -72,3 +72,12 @@ async function performNativeExport(
   return target.path;
 }
 export const currentWindow = () => tauri!.window.getCurrentWindow();
+export const nativeDriveAuthorize = (requestId: string, selectAccount: boolean): Promise<{
+  authorizationId: string; access_token: string; expires_in: number; scope: string;
+}> => call("native_drive_authorize", { requestId, selectAccount });
+export const nativeDriveCancel = (requestId: string): Promise<void> => call("native_drive_cancel", { requestId });
+export const nativeDriveAccept = (authorizationId: string, accountId: string): Promise<{ warning?: string | null }> =>
+  call("native_drive_accept", { authorizationId, accountId });
+export const nativeDriveDisconnect = (): Promise<void> => call("native_drive_disconnect");
+export const nativeDrivePickFolder = (requestId: string, accountId: string): Promise<string | null> =>
+  call("native_drive_pick_folder", { requestId, accountId });

@@ -297,6 +297,8 @@ Status: **Architekturprüfung in PR #8 dokumentiert; ausdrücklich beauftragte T
 
 Erster Modulanschluss im I21-Testzweig: Der vorbereitete Spielzeitadapter aus `97578b9` ist unverändert übernommen und optional in der vorhandenen Navigatoranzeige erreichbar. Hintergrundberechnung, revisionsgebundene Antwortübernahme und gecachte Cursor-/Szenenprojektion; keine neue Seitenleiste oder Änderung des Rechenkerns. Prognosegüte/Markus-Vergleich bleiben offen. Prüfungen und Plattformgrenzen in ARCHITECTURE_IMPLEMENTATION.md; kein pauschaler Abschluss von I01/I21.
 
+Native Drive-Anbindung im I21-Testzweig implementiert: fester Systembrowser-OAuth-/Pickerdienst, gemeinsame Konto-/Dokumentkoordination und vorhandenes Revisions-/ETag-/Rückleseprotokoll, benutzergebunden geschützte erneuerbare Anmeldung. Kein zweiter Desktopeditor, keine pauschalen Dateisystem-/Shellrechte. Synthetische Dienst-/Brückenprüfungen erfolgreich; nächste echte Windowsprüfung und persönliche Google-Abnahme getrennt offen. Keine Cloud-Einstellungen geändert. Einzelheiten und externe Restabhängigkeiten in ARCHITECTURE_IMPLEMENTATION.md.
+
 ## Vollständigkeit und Pflege
 
 Die Sammelliste enthält Überblickspunkte und einzelne konkrete Anforderungen. Sie ersetzt nicht die Details in MASTERPLAN, historischer ROADMAP, Modulübergaben und bisherigen Auftrags-/Ergebnisberichten. Insbesondere waren Erzählmodelle wie Save the Cat schon im Masterplan enthalten; sie waren in der Erstanlage dieser Liste lediglich zu stark zusammengefasst.

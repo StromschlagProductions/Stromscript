@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "filestore"]
+members = [".", "filestore", "desktop-services"]
 
 [package]
 name = "stromscript-desktop"
@@ -17,6 +17,7 @@ tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 stromscript-filestore = { path = "filestore" }
+stromscript-desktop-services = { path = "desktop-services" }
 
 [features]
 # Von „tauri build“ gesetzt; bei einem Build mit cargo muss es ausdrücklich angegeben werden.

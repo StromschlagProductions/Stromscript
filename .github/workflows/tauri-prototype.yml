@@ -20,7 +20,7 @@ concurrency:
   group: tauri-prototype-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 env:
-  # Formal gültiger, synthetischer Picker-Schlüssel; kein Secret. Drive ist im Prototyp abgeschaltet.
+  # Formal gültiger, synthetischer Picker-Schlüssel; kein Secret, keine echte Kontoanmeldung in CI.
   GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
   FORCE_COLOR: "0"
 jobs:
@@ -47,9 +47,9 @@ jobs:
           rustc --version
           cargo --version
           Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
-      - name: Speicherlogik (Rust) unter Windows prüfen
+      - name: Speicher- und Anmeldedienste (Rust) unter Windows prüfen
         working-directory: desktop-tauri/src-tauri/filestore
-        run: cargo test
+        run: cargo test -p stromscript-filestore -p stromscript-desktop-services
       - name: Web-Editor bauen (unverändert)
         shell: bash
         working-directory: web

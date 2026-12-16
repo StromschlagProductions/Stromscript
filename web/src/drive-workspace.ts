@@ -11,6 +11,9 @@ import {
   superseded,
 } from "./drive-client";
 import { DriveOperation } from "./drive-operation";
+import { isNative } from "./native-bridge";
+import { NativeAuthorization } from "./native-authorization";
+import { operationWork } from "./operation-work";
 import {
   heads,
   decide,
@@ -38,7 +41,7 @@ import {
 } from "./workspace";
 import { newId, setDocumentIdentity } from "./model";
 import { el, button } from "./dialog";
-const session = new GoogleSession();
+const session = new GoogleSession(isNative ? new NativeAuthorization() : undefined);
 let account: DriveAccount | undefined,
   storage: StorageLocation | undefined,
   busy = false,
@@ -51,7 +54,9 @@ const verified = new Set<string>(),
 let instance: Editor;
 let hadSession = false;
 export const accountStatus = () =>
-  session.token()
+  session.warning
+    ? "⚠ Drive-Anmeldung · " + session.warning
+    : session.token()
     ? "✓ Drive verbunden"
     : hadSession
       ? "◷ Anmeldung abgelaufen"
@@ -59,6 +64,7 @@ export const accountStatus = () =>
 export const isDriveConnected = () => !!session.token();
 export const driveStatus = () => {
   const entry = activeEntry();
+  if (isNative && !entry?.drive && entry?.target !== "drive") return "";
   if (!entry?.drive)
     return entry?.target === "local" && !entry.localPending
       ? entry.changed
@@ -377,6 +383,10 @@ async function bindActive(entry = activeEntry()) {
   if (!account || !session.token())
     throw new DriveError("auth", "Bitte zuerst mit Google Drive verbinden.");
   if (entry.drive) return;
+  const generation = session.generation;
+  await operationWork.wait(entry);
+  requireGeneration(generation);
+  if (entry.drive) return;
   capture();
   const g = session.generation, a = account;
   await withEntry(entry, async job => {
@@ -397,6 +407,7 @@ async function bindActive(entry = activeEntry()) {
     acknowledged: "",
   };
   entry.target = "drive";
+  delete entry.file;
   await record(entry);
   });
   requireGeneration(g);
@@ -451,11 +462,12 @@ function connectionText() {
   const identity = account
     ? `${account.displayName}${account.emailAddress ? " · " + account.emailAddress : ""}`
     : "";
-  return active
+  const text = active
     ? `✓ Mit Google Drive verbunden${identity ? " · " + identity : ""}`
     : hadSession
       ? "Anmeldung abgelaufen"
       : "Nicht mit Google Drive verbunden";
+  return text + (session.warning ? " · " + session.warning : "");
 }
 function connectionSummary(parent: Element) {
   const line = el("p", parent);

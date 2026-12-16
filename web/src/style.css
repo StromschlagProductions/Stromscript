@@ -2383,11 +2383,6 @@ body.native-shell #native-target { font-weight: 600; margin-left: 1em; }
 body.native-shell #native-target[data-state="unsaved"] { color: #b3261e; }
 body.native-shell #native-target[data-state="no-file"] { color: #8a5a00; }
 body.native-shell #native-target[data-state="saved"] { color: #1b6b2f; }
-body.native-shell #drive-connect,
-body.native-shell #drive-documents,
-body.native-shell #drive-sync,
-body.native-shell #drive-account-status,
-body.native-shell #sync-status { display: none; }
 
 /* An empty workspace is an actual session state, not an implicit new script. */
 body[data-workspace="empty"] :is(#script-frame, .editor-cover) { display: none; }

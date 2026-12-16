@@ -37,8 +37,8 @@ function modal(title: string) {
 export function initializeFileWorkflow(editor: Editor) {
   let saving = false;
   async function save(entry = activeEntry(), as = false): Promise<boolean> {
-    if (isNative) return nativeSave(editor, entry, as);
     if (saving || !entry) return false;
+    if (isNative && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as);
     saving = true;
     document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
     document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
@@ -56,12 +56,13 @@ export function initializeFileWorkflow(editor: Editor) {
           const target = el("select", el("label", d, "Speicherziel"));
           target.setAttribute("aria-label", "Speicherziel");
           target.innerHTML =
-            '<option value="drive">Google Drive</option><option value="local">Lokal in diesem Browser</option>';
-          target.value = entry.drive
+            '<option value="drive">Google Drive</option>' + (isNative ? '<option value="file">Lokale Datei</option>' : '<option value="local">Lokal in diesem Browser</option>');
+          const preferred = entry.drive
             ? "drive"
             : (entry.target ??
               localStorage.getItem("stromscript-save-target06") ??
               "drive");
+          target.value = isNative && preferred === "local" ? "file" : !isNative && preferred === "file" ? "local" : preferred;
           const info = el(
             "p",
             d,
@@ -85,20 +86,21 @@ export function initializeFileWorkflow(editor: Editor) {
           name.select();
         });
         if (!choice) return false;
-        if (entry.drive && choice.target === "local") {
+        if (entry.drive && choice.target !== "drive") {
           // Save As deliberately changes the active target; the old cloud project/history stays untouched.
           const { addDocument } = await import("./workspace");
           addDocument(structuredClone(entry.document), choice.name);
           entry = activeEntry();
         }
         entry.name = choice.name;
-        entry.target = choice.target as "drive" | "local";
+        entry.target = choice.target as "drive" | "local" | "file";
         localStorage.setItem("stromscript-save-target06", choice.target);
         entry.changed = true;
       }
       let ok = false;
       if (entry.drive || entry.target === "drive")
         ok = await saveToDrive(entry);
+      else if (isNative) ok = await nativeSave(editor, entry, as);
       else {
         capture();
         await persistWorkspace(false);
@@ -216,7 +218,10 @@ export function initializeFileWorkflow(editor: Editor) {
     },
     true,
   );
-  if (isNative) initializeNativeFiles(editor);
+  if (isNative) initializeNativeFiles(editor, entry => save(entry), async () => {
+    if (!isDriveConnected() && !(await connectDrive())) return;
+    await driveManager();
+  });
   else
     window.addEventListener("beforeunload", (e) => {
       capture();

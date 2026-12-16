@@ -37,6 +37,10 @@ jobs:
         run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
       - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs
       - run: npm ci
+      - name: Unveränderter Spielzeitkern und Adapterdeklarationen
+        run: |
+          node --test ../shared/runtime-analysis/test/*.test.js
+          node_modules/.bin/tsc -p ../shared/runtime-analysis/test/tsconfig.json
       - name: Build
         run: npm run build
       - name: Use official Ubuntu package mirror

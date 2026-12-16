@@ -2,12 +2,13 @@
 //!
 //! Der Web-Editor bleibt unverändert die einzige Implementierung von Eingabe,
 //! Formatierung, Analyse und Seitenumbruch. Native Befehle gibt es nur für
-//! Dateien: öffnen, speichern, Sicherungen und Exporte. Es gibt weder ein
-//! Shell- noch ein allgemeines Dateisystem-Plugin.
+//! Dateien und feste Systembrowser-Anmeldung/Ordnerauswahl. Es gibt weder ein
+//! Shell- noch ein allgemeines Dateisystem-/Opener-Plugin.
 
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use store::grants::{FileGrants, Target};
+use stromscript_desktop_services::DesktopServices;
 use stromscript_filestore as store;
 use tauri::ipc::{InvokeBody, Request};
 use tauri::Manager as _;
@@ -283,6 +284,73 @@ async fn native_read_backup(
     .map_err(|error| error.to_string())?
 }
 
+// A missing external OAuth configuration disables only the optional service.
+// Local editing/files must still start.
+struct DesktopDrive(Result<DesktopServices, String>);
+impl DesktopDrive {
+    fn services(&self) -> Result<&DesktopServices, String> {
+        self.0.as_ref().map_err(Clone::clone)
+    }
+}
+
+#[tauri::command]
+async fn native_drive_authorize(
+    app: tauri::AppHandle,
+    request_id: String,
+    select_account: bool,
+) -> Result<stromscript_desktop_services::Candidate, String> {
+    let work = app.state::<DesktopDrive>().services()?.begin(&request_id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<DesktopDrive>()
+            .services()?
+            .authorize(work, select_account)
+    })
+    .await
+    .map_err(|_| "Desktop-Anmeldung wurde unterbrochen.".to_string())?
+}
+#[tauri::command]
+fn native_drive_cancel(app: tauri::AppHandle, request_id: String) -> Result<(), String> {
+    app.state::<DesktopDrive>().services()?.cancel(&request_id);
+    Ok(())
+}
+#[tauri::command]
+async fn native_drive_accept(
+    app: tauri::AppHandle,
+    authorization_id: String,
+    account_id: String,
+) -> Result<stromscript_desktop_services::Acceptance, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<DesktopDrive>()
+            .services()?
+            .accept(&authorization_id, &account_id)
+    })
+    .await
+    .map_err(|_| "Desktop-Kontobestätigung wurde unterbrochen.".to_string())?
+}
+#[tauri::command]
+async fn native_drive_disconnect(app: tauri::AppHandle) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<DesktopDrive>().services()?.disconnect()
+    })
+    .await
+    .map_err(|_| "Desktop-Abmeldung wurde unterbrochen.".to_string())?
+}
+#[tauri::command]
+async fn native_drive_pick_folder(
+    app: tauri::AppHandle,
+    request_id: String,
+    account_id: String,
+) -> Result<Option<String>, String> {
+    let work = app.state::<DesktopDrive>().services()?.begin(&request_id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<DesktopDrive>()
+            .services()?
+            .pick_folder(work, &account_id)
+    })
+    .await
+    .map_err(|_| "Desktop-Ordnerauswahl wurde unterbrochen.".to_string())?
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -296,6 +364,14 @@ pub fn run() {
                 None => app.path().app_data_dir()?.join("file-grants-v1.json"),
             };
             app.manage(FileGrants::new(registry));
+            let auth_path = match &app.state::<ScriptedDialogs>().0 {
+                Some(queue) => queue
+                    .parent()
+                    .unwrap_or(Path::new("."))
+                    .join("native-data/drive-refresh-v1.dpapi"),
+                None => app.path().app_data_dir()?.join("drive-refresh-v1.dpapi"),
+            };
+            app.manage(DesktopDrive(DesktopServices::new(auth_path)));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -305,7 +381,12 @@ pub fn run() {
             native_write,
             native_write_export,
             native_backups,
-            native_read_backup
+            native_read_backup,
+            native_drive_authorize,
+            native_drive_cancel,
+            native_drive_accept,
+            native_drive_disconnect,
+            native_drive_pick_folder
         ])
         .run(tauri::generate_context!())
         .expect("STROMSCRIPT Desktop konnte nicht gestartet werden");

@@ -1,0 +1,437 @@
+use super::*;
+use std::{
+    fs,
+    io::{Read, Write},
+    net::TcpStream,
+    thread,
+};
+
+struct FakeTransport {
+    calls: Mutex<Vec<Vec<(String, String)>>>,
+}
+impl TokenTransport for FakeTransport {
+    fn exchange(&self, form: &[(&str, &str)]) -> Result<Tokens, String> {
+        self.calls.lock().unwrap().push(
+            form.iter()
+                .map(|(key, value)| (key.to_string(), value.to_string()))
+                .collect(),
+        );
+        Ok(Tokens {
+            access_token: "SYNTHETIC_ACCESS".into(),
+            refresh_token: "SYNTHETIC_REFRESH".into(),
+            expires_in: 3600,
+            scope: SCOPE.into(),
+        })
+    }
+}
+fn service() -> (Arc<DesktopServices>, Arc<FakeTransport>, PathBuf) {
+    let folder = std::env::temp_dir().join(format!("stromscript-oauth-{}", nonce().unwrap()));
+    fs::create_dir(&folder).unwrap();
+    let fake = Arc::new(FakeTransport {
+        calls: Mutex::new(Vec::new()),
+    });
+    let mut service = DesktopServices::new(folder.join("refresh.dpapi")).unwrap();
+    service.client_secret = Zeroizing::new(String::new());
+    service.transport = fake.clone();
+    (Arc::new(service), fake, folder)
+}
+fn send(url: &Url, target: &str, host_override: Option<&str>) -> u16 {
+    let host = format!("127.0.0.1:{}", url.port().unwrap());
+    let mut stream = TcpStream::connect(&host).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    write!(
+        stream,
+        "GET {target} HTTP/1.1\r\nHost: {}\r\n\r\n",
+        host_override.unwrap_or(&host)
+    )
+    .unwrap();
+    let mut response = String::new();
+    stream.read_to_string(&mut response).unwrap();
+    assert!(!response.contains("SYNTHETIC_CODE"));
+    response.split(' ').nth(1).unwrap().parse().unwrap()
+}
+fn respond(url: &Url) -> thread::JoinHandle<()> {
+    let args: std::collections::HashMap<_, _> = url
+        .query_pairs()
+        .map(|(key, value)| (key.into_owned(), value.into_owned()))
+        .collect();
+    assert_eq!(
+        url.origin().ascii_serialization(),
+        "https://accounts.google.com"
+    );
+    assert_eq!(args["code_challenge_method"], "S256");
+    assert_eq!(args["scope"], SCOPE);
+    assert_eq!(args["include_granted_scopes"], "false");
+    assert!(!url.as_str().contains("SYNTHETIC_REFRESH"));
+    let redirect = Url::parse(&args["redirect_uri"]).unwrap();
+    assert_eq!(redirect.host_str(), Some("127.0.0.1"));
+    let target = format!(
+        "/oauth2/callback?state={}&code=SYNTHETIC_CODE",
+        args["state"]
+    );
+    thread::spawn(move || {
+        assert_eq!(send(&redirect, &target, None), 200);
+    })
+}
+
+#[test]
+fn pkce_flow_defers_refresh_persistence_until_verified_account_and_accept_is_idempotent() {
+    let (service, transport, folder) = service();
+    let work = service.begin("synthetic-1").unwrap();
+    let mut challenge = String::new();
+    let candidate = service
+        .authorize_with(&work, true, |url| {
+            challenge = url
+                .query_pairs()
+                .find(|(key, _)| key == "code_challenge")
+                .unwrap()
+                .1
+                .into_owned();
+            respond(url);
+            Ok(())
+        })
+        .unwrap();
+    service.finish(&work);
+    assert_eq!(candidate.access_token, "SYNTHETIC_ACCESS");
+    assert!(!folder.join("refresh.dpapi").exists());
+    let calls = transport.calls.lock().unwrap();
+    assert_eq!(calls.len(), 1);
+    let form: std::collections::HashMap<_, _> = calls[0].iter().cloned().collect();
+    assert_eq!(form["code"], "SYNTHETIC_CODE");
+    assert_eq!(
+        URL_SAFE_NO_PAD.encode(Sha256::digest(form["code_verifier"].as_bytes())),
+        challenge
+    );
+    assert!(service.accept("unknown", "account-a").is_err());
+    let first = service
+        .accept(&candidate.authorization_id, "account-a")
+        .unwrap();
+    let retry = service
+        .accept(&candidate.authorization_id, "account-a")
+        .unwrap();
+    assert_eq!(first.warning, retry.warning);
+    #[cfg(windows)]
+    assert!(first.warning.is_none());
+    #[cfg(not(windows))]
+    {
+        assert!(first.warning.is_some());
+        assert!(!folder.join("refresh.dpapi").exists());
+    }
+    service.disconnect().unwrap();
+    assert!(!folder.join("refresh.dpapi").exists());
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn invalid_callback_host_path_state_and_duplicates_are_rejected_before_valid_return() {
+    let (service, _, folder) = service();
+    let work = service.begin("callback-test").unwrap();
+    let receiver = loopback::Receiver::bind("/oauth2/callback").unwrap();
+    let redirect = Url::parse(&receiver.redirect).unwrap();
+    let client = thread::spawn(move || {
+        assert_eq!(
+            send(&redirect, "/oauth2/callback?state=wrong&code=x", None),
+            400
+        );
+        assert_eq!(send(&redirect, "/wrong?state=expected&code=x", None), 400);
+        assert_eq!(
+            send(
+                &redirect,
+                "/oauth2/callback?state=expected&code=x",
+                Some("other.invalid")
+            ),
+            400
+        );
+        assert_eq!(
+            send(
+                &redirect,
+                "/oauth2/callback?state=expected&state=expected&code=x",
+                None
+            ),
+            400
+        );
+        assert_eq!(
+            send(
+                &redirect,
+                "/oauth2/callback?state=expected&code=x&code=y",
+                None
+            ),
+            400
+        );
+        assert_eq!(
+            send(
+                &redirect,
+                "/oauth2/callback?state=expected&code=SYNTHETIC_CODE",
+                None
+            ),
+            200
+        );
+    });
+    assert!(
+        matches!(receiver.receive(&work, "expected", None, Duration::from_secs(5)).unwrap(), loopback::Callback::Code(code) if code == "SYNTHETIC_CODE")
+    );
+    client.join().unwrap();
+    service.finish(&work);
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn cancel_before_dispatch_and_during_callback_are_prompt_and_request_bookkeeping_is_bounded() {
+    let (service, _, folder) = service();
+    service.cancel("not-started");
+    assert!(service.begin("not-started").is_err());
+    let work = service.begin("cancelled").unwrap();
+    assert!(service.begin("concurrent").is_err());
+    let receiver = loopback::Receiver::bind("/oauth2/callback").unwrap();
+    service.cancel("cancelled");
+    let start = Instant::now();
+    assert!(receiver
+        .receive(&work, "state", None, Duration::from_secs(180))
+        .is_err());
+    assert!(start.elapsed() < Duration::from_secs(1));
+    service.finish(&work);
+    for i in 0..300 {
+        service.cancel(&format!("old-{i}"));
+    }
+    assert_eq!(service.state.lock().unwrap().cancelled.len(), 128);
+    let next = service.begin("new-request").unwrap();
+    service.finish(&next);
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn disconnect_and_expired_or_foreign_account_confirmation_cannot_persist_candidate() {
+    let (service, _, folder) = service();
+    for id in ["foreign", "expired", "disconnected"] {
+        let work = service.begin(id).unwrap();
+        let candidate = service
+            .authorize_with(&work, true, |url| {
+                respond(url);
+                Ok(())
+            })
+            .unwrap();
+        service.finish(&work);
+        match id {
+            "foreign" => {
+                service
+                    .state
+                    .lock()
+                    .unwrap()
+                    .pending
+                    .as_mut()
+                    .unwrap()
+                    .credential
+                    .account = "account-a".into()
+            }
+            "expired" => {
+                service.state.lock().unwrap().pending.as_mut().unwrap().at =
+                    Instant::now() - Duration::from_secs(121)
+            }
+            _ => service.disconnect().unwrap(),
+        }
+        assert!(service
+            .accept(&candidate.authorization_id, "account-b")
+            .is_err());
+        assert!(!folder.join("refresh.dpapi").exists());
+    }
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn picker_uses_fixed_https_page_without_tokens_and_requires_current_account_return() {
+    let (service, _, folder) = service();
+    service.state.lock().unwrap().account = Some("account-a".into());
+    let work = service.begin("picker-1").unwrap();
+    let result = service.pick_with(&work, "account-a", |url| {
+        assert_eq!(url.as_str().split('#').next().unwrap(), PICKER_PAGE);
+        let args: std::collections::HashMap<_, _> = url::form_urlencoded::parse(url.fragment().unwrap().as_bytes()).map(|(k, v)| (k.into_owned(), v.into_owned())).collect();
+        assert_eq!(args.len(), 3); assert_eq!(args["account"], "account-a");
+        let redirect = Url::parse(&args["callback"]).unwrap();
+        let state = args["state"].clone();
+        thread::spawn(move || {
+            assert_eq!(send(&redirect, &format!("/drive-folder/callback?state={state}&account=account-b&folder=synthetic-folder"), None), 400);
+            assert_eq!(send(&redirect, &format!("/drive-folder/callback?state={state}&account=account-a&folder=synthetic-folder"), None), 200);
+        }); Ok(())
+    }).unwrap();
+    assert_eq!(result.as_deref(), Some("synthetic-folder"));
+    service.finish(&work);
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn callback_timeout_and_google_denial_do_not_produce_candidates() {
+    let (service, _, folder) = service();
+    let work = service.begin("timeout").unwrap();
+    let receiver = loopback::Receiver::bind("/oauth2/callback").unwrap();
+    assert!(receiver
+        .receive(&work, "state", None, Duration::from_millis(40))
+        .is_err());
+    let redirect = Url::parse(&receiver.redirect).unwrap();
+    let client = thread::spawn(move || {
+        assert_eq!(
+            send(
+                &redirect,
+                "/oauth2/callback?state=state&error=access_denied",
+                None
+            ),
+            200
+        );
+    });
+    assert!(matches!(
+        receiver
+            .receive(&work, "state", None, Duration::from_secs(2))
+            .unwrap(),
+        loopback::Callback::Cancelled
+    ));
+    client.join().unwrap();
+    service.finish(&work);
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn candidate_validation_rejects_missing_scope_and_invalid_expiry() {
+    let mut token = Tokens {
+        access_token: "synthetic".into(),
+        refresh_token: String::new(),
+        expires_in: 3600,
+        scope: SCOPE.into(),
+    };
+    assert!(token.validate().is_ok());
+    token.scope = "unrelated".into();
+    assert!(token.validate().is_err());
+    token.scope = SCOPE.into();
+    token.expires_in = 0;
+    assert!(token.validate().is_err());
+    token.expires_in = u64::MAX;
+    assert!(token.validate().is_err());
+}
+
+#[test]
+fn cancelled_token_exchange_cannot_leave_late_candidate_or_refresh_file() {
+    use std::sync::Condvar;
+    struct Held {
+        started: AtomicBool,
+        release: Mutex<bool>,
+        gate: Condvar,
+    }
+    impl TokenTransport for Held {
+        fn exchange(&self, _: &[(&str, &str)]) -> Result<Tokens, String> {
+            self.started.store(true, Ordering::Release);
+            let guard = self.release.lock().unwrap();
+            let (guard, _) = self
+                .gate
+                .wait_timeout_while(guard, Duration::from_secs(3), |released| !*released)
+                .unwrap();
+            if !*guard {
+                return Err("Synthetic gate timed out".into());
+            }
+            Ok(Tokens {
+                access_token: "SYNTHETIC_LATE".into(),
+                refresh_token: "SYNTHETIC_REFRESH".into(),
+                expires_in: 3600,
+                scope: SCOPE.into(),
+            })
+        }
+    }
+    let (mut service, _, folder) = service();
+    let transport = Arc::new(Held {
+        started: AtomicBool::new(false),
+        release: Mutex::new(false),
+        gate: Condvar::new(),
+    });
+    Arc::get_mut(&mut service).unwrap().transport = transport.clone();
+    let work = service.begin("late-http").unwrap();
+    let worker_service = service.clone();
+    let thread = thread::spawn(move || {
+        let _active = Active(&worker_service, &work);
+        worker_service.authorize_with(&work, true, |url| {
+            respond(url);
+            Ok(())
+        })
+    });
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while !transport.started.load(Ordering::Acquire) && Instant::now() < deadline {
+        thread::sleep(Duration::from_millis(5));
+    }
+    assert!(transport.started.load(Ordering::Acquire));
+    service.cancel("late-http");
+    *transport.release.lock().unwrap() = true;
+    transport.gate.notify_all();
+    assert!(thread.join().unwrap().is_err());
+    assert!(service.state.lock().unwrap().active.is_none());
+    assert!(service.state.lock().unwrap().pending.is_none());
+    assert!(!folder.join("refresh.dpapi").exists());
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn new_verified_session_preserves_unreadable_existing_protected_credentials() {
+    let (service, _, folder) = service();
+    fs::write(
+        folder.join("refresh.dpapi"),
+        b"synthetic existing damaged protected file",
+    )
+    .unwrap();
+    let work = service.begin("preserve-damaged").unwrap();
+    let candidate = service
+        .authorize_with(&work, false, |url| {
+            respond(url);
+            Ok(())
+        })
+        .unwrap();
+    service.finish(&work);
+    assert!(service
+        .accept(&candidate.authorization_id, "account-a")
+        .unwrap()
+        .warning
+        .is_some());
+    assert_eq!(
+        fs::read(folder.join("refresh.dpapi")).unwrap(),
+        b"synthetic existing damaged protected file"
+    );
+    service.disconnect().unwrap();
+    fs::remove_dir_all(folder).unwrap();
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_refresh_reuses_protected_credential_without_browser_and_rejects_changed_account() {
+    let (service, transport, folder) = service();
+    let snapshot = service.store.snapshot().unwrap();
+    service
+        .store
+        .save(
+            &Credential {
+                refresh: "SYNTHETIC_OLD_REFRESH".into(),
+                account: "account-a".into(),
+                scope: SCOPE.into(),
+            },
+            &snapshot.version,
+        )
+        .unwrap();
+    let work = service.begin("refresh-session").unwrap();
+    let candidate = service
+        .authorize_with(&work, false, |_| Err("Unexpected browser opening".into()))
+        .unwrap();
+    service.finish(&work);
+    assert_eq!(
+        transport.calls.lock().unwrap()[0]
+            .iter()
+            .find(|(key, _)| key == "grant_type")
+            .unwrap()
+            .1,
+        "refresh_token"
+    );
+    assert!(service
+        .accept(&candidate.authorization_id, "account-b")
+        .is_err());
+    assert!(service
+        .accept(&candidate.authorization_id, "account-a")
+        .unwrap()
+        .warning
+        .is_none());
+    service.disconnect().unwrap();
+    fs::remove_dir_all(folder).unwrap();
+}

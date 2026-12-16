@@ -95,7 +95,7 @@ export function initializeWritingWorkspace() {
     fallback.textContent = [
       account?.textContent,
       ...texts,
-      nativeTarget ? nativeTarget.textContent : location?.textContent,
+      nativeTarget && !nativeTarget.hidden ? nativeTarget.textContent : location?.textContent,
     ]
       .filter(Boolean)
       .join(" · ");

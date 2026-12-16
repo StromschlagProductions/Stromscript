@@ -787,6 +787,8 @@ export interface AuthorizationProvider {
   prepare(): Promise<void>;
   authorize(selectAccount: boolean, signal: AbortSignal): Promise<AccessCandidate>;
   disconnect?(): void;
+  accept?(candidate: AccessCandidate, account: DriveAccount): Promise<string | undefined>;
+  warning?: string;
 }
 export class BrowserAuthorization implements AuthorizationProvider {
   private loading?: Promise<void>;
@@ -835,28 +837,31 @@ export class GoogleSession {
   private access = "";
   private expires = 0;
   private lifetime = new AbortController();
+  private acceptedWarning?: string;
   constructor(private provider: AuthorizationProvider = new BrowserAuthorization(), private fetcher: typeof fetch = fetch) {}
   generation = 0;
   api = new DriveApi(() => this.token());
   get signal() { return this.lifetime.signal; }
+  get warning() { return this.acceptedWarning ?? this.provider.warning; }
   token() {
     return Date.now() < this.expires ? this.access : "";
   }
-  disconnect(expected = this.generation) {
+  disconnect(expected = this.generation, forget = true) {
     if (expected !== this.generation) return;
     this.lifetime.abort();
     this.lifetime = new AbortController();
     this.access = "";
     this.expires = 0;
+    this.acceptedWarning = undefined;
     this.generation++;
-    this.provider.disconnect?.();
+    if (forget) this.provider.disconnect?.();
   }
   prepare() {
     return this.provider.prepare();
   }
   // Call this directly from a click after prepare(), retaining browser popup permission.
   authorize(selectAccount = false): Promise<DriveAccount> {
-    this.disconnect();
+    this.disconnect(this.generation, false);
     const generation = ++this.generation;
     const signal = this.signal;
     // Invoke the provider synchronously to retain browser popup permission.
@@ -867,12 +872,15 @@ export class GoogleSession {
         throw new DriveError("auth", "Google-Anmeldung wurde nicht vollständig bestätigt.");
       const a = await new DriveApi(() => r.access_token, this.fetcher, signal).account();
       if (signal.aborted || generation !== this.generation) throw superseded();
+      const warning = await this.provider.accept?.(r, a);
+      if (signal.aborted || generation !== this.generation) throw superseded();
+      this.acceptedWarning = warning;
       this.access = r.access_token;
       this.expires = Date.now() + (Number(r.expires_in) - 30) * 1000;
       return a;
     }).catch(error => {
       // A late A failure must never disconnect an already verified B session.
-      this.disconnect(generation);
+      this.disconnect(generation, false);
       throw error;
     });
   }

@@ -69,14 +69,17 @@ test.beforeAll(() => {
 });
 test.afterAll(async () => app?.stop());
 
-test("Start: nur Wiederherstellungskopie, keine Datei, Drive als nicht verfügbar gekennzeichnet", async () => {
+test("Start: nur Wiederherstellungskopie, keine Datei; Drive-Verbindung erreichbar, kein Konto vorgetäuscht", async () => {
   await start();
   await expect(app.page.locator("body")).toHaveClass(/native-shell/);
   await expect(target()).toHaveAttribute("data-state", "no-file");
   await expect(app.page.locator(".notice")).toContainText(
-    "Nicht verfügbar: Google Drive",
+    "Anmeldung und Ordnerauswahl im Systembrowser",
   );
-  await expect(app.page.locator("#drive-connect")).toBeHidden();
+  await app.page.locator("summary", { hasText: "Datei" }).first().click();
+  await expect(app.page.locator("#drive-connect")).toBeVisible();
+  await expect(app.page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+  await app.page.keyboard.press("Escape");
 });
 
 test("Öffnen über den Dateidialog; Umlaute im Pfad; fehlerhafte Dateien werden abgewiesen", async () => {

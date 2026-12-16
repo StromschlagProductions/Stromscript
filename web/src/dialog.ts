@@ -59,6 +59,7 @@ export function choose(
 export function modal(title: string) {
   const d = el("dialog", document.body);
   d.className = "project-dialog";
+  d.setAttribute("aria-label", title);
   button(d, "Schließen", () => d.close());
   d.addEventListener("close", () => d.remove());
   el("h2", d, title);

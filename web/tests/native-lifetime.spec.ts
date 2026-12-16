@@ -89,3 +89,35 @@ test("window close waits for the file operation, asks about newer text and commi
   });
   expect(result).toEqual({ destroyed: true, recovery: "SYNTHETISCHER TEXT NEUER TEXT", sent: "SYNTHETISCHER TEXT" });
 });
+
+test("new typing during final window recovery prevents destruction and remains recoverable", async ({ page }) => {
+  await heldNative(page);
+  await page.evaluate(async () => { const state = window as any; state.releaseNative(); await state.nativeSaving; });
+  await page.evaluate(() => {
+    const state = window as any, post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function(message: any, ...rest: any[]) {
+      if (message.records) {
+        Worker.prototype.postMessage = post;
+        state.releaseFinalRecovery = () => (post as any).call(this, message, ...rest);
+        return;
+      }
+      return (post as any).call(this, message, ...rest);
+    };
+    state.nativeClosing = state.nativeClose({ preventDefault() {} });
+  });
+  await page.waitForFunction(() => !!(window as any).releaseFinalRecovery);
+  await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" ALLERNEUESTER TEXT");
+  await page.evaluate(async () => { const state = window as any; state.releaseFinalRecovery(); await state.nativeClosing; });
+  expect(await page.evaluate(() => !!(window as any).nativeDestroyed)).toBe(false);
+  await expect(page.getByRole("dialog", { name: "Beenden abgebrochen", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#native-target")).toHaveAttribute("data-state", "unsaved");
+  const result = await page.evaluate(async () => {
+    const w = await import("/Stromscript/src/workspace.ts" as string);
+    await w.persistWorkspace(false);
+    const { readWorkspace } = await import("/Stromscript/src/workspace-commit.ts" as string);
+    const stored = await readWorkspace("stromscript-workspace-04");
+    return { closing: !!w.activeEntry().closing, text: JSON.stringify(stored.documents[stored.active].document) };
+  });
+  expect(result.closing).toBe(false); expect(result.text).toContain("ALLERNEUESTER TEXT");
+});

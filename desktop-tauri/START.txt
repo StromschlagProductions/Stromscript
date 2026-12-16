@@ -13,7 +13,8 @@ Start
 Testablauf (ca. 15 Minuten)
 ---------------------------
 A. Neu und Speichern
-   1. Etwas schreiben, Strg+S. Es öffnet sich der Windows-Speicherdialog.
+   1. Bewusst ein neues Dokument anlegen, etwas schreiben, Strg+S.
+      Speicherziel „Lokale Datei“ wählen; danach erscheint der Windows-Speicherdialog.
    2. Unten im Navigator steht „Datei: <Pfad>“ und „In Datei gesichert“. Weiterschreiben: „Ungesichert“.
 B. Öffnen
    1. Datei → Öffnen → „Projektdatei öffnen (.stromscript)“. Eine vorhandene Qt- oder Web-Datei wählen.
@@ -38,11 +39,34 @@ F. PDF und Druck
 G. Rechtschreibung
    1. Ein falsch geschriebenes Wort tippen: Wird es unterstrichen? Rechtsklick bietet Korrekturen?
       (nicht automatisch getestet)
+H. Google Drive (optionale Onlinefunktion)
+   1. Datei → „Mit Google Drive verbinden …“. Anmeldung erfolgt im Systembrowser,
+      nicht durch eine Google-Anmeldeseite im eingebetteten Editor.
+   2. Erst nach geprüfter Kontoidentität ist die Verbindung aktiv. Eine aktive Verbindung
+      ist noch keine Bestätigung, dass dieses Dokument auf Drive gespeichert wurde.
+   3. Neue Dokumente können beim ersten Speichern „Google Drive“ wählen; vorhandene lokale
+      Dateien über Datei → Google Drive → „Aktuelles lokales Dokument nach Drive übernehmen“.
+      Die bisherige lokale Datei bleibt dabei auf der Festplatte unverändert.
+   4. Zugriffstoken bleiben im Speicher. Erneuerbare Anmeldung liegt unter Windows
+      benutzergebunden verschlüsselt in den eigenen Appdaten. Trennen entfernt sie dort.
+      Fehlende/defekte geschützte Ablage erlaubt nur eine Sitzung, mit gesondertem Hinweis.
+   5. Vorhandene Ordner werden über die feste öffentliche Picker-Hilfsseite im Systembrowser
+      ausgewählt; sie muss dieselbe Kontoidentität bestätigen. Keine Token in der Rückgabe-URL.
+   Grenze: Keine echte Google-Kontoabnahme in CI. Freigabe des vorhandenen Desktop-Clients,
+   Google-Netzwerkzugriff und die öffentliche Picker-Konfiguration müssen beim Besitzer funktionieren.
+   Falls Googles installierter Desktop-Client zusätzlich einen client_secret verlangt, kann der
+   Besitzer STROMSCRIPT_DESKTOP_OAUTH_CLIENT_SECRET vor dem Start lokal setzen. Keine Zugangsdaten
+   in Projektdateien, Quellcode, Vorschau oder Fehlermeldungen eintragen.
+I. Spielzeit
+   Anzeige im Navigator → Spielzeit / Szenenzeit / Dialogposition. Lokale Workerberechnung,
+   experimentelles, nicht empirisch kalibriertes Modell. „Offen“ bezeichnet eine unbekannte
+   Obergrenze; angegebene Spannen sind keine Wahrscheinlichkeitsintervalle.
 
 Nicht enthalten / nicht funktionsfähig in dieser Testversion
 ------------------------------------------------------------
-- Google-Anmeldung und Google Drive (Menüeintrag ist als nicht verfügbar gekennzeichnet).
-- Lokale Zusatzprogramme (GEORGE/STEVEN) und alle neuen Module.
-- Bohemian-Typewriter-Import: Die Schrift wird – wie im Browser – nur in den Programmdaten dieser App abgelegt.
+- Lokale Zusatzprogramme (GEORGE/STEVEN), Dual Dialog und weitere große Module.
+- Persönliche B08-Schärfeabnahme auf dem Arbeitsplatz steht weiter aus. Automatische Runner
+  und ihre Pixelmessungen ersetzen sie nicht.
+- Bohemian-Typewriter-Import bleibt lokal: Die Schrift wird nur in den Programmdaten dieser App abgelegt.
 - Die Programmdaten (Wiederherstellungskopie) liegen unter %LOCALAPPDATA%\de.stromschlag.stromscript.prototype
   und sind getrennt von Browser und Qt-Anwendung.

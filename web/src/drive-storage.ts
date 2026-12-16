@@ -41,7 +41,7 @@ export async function configureDriveStorage(
   const choose = button(d, "Ordner mit Google Picker auswählen", () => {
     choose.disabled = true;
     d.close();
-    void pickFolder(token)
+    void pickFolder(token, undefined, api.signal, account.permissionId)
       .then(async (id) => {
         api.check();
         if (!id) return;

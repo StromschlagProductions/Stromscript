@@ -3,6 +3,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fakeGoogle, ready, connect } from "./helpers/drive";
 import { writingFixture } from "./helpers/writing";
+// The full matrix can be long; an individual hidden/blocked UI action must
+// still fail promptly and retain the current stage instead of hanging 30 min.
+test.use({ actionTimeout: 15000 });
 test("063 real keyboard and mouse long-writing measurement", async ({
   page,
   browserName,
@@ -30,6 +33,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       .length *
     (process.env.STROM_PERF_LOCATIONS ?? "start,middle,end").split(",").length;
   let activeCase: unknown;
+  let stage = "initializing";
   let frameIndex = 0,
     frames: any[] = [],
     recording = false,
@@ -45,6 +49,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           expectedCases,
           complete,
           activeCase: complete ? undefined : activeCase,
+          stage,
           browser: browserName,
           runtimeEnabled: !!process.env.STROM_PERF_RUNTIME,
           recordedAt: new Date().toISOString(),
@@ -106,6 +111,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       for (const drive of (
         process.env.STROM_PERF_DRIVES ?? "off,connected,upload"
       ).split(",")) {
+        activeCase = { copies, mode, drive }; stage = "drive-transition"; save();
         if (
           drive === "off" &&
           (await page.locator("#drive-account-status").textContent())?.includes(
@@ -126,18 +132,20 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             .click();
         }
         if (drive !== "off") {
+          stage = "drive-connect"; save();
           if (
             !(
               await page.locator("#drive-account-status").textContent()
             )?.includes("Drive verbunden")
           )
             await connect(page);
-          await page.evaluate(async () => {
+          stage = "drive-save"; save();
+          await test.step("Confirm Drive before typing", () => page.evaluate(async () => {
             const { saveToDrive } = await import(
               "/Stromscript/src/drive-workspace.ts" as string
             );
             await saveToDrive();
-          });
+          }), { timeout: 120000 });
           if (drive === "upload") {
             google.holdNextUpload();
             await page.locator(".tiptap").click();
@@ -154,6 +162,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           process.env.STROM_PERF_LOCATIONS ?? "start,middle,end"
         ).split(",")) {
           activeCase = { copies, mode, drive, location };
+          stage = "writing-case";
           save();
           const editor = page.locator(".tiptap"),
             paragraphs = editor.locator('p[data-kind="3"]'),

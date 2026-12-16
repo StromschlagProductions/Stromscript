@@ -8,6 +8,11 @@ fn main() {
             "native_write_export",
             "native_backups",
             "native_read_backup",
+            "native_drive_authorize",
+            "native_drive_cancel",
+            "native_drive_accept",
+            "native_drive_disconnect",
+            "native_drive_pick_folder",
         ]));
     tauri_build::try_build(attributes)
         .expect("STROMSCRIPT-Berechtigungen konnten nicht erstellt werden");
