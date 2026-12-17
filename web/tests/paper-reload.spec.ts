@@ -32,12 +32,17 @@ for(const zoom of [125,150])test(`reload keeps visible restored script on opaque
  await page.reload();
  if(process.env.STROM_PAPER_SHOTS){
   await page.waitForFunction(()=>(window as any).paperReload?.frames.some((f:any)=>f.pending==='pending'));
-  const phase=await page.evaluate(()=>({pending:document.querySelector<HTMLElement>('#paper')!.dataset.pagination,frame:(window as any).paperReload.frames.at(-1),dpr:devicePixelRatio}));
+  const phase=await page.evaluate(()=>({pending:document.querySelector<HTMLElement>('#paper')!.dataset.pagination,paperLeft:document.querySelector('#paper')!.getBoundingClientRect().left,mainLeft:document.querySelector('main')!.getBoundingClientRect().left,mainTop:document.querySelector('main')!.getBoundingClientRect().top,frame:(window as any).paperReload.frames.at(-1),dpr:devicePixelRatio}));
   mkdirSync(process.env.STROM_PAPER_SHOTS,{recursive:true});
   const bytes=await page.screenshot({path:process.env.STROM_PAPER_SHOTS+`/initial-${nativeApp?'Windows':info.project.name}-${zoom}.png`});
-  const decoded=UPNG.decode(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),rgba=new Uint8Array(UPNG.toRGBA8(decoded)[0]),at=(Math.floor(phase.frame.y*phase.dpr)*decoded.width+Math.floor(phase.frame.x*phase.dpr))*4;
+  const after=await page.evaluate(()=>({pending:document.querySelector<HTMLElement>('#paper')!.dataset.pagination,paperLeft:document.querySelector('#paper')!.getBoundingClientRect().left,mainLeft:document.querySelector('main')!.getBoundingClientRect().left,mainTop:document.querySelector('main')!.getBoundingClientRect().top}));
+  // Initial centering may move the sheet between a RAF sample and capture.
+  // Probe the real margin inside BOTH measured positions, not stale coordinates.
+  const x=Math.max(phase.paperLeft,phase.mainLeft,after.paperLeft,after.mainLeft)+8,y=Math.max(phase.mainTop,after.mainTop)+100;
+  const decoded=UPNG.decode(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)),rgba=new Uint8Array(UPNG.toRGBA8(decoded)[0]),at=(Math.floor(y*phase.dpr)*decoded.width+Math.floor(x*phase.dpr))*4;
+  writeFileSync(info.outputPath('initial-capture.json'),JSON.stringify({before:phase,after,x,y,pixel:[...rgba.slice(at,at+3)]},null,2));
+  console.log('PAPER_PIXEL_CAPTURE',JSON.stringify({zoom,before:phase,after,x,y,pixel:[...rgba.slice(at,at+3)]}));
   expect([...rgba.slice(at,at+3)],'Actual screenshot paper margin must be white').toEqual([255,255,255]);
-  writeFileSync(info.outputPath('initial-capture.json'),JSON.stringify(phase,null,2));
  }
  await expect.poll(()=>page.evaluate(()=>(window as any).paperReload?.complete),{timeout:60000}).toBe(true);
  const capture=await page.evaluate(()=>(window as any).paperReload);mkdirSync(info.outputDir,{recursive:true});writeFileSync(info.outputPath('startup-frames.json'),JSON.stringify(capture,null,2));

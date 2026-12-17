@@ -6,14 +6,14 @@ Aktueller gemeinsamer Anschluss auf `fix/paper-reload-white`, Basis Gesamtstand 
 
 Eine regulär importierte synthetische 224-Seiten-Datei speichern, bei 125/150 % bis ans Ende gehen, schreiben und nach bestätigter lokaler Speicherung neu laden. Der neue Test zeichnet **ab Erstaktivierung vor dem ersten abgeschlossenen Umbruch** jeden sichtbaren RAF-Zustand auf. Kein vorheriger Tabwechsel und keine künstliche Verzögerung oder ersetzte Analyse.
 
-Am unveränderten Ausgangsstand: 125 % **166 fehlerhafte Zwischenbilder**, Text auf durchsichtigem Papier, von 1,012 bis 4,224 Sekunden nach Navigation; 150 % **130 fehlerhafte Zwischenbilder**, von 0,625 bis 3,002 Sekunden. Die einzelne anfängliche Papierseite deckt eine wiederhergestellte tiefe Scrollposition nicht ab. Hinzu kommt der Erststartpfad vom leeren Workspace: Der Dokumentinhalt wird im selben Plugin-Owner eingesetzt, wodurch `update()` nur die asynchrone Messung anstößt und kein neues Bootstrap-Papier anlegt. Die Standardregel macht `#paper` transparent, bis echte `.page-surface`-Flächen vollständig erzeugt sind. Das ergibt genau dunklen Hintergrund hinter vorhandenem Text.
+Am unveränderten Ausgangsstand: 125 % **166 fehlerhafte Zwischenbilder**, Text auf durchsichtigem Papier, von 1,012 bis 4,224 Sekunden nach Navigation; 150 % **130 fehlerhafte Zwischenbilder**, von 0,625 bis 3,002 Sekunden. Die einzelne anfängliche Papierseite deckt eine wiederhergestellte tiefe Scrollposition nicht ab. Beim Erststart beziehungsweise einer neu angelegten Editor-State-Instanz stellt `bootstrap()` zwar synchron eine einzelne vorläufige Seite bereit. Das genügt für tiefe wiederhergestellte Scrollpositionen unterhalb dieser ersten Seite nicht. Die Standardregel macht `#paper` transparent, bis echte `.page-surface`-Flächen vollständig erzeugt sind. Das ergibt genau dunklen Hintergrund hinter vorhandenem Text.
 
 ## Begrenzte Korrektur
 
 Produktcommit **`3b27572e3754a90104d934e968ca723c60ec06ce`**, ausschließlich drei gemeinsame Dateien:
 
 - `PagePresenter.prepare()` kennzeichnet einen noch nicht vollständig dargestellten Dokumentstart synchron. Bootstrap erhält dieselbe Kennzeichnung; Schließen/Leeren entfernt sie.
-- `pagination.schedule()` stellt diesen Zustand auch auf dem Restorepfad ohne neuen Plugin-Owner vor der asynchronen Messung her.
+- `pagination.schedule()` sichert diesen Anfangszustand auch direkt vor einer angesetzten Messung ab, solange noch kein vollständiger Plan vorliegt.
 - Genau während dieses Anfangszustands erhält die gesamte bereits sichtbare Papierfläche weiß `#fff`. Das erste reale vollständige Seitenlayout ersetzt sie atomar; danach bleibt der Hintergrund zwischen den echten Seiten wie bisher transparent/dunkel.
 
 Keine Schrift-, Größen-, Zoom-, Umbruch-, Druck-/PDF- oder Compositingänderung; keine neue Wartezeit, kein Ausblenden des Textes, keine zusätzliche Analyse, kein documentweiter Cache. Normales Schreiben mit vorhandenem Seitenplan schaltet diesen Anfangszustand nicht erneut ein. Die Korrektur behauptet **keine Beschleunigung der initialen Pagination**: Sie behebt deren unlesbaren Zwischenzustand, statt Text bis zur Fertigstellung zurückzuhalten.
