@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 async function start(page: Page, fixture = storyAnalysisFixture()) {
   await page.addInitScript(() => { localStorage.setItem("stromscript-workshop-open", "true"); localStorage.setItem("stromscript-status-display", "[]"); });
-  await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto(process.env.STROM_EXPECT_GDI ? "./?b17gdi=1" : "./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await load(page, fixture);
 }
 async function load(page: Page, fixture: any, name = "SZENENANALYSE") {
