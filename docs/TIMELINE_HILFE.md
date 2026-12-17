@@ -7,13 +7,22 @@ Aktuelle Fassung vom 17.12.2026 zu I01, I08 und I19 für den gemeinsamen Stand a
 - Direkt unter „Skript“ steht **Story Room**. Der Bereich öffnet unmittelbar die bisherige **Timeline** mit Spielzeit und Erzählmodellen. Ein Klick genügt. Die übrigen Einträge behalten ihre Reihenfolge. Tastaturreihenfolge und sichtbare Reihenfolge stimmen überein. Interne Bereichs-IDs, gespeicherte Zuordnungen und die bisherige Gestaltung erhalten.
 - In der Timeline dieselben Szenennummern wie in der Skriptübersicht verwenden. Balken, Tabelle, Details, Kurzinfos und zugängliche Beschriftungen zeigen 01, 02, …, 09, 10, …, 100. Vor der ersten Szene stehendes Material erhält keine eigene Nummer. Die erste echte Szene bleibt 01. Bestehende Szenen-IDs und Nummern im Manuskript bleiben erhalten.
 
+## Übersicht auf den ersten Blick
+
+Für den gesamten Story Room gilt eine ruhige, übersichtliche Darstellung. Die Szenen und ihre zeitliche Verteilung stehen im Mittelpunkt. Die Grafik soll auch bei geöffnetem Erzählmodell gut sichtbar bleiben.
+
+- Im Normalfall reichen eine knappe Überschrift mit geschätzter Spielzeit, die Modellwahl und „? Hilfe“, darunter die Zeitachse mit Szenenbalken und die kompakte Tabelle. Doppelte Angaben wie eine zweite Szenenzählung oder eine Erklärung der bereits beschrifteten Achse entfallen.
+- Nur passende Bedienelemente zeigen. Bei „Ohne Modell“ entfallen die Modelloptionen. Nach Wahl eines Modells die verwendete Zeitbasis knapp kenntlich machen. Das Eingabefeld für die Zielzeit erscheint bei „Zielspielzeit“. Weitere Einstellungen und die Bearbeitung eigener Schemata erst auf Wunsch öffnen. Gespeicherte Auswahlen erhalten.
+- Erläuterungen, Quellen, Modellannahmen und Grenzen der Berechnung sind über die Hilfe oder aufklappbare Details zugänglich. Der dauerhafte Statistikhinweis und der Absatz „Schema-Referenz, kein Befund zum Skript …“ entfallen aus der Hauptansicht. Ein kurzes Label wie „Orientierung“ an der Modellspur genügt.
+- Statt wiederholter Hinweise in jeder Tabellenzelle die Information einmal in den Details anbieten. Bei fehlenden Daten oder einem tatsächlichen Fehler genügt eine kurze Meldung an der betroffenen Stelle.
+
 ## Verständliche Spielzeit
 
 Der Anwender findet die bisherige Kombination aus Gesamtspielzeit, Modellspanne und offener Obergrenze verwirrend. Vorgeschlagene Darstellung für den aktuellen Beispielwert:
 
 **Geschätzte Spielzeit · 3 Min. 07 Sek.**
 
-Die Zeit kommt dynamisch aus der vorhandenen Schätzung. Das Beispiel ist kein Festwert. Bei einer offenen Obergrenze genügt unter der Zeit ein dezenter Hinweis „Einige Zeitangaben sind noch unklar.“ Die Erklärung steht in der Hilfe. Den bisherigen Statistiktext aus der Hauptansicht nehmen. Auch in Szenendetails und Kurzinfos verständliche Formulierungen verwenden. In der kompakten Tabelle bleibt die Einheit Minuten und Sekunden erkennbar.
+Die Zeit kommt dynamisch aus der vorhandenen Schätzung. Das Beispiel ist kein Festwert. Bei offener Obergrenze bleibt die geschätzte Zeit allein in der Kopfzeile. Die Erklärung steht in den Details und der Hilfe. Auch in Szenendetails und Kurzinfos verständliche Formulierungen verwenden. In der kompakten Tabelle bleibt die Einheit Minuten und Sekunden erkennbar.
 
 Die vorhandenen Spannen bleiben in den Details abrufbar. Wenn beide Grenzen vorliegen, einen Bereich in normaler Zeitangabe anzeigen. Ist nur der untere Rechenwert bekannt, beide Angaben in eigenen Sätzen erklären, etwa „Bei kurzer Ausführung rechnet STROMSCRIPT mit 2 Min. 09 Sek. Wie lang die Aufnahme höchstens dauert, lässt sich noch nicht abschätzen.“ Fehlende Daten von tatsächlich null Sekunden unterscheiden. Berechnung, Projektformat und Zielspielzeit bleiben unverändert.
 
@@ -57,4 +66,4 @@ Alle diese Werkzeuge funktionieren auch ohne GEORGE, STEVEN oder ein Sprachmodel
 
 ## Fertigstellung
 
-Die Beschriftungen mit der tatsächlichen Bedienung abgleichen. Hilfe, Reihenfolge und Tastaturbedienung sowie Nummerierung mit und ohne Vorspann prüfen. Für die Zeitdarstellung sowohl vollständig begrenzte als auch offene und fehlende Zeitwerte prüfen. Offline-Funktion und Skriptzustand erhalten. Keine Änderung an Schrift/GDI, Speicherwegen oder Animation. Keine zusätzlichen Handtests vom Anwender verlangen. Den tatsächlich umgesetzten Programmstand benennen.
+Die Beschriftungen mit der tatsächlichen Bedienung abgleichen. Echte Ansichten ohne Modell und mit aktivem Modell in breitem und schmalem Fenster prüfen. Die Hilfe bleibt beim Öffnen des Story Room zugeklappt. Hilfe, Reihenfolge und Tastaturbedienung sowie Nummerierung mit und ohne Vorspann prüfen. Für die Zeitdarstellung sowohl vollständig begrenzte als auch offene und fehlende Zeitwerte prüfen. Offline-Funktion und Skriptzustand erhalten. Keine Änderung an Schrift/GDI, Speicherwegen oder Animation. Keine zusätzlichen Handtests vom Anwender verlangen. Den tatsächlich umgesetzten Programmstand benennen.

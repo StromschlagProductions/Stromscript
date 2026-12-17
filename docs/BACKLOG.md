@@ -552,7 +552,7 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 
 #### Szenen-Timeline nach ACTORIST-Referenz – konkretisiert am 16.12.2026
 
-**Story Room · Stand 17.12.2026** — Der Menüpunkt direkt unter „Skript“ heißt **Story Room** und öffnet die Timeline mit Erzählmodellen. Dies ersetzt die frühere Menübezeichnung „Timeline“. Gewünscht sind außerdem Szenennummern wie in der Skriptübersicht (01, 02, …, 10), ein kleiner Hilfe-Button und eine verständliche Anzeige der geschätzten Spielzeit. [TIMELINE_HILFE.md](TIMELINE_HILFE.md) enthält den vollständigen Anschlussauftrag für Codex B mit Textvorschlag. Die Änderungen an PR #17 sind hier dokumentiert, die Umsetzung in der App steht noch aus.
+**Story Room · Stand 17.12.2026** — Der Menüpunkt direkt unter „Skript“ heißt **Story Room** und öffnet die Timeline mit Erzählmodellen. Dies ersetzt die frühere Menübezeichnung „Timeline“. Gewünscht sind außerdem Szenennummern wie in der Skriptübersicht (01, 02, …, 10), ein kleiner Hilfe-Button und eine verständliche Anzeige der geschätzten Spielzeit. Den gesamten Story Room übersichtlich halten. Die Hauptansicht zeigt die Grafik, die kompakte Tabelle und die gerade benötigten Bedienelemente. Erklärungen, Rechenannahmen und weitere Einstellungen erst auf Wunsch einblenden. [TIMELINE_HILFE.md](TIMELINE_HILFE.md) enthält den vollständigen Anschlussauftrag für Codex B mit Textvorschlag. Die Änderungen an PR #17 sind hier dokumentiert, die Umsetzung in der App steht noch aus.
 
 **Erweiterung:** Zuschaltbare Erzählmodell-Ebene (Save the Cat, Heldenreise usw.) auf derselben Zeitachse mit Verknüpfung zu GEORGE/STEVEN ist ausdrücklich gewünscht; verbindliche Beschreibung im Abschnitt I03/I08. Die rein zeitliche Szenenansicht bleibt ohne Modell und ohne KI nutzbar.
 
