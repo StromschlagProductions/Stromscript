@@ -23,12 +23,12 @@ test('a completed native frame owns its frozen document and geometry while newer
   history.replaceState(null,'',location.pathname+'?b17gdi=1');const{editor}=await import('/Stromscript/src/main.ts' as string);w.frameEditor=editor;
   window.addEventListener('strom-gdi-painted',(event:any)=>{
    const surface=w.__STROM_GDI,display=document.querySelector<HTMLCanvasElement>('[data-gdi-plane=display]')!,box=display.getBoundingClientRect();
-   const rows=surface.proofTiles().filter((t:any)=>t.kind==='1').sort((a:any,b:any)=>a.y-b.y).map((t:any)=>({y:t.y,row:[...t.canvas.getContext('2d').getImageData(2,2,1,1).data],display:[...display.getContext('2d')!.getImageData(Math.round((t.x-box.left)*t.dpr)+2,Math.round((t.y-box.top)*t.dpr)+2,1,1).data]}));
+   const rows=surface.proofTiles().filter((t:any)=>t.kind==='1').sort((a:any,b:any)=>a.y-b.y).map((t:any)=>({x:t.x,y:t.y,dpr:t.dpr,row:[...t.canvas.getContext('2d').getImageData(2,2,1,1).data],display:[...display.getContext('2d')!.getImageData(Math.round((t.x-box.left)*t.dpr)+2,Math.round((t.y-box.top)*t.dpr)+2,1,1).data]}));
    w.frameSnapshots.push({doc:event.detail.doc,text:event.detail.doc.textContent,rows});
   });
   (await import('/Stromscript/src/gdi-surface.ts' as string)).initializeGdiSurface(editor);
  });
- const settled=async()=>{await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);};await settled();
+ const settled=async()=>{try{await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);}catch(error){console.log('SYNTH_SCENE_FAILURE',await page.evaluate(()=>{const w=window as any;return{status:w.__STROM_GDI.status,scene:w.__STROM_GDI.scene,samples:w.__STROM_GDI.samples.slice(-3),body:document.body.className};}));throw error;}};await settled();
  await page.evaluate(()=>{const w=window as any;w.frameEditor.commands.setTextSelection(6);w.frameEditor.commands.focus();});
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await settled();
  await page.evaluate(()=>{const w=window as any;w.holdFrame=true;w.frameBefore=w.frameSnapshots.at(-1);});
@@ -48,8 +48,27 @@ test('a completed native frame owns its frozen document and geometry while newer
  const marker=[... 'STARTX'].reduce((n,c)=>n+c.charCodeAt(0),0)%251+1;
  expect(older.rows[0].row).toEqual([marker,33,77,255]);expect(older.rows[0].display).toEqual(older.rows[0].row);
  expect(older.rows[1]).toEqual(older.before[1]);
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const visibleAfterFrames=await page.evaluate(row=>{const c=document.querySelector<HTMLCanvasElement>('[data-gdi-plane=display]')!,box=c.getBoundingClientRect();return [...c.getContext('2d')!.getImageData(Math.round((row.x-box.left)*row.dpr)+2,Math.round((row.y-box.top)*row.dpr)+2,1,1).data];},older.rows[1]);
+ expect(visibleAfterFrames,'The acknowledged older frame must survive actual browser frames, with its own geometry until the next native frame is complete').toEqual(older.rows[1].display);
  // Release future work only now. The newer document must receive its own
  // acknowledgement, with no loss of text or selection while the first waited.
  await page.evaluate(()=>{const w=window as any;w.holdFrame=false;for(const job of w.frameJobs.slice(1))job.release();});await settled();
  expect(await page.evaluate(()=>{const w=window as any;return w.frameSnapshots.at(-1).doc===w.latestFrameDoc&&w.frameEditor.state.doc===w.latestFrameDoc;})).toBe(true);
+ // Switching the real work area must hide native ink immediately even when
+ // its renderer is busy; returning must preserve the actual writing state.
+ await page.waitForTimeout(600); // Separate functional Undo group, outside paced measurement.
+ const jobs=await page.evaluate(()=>{const w=window as any;w.holdFrame=true;return w.frameJobs.length;});
+ await page.keyboard.type('Q');await expect.poll(()=>page.evaluate(()=>(window as any).frameJobs.length)).toBe(jobs+1);
+ await page.evaluate(()=>{const w=window as any;w.routeState={doc:w.frameEditor.state.doc,selection:w.frameEditor.state.selection.toJSON(),scroll:document.querySelector('main')!.scrollTop};});
+ await page.locator('#workshop-section-1').click();
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ expect(await page.locator('#b17-gdi-surface').evaluate(el=>(el as HTMLElement).hidden),'Pending native ink must not cover roles and casting').toBe(true);
+ await page.locator('#workshop-section-0').click();
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ expect(await page.locator('#b17-gdi-surface').evaluate(el=>(el as HTMLElement).hidden)).toBe(false);
+ expect(await page.evaluate(()=>{const w=window as any;return w.frameEditor.state.doc===w.routeState.doc&&JSON.stringify(w.frameEditor.state.selection.toJSON())===JSON.stringify(w.routeState.selection)&&document.querySelector('main')!.scrollTop===w.routeState.scroll;})).toBe(true);
+ await page.evaluate(()=>{const w=window as any;w.holdFrame=false;for(const job of w.frameJobs)job.release();});await settled();
+ await page.keyboard.press('Control+z');
+ expect(await page.evaluate(()=>{const w=window as any;return w.frameEditor.state.doc.eq(w.latestFrameDoc);})).toBe(true);
 });

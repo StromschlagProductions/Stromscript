@@ -64,6 +64,13 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   let compiledDoc:typeof editor.state.doc|undefined,publishedDoc:unknown;
   let compiledEpoch=-1,compiledMetric="",compiledScale="",compiledView="",compiledVisibility=false,projectionPending=false;
   const viewportStamp=()=>[main.scrollTop,main.scrollLeft,main.clientWidth,main.clientHeight].join(":");
+  let displayedDoc:typeof editor.state.doc|undefined,displayedEpoch=-1;
+  let frontAnchor:{paperX:number;paperY:number;rootX:number;rootY:number;dpr:number}|undefined;
+  function clearPlane(){plane.clear();frontAnchor=undefined;displayedDoc=undefined;displayedEpoch=-1;(stats as any).proofTiles=()=>[];}
+  function projectionEligible(){
+    const current=compiledDoc===editor.state.doc;
+    return !layer.hidden&&compiledDoc&&compiledEpoch===epoch&&compiledMetric===metricKey&&compiledScale===scaleKey&&compiledView===viewportStamp()&&compiledVisibility&&(!current||ioSeen&&!projectionPending);
+  }
   function notify(){
     if(disposed)return;
     for(const id of required){const s=surfaces.get(id);if(!s||s.ready||s.priority===0||s.canvas.hidden)required.delete(id);}
@@ -71,7 +78,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     // A completed projection owns one real author revision. New input is
     // coalesced behind it, never used to relabel its pixels as a newer doc.
     // Do not acknowledge a changed viewport, metrics or unobserved new targets.
-    const valid=compiledDoc&&compiledEpoch===epoch&&compiledMetric===metricKey&&compiledScale===scaleKey&&compiledView===viewportStamp()&&compiledVisibility;
+    const valid=projectionEligible()&&displayedDoc===compiledDoc&&displayedEpoch===epoch;
     if(!failed&&engineReady&&valid&&!required.size&&(!current||ioSeen&&!projectionPending)){
       if(current){if(locked){locked=false;editor.view.updateState(editor.state);}stats.status="ready";}
       else stats.status="rendering";
@@ -97,15 +104,21 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
   let backgroundAfter=0,backgroundTimer:ReturnType<typeof setTimeout>|undefined;
   let scheduledAt = 0;
-  const schedule = () => { projectionPending=true; if (!frame && !disposed) {
-    // An earlier scale's ready flag must not acknowledge a newly requested
-    // zoom/document placement before this frame has compiled its actual ink.
+  let urgentQueued=false;
+  const schedule = (urgent=false) => {
+    projectionPending=true;if(disposed)return;
     if(!failed)stats.status="rendering";
-    scheduledAt = performance.now(); frame = requestAnimationFrame(update);
-  } };
+    // Coalesce input in one microtask only when the raster lane is available.
+    // While busy, no new geometry is read. A completed front stays immutable
+    // until the newer projection has all of its own required native pixels.
+    if(urgent&&!busy&&engineReady){
+      if(frame){cancelAnimationFrame(frame);frame=0;}
+      if(!urgentQueued){urgentQueued=true;scheduledAt=performance.now();queueMicrotask(()=>{urgentQueued=false;update();});}
+    }else if(!frame&&!urgentQueued){scheduledAt=performance.now();frame=requestAnimationFrame(update);}
+  };
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
-    plane.clear();epoch++;compiledDoc=undefined;compiledEpoch=-1;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
+    clearPlane();epoch++;compiledDoc=undefined;compiledEpoch=-1;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
     observer.disconnect();pendingVisibility.clear();observedNodes=new WeakSet<Element>();watch(main,true); placement = true; schedule();
   }
   const observer = new IntersectionObserver(entries => {
@@ -156,8 +169,10 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   bodyChanges.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});
   let scaleKey = "";
   function update() {
-    const waited=frame?performance.now()-scheduledAt:0;
+    const waited=performance.now()-scheduledAt;
     frame = 0; if (disposed) return;
+    // Work-area visibility is immediate even while raster geometry is frozen.
+    layer.hidden=document.body.classList.contains("production-area")||document.body.dataset.workspace==="empty";
     // Keep the in-flight projection immutable. Mutations still mark dirty
     // containers and the editor keeps accepting input, but no future revision
     // can invalidate every completed frame in a sustained key-repeat stream.
@@ -170,7 +185,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     if (!(scale > 0) || document.body.classList.contains("production-area")) { layer.hidden = true; stats.status = document.body.dataset.workspace==="empty"?(engineReady?"ready":"starting"):"idle"; return; }
     layer.hidden = false;
     const nextScale = `${scale}:${paper.offsetWidth}`;
-    if (nextScale !== scaleKey) { scaleKey = nextScale; epoch++; layout.invalidate(); for (const c of containers.values()) { c.dirty = c.geometry = c.semantic = true; clearContainer(c); } }
+    if (nextScale !== scaleKey) { scaleKey = nextScale; epoch++;clearPlane(); layout.invalidate(); for (const c of containers.values()) { c.dirty = c.geometry = c.semantic = true; clearContainer(c); } }
     for(const c of containers.values())for(const surface of c.lines.values())surface.canvas.hidden=!c.visible;
     const top = viewport.top - 250, bottom = viewport.bottom + 250;
     const writes: (()=>void)[] = [];
@@ -214,7 +229,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
         const lineTop=bounds.top+line.y*zoom,lineBottom=bounds.top+(line.y+line.height)*zoom;
         surface.priority=lineTop>=viewport.bottom||lineBottom<=viewport.top?0:el===caret&&caretBox.bottom>lineTop&&caretBox.top<lineBottom?3:1;
         surface.paperX=left;surface.paperY=upper;
-        if (surface.key !== key) {
+        if (surface.key !== key||!surface.ready&&!queue.has(surface.id)) {
           const hadPixels=surface.key!=="";surface.key=key;surface.version++;surface.ready=false;
           if((c.semantic||hadPixels)&&surface.priority>0)required.add(surface.id);
           const saved=rasterCache.get(key);
@@ -230,9 +245,10 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     if (containers.size > 160||canvasBytes>32*1024*1024) for (const c of [...containers.values()].filter(c => !c.visible).sort((a,b)=>a.touched-b.touched)) { clearContainer(c); containers.delete(c.element); if (containers.size <= 128&&canvasBytes<=32*1024*1024) break; }
     const beforeRenders=stats.renders;
     for (const write of writes) write();
+    compiledDoc=editor.state.doc;compiledEpoch=epoch;compiledMetric=metricKey;compiledScale=scaleKey;compiledView=viewportStamp();compiledVisibility=ioSeen;projectionPending=false;
     positionPixels(paperBox,viewport,zoom);
     if(failed)return;
-    compiledDoc=editor.state.doc;compiledEpoch=epoch;compiledMetric=metricKey;compiledScale=scaleKey;compiledView=viewportStamp();compiledVisibility=ioSeen;projectionPending=false;notify();
+    notify();
     placement = false; stats.geometryMs = performance.now()-started; (stats as any).rasterCacheBytes=rasterBytes;(stats as any).canvasBytes=canvasBytes;(stats as any).containers=containers.size;stats.pending = queue.size;
     if (!failed && !busy && queue.size) void send();
     else if (!failed && !busy && engineReady && !queue.size) notify();
@@ -272,7 +288,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
         paint(surface,image); accepted++;
       } else stats.stale += header.tiles.length;
       if(validProjection)positionPixels();
-      else {compiledEpoch=-1;projectionPending=true;queue.clear();required.clear();}
+      else {clearPlane();compiledEpoch=-1;projectionPending=true;queue.clear();required.clear();}
       if(failed)return;
       stats.edgeInkTiles=(stats.edgeInkTiles??0)+(header.edgeInkTiles??0);stats.maxAdvanceOverflow=Math.max(stats.maxAdvanceOverflow??0,header.maxAdvanceOverflow??0);
       stats.runCount = batch.reduce((n,item)=>n+item.tile.runs.length,0);
@@ -289,14 +305,14 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
         // Finish a bounded visible cohort before mutating its geometry. A new
         // revision then replaces pending work; no per-key render queue grows.
         if([...queue.values()].some(item=>item.surface.priority>0&&required.has(item.surface.id)))void send();
-        else if(projectionPending)schedule();
+        else if(projectionPending)schedule(true);
         else if(queue.size&&!frame)void send();
       }
     }
   }
-  const editorChanged=()=>{backgroundAfter=performance.now()+120;stats.status="rendering";schedule();};
+  const editorChanged=()=>{backgroundAfter=performance.now()+120;stats.status="rendering";schedule(true);};
   editor.on("update",editorChanged);
-  const fontsChanged=()=>{epoch++;publishedDoc=undefined;layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values()){clearContainer(c);c.dirty=c.geometry=c.semantic=true;}invalidate();};
+  const fontsChanged=()=>{epoch++;clearPlane();publishedDoc=undefined;layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values()){clearContainer(c);c.dirty=c.geometry=c.semantic=true;}invalidate();};
   window.addEventListener('strom-font-resources',fontsChanged);
   const loadedFonts=(event:Event)=>{
     const used=new Set(["Courier Prime",...[...containers.values()].flatMap(c=>c.cached.flatMap(l=>l.runs.map(r=>r.family)))]);
@@ -314,6 +330,21 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     if(layer.style.transform!==root)layer.style.transform=root;
     if(layer.style.width!==main.clientWidth+"px")layer.style.width=main.clientWidth+"px";
     if(layer.style.height!==main.clientHeight+"px")layer.style.height=main.clientHeight+"px";
+    const missing=[...surfaces.values()].filter(s=>s.priority>0&&!s.canvas.hidden&&!s.ready).length;
+    (stats as any).scene={pending:projectionPending,current:compiledDoc===editor.state.doc,visibility:compiledVisibility,ioSeen,viewport:compiledView===viewportStamp(),metrics:compiledMetric===metricKey,scale:compiledScale===scaleKey,epoch:compiledEpoch===epoch,missing,hidden:layer.hidden,presented:displayedDoc===compiledDoc&&displayedEpoch===epoch};
+    const complete=projectionEligible()&&!missing;
+    if(!complete){
+      // The display canvas already owns the last complete pixels. Do not
+      // recompose it with future positions or partially updated row canvases.
+      // Placement still follows scrolling/navigation at integral device pixels.
+      if(frontAnchor&&frontAnchor.dpr===dpr){
+        const x=Math.round(paperBox.left*dpr)-frontAnchor.paperX-(Math.round(rootLeft*dpr)-frontAnchor.rootX);
+        const y=Math.round(paperBox.top*dpr)-frontAnchor.paperY-(Math.round(rootTop*dpr)-frontAnchor.rootY);
+        plane.canvas.style.left=x/dpr+"px";plane.canvas.style.top=y/dpr+"px";
+      }else if(frontAnchor)clearPlane();
+      return;
+    }
+    plane.canvas.style.left=plane.canvas.style.top="0px";
     const rows:PlaneRow[]=[];
     for(const surface of surfaces.values()){
       if(surface.canvas.hidden||!surface.canvas.width||!surface.canvas.height)continue;
@@ -321,12 +352,14 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
         x:Math.round((paperBox.left+surface.paperX*zoom)*dpr)-Math.round(rootLeft*dpr),
         y:Math.round((paperBox.top+surface.paperY*zoom)*dpr)-Math.round(rootTop*dpr)});
     }
-    try{plane.present(rows,main.clientWidth,main.clientHeight,dpr);}catch(error){fail(error);}
+    try{plane.present(rows,main.clientWidth,main.clientHeight,dpr);}catch(error){fail(error);return;}
+    frontAnchor={paperX:Math.round(paperBox.left*dpr),paperY:Math.round(paperBox.top*dpr),rootX:Math.round(rootLeft*dpr),rootY:Math.round(rootTop*dpr),dpr};
+    displayedDoc=compiledDoc;displayedEpoch=epoch;(stats as any).scene.presented=true;
     (stats as any).display=plane.stats;
     // Read-only raster provenance for independent physical-framebuffer tests.
     // No text, logging or capture occurs unless a caller explicitly asks.
     (stats as any).proofTiles=()=>rows.map(row=>({canvas:row.canvas,kind:row.canvas.dataset.gdiKind,
-      x:layer.getBoundingClientRect().left+row.x/dpr,y:layer.getBoundingClientRect().top+row.y/dpr,dpr}));
+      x:plane.canvas.getBoundingClientRect().left+row.x/dpr,y:plane.canvas.getBoundingClientRect().top+row.y/dpr,dpr}));
   }
   const invalidate = () => { placement=true; schedule(); };
   const documentChanged = () => { const next=activeEntry(); if(next!==owner) {owner=next;reset();} else invalidate(); };
