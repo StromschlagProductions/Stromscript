@@ -141,6 +141,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B21 | Importierte Rollennamen und vollständige Szenenüberschriften einschließlich Zeitangabe formgerecht in Großbuchstaben normalisieren. | Anwenderbefund vom 17.12.2026; gemischte Quelldaten werden in Figurenfilter und Szenenliste sichtbar. Für den nächsten Auftrag aufgenommen, noch nicht umgesetzt. |
 | B22 | Erzählmodell-Phasentitel an Wortgrenzen umbrechen; keine einzelnen abgetrennten Buchstaben. | Anwenderbefund vom 17.12.2026: „Entscheidende Prüfung“ trennt das abschließende e ab. Ergänzung zu I08/PR #21, noch nicht umgesetzt. |
 | B23 | Klick im rechten Szenennavigator zeigt die gewählte Szenenüberschrift zuverlässig oben im sichtbaren Skriptbereich statt wechselnd am unteren Rand. | Neuer Web-Anwenderbefund bei 150 % vom 17.12.2026; ausdrücklich für die nächste Runde vorgemerkt. Ursache und Korrektur offen. |
+| B24 | Rechte Szenenleiste über einen kleinen grünen Pfeil sanft ein-/ausklappen und zuletzt eingestellte Breite wiederherstellen; manuelles Ziehen erhalten. | Neuer Anwenderwunsch vom 17.12.2026; als weitere Bedienverbesserung vorgemerkt, noch nicht implementiert. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -838,3 +839,26 @@ Für den nächsten Auftrag aufgenommen, noch nicht implementiert oder geprüft.
 - Direkt gelesener aktueller Integrationscode: main.ts delegiert Navigator-Klicks an script-navigation.ts; jumpToScene verwendet setTextSelection(...).focus().scrollIntoView(), ohne ausdrücklich einen oberen Ansichtsanker festzulegen. Das ist ein konkreter Untersuchungsansatz für bloßes In-Sicht-Bringen, kein unabhängig reproduzierter Nachweis des Auslösers in der vom Anwender gerade verwendeten öffentlichen Fassung. Die beobachtete wechselnde Position oder ein Zusammenhang mit Neurendern ist noch nicht erklärt.
 
 **Status und Reihenfolge:** Nur aufgenommen, noch nicht implementiert oder in der öffentlichen Fassung reproduziert. Der Anwender hat ausdrücklich „fürs nächste Mal“ angewiesen. Die drei bereits laufenden Aufträge und deren gemeinsame Lieferung werden durch diese Katalogpflege nicht erweitert oder unterbrochen; keine automatische Nachricht an andere Sitzungen. Nach der aktuellen Runde gezielt beheben und im gemeinsamen Web-/Windows-Paket mit synthetischen Szenenfolgen prüfen.
+
+
+## B24 / I19 – Rechter Klapppfeil für die Szenenleiste
+
+**Bestätigter Bedienwunsch vom 17.12.2026.** Die rechte Szenenleiste soll zusätzlich zum bisherigen manuellen Breitenziehen einen kleinen grünen Ein-/Ausklapppfeil erhalten, im selben visuellen Stil und mit derselben sanften Bewegung wie die linke Navigation. Der Autor möchte bei Bedarf beide Seiten schnell freiräumen können, ohne die rechte Spalte erst mit der Maus zusammenschieben zu müssen.
+
+- Bevorzugte Position nach Beschreibung des Anwenders: in der oberen Textmenüzeile ungefähr über der linken Begrenzung/Scrollkante der rechten Szenenspalte. Der Pfeil gehört zur variablen Panelgrenze, nicht zu einer festen Bildschirm-X-Koordinate. Er soll bei Größenänderung und manueller Breitenänderung passend mitwandern, ohne Menü-/Werkzeugbefehle zu verdecken.
+- Beim Einklappen fährt die gesamte rechte Szenenspalte ruhig zum rechten Fensterrand. Im eingeklappten Zustand bleibt der Pfeil oben am rechten Rand erreichbar. Er darf nicht mit dem Panel verschwinden.
+- Erneutes Klicken stellt die zuletzt vom Nutzer eingestellte offene Breite wieder her. Eine Zwischenbreite während der Animation oder 0 beim Einklappen darf diese Breite nicht überschreiben. Bei kleinerem Fenster sinnvoll begrenzen, ohne die eigentliche Nutzervorgabe unnötig zu verlieren.
+- Manuelles Anfassen/Ziehen zum Schmaler-/Breitermachen bleibt erhalten, einschließlich vollständigem Wegschieben. Manuelles und per Pfeil ausgelöstes Einklappen verwenden einen konsistenten Zustand. Linke und rechte Leiste lassen sich unabhängig schalten; keinen neuen Pflicht-Fokusmodus oder ein zusätzliches Einstellmenü dafür verlangen.
+- Beim Bewegen den frei werdenden Skriptbereich passend nutzen und das Blatt wie bei der vorhandenen linken Bewegung zentrieren. Text nicht skalieren oder weichzeichnen; tatsächliche Schriftgröße, Zeilen-/Seitenumbrüche und PDF bleiben unverändert. Kein Fokusraub, Textverlust oder ungefragter Cursor-/Szenensprung. Bestehende F6-/Fokusbefehle erhalten und mit dem Panelzustand abgleichen.
+- Pfeilrichtung zeigt die aktuelle Aktion an. Der kleine Button bleibt sichtbar und per Tastatur bedienbar, mit verständlicher Beschriftung/Tooltip und passendem Auf-/Zu-Zustand.
+- Spätere gezielte Prüfung im gemeinsamen Web-/Windows-Code: verschiedene Fensterbreiten und Skriptzooms, manuell gesetzte Breite → schließen → öffnen, beide Seiten zu, wiederholte schnelle Klicks, Fensterresize bei geschlossener Leiste und erhaltene aktuelle Szene/Scrollposition.
+
+Status: Für eine folgende Bedienrunde aufgenommen, keine neue Nebenimplementierung oder Unterbrechung der laufenden gemeinsamen Auslieferung durch diesen Planungs-Chat.
+
+## I19 – Gewünschtes kleines ® am STROMSCRIPT-Schriftzug
+
+**Gestalterischer Wunsch vom 17.12.2026:** Im ausgeklappten linken Markenkopf soll am oberen rechten Ende des abschließenden T von STROMSCRIPT ein kleines hochgestelltes R im Kreis stehen. Vorhandenes Original-Logo, Markenschrift und Schreibweise STROMSCRIPT erhalten; das Zeichen wäre ein kleiner zusätzlicher Hinweis neben dem Wortbild, keine Umbenennung von Produkten/Dateien.
+
+**Offene Voraussetzung:** ® bezeichnet eine geschützte eingetragene Marke; Quelle direkt geprüft: https://www.dpma.de/schuetzen/marken/fragen-rund-um-die-marke („Was bedeuten die Zeichen ® und TM bzw. SM?“). Die tatsächliche Eintragung von STROMSCRIPT ist in diesem Gespräch bislang nicht bestätigt. Der Anwender wurde dazu gefragt. Bis zur Klärung lediglich den Platzierungswunsch dokumentieren, das Zeichen nicht als reine Dekoration ausliefern und keine Eintragung behaupten. Nicht ungefragt ein anderes Schutzzeichen einsetzen oder eine Markenanmeldung starten.
+
+Status: Gestaltungsidee mit offener Sachvoraussetzung, noch nicht zur konkreten Umsetzung freigegeben. Der rechte Klapppfeil B24 ist davon unabhängig.
