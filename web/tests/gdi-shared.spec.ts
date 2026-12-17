@@ -131,3 +131,40 @@ test('matching host failure retains the actual bounded Windows service error',as
  await page.evaluate(()=>{const w=window as any;w.sharedNotify({type:'strom-gdi-ready-v1',generation:1,id:w.sharedProbe.pending[0].id,failed:true,error:'GDI-Antwort fehlt. Zeichendienst beendet (Windows-Code 0xC0000135).'});});
  expect(await page.evaluate(()=>(window as any).sharedResult)).toContain('Windows-Code 0xC0000135');
 });
+
+test('first paint waits for BOTH the buffer event and completed native mapping registration',async({page})=>{
+ await page.evaluate(async()=>{
+  const w=window as any,original=w.sharedInvoke;
+  w.orderedInvoke=(command:string,body:any,options:any)=>{
+   if(command!=='native_gdi_shared_init')return original(command,body,options);
+   for(const fn of w.sharedListeners.get('sharedbufferreceived')??[])fn({additionalData:{type:'strom-gdi-reply-v1',generation:1},getBuffer:()=>w.sharedProbe.buffer});
+   w.bufferDelivered=true;
+   return new Promise(resolve=>w.confirmNativeMapping=()=>resolve(true));
+  };
+  const{nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);
+  w.orderedResult=nativeCall(w.orderedInvoke,new Uint8Array([0]));
+ });
+ await expect.poll(()=>page.evaluate(()=>(window as any).bufferDelivered)).toBe(true);
+ expect(await page.evaluate(()=>(window as any).sharedProbe.pending.length),'Receiving the buffer is not confirmation that the native mapping is registered').toBe(0);
+ await page.evaluate(()=>(window as any).confirmNativeMapping());
+ await expect.poll(()=>page.evaluate(()=>(window as any).sharedProbe.pending.length)).toBe(1);
+ await page.evaluate(()=>{const w=window as any;w.publishShared(w.sharedProbe.pending[0].id,2,[2,3,5,7]);w.sharedProbe.pending[0].ack(new ArrayBuffer(0));});
+ expect(await page.evaluate(async()=>[...new Uint8Array(await (window as any).orderedResult)])).toEqual([2,3,5,7]);
+});
+
+test('a delivered buffer with failed native registration uses the ordinary paint response',async({page})=>{
+ const result=await page.evaluate(async()=>{
+  const w=window as any;
+  const invoke=async(command:string,_body:any,options:any)=>{
+   if(command==='native_gdi_shared_init'){
+    for(const fn of w.sharedListeners.get('sharedbufferreceived')??[])fn({additionalData:{type:'strom-gdi-reply-v1',generation:1},getBuffer:()=>w.sharedProbe.buffer});
+    return false;
+   }
+   if(options?.headers)throw Error('GDI-Puffer gehört nicht zur aktuellen Ansicht.');
+   return new Uint8Array([2,3,5,7]).buffer;
+  };
+  const{nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);
+  return [...new Uint8Array(await nativeCall(invoke,new Uint8Array([0])))];
+ });
+ expect(result).toEqual([2,3,5,7]);
+});

@@ -1,5 +1,5 @@
 """Real Windows portable start via keyboard/window capture; no CDP or script injection."""
-import argparse, ctypes, json, os, pathlib, subprocess, time
+import argparse, ctypes, hashlib, json, os, pathlib, subprocess, time
 import pyautogui as ui
 import win32api, win32con, win32clipboard, win32gui, win32process
 from PIL import ImageGrab
@@ -13,6 +13,7 @@ ctypes.windll.user32.SetProcessDPIAware()
 env={k:v for k,v in os.environ.items() if k.upper() not in ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QML2_IMPORT_PATH','QT_QPA_PLATFORM','STROMSCRIPT_TEST_DIALOGS','PATH']}
 system_root=next(v for k,v in env.items() if k.upper()=='SYSTEMROOT')
 env['PATH']=system_root+'\\System32;'+system_root;env['WEBVIEW2_USER_DATA_FOLDER']=str(out/'profile')
+original_file_hash=hashlib.sha256(pathlib.Path(a.fixture).read_bytes()).hexdigest()
 started=time.monotonic();proc=subprocess.Popen([str(pathlib.Path(a.exe).resolve())],cwd=out,env=env)
 report={'exe':str(pathlib.Path(a.exe).resolve()),'debugging':False,'developerTools':False,'scriptInjection':False,'testDialogs':False,'profile':'fresh','externalWorkingDirectory':True,'expect':a.expect}
 
@@ -60,6 +61,21 @@ try:
  # User-visible writing, undo and scrolling use only normal keyboard input.
  ui.click(960,450);ui.hotkey('ctrl','end');time.sleep(4);ui.write(' SICHTBARER PORTABELTEST',.09);time.sleep(3);report['typed']=shot('03-typed');ui.hotkey('ctrl','z');time.sleep(2);report['undo']=shot('04-undo');ui.hotkey('ctrl','home');time.sleep(2)
  report['final']=shot('05-return')
+ if a.expect=='visible':
+  for zoom,downs in [(125,3),(150,4)]:
+   ui.click(1290,74);ui.press('home');ui.press('down',presses=downs,interval=.1);ui.press('enter');time.sleep(3)
+   current=shot('zoom-'+str(zoom));report['zoom'+str(zoom)]=current
+   if current['whitePaperPixels']<60000 or current['darkInkPixels']+current['coloredInkPixels']<700:raise RuntimeError('No real script ink at zoom '+str(zoom))
+  subprocess.run(['taskkill','/PID',str(proc.pid),'/T','/F'],capture_output=True);proc.wait(timeout=15)
+  proc=subprocess.Popen([str(pathlib.Path(a.exe).resolve())],cwd=out,env=env);time.sleep(12);hwnd=find()
+  if not hwnd:raise RuntimeError('No window after normal restart')
+  win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);win32gui.SetForegroundWindow(hwnd);time.sleep(3)
+  current=shot('06-restart');report['restart']=current
+  if current['whitePaperPixels']<60000 or current['darkInkPixels']+current['coloredInkPixels']<700:raise RuntimeError('No visible script after normal portable restart')
+ if a.expect=='failure':
+  ui.hotkey('ctrl','s');time.sleep(2)
+  report['protectedFileUnchanged']=hashlib.sha256(pathlib.Path(a.fixture).read_bytes()).hexdigest()==original_file_hash
+  if not report['protectedFileUnchanged']:raise RuntimeError('Failure accepted invisible changes into project file')
  if a.expect!='failure' and report['loaded']['whitePaperPixels']<60000:raise RuntimeError('No document was actually loaded in ordinary portable proof')
  if a.expect=='visible' and (report['loaded']['whitePaperPixels']<60000 or report['loaded']['darkInkPixels']+report['loaded']['coloredInkPixels']<700):raise RuntimeError('No proven visible script ink in real portable window')
  if a.expect=='failure' and not any('Schriftausgabe' in t or 'Eingabe geschützt' in t for t in texts):raise RuntimeError('No understandable visible font failure')

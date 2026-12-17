@@ -35,7 +35,7 @@ function initialize(invoke:Invoke):Promise<boolean>{
   const input=()=>{if(!stopped&&readPending){stats.inputPolls++;readPending();}};
   for(const name of inputEvents)document.addEventListener(name,input,true);
   initialization=new Promise<boolean>(resolve=>{
-    let done=false;
+    let done=false,confirmed=false;
     const finish=(ok:boolean)=>{if(done)return;done=true;clearTimeout(timer);host.removeEventListener('sharedbufferreceived',received);resolve(ok);};
     const received=(event:any)=>{
       if(event.additionalData?.type!=='strom-gdi-reply-v1')return;
@@ -43,11 +43,14 @@ function initialize(invoke:Invoke):Promise<boolean>{
       if(!Number.isInteger(incoming)||incoming<=0||incoming>0xffffffff){finish(false);return;}
       const candidate=event.getBuffer();
       if(stopped||!(candidate instanceof ArrayBuffer)||candidate.byteLength!==capacity){host.releaseBuffer(candidate);finish(false);return;}
-      generation=incoming;buffer=candidate;stats.sharedBytes=capacity;stats.transport='shared-buffer-white-runs';finish(true);
+      generation=incoming;buffer=candidate;stats.sharedBytes=capacity;stats.transport='shared-buffer-white-runs';if(confirmed)finish(true);
     };
     const timer=setTimeout(()=>finish(false),5000);
     host.addEventListener('sharedbufferreceived',received);
-    void invoke('native_gdi_shared_init').then(ok=>{if(ok!==true)finish(false);},()=>finish(false));
+    // The buffer event can precede completion of native registration. Only
+    // BOTH acknowledgements authorize header-based paint requests. A rejected
+    // native initialization must use the existing ordinary response path.
+    void invoke('native_gdi_shared_init').then(ok=>{if(ok!==true)finish(false);else{confirmed=true;if(buffer)finish(true);}},()=>finish(false));
   });
   window.addEventListener('pagehide',()=>{
     stopped=true;host.removeEventListener('message',completed);rejectPending?.(new Error('Nativer Zeichenkanal geschlossen.'));
