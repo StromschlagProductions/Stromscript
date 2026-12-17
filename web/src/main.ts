@@ -608,8 +608,7 @@ status.textContent = workspaceReady
 editor.view.focus();
 
 if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
-  navigator.serviceWorker
-    .register(`${import.meta.env.BASE_URL}sw.js`)
+  import("./web-update").then(({ initializeWebUpdates }) => initializeWebUpdates(import.meta.env.BASE_URL))
     .catch(() => {
       status.textContent = "Offline-Start nicht verfügbar; Datei exportieren.";
     });

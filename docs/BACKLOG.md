@@ -335,6 +335,22 @@ Projektname als gut lesbarer Haupteintrag; nötige Ziel-/Herkunftsinformation ve
 
 ## B15 – Ein Projekt, normales Speichern, automatischer Geräteabgleich
 
+**Arbeitsplatz-Webstand · 17.12.2026:** Auf dem tatsächlichen Story-Room-Code
+`398ced1` und dessen Anschlussbericht `3412eee` arbeitet der eigene Branch
+`feature/web-workplace`. Vorhandener gemeinsamer Projekt-/Drive-Kern bleibt die
+Grundlage. Ergänzt sind integritätsgeprüfte, bis zum Schließen der alten Tabs
+wartende Browserupdates und ein veröffentlichungsfreier Paket-/Prüfweg. Der
+[Arbeitsplatzbericht](WEB_WORKPLACE_RESULT.md) trennt gebaute Browserprüfungen mit
+simuliertem Google-Dienst vom noch fehlenden echten Windows-/Google-/Browser-Nachweis.
+Ein neuer extern verifiziert erreichbarer Webstand und eine öffentliche Umschaltung
+sind damit nicht behauptet. B16 (PDF-Projektname), I01/I08 (Story Room ohne KI),
+I19/I22 (vorhandene Navigation/dunkle Oberfläche) werden mitgeprüft; B17 bleibt
+unabhängig. Die auf main dokumentierte WebKit-Bewegungsprüfung wird mit
+ursprünglichen Grenzen wiederholt; ein teurer Schatten-Neuaufbau wird während
+der Browserbewegung pausiert (Nachweise im Bericht). Dieser Anschlussnachweis
+ersetzt keine der offenen fachlichen,
+gestalterischen oder probabilistischen Abnahmen.
+
 **Verbindliche Präzisierung vom 16.12.2026:** Die erste Beschreibung als kompaktere Drive-Verwaltung plus Speicherzielwahl greift zu kurz und ist als Hauptlösung überholt. Der Anwender lehnt das Prinzip getrennter „lokaler“ und „Drive-Dokumente“ im normalen Arbeitsablauf ab. Er will zu Hause schreiben und speichern und auf der Arbeit am selben Projekt weiterarbeiten, ohne Umwandlung, Hochladen, manuelle Übernahme oder bewusstes Synchronisieren. Eine Google-Verwaltung mit „Neues Drive-Dokument“ ist kein normaler Projekteinstieg.
 
 **Gewünschter Standard nach einmaliger Einrichtung/Anmeldung:** Ein gemeinsames Projekt mit stabiler Identität. Neues Skript oder importierter Text wird im gewöhnlichen Arbeitsfluss benannt/gespeichert und bei aktivierter geräteübergreifender Ablage automatisch dieser zugeordnet; nicht erst durch einen gesonderten „nach Drive übernehmen“-Befehl. Normales Speichern und automatische Sicherung erhalten den Text lokal und veranlassen den dauerhaften automatischen Cloudabgleich. Bestehende Projektzuordnung bei weiterem Bearbeiten erhalten; keine neue Datei/Identität je Speicherung oder Gerätewechsel erzeugen. Zu Hause Desktop und auf der Arbeit Browser öffnen dasselbe Projekt über gemeinsame Öffnen-/Letzte-Projekte-Wege.

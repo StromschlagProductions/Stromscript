@@ -1,17 +1,49 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-const files = await readdir("dist", { recursive: true });
-const urls = files
-  .filter((p) => /\.(html|js|css|ttf|woff2|txt|png|ico|webmanifest)$/.test(p))
-  .map((p) => "/Stromscript/" + p);
-const hash = createHash("sha256");
-for (const url of urls) hash.update(await readFile("dist/" + url.slice(13)));
-urls.push("/Stromscript/");
-const key = "stromscript-" + hash.digest("hex").slice(0, 16);
-await writeFile(
-  "dist/sw.js",
-  `const KEY=${JSON.stringify(key)},URLS=${JSON.stringify(urls)};
-self.addEventListener('install',e=>e.waitUntil(caches.open(KEY).then(c=>c.addAll(URLS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('stromscript-')&&k!==KEY).slice(0,-1).map(k=>caches.delete(k)))),self.clients.claim()])));
-self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.open(KEY).then(c=>c.match(e.request,{ignoreVary:true})).then(r=>r||caches.match(e.request,{ignoreVary:true})).then(r=>r||fetch(e.request)));});`,
-);
+import { execFileSync } from "node:child_process";
+const digest = value => createHash("sha256").update(value).digest("hex");
+const html = await readFile("dist/index.html", "utf8");
+const sourceCommit = process.env.GITHUB_SHA || execFileSync("git", ["rev-parse", "HEAD"], {encoding:"utf8"}).trim();
+await writeFile("dist/build-info.json", JSON.stringify({schemaVersion:1, sourceCommit,
+  mode: process.env.VITE_WORKPLACE_PREVIEW === "1" ? "qa" : "production",
+  entry: html.match(/<script[^>]+src="([^"]+)"/)[1]}, null, 2) + "\n");
+const files = (await readdir("dist", { recursive: true })).filter(p => /\.(html|js|css|ttf|woff2|txt|png|ico|webmanifest|json|svg|wasm)$/.test(p) && p !== "sw.js").sort();
+const entries = await Promise.all(files.map(async p => ["/Stromscript/" + p, digest(await readFile("dist/" + p))]));
+entries.push(["/Stromscript/", entries.find(([url]) => url === "/Stromscript/index.html")[1]]);
+const key = "stromscript-v2-" + digest("integrity-waiting/1" + JSON.stringify(entries)).slice(0, 16);
+await writeFile("dist/sw.js", `// Immutable build cache. Updates wait until all old application tabs have closed.
+const KEY=${JSON.stringify(key)},ENTRIES=${JSON.stringify(entries)};
+const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+async function verified(url,expected){
+  const response=await fetch(new Request(url,{cache:'reload',credentials:'same-origin'}));
+  if(!response.ok||hex(await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer()))!==expected)
+    throw Error('Incomplete STROMSCRIPT package');
+  return response;
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  // Verify ALL files before writing. A stale HTML response or partial deployment
+  // must not install a mixed package or replace a working offline application.
+  const responses=await Promise.all(ENTRIES.map(async([url,expected])=>{
+    return [url,await verified(url,expected)];
+  }));
+  const cache=await caches.open(KEY);
+  await Promise.all(responses.map(([url,response])=>cache.put(url,response)));
+  // Deliberately NO skipWaiting: never take over an open editor/queued upload.
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const keys=(await caches.keys()).filter(k=>k.startsWith('stromscript-')&&k!==KEY);
+  await Promise.all(keys.slice(0,-1).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET')return;
+  const url=new URL(event.request.url);
+  if(url.origin!==location.origin||!ENTRIES.some(([path])=>path===url.pathname))return;
+  // No cross-build caches.match fallback, and no caching private project/API responses.
+  event.respondWith(caches.open(KEY).then(async cache=>{
+    const existing=await cache.match(url.pathname);if(existing)return existing;
+    try{const response=await verified(url.pathname,ENTRIES.find(([path])=>path===url.pathname)[1]);await cache.put(url.pathname,response.clone());return response;}
+    catch{return new Response('STROMSCRIPT konnte diese Programmfassung nicht vollständig laden. Bitte alle STROMSCRIPT-Tabs schließen und erneut öffnen. Keine Browserdaten löschen.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
+  }));
+});
+`);
