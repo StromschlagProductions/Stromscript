@@ -131,3 +131,20 @@ Dateierfolg und zusätzliche Ablage-/Sicherungsbereinigung werden getrennt gemel
 Nach einer nichtleeren Rolle → Enter im unmittelbar folgenden leeren Dialog erzeugt Tab eine Spielanweisung desselben Sprechers/Takes. Enter setzt danach den Dialog fort. Der bestehende Ablauf nach geschriebenem Dialog bleibt Tab → SFX; Ctrl+Enter bleibt für eine Spielanweisung im bestehenden Dialog verfügbar. Ein sichtbarer Rollenvorschlag hat weiterhin Vorrang bei Tab.
 
 Die linke Werkstattnavigation ist eine Geräteeinstellung und keine Skriptänderung. Pfeil und tatsächlicher aktiver Projektname stehen in der obersten Anwendungszeile auch eingeklappt. Bereiche öffnen vorhandene besitzergebundene Verwaltungsfunktionen im Hauptbereich. Skript führt zum erhaltenen Editor zurück; reine Bereichsauswahl erzeugt weder Text-/Undo-Änderungen noch eine zusätzliche Vollanalyse.
+
+## Story Room · interaktive Szenenanalyse (I01/I08/I18/I19)
+
+Der Story Room kennzeichnet die Szene am aktiven Ende der Skriptauswahl. Ein Klick
+auf Balken oder Tabellenzeile wählt ausschließlich in der Übersicht. Doppelklick
+auf Balken/Szenenbezeichnung und „Im Skript öffnen“ springen bewusst zur anhand
+stabiler ID frisch aufgelösten Szene. Eine normale Rückkehr über Skript erhält die
+ursprüngliche Auswahl und Scrollposition; eine verzögerte Wiederherstellung darf
+einen ausdrücklichen Sprung nicht rückgängig machen. Beide Wege erhalten Undo.
+
+Figuren und Spielzeitaufschlüsselung sind freiwillig und zunächst zugeklappt.
+Figurenspuren belegen Sprechtext mit Wörtern in der betreffenden Szene, keine
+lückenlose Anwesenheit. Leere Takes und reine Namensnennungen sind keine Auftritte.
+Weitere Dialogabsätze erzeugen keinen zusätzlichen Take. Die Zeitauswertung zählt
+zeitgleiche Belegung je Kategorie einmal; Gesamt-/Szenendauer bleiben Werte des
+bestehenden Kerns. Dialog und Erzähler bleiben ohne eindeutiges Typmerkmal gemeinsame
+Sprechzeit. Neue Anzeigen erzeugen keine Projektfelder und keine Autorenänderung.
