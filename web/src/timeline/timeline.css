@@ -1,0 +1,59 @@
+/* Scoped to this work area: no editor, font rasterization, header or navigation styling. */
+.scene-timeline { max-width: 1440px; margin: 0 auto; }
+.scene-timeline h1 { margin: 0; font-size: 22px; }
+.scene-timeline .timeline-total { font-size: 17px; font-weight: 500; margin: 0; }
+.scene-timeline .timeline-status { color: #bbc7d1; font-size: 14px; }
+.scene-timeline .timeline-status:empty { display: none; }
+.scene-timeline .timeline-overlay-controls:empty, .scene-timeline .timeline-overlay-host:empty { display: none; }
+.scene-timeline .timeline-chart-scroll { overflow-x: auto; margin: 14px 0 12px; padding: 6px 12px 12px; background: #1d232b; border: 1px solid #3c4652; border-radius: 6px; }
+.scene-timeline .timeline-chart-scroll[hidden], .scene-timeline .timeline-table-scroll[hidden] { display: none; }
+.scene-timeline .timeline-plot { min-width: 640px; width: 100%; }
+.scene-timeline .timeline-axis { position: relative; height: 34px; margin-top: 8px; border-bottom: 1px solid #8a98a6; }
+.scene-timeline .timeline-axis span { position: absolute; bottom: 7px; transform: translateX(-50%); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scene-timeline .timeline-axis span:first-child { transform: none; }
+.scene-timeline .timeline-axis span:last-child { transform: translateX(-100%); }
+.scene-timeline .timeline-axis span::after { content: ''; position: absolute; left: 50%; top: 100%; height: 7px; border-left: 1px solid #8a98a6; }
+.scene-timeline .timeline-bars { position: relative; height: 58px; margin: 10px 0 0; }
+.scene-timeline .timeline-bar { position: absolute; top: 0; height: 48px; box-sizing: border-box; overflow: hidden; white-space: nowrap; color: #101923; font-size: 14px; line-height: 48px; text-indent: 8px; box-shadow: inset -1px 0 #15191e; }
+.scene-timeline .timeline-detail { color: #c6d9e8; font-size: 14px; line-height: 1.5; }
+.scene-timeline .timeline-detail:empty { display: none; }
+.scene-timeline .timeline-table-scroll { overflow: auto; max-height: min(52vh, 640px); border: 1px solid #3c4652; }
+.scene-timeline .timeline-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; margin: 0; }
+.scene-timeline .timeline-table caption { text-align: left; padding: 12px; color: #bbc7d1; background: #1d232b; }
+.scene-timeline .timeline-table thead th { position: sticky; top: 0; z-index: 1; background: #252e38; }
+.scene-timeline .timeline-table th, .scene-timeline .timeline-table td { text-align: left; padding: 7px 12px; border-bottom: 1px solid #35404b; }
+.scene-timeline .timeline-table th:first-child { min-width: 160px; max-width: 600px; }
+.scene-timeline .timeline-table td { white-space: nowrap; }
+.scene-timeline .timeline-table button { display: block; width: 100%; min-height: 28px; margin: 0; padding: 5px 8px; border: 0; border-left: 4px solid; border-radius: 0; background: transparent; color: #edf2f7; text-align: left; font-size: inherit; overflow-wrap: anywhere; }
+.scene-timeline .timeline-table button:hover, .scene-timeline .timeline-table button[aria-pressed='true'] { background: #303e4b; }
+.scene-timeline :focus-visible { outline: 2px solid #a9d8f4; outline-offset: 2px; }
+.scene-timeline .timeline-axis span:first-child::after { left: 0; }
+.scene-timeline .timeline-axis span:last-child::after { left: 100%; }
+
+.scene-timeline .timeline-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-bottom: 14px; }
+.scene-timeline .timeline-help-toggle { margin-left: auto; font-size: 14px; min-height: 30px; padding: 4px 10px; }
+.scene-timeline .timeline-help { border: 1px solid #3c4652; border-radius: 4px; padding: 12px 18px; margin: 12px 0; max-height: min(50vh, 560px); overflow: auto; color: #d3dae0; font-size: 15px; line-height: 1.55; }
+.scene-timeline .timeline-help h2 { font-size: 17px; margin: 16px 0 8px; }
+.scene-timeline .timeline-help h2:first-child { margin-top: 0; }
+.scene-timeline .timeline-help p { margin: 8px 0; }
+.scene-timeline .timeline-help[hidden], .scene-timeline .timeline-calculation[hidden] { display: none; }
+.scene-timeline .timeline-calculation { margin-top: 12px; font-size: 14px; color: #c2cbd3; }
+.scene-timeline .timeline-calculation summary, .scene-timeline .timeline-detail summary { cursor: pointer; }
+.scene-timeline .timeline-detail p { margin: 6px 0; }
+@media (max-width: 600px) {
+  .scene-timeline .timeline-heading { gap: 8px; }
+  .scene-timeline .timeline-total { order: 2; flex-basis: 100%; font-size: 16px; }
+}
+
+.scene-timeline .timeline-calculation > summary,
+.scene-timeline .timeline-detail details > summary,
+.scene-timeline .narrative-controls details > summary { list-style: none; }
+.scene-timeline .timeline-calculation > summary::-webkit-details-marker,
+.scene-timeline .timeline-detail details > summary::-webkit-details-marker,
+.scene-timeline .narrative-controls details > summary::-webkit-details-marker { display: none; }
+.scene-timeline .timeline-calculation > summary::before,
+.scene-timeline .timeline-detail details > summary::before,
+.scene-timeline .narrative-controls details > summary::before { content: '▸'; display: inline-block; width: 1em; margin-right: 4px; color: #aab4be; }
+.scene-timeline .timeline-calculation[open] > summary::before,
+.scene-timeline .timeline-detail details[open] > summary::before,
+.scene-timeline .narrative-controls details[open] > summary::before { content: '▾'; }

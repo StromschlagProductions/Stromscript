@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "sourceCommit": "b826f3423af5e89c81411ecba05211f7acd30b11",
+  "protocol": {
+    "typedKeys": 8,
+    "keyIntervalMs": 80
+  },
+  "expectedCases": 1,
+  "complete": true,
+  "stage": "writing-case",
+  "browser": "chromium",
+  "runtimeEnabled": true,
+  "recordedAt": "2026-12-17T00:34:55.411Z",
+  "results": [
+    {
+      "copies": 12,
+      "mode": "pages",
+      "drive": "off",
+      "location": "middle",
+      "typeMs": 877,
+      "typed": {
+        "from": 148200,
+        "head": 148200,
+        "exact": true,
+        "visible": true,
+        "focused": true,
+        "length": 292121,
+        "lastTypedAt": 4336.899999999965,
+        "scroll": 95781
+      },
+      "typedExact": true,
+      "typedCursorExact": true,
+      "undoExact": true,
+      "undoCursorExact": true,
+      "navigationSliding": false,
+      "nativeFile": false,
+      "environment": {
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "dpr": 1
+        },
+        "main": {
+          "left": 252,
+          "width": 1402
+        },
+        "navigationOpen": "true",
+        "paperZoom": "1",
+        "paperTransform": "matrix(0.75, 0, 0, 0.75, 0, 0)",
+        "paragraphContain": "layout"
+      },
+      "zoom": "75",
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 3562.2999999999884,
+          "delay": 0.7999999999883585,
+          "paint": 39.09999999997672
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 3675.899999999965,
+          "delay": 0.19999999995343387,
+          "paint": 42.100000000034925
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 3784.5,
+          "delay": 0.29999999998835847,
+          "paint": 38.20000000001164
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 3899.0999999999767,
+          "delay": 0.29999999998835847,
+          "paint": 49
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 4008.899999999965,
+          "delay": 0.29999999998835847,
+          "paint": 44
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 4118.299999999988,
+          "delay": 0.40000000002328306,
+          "paint": 50.20000000001164
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 4227.299999999988,
+          "delay": 0.20000000001164153,
+          "paint": 39
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 4336.899999999965,
+          "delay": 0.09999999997671694,
+          "paint": 74.90000000002328
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 5074,
+          "delay": 0.5,
+          "paint": 31.599999999976717
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 5154,
+          "delay": 46.100000000034925,
+          "paint": 40.399999999965075
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 5170.5,
+          "delay": 15.200000000011642,
+          "paint": 29.5
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 5242.099999999977,
+          "delay": 35.70000000001164,
+          "paint": 17.70000000001164
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 5263.399999999965,
+          "delay": 0.29999999998835847,
+          "paint": 42.20000000001164
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 5269.5,
+          "delay": 0.20000000001164153,
+          "paint": 36.09999999997672
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 5309.799999999988,
+          "delay": 0.5,
+          "paint": 46.5
+        }
+      ],
+      "blocking": [],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 0,
+      "selectionShift": 1250,
+      "textAdded": 8,
+      "undoSteps": 3,
+      "historyStates": 13
+    }
+  ]
+}

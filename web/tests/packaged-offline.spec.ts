@@ -44,3 +44,60 @@ test("the packaged app cold-loads optional workers and PDF fonts offline after a
     }), contentType: "application/json" });
   } finally { await context.setOffline(false); }
 });
+
+test("packaged Timeline opens first time offline, survives edit/reload and preserves PDF output", async ({ page, context }) => {
+  test.skip(!process.env.STROM_PACKAGED, "Requires the separately built web package");
+  await page.addInitScript(() => {
+    localStorage.setItem("stromscript-workshop-open", "true");
+    localStorage.setItem("stromscript-status-display", "[]");
+  });
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", resolve, {once: true}));
+  });
+  const fixture = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
+  await page.locator("#file").setInputFiles({name:"SYNTHETISCH-OFFLINE.stromscript", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(fixture))});
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  // No Timeline/worker warm-up online. Only the installed production cache may supply them.
+  await context.setOffline(true);
+  try {
+    await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+    await page.locator("#workshop-section-6").click();
+    await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await expect(page.locator(".timeline-table tbody tr")).not.toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Story Room", exact: true })).toBeVisible();
+    const help = page.getByRole("button", { name: "? Hilfe", exact: true });
+    await expect(help).toHaveAttribute("aria-expanded", "false");
+    await help.click();
+    await expect(page.getByRole("region", { name: "Hilfe zum Story Room" })).toContainText("Wie hilft mir das beim Schreiben?");
+    await help.click();
+    // First use of every model occurs after network disconnection.
+    for (const id of ["save-cat", "hero", "three-act", "circle", "custom"]) {
+      await page.getByLabel("Erzählmodell", {exact:true}).selectOption(id);
+      await expect(page.locator(".narrative-bands")).toBeVisible();
+    }
+    await page.getByLabel("Modell-Zeitbasis").selectOption("target");
+    await page.getByLabel("Zielspielzeit in Minuten").fill("30");
+    await page.getByLabel("Zielspielzeit in Minuten").press("Tab");
+    await expect(page.locator(".narrative-basis")).toContainText("Zielspielzeit: 30 Min. 00 Sek.");
+    await page.locator("#workshop-section-0").click();
+    await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" OFFLINE-TIMELINE");
+    await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+    await page.locator("#workshop-section-6").click();
+    await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    const revision = await page.locator(".scene-timeline").getAttribute("data-content-revision");
+    expect(Number(revision)).toBeGreaterThan(0);
+    await page.locator("#workshop-section-0").click();
+    const download = page.waitForEvent("download"); await page.locator("#pdf").click();
+    const stream = await (await download).createReadStream(), chunks = [];
+    for await (const chunk of stream!) chunks.push(chunk);
+    expect((await PDFDocument.load(Buffer.concat(chunks))).getPageCount()).toBeGreaterThan(0);
+    await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+    await expect(page.locator(".tiptap")).toContainText("OFFLINE-TIMELINE");
+    await page.locator("#workshop-section-6").click();
+    await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await expect(page.getByLabel("Erzählmodell", {exact:true})).toHaveValue("custom");
+    await expect(page.getByLabel("Zielspielzeit in Minuten")).toHaveValue("30");
+  } finally { await context.setOffline(false); }
+});

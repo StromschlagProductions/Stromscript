@@ -1,0 +1,26 @@
+.narrative-controls { margin: 12px 0; color: #eee; }
+.narrative-toolbar, .narrative-model-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.narrative-controls label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.narrative-controls select, .narrative-controls input, .narrative-controls button { font: inherit; max-width: 100%; }
+.narrative-controls input[type=number] { width: 105px; }
+.narrative-controls p { margin: 8px 0; }
+.narrative-controls details { margin-top: 8px; }
+.narrative-controls summary { cursor: pointer; color: #bbc7d1; font-size: 14px; }
+.narrative-settings[open] { border-left: 2px solid #39434d; padding: 4px 12px 10px; }
+.narrative-settings > label { margin-top: 10px; }
+.narrative-controls li { margin: 8px 0; }
+.narrative-controls .narrative-info { font-size: 14px; color: #c2cbd3; }
+.narrative-error { color: #ffb7ae; }
+.narrative-error:empty, .narrative-detail:empty { display: none; }
+.narrative-detail { font-size: 14px; color: #c2cbd3; margin: 8px 0; }
+.narrative-custom fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 1px solid #56616b; margin: 10px 0; min-width: 0; }
+.narrative-custom input[type=text] { width: 240px; }
+.narrative-bands { margin-bottom: 6px; }
+.narrative-orientation { display: block; color: #bbc7d1; font-size: 14px; margin: 0 0 6px; }
+.narrative-phases { position: relative; height: 38px; }
+.narrative-phase { position: absolute; height: 36px; top: 0; box-sizing: border-box; overflow: hidden; padding: 3px; border: 1px solid #15191e; border-radius: 0; color: #f1f3f5; background: var(--phase-color); font: inherit; font-size: 14px; }
+.narrative-markers { position: relative; height: 32px; margin-top: 4px; }
+.narrative-marker { position: absolute; top: 0; transform: translateX(-50%); width: 24px; height: 26px; padding: 0; border: 1px solid #84919d; border-radius: 3px; background: #272d34; color: #eee; font: inherit; font-size: 14px; }
+.narrative-marker::after { content: ''; position: absolute; top: 100%; left: var(--pin, 50%); height: 5px; border-left: 1px solid #aab4be; }
+.narrative-controls :focus-visible, .narrative-bands :focus-visible { outline: 2px solid #a9d8f4; outline-offset: 2px; z-index: 2; }
+.narrative-controls [hidden], .narrative-bands[hidden] { display: none; }
