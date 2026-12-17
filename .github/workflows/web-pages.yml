@@ -181,6 +181,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium
       - name: Verify the publicly served layout
         run: node scripts/check-public.mjs
@@ -189,6 +190,7 @@ jobs:
           STROM_EXPECTED_ENTRY: ${{ needs.build.outputs.entry || needs.restore.outputs.entry }}
           STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source || needs.restore.outputs.source }}
       - name: Verify the initial white paper directly at the public HTTPS URL
+        if: needs.build.result == 'success'
         env:
           STROM_PAPER_EXPECT_COMMIT: ${{ needs.build.outputs.source || needs.restore.outputs.source }}
           STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start

@@ -1,0 +1,50 @@
+name: Verify already published paper fix
+on:
+  push:
+    branches: [feature/web-workplace-publication]
+    paths: ['.github/workflows/paper-public-verify.yml', 'ci/workplace/print-paper-shots.mjs']
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Exact already deployed source commit to verify; no deployment
+        type: string
+        default: 7afb39951ec8c1aa0e560aab7e7bf19d88b7180d
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    env:
+      STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+      STROM_EXPECTED_COMMIT: ${{ inputs.source_commit || '7afb39951ec8c1aa0e560aab7e7bf19d88b7180d' }}
+      STROM_PAPER_EXPECT_COMMIT: ${{ inputs.source_commit || '7afb39951ec8c1aa0e560aab7e7bf19d88b7180d' }}
+      STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual HTTPS source, production assets, save, offline, models and PDFs
+        run: node scripts/check-public.mjs
+      - name: Real first reload at 125 and 150 percent on the public HTTPS address
+        run: npx playwright test -c playwright.paper-public.config.ts --reporter=line,github --output=public-check/paper-start-results
+      - name: Preserve actual public screenshots without modifying them
+        if: always()
+        run: node ../ci/workplace/print-paper-shots.mjs public-check/paper-start
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Paper-Public-Verification-${{ env.STROM_EXPECTED_COMMIT }}
+          path: web/public-check/
+          retention-days: 90
