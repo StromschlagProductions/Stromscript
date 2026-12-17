@@ -157,9 +157,10 @@ jobs:
           STROM_UI_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
           STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
           STROM_UI_SOURCE: 3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d
+          STROM_LONG_REPEAT: '1'
         run: |
           set +e
-          npx playwright test -c playwright.tauri.config.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts --reporter=line --output=test-results/production-ui-proof
+          npx playwright test -c playwright.tauri.config.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/production-ui-proof
           result=$?
           for name in 01-expanded 02-collapsed 03-roles 05-casting-text; do
             node -e "const fs=require('fs');const p='../evidence/integrated-ui/$name.png';if(fs.existsSync(p))console.log('INTEGRATED_UI $name '+fs.readFileSync(p).toString('base64'))"
