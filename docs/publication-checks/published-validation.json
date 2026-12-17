@@ -1,0 +1,50 @@
+{
+  "publicURL": "https://larseickstaedt.de/Stromscript/",
+  "publishedSource": "3b1950a57a0a9a23580d8cd290ed2f10381116fc",
+  "reviewedApplicationSource": "055bb9c84b34908dea32e0c0dccc9b8f1d9e5e1b",
+  "applicationSourceUnchanged": true,
+  "workflowRun": 50026200127,
+  "workflowConclusion": "success",
+  "functionalSuite": {
+    "passed": 469,
+    "skipped": 117,
+    "failed": 0
+  },
+  "writing": {
+    "complete": true,
+    "characters": 432,
+    "p95Ms": 31,
+    "allExistingBudgetsPassed": true
+  },
+  "compatibleFallback": {
+    "source": "78a6167a1bcfd712ce6b6504b34cad7e1f422653",
+    "artifactId": 17103907823,
+    "artifactSHA256": "1eb58235fc64a89d3ecc2b8c4f7128f9e5181bbeefb91b0d895b292a64cc1b37",
+    "productionConfigurationMatchesPublished": true,
+    "lifecycleChecksPassed": 2,
+    "preparedBeforeDeployment": true,
+    "downloadedCRCAndManifestVerified": true,
+    "performedRestore": false
+  },
+  "actualPublicChromiumAcceptance": true,
+  "actualPublicWebKitAcceptance": true,
+  "actualPublicWaitingUpdateAndProfileRestart": true,
+  "publicArtifactId": 17103452765,
+  "productionDriveConfiguration": true,
+  "realGoogleDeviceSync": false,
+  "notes": [
+    "All browser profiles and project/backup data in checks are synthetic.",
+    "Static audit publicDeployment=false is the generic tool flag: the audit performs no deployment; HTTPS provenance and actual public acceptance are recorded separately.",
+    "Local system Chromium could not validate the Cloud proxy certificate; TLS validation stayed enabled. Public Chromium acceptance succeeded on GitHub Actions. Direct WebKit checks used the installed provisional Cloud libraries, without making local timing claims.",
+    "No main merge, desktop font adoption, release or change to the calibration model."
+  ],
+  "catalogPoints": [
+    "B15",
+    "B16",
+    "I01",
+    "I08",
+    "I19",
+    "I22"
+  ],
+  "centralMainCatalogChanged": false
+}

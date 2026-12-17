@@ -1,5 +1,10 @@
 # Freigegebene Webbereitstellung aus PR #18
 
+**Veröffentlicht und öffentlich geprüft:** `3b1950a` unter
+https://larseickstaedt.de/Stromscript/. [Abschlussbericht](WEB_PUBLICATION_RESULT.md).
+Die unten dokumentierte Branchsperre wurde nach der Administrationsänderung
+des Anwenders aufgehoben; historische Vorbereitungsnachweise bleiben erhalten.
+
 Der Anwender hat die Veröffentlichung unter https://larseickstaedt.de/Stromscript/
 einschließlich Story Room ausdrücklich freigegeben. Dieser Branch stammt unverändert
 vom geprüften PR #18 (`ef4f9d9`, Programm-/Prüfstand `055bb9c`). Änderungen dieser
@@ -74,7 +79,7 @@ Berührte Katalogpunkte: B15, B16, I01, I08, I19, I22. Der aktuelle main-Katalog
 gelesen; seine parallelen Windows-Integrationshinweise bleiben unberührt. Der
 Bereitstellungsnachweis wird nach tatsächlicher öffentlicher Prüfung ergänzt.
 
-## Tatsächlicher Zwischenstand vor Umschaltung
+## Historischer Zwischenstand vor Umschaltung
 
 **Noch nicht veröffentlicht.** GitHub antwortet beim Ergänzen der exakten
 Deployment-Branchregel mit `HTTP 403: Resource not accessible by integration`.
