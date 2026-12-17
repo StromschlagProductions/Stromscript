@@ -1,0 +1,19 @@
+{
+  "programCommit": "69899dd110cc5dee0f942fd69e8332e53009ac3b",
+  "platform": "Linux Chromium; simulated native protocol, not GDI rendering",
+  "command": "CHROMIUM_PATH=/usr/bin/chromium npx playwright test tests/gdi-guard.spec.ts tests/gdi-projection.spec.ts tests/gdi-shared.spec.ts tests/gdi-plane.spec.ts --project chromium --workers=1 --reporter=line",
+  "passed": 16,
+  "failed": 0,
+  "seconds": 33.6,
+  "beforeOriginalStartOrder": {
+    "source": "0363e40",
+    "failed": true,
+    "expectedNativePaintCallsBeforeRegistration": 0,
+    "actual": 1
+  },
+  "intermediateShield": {
+    "source": "4a3ecd6",
+    "failed": true,
+    "reason": "Shield incorrectly covered Story Room while native startup was pending; corrected before final program"
+  }
+}

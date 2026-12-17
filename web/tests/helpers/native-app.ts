@@ -120,8 +120,11 @@ export async function launchReal(
       return false;
     },
     stop: async () => {
-      await browser.close().catch(() => {});
+      // Disconnecting CDP is not a user close action. Terminate our own test
+      // process first so WebView2 cannot leave Browser.close awaiting a live
+      // host forever. User-close behavior is tested via closeWindow separately.
       if (exitCode === undefined) child.kill();
+      await Promise.race([browser.close().catch(() => {}),new Promise(resolve=>setTimeout(resolve,3000))]);
       await until(async () => exitCode !== undefined ? true : undefined, 10000);
       await until(async () => {
         const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(600) }).catch(() => undefined);

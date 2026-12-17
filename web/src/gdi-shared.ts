@@ -20,7 +20,7 @@ function initialize(invoke:Invoke):Promise<boolean>{
     const marker=event.data;
     if(stopped||marker?.type!=='strom-gdi-ready-v1'||marker.generation!==generation||marker.id!==activeId||!readPending)return;
     stats.notifications++;
-    if(marker.failed===true)rejectPending?.(new Error('Nativer Zeichendienst hat den Auftrag nicht abgeschlossen.'));
+    if(marker.failed===true)rejectPending?.(new Error(typeof marker.error==='string'?marker.error.slice(0,200):'Nativer Zeichendienst hat den Auftrag nicht abgeschlossen.'));
     else readPending();
   };
   host.addEventListener('message',completed);
@@ -35,7 +35,7 @@ function initialize(invoke:Invoke):Promise<boolean>{
   const input=()=>{if(!stopped&&readPending){stats.inputPolls++;readPending();}};
   for(const name of inputEvents)document.addEventListener(name,input,true);
   initialization=new Promise<boolean>(resolve=>{
-    let done=false;
+    let done=false,confirmed=false;
     const finish=(ok:boolean)=>{if(done)return;done=true;clearTimeout(timer);host.removeEventListener('sharedbufferreceived',received);resolve(ok);};
     const received=(event:any)=>{
       if(event.additionalData?.type!=='strom-gdi-reply-v1')return;
@@ -43,11 +43,14 @@ function initialize(invoke:Invoke):Promise<boolean>{
       if(!Number.isInteger(incoming)||incoming<=0||incoming>0xffffffff){finish(false);return;}
       const candidate=event.getBuffer();
       if(stopped||!(candidate instanceof ArrayBuffer)||candidate.byteLength!==capacity){host.releaseBuffer(candidate);finish(false);return;}
-      generation=incoming;buffer=candidate;stats.sharedBytes=capacity;stats.transport='shared-buffer-white-runs';finish(true);
+      generation=incoming;buffer=candidate;stats.sharedBytes=capacity;stats.transport='shared-buffer-white-runs';if(confirmed)finish(true);
     };
     const timer=setTimeout(()=>finish(false),5000);
     host.addEventListener('sharedbufferreceived',received);
-    void invoke('native_gdi_shared_init').then(ok=>{if(ok!==true)finish(false);},()=>finish(false));
+    // The buffer event can precede completion of native registration. Only
+    // BOTH acknowledgements authorize header-based paint requests. A rejected
+    // native initialization must use the existing ordinary response path.
+    void invoke('native_gdi_shared_init').then(ok=>{if(ok!==true)finish(false);else{confirmed=true;if(buffer)finish(true);}},()=>finish(false));
   });
   window.addEventListener('pagehide',()=>{
     stopped=true;host.removeEventListener('message',completed);rejectPending?.(new Error('Nativer Zeichenkanal geschlossen.'));
@@ -62,7 +65,7 @@ export async function nativeCall(invoke:Invoke,encoded:Uint8Array):Promise<Array
   if(stopped)throw Error('Nativer Zeichenkanal geschlossen.');
   const ready=await initialize(invoke);
   if(stopped)throw Error('Nativer Zeichenkanal geschlossen.');
-  if(!ready||!buffer)return invoke('native_gdi_render',encoded);
+  if(!ready||!buffer){stats.transport='invoke-white-runs';return invoke('native_gdi_render',encoded);}
   if(stats.pendingAcks>=64)throw Error('GDI-Befehlsquittungen bleiben aus; Eingabe wird geschützt.');
   if(rejectPending)throw Error('Gemeinsamer GDI-Kanal hat bereits einen laufenden Auftrag.');
   const shared=buffer,words=new Uint32Array(shared,0,4),id=serial=(serial+1)>>>0||1;

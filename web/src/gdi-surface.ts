@@ -80,27 +80,45 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     // Do not acknowledge a changed viewport, metrics or unobserved new targets.
     const valid=projectionEligible()&&displayedDoc===compiledDoc&&displayedEpoch===epoch;
     if(!failed&&engineReady&&valid&&!required.size&&(!current||ioSeen&&!projectionPending)){
-      if(current){if(locked){locked=false;editor.view.updateState(editor.state);}stats.status="ready";}
+      if(current){if(locked){locked=false;editor.view.updateState(editor.state);}clearTimeout(startupTimer);startupTimer=undefined;syncShield();stats.status="ready";if(status.textContent!=="Qt/GDI")status.textContent="Qt/GDI";if(status.style.color!=="rgb(119, 196, 162)")status.style.color="#77c4a2";}
       else stats.status="rendering";
       if(publishedDoc!==compiledDoc){publishedDoc=compiledDoc;if(current)semanticNodes=new WeakSet();window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:compiledDoc}}));}
     }
   }
-  let engineReady=false, ioSeen=false,failed=false,locked=false,retries=0;
+  // Do not admit invisible typing before the first complete native front.
+  let engineReady=false, ioSeen=false,failed=false,locked=true;
+  const shield=document.createElement('section');shield.id='gdi-unavailable';shield.setAttribute('role','status');shield.setAttribute('aria-live','polite');
+  shield.style.cssText='position:fixed;z-index:25;display:grid;place-items:center;background:rgba(9,13,17,.94);color:#eee;padding:24px;box-sizing:border-box';
+  const message=document.createElement('div');message.style.cssText='max-width:540px;padding:24px;background:linear-gradient(#2c333b,#20262c);border:1px solid #39434d;border-radius:6px;box-shadow:0 6px 24px #0008';
+  const title=document.createElement('strong');title.textContent='Skriptschrift wird vorbereitet …';
+  const explanation=document.createElement('p');explanation.textContent='Das Projekt ist geladen. Schreiben ist verfügbar, sobald die native Schriftausgabe vollständig angezeigt wird.';
+  const reason=document.createElement('p');reason.style.cssText='color:#ffb0a5;overflow-wrap:anywhere';
+  message.append(title,explanation,reason);shield.append(message);document.body.append(shield);
+  function placeShield(){const box=main.getBoundingClientRect();Object.assign(shield.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});}
+  placeShield();
+  let startupTimer:ReturnType<typeof setTimeout>|undefined;
+  function awaitVisible(){clearTimeout(startupTimer);startupTimer=setTimeout(()=>{startupTimer=undefined;if(!disposed&&!failed&&locked&&activeEntry()&&!document.body.classList.contains('production-area'))fail(new Error('Die native Skriptschrift wurde nicht rechtzeitig sichtbar.'));},10000);}
+  function syncShield(){
+    const show=locked&&!!activeEntry()&&!document.body.classList.contains('production-area');
+    if(shield.hidden===show){shield.hidden=!show;shield.style.display=show?'grid':'none';}
+    if(show){placeShield();if(!failed&&!startupTimer)awaitVisible();}
+    else{clearTimeout(startupTimer);startupTimer=undefined;}
+  }
+
   // Renderer availability is an additional view constraint. Never overwrite
   // the controller's desired editable state when a document/view changes.
   const inputGuard=new PluginKey('stromGdiInputGuard');
-  editor.registerPlugin(new Plugin({key:inputGuard,props:{editable:()=>!locked}}));
-  let retryTimer:ReturnType<typeof setTimeout>|undefined;
+  editor.registerPlugin(new Plugin({key:inputGuard,props:{editable:()=>!locked},filterTransaction:tr=>!locked||!tr.docChanged||tr.doc.content.eq(editor.state.doc.content)}));
   const retry=document.createElement('button');retry.type='button';retry.textContent='GDI erneut versuchen';retry.hidden=true;
-  retry.style.cssText='position:absolute;right:8px;top:20px;z-index:20';document.querySelector('header')!.append(retry);
+  retry.style.cssText='margin-top:8px';message.append(retry);
   function fail(error:unknown){
     if(disposed)return;
-    failed=true;stats.status='failed';stats.lastError=String(error).slice(0,160);status.textContent='GDI-Ausgabe unterbrochen · Eingabe geschützt';status.style.color='#ff9090';
+    failed=true;clearTimeout(startupTimer);stats.status='failed';stats.lastError=String(error).slice(0,160);status.textContent='GDI-Ausgabe unterbrochen · Eingabe geschützt';status.style.color='#ff9090';
+    shield.hidden=false;shield.style.display='grid';shield.setAttribute('role','alert');title.textContent='Skriptschrift kann nicht angezeigt werden';explanation.textContent='Ihr Projekt ist weiterhin geladen und wurde durch diesen Fehler nicht verändert. Schreiben ist zum Schutz vor unsichtbaren Änderungen gesperrt. Speichern und Export bleiben über das Menü erreichbar. Bitte das vollständige portable Paket entpacken; alle Unterordner müssen erhalten bleiben.';reason.textContent=stats.lastError;
     if(!locked){locked=true;editor.view.updateState(editor.state);}
-    retry.hidden=false;
-    if(retries++<2)retryTimer=setTimeout(()=>retry.click(),200);
+    retry.hidden=false;syncShield();
   }
-  retry.onclick=()=>{if(disposed||busy)return;failed=false;engineReady=false;ioSeen=false;retry.hidden=true;reset();void handshake();};
+  retry.onclick=()=>{if(disposed||busy)return;failed=false;engineReady=false;ioSeen=false;retry.hidden=true;reason.textContent='';title.textContent='Skriptschrift wird vorbereitet …';shield.setAttribute('role','status');reset();awaitVisible();void handshake();};
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
   let backgroundAfter=0,backgroundTimer:ReturnType<typeof setTimeout>|undefined;
   let scheduledAt = 0;
@@ -113,11 +131,14 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     // until the newer projection has all of its own required native pixels.
     if(urgent&&!busy&&engineReady){
       if(frame){cancelAnimationFrame(frame);frame=0;}
-      if(!urgentQueued){urgentQueued=true;scheduledAt=performance.now();queueMicrotask(()=>{urgentQueued=false;update();});}
-    }else if(!frame&&!urgentQueued){scheduledAt=performance.now();frame=requestAnimationFrame(update);}
+      if(!urgentQueued){urgentQueued=true;scheduledAt=performance.now();queueMicrotask(()=>{urgentQueued=false;guardedUpdate();});}
+    }else if(!frame&&!urgentQueued){scheduledAt=performance.now();frame=requestAnimationFrame(guardedUpdate);}
   };
+  function guardedUpdate(){try{update();}catch(error){fail(error);}}
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
+    if(!locked){locked=true;editor.view.updateState(editor.state);}
+    shield.hidden=false;shield.style.display='grid';awaitVisible();
     clearPlane();epoch++;compiledDoc=undefined;compiledEpoch=-1;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
     observer.disconnect();pendingVisibility.clear();observedNodes=new WeakSet<Element>();watch(main,true); placement = true; schedule();
   }
@@ -169,6 +190,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   bodyChanges.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});
   let scaleKey = "";
   function update() {
+    syncShield();
     const waited=performance.now()-scheduledAt;
     frame = 0; if (disposed) return;
     // Work-area visibility is immediate even while raster geometry is frozen.
@@ -295,7 +317,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
       Object.assign(stats,{engine:header.engine,paintMs:header.paintMs,rasterMs:header.rasterMs,encodeMs:header.encodeMs,parseMs:header.parseMs,uptakeMs:performance.now()-uptake,lastMs:performance.now()-begin,tiles:stats.tiles+accepted,bytes:stats.bytes+header.bytes,cacheHits:stats.cacheHits+header.cacheHits});
       if (accepted) { stats.renders++; if (!stats.readyMs) stats.readyMs=performance.now(); }
       stats.pending = queue.size; stats.status = "rendering";
-      if(status.textContent!=="Qt/GDI")status.textContent="Qt/GDI"; if(status.style.color!=="rgb(119, 196, 162)")status.style.color="#77c4a2";
+      // Engine replies alone do not prove a complete displayed front.
       stats.samples.push({at:performance.now(),ms:stats.lastMs,queue:queueMs,frameWait:stats.frameWaitMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,decode:stats.decodeMs,rawBytes:header.rawBytes??header.bytes,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,ingress:header.rustCommandWallMs?header.rustCommandWallMs-requestWall:undefined,workerWait:header.rustWorkWallMs&&header.rustCommandWallMs?header.rustWorkWallMs-header.rustCommandWallMs:undefined,publishAge:(window as any).__STROM_GDI_TRANSPORT?.lastPublishAgeMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes,required:required.size,requiredPending:[...required].filter(id=>{const s=surfaces.get(id);return s&&!s.ready&&s.priority>0&&!s.canvas.hidden;}).length,queued:queue.size,priority:batch[0]?.surface.priority});
       if (stats.samples.length>256) stats.samples.shift();
       if(validProjection)notify();
@@ -372,20 +394,23 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   densityQuery.addEventListener('change',densityChanged);
   const resize = new ResizeObserver(()=>{positionPixels();invalidate();});resize.observe(main);resize.observe(paper);
   watch(main,true); document.fonts.ready.then(invalidate);
-  async function handshake(){busy=true;
+  let handshakeGeneration=0;
+  async function handshake(){busy=true;const attempt=++handshakeGeneration;
+    let deadline:ReturnType<typeof setTimeout>|undefined;
+    const bounded=<T>(work:Promise<T>)=>Promise.race([work,new Promise<never>((_,reject)=>{deadline=setTimeout(()=>reject(new Error('Der native Schriftstart wurde nicht rechtzeitig abgeschlossen.')),7500);})]).finally(()=>clearTimeout(deadline));
     // The native painter has all four original fonts, but DOM geometry also
     // needs their real advances. Never acknowledge a fallback-font layout as
     // the usable initial surface, including the first BoldItalic paragraph.
     const fonts=['12pt "Courier Prime"','bold 12pt "Courier Prime"','italic 12pt "Courier Prime"','bold italic 12pt "Courier Prime"'];
-    return Promise.all(fonts.map(font=>document.fonts.load(font))).then(faces=>{
+    return bounded(Promise.all(fonts.map(font=>document.fonts.load(font)))).then(faces=>{
       if(disposed)throw new DOMException("Native surface disposed","AbortError");
       if(faces.some(face=>!face.length))throw Error("Originale Courier-Prime-Schrift für die Dokumentgeometrie fehlt.");
-      return nativePaint(new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]})));
+      return bounded(nativePaint(new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]}))));
     }).then((data: ArrayBuffer)=>{
-    if(disposed)return;
+    if(disposed||attempt!==handshakeGeneration)return;
     const {header}=decodeNativeTiles(data); if (!header.engine.includes("QWindowsFontEngine")) throw Error("GDI nicht aktiv");
-    engineReady=true; stats.engine=header.engine; stats.status="starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
-  }).catch(fail).finally(()=>{busy=false;schedule();});}
-  void handshake();
-  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();pendingVisibility.clear();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();for(const c of containers.values())clearContainer(c);containers.clear();rasterCache.clear();rasterBytes=0;layout.invalidate();(stats as any).proofTiles=()=>[];stats.status="disposed";plane.destroy();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
+    engineReady=true; stats.engine=header.engine; stats.status="starting"; status.textContent="Schrift wird angezeigt …";
+  }).catch(error=>{if(attempt===handshakeGeneration)fail(error);}).finally(()=>{if(attempt===handshakeGeneration){busy=false;schedule();}});}
+  awaitVisible();void handshake();
+  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(startupTimer);shield.remove();clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);retry.remove();observer.disconnect();pendingVisibility.clear();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();for(const c of containers.values())clearContainer(c);containers.clear();rasterCache.clear();rasterBytes=0;layout.invalidate();(stats as any).proofTiles=()=>[];stats.status="disposed";plane.destroy();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
 }

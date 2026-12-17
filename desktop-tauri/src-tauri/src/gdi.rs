@@ -51,7 +51,7 @@ pub async fn native_gdi_render(window:tauri::WebviewWindow,surface: State<'_,Arc
             let result=exchange(&surface,encoded,received_wall);
             drop(active); // Next input may start only after this exchange is complete.
             let result=result.and_then(|bytes|mapping.publish(id,&bytes));
-            shared::notify(window,id,mapping.generation,result.is_err());
+            shared::notify(window,id,mapping.generation,result.err());
         });
         return Ok(Response::new(Vec::<u8>::new()));
     }
@@ -65,7 +65,7 @@ fn spawn_renderer()->Result<Renderer,String>{
     let path=std::env::current_exe().map_err(|_|"Programmpfad fehlt.")?.parent().ok_or("Programmordner fehlt.")?.join("gdi/stromscript-gdi.exe");
     let mut command=Command::new(path);command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)] {use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-    let mut child=command.spawn().map_err(|_|"Gebündelter Qt-/GDI-Dienst nicht startbar.")?;
+    let mut child=command.spawn().map_err(|error|format!("Gebündelter Qt-/GDI-Dienst nicht startbar (Windows-Fehler {}). Bitte vollständigen gdi-Unterordner prüfen.",error.raw_os_error().unwrap_or(0)))?;
     let mut input=child.stdin.take().ok_or("Zeichenkanal fehlt.")?;
     let mut output=BufReader::new(child.stdout.take().ok_or("Antwortkanal fehlt.")?);
     let(tx,rx)=mpsc::channel::<Vec<u8>>();let(reply,answers)=mpsc::channel();
@@ -101,5 +101,11 @@ fn exchange(surface:&Surface,encoded:Vec<u8>,received_wall:f64)->Result<Vec<u8>,
         reply.meta["rustQueueMs"]=queue_ms.into();reply.meta["rustWriteMs"]=reply.write_ms.into();reply.meta["rustReadMs"]=reply.read_ms.into();reply.meta["rustTotalMs"]=(clock.elapsed().as_secs_f64()*1000.).into();
         let head=serde_json::to_vec(&reply.meta).map_err(|_|"Ungültiger GDI-Datenkopf.")?;
         let mut bytes=Vec::with_capacity(4+head.len()+reply.pixels.len());bytes.extend_from_slice(&(head.len()as u32).to_le_bytes());bytes.extend_from_slice(&head);bytes.extend_from_slice(&reply.pixels);Ok(bytes)
-    })();if result.is_err(){*guard=None;}result
+    })();
+    let result=result.map_err(|error:String|{
+        match guard.as_mut().and_then(|renderer|renderer.child.try_wait().ok().flatten()).and_then(|status|status.code()){
+            Some(code)=>format!("{error} Zeichendienst beendet (Windows-Code 0x{:08X}).",code as u32),None=>error,
+        }
+    });
+    if result.is_err(){*guard=None;}result
 }

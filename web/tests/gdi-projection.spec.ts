@@ -75,7 +75,9 @@ test("native paint adapter collects current visible text without mutating editor
   expect(await page.evaluate(()=>(window as any).__STROM_GDI.stale)).toBeGreaterThan(0);
   // A paint outage must protect typing instead of accepting invisible edits.
   await page.evaluate(async()=>{(window as any).paintFault=true;(await import('/Stromscript/src/main.ts' as string)).editor.commands.focus('end');});
+  await expect.poll(()=>page.evaluate(()=>document.activeElement?.classList.contains('tiptap'))).toBe(true);
   await page.keyboard.type('Z');
+  await expect(page.locator('.tiptap')).toContainText('Z');
   await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('failed');
   expect(await page.evaluate(async()=>(await import('/Stromscript/src/main.ts' as string)).editor.isEditable)).toBe(false);
   await page.waitForTimeout(600);

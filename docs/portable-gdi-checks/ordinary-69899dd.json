@@ -1,0 +1,254 @@
+{
+  "programCommit": "69899dd110cc5dee0f942fd69e8332e53009ac3b",
+  "exeSHA256": "9a92348f44491b081f72e2664ea0afe13f69467cfb9f9e0efd98616f17319d01",
+  "run": 50124633391,
+  "job": 154555623918,
+  "overallRun": "cancelled after successful ordinary and fault proof; superseded test harness",
+  "results": [
+    {
+      "exe": "D:\\a\\Stromscript\\Stromscript\\work\\actual-unpacked\\STROMSCRIPT.exe",
+      "debugging": false,
+      "developerTools": false,
+      "scriptInjection": false,
+      "testDialogs": false,
+      "profile": "fresh",
+      "externalWorkingDirectory": true,
+      "expect": "visible",
+      "startup": {
+        "file": "01-start.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 0,
+        "darkInkPixels": 381176,
+        "coloredInkPixels": 380,
+        "elapsedMs": 19032
+      },
+      "loaded": {
+        "file": "02-loaded.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 334761,
+        "darkInkPixels": 23240,
+        "coloredInkPixels": 18839,
+        "elapsedMs": 46469
+      },
+      "screenText": [
+        "STROMSCRIPT 817 integration experiment Datei Bearbeiten Ansicht CALVARIA-SYNTHETISCH STROMSCRIPT Skript Story Room Rollen und Besetzung Casting und Bewerber Sprecherkoordination Castingtexte Unterlagen und Berichte p Type here to search Werkzeuge Szene INT. SYNTHETISCHES BESETZUNG: DARIUS, CALVARIA Classic ABSCHNITT 150 % Qt/GDl Sze nen STUDIO 1 IRMGARD - TAG - 1 DARIUS (ruhig und deutLich) Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer 01 02 03 04 05 06 07 08 INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 1 Seite 1—7 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 1 Seite 7—13 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHNIIT 1 Seite 13—19 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 2 Seite 19-25 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHN11-r 2 Seite 25-31 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHN11-r 2 Seite 32-38 • 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 3 Seite 38—44 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 3 Lokal ge... O Nicht verbunden Anzeige CALVARIA-SYNTHETISCH • Datei In Datei gesichert um 18:21:22 • Datei: SYNTHETISCH.stromscript 621 PM 12/17/2026"
+      ],
+      "processes": [
+        {
+          "Name": "STROMSCRIPT.exe",
+          "ProcessId": 8184,
+          "ParentProcessId": 7904,
+          "CommandLine": "D:\\a\\Stromscript\\Stromscript\\work\\actual-unpacked\\STROMSCRIPT.exe"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 5600,
+          "ParentProcessId": 8184,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --embedded-browser-webview=1 --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\corrected\\profile\\EBWebView\" --noerrdialogs --embedded-browser-webview-dpi-awareness=2 --autoplay-policy=no-user-gesture-required --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --lang=en-US --mojo-named-platform-channel-pipe=8184.8124.15436109163951442485"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 1712,
+          "ParentProcessId": 5600,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=crashpad-handler --user-data-dir=D:\\a\\Stromscript\\Stromscript\\evidence\\corrected\\profile\\EBWebView /prefetch:4 --monitor-self-annotation=ptype=crashpad-handler --database=D:\\a\\Stromscript\\Stromscript\\evidence\\corrected\\profile\\EBWebView\\Crashpad --annotation=IsOfficialBuild=1 --annotation=channel= --annotation=chromium-version=131.0.6778.109 \"--annotation=exe=C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --annotation=plat=Win64 \"--annotation=prod=Edge WebView2\" --annotation=ver=131.0.2903.86 --initial-client-data=0x180,0x184,0x188,0x15c,0x190,0x7ffd95db6070,0x7ffd95db607c,0x7ffd95db6088"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 1928,
+          "ParentProcessId": 5600,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=gpu-process --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\corrected\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --gpu-preferences=UAAAAAAAAADgAAAEAAAAAAAAAAAAAAAAAABgAAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAA --field-trial-handle=1828,i,16639664619654322176,4273477825560225796,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=1820 /prefetch:2"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 5576,
+          "ParentProcessId": 5600,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\corrected\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --field-trial-handle=2040,i,16639664619654322176,4273477825560225796,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=1920 /prefetch:3"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 6696,
+          "ParentProcessId": 5600,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=service --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\corrected\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --field-trial-handle=2324,i,16639664619654322176,4273477825560225796,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=2344 /prefetch:8"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 5380,
+          "ParentProcessId": 5600,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=renderer --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\corrected\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --autoplay-policy=no-user-gesture-required --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=5 --js-flags=\"--harmony-weak-refs-with-cleanup-some --expose-gc --ms-user-locale=\" --time-ticks-at-unix-epoch=-1797531029805881 --launch-time-ticks=638596279 --field-trial-handle=3500,i,16639664619654322176,4273477825560225796,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=3476 /prefetch:1"
+        },
+        {
+          "Name": "stromscript-gdi.exe",
+          "ProcessId": 2588,
+          "ParentProcessId": 8184,
+          "CommandLine": "\"D:\\a\\Stromscript\\Stromscript\\work\\actual-unpacked\\gdi/stromscript-gdi.exe\""
+        }
+      ],
+      "typed": {
+        "file": "03-typed.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 343469,
+        "darkInkPixels": 28595,
+        "coloredInkPixels": 7646,
+        "elapsedMs": 69235
+      },
+      "undo": {
+        "file": "04-undo.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 343469,
+        "darkInkPixels": 28595,
+        "coloredInkPixels": 7646,
+        "elapsedMs": 71657
+      },
+      "final": {
+        "file": "05-return.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 305794,
+        "darkInkPixels": 24784,
+        "coloredInkPixels": 37805,
+        "elapsedMs": 74110
+      },
+      "visibleAuthorText": "STROMSCRIPT 817 integration experiment Datei Bearbeiten Ansicht CALVARIA-SYNTHETISC... 504 Werkzeuge PR CALVARIA Classic Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Synthetisches Geräusch . IRMGARD (ruhig und deutLich) Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . IRMGARD (FORTS. ) Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Geräusch. SICHTBARER PORTABELTEST 150 % (MEHR) 224. Qt/GDl Sze nen STROMSCRIPT Skript Story Room Rollen und Besetzung Casting und Bewerber Sprecherkoordination Castingtexte Unterlagen und Berichte p Type here to search SFX SFX: SFX: 504 01 02 03 04 05 06 07 08 INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHN11-r 1 Seite 1—7 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 1 Seite 7—13 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHNIIT 1 Seite 13—19 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 2 Seite 19-25 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHN11-r 2 Seite 25-31 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHN11-r 2 Seite 32-38 • 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 3 Seite 38—44 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 3 Seite 44—50 • 7 Seiten Lokal ge... O Nicht verbunden Anzeige CALVARIA-SYNTHETISCH • Datei • Ungesichert • Datei: \\D:\\a\\Stromscript\\Stromscript\\work\\CAl SYNTHETISCH.stromscript 622 PM 12/17/2026",
+      "visibleUndoText": "STROMSCRIPT 817 integration experiment Datei Bearbeiten Ansicht CALVARIA-SYNTHETISCH Werkzeuge 150 % (MEHR) 224. Qt/GDl Sze nen STROMSCRIPT Skript Story Room Rollen und Besetzung Casting und Bewerber Sprecherkoordination Castingtexte Unterlagen und Berichte p Type here to search SFX SFX: SFX: Prüftext . PR CALVARIA Classic Ausschließlich 504 synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Synthetisches Geräusch . IRMGARD (ruhig und deutLich) Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . IRMGARD (FORTS. ) Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext . Synthetisches Geräusch . 504 01 02 03 04 05 06 07 08 INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHN11-r 1 Seite 1—7 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 1 Seite 7—13 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHNIIT 1 Seite 13—19 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 2 Seite 19-25 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHN11-r 2 Seite 25-31 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHN11-r 2 Seite 32-38 • 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 3 Seite 38—44 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 3 Lokal ge... O Nicht verbunden Anzeige CALVARIA-SYNTHETISCH • Datei In Datei gesichert um 18:21:22 • Datei: \\D:\\a\\Stromscript\\Stromscript\\work\\CAL SYNTHETISCH.stromscript 622 PM 12/17/2026",
+      "zoom125": {
+        "file": "zoom-125.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 315866,
+        "darkInkPixels": 15626,
+        "coloredInkPixels": 32283,
+        "elapsedMs": 78438
+      },
+      "zoom150": {
+        "file": "zoom-150.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 305794,
+        "darkInkPixels": 24784,
+        "coloredInkPixels": 37805,
+        "elapsedMs": 82594
+      },
+      "restart": {
+        "file": "06-restart.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 332463,
+        "darkInkPixels": 24784,
+        "coloredInkPixels": 19446,
+        "elapsedMs": 98000
+      },
+      "success": true
+    },
+    {
+      "exe": "D:\\a\\Stromscript\\Stromscript\\work\\actual-unpacked\\STROMSCRIPT.exe",
+      "debugging": false,
+      "developerTools": false,
+      "scriptInjection": false,
+      "testDialogs": false,
+      "profile": "fresh",
+      "externalWorkingDirectory": true,
+      "expect": "failure",
+      "startup": {
+        "file": "01-start.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 0,
+        "darkInkPixels": 381176,
+        "coloredInkPixels": 380,
+        "elapsedMs": 18578
+      },
+      "loaded": {
+        "file": "02-loaded.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 0,
+        "darkInkPixels": 367236,
+        "coloredInkPixels": 0,
+        "elapsedMs": 44578
+      },
+      "screenText": [
+        "STROMSCRIPT 817 integration experiment Datei Bearbeiten Ansicht Werkzeuge Szene CALVARIA Classic 150 % CALVARIA-SYNTHETISCH GDI-Ausgabe unterbrochen Eingabe geschützt Sze nen STROMSCRIPT Skript Story Room Rollen und Besetzung Casting und Bewerber Sprecherkoordination Castingtexte Unterlagen und Berichte p Type here to search Skripechrift kann nicht angezeigt werden Ihr Projekt ist weiterhin geladen und wurde durch diesen Fehler nicht verändert. Schreiben ist zum Schutz vor unsichtbaren Änderungen gesperrt. Speichem und Export bleiben über das Menü erreichbar. Bitte das vollständige portable Paket entpacken; alle Unterordner müssen erhalten bleiben. Error: Gebündelter Qt-/GDl-Dienst nicht startbar (Windows-Fehler 2). Bitte vollständigen gdi-Unterordner prüfen. GDI emeut versuchen 01 02 03 04 05 06 07 08 INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 1 Seite 1—7 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 1 Seite 7—13 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHNIIT 1 Seite 13—19 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 2 Seite 19-25 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHN11-r 2 Seite 25-31 • 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG - ABSCHN11-r 2 Seite 32-38 • 7 Seiten INT. SYNTHETISCHES STUDIO 1 -TAG - ABSCHNIIT 3 Seite 38—44 • 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG - ABSCHNIIT 3 Lokal ge... O Nicht verbunden Anzeige CALVARIA-SYNTHETISCH • Datei In Datei gesichert um 18:23:01 • Datei: SYNTHETISCH.stromscript 623 PM 12/17/2026"
+      ],
+      "processes": [
+        {
+          "Name": "STROMSCRIPT.exe",
+          "ProcessId": 8188,
+          "ParentProcessId": 8020,
+          "CommandLine": "D:\\a\\Stromscript\\Stromscript\\work\\actual-unpacked\\STROMSCRIPT.exe"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 3308,
+          "ParentProcessId": 8188,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --embedded-browser-webview=1 --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\missing-helper\\profile\\EBWebView\" --noerrdialogs --embedded-browser-webview-dpi-awareness=2 --autoplay-policy=no-user-gesture-required --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --lang=en-US --mojo-named-platform-channel-pipe=8188.7628.14016813757922793563"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 1312,
+          "ParentProcessId": 3308,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=crashpad-handler --user-data-dir=D:\\a\\Stromscript\\Stromscript\\evidence\\missing-helper\\profile\\EBWebView /prefetch:4 --monitor-self-annotation=ptype=crashpad-handler --database=D:\\a\\Stromscript\\Stromscript\\evidence\\missing-helper\\profile\\EBWebView\\Crashpad --annotation=IsOfficialBuild=1 --annotation=channel= --annotation=chromium-version=131.0.6778.109 \"--annotation=exe=C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --annotation=plat=Win64 \"--annotation=prod=Edge WebView2\" --annotation=ver=131.0.2903.86 --initial-client-data=0x188,0x18c,0x190,0x164,0x19c,0x7ffd96456070,0x7ffd9645607c,0x7ffd96456088"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 8180,
+          "ParentProcessId": 3308,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=gpu-process --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\missing-helper\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --gpu-preferences=UAAAAAAAAADgAAAEAAAAAAAAAAAAAAAAAABgAAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAA --field-trial-handle=1836,i,4999534727971734207,10503000681820772636,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=1824 /prefetch:2"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 3520,
+          "ParentProcessId": 3308,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\missing-helper\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --field-trial-handle=1924,i,4999534727971734207,10503000681820772636,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=1832 /prefetch:3"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 3108,
+          "ParentProcessId": 3308,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=service --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\missing-helper\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --field-trial-handle=2340,i,4999534727971734207,10503000681820772636,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=2356 /prefetch:8"
+        },
+        {
+          "Name": "msedgewebview2.exe",
+          "ProcessId": 8164,
+          "ParentProcessId": 3308,
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=renderer --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\missing-helper\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.1.0 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --autoplay-policy=no-user-gesture-required --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=5 --js-flags=\"--harmony-weak-refs-with-cleanup-some --expose-gc --ms-user-locale=\" --time-ticks-at-unix-epoch=-1797531029805038 --launch-time-ticks=729760229 --field-trial-handle=3348,i,4999534727971734207,10503000681820772636,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=3360 /prefetch:1"
+        }
+      ],
+      "typed": {
+        "file": "03-typed.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 0,
+        "darkInkPixels": 367236,
+        "coloredInkPixels": 0,
+        "elapsedMs": 54891
+      },
+      "undo": {
+        "file": "04-undo.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 0,
+        "darkInkPixels": 367236,
+        "coloredInkPixels": 0,
+        "elapsedMs": 57313
+      },
+      "final": {
+        "file": "05-return.png",
+        "width": 1920,
+        "height": 1080,
+        "whitePaperPixels": 0,
+        "darkInkPixels": 367236,
+        "coloredInkPixels": 0,
+        "elapsedMs": 59719
+      },
+      "protectedFileBytesUnchanged": false,
+      "changedOriginalFields": [],
+      "addedRootFields": [],
+      "protectedDocumentUnchanged": true,
+      "success": true
+    }
+  ]
+}

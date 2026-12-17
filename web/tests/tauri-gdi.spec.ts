@@ -158,8 +158,12 @@ test('restart timing ends only with restored long document and valid editable na
   await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});
   await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
   const usableMs=Date.now()-start;
-  await page.evaluate(()=>{const w=window as any,e=w.__strom.editor;e.commands.focus('end');const expected=e.state.tr.insertText(' STARTPROBE').doc;w.startProof=new Promise<void>(resolve=>{function done(event:any){if(event.detail.doc.eq(expected)){window.removeEventListener('strom-gdi-painted',done);resolve();}}window.addEventListener('strom-gdi-painted',done);});});
-  await page.keyboard.insertText(' STARTPROBE');await page.evaluate(()=>(window as any).startProof);
+  await page.evaluate(()=>(window as any).__strom.editor.commands.focus('end'));
+  // Focus is scheduled on RAF by Tiptap. A native ready frame does not
+  // acknowledge this separate setup action; type only into the real DOM caret.
+  await expect.poll(()=>page.evaluate(()=>{const e=(window as any).__strom.editor;return e.view.hasFocus()&&document.activeElement===e.view.dom&&e.state.selection.head===e.state.doc.content.size-1;})).toBe(true);
+  await page.evaluate(()=>{const w=window as any,e=w.__strom.editor,expected=e.state.tr.insertText(' STARTPROBE').doc;w.startProofPainted=false;function done(event:any){if(event.detail.doc.eq(expected)){window.removeEventListener('strom-gdi-painted',done);w.startProofPainted=true;}}window.addEventListener('strom-gdi-painted',done);});
+  await page.keyboard.insertText(' STARTPROBE');await expect.poll(()=>page.evaluate(()=>(window as any).startProofPainted)).toBe(true);
   expect(await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent)).toBe(original+' STARTPROBE');
   await page.keyboard.press('Control+z');expect(await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent)).toBe(original);
   const result={usableMs,includesCdpConnection:true,restoredLongDocument:true,pages:await page.locator('#paper').getAttribute('data-pages'),functionalInputAndUndo:true,osFontCacheCold:false,diagnosticReload:process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'};

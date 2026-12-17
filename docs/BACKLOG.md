@@ -259,6 +259,10 @@ Dieser Vergleich stützt den Befund und liefert den Referenzfall für eine Korre
 
 ## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
 
+**Erststart-Hotfix öffentlich · 17.12.2026:** Nach ausdrücklichem „veröffentlichen!“ wurde ausschließlich der gemeinsame 14-Zeilen-Produktfix aus PR #24 auf die bisherige öffentliche Webbasis übernommen. Öffentlicher Programmstand `7afb399`; [direkte HTTPS-Prüfung 50081130597](https://github.com/StromschlagProductions/Stromscript/actions/runs/50081130597) erfolgreich, 125/150 % ohne dunkle Startbilder. [Veröffentlichungsbericht einschließlich Leistungsdaten und Grenzen](https://github.com/StromschlagProductions/Stromscript/blob/b9e54aa/docs/PAPER_WEB_PUBLICATION.md). Kein main-Merge, kein Release, keine Veröffentlichung weiterer Integrationsfunktionen. Andere Abnahmen bleiben offen.
+
+**Neue Erststart-Reproduktion und Korrektur · 17.12.2026:** Nach Browser-Neuladen bleibt sichtbarer Skripttext eines langen wiederhergestellten Dokuments mehrere Sekunden auf dunklem Hintergrund. Separater Folgebranch `fix/paper-reload-white` auf aktuellem gemeinsamen PR-23-Stand; Produktcommit `3b27572` stellt den weißen provisorischen Papierhintergrund synchron vor dem ersten vollständigen Layout her, auch bei tiefer wiederhergestellter Scrollposition. Keine Schrift-/Zoom-/Umbruchänderung, kein Textverstecken oder neuer Analyseauftrag. Natürlicher 224-Seiten-Neuladetest vor der Korrektur mit 166/130 dunklen Zwischenbildern bei 125/150 % negativ, danach beide Fälle ohne dunkle Bilder bestanden. Gebautes Chromium-/WebKit-Paket, echte weiße Bildpunkte schon vor dem fertigen Umbruch, finale dunkle Seitengaps, Text/Undo und warme Tabwechsel im abschließenden Lauf 50072571726 bestanden. 125/150-%-Schreibmatrix hält alle unveränderten Grenzen, P95 28/28 ms. Folge-PR #24 enthält den Fix; öffentliche Web-App noch nicht umgestellt. [Ursache, Programmstand und Nachweise](PAPER_RELOAD_RESULT.md). B09 bleibt nach Teilübergängen getrennt; keine pauschale B08-/Schriftfreigabe. Öffentliche Webumschaltung weiterhin getrennt.
+
 Nutzerbeobachtung vom 15.12.2026:
 
 - Zwischen bereits geöffneten Skripten über die Dokumentreiter wechseln.
@@ -384,6 +388,13 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 **Status:** Bestätigter Bedienbefund, im Code eingegrenzt; Korrektur offen. Keine parallele Programmänderung durch diesen Planungschat.
 
 ## B17 – Schriftbild im direkten Vergleich mit Fade In
+
+### B17 · Unsichtbare Skriptschrift im portablen Gesamtstand 0363e40
+
+**Neuer Auftrag vom 17.12.2026:** CALVARIA lädt mit Szenen und Wortzahl; die gesamte Skriptschrift bleibt unsichtbar. Ergänzendes privates Bild bestätigt „GDI-Ausgabe unterbrochen · Eingabe geschützt“. Nativen Dienst, Übertragung und tatsächliche Ausgabe ohne Entwicklerwerkzeuge am vollständig entpackten portablen Paket prüfen; klare Fehleranzeige statt scheinbar benutzbarem leerem Skript. Bestätigten originalen GDI-Zeichenweg erhalten; korrigierte portable ZIP, kein Installer.
+
+Umsetzung auf eigenem Branch `fix/portable-gdi-start`, [PR #27](https://github.com/StromschlagProductions/Stromscript/pull/27). Gemeinsamer Gesamtstand aus #23 plus bestehender Papier-Startfix #24 bleibt Basis. Das Originalpaket zeigt den langen synthetischen Testtext auf dem Testsystem auch ohne CDP sichtbar; der konkrete Anwenderausfall ist dort bisher **nicht natürlich reproduziert**. Eine unabhängige negative Gegenprobe bestätigt aber einen Fehler in der Startreihenfolge: Das Pufferereignis allein lässt bereits einen Zeichenauftrag beginnen, bevor die native Registrierung bestätigt ist. Wartebedingung, Fehlerweitergabe und deutlich sichtbarer Eingabeschutz korrigiert; Qt/GDI-Rasterer, Originalfonts, 12 pt, Fachfunktionen und Speicherung erhalten. 16 gezielte lokale Verträge bestanden; das ist kein Windows-Rasternachweis. **Abschließend Programm `69899dd` als portable ZIP ausgeliefert:** [Windowslauf 50127145689](https://github.com/StromschlagProductions/Stromscript/actions/runs/50127145689) vollständig erfolgreich: normale Bedienung ohne Entwicklerwerkzeuge, sichtbare Schrift/Schreiben/Undo/Neustart bei 125/150 %, verständlicher und datenschützender Fehlerfall, vier native Fälle, zwölf Bildschirm-/PDF-Vergleiche und beide unveränderten Schreibmatrizen. 48 Paketdateien vor/nach den Tests identisch. Der konkrete Anwenderauslöser und ein zusätzlich beobachteter früher leerer Gesamtfenster-Start bleiben getrennt offen. Tatsächlicher Paketnachweis und endgültiger Lieferstatus stehen in [PORTABLE_GDI_START_RESULT.md](PORTABLE_GDI_START_RESULT.md). Keine vollständige Ursachen- oder Schriftfreigabe aus der Gegenprobe ableiten.
+
 
 ### B17 · Startfehler der Windows-Schriftausgabe am Arbeitsplatz, 17.12.2026
 
