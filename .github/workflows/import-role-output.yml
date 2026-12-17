@@ -1,0 +1,69 @@
+name: Codex A · Import und Rollen-PDF
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/import-role-output]
+    paths:
+      - 'web/**'
+      - 'ci/b17/continuation-pdf.py'
+      - 'ci/b17/import-pdf.py'
+      - '.github/workflows/import-role-output.yml'
+permissions:
+  contents: read
+concurrency:
+  group: codex-a-import-output-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VITE_WORKPLACE_PREVIEW: "1"
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Gezielte Abhängigkeiten und synthetische Konfiguration
+        run: |
+          npm ci
+          python -m pip install PyMuPDF==1.26.6
+          node ../ci/workplace/prepare.mjs "$RUNNER_TEMP/codex-a-drive.json"
+          echo "STROMSCRIPT_DRIVE_CONFIG=$RUNNER_TEMP/codex-a-drive.json" >> "$GITHUB_ENV"
+      - name: Originalfont- und Programmstand
+        run: |
+          git rev-parse HEAD
+          sha256sum public/fonts/CourierPrime-*.ttf ../shared/runtime-analysis/index.js
+      - name: Produktionsbuild
+        run: npm run build
+      - name: Browser installieren
+        run: |
+          bash ../ci/prepare-ubuntu.sh
+          npx playwright install --with-deps chromium webkit
+      - name: Import, Bestandsschutz und echte Rollen-PDFs · Quellstand
+        run: npx playwright test -c playwright.import-output.config.ts --reporter=line --output=test-results/codex-a-source
+      - name: Dieselben Bedienfälle am gebauten Paket
+        run: STROM_A_BUILT=1 npx playwright test -c playwright.import-output.config.ts --reporter=line --output=test-results/codex-a-built
+      - name: Bestehende betroffene Import-, Profil-, Seiten- und Dateiverträge
+        run: npx playwright test --workers=2 tests/refinement041.spec.ts tests/fountain062.spec.ts tests/unified.spec.ts tests/controls064.spec.ts tests/pages-menus06.spec.ts tests/refinement.spec.ts --reporter=line --output=test-results/codex-a-regression
+      - name: Vorhandene kalte Offline-Worker-/PDF-Prüfung
+        run: |
+          node ../ci/preview/package.mjs
+          npx playwright test -c playwright.packaged.config.ts --reporter=line --output=test-results/codex-a-offline
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Codex-A-Import-Rollen-PDF
+          path: |
+            web/test-results/codex-a-*/
+          retention-days: 14
