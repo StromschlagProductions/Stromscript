@@ -4,7 +4,7 @@
 /// STROM_TAURI=fake ersetzt die Rust-Befehle durch einen kleinen Node-Ersatz
 /// und prüft damit nur die Bedienoberfläche (nicht die Rust-Speicherlogik).
 import { chromium, type Browser, type Page } from "@playwright/test";
-import {registerNativeInput} from './native-input';
+import {registerNativeInput,disposeNativeInput} from './native-input';
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
   existsSync,
@@ -98,7 +98,7 @@ export async function launchReal(
     const targets=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
     const target=targets.find((item:any)=>item.id===targetInfo.targetId);
     if(!target?.webSocketDebuggerUrl)throw Error('Owned native input target is missing');
-    registerNativeInput(page,target.webSocketDebuggerUrl);
+    await registerNativeInput(page,target.webSocketDebuggerUrl);
   } finally {await targetSession.detach();}
   return {
     page,pid:child.pid,
@@ -124,6 +124,7 @@ export async function launchReal(
       return false;
     },
     stop: async () => {
+      await disposeNativeInput(page);
       // CDP Browser.close can wait indefinitely for a WebView host to exit.
       // Stop only this owned process first, then bound protocol shutdown.
       if (exitCode === undefined) child.kill();
