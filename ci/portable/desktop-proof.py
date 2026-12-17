@@ -11,7 +11,8 @@ mode.PelsWidth=1920;mode.PelsHeight=1080;mode.Fields=win32con.DM_PELSWIDTH|win32
 if win32api.ChangeDisplaySettings(mode,0)!=0: raise RuntimeError('Cannot configure real Windows desktop')
 ctypes.windll.user32.SetProcessDPIAware()
 env={k:v for k,v in os.environ.items() if k.upper() not in ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QML2_IMPORT_PATH','QT_QPA_PLATFORM','STROMSCRIPT_TEST_DIALOGS','PATH']}
-env['PATH']=env['SystemRoot']+'\\System32;'+env['SystemRoot'];env['WEBVIEW2_USER_DATA_FOLDER']=str(out/'profile')
+system_root=next(v for k,v in env.items() if k.upper()=='SYSTEMROOT')
+env['PATH']=system_root+'\\System32;'+system_root;env['WEBVIEW2_USER_DATA_FOLDER']=str(out/'profile')
 started=time.monotonic();proc=subprocess.Popen([str(pathlib.Path(a.exe).resolve())],cwd=out,env=env)
 report={'exe':str(pathlib.Path(a.exe).resolve()),'debugging':False,'developerTools':False,'scriptInjection':False,'testDialogs':False,'profile':'fresh','externalWorkingDirectory':True,'expect':a.expect}
 
