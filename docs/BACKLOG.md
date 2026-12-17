@@ -105,6 +105,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | In PR #20 mit dem bisherigen Story Room integriert. Persönliche Beurteilung und Erklärung der Latenzausreißer offen. |
 | B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | In PR #20 mit nativer Schriftausgabe integriert. Bildschirm-/PDF-Nachweise im Integrationsbericht. |
+| B20 | Beim Skriptzoomwechsel bleibt die gerade sichtbare Textstelle an derselben Bildschirmposition; kein Sprung um mehrere Seiten. | Nutzerbefund vom 17.12.2026 in der Webversion; für den nächsten Entwicklungsrun vorgemerkt. Noch nicht umgesetzt. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -686,3 +687,16 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - [ROADMAP.md](https://github.com/StromschlagProductions/Stromscript/blob/main/docs/ROADMAP.md): enthält historische Prioritäten und vorläufige Versionsnummern; nicht ungeprüft als aktuelle Reihenfolge behandeln.
 - Gemeinsame Web-/Tauri-Entwicklungsrichtung ist bestätigt. Die produktive Ablösung der bisherigen Qt-Ausgabe erst nach Integration, notwendigen Desktop-Funktionen und persönlicher Abnahme vollziehen.
 - Nächste Arbeiten auf den gemeinsamen Editor ausrichten; konkrete Integrations- und Bedienungsaufträge begrenzen.
+
+
+## B20 – Sichtbare Schreibstelle beim Zoomwechsel erhalten
+
+**Anwenderbefund vom 17.12.2026, für den nächsten Run vorgemerkt.** Beim Umschalten des Skriptzooms springt die Webanwendung um mehrere Seiten vor oder zurück. Der Autor möchte genau die gerade betrachtete Stelle größer oder kleiner sehen. Fade In erhält im gezeigten Vergleich denselben Szenen-/Seitenanfang mit demselben Take.
+
+- Die aktuell sichtbare Textstelle mit Absatzidentität und Textposition als Anker verwenden und ihre vertikale Bildschirmposition beim Zoomwechsel erhalten. Ein weit außerhalb des sichtbaren Bereichs liegender Schreibcursor darf die Ansicht nicht dorthin ziehen. Die genaue interne Berechnung ist Entwickleraufgabe.
+- Alle angebotenen Zoomstufen in beide Richtungen berücksichtigen, besonders 100/125/150 Prozent. Gilt im gemeinsamen Web-/Tauri-Editor für Seitenansicht und fortlaufende Ansicht.
+- Text, Auswahl, Cursorposition und Undo erhalten. Zoom ist ausschließlich eine Geräteeinstellung. Tatsächliche 12 pt, Druck-/PDF-Geometrie, Zeilenumbrüche, Seitenzahl und semantischer Inhalt dürfen durch den Ansichtszoom nicht verändert werden.
+- Verzögert fertiggestellte Pagination, Schriftzeichnung oder wiederhergestellte Scrollposition darf den Zoomanker nicht später überschreiben. Schnelle aufeinanderfolgende Wechsel müssen zuletzt gewählte Größe und richtige Textstelle ergeben. Dokumentwechsel darf keinen fremden Anker übernehmen.
+- Beispiel für die Prüfung: mitten im längeren Skript an einer Szene mit Take bleiben, zwischen 100/125/150 Prozent wechseln und belegen, dass derselbe Text an derselben Höhe bleibt. Auswahl und Undo zusätzlich erhalten. Keine manuellen Nachsuch-/Messaufträge an den Autor.
+
+Nur vorgemerkt. Diese Katalogergänzung enthält keinen Programmumbau und startet keinen neuen Implementierungs- oder Testlauf. Die Nutzerbeobachtung unterschiedlicher Schriftqualität je Monitor/Zoom ist separat zu bewerten; die bei 125 Prozent positiv beurteilte Webdarstellung wird durch diese Anforderung nicht ersetzt.
