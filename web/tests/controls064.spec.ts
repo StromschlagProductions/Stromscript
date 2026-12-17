@@ -140,7 +140,7 @@ test("Menüpfad folgt Maus und Tastatur; Escape, Außenklick, Befehl und abgebro
   await expect(panel).toBeVisible();
   await panel.getByRole("button").first().hover();
   await expect(panel).toBeVisible();
-  await menu.locator("#drive-connect").hover();
+  await menu.locator("#file-drive-menu > summary").hover();
   await expect(panel).not.toBeVisible();
   await summary.focus();
   await page.keyboard.press("ArrowRight");

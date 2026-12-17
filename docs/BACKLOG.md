@@ -85,6 +85,17 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 
 ## Beobachtungen und Abnahme
 
+**B19 · Dateimenü aufräumen, 17.12.2026.** Direkter Nutzerauftrag nach der gezeigten
+langen Dateiliste mit doppelten PDF-/Fountain-Exporten. Im eigenen Branch
+`feature/menu-cleanup` auf dem gemeinsamen Stand aus PR #23 / `3fbf9db` umgesetzt:
+fünf ruhige Befehlsgruppen, ein Export-Untermenü, eigenes Drive-Untermenü, lokale
+Sicherungen beim Speichern. Bestehende Aktionen und Kürzel erhalten; Browser und
+Desktop verwenden dieselbe Ordnung. Hauptmenü, Export- und Drivewege werden mit
+echter Bedienung, schmalen Fenstern und UI 100/150/200 geprüft. Nachweise:
+[MENU_CLEANUP_RESULT.md](MENU_CLEANUP_RESULT.md). Berührt B19, B07/B13 und I19.
+Aktuelle AGENTS.md und Katalog auf main `e4ab6d0` gelesen. Unabhängige Arbeiten an
+Papier/Schrift und die öffentliche Webveröffentlichung werden nicht geändert.
+
 | Kennung | Punkt | Stand |
 | --- | --- | --- |
 | B01 | Desktop-Seite bei gleicher Zoomangabe etwas schmaler als Web/Fade In; Darstellungsmaßstab und Dokumentgeometrie getrennt vergleichen, identische Datei verwenden. | Vor 0.6.4 beobachtet; laut Bericht nicht Gegenstand der Korrektur. |

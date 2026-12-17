@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./menus";
 import { ensureDocument } from "./document";
 import { expect, type Page } from "@playwright/test";
 export type Stored = { meta: any; revision?: any };
@@ -303,7 +304,7 @@ export async function ready(page: Page) {
 export async function connect(page: Page, options: {workerSafe?: boolean} = {}) {
   if (options.workerSafe) await page.evaluate(() => {delete (window as any).__workplaceStorageLookup;});
   await page.getByText("Datei", { exact: true }).click();
-  await page.locator("#drive-connect").click();
+  await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
   const storageLookup = options.workerSafe
     ? page.waitForFunction(() => (window as any).__workplaceStorageLookup).then(h => h.jsonValue())
     : page.waitForResponse((response) => {
@@ -340,7 +341,7 @@ export async function connect(page: Page, options: {workerSafe?: boolean} = {}) 
 }
 export async function manager(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
-  await page.locator("#drive-documents").click();
+  await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-documents").click();
   return page.getByRole("dialog", {
     name: "Google Drive – gemeinsame Dokumente",
     exact: true,
@@ -348,5 +349,5 @@ export async function manager(page: Page) {
 }
 export async function manualSync(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
-  await page.locator("#drive-sync").click();
+  await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-sync").click();
 }

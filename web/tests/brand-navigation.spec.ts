@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { workshopFixture } from "./helpers/workshop-fixture";
@@ -101,7 +102,10 @@ test("all former overflow commands remain reachable in ordinary menus on a narro
     ["Werkzeuge", ["#menu-casting", "#menu-reports", "#locations", "#format-colors", "#archive"]],
   ] as const) {
     await page.getByText(menu, { exact: true }).click();
-    for (const selector of selectors) { await expect(page.locator(selector)).toBeVisible(); await page.locator(selector).focus(); await expect(page.locator(selector)).toBeInViewport(); }
+    for (const selector of selectors) {
+      if (["#menu-pdf", "#fountain-export"].includes(selector)) await openFileSubmenu(page, "Exportieren");
+      else if (await page.locator("#file-export-menu[open]").count()) { await page.locator("#file-export-menu > summary").focus(); await page.keyboard.press("ArrowLeft"); }
+      await expect(page.locator(selector)).toBeVisible(); await page.locator(selector).focus(); await expect(page.locator(selector)).toBeInViewport(); }
     await page.keyboard.press("Escape");
   }
 });

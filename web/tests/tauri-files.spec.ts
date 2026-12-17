@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import {
@@ -78,6 +79,7 @@ test("Start: nur Wiederherstellungskopie, keine Datei; Drive-Verbindung erreichb
     "Anmeldung und Ordnerauswahl im Systembrowser",
   );
   await app.page.locator("summary", { hasText: "Datei" }).first().click();
+  await openFileSubmenu(app.page, "Google Drive");
   await expect(app.page.locator("#drive-connect")).toBeVisible();
   await expect(app.page.locator("#drive-account-status")).toContainText("Nicht verbunden");
   await app.page.keyboard.press("Escape");

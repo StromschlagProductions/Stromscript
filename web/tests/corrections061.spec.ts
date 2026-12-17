@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
 import { roleSuggestions } from "../src/role-suggestions";
@@ -263,7 +264,7 @@ test("061 Aktive Verbindung, Trennung, historische Daten und Tokenablauf ohne fa
   await connect(page);
   const open = async () => {
     await page.getByText("Datei", { exact: true }).click();
-    await page.locator("#drive-connect").click();
+    await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
     return page.getByRole("dialog", {
       name: "Google Drive verbinden",
       exact: true,
@@ -291,7 +292,7 @@ test("061 Aktive Verbindung, Trennung, historische Daten und Tokenablauf ohne fa
   );
   await expect(d).toContainText("keine aktive Verbindung");
   await expect(page.locator("#drive-connect")).toHaveText(
-    "Mit Google Drive verbinden …",
+    "Verbinden …",
   );
   await shot(page, "Google-Getrennt-Web");
   await d.getByRole("button", { name: "Schließen", exact: true }).click();
@@ -359,7 +360,7 @@ test("061 Drive-Speicherregression: Trennung erhält Zuordnung, Offlineänderung
   expect(after.drive.accountId).toBe(before.drive.accountId);
   await page.getByText("Datei", { exact: true }).click();
   await expect(page.locator("#save")).toHaveText("Speichern");
-  await page.locator("#drive-connect").click();
+  await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
   d = page.getByRole("dialog", { name: "Google Drive verbinden", exact: true });
   google.setAccount("synthetic-account-b");
   await d.getByRole("button", { name: "Konto wechseln", exact: true }).click();
@@ -409,7 +410,7 @@ test("061 Kontoverbindung erst nach bestätigter Kontoprüfung; Auswahl-Enter ü
   );
   await ready(page);
   await page.getByText("Datei", { exact: true }).click();
-  await page.locator("#drive-connect").click();
+  await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
   const d = page.getByRole("dialog", {
     name: "Google Drive verbinden",
     exact: true,

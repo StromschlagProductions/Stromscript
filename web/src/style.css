@@ -856,6 +856,15 @@ nav .menu-items button:hover,
 .submenu {
   position: relative;
 }
+.menu-items > .menu-separator {
+  border-top: 1px solid var(--shell-line, #39434d);
+  margin: 5px 8px;
+  pointer-events: none;
+}
+:is(#file-drive-menu, #file-export-menu) > .submenu-items button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .submenu > summary {
   padding: 5px 10px;
 }

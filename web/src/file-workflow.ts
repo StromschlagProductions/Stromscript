@@ -32,6 +32,7 @@ import { initializeNativeFiles, nativeSave } from "./native-files";
 import { flushDocumentControls } from "./edit-leases";
 import { bindDocumentDialog } from "./document-dialog";
 import { refreshFloatingMenus } from "./menus";
+import { organizeFileMenu } from "./file-menu";
 function modal(title: string) {
   const d = document.createElement("dialog");
   d.setAttribute("aria-label", title);
@@ -223,17 +224,7 @@ export function initializeFileWorkflow(editor: Editor) {
   const open = document.querySelector<HTMLButtonElement>("#open")!;
   open.after(recent);
   open.onclick = () => openProjectPicker(() => document.querySelector<HTMLInputElement>("#file")!.click());
-  const exports = document.createElement("details");
-  exports.className = "submenu";
-  exports.innerHTML =
-    '<summary>Exportieren …</summary><div class="submenu-items"></div>';
-  button(exports.lastElementChild!, "PDF exportieren", () =>
-    document.querySelector<HTMLButtonElement>("#pdf")!.click(),
-  );
-  button(exports.lastElementChild!, "Fountain exportieren", () =>
-    document.querySelector<HTMLButtonElement>("#fountain-export")!.click(),
-  );
-  menu.append(exports);
+  organizeFileMenu(menu);
   window.addEventListener(
     "keydown",
     (e) => {

@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { test, expect } from "@playwright/test";
 import { fakeGoogle, ready, connect, manager, manualSync } from "./helpers/drive";
 
@@ -54,7 +55,7 @@ test("closing login before account verification prevents late connection and sto
     held = true; await gate;
     await route.fulfill({ contentType: "application/json", body: JSON.stringify({ user: { permissionId: "late-A", displayName: "A" } }) }).catch(() => {});
   });
-  await page.getByText("Datei", { exact: true }).click(); await page.locator("#drive-connect").click();
+  await page.getByText("Datei", { exact: true }).click(); await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
   const dialog = page.getByRole("dialog", { name: "Google Drive verbinden", exact: true });
   await dialog.getByRole("button", { name: "Mit Google anmelden", exact: true }).click();
   await expect.poll(() => held).toBe(true);
@@ -125,7 +126,7 @@ test("disconnect while first binding waits for backup cannot create a stale docu
     (window as any).bindingSave = d.saveToDrive().then(() => "saved", (error: any) => error.kind);
   });
   await page.waitForFunction(() => !!(window as any).releaseBindingBackup);
-  await page.getByText("Datei", { exact: true }).click(); await page.locator("#drive-connect").click();
+  await page.getByText("Datei", { exact: true }).click(); await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
   const d = page.getByRole("dialog", { name: "Google Drive verbinden", exact: true });
   await d.getByRole("button", { name: "Verbindung trennen", exact: true }).click();
   await d.getByRole("button", { name: "Schließen", exact: true }).click();

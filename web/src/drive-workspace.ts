@@ -1260,10 +1260,10 @@ export async function initializeDrive(editor: Editor) {
     });
     b.id = id;
   };
-  add("drive-connect", "Mit Google Drive verbinden …", connectDrive);
+  add("drive-connect", "Verbinden …", connectDrive);
   add(
     "drive-documents",
-    "Google Drive – Dokumente und Einstellungen …",
+    "Dokumente und Einstellungen …",
     driveManager,
   );
   add("drive-sync", "Jetzt synchronisieren", () => syncAll(true));
@@ -1284,10 +1284,10 @@ export async function initializeDrive(editor: Editor) {
     accountIndicator.classList.toggle("connected", !!session.token());
     accountIndicator.classList.toggle("warning", !!session.warning);
     document.querySelector("#drive-connect")!.textContent = session.token()
-      ? "Google Drive – Konto verwalten …"
+      ? "Konto verwalten …"
       : hadSession
-        ? "Google Drive erneut verbinden …"
-        : "Mit Google Drive verbinden …";
+        ? "Erneut verbinden …"
+        : "Verbinden …";
     locationIndicator.textContent = projectLocation();
     indicator.hidden = !indicator.textContent;
     indicator.classList.toggle(

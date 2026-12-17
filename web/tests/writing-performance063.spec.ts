@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { test, expect } from "./helpers/perf-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -143,7 +144,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           )
         ) {
           await page.getByText("Datei", { exact: true }).click();
-          await page.locator("#drive-connect").click();
+          await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
           const d = page.getByRole("dialog", {
             name: "Google Drive verbinden",
             exact: true,
