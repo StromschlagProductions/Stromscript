@@ -5,11 +5,20 @@ import {createHash} from 'node:crypto';
 const folder = resolve(process.argv[2]);
 const origin = 'https://larseickstaedt.de';
 const fetchBytes = async path => {
-  const response = await fetch(origin+path, {cache:'no-store',signal:AbortSignal.timeout(60000)});
-  if (!response.ok) throw Error('Public baseline unavailable: '+response.status);
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length > 10*1024*1024) throw Error('Unexpected public asset size');
-  return bytes;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const pause = () => new Promise(resolve => setTimeout(resolve, (attempt + 1) * 1000));
+    let response;
+    try { response = await fetch(origin+path, {cache:'no-store',signal:AbortSignal.timeout(60000)}); }
+    catch (error) { if (attempt === 2) throw error; await pause(); continue; }
+    if ([408,429,500,502,503,504].includes(response.status) && attempt < 2) {
+      await response.body?.cancel(); await pause(); continue;
+    }
+    if (!response.ok) throw Error('Public baseline unavailable: '+response.status);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length > 10*1024*1024) throw Error('Unexpected public asset size');
+    return bytes;
+  }
+  throw Error('Public baseline unavailable after retries');
 };
 const worker = await fetchBytes('/Stromscript/sw.js');
 const match = worker.toString().match(/(URLS|ENTRIES)=(\[[\s\S]*?\]);/);
