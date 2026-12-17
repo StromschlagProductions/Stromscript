@@ -1,5 +1,6 @@
 import { outputFontMetricRounding, type FontMetricRounding } from "./font-metrics";
 import { keepPlan } from "./pagination-rules";
+import { continuationHeading, roleFormat } from "./role-format";
 import {
   PDFDocument,
   type PDFFont,
@@ -103,6 +104,13 @@ export async function output(
     bottom = H - layout.bottom * mm;
   const a = analyze(d),
     placements: Placement[] = [];
+  const continuedRole = roleFormat(profile);
+  const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
+  const heading = (name: string) => {
+    if (!headingCache.has(name)) headingCache.set(name,
+      continuationHeading(profile, name, text => fonts[continuedRole.font].widthOfTextAtSize(text, continuedRole.size)));
+    return headingCache.get(name)!;
+  };
   let page = 0,
     y = top,
     active = "",
@@ -208,7 +216,7 @@ export async function output(
       b.runs.map((run) => ({
         underline: !!run[3],
         text: [0, 2].includes(b.kind) ? run[0].toLocaleUpperCase("de") : run[0],
-        font:
+        font: b.kind === 2 ? continuedRole.font :
           (profile === "hybrid" || profile === "compact") && b.kind === 0 && headingFont
             ? "heading"
             : (run[1] ||
@@ -344,9 +352,13 @@ export async function output(
         page++;
         y = top;
         if (p.b.kind === 3 && !first) {
-          const old=y;y=top-15;
-          push(63*mm, roleName + " (FORTS.)", "regular", 10);
-          y=old;
+          const label = heading(roleName), oldColor = currentColor;
+          y = label.top; currentColor = continuedRole.color;
+          for (const row of label.rows) {
+            push(continuedRole.left * mm, row, continuedRole.font, continuedRole.size, false, continuedRole.leading);
+            y += continuedRole.leading;
+          }
+          y = label.dialogueTop; currentColor = oldColor;
         }
       }
       if (first) {

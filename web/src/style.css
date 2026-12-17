@@ -441,7 +441,11 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="4"] {
   right: 30mm;
 }
 .page-continuation {
-  left: 63mm;
+  white-space: pre;
+}
+.page-continuation .continuation-role-line {
+  display: block;
+  white-space: pre;
 }
 body[data-view="continuous"] #paper {
   background: #fff;

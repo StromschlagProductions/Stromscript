@@ -159,3 +159,16 @@ Weitere Dialogabsätze erzeugen keinen zusätzlichen Take. Die Zeitauswertung z�
 zeitgleiche Belegung je Kategorie einmal; Gesamt-/Szenendauer bleiben Werte des
 bestehenden Kerns. Dialog und Erzähler bleiben ohne eindeutiges Typmerkmal gemeinsame
 Sprechzeit. Neue Anzeigen erzeugen keine Projektfelder und keine Autorenänderung.
+
+## Import und Fortsetzungsrollen · Codex A, 17.12.2026
+
+Bei fachlich erkannten Importrollen und vollständigen Szenenüberschriften gilt nun
+tatsächliche deutsche Großschreibung, einschließlich frei geschriebener Zeitangaben.
+Die ältere Aussage zur unveränderten Rohschreibweise gilt weiter für native
+Autorenbestände ohne Importherkunft, nicht für diese ausdrückliche B21-Korrektur.
+Ein älterer nachweislicher Import erhält beim Laden einen einzelnen rückgängig
+machbaren Korrekturschritt; seine Rollen-UUIDs und gespeicherten Zuordnungen bleiben.
+
+Abgeleitete Fortsetzungsrollen verwenden reguläre Courier Prime Bold 12 pt,
+Schwarz und den Profileinzug. Bildschirm und PDF planen zusätzliche Höhe langer
+Namen gemeinsam ein. Die Labels erzeugen keine Rollenabsätze, Takes oder Undo-Schritte.

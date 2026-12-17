@@ -1,5 +1,6 @@
 import { PagePresenter, type PagePresentation } from "./page-presentation";
 import { keepPlan } from "./pagination-rules";
+import { continuationHeading, roleFormat } from "./role-format";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
 import studio from "../../shared/studio.json" with { type: "json" };
@@ -351,7 +352,17 @@ export const pagination = Extension.create({
               return;
             const decorations: Decoration[] = [],
               breaks: number[] = [],
-              continuations: { page: number; role: string }[] = [];
+              continuations: PagePresentation["continuations"] = [];
+            const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
+            const heading = (name: string) => {
+              if (!headingCache.has(name)) {
+                const format = roleFormat(document.body.dataset.profile);
+                const canvas = document.createElement("canvas").getContext("2d")!;
+                canvas.font = `${format.weight} ${format.size / .75}px "${format.family}"`;
+                headingCache.set(name, continuationHeading(document.body.dataset.profile, name, text => canvas.measureText(text).width * .75));
+              }
+              return headingCache.get(name)!;
+            };
             let count = 1,
               shift = 0,
               lastPos = -1;
@@ -367,7 +378,8 @@ export const pagination = Extension.create({
               )
                 continue;
               if (row.pos === lastPos) continue;
-              const amount = count * (height + gap) + top - (row.y + shift),
+              const continued = row.kind === 3 && !row.first ? heading(row.role) : undefined;
+              const amount = count * (height + gap) + top + (continued?.reserve ?? 0) / .75 - (row.y + shift),
                 widgetPos = row.first ? row.pos - 1 : row.pos;
               decorations.push(
                 Decoration.widget(
@@ -386,8 +398,8 @@ export const pagination = Extension.create({
                   },
                 ),
               );
-              if (row.kind === 3 && !row.first)
-                continuations.push({ page: count, role: row.role });
+              if (continued)
+                continuations.push({ page: count, role: row.role, rows: continued.rows, top: continued.top });
               breaks.push(row.pos);
               shift += amount;
               count++;
