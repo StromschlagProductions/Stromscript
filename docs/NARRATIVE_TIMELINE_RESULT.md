@@ -1,5 +1,10 @@
 # Auftrag B · Erzählmodelle und gemeinsame Timeline-Integration
 
+Aktueller Anschlussauftrag zur Bedienung: [Story Room · Ergebnis](STORY_ROOM_RESULT.md).
+Dieser Bericht bewahrt den ersten integrierten Programmstand und seine damaligen
+Prüfungen; neue Oberfläche, Hilfe, Nummerierung und Build sind im Anschlussbericht
+beschrieben.
+
 ## Stand und Grenze
 
 Gemeinsamer Feature-Branch `feature/narrative-timeline-overlays`, [PR #17](https://github.com/StromschlagProductions/Stromscript/pull/17)
