@@ -114,6 +114,7 @@ export const pagination = Extension.create({
               page.dataset.pagination = "ready";
               return;
             }
+            presenter.prepare();
             page.dataset.pagination = "pending";
             frame = requestAnimationFrame(() =>
               setTimeout(() => void measure(current).catch(error => {
