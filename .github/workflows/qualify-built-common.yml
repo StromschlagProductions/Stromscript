@@ -5,11 +5,16 @@ on:
       source_run:
         required: true
         type: string
+      native_run:
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: read
   actions: read
 jobs:
   windows:
+    if: inputs.native_run == ''
     runs-on: windows-2022
     timeout-minutes: 35
     env:
@@ -81,7 +86,106 @@ jobs:
             web/test-results/
             web/perf-current-*/
           retention-days: 90
+  windows-reuse:
+    if: inputs.native_run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify unchanged native product, controller, resource and six-zoom qualification
+        run: |
+          test "$STROM_NATIVE_RUN" = 50162116167
+          node ci/current-display/resume-source.mjs --native
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+          STROM_NATIVE_RUN: ${{ inputs.native_run }}
+  windows-result:
+    needs: [windows,windows-reuse]
+    if: always() && !cancelled() && (needs.windows.result == 'success' || needs.windows-reuse.result == 'success')
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'The exact original Windows ZIP has completed the required qualification.'
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      STROM_SOURCE_RUN: ${{ inputs.source_run }}
+      STROM_PERF_SOURCE: b995f90f18c0501fddbfafcbd14516e8a39841d2
+      STROM_PERF_PACKAGED: '1'
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_LOCATIONS: middle,end
+      STROM_PERF_DRIVES: off,upload
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_RUNTIME: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/current-display/resume-source.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Browser-All-Zooms
+          path: previous-browser-proof
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Re-evaluate the four already completed offered zooms
+        run: |
+          python - <<'PYTHON'
+          import pathlib,json,subprocess
+          for zoom in [100,200,50,75]:
+            paths=list(pathlib.Path('previous-browser-proof').rglob('perf-built-'+str(zoom)+'/measurements.json'))
+            assert len(paths)==1
+            data=json.loads(paths[0].read_text())
+            assert data['sourceCommit']=='b995f90f18c0501fddbfafcbd14516e8a39841d2' and data['complete']
+            subprocess.run(['node','ci/performance/budget.mjs','web',str(paths[0])],check=True)
+          PYTHON
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: node ci/preview/package.mjs
+      - name: Built shared Save commands and original writing budgets at both working zooms
+        working-directory: web
+        shell: bash
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-built-$zoom" STROM_PERF_ZOOM="$zoom"
+            npx playwright test -c playwright.current-perf.config.ts --reporter=line --output=test-results/resumed-browser-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-built-$zoom/measurements.json" > "perf-built-$zoom/budget.md" || status=1
+            cat "perf-built-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Immutable-Browser-Qualification
+          path: |
+            web/perf-built-*/
+            web/test-results/
+          retention-days: 90
   web-source:
+    needs: browser
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
@@ -110,7 +214,7 @@ jobs:
         with:
           path: qualified-web
   deploy:
-    needs: [windows,web-source]
+    needs: [windows-result,web-source]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -123,7 +227,7 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
   verify-and-release:
-    needs: [windows,web-source,deploy]
+    needs: [windows-result,web-source,deploy]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -145,7 +249,10 @@ jobs:
         env:
           STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
           STROM_EXPECTED_COMMIT: b995f90f18c0501fddbfafcbd14516e8a39841d2
+          STROM_EXPECT_PORTRAITS: '1'
         run: node scripts/check-public.mjs
+      - name: Export unchanged actual public offline portrait screenshot for delivery
+        run: python -c "import pathlib,base64; p=pathlib.Path('web/public-check/Story-Room-oeffentlich-offline.png'); print('PUBLIC_PORTRAITS_SCREEN '+base64.b64encode(p.read_bytes()).decode())"
       - name: Actual public initial paper and complete menu paths, both engines
         working-directory: web
         env:

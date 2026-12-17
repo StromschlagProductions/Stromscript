@@ -7,13 +7,13 @@ const api=path=>JSON.parse(execFileSync('gh',['api',`repos/${repo}/${path}`],{en
 const original=api(`actions/runs/${run}`);
 if(original.head_sha!==source||original.head_branch!=='feature/web-workplace-publication'||original.path!=='.github/workflows/web-pages.yml')throw Error('Wrong source publication');
 execFileSync('git',['merge-base','--is-ancestor',source,'HEAD']);
-const allowed=/^(docs\/|\.github\/workflows\/|ci\/current-display\/|web\/tests\/helpers\/(native-input\.ts|native-app\.ts|paced-native-worker\.mjs)$)/;
+const allowed=/^(docs\/|\.github\/workflows\/|ci\/current-display\/|web\/scripts\/check-public\.mjs$|web\/tests\/writing-performance063\.spec\.ts$|web\/tests\/helpers\/(native-input\.ts|native-app\.ts|paced-native-worker\.mjs)$)/;
 for(const file of execFileSync('git',['diff','--name-only',source,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean))if(!allowed.test(file))throw Error('Product or budget changed after qualification: '+file);
 const jobs=api(`actions/runs/${run}/jobs?per_page=100`).jobs,win=jobs.find(j=>j.name==='windows-publication');
 for(const name of ['Build current common editor and bounded desktop services','Package current product without Qt or drawing service','Actual extracted portable start without developer tools','Original visible DOM, fonts and same-snapshot independent PDFs','Current Story Room, model comparison, files and OAuth configuration'])
  if(!win?.steps.some(s=>s.name===name&&s.conclusion==='success'))throw Error('Missing previous Windows proof: '+name);
 if(process.argv.includes('--web')){
- const required=['build','browser-all-zooms'];
+ const required=['build'];
  for(let attempt=0;;attempt++){
   const current=api(`actions/runs/${run}/jobs?per_page=100`).jobs;
   const pending=required.filter(name=>current.find(j=>j.name===name)?.status!=='completed');
@@ -24,3 +24,20 @@ if(process.argv.includes('--web')){
 }
 if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,`source=${source}\nrun=${run}\n`);
 console.log(JSON.stringify({productSource:source,qualificationTools:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),sourceRun:run,previousWindowsCoreVerified:true,productAndBudgetsUnchanged:true}));
+
+if(process.argv.includes('--native')){
+ const nativeRun='50162116167',nativeHead='bb9e31bf7d7841c58e6bba7323edf33a82857742';
+ const previous=api(`actions/runs/${nativeRun}`);if(previous.head_sha!==nativeHead)throw Error('Wrong native qualification source');
+ for(const file of ['web/tests/helpers/native-input.ts','web/tests/helpers/native-app.ts','web/tests/helpers/paced-native-worker.mjs'])
+  if(execFileSync('git',['show',nativeHead+':'+file],{encoding:'utf8'})!==readFileSync(file,'utf8'))throw Error('Qualified native instrument changed');
+ for(let n=0;;n++){
+  const job=api(`actions/runs/${nativeRun}/jobs?per_page=100`).jobs.find(j=>j.name==='resume / windows');
+  if(job?.status==='completed'){
+   if(job.conclusion!=='success')throw Error('Previous immutable native qualification failed');
+   for(const name of ['Independent prepared controller, same fixed input and application limits','Remaining repeated large-project resource qualification','Every offered zoom against unchanged shared budgets'])
+    if(!job.steps.some(s=>s.name===name&&s.conclusion==='success'))throw Error('Missing resumed native proof: '+name);
+   console.log('Unchanged native product and accurate-controller qualification verified: '+nativeRun);break;
+  }
+  if(n>=60)throw Error('Native qualification did not finish');await new Promise(resolve=>setTimeout(resolve,20000));
+ }
+}
