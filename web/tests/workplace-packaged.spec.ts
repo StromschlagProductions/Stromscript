@@ -22,6 +22,7 @@ async function bytes(page:Page,selector:string){
   const file=await event,stream=await file.createReadStream(),parts=[];for await(const p of stream!)parts.push(p);
   return {name:file.suggestedFilename(),data:Buffer.concat(parts)};
 }
+test.beforeEach(({},info)=>{test.skip(info.config.metadata?.workplacePackaged!==true,'Requires the built workplace package');});
 test.beforeEach(async({request})=>{if(process.env.STROM_UPDATE_FROM)await request.post('/__test__/candidate');});
 
 test('built package: direct start, profiles, native round trip, PDF and all five models offline',async({page,context,browser,baseURL},info)=>{
@@ -94,20 +95,29 @@ test('public old program: waiting update preserves open text and queued upload a
       if(await save.getByLabel('Speicherziel',{exact:true}).count())await save.getByLabel('Speicherziel',{exact:true}).selectOption('drive');
       await save.getByRole('button',{name:'Speichern',exact:true}).click();}
     await expect(page.locator('#sync-status')).toContainText('Auf Drive gespeichert');
+    const lifetime=await page.evaluate(()=>((window as any).__workplaceLifetime=crypto.randomUUID()));
+    const oldEntry=await page.locator('script[type=module][src]').getAttribute('src');
     google.holdNextUpload();await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' WARTESCHLANGE ALT');await page.keyboard.press('Control+s');
     await expect.poll(()=>google.held).toBe(true);await page.keyboard.type(' UNGESICHERTE EINGABE');
     await request.post('/__test__/candidate');
     await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r!.update();});
     await expect.poll(()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true);
     await expect(page.locator('.tiptap')).toContainText('UNGESICHERTE EINGABE');
-    await expect(page.getByRole('button',{name:'Story Room',exact:true})).toHaveCount(0);
+    expect(await page.evaluate(()=>(window as any).__workplaceLifetime)).toBe(lifetime);
+    await expect(page.locator('script[type=module][src]')).toHaveAttribute('src',oldEntry!);
     // Prove local durability independently from a possibly older visible receipt.
     await expect.poll(()=>page.evaluate(()=>new Promise<boolean>((resolve,reject)=>{
       const open=indexedDB.open('keyval-store');open.onerror=()=>reject(open.error);
       open.onsuccess=()=>{const db=open.result;
         if(!db.objectStoreNames.contains('keyval')){db.close();resolve(false);return;}
-        const read=db.transaction('keyval').objectStore('keyval').get('stromscript-workspace-04');
-        read.onsuccess=()=>{const workspace=read.result;const found=JSON.stringify(workspace?.documents?.[workspace.active]?.document).includes('UNGESICHERTE EINGABE');db.close();resolve(found);};read.onerror=()=>reject(read.error);
+        const store=db.transaction('keyval').objectStore('keyval');
+        const read=store.get('stromscript-workspace-04');
+        const finish=(entry:any)=>{const found=(JSON.stringify(entry?.document)??'').includes('UNGESICHERTE EINGABE');db.close();resolve(found);};
+        read.onsuccess=()=>{const workspace=read.result;
+          if(workspace?.version!==5){finish(workspace?.documents?.[workspace.active]);return;}
+          const entry=store.get('stromscript-workspace-04:entry:'+workspace.active);
+          entry.onsuccess=()=>finish(entry.result);entry.onerror=()=>reject(entry.error);
+        };read.onerror=()=>reject(read.error);
       };
     }))).toBe(true);
     // Close with the upload STILL in flight. Its server receipt may arrive
@@ -121,6 +131,8 @@ test('public old program: waiting update preserves open text and queued upload a
     profile=await browser.browserType().launchPersistentContext(folder,options);
     const p=profile.pages()[0]||await profile.newPage();await fakeGoogle(p,google.files,{workerSafe:true});await p.goto('./');await loaded(p);
     await expect(p.getByRole('button',{name:'Story Room',exact:true})).toHaveCount(1);
+    const expectedBuild=JSON.parse(readFileSync('dist/build-info.json','utf8'));
+    expect(await p.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(expectedBuild.sourceCommit);
     await expect(p.locator('.tiptap')).toContainText('WARTESCHLANGE ALT');await expect(p.locator('.tiptap')).toContainText('UNGESICHERTE EINGABE');
     await connect(p,{workerSafe:true});await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert',{timeout:20000});
     expect([...google.files.values()].filter(f=>f.meta.appProperties?.ssRole==='current')).toHaveLength(1);

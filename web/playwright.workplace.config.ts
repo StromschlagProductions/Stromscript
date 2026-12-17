@@ -1,6 +1,7 @@
 import {defineConfig} from '@playwright/test';
 import {resolve} from 'node:path';
 export default defineConfig({
+  metadata:{workplacePackaged:true},
   testDir:'./tests',testMatch:'workplace-packaged.spec.ts',workers:1,timeout:90000,
   use:{baseURL:'http://127.0.0.1:4187/Stromscript/',headless:true,viewport:{width:1600,height:1000}},
   webServer:{command:'node ../ci/workplace/serve.mjs',url:'http://127.0.0.1:4187/Stromscript/',

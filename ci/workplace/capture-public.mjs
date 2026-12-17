@@ -12,9 +12,10 @@ const fetchBytes = async path => {
   return bytes;
 };
 const worker = await fetchBytes('/Stromscript/sw.js');
-const match = worker.toString().match(/URLS=(\[[\s\S]*?\]);/);
+const match = worker.toString().match(/(URLS|ENTRIES)=(\[[\s\S]*?\]);/);
 if (!match) throw Error('Public baseline format changed; inspect it before updating the test');
-const paths = JSON.parse(match[1]);
+const manifest = JSON.parse(match[2]);
+const paths = match[1] === 'ENTRIES' ? manifest.map(entry => entry[0]) : manifest;
 if (!Array.isArray(paths) || paths.length > 300) throw Error('Invalid public manifest');
 const entries = [];
 for (const path of new Set([...paths,'/Stromscript/sw.js'])) {
