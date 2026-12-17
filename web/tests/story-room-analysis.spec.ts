@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { analyze, type AnalysisDocument } from "../../shared/runtime-analysis/index.js";
 import { sceneFacts, timeBreakdown, occupied } from "../src/timeline/analysis";
 import { storyAnalysisFixture, storyId, storyRoles } from "./helpers/story-room-fixture";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 async function start(page: Page, fixture = storyAnalysisFixture()) {
@@ -219,4 +219,49 @@ test("revision boundary rejects stale actions, retains renamed identity and expo
   await host.locator(".timeline-table button").click(); const detached = await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).elementHandle();
   await page.evaluate(() => (window as any).sceneContract.dispose()); await detached!.evaluate((button: HTMLButtonElement) => button.click());
   expect(await page.evaluate(() => ({ requests: (window as any).sceneContract.requests.length, ...(window as any).sceneContract.stats() }))).toEqual({ requests: 2, releases: 1, listeners: 0 });
+});
+
+test("all model phase boxes retain full centered text and equal row heights; twelve-step hero at 121 minutes", async ({ page, nativeApp }, info) => {
+  const fixture = storyAnalysisFixture(); fixture.blocks = [
+    { id: storyId(501), kind: 0, runs: [["INT. PHASENPROBE – NACHT", false, false]] },
+    { id: storyId(502), kind: 7, runs: [["Musik [Dauer: 7260 s] [solo]", false, false]] },
+  ];
+  await start(page, fixture); await room(page);
+  await expect(page.locator(".timeline-total")).toHaveText("Geschätzte Spielzeit · 121 Min. 00 Sek.");
+  const platform = nativeApp ? "Windows" : info.project.name, measurements: any[] = [];
+  for (const width of [1600, 420]) {
+    await page.setViewportSize({ width, height: width === 1600 ? 1000 : 800 }); await page.waitForTimeout(700);
+    for (const model of ["save-cat", "hero", "three-act", "circle", "custom"]) {
+      await page.getByLabel("Erzählmodell", { exact: true }).selectOption(model);
+      if (model === "hero") await expect(page.locator(".narrative-phase")).toHaveCount(12);
+      const boxes = await page.locator(".narrative-phase").evaluateAll(elements => elements.map(element => {
+        const box = element.getBoundingClientRect(), style = getComputedStyle(element), range = document.createRange(); range.selectNodeContents(element);
+        const text = range.getBoundingClientRect();
+        return { label: element.textContent, width: box.width, height: box.height, font: parseFloat(style.fontSize), line: parseFloat(style.lineHeight),
+          minimum: 2 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth),
+          top: text.top - box.top, bottom: box.bottom - text.bottom,
+          horizontal: Math.abs((text.left + text.right - box.left - box.right) / 2), vertical: Math.abs((text.top + text.bottom - box.top - box.bottom) / 2),
+          paddingTop: parseFloat(style.paddingTop), paddingBottom: parseFloat(style.paddingBottom), boxBottom: box.bottom };
+      }));
+      const markerTop = await page.locator(".narrative-markers").evaluate(element => element.getBoundingClientRect().top);
+      expect(new Set(boxes.map(box => Math.round(box.height * 10))).size).toBe(1);
+      for (const box of boxes) {
+        expect(box.font).toBe(14); expect(box.height).toBeGreaterThanOrEqual(box.minimum - .5);
+        expect(box.top).toBeGreaterThanOrEqual(box.paddingTop); expect(box.bottom).toBeGreaterThanOrEqual(box.paddingBottom);
+        expect(box.horizontal).toBeLessThan(1.5); expect(box.vertical).toBeLessThan(2);
+        expect(markerTop - box.boxBottom).toBeGreaterThanOrEqual(3.5);
+      }
+      measurements.push({ width, model, boxes });
+      if (model === "hero") {
+        await shot(page, width === 1600 ? "Heldenreise-121-Minuten-Breit" : "Heldenreise-121-Minuten-Schmal-Anfang", platform);
+        if (width === 420) {
+          await page.locator(".timeline-chart-scroll").evaluate(element => { element.scrollLeft = element.scrollWidth - element.clientWidth; });
+          await shot(page, "Heldenreise-121-Minuten-Schmal-Ende", platform);
+          await page.locator(".timeline-chart-scroll").evaluate(element => { element.scrollLeft = 0; });
+        }
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  if (process.env.STROM_ANALYSIS_MEDIA) writeFileSync(join(process.env.STROM_ANALYSIS_MEDIA, `Phasentitel-${platform}.json`), JSON.stringify(measurements, null, 2));
 });

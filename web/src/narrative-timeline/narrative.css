@@ -17,8 +17,10 @@
 .narrative-custom input[type=text] { width: 240px; }
 .narrative-bands { margin-bottom: 6px; }
 .narrative-orientation { display: block; color: #bbc7d1; font-size: 14px; margin: 0 0 6px; }
-.narrative-phases { position: relative; height: 38px; }
-.narrative-phase { position: absolute; height: 36px; top: 0; box-sizing: border-box; overflow: hidden; padding: 3px; border: 1px solid #15191e; border-radius: 0; color: #f1f3f5; background: var(--phase-color); font: inherit; font-size: 14px; }
+.narrative-phases { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+/* A shared grid row grows to its tallest wrapped title. Relative offsets retain
+   the existing exact time coordinates, including gaps in custom schemes. */
+.narrative-phase { grid-area: 1 / 1; position: relative; height: auto; min-height: calc(2 * 1.4em + 14px); min-width: 0; top: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; padding: 6px; border: 1px solid #15191e; border-radius: 0; color: #f1f3f5; background: var(--phase-color); font: inherit; font-size: 14px; line-height: 1.4; }
 .narrative-markers { position: relative; height: 32px; margin-top: 4px; }
 .narrative-marker { position: absolute; top: 0; transform: translateX(-50%); width: 24px; height: 26px; padding: 0; border: 1px solid #84919d; border-radius: 3px; background: #272d34; color: #eee; font: inherit; font-size: 14px; }
 .narrative-marker::after { content: ''; position: absolute; top: 100%; left: var(--pin, 50%); height: 5px; border-left: 1px solid #aab4be; }
