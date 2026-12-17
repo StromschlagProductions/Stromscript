@@ -64,6 +64,16 @@ Blende bei Bedarf ein Erzählmodell ein und vergleiche seine Orientierungspunkte
 
 Alle diese Werkzeuge funktionieren auch ohne GEORGE, STEVEN oder ein Sprachmodell.
 
+### Wie wechsle ich zwischen Übersicht und Schreiben?
+
+Ein Klick auf einen Balken oder eine Tabellenzeile wählt die Szene in beiden Ansichten. Kurzinfos zeigen Sprechrollen und Takes. Doppelklick auf Balken oder Szenenbezeichnung und „Im Skript öffnen“ springen zur Szene. Die normale Rückkehr über „Skript“ erhält dagegen deine Schreibposition. „✎ Schreibszene“ bezeichnet die Szene am aktiven Ende deiner Textauswahl.
+
+### Was zeigen die neuen Auswertungen?
+
+Unter „Figuren“ wählst du eine oder mehrere Rollen. Die Spuren markieren ausschließlich Szenen mit gesprochenen Wörtern; erste und letzte Einsätze sind gekennzeichnet. Die aufklappbaren Rollenangaben nennen auch Lücken und Szenen ohne messbare Dauer. Namensnennungen und leere Takes belegen keinen Sprecheinsatz. Nicht leere Rollenabsätze zählen als Takes; weitere Dialogabsätze desselben Takes zählen nicht erneut. Sprechtext ohne Rollenzuordnung bleibt in den Szenendetails kenntlich.
+
+„Spielzeit aufschlüsseln“ zeigt das ganze Skript oder die ausgewählte Szene. Dialog und Erzähler bleiben gemeinsame Sprechzeit, solange keine eindeutige Erzählerkennzeichnung vorliegt. Zeitgleiche Belegung wird innerhalb jeder Kategorie nur einmal gezählt. Musik, Atmo und Sprache können einander überlagern; ihre Werte lassen sich deshalb nicht zur Gesamtspielzeit addieren. Fehlende Angaben und nicht ausgewiesene Kategorien sind keine null Sekunden.
+
 ## Fertigstellung
 
 Die Beschriftungen mit der tatsächlichen Bedienung abgleichen. Echte Ansichten ohne Modell und mit aktivem Modell in breitem und schmalem Fenster prüfen. Die Hilfe bleibt beim Öffnen des Story Room zugeklappt. Hilfe, Reihenfolge und Tastaturbedienung sowie Nummerierung mit und ohne Vorspann prüfen. Für die Zeitdarstellung sowohl vollständig begrenzte als auch offene und fehlende Zeitwerte prüfen. Offline-Funktion und Skriptzustand erhalten. Keine Änderung an Schrift/GDI, Speicherwegen oder Animation. Keine zusätzlichen Handtests vom Anwender verlangen. Den tatsächlich umgesetzten Programmstand benennen.

@@ -6,7 +6,11 @@ export type RuntimeSnapshot =
   | Readonly<{ status: "empty"; documentId: string | null; contentRevision: number | null }>
   | Readonly<{ status: "analyzing" | "error"; documentId: string; contentRevision: number }>
   | Readonly<{ status: "ready"; documentId: string; contentRevision: number;
-      analysis: Immutable<AnalysisResult>; sceneNames: Readonly<Record<string, string>> }>;
+      analysis: Immutable<AnalysisResult>; sceneNames: Readonly<Record<string, string>>;
+      roleNames?: Readonly<Record<string, string>>; cursorSceneId?: string }>;
+
+export interface SceneRequest { documentId: string; contentRevision: number; sceneId: string }
+export interface TimelineNavigation { openScene(request: SceneRequest): boolean }
 
 /** A owns one worker/cache for all consumers. Listening alone does not request analysis. */
 export interface RuntimeSource {

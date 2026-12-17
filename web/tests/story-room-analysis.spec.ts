@@ -1,0 +1,178 @@
+import { recordSceneJump } from "./helpers/scene-jump-recording";
+import { test, expect } from "./helpers/platform-test";
+import { analyze, type AnalysisDocument } from "../../shared/runtime-analysis/index.js";
+import { sceneFacts, timeBreakdown, occupied } from "../src/timeline/analysis";
+import { storyAnalysisFixture, storyId, storyRoles } from "./helpers/story-room-fixture";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+async function start(page: any, fixture = storyAnalysisFixture()) {
+  await page.addInitScript(() => { localStorage.setItem("stromscript-workshop-open", "true"); localStorage.setItem("stromscript-status-display", "[]"); });
+  await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await load(page, fixture);
+}
+async function load(page: any, fixture: any, name = "SZENENANALYSE") {
+  await page.locator("#file").setInputFiles({ name: name + ".stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+}
+async function room(page: any) { await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); }
+async function script(page: any) {
+  if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
+  await page.locator("#workshop-section-0").click();
+}
+const bar = (page: any, n: number) => page.locator(`.timeline-bar[data-scene-id='${storyId(n)}']`);
+const row = (page: any, n: number) => page.locator(`.timeline-table tr[data-scene-id='${storyId(n)}']`);
+async function selectionId(page: any) { return page.evaluate(() => (document.querySelector(".tiptap") as any)?.editor?.state.selection.$head.parent.attrs.id); }
+async function settled(page: any) { await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))); }
+async function shot(page: any, name: string, platform: string) {
+  if (!process.env.STROM_ANALYSIS_MEDIA) return;
+  mkdirSync(process.env.STROM_ANALYSIS_MEDIA, { recursive: true });
+  await page.screenshot({ path: join(process.env.STROM_ANALYSIS_MEDIA, `${name}-${platform}.png`) });
+}
+
+test("category occupancy preserves parallel ten-second atmosphere, actual speech, takes, zero and unknown values", () => {
+  const fixture = storyAnalysisFixture(), analysis = analyze(fixture as AnalysisDocument);
+  const facts = sceneFacts(analysis, Object.fromEntries(Object.entries(fixture.project.roles).map(([id, role]) => [id, role.name])));
+  expect([...facts.scenes.get(storyId(10))!.roleIds]).toEqual([storyRoles.lotte]);
+  expect(facts.scenes.get(storyId(10))!.takes).toBe(1); // two dialogue paragraphs, one take
+  expect(facts.roles.find(role => role.id === storyRoles.lotte)!.scenes).toEqual([storyId(10), storyId(30)]);
+  expect(facts.roles.find(role => role.id === storyRoles.reserve)!.scenes).toEqual([]);
+  const data = timeBreakdown(analysis, storyId(10));
+  expect(data.total!.estimate).toBe(10); expect(data.overlapping).toBe(true);
+  expect(data.rows.find(row => row.id === "speech")!.seconds).toBe(10);
+  expect(data.rows.find(row => row.id === "atmosphere")!.seconds).toBe(10);
+  expect(data.rows.find(row => row.id === "sfx")!.seconds).toBe(0);
+  expect(data.rows.find(row => row.id === "music")!.events).toBe(0);
+  expect(timeBreakdown(analysis, storyId(20)).rows.find(row => row.id === "sfx")!.uncertain).toBe(1);
+  expect(occupied([[0, 10], [2, 8], [5, 15], [20, 20]])).toBe(15);
+  const missing = structuredClone(analysis); (missing.events.find(event => event.kind === "atmosphere") as any).start = undefined;
+  expect(timeBreakdown(missing, storyId(10)).rows.find(row => row.id === "atmosphere")!.seconds).toBeNull();
+  const duplicate = sceneFacts(analysis, { [storyRoles.lotte]: "GLEICH", [storyRoles.clemens]: "GLEICH" });
+  expect(duplicate.roles.filter(role => role.name === "GLEICH").map(role => role.label)).toEqual(["GLEICH · 1", "GLEICH · 2"]);
+});
+
+test("real scene selection, return and jump preserve writing, active selection end and Undo on both platforms", async ({ page, nativeApp }, info) => {
+  await start(page);
+  const input = page.locator(".tiptap p[data-kind='3']").nth(2);
+  await input.click(); await page.keyboard.press("End"); await page.keyboard.type(" AUSWAHLTEST");
+  await page.keyboard.press("Shift+ArrowLeft"); await page.keyboard.press("Shift+ArrowLeft");
+  const text = await page.locator(".tiptap").innerText(), selection = await page.evaluate(() => getSelection()?.toString());
+  const top = await page.locator("main").evaluate((el: HTMLElement) => el.scrollTop);
+  await room(page); await expect(bar(page, 20)).toHaveAttribute("data-current", "true");
+  await expect(page.locator(".timeline-figures")).not.toHaveAttribute("open");
+  await expect(page.locator(".timeline-time-analysis")).not.toHaveAttribute("open");
+  const handle = await bar(page, 30).elementHandle();
+  await bar(page, 30).click(); await expect(row(page, 30)).toHaveAttribute("data-selected", "true");
+  expect(await handle!.evaluate((el: Element) => el.isConnected)).toBe(true);
+  await expect(page.locator(".timeline-detail")).toContainText("03. INT. TURM");
+  await script(page); await settled(page);
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe(selection);
+  expect(await page.locator("main").evaluate((el: HTMLElement) => el.scrollTop)).toBe(top);
+  expect(await page.locator(".tiptap").innerText()).toBe(text);
+  await room(page); await bar(page, 30).dblclick(); await settled(page);
+  await expect(page.locator(".tiptap")).toBeFocused(); expect(await selectionId(page)).toBe(storyId(30));
+  await page.waitForTimeout(200); expect(await selectionId(page)).toBe(storyId(30));
+  await page.keyboard.type("SPRUNG "); await expect(page.locator(".tiptap p[data-kind='0']").nth(2)).toContainText("SPRUNG");
+  await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap p[data-kind='0']").nth(2)).not.toContainText("SPRUNG");
+  await page.keyboard.press("Control+Shift+z"); await expect(page.locator(".tiptap p[data-kind='0']").nth(2)).toContainText("SPRUNG");
+  await room(page); await bar(page, 10).focus(); await page.keyboard.press("Enter");
+  await expect(page.locator(".timeline-tooltip")).toBeHidden(); // selection closes the transient hint
+  await expect(page.locator(".timeline-detail")).toContainText("Takes: 1");
+  const action = page.getByRole("button", { name: "Im Skript öffnen", exact: true }); await action.focus(); await page.keyboard.press("Enter");
+  await settled(page); expect(await selectionId(page)).toBe(storyId(10)); await expect(page.locator(".tiptap")).toBeFocused();
+  await page.keyboard.press("Control+Home"); await page.keyboard.press("Control+Shift+End");
+  const forwardSelection = await page.evaluate(() => getSelection()?.toString());
+  await room(page); await expect(bar(page, 40)).toHaveAttribute("data-current", "true");
+  await script(page); expect(await page.evaluate(() => getSelection()?.toString())).toBe(forwardSelection);
+});
+
+test("figure tracks use actual speech, shared coordinates and accessible gaps; category tools stay optional", async ({ page, nativeApp }, info) => {
+  await start(page); await room(page);
+  const platform = nativeApp ? "Windows" : info.project.name;
+  await shot(page, "Ausgangsansicht", platform);
+  await page.locator(".timeline-figures > summary").click();
+  await page.getByRole("checkbox", { name: "LOTTE", exact: true }).check();
+  const lotte = page.locator(`.timeline-figure-row[data-role-id='${storyRoles.lotte}']`);
+  await expect(lotte.locator(".timeline-figure-marker")).toHaveCount(2);
+  await expect(lotte.locator(`[data-scene-id='${storyId(20)}']`)).toHaveCount(0);
+  await expect(lotte.locator(".timeline-figure-gap")).toHaveCount(1);
+  await page.getByRole("checkbox", { name: "CLEMENS", exact: true }).check();
+  await expect(page.locator(".timeline-figure-row")).toHaveCount(2);
+  await page.getByRole("checkbox", { name: "RESERVE", exact: true }).check();
+  await page.locator(`.timeline-figure-details details[data-role-id='${storyRoles.reserve}'] > summary`).click();
+  await expect(page.locator(".timeline-figure-details")).toContainText("Kein auswertbarer Sprecheinsatz");
+  await page.getByRole("checkbox", { name: "RESERVE", exact: true }).uncheck();
+  await page.getByLabel("Erzählmodell", { exact: true }).selectOption("three-act");
+  await expect(page.locator(".narrative-bands")).toBeVisible(); await expect(lotte).toBeVisible();
+  const marker = lotte.locator(".timeline-figure-marker").first(); await marker.click();
+  await expect(row(page, 10)).toHaveAttribute("data-selected", "true"); await expect(bar(page, 10)).toHaveAttribute("aria-pressed", "true");
+  expect(await marker.evaluate((el: HTMLElement) => el.style.left)).toBe(await bar(page, 10).evaluate((el: HTMLElement) => el.style.left));
+  expect(await marker.evaluate((el: HTMLElement) => el.style.width)).toBe(await bar(page, 10).evaluate((el: HTMLElement) => el.style.width));
+  await shot(page, "Figuren", platform);
+  await page.locator(".timeline-time-analysis > summary").click(); await page.getByLabel("Bereich der Spielzeitanalyse").selectOption("scene");
+  await expect(page.locator(".timeline-time-body")).toContainText("Geschätzte Gesamtspielzeit: 0 Min. 10 Sek.");
+  for (const id of ["speech", "atmosphere"]) await expect(page.locator(`.timeline-category[data-category='${id}']`)).toContainText("0 Min. 10 Sek.");
+  await expect(page.locator(".timeline-category[data-category='sfx']")).toContainText("0 Min. 00 Sek.");
+  await expect(page.locator(".timeline-category[data-category='music']")).toContainText("Nicht ausgewiesen");
+  await expect(page.locator(".timeline-time-body")).toContainText("Hier überschneiden sich Zeitspuren");
+  await page.locator(".timeline-time-analysis").scrollIntoViewIfNeeded();
+  await shot(page, "Spielzeitdetails", platform);
+  await page.setViewportSize({ width: 420, height: 800 }); await page.waitForTimeout(700);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await shot(page, "Schmales-Fenster", platform);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await script(page); await load(page, storyAnalysisFixture(true), "ANDERES PROJEKT"); await room(page);
+  await expect(page.locator(".timeline-figures")).not.toHaveAttribute("open");
+  await page.locator(".timeline-figures > summary").click(); await expect(page.getByRole("checkbox", { name: "LOTTE", exact: true })).not.toBeChecked();
+  await expect(page.locator(".timeline-figure-marker")).toHaveCount(0);
+  await page.locator(".timeline-table button").first().click(); await expect(page.locator(".timeline-detail strong")).toHaveText("Vor der ersten Szene");
+  await page.getByRole("button", { name: "Im Skript öffnen", exact: true }).click(); await settled(page); expect(await selectionId(page)).toBe(storyId(1));
+});
+
+test("one hundred scenes remain reachable through table, graphic and explicit touch/keyboard jump", async ({ page }) => {
+  const fixture = storyAnalysisFixture(true); fixture.blocks = fixture.blocks.slice(0, 1);
+  for (let i = 0; i < 100; i++) fixture.blocks.push(
+    { id: storyId(100 + i * 3), kind: 0, runs: [[`PRÜFSZENE ${i + 1}`, false, false]] },
+    { id: storyId(101 + i * 3), kind: 2, role: storyRoles.lotte, runs: [["LOTTE", false, false]] },
+    { id: storyId(102 + i * 3), kind: 3, runs: [["Kurz.", false, false]] },
+  );
+  await start(page, fixture); await room(page); await expect(page.locator(".timeline-table tbody tr")).toHaveCount(101);
+  await bar(page, 397).click(); await expect(row(page, 397)).toHaveAttribute("data-selected", "true");
+  const visible = await row(page, 397).evaluate((row: Element) => {
+    const area = row.closest(".timeline-table-scroll")!.getBoundingClientRect(), box = row.getBoundingClientRect();
+    return box.top >= area.top && box.bottom <= area.bottom + 1;
+  }); expect(visible).toBe(true);
+  await expect(page.locator(".timeline-detail")).toContainText("100. PRÜFSZENE 100");
+  await page.getByRole("button", { name: "Im Skript öffnen", exact: true }).click(); await settled(page);
+  expect(await selectionId(page)).toBe(storyId(397));
+  await page.keyboard.type("WEITER "); await expect(page.locator(".tiptap p[data-kind='0']").last()).toContainText("WEITER");
+  await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap p[data-kind='0']").last()).not.toContainText("WEITER");
+});
+
+test("shared studio starting view and real recorded scene jump; reusable native layer guard", async ({ page, nativeApp }, info) => {
+  const studio = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
+  await start(page, studio); await page.locator("#profile").selectOption({ label: "CALVARIA Classic" }); await page.locator("#zoom").selectOption("150");
+  await room(page); const platform = nativeApp ? "Windows" : info.project.name;
+  const nativeLayer = page.locator("#b17-gdi-surface");
+  if (process.env.STROM_EXPECT_GDI) await expect(nativeLayer).toHaveCount(1);
+  if (await nativeLayer.count()) await expect(nativeLayer).toBeHidden();
+  await shot(page, "Studio-Ausgangsansicht", platform);
+  await script(page); await load(page, storyAnalysisFixture());
+  const action = async () => {
+    await page.waitForTimeout(600); await room(page); await page.waitForTimeout(800);
+    await bar(page, 30).click(); await page.waitForTimeout(800);
+    if (await nativeLayer.count()) await expect(nativeLayer).toBeHidden();
+    await page.getByRole("button", { name: "Im Skript öffnen", exact: true }).click(); await settled(page);
+    expect(await selectionId(page)).toBe(storyId(30));
+    await page.waitForTimeout(600); await page.keyboard.type("WEITERSCHREIBEN ", { delay: 75 }); await page.waitForTimeout(800);
+    await expect(page.locator(".tiptap p[data-kind='0']").nth(2)).toContainText("WEITERSCHREIBEN");
+    if (await nativeLayer.count()) {
+      await expect(nativeLayer).toBeVisible();
+      await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
+      expect(await page.evaluate(() => (window as any).__STROM_GDI?.proofTiles?.().length)).toBeGreaterThan(0);
+    }
+    await page.keyboard.press("Control+z");
+  };
+  if (process.env.STROM_ANALYSIS_MEDIA) await recordSceneJump(page, join(process.env.STROM_ANALYSIS_MEDIA, `Szenensprung-${platform}-frames`), action);
+  else await action();
+});
