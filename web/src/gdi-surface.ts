@@ -69,7 +69,12 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
   let backgroundAfter=0,backgroundTimer:ReturnType<typeof setTimeout>|undefined;
   let scheduledAt = 0;
-  const schedule = () => { if (!frame && !disposed) { scheduledAt = performance.now(); frame = requestAnimationFrame(update); } };
+  const schedule = () => { if (!frame && !disposed) {
+    // An earlier scale's ready flag must not acknowledge a newly requested
+    // zoom/document placement before this frame has compiled its actual ink.
+    if(!failed)stats.status="rendering";
+    scheduledAt = performance.now(); frame = requestAnimationFrame(update);
+  } };
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
     epoch++;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
@@ -277,7 +282,15 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   densityQuery.addEventListener('change',densityChanged);
   const resize = new ResizeObserver(()=>{positionPixels();invalidate();});resize.observe(main);resize.observe(paper);
   watch(main,true); document.fonts.ready.then(invalidate);
-  async function handshake(){busy=true;return nativePaint(new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]}))).then((data: ArrayBuffer)=>{
+  async function handshake(){busy=true;
+    // The native painter has all four original fonts, but DOM geometry also
+    // needs their real advances. Never acknowledge a fallback-font layout as
+    // the usable initial surface, including the first BoldItalic paragraph.
+    const fonts=['12pt "Courier Prime"','bold 12pt "Courier Prime"','italic 12pt "Courier Prime"','bold italic 12pt "Courier Prime"'];
+    return Promise.all(fonts.map(font=>document.fonts.load(font))).then(faces=>{
+      if(faces.some(face=>!face.length))throw Error("Originale Courier-Prime-Schrift für die Dokumentgeometrie fehlt.");
+      return nativePaint(new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]})));
+    }).then((data: ArrayBuffer)=>{
     const {header}=decodeNativeTiles(data); if (!header.engine.includes("QWindowsFontEngine")) throw Error("GDI nicht aktiv");
     engineReady=true; stats.engine=header.engine; stats.status=queue.size?"rendering":ioSeen?"ready":"starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
   }).catch(fail).finally(()=>{busy=false;schedule();});}
