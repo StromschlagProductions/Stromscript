@@ -1,0 +1,311 @@
+name: B17 native Qt-GDI integration attempt
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/b17-native-surface]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: b17-native-surface-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[browser-only]') && 'browser' || contains(github.event.head_commit.message, '[prebuilt]') && 'prebuilt' || 'program' }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    if: "!contains(github.event.head_commit.message, '[prebuilt]') && !contains(github.event.head_commit.message, '[browser-only]')"
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
+      STROM_GDI_EXPECT_NOTIFICATIONS: '1'
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Native paint service (the verified Qt GDI engine)
+        shell: pwsh
+        run: |
+          cmake -S desktop-tauri/qt-surface -B build-gdi -A x64
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build-gdi --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force dist/B17-Integration/gdi | Out-Null
+          Copy-Item build-gdi/Release/stromscript-gdi.exe dist/B17-Integration/gdi/
+          windeployqt dist/B17-Integration/gdi/stromscript-gdi.exe --release --no-translations --no-system-d3d-compiler --no-opengl-sw
+          if ($LASTEXITCODE) { exit 1 }
+          node ci/b17/line-protocol.mjs dist/B17-Integration/gdi/stromscript-gdi.exe evidence/raster
+          if ($LASTEXITCODE) { exit 1 }
+          & dist/B17-Integration/gdi/stromscript-gdi.exe --reference-probe evidence/raster
+          $referenceExit = $LASTEXITCODE
+          Get-Content evidence/raster/reference.json
+          Get-ChildItem evidence/raster/*.png | ForEach-Object { Write-Host ("GDI_REFERENCE_IMAGE " + $_.Name + " " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))) }
+          if ($referenceExit) { throw 'Opaque GDI raster differs from native Qt widget' }
+      - name: Build the current common interface and Tauri host
+        id: build
+        shell: bash
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Package isolated editable experiment (not a release)
+        shell: pwsh
+        run: |
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+          Copy-Item licenses dist/B17-Integration/licenses -Recurse
+          Copy-Item fonts/OFL.txt dist/B17-Integration/licenses/CourierPrime-OFL.txt
+          Copy-Item README.md dist/B17-Integration/SOURCE-AND-LICENSE.md
+          "Build-Commit: $(git rev-parse HEAD)" | Set-Content dist/B17-Integration/VERSION.txt
+          "EDITABLE B17 INTEGRATION EXPERIMENT. Qt/GDI paints visible lines and generated script text through bounded raw RGBA tiles; ProseMirror owns edits and history. Not an accepted font solution. Do not replace the working application. No release." | Set-Content dist/B17-Integration/EXPERIMENT.txt
+          Get-FileHash dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash) STROMSCRIPT-B17-Experiment.exe" } | Set-Content dist/B17-Integration/SHA256.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-B17-Editable-Integration-Experiment
+          path: dist/B17-Integration
+          retention-days: 14
+      - name: Actual GDI paint after typing, selection, undo, project change and scrolling
+        id: editable
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/gdi
+      - name: Existing unchanged writing limits, integrated build, 125 and 150 percent
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+          STROM_PERF: ${{ github.workspace }}/web/perf-gdi
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_SOURCE: ${{ github.sha }}
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="gdi-lines-$zoom" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/gdi-perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-gdi-$zoom/measurements.json" > "perf-gdi-$zoom/budget.md" || status=1
+            cat "perf-gdi-$zoom/budget.md"
+          done
+          exit "$status"
+      - name: Independent actual PDF and same-snapshot screen geometry
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/gdi-pdf
+      - name: Sustained paced input and repeated delete without paint waits
+        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts --reporter=line --output=test-results/gdi-paced
+      - name: Native input and history while a long PDF snapshot is generated
+        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+          STROM_OUTPUT_PERF: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/gdi-output
+      - name: Native file safety, protected OAuth configuration and 18-project sessions
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Integration/STROMSCRIPT-B17-Experiment.exe
+          STROM_SOAK: '1'
+          STROM_SOAK_SOURCE: ${{ github.sha }}
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/gdi-safety
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B17-Integration-Evidence
+          path: |
+            evidence/raster/
+            web/test-results/gdi/
+            web/test-results/gdi-pdf/
+            web/test-results/gdi-paced/
+            web/test-results/gdi-output/
+            web/test-results/gdi-safety/
+            web/perf-gdi-*/
+          retention-days: 14
+
+  prebuilt:
+    env:
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
+      STROM_GDI_EXPECT_NOTIFICATIONS: '1'
+      STROM_PERF_SOURCE: 4d612336c4585d9aa48d8f89cb40dea87dd07b01
+      STROM_GDI_EXTRA_ZOOMS: ${{ contains(github.event.head_commit.message, '[extra-zooms]') && '1' || '0' }}
+      STROM_GDI_PROOF_ZOOMS: ${{ contains(github.event.head_commit.message, '[extra-zooms]') && '100,200,50,75' || '125,150' }}
+      STROM_GDI_DISPLAY_DIAGNOSTIC: ${{ contains(github.event.head_commit.message, '[display-cpu]') && '1' || '0' }}
+      STROM_GDI_DISPLAY_CPU: ${{ contains(github.event.head_commit.message, '[display-cpu]') && '1' || '0' }}
+    if: contains(github.event.head_commit.message, '[prebuilt]')
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-B17-Editable-Integration-Experiment
+          run-id: 49984511894
+          github-token: ${{ github.token }}
+          path: dist/B17-Verification
+      - name: Verify exact unchanged program identity
+        id: identity
+        shell: pwsh
+        run: |
+          $version = (Get-Content dist/B17-Verification/VERSION.txt -Raw).Trim()
+          if ($version -ne "Build-Commit: $env:STROM_PERF_SOURCE") { throw "Unexpected prebuilt program identity" }
+          $expected = ((Get-Content dist/B17-Verification/SHA256.txt -Raw).Trim() -split '\s+')[0]
+          $actual = (Get-FileHash dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe -Algorithm SHA256).Hash
+          if ($actual -ne $expected) { throw "Prebuilt executable checksum differs" }
+          Write-Host "B17_PINNED_IDENTITY $version SHA256 $actual"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - run: npm ci
+        working-directory: web
+      - name: Native IPC diagnostic with and without CDP interception
+        if: contains(github.event.head_commit.message, '[ipc-diagnostic]')
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_PERF_SOURCE: 4d612336c4585d9aa48d8f89cb40dea87dd07b01
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-ipc-latency.spec.ts --reporter=line --output=test-results/prebuilt-ipc
+      - name: Inspect current text-plane layer ownership
+        if: contains(github.event.head_commit.message, '[layers]')
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-layer-diagnostic.spec.ts --reporter=line --output=test-results/prebuilt-layers
+      - name: Physical glyph proof of the explicitly pinned program
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+        run: |
+          if [[ "$STROM_GDI_EXTRA_ZOOMS" = 1 ]]; then
+            npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --grep 'editable current application' --reporter=line --output=test-results/prebuilt-compositor
+          else
+            npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/prebuilt-compositor
+          fi
+      - name: Current program unchanged writing limits
+        if: ${{ !cancelled() }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_SOURCE: 4d612336c4585d9aa48d8f89cb40dea87dd07b01
+        run: |
+          status=0
+          variants="verify-125 verify-150"
+          if [[ "$STROM_GDI_EXTRA_ZOOMS" = 1 ]]; then variants="verify-100 verify-200 verify-50 verify-75"; fi
+          if [[ "$STROM_GDI_DISPLAY_DIAGNOSTIC" = 1 ]]; then variants="baseline-150 cpu-150"; fi
+          for variant in $variants; do
+            if [[ "$variant" = baseline-* ]]; then export STROM_GDI_DISPLAY_CPU=0; elif [[ "$variant" = cpu-* ]]; then export STROM_GDI_DISPLAY_CPU=1; fi
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$variant" STROM_PERF_ZOOM="${variant##*-}" STROM_PERF_PROFILE="gdi-$variant" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/prebuilt-perf-$variant" || status=1
+            node ../ci/performance/budget.mjs web "perf-gdi-$variant/measurements.json" > "perf-gdi-$variant/budget.md" || status=1
+            cat "perf-gdi-$variant/budget.md"
+          done
+          exit "$status"
+      - name: Current program fixed-cadence typing and PDF concurrency
+        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[extra-zooms]') }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_SOURCE: 4d612336c4585d9aa48d8f89cb40dea87dd07b01
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/prebuilt-input
+      - name: Independent PDF read and actual same-snapshot screen captures
+        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[extra-zooms]') }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/prebuilt-pdf
+      - name: Actual native files, protected OAuth configuration and long sessions
+        if: ${{ !cancelled() && contains(github.event.head_commit.message, '[safety]') }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_SOAK: '1'
+          STROM_SOAK_SOURCE: 4d612336c4585d9aa48d8f89cb40dea87dd07b01
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/prebuilt-safety
+      - name: Separate trace without screenshot recording, not a budget result
+        if: ${{ !cancelled() && contains(github.event.head_commit.message, '[trace]') }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_PERF: ${{ github.workspace }}/web/perf-gdi-trace
+          STROM_PERF_SOURCE: 4d612336c4585d9aa48d8f89cb40dea87dd07b01
+          STROM_PERF_PROFILE: gdi-transport-trace
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle
+          STROM_PERF_ZOOM: '150'
+          STROM_PERF_WINDOW: 1920x1080
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_TRACE: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/prebuilt-trace
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' && contains(github.event.head_commit.message, '[extra-zooms]') }}
+        with:
+          name: STROMSCRIPT-B17-GDI-4d61233-Windows
+          path: dist/B17-Verification
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B17-Pinned-Program-Verification-Evidence
+          path: |
+            web/test-results/prebuilt-*/
+            web/perf-gdi-*/
+          retention-days: 14

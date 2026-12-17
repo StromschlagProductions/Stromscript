@@ -1,0 +1,19 @@
+{
+  "applicationSource": "b1ea4e9b98e1bb2c60ffea6afe58346ca3211100",
+  "run": 49901780317,
+  "actualWindowsApplication": true,
+  "syntheticFixture": true,
+  "viewport": [
+    1600,
+    1000
+  ],
+  "zoom": 150,
+  "nativeEngine": "class QWindowsFontEngine",
+  "nativeRenders": 38,
+  "knownDefects": [
+    "scene underline missing",
+    "generated decorations partly WebView2",
+    "scroll/navigation fallback"
+  ],
+  "acceptance": "not accepted B17 solution"
+}

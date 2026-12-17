@@ -235,6 +235,11 @@ main {
   padding: 24.8mm 29.9mm 22.6mm;
   min-height: 297mm;
 }
+/* Use original fractional font advances, including CSS-zoomed title pages.
+   Chrome 160 otherwise rounds Courier's 1228/2048-em advance to whole pixels;
+   this changes wrapping versus the embedded original font in searchable PDFs.
+   No font-size, tracking, glyph stretch or substitute font is applied. */
+#paper, .editor-cover, .script-measure { text-rendering: geometricPrecision; }
 :is(.tiptap, .script-measure) {
   outline: 0;
   font:
@@ -1352,7 +1357,7 @@ aside h2 {
   color: #394650;
 }
 #scenes button {
-  font-size: calc(16px * var(--ui-scale));
+  font-size: calc(14.4px * var(--ui-scale));
   line-height: 1.35;
   padding: calc(10px * var(--ui-scale)) calc(10px * var(--ui-scale))
     calc(28px * var(--ui-scale)) calc(38px * var(--ui-scale));
@@ -2331,3 +2336,11 @@ body[data-workspace="empty"] main::before {
   flex: 0 0 32px;
 }
 #view-mode[aria-pressed="true"] { background: #d4e5df; color: #206957; }
+/* B18: original Bold face for the left take label in KADAITCHA Compact. */
+body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before { font-weight:700; }
+
+/* Generated numbering uses the document face/size, independent of a 14-pt heading. */
+:is(.tiptap,.script-measure) p[data-number]::before {font-family:"Courier Prime";font-size:12pt;line-height:12pt;}
+
+/* Generated script ink follows the black document text, not shell text. */
+.page-number { color:#000000; }

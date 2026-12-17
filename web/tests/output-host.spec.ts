@@ -8,7 +8,8 @@ test("explicit output requests keep their snapshots, bound queued work and relea
     state.outputWorkers = [];
     state.Worker = function(url: URL, options: WorkerOptions) {
       if (!String(url).includes("output-worker")) return new RealWorker(url, options);
-      const worker = { onmessage: null as any, terminate() { (this as any).terminated = true; }, postMessage(message: any) { (this as any).sent = message; } };
+      let delivered!:()=>void;const sentReady=new Promise<void>(resolve=>delivered=resolve);
+      const worker = { onmessage: null as any,sentReady, terminate() { (this as any).terminated = true; }, postMessage(message: any) { (this as any).sent = message;delivered(); } };
       state.outputWorkers.push(worker); return worker;
     };
     const h = await import("/Stromscript/src/output-host.ts" as string);
@@ -22,19 +23,19 @@ test("explicit output requests keep their snapshots, bound queued work and relea
     const first = h.generateOutput(a).catch((error: Error) => error.message), second = h.generateOutput(b);
     b.document.blocks[0].runs[0][0] = "MUTATED"; b.options.colors[1] = "#ffffff"; new Uint8Array(b.font)[0] = 9;
     const third = await h.generateOutput(request("C")).catch((error: Error) => error.message);
-    const wa = state.outputWorkers[0];
+    const wa = state.outputWorkers[0];await wa.sentReady;
     const snapshotA = wa.sent.request;
     wa.onmessage({ data: { id: wa.sent.id, ok: false, message: "SYNTHETIC OUTPUT FAILURE" } });
-    const firstError = await first, wb = state.outputWorkers[1];
+    const firstError = await first, wb = state.outputWorkers[1];await wb.sentReady;
     const snapshotB = wb.sent.request;
     wb.onmessage({ data: { id: wb.sent.id, ok: true, bytes: new Uint8Array([37, 80, 68, 70]), pageCount: 2, scriptPageCount: 2 } });
     const pdf = await second;
     const outstanding = h.generateOutput(request("D")).catch((error: Error) => error instanceof h.OutputCancelled);
-    const wc = state.outputWorkers[2];
+    const wc = state.outputWorkers[2];await wc.sentReady;
     window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
     const cancelled = await outstanding, suspended = await h.generateOutput(request("E")).catch((error: Error) => error instanceof h.OutputCancelled);
     window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
-    const resumed = h.generateOutput(request("F")), wd = state.outputWorkers[3];
+    const resumed = h.generateOutput(request("F")), wd = state.outputWorkers[3];await wd.sentReady;
     // A reply from the cancelled incarnation must not finish the new request.
     wc.onmessage({ data: { id: wc.sent.id, ok: true, bytes: new Uint8Array([0]), pageCount: 1, scriptPageCount: 1 } });
     wd.onmessage({ data: { id: wd.sent.id, ok: true, bytes: new Uint8Array([37, 80, 68, 70]), pageCount: 3, scriptPageCount: 3 } });
@@ -88,13 +89,13 @@ test("queued exports retain the document, profile and project filename chosen at
     add("DOKUMENT B", "compact"); document.querySelector<HTMLButtonElement>("#pdf")!.click();
     add("DOKUMENT C", "classic");
   });
-  await page.waitForFunction(() => (window as any).outputWorkers.length === 1);
+  await page.waitForFunction(() => (window as any).outputWorkers[0]?.sent);
   const first = await page.evaluate(() => {
     const worker = (window as any).outputWorkers[0], request = worker.sent.request;
     worker.onmessage({ data: { id: worker.sent.id, ok: true, bytes: new Uint8Array([37, 80, 68, 70]), pageCount: 1, scriptPageCount: 1 } });
     return { text: request.document.blocks[0].runs[0][0], profile: request.profile };
   });
-  await page.waitForFunction(() => (window as any).outputWorkers.length === 2);
+  await page.waitForFunction(() => (window as any).outputWorkers[1]?.sent);
   const second = await page.evaluate(async () => {
     const worker = (window as any).outputWorkers[1], request = worker.sent.request;
     worker.onmessage({ data: { id: worker.sent.id, ok: true, bytes: new Uint8Array([37, 80, 68, 70]), pageCount: 1, scriptPageCount: 1 } });

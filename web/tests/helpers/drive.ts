@@ -5,8 +5,10 @@ let deviceCounter = 0;
 export async function fakeGoogle(
   page: Page,
   sharedFiles?: Map<string, Stored>,
-  options: { workerSafe?: boolean } = {},
+  settings: { workerSafe?: boolean; intercept?: boolean } | boolean = {},
 ) {
+  const options = typeof settings === "boolean" ? { intercept: settings } : settings;
+  const intercept = options.intercept !== false;
   const files = sharedFiles ?? new Map<string, Stored>();
   const device = ++deviceCounter;
   let storageDelay = 0;
@@ -25,7 +27,7 @@ export async function fakeGoogle(
     gate: Promise<void> | undefined,
     release: (() => void) | undefined,
     held = false;
-  await page.route("https://accounts.google.com/gsi/client", (route) =>
+  if(intercept) await page.route("https://accounts.google.com/gsi/client", (route) =>
     route.fulfill({
       contentType: "application/javascript",
       body: `window.google={accounts:{oauth2:{initTokenClient:(o)=>{window.syntheticOAuth=o;return{requestAccessToken:()=>o.callback({access_token:'SYNTHETIC_ACCESS_TOKEN',expires_in:3600,scope:'https://www.googleapis.com/auth/drive.file'})}}}}};`,
@@ -197,7 +199,7 @@ export async function fakeGoogle(
           );
     throw Error(`Unzulässige Anfrage ${method} ${u.pathname}`);
   };
-  await page.route("https://www.googleapis.com/**", handle);
+  if (intercept) await page.route("https://www.googleapis.com/**", handle);
   if (options.workerSafe) {
     // WebKit does not route requests that pass a service worker, even when its
     // fetch handler leaves them alone. Keep this synthetic service IN the test

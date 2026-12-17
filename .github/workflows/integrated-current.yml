@@ -1,0 +1,311 @@
+name: Integrated current Windows application
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/current-web-native]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: integrated-current-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[browser-only]') && 'browser' || contains(github.event.head_commit.message, '[verify-current]') && 'verify' || 'program' }}
+  cancel-in-progress: false
+jobs:
+  windows:
+    if: ${{ !contains(github.event.head_commit.message, '[browser-only]') }}
+    runs-on: windows-2022
+    timeout-minutes: 55
+    env:
+      REUSE_PROGRAM: ${{ contains(github.event.head_commit.message, '[verify-current]') }}
+      STROM_PORTABLE_PATH: '1'
+      STROM_GDI_PROOF_ZOOMS: '125,150,100,200,50,75'
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
+      STROM_GDI_EXPECT_NOTIFICATIONS: '1'
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Select actual program identity
+        id: program
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,appendFileSync} from 'node:fs';
+          const pin=JSON.parse(readFileSync('ci/integration/pinned-program.json','utf8'));
+          const reuse=process.env.REUSE_PROGRAM==='true';
+          if(reuse&&(!Number.isSafeInteger(pin.run)||pin.run<=0||!/^[a-f0-9]{40}$/.test(pin.commit)))throw Error('No verified existing integration package is pinned');
+          const commit=reuse?pin.commit:process.env.GITHUB_SHA;
+          appendFileSync(process.env.GITHUB_OUTPUT,`run=${pin.run}\nartifact=${pin.artifact}\ncommit=${commit}\n`);
+          appendFileSync(process.env.GITHUB_ENV,`PROGRAM_COMMIT=${commit}\nSTROM_PERF_SOURCE=${commit}\nSTROM_OUTPUT_SOURCE=${commit}\nSTROM_SOAK_SOURCE=${commit}\n`);
+          JS
+      - uses: actions/download-artifact@v7
+        if: env.REUSE_PROGRAM == 'true'
+        with:
+          name: ${{ steps.program.outputs.artifact }}
+          run-id: ${{ steps.program.outputs.run }}
+          github-token: ${{ github.token }}
+          path: dist/STROMSCRIPT
+      - uses: jurplel/install-qt-action@v4
+        if: env.REUSE_PROGRAM != 'true'
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - uses: Swatinem/rust-cache@v2
+        if: env.REUSE_PROGRAM != 'true'
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Install verification harness for an unchanged package
+        if: env.REUSE_PROGRAM == 'true'
+        working-directory: web
+        run: npm ci
+      - name: Native paint service (the verified Qt GDI engine)
+        if: env.REUSE_PROGRAM != 'true'
+        shell: pwsh
+        run: |
+          cmake -S desktop-tauri/qt-surface -B build-gdi -A x64
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build-gdi --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory -Force dist/STROMSCRIPT/gdi | Out-Null
+          Copy-Item build-gdi/Release/stromscript-gdi.exe dist/STROMSCRIPT/gdi/
+          windeployqt dist/STROMSCRIPT/gdi/stromscript-gdi.exe --release --compiler-runtime --no-translations --no-system-d3d-compiler --no-opengl-sw
+          if ($LASTEXITCODE) { exit 1 }
+          node ci/b17/line-protocol.mjs dist/STROMSCRIPT/gdi/stromscript-gdi.exe evidence/raster
+          if ($LASTEXITCODE) { exit 1 }
+          & dist/STROMSCRIPT/gdi/stromscript-gdi.exe --reference-probe evidence/raster
+          $referenceExit = $LASTEXITCODE
+          Get-Content evidence/raster/reference.json
+          Get-ChildItem evidence/raster/*.png | ForEach-Object { Write-Host ("GDI_REFERENCE_IMAGE " + $_.Name + " " + [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))) }
+          if ($referenceExit) { throw 'Opaque GDI raster differs from native Qt widget' }
+      - name: Build the current common interface and Tauri host
+        if: env.REUSE_PROGRAM != 'true'
+        id: build
+        shell: bash
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          test ! -f stage/Stromscript/sw.js
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Package single current integrated application
+        if: env.REUSE_PROGRAM != 'true'
+        shell: pwsh
+        run: |
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe dist/STROMSCRIPT/STROMSCRIPT.exe
+          Copy-Item licenses dist/STROMSCRIPT/licenses -Recurse
+          Copy-Item fonts/OFL.txt dist/STROMSCRIPT/licenses/CourierPrime-OFL.txt
+          Copy-Item README.md dist/STROMSCRIPT/SOURCE-AND-LICENSE.md
+          "Build-Commit: $(git rev-parse HEAD)" | Set-Content dist/STROMSCRIPT/VERSION.txt
+          "Integrated current application: PR 15 (program 4d61233) + PR 18 (program 055bb9c, including PRs 16/17). Start STROMSCRIPT.exe with all subfolders intact. Qt, MSVC runtime and original Courier Prime are included. Uses the Windows WebView2 component; Qt 6.8 requires Windows 10 1809 or later / Windows 11. No developer tools or font installation. No release or web deployment. Personal font acceptance remains open." | Set-Content dist/STROMSCRIPT/START-HERE.txt
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$crt) { throw 'Redistributable MSVC x64 runtime not found' }
+          Copy-Item "$($crt.FullName)/*.dll" dist/STROMSCRIPT/
+          Copy-Item "$($crt.FullName)/*.dll" dist/STROMSCRIPT/gdi/
+          Write-Host "Bundled MSVC runtime DLL count: $((Get-ChildItem dist/STROMSCRIPT/gdi/vcruntime*.dll).Count)"
+          Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash) STROMSCRIPT.exe" } | Set-Content dist/STROMSCRIPT/SHA256.txt
+      - name: Verify packaged executable identity
+        id: package
+        shell: pwsh
+        run: |
+          if ((Get-Content dist/STROMSCRIPT/VERSION.txt -Raw).Trim() -ne "Build-Commit: $env:PROGRAM_COMMIT") { throw 'Wrong program identity' }
+          $expected = ((Get-Content dist/STROMSCRIPT/SHA256.txt -Raw).Trim() -split '\s+')[0]
+          $actual = (Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256).Hash
+          if ($expected -ne $actual) { throw 'Executable checksum mismatch' }
+          Write-Host "INTEGRATED_PROGRAM $env:PROGRAM_COMMIT EXE_SHA256 $actual"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Windows-Integrated-${{ steps.program.outputs.commit }}
+          path: dist/STROMSCRIPT
+          retention-days: 14
+      - name: Actual GDI paint after typing, selection, undo, project change and scrolling
+        id: editable
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/gdi
+      - name: Story Room, all models, help and pending native project transitions
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_STORY_ROOM_SHOTS: ${{ github.workspace }}/evidence/integrated-story
+          STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/evidence/integrated-story
+          STROM_UI_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
+          STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
+          STROM_UI_SOURCE: ${{ steps.program.outputs.commit }}
+        run: |
+          set +e
+          npx playwright test -c playwright.tauri.config.ts tests/integrated-native.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts --reporter=line --output=test-results/integrated-story
+          result=$?
+          for name in 01-expanded 02-collapsed 03-roles 05-casting-text; do
+            node -e "const fs=require('fs');const p='../evidence/integrated-ui/$name.png';if(fs.existsSync(p))console.log('INTEGRATED_UI $name '+fs.readFileSync(p).toString('base64'))"
+          done
+          exit "$result"
+      - name: Existing unchanged writing limits at all six zoom levels
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_PERF: ${{ github.workspace }}/web/perf-gdi
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+        run: |
+          status=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="gdi-lines-$zoom" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/gdi-perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-gdi-$zoom/measurements.json" > "perf-gdi-$zoom/budget.md" || status=1
+            cat "perf-gdi-$zoom/budget.md"
+          done
+          exit "$status"
+      - name: Independent actual PDF and same-snapshot screen geometry
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/gdi-pdf
+      - name: Sustained paced input and repeated delete without paint waits
+        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts --reporter=line --output=test-results/gdi-paced
+      - name: Native input and history while a long PDF snapshot is generated
+        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_OUTPUT_PERF: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/gdi-output
+      - name: Extended cold deletion keeps command acknowledgements bounded
+        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_LONG_REPEAT: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/gdi-long-repeat
+      - name: Native file safety, protected OAuth configuration and 18-project sessions
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_SOAK: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/gdi-safety
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Integrated-Evidence
+          path: |
+            evidence/raster/
+            evidence/integrated-story/
+            evidence/integrated-ui/
+            web/test-results/integrated-story/
+            web/test-results/gdi/
+            web/test-results/gdi-pdf/
+            web/test-results/gdi-paced/
+            web/test-results/gdi-output/
+            web/test-results/gdi-long-repeat/
+            web/test-results/gdi-safety/
+            web/perf-gdi-*/
+          retention-days: 14
+
+
+  built-web:
+    if: ${{ !contains(github.event.head_commit.message, '[verify-current]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      VITE_WORKPLACE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Synthetic browser configuration, no deployment
+        run: |
+          node ../ci/workplace/prepare.mjs "$RUNNER_TEMP/integrated-web-drive.json"
+          echo "STROMSCRIPT_DRIVE_CONFIG=$RUNNER_TEMP/integrated-web-drive.json" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run build
+      - name: Verify browser package and waiting worker updates
+        run: |
+          mkdir -p ../dist
+          node ../ci/workplace/audit.mjs dist ../dist/integrated-web-audit.json
+          node --test ../ci/workplace/sw.test.mjs
+      - run: bash ../ci/prepare-ubuntu.sh
+      - id: browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Read existing public program only for the established migration check
+        run: node ../ci/workplace/capture-public.mjs "$RUNNER_TEMP/integrated-public-baseline"
+      - name: Actual built browser workplace, both engines
+        env:
+          STROM_UPDATE_FROM: ${{ runner.temp }}/integrated-public-baseline
+          STROM_WORKPLACE_SHOTS: ${{ github.workspace }}/web/integrated-browser-shots
+        run: npx playwright test -c playwright.workplace.config.ts --reporter=line --output=test-results/integrated-built-web
+      - name: Unchanged built-browser writing limits at 125 and 150 percent
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        env:
+          STROM_PERF_PACKAGED: '1'
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_SOURCE: ${{ github.sha }}
+        run: |
+          result=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-integrated-web-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="integrated-built-web-$zoom"
+            npx playwright test -c playwright.workplace-perf.config.ts --reporter=line --output="test-results/integrated-built-perf-$zoom" || result=1
+            node ../ci/performance/budget.mjs web "perf-integrated-web-$zoom/measurements.json" || result=1
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Integrated-Browser-Checks
+          path: |
+            dist/integrated-web-audit.json
+            web/integrated-browser-shots/
+            web/test-results/integrated-built*/
+            web/perf-integrated-web-*/
+          retention-days: 14
