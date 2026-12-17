@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./helpers/platform-test";
+import type {Page} from '@playwright/test';
 import { mkdirSync, writeFileSync } from "node:fs";
 import { storyAnalysisFixture, storyId } from "./helpers/story-room-fixture";
 

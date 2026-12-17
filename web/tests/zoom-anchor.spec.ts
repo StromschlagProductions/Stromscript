@@ -1,10 +1,13 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect } from "./helpers/platform-test";
+import type {Page} from '@playwright/test';
+import {downloadBytes} from './helpers/platform-download';
 import { PDFDocument, PDFArray, PDFRawStream, decodePDFRawStream } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { writingFixture } from "./helpers/writing";
 
 async function start(page: Page, mode: string) {
+  await page.setViewportSize({width:1600,height:1000});
   await page.addInitScript(() => localStorage.setItem("stromscript-workshop-open", "true"));
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   if (process.env.STROM_ZOOM_BUILT) {
@@ -100,9 +103,7 @@ async function geometry(page: Page) {
     font: getComputedStyle(document.querySelector(".tiptap")!).fontSize }));
 }
 async function pdf(page: Page) {
-  const download = page.waitForEvent("download"); await page.locator("#pdf").click();
-  const stream = await (await download).createReadStream(), parts: Buffer[] = []; for await (const part of stream!) parts.push(part);
-  const doc = await PDFDocument.load(Buffer.concat(parts));
+  const doc = await PDFDocument.load(await downloadBytes(page,'#pdf'));
   return doc.getPages().map(page => { const contents = page.node.Contents();
     const refs = contents instanceof PDFArray ? contents.asArray() : [contents];
     const data = refs.map(ref => decodePDFRawStream(doc.context.lookup(ref!) as PDFRawStream).decode());
