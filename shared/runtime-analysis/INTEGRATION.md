@@ -1,8 +1,10 @@
 # Integration in den gemeinsamen Web-/Tauri-Editor · I01
 
+> Der folgende Abschnitt ist die historische Adapterlieferung 0.2. Die neue tatsächlich integrierte optionale Modellvergleichsanbindung ist getrennt dokumentiert: [probabilistic/INTEGRATION.md](probabilistic/INTEGRATION.md). Normaler Worker, einfache Story-Room-Anzeige und v1 bleiben unverändert aktiv.
+
 Stand: Adapterpaket 0.2.0, Rechenkern weiterhin **unverändert** `runtime-analysis/1` vom Branch `feature/runtime-analysis`, Commit `8f2aae6d632562ac26bf1388f80038065dfee563`. Basis des getrennten Worktrees: main `41d3b403fe36dbdfccac143a46e69563cb0e2a28`; aktueller I01-/Markus-Abgleich auf main `712cd9df6d6d36939f69c2a112f904cb3baa1ffa`. Dokumentmodell, Dateiformat und AGENTS.md unterscheiden sich zwischen diesen main-Ständen nicht.
 
-Diese Lieferung verändert keine Anwendung. Editor, Drive, Tauri-Hülle, Qt, zentrale Kataloge und Workflows bleiben unberührt. Die frühere Qt-/Node-Prozessidee wird für den gemeinsamen Editor **nicht** weiterverfolgt. Browser und Tauri sollen dieselben ES-Module und denselben Web Worker laden. Anwender benötigen keine Node-Installation; Node/npm, TypeScript und Playwright sind ausschließlich Entwicklerwerkzeuge.
+Die ursprüngliche Adapterlieferung 0.2.0 veränderte keine Anwendung. Ihre nachfolgenden v1-Verträge bleiben erhalten; den inzwischen implementierten optionalen Editorvergleich beschreibt der oben verlinkte Kandidatenanschluss. Drive, Tauri-Hülle, Qt und zentrale Kataloge bleiben auch dort unberührt. Die frühere Qt-/Node-Prozessidee wird für den gemeinsamen Editor **nicht** weiterverfolgt. Browser und Tauri sollen dieselben ES-Module und denselben Web Worker laden. Anwender benötigen keine Node-Installation; Node/npm, TypeScript und Playwright sind ausschließlich Entwicklerwerkzeuge.
 
 ## Konkreter Anschluss
 

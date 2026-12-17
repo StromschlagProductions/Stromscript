@@ -1,0 +1,1152 @@
+{
+  "documents": [
+    {
+      "productionId": "SYNTHETIC-0",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "document": {
+        "format": "stromscript",
+        "version": 2,
+        "blocks": [
+          {
+            "id": "97000000-0000-4000-8000-000000000001",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 1",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000002",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000003",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000006",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 2",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000007",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000008",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000009",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000010",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000011",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 3",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000012",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000013",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000014",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000015",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "productionId": "SYNTHETIC-1",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "document": {
+        "format": "stromscript",
+        "version": 2,
+        "blocks": [
+          {
+            "id": "97000000-0000-4000-8000-000000000001",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 1",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000002",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000003",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000006",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000007",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000008",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 2",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000009",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000010",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000011",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000012",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000013",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000014",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000015",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 3",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000016",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000017",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000018",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000019",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000020",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000021",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "productionId": "SYNTHETIC-2",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "document": {
+        "format": "stromscript",
+        "version": 2,
+        "blocks": [
+          {
+            "id": "97000000-0000-4000-8000-000000000001",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 1",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000002",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000003",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000006",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 2",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000007",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000008",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000009",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000010",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000011",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 3",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000012",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000013",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000014",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000015",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "productionId": "SYNTHETIC-3",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "document": {
+        "format": "stromscript",
+        "version": 2,
+        "blocks": [
+          {
+            "id": "97000000-0000-4000-8000-000000000001",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 1",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000002",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000003",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000004",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000005",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000006",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000007",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000008",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 2",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000009",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000010",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000011",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000012",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000013",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000014",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000015",
+            "kind": 0,
+            "runs": [
+              [
+                "SYNTHETISCHE SZENE 3",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000016",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000017",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000018",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000002",
+            "runs": [
+              [
+                "BEN",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000019",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000020",
+            "kind": 2,
+            "role": "98000000-0000-4000-8000-000000000001",
+            "runs": [
+              [
+                "ADA",
+                false,
+                false
+              ]
+            ]
+          },
+          {
+            "id": "97000000-0000-4000-8000-000000000021",
+            "kind": 3,
+            "runs": [
+              [
+                "Heute gehen wir zum alten Haus. Wir haben wenig Zeit.",
+                false,
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "references": [
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-0",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000001",
+      "sceneIndex": 0,
+      "actualSeconds": 12.65,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 0,
+        "endSeconds": 12.65,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-0",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000006",
+      "sceneIndex": 1,
+      "actualSeconds": 12.9,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 12.65,
+        "endSeconds": 25.55,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-0",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000011",
+      "sceneIndex": 2,
+      "actualSeconds": 13.15,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 25.55,
+        "endSeconds": 38.7,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-0",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "production",
+      "actualSeconds": 38.7,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Sum of manufactured scenes, not audio",
+        "startSeconds": 0,
+        "endSeconds": 38.7,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-1",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000001",
+      "sceneIndex": 0,
+      "actualSeconds": 19.3,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 0,
+        "endSeconds": 19.3,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-1",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000008",
+      "sceneIndex": 1,
+      "actualSeconds": 19.55,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 19.3,
+        "endSeconds": 38.85,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-1",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000015",
+      "sceneIndex": 2,
+      "actualSeconds": 19.8,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 38.85,
+        "endSeconds": 58.650000000000006,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-1",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "production",
+      "actualSeconds": 58.650000000000006,
+      "split": "train",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Sum of manufactured scenes, not audio",
+        "startSeconds": 0,
+        "endSeconds": 58.650000000000006,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-2",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000001",
+      "sceneIndex": 0,
+      "actualSeconds": 12.65,
+      "split": "validation",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 0,
+        "endSeconds": 12.65,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-2",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000006",
+      "sceneIndex": 1,
+      "actualSeconds": 12.9,
+      "split": "validation",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 12.65,
+        "endSeconds": 25.55,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-2",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000011",
+      "sceneIndex": 2,
+      "actualSeconds": 13.15,
+      "split": "validation",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 25.55,
+        "endSeconds": 38.7,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-2",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "production",
+      "actualSeconds": 38.7,
+      "split": "validation",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Sum of manufactured scenes, not audio",
+        "startSeconds": 0,
+        "endSeconds": 38.7,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-3",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000001",
+      "sceneIndex": 0,
+      "actualSeconds": 19.3,
+      "split": "test",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 0,
+        "endSeconds": 19.3,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-3",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000008",
+      "sceneIndex": 1,
+      "actualSeconds": 19.55,
+      "split": "test",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 19.3,
+        "endSeconds": 38.85,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-3",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "scene",
+      "sceneId": "97000000-0000-4000-8000-000000000015",
+      "sceneIndex": 2,
+      "actualSeconds": 19.8,
+      "split": "test",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Manufactured scene clock, not audio",
+        "startSeconds": 38.85,
+        "endSeconds": 58.650000000000006,
+        "toleranceSeconds": 1e-8
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "productionId": "SYNTHETIC-3",
+      "revision": "synthetic-revision/1",
+      "cutId": "synthetic-cut/1",
+      "scope": "production",
+      "actualSeconds": 58.650000000000006,
+      "split": "test",
+      "measurement": {
+        "status": "synthetic",
+        "definition": "Sum of manufactured scenes, not audio",
+        "startSeconds": 0,
+        "endSeconds": 58.650000000000006,
+        "toleranceSeconds": 1e-8
+      }
+    }
+  ]
+}

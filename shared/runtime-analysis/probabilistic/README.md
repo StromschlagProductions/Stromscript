@@ -1,6 +1,10 @@
 # Experimenteller probabilistischer Modellkandidat
 
 `runtime-probabilistic/hierarchical-1`, Merkmale `runtime-features/de-proxy-1`.
+[Ergebnisbericht mit Vergleichsmessungen](../../../docs/RUNTIME_PROBABILISTIC_RESULT.md),
+[Methoden und Quellen](RESEARCH.md), [Integration](INTEGRATION.md),
+[private Kalibrierung](LOCAL_CALIBRATION.md).
+
 Der Bestandskern `runtime-analysis/1` und seine goldenen Vergleichsergebnisse bleiben
 unverändert. Kein Austausch der normalen Spielzeitanzeige, keine Veröffentlichung.
 
@@ -45,7 +49,9 @@ Handlung/Übergang liegen standardmäßig in Folge, SFX parallel, unbestimmte At
 als Szenenbett; reine Klangpassagen erhalten eigenständige Dauerpriors wie in v1.
 Vorhandene exakte Dauern bleiben exakt. Begrenzte Dauerangaben werden innerhalb ihrer
 Grenzen aus einer Beta-Verteilung mit Konzentration 4 und dem angegebenen Mittel
-gezogen. Diese Verteilungsform ist eine zusätzliche Annahme, keine Information des
+gezogen. Bei explizit offener Obergrenze bleibt die bekannte Untergrenze erhalten;
+der positive Rest zum angegebenen Mittel erhält eine separate breite Verteilung.
+Diese Verteilungsform ist eine zusätzliche Annahme, keine Information des
 Autors und keine validierte Verteilung. Auch ihr Mittel wird nicht global mitskaliert.
 
 ## Abhängigkeiten und Ausgleich
@@ -129,6 +135,7 @@ keine Marker, Pflichtfelder oder manuellen Bewertungen. Die folgenden Werkzeuge
 sind für Entwickler/Referenzaufbereitung, keine Node-Laufzeitpflicht der Anwendung:
 
 ```sh
+node shared/runtime-analysis/probabilistic/cli.mjs prepare /privat/manifest.json --out /privat/referenzvorlage.json
 node shared/runtime-analysis/probabilistic/cli.mjs compare /privat/PROJEKT.stromscript --out /privat/vergleich-neu.json
 node shared/runtime-analysis/probabilistic/cli.mjs evaluate /privat/manifest.json --out /privat/auswertung-neu.json
 node shared/runtime-analysis/probabilistic/cli.mjs fit /privat/manifest.json --out /privat/profil-neu.json
