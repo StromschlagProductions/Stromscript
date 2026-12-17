@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
   pull_request:
-    branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar, feature/navigation-workflow, feature/brand-navigation]
+    branches: [feature/web-workplace, main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar, feature/navigation-workflow, feature/brand-navigation]
 permissions:
   contents: read
 concurrency:

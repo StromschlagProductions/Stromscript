@@ -62,9 +62,14 @@ export async function launchReal(
   mkdirSync(work, { recursive: true });
   const queue = join(work, "dialogs.json");
   if (!existsSync(queue)) writeFileSync(queue, "[]");
+  const launchEnv={...process.env};
+  if(process.env.STROM_PORTABLE_PATH==='1'){
+    for(const key of Object.keys(launchEnv))if(['PATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QML2_IMPORT_PATH'].includes(key.toUpperCase()))delete launchEnv[key];
+    launchEnv.PATH=[process.env.SystemRoot+'\\System32',process.env.SystemRoot].join(';');
+  }
   const child: ChildProcess = spawn(process.env.STROM_TAURI_EXE!, [], {
     env: {
-      ...process.env,
+      ...launchEnv,
       STROMSCRIPT_TEST_DIALOGS: queue,
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} ${extraArgs}`.trim(),
       WEBVIEW2_USER_DATA_FOLDER: join(work, "webview-data"),
