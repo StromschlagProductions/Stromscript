@@ -65,9 +65,9 @@ jobs:
           GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
       - run: npm ci
       - name: Reproduce the fully qualified application source
-        run: npm run build
-        env:
-          GITHUB_SHA: 449fb939bac0671c4a0f1116f5d217df69a2da54
+        run: |
+          GITHUB_SHA="$PROGRAM_SOURCE" npm run build
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const i=JSON.parse(readFileSync("dist/build-info.json"));console.log("Built source:",i.sourceCommit);if(i.sourceCommit!==process.env.PROGRAM_SOURCE)throw Error("Wrong build source");'
       - name: Apply only the repaired old and new menu test helper after compilation
         run: git show "$GITHUB_SHA:web/tests/helpers/drive.ts" > tests/helpers/drive.ts
       - run: bash ../ci/prepare-ubuntu.sh
@@ -169,10 +169,9 @@ jobs:
           run-id: 50116253560
           github-token: ${{ github.token }}
       - name: Publish the already qualified identical-source Windows DEV archive
-        run: python ci/menu-publication/publish-release.py
+        run: GITHUB_SHA="$PROGRAM_SOURCE" python ci/menu-publication/publish-release.py
         env:
           GH_TOKEN: ${{ github.token }}
-          GITHUB_SHA: 449fb939bac0671c4a0f1116f5d217df69a2da54
       - uses: actions/upload-artifact@v6
         if: always()
         with:
