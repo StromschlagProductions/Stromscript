@@ -1,0 +1,112 @@
+name: Pinned integration performance control
+on:
+  push:
+    branches: [integration/performance-control]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  same-runner:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      STROM_PORTABLE_PATH: '1'
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
+      STROM_GDI_EXPECT_NOTIFICATIONS: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-B17-GDI-4d61233-Windows
+          run-id: 49986375446
+          github-token: ${{ github.token }}
+          path: dist/reference
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Integrated-dce3b79cb0f6bef1b6590b486ab01e0e297152c1
+          run-id: 50026203320
+          github-token: ${{ github.token }}
+          path: dist/candidate
+      - name: Verify both actual executables without rebuilding
+        shell: pwsh
+        run: |
+          $items=@(@{folder='reference';commit='4d612336c4585d9aa48d8f89cb40dea87dd07b01';hash='F55FD907A1CE33DC64E3FC3B2E112C3ED871D2E56A4C23726E8D3F440A67558E'},@{folder='candidate';commit='dce3b79cb0f6bef1b6590b486ab01e0e297152c1';hash='2E7C09121B9408DA86D938C0165EDEC3996ED433D32D0A6E5D128E9AF2E4A7F0'})
+          foreach ($item in $items) {
+            $exe=@(Get-ChildItem "dist/$($item.folder)/*.exe")
+            if ($exe.Count -ne 1) {throw 'Expected exactly one root executable'}
+            if ((Get-Content "dist/$($item.folder)/VERSION.txt" -Raw).Trim() -ne "Build-Commit: $($item.commit)") {throw 'Wrong source commit'}
+            if ((Get-FileHash $exe[0].FullName -Algorithm SHA256).Hash -ne $item.hash) {throw 'Wrong executable bytes'}
+            "$($item.folder.ToUpper())_EXE=$($exe[0].FullName)" | Add-Content $env:GITHUB_ENV
+            Write-Host "PINNED_CONTROL $($item.folder) $($item.commit) $($item.hash)"
+          }
+      - run: npm ci
+        working-directory: web
+      - name: Same runner, established matrix, alternating order, unchanged limits
+        shell: bash
+        working-directory: web
+        env:
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_WINDOW: 1920x1080
+        run: |
+          result=0
+          for variant in reference-125 candidate-125 candidate-150 reference-150; do
+            if [[ "$variant" = reference-* ]]; then export STROM_TAURI_EXE="$REFERENCE_EXE" STROM_PERF_SOURCE=4d612336c4585d9aa48d8f89cb40dea87dd07b01; else export STROM_TAURI_EXE="$CANDIDATE_EXE" STROM_PERF_SOURCE=dce3b79cb0f6bef1b6590b486ab01e0e297152c1; fi
+            export STROM_PERF_ZOOM="${variant##*-}" STROM_PERF_PROFILE="control-$variant" STROM_PERF="$GITHUB_WORKSPACE/web/perf-control-$variant"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/control-matrix-$variant" || result=1
+            node ../ci/performance/budget.mjs web "perf-control-$variant/measurements.json" || result=1
+          done
+          exit "$result"
+      - name: Same runner paced input and PDF, both pinned applications
+        if: ${{ !cancelled() }}
+        shell: bash
+        working-directory: web
+        env:
+          STROM_OUTPUT_PERF: '1'
+        run: |
+          result=0
+          for variant in reference candidate; do
+            if [[ "$variant" = reference ]]; then export STROM_TAURI_EXE="$REFERENCE_EXE" STROM_OUTPUT_SOURCE=4d612336c4585d9aa48d8f89cb40dea87dd07b01; else export STROM_TAURI_EXE="$CANDIDATE_EXE" STROM_OUTPUT_SOURCE=dce3b79cb0f6bef1b6590b486ab01e0e297152c1; fi
+            npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts --reporter=line --output="test-results/control-input-$variant" || result=1
+          done
+          exit "$result"
+      - name: Separate diagnostic trace, never a qualifying latency run
+        if: ${{ !cancelled() }}
+        shell: bash
+        working-directory: web
+        env:
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_MODES: pages
+          STROM_PERF_LOCATIONS: middle
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_TRACE: '1'
+          STROM_PERF_ZOOM: '150'
+          STROM_PERF_WINDOW: 1920x1080
+          STROM_PERF_SOURCE: dce3b79cb0f6bef1b6590b486ab01e0e297152c1
+        run: |
+          export STROM_TAURI_EXE="$CANDIDATE_EXE" STROM_PERF="$GITHUB_WORKSPACE/web/perf-control-trace"
+          npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/control-trace
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Pinned-Integration-Control-Evidence
+          path: |
+            web/perf-control-*/
+            web/test-results/control-*/
+          retention-days: 14
