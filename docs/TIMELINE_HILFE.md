@@ -1,31 +1,39 @@
-# Timeline-Hilfe · Ergänzung für Codex B
+# Story Room · Bedienung und Hilfe für Codex B
 
-Anwenderwunsch vom 17.12.2026 zu I01/I08/I19. Ergänzung des bestehenden Timeline-/Modellstands aus PR #17, kein neuer Timeline-Umbau. Der begleitende Planungs-Chat hält Anforderung und Text fest; die UI setzt Codex B um. Noch nicht als eingebaut melden.
+Aktuelle Fassung vom 17.12.2026 zu I01, I08 und I19 für den gemeinsamen Stand aus PR #17. Sie ersetzt die frühere Menübezeichnung „Timeline“ aus den bisherigen Aufträgen. Die Änderung ist hier dokumentiert. Die Umsetzung im Programm liegt bei Codex B.
 
-## Bedienung
+## Einstieg und Szenen
 
-Oben in der Timeline-Ansicht einen kleinen, gut erkennbaren Button „? Hilfe“ anbieten. Er öffnet/schließt eine lesbare Hilfe innerhalb derselben Ansicht. Per Tastatur erreichbar, Zustand zugänglich benannt; kein reiner Hover-Tooltip. Kein automatisches Öffnen, kein neues Browserfenster, kein Netzabruf. Web und Tauri, offline ohne KI. Beim Öffnen/Schließen bleiben Projekt, Auswahl, Undo und Ansichtseinstellungen erhalten. Keine Änderung an Schrift/GDI oder Speicherwegen. An der Navigation ausschließlich die nachfolgend gewünschte Position von Timeline ändern; übrige Gestaltung erhalten.
+- Direkt unter „Skript“ steht **Story Room**. Der Bereich öffnet unmittelbar die bisherige **Timeline** mit Spielzeit und Erzählmodellen. Ein Klick genügt. Die übrigen Einträge behalten ihre Reihenfolge. Tastaturreihenfolge und sichtbare Reihenfolge stimmen überein. Interne Bereichs-IDs, gespeicherte Zuordnungen und die bisherige Gestaltung erhalten.
+- In der Timeline dieselben Szenennummern wie in der Skriptübersicht verwenden. Balken, Tabelle, Details, Kurzinfos und zugängliche Beschriftungen zeigen 01, 02, …, 09, 10, …, 100. Vor der ersten Szene stehendes Material erhält keine eigene Nummer. Die erste echte Szene bleibt 01. Bestehende Szenen-IDs und Nummern im Manuskript bleiben erhalten.
 
-## Zwei weitere Bedienkorrekturen vom 17.12.2026
+## Verständliche Spielzeit
 
-1. **Szenennummern wie in der Skriptübersicht:** Alle sichtbaren Szenennummern der Timeline mit mindestens zwei Stellen darstellen: 01, 02, …, 09, 10, …, 100. Dies gilt für Szenenbalken, Tabelle und zugehörige sichtbare Szenenbeschriftungen. Vorhandene Szene/Nummer wiederverwenden, nicht eine neue Nummerierung aus dem Tabellenindex erzeugen. Stabile interne Szenen-IDs, Manuskriptnummern und implizites Material ohne Szenennummer unverändert lassen. Keine zusätzliche 00-Szene einführen.
-2. **Menüposition:** „Timeline“ direkt unter „Skript“ in der linken Seitenleiste platzieren. Die übrigen Einträge folgen in ihrer bestehenden Reihenfolge. Die sichtbare Reihenfolge und Tastaturreihenfolge stimmen überein; bestehende Bereichs-IDs/Routingzuordnungen erhalten, damit Rollen-/Casting-/Berichtsaufrufe und gespeicherte Ansichtszustände nicht versehentlich einen anderen Bereich öffnen. Kein neuer Menügestaltungs- oder Animationsumbau.
+Der Anwender findet die bisherige Kombination aus Gesamtspielzeit, Modellspanne und offener Obergrenze verwirrend. Vorgeschlagene Darstellung für den aktuellen Beispielwert:
 
-Diese beiden Korrekturen gehören zusammen mit dem Hilfe-Button in Codex Bs vorhandenen PR #17. Nicht als Produktänderung dieses Dokumentationscommits ausgeben.
+**Geschätzte Spielzeit · 3 Min. 07 Sek.**
+
+Die Zeit kommt dynamisch aus der vorhandenen Schätzung. Das Beispiel ist kein Festwert. Bei einer offenen Obergrenze genügt unter der Zeit ein dezenter Hinweis „Einige Zeitangaben sind noch unklar.“ Die Erklärung steht in der Hilfe. Den bisherigen Statistiktext aus der Hauptansicht nehmen. Auch in Szenendetails und Kurzinfos verständliche Formulierungen verwenden. In der kompakten Tabelle bleibt die Einheit Minuten und Sekunden erkennbar.
+
+Die vorhandenen Spannen bleiben in den Details abrufbar. Wenn beide Grenzen vorliegen, einen Bereich in normaler Zeitangabe anzeigen. Ist nur der untere Rechenwert bekannt, beide Angaben in eigenen Sätzen erklären, etwa „Bei kurzer Ausführung rechnet STROMSCRIPT mit 2 Min. 09 Sek. Wie lang die Aufnahme höchstens dauert, lässt sich noch nicht abschätzen.“ Fehlende Daten von tatsächlich null Sekunden unterscheiden. Berechnung, Projektformat und Zielspielzeit bleiben unverändert.
+
+## Hilfe in der Ansicht
+
+Oben einen kleinen, per Tastatur erreichbaren Button „? Hilfe“ anbieten. Er öffnet und schließt die Hilfe innerhalb der Ansicht. Den Zustand zugänglich benennen. Hilfe nur auf Wunsch öffnen und vollständig offline in Web und Tauri anbieten. Projekt, Auswahl, Undo und Ansichtseinstellungen erhalten.
 
 ## Hilfetext für die Oberfläche
 
-### Was zeigt die Timeline?
+### Was zeigt die Timeline im Story Room?
 
-Die Timeline zeigt, wie sich die geschätzte Spielzeit auf deine Szenen verteilt. Jede Farbe kennzeichnet eine Szene. Je länger der Balken, desto länger ihre geschätzte Dauer. Die waagerechte Achse zeigt die Zeit ab Beginn des Skripts; die Farben sind keine Bewertung der Spannung.
+An den farbigen Balken siehst du, wie sich die geschätzte Spielzeit auf deine Szenen verteilt. Ein breiterer Balken bedeutet eine längere Szene. Die Farben helfen dir, benachbarte Szenen zu unterscheiden. Die Zeitachse beginnt am Anfang deines Skripts.
 
-In der Tabelle findest du die einzelnen Szenen mit Dauer, Beginn und kumuliertem Ende. „Dauer“ meint nur diese Szene, „Ende“ die bis dahin verstrichene Gesamtzeit. Beispiel: Nach einer achtminütigen Szene dauert die nächste sechs Minuten. Sie beginnt bei 8:00 und endet bei 14:00.
+Die Tabelle zeigt, wann jede Szene beginnt, wie lange sie dauert und wie viel Zeit bis zu ihrem Ende insgesamt vergangen ist. Dauert Szene 01 acht Minuten und Szene 02 sechs Minuten, beginnt Szene 02 bei 8:00 und endet bei 14:00.
 
-### Wie entstehen die Zeiten?
+### Wie genau ist die Spielzeit?
 
-STROMSCRIPT schätzt anhand des Skripts unter anderem Sprechzeit, Pausen und akustische Ereignisse. Gleichzeitig ablaufende Ereignisse werden nach den Annahmen des Rechenkerns eingeordnet. Die Werte werden nach Textänderungen aktualisiert.
+STROMSCRIPT schätzt die Dauer des bisher geschriebenen Skripts anhand von Sprechzeit, Pausen und akustischen Ereignissen. Nach Textänderungen aktualisiert sich die Schätzung. Sprechweise und Inszenierung verändern die tatsächliche Dauer. Der Abgleich mit fertigen Produktionen steht noch aus.
 
-Es sind vorläufige Schätzungen, keine gemessenen Aufnahmezeiten. Sprechweise, Musik, Geräusche und Inszenierung können die fertige Laufzeit verändern. Das Modell ist noch nicht an realen Produktionen kalibriert. Eine offene Obergrenze bedeutet, dass die längstmögliche Dauer nicht bestimmt ist; nicht, dass die Szene keine Zeit braucht.
+Steht etwa nur „Musik“ im Skript, kann die Musik wenige Sekunden oder deutlich länger dauern. STROMSCRIPT rechnet dann mit einem vorläufigen Wert. Für die längste mögliche Dauer fehlt eine verlässliche Angabe. Auch der Wert für eine kurze Ausführung ist eine Schätzung. Deine fertige Aufnahme kann kürzer ausfallen.
 
 ### Was machen die Erzählmodelle?
 
@@ -49,4 +57,4 @@ Alle diese Werkzeuge funktionieren auch ohne GEORGE, STEVEN oder ein Sprachmodel
 
 ## Fertigstellung
 
-Text gegen tatsächliche Beschriftungen/Funktion im aktuellen PR #17 abgleichen. Inhaltlich nicht bestätigte Funktionen nicht ergänzen. Kleinen Bediennachweis für Öffnen/Schließen und Tastatur vornehmen, Offline-/Skriptzustand erhalten; keinen allgemeinen Schrift- oder Leistungsumbau daraus beginnen. Keine erneuten Handtests vom Anwender anfordern. Im Ergebnis den wirklichen Code-/Buildstand mit Hilfe benennen. Diese Dokumentation startet keine externe Sitzung automatisch.
+Die Beschriftungen mit der tatsächlichen Bedienung abgleichen. Hilfe, Reihenfolge und Tastaturbedienung sowie Nummerierung mit und ohne Vorspann prüfen. Für die Zeitdarstellung sowohl vollständig begrenzte als auch offene und fehlende Zeitwerte prüfen. Offline-Funktion und Skriptzustand erhalten. Keine Änderung an Schrift/GDI, Speicherwegen oder Animation. Keine zusätzlichen Handtests vom Anwender verlangen. Den tatsächlich umgesetzten Programmstand benennen.
