@@ -208,11 +208,15 @@ test("revision boundary rejects stale actions, retains renamed identity and expo
   await host.locator(".timeline-table button").click(); await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).click();
   expect(await page.evaluate(() => (window as any).sceneContract.requests)).toEqual([{ documentId: "two", contentRevision: 3, sceneId: storyId(10) }]);
   const obsolete = await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).elementHandle();
-  await page.evaluate(zero => (window as any).sceneContract.emit({ contentRevision: 4, analysis: { ...zero, scenes: [], events: [], takes: [] } }), zero);
+  // A cache may reuse the same analysis object for a new revision. New controls must still be usable.
+  await page.evaluate(() => (window as any).sceneContract.emit({ contentRevision: 4 }));
+  await host.locator(".timeline-table button").click(); await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).click();
+  expect(await page.evaluate(() => (window as any).sceneContract.requests.at(-1))).toEqual({ documentId: "two", contentRevision: 4, sceneId: storyId(10) });
+  await page.evaluate(zero => (window as any).sceneContract.emit({ contentRevision: 5, analysis: { ...zero, scenes: [], events: [], takes: [] } }), zero);
   await expect(host.locator(".timeline-table tbody tr")).toHaveCount(0); await expect(host.locator(".timeline-detail")).toBeEmpty();
-  await obsolete!.evaluate((button: HTMLButtonElement) => button.click()); expect(await page.evaluate(() => (window as any).sceneContract.requests.length)).toBe(1);
-  await page.evaluate(zero => (window as any).sceneContract.emit({ contentRevision: 5, analysis: zero }), zero);
+  await obsolete!.evaluate((button: HTMLButtonElement) => button.click()); expect(await page.evaluate(() => (window as any).sceneContract.requests.length)).toBe(2);
+  await page.evaluate(zero => (window as any).sceneContract.emit({ contentRevision: 6, analysis: zero }), zero);
   await host.locator(".timeline-table button").click(); const detached = await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).elementHandle();
   await page.evaluate(() => (window as any).sceneContract.dispose()); await detached!.evaluate((button: HTMLButtonElement) => button.click());
-  expect(await page.evaluate(() => ({ requests: (window as any).sceneContract.requests.length, ...(window as any).sceneContract.stats() }))).toEqual({ requests: 1, releases: 1, listeners: 0 });
+  expect(await page.evaluate(() => ({ requests: (window as any).sceneContract.requests.length, ...(window as any).sceneContract.stats() }))).toEqual({ requests: 2, releases: 1, listeners: 0 });
 });

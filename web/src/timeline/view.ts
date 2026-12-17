@@ -110,7 +110,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
     if (snapshot.documentId !== documentId) { documentId = snapshot.documentId; selectedId = undefined; }
     root.dataset.state = snapshot.status; root.dataset.documentId = snapshot.documentId ?? ""; root.dataset.contentRevision = String(snapshot.contentRevision ?? "");
     const old = drawn?.runtime;
-    const unchanged = old?.status === "ready" && snapshot.status === "ready" && old.documentId === snapshot.documentId && old.analysis === snapshot.analysis &&
+    const unchanged = old?.status === "ready" && snapshot.status === "ready" && old.documentId === snapshot.documentId && old.contentRevision === snapshot.contentRevision && old.analysis === snapshot.analysis &&
       old.roleNames === snapshot.roleNames && old.sceneNames === snapshot.sceneNames && drawn?.axis.endSeconds === context.axis.endSeconds;
     if (unchanged) { highlight(); return; }
     drawn = context; tooltip.hidden = true;
