@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { test, expect } from "@playwright/test";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -80,7 +81,7 @@ test("closing native login cancels opaque request and late candidate never activ
         return original(command, args, options);
       };
     });
-    await page.getByText("Datei", { exact: true }).click(); await page.locator("#drive-connect").click();
+    await page.getByText("Datei", { exact: true }).click(); await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
     const dialog = page.getByRole("dialog", { name: "Google Drive verbinden", exact: true });
     await dialog.getByRole("button", { name: "Mit Google anmelden", exact: true }).click();
     await page.waitForFunction(() => !!(window as any).releaseAuth);
@@ -117,7 +118,7 @@ test("native setup is local, usable immediately and a closed setup cannot activa
       };
     });
     const open = async () => {
-      await page.getByText("Datei", { exact: true }).click(); await page.locator("#drive-connect").click();
+      await page.getByText("Datei", { exact: true }).click(); await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
       return page.getByRole("dialog", { name: "Google Drive verbinden", exact: true });
     };
     let dialog = await open();

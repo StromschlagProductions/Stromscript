@@ -106,6 +106,17 @@ Szenenzeiten stammen aus `shared/studio.json`. Nur die bewusste Übernahme eines
 
 Web-Untermenüs folgen dem aktuellen Maus-/Tastaturpfad. Escape schließt zunächst das Untermenü mit Fokus auf dessen Überschrift, danach das Hauptmenü. Die Panelbegrenzung und Darstellung über anderen Oberflächen bleiben erhalten.
 
+### Dateimenü · Aufräumen vom 17.12.2026 (B19)
+
+Fünf durch feine Trennlinien gegliederte Gruppen: Neu/Öffnen/Letzte Projekte;
+Speichern/Speichern unter/Downloadkopie/lokale Sicherungen; Import/Export;
+PDF-Vorschau/Drucken/Titelblatt; Google Drive. PDF und Fountain stehen jeweils
+genau einmal im Untermenü „Exportieren“. Drive-Verbindung, Dokumente/Einstellungen
+und Synchronisieren stehen unter „Google Drive“, mit kurzen kontextbezogenen
+Beschriftungen. Vorhandene Befehls-IDs, Dateidialoge, Speicherziele, Tastenkürzel
+und Werkzeugleistenknöpfe bleiben erhalten. Untermenüs verwenden die bestehende
+überlagernde Menüführung; lange Texte dürfen im schmalen Fenster umbrechen.
+
 
 ## I21-Testzweig · bewusst leere Sitzung (B10)
 
