@@ -225,6 +225,7 @@ jobs:
           path: |
             evidence/**/*.png
             evidence/**/result.json
+            evidence/**/protected-*.json
             evidence/portable-tree.json
             web/test-results/portable*/
             web/perf-portable-*/

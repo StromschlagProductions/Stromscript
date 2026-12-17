@@ -14,6 +14,7 @@ env={k:v for k,v in os.environ.items() if k.upper() not in ['WEBVIEW2_ADDITIONAL
 system_root=next(v for k,v in env.items() if k.upper()=='SYSTEMROOT')
 env['PATH']=system_root+'\\System32;'+system_root;env['WEBVIEW2_USER_DATA_FOLDER']=str(out/'profile')
 original_file_hash=hashlib.sha256(pathlib.Path(a.fixture).read_bytes()).hexdigest()
+original_document=json.loads(pathlib.Path(a.fixture).read_text(encoding='utf-8-sig'))
 started=time.monotonic();proc=subprocess.Popen([str(pathlib.Path(a.exe).resolve())],cwd=out,env=env)
 report={'exe':str(pathlib.Path(a.exe).resolve()),'debugging':False,'developerTools':False,'scriptInjection':False,'testDialogs':False,'profile':'fresh','externalWorkingDirectory':True,'expect':a.expect}
 
@@ -23,6 +24,21 @@ def find():
   if win32gui.IsWindowVisible(h) and win32process.GetWindowThreadProcessId(h)[1]==proc.pid: result.append(h)
  win32gui.EnumWindows(visit,None)
  return result[0] if result else None
+
+def native_dialog():
+ result=[]
+ def visit(h,_):
+  if win32gui.IsWindowVisible(h) and win32gui.GetClassName(h)=='#32770' and win32process.GetWindowThreadProcessId(h)[1]==proc.pid:result.append(h)
+ win32gui.EnumWindows(visit,None)
+ return result[0] if result else None
+
+def wait_for_native_dialog():
+ deadline=time.monotonic()+25
+ while time.monotonic()<deadline:
+  dialog=native_dialog()
+  if dialog:return dialog
+  time.sleep(.15)
+ raise RuntimeError('Actual native file dialog did not open; no document proof possible')
 
 def shot(name):
  image=ImageGrab.grab(all_screens=False);image.save(out/(name+'.png'))
@@ -44,7 +60,13 @@ try:
  if not hwnd:raise RuntimeError('No application window')
  win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);win32gui.SetForegroundWindow(hwnd);time.sleep(18)
  report['startup']=shot('01-start')
- ui.click(308,74);time.sleep(2);shot('01b-open-dialog');ui.click(642,490);time.sleep(2);shot('01c-native-file-dialog');paste(str(pathlib.Path(a.fixture).resolve()));ui.press('enter');time.sleep(22)
+ ui.click(308,74);time.sleep(2);shot('01b-open-dialog');ui.click(642,490)
+ dialog=wait_for_native_dialog();win32gui.SetForegroundWindow(dialog);time.sleep(.4);shot('01c-native-file-dialog')
+ ui.hotkey('alt','n');paste(str(pathlib.Path(a.fixture).resolve()));ui.press('enter')
+ deadline=time.monotonic()+25
+ while win32gui.IsWindow(dialog) and win32gui.IsWindowVisible(dialog) and time.monotonic()<deadline:time.sleep(.15)
+ if win32gui.IsWindow(dialog) and win32gui.IsWindowVisible(dialog):raise RuntimeError('Native file dialog did not accept the project path')
+ time.sleep(22)
  report['loaded']=shot('02-loaded')
  # Accessibility is inspected only AFTER untouched window captures.
  import asyncio
@@ -78,8 +100,16 @@ try:
   if current['whitePaperPixels']<60000 or current['darkInkPixels']+current['coloredInkPixels']<700:raise RuntimeError('No visible script after normal portable restart')
  if a.expect=='failure':
   ui.hotkey('ctrl','s');time.sleep(2)
-  report['protectedFileUnchanged']=hashlib.sha256(pathlib.Path(a.fixture).read_bytes()).hexdigest()==original_file_hash
-  if not report['protectedFileUnchanged']:raise RuntimeError('Failure accepted invisible changes into project file')
+  report['protectedFileBytesUnchanged']=hashlib.sha256(pathlib.Path(a.fixture).read_bytes()).hexdigest()==original_file_hash
+  saved_document=json.loads(pathlib.Path(a.fixture).read_text(encoding='utf-8-sig'))
+  # Whitespace and newly assigned document identity can change on ordinary save.
+  # Every original field, all blocks/IDs/runs/formatting and retained source must be identical.
+  report['changedOriginalFields']=[key for key,value in original_document.items() if saved_document.get(key)!=value]
+  report['addedRootFields']=[key for key in saved_document if key not in original_document]
+  report['protectedDocumentUnchanged']=not report['changedOriginalFields']
+  (out/'protected-before.json').write_text(json.dumps(original_document,ensure_ascii=False),encoding='utf-8')
+  (out/'protected-after.json').write_text(json.dumps(saved_document,ensure_ascii=False),encoding='utf-8')
+  if not report['protectedDocumentUnchanged']:raise RuntimeError('Failure changed original author data in saved project')
  if a.expect!='failure' and report['loaded']['whitePaperPixels']<60000:raise RuntimeError('No document was actually loaded in ordinary portable proof')
  if a.expect=='visible' and (report['loaded']['whitePaperPixels']<60000 or report['loaded']['darkInkPixels']+report['loaded']['coloredInkPixels']<700):raise RuntimeError('No proven visible script ink in real portable window')
  if a.expect=='failure' and not any(('Skriptschrift' in t and 'angezeigt' in t) or 'Eingabe geschützt' in t for t in texts):raise RuntimeError('No understandable visible font failure')
