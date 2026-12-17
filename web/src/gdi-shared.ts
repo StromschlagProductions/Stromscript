@@ -69,7 +69,7 @@ export async function nativeCall(invoke:Invoke,encoded:Uint8Array):Promise<Array
         const length=Atomics.load(words,2);
         if(length<4||length>capacity-prefix){finish(new Error('Ungültiger gemeinsamer GDI-Pixelumfang.'));return;}
         const copy=new Uint8Array(shared,prefix,length).slice().buffer;
-        if(Atomics.load(words,0)===sequence){const stamp=Atomics.load(words,3);if(stamp){stats.lastPublishAgeMs=((Date.now()>>>0)-stamp)>>>0;stats.maxPublishAgeMs=Math.max(stats.maxPublishAgeMs,stats.lastPublishAgeMs);}
+        if(Atomics.load(words,0)===sequence){const stamp=Atomics.load(words,3);if(stamp){stats.lastPublishAgeMs=Math.max(0,((Date.now()>>>0)-stamp)|0);stats.maxPublishAgeMs=Math.max(stats.maxPublishAgeMs,stats.lastPublishAgeMs);}
           stats.transport='shared-buffer-white-runs';stats.replies++;finish(undefined,copy);return;}
         stats.retries++;
       }

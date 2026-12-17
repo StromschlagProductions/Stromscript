@@ -18,6 +18,7 @@ test('a new visible paragraph must not be acknowledged before its native visibil
  await expect(page.locator('.tiptap>p')).toHaveCount(2);
  await expect.poll(()=>page.evaluate(()=>(window as any).heldIntersections.length)).toBeGreaterThan(0);
  await page.waitForTimeout(100);
+ expect(await page.evaluate(()=>(window as any).__STROM_GDI.status)).not.toBe('ready');
  expect(await page.evaluate(()=>{const w=window as any;return w.visibilityPublished===w.visibilityEditor.state.doc;}),'Unobserved native ink may not acknowledge a newer document').toBe(false);
  await page.evaluate(()=>{const w=window as any;w.holdIntersection=false;for(const release of w.heldIntersections.splice(0))release();});
  await settled();
