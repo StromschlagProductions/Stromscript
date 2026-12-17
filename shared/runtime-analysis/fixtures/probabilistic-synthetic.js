@@ -16,7 +16,7 @@ export function syntheticDataset(){
   let end=0,index=0;
   for(const block of document.blocks)if(block.kind===0){
    // Independent manufactured recording clock, unrelated to page counts or candidate output.
-   const words=11*(2+p%2),seconds=words*60/100+.65*(1+p%2)+.25*index;
+   const words=10*(2+p%2),seconds=words*60/100+.65*(1+p%2)+.25*index;
    references.push({schemaVersion:1,productionId,revision,cutId,scope:'scene',sceneId:block.id,sceneIndex:index++,actualSeconds:seconds,split,measurement:{status:'synthetic',definition:'Manufactured scene clock, not audio',startSeconds:end,endSeconds:end+seconds,toleranceSeconds:1e-8}});end+=seconds;
   }
   references.push({schemaVersion:1,productionId,revision,cutId,scope:'production',actualSeconds:end,split,measurement:{status:'synthetic',definition:'Sum of manufactured scenes, not audio',startSeconds:0,endSeconds:end,toleranceSeconds:1e-8}});
