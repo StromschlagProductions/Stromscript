@@ -5,6 +5,11 @@ name: Tauri-Prototyp (Windows)
 on:
   workflow_dispatch:
     inputs:
+      sequence_variant:
+        description: Programm für die ursprüngliche Zoomfolge bei verify_existing
+        type: choice
+        options: [candidate, baseline]
+        default: candidate
       verify_existing:
         description: Vorhandenen gemeinsamen Feature-Build und Vorgänger ohne Neubau nachprüfen
         type: boolean
@@ -318,6 +323,7 @@ jobs:
             if (!(Get-Content "verification/$kind/SHA256.txt" | Select-String -SimpleMatch $actual)) { throw "Falscher Binaerhash: $kind" }
           }
       - name: Fester 75-Prozent-Vektor · ABBA auf demselben Runner
+        if: inputs.sequence_variant != 'baseline'
         shell: bash
         working-directory: web
         env:
@@ -344,13 +350,13 @@ jobs:
             cat "$STROM_PERF/budget.md"
           done
           exit $status
-      - name: Gesamtes ursprüngliches Zoomraster am vorhandenen Kandidaten wiederholen
+      - name: Gesamtes ursprüngliches Zoomraster am gewählten unveränderten Build wiederholen
         if: always() && !cancelled()
         shell: bash
         working-directory: web
         env:
-          STROM_TAURI_EXE: ${{ github.workspace }}/verification/candidate/STROMSCRIPT-Desktop-Prototyp.exe
-          STROM_PERF_SOURCE: ${{ inputs.candidate_sha }}
+          STROM_TAURI_EXE: ${{ github.workspace }}/verification/${{ inputs.sequence_variant || 'candidate' }}/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_PERF_SOURCE: ${{ inputs.sequence_variant == 'baseline' && 'b826f3423af5e89c81411ecba05211f7acd30b11' || inputs.candidate_sha }}
           STROM_PERF_RECORD: '0'
           STROM_PERF_RUNTIME: '1'
           STROM_PERF_WINDOW: 1920x1080
