@@ -1,7 +1,7 @@
 /** DOM geometry belongs to the existing editor. Cache line boundaries and only
  * revisit changed text/format; no paragraph or document is written here. */
 export interface InkRun { text: string; x: number; y: number; points: number; family: string; color: string; bold: boolean; italic: boolean; underline: boolean }
-export interface InkLine { runs: InkRun[]; x: number; y: number; width: number; height: number }
+export interface InkLine { slot?:string; runs: InkRun[]; x: number; y: number; width: number; height: number }
 interface Fragment { start: number; end: number; x: number; top: number; width: number; height: number; run: InkRun }
 interface NodeLayout { text: string; style: string; width: number; fragments: Fragment[] }
 export interface LayoutCounters { rangeReads: number; layoutHits: number; layoutMisses: number; styleReads: number }
@@ -100,7 +100,7 @@ export class GdiLayout {
     for (const piece of pieces) {
       if (!piece.run.text) continue;
       let line = lines.find(line => Math.abs(line.runs[0].y - piece.run.y) < .5);
-      if (!line) { line = { runs: [], x: piece.x, y: piece.top, width: piece.width, height: piece.height }; lines.push(line); }
+      if (!line) { line = { slot:"text:"+Math.round(piece.run.y*64), runs: [], x: piece.x, y: piece.top, width: piece.width, height: piece.height }; lines.push(line); }
       const right = Math.max(line.x + line.width, piece.x + piece.width), bottom = Math.max(line.y + line.height,piece.top + piece.height);
       line.x = Math.min(line.x,piece.x); line.y = Math.min(line.y,piece.top); line.width = right - line.x; line.height = bottom - line.y; line.runs.push(piece.run);
     }
@@ -120,7 +120,7 @@ export class GdiLayout {
       const run={ ...font.run, text: value, x, y: baseline };
       const neighbour=lines.find(line=>Math.abs(line.runs[0].y-baseline)<.5 && x+w>=line.x-6 && x<=line.x+line.width+6);
       if(neighbour){const right=Math.max(neighbour.x+neighbour.width,x+w);neighbour.x=Math.min(neighbour.x,x);neighbour.width=right-neighbour.x;neighbour.y=Math.min(neighbour.y,top);neighbour.height=Math.max(neighbour.height,top+parseFloat(css.fontSize)*1.4-neighbour.y);neighbour.runs.push(run);}
-      else lines.push({ x, y: top, width: w, height: parseFloat(css.fontSize) * 1.4, runs: [run] });
+      else lines.push({ slot:side, x, y: top, width: w, height: parseFloat(css.fontSize) * 1.4, runs: [run] });
     }
     return lines;
   }

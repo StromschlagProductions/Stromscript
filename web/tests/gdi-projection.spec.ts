@@ -57,6 +57,8 @@ test("native paint adapter collects current visible text without mutating editor
   // differ. The editor remains the source of truth and web ink stays hidden.
   await page.evaluate(()=>{(window as any).holdPaint=true;});await page.keyboard.type('y');
   await expect.poll(()=>page.evaluate(()=>(window as any).heldPaint)).toBe(true);
+  const pendingScale=await page.locator('#b17-gdi-surface canvas').evaluateAll((canvases:HTMLCanvasElement[])=>canvases.filter(c=>c.width&&!c.hidden).map(c=>Math.max(Math.abs(c.getBoundingClientRect().width*devicePixelRatio-c.width),Math.abs(c.getBoundingClientRect().height*devicePixelRatio-c.height))));
+  expect(Math.max(...pendingScale),'Pending native output must never stretch the previously painted glyph bitmap').toBeLessThan(.05);
   const next=workshopFixture();next.blocks[0].runs=[['NEUES SYNTHETISCHES PROJEKT',false,false]];
   await page.locator('#file').setInputFiles({name:'PROJECT-B.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(next))});
   await expect(page.locator('.tiptap')).toContainText('NEUES SYNTHETISCHES PROJEKT');

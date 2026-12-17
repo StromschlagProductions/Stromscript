@@ -1,3 +1,4 @@
+import {spawnSync} from 'node:child_process';
 import { test, expect } from "./helpers/platform-test";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,7 +35,16 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
         tx.oncomplete = () => db.close(); tx.onerror = () => reject(Error("Synthetic manifest read failed"));
       };
     }));
-    const result = { batch, usedHeap: heap.usedSize, totalHeap: heap.totalSize,
+    let nativeProcesses:unknown;
+    if(nativeApp?.pid){
+      // Read only numeric process resource counters; no command lines, paths,
+      // project text or secrets. Outside every typing measurement.
+      const pid=nativeApp.pid;
+      const script=`$owned=@(${pid});$c=Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' OR Name='stromscript-gdi.exe'" | Select-Object ProcessId,ParentProcessId; do {$new=@($c|Where-Object {$owned -contains $_.ParentProcessId -and $owned -notcontains $_.ProcessId}|ForEach-Object {$_.ProcessId});$owned+=$new} while($new.Count); @($owned|ForEach-Object {Get-Process -Id $_ -ErrorAction SilentlyContinue}|Select-Object Id,ProcessName,WorkingSet64,PrivateMemorySize64)|ConvertTo-Json -Compress`;
+      const read=spawnSync('powershell',['-NoProfile','-Command',script],{encoding:'utf8',timeout:15000});
+      nativeProcesses=read.status===0?JSON.parse(read.stdout):{available:false,status:read.status};
+    }
+    const result = { batch,nativeProcesses, usedHeap: heap.usedSize, totalHeap: heap.totalSize,
       domDocuments: dom.documents, nodes: dom.nodes, jsEventListeners: dom.jsEventListeners,
       workers: page.workers().length, ...stored };
     samples.push(result);

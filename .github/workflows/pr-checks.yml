@@ -62,6 +62,7 @@ jobs:
       - name: WebKit · kalter Dokumentwechsel und Navigationsgeometrie
         run: npm test -- --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
       - name: Browserprüfungen Chromium und WebKit
+        if: ${{ !cancelled() }}
         run: npm test -- --reporter=line,github,junit,html --trace=retain-on-failure --output=test-results/browser
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/junit.xml

@@ -17,7 +17,7 @@ static QFont originalLayoutFont(QFont font){
   if(font.family()!="Courier Prime")return font;
   const auto raw=QRawFont::fromFont(font);const auto hmtx=originalTable(font.bold(),font.italic(),"hmtx"),head=originalTable(font.bold(),font.italic(),"head");
   // A family label is not sufficient proof that GDI selected our original face.
-  if(!raw.isValid()||raw.familyName()!="Courier Prime"||raw.fontTable("hmtx")!=hmtx||hmtx.isEmpty()){
+  if(!raw.isValid()||raw.familyName()!="Courier Prime"||raw.fontTable("hmtx")!=hmtx||raw.fontTable("glyf")!=originalTable(font.bold(),font.italic(),"glyf")||raw.fontTable("cmap")!=originalTable(font.bold(),font.italic(),"cmap")||hmtx.isEmpty()){
     qCritical()<<"ORIGINAL_FONT_SOURCE_MISMATCH"<<raw.familyName()<<"native-table-bytes"<<raw.fontTable("hmtx").size()<<"original-table-bytes"<<hmtx.size();return {};
   }
   const auto glyphs=raw.glyphIndexesForString("M");if(glyphs.isEmpty())return {};

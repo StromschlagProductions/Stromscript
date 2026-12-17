@@ -126,6 +126,14 @@ test('restart timing ends only with restored long document and valid editable na
   await page.locator('#file').setInputFiles({name:'SYNTHETIC-STARTUP.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(writingFixture(12)))});
   await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
   const original=await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent);
+  // Close a real saved project. An unbound imported working copy correctly
+  // asks for a close decision and is not a startup timing fixture.
+  app.dialogs([join(root,'SYNTHETIC-STARTUP.stromscript')]);
+  await page.locator('.tiptap').press('Control+s');
+  const save=page.getByRole('dialog',{name:'Speichern unter',exact:true});
+  await save.getByLabel('Geräteabgleich',{exact:true}).uncheck();
+  await save.getByRole('button',{name:'Speichern',exact:true}).click();
+  await expect(page.locator('#native-target')).toHaveAttribute('data-state','saved');
   await app.closeWindow();expect(await app.exited()).toBe(true);await app.stop();
   const start=Date.now();app=await launchReal(root,9361);page=app.page;
   await expect(page.getByRole('tab',{selected:true})).toContainText('SYNTHETIC-STARTUP');

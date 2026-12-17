@@ -6,7 +6,7 @@ import { GdiLayout, type InkLine } from "./gdi-layout";
 
 const targets = ".tiptap > p,.scene-cast,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]";
 interface Container { element: HTMLElement; texts: Text[]; structure: boolean; dirty: boolean; geometry: boolean; visible: boolean; semantic:boolean; lines: Map<string, LineSurface>; touched: number; cached: InkLine[] }
-interface LineSurface { id: string; key: string; canvas: HTMLCanvasElement; version: number; ready: boolean; priority:number; paperX:number;paperY:number }
+interface LineSurface { id: string; key: string; canvas: HTMLCanvasElement; version: number; ready: boolean; priority:number; paperX:number;paperY:number;capacityWidth:number;capacityHeight:number }
 /** One bounded, disposable projection. The author editor owns every edit and
  * history operation. Position changes reuse pixels; dirty lines use binary RGBA. */
 export function initializeGdiSurface(editor: Editor) {
@@ -31,7 +31,17 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   const containers = new Map<HTMLElement, Container>(), surfaces = new Map<string, LineSurface>();
   const queue = new Map<string, { surface: LineSurface; version: number; tile: any; rasterKey:string;queuedAt:number }>();
   const rasterCache=new Map<string,ImageData>();let rasterBytes=0,canvasBytes=0;
-  function paint(surface:LineSurface,image:ImageData){canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=image.width;surface.canvas.height=image.height;surface.canvas.getContext("2d")!.putImageData(image,0,0);canvasBytes+=image.data.byteLength;surface.ready=true;}
+  function paint(surface:LineSurface,image:ImageData){
+    const canvas=surface.canvas;canvasBytes-=canvas.width*canvas.height*4;
+    // Preserve the backing resource when the capacity still fits. Setting
+    // width/height, even to the same value, destroys the current canvas state.
+    if(canvas.width!==image.width)canvas.width=image.width;
+    if(canvas.height!==image.height)canvas.height=image.height;
+    // Keep CSS box dimensions integral; convert physical units in the matrix.
+    // Fractional CSS heights are rounded to 1/64 px before compositing.
+    canvas.style.width=image.width+"px";canvas.style.height=image.height+"px";
+    canvas.getContext("2d")!.putImageData(image,0,0);canvasBytes+=image.data.byteLength;surface.ready=true;
+  }
   function cache(key:string,image:ImageData){const old=rasterCache.get(key);if(old)rasterBytes-=old.data.byteLength;rasterCache.delete(key);rasterCache.set(key,image);rasterBytes+=image.data.byteLength;while(rasterBytes>16*1024*1024||rasterCache.size>256){const [k,v]=rasterCache.entries().next().value!;rasterBytes-=v.data.byteLength;rasterCache.delete(k);}}
   let semanticNodes=new WeakSet<Element>();const required=new Set<string>();
   let compiledDoc=editor.state.doc,publishedDoc:unknown;
@@ -145,17 +155,20 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
         const padding = Math.ceil(3*scale)/scale,
           left = Math.floor(localX*scale)/scale-padding,
           upper = Math.floor(localY*scale)/scale-padding;
-        const width = Math.max(1,Math.ceil((line.width + 2*padding + 2)*scale)), height = Math.max(1,Math.ceil((line.height + 2*padding + 2)*scale));
+        const slot = line.slot??`${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
+        let surface = c.lines.get(slot);
+        if (!surface) { const canvas = document.createElement("canvas"); canvas.width=0;canvas.height=0;canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className;canvas.style.left="0";canvas.style.top="0";writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false,priority:0,paperX:0,paperY:0,capacityWidth:0,capacityHeight:0 }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
+        // Grow in bounded physical row capacities, not by one glyph per key.
+        // Retain capacity on delete; whole row pixels still overwrite old ink.
+        const width=Math.max(surface.capacityWidth,Math.ceil((line.width+2*padding+2)*scale/128)*128);
+        const height=Math.max(surface.capacityHeight,Math.ceil((line.height+2*padding+2)*scale/8)*8);
+        surface.capacityWidth=width;surface.capacityHeight=height;
         const runs = line.runs.map(run => ({...run,x:run.x+(bounds.left-paperBox.left)/zoom-left,y:run.y+(bounds.top-paperBox.top)/zoom-upper}));
         const clip=el.dataset.gdiCover?{x:(bounds.left-paperBox.left)/zoom-left,y:(bounds.top-paperBox.top)/zoom-upper,width:bounds.width/zoom,height:bounds.height/zoom}:undefined;
-        const key = JSON.stringify([width,height,scale,runs,clip],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v); const slot = `${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
-        let surface = c.lines.get(slot);
-        if (!surface) { const canvas = document.createElement("canvas"); canvas.width=0;canvas.height=0;canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className; writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false,priority:0,paperX:0,paperY:0 }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
+        const key = JSON.stringify([width,height,scale,runs,clip],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v);
         const lineTop=bounds.top+line.y*zoom,lineBottom=bounds.top+(line.y+line.height)*zoom;
         surface.priority=lineTop>=viewport.bottom||lineBottom<=viewport.top?0:el===caret&&caretBox.bottom>lineTop&&caretBox.top<lineBottom?3:1;
         surface.paperX=left;surface.paperY=upper;
-        const target=surface;
-        writes.push(()=>{target.canvas.style.left="0";target.canvas.style.top="0";target.canvas.style.width=width/devicePixelRatio+"px";target.canvas.style.height=height/devicePixelRatio+"px";});
         if (surface.key !== key) {
           const hadPixels=surface.key!=="";surface.key=key;surface.version++;surface.ready=false;
           if((c.semantic||hadPixels)&&surface.priority>0)required.add(surface.id);
@@ -214,7 +227,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
       Object.assign(stats,{engine:header.engine,paintMs:header.paintMs,rasterMs:header.rasterMs,encodeMs:header.encodeMs,parseMs:header.parseMs,uptakeMs:performance.now()-uptake,lastMs:performance.now()-begin,tiles:stats.tiles+accepted,bytes:stats.bytes+header.bytes,cacheHits:stats.cacheHits+header.cacheHits});
       if (accepted) { stats.renders++; if (!stats.readyMs) stats.readyMs=performance.now(); }
       stats.pending = queue.size; stats.status = required.size ? "rendering" : "ready";
-      status.textContent = "Qt/GDI"; status.style.color = "#77c4a2";
+      if(status.textContent!=="Qt/GDI")status.textContent="Qt/GDI"; if(status.style.color!=="rgb(119, 196, 162)")status.style.color="#77c4a2";
       stats.samples.push({at:performance.now(),ms:stats.lastMs,queue:queueMs,frameWait:stats.frameWaitMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,decode:stats.decodeMs,rawBytes:header.rawBytes??header.bytes,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes,required:required.size,requiredPending:[...required].filter(id=>{const s=surfaces.get(id);return s&&!s.ready&&s.priority>0&&!s.canvas.hidden;}).length,queued:queue.size,priority:batch[0]?.surface.priority});
       if (stats.samples.length>256) stats.samples.shift();
       notify();
@@ -225,21 +238,27 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   editor.on("update",editorChanged);
   const fontsChanged=()=>{epoch++;publishedDoc=undefined;layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values()){clearContainer(c);c.dirty=c.geometry=c.semantic=true;}invalidate();};
   window.addEventListener('strom-font-resources',fontsChanged);
+  const loadedFonts=(event:Event)=>{
+    const used=new Set(["Courier Prime",...[...containers.values()].flatMap(c=>c.cached.flatMap(l=>l.runs.map(r=>r.family)))]);
+    if((event as FontFaceSetLoadEvent).fontfaces?.some(f=>used.has(f.family.replace(/^["']|["']$/g,""))))fontsChanged();
+  };
+  document.fonts.addEventListener('loadingdone',loadedFonts);document.fonts.addEventListener('loadingerror',loadedFonts);
   // The drawing plane uses physical pixels, outside the CSS-scaled paper.
-  // Canvas backing size / CSS size follows the device pixel density, so each
-  // native texel maps to one display pixel. Movement changes placement only.
+  // Integral canvas boxes and the physical-unit conversion matrix ensure each
+  // native texel maps to one display pixel without CSS layout rounding. Movement changes placement only.
   function positionPixels(paperBox=paper.getBoundingClientRect(),viewport=main.getBoundingClientRect(),zoom=new DOMMatrixReadOnly(getComputedStyle(paper).transform).a){
     const dpr=devicePixelRatio;
     layer.hidden=!(zoom>0)||document.body.classList.contains("production-area")||document.body.dataset.workspace==="empty";
-    const root=`matrix(1,0,0,1,${viewport.left},${viewport.top})`;
+    const rootLeft=Math.round(viewport.left*dpr)/dpr,rootTop=Math.round(viewport.top*dpr)/dpr;
+    const root=`matrix(1,0,0,1,${rootLeft},${rootTop})`;
     if(layer.style.transform!==root)layer.style.transform=root;
     if(layer.style.width!==main.clientWidth+"px")layer.style.width=main.clientWidth+"px";
     if(layer.style.height!==main.clientHeight+"px")layer.style.height=main.clientHeight+"px";
     for(const surface of surfaces.values()){
       if(surface.canvas.hidden)continue;
-      const x=Math.round((paperBox.left+surface.paperX*zoom)*dpr)/dpr-viewport.left;
-      const y=Math.round((paperBox.top+surface.paperY*zoom)*dpr)/dpr-viewport.top;
-      const transform=`matrix(1,0,0,1,${x},${y})`;
+      const x=Math.round((paperBox.left+surface.paperX*zoom)*dpr)/dpr-rootLeft;
+      const y=Math.round((paperBox.top+surface.paperY*zoom)*dpr)/dpr-rootTop;
+      const transform=`matrix(${1/dpr},0,0,${1/dpr},${x},${y})`;
       if(surface.canvas.style.transform!==transform)surface.canvas.style.transform=transform;
     }
   }
@@ -259,5 +278,5 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     engineReady=true; stats.engine=header.engine; stats.status=queue.size?"rendering":ioSeen?"ready":"starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
   }).catch(fail).finally(()=>{busy=false;schedule();});}
   void handshake();
-  editor.on("destroy",()=>{disposed=true;clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
+  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
 }

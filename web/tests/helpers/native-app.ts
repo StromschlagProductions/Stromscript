@@ -19,6 +19,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 export interface NativeApp {
   page: Page;
+  readonly pid?: number;
   /// Nächste Dateidialog-Antworten (Pfad oder null für „Abbrechen“).
   dialogs(paths: (string | null)[]): void;
   closeWindow(): Promise<void>;
@@ -86,7 +87,7 @@ export async function launchReal(
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
   return {
-    page,
+    page,pid:child.pid,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
     // Wie der Schließknopf: Windows schickt WM_CLOSE an das Hauptfenster der App.
     closeWindow: async () => {
