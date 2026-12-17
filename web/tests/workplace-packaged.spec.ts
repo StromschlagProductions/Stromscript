@@ -138,3 +138,46 @@ test('public old program: waiting update preserves open text and queued upload a
     expect([...google.files.values()].filter(f=>f.meta.appProperties?.ssRole==='current')).toHaveLength(1);
   }finally{await profile.close();rmSync(folder,{recursive:true,force:true});}
 });
+
+test('public old program: compatible rollback preserves distinct role UUIDs with identical uppercase labels',async({browser,browserName,baseURL,request})=>{
+  test.skip(!process.env.STROM_UPDATE_FROM,'Requires the prepared current-to-recovery switch');
+  const id=(n:number)=>`c2000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+  const document={format:'stromscript',version:2,documentId:id(90),futureRoot:{keep:17},
+    sourceImport:{format:'fadein',xml:'<document><future keep="true"/></document>'},
+    project:{roles:{[id(20)]:{name:'GROSS',aliases:['Groß']},[id(21)]:{name:'GROSS',aliases:['Gross']}},
+      people:{[id(30)]:{alias:'Synthetische Stimme'}},final:{[id(20)]:id(30)}},
+    blocks:[{id:id(1),kind:0,runs:[['INT. IDENTITÄTSPROBE – NACHT',false,false]]},
+      {id:id(2),kind:2,role:id(20),runs:[['GROSS',false,false]]},
+      {id:id(3),kind:3,runs:[['Erste unveränderte Rollenidentität.',false,false]]},
+      {id:id(4),kind:2,role:id(21),runs:[['GROSS',false,false]]},
+      {id:id(5),kind:3,runs:[['Zweite unveränderte Rollenidentität.',false,false]]}]};
+  await request.post('/__test__/previous');
+  const folder=mkdtempSync(join(process.env.RUNNER_TEMP||tmpdir(),'strom-role-recovery-'));
+  const options={baseURL,headless:true,...(browserName==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{})};
+  let profile=await browser.browserType().launchPersistentContext(folder,options);
+  try{
+    const p=profile.pages()[0]||await profile.newPage();await p.goto('./');await loaded(p);
+    await p.locator('#file').setInputFiles({name:'IDENTITAETEN.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
+    await expect(p.locator('#status')).toHaveText('Lokal gespeichert');await p.locator('.tiptap').press('Control+s');
+    const save=p.getByRole('dialog',{name:'Speichern unter',exact:true});
+    await save.getByLabel('Geräteabgleich',{exact:true}).uncheck();await save.getByRole('button',{name:'Speichern',exact:true}).click();
+    await expect(p.locator('#status')).toHaveText('Lokal gespeichert');
+    await request.post('/__test__/candidate');
+    await p.evaluate(async()=>{await(await navigator.serviceWorker.getRegistration())!.update();});
+    await expect.poll(()=>p.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true);
+    p.on('dialog',d=>d.accept());await p.close({runBeforeUnload:true});
+    await new Promise(resolve=>setTimeout(resolve,500));await profile.close();
+    profile=await browser.browserType().launchPersistentContext(folder,options);
+    const q=profile.pages()[0]||await profile.newPage();await q.goto('./');await loaded(q);
+    const expected=JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8'));
+    expect(await q.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(expected.sourceCommit);
+    await expect(q.locator('.tiptap>p[data-kind="2"]')).toHaveCount(2);
+    await q.locator('.tiptap').press('Control+End');await q.keyboard.type(' RUECKWEG');await q.keyboard.press('Control+s');
+    await expect(q.locator('#status')).toHaveText('Lokal gespeichert');
+    const copied=JSON.parse((await bytes(q,'#download-copy')).data.toString());
+    expect(copied.blocks.map((b:any)=>[b.id,b.role])).toEqual(document.blocks.map(b=>[b.id,'role' in b?b.role:undefined]));
+    expect(copied.project.roles).toEqual(document.project.roles);expect(copied.project.final).toEqual(document.project.final);
+    expect(copied.futureRoot).toEqual(document.futureRoot);expect(copied.sourceImport).toEqual(document.sourceImport);
+    expect(JSON.stringify(copied)).toContain('RUECKWEG');
+  }finally{await profile.close();rmSync(folder,{recursive:true,force:true});}
+});

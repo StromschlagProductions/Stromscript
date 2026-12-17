@@ -7,7 +7,7 @@ import { writingFixture } from "./writing";
 // A persisted workspace is prepared on an inert page, BEFORE the application is
 // first loaded. No import, new-document command, focus or tab warm-up is allowed
 // between reload and the first samples. All text is synthetic.
-export async function prepareActivationWorkspace(page: Page) {
+export async function prepareActivationWorkspace(page: Page, zoom = 150) {
   const native = !!process.env.STROM_TAURI_EXE;
   const id = (n: number) => `88000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const role = id(80), narrator = id(81);
@@ -36,7 +36,7 @@ export async function prepareActivationWorkspace(page: Page) {
     await page.route("**/activation-seed.html", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Synthetic fixture preparation</title>" }));
     await page.goto("http://127.0.0.1:5173/Stromscript/activation-seed.html");
   }
-  await page.evaluate(async ({ small, large, first, second }) => {
+  await page.evaluate(async ({ small, large, first, second, zoom }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const open = indexedDB.open("keyval-store", 1);
       open.onupgradeneeded = () => open.result.createObjectStore("keyval");
@@ -45,15 +45,15 @@ export async function prepareActivationWorkspace(page: Page) {
     });
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction("keyval", "readwrite");
-      const view = { profile: "classic", zoom: 150, mode: "pages", cast: true };
+      const view = { profile: "classic", zoom, mode: "pages", cast: true };
       tx.objectStore("keyval").put({ version: 4, active: first, order: [first, second], documents: {
         [first]: { id: first, name: "Unbenannt", document: small, view },
         [second]: { id: second, name: "CALVARIA · SYNTHETISCH", document: large, view },
       } }, "stromscript-workspace-04");
       tx.oncomplete = () => resolve(); tx.onabort = tx.onerror = () => reject(tx.error);
     });
-    db.close(); localStorage.setItem("strom-script-zoom", "150");
-  }, { small, large: writingFixture(12), first: id(90), second: id(91) });
+    db.close(); localStorage.setItem("strom-script-zoom", String(zoom));
+  }, { small, large: writingFixture(12), first: id(90), second: id(91), zoom });
   await page.addInitScript(() => {
     const w = window as any;
     w.activationProbe = { phase: "first", frames: [] };

@@ -122,3 +122,22 @@ bestanden; abschließender WebKit-/Windowsnachweis ist noch erforderlich.
 Desktop-Produktversion mit der gemeinsamen 0.6.4-DEV-Basis vereinheitlicht.
 Exakter Build wird weiterhin ausschließlich durch vollständigen Git-Commit und
 EXE-/ZIP-SHA256 identifiziert. Tauri-Speicherkennung unverändert.
+
+## Rückweg bleibt mit neuen Rollendaten lesbar
+
+Ein Integrationsrisiko ist konkret belegt: Der bisherige Web-Rückweg validierte
+Rollennamen als eindeutig und würde nach einer gültigen ß/ss-Normalisierung zwei
+verschiedene UUIDs mit sichtbarem GROSS zurückweisen (workspace-Lesen ruft den
+Validator auf). Der vorbereitete Rückweg verwendet deshalb den bereits bewährten
+öffentlichen Stand `449fb939` mit ausschließlich dieser Leserkompatibilität,
+exakter Recovery-Commit `f5fcef7728d0ed0a8865e614e0cfd236de7f93f1`. Kein zweiter
+Entwicklungszweig und kein Windowsprodukt; keine neuen Importkorrekturen dort.
+Der bestehende Veröffentlichungsweg baut diesen fest eingefrorenen Web-Rückweg
+mit derselben regulären Drive-Konfiguration und unverfälschter Buildkennung.
+Ein zusätzlicher wirklicher Profil-/Serviceworkerwechsel muss vor Deployment
+bestätigen, dass UUIDs, Zuweisungen, unbekannte Daten und weiteres Schreiben erhalten
+bleiben. Alte unkompatible Restoreartefakte werden im aktuellen Validator nicht
+als sicherer Rückweg akzeptiert. Bestehende Releases/Beweissicherungen bleiben.
+
+Die Erstaktivierungsfolge wird jetzt getrennt in frischen Testprofilen bei
+125 und 150 % vor jedem Tabwechsel erfasst; gemeinsamer CSS-Viewport 1600×1000.
