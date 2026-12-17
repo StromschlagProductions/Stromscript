@@ -367,6 +367,16 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 
 ## B17 – Schriftbild im direkten Vergleich mit Fade In
 
+### B17 · Startfehler der Windows-Schriftausgabe am Arbeitsplatz, 17.12.2026
+
+**Blocker beim Start von `4d61233`**. Windows meldet für `stromscript-gdi.exe` beim Laden der mitgelieferten `gdi/Qt6Core.dll` den fehlenden Einsprungpunkt `SetThreadDescription`. Die neue Schriftausgabe ist dort nicht nutzbar. Windows-Version der ausführenden Sitzung und konkrete DLL-Importkette sind ungeklärt. Der Screenshot und der darin sichtbare persönliche Pfad bleiben privat.
+
+Der [Paketbau](https://github.com/StromschlagProductions/Stromscript/blob/4d612336c4585d9aa48d8f89cb40dea87dd07b01/.github/workflows/b17-native-surface.yml) verwendet Qt 6.8.3 und Windows Server 2022. [Qt 6.8](https://doc.qt.io/qt-6.8/windows.html) nennt für Windows 10 mindestens Version 1809. Laut [Microsoft](https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreaddescription) ist die Funktion auf Windows Server 2016, Windows 10 LTSB 2016 und Windows 10 1607 nur über dynamisches Laden zur Laufzeit aus KernelBase.dll verfügbar. Eine ältere Windows-Umgebung ist eine plausible Ursache. Die Fehlermeldung allein belegt weder die Betriebssystemversion noch eine fehlende Schriftdatei.
+
+**Vorschlag für den Hauptentwickler bei der Integration.** Am ausgelieferten Paket die Abhängigkeiten prüfen. Vor dem Start des Helfers bekannte Inkompatibilitäten erkennen und den echten Startfehler ebenfalls behandeln. Bei fehlender Unterstützung vor dem Bearbeiten einen verständlich gekennzeichneten Start mit der bisherigen WebView2-Ausgabe ermöglichen. Das ist ein Kompatibilitätsweg ohne B17-Schriftabnahme. Auf unterstützten Systemen die geprüfte native Ausgabe beibehalten. Während der Bearbeitung bei Ausfall keine unsichtbaren Eingaben zulassen und ungesicherten Inhalt schützen. Keine Eingriffe am Arbeitsplatz, DLL-Handarbeit oder zusätzlichen Logdateien neben dem Skript voraussetzen.
+
+Start beider Wege einschließlich simuliertem Ladefehler, sichtbare Eingabe, Undo, Speichern und PDF selbst prüfen. Echten Nachweis auf älteren Systemen von Simulation trennen. Stand dieser Meldung ist die Erfassung des Fehlers, keine Programmkorrektur.
+
 **Bestätigte Anforderung vom 16.12.2026:** Die Schrift soll im direkten Vergleich mit Fade In eins zu eins dieselbe hochwertige, kräftig-kompakte Wirkung haben. Der Anwender empfindet STROMSCRIPT bei gleicher gewählter Schrift und 150 % als dünner/feiner und weniger angenehm. Eine erreichte stabile Schärfe allein ist keine gestalterische Abnahme. Keine künstliche Fettschrift, Konturen, Schatten, Ersatzschrift oder Veränderung von Dokumentschriftgröße und Ausgabe als Kaschierung.
 
 **Von B08 trennen:** Der Anwender berichtet zuletzt, dass das frühere cursorabhängige Weich-/Scharfwerden im leeren Dokument bislang nicht mehr auffällt. B17 betrifft das dauerhaft andere Schriftbild. Keine erneute Layeränderung allein aufgrund dieser ästhetischen Differenz ohne Leistungs-/Stabilitätsvergleich.
