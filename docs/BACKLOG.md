@@ -521,6 +521,15 @@ Besprochener technischer Vorschlag, noch nicht als endgültige Dateiformatentsch
 
 ### I03 / I08 – GEORGE, STEVEN, Creative Room und STORYFORGE
 
+#### Dezente Porträts für GEORGE und STEVEN – 17.12.2026
+
+Der Anwender hat ein gemeinsames Bild mit zwei runden Puppenporträts zur späteren dezenten Einbindung von GEORGE und STEVEN im Story Room beziehungsweise StoryForge bereitgestellt. Dieses konkrete Bildmaterial verwenden, keine ungefragte Neuzeichnung oder Ersetzung. Der Bereichsname ist durch diesen Wunsch nicht abschließend entschieden.
+
+- Die beiden Porträts als zurückhaltende visuelle Kennzeichnung der optionalen Assistenten einplanen. Den Arbeitsbereich zum Schreiben, Entwickeln und Analysieren nicht mit großen Bildern überladen. Konkrete Größe, Position und Interaktion sind noch nicht festgelegt.
+- Daraus weder einen neuen Pflichtbereich noch zusätzliche Untermenüs, eine Animation oder automatisch beginnende Gespräche ableiten. Vorhandene Vorgaben zu freiwilliger Assistenz und vollständiger Nutzung ohne KI erhalten.
+- Status: gestalterischer Wunsch aufgenommen, noch nicht in der App umgesetzt. Die Originaldatei ist im Chat/der Library vorhanden; ein für die Entwickler erreichbarer Repository-Assetpfad ist noch nicht bereitgestellt. Den Zugriff anderer Sitzungen auf diesen Anhang nicht voraussetzen. Bei der späteren Bereitstellung Originalmaterial und Herkunft erhalten.
+
+
 #### Übergreifende Web-Verfügbarkeit und umfassende optionale Assistenten – 16.12.2026
 
 Der Anwender hat am 16.12.2026 ausdrücklich daran erinnert, dass diese Vorgabe bereits bestand und **für sämtliche geeigneten Funktionen** gilt, nicht nur für die Szenen-Timeline oder Erzählmodelle. Die Klarstellung korrigiert eine zu enge Zusammenfassung; sie ist keine neue Entscheidung oder neue Erklärungspflicht des Anwenders:
