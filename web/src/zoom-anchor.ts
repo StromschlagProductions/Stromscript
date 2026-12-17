@@ -15,6 +15,7 @@ export const zoomRevision = (editor: HTMLElement) => anchors.get(editor)?.revisi
 export const zoomAnchorActive = (editor: HTMLElement) => anchors.get(editor)?.active() ?? false;
 export const rememberZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.remember();
 export const restoreZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.activate();
+export const releaseZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.release();
 
 /** An ephemeral viewport lease, never an editor transaction or saved project field.
  * Geometry comes from the live text/scroll boxes, independent of CSS zoom/transform.
@@ -38,10 +39,10 @@ export class ZoomAnchor {
     this.mutations = new MutationObserver(this.changed);
     viewport.addEventListener("scroll", this.changed, { passive: true });
     viewport.addEventListener("strom-pagination", this.changed);
-    viewport.addEventListener("wheel", this.wheel, { passive: true });
-    viewport.addEventListener("pointerdown", this.navigate);
+    document.addEventListener("wheel", this.wheel, { passive: true, capture: true });
+    document.addEventListener("pointerdown", this.pointing, true);
     viewport.addEventListener("touchmove", this.navigate, { passive: true });
-    view.dom.addEventListener("keydown", this.keydown);
+    document.addEventListener("keydown", this.keydown, true);
     window.addEventListener("strom-layout", this.changed);
     document.fonts.addEventListener("loadingdone", this.changed);
     document.fonts.addEventListener("loadingerror", this.changed);
@@ -91,11 +92,18 @@ export class ZoomAnchor {
       // Probe the visible manuscript, not the current selection (which may be
       // many pages away). Skip real page gaps and non-text decorations.
       for (let y = bounds.top + 8; y < bounds.bottom - 8; y += 12) {
-        const hit = this.view.posAtCoords({ left: (left + right) / 2, top: y });
-        if (!hit) continue;
-        const pos = this.view.state.doc.resolve(hit.pos);
+        const x = (left + right) / 2, native = document as Document & {
+          caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+          caretRangeFromPoint?: (x: number, y: number) => Range | null;
+        };
+        const point = native.caretPositionFromPoint?.(x, y), range = point ? null : native.caretRangeFromPoint?.(x, y);
+        const node = point?.offsetNode ?? range?.startContainer, offset = point?.offset ?? range?.startOffset;
+        let at = node && offset !== undefined && this.view.dom.contains(node) ? this.view.posAtDOM(node, offset) : -1;
+        if (at < 0) at = this.view.posAtCoords({ left: x, top: y })?.pos ?? -1;
+        if (at < 0) continue;
+        const pos = this.view.state.doc.resolve(at);
         if (!pos.depth || !pos.parent.isTextblock || !pos.parent.textContent || !pos.parent.attrs.id) continue;
-        const caret = this.view.coordsAtPos(hit.pos);
+        const caret = this.textRect(at);
         if (caret.bottom <= bounds.top || caret.top >= bounds.bottom || caret.left < left - 1 || caret.right > right + 1) continue;
         this.anchor = { doc: this.view.state.doc, block: pos.before(), id: pos.parent.attrs.id,
           offset: pos.parentOffset, height: caret.top - bounds.top, current };
@@ -105,11 +113,21 @@ export class ZoomAnchor {
     }
     this.observe();
   }
+  private textRect(pos: number) {
+    const point = this.view.domAtPos(pos, 1);
+    if (point.node.nodeType === Node.TEXT_NODE && point.node.textContent?.length) {
+      const range = document.createRange(), length = point.node.textContent.length;
+      const start = Math.min(point.offset, length - 1);
+      range.setStart(point.node, start); range.setEnd(point.node, start + 1);
+      const rect = range.getBoundingClientRect(); if (rect.height) return rect;
+    }
+    return this.view.coordsAtPos(pos);
+  }
   restore = () => {
     if (!this.anchor) return;
     if (!this.active()) { this.cancel(); return; }
     const a = this.anchor, bounds = this.viewport.getBoundingClientRect();
-    const caret = this.view.coordsAtPos(a.block + 1 + a.offset);
+    const caret = this.textRect(a.block + 1 + a.offset);
     const delta = caret.top - bounds.top - a.height;
     // scrollTop is quantized in some engines. Below 3/4 CSS px another write
     // can oscillate between two equally close integer scroll positions.
@@ -129,11 +147,18 @@ export class ZoomAnchor {
     this.frame = requestAnimationFrame(() => { this.frame = 0; this.restore(); });
   };
   finish() { this.changed(); }
+  private zoomControl(target: EventTarget | null) { return target instanceof Element && !!target.closest("#zoom, label.zoom"); }
+  private pointing = (event: PointerEvent) => {
+    if (!this.viewport.inert && !this.zoomControl(event.target)) this.navigate();
+  };
   private keydown = (event: KeyboardEvent) => {
-    if (!["Control", "Shift", "Alt", "Meta"].includes(event.key)) this.navigate();
+    if (!this.viewport.inert && !this.zoomControl(event.target) && !["Control", "Shift", "Alt", "Meta"].includes(event.key)) this.navigate();
   };
   private navigate = () => { this.remembered.delete(this.view.state.doc); this.cancel(); };
-  private wheel = (event: WheelEvent) => { if (!event.ctrlKey) this.navigate(); };
+  release() { this.navigate(); }
+  private wheel = (event: WheelEvent) => {
+    if (!event.ctrlKey && event.target instanceof Node && this.viewport.contains(event.target)) this.navigate();
+  };
   cancel = () => {
     if (!this.anchor && !this.frame) return;
     if (this.anchor) this.revision++;
@@ -145,10 +170,10 @@ export class ZoomAnchor {
     this.cancel(); anchors.delete(this.view.dom);
     this.viewport.removeEventListener("scroll", this.changed);
     this.viewport.removeEventListener("strom-pagination", this.changed);
-    this.viewport.removeEventListener("wheel", this.wheel);
-    this.viewport.removeEventListener("pointerdown", this.navigate);
+    document.removeEventListener("wheel", this.wheel, true);
+    document.removeEventListener("pointerdown", this.pointing, true);
     this.viewport.removeEventListener("touchmove", this.navigate);
-    this.view.dom.removeEventListener("keydown", this.keydown);
+    document.removeEventListener("keydown", this.keydown, true);
     window.removeEventListener("strom-layout", this.changed);
     document.fonts.removeEventListener("loadingdone", this.changed);
     document.fonts.removeEventListener("loadingerror", this.changed);

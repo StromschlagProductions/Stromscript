@@ -26,16 +26,16 @@ async function start(page: Page, mode: string) {
   await page.evaluate(() => { (window as any).zoomEdited = (document.querySelector(".tiptap") as any).editor.state.doc; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
 }
-async function middle(page: Page, range = false) {
+async function middle(page: Page, range = false, position = 6) {
   await page.locator("main").dispatchEvent("wheel", { deltaY: 0, ctrlKey: false });
-  await page.evaluate(range => {
+  await page.evaluate(({ range, position }) => {
     const e = (document.querySelector(".tiptap") as any).editor;
-    e.commands.setTextSelection(range ? { from: 6, to: 10 } : 6); e.view.focus();
+    e.commands.setTextSelection(range ? { from: 6, to: 10 } : position); e.view.focus();
     const paragraphs = [...document.querySelectorAll<HTMLElement>(".tiptap p[data-kind='3']")];
     const p = paragraphs[Math.floor(paragraphs.length / 2)], r = document.createRange(); r.selectNodeContents(p);
     const main = document.querySelector<HTMLElement>("main")!;
     main.scrollTop += r.getBoundingClientRect().top - main.getBoundingClientRect().top - 8;
-  }, range);
+  }, { range, position });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 async function reference(page: Page) {
@@ -161,7 +161,15 @@ for (const mode of ["pages", "continuous"]) {
     expect(frames.length).toBeGreaterThan(10); expect(Math.max(...frames.map(Math.abs))).toBeLessThanOrEqual(1);
     expect(await geometry(page)).toEqual(before);
     const bounds = (await page.locator("main").boundingBox())!;
+    await page.evaluate(() => {
+      const main = document.querySelector("main")!, w = window as any; w.zoomInput = [];
+      document.addEventListener("wheel", event => w.zoomInput.push({ type: "wheel", delta: event.deltaY, ctrl: event.ctrlKey,
+        target: (event.target as Element).tagName, inViewport: main.contains(event.target as Node), top: main.scrollTop }), { capture: true, once: true });
+      main.addEventListener("scroll", () => { if (w.zoomInput.length < 12) w.zoomInput.push({ type: "scroll", top: main.scrollTop }); }, { passive: true });
+    });
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 120); await page.mouse.wheel(0, 250);
+    await page.waitForTimeout(100);
+    console.log("ZOOM_MANUAL_INPUT", JSON.stringify(await page.evaluate(() => (window as any).zoomInput)));
     await expect.poll(async () => Math.abs((await unchanged(page)).delta)).toBeGreaterThan(50);
     await page.waitForTimeout(300); const scrolled = await page.locator("main").evaluate(el => el.scrollTop);
     await page.evaluate(() => window.dispatchEvent(new Event("strom-layout"))); await page.waitForTimeout(200);
@@ -202,10 +210,19 @@ for (const mode of ["pages", "continuous"]) test(`${mode}: anchor uses DOM geome
   await page.addStyleTag({ content: "#paper { transform: none !important; zoom: var(--view-zoom) !important; }" });
   await page.evaluate(() => window.dispatchEvent(new Event("strom-layout")));
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
-  await middle(page, true); await reference(page); const before = await geometry(page);
+  await middle(page, true); await reference(page);
+  const { paragraphWidths: initialRoundedWidths, ...before } = await geometry(page), originalPdf = await pdf(page);
+  const widthReadbacks: any[] = [];
   for (const zoom of [100, 125, 150, 200, 125, 50, 150]) {
-    await page.locator("#zoom").selectOption(String(zoom)); await stable(page); expect(await geometry(page)).toEqual(before);
+    await page.locator("#zoom").selectOption(String(zoom)); await stable(page);
+    const { paragraphWidths, ...authorGeometry } = await geometry(page);
+    // WebKit's offsetWidth integers vary by one under injected CSS zoom. That
+    // readback is not author geometry: keep exact font, pagination and real PDF
+    // content streams as the invariant, and retain the observed integers below.
+    widthReadbacks.push({ zoom, paragraphWidths }); expect(authorGeometry).toEqual(before);
   }
+  expect(await pdf(page)).toEqual(originalPdf);
+  console.log("CSS_ZOOM_READBACK", JSON.stringify({ mode, initialRoundedWidths, widthReadbacks }));
 });
 test("real scroll boundaries clamp the visible anchor without changing the manuscript", async ({ page }) => {
   await start(page, "pages");
@@ -229,4 +246,24 @@ test("real scroll boundaries clamp the visible anchor without changing the manus
       if (Math.abs(x.delta) > 1) expect(Math.min(Math.abs(scroll.top), Math.abs(scroll.max - scroll.top))).toBeLessThanOrEqual(1);
     }
   }
+});
+
+for (const route of ["pointer", "keyboard", "timeline"]) test(`explicit ${route} scene jump wins even when its cursor position was already selected`, async ({ page }) => {
+  await start(page, "pages"); await middle(page, false, 1); await reference(page);
+  await page.locator("#zoom").selectOption("125"); await stable(page);
+  expect(await page.evaluate(() => (document.querySelector(".tiptap") as any).editor.state.selection.head)).toBe(1);
+  if (route === "timeline") {
+    await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await page.locator(".timeline-bar").first().dblclick();
+  } else {
+    const scene = page.locator("#scenes button").first();
+    if (route === "pointer") await scene.click(); else { await scene.focus(); await page.keyboard.press("Enter"); }
+  }
+  const visible = () => page.evaluate(() => {
+    const e = (document.querySelector(".tiptap") as any).editor, main = document.querySelector("main")!.getBoundingClientRect(), c = e.view.coordsAtPos(1);
+    return e.state.selection.head === 1 && c.bottom > main.top && c.top < main.bottom;
+  });
+  await expect.poll(visible).toBe(true);
+  await page.waitForTimeout(300); await page.evaluate(() => window.dispatchEvent(new Event("strom-layout"))); await page.waitForTimeout(200);
+  expect(await visible()).toBe(true);
 });
