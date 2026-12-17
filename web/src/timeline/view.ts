@@ -77,7 +77,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource): Timeli
         node("strong", detail, labels.get(id));
         node("p", detail, `Geschätzte Dauer: ${durationText(estimateSeconds(scene.duration))}. Beginn: ${durationText(estimateSeconds(scene.start))}. Ende: ${durationText(estimateSeconds(scene.end))}.`);
         const ranges = node("details", detail); node("summary", ranges, "Berechnungsdetails zur Szene");
-        for (const [name, span] of [["Dauer", scene.duration], ["Beginn", scene.start], ["Ende", scene.end]] as const) node("p", ranges, `${name}: ${spanText(span)}`);
+        for (const [name, span] of [["Dauer", scene.duration], ["Beginn", scene.start], ["Ende", scene.end]] as const) node("p", ranges, `${name}: ${spanText(span, name === "Dauer" ? "duration" : "position")}`);
         body.querySelectorAll<HTMLButtonElement>("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.sceneId === id)));
       };
       analysis.scenes.forEach((scene, index) => {

@@ -21,6 +21,9 @@ test("friendly times preserve zero, bounded ranges, open upper bounds and missin
   expect(spanText(undefined)).toContain("Eine geschätzte Dauer liegt nicht vor.");
   expect(spanText(undefined)).not.toContain("0 Min.");
   expect(spanText({ low: 0, estimate: 0, high: 0 })).not.toContain("nicht vor");
+  const position = spanText({ low: 129, estimate: 187, high: null }, "position");
+  expect(position).toContain("Geschätzte Position: 3 Min. 07 Sek.");
+  expect(position).not.toContain("Geschätzte Dauer");
   const scenes = [{ id: "pre", implicit: true }, ...Array.from({ length: 100 }, (_, i) => ({ id: String(i + 1), implicit: false }))];
   const labels = sceneLabels(scenes, {});
   expect(labels.get("pre")).toBe("Vor der ersten Szene"); expect(labels.get("1")).toBe("01. Szene ohne Titel");

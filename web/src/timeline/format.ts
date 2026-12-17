@@ -16,13 +16,14 @@ export function durationText(value: unknown): string {
   const rounded = Math.round(seconds);
   return `${Math.floor(rounded / 60)} Min. ${String(rounded % 60).padStart(2, "0")} Sek.`;
 }
-export function spanText(span?: Immutable<Span> | null): string {
+export function spanText(span?: Immutable<Span> | null, kind: "duration" | "position" = "duration"): string {
   const estimate = estimateSeconds(span), low = time(span?.low), high = time(span?.high);
-  const lines = [estimate === null ? "Eine geschätzte Dauer liegt nicht vor." : `Geschätzte Dauer: ${durationText(estimate)}.`];
+  const label = kind === "duration" ? "Dauer" : "Position";
+  const lines = [estimate === null ? `Eine geschätzte ${label} liegt nicht vor.` : `Geschätzte ${label}: ${durationText(estimate)}.`];
   if (low !== null && high !== null) lines.push(`Für kurze und lange Ausführungen rechnet STROMSCRIPT mit einem Bereich von ${durationText(low)} bis ${durationText(high)}.`);
   else {
-    if (low !== null) lines.push(`Bei kurzer Ausführung rechnet STROMSCRIPT mit ${durationText(low)}.`);
-    if (high === null) lines.push("Wie lang die Aufnahme höchstens dauert, lässt sich noch nicht abschätzen.");
+    if (low !== null) lines.push(`Bei kurzer Ausführung rechnet STROMSCRIPT mit ${kind === "position" ? "dieser Position nach " : ""}${durationText(low)}.`);
+    if (high === null) lines.push(kind === "duration" ? "Wie lang die Aufnahme höchstens dauert, lässt sich noch nicht abschätzen." : "Wie spät diese Position höchstens erreicht wird, lässt sich noch nicht abschätzen.");
     else lines.push(`Für eine lange Ausführung liegt ein vorläufiger Rechenwert von ${durationText(high)} vor.`);
   }
   return lines.join(" ");
