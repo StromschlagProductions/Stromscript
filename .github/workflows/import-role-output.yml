@@ -57,6 +57,8 @@ jobs:
       - name: Bestehende betroffene Import-, Profil-, Seiten- und Dateiverträge
         run: npx playwright test --workers=2 tests/refinement041.spec.ts tests/fountain062.spec.ts tests/unified.spec.ts tests/controls064.spec.ts tests/pages-menus06.spec.ts tests/refinement.spec.ts --reporter=line --output=test-results/codex-a-regression
       - name: Vorhandene kalte Offline-Worker-/PDF-Prüfung
+        env:
+          STROM_PACKAGED: "1"
         run: |
           node ../ci/preview/package.mjs
           npx playwright test -c playwright.packaged.config.ts --reporter=line --output=test-results/codex-a-offline
