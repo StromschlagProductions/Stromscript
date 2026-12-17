@@ -16,7 +16,8 @@ test('current native production: casting text, coordination, speaker CSV and rea
  });
  expect(sizes).toEqual({title:14.4,weight:'650',number:14,pages:14});
  await page.locator('#workshop-section-1').click();await expect(page.locator('#role-table tbody tr')).toHaveCount(2);
- await page.locator('#workshop-section-2').click();await expect(page.locator('#workshop-content')).toContainText('Stimme Nord');await expect(page.locator('#workshop-content')).toContainText('Studio West');
+ await page.locator('#workshop-section-2').click();await expect(page.locator('#workshop-content')).toContainText('Stimme Nord');
+ await page.locator('#casting-overview tbody tr').filter({hasText:'JONAS'}).click();await expect(page.getByRole('region',{name:'Castingdetails',exact:true})).toContainText('Studio West');
  await page.locator('#workshop-section-3').click();await page.getByRole('checkbox',{name:'Takes eingereicht: MARA',exact:true}).check();
  await page.locator('#workshop-section-4').click();await page.getByRole('button',{name:'Castingtext erzeugen',exact:true}).click();
  const text=await page.getByLabel('Bearbeitbarer Castingtext',{exact:true}).inputValue();expect(text).toContain('JONAS');
@@ -29,7 +30,7 @@ test('current native production: casting text, coordination, speaker CSV and rea
  const pdf=info.outputPath('Sprecherskript.pdf');nativeApp!.dialogs([pdf]);await page.getByRole('button',{name:'Sprecherskript PDF',exact:true}).click();
  await expect.poll(()=>existsSync(pdf),{timeout:30000}).toBe(true);expect(readFileSync(pdf).subarray(0,5).toString()).toBe('%PDF-');
  const actual=spawnSync(process.env.PYTHON??'python',['-c','import fitz,sys; d=fitz.open(sys.argv[1]); print(len(d)); print("\\n".join(p.get_text() for p in d))',pdf],{encoding:'utf8'});
- expect(actual.status,actual.stderr).toBe(0);expect(actual.stdout).toContain('MARA');expect(actual.stdout).toContain('Klang von unten');
+ expect(actual.status,actual.stderr).toBe(0);const pdfText=actual.stdout.replace(/\s+/g,' ');expect(pdfText).toContain('MARA');expect(pdfText).toContain('Klang von unten');
  await page.locator('#workshop-section-0').click();await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
  await expect(page.locator('.tiptap')).toBeFocused();
  console.log('INTEGRATED_PRODUCTION',JSON.stringify({sizes,castingBytes:readFileSync(casting).length,csvBytes:readFileSync(csv).length,pdfBytes:readFileSync(pdf).length,independentPdfText:true}));

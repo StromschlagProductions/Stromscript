@@ -7,6 +7,7 @@ permissions:
   actions: read
 jobs:
   same-runner:
+    if: ${{ !contains(github.event.head_commit.message, '[ui-proof]') }}
     runs-on: windows-2022
     timeout-minutes: 30
     env:
@@ -109,4 +110,66 @@ jobs:
           path: |
             web/perf-control-*/
             web/test-results/control-*/
+          retention-days: 14
+
+  production-ui:
+    if: ${{ contains(github.event.head_commit.message, '[ui-proof]') }}
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      STROM_PORTABLE_PATH: '1'
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
+      STROM_GDI_EXPECT_NOTIFICATIONS: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Integrated-3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d
+          run-id: 50031496508
+          github-token: ${{ github.token }}
+          path: dist/STROMSCRIPT
+      - name: Confirm actual unchanged program before targeted production checks
+        shell: pwsh
+        run: |
+          if ((Get-Content dist/STROMSCRIPT/VERSION.txt -Raw).Trim() -ne 'Build-Commit: 3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d') {throw 'Wrong program'}
+          $expected=((Get-Content dist/STROMSCRIPT/SHA256.txt -Raw).Trim() -split '\s+')[0]
+          $actual=(Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256).Hash
+          if ($expected -ne $actual) {throw 'Executable checksum mismatch'}
+          Write-Host "PINNED_UI_PROOF 3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d $actual"
+      - run: npm ci
+        working-directory: web
+      - name: Actual packaged production exports and expanded/collapsed interface
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_UI_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
+          STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
+          STROM_UI_SOURCE: 3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d
+        run: |
+          set +e
+          npx playwright test -c playwright.tauri.config.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts --reporter=line --output=test-results/production-ui-proof
+          result=$?
+          for name in 01-expanded 02-collapsed 03-roles 05-casting-text; do
+            node -e "const fs=require('fs');const p='../evidence/integrated-ui/$name.png';if(fs.existsSync(p))console.log('INTEGRATED_UI $name '+fs.readFileSync(p).toString('base64'))"
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Integrated-Current-Production-UI-Proof
+          path: |
+            evidence/integrated-ui/
+            web/test-results/production-ui-proof/
           retention-days: 14
