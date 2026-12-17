@@ -11,7 +11,9 @@ geprüften Google-Antworten sind ausdrücklich simuliert. Keine Zugangsdaten ode
 manuellen Prüfaufträge an den Autor.
 
 Verbindlicher [Auftrag auf 8620bfcc](https://github.com/StromschlagProductions/Stromscript/blob/8620bfcc591c4187231d45439191b58c206a2438/docs/WEB_WORKPLACE_AUFTRAG.md).
-Eigener Checkout und Branch `feature/web-workplace`. Tatsächliche Grundlage ist
+Eigener Checkout und Branch `feature/web-workplace`,
+[PR #18](https://github.com/StromschlagProductions/Stromscript/pull/18) gegen
+`feature/narrative-timeline-overlays`. Tatsächliche Grundlage ist
 PR #17, Programmcode `398ced1cb6ac6942b9f54c4d1f3f05063de2069e`; dessen neueren
 Berichts-/Bildcommit `3412eee9f755e72dadd37bde7fad97f3331718cf` kontrolliert übernommen.
 Dieser Anschluss ändert den Programmcode nicht. PR #15 bleibt unabhängig.
