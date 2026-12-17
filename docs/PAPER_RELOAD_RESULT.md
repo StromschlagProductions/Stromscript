@@ -20,8 +20,26 @@ Keine Schrift-, Größen-, Zoom-, Umbruch-, Druck-/PDF- oder Compositingänderun
 
 ## Nachweise und Übergabe
 
-Lokaler negativer Vorherlauf: beide Zoomfälle scheitern exakt an fehlender weißer Abdeckung. Danach derselbe natürliche Neuladeablauf bei 125/150 % bestanden, **keine dunklen Zwischenbilder**. Typprüfung und Produktionsbuild bestanden. Gebaute Browser-, Pixel-, Geometrie-/Tab- und Schreibprüfungen in CI folgen; Ergebnisse werden hier ergänzt.
+Lokaler negativer Vorherlauf: beide Zoomfälle scheitern exakt an fehlender weißer Abdeckung. Danach derselbe natürliche Neuladeablauf bei 125/150 % bestanden, **keine dunklen Zwischenbilder**. Typprüfung und Produktionsbuild bestanden. [Abschließender Lauf 50072571726](https://github.com/StromschlagProductions/Stromscript/actions/runs/50072571726) **vollständig grün**, gebauter Prüfstand `5cc2638` (Produktquellen gegenüber `3b27572` unverändert):
+
+- Vier natürliche Erststart-/Pixel-/Text-/Undo-Fälle im gebauten Chromium und WebKit, je 125/150 %, bestanden. Unfertige Startbilder: Chromium 35/40, WebKit 149/147; **kein dunkles Text-Zwischenbild**. In allen vier echten PNG-Aufnahmen liegt der kontrollierte Papierpunkt bei RGB **255/255/255**, während der Umbruch vor und nach der Aufnahme noch ausstand.
+- Vier bestehende Geometrie-/Aktivierungsfälle bestanden, einschließlich warmer Tabwechsel ohne erneute dokumentweite Absatzmessung und ohne Änderung der finalen Seitengeometrie.
+- Die vier langen Schreibfälle je 125/150 % halten sämtliche ursprünglichen Grenzen ein; P95 **28/28 ms**, Grenze unverändert 120 ms. Keine Lockerung von Verzögerungs-, Blockade-, Stau- oder Befehlsgrenzen.
+
+Der erste CI-Lauf 50071696074 war bei beiden Chromium-Pixeltests negativ, obwohl die tatsächlichen Bilder bereits weißes Papier zeigen. Die Probe verwendete alte RAF-Koordinaten, bevor die anfängliche Zentrierung den Papierkasten verschob. Dieser Testaufbau wurde korrigiert: Der echte Bildpunkt liegt nun im gemeinsamen Innenbereich der unmittelbar vor und nach der Aufnahme gemessenen Blattpositionen. Die ursprüngliche Weiß-Behauptung, alle RAF-Prüfungen und alle Leistungsgrenzen bleiben unverändert. WebKit, Geometrie und Leistung bestanden schon im ersten Lauf. Der zusätzlich separat geprüfte **unveränderte gebaute Ausgangsstand** liefert am geometrisch korrekt bestimmten Papierpunkt RGB **21/25/30** und die erwartete negative Pixelprüfung. Die Anwendungskorrektur wird somit durch eine tatsächlich scheiternde Vorherprobe und passende echte Aufnahmen gestützt.
 
 `paper-reload.spec.ts` prüft den noch unvollständigen Anfangszustand explizit, erfasst in den Aufnahmen echte weiße Bildpunkte und kontrolliert danach dunkle reale Seitenzwischenräume, vollständigen Text, Schreiben und Undo. Beim bloßen Weiterschreiben darf kein erneuter Hintergrund-Zustandswechsel auftreten. `presentation-state.spec.ts` bleibt unverändert und prüft zusätzlich warmes Tabwechseln und begrenzte Darstellungsarbeit. Die Schreibgrenzen bei 125/150 % bleiben unverändert.
 
 Der Produktcommit lässt sich unabhängig von den nativen Schrift-/Story-Room-Erweiterungen auf den Webstand übernehmen: Änderungen betreffen nur `web/src/page-presentation.ts`, die Startstelle von `web/src/pagination.ts` und eine eng begrenzte CSS-Regel in `web/src/style.css`. Die öffentlich betreute Webbereitstellung wird hier nicht umgeschaltet. Kein main-Merge, Release, keine Hosting-Suche und kein neuer Windows-Gesamtbuild für diesen Browserauftrag. Das vorige Windows-ZIP enthält diese neue Korrektur noch nicht. Bestehende offene Schrift-, Live-Drive- und PDF-/Löschleistungsabnahmen sind davon getrennt.
+
+## Echte Vorher-/Nachher-Aufnahmen
+
+| Zustand | Aufnahme |
+| --- | --- |
+| Unveränderter Ausgangsstand, 125 %, Text sichtbar und erster Umbruch noch ausstehend | [Vorher: dunkles Papier](paper-reload-media/Vorher-Start-125.png) |
+| Korrigierter gebauter Stand, gleicher natürlicher Neuladeablauf bei 125 % | [Nachher: weiß ab Erstaktivierung](paper-reload-media/Nachher-Start-125.png) |
+| Fertige 224-Seiten-Geometrie bei 150 %, normale dunkle Seitenzwischenräume erhalten | [Nachher: fertige Seiten](paper-reload-media/Nachher-Seiten-150.png) |
+
+Die beginnende Navigationsbewegung ist in frühen Aufnahmen ebenfalls sichtbar; sie ist kein neuer Gestaltungsstand. [Medienherkunft/Prüfsummen](paper-reload-checks/media-provenance.json), [Vorhermessung](paper-reload-checks/before.json), [vollständige Zusammenfassung der CI-Frame-/Pixelwerte und ursprünglichen Budgetauswertung](paper-reload-checks/ci-result.json).
+
+**Öffentliche Webversion weiterhin unverändert.** Für deren getrennt verantwortete Bereitstellung ist der kleine Produktcommit `3b27572` unabhängig übernehmbar. Sein Patch wurde gegen die drei archivierten Quelldateien des Web-Branches `ef4f9d9` mit `git apply --check` erfolgreich geprüft; dort keine Änderungen oder Veröffentlichung vorgenommen. Der Folge-[PR #24](https://github.com/StromschlagProductions/Stromscript/pull/24) enthält den nachvollziehbaren gemeinsamen Fix und die Prüfungen.

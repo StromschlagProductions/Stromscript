@@ -1,0 +1,36 @@
+{
+  "productBaseline": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+  "sourceBaseline": "3fbf9dbbe0135113882bfc16ff2e8ac535846673",
+  "naturalReloadNoArtificialDelay": true,
+  "frames": [
+    {
+      "zoom": 125,
+      "frames": 167,
+      "pending": 166,
+      "bad": 166,
+      "firstBadMs": 1012,
+      "lastBadMs": 4224.200000017881
+    },
+    {
+      "zoom": 150,
+      "frames": 131,
+      "pending": 130,
+      "bad": 130,
+      "firstBadMs": 625.4000000059605,
+      "lastBadMs": 3002.0999999940395
+    }
+  ],
+  "builtPixelControl": {
+    "zoom": 125,
+    "pendingBeforeAndAfter": true,
+    "paperLeftBeforeAndAfter": 296.9375,
+    "x": 304.9375,
+    "y": 201.390625,
+    "rgb": [
+      21,
+      25,
+      30
+    ]
+  },
+  "webPatchCompatibility": "git apply --check succeeded on archived three source files from origin/feature/web-workplace ef4f9d9"
+}
