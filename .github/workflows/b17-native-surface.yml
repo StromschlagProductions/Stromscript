@@ -157,6 +157,8 @@ jobs:
           retention-days: 14
 
   prebuilt:
+    env:
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
     if: contains(github.event.head_commit.message, '[prebuilt]')
     runs-on: windows-2022
     timeout-minutes: 30
@@ -172,7 +174,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: STROMSCRIPT-B17-Editable-Integration-Experiment
-          run-id: 49956236981
+          run-id: 49973016076
           github-token: ${{ github.token }}
           path: dist/B17-Verification
       - uses: actions/setup-python@v6
@@ -187,7 +189,7 @@ jobs:
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
-          STROM_PERF_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
+          STROM_PERF_SOURCE: ec107b75f5026aa30ff2ed16fd64e7698000db67
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-ipc-latency.spec.ts --reporter=line --output=test-results/prebuilt-ipc
       - name: Inspect current text-plane layer ownership
         if: contains(github.event.head_commit.message, '[layers]')
@@ -213,7 +215,7 @@ jobs:
           STROM_PERF_LOCATIONS: middle,end
           STROM_PERF_RECORD: '0'
           STROM_PERF_RUNTIME: '1'
-          STROM_PERF_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
+          STROM_PERF_SOURCE: ec107b75f5026aa30ff2ed16fd64e7698000db67
         run: |
           status=0
           for variant in verify-125 verify-150; do
@@ -230,7 +232,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_OUTPUT_PERF: '1'
-          STROM_OUTPUT_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
+          STROM_OUTPUT_SOURCE: ec107b75f5026aa30ff2ed16fd64e7698000db67
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/prebuilt-input
       - name: Independent PDF read and actual same-snapshot screen captures
         if: ${{ !cancelled() }}
@@ -246,7 +248,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_SOAK: '1'
-          STROM_SOAK_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
+          STROM_SOAK_SOURCE: ec107b75f5026aa30ff2ed16fd64e7698000db67
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/prebuilt-safety
       - name: Separate trace without screenshot recording, not a budget result
         if: ${{ !cancelled() && contains(github.event.head_commit.message, '[trace]') }}
@@ -255,7 +257,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_PERF: ${{ github.workspace }}/web/perf-gdi-trace
-          STROM_PERF_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
+          STROM_PERF_SOURCE: ec107b75f5026aa30ff2ed16fd64e7698000db67
           STROM_PERF_PROFILE: gdi-transport-trace
           STROM_PERF_SIZES: '12'
           STROM_PERF_MODES: pages

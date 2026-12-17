@@ -5,7 +5,7 @@ test.beforeEach(async({page,browserName})=>{
  await page.evaluate(()=>{
   const w=window as any,listeners=new Set<(event:any)=>void>();
   w.sharedProbe={buffer:new ArrayBuffer(33*1024*1024),released:0,pending:[],reject:false};
-  Object.defineProperty(w.chrome,'webview',{configurable:true,value:{
+  Object.defineProperty(w.chrome??(w.chrome={}),'webview',{configurable:true,value:{
    addEventListener:(_:string,fn:any)=>listeners.add(fn),removeEventListener:(_:string,fn:any)=>listeners.delete(fn),
    releaseBuffer:()=>w.sharedProbe.released++,
   }});

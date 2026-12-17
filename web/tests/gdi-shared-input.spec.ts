@@ -6,7 +6,7 @@ test('current pixels do not starve behind delayed command responses during fixed
  await page.locator('#file').setInputFiles({name:'SYNTH-CACHE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.locator('#zoom').selectOption('150');
  await page.evaluate(async ()=>{
   const w=window as any;await document.fonts.ready;w.cacheRequests=[];const listeners=new Set<any>(),shared=new ArrayBuffer(33*1024*1024);let publication=0;
-  Object.defineProperty(w.chrome,'webview',{configurable:true,value:{addEventListener:(_:string,fn:any)=>listeners.add(fn),removeEventListener:(_:string,fn:any)=>listeners.delete(fn),releaseBuffer:()=>{}}});
+  Object.defineProperty(w.chrome??(w.chrome={}),'webview',{configurable:true,value:{addEventListener:(_:string,fn:any)=>listeners.add(fn),removeEventListener:(_:string,fn:any)=>listeners.delete(fn),releaseBuffer:()=>{}}});
   w.__TAURI__={core:{invoke:async(command:string,data:Uint8Array,options:any)=>{
    if(command==='native_gdi_shared_init'){for(const fn of listeners)fn({additionalData:{type:'strom-gdi-reply-v1'},getBuffer:()=>shared});return true;}
    const req=JSON.parse(new TextDecoder().decode(data));w.cacheRequests.push(req);await new Promise(r=>setTimeout(r,1));let bytes=0;

@@ -35,15 +35,20 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.locator("#zoom").selectOption(String(zoom));
       await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
       await page.evaluate(() => (window as any).__strom.editor.commands.focus("end"));
+      // Tiptap's focus command completes DOM focus on RAF. A ready raster is
+      // not proof that this separate setup action has reached the DOM caret.
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      await expect.poll(()=>page.evaluate(()=>{const e=(window as any).__strom.editor;return e.view.hasFocus()&&e.state.selection.empty&&e.state.selection.from===e.state.doc.content.size-1&&window.getSelection()?.isCollapsed;})).toBe(true);
       await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
       const text = await page.evaluate(() => (window as any).__strom.editor.state.doc.textContent);
-      const samples: number[] = [];
+      const samples: number[] = [];let appended="";
       for (const character of " GDI Schreibprobe") {
         await page.evaluate(character=>{const w=window as any,e=w.__strom.editor,expected=e.state.tr.insertText(character).doc;
           w.expectedInk=new Promise<void>((resolve,reject)=>{const timeout=setTimeout(()=>{window.removeEventListener('strom-gdi-painted',done);reject(Error('Expected current document ink missing'));},3000);function done(event:any){if(event.detail.doc===e.state.doc&&event.detail.doc.eq(expected)){clearTimeout(timeout);window.removeEventListener('strom-gdi-painted',done);resolve();}}window.addEventListener('strom-gdi-painted',done);});},character);
         const begin = Date.now(); await page.keyboard.insertText(character);
         await page.evaluate(()=>(window as any).expectedInk);
-        samples.push(Date.now() - begin);
+        samples.push(Date.now() - begin);appended+=character;
+        expect(await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent),'Typing must append the exact phrase at the established end caret').toBe(text+appended);
       }
       await expect(page.locator(".tiptap")).toContainText("GDI Schreibprobe");
       await page.keyboard.press("Control+z");
@@ -51,8 +56,11 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.keyboard.press("Control+y");
       await expect(page.locator(".tiptap")).toContainText("GDI Schreibprobe");
       const beforePaste = await page.evaluate(() => (window as any).__strom.editor.state.doc.textContent);
-      await page.keyboard.press("Control+Shift+ArrowLeft"); await page.keyboard.press("Control+c");
-      await page.keyboard.press("ArrowRight"); await page.keyboard.press("Control+v");
+      await page.keyboard.press("Control+Shift+ArrowLeft");
+      await expect.poll(()=>page.evaluate(()=>{const e=(window as any).__strom.editor;return {dom:window.getSelection()?.toString(),model:e.state.doc.textBetween(e.state.selection.from,e.state.selection.to,'\n')};})).toEqual({dom:'Schreibprobe',model:'Schreibprobe'});
+      await page.keyboard.press("Control+c");await page.keyboard.press("ArrowRight");
+      await expect.poll(()=>page.evaluate(()=>{const e=(window as any).__strom.editor;return e.state.selection.empty&&e.state.selection.from===e.state.doc.content.size-1&&window.getSelection()?.isCollapsed;})).toBe(true);
+      await page.keyboard.press("Control+v");
       await expect.poll(() => page.evaluate(() => (window as any).__strom.editor.state.doc.textContent)).toBe(beforePaste + "Schreibprobe");
       await page.keyboard.press("Control+z");
       await expect.poll(() => page.evaluate(() => (window as any).__strom.editor.state.doc.textContent)).toBe(beforePaste);
