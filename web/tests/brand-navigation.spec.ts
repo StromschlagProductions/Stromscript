@@ -11,10 +11,12 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
   await page.evaluate(async () => { await document.fonts.ready; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await page.waitForTimeout(700);
-  const top = await page.locator("main").evaluate(el => el.getBoundingClientRect().top);
-  const rowHeight = await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().height);
-  expect(await page.locator("#workshop-section-0").evaluate(el => el.getBoundingClientRect().top)).toBe(top + rowHeight);
-  expect(await page.locator("#workshop-brand").evaluate(el => el.getBoundingClientRect().bottom)).toBe(top + rowHeight);
+  // Read one layout epoch. Separate evaluate calls can straddle a deferred
+  // chrome-height update on WebKit; keep the exact alignment requirement.
+  await expect.poll(()=>page.evaluate(()=>{
+    const main=document.querySelector('main')!.getBoundingClientRect(),row=document.querySelector('#workshop-section-0')!.getBoundingClientRect(),brand=document.querySelector('#workshop-brand')!.getBoundingClientRect();
+    return [row.top-main.top-row.height,brand.bottom-main.top-row.height];
+  })).toEqual([0,0]);
   const alignment = await page.locator("#workshop-brand").evaluate(el => {
     const brand = el.getBoundingClientRect(), image = el.querySelector("img")!.getBoundingClientRect(), name = el.querySelector("strong")!.getBoundingClientRect();
     return { x: (image.x + image.width / 2) - (name.x + name.width / 2), y: (image.y + name.bottom) / 2 - (brand.y + brand.height / 2) };

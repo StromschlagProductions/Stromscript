@@ -1,3 +1,4 @@
+import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
 import { distributeToolbarCommands } from "./toolbar-menus";
 import { outputFilename } from "./output-filename";
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
@@ -175,6 +176,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     fontBytes: ArrayBuffer | undefined;
   let legacyFonts: { name: string; bytes: ArrayBuffer }[] = [];
   let hybridFontBytes: ArrayBuffer | undefined;
+  let nativeLegacyAlias:string|undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
   tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
@@ -476,6 +478,10 @@ export function refine(editor: Editor, persist: () => unknown) {
         ? legacyFonts[Number(v.font)]
         : undefined;
     hybridFontBytes = legacy?.bytes;
+    const alias=legacy?`LegacyHeading${Number(v.font)}`:undefined;
+    if(nativeLegacyAlias&&nativeLegacyAlias!==alias)removeOriginalFont(nativeLegacyAlias);
+    nativeLegacyAlias=alias;
+    if(legacy)registerOriginalFont(alias!,legacy.bytes);
     document.documentElement.style.setProperty(
       "--hybrid-font",
       legacy ? `LegacyHeading${Number(v.font)}` : "Courier Prime",
@@ -614,7 +620,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   ) {
     // Capture text AND all output options before the first asynchronous boundary.
     return {
-      document: d, ...settings, highlight,
+      document: d, ...settings, options:{...settings.options,originalFonts:captureOutputFonts(d)},highlight,
     };
   }
   const produce = (d: Document, highlight: string | undefined, settings: ReturnType<typeof outputSettings>) =>
@@ -719,6 +725,7 @@ export function refine(editor: Editor, persist: () => unknown) {
         img.style.cssText = "width:100%;height:100%;object-fit:contain";
         n.append(img);
       } else {
+        n.dataset.gdiCover="text";n.style.overflow="hidden";
         n.textContent = item.text ?? "";
         Object.assign(n.style, coverTextStyle(item));
       }

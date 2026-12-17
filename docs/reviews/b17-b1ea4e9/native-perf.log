@@ -1,0 +1,47 @@
+2026-12-16T21:02:39.8859664Z PERF_GDI_ACTIVE {"status":"ready","engine":"class QWindowsFontEngine","renders":2,"stale":1,"lastError":"","lastMs":105.19999999995343,"runCount":0,"paintMs":71.6877,"readyMs":587.6000000000931,"limitation":"Experimental text-node projection; generated decorations still use WebView2. Not B17 acceptance."}
+2026-12-16T21:02:48.5931329Z {"copies":12,"mode":"pages","drive":"off","location":"middle","pages":224,"typeMs":2377,"paintMax":2882.1999999999534,"blocked":2892,"visible":true,"focused":true}
+2026-12-16T21:02:55.2982225Z {"copies":12,"mode":"pages","drive":"off","location":"end","pages":224,"typeMs":2686,"paintMax":2988.8000000000466,"blocked":3198,"visible":true,"focused":true}
+2026-12-16T21:03:01.5159920Z {"copies":12,"mode":"continuous","drive":"off","location":"middle","pages":224,"typeMs":2194,"paintMax":2699.0999999998603,"blocked":2750,"visible":true,"focused":true}
+2026-12-16T21:03:06.9226409Z {"copies":12,"mode":"continuous","drive":"off","location":"end","pages":224,"typeMs":2190,"paintMax":2628.5999999998603,"blocked":2662,"visible":true,"focused":true}
+2026-12-16T21:03:08.1139460Z Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 2882 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.
+2026-12-16T21:03:08.1152560Z **17 Grenzverletzung(en).**
+2026-12-16T21:03:08.1173921Z ##[error]224 S. · Seiten · Drive off · middle: längstes Zeichen 2882 ms > Grenze 200 ms
+2026-12-16T21:03:08.1182561Z ##[error]224 S. · Seiten · Drive off · middle: Eingabestau gesamt 1737 ms > Grenze 600 ms
+2026-12-16T21:03:08.1184505Z ##[error]224 S. · Seiten · Drive off · middle: längste Blockade 326 ms > Grenze 250 ms
+2026-12-16T21:03:08.1186500Z ##[error]224 S. · Seiten · Drive off · middle: längster Befehl (Enter/Tab/Undo/Pfeile) 326 ms > Grenze 300 ms
+2026-12-16T21:03:08.1188393Z ##[error]224 S. · Seiten · Drive off · end: längstes Zeichen 2989 ms > Grenze 200 ms
+2026-12-16T21:03:08.1190103Z ##[error]224 S. · Seiten · Drive off · end: Eingabestau gesamt 2046 ms > Grenze 600 ms
+2026-12-16T21:03:08.1191919Z ##[error]224 S. · Seiten · Drive off · end: Wartezeit vor Verarbeitung 284 ms > Grenze 100 ms
+2026-12-16T21:03:08.1193668Z ##[error]224 S. · Seiten · Drive off · end: längste Blockade 310 ms > Grenze 250 ms
+2026-12-16T21:03:08.1195593Z ##[error]224 S. · Seiten · Drive off · end: längster Befehl (Enter/Tab/Undo/Pfeile) 310 ms > Grenze 300 ms
+2026-12-16T21:03:08.1197534Z ##[error]224 S. · fortlaufend · Drive off · middle: längstes Zeichen 2699 ms > Grenze 200 ms
+2026-12-16T21:03:08.1199455Z ##[error]224 S. · fortlaufend · Drive off · middle: Eingabestau gesamt 1554 ms > Grenze 600 ms
+2026-12-16T21:03:08.1201541Z ##[error]224 S. · fortlaufend · Drive off · middle: längste Blockade 282 ms > Grenze 250 ms
+2026-12-16T21:03:08.1203425Z ##[error]224 S. · fortlaufend · Drive off · end: längstes Zeichen 2629 ms > Grenze 200 ms
+2026-12-16T21:03:08.1206352Z ##[error]224 S. · fortlaufend · Drive off · end: Eingabestau gesamt 1550 ms > Grenze 600 ms
+2026-12-16T21:03:08.1208413Z ##[error]224 S. · fortlaufend · Drive off · end: Wartezeit vor Verarbeitung 243 ms > Grenze 100 ms
+2026-12-16T21:03:08.1210393Z ##[error]224 S. · fortlaufend · Drive off · end: längste Blockade 277 ms > Grenze 250 ms
+2026-12-16T21:03:08.1212055Z ##[error]Alle Fälle: P95 je Zeichen 2882 ms > Grenze 120 ms
+2026-12-16T21:03:12.0197083Z PERF_GDI_ACTIVE {"status":"ready","engine":"class QWindowsFontEngine","renders":1,"stale":1,"lastError":"","lastMs":95.80000000004657,"runCount":0,"paintMs":59.9783,"readyMs":453.20000000018626,"limitation":"Experimental text-node projection; generated decorations still use WebView2. Not B17 acceptance."}
+2026-12-16T21:03:22.2331053Z {"copies":12,"mode":"pages","drive":"off","location":"middle","pages":224,"typeMs":2673,"paintMax":2868,"blocked":3132,"visible":true,"focused":true}
+2026-12-16T21:03:29.2688966Z {"copies":12,"mode":"pages","drive":"off","location":"end","pages":224,"typeMs":2785,"paintMax":2997.899999999907,"blocked":3021,"visible":true,"focused":true}
+2026-12-16T21:03:35.2183839Z {"copies":12,"mode":"continuous","drive":"off","location":"middle","pages":224,"typeMs":2137,"paintMax":2300.9000000001397,"blocked":2235,"visible":true,"focused":true}
+2026-12-16T21:03:40.5005948Z {"copies":12,"mode":"continuous","drive":"off","location":"end","pages":224,"typeMs":2453,"paintMax":2621.8000000000466,"blocked":2519,"visible":true,"focused":true}
+2026-12-16T21:03:41.3493875Z Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 2868 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.
+2026-12-16T21:03:41.3503371Z **15 Grenzverletzung(en).**
+2026-12-16T21:03:41.3505058Z ##[error]224 S. · Seiten · Drive off · middle: längstes Zeichen 2868 ms > Grenze 200 ms
+2026-12-16T21:03:41.3508325Z ##[error]224 S. · Seiten · Drive off · middle: Eingabestau gesamt 2033 ms > Grenze 600 ms
+2026-12-16T21:03:41.3510136Z ##[error]224 S. · Seiten · Drive off · middle: längste Blockade 372 ms > Grenze 250 ms
+2026-12-16T21:03:41.3512186Z ##[error]224 S. · Seiten · Drive off · middle: längster Befehl (Enter/Tab/Undo/Pfeile) 405 ms > Grenze 300 ms
+2026-12-16T21:03:41.3514001Z ##[error]224 S. · Seiten · Drive off · end: längstes Zeichen 2998 ms > Grenze 200 ms
+2026-12-16T21:03:41.3515735Z ##[error]224 S. · Seiten · Drive off · end: Eingabestau gesamt 2145 ms > Grenze 600 ms
+2026-12-16T21:03:41.3517478Z ##[error]224 S. · Seiten · Drive off · end: längste Blockade 341 ms > Grenze 250 ms
+2026-12-16T21:03:41.3519334Z ##[error]224 S. · Seiten · Drive off · end: längster Befehl (Enter/Tab/Undo/Pfeile) 361 ms > Grenze 300 ms
+2026-12-16T21:03:41.3521201Z ##[error]224 S. · fortlaufend · Drive off · middle: längstes Zeichen 2301 ms > Grenze 200 ms
+2026-12-16T21:03:41.3523123Z ##[error]224 S. · fortlaufend · Drive off · middle: Eingabestau gesamt 1497 ms > Grenze 600 ms
+2026-12-16T21:03:41.3524954Z ##[error]224 S. · fortlaufend · Drive off · middle: längste Blockade 269 ms > Grenze 250 ms
+2026-12-16T21:03:41.3526741Z ##[error]224 S. · fortlaufend · Drive off · end: längstes Zeichen 2622 ms > Grenze 200 ms
+2026-12-16T21:03:41.3528547Z ##[error]224 S. · fortlaufend · Drive off · end: Eingabestau gesamt 1813 ms > Grenze 600 ms
+2026-12-16T21:03:41.3530321Z ##[error]224 S. · fortlaufend · Drive off · end: längste Blockade 280 ms > Grenze 250 ms
+2026-12-16T21:03:41.3532148Z ##[error]Alle Fälle: P95 je Zeichen 2868 ms > Grenze 120 ms
+2026-12-16T21:03:41.3535343Z ##[error]Process completed with exit code 1.

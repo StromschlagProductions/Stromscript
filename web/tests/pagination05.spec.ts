@@ -43,6 +43,9 @@ async function takeGeometry(page: Page) {
   );
 }
 async function check(page: Page) {
+  // A large import may still own the asynchronous pagination job. Assert its
+  // published geometry, rather than inspecting the empty pending decoration set.
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready", {timeout:60000});
   await expect
     .poll(
       async () => (await takeGeometry(page)).filter((r) => r.pageBreak).length,

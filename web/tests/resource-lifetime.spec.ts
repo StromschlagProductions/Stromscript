@@ -1,3 +1,4 @@
+import {spawnSync} from 'node:child_process';
 import { test, expect } from "./helpers/platform-test";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,7 +35,16 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
         tx.oncomplete = () => db.close(); tx.onerror = () => reject(Error("Synthetic manifest read failed"));
       };
     }));
-    const result = { batch, usedHeap: heap.usedSize, totalHeap: heap.totalSize,
+    let nativeProcesses:unknown;
+    if(nativeApp?.pid){
+      // Read only numeric process resource counters; no command lines, paths,
+      // project text or secrets. Outside every typing measurement.
+      const pid=nativeApp.pid;
+      const script=`$owned=@(${pid});$c=Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' OR Name='stromscript-gdi.exe'" | Select-Object ProcessId,ParentProcessId; do {$new=@($c|Where-Object {$owned -contains $_.ParentProcessId -and $owned -notcontains $_.ProcessId}|ForEach-Object {$_.ProcessId});$owned+=$new} while($new.Count); @($owned|ForEach-Object {Get-Process -Id $_ -ErrorAction SilentlyContinue}|Select-Object Id,ProcessName,WorkingSet64,PrivateMemorySize64)|ConvertTo-Json -Compress`;
+      const read=spawnSync('powershell',['-NoProfile','-Command',script],{encoding:'utf8',timeout:15000});
+      nativeProcesses=read.status===0?JSON.parse(read.stdout):{available:false,status:read.status};
+    }
+    const result = { batch,nativeProcesses, usedHeap: heap.usedSize, totalHeap: heap.totalSize,
       domDocuments: dom.documents, nodes: dom.nodes, jsEventListeners: dom.jsEventListeners,
       workers: page.workers().length, ...stored };
     samples.push(result);
@@ -105,6 +115,9 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
     await expect(page.locator(".tiptap")).toContainText(" TEST");
     reopened = true;
   } finally {
+    if(samples.length!==batches||!reopened)console.log('RESOURCE_FAILURE_CONTEXT',JSON.stringify(await page.evaluate(()=>{
+      const w=window as any;return{status:document.querySelector('#status')?.textContent,tabs:[...document.querySelectorAll('[role=tab]')].map(x=>x.textContent),dialogs:[...document.querySelectorAll('dialog[open]')].map(x=>({name:x.getAttribute('aria-label'),heading:x.querySelector('h1,h2,h3')?.textContent,message:x.querySelector('[role=alert]')?.textContent})),native:w.__STROM_GDI?{status:w.__STROM_GDI.status,error:w.__STROM_GDI.lastError,pending:w.__STROM_GDI.pending,requests:w.__STROM_GDI.requests}:null,shared:w.__STROM_GDI_TRANSPORT,visibility:document.visibilityState,focused:document.hasFocus()};
+    }).catch(()=>({available:false}))));
     writeFileSync(output, JSON.stringify({ sourceCommit: process.env.STROM_SOAK_SOURCE ?? process.env.GITHUB_SHA ?? "unrecorded-local-source",
       platform: nativeApp ? "WebView2" : browserName, plannedBatches: batches, completedBatches: samples.length,
       completedDocuments: samples.length * 3, reopened, complete: samples.length === batches && reopened, samples }, null, 2));

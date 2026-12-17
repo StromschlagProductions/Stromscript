@@ -190,6 +190,15 @@ test("Text direkt bearbeiten, individuelle Gestaltung, unabhängige Elemente, Eb
     .locator(".cover-editor")
     .getByRole("button", { name: "Schließen", exact: true })
     .click();
+  // Browser system fonts cannot be silently exported as Helvetica. Without
+  // the original Arial bytes the failure is explicit; choosing bundled Courier
+  // is a separate, deliberate edit, then export remains fully usable.
+  const missingOriginal=new Promise<string>(resolve=>page.once('dialog',async dialog=>{const message=dialog.message();await dialog.dismiss();resolve(message);}));
+  await page.locator('#pdf').click();expect(await missingOriginal).toContain('Originalschrift „Arial“');
+  await page.locator('#cover').click();
+  await page.getByLabel('Titelblattelemente',{exact:true}).selectOption({label:title.name});
+  await page.getByLabel('Schriftart',{exact:true}).selectOption('Courier Prime');
+  await page.getByRole('dialog',{name:'Titelblatt gestalten',exact:true}).getByRole('button',{name:'Schließen',exact:true}).click();
   const pending = page.waitForEvent("download");
   await page.locator("#pdf").click();
   const pdf = await pending;

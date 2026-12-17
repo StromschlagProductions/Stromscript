@@ -5,6 +5,7 @@ let deviceCounter = 0;
 export async function fakeGoogle(
   page: Page,
   sharedFiles?: Map<string, Stored>,
+  intercept = true,
 ) {
   const files = sharedFiles ?? new Map<string, Stored>();
   const device = ++deviceCounter;
@@ -24,13 +25,13 @@ export async function fakeGoogle(
     gate: Promise<void> | undefined,
     release: (() => void) | undefined,
     held = false;
-  await page.route("https://accounts.google.com/gsi/client", (route) =>
+  if(intercept) await page.route("https://accounts.google.com/gsi/client", (route) =>
     route.fulfill({
       contentType: "application/javascript",
       body: `window.google={accounts:{oauth2:{initTokenClient:(o)=>{window.syntheticOAuth=o;return{requestAccessToken:()=>o.callback({access_token:'SYNTHETIC_ACCESS_TOKEN',expires_in:3600,scope:'https://www.googleapis.com/auth/drive.file'})}}}}};`,
     }),
   );
-  await page.route("https://www.googleapis.com/**", async (route) => {
+  if(intercept) await page.route("https://www.googleapis.com/**", async (route) => {
     const request = route.request(),
       u = new URL(request.url()),
       method = request.method();
