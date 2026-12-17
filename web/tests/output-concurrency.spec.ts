@@ -25,13 +25,13 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   const before = await authorText();
   await page.evaluate(() => {
     const state = window as any;
-    state.outputProbe = { keys: [], tasks: [] };
+    state.outputProbe = { keys: [], tasks: [], nativeFrames: [] };
     // Publish latency only when native ink belongs to this or a later author
     // revision. An arbitrary earlier paint event is not a completed key.
     if(state.__STROM_GDI){
       const editor=state.__strom.editor,versions=new WeakMap();let revision=0;
       editor.on('transaction',({transaction}:any)=>{if(!transaction.docChanged)return;versions.set(editor.state.doc,++revision);const key=state.outputProbe.keys.at(-1);if(key)key.version=revision;});
-      window.addEventListener('strom-gdi-painted',(event:any)=>{if(event.detail.doc!==editor.state.doc)return;const version=versions.get(event.detail.doc);if(!version)return;for(const key of state.outputProbe.keys)if(key.version&&key.version<=version&&!key.paint&&!key.scheduled){key.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.paint=performance.now()-key.at));}});
+      window.addEventListener('strom-gdi-painted',(event:any)=>{const version=versions.get(event.detail.doc);state.outputProbe.nativeFrames.push({at:performance.now(),version,current:event.detail.doc===editor.state.doc});if(!version)return;for(const key of state.outputProbe.keys)if(key.version&&key.version<=version&&!key.alignedPaint&&!key.alignedScheduled){key.alignedScheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.alignedPaint=performance.now()-key.at));}if(event.detail.doc!==editor.state.doc)return;for(const key of state.outputProbe.keys)if(key.version&&key.version<=version&&!key.paint&&!key.scheduled){key.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.paint=performance.now()-key.at));}});
     }
     state.outputObserver = new PerformanceObserver(list => state.outputProbe.tasks.push(...list.getEntries().map(item => item.duration)));
     state.outputObserver.observe({ type: "longtask" });
