@@ -1,0 +1,180 @@
+name: STROMSCRIPT geprüfte Veröffentlichung abschließen
+on:
+  push:
+    branches: [feature/web-workplace-publication]
+    paths: ['docs/menu-publication-finish-request.json']
+concurrency:
+  group: stromscript-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  PROGRAM_SOURCE: 449fb939bac0671c4a0f1116f5d217df69a2da54
+  PROOF_RUN: '50116253560'
+jobs:
+  build:
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      entry: ${{ steps.entry.outputs.entry }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 449fb939bac0671c4a0f1116f5d217df69a2da54
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Validate passed program proofs and limit continuation to the test repair
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PROOF_RUN" > prior-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PROOF_RUN/jobs?per_page=30" > prior-jobs.json
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const r=JSON.parse(readFileSync('prior-run.json')),jobs=JSON.parse(readFileSync('prior-jobs.json')).jobs;
+          if(r.repository.full_name!==process.env.GITHUB_REPOSITORY||r.head_sha!==process.env.PROGRAM_SOURCE||r.head_branch!=='feature/web-workplace-publication'||r.path!=='.github/workflows/web-pages.yml'||r.status!=='completed'||r.conclusion!=='failure')throw Error('Unexpected original proof');
+          const build=jobs.find(j=>j.name==='build'),win=jobs.find(j=>j.name==='windows-publication');
+          if(win?.conclusion!=='success')throw Error('Windows not verified');
+          const required=['Actual built first-reload paper, both engines, 125 and 150 percent','Run npm test -- --workers=1 --reporter=line,github','Record actual long-document keyboard and mouse writing','Evaluate complete measurements against shared budgets'];
+          for(const name of required)if(!build?.steps.some(s=>s.name===name&&s.conclusion==='success'))throw Error('Missing passed proof: '+name);
+          const failed=build.steps.filter(s=>s.conclusion==='failure');
+          if(failed.length!==1||failed[0].name!=='Prepare and test compatible fallback before switching')throw Error('Unexpected original failure');
+          const allowed=new Set(['.github/workflows/menu-publication-finish.yml','.github/workflows/web-pages.yml','web/tests/helpers/drive.ts','docs/menu-publication-finish-request.json']);
+          const changed=execFileSync('git',['diff','--name-only',process.env.PROGRAM_SOURCE,process.env.GITHUB_SHA],{encoding:'utf8'}).trim().split('\n');
+          if(changed.some(p=>!allowed.has(p)))throw Error('Application changed after full qualification: '+changed.join(', '));
+          const request=JSON.parse(execFileSync('git',['show',process.env.GITHUB_SHA+':docs/menu-publication-finish-request.json'],{encoding:'utf8'}));
+          if(request.source!==process.env.PROGRAM_SOURCE||String(request.proofRun)!==process.env.PROOF_RUN)throw Error('Unexpected completion request');
+          writeFileSync('continuation-proof.json',JSON.stringify({programSource:process.env.PROGRAM_SOURCE,producerCommit:process.env.GITHUB_SHA,originalRun:process.env.PROOF_RUN,passedSteps:required,windowsPassed:true,unchangedProgramInputs:true,changedFiles:changed},null,2)+'\n');
+          console.log('Original paper, full browser, full writing budget and Windows proofs passed. All application inputs unchanged.');
+          JS
+      - name: Configure the same regular production Picker
+        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+        env:
+          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+      - run: npm ci
+      - name: Reproduce the fully qualified application source
+        run: |
+          GITHUB_SHA="$PROGRAM_SOURCE" npm run build
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const i=JSON.parse(readFileSync("dist/build-info.json"));console.log("Built source:",i.sourceCommit);if(i.sourceCommit!==process.env.PROGRAM_SOURCE)throw Error("Wrong build source");'
+      - name: Apply only the repaired old and new menu test helper after compilation
+        run: git show "$GITHUB_SHA:web/tests/helpers/drive.ts" > tests/helpers/drive.ts
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+      - name: Save and integrity-check the still-public application
+        run: node ../ci/workplace/capture-public.mjs "$RUNNER_TEMP/story-room-previous-web"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Previous-Web-Before-Story-Room
+          path: ${{ runner.temp }}/story-room-previous-web/
+          retention-days: 90
+      - name: Recheck the formerly failing current-to-fallback lifecycle
+        run: node ../ci/workplace/prepare-rollback.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-compatible-rollback
+          path: rollback-proof/
+          retention-days: 90
+      - id: entry
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const i=JSON.parse(readFileSync("dist/build-info.json"));if(i.sourceCommit!==process.env.PROGRAM_SOURCE)throw Error("Wrong source");console.log("entry="+i.entry);' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Publication-Continuation-Proof
+          path: |
+            continuation-proof.json
+            web/test-results/
+          retention-days: 90
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify-public:
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 449fb939bac0671c4a0f1116f5d217df69a2da54
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify the actual public application, writes, offline operation, fonts and PDFs
+        run: node scripts/check-public.mjs
+        env:
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: 449fb939bac0671c4a0f1116f5d217df69a2da54
+          STROM_EXPECTED_ENTRY: ${{ needs.build.outputs.entry }}
+      - name: Verify the actual public first restored white paper
+        run: npx playwright test -c playwright.paper-public.config.ts --reporter=line,github --output=public-check/paper-start-results
+        env:
+          STROM_PAPER_EXPECT_COMMIT: 449fb939bac0671c4a0f1116f5d217df69a2da54
+          STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
+      - name: Verify the actual public menu paths and exports in both engines
+        run: npx playwright test -c playwright.menu-public.config.ts --reporter=line,github --output=public-check/menu-results
+        env:
+          STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Story-Room-Public-Proof
+          path: web/public-check/*
+          retention-days: 90
+  release-windows:
+    needs: verify-public
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 449fb939bac0671c4a0f1116f5d217df69a2da54
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: release-assets
+          run-id: 50116253560
+          github-token: ${{ github.token }}
+      - name: Publish the already qualified identical-source Windows DEV archive
+        run: GITHUB_SHA="$PROGRAM_SOURCE" python ci/menu-publication/publish-release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Public-Release-Proof
+          path: release-publication.json
+          retention-days: 90

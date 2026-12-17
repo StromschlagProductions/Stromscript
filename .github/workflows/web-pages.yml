@@ -140,7 +140,7 @@ jobs:
         run: |
           [[ "$RESTORE_RUN" =~ ^[0-9]+$ ]] || exit 1
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESTORE_RUN" > restore-run.json
-          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync("restore-run.json"));if(r.path!==".github/workflows/web-pages.yml"||r.repository.full_name!==process.env.GITHUB_REPOSITORY||r.status!=="completed"||r.head_branch!=="feature/web-workplace-publication")throw Error("Not a completed publication run");'
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync("restore-run.json"));if(![".github/workflows/web-pages.yml",".github/workflows/menu-publication-finish.yml"].includes(r.path)||r.repository.full_name!==process.env.GITHUB_REPOSITORY||r.status!=="completed"||r.head_branch!=="feature/web-workplace-publication")throw Error("Not a completed publication run");'
       - uses: actions/download-artifact@v4
         with:
           name: STROMSCRIPT-compatible-rollback
