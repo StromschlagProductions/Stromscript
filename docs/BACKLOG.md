@@ -122,6 +122,8 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B17 | Desktop verwendet künftig denselben Browser-Schriftweg wie Web. Originale Courier Prime 12 pt, übereinstimmendes Seitenbild und PDF erhalten. | Neue Anwenderentscheidung vom 17.12.2026. GDI-Versuch gezielt rückbauen, neueste Menüarbeit und gemeinsamen Funktionsstand erhalten. Noch nicht umgesetzt. |
 | B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | In PR #20 mit nativer Schriftausgabe integriert. Bildschirm-/PDF-Nachweise im Integrationsbericht. |
 | B20 | Beim Skriptzoomwechsel bleibt die gerade sichtbare Textstelle an derselben Bildschirmposition; kein Sprung um mehrere Seiten. | Nutzerbefund vom 17.12.2026 in der Webversion; für den nächsten Entwicklungsrun vorgemerkt. Noch nicht umgesetzt. |
+| B21 | Importierte Rollennamen und vollständige Szenenüberschriften einschließlich Zeitangabe formgerecht in Großbuchstaben normalisieren. | Anwenderbefund vom 17.12.2026; gemischte Quelldaten werden in Figurenfilter und Szenenliste sichtbar. Für den nächsten Auftrag aufgenommen, noch nicht umgesetzt. |
+| B22 | Erzählmodell-Phasentitel an Wortgrenzen umbrechen; keine einzelnen abgetrennten Buchstaben. | Anwenderbefund vom 17.12.2026: „Entscheidende Prüfung“ trennt das abschließende e ab. Ergänzung zu I08/PR #21, noch nicht umgesetzt. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -716,3 +718,27 @@ Laut bisherigen Übergaben gibt es Arbeiten auf `feature/runtime-analysis`, `fea
 - Beispiel für die Prüfung: mitten im längeren Skript an einer Szene mit Take bleiben, zwischen 100/125/150 Prozent wechseln und belegen, dass derselbe Text an derselben Höhe bleibt. Auswahl und Undo zusätzlich erhalten. Keine manuellen Nachsuch-/Messaufträge an den Autor.
 
 Nur vorgemerkt. Diese Katalogergänzung enthält keinen Programmumbau und startet keinen neuen Implementierungs- oder Testlauf. Die Nutzerbeobachtung unterschiedlicher Schriftqualität je Monitor/Zoom ist separat zu bewerten; die bei 125 Prozent positiv beurteilte Webdarstellung wird durch diese Anforderung nicht ersetzt.
+
+
+## B21 – Großbuchstaben bei importierten Rollen und Szenenüberschriften
+
+**Bestätigter Auftrag vom 17.12.2026 für den nächsten Entwicklungsrun.** Fade In kann Großbuchstaben nur als Formatierung anzeigen, obwohl der gespeicherte Text gemischte Schreibweisen enthält. Im vom Anwender gezeigten STROMSCRIPT-Stand erscheinen deshalb im Figurenfilter gemischte Rollennamen und in der Szenentabelle Zeitangaben wie „Abend“, „Morgen“ oder „Später Nachmittag“. Die konkrete Importursache ist noch am Importpfad zu prüfen; der gewünschte Zielzustand ist bestätigt.
+
+- Beim Import die tatsächlichen Texte der Rollen-/Sprecherbezeichnungen und die vollständigen Szenenüberschriften einschließlich manuell geschriebener Tages-/Zeitangaben in Großbuchstaben normalisieren. Nicht nur einzelne bekannte englische Szenenbausteine oder die sichtbare CSS-Darstellung ändern.
+- Einheitliche Namen in Skript, Rollenvorschlägen, abgeleiteter Szenenbesetzung, Figurenfilter, Szenennavigator, Story Room und PDF verwenden. Korrekte deutsche Großschreibung einschließlich Umlauten beachten.
+- Auf diese semantischen Elemente begrenzen. Dialog, Regie, freie Notizen und sonstiger Fließtext behalten ihre ursprüngliche Schreibweise. Falls ein Importformat Großschreibung als reine Formatierung speichert, diese für die betreffenden Elemente in den normalisierten Text übernehmen.
+- Rollenidentitäten und Verknüpfungen erhalten. Unterschiedliche Schreibweisen derselben Rolle dürfen keine neuen Duplikate oder verlorenen Dialog-/Besetzungszuordnungen erzeugen. Bei tatsächlich kollidierenden Rollenidentitäten keine ungeprüfte Zusammenlegung. Für bereits importierte Projekte einen bestandsschonenden Korrekturweg vorsehen; kein erneutes manuelles Abtippen verlangen.
+- Mit synthetischen Importdaten prüfen: gemischte Rollenbezeichnungen, eine durch Formatierung groß angezeigte Rolle, deutsche mehrteilige Zeitangaben, Umlaute sowie unverändert gemischter Dialogtext. Nach Speichern und erneutem Öffnen bleiben Normalisierung und Zuordnungen erhalten; gemeinsame Web-/Desktop-Ausgabe und echte PDF kontrollieren.
+
+Nur als Auftrag dokumentiert, keine Import- oder Bestandsdateien in diesem Planungs-Chat verändert. Das private Referenzbild wurde nicht ins öffentliche Repository übernommen.
+
+## B22 / I08 – Phasentitel nur an Wortgrenzen umbrechen
+
+**Bestätigter Nachtrag vom 17.12.2026.** Die zuvor korrigierte Feldhöhe verhindert inzwischen abgeschnittene Zeilen, löst aber nicht den ungünstigen Wortumbruch: Im gezeigten Heldenreise-Feld steht „Entscheidend“ in der ersten und „e Prüfung“ in der nächsten Zeile. Gewünscht ist die vollständige lesbare Beschriftung „Entscheidende Prüfung“ ohne Zerlegung eines Wortes.
+
+- Normale Umbrüche zwischen Wörtern zulassen; keine Buchstabentrennung durch erzwungenen Umbruch innerhalb eines Wortes oder automatische Silbentrennung. Alle Erzählmodelle berücksichtigen.
+- Bestehende Zentrierung, Innenabstände, gleich hohe Felder und mindestens zwei vollständige Zeilen erhalten. Ausgangsgröße weiterhin 14 px. Responsive Feld-/Zeilenaufteilung zuerst nutzen; bei zusätzlichem Platzbedarf Felder einheitlich anpassen. Eine minimale Schriftverkleinerung ist vom Anwender als mögliche Lösung genannt, kein bereits verbindlich gewählter Mechanismus. Keine willkürlich verschieden großen Phasentitel oder unlesbar kleine automatische Schrift.
+- Breite und schmale Ansicht sowie übliche UI-Skalierung prüfen. Insbesondere das längste Einzelwort muss vollständig passen; keine abgeschnittenen Buchstaben, Auslassungspunkte oder Überschneidungen mit Markierungen. Eine nötige Anpassung betrifft ausschließlich die Modellbeschriftung, nicht Skriptschrift, Dokumentgeometrie oder PDF.
+- Mit synthetischen Daten in Chromium, WebKit und Windows-WebView2 visuell nachweisen. Die bereits bestandenen Höhenprüfungen von PR #21 ersetzen diese zusätzliche Umbruchprüfung nicht.
+
+Für den nächsten Auftrag aufgenommen, noch nicht implementiert oder geprüft.
