@@ -7,7 +7,6 @@ import {spawnSync} from 'node:child_process';
 import ts from 'typescript';
 
 test('current screen geometry matches searchable embedded-font PDF of the same snapshot',async({page,nativeApp,browserName},info)=>{
- test.skip(browserName!=="chromium","Windows/Chromium native geometry qualification; existing WebKit checks retained");
  test.setTimeout(180000);await page.setViewportSize({width:1600,height:1000});await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  const native=!!nativeApp;const failures:any[]=[];
 

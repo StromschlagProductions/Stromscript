@@ -120,10 +120,10 @@ finally:
  # Small genuine contact sheet in logs; full-resolution images remain artifacts.
  from PIL import Image,ImageOps,ImageDraw
  names=['02-loaded.png','zoom-125.png','zoom-150.png','06-restart.png']
- sheet=Image.new('RGB',(960,4*294),'#15191e');draw=ImageDraw.Draw(sheet)
+ sheet=Image.new('RGB',(960,4*564),'#15191e');draw=ImageDraw.Draw(sheet)
  for i,name in enumerate(names):
   if (out/name).exists():
-   image=Image.open(out/name).convert('RGB');image.thumbnail((960,270));sheet.paste(image,(0,i*294+24));draw.text((8,i*294+5),name,fill='white')
+   image=Image.open(out/name).convert('RGB');image.thumbnail((960,540));sheet.paste(image,(0,i*564+24));draw.text((8,i*564+5),name,fill='white')
  sheet.save(out/'contact.jpg',quality=78)
  import base64
  print('PORTABLE_CONTACT '+base64.b64encode((out/'contact.jpg').read_bytes()).decode(),flush=True)

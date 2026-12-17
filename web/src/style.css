@@ -467,10 +467,21 @@ body[data-view="continuous"] .page-number {
   display: none;
 }
 .editor-cover {
+  /* Like the script, keep original logical font metrics at every view zoom.
+     CSS zoom re-rounds cover baselines (including Arial) at the zoomed size. */
+  zoom: 1;
+  transform: scale(var(--view-zoom));
+  transform-origin: top left;
+  margin: 0;
   height: 297mm;
-  margin-bottom: 18px;
   cursor: pointer;
   overflow: hidden;
+}
+#editor-cover-frame {
+  width: calc(210mm * var(--view-zoom));
+  height: calc(297mm * var(--view-zoom));
+  margin: 0 auto calc(18px * var(--view-zoom));
+  flex-shrink: 0;
 }
 aside {
   position: fixed;
@@ -798,7 +809,9 @@ dialog th {
     width: auto;
     height: auto !important;
   }
+  #editor-cover-frame { width: auto; height: auto; margin: 0; }
   .editor-cover {
+    transform: none;
     break-after: page;
   }
 }

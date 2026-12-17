@@ -712,6 +712,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let renderedCover: unknown;
   function renderCover() {
     renderedCover = editor.state.doc.attrs.native?.project?.cover;
+    document.querySelector("#editor-cover-frame")?.remove();
     document.querySelector("#editor-cover")?.remove();
     const cover = project.cover;
     if (!cover?.enabled || document.body.classList.contains("hide-cover"))
@@ -736,7 +737,10 @@ export function refine(editor: Editor, persist: () => unknown) {
       }
       page.append(n);
     }
-    document.querySelector("#script-frame")!.before(page);
+    const frame = document.createElement("div");
+    frame.id = "editor-cover-frame";
+    frame.append(page);
+    document.querySelector("#script-frame")!.before(frame);
   }
   window.addEventListener("strom-document-changed", () => {
     document.body.classList.toggle(

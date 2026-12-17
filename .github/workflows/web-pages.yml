@@ -2,7 +2,7 @@ name: STROMSCRIPT Web und Windows
 on:
   push:
     branches: [main, feature/web-workplace-publication]
-    paths: ['web/**', 'shared/**', 'src/**', 'tests/**', 'ci/**', 'fonts/**', 'CMakeLists.txt', '.github/workflows/*.yml']
+    paths: ['web/**', 'shared/**', 'src/**', 'tests/**', 'ci/**', 'fonts/**', 'desktop-tauri/**', 'CMakeLists.txt', '.github/workflows/*.yml']
   workflow_dispatch:
     inputs:
       qa_only:
@@ -51,6 +51,11 @@ jobs:
       - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs
       - run: npm ci
       - run: npm run build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist/
+          retention-days: 30
       - name: Save and integrity-check the currently public program before switching
         if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
         run: node ../ci/workplace/capture-public.mjs "$RUNNER_TEMP/paper-previous-web"
@@ -79,6 +84,12 @@ jobs:
         env:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
           STROM_MENU_SHOTS: ${{ github.workspace }}/web/previews/menu
+      - name: Built offline package in Chromium and WebKit
+        run: |
+          node ../ci/preview/package.mjs
+          npx playwright test -c playwright.story-room-offline.config.ts --reporter=line --output=test-results/current-offline
+        env:
+          STROM_PACKAGED: '1'
       - name: Install recording encoder
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Record actual long-document keyboard and mouse writing
@@ -157,7 +168,7 @@ jobs:
           path: rollback-proof/site
   deploy:
     if: always() && !cancelled() && !failure() && (needs.build.result == 'success' || needs.restore.result == 'success') && (github.event_name != 'workflow_dispatch' || !inputs.qa_only)
-    needs: [build, restore]
+    needs: [build, restore, windows-publication, windows-all-zooms, browser-all-zooms]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -221,12 +232,10 @@ jobs:
     if: github.ref == 'refs/heads/feature/web-workplace-publication' && (github.event_name != 'workflow_dispatch' || (!inputs.qa_only && inputs.restore_from_run == '' && inputs.diagnostic_run == ''))
     environment: github-pages
     runs-on: windows-2022
-    timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: read
+    timeout-minutes: 70
     env:
       STROM_PORTABLE_PATH: '1'
+      GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -236,80 +245,182 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Choose unchanged native components from the pinned common application
-        id: baseline
-        shell: bash
-        run: |
-          node --input-type=module <<'JS'
-          import {readFileSync,appendFileSync} from 'node:fs';
-          const pin=JSON.parse(readFileSync('ci/integration/pinned-program.json','utf8'));
-          appendFileSync(process.env.GITHUB_OUTPUT,`run=${pin.run}\nartifact=${pin.artifact}\ncommit=${pin.commit}\n`);
-          JS
-      - uses: actions/download-artifact@v7
+      - uses: Swatinem/rust-cache@v2
         with:
-          name: ${{ steps.baseline.outputs.artifact }}
-          run-id: ${{ steps.baseline.outputs.run }}
-          github-token: ${{ github.token }}
-          path: dist/STROMSCRIPT
-      - name: Validate source and preserve native component hashes
-        shell: pwsh
-        run: |
-          if ((Get-Content dist/STROMSCRIPT/VERSION.txt -Raw).Trim() -ne 'Build-Commit: ${{ steps.baseline.outputs.commit }}') { throw 'Wrong native baseline' }
-          $expected = ((Get-Content dist/STROMSCRIPT/SHA256.txt -Raw).Trim() -split '\s+')[0]
-          if ((Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256).Hash -ne $expected) { throw 'Wrong baseline executable' }
-          Get-ChildItem dist/STROMSCRIPT/gdi -File -Recurse | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/publication-gdi-before.json"
-      - name: Build common production interface and Tauri host with regular Drive configuration
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6 pillow pyautogui pywin32 winrt-runtime winrt-Windows.Storage winrt-Windows.Graphics.Imaging winrt-Windows.Media.Ocr
+      - name: Build current common editor and bounded desktop services
         shell: bash
-        env:
-          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
         run: |
-          node ci/configure-drive.mjs "$RUNNER_TEMP/publication-drive.json"
+          node ci/configure-drive.mjs "$RUNNER_TEMP/qualification-drive.json"
           cd web
           npm ci
           npm run build
           cd ../desktop-tauri
           node stage.mjs
+          cargo test --manifest-path src-tauri/Cargo.toml --workspace
           cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
-      - name: Identify the production DEV application
-        shell: pwsh
-        run: ./ci/menu-publication/package.ps1 prepare
-      - name: Actual common editor, menus, native files, Story Room and first restored paper
-        working-directory: web
-        run: npx playwright test -c playwright.menu.tauri.config.ts --reporter=line --timeout=180000 --output=test-results/publication-windows
-        env:
-          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
-          STROM_EXPECT_GDI: '1'
-          STROM_MENU_SHOTS: ${{ github.workspace }}/publication-media/Windows
-          STROM_PAPER_SHOTS: ${{ github.workspace }}/publication-media/Paper-Windows
-      - name: Create archive and verify every extracted file
+      - name: Package current product without Qt or drawing service
         id: package
         shell: pwsh
-        run: ./ci/menu-publication/package.ps1 zip
-      - name: Open and export from the extracted portable archive with a clean application PATH
-        working-directory: web
-        run: npx playwright test -c playwright.menu.tauri.config.ts tests/file-menu.spec.ts --reporter=line --timeout=120000 --output=test-results/publication-portable
-        env:
-          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
-          STROM_MENU_SHOTS: ${{ github.workspace }}/publication-media/Portable
+        run: |
+          ./ci/current-display/package.ps1 prepare
+          ./ci/current-display/package.ps1 zip
       - uses: actions/upload-artifact@v6
         with:
           name: STROMSCRIPT-Windows-Publication-Files
           path: |
-            dist/STROMSCRIPT-DEV-Story-Room-Menue-Windows-x64.zip
-            dist/STROMSCRIPT-DEV-Story-Room-Menue-Windows-x64.zip.sha256
+            dist/STROMSCRIPT-DEV-Windows-x64-*.zip
+            dist/STROMSCRIPT-DEV-Windows-x64-*.zip.sha256
             dist/STROMSCRIPT-build.json
           retention-days: 30
+      - name: Actual extracted portable start without developer tools
+        shell: pwsh
+        run: |
+          node ci/current-display/fixture.mjs "$env:RUNNER_TEMP/PORTABELTEST.stromscript"
+          python ci/current-display/desktop-proof.py --exe '${{ steps.package.outputs.root }}/STROMSCRIPT.exe' --fixture "$env:RUNNER_TEMP/PORTABELTEST.stromscript" --out evidence/portable --expect visible
+      - name: Original visible DOM, fonts and same-snapshot independent PDFs
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/common-renderer.spec.ts tests/activation-sharpness.spec.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/common-display
+      - name: Current Story Room, model comparison, files and OAuth configuration
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=line --output=test-results/current-functions
+      - name: Fixed-cadence PDF concurrency and independent sustained deletion
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_FIXED_CADENCE: '1'
+          STROM_LONG_REPEAT: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/paced
+      - name: Repeated large-project sessions release resources
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_SOAK: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/resources
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: STROMSCRIPT-Windows-Publication-Evidence
+          name: STROMSCRIPT-Current-Windows-Proof
           path: |
-            publication-media/
+            evidence/
+            web/test-results/
+            web/perf-current-*/
+          retention-days: 30
+
+
+  windows-all-zooms:
+    needs: windows-publication
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      STROM_PORTABLE_PATH: '1'
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_DRIVES: off
+      STROM_PERF_LOCATIONS: middle,end
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_RUNTIME: '1'
+      STROM_PERF_WINDOW: 1920x1080
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: qualified-package
+      - name: Independently verify and extract the qualified portable archive
+        shell: pwsh
+        run: |
+          python ci/current-display/verify_package.py qualified-package portable
+          "STROM_TAURI_EXE=$((Resolve-Path portable/STROMSCRIPT.exe).Path)" | Add-Content $env:GITHUB_ENV
+      - run: npm ci
+        working-directory: web
+      - name: All six offered zooms, original shared budgets
+        working-directory: web
+        shell: bash
+        run: |
+          status=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-current-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="qualified-common-$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-current-$zoom/measurements.json" > "perf-current-$zoom/budget.md" || status=1
+            cat "perf-current-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Windows-All-Zooms
+          path: |
+            web/perf-current-*/
+            web/test-results/
+          retention-days: 30
+  browser-all-zooms:
+    needs: build
+    if: github.event_name != 'workflow_dispatch' || inputs.restore_from_run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      STROM_PERF_PACKAGED: '1'
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_LOCATIONS: middle,end
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_RUNTIME: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: node ci/preview/package.mjs
+      - name: Actual built browser input at every offered zoom
+        working-directory: web
+        shell: bash
+        run: |
+          status=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-built-$zoom" STROM_PERF_ZOOM="$zoom"
+            export STROM_PERF_DRIVES=off
+            if [ "$zoom" = 125 ] || [ "$zoom" = 150 ]; then export STROM_PERF_DRIVES=off,upload; fi
+            npx playwright test -c playwright.current-perf.config.ts --reporter=line --output=test-results/perf-built-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-built-$zoom/measurements.json" > "perf-built-$zoom/budget.md" || status=1
+            cat "perf-built-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Browser-All-Zooms
+          path: |
+            web/perf-built-*/
             web/test-results/
           retention-days: 30
 
   release-windows:
-    needs: [windows-publication, verify-public]
+    needs: [windows-publication, windows-all-zooms, browser-all-zooms, verify-public]
     if: always() && !cancelled() && needs.windows-publication.result == 'success' && needs.verify-public.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
@@ -326,7 +437,7 @@ jobs:
       - name: Publish approved DEV release and verify the anonymous public ZIP
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python ci/menu-publication/publish-release.py
+        run: python ci/current-display/publish-release.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:

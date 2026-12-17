@@ -41,11 +41,6 @@ export class ScreenGeometry {
   }
   read(container: HTMLElement, texts: Text[], bounds: DOMRect, scale: number, clipTop: number, clipBottom: number, dirty: boolean, geometry: boolean): InkLine[] {
     const pieces: Fragment[] = [], width = bounds.width / scale;
-    // CSS zoom rounds title-page glyph ranges at the zoomed font size. Its
-    // line boxes retain their original point geometry. Use those fixed boxes
-    // for native baselines so output does not change with a device zoom.
-    const coverLineHeight=container.dataset.gdiCover?parseFloat(getComputedStyle(container).lineHeight):0;
-    const coverFirst=coverLineHeight&&texts[0]?this.rect(texts[0],0).top:0;
     // Text-node positions are monotonic within a paragraph, including the
     // existing page spacers. Binary search avoids scanning a huge paragraph.
     let lo = 0, hi = texts.length;
@@ -82,7 +77,7 @@ export class ScreenGeometry {
         const transform = getComputedStyle(parent).textTransform;
         const label = transform === "uppercase" ? raw.toLocaleUpperCase("de") : raw;
         const make=(from:number,to:number,rect:DOMRect,label:string):Fragment=>({start:from,end:to,x:(rect.left-bounds.left)/scale,top:(initial.top-bounds.top)/scale,width:rect.width/scale,height:initial.height/scale,
-          run:{...font.run,text:label,x:(rect.left-bounds.left)/scale,y:coverLineHeight?font.baseline+Math.round((initial.top-coverFirst)/scale/coverLineHeight)*coverLineHeight:(initial.top-bounds.top)/scale+font.ascent}});
+          run:{...font.run,text:label,x:(rect.left-bounds.left)/scale,y:(initial.top-bounds.top)/scale+font.ascent}});
         if(getComputedStyle(parent).textAlign==="justify"||raw.includes("\t")){
           let offset=start;for(const match of text.slice(start,end).matchAll(/\S+|[ \t]+/g)){const chunk=match[0],from=start+match.index!,to=from+chunk.length;if(chunk.trim())fragments.push(make(from,to,this.rect(node,from,to),transform==="uppercase"?chunk.toLocaleUpperCase("de"):chunk));offset=to;}
           if(offset<end)fragments.push(make(offset,end,this.rect(node,offset,end),text.slice(offset,end)));

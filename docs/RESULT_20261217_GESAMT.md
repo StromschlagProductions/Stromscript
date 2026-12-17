@@ -37,3 +37,32 @@ Endgültige Quellen A/B, Messwerte, Windows-Download und Webkennung werden nach 
   Pickerkonfiguration; dies ist keine veröffentlichungsfähige Produktionskonfiguration.
   Abschließende Produktionsbereitstellung erfolgt über den vorhandenen geschützten
   Branch `feature/web-workplace-publication` und dessen reguläre Konfiguration.
+
+## Erster ausgeführter Windowsversuch
+
+Quellstand `322a21d4ae81b04d44c5206792b1ee028bc0f363`, Lauf
+[50137548573](https://github.com/StromschlagProductions/Stromscript/actions/runs/50137548573).
+48 Rustfälle bestanden. Neue ZIP rund 6,6 MB; kein GDI-/Qt-Paket. Normaler Start
+mit frischem Profil, bereinigtem PATH und externem Arbeitsverzeichnis ohne CDP,
+Skriptinjektion oder Testdateidialog: sichtbares 224-Seiten-Skript, echte
+Tastatureingabe/Undo, 125/150 und Neustart bestanden. Sichtbare Bedienbereitschaft
+spätestens nach 7,7 s beobachtet (OCR-Abtastung, keine millisekundengenaue Messung).
+Die Ausgabe enthält keinen GDI-Prozess. Originalschrift und DOM-Prüfung bestanden.
+
+Die unabhängige PDF-Prüfung bestand für Formatdokument und 19/14-seitiges Skript,
+meldete aber Titelblatt-Baselines beim bisherigen CSS-Zoom. Deshalb war der Lauf
+insgesamt rot und wird nicht als fertige Qualifikation ausgegeben. Titelblatt
+auf denselben logischen Transform-Weg wie das Skript umgestellt, mit separatem
+skaliertem Rahmen für unveränderte Ausdehnung/Seitenabstand. Keine PDF- oder
+Skriptgrößenänderung; der aktive Testleser verwendet wirkliche DOM-Ranges und
+keine frühere native Baseline-Sonderregel. Lokale unabhängige PDFs bestehen damit
+in Classic/Compact und 125/150 einschließlich Titelblatt. Windows/WebKit folgen.
+
+Lokaler breiter Chromium-Vorlauf: 254 bestanden, 60 bedingt übersprungen, fünf
+Fehlschläge. Vier davon bei gezielter Einzelprüfung mit der vorgesehenen
+synthetischen Pickerkonfiguration bestanden (erste Aktivierung, UI-Skalierung,
+Navigation150, Picker); Entwicklungsserver-Neuladen bzw. fehlende lokale
+Pickerkonfiguration und parallel gemessene Animationsendphase sind keine
+Produktkorrekturen. Fünfter Fall war der oben tatsächlich korrigierte
+Titelblatt-Zoom. Abschließende CI verwendet einen Worker und einen eingefrorenen
+Programmstand; keine Grenzwerte geändert.
