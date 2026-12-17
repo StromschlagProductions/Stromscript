@@ -227,5 +227,5 @@ jobs:
         if: ${{ success() }}
         with:
           name: STROMSCRIPT-Windows-Portable-${{ env.PROGRAM_COMMIT }}
-          path: dist/STROMSCRIPT-Windows-Portable-*.zip
+          path: work/actual-unpacked/
           retention-days: 30
