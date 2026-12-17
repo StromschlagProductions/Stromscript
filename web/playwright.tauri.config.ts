@@ -4,7 +4,7 @@ import { defineConfig } from "@playwright/test";
 // normale Vite-Server die Seite.
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["combined-runtime.spec.ts", "runtime-probabilistic.spec.ts", "story-room-analysis.spec.ts", "native-long-repeat.spec.ts", "integrated-production.spec.ts", "integrated-native.spec.ts", "story-room.spec.ts", "narrative-platform.spec.ts", "tauri-ui-comparison.spec.ts", "tauri-files.spec.ts", "tauri-oauth-config.spec.ts", "writing-performance063.spec.ts", "tauri-sharpness.spec.ts", "resource-lifetime.spec.ts", "output-concurrency.spec.ts", "tauri-layer-diagnostic.spec.ts", "tauri-ipc-latency.spec.ts", "b17-screen-pdf.spec.ts", "b17-paced-input.spec.ts", "tauri-gdi.spec.ts"],
+  testMatch: ["role-continuation.spec.ts", "combined-runtime.spec.ts", "runtime-probabilistic.spec.ts", "story-room-analysis.spec.ts", "native-long-repeat.spec.ts", "integrated-production.spec.ts", "integrated-native.spec.ts", "story-room.spec.ts", "narrative-platform.spec.ts", "tauri-ui-comparison.spec.ts", "tauri-files.spec.ts", "tauri-oauth-config.spec.ts", "writing-performance063.spec.ts", "tauri-sharpness.spec.ts", "resource-lifetime.spec.ts", "output-concurrency.spec.ts", "tauri-layer-diagnostic.spec.ts", "tauri-ipc-latency.spec.ts", "b17-screen-pdf.spec.ts", "b17-paced-input.spec.ts", "tauri-gdi.spec.ts"],
   workers: 1,
   timeout: 600000,
   use: { baseURL: "http://127.0.0.1:5173/Stromscript/", headless: true },

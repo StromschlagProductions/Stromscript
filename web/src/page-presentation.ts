@@ -1,3 +1,5 @@
+import { roleFormat } from "./role-format";
+
 export interface PagePresentation {
   count: number;
   breaks: number[];
@@ -81,7 +83,8 @@ export class PagePresenter {
       }
       this.surfaceGeometry = surfaceGeometry;
     }
-    const labelKey = continuous ? "" : JSON.stringify([continuations, height, gap, top, bottom]);
+    const role = roleFormat(document.body.dataset.profile);
+    const labelKey = continuous ? "" : JSON.stringify([continuations, height, gap, top, bottom, role]);
     if (this.page.dataset.continuations !== labelKey) {
       this.page.querySelectorAll(".page-more,.page-continuation").forEach(node => node.remove());
       if (!continuous) for (const continuation of continuations) {
@@ -90,7 +93,14 @@ export class PagePresenter {
         more.style.top = continuation.page * height + (continuation.page - 1) * gap - bottom + 12 + "px";
         const label = document.createElement("span"); label.className = "page-continuation";
         label.textContent = continuation.role + " (FORTS.)";
-        label.style.top = continuation.page * (height + gap) + top - 20 + "px";
+        // The last heading line ends where the continued dialogue begins,
+        // exactly like an ordinary role followed by dialogue. Long names wrap
+        // upward into the top margin instead of overlapping the dialogue.
+        label.style.top = continuation.page * (height + gap) + top + "px";
+        label.style.left = role.left + "mm";
+        label.style.right = role.right + "mm";
+        label.style.font = `${role.weight} ${role.size}pt/${role.leading}pt "${role.family}"`;
+        label.style.color = role.color;
         more.setAttribute("aria-hidden", "true"); label.setAttribute("aria-hidden", "true");
         this.page.append(more, label);
       }

@@ -1,5 +1,6 @@
 import { outputFontMetricRounding, type FontMetricRounding } from "./font-metrics";
 import { keepPlan } from "./pagination-rules";
+import { roleFormat } from "./role-format";
 import {
   PDFDocument,
   type PDFFont,
@@ -103,6 +104,7 @@ export async function output(
     bottom = H - layout.bottom * mm;
   const a = analyze(d),
     placements: Placement[] = [];
+  const continuedRole = roleFormat(profile);
   let page = 0,
     y = top,
     active = "",
@@ -344,9 +346,20 @@ export async function output(
         page++;
         y = top;
         if (p.b.kind === 3 && !first) {
-          const old=y;y=top-15;
-          push(63*mm, roleName + " (FORTS.)", "regular", 10);
-          y=old;
+          const heading = lines([{ text: roleName + " (FORTS.)", font: continuedRole.font }],
+            W - (continuedRole.left + continuedRole.right) * mm, continuedRole.size);
+          const old = y, oldColor = currentColor;
+          y = top - heading.length * continuedRole.leading;
+          currentColor = continuedRole.color;
+          for (const row of heading) {
+            let x = continuedRole.left * mm;
+            for (const span of row) {
+              push(x, span.text, span.font, continuedRole.size, false, continuedRole.leading);
+              x += span.width;
+            }
+            y += continuedRole.leading;
+          }
+          y = old; currentColor = oldColor;
         }
       }
       if (first) {

@@ -441,7 +441,9 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="4"] {
   right: 30mm;
 }
 .page-continuation {
-  left: 63mm;
+  transform: translateY(-100%);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 body[data-view="continuous"] #paper {
   background: #fff;
