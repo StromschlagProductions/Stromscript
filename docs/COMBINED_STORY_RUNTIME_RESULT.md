@@ -16,7 +16,7 @@ Enthalten sind Szenenauswahl/-sprung, Figurenverteilung, überschneidungsbewusst
 
 Ein erster lokaler Prüflauf hatte zwei Fehler im Prüfaufbau: Zugriff auf einen nur nativ vorhandenen Testalias und Entwicklermodul-Import aus einem fertigen Paket. Der gezielte weitere Wechseltest versuchte einen vom nicht modalen Fenster überdeckten Tab anzuklicken. Korrigiert wurden ausschließlich Tests: gemeinsamer Editorzugang, tatsächlicher Tastaturzugang zum Tab und getrennte Entwickler-/Paketprüfung. Die Modul-Injektionsprüfung wurde zusätzlich separat im Entwicklungsserver erfolgreich ausgeführt. Diese ersten Läufe sind kein negativer Anwendungsnachweis und werden nicht als bestandene Tests gezählt.
 
-Windows-Paket, echte Aufnahmen und Messwerte werden nach Abschluss des laufenden tatsächlichen gemeinsamen Paketlaufs ergänzt. Kein früheres #21/#22-Browserresultat oder #20-GDI-Resultat wird als neuer Windows-Integrationsnachweis ausgegeben.
+Das gemeinsame Windows-Paket wurde tatsächlich aus Programmcommit `0363e40df71c28ddf5b7551b4586b2df3a63d53d` gebaut. Nachfolgende Änderungen betreffen ausschließlich Prüfharness und Dokumentation; ein erneuter Build nur für diese Änderungen wäre eine andere EXE ohne fachlichen Grund. Der veröffentlichungsfreie Prüflauf lädt deshalb genau dieses Paket über einen festen Commit-/Artefaktbezug und prüft VERSION/EXE-Prüfsumme, bevor er startet. Echte Aufnahmen und Messwerte werden nach Abschluss ergänzt. Kein früheres #21/#22-Browserresultat oder #20-GDI-Resultat wird als neuer Windows-Integrationsnachweis ausgegeben.
 
 ## Erhaltene Grenzen
 
