@@ -43,20 +43,11 @@ async function reference(page: Page) {
     const main = document.querySelector<HTMLElement>("main")!, box = main.getBoundingClientRect();
     const dom = document.querySelector<HTMLElement>(".tiptap")!, e = (dom as any).editor, rect = dom.getBoundingClientRect();
     const left = Math.max(box.left, rect.left), right = Math.min(box.right, rect.right);
-    // A caret at a paragraph boundary can map to an empty DOM range in
-    // WebKit. Measure a real authored glyph, never a zero-height element edge.
-    const native = (document as any).caretRangeFromPoint((left + right) / 2, box.top + 8) as Range;
-    let node = native?.startContainer, offset = native?.startOffset ?? 0;
-    const valid = () => node?.nodeType === Node.TEXT_NODE && !!node.textContent?.length && dom.contains(node) &&
-      !node.parentElement?.closest('[contenteditable="false"]');
-    let found = false;
-    if (valid()) {
-      offset = Math.min(offset, node!.textContent!.length - 1);
-      const r = document.createRange(); r.setStart(node!, offset); r.setEnd(node!, offset + 1);
-      const c = r.getBoundingClientRect(); found = c.height > 0 && c.bottom > box.top && c.top < box.bottom;
-    }
-    if (!found) outer: for (const paragraph of dom.querySelectorAll("p")) {
-      const p = paragraph.getBoundingClientRect(); if (p.bottom <= box.top || p.top >= box.bottom) continue;
+    // Independent oracle: exhaustively inspect visible authored characters.
+    // Empty caret boundaries and native point-hit inaccuracies are not evidence.
+    let node: Node | undefined, offset = 0, found = false;
+    outer: for (const paragraph of dom.querySelectorAll("p")) {
+      const p = paragraph.getBoundingClientRect(); if (p.bottom <= box.top + 2 || p.top >= box.bottom) continue;
       const walk = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) {
         if (walk.currentNode.parentElement?.closest('[contenteditable="false"]')) continue;
@@ -64,7 +55,7 @@ async function reference(page: Page) {
         for (offset = 0; offset < node.textContent!.length; offset++) {
           const r = document.createRange(); r.setStart(node, offset); r.setEnd(node, offset + 1);
           const c = r.getBoundingClientRect();
-          if (c.width && c.height && c.top >= box.top && c.bottom <= box.bottom && c.right > left && c.left < right) { found = true; break outer; }
+          if (c.width && c.height && c.top >= box.top + 2 && c.bottom <= box.bottom && c.right > left && c.left < right) { found = true; break outer; }
         }
       }
     }

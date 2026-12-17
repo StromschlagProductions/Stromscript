@@ -89,30 +89,46 @@ export class ZoomAnchor {
       const bounds = this.viewport.getBoundingClientRect(), box = this.view.dom.getBoundingClientRect();
       const left = Math.max(bounds.left, box.left), right = Math.min(bounds.right, box.right);
       if (right <= left || bounds.height <= 0) return;
-      // Probe the visible manuscript, not the current selection (which may be
-      // many pages away). Skip real page gaps and non-text decorations.
-      for (let y = bounds.top + 8; y < bounds.bottom - 8; y += 12) {
-        const x = (left + right) / 2, native = document as Document & {
-          caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-          caretRangeFromPoint?: (x: number, y: number) => Range | null;
-        };
-        const point = native.caretPositionFromPoint?.(x, y), range = point ? null : native.caretRangeFromPoint?.(x, y);
-        const node = point?.offsetNode ?? range?.startContainer;
-        let offset = point?.offset ?? range?.startOffset;
-        // Native hit tests may return the trailing paragraph boundary. Keep an
-        // actual character rather than an empty range beyond the final glyph.
-        if (node?.nodeType === Node.TEXT_NODE && node.textContent?.length && offset !== undefined) offset = Math.min(offset, node.textContent.length - 1);
-        let at = node && offset !== undefined && this.view.dom.contains(node) ? this.view.posAtDOM(node, offset) : -1;
-        if (at < 0) at = this.view.posAtCoords({ left: x, top: y })?.pos ?? -1;
-        if (at < 0) continue;
-        const pos = this.view.state.doc.resolve(at);
-        if (!pos.depth || !pos.parent.isTextblock || !pos.parent.textContent || !pos.parent.attrs.id) continue;
-        at = Math.min(at, pos.end() - 1);
-        const caret = this.textRect(at);
-        if (caret.bottom <= bounds.top || caret.top >= bounds.bottom || caret.left < left - 1 || caret.right > right + 1) continue;
-        this.anchor = { doc: this.view.state.doc, block: pos.before(), id: pos.parent.attrs.id,
-          offset: at - pos.start(), height: caret.top - bounds.top, current };
-        break;
+      // Native point-to-caret hit testing is inconsistent under scaled page
+      // gaps in WebKit. Find an actual glyph by live DOM rectangles instead.
+      // Paragraph order and text offsets are monotonic vertically: two binary
+      // searches avoid scanning a long manuscript on each zoom gesture.
+      const blocks = this.view.dom.children;
+      let low = 0, high = blocks.length;
+      while (low < high) {
+        const middle = (low + high) >>> 1;
+        if (blocks[middle].getBoundingClientRect().bottom <= bounds.top + 2) low = middle + 1;
+        else high = middle;
+      }
+      outer: for (let i = low; i < blocks.length; i++) {
+        const block = blocks[i], rect = block.getBoundingClientRect();
+        if (rect.top >= bounds.bottom) break;
+        const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+          const node = walk.currentNode, length = node.textContent?.length ?? 0;
+          if (!length || node.parentElement?.closest('[contenteditable="false"]')) continue;
+          const range = document.createRange(); range.selectNodeContents(node);
+          const text = range.getBoundingClientRect();
+          if (text.bottom <= bounds.top + 2 || text.top >= bounds.bottom || text.right <= left || text.left >= right) continue;
+          let from = 0, to = length;
+          while (from < to) {
+            const middle = (from + to) >>> 1;
+            range.setStart(node, middle); range.setEnd(node, middle + 1);
+            if (range.getBoundingClientRect().top < bounds.top + 2) from = middle + 1;
+            else to = middle;
+          }
+          for (let offset = from; offset < length; offset++) {
+            range.setStart(node, offset); range.setEnd(node, offset + 1);
+            const glyph = range.getBoundingClientRect();
+            if (glyph.top >= bounds.bottom) break;
+            if (!glyph.height || glyph.bottom > bounds.bottom || glyph.right <= left || glyph.left >= right) continue;
+            const at = this.view.posAtDOM(node, offset), pos = this.view.state.doc.resolve(at);
+            if (!pos.depth || !pos.parent.isTextblock || !pos.parent.attrs.id) continue;
+            this.anchor = { doc: this.view.state.doc, block: pos.before(), id: pos.parent.attrs.id,
+              offset: pos.parentOffset, height: glyph.top - bounds.top, current };
+            break outer;
+          }
+        }
       }
       if (!this.anchor) return;
     }
@@ -152,12 +168,11 @@ export class ZoomAnchor {
     this.frame = requestAnimationFrame(() => { this.frame = 0; this.restore(); });
   };
   finish() { this.changed(); }
-  private zoomControl(target: EventTarget | null) { return target instanceof Element && !!target.closest("#zoom, label.zoom"); }
   private pointing = (event: PointerEvent) => {
-    if (!this.viewport.inert && !this.zoomControl(event.target)) this.navigate();
+    if (!this.viewport.inert && event.target instanceof Node && this.viewport.contains(event.target)) this.navigate();
   };
   private keydown = (event: KeyboardEvent) => {
-    if (!this.viewport.inert && !this.zoomControl(event.target) && !["Control", "Shift", "Alt", "Meta"].includes(event.key)) this.navigate();
+    if (!this.viewport.inert && event.target instanceof Node && this.viewport.contains(event.target) && !["Control", "Shift", "Alt", "Meta"].includes(event.key)) this.navigate();
   };
   private navigate = () => { this.remembered.delete(this.view.state.doc); this.cancel(); };
   release() { this.navigate(); }
