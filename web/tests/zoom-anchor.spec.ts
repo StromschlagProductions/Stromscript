@@ -43,29 +43,41 @@ async function reference(page: Page) {
     const main = document.querySelector<HTMLElement>("main")!, box = main.getBoundingClientRect();
     const dom = document.querySelector<HTMLElement>(".tiptap")!, e = (dom as any).editor, rect = dom.getBoundingClientRect();
     const left = Math.max(box.left, rect.left), right = Math.min(box.right, rect.right);
-    let caret = (document as any).caretRangeFromPoint((left + right) / 2, box.top + 8) as Range;
-    let pos = caret ? e.view.posAtDOM(caret.startContainer, caret.startOffset) : -1;
-    if (pos < 0) {
-      // At physical scroll limits the top may be a genuine paper margin.
-      // Find actual visible text via DOM ranges instead of treating whitespace as text.
-      outer: for (const paragraph of dom.querySelectorAll("p")) {
-        const p = paragraph.getBoundingClientRect(); if (p.bottom <= box.top || p.top >= box.bottom) continue;
-        const walk = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
-        while (walk.nextNode()) {
-          if (walk.currentNode.parentElement?.closest('[contenteditable="false"]')) continue;
-          const range = document.createRange(); range.selectNodeContents(walk.currentNode);
-          for (const line of range.getClientRects()) if (line.width && line.bottom > box.top + 8 && line.top < box.bottom) {
-            caret = (document as any).caretRangeFromPoint(Math.max(left + 1, Math.min(right - 1, (line.left + line.right) / 2)), Math.max(box.top + 8, line.top + .5));
-            pos = e.view.posAtDOM(caret.startContainer, caret.startOffset); if (pos >= 0) break outer;
-          }
+    // A caret at a paragraph boundary can map to an empty DOM range in
+    // WebKit. Measure a real authored glyph, never a zero-height element edge.
+    const native = (document as any).caretRangeFromPoint((left + right) / 2, box.top + 8) as Range;
+    let node = native?.startContainer, offset = native?.startOffset ?? 0;
+    const valid = () => node?.nodeType === Node.TEXT_NODE && !!node.textContent?.length && dom.contains(node) &&
+      !node.parentElement?.closest('[contenteditable="false"]');
+    let found = false;
+    if (valid()) {
+      offset = Math.min(offset, node!.textContent!.length - 1);
+      const r = document.createRange(); r.setStart(node!, offset); r.setEnd(node!, offset + 1);
+      const c = r.getBoundingClientRect(); found = c.height > 0 && c.bottom > box.top && c.top < box.bottom;
+    }
+    if (!found) outer: for (const paragraph of dom.querySelectorAll("p")) {
+      const p = paragraph.getBoundingClientRect(); if (p.bottom <= box.top || p.top >= box.bottom) continue;
+      const walk = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        if (walk.currentNode.parentElement?.closest('[contenteditable="false"]')) continue;
+        node = walk.currentNode;
+        for (offset = 0; offset < node.textContent!.length; offset++) {
+          const r = document.createRange(); r.setStart(node, offset); r.setEnd(node, offset + 1);
+          const c = r.getBoundingClientRect();
+          if (c.width && c.height && c.top >= box.top && c.bottom <= box.bottom && c.right > left && c.left < right) { found = true; break outer; }
         }
       }
     }
+    if (!found) throw Error("No visible authored glyph for zoom measurement");
+    const pos = e.view.posAtDOM(node!, offset);
     const resolved = e.state.doc.resolve(pos);
     const sample = () => { const p = e.view.domAtPos(pos, 1), r = document.createRange();
       r.setStart(p.node, p.offset); r.setEnd(p.node, Math.min(p.offset + 1, p.node.nodeType === 3 ? p.node.textContent.length : p.node.childNodes.length));
       return r.getBoundingClientRect().top - main.getBoundingClientRect().top;
     };
+    const measured = e.view.domAtPos(pos, 1), glyph = document.createRange();
+    glyph.setStart(measured.node, measured.offset); glyph.setEnd(measured.node, measured.offset + 1);
+    if (measured.node.nodeType !== Node.TEXT_NODE || glyph.getBoundingClientRect().height <= 0) throw Error("Zoom reference must be a real glyph");
     (window as any).zoomReference = { pos, id: resolved.parent.attrs.id, offset: resolved.parentOffset, sample, height: sample(), selection: e.state.selection.toJSON(), doc: e.state.doc };
     return { id: resolved.parent.attrs.id, offset: resolved.parentOffset, text: resolved.parent.textContent.slice(0, 100), height: sample(), cursorDistance: Math.abs(e.view.coordsAtPos(e.state.selection.head).top - box.top) };
   });
@@ -77,7 +89,15 @@ async function unchanged(page: Page) {
   });
 }
 async function stable(page: Page) {
-  await expect.poll(async () => Math.abs((await unchanged(page)).delta)).toBeLessThanOrEqual(1);
+  try { await expect.poll(async () => Math.abs((await unchanged(page)).delta)).toBeLessThanOrEqual(1); }
+  catch (error) {
+    console.log("ZOOM_FAILURE", JSON.stringify(await page.evaluate(() => {
+      const w = window as any, r = w.zoomReference, main = document.querySelector("main")!, dom = document.querySelector(".tiptap")!, e = (dom as any).editor;
+      const point = e.view.domAtPos(r.pos, 1); return { reference: { pos: r.pos, id: r.id, offset: r.offset, height: r.height, sample: r.sample() },
+        node: point.node.nodeName, offset: point.offset, zoom: (document.querySelector("#zoom") as HTMLSelectElement).value,
+        scroll: main.scrollTop, mode: document.body.dataset.view, nodeText: point.node.textContent?.slice(0, 80), input: w.zoomInput };
+    }))); throw error;
+  }
   const actual = await unchanged(page);
   expect(actual.sameDoc).toBe(true); expect(actual.selection).toEqual(actual.expectedSelection);
   return actual.delta;
@@ -167,9 +187,11 @@ for (const mode of ["pages", "continuous"]) {
         target: (event.target as Element).tagName, inViewport: main.contains(event.target as Node), top: main.scrollTop }), { capture: true, once: true });
       main.addEventListener("scroll", () => { if (w.zoomInput.length < 12) w.zoomInput.push({ type: "scroll", top: main.scrollTop }); }, { passive: true });
     });
+    const beforeBrowse = await page.locator("main").evaluate(el => el.scrollTop);
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 120); await page.mouse.wheel(0, 250);
     await page.waitForTimeout(100);
     console.log("ZOOM_MANUAL_INPUT", JSON.stringify(await page.evaluate(() => (window as any).zoomInput)));
+    await expect.poll(async () => Math.abs(await page.locator("main").evaluate(el => el.scrollTop) - beforeBrowse)).toBeGreaterThan(50);
     await expect.poll(async () => Math.abs((await unchanged(page)).delta)).toBeGreaterThan(50);
     await page.waitForTimeout(300); const scrolled = await page.locator("main").evaluate(el => el.scrollTop);
     await page.evaluate(() => window.dispatchEvent(new Event("strom-layout"))); await page.waitForTimeout(200);

@@ -97,16 +97,21 @@ export class ZoomAnchor {
           caretRangeFromPoint?: (x: number, y: number) => Range | null;
         };
         const point = native.caretPositionFromPoint?.(x, y), range = point ? null : native.caretRangeFromPoint?.(x, y);
-        const node = point?.offsetNode ?? range?.startContainer, offset = point?.offset ?? range?.startOffset;
+        const node = point?.offsetNode ?? range?.startContainer;
+        let offset = point?.offset ?? range?.startOffset;
+        // Native hit tests may return the trailing paragraph boundary. Keep an
+        // actual character rather than an empty range beyond the final glyph.
+        if (node?.nodeType === Node.TEXT_NODE && node.textContent?.length && offset !== undefined) offset = Math.min(offset, node.textContent.length - 1);
         let at = node && offset !== undefined && this.view.dom.contains(node) ? this.view.posAtDOM(node, offset) : -1;
         if (at < 0) at = this.view.posAtCoords({ left: x, top: y })?.pos ?? -1;
         if (at < 0) continue;
         const pos = this.view.state.doc.resolve(at);
         if (!pos.depth || !pos.parent.isTextblock || !pos.parent.textContent || !pos.parent.attrs.id) continue;
+        at = Math.min(at, pos.end() - 1);
         const caret = this.textRect(at);
         if (caret.bottom <= bounds.top || caret.top >= bounds.bottom || caret.left < left - 1 || caret.right > right + 1) continue;
         this.anchor = { doc: this.view.state.doc, block: pos.before(), id: pos.parent.attrs.id,
-          offset: pos.parentOffset, height: caret.top - bounds.top, current };
+          offset: at - pos.start(), height: caret.top - bounds.top, current };
         break;
       }
       if (!this.anchor) return;
