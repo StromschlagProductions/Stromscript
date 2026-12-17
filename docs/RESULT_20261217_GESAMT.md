@@ -141,3 +141,12 @@ als sicherer Rückweg akzeptiert. Bestehende Releases/Beweissicherungen bleiben.
 
 Die Erstaktivierungsfolge wird jetzt getrennt in frischen Testprofilen bei
 125 und 150 % vor jedem Tabwechsel erfasst; gemeinsamer CSS-Viewport 1600×1000.
+
+As finaler Fachstand `bf260c7` und Bericht/Nachweise `d91ff13` sind inzwischen
+integriert. Der eigene gemeinsame Browserlauf 50147630505 auf `9d98660` ist
+bestanden: Originalschriften, tatsächliche DOM-/PDF-Baselines in Chromium/WebKit,
+Titelblattgestaltung und gebauter Offlinebetrieb. Kein Schärfeversprechen für
+nicht vorhandene Benutzer-GPU-Hardware. Der neuere Erstaktivierungslauf erfasst
+125/150 getrennt; Bs zusätzliche Zoomarbeiten bleiben bis zu ihrer Qualifikation
+separat. B23 und die neue A4-/Millimeter-Feinabstimmung auf main sind ausdrücklich
+für die folgende Runde vorgesehen und werden hier nicht nebenbei umgesetzt.
