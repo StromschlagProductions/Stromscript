@@ -9,6 +9,11 @@ import {join,dirname} from 'node:path';
  * not asserted to remain blank. No mask, threshold, resize or blur is applied. */
 export async function assertNativePixels(page:Page,info:TestInfo,label:string,selector:string,index=0){
  await page.locator('#zoom').focus();
+ // Zoom/profile events can publish their DOM value before the scheduled native
+ // update has replaced its canvases. Check the actual current scale and pixels,
+ // not merely a readiness value belonging to the previous scale.
+ await expect.poll(()=>page.evaluate(()=>{const s=(window as any).__STROM_GDI,scale=new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#paper')!).transform).a*devicePixelRatio;return s.status==='ready'&&s.scale===scale&&s.pending===0;})).toBe(true);
+ await expect.poll(()=>page.locator(selector).nth(index).evaluate((c:HTMLCanvasElement)=>c.width>0&&c.height>0).catch(()=>false)).toBe(true);
  // Isolate font raster from the browser's red/green diagnostic squiggles.
  // Production keeps those marks. Do not hide, mask or recolor any glyph pixels.
  const markers=await page.addStyleTag({content:'.tiptap::spelling-error,.tiptap ::spelling-error,.tiptap::grammar-error,.tiptap ::grammar-error {text-decoration:none;}'});
