@@ -1,0 +1,377 @@
+Programmstand: 398ced1cb6ac6942b9f54c4d1f3f05063de2069e
+Vollständiger Chromium-Lauf, ursprüngliche Playwright-Konfiguration mit lokalem Chromium und synthetischer CI-Drive-Konfiguration, Port 5173. Keine geänderten Tests oder Grenzwerte.
+
+[WebServer] (node:40530) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:40551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 290 tests using 2 workers
+
+(node:40572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:40573) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/290] [chromium] › tests/activation-sharpness.spec.ts:4:1 › B08/B09 captures initial post-reload activation before any tab change
+[2/290] [chromium] › tests/appearance043.spec.ts:35:1 › UI-Skalierung bleibt frei eingebbar; Skriptzoom-Dropdown bleibt unabhängig und nach Neustart erhalten
+[3/290] [chromium] › tests/architecture-core.spec.ts:21:1 › session rename, tab switch and undo/redo retain project identity; projection is pure
+[4/290] [chromium] › tests/architecture-core.spec.ts:47:1 › clipboard intent expires on tab switch and cannot paste into another document
+[5/290] [chromium] › tests/architecture-core.spec.ts:65:1 › takeover backup expires when its target is changed or closed: type
+[6/290] [chromium] › tests/architecture-core.spec.ts:65:1 › takeover backup expires when its target is changed or closed: close
+[7/290] [chromium] › tests/architecture-core.spec.ts:121:1 › native save acknowledges its sent snapshot while newer typing remains unsaved
+[8/290] [chromium] › tests/appearance043.spec.ts:81:1 › Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mit weißem Papier unabhängig vom Browserdesign
+[9/290] [chromium] › tests/architecture-persistence.spec.ts:4:1 › split recovery rejects stale writers atomically and retries idempotently
+[10/290] [chromium] › tests/architecture-persistence.spec.ts:25:1 › closed large projects leave active memory and recovery payload; reopening restores exact content
+[11/290] [chromium] › tests/architecture-persistence.spec.ts:64:1 › continuous real typing produces recovery before the writer pauses
+[12/290] [chromium] › tests/appearance043.spec.ts:145:1 › Fade-In trennt eindeutige Präfixe im mehrzeiligen Atmo-Absatz ohne Text- oder Auszeichnungsverlust
+[13/290] [chromium] › tests/appearance043.spec.ts:174:1 › Take-Nummer erscheint beim Rollennamen, leere Spielanweisung zeigt beide Klammern in einer Zeile
+[14/290] [chromium] › tests/author-view.spec.ts:5:1 › device zoom and continuous view never change author data or add Undo history
+[15/290] [chromium] › tests/author-view.spec.ts:22:1 › author profile Undo and Redo update live presentation, tab return and stored document together
+[16/290] [chromium] › tests/author-view.spec.ts:42:1 › warm tabs with different author profiles retain their own page plan and paragraph metrics
+[17/290] [chromium] › tests/author-view.spec.ts:77:1 › old workspace view is migrated once; author values win and later Undo cannot revive stale styles
+[18/290] [chromium] › tests/backup-records.spec.ts:4:1 › legacy backups migrate in the worker; lists stay small and selected recovery restores exact data
+[19/290] [chromium] › tests/backup-records.spec.ts:38:1 › aborted backup migration leaves neither partial records nor migration marker
+[20/290] [chromium] › tests/backup-records.spec.ts:65:1 › lost committed backup acknowledgement retries the same ID without duplicating a restore point
+[21/290] [chromium] › tests/architecture-persistence.spec.ts:91:1 › held recovery coalesces typing and cannot be overwritten by an older queued command
+[22/290] [chromium] › tests/backup-records.spec.ts:101:1 › queued large backup intents clone only one worker payload at a time and allow recovery to interleave
+[23/290] [chromium] › tests/architecture-persistence.spec.ts:126:1 › a lost recovery acknowledgement retries the original content and mutable envelope, then saves newer edits separately
+[24/290] [chromium] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+[25/290] [chromium] › tests/architecture-persistence.spec.ts:190:1 › two lost committed acknowledgements are verified by the exact durable intent without loosening CAS
+[26/290] [chromium] › tests/casting-text.spec.ts:6:1 › public casting formats escape user markup and do not emit unrelated private project fields
+[27/290] [chromium] › tests/casting-text.spec.ts:15:1 › selected roles and samples produce an editable, persistent casting call with real text export
+[chromium] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":34,"positions":[252,251,249,245,239,230,218,202,182,159,137,116,97,82,68,57,47,38,31,25,20,16,12,9,6,4,3,1,0]},{"direction":1,"count":33,"positions":[1,3,7,13,21,34,50,70,93,115,136,155,170,184,195,205,214,221,227,232,236,240,243,246,248,249,251,252]}]
+
+[28/290] [chromium] › tests/close-lifetime.spec.ts:54:1 › discard waiting for backup cannot discard newer typing
+NAVIGATION_SCROLL_WRITES {"zoom":125,"horizontalWrites":0}
+
+[29/290] [chromium] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+[30/290] [chromium] › tests/close-lifetime.spec.ts:66:1 › discard of A after switching to B never installs A into B or changes B metadata
+[31/290] [chromium] › tests/close-lifetime.spec.ts:94:1 › failed discard backup and duplicate close requests leave a retryable open document
+[chromium] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":34,"positions":[252,251,249,245,239,231,218,202,182,159,137,116,97,82,68,57,47,38,31,25,20,16,12,9,6,4,3,1,0]},{"direction":1,"count":33,"positions":[1,3,7,13,21,34,50,70,93,115,136,155,170,184,195,205,214,221,227,232,236,240,243,246,248,249,251,252]}]
+
+[32/290] [chromium] › tests/close-lifetime.spec.ts:120:1 › failed close commit rolls back before queued recovery and preserves a newly opened document
+NAVIGATION_SCROLL_WRITES {"zoom":150,"horizontalWrites":24}
+
+[33/290] [chromium] › tests/brand-navigation.spec.ts:92:1 › all former overflow commands remain reachable in ordinary menus on a narrow window
+[34/290] [chromium] › tests/cold-pagination.spec.ts:4:1 › cold single-paragraph measurement yields and discards results after document activation changes
+[35/290] [chromium] › tests/controls064-long.spec.ts:5:1 › 064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stabiler Cursor und exaktes Undo/Redo
+[36/290] [chromium] › tests/controls064.spec.ts:24:1 › gemeinsame Zoomstufen, eindeutige Migration und Szenenzeiten
+[37/290] [chromium] › tests/controls064.spec.ts:56:1 › ein Zoom-Dropdown: alle Stufen, Gerätespeicherung, unabhängige Oberfläche und unveränderte Daten/PDF
+[38/290] [chromium] › tests/controls064.spec.ts:107:1 › ältere Ansichtspräferenz wird einmalig auf nächste Stufe abgebildet
+[39/290] [chromium] › tests/controls064.spec.ts:127:1 › Menüpfad folgt Maus und Tastatur; Escape, Außenklick, Befehl und abgebrochene Dateiauswahl schließen
+[40/290] [chromium] › tests/controls064.spec.ts:178:1 › vollständige Szenenvorschläge passen ohne Umbruch und werden am Rand verschoben; Originaltitel bleibt bis Übernahme
+[41/290] [chromium] › tests/controls064.spec.ts:211:1 › kompakte Kopfzeile bleibt bei UI 100/150/200 lesbar und ohne Branding-Überlappung
+[42/290] [chromium] › tests/corrections061.spec.ts:67:1 › 061 Gesprächskontext: gemeinsamer Vertrag, Präfix und zurückgesetzter Szenenkontext
+[43/290] [chromium] › tests/corrections061.spec.ts:71:1 › 061 Tastaturzustände: Übernahme bleibt Rolle, nächstes Tab Spielanweisung, Cursor sofort zwischen Klammern
+[44/290] [chromium] › tests/corrections061.spec.ts:150:1 › 061 Vollständige A4-Rechtecke und durchgehende Zwischenräume auf allen Seiten bei 100/125/150/200, Bearbeitung und Splitter
+[45/290] [chromium] › tests/cover043.spec.ts:47:1 › Grafik ausschließlich mit der Maus proportional skalieren, verschieben und auf der Seite zentrieren
+[46/290] [chromium] › tests/cover043.spec.ts:104:1 › Text direkt bearbeiten, individuelle Gestaltung, unabhängige Elemente, Ebenen, Undo und benannte Vorlagen
+[47/290] [chromium] › tests/corrections061.spec.ts:258:1 › 061 Aktive Verbindung, Trennung, historische Daten und Tokenablauf ohne falsche Speicherbestätigung
+[48/290] [chromium] › tests/cover043.spec.ts:201:1 › Fade-In übernimmt Titeltext und eingebettete PNG-Grafik; unlesbare Grafiken werden gemeldet
+[49/290] [chromium] › tests/dark-shell.spec.ts:34:1 › the real script pixels, all format colors, metrics, document and print styles are unchanged by the shell
+[50/290] [chromium] › tests/corrections061.spec.ts:310:1 › 061 Drive-Speicherregression: Trennung erhält Zuordnung, Offlineänderungen und Fassungen; Konto B darf nichts hochladen
+[51/290] [chromium] › tests/dark-shell.spec.ts:65:1 › UI text and focus contrast remain readable across raised, selected, dialog, suggestion and error surfaces
+[chromium] › tests/dark-shell.spec.ts:65:1 › UI text and focus contrast remain readable across raised, selected, dialog, suggestion and error surfaces
+SHELL_CONTRAST [{"selector":"header nav > details > summary","foreground":"rgb(238, 238, 238)","background":"rgb(43, 50, 58)","ratio":11.172356614700975},{"selector":"header nav > details > summary","foreground":"rgb(238, 238, 238)","background":"rgb(32, 38, 45)","ratio":13.148679553785714},{"selector":"header nav > details > summary","foreground":"rgb(238, 238, 238)","background":"rgb(24, 29, 35)","ratio":14.610159969539644},{"selector":"#zoom","foreground":"rgb(238, 238, 238)","background":"rgb(48, 55, 64)","ratio":10.365374575457238},{"selector":"#zoom","foreground":"rgb(238, 238, 238)","background":"rgb(39, 45, 52)","ratio":11.97707469450757},{"selector":"#zoom","foreground":"rgb(238, 238, 238)","background":"rgb(32, 38, 44)","ratio":13.163238398343983},{"selector":"#document-tabs [aria-selected=true]","foreground":"rgb(170, 180, 190)","background":"rgb(57, 67, 77)","ratio":4.789474456999552},{"selector":"#document-tabs [aria-selected=true]","foreground":"rgb(170, 180, 190)","background":"rgb(43, 50, 58)","ratio":6.161051873726697},{"selector":"#document-tabs [aria-selected=true]","foreground":"rgb(170, 180, 190)","background":"rgb(34, 40, 47)","ratio":7.065973424072685},{"selector":"#scenes button[aria-current=true]","foreground":"rgb(238, 238, 238)","background":"rgb(57, 67, 77)","ratio":8.685159243470768},{"selector":"#scenes button[aria-current=true]","foreground":"rgb(238, 238, 238)","background":"rgb(43, 50, 58)","ratio":11.172356614700975},{"selector":"#scenes button[aria-current=true]","foreground":"rgb(238, 238, 238)","background":"rgb(34, 40, 47)","ratio":12.813327422284528},{"selector":".recent-projects-list [aria-current=true]","foreground":"rgb(238, 238, 238)","background":"rgb(57, 67, 77)","ratio":8.685159243470768},{"selector":".recent-projects-list [aria-current=true]","foreground":"rgb(238, 238, 238)","background":"rgb(43, 50, 58)","ratio":11.172356614700975},{"selector":".recent-projects-list [aria-current=true]","foreground":"rgb(238, 238, 238)","background":"rgb(34, 40, 47)","ratio":12.813327422284528},{"selector":".recent-projects-list [aria-current=true] .recent-project-location","foreground":"rgb(238, 238, 238)","background":"rgb(57, 67, 77)","ratio":8.685159243470768},{"selector":".recent-projects-list [aria-current=true] .recent-project-location","foreground":"rgb(238, 238, 238)","background":"rgb(43, 50, 58)","ratio":11.172356614700975},{"selector":".recent-projects-list [aria-current=true] .recent-project-location","foreground":"rgb(238, 238, 238)","background":"rgb(34, 40, 47)","ratio":12.813327422284528},{"selector":"dialog input","foreground":"rgb(238, 238, 238)","background":"rgb(9, 13, 17)","ratio":16.80145100957329},{"selector":"dialog label","foreground":"rgb(238, 238, 238)","background":"rgb(39, 45, 52)","ratio":11.97707469450757},{"selector":".drive-error","foreground":"rgb(255, 170, 170)","background":"rgb(53, 28, 35)","ratio":8.63227996663177},{"selector":".management-dialog .dialog-tabs [aria-selected=true]","foreground":"rgb(170, 180, 190)","background":"rgb(57, 67, 77)","ratio":4.789474456999552},{"selector":".management-dialog .dialog-tabs [aria-selected=true]","foreground":"rgb(170, 180, 190)","background":"rgb(43, 50, 58)","ratio":6.161051873726697},{"selector":".management-dialog .dialog-tabs [aria-selected=true]","foreground":"rgb(170, 180, 190)","background":"rgb(34, 40, 47)","ratio":7.065973424072685},{"selector":".management-dialog th","foreground":"rgb(170, 180, 190)","background":"rgb(9, 13, 17)","ratio":9.265244101468324},{"selector":"#suggestions button[aria-selected=true]","foreground":"rgb(238, 238, 238)","background":"rgb(57, 67, 77)","ratio":8.685159243470768},{"selector":"#suggestions button[aria-selected=true]","foreground":"rgb(238, 238, 238)","background":"rgb(43, 50, 58)","ratio":11.172356614700975},{"selector":"#suggestions button[aria-selected=true]","foreground":"rgb(238, 238, 238)","background":"rgb(34, 40, 47)","ratio":12.813327422284528}]
+
+[52/290] [chromium] › tests/dialogue-commands.spec.ts:16:47 › B12 inserts a direction inside one take without losing tail, marks or undo: classic
+[53/290] [chromium] › tests/dialogue-commands.spec.ts:16:47 › B12 inserts a direction inside one take without losing tail, marks or undo: compact
+[54/290] [chromium] › tests/corrections061.spec.ts:387:1 › 061 Kontoverbindung erst nach bestätigter Kontoprüfung; Auswahl-Enter übernimmt keinen Vorschlag
+[55/290] [chromium] › tests/dialogue-commands.spec.ts:48:1 › B12 unconfirmed role proposal never becomes direction text; explicit text remains
+[56/290] [chromium] › tests/document-dialog.spec.ts:37:1 › switching documents commits an unblurred cover text to its owner and closes its form
+[57/290] [chromium] › tests/dialogue-commands.spec.ts:66:1 › B12 direction boundaries and selection replacement preserve one take: empty
+[58/290] [chromium] › tests/document-dialog.spec.ts:48:37 › primary save commits focused cover inspector text before acknowledging
+[59/290] [chromium] › tests/dialogue-commands.spec.ts:66:1 › B12 direction boundaries and selection replacement preserve one take: start
+[60/290] [chromium] › tests/document-dialog.spec.ts:48:37 › primary save commits focused direct cover editing before acknowledging
+[61/290] [chromium] › tests/dialogue-commands.spec.ts:66:1 › B12 direction boundaries and selection replacement preserve one take: end
+[62/290] [chromium] › tests/dialogue-commands.spec.ts:66:1 › B12 direction boundaries and selection replacement preserve one take: selected
+[63/290] [chromium] › tests/document-dialog.spec.ts:69:1 › late cover image decoding cannot mutate the next document
+[64/290] [chromium] › tests/dialogue-commands.spec.ts:96:47 › B14 role Enter Tab direction remains in the same take, with independent undo: classic
+[65/290] [chromium] › tests/document-dialog.spec.ts:99:1 › removed management actions cannot poison another project's metadata draft
+[66/290] [chromium] › tests/dialogue-commands.spec.ts:96:47 › B14 role Enter Tab direction remains in the same take, with independent undo: compact
+[67/290] [chromium] › tests/document-dialog.spec.ts:116:1 › author Undo and Redo update the live cover outside its closed designer
+[68/290] [chromium] › tests/drive-lifetime.spec.ts:4:1 › late account A failure cannot disconnect verified B even when fetch ignores abort
+[69/290] [chromium] › tests/document-dialog.spec.ts:141:1 › a newer Drive revision waits for an author form then resumes without a tab switch
+[70/290] [chromium] › tests/drive-lifetime.spec.ts:30:1 › account candidate clears old token and cancellation rejects late success
+[71/290] [chromium] › tests/drive-lifetime.spec.ts:48:1 › closing login before account verification prevents late connection and storage dialog
+[72/290] [chromium] › tests/drive-lifetime.spec.ts:70:1 › closing during held Drive upload cancels local continuation and keeps durable retry identity
+[73/290] [chromium] › tests/document-dialog.spec.ts:152:1 › deferred account A work cannot reschedule indefinitely after B signs in
+[74/290] [chromium] › tests/drive05.spec.ts:25:1 › Gemeinsamer Drive-Vertrag stimmt mit den nativen Konfliktfällen überein
+[75/290] [chromium] › tests/drive05.spec.ts:35:1 › Unveränderliche Revisionen erkennen parallele Zweige, Auflösung, fehlende Eltern und doppelte Identitäten
+[76/290] [chromium] › tests/drive05.spec.ts:75:1 › Drive übernimmt vollständiges Projekt, bestätigt Daten, verwendet Ordner erneut und speichert keine Tokens
+[77/290] [chromium] › tests/drive-lifetime.spec.ts:101:1 › disconnect while first binding waits for backup cannot create a stale document association
+[78/290] [chromium] › tests/drive062.spec.ts:64:1 › 062: create and repeated updates with no v3 HTTP ETag, v2 JSON guard and one stable file
+[79/290] [chromium] › tests/drive062.spec.ts:84:1 › 062: unavailable guard never writes; retry preserves current ID and existing history
+[80/290] [chromium] › tests/drive05.spec.ts:143:1 › Uploadunterbrechung behält dauerhafte Revision; Wiederholung erzeugt keine doppelte Datei
+[81/290] [chromium] › tests/drive062.spec.ts:98:1 › 062: weak, wildcard and malformed validators cannot authorize a replacement
+[82/290] [chromium] › tests/drive062.spec.ts:113:1 › 062: concurrent change rejects atomic update with 412; safe retry and lost-response recovery
+[83/290] [chromium] › tests/drive05.spec.ts:169:1 › Andere entfernte Fassung plus lokale Änderungen bleiben als Konflikt vollständig erhalten
+[84/290] [chromium] › tests/drive062.spec.ts:136:1 › 062: external current content and divergent history remain untouched
+[85/290] [chromium] › tests/drive062.spec.ts:163:1 › 062: failed current publication survives reload and saves without reimport or duplicate
+[86/290] [chromium] › tests/drive05.spec.ts:225:1 › Speicherortwahl verwendet den offiziellen Picker, erhält fremde Ordner und bindet Projektversionen dauerhaft
+[87/290] [chromium] › tests/editor.spec.ts:4:1 › Schreibfluss, Vorschläge, Undo und Wiederherstellung
+[88/290] [chromium] › tests/drive05.spec.ts:397:1 › Picker-Rückkanal akzeptiert ausschließlich die native lokale Rückgabeadresse
+[89/290] [chromium] › tests/empty-workspace.spec.ts:3:1 › B10 fresh and last-closed workspace stay empty across reload; only explicit new/open activates a script
+[90/290] [chromium] › tests/editor.spec.ts:37:1 › Präfix bleibt neue Rolle, Typwechsel und Fokus
+[91/290] [chromium] › tests/editor.spec.ts:60:1 › Dateiimport, Format und Export
+[92/290] [chromium] › tests/font-slot.spec.ts:3:1 › repeated local font replacement keeps one owned face and rejected font preserves it
+[93/290] [chromium] › tests/font-slot.spec.ts:22:1 › slow old font validation or restoration cannot replace a newer deliberate choice
+[94/290] [chromium] › tests/editor.spec.ts:97:1 › umfangreiches Skript und Aufnahme
+[95/290] [chromium] › tests/fountain062.spec.ts:83:1 › 062: normgerechter Fountain-Export mit Dialogblöcken, Auszeichnungen und weichen Zeilen
+[96/290] [chromium] › tests/fountain062.spec.ts:116:1 › 062: fremdes Fountain beendet Dialoge an Leerzeilen und erkennt Zusätze, Übergänge und Spielanweisungen
+[97/290] [chromium] › tests/fountain062.spec.ts:167:1 › 062: Einfügen von fremdem Fountain verwendet dieselbe Struktur
+[98/290] [chromium] › tests/fountain062.spec.ts:179:1 › 062: FDX- und Fade-In-Sprechzusätze teilen Rollen, Takes und Rollenskript
+[99/290] [chromium] › tests/icons051.spec.ts:3:1 › Favicon, iPad and manifest icons reuse the Windows logo in light and dark browser modes
+[100/290] [chromium] › tests/fountain062.spec.ts:223:1 › 062: Altbestände behalten getrennte Rollen-IDs; neue Zusätze, Umbenennen und Besetzung bleiben konsistent
+[101/290] [chromium] › tests/narrative-platform.spec.ts:8:1 › combined Timeline and models in the real platform preserve writing and project identity
+[102/290] [chromium] › tests/narrative-timeline.spec.ts:30:1 › catalog and shared coordinates distinguish target, estimate, no basis and open bounds
+[103/290] [chromium] › tests/narrative-timeline.spec.ts:53:1 › untrusted preferences and own ranges preserve gaps and reject overlaps or missing values
+[104/290] [chromium] › tests/narrative-timeline.spec.ts:63:1 › real model choice, visibility, target overflow and qualitative reference without LLM
+[105/290] [chromium] › tests/native-drive.spec.ts:9:1 › native authorization shares Drive protocol and file Save As preserves cloud binding and contents
+[106/290] [chromium] › tests/narrative-timeline.spec.ts:90:1 › model views preserve manuscript, actual selection, scroll, undo and project preferences
+[107/290] [chromium] › tests/native-drive.spec.ts:64:1 › closing native login cancels opaque request and late candidate never activates account
+[108/290] [chromium] › tests/native-drive.spec.ts:95:1 › native setup is local, usable immediately and a closed setup cannot activate a late result
+[109/290] [chromium] › tests/narrative-timeline.spec.ts:113:1 › custom Mystery editor validates, renders text safely and persists only in view
+[110/290] [chromium] › tests/native-drive.spec.ts:151:1 › successful account acceptance preserves a session-only native configuration warning
+[111/290] [chromium] › tests/native-drive.spec.ts:180:1 › normal save adds device sharing to a legacy native file while keeping its file receipt independent
+[112/290] [chromium] › tests/narrative-timeline.spec.ts:128:1 › injected lifecycle handles no data, pending, error and inert disposed controls
+[113/290] [chromium] › tests/narrative-timeline.spec.ts:142:1 › keyboard explanations and narrow layout remain usable with real app captures
+[114/290] [chromium] › tests/native-drive.spec.ts:222:1 › silent account restoration discards a mismatched account before acceptance
+[115/290] [chromium] › tests/native-lifetime.spec.ts:38:1 › closing a tab waits for its in-flight file snapshot and retains the confirmed target on reopening
+[116/290] [chromium] › tests/output-concurrency.spec.ts:11:1 › PDF generation of a large document leaves real keyboard input, author Undo and recovery responsive
+[117/290] [chromium] › tests/output-filename.spec.ts:3:1 › export suggestions preserve project labels, isolate paths and handle Windows reserved names
+[118/290] [chromium] › tests/output-host.spec.ts:4:1 › explicit output requests keep their snapshots, bound queued work and release workers on failure and page lifetime
+[119/290] [chromium] › tests/native-lifetime.spec.ts:63:1 › window close waits for the file operation, asks about newer text and commits recovery before destroying
+[120/290] [chromium] › tests/output-host.spec.ts:55:1 › native close barriers include the entire output delivery and reject excess explicit tasks visibly
+[121/290] [chromium] › tests/output-host.spec.ts:73:1 › queued exports retain the document, profile and project filename chosen at the click even after another tab becomes active
+[122/290] [chromium] › tests/packaged-offline.spec.ts:5:1 › the packaged app cold-loads optional workers and PDF fonts offline after a real service-worker installation
+[123/290] [chromium] › tests/packaged-offline.spec.ts:48:1 › packaged Timeline opens first time offline, survives edit/reload and preserves PDF output
+[124/290] [chromium] › tests/native-lifetime.spec.ts:99:1 › new typing during final window recovery prevents destruction and remains recoverable
+[125/290] [chromium] › tests/pages-menus06.spec.ts:42:1 › Import-Untermenü bei kleinen Fenstern und UI 100/150/200, ohne horizontalen Scrollbalken und per Tastatur
+[126/290] [chromium] › tests/native-lifetime.spec.ts:131:1 › an author form opened during final recovery cannot be silently destroyed with uncommitted text
+[127/290] [chromium] › tests/pages-menus06.spec.ts:96:1 › Rolle, Nummer, Spielanweisung und zwei Dialogzeilen bleiben zusammen; Zoom ändert keine Umbrüche
+[128/290] [chromium] › tests/native-lifetime.spec.ts:162:1 › window close waits across PDF generation, native export choice and the final file write
+[129/290] [chromium] › tests/native-lifetime.spec.ts:193:1 › native file receipt stays bounded with a megabyte of private import metadata
+[130/290] [chromium] › tests/pages-menus06.spec.ts:196:1 › Gemeinsames 0.6-Projekt mit Szenenumbruch und unbekannten Projektdaten bleibt zwischen Projektionen erhalten
+[131/290] [chromium] › tests/pagination-plan.spec.ts:7:1 › headings and roles retain direction chains and dialog starts; terminal directions stay with dialog
+[132/290] [chromium] › tests/pagination-plan.spec.ts:18:1 › single very long paragraphs and direction chains require bounded linear work
+[133/290] [chromium] › tests/pagination05.spec.ts:68:1 › Alle ersten Takes nach Seitenumbruch behalten linke und rechte Nummer; links allein, Neupagination und Verschieben
+[134/290] [chromium] › tests/pages-menus06.spec.ts:226:1 › Szenenumbruch zunächst aus, pro Szene und projektweit gespeichert und in PDF wirksam
+[135/290] [chromium] › tests/pdf-reference.spec.ts:8:1 › PDF-Referenz aus Chromium
+[136/290] [chromium] › tests/presentation-state.spec.ts:5:1 › new break positions reuse unchanged page surfaces without rescanning every page
+[chromium] › tests/presentation-state.spec.ts:5:1 › new break positions reuse unchanged page surfaces without rescanning every page
+PAGE_SURFACE_WORK {"surfaceScans":0,"surfaces":400,"lastTop":"407778px","breaks":"[15,20]"}
+
+[137/290] [chromium] › tests/presentation-state.spec.ts:29:1 › reactivation restores complete page geometry synchronously without remeasuring a warm document
+[138/290] [chromium] › tests/pagination05.spec.ts:104:1 › PDF behält auf sämtlichen Seiten alle 800 Take-Paare und bei linksseitiger Ausgabe alle linken Nummern in beiden Profilen
+[139/290] [chromium] › tests/project-picker.spec.ts:4:1 › common opener searches and sorts 60 local projects, activates the existing tab and rejects retired rows
+[140/290] [chromium] › tests/project-picker.spec.ts:27:1 › Drive and local catalogue share bound identity without merging same-name projects
+[141/290] [chromium] › tests/projection-scopes.spec.ts:5:1 › cursor movement preserves script, page labels and DOM; crossing a scene updates navigation immediately
+[142/290] [chromium] › tests/projection-scopes.spec.ts:44:1 › project metadata does not rebuild text analysis; undo still restores the original metadata
+[143/290] [chromium] › tests/recent-projects.spec.ts:14:1 › recent submenu activates the existing tab and keeps unsaved text, selection and independent undo histories
+[144/290] [chromium] › tests/refinement.spec.ts:16:1 › Desktop Modellvertrag 1: exakter Referenzvektor und Cursor
+[145/290] [chromium] › tests/refinement.spec.ts:46:1 › Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht
+[146/290] [chromium] › tests/recent-projects.spec.ts:30:1 › empty and closed projects are represented directly; reopened identity and edited saved contents stay intact
+[147/290] [chromium] › tests/recent-projects.spec.ts:46:1 › submenu keyboard entry and viewport edges retain all long names and vertical scrolling at UI 100/150/200
+[148/290] [chromium] › tests/refinement.spec.ts:94:1 › A4-Vorschau, PDF und alte Typen bleiben lesbar
+[149/290] [chromium] › tests/refinement.spec.ts:127:1 › Mehrseitige Ausgabe bleibt bei Zoom identisch; lokale Schrift
+[150/290] [chromium] › tests/recent-projects.spec.ts:70:1 › retired submenu actions cannot open old entries after list release
+[151/290] [chromium] › tests/recent-projects.spec.ts:80:1 › layout hover cannot steal keyboard ownership; a genuine pointer movement resumes normal menu hover
+[152/290] [chromium] › tests/refinement041.spec.ts:46:1 › Ein Hauptmenü, Hoverwechsel, Escape und Außenklick mit Cursorwirkung
+[153/290] [chromium] › tests/refinement041.spec.ts:84:1 › Fade-In-Stildefinitionen 41/42/50, unbekannte Stile und eigene Projekt-IDs
+[154/290] [chromium] › tests/refinement041.spec.ts:122:1 › FDX und Klartext importieren ohne die ursprüngliche Datei zu überschreiben
+[155/290] [chromium] › tests/refinement041.spec.ts:142:1 › Intelligentes Einfügen erkennt gewöhnliches Hörspiel und ist als Ganzes rückgängig
+[156/290] [chromium] › tests/refinement041.spec.ts:160:1 › Formatierte Zwischenablage und native Semantik zwischen Dokumentregistern
+[157/290] [chromium] › tests/refinement041.spec.ts:180:1 › Fountain-Menü, Kontextmenü, Unterstreichen und persistierte Textauszeichnung
+[158/290] [chromium] › tests/resource-lifetime.spec.ts:7:1 › large-document sessions release closed editors, runtime workers and DOM while keeping durable projects
+[159/290] [chromium] › tests/runtime-host.spec.ts:11:1 › indexed cursor matches unchanged adapter including preamble, empty dialogue and parallel tails
+[160/290] [chromium] › tests/runtime-host.spec.ts:68:1 › real worker is local, cursor and metadata reuse timeline, typing and Undo produce new revisions
+[161/290] [chromium] › tests/refinement041.spec.ts:227:1 › Szenen- und Rollenvorschläge am Cursor, Pfeile, Tab und Escape
+[162/290] [chromium] › tests/refinement041.spec.ts:257:1 › Besetzungszeile ist abgeleitet, blau und ausblendbar; Navigator nutzt die Seitenleiste
+[163/290] [chromium] › tests/runtime-host.spec.ts:101:1 › late runtime result after tab switch cannot replace current summary and closed workers are released
+[164/290] [chromium] › tests/refinement041.spec.ts:297:1 › Beschädigter Import erhält das vorhandene Dokument
+[165/290] [chromium] › tests/refinement041.spec.ts:315:1 › Browser-Zwischenablage mit verweigertem API-Zugriff bietet Fountain und aktuelles Format weiter an
+[166/290] [chromium] › tests/runtime-host.spec.ts:122:1 › unchanged reactivation uses cached timeline and closing all documents releases workers
+[167/290] [chromium] › tests/refinement041.spec.ts:351:1 › Verschachtelter HTML-Text bleibt vollständig in Lesereihenfolge erhalten
+[168/290] [chromium] › tests/refinement041.spec.ts:367:1 › Fountain-Auszeichnungen verändern die Rollenidentität nicht
+[169/290] [chromium] › tests/runtime-host.spec.ts:147:1 › analysis failure leaves input, Undo and durable author data usable
+[170/290] [chromium] › tests/scene-timeline.spec.ts:61:1 › shared axis maps actual estimates and targets without clipping or invented empty times
+[171/290] [chromium] › tests/scene-timeline.spec.ts:78:1 › actual work area has proportional scenes, minutes and keyboard-readable names/times
+[172/290] [chromium] › tests/shared-projects.spec.ts:12:1 › ordinary saving and the common opener carry one project between devices without manual upload or takeover
+[173/290] [chromium] › tests/scene-timeline.spec.ts:108:1 › empty session, zero duration, preamble and unknown upper limits stay honest
+[174/290] [chromium] › tests/scene-timeline.spec.ts:133:1 › footer and timeline share one worker and independent demands; closing stops chart work
+[175/290] [chromium] › tests/scene-timeline.spec.ts:154:1 › editing, late responses and rapid switches never show another revision/project
+[176/290] [chromium] › tests/scene-timeline.spec.ts:182:1 › repeated view changes preserve manuscript, selection, vertical scroll, paper geometry and Undo
+[177/290] [chromium] › tests/shared-projects.spec.ts:38:1 › first offline shared save survives reload, resumes after reconnect and never uploads unrelated older projects
+[178/290] [chromium] › tests/scene-timeline.spec.ts:204:1 › many scenes and narrow windows keep the table/chart local and every label reachable
+[179/290] [chromium] › tests/sharpness-helper.spec.ts:5:1 › screenshot analysis works with connect-src self without data URL fetch
+[chromium] › tests/sharpness-helper.spec.ts:5:1 › screenshot analysis works with connect-src self without data URL fetch
+ZUSTAND skala=100 csp regression 0-start dpr=1 iw=1280 zoom= wc=auto edge=29.9/0.00/0,2@20,12,26.9/0.00/0,2@20,43,16.1/0.00/0,1@20,74,26.1/0.00/3,2@20,124,32.5/0.00/0,2@20,155,25.5/0.00/0,2@20,186 regions=[{"visible":true,"clipped":false,"x":20,"y":12,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":43,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":74,"width":736,"height":38},{"visible":true,"clipped":false,"x":20,"y":124,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":155,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":186,"width":736,"height":19}]
+
+SCHRIFTEN
+
+[180/290] [chromium] › tests/scene-timeline.spec.ts:216:1 › worker failure is contained and reopening can retry without losing author work
+ZUSTAND skala=100 csp regression 1-klick-absatz2 dpr=1 iw=1280 zoom= wc=auto edge=29.8/0.00/0,0@20,12,26.9/0.00/0,2@20,43,16.1/0.00/0,1@20,74,26.1/0.00/3,2@20,124,32.5/0.00/0,2@20,155,25.5/0.00/0,0@20,186 regions=[{"visible":true,"clipped":false,"x":20,"y":12,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":43,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":74,"width":736,"height":38},{"visible":true,"clipped":false,"x":20,"y":124,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":155,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":186,"width":736,"height":19}]
+
+ZUSTAND skala=100 csp regression 2-klick-absatz4 dpr=1 iw=1280 zoom= wc=auto edge=29.8/0.00/0,0@20,12,26.9/0.00/0,2@20,43,16.1/0.00/0,1@20,74,26.1/0.00/3,2@20,124,32.5/0.00/0,2@20,155,25.5/0.00/0,0@20,186 regions=[{"visible":true,"clipped":false,"x":20,"y":12,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":43,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":74,"width":736,"height":38},{"visible":true,"clipped":false,"x":20,"y":124,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":155,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":186,"width":736,"height":19}]
+
+ZUSTAND skala=100 csp regression 3-klick-absatz6 dpr=1 iw=1280 zoom= wc=auto edge=29.8/0.00/0,0@20,12,26.9/0.00/0,2@20,43,16.1/0.00/0,1@20,74,26.1/0.00/3,2@20,124,32.5/0.00/0,2@20,155,25.5/0.00/0,0@20,186 regions=[{"visible":true,"clipped":false,"x":20,"y":12,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":43,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":74,"width":736,"height":38},{"visible":true,"clipped":false,"x":20,"y":124,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":155,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":186,"width":736,"height":19}]
+
+ZUSTAND skala=100 csp regression 4-pfeil-links dpr=1 iw=1280 zoom= wc=auto edge=29.8/0.00/0,0@20,12,26.9/0.00/0,2@20,43,16.1/0.00/0,1@20,74,26.1/0.00/3,2@20,124,32.5/0.00/0,2@20,155,25.9/0.00/0,0@20,186 regions=[{"visible":true,"clipped":false,"x":20,"y":12,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":43,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":74,"width":736,"height":38},{"visible":true,"clipped":false,"x":20,"y":124,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":155,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":186,"width":736,"height":19}]
+
+ZUSTAND skala=100 csp regression 5-zurueck-absatz2 dpr=1 iw=1280 zoom= wc=auto edge=29.8/0.00/0,0@20,12,26.9/0.00/0,2@20,43,16.1/0.00/0,1@20,74,26.1/0.00/3,2@20,124,32.5/0.00/0,2@20,155,25.5/0.00/0,0@20,186 regions=[{"visible":true,"clipped":false,"x":20,"y":12,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":43,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":74,"width":736,"height":38},{"visible":true,"clipped":false,"x":20,"y":124,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":155,"width":736,"height":19},{"visible":true,"clipped":false,"x":20,"y":186,"width":736,"height":19}]
+
+SCHAERFE skala=100 csp regression A1:29.9/0.00>29.8/0.00>29.8/0.00>29.8/0.00>29.8/0.00>29.8/0.00 tinte=0,2;0,0 pos=1 A2:26.9/0.00>26.9/0.00>26.9/0.00>26.9/0.00>26.9/0.00>26.9/0.00 tinte=0,2 pos=1 A3:16.1/0.00>16.1/0.00>16.1/0.00>16.1/0.00>16.1/0.00>16.1/0.00 tinte=0,1 pos=1 A4:26.1/0.00>26.1/0.00>26.1/0.00>26.1/0.00>26.1/0.00>26.1/0.00 tinte=3,2 pos=1 A5:32.5/0.00>32.5/0.00>32.5/0.00>32.5/0.00>32.5/0.00>32.5/0.00 tinte=0,2 pos=1 A6:25.5/0.00>25.5/0.00>25.5/0.00>25.5/0.00>25.9/0.00>25.5/0.00 tinte=0,2;0,0 pos=1
+
+[181/290] [chromium] › tests/sharpness-regions.spec.ts:5:1 › sharpness samples exclude offscreen paragraphs and controls; word clicks scroll their actual target into view
+[chromium] › tests/sharpness-regions.spec.ts:5:1 › sharpness samples exclude offscreen paragraphs and controls; word clicks scroll their actual target into view
+ZUSTAND skala=1 SYNTHETIC-CLIPPED geometry 0-start dpr=1 iw=1280 zoom=1 wc=auto edge=0.0/0.00/-1,-1@100,100,0.0/0.00/-1,-1@100,172,0.0/0.00/-1,-1@100,244,0.0/0.00/-1,-1@100,316,10.0/0.00/0,1@100,388,8.1/0.00/4,1@100,460 regions=[{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":true,"clipped":true,"x":100,"y":100,"width":300,"height":68},{"visible":true,"clipped":true,"x":100,"y":168,"width":300,"height":72}]
+
+SCHRIFTEN
+
+[182/290] [chromium] › tests/scene-timeline.spec.ts:232:1 › real synthetic app screenshots
+[183/290] [chromium] › tests/scene-timeline.spec.ts:243:1 › B's injected context/hosts share the axis and dispose without touching the editor or worker
+ZUSTAND skala=1 SYNTHETIC-CLIPPED geometry 1-klick-absatz2 dpr=1 iw=1280 zoom=1 wc=auto edge=0.0/0.00/-1,-1@100,100,8.3/0.00/4,3@100,172,9.2/0.00/4,5@100,244,0.0/0.00/-1,-1@100,316,0.0/0.00/-1,-1@100,388,0.0/0.00/-1,-1@100,460 regions=[{"visible":true,"clipped":true,"x":100,"y":100,"width":300,"height":2},{"visible":true,"clipped":true,"x":100,"y":102,"width":300,"height":72},{"visible":true,"clipped":true,"x":100,"y":174,"width":300,"height":66},{"visible":false,"clipped":true,"x":100,"y":246,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":318,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":390,"width":300,"height":0}]
+
+ZUSTAND skala=1 SYNTHETIC-CLIPPED geometry 2-klick-absatz4 dpr=1 iw=1280 zoom=1 wc=auto edge=0.0/0.00/-1,-1@100,100,0.0/0.00/-1,-1@100,172,8.4/0.00/4,5@100,244,25.3/0.00/4,3@100,316,0.0/0.00/-1,-1@100,388,0.0/0.00/-1,-1@100,460 regions=[{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":true,"clipped":true,"x":100,"y":100,"width":300,"height":42},{"visible":true,"clipped":true,"x":100,"y":142,"width":300,"height":72},{"visible":true,"clipped":true,"x":100,"y":214,"width":300,"height":26},{"visible":false,"clipped":true,"x":100,"y":286,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":358,"width":300,"height":0}]
+
+ZUSTAND skala=1 SYNTHETIC-CLIPPED geometry 3-klick-absatz6 dpr=1 iw=1280 zoom=1 wc=auto edge=0.0/0.00/-1,-1@100,100,0.0/0.00/-1,-1@100,172,0.0/0.00/-1,-1@100,244,0.0/0.00/-1,-1@100,316,8.6/0.00/4,0@100,388,23.6/0.00/4,0@100,460 regions=[{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":true,"clipped":true,"x":100,"y":100,"width":300,"height":42},{"visible":true,"clipped":true,"x":100,"y":142,"width":300,"height":72},{"visible":true,"clipped":true,"x":100,"y":214,"width":300,"height":26}]
+
+[184/290] [chromium] › tests/scene-timeline.spec.ts:281:1 › a zero-length scene next to timed material has zero graphic width and a full keyboard target
+ZUSTAND skala=1 SYNTHETIC-CLIPPED geometry 4-pfeil-links dpr=1 iw=1280 zoom=1 wc=auto edge=0.0/0.00/-1,-1@100,100,0.0/0.00/-1,-1@100,172,0.0/0.00/-1,-1@100,244,0.0/0.00/-1,-1@100,316,8.6/0.00/4,0@100,388,23.6/0.00/4,0@100,460 regions=[{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":100,"width":300,"height":0},{"visible":true,"clipped":true,"x":100,"y":100,"width":300,"height":42},{"visible":true,"clipped":true,"x":100,"y":142,"width":300,"height":72},{"visible":true,"clipped":true,"x":100,"y":214,"width":300,"height":26}]
+
+ZUSTAND skala=1 SYNTHETIC-CLIPPED geometry 5-zurueck-absatz2 dpr=1 iw=1280 zoom=1 wc=auto edge=0.0/0.00/-1,-1@100,100,8.3/0.00/4,3@100,172,9.2/0.00/4,5@100,244,0.0/0.00/-1,-1@100,316,0.0/0.00/-1,-1@100,388,0.0/0.00/-1,-1@100,460 regions=[{"visible":true,"clipped":true,"x":100,"y":100,"width":300,"height":2},{"visible":true,"clipped":true,"x":100,"y":102,"width":300,"height":72},{"visible":true,"clipped":true,"x":100,"y":174,"width":300,"height":66},{"visible":false,"clipped":true,"x":100,"y":246,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":318,"width":300,"height":0},{"visible":false,"clipped":true,"x":100,"y":390,"width":300,"height":0}]
+
+SCHAERFE skala=1 SYNTHETIC-CLIPPED geometry A1:0.0/0.00>0.0/0.00>0.0/0.00>0.0/0.00>0.0/0.00>0.0/0.00 tinte=-1,-1 pos=1 A2:0.0/0.00>8.3/0.00>0.0/0.00>0.0/0.00>0.0/0.00>8.3/0.00 tinte=-1,-1;4,3 pos=1 A3:0.0/0.00>9.2/0.00>8.4/0.00>0.0/0.00>0.0/0.00>9.2/0.00 tinte=-1,-1;4,5 pos=1 A4:0.0/0.00>0.0/0.00>25.3/0.00>0.0/0.00>0.0/0.00>0.0/0.00 tinte=-1,-1;4,3 pos=1 A5:10.0/0.00>0.0/0.00>0.0/0.00>8.6/0.00>8.6/0.00>0.0/0.00 tinte=0,1;-1,-1;4,0 pos=1 A6:8.1/0.00>0.0/0.00>0.0/0.00>23.6/0.00>23.6/0.00>0.0/0.00 tinte=4,1;-1,-1;4,0 pos=1
+
+[185/290] [chromium] › tests/status-colors.spec.ts:4:1 › connection success and confirmed storage are independent; held and failed uploads never inherit success green
+[186/290] [chromium] › tests/scene-timeline.spec.ts:294:1 › returning from Timeline restores an actual selected text range, not just a collapsed cursor
+[187/290] [chromium] › tests/status-colors.spec.ts:29:1 › actual toggles expose signal green, the UI logo is white and a real local receipt exposes success green
+[188/290] [chromium] › tests/storage06.spec.ts:40:1 › Import → Strg+S → Drive; native aktuelle Datei, Kopie ohne neue Zuordnung, schließen und auf anderem Gerät öffnen
+[189/290] [chromium] › tests/story-room.spec.ts:12:1 › author-supplied help supports Windows and Unix line endings without exposing task instructions
+[190/290] [chromium] › tests/story-room.spec.ts:19:1 › friendly times preserve zero, bounded ranges, open upper bounds and missing data
+[191/290] [chromium] › tests/story-room.spec.ts:41:1 › Story Room opens directly in visible keyboard order; complete local help and preferences preserve writing
+[192/290] [chromium] › tests/storage06.spec.ts:122:1 › Lokale Zielwahl, unabhängige Downloadkopie, Speichern/Verwerfen/Abbrechen und letzte Projekte
+[193/290] [chromium] › tests/story-room.spec.ts:113:1 › preamble has no number and real scene labels match the script navigator through 100
+[194/290] [chromium] › tests/storage06.spec.ts:178:1 › Fehlgeschlagene Drive-Speicherung schließt keinen Reiter und wird niemals als grüne Sicherung dargestellt
+[195/290] [chromium] › tests/tauri-files.spec.ts:73:1 › Start: nur Wiederherstellungskopie, keine Datei; Drive-Verbindung erreichbar, kein Konto vorgetäuscht
+[196/290] [chromium] › tests/tauri-files.spec.ts:86:1 › Öffnen über den Dateidialog; Umlaute im Pfad; fehlerhafte Dateien werden abgewiesen
+[197/290] [chromium] › tests/tauri-files.spec.ts:108:1 › Ändern zeigt „Ungesichert“; Speichern schreibt in die geöffnete Datei und sichert die alte Fassung
+[198/290] [chromium] › tests/tauri-files.spec.ts:135:1 › Zweites Speichern: zweite Sicherung, Dateiinhalt bleibt gültiges Projekt
+[199/290] [chromium] › tests/tauri-files.spec.ts:150:1 › Speichern unter: neues Ziel, Tabname und Anzeige wechseln, die erste Datei bleibt unverändert
+[200/290] [chromium] › tests/tauri-files.spec.ts:162:1 › Fehlgeschlagenes Schreiben: Meldung, Ziel bleibt, Änderung bleibt als ungesichert markiert
+[201/290] [chromium] › tests/tauri-files.spec.ts:186:1 › Wiederherstellung: älteste Sicherung öffnen, speichern, Datei hat wieder die erste Fassung
+[202/290] [chromium] › tests/tauri-files.spec.ts:212:1 › PDF-Export des Vergleichsdokuments schreibt über den Speicherdialog eine gültige PDF-Datei
+[203/290] [chromium] › tests/tauri-files.spec.ts:232:1 › Schließen: Schutz bei ungesicherten Änderungen (Abbrechen, Verwerfen, Wiederherstellungskopie, Speichern)
+[204/290] [chromium] › tests/tauri-oauth-config.spec.ts:8:1 › Windows local OAuth setup rejects wrong files, preserves source and reloads protected configuration without environment setup
+[205/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · basis
+[206/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · ohne-will-change
+[207/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · ebene-translatez
+[208/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · ebene-backface
+[209/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · ebene-opacity
+[210/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · schattenlos
+[211/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · schattenlos-translatez
+[212/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1 · zoom-statt-transform
+[213/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · basis
+[214/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · ohne-will-change
+[215/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · ebene-translatez
+[216/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · ebene-backface
+[217/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · ebene-opacity
+[218/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · schattenlos
+[219/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · schattenlos-translatez
+[220/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.25 · zoom-statt-transform
+[221/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · basis
+[222/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · ohne-will-change
+[223/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · ebene-translatez
+[224/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · ebene-backface
+[225/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · ebene-opacity
+[226/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · schattenlos
+[227/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · schattenlos-translatez
+[228/290] [chromium] › tests/tauri-sharpness.spec.ts:35:5 › Schärfe · Skala 1.5 · zoom-statt-transform
+[229/290] [chromium] › tests/tauri-ui-comparison.spec.ts:9:1 › real Windows UI: same synthetic fixture, recent submenu and management dialog
+[230/290] [chromium] › tests/ui-comparison.spec.ts:3:1 › real shared web UI: studio fixture, recent submenu and management dialog
+[231/290] [chromium] › tests/ui-consolidation.spec.ts:4:1 › B11 view icon keeps its width and neighboring controls fixed
+[232/290] [chromium] › tests/storage06.spec.ts:219:1 › Änderungen während eines gehaltenen Uploads und Offline-Neustart bleiben vollständig erhalten
+[233/290] [chromium] › tests/ui-consolidation.spec.ts:29:1 › B07 context submenus escape the scrolling parent and support keyboard escape paths
+[234/290] [chromium] › tests/undo063.spec.ts:5:3 › 063 slow real typing: every undo/redo preserves exact prefixes, marks and IDs (classic)
+[235/290] [chromium] › tests/storage06.spec.ts:266:1 › Alte UUID-Ordner werden nach verlorener Umstellungsantwort fortgesetzt; native Dateien und Historien bleiben erhalten
+[236/290] [chromium] › tests/storage06.spec.ts:330:1 › Namenskollision schützt fremde Datei; Umbenennen behält aktuelle Datei-ID und alle Fassungen
+[chromium] › tests/undo063.spec.ts:5:3 › 063 slow real typing: every undo/redo preserves exact prefixes, marks and IDs (classic)
+{"slowUndoGroups063":8,"profile":"classic","exactPrefixes":[8,7,6,5,4,3,2,1,0]}
+
+[237/290] [chromium] › tests/undo063.spec.ts:5:3 › 063 slow real typing: every undo/redo preserves exact prefixes, marks and IDs (compact)
+[238/290] [chromium] › tests/storage06.spec.ts:386:1 › Kontostatus nach Abmeldung und erneuter Browseröffnung täuscht keine aktive Verbindung vor
+[239/290] [chromium] › tests/storage06.spec.ts:415:1 › Tabwechsel während der ersten Drive-Zuordnung schreibt keine fremde Dokumentidentität in den aktiven Reiter
+[240/290] [chromium] › tests/storage06.spec.ts:469:1 › Verwerfen stoppt einen noch nicht gestarteten Drive-Upload; erneutes Öffnen lädt den bestätigten Cloud-Stand
+[241/290] [chromium] › tests/unified.spec.ts:19:1 › Gemeinsamer Vertrag und verlustfreier Formataustausch
+[242/290] [chromium] › tests/unified.spec.ts:45:1 › Studio Grey Vergleich und korrigierte Ausgabe
+[243/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1 · basis
+[244/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1 · ohne-will-change
+[245/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1 · schattenlos
+[246/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1 · schattenlos-translatez
+[247/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1.25 · basis
+[248/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1.25 · ohne-will-change
+[249/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1.25 · schattenlos
+[250/290] [chromium] › tests/web-sharpness.spec.ts:35:5 › Web-Schärfe · Skala 1.25 · schattenlos-translatez
+[251/290] [chromium] › tests/workflow04.spec.ts:36:1 › Kontextwechsel ohne Textverlust, leere Atmo und Auswahl
+[chromium] › tests/undo063.spec.ts:5:3 › 063 slow real typing: every undo/redo preserves exact prefixes, marks and IDs (compact)
+{"slowUndoGroups063":8,"profile":"compact","exactPrefixes":[8,7,6,5,4,3,2,1,0]}
+
+[252/290] [chromium] › tests/workflow042.spec.ts:66:1 › Großprojekt-Vertrag: 25 Szenen, 30 Rollen, 800 Takes und alle Metadaten
+[253/290] [chromium] › tests/workflow042.spec.ts:73:1 › Szenen wirklich über große Entfernungen ziehen, Auto-Scroll und einzelnes Undo/Redo
+[254/290] [chromium] › tests/workflow04.spec.ts:83:1 › Tabs, unabhängige Undo-Zustände, Ansicht, Neustart und Ablage
+[255/290] [chromium] › tests/workflow04.spec.ts:137:1 › Alte Einzelablage migriert atomar und bleibt erhalten
+[256/290] [chromium] › tests/workflow04.spec.ts:163:1 › Gleichzeitige Browserfenster überschreiben keine fremde Sicherung
+[257/290] [chromium] › tests/workflow042.spec.ts:127:1 › Escape bricht eine Szenenverschiebung ohne Datenänderung ab; Klick navigiert weiterhin
+[258/290] [chromium] › tests/workflow042.spec.ts:149:1 › Rollenliste bleibt minimal, schützt benutzte Rollen, sortiert und benennt mit stabilen IDs um
+[259/290] [chromium] › tests/workflow04.spec.ts:180:1 › Editierbare A4-Seiten, lange Dialoge und reversible Ansicht
+[260/290] [chromium] › tests/workflow04.spec.ts:232:1 › Manuelle Rollen, Casting, finale Zuordnung und private Persistenz
+[261/290] [chromium] › tests/workflow042.spec.ts:201:1 › Individuelle Rollenreihenfolge per Ziehen bleibt nach Neustart erhalten
+[262/290] [chromium] › tests/workflow04.spec.ts:270:1 › Titelblatt verändert keine Takes, wird erste physische PDF-Seite
+[263/290] [chromium] › tests/workflow04.spec.ts:303:1 › Fountain-Semantik und erweiterte Projektfelder bleiben erhalten
+[264/290] [chromium] › tests/workflow04.spec.ts:334:1 › Importiertes KADAITCHA ist mit eingebetteter Schrift sofort schreibbar
+[265/290] [chromium] › tests/workflow04.spec.ts:363:1 › Beschädigte Browserablage bleibt im Wiederherstellungsfall erhalten
+[266/290] [chromium] › tests/workflow042.spec.ts:239:1 › Castingübersicht, ausgewählte Details und Bewerber aktualisieren Koordination und Persistenz
+[267/290] [chromium] › tests/workflow04.spec.ts:393:1 › Hybrid-Altbestand behält seine lokal gespeicherte Schrift
+[268/290] [chromium] › tests/workflow04.spec.ts:436:1 › Rollenskript und einzelnes Szenenprojekt bleiben exportierbar
+[269/290] [chromium] › tests/workshop.spec.ts:15:1 › real early I19 screenshots: expanded, collapsed and existing role management
+[270/290] [chromium] › tests/workshop.spec.ts:24:1 › pure navigation opens existing main work areas and returns to script
+[271/290] [chromium] › tests/workshop.spec.ts:48:1 › navigation exploration and collapse do not analyze, change text, selection, scroll or undo
+[272/290] [chromium] › tests/workflow042.spec.ts:300:1 › Direkte Mehrfachbesetzung und Credits verwenden eine gemeinsame Person ohne zusätzliche Bewerbungen
+[273/290] [chromium] › tests/workflow042.spec.ts:343:1 › Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält private Daten zurück
+[274/290] [chromium] › tests/workshop.spec.ts:74:1 › work area follows project switches and stale forms cannot write to another project
+[275/290] [chromium] › tests/workshop.spec.ts:97:1 › slide reverses in place, moves the workspace and respects reduced motion
+[276/290] [chromium] › tests/workflow042.spec.ts:414:1 › Tatsächliche Verwaltungsansichten und alternative Schauplatzansicht
+[277/290] [chromium] › tests/workshop.spec.ts:122:1 › printing in focus mode has identical geometry with the workshop open or collapsed
+[278/290] [chromium] › tests/workshop.spec.ts:145:1 › horizontal navigation motion does not repeatedly rewrite unchanged workspace geometry
+[279/290] [chromium] › tests/workspace-delta.spec.ts:5:1 › retained immutable fields are merged under the same CAS transaction; stale retries and partial failures never rewrite them
+[chromium] › tests/workshop.spec.ts:145:1 › horizontal navigation motion does not repeatedly rewrite unchanged workspace geometry
+SHELL_GEOMETRY_WRITES 0
+
+[280/290] [chromium] › tests/workshop.spec.ts:159:1 › loaded empty role paragraphs still protect their referenced production registry
+[281/290] [chromium] › tests/workspace-delta.spec.ts:42:1 › ordinary recovery sends the changed project once, not its unchanged saved, signature and pending-upload copies
+[chromium] › tests/workspace-delta.spec.ts:42:1 › ordinary recovery sends the changed project once, not its unchanged saved, signature and pending-upload copies
+RECOVERY_DELTA {"sourceCommit":"local-working-tree-candidate","method":"UTF-8 JSON payload estimate, not the browser's opaque structured-clone byte format","jsonBytesBefore":5253944,"jsonBytesAfter":1051243,"retained":["driveAcknowledged","pendingDocument","savedDocument","savedSignature"]}
+
+[282/290] [chromium] › tests/workspace-store063.spec.ts:4:1 › 063 local worker keeps complete snapshots and atomically rejects stale/parallel writers
+[283/290] [chromium] › tests/workspace-delta.spec.ts:87:1 › transport reuse follows the record actually committed even when newer input prevents its UI acknowledgement
+[284/290] [chromium] › tests/workspace05.spec.ts:7:1 › Navigator lässt beide Bereiche vollständig kollabieren, bleibt aufziehbar und speichert Split und Anzeige
+[285/290] [chromium] › tests/workspace-store063.spec.ts:113:1 › 063 lost worker acknowledgement retries the identical committed intent
+[286/290] [chromium] › tests/writing-flow063.spec.ts:31:3 › 063 120+ pages: middle and boundary mouse editing, undo, focus and held Drive upload
+[287/290] [chromium] › tests/workspace05.spec.ts:62:1 › Absatzausrichtung verändert nur Ausrichtung innerhalb Profilrändern, bleibt rückgängig und als Projekt/PDF erhalten
+[288/290] [chromium] › tests/workspace05.spec.ts:107:1 › Schmale Fenster behalten alle Werkzeuge; Navigator folgt echten Mausbewegungen ohne Maximalbreite
+[289/290] [chromium] › tests/writing-performance063.spec.ts:10:1 › 063 real keyboard and mouse long-writing measurement
+[290/290] [chromium] › tests/writing-flow063.spec.ts:31:3 › 063 200+ pages: middle and boundary mouse editing, undo, focus and held Drive upload
+  52 skipped
+  238 passed (5.4m)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
