@@ -259,6 +259,8 @@ Dieser Vergleich stützt den Befund und liefert den Referenzfall für eine Korre
 
 ## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
 
+**Neue Erststart-Reproduktion und Korrektur · 17.12.2026:** Nach Browser-Neuladen bleibt sichtbarer Skripttext eines langen wiederhergestellten Dokuments mehrere Sekunden auf dunklem Hintergrund. Separater Folgebranch `fix/paper-reload-white` auf aktuellem gemeinsamen PR-23-Stand; Produktcommit `3b27572` stellt den weißen provisorischen Papierhintergrund synchron vor dem ersten vollständigen Layout her, auch bei tiefer wiederhergestellter Scrollposition. Keine Schrift-/Zoom-/Umbruchänderung, kein Textverstecken oder neuer Analyseauftrag. Natürlicher 224-Seiten-Neuladetest vor der Korrektur mit 166/130 dunklen Zwischenbildern bei 125/150 % negativ, danach beide Fälle ohne dunkle Bilder bestanden. Gebautes Paket, Pixel, fertige Seitengaps, Undo, warme Tabwechsel und ursprüngliche Schreibleistungsgrenzen werden gesondert geprüft. [Ursache, Programmstand und Nachweise](PAPER_RELOAD_RESULT.md). B09 bleibt nach Teilübergängen getrennt; keine pauschale B08-/Schriftfreigabe. Öffentliche Webumschaltung weiterhin getrennt.
+
 Nutzerbeobachtung vom 15.12.2026:
 
 - Zwischen bereits geöffneten Skripten über die Dokumentreiter wechseln.

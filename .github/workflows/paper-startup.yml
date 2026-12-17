@@ -1,0 +1,76 @@
+name: White paper during browser restoration
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/paper-reload-white]
+permissions:
+  contents: read
+concurrency:
+  group: paper-startup-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    env:
+      VITE_WORKPLACE_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Synthetic test configuration only
+        run: |
+          node ../ci/workplace/prepare.mjs "$RUNNER_TEMP/paper-drive.json"
+          echo "STROMSCRIPT_DRIVE_CONFIG=$RUNNER_TEMP/paper-drive.json" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run build
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Initial reload frames and actual pixels in the built package, both engines
+        env:
+          STROM_PAPER_BUILT: '1'
+          STROM_PAPER_SHOTS: ${{ github.workspace }}/evidence/paper-start
+        run: |
+          set +e
+          npx playwright test -c playwright.paper.config.ts --reporter=line --output=test-results/paper-start
+          result=$?
+          node ../ci/integration/print-paper-shots.mjs ../evidence/paper-start
+          exit "$result"
+      - name: Existing page geometry and activation contracts, both engines
+        if: ${{ !cancelled() }}
+        run: npx playwright test tests/presentation-state.spec.ts --workers=1 --reporter=line --output=test-results/paper-contracts
+      - name: Unchanged writing limits at 125 and 150 percent
+        if: ${{ !cancelled() }}
+        env:
+          STROM_PERF_PACKAGED: '1'
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_SOURCE: ${{ github.sha }}
+        run: |
+          result=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-paper-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="paper-start-$zoom"
+            npx playwright test -c playwright.workplace-perf.config.ts --reporter=line --output="test-results/paper-perf-$zoom" || result=1
+            node ../ci/performance/budget.mjs web "perf-paper-$zoom/measurements.json" || result=1
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Paper-Restoration-Checks-${{ github.sha }}
+          path: |
+            evidence/paper-start/
+            web/test-results/paper*/
+            web/perf-paper-*/
+          retention-days: 14
