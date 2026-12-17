@@ -105,3 +105,19 @@ test('two reported totals cannot trigger artificial fitting; rank deficiency is 
 test('finite large durations cannot turn numerical moments into misleading JSON nulls',()=>{
  const d=describe([1e250,1.1e250,1.2e250]);assert.ok(Object.values(d).every(Number.isFinite));assert.ok(d.standardDeviation>0);assert.throws(()=>describe([Infinity]));assert.throws(()=>describe([]));
 });
+
+test('partial given durations preserve known lower/central time and never turn an open upper bound into zero',()=>{
+ for(const kind of [1,3,4,5,6,7,8,10]){
+  const d=doc(block('s',0,'S'),block('r',2,'ADA','v'),block('x',kind,'Existing timing'));
+  const result=analyzeProbabilistic(d,{samples:2048,config:quiet,parameters:{speechScale:2,gapScale:2,mediaScale:2},annotations:{version:1,blocks:{x:{duration:{low:2,estimate:5,high:null},placement:{mode:'sequence'}}}}});
+  assert.equal(result.total.low,2);assert.equal(result.total.high,null);close(result.total.estimate,5,.25);assert.ok(result.distribution.p05>=2);
+ }
+});
+test('all finite duration annotations stay within original support for every timed block type',()=>{
+ for(const kind of [1,3,4,5,6,7,8,10])for(const duration of [0,5,{low:2,estimate:3,high:8}]){
+  const d=doc(block('s',0,'S'),block('r',2,'ADA','v'),block('x',kind,'Existing timing'));
+  const r=analyzeProbabilistic(d,{samples:128,config:quiet,annotations:{version:1,blocks:{x:{duration,placement:{mode:'sequence'}}}}});
+  const low=typeof duration==='number'?duration:duration.low,high=typeof duration==='number'?duration:duration.high;
+  assert.equal(r.total.low,low);assert.equal(r.total.high,high);assert.ok(r.distribution.p05>=low&&r.distribution.p95<=high);
+ }
+});

@@ -46,7 +46,7 @@ export function compileCandidate(document,options={}){
       const context=directions.get(event.sourceBlockId)||{};
       const fragment=event.kind==='dialogue'?(spoken.get(event.sourceBlockId)?.shift()||''):'';
       const feature=speechFeatures(fragment);
-      const explicit=event.duration!==null&&event.duration.high!==null&&event.evidence.some(x=>['annotation-duration','explicit-duration','explicit-pause'].includes(x));
+      const explicit=event.duration!==null&&event.evidence.some(x=>['annotation-duration','explicit-duration','explicit-pause'].includes(x));
       const index=events.length;
       const anchor=event.placement.anchorId===undefined?-1:byId.get(event.placement.anchorId);
       events.push({...event,sceneId:scene.id,features:feature,context,explicit,anchorIndex:anchor??-1,

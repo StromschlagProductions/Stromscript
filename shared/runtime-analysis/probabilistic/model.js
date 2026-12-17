@@ -74,7 +74,7 @@ export function simulateCompiled(compiled,{parameters,samples=512,seed=20261217,
   for(let i=0;i<n;i++){
    const e=compiled.events[i],rng=random(seed,`draw:${draw}:event:${e.id}`);
    if(e.placement.mode==='scene'){durations[i]=0;continue;}
-   if(e.explicit){durations[i]=e.duration.low===e.duration.high?e.duration.estimate:bounded(e.duration,rng);continue;}
+   if(e.explicit){durations[i]=e.duration.high===null?e.duration.low+(e.duration.estimate-e.duration.low)*unitNoise(e.kind==='dialogue'?p.utteranceCV:e.kind==='pause'?p.gapCV:p.mediaCV,rng,family):e.duration.low===e.duration.high?e.duration.estimate:bounded(e.duration,rng);continue;}
    const z=sceneZ(e.sceneId);
    const speechLog=p.productionLogSD*production+p.speakerLogSD*roleZ(e.roleId||e.takeId||'unassigned')+p.sceneLogSD*z;
    const speechVariance=p.productionLogSD**2+p.speakerLogSD**2+p.sceneLogSD**2;
@@ -98,7 +98,7 @@ export function simulateCompiled(compiled,{parameters,samples=512,seed=20261217,
  const total=describe(totals);let start=0,minimumStart=0,maximumStart=0;
  const support=[];
  const lower=Float64Array.from(compiled.events,e=>e.explicit?e.duration.low:0);
- const upper=Float64Array.from(compiled.events,e=>e.placement.mode==='scene'||(e.evidence.includes('unresolved-direction')&&e.context.vocal)?0:e.explicit?e.duration.high:Infinity);
+ const upper=Float64Array.from(compiled.events,e=>e.placement.mode==='scene'||(e.evidence.includes('unresolved-direction')&&e.context.vocal)?0:e.explicit?(e.duration.high===null?Infinity:e.duration.high):Infinity);
  const supportStarts=new Float64Array(n),supportEnds=new Float64Array(n),supportLength=new Float64Array(1),supportGlobal=new Float64Array(1);
  for(const scene of compiled.scenes){
   const one={...compiled,scenes:[scene]};
