@@ -1,0 +1,711 @@
+{
+  "programSource": "b995f90f18c0501fddbfafcbd14516e8a39841d2",
+  "coreBuildRun": 50156811482,
+  "coreWindowsJob": 154668941882,
+  "nativeQualificationRun": 50162116167,
+  "nativeQualificationJob": 154687662598,
+  "browserQualificationRun": 50163836878,
+  "browserQualificationJob": 154693652940,
+  "publicationRun": 50164649515,
+  "publicationJob": 154697028795,
+  "nativeInputSummaries": [
+    {
+      "zoom": 125,
+      "deleteMax": 68.40000000002328,
+      "coldDeleteMax": 72.5,
+      "warmReuse": {
+        "restored": true,
+        "selection": true,
+        "start": {
+          "cacheHits": 0,
+          "requests": 0
+        },
+        "end": {
+          "cacheHits": 0,
+          "requests": 0
+        }
+      },
+      "coldStart": {
+        "at": 11070.700000000012,
+        "visible": "visible",
+        "focused": true,
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "coldEnd": {
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "maxEightKeyStall": 22.599999999976717,
+      "p95": 37.29999999998836,
+      "max": 56,
+      "keys": 240,
+      "repeatKeys": 158,
+      "typeMs": 6437,
+      "deleteMs": 1682,
+      "restored": true,
+      "selection": true
+    },
+    {
+      "zoom": 150,
+      "deleteMax": 83.40000000002328,
+      "coldDeleteMax": 97,
+      "warmReuse": {
+        "restored": true,
+        "selection": true,
+        "start": {
+          "cacheHits": 0,
+          "requests": 0
+        },
+        "end": {
+          "cacheHits": 0,
+          "requests": 0
+        }
+      },
+      "coldStart": {
+        "at": 21712.099999999977,
+        "visible": "visible",
+        "focused": true,
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "coldEnd": {
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "maxEightKeyStall": 6.2000000000116415,
+      "p95": 32.800000000046566,
+      "max": 54.5,
+      "keys": 240,
+      "repeatKeys": 158,
+      "typeMs": 6435,
+      "deleteMs": 1690,
+      "restored": true,
+      "selection": true
+    },
+    {
+      "zoom": 125,
+      "complete": true,
+      "keys": 320,
+      "maxPaint": 158.10000000003492,
+      "cadenceJitter": 10.801899999998568
+    },
+    {
+      "zoom": 150,
+      "complete": true,
+      "keys": 320,
+      "maxPaint": 135.89999999996508,
+      "cadenceJitter": 1.3581999999951222
+    }
+  ],
+  "parallelPDF": {
+    "sourceCommit": "b995f90f18c0501fddbfafcbd14516e8a39841d2",
+    "platform": "WebView2",
+    "protocol": "trusted-cdp-fixed-80ms",
+    "cadence": {
+      "intervalMs": 80,
+      "keys": 8,
+      "sent": [
+        {
+          "key": " ",
+          "planned": 57226.0694,
+          "sent": 57226.0698
+        },
+        {
+          "key": "m",
+          "planned": 57306.0694,
+          "sent": 57306.0696
+        },
+        {
+          "key": "e",
+          "planned": 57386.0694,
+          "sent": 57386.0697
+        },
+        {
+          "key": "s",
+          "planned": 57466.0694,
+          "sent": 57466.0695
+        },
+        {
+          "key": "s",
+          "planned": 57546.0694,
+          "sent": 57546.0695
+        },
+        {
+          "key": "b",
+          "planned": 57626.0694,
+          "sent": 57626.0697
+        },
+        {
+          "key": "a",
+          "planned": 57706.0694,
+          "sent": 57706.0714
+        },
+        {
+          "key": "r",
+          "planned": 57786.0694,
+          "sent": 57786.2317
+        }
+      ],
+      "maxDispatchJitterMs": 0.16229999999632128,
+      "clock": "monotonic-performance",
+      "priority": "controller-above-normal",
+      "mode": "trusted-cdp-prepared-dedicated-fixed-deadlines"
+    },
+    "pages": 224,
+    "stall": 39,
+    "functionalVerified": true,
+    "complete": true,
+    "commands": [
+      {
+        "name": "Undo",
+        "duration": 88
+      },
+      {
+        "name": "Redo",
+        "duration": 79
+      }
+    ],
+    "keys": [
+      {
+        "key": " ",
+        "trusted": true,
+        "at": 949.3999999999651,
+        "paint": 54.90000000002328,
+        "version": 0,
+        "scheduled": false,
+        "delay": 14.599999999976717
+      },
+      {
+        "key": "m",
+        "trusted": true,
+        "at": 1022.2999999999884,
+        "paint": 30.900000000023283,
+        "version": 0,
+        "scheduled": false,
+        "delay": 7.599999999976717
+      },
+      {
+        "key": "e",
+        "trusted": true,
+        "at": 1102.5,
+        "paint": 29.099999999976717,
+        "version": 0,
+        "scheduled": false,
+        "delay": 7.7000000000116415
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "at": 1181.7000000000116,
+        "paint": 29,
+        "version": 0,
+        "scheduled": false,
+        "delay": 6.900000000023283
+      },
+      {
+        "key": "s",
+        "trusted": true,
+        "at": 1263.7999999999884,
+        "paint": 43.09999999997672,
+        "version": 0,
+        "scheduled": false,
+        "delay": 9
+      },
+      {
+        "key": "b",
+        "trusted": true,
+        "at": 1345.5999999999767,
+        "paint": 42.29999999998836,
+        "version": 0,
+        "scheduled": false,
+        "delay": 10.899999999965075
+      },
+      {
+        "key": "a",
+        "trusted": true,
+        "at": 1427.0999999999767,
+        "paint": 41.29999999998836,
+        "version": 0,
+        "scheduled": false,
+        "delay": 12.399999999965075
+      },
+      {
+        "key": "r",
+        "trusted": true,
+        "at": 1500.7999999999884,
+        "paint": 35.59999999997672,
+        "version": 0,
+        "scheduled": false,
+        "delay": 6.099999999976717
+      }
+    ],
+    "tasks": [
+      95
+    ],
+    "nativeFrames": []
+  },
+  "resources": [
+    {
+      "batch": 0,
+      "nativeProcesses": [
+        {
+          "Id": 1540,
+          "ProcessName": "STROMSCRIPT",
+          "WorkingSet64": 22958080,
+          "PrivateMemorySize64": 5038080
+        },
+        {
+          "Id": 2712,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 128380928,
+          "PrivateMemorySize64": 39874560
+        },
+        {
+          "Id": 6284,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 8286208,
+          "PrivateMemorySize64": 2318336
+        },
+        {
+          "Id": 968,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 62230528,
+          "PrivateMemorySize64": 15863808
+        },
+        {
+          "Id": 3932,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 29933568,
+          "PrivateMemorySize64": 10403840
+        },
+        {
+          "Id": 5732,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 19312640,
+          "PrivateMemorySize64": 8470528
+        },
+        {
+          "Id": 7988,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 202518528,
+          "PrivateMemorySize64": 182951936
+        }
+      ],
+      "usedHeap": 19158924,
+      "totalHeap": 20795392,
+      "domDocuments": 2,
+      "nodes": 664,
+      "jsEventListeners": 289,
+      "workers": 1,
+      "open": 0,
+      "closed": 3,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 1,
+      "nativeProcesses": [
+        {
+          "Id": 1540,
+          "ProcessName": "STROMSCRIPT",
+          "WorkingSet64": 23728128,
+          "PrivateMemorySize64": 5926912
+        },
+        {
+          "Id": 2712,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 132386816,
+          "PrivateMemorySize64": 43601920
+        },
+        {
+          "Id": 6284,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 8183808,
+          "PrivateMemorySize64": 2236416
+        },
+        {
+          "Id": 968,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 61640704,
+          "PrivateMemorySize64": 16191488
+        },
+        {
+          "Id": 3932,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 29970432,
+          "PrivateMemorySize64": 10399744
+        },
+        {
+          "Id": 5732,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 18984960,
+          "PrivateMemorySize64": 8478720
+        },
+        {
+          "Id": 7988,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 250916864,
+          "PrivateMemorySize64": 224641024
+        }
+      ],
+      "usedHeap": 19416476,
+      "totalHeap": 21581824,
+      "domDocuments": 2,
+      "nodes": 670,
+      "jsEventListeners": 289,
+      "workers": 1,
+      "open": 0,
+      "closed": 6,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 2,
+      "nativeProcesses": [
+        {
+          "Id": 1540,
+          "ProcessName": "STROMSCRIPT",
+          "WorkingSet64": 23838720,
+          "PrivateMemorySize64": 5926912
+        },
+        {
+          "Id": 2712,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 132816896,
+          "PrivateMemorySize64": 43986944
+        },
+        {
+          "Id": 6284,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 8052736,
+          "PrivateMemorySize64": 2236416
+        },
+        {
+          "Id": 968,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 61976576,
+          "PrivateMemorySize64": 16257024
+        },
+        {
+          "Id": 3932,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 29970432,
+          "PrivateMemorySize64": 10399744
+        },
+        {
+          "Id": 5732,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 18993152,
+          "PrivateMemorySize64": 8486912
+        },
+        {
+          "Id": 7988,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 243662848,
+          "PrivateMemorySize64": 227500032
+        }
+      ],
+      "usedHeap": 7072848,
+      "totalHeap": 8892416,
+      "domDocuments": 2,
+      "nodes": 674,
+      "jsEventListeners": 289,
+      "workers": 1,
+      "open": 0,
+      "closed": 9,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 3,
+      "nativeProcesses": [
+        {
+          "Id": 1540,
+          "ProcessName": "STROMSCRIPT",
+          "WorkingSet64": 24064000,
+          "PrivateMemorySize64": 5865472
+        },
+        {
+          "Id": 2712,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 134320128,
+          "PrivateMemorySize64": 44494848
+        },
+        {
+          "Id": 6284,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 8003584,
+          "PrivateMemorySize64": 2289664
+        },
+        {
+          "Id": 968,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 62353408,
+          "PrivateMemorySize64": 16265216
+        },
+        {
+          "Id": 3932,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 30240768,
+          "PrivateMemorySize64": 10563584
+        },
+        {
+          "Id": 5732,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 19013632,
+          "PrivateMemorySize64": 8482816
+        },
+        {
+          "Id": 7988,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 291299328,
+          "PrivateMemorySize64": 283009024
+        }
+      ],
+      "usedHeap": 19692300,
+      "totalHeap": 21843968,
+      "domDocuments": 2,
+      "nodes": 682,
+      "jsEventListeners": 289,
+      "workers": 1,
+      "open": 0,
+      "closed": 12,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 4,
+      "nativeProcesses": [
+        {
+          "Id": 1540,
+          "ProcessName": "STROMSCRIPT",
+          "WorkingSet64": 24195072,
+          "PrivateMemorySize64": 5865472
+        },
+        {
+          "Id": 2712,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 135544832,
+          "PrivateMemorySize64": 46014464
+        },
+        {
+          "Id": 6284,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 8003584,
+          "PrivateMemorySize64": 2289664
+        },
+        {
+          "Id": 968,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 62234624,
+          "PrivateMemorySize64": 16125952
+        },
+        {
+          "Id": 3932,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 30183424,
+          "PrivateMemorySize64": 10342400
+        },
+        {
+          "Id": 5732,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 19013632,
+          "PrivateMemorySize64": 8482816
+        },
+        {
+          "Id": 7988,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 293134336,
+          "PrivateMemorySize64": 289554432
+        }
+      ],
+      "usedHeap": 7245984,
+      "totalHeap": 9678848,
+      "domDocuments": 2,
+      "nodes": 686,
+      "jsEventListeners": 289,
+      "workers": 1,
+      "open": 0,
+      "closed": 15,
+      "inlineDocuments": 0
+    },
+    {
+      "batch": 5,
+      "nativeProcesses": [
+        {
+          "Id": 1540,
+          "ProcessName": "STROMSCRIPT",
+          "WorkingSet64": 24174592,
+          "PrivateMemorySize64": 5898240
+        },
+        {
+          "Id": 2712,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 136486912,
+          "PrivateMemorySize64": 46809088
+        },
+        {
+          "Id": 6284,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 8003584,
+          "PrivateMemorySize64": 2289664
+        },
+        {
+          "Id": 968,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 62177280,
+          "PrivateMemorySize64": 16261120
+        },
+        {
+          "Id": 3932,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 30195712,
+          "PrivateMemorySize64": 10428416
+        },
+        {
+          "Id": 5732,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 19013632,
+          "PrivateMemorySize64": 8482816
+        },
+        {
+          "Id": 7988,
+          "ProcessName": "msedgewebview2",
+          "WorkingSet64": 296808448,
+          "PrivateMemorySize64": 293638144
+        }
+      ],
+      "usedHeap": 7259684,
+      "totalHeap": 9416704,
+      "domDocuments": 2,
+      "nodes": 692,
+      "jsEventListeners": 289,
+      "workers": 1,
+      "open": 0,
+      "closed": 18,
+      "inlineDocuments": 0
+    }
+  ],
+  "nativeBudgetTables": [
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 44 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 41 | 44 | 202 | 1 | 0 | 48 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 36 | 40 | 180 | 0 | 0 | 32 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 25 | 32 | 158 | 0 | 0 | 34 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 22 | 29 | 164 | 0 | 0 | 31 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 48 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 39 | 52 | 200 | 1 | 0 | 51 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 35 | 41 | 232 | 0 | 0 | 43 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 31 | 33 | 201 | 0 | 0 | 45 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 27 | 32 | 219 | 0 | 0 | 33 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 50 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 44 | 50 | 350 | 1 | 0 | 86 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 41 | 48 | 296 | 0 | 0 | 60 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 30 | 39 | 262 | 0 | 0 | 41 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 25 | 32 | 207 | 0 | 0 | 43 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 48 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 42 | 57 | 302 | 1 | 0 | 81 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 40 | 43 | 281 | 0 | 0 | 46 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 30 | 33 | 241 | 0 | 0 | 43 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 29 | 33 | 257 | 0 | 0 | 37 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 52 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 44 | 58 | 261 | 1 | 0 | 52 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 41 | 47 | 280 | 0 | 0 | 57 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 31 | 37 | 277 | 0 | 0 | 46 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 27 | 33 | 325 | 0 | 0 | 43 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 50 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 45 | 51 | 344 | 1 | 0 | 83 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 39 | 41 | 270 | 0 | 0 | 47 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 30 | 38 | 276 | 0 | 0 | 49 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 27 | 28 | 217 | 0 | 0 | 39 | ✅ |",
+    "**Alle Grenzen eingehalten.**"
+  ],
+  "browserBudgetTables": [
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 38 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 33 | 46 | 118 | 1 | 0 | 61 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 27 | 28 | 105 | 0 | 0 | 42 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 22 | 37 | 101 | 0 | 0 | 55 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 20 | 24 | 88 | 0 | 0 | 42 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 32 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 27 | 44 | 110 | 1 | 0 | 57 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 26 | 30 | 101 | 0 | 0 | 47 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 22 | 24 | 85 | 0 | 0 | 39 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 18 | 24 | 83 | 0 | 0 | 38 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 35 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 33 | 41 | 107 | 1 | 0 | 57 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 26 | 32 | 102 | 0 | 0 | 39 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 21 | 28 | 82 | 0 | 0 | 39 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 18 | 25 | 81 | 1 | 0 | 35 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 36 über 32 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 31 | 37 | 116 | 1 | 0 | 59 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 27 | 29 | 104 | 0 | 0 | 43 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 22 | 28 | 83 | 0 | 0 | 45 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 19 | 23 | 87 | 0 | 0 | 46 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "|                                                                                |   0% of 206.2 MiB",
+    "|                                                                                |   0% of 2.2 MiB",
+    "|                                                                                |   0% of 131.1 MiB",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 33 über 64 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 31 | 34 | 121 | 1 | 0 | 63 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 25 | 27 | 98 | 0 | 0 | 45 | ✅ |",
+    "| 224 S. · Seiten · Drive upload · middle | 26 | 36 | 99 | 0 | 0 | 44 | ✅ |",
+    "| 224 S. · Seiten · Drive upload · end | 21 | 22 | 87 | 0 | 0 | 36 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 19 | 22 | 75 | 0 | 0 | 38 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 17 | 22 | 79 | 0 | 0 | 36 | ✅ |",
+    "| 224 S. · fortlaufend · Drive upload · middle | 19 | 27 | 79 | 0 | 0 | 42 | ✅ |",
+    "| 224 S. · fortlaufend · Drive upload · end | 16 | 19 | 76 | 0 | 0 | 36 | ✅ |",
+    "**Alle Grenzen eingehalten.**",
+    "Grenzen (ms): P95 aller Zeichen ≤ 120 (gemessen 34 über 64 Zeichen) · längstes Zeichen ≤ 200 · Eingabestau ≤ 600 · Wartezeit ≤ 100 · längste Blockade ≤ 250 · Befehl ≤ 300. Eingabestau = Wandzeit der acht Zeichen minus 640 ms vorgegebene Tippabstände. Begründung: `ci/performance/budgets.json`.",
+    "| Fall | Median Zeichen | längstes Zeichen | Eingabestau | Wartezeit | längste Blockade | längster Befehl | Ergebnis |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    "| 224 S. · Seiten · Drive off · middle | 29 | 35 | 115 | 2 | 0 | 53 | ✅ |",
+    "| 224 S. · Seiten · Drive off · end | 23 | 26 | 89 | 0 | 0 | 42 | ✅ |",
+    "| 224 S. · Seiten · Drive upload · middle | 26 | 28 | 84 | 0 | 0 | 50 | ✅ |",
+    "| 224 S. · Seiten · Drive upload · end | 25 | 35 | 114 | 0 | 0 | 39 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · middle | 20 | 22 | 75 | 0 | 0 | 41 | ✅ |",
+    "| 224 S. · fortlaufend · Drive off · end | 18 | 20 | 81 | 0 | 0 | 36 | ✅ |",
+    "| 224 S. · fortlaufend · Drive upload · middle | 18 | 19 | 72 | 0 | 0 | 38 | ✅ |",
+    "| 224 S. · fortlaufend · Drive upload · end | 16 | 22 | 82 | 0 | 0 | 47 | ✅ |",
+    "**Alle Grenzen eingehalten.**"
+  ],
+  "startupObservation": {
+    "firstSuccessfulOCRConfirmationMs": 45109,
+    "method": "Normal portable process, unmaximized initial window, repeatedly sampled OCR. Upper confirmation bound, not a precise internal readiness measurement; no claim of readiness before the observation.",
+    "earlierObservedUpperBoundsMs": [
+      7700,
+      18391
+    ],
+    "limitMs": 60000
+  },
+  "provenanceNote": "All runs qualify the identical immutable archive from 50156811482. Later commits change only measurement/publication tools and documentation. Raw resource artifact sourceCommit bb9e31b identifies the harness; the verified executable is b995f90f.",
+  "scope": "Synthetic data only; Windows WebView2 and Chromium/WebKit. No private live Google account or physical hardware printer qualification.",
+  "releasePublicationRun": 50166688595,
+  "releasePublicationJob": 154703662199,
+  "releaseQualificationTools": "9d36bb8c79b0cc214a1cd70b6eb4b7c25d074eee"
+}
