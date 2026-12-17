@@ -3,6 +3,10 @@ import argparse, ctypes, hashlib, json, os, pathlib, subprocess, time
 import pyautogui as ui
 import win32api, win32con, win32clipboard, win32gui, win32process
 from PIL import ImageGrab
+import asyncio
+from winrt.windows.storage import StorageFile, FileAccessMode
+from winrt.windows.graphics.imaging import BitmapDecoder, BitmapPixelFormat, BitmapAlphaMode
+from winrt.windows.media.ocr import OcrEngine
 
 p=argparse.ArgumentParser();p.add_argument('--exe',required=True);p.add_argument('--out',required=True);p.add_argument('--fixture',required=True);p.add_argument('--expect',choices=['observe','visible','failure'],default='observe');a=p.parse_args()
 out=pathlib.Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
@@ -51,6 +55,11 @@ def shot(name):
 def paste(text):
  win32clipboard.OpenClipboard();win32clipboard.EmptyClipboard();win32clipboard.SetClipboardText(text,win32con.CF_UNICODETEXT);win32clipboard.CloseClipboard();ui.hotkey('ctrl','v')
 
+async def read_text(name='02-loaded.png'):
+ file=await StorageFile.get_file_from_path_async(str(out/name));stream=await file.open_async(FileAccessMode.READ)
+ decoder=await BitmapDecoder.create_async(stream);bitmap=await decoder.get_software_bitmap_async(BitmapPixelFormat.BGRA8,BitmapAlphaMode.PREMULTIPLIED)
+ result=await OcrEngine.try_create_from_user_profile_languages().recognize_async(bitmap);return result.text
+
 try:
  deadline=time.monotonic()+60;hwnd=None
  while time.monotonic()<deadline and proc.poll() is None:
@@ -58,7 +67,18 @@ try:
   if hwnd:break
   time.sleep(.25)
  if not hwnd:raise RuntimeError('No application window')
- win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);win32gui.SetForegroundWindow(hwnd);time.sleep(18)
+ win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);win32gui.SetForegroundWindow(hwnd)
+ # Wait for the actual common application UI, not an arbitrary sleep after
+ # the native frame exists. A cold WebView2 can still be blank at that point.
+ boot_deadline=time.monotonic()+60;report['bootObservations']=[]
+ while True:
+  ImageGrab.grab(all_screens=False).save(out/'boot-observation.png')
+  boot_text=asyncio.run(read_text('boot-observation.png'));flat=''.join(boot_text.lower().split())
+  ready='storyroom' in flat and ('bearbeiten' in flat or 'werkzeuge' in flat)
+  report['bootObservations'].append({'elapsedMs':round((time.monotonic()-started)*1000),'actualUiVisible':ready})
+  if ready:break
+  if time.monotonic()>boot_deadline:raise RuntimeError('Application UI never became visibly ready within the existing 60-second startup boundary')
+  time.sleep(1)
  report['startup']=shot('01-start')
  ui.click(308,74);time.sleep(2);shot('01b-open-dialog');ui.click(642,490)
  dialog=wait_for_native_dialog();win32gui.SetForegroundWindow(dialog);time.sleep(.4);shot('01c-native-file-dialog')
@@ -68,15 +88,6 @@ try:
  if win32gui.IsWindow(dialog) and win32gui.IsWindowVisible(dialog):raise RuntimeError('Native file dialog did not accept the project path')
  time.sleep(22)
  report['loaded']=shot('02-loaded')
- # Accessibility is inspected only AFTER untouched window captures.
- import asyncio
- from winrt.windows.storage import StorageFile, FileAccessMode
- from winrt.windows.graphics.imaging import BitmapDecoder, BitmapPixelFormat, BitmapAlphaMode
- from winrt.windows.media.ocr import OcrEngine
- async def read_text(name='02-loaded.png'):
-  file=await StorageFile.get_file_from_path_async(str(out/name));stream=await file.open_async(FileAccessMode.READ)
-  decoder=await BitmapDecoder.create_async(stream);bitmap=await decoder.get_software_bitmap_async(BitmapPixelFormat.BGRA8,BitmapAlphaMode.PREMULTIPLIED)
-  result=await OcrEngine.try_create_from_user_profile_languages().recognize_async(bitmap);return result.text
  texts=[asyncio.run(read_text())];report['screenText']=texts
  report['processes']=json.loads(subprocess.check_output(['powershell','-NoProfile','-Command',"Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(STROMSCRIPT|stromscript-gdi|msedgewebview2)\\.exe$' } | Select-Object Name,ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress"],text=True,encoding='utf-8-sig'))
  if any('remote-debugging' in str(q.get('CommandLine','')) for q in report['processes']):raise RuntimeError('Debugging enabled in supposed normal portable proof')
