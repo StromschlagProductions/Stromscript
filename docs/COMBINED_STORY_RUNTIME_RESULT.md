@@ -30,9 +30,23 @@ Die vier langen Schreibfälle je Zoom (224 Seiten, Mitte/Ende, Seiten/fortlaufen
 
 Alle **zehn echten neuen Windows-Funktionsfälle** bestehen: Szenenwahl/-sprung, Figuren/Kategorien, alle Phasentitel, tatsächliches Weiterschreiben mit GDI, Vergleich/Export/Profilrückimport, Kalibrierdateien, ungültige Profile, alte Modellwerte und verspäteter Projektwechsel. Ein Entwickler-Injektionsfall wird absichtlich übersprungen. Der zusätzliche reine Browser-Offlinefall scheiterte **vor seinem Skip im Prüfaufbau**, weil sein `context`-Fixture einen nicht installierten Chromium-Browser starten wollte. Er wird korrigiert aus `page.context()` bezogen; die native Anwendung braucht keine Chromium-Zusatzinstallation. Die echte Browser-Offlineprüfung ist im grünen Browserlauf separat belegt.
 
-Die acht bestehenden nativen Bedien-/Produktionsfälle, vier lange Schreibfälle je 125/150 % (**P95 107/91 ms**, Grenzen unverändert) und elf Datei-/DPAPI-/18-Projekt-Fälle bestehen. Die zwölf unabhängigen Bildschirm-/PDF-Vergleiche Classic/Compact bei 125/150 % melden keine Fehler: größte Start-X-Abweichung unter 0,019 pt, größte Grundlinienabweichung unter 0,103 pt bei unveränderter 0,4-pt-Grenze. Seitenzahlen stimmen in allen Referenzen überein; Farben, echte Schriftauszeichnungen und Nummerierung werden geprüft.
+Die acht bestehenden nativen Bedien-/Produktionsfälle, vier lange Schreibfälle je 125/150 % (**P95 107/114 ms**, Grenzen unverändert) und elf Datei-/DPAPI-/18-Projekt-Fälle bestehen. Die zwölf unabhängigen Bildschirm-/PDF-Vergleiche Classic/Compact bei 125/150 % melden keine Fehler: größte Start-X-Abweichung unter 0,019 pt, größte Grundlinienabweichung unter 0,103 pt bei unveränderter 0,4-pt-Grenze. Seitenzahlen stimmen in allen Referenzen überein; Farben, echte Schriftauszeichnungen und Nummerierung werden geprüft.
 
 **Negative Messungen bleiben erhalten:** Feste 80-ms-Eingabe P95 77,1/68,7 ms, aber warme Löschfolgen bis 408,4/361,9 ms, kalte bis 794,3/788,7 ms und Eingabeverzögerungen bis 243,8/213,5 ms überschreiten die ursprünglichen Grenzen. Diese Überschreitungen werden nicht pauschal als Messfehler abgetan. PDF bei gleichzeitiger Eingabe verfehlt P95 (134,2 statt höchstens 120 ms) und Stau (731 statt höchstens 600 ms); Text, Undo/Redo und unabhängiger alter PDF-Snapshot bleiben korrekt. Die lange 320-Löschfolge ist wegen Controllerjitter **42 ms statt unter 30 ms** nicht als Leistungsqualifikation verwendbar; ihre beobachteten 816,8 ms werden trotzdem dokumentiert. Native Quittungen bleiben auf höchstens eins, HTTP-Auftrag höchstens eins, anschließend null; kein erneuter 64er-Quittungsstau. Eine fokussierte Wiederholung verwendet dasselbe Programm und dieselben Grenzen; kein weiterer Grundlagenvergleich und kein erneuter Build nur für Tests.
+
+## Echte Aufnahmen der gemeinsamen Windows-Anwendung
+
+Alle folgenden Bilder stammen vom tatsächlichen Tauri/WebView2-Prozess mit aktiver originaler GDI-Ausgabe, Programm `0363e40`, 1600 × 1000 Pixel. Synthetische Daten, keine nachgebaute Oberfläche, kein Bildumbau. [Herkunft/Prüfsummen](combined-story-runtime-checks/media-provenance.json).
+
+| Ansicht | Windows-Aufnahme |
+| --- | --- |
+| Aktueller gemeinsamer Editor mit Navigation und neuer Szene | [Editor](combined-story-runtime-media/Editor-Windows.png) |
+| Story Room mit Figurenverteilung und ausgewählter Szene | [Figuren](combined-story-runtime-media/Figuren-Windows.png) |
+| Detaillierte überschneidungsbewusste Zeitanalyse | [Spielzeitdetails](combined-story-runtime-media/Spielzeitdetails-Windows.png) |
+| Alle zwölf Heldenreisephasen bei 121 Minuten | [Phasentitel](combined-story-runtime-media/Heldenreise-121-Minuten-Breit-Windows.png) |
+| Optionaler Spielzeitvergleich über der tatsächlichen nativen Schrift | [Modellvergleich](combined-story-runtime-media/Spielzeitvergleich-Windows.png) |
+
+Dauerhaft abgelegte Prüfdaten: [Quellen/Identität](combined-story-runtime-checks/provenance.json), [Browserfälle/Messungen](combined-story-runtime-checks/browser-summary-50052024045.json), [erster Windowslauf einschließlich negativer Messungen](combined-story-runtime-checks/windows-records-50052341810.json), [unveränderte Schreibbudgets](combined-story-runtime-checks/windows-budget-50052341810.md). Die jeweiligen vollständigen Logs und zusätzlichen Medien liegen in den verlinkten CI-Läufen; Testartefakte haben eine begrenzte Aufbewahrung.
 
 ## Erhaltene Grenzen
 
