@@ -4,7 +4,14 @@ Anwenderwunsch vom 17.12.2026 zu I01/I08/I19. Ergänzung des bestehenden Timelin
 
 ## Bedienung
 
-Oben in der Timeline-Ansicht einen kleinen, gut erkennbaren Button „? Hilfe“ anbieten. Er öffnet/schließt eine lesbare Hilfe innerhalb derselben Ansicht. Per Tastatur erreichbar, Zustand zugänglich benannt; kein reiner Hover-Tooltip. Kein automatisches Öffnen, kein neues Browserfenster, kein Netzabruf. Web und Tauri, offline ohne KI. Beim Öffnen/Schließen bleiben Projekt, Auswahl, Undo und Ansichtseinstellungen erhalten. Keine Änderung an Schrift/GDI, Speicherwegen oder Navigation.
+Oben in der Timeline-Ansicht einen kleinen, gut erkennbaren Button „? Hilfe“ anbieten. Er öffnet/schließt eine lesbare Hilfe innerhalb derselben Ansicht. Per Tastatur erreichbar, Zustand zugänglich benannt; kein reiner Hover-Tooltip. Kein automatisches Öffnen, kein neues Browserfenster, kein Netzabruf. Web und Tauri, offline ohne KI. Beim Öffnen/Schließen bleiben Projekt, Auswahl, Undo und Ansichtseinstellungen erhalten. Keine Änderung an Schrift/GDI oder Speicherwegen. An der Navigation ausschließlich die nachfolgend gewünschte Position von Timeline ändern; übrige Gestaltung erhalten.
+
+## Zwei weitere Bedienkorrekturen vom 17.12.2026
+
+1. **Szenennummern wie in der Skriptübersicht:** Alle sichtbaren Szenennummern der Timeline mit mindestens zwei Stellen darstellen: 01, 02, …, 09, 10, …, 100. Dies gilt für Szenenbalken, Tabelle und zugehörige sichtbare Szenenbeschriftungen. Vorhandene Szene/Nummer wiederverwenden, nicht eine neue Nummerierung aus dem Tabellenindex erzeugen. Stabile interne Szenen-IDs, Manuskriptnummern und implizites Material ohne Szenennummer unverändert lassen. Keine zusätzliche 00-Szene einführen.
+2. **Menüposition:** „Timeline“ direkt unter „Skript“ in der linken Seitenleiste platzieren. Die übrigen Einträge folgen in ihrer bestehenden Reihenfolge. Die sichtbare Reihenfolge und Tastaturreihenfolge stimmen überein; bestehende Bereichs-IDs/Routingzuordnungen erhalten, damit Rollen-/Casting-/Berichtsaufrufe und gespeicherte Ansichtszustände nicht versehentlich einen anderen Bereich öffnen. Kein neuer Menügestaltungs- oder Animationsumbau.
+
+Diese beiden Korrekturen gehören zusammen mit dem Hilfe-Button in Codex Bs vorhandenen PR #17. Nicht als Produktänderung dieses Dokumentationscommits ausgeben.
 
 ## Hilfetext für die Oberfläche
 
