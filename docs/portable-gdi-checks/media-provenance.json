@@ -1,0 +1,47 @@
+[
+  {
+    "file": "Windows-150.png",
+    "sha256": "1c510f57fbe8dd093ef7668a30b592cb896a0e4f2cee235297e5bd083cf28adb",
+    "programCommit": "69899dd110cc5dee0f942fd69e8332e53009ac3b",
+    "source": "Actual Windows desktop screenshot, synthetic 224-page project; no CDP or script injection",
+    "run": 50124633391,
+    "job": 154555623918,
+    "fault": null
+  },
+  {
+    "file": "Windows-Fehlergeschuetzt.png",
+    "sha256": "690f2a009600681606dc7426973043fc37e49f347fbc89c30fd167365071c274",
+    "programCommit": "69899dd110cc5dee0f942fd69e8332e53009ac3b",
+    "source": "Actual Windows desktop screenshot, synthetic 224-page project; no CDP or script injection",
+    "run": 50124633391,
+    "job": 154555623918,
+    "fault": "intentionally missing packaged helper"
+  },
+  {
+    "file": "Windows-Schreiben.png",
+    "sha256": "de06bad4ca13b9aa1d2a8658e6f6f37f12c88b6cbe871643bac583aecc461a5c",
+    "programCommit": "69899dd110cc5dee0f942fd69e8332e53009ac3b",
+    "source": "Actual Windows desktop screenshot, synthetic 224-page project; no CDP or script injection",
+    "run": 50124633391,
+    "job": 154555623918,
+    "fault": null
+  },
+  {
+    "file": "Windows-Neustart.png",
+    "sha256": "e7758a7ef82b2864f85344e27ad60bec5f9837c0078df422edafdea3f311b414",
+    "programCommit": "69899dd110cc5dee0f942fd69e8332e53009ac3b",
+    "source": "Actual Windows desktop screenshot, synthetic 224-page project; no CDP or script injection",
+    "run": 50124633391,
+    "job": 154555623918,
+    "fault": null
+  },
+  {
+    "file": "Windows-125.png",
+    "sha256": "ee269958ea5d9906d3b2d0012f634b440f71df19850772046592dc2a0091b79b",
+    "programCommit": "69899dd110cc5dee0f942fd69e8332e53009ac3b",
+    "source": "Actual Windows desktop screenshot, synthetic 224-page project; no CDP or script injection",
+    "run": 50124633391,
+    "job": 154555623918,
+    "fault": null
+  }
+]
