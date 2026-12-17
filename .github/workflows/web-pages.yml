@@ -84,6 +84,7 @@ jobs:
         env:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
           STROM_MENU_SHOTS: ${{ github.workspace }}/web/previews/menu
+          STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/web/previews/assistants
       - name: Built offline package in Chromium and WebKit
         run: |
           node ../ci/preview/package.mjs
@@ -292,12 +293,13 @@ jobs:
         working-directory: web
         env:
           STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/evidence/assistants
           STROM_UI_SHOTS: ${{ github.workspace }}/evidence/current-ui
           STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/current-ui
           STROM_UI_SOURCE: ${{ github.sha }}
           STROM_ZOOM_MEDIA: ${{ github.workspace }}/evidence/zoom
           STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/evidence/narrative
-        run: npx playwright test -c playwright.tauri.config.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=line --output=test-results/current-functions
+        run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=line --output=test-results/current-functions
       - name: Fixed-cadence PDF concurrency and independent sustained deletion
         working-directory: web
         env:
