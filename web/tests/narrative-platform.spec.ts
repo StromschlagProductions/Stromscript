@@ -31,6 +31,7 @@ test("combined Timeline and models in the real platform preserve writing and pro
   const end = Number(await page.locator(".timeline-plot").getAttribute("data-axis-end"));
   const widths = await page.locator(".narrative-phase").evaluateAll(els => els.map(el => parseFloat((el as HTMLElement).style.width)));
   expect(widths).toEqual([15, 30, 15].map(n => expect.closeTo(n / end * 100, 4)));
+  await page.getByText("Modelloptionen und Details", { exact: true }).click();
   await page.getByLabel("Schema einblenden").uncheck(); await expect(page.locator(".narrative-bands")).toBeHidden(); await page.getByLabel("Schema einblenden").check();
   await page.locator(".narrative-marker").first().focus(); await page.keyboard.press("Enter"); await expect(page.locator(".narrative-detail")).toContainText("Erster Übergang");
   if (process.env.STROM_NARRATIVE_SHOTS) { mkdirSync(process.env.STROM_NARRATIVE_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.STROM_NARRATIVE_SHOTS, nativeApp ? "Modelle-Windows.png" : "Modelle-Plattform.png") }); }
@@ -41,6 +42,7 @@ test("combined Timeline and models in the real platform preserve writing and pro
   await load("ANDERES-PLATTFORMPROJEKT"); await open(); await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("none");
   await page.getByRole("tab", { name: /MODELL-PLATTFORM/ }).click(); await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("three-act");
   await page.getByLabel("Modell-Zeitbasis").selectOption("none"); await expect(page.locator(".narrative-bands")).toBeHidden();
+  await page.getByText("Modelloptionen und Details", { exact: true }).click();
   await page.getByText("Phasen, Orientierungspunkte und Herkunft", { exact: true }).click(); await expect(page.locator(".narrative-controls")).toContainText("Syd Field");
   await page.locator("#workshop-section-0").click();
 });

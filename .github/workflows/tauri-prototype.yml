@@ -123,6 +123,9 @@ jobs:
           if ("${{ github.head_ref || github.ref_name }}" -eq "feature/brand-navigation") {
             "MARKENKOPF UND NAVIGATION. Folge auf Programm 78339af. Kein Release. Original-Bohemian-Typewriter fehlt; bestehende 202x200-Logodatei provisorisch. VERSION.txt nennt den vollstaendigen Build-Commit." | Set-Content "$out/VERGLEICH.txt"
           }
+          if ("${{ github.head_ref || github.ref_name }}" -eq "feature/narrative-timeline-overlays") {
+            "STORY ROOM. Integrierte Timeline und Erzaehlmodelle mit neuer Hilfe und kompakter Zeitdarstellung. Grundlage PR17 / gepruefter Menuebranch, ohne den laufenden B17-/GDI-Schriftumbau. Kein Release. VERSION.txt nennt den exakten Build-Commit." | Set-Content "$out/VERGLEICH.txt"
+          }
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ (github.head_ref == 'feature/brand-navigation' || github.ref_name == 'feature/brand-navigation') && 'STROMSCRIPT-Markenkopf-Windows' || (github.head_ref == 'feature/navigation-workflow' || github.ref_name == 'feature/navigation-workflow') && 'STROMSCRIPT-Navigation-I19-Windows' || 'STROMSCRIPT-Tauri-Testversion-Windows' }}
@@ -143,7 +146,8 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
           STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/ui-shots/narrative-windows
-        run: npx playwright test -c playwright.tauri.config.ts tests/narrative-platform.spec.ts --reporter=list --timeout=120000 --output=test-results/narrative
+          STROM_STORY_ROOM_SHOTS: ${{ github.workspace }}/ui-shots/narrative-windows/story-room
+        run: npx playwright test -c playwright.tauri.config.ts tests/narrative-platform.spec.ts tests/story-room.spec.ts --reporter=list --timeout=120000 --output=test-results/narrative
       - uses: actions/upload-artifact@v6
         if: always()
         with:

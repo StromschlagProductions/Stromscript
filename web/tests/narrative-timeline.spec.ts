@@ -78,6 +78,7 @@ test("real model choice, visibility, target overflow and qualitative reference w
   const positions = await page.locator(".narrative-phase").evaluateAll(els => els.map(el => ({ left: (el as HTMLElement).style.left, width: (el as HTMLElement).style.width })));
   const axis = Number(await page.locator(".timeline-plot").getAttribute("data-axis-end"));
   expect(parseFloat(positions[0].width)).toBeCloseTo(30 / axis * 100, 5); expect(parseFloat(positions[2].left)).toBeCloseTo(90 / axis * 100, 5);
+  await page.getByText("Modelloptionen und Details", { exact: true }).click();
   await page.getByLabel("Schema einblenden").uncheck(); await expect(page.locator(".narrative-bands")).toBeHidden();
   await page.getByLabel("Schema einblenden").check(); await expect(page.locator(".narrative-bands")).toBeVisible();
   await page.getByLabel("Modell-Zeitbasis", { exact: true }).selectOption("none"); await expect(page.locator(".narrative-bands")).toBeHidden();
@@ -110,7 +111,7 @@ test("model views preserve manuscript, actual selection, scroll, undo and projec
 });
 
 test("custom Mystery editor validates, renders text safely and persists only in view", async ({ page }) => {
-  await start(page); await open(page); await page.getByLabel("Erzählmodell", { exact: true }).selectOption("custom"); await page.locator(".narrative-custom summary").click();
+  await start(page); await open(page); await page.getByLabel("Erzählmodell", { exact: true }).selectOption("custom"); await page.getByText("Modelloptionen und Details", { exact: true }).click(); await page.locator(".narrative-custom summary").click();
   await page.getByLabel("Schemaname").fill("MEINE SPURENFOLGE"); const first = page.locator(".narrative-custom fieldset").first();
   await first.getByLabel("Ende %").fill("90"); await page.getByRole("button", { name: "Schema übernehmen", exact: true }).click();
   await expect(page.locator(".narrative-custom [role=alert]")).toContainText("überlappen");

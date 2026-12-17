@@ -9,7 +9,7 @@ import "./workshop.css";
 import { createTimeline } from "./timeline/view";
 import type { RuntimeSource, TimelineView } from "./timeline/contracts";
 
-const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Timeline"];
+const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Story Room"];
 /** Device navigation owns no document data. Existing entry-bound author forms
  * are presented in the main work area; the live editor and its history survive. */
 export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown, runtime: RuntimeSource) {
@@ -31,19 +31,23 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   let open = localStorage.getItem("stromscript-workshop-open") === null
     ? innerWidth >= 1200 : localStorage.getItem("stromscript-workshop-open") === "true";
   const main = document.querySelector<HTMLElement>("main")!;
+  // Presentation order is independent of the existing stable section IDs.
+  const order = [0, 6, 1, 2, 3, 4, 5];
   const buttons = sections.map((label, index) => {
     const b = button(nav, label, () => select(index));
     b.id = `workshop-section-${index}`; b.setAttribute("aria-controls", index ? content.id : main.id || "script-frame");
     return b;
   });
+  nav.replaceChildren(...order.map(id => buttons[id]));
+  const navigation = order.map(id => buttons[id]);
   nav.onkeydown = event => {
-    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const i = navigation.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0 || !["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (i + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
-    // Arrow keys explore navigation without opening expensive author forms.
-    buttons.forEach((b, n) => b.tabIndex = n === next ? 0 : -1);
-    buttons[next].focus();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? navigation.length - 1 : (i + (event.key === "ArrowDown" ? 1 : -1) + navigation.length) % navigation.length;
+    // Keyboard exploration follows the same order as the visible navigation.
+    navigation.forEach((b, n) => b.tabIndex = n === next ? 0 : -1);
+    navigation[next].focus();
   };
   panel.addEventListener("keydown", event => {
     if (event.key === "Escape") { event.preventDefault(); if (innerWidth <= 700) setOpen(false, true); select(0); }

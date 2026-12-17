@@ -2,7 +2,8 @@ import type { TimelineContext, TimeBasis } from "../timeline/contracts";
 import type { NarrativeComponent, NarrativeOptions, NarrativePreferences, NarrativeModel } from "./contracts";
 import { models, getModel, mystery } from "./models";
 import { readPreferences, validateCustom } from "./preferences";
-import { projectModel, minutes, percent } from "./projection";
+import { projectModel, percent } from "./projection";
+import { durationText } from "../timeline/format";
 import "./narrative.css";
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) {
   const n = document.createElement(tag); if (text !== undefined) n.textContent = text; parent.append(n); return n;
@@ -21,22 +22,23 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   const label = node("label", toolbar, "Erzählmodell "), choice = node("select", label); choice.setAttribute("aria-label", "Erzählmodell");
   const none = node("option", choice, "Ohne Modell"); none.value = "none";
   models.forEach(model => { node("option", choice, model.name).value = model.id; }); choice.value = preferences.modelId;
-  const visibilityLabel = node("label", toolbar), visible = node("input", visibilityLabel); visible.type = "checkbox"; visible.checked = preferences.visible;
-  visibilityLabel.append("Schema einblenden");
-  const basisLabel = node("label", toolbar, "Zeitbasis "), basis = node("select", basisLabel); basis.setAttribute("aria-label", "Modell-Zeitbasis");
-  for (const [value, text] of [["none", "Keine Zeitbasis"], ["estimate", "Aktuelle Ist-Schätzung"], ["target", "Freiwillige Zielspielzeit"]]) node("option", basis, text).value = value;
+  const modelOptions = node("div", toolbar); modelOptions.className = "narrative-model-options";
+  const basisLabel = node("label", modelOptions, "Zeitbasis "), basis = node("select", basisLabel); basis.setAttribute("aria-label", "Modell-Zeitbasis");
+  for (const [value, text] of [["none", "Keine"], ["estimate", "Aktuelle Ist-Schätzung"], ["target", "Zielspielzeit"]]) node("option", basis, text).value = value;
   basis.value = preferences.basis.kind;
-  const target = input(toolbar, "Zielspielzeit in Minuten ", preferences.basis.kind === "target" ? String(preferences.basis.seconds / 60) : "", "number");
+  const target = input(modelOptions, "Zielspielzeit in Minuten ", preferences.basis.kind === "target" ? String(preferences.basis.seconds / 60) : "", "number");
   target.min = "0.01"; target.max = "10080"; target.step = "any"; target.disabled = basis.value !== "target";
   const error = node("p", root); error.className = "narrative-error"; error.setAttribute("role", "alert");
-  const info = node("div", root); info.className = "narrative-info";
+  const settings = node("details", root); settings.className = "narrative-settings"; node("summary", settings, "Modelloptionen und Details");
+  const visibilityLabel = node("label", settings), visible = node("input", visibilityLabel); visible.type = "checkbox"; visible.checked = preferences.visible;
+  visibilityLabel.append("Schema einblenden");
+  const info = node("div", settings); info.className = "narrative-info";
   const heading = node("strong", info);
-  const basisInfo = node("p", info); basisInfo.className = "narrative-basis"; basisInfo.setAttribute("aria-live", "polite");
-  const limit = node("p", info, "Schema-Referenz, kein Befund zum Skript. Es werden keine Wendepunkte erkannt, Szenen zugeordnet oder Texte geändert."); limit.className = "narrative-note";
-  const explanation = node("details", root); node("summary", explanation, "Phasen, Orientierungspunkte und Herkunft");
+  const basisInfo = node("p", info); basisInfo.className = "narrative-basis";
+  const explanation = node("details", settings); node("summary", explanation, "Phasen, Orientierungspunkte und Herkunft");
   const description = node("p", explanation), timing = node("p", explanation);
   const reference = node("div", explanation);
-  const custom = node("details", root); custom.className = "narrative-custom"; node("summary", custom, "Eigenes / Mystery-Schema bearbeiten");
+  const custom = node("details", settings); custom.className = "narrative-custom"; node("summary", custom, "Eigenes / Mystery-Schema bearbeiten");
   node("p", custom, "Freiwillige Ansichtsdefinition für dieses Projekt. Prozentwerte beziehen sich auf die gewählte Zeitbasis; ohne Zeitbasis bleiben sie relative Orientierung. Lücken zwischen Phasen sind erlaubt.");
   const title = input(custom, "Schemaname ", preferences.custom.name); title.maxLength = 100;
   const phaseRows = node("div", custom), markerRows = node("div", custom);
@@ -74,6 +76,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   });
   edit(preferences.custom);
   const bands = node("section", options.bandsHost); bands.className = "narrative-bands"; bands.setAttribute("aria-label", "Relative Modellbereiche auf der Szenenachse");
+  const orientation = node("span", bands); orientation.className = "narrative-orientation";
   const phases = node("div", bands); phases.className = "narrative-phases";
   const markers = node("div", bands); markers.className = "narrative-markers";
   const detail = node("p", root); detail.className = "narrative-detail"; detail.setAttribute("aria-live", "polite");
@@ -82,23 +85,25 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     if (disposed) return;
     const model = getModel(preferences.modelId, preferences.custom);
     visible.disabled = !model; custom.hidden = preferences.modelId !== "custom";
+    modelOptions.hidden = settings.hidden = error.hidden = !model;
+    target.disabled = basis.value !== "target"; target.parentElement!.hidden = target.disabled;
     info.hidden = explanation.hidden = !model;
+    orientation.textContent = model ? "Orientierung" : "";
     if (!model) { bands.hidden = true; detail.textContent = ""; return; }
     heading.textContent = `${model.name} · ${model.variant}`; description.textContent = model.description; timing.textContent = model.timingNote;
     const seconds = context?.timeBasis.seconds ?? null;
     const basisKind = context?.timeBasis.kind ?? preferences.basis.kind;
     basisInfo.textContent = basisKind === "none" ? "Keine Zeitbasis: qualitative Orientierung ohne Sekundenpositionen." : basisKind === "target" && seconds !== null
-      ? `Zielspielzeit: ${minutes(seconds)}. Das Ziel ist eine Planungsvorgabe; die Ist-Schätzung bleibt separat sichtbar.`
-      : seconds !== null ? `Aktuelle Ist-Schätzung: ${minutes(seconds)}. Bei unvollständigem Skript verändert sich diese Referenz mit dem Material.` : "Aktuelle Ist-Schätzung noch nicht positiv verfügbar: qualitative Orientierung ohne Sekundenpositionen.";
-    if (context?.runtime.status === "ready" && context.runtime.analysis.total.high === null) basisInfo.textContent += " Die Obergrenze der Ist-Schätzung ist offen.";
+      ? `Zielspielzeit: ${durationText(seconds)}. Das Ziel ist eine Planungsvorgabe; die Ist-Schätzung bleibt separat sichtbar.`
+      : seconds !== null ? `Aktuelle Ist-Schätzung: ${durationText(seconds)}. Bei unvollständigem Skript verändert sich diese Referenz mit dem Material.` : "Aktuelle Ist-Schätzung noch nicht positiv verfügbar: qualitative Orientierung ohne Sekundenpositionen.";
     if (basisKind === "target" && seconds !== null && context?.runtime.status === "ready" && context.runtime.analysis.total.estimate > seconds) basisInfo.textContent += " Das geschätzte Material reicht über das Ziel hinaus; die gemeinsame Achse zeigt beides.";
     const nextKey = JSON.stringify([model, seconds, basisKind]);
     if (referenceKey !== nextKey) {
       referenceKey = nextKey; reference.replaceChildren();
       const list = node("ol", reference);
-      for (const p of model.phases) node("li", list, `${p.name} · ${percent(p.start)}–${percent(p.end)}${seconds === null ? "" : ` · ${minutes(p.start * seconds)}–${minutes(p.end * seconds)}`}: ${p.explanation}`);
+      for (const p of model.phases) node("li", list, `${p.name} · ${percent(p.start)}–${percent(p.end)}${seconds === null ? "" : ` · ${durationText(p.start * seconds)}–${durationText(p.end * seconds)}`}: ${p.explanation}`);
       const points = node("ul", reference);
-      for (const p of model.landmarks) node("li", points, `${p.name} · ${percent(p.at)}${seconds === null ? "" : ` · ${minutes(p.at * seconds)}`}: ${p.explanation}`);
+      for (const p of model.landmarks) node("li", points, `${p.name} · ${percent(p.at)}${seconds === null ? "" : ` · ${durationText(p.at * seconds)}`}: ${p.explanation}`);
       node("p", reference, `Herkunft: ${model.source}`);
     }
     bands.hidden = !preferences.visible || !context || seconds === null;
@@ -108,16 +113,16 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     if (bands.hidden || !context) return;
     const projected = projectModel(model, context);
     projected.phases.forEach(({ phase, start, width, startSeconds, endSeconds }, i) => {
-      const p = button(phases, phase.name, () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${minutes(startSeconds)}–${minutes(endSeconds)}.`; });
-      p.className = "narrative-phase"; p.dataset.phase = phase.id; p.style.left = `${start}%`; p.style.width = `${width}%`; p.style.setProperty("--phase-color", ["#78b8cf", "#aa9ddd", "#7ec7a3", "#e7b373"][i % 4]);
-      p.title = `${phase.name}: ${minutes(startSeconds)}–${minutes(endSeconds)}. ${phase.explanation}`; p.setAttribute("aria-label", p.title);
+      const p = button(phases, phase.name, () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${durationText(startSeconds)}–${durationText(endSeconds)}.`; });
+      p.className = "narrative-phase"; p.dataset.phase = phase.id; p.style.left = `${start}%`; p.style.width = `${width}%`; p.style.setProperty("--phase-color", ["#516471", "#5a6873", "#526963", "#646b6d"][i % 4]);
+      p.title = `${phase.name}: ${durationText(startSeconds)}–${durationText(endSeconds)}. ${phase.explanation}`; p.setAttribute("aria-label", p.title);
     });
     projected.landmarks.forEach(({ landmark, at, seconds }, i) => {
-      const p = button(markers, String(i + 1), () => { if (!disposed) detail.textContent = `${landmark.name}: ${landmark.explanation} Referenz: ${minutes(seconds)}.`; });
+      const p = button(markers, String(i + 1), () => { if (!disposed) detail.textContent = `${landmark.name}: ${landmark.explanation} Referenz: ${durationText(seconds)}.`; });
       p.className = "narrative-marker"; p.dataset.landmark = landmark.id; p.style.left = `${at}%`;
       // Edge buttons stay inside the plot; the pin still marks the exact coordinate.
       if (at < 2) { p.style.transform = "none"; p.style.setProperty("--pin", "0%"); }
-      else if (at > 98) { p.style.transform = "translateX(-100%)"; p.style.setProperty("--pin", "100%"); } p.title = `${landmark.name} · ${percent(landmark.at)} · ${minutes(seconds)}. ${landmark.explanation}`; p.setAttribute("aria-label", p.title);
+      else if (at > 98) { p.style.transform = "translateX(-100%)"; p.style.setProperty("--pin", "100%"); } p.title = `${landmark.name} · ${percent(landmark.at)} · ${durationText(seconds)}. ${landmark.explanation}`; p.setAttribute("aria-label", p.title);
     });
   }
   function commit() {
@@ -128,7 +133,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   visible.onchange = () => { preferences = { ...preferences, visible: visible.checked }; commit(); };
   function changeBasis() {
     if (disposed) return;
-    target.disabled = basis.value !== "target";
+    target.disabled = basis.value !== "target"; target.parentElement!.hidden = target.disabled;
     let next: TimeBasis;
     if (basis.value === "target") {
       const seconds = Number(target.value) * 60;

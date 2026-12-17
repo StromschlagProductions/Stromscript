@@ -66,6 +66,12 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
     await page.locator("#workshop-section-6").click();
     await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     await expect(page.locator(".timeline-table tbody tr")).not.toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Story Room", exact: true })).toBeVisible();
+    const help = page.getByRole("button", { name: "? Hilfe", exact: true });
+    await expect(help).toHaveAttribute("aria-expanded", "false");
+    await help.click();
+    await expect(page.getByRole("region", { name: "Hilfe zum Story Room" })).toContainText("Wie hilft mir das beim Schreiben?");
+    await help.click();
     // First use of every model occurs after network disconnection.
     for (const id of ["save-cat", "hero", "three-act", "circle", "custom"]) {
       await page.getByLabel("Erzählmodell", {exact:true}).selectOption(id);
@@ -74,7 +80,7 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
     await page.getByLabel("Modell-Zeitbasis").selectOption("target");
     await page.getByLabel("Zielspielzeit in Minuten").fill("30");
     await page.getByLabel("Zielspielzeit in Minuten").press("Tab");
-    await expect(page.locator(".narrative-basis")).toContainText("Zielspielzeit: 30 min");
+    await expect(page.locator(".narrative-basis")).toContainText("Zielspielzeit: 30 Min. 00 Sek.");
     await page.locator("#workshop-section-0").click();
     await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" OFFLINE-TIMELINE");
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");

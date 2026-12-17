@@ -113,8 +113,8 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
         };
         freeze(timeline);
         const headings = new Map(blocks.filter(block => block.kind === 0).map(block => [block.id, block.runs.map(run => run[0]).join("").trim()]));
-        const names = Object.freeze(Object.fromEntries(timeline.scenes.map((scene, index) => [scene.id,
-          scene.implicit ? "Vor der ersten Szene" : headings.get(scene.id) || `Szene ${index + 1} (ohne Titel)`])));
+        const names = Object.freeze(Object.fromEntries(timeline.scenes.map(scene => [scene.id,
+          scene.implicit ? "Vor der ersten Szene" : headings.get(scene.id) || "Szene ohne Titel"])));
         const result = { content: nextContent, timeline, names,
           scenes: new Map(outcome.result.timeline.scenes.map(scene => [scene.id, scene.duration])), locate: cursorIndex(snapshot, outcome.result.timeline) };
         cache.set(entry, result); ready(result);

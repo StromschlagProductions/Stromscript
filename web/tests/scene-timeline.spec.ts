@@ -79,7 +79,7 @@ test("actual work area has proportional scenes, minutes and keyboard-readable na
   await start(page); await select(page, 6); await ready(page);
   await expect(page.getByRole("heading", { name: "Timeline", exact: true })).toBeVisible();
   await expect(page.locator(".timeline-table tbody tr")).toHaveCount(6);
-  await expect(page.locator(".timeline-status")).toContainText("Zeitachse in Minuten");
+  await expect(page.locator(".timeline-status")).toBeEmpty();
   const values = await page.locator(".timeline-bar").evaluateAll(bars => bars.map(b => ({
     id: (b as HTMLElement).dataset.sceneId, width: b.getBoundingClientRect().width,
     left: b.getBoundingClientRect().left, plotWidth: b.parentElement!.getBoundingClientRect().width,
@@ -94,7 +94,8 @@ test("actual work area has proportional scenes, minutes and keyboard-readable na
   await b.focus(); await page.keyboard.press("Enter");
   await expect(b).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".timeline-detail")).toContainText("DIE ENTSCHEIDUNG");
-  await expect(page.locator(".timeline-detail")).toContainText("Modellspanne");
+  await page.getByText("Berechnungsdetails zur Szene", { exact: true }).click();
+  await expect(page.locator(".timeline-detail")).toContainText("Für kurze und lange Ausführungen");
   const state = await page.evaluate(async () => {
     const { runtime } = await import("/Stromscript/src/main.ts" as string);
     const state = runtime.getSnapshot();
@@ -113,7 +114,7 @@ test("empty session, zero duration, preamble and unknown upper limits stay hones
   await select(page, 6); await expect(view(page)).toHaveAttribute("data-state", "empty");
   await expect(page.locator(".timeline-status")).toHaveText("Kein Projekt geöffnet.");
   await page.locator("#quick-new").click(); await ready(page);
-  await expect(page.locator(".timeline-total")).toContainText("≈ 0:00");
+  await expect(page.locator(".timeline-total")).toContainText("0 Min. 00 Sek.");
   await expect(page.locator(".timeline-bar")).toHaveCount(0);
   const doc = { format: "stromscript", version: 2, blocks: [
     { id: uuid(77), kind: 3, runs: [["Vor der Szene.", false, false]] },
@@ -122,9 +123,11 @@ test("empty session, zero duration, preamble and unknown upper limits stay hones
   ] };
   await load(page, doc); await ready(page);
   await expect(page.locator(".timeline-table")).toContainText("Vor der ersten Szene");
-  await expect(page.locator(".timeline-table")).toContainText("Szene 2 (ohne Titel)");
-  await expect(page.locator(".timeline-total")).toContainText("Obergrenze offen");
-  await expect(page.locator(".timeline-table")).toContainText("(offen)");
+  await expect(page.locator(".timeline-table")).toContainText("01. Szene ohne Titel");
+  await expect(page.locator(".timeline-total")).not.toContainText("Obergrenze");
+  await expect(page.locator(".timeline-table")).not.toContainText("(offen)");
+  await page.getByText("Details zur Spielzeit", { exact: true }).click();
+  await expect(page.locator(".timeline-calculation")).toContainText("Wie lang die Aufnahme höchstens dauert");
 });
 
 test("footer and timeline share one worker and independent demands; closing stops chart work", async ({ page }) => {
@@ -284,7 +287,7 @@ test("a zero-length scene next to timed material has zero graphic width and a fu
   await select(page, 6); await ready(page);
   expect(await page.locator(".timeline-bar").first().evaluate(e => e.getBoundingClientRect().width)).toBe(0);
   const name = page.locator(".timeline-table button").first(); await name.focus(); await page.keyboard.press("Enter");
-  await expect(page.locator(".timeline-detail")).toContainText("NULLSZENE: Dauer ≈ 0:00");
+  await expect(page.locator(".timeline-detail")).toContainText("Geschätzte Dauer: 0 Min. 00 Sek.");
   expect(await name.evaluate(e => e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(28);
 });
 
