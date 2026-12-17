@@ -152,6 +152,7 @@ jobs:
           STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
           STROM_UI_SOURCE: ${{ steps.program.outputs.commit }}
         run: |
+          set +e
           npx playwright test -c playwright.tauri.config.ts tests/integrated-native.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts --reporter=line --output=test-results/integrated-story
           result=$?
           for name in 01-expanded 02-collapsed 03-roles 05-casting-text; do

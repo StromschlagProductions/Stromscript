@@ -6,7 +6,7 @@ const capacity=33*1024*1024, prefix=16;
 let initialization:Promise<boolean>|undefined, buffer:ArrayBuffer|undefined;
 let generation=0,activeId=0,readPending:(()=>void)|undefined;
 let serial=0, stopped=false, rejectPending:((error:Error)=>void)|undefined;
-const stats={transport:'invoke-white-runs',sharedBytes:0,replies:0,retries:0,pendingAcks:0,maxPendingAcks:0,lastPublishAgeMs:0,maxPublishAgeMs:0,notifications:0};
+const stats={transport:'invoke-white-runs',sharedBytes:0,replies:0,retries:0,pendingAcks:0,maxPendingAcks:0,lastPublishAgeMs:0,maxPublishAgeMs:0,notifications:0,inputPolls:0};
 const webview=()=> (window as any).chrome?.webview;
 
 function initialize(invoke:Invoke):Promise<boolean>{
@@ -22,6 +22,14 @@ function initialize(invoke:Invoke):Promise<boolean>{
     else readPending();
   };
   host.addEventListener('message',completed);
+  // WebView2 can prioritize a sustained input stream over timers, animation
+  // callbacks and the native completion message. Consume an already published
+  // reply at the next input turn too. This never waits for native work: the
+  // same bounded, generation/id/sequence-checked reader either copies one
+  // ready reply or returns immediately. Author input/history stay untouched.
+  const inputEvents=['keydown','keyup','beforeinput'] as const;
+  const input=()=>{if(!stopped&&readPending){stats.inputPolls++;readPending();}};
+  for(const name of inputEvents)document.addEventListener(name,input,true);
   initialization=new Promise<boolean>(resolve=>{
     let done=false;
     const finish=(ok:boolean)=>{if(done)return;done=true;clearTimeout(timer);host.removeEventListener('sharedbufferreceived',received);resolve(ok);};
@@ -39,6 +47,7 @@ function initialize(invoke:Invoke):Promise<boolean>{
   });
   window.addEventListener('pagehide',()=>{
     stopped=true;host.removeEventListener('message',completed);rejectPending?.(new Error('Nativer Zeichenkanal geschlossen.'));
+    for(const name of inputEvents)document.removeEventListener(name,input,true);
     if(buffer){host.releaseBuffer(buffer);buffer=undefined;stats.sharedBytes=0;}
   },{once:true});
   return initialization;

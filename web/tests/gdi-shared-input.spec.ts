@@ -28,3 +28,36 @@ test('current pixels do not starve behind delayed command responses during fixed
  console.log('SHARED_DELAY_PROBE',JSON.stringify({cadence:cadence.maxDispatchJitterMs,max:Math.max(...result.keys.map((k:any)=>k.paint)),paintEvents:result.paintEvents,requests:result.requests,stale:result.stale,samples:result.samples}));
  expect(result.matches).toBe(true);expect(cadence.maxDispatchJitterMs,'Independent controller cadence').toBeLessThan(30);expect(result.keys.every((k:any)=>k.paint>0)).toBe(true);expect(Math.max(...result.keys.map((k:any)=>k.paint))).toBeLessThanOrEqual(300);
 });
+
+test('published native replies survive deferred timers, frames and notifications during input',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Windows uses the Chromium WebView2 transport');
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await page.evaluate(async()=>{
+  const w=window as any,listeners=new Map<string,Set<any>>(),shared=new ArrayBuffer(33*1024*1024);
+  w.inputReplyProbe={polls:0,frames:0,released:0};const p=w.inputReplyProbe;
+  const timeout=window.setTimeout.bind(window),raf=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window);
+  window.setTimeout=((fn:any,ms?:number,...args:any[])=>{if(ms===4){p.polls++;return 2147483000;}return timeout(fn,ms,...args);}) as typeof setTimeout;
+  window.requestAnimationFrame=()=>{p.frames++;return 2147483001;};window.cancelAnimationFrame=id=>{if(id!==2147483001)cancel(id);};
+  p.restore=()=>{window.setTimeout=timeout;window.requestAnimationFrame=raf;window.cancelAnimationFrame=cancel;};
+  Object.defineProperty(w.chrome??(w.chrome={}),'webview',{configurable:true,value:{addEventListener:(type:string,fn:any)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type)!.add(fn);},removeEventListener:(type:string,fn:any)=>listeners.get(type)?.delete(fn),releaseBuffer:()=>{p.released++;}}});
+  const invoke=async(command:string,_body?:unknown,options?:any)=>{
+   if(command==='native_gdi_shared_init'){for(const fn of listeners.get('sharedbufferreceived')??[])fn({additionalData:{type:'strom-gdi-reply-v1',generation:41},getBuffer:()=>shared});return true;}
+   const id=Number(options.headers['x-strom-gdi-id']),words=new Uint32Array(shared,0,4);let sequence=0;
+   p.publish=(right:boolean)=>{Atomics.store(words,0,++sequence);Atomics.store(words,1,right?id:id+1);Atomics.store(words,2,4);Atomics.store(words,3,Date.now()>>>0);new Uint8Array(shared,16,4).set([10,20,30,40]);Atomics.store(words,0,++sequence);};
+   p.publish(false);p.published=true;
+   return new Promise<ArrayBuffer>(resolve=>{p.ack=()=>resolve(new ArrayBuffer(0));});
+  };
+  const {nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);
+  void nativeCall(invoke,new Uint8Array([1])).then(bytes=>{p.reply=Array.from(new Uint8Array(bytes));},error=>{p.error=String(error);});
+ });
+ await expect.poll(()=>page.evaluate(()=>(window as any).inputReplyProbe.published)).toBe(true);
+ expect(await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Shift',bubbles:true}));return (window as any).inputReplyProbe.reply;})).toBeUndefined();
+ await page.evaluate(()=>{(window as any).inputReplyProbe.publish(true);document.dispatchEvent(new KeyboardEvent('keyup',{key:'Shift',bubbles:true}));});
+ await expect.poll(()=>page.evaluate(()=>(window as any).inputReplyProbe.reply)).toEqual([10,20,30,40]);
+ const result=await page.evaluate(()=>{const w=window as any,p=w.inputReplyProbe;return{polls:p.polls,frames:p.frames,error:p.error,replies:w.__STROM_GDI_TRANSPORT.replies,notifications:w.__STROM_GDI_TRANSPORT.notifications,pendingAcks:w.__STROM_GDI_TRANSPORT.pendingAcks,inputPolls:w.__STROM_GDI_TRANSPORT.inputPolls};});
+ expect(result.polls).toBeGreaterThan(0);expect(result.frames).toBeGreaterThan(0);expect(result.error).toBeUndefined();expect(result).toMatchObject({replies:1,notifications:0,pendingAcks:1,inputPolls:2});
+ await page.evaluate(()=>{const p=(window as any).inputReplyProbe;p.ack();p.restore();});
+ await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT.pendingAcks)).toBe(0);
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
+ expect(await page.evaluate(()=>(window as any).inputReplyProbe.released)).toBe(1);
+});
