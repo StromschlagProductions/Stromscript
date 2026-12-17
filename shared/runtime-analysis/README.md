@@ -1,6 +1,8 @@
 # Eigenständige Hörspiel-Spielzeitberechnung
 
-Experimentelles, vollständig lokales Modell `runtime-analysis/1` mit isoliertem Web-/Tauri-Workeradapter (Paket 0.2.0). Der bestehende Rechenkern bleibt bytegleich zur ursprünglichen Vergleichsbasis. Kein empirisch kalibriertes Produktionsmodell; `low/estimate/high` sind keine validierten Wahrscheinlichkeitsintervalle. Keine Anwendungseinbindung, keine Netzwerkzugriffe und keine externen Laufzeitpakete.
+Optionaler neuer Kandidat und tatsächlicher Editorvergleich: [probabilistic/README.md](probabilistic/README.md), [Ergebnisbericht mit Prüfnachweisen](../../docs/RUNTIME_PROBABILISTIC_RESULT.md). Der normale Kern bleibt v1; Paket 0.3.0 aktiviert keinen neuen Standard.
+
+Experimentelles, vollständig lokales Modell `runtime-analysis/1` mit isoliertem Web-/Tauri-Workeradapter, ursprünglich geliefert als Paket 0.2.0. Der bestehende Rechenkern bleibt bytegleich zur ursprünglichen Vergleichsbasis. Kein empirisch kalibriertes Produktionsmodell; `low/estimate/high` sind keine validierten Wahrscheinlichkeitsintervalle. Der Kern hat keine App-/Netzwerkabhängigkeit und keine externen Laufzeitpakete. Der optionale Kandidatenvergleich ist inzwischen tatsächlich im gemeinsamen Editor angeschlossen; die folgenden v1-Aufrufe bleiben unverändert gültig.
 
 ```sh
 npm test --prefix shared/runtime-analysis

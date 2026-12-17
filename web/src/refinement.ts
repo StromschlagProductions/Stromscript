@@ -325,6 +325,11 @@ export function refine(editor: Editor, persist: () => unknown) {
         if ((event.target as Element).closest("button")) details.open = false;
       });
     });
+  const runtimeComparison = document.createElement("button");
+  runtimeComparison.id = "runtime-model-comparison";
+  runtimeComparison.textContent = "Spielzeitmodelle vergleichen …";
+  runtimeComparison.onclick = () => { void import("./runtime-comparison").then(module => module.openRuntimeComparison(editor)); };
+  extra.querySelector(".menu-items")!.append(runtimeComparison);
   value("locations").onclick = () => locations(editor);
   value("format-colors").onclick = () => {
     const dialog = document.createElement("dialog");
