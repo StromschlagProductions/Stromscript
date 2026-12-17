@@ -3,10 +3,24 @@ import { zipSync, strToU8 } from 'fflate';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { Schema } from '@tiptap/pm/model';
+import { scriptIndex } from '../src/script-index';
 const id = (n: number) => `a1000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const dialogue = 'Grüße, Mira. Am frühen Morgen bleibt dieser Dialog gemischt – Straße!';
 const scene = 'INT. Prüfzimmer – Am frühen Morgen';
 const upperScene = 'INT. PRÜFZIMMER – AM FRÜHEN MORGEN';
+test('derived cast follows UUIDs and current extension metadata without altering takes or words',()=>{
+ const schema=new Schema({nodes:{doc:{content:'paragraph+',attrs:{native:{default:null}}},paragraph:{content:'text*',attrs:{id:{default:null},kind:{default:1},role:{default:null}}},text:{group:'inline'}}});
+ const paragraph=(n:number,kind:number,text:string,role?:string)=>schema.node('paragraph',{id:id(n),kind,role},schema.text(text));
+ const content=[paragraph(1,0,scene),paragraph(2,2,'Mira (Radiozusatz)',id(20)),paragraph(3,3,'Ein Dialog.'),paragraph(4,2,'MIRA',id(20))];
+ const doc=schema.node('doc',{native:{project:{}}},content),before=scriptIndex(doc);
+ expect(before.cast[0]).toEqual(['MIRA (RADIOZUSATZ)']);
+ const withExtension=doc.type.create({native:{project:{roleExtensions:['Radiozusatz']}}},doc.content),after=scriptIndex(withExtension);
+ expect(after.cast[0]).toEqual(['MIRA']);expect(after.words).toBe(before.words);expect(after.takes).toEqual(before.takes);expect(after.roles).toEqual(before.roles);
+ expect(scriptIndex(doc).cast[0]).toEqual(['MIRA (RADIOZUSATZ)']);
+ const distinct=doc.type.create({native:{project:{roleExtensions:['Radiozusatz']}}},[...content.slice(0,3),paragraph(4,2,'MIRA',id(21))]);
+ expect(scriptIndex(distinct).cast[0]).toEqual(['MIRA','MIRA']);
+});
 export const fadeinXML = `<?xml version="1.0"?><document><styles>
 <style name="Scene Heading" id="scene"/><style name="Character" id="role"/>
 <style name="Dialogue" id="speech"/><style name="SFX" id="fx"><font color="#FFB01020"/></style>
@@ -64,6 +78,7 @@ test('all offered classified imports normalize actual text and retain dialogue a
       expect(doc.project.layout.colors['6']).toBe('#B01020');
       await expect(page.locator('.tiptap>p[data-kind="6"]')).toHaveCSS('color','rgb(176, 16, 32)');
       await expect(page.locator('.scene-cast')).toHaveCount(1);
+      await expect(page.locator('.tiptap>p[data-kind="0"]')).toHaveAttribute('data-cast','MIRA');
       await expect(page.locator('.tiptap')).toContainText('Cast: Mira und andere Figuren – bewusst geschriebene Autorenzeile.');
       const pdf=resolve(info.outputPath('import-colors.pdf')),pending=page.waitForEvent('download');await page.locator('#pdf').click();await(await pending).saveAs(pdf);
       const checked=spawnSync(process.env.PYTHON??'python',['../ci/b17/import-pdf.py',pdf],{encoding:'utf8'});
@@ -87,6 +102,7 @@ test('already imported projects retain colliding role identities, unknown fields
   const fixed=await saved(page);
   expect(fixed.documentId).toBe(raw.documentId);expect(fixed.blocks[1].runs[0][0]).toBe('GROSS');expect(fixed.blocks[3].runs[0][0]).toBe('GROSS (TELEFON)');
   expect(fixed.blocks[1].role).toBe(id(20));expect(fixed.blocks[3].role).toBe(id(21));
+  await expect(page.locator('.tiptap>p[data-kind="0"]')).toHaveAttribute('data-cast','GROSS, GROSS');
   expect(fixed.project.roles[id(20)].name).toBe('GROSS');expect(fixed.project.roles[id(21)].name).toBe('GROSS');
   for(const key of ['roleOrder','people','final','applications','coordination','futureProject','layout'])expect(fixed.project[key]).toEqual((raw.project as any)[key]);
   expect(fixed.project.roles[id(20)].aliases).toEqual(['Groß','groß']);expect(fixed.futureRoot).toEqual(raw.futureRoot);
