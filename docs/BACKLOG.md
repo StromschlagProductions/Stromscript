@@ -114,7 +114,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
-| B08 | Tauri-Schärfe ändert sich beim Cursorwechsel, besonders in neuem Dokument mit eingefügtem Text; Browser laut Vergleich stabil. | Wieder offen: dynamischer Darstellungs-/Abnahmemangel; Ursache ungeklärt. |
+| B08 | Wechselnde Textschärfe: ursprünglich Tauri bei Cursorwechsel; am 17.12. zusätzlich kurze leichte Unschärfe einzelner Web-Zeilen beim Skripttabwechsel gemeldet. | Wieder offen für Web/Desktop: stabile Schärfe und Schreibtempo gemeinsam prüfen; aktuelles öffentliches Web-CSS enthält weiterhin transform-Skalierung und will-change. Ursache des neuen Befunds ungeklärt. |
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
@@ -266,6 +266,22 @@ Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Ed
 - Der Screenshot dokumentiert einen Zustand; die zeitliche Veränderung ist der konkrete Nutzerbericht und muss reproduziert werden.
 - **Status: wieder offener Darstellungs-/Abnahmemangel der Desktop-Ausgabe.** Die zwischenzeitliche Entwarnung aus dem statischen Vergleich ist überholt.
 - Die bestätigte Entwicklungsrichtung Web/Tauri bleibt bestehen. Eine unvermeidliche Grenze von Tauri ist nicht nachgewiesen; eine erfolgreiche Korrektur ebenfalls nicht.
+
+### Neuer Web-Befund und überprüfter öffentlicher CSS-Stand – 17.12.2026
+
+Der Anwender beobachtet in der öffentlichen Webversion kurz eine leicht abweichende/weichere Schrift einzelner Zeilen beim Wechsel zwischen geöffneten Skripten. Nach erneutem Hin- und Herwechseln war die Stelle wieder scharf. Der Befund ist schwächer als das frühere deutliche cursorabhängige Tauri-Problem, aber als eigener Web-Reproduktionsfall zu erhalten. Die frühere Aussage „Browser stabil“ beschreibt den damaligen Vergleich und ist keine aktuelle pauschale Entwarnung. Der Anwender hat diese konkrete zeitliche Änderung beschrieben; sie wurde in diesem Chat nicht selbst im Browser reproduziert.
+
+Direkt lesend abgerufen wurden die aktuelle öffentliche HTML-Seite https://larseickstaedt.de/Stromscript/ und ihre tatsächlich referenzierte Datei `assets/main-BjUL-gGJ.css`. Im öffentlichen CSS gilt für `#paper` weiterhin `zoom:1; transform:scale(var(--view-zoom)); transform-origin:top left; will-change:transform`. Zusätzlich steht für die Textflächen `text-rendering:geometricPrecision`. Die Regel `body.native-shell #paper { will-change:auto; }` gilt ausschließlich für die native Hülle, nicht allgemein im Browser. Originale Courier-Prime-Dateien und normale 12 pt sind im überprüften Quellstand weiterhin vorhanden.
+
+Die zum dokumentierten öffentlichen Programmstand 7afb399 gehörige Quelldatei `web/src/style.css` erklärt ausdrücklich: Die transform-Ebene bleibt im Browser aus der Geschwindigkeitskorrektur 0.6.3 erhalten, während sie im damaligen WebView2-Stand wegen ClearType-/Schärfeproblemen deaktiviert wurde. Dies ist ein konkreter noch vorhandener plattformspezifischer Render-/Leistungsansatz, keine im neuen Auftrag freigegebene Verschlechterung zugunsten einer Fade-In-Nachahmung. Der Papier-Hotfix änderte laut Bericht weder Font noch Zoom oder Compositing. Die neue Web-Beobachtung beweist nicht, dass die transform-Ebene oder diese Text-Rendering-Einstellung ihr Auslöser ist.
+
+Für den nächsten Haupt-Codex-Auftrag:
+- Wiederholte Tabwechsel zwischen kurzen/längeren synthetischen Skripten, Rückkehr zur vorherigen Textstelle, Cursor-/Fokuswechsel und Schreiben bei 125/150 Prozent vergleichen; einzelne Zeilen vor/nach vollständigem Neuzeichnen beurteilen. Schärfe nicht nur an einem günstigen Standbild abnehmen.
+- Fontladezustand, effektive Styles, Pixelpositionen, Zoom, Browser-/WebView2-Version und Geräteskalierung festhalten. Transform-/Compositing-Ansatz und vorhandene Browser-/Desktop-Ausnahmen gezielt vergleichen; keine Ursache ohne Reproduktion behaupten.
+- Gemeinsame Web-/Desktopdarstellung soll dauerhaft bestmögliche Schärfe bei unveränderten Schriftmaßen und weiterhin flüssiger Eingabe bieten. Keine künstliche Schriftmodifikation oder Größenänderung und kein langsamerer Schreibpfad als pauschal akzeptierter „Kompromiss“. Falls CSS-Regeln geändert werden, Schärfe und ursprüngliche Schreibgrenzen zusammen am resultierenden Paket prüfen.
+- Neueste Menü-/Funktionsarbeit erhalten; der neue Web-Befund ändert nicht den beschlossenen gezielten Rückbau des separaten GDI-Zeichendienstes. Keine weitere parallele Renderer-Implementierung in diesem Planungs-Chat.
+
+Status: Befund und tatsächliche vorhandene CSS-Regeln dokumentiert; keine Produktänderung, kein Deployment, kein neuer Testlauf und keine bestätigte Ursache.
 
 ### Ergänzender direkter Bildvergleich
 
