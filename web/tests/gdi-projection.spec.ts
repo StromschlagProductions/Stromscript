@@ -34,7 +34,10 @@ test("native paint adapter collects current visible text without mutating editor
   expect(content.text).toContain("LEUCHTTURM"); expect(content.text).toContain("Hörst du das?");
   expect(content.runs).toBeGreaterThan(0); expect(content.doc).toBe(true); expect(content.selection).toBe(true);
   await page.locator(".tiptap").click(); await page.keyboard.press("Control+End"); await page.keyboard.insertText(" NATIVE-ADAPTER");
-  await expect.poll(() => page.evaluate(() => (window as any).nativePaintRequests.flatMap((r:any)=>r.tiles.flatMap((t:any)=>t.runs)).map((r: any) => r.text).join(" "))).toContain("NATIVE-ADAPTER");
+  await expect(page.locator('.tiptap')).toContainText('NATIVE-ADAPTER');
+  // Wire fragments may split at a soft wrap. Their diagnostic joining must
+  // not invent a space that does not exist in the author document.
+  await expect.poll(() => page.evaluate(() => (window as any).nativePaintRequests.flatMap((r:any)=>r.tiles.flatMap((t:any)=>t.runs)).map((r: any) => r.text).join(""))).toContain("NATIVE-ADAPTER");
   await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap")).not.toContainText("NATIVE-ADAPTER");
   await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
   const incremental=await page.evaluate(async()=>{

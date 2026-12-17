@@ -30,7 +30,7 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
     state.outputObserver.observe({ type: "longtask" });
     document.addEventListener("keydown", event => {
       if (event.ctrlKey || event.metaKey || event.key.length !== 1) return;
-      const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, paint: 0, delay: Math.max(0, start - event.timeStamp) };
+      const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, at:start,paint: 0, delay: Math.max(0, start - event.timeStamp) };
       state.outputProbe.keys.push(record);
       const painted=()=>requestAnimationFrame(() => requestAnimationFrame(() => record.paint = performance.now() - start));
       if(state.__STROM_GDI)window.addEventListener('strom-gdi-painted',painted,{once:true});else painted();
@@ -67,7 +67,7 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.waitForFunction(()=>(window as any).outputProbe.keys.length===8&&(window as any).outputProbe.keys.every((k:any)=>k.paint>0));
   const result = await page.evaluate(() => { const state = window as any; state.outputObserver.disconnect(); return state.outputProbe; });
-  const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,
+  const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,nativePlaneDiagnostic:process.env.STROM_GDI_PLANE_DIAGNOSTIC==='1',
     pages: pdf.getPageCount(),nativeSnapshot, stall, functionalVerified: false, complete: false,
     commands: [] as { name: string; duration: number }[], ...result };
   const path = info.outputPath("output-concurrency.json"); mkdirSync(info.outputDir, { recursive: true });

@@ -55,6 +55,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       JSON.stringify(
         {
           schema: 1,
+          nativePlaneDiagnostic:process.env.STROM_GDI_PLANE_DIAGNOSTIC==='1',
           sourceCommit: process.env.STROM_PERF_SOURCE ?? process.env.GITHUB_SHA,
           protocol: { typedKeys: typedWord.length, keyIntervalMs },
           expectedCases,
