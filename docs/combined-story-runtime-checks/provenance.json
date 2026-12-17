@@ -8,7 +8,6 @@
   "commonPR18": "ef4f9d977c8f08c05654942230946b4997a5aff8",
   "programBuildRun": 50050880709,
   "buildArtifactId": 17115527193,
-  "qualifiedWindowsRun": 50052341810,
   "qualifiedBrowserRun": 50052024045,
   "defaultModel": "runtime-analysis/1",
   "originalRuntimeBlob": "e429bfe963f5a124b01b9c0e0c8d90dca5062cbe",
@@ -24,7 +23,7 @@
     "separateDevBoundaryPassed": 1,
     "extraStandardFooterCursorComparisonPassed": 1
   },
-  "status": "Windows and browser CI results pending; not final qualification",
+  "status": "Functional integration complete; native font/PDF geometry, file safety, built offline browsers, standard 125/150 writing matrix and sustained paced typing/deletion passed. Full performance acceptance remains open: PDF/input p95 exceeds original bound; 320-delete controller invalid.",
   "browser": {
     "run": 50052024045,
     "programFilesUnchangedFrom": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
@@ -43,5 +42,92 @@
       30
     ],
     "allUnchangedWritingLimitsPassed": true
-  }
+  },
+  "windowsFirstFull": {
+    "run": 50052341810,
+    "job": 154301701772,
+    "actualFeatureCasesPassed": 10,
+    "devBoundarySkipped": 1,
+    "offlineCase": "failed browser fixture before intended native skip; harness corrected",
+    "nativeGlyphDensityStartupCasesPassed": 3,
+    "previousIntegratedUICasesPassed": 8,
+    "writingZooms": [
+      125,
+      150
+    ],
+    "writingP95Ms": [
+      107,
+      114
+    ],
+    "originalWritingBudgetsPassed": true,
+    "independentPDFComparisonsPassed": 12,
+    "fileOAuthSessionCasesPassed": 11,
+    "pacedTypingP95Ms": [
+      77.1,
+      68.7
+    ],
+    "warmDeleteMaxMs": [
+      408.4,
+      361.9
+    ],
+    "coldDeleteMaxMs": [
+      794.3,
+      788.7
+    ],
+    "pacedInputDelayMaxMs": [
+      243.8,
+      213.5
+    ],
+    "serialPDFP95Ms": 134.2,
+    "serialPDFStallMs": 731,
+    "extendedRepeatControllerJitterMs": 42
+  },
+  "windowsFocused": {
+    "run": 50054189383,
+    "job": 154308042140,
+    "actualFeatureCasesPassed": 10,
+    "intentionalNonNativeCasesSkipped": 2,
+    "pacedTypingP95Ms": [
+      67.2,
+      53
+    ],
+    "warmDeleteMaxMs": [
+      204.1,
+      172.7
+    ],
+    "coldDeleteMaxMs": [
+      225.1,
+      241.6
+    ],
+    "allPacedInputBudgetsPassed": true,
+    "serialPDFP95Ms": 126.2,
+    "serialPDFStallMs": 575,
+    "serialPDFPassed": false,
+    "extendedRepeatControllerJitterMs": 102,
+    "extendedRepeatQualified": false
+  },
+  "finalArtifact": {
+    "run": 50055030824,
+    "id": 17116599355,
+    "name": "STROMSCRIPT-Windows-Integrated-0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+    "url": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50055030824/artifacts/17116599355",
+    "bytes": 19646800
+  },
+  "windowsIndependentController": {
+    "run": 50055030824,
+    "job": 154310942636,
+    "pdfProtocol": "trusted-cdp-fixed-80ms",
+    "controllerMaxJitterMs": 9,
+    "pdfPaintP95Ms": 130.7,
+    "pdfPaintLimitMs": 120,
+    "pdfStallMs": 18,
+    "pdfStallLimitMs": 600,
+    "pdfMaxLongTaskMs": 124,
+    "pdfSnapshotVerified": true,
+    "textUndoRedoVerified": true,
+    "pdfPassed": false,
+    "extendedRepeatControllerJitterMs": 42,
+    "extendedRepeatQualified": false
+  },
+  "fullWindowsRun": 50052341810
 }

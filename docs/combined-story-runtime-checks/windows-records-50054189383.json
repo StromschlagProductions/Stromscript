@@ -1,0 +1,287 @@
+{
+  "program": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+  "run": 50054189383,
+  "job": 154308042140,
+  "status": "Functional and paced input passed; serial PDF and controller-invalid long repeat failures retained",
+  "records": [
+    {
+      "kind": "COMBINED_WORKER_LIFETIME",
+      "value": {
+        "candidate": 2,
+        "regular": 1,
+        "posts": 2
+      }
+    },
+    {
+      "kind": "B17_PACED_INPUT",
+      "value": {
+        "zoom": 125,
+        "deleteMax": 204.09999999997672,
+        "coldDeleteMax": 225.09999999997672,
+        "warmReuse": {
+          "restored": true,
+          "selection": true,
+          "start": {
+            "cacheHits": 73,
+            "requests": 106
+          },
+          "end": {
+            "cacheHits": 151,
+            "requests": 111
+          }
+        },
+        "coldStart": {
+          "at": 13153.599999999977,
+          "visible": "visible",
+          "focused": true,
+          "cacheHits": 157,
+          "requests": 124
+        },
+        "coldEnd": {
+          "cacheHits": 162,
+          "requests": 199
+        },
+        "maxEightKeyStall": 14.099999999976717,
+        "p95": 67.20000000001164,
+        "max": 138.29999999998836,
+        "keys": 240,
+        "repeatKeys": 158,
+        "typeMs": 6424,
+        "deleteMs": 1661,
+        "restored": true,
+        "selection": true
+      }
+    },
+    {
+      "kind": "B17_PACED_INPUT",
+      "value": {
+        "zoom": 150,
+        "deleteMax": 172.70000000001164,
+        "coldDeleteMax": 241.59999999997672,
+        "warmReuse": {
+          "restored": true,
+          "selection": true,
+          "start": {
+            "cacheHits": 217,
+            "requests": 284
+          },
+          "end": {
+            "cacheHits": 294,
+            "requests": 289
+          }
+        },
+        "coldStart": {
+          "at": 24076.199999999953,
+          "visible": "visible",
+          "focused": true,
+          "cacheHits": 313,
+          "requests": 315
+        },
+        "coldEnd": {
+          "cacheHits": 318,
+          "requests": 390
+        },
+        "maxEightKeyStall": 12.300000000046566,
+        "p95": 53,
+        "max": 82.59999999997672,
+        "keys": 240,
+        "repeatKeys": 158,
+        "typeMs": 6418,
+        "deleteMs": 1704,
+        "restored": true,
+        "selection": true
+      }
+    },
+    {
+      "kind": "OUTPUT_CONCURRENCY",
+      "value": {
+        "sourceCommit": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+        "platform": "WebView2",
+        "pages": 224,
+        "nativeSnapshot": {
+          "hasLateInput": false,
+          "containsOriginalTail": true,
+          "pages": 224
+        },
+        "stall": 575,
+        "functionalVerified": true,
+        "complete": false,
+        "commands": [
+          {
+            "name": "Undo",
+            "duration": 102
+          },
+          {
+            "name": "Redo",
+            "duration": 74
+          }
+        ],
+        "keys": [
+          {
+            "key": " ",
+            "trusted": true,
+            "at": 3908.5999999999767,
+            "paint": 97.10000000003492,
+            "version": 1,
+            "scheduled": true,
+            "delay": 2.599999999976717,
+            "alignedScheduled": true,
+            "alignedPaint": 97.10000000003492
+          },
+          {
+            "key": "m",
+            "trusted": true,
+            "at": 4041.7999999999884,
+            "paint": 119.79999999998836,
+            "version": 2,
+            "scheduled": true,
+            "delay": 0.29999999998835847,
+            "alignedScheduled": true,
+            "alignedPaint": 119.79999999998836
+          },
+          {
+            "key": "e",
+            "trusted": true,
+            "at": 4205.700000000012,
+            "paint": 126.20000000001164,
+            "version": 3,
+            "scheduled": true,
+            "delay": 0.20000000001164153,
+            "alignedScheduled": true,
+            "alignedPaint": 126.20000000001164
+          },
+          {
+            "key": "s",
+            "trusted": true,
+            "at": 4359.799999999988,
+            "paint": 97.60000000003492,
+            "version": 4,
+            "scheduled": true,
+            "delay": 0.29999999998835847,
+            "alignedScheduled": true,
+            "alignedPaint": 97.60000000003492
+          },
+          {
+            "key": "s",
+            "trusted": true,
+            "at": 4524.900000000023,
+            "paint": 89.29999999998836,
+            "version": 5,
+            "scheduled": true,
+            "delay": 0.30000000004656613,
+            "alignedScheduled": true,
+            "alignedPaint": 89.29999999998836
+          },
+          {
+            "key": "b",
+            "trusted": true,
+            "at": 4678.599999999977,
+            "paint": 123.10000000003492,
+            "version": 6,
+            "scheduled": true,
+            "delay": 0.3999999999650754,
+            "alignedScheduled": true,
+            "alignedPaint": 123.10000000003492
+          },
+          {
+            "key": "a",
+            "trusted": true,
+            "at": 4862.700000000012,
+            "paint": 94.09999999997672,
+            "version": 7,
+            "scheduled": true,
+            "delay": 0.20000000001164153,
+            "alignedScheduled": true,
+            "alignedPaint": 94.09999999997672
+          },
+          {
+            "key": "r",
+            "trusted": true,
+            "at": 4990.799999999988,
+            "paint": 108.40000000002328,
+            "version": 8,
+            "scheduled": true,
+            "delay": 0.20000000001164153,
+            "alignedScheduled": true,
+            "alignedPaint": 108.40000000002328
+          }
+        ],
+        "tasks": [],
+        "nativeFrames": [
+          {
+            "at": 3988,
+            "version": 1,
+            "current": true
+          },
+          {
+            "at": 4133.900000000023,
+            "version": 2,
+            "current": true
+          },
+          {
+            "at": 4309.700000000012,
+            "version": 3,
+            "current": true
+          },
+          {
+            "at": 4433.099999999977,
+            "version": 4,
+            "current": true
+          },
+          {
+            "at": 4597.900000000023,
+            "version": 5,
+            "current": true
+          },
+          {
+            "at": 4782.599999999977,
+            "version": 6,
+            "current": true
+          },
+          {
+            "at": 4929.799999999988,
+            "version": 7,
+            "current": true
+          },
+          {
+            "at": 5071.099999999977,
+            "version": 8,
+            "current": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "EXTENDED_NATIVE_REPEAT",
+      "value": {
+        "zoom": 125,
+        "complete": false,
+        "keys": 320,
+        "maxPaint": 1826,
+        "maxEventPendingAcks": 1,
+        "shared": {
+          "transport": "shared-buffer-white-runs",
+          "sharedBytes": 34603008,
+          "replies": 147,
+          "retries": 0,
+          "pendingAcks": 1,
+          "maxPendingAcks": 1,
+          "lastPublishAgeMs": 52,
+          "maxPublishAgeMs": 92,
+          "notifications": 1,
+          "inputPolls": 428
+        },
+        "http": {
+          "active": 1,
+          "peak": 1,
+          "publication": 145,
+          "response": 2,
+          "aborted": 145
+        },
+        "native": "rendering",
+        "error": "",
+        "cadenceJitter": 102
+      }
+    }
+  ]
+}
