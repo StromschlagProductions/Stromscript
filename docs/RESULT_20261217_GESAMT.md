@@ -66,3 +66,11 @@ Pickerkonfiguration und parallel gemessene Animationsendphase sind keine
 Produktkorrekturen. Fünfter Fall war der oben tatsächlich korrigierte
 Titelblatt-Zoom. Abschließende CI verwendet einen Worker und einen eingefrorenen
 Programmstand; keine Grenzwerte geändert.
+
+WebKit hat im zweiten gezielten Lauf einen unbenutzten Courier-Schriftschnitt
+weiter als `unloaded` gezeigt; eine fett/kursive Titelblattzeile wich ebenfalls
+ab. Die Startbarriere adressiert deshalb nun die vier deklarierten CSS-FontFaces
+mit `face.load()` direkt und hält diese vier Ressourcen für die Seitenlebensdauer.
+Kein erneutes Matching über Schrift-Kurzformen, keine pro Dokument wachsende
+Fontliste. Chromium einschließlich Fehlerpfad erneut bestanden; WebKit-Nachweis
+läuft gesondert. Der gleichzeitig laufende Windowsversuch wird nicht abgebrochen.

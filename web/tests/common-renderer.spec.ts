@@ -27,7 +27,8 @@ test('one visible original-font DOM survives project, cursor and focus changes a
     expect(before.length).toBeGreaterThan(3);
     for(const row of before){expect(row.family).toContain('Courier Prime');expect(row.size).toBe('16px');expect(row.fill).not.toBe('rgba(0, 0, 0, 0)');}
     const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.family.replaceAll('"','')==='Courier Prime').map(f=>({status:f.status,weight:f.weight,style:f.style})));
-    expect(fonts).toHaveLength(4);expect(fonts.every(f=>f.status==='loaded')).toBe(true);
+    console.log('COMMON_ORIGINAL_FONT_FACES',JSON.stringify({platform:nativeApp?'WebView2':info.project.name,zoom,fonts}));
+    expect(fonts).toHaveLength(4);expect(fonts.every(f=>f.status==='loaded'),JSON.stringify(fonts)).toBe(true);
     await page.screenshot({path:info.outputPath(`first-${zoom}.png`),caret:'initial'});
     for(let i=0;i<3;i++){
       await page.locator('.tiptap').press('Control+Home');await page.keyboard.press('ArrowDown');
