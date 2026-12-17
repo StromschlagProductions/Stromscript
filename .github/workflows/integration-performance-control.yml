@@ -166,6 +166,35 @@ jobs:
             node -e "const fs=require('fs');const p='../evidence/integrated-ui/$name.png';if(fs.existsSync(p))console.log('INTEGRATED_UI $name '+fs.readFileSync(p).toString('base64'))"
           done
           exit "$result"
+      - name: Pinned current program, unchanged six-zoom writing qualification
+        if: ${{ !cancelled() }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_SOURCE: 3c5bbea303a190186c56ea1408861083ff1d023c
+        run: |
+          result=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-current-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="current-qualification-$zoom" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/current-qualification-$zoom" || result=1
+            node ../ci/performance/budget.mjs web "perf-current-$zoom/measurements.json" || result=1
+          done
+          exit "$result"
+      - name: Pinned current program, original paced and PDF-input limits
+        if: ${{ !cancelled() }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_SOURCE: 3c5bbea303a190186c56ea1408861083ff1d023c
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/current-paced-pdf
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -173,4 +202,6 @@ jobs:
           path: |
             evidence/integrated-ui/
             web/test-results/production-ui-proof/
+            web/test-results/current-*/
+            web/perf-current-*/
           retention-days: 14

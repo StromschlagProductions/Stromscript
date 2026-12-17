@@ -9,11 +9,14 @@ test('extended native deletion keeps pending command acknowledgements bounded an
  const fixture=writingFixture(12),dialogs=fixture.blocks.filter((b:any)=>b.kind===3),block=dialogs[Math.floor(dialogs.length/2)];
  block.runs=[['Independent longer imported paragraph. '.repeat(24),false,false]];
  await page.locator('#file').setInputFiles({name:'SYNTH-LONG-REPEAT.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+ await expect(page.getByRole('tab',{selected:true})).toContainText('SYNTH-LONG-REPEAT');
+ await expect(page.locator('.tiptap>p')).toHaveCount(fixture.blocks.length);await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  const records:any[]=[];
  for(const zoom of [125,150]){
   await page.locator('#zoom').selectOption(String(zoom));await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
-  await page.evaluate(id=>{const e=(window as any).__strom.editor;let at=0;e.state.doc.forEach((n:any,pos:number)=>{if(n.attrs.id===id)at=pos+1+n.content.size;});e.commands.setTextSelection(at);e.commands.focus();},block.id);
-  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  await page.evaluate(id=>{const e=(window as any).__strom.editor;let at=0;e.state.doc.forEach((n:any,pos:number)=>{if(n.attrs.id===id)at=pos+1+n.content.size;});if(!at)throw Error('Imported target paragraph is not active');e.commands.setTextSelection(at);e.commands.focus();},block.id);
+  await expect(page.locator('.tiptap')).toBeFocused();
+  await expect.poll(()=>page.evaluate(()=>{const s=(window as any).__STROM_GDI;return s.status==='ready'&&s.pending===0&&s.scale===new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#paper')!).transform).a*devicePixelRatio;})).toBe(true);
   await page.waitForTimeout(600);
   await page.evaluate(()=>{
    const w=window as any,e=w.__strom.editor,from=e.state.selection.from;
