@@ -17,6 +17,10 @@ on:
         description: Reuse the completed unchanged built-browser qualification
         type: string
         required: false
+      public_run:
+        description: Finish assets after the completed public verification
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -35,6 +39,7 @@ jobs:
       source_run: ${{ inputs.resume_run }}
       native_run: ${{ inputs.native_run }}
       browser_run: ${{ inputs.browser_run }}
+      public_run: ${{ inputs.public_run }}
   browser-targeted:
     if: inputs.resume_run == ''
     runs-on: ubuntu-24.04

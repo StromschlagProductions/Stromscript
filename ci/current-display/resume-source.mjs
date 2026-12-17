@@ -51,3 +51,15 @@ if(process.argv.includes('--browser')){
  if(job?.conclusion!=='success'||!job.steps.some(s=>s.name==='Built shared Save commands and original writing budgets at both working zooms'&&s.conclusion==='success'))throw Error('Built browser writing is not qualified');
  console.log('Unchanged built browser qualification and four independently re-evaluated zooms verified: '+browserRun);
 }
+
+if(process.argv.includes('--public')){
+ const publicRun='50164649515',publicHead='19e3933b1a13218ec45e3a8ffe59fb5706e8a22a';
+ if(api(`actions/runs/${publicRun}`).head_sha!==publicHead)throw Error('Wrong public proof source');
+ const job=api(`actions/runs/${publicRun}/jobs?per_page=100`).jobs.find(j=>j.name==='resume / verify-and-release');
+ for(const name of ['Actual public source, assets, writing, offline, models and PDFs','Actual public initial paper and complete menu paths, both engines'])
+  if(!job?.steps.some(s=>s.name===name&&s.conclusion==='success'))throw Error('Missing completed public proof: '+name);
+ const response=await fetch('https://larseickstaedt.de/Stromscript/build-info.json',{headers:{'Cache-Control':'no-cache'}});
+ if(!response.ok)throw Error('Public source is unreachable');const current=await response.json();
+ if(current.sourceCommit!==source||current.mode!=='production')throw Error('Public source changed since its completed qualification');
+ console.log('Published Web identity and completed independent public proof verified: '+publicRun);
+}

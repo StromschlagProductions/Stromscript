@@ -13,12 +13,16 @@ on:
         required: false
         default: ''
         type: string
+      public_run:
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: read
   actions: read
 jobs:
   windows:
-    if: inputs.native_run == ''
+    if: inputs.public_run == '' && inputs.native_run == ''
     runs-on: windows-2022
     timeout-minutes: 35
     env:
@@ -91,7 +95,7 @@ jobs:
             web/perf-current-*/
           retention-days: 90
   windows-reuse:
-    if: inputs.native_run != ''
+    if: inputs.public_run == '' && inputs.native_run != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -111,12 +115,12 @@ jobs:
           STROM_NATIVE_RUN: ${{ inputs.native_run }}
   windows-result:
     needs: [windows,windows-reuse]
-    if: always() && !cancelled() && (needs.windows.result == 'success' || needs.windows-reuse.result == 'success')
+    if: inputs.public_run == '' && always() && !cancelled() && (needs.windows.result == 'success' || needs.windows-reuse.result == 'success')
     runs-on: ubuntu-24.04
     steps:
       - run: echo 'The exact original Windows ZIP has completed the required qualification.'
   browser:
-    if: inputs.browser_run == ''
+    if: inputs.public_run == '' && inputs.browser_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -191,7 +195,7 @@ jobs:
           retention-days: 90
   web-source:
     needs: browser
-    if: always() && !cancelled() && (needs.browser.result == 'success' || inputs.browser_run == '50163836878')
+    if: inputs.public_run == '' && always() && !cancelled() && (needs.browser.result == 'success' || inputs.browser_run == '50163836878')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
@@ -228,7 +232,7 @@ jobs:
           path: qualified-web
   deploy:
     needs: [windows-result,web-source]
-    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success'
+    if: inputs.public_run == '' && always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -242,7 +246,7 @@ jobs:
         id: deployment
   verify-and-release:
     needs: [windows-result,web-source,deploy]
-    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success' && needs.deploy.result == 'success'
+    if: inputs.public_run == '' && always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success' && needs.deploy.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -295,4 +299,42 @@ jobs:
           path: |
             web/public-check/
             release-publication.json
+          retention-days: 90
+
+  finish-assets:
+    if: inputs.public_run == '50164649515'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Revalidate all completed immutable product and public qualifications
+        run: node ci/current-display/resume-source.mjs --native --browser --web --public
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: release-assets
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Upload unchanged verified assets and independently redownload the public ZIP
+        run: python ci/current-display/publish-release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_QUALIFIED_SOURCE: b995f90f18c0501fddbfafcbd14516e8a39841d2
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Public-Release-Proof
+          path: release-publication.json
           retention-days: 90
