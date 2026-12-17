@@ -1,0 +1,258 @@
+name: Screen and PDF role consistency
+on:
+  workflow_dispatch:
+    inputs:
+      program_run:
+        type: number
+        default: 0
+        description: Reuse an already built candidate run (zero builds current source)
+      program_commit:
+        type: string
+        default: ''
+        description: Exact existing candidate commit, required for reuse
+      baseline:
+        type: boolean
+        default: false
+        description: Recheck original 0363e40 without developer tools
+  push:
+    branches: [fix/screen-pdf-consistency]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: screen-pdf-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  baseline:
+    if: ${{ inputs.baseline == true || contains(github.event.head_commit.message, '[baseline]') }}
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyautogui==0.9.54 pywinauto==0.6.9 pillow==11.3.0 pywin32==311 winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Storage winrt-Windows.Storage.Streams
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Integrated-0363e40df71c28ddf5b7551b4586b2df3a63d53d
+          run-id: 50050880709
+          github-token: ${{ github.token }}
+          path: work/original
+      - name: Completely zip and extract original portable folder before ordinary start
+        shell: pwsh
+        run: |
+          Compress-Archive work/original/* work/original.zip
+          Expand-Archive work/original.zip work/unpacked
+          node ci/performance/fixture.mjs work/CALVARIA-SYNTHETISCH.stromscript 12
+          python ci/portable/desktop-proof.py --exe work/unpacked/STROMSCRIPT.exe --out evidence/baseline --fixture work/CALVARIA-SYNTHETISCH.stromscript
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Portable-original-0363e40-no-developer-tools
+          path: |
+            evidence/baseline/*.png
+            evidence/baseline/result.json
+          retention-days: 30
+
+  corrected:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      STROM_PORTABLE_PATH: '1'
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
+      STROM_GDI_EXPECT_NOTIFICATIONS: '1'
+      STROM_GDI_PROOF_ZOOMS: '125,150'
+      PYTHONUTF8: '1'
+      PROGRAM_COMMIT: ${{ inputs.program_commit || github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate exact candidate identity
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const run=Number(process.env.REUSE_RUN);
+          if(!Number.isSafeInteger(run)||run<0||!/^[a-f0-9]{40}$/.test(process.env.PROGRAM_COMMIT))throw Error('Invalid candidate identity');
+          JS
+        env:
+          REUSE_RUN: ${{ inputs.program_run || 0 }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyautogui==0.9.54 pywinauto==0.6.9 pillow==11.3.0 pywin32==311 winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Storage winrt-Windows.Storage.Streams PyMuPDF==1.26.6
+      - uses: actions/download-artifact@v7
+        if: ${{ !inputs.program_run }}
+        with:
+          name: STROMSCRIPT-Windows-Integrated-0363e40df71c28ddf5b7551b4586b2df3a63d53d
+          run-id: 50050880709
+          github-token: ${{ github.token }}
+          path: work/original
+      - uses: Swatinem/rust-cache@v2
+        if: ${{ !inputs.program_run }}
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - name: Build current interface and native host, preserve original verified GDI renderer
+        if: ${{ !inputs.program_run }}
+        shell: bash
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Make one portable ZIP and fully extract that ZIP as the actual test subject
+        if: ${{ !inputs.program_run }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/STROMSCRIPT | Out-Null
+          Copy-Item work/original/* dist/STROMSCRIPT/ -Recurse
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe dist/STROMSCRIPT/STROMSCRIPT.exe -Force
+          "Build-Commit: $env:GITHUB_SHA" | Set-Content dist/STROMSCRIPT/VERSION.txt
+          @"
+          STROMSCRIPT portable Windows Gesamtstand: PR20 + PR21 + PR22, native GDI-Schriftstart-Korrektur.
+          Diesen gesamten Ordner entpacken und STROMSCRIPT.exe starten. Kein Installer und keine Fontinstallation.
+          Alle Unterordner einschliesslich gdi muessen erhalten bleiben. Originale Courier Prime 12 pt / Qt GDI.
+          Windows 10 ab 1809 oder Windows 11 mit WebView2. Vorhandene Projektablage bleibt erhalten.
+          Programmstand: $env:GITHUB_SHA
+          "@ | Set-Content dist/STROMSCRIPT/START-HERE.txt
+          Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash) STROMSCRIPT.exe" } | Set-Content dist/STROMSCRIPT/SHA256.txt
+          $before=(Get-FileHash work/original/gdi/stromscript-gdi.exe -Algorithm SHA256).Hash
+          $after=(Get-FileHash dist/STROMSCRIPT/gdi/stromscript-gdi.exe -Algorithm SHA256).Hash
+          if ($before -ne $after) { throw 'Original verified GDI service changed unexpectedly' }
+          Write-Host "PRESERVED_GDI_SHA256 $after"
+          Compress-Archive dist/STROMSCRIPT/* "dist/STROMSCRIPT-Windows-Portable-$env:GITHUB_SHA.zip"
+          Expand-Archive "dist/STROMSCRIPT-Windows-Portable-$env:GITHUB_SHA.zip" work/actual-unpacked
+          $expected=(Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256).Hash
+          $actual=(Get-FileHash work/actual-unpacked/STROMSCRIPT.exe -Algorithm SHA256).Hash
+          if ($actual -ne $expected) { throw 'Portable ZIP executable identity mismatch' }
+          "STROM_TAURI_EXE=$pwd/work/actual-unpacked/STROMSCRIPT.exe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "STROM_PERF_SOURCE=$env:GITHUB_SHA" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          node ci/performance/fixture.mjs work/CALVARIA-SYNTHETISCH.stromscript 12
+      - uses: actions/upload-artifact@v6
+        if: ${{ !inputs.program_run }}
+        with:
+          name: UNQUALIFIED-portable-candidate-${{ github.sha }}
+          path: dist/STROMSCRIPT-Windows-Portable-*.zip
+          retention-days: 7
+      - uses: actions/download-artifact@v7
+        if: ${{ inputs.program_run }}
+        with:
+          name: UNQUALIFIED-portable-candidate-${{ env.PROGRAM_COMMIT }}
+          run-id: ${{ inputs.program_run }}
+          github-token: ${{ github.token }}
+          path: work/reused
+      - name: Verify and extract unchanged reused candidate; install harness only
+        if: ${{ inputs.program_run }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zip=Get-ChildItem work/reused/*.zip
+          if ($zip.Count -ne 1) { throw 'Expected exactly one candidate ZIP' }
+          Copy-Item $zip.FullName dist/
+          Expand-Archive $zip.FullName work/actual-unpacked
+          if ((Get-Content work/actual-unpacked/VERSION.txt -Raw).Trim() -ne "Build-Commit: $env:PROGRAM_COMMIT") { throw 'Wrong candidate commit' }
+          $expected=((Get-Content work/actual-unpacked/SHA256.txt -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash work/actual-unpacked/STROMSCRIPT.exe -Algorithm SHA256).Hash -ne $expected) { throw 'Wrong executable checksum' }
+          "STROM_TAURI_EXE=$pwd/work/actual-unpacked/STROMSCRIPT.exe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "STROM_PERF_SOURCE=$env:PROGRAM_COMMIT" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          node ci/performance/fixture.mjs work/CALVARIA-SYNTHETISCH.stromscript 12
+          Set-Location web
+          npm ci
+      - name: Normal portable start, real file dialog and real screen without developer tools
+        id: ordinary
+        shell: pwsh
+        run: python ci/portable/desktop-proof.py --exe work/actual-unpacked/STROMSCRIPT.exe --out evidence/corrected --fixture work/CALVARIA-SYNTHETISCH.stromscript --expect visible
+      - name: Missing painter produces a clear protected failure, no apparent empty editable script
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          Rename-Item work/actual-unpacked/gdi/stromscript-gdi.exe stromscript-gdi.temporarily-unavailable
+          try {
+            python ci/portable/desktop-proof.py --exe work/actual-unpacked/STROMSCRIPT.exe --out evidence/missing-helper --fixture work/CALVARIA-SYNTHETISCH.stromscript --expect failure
+          } finally {
+            Rename-Item work/actual-unpacked/gdi/stromscript-gdi.temporarily-unavailable stromscript-gdi.exe
+          }
+      - name: Actual GDI editing and physical pixels at 125 and 150 percent
+        if: ${{ !cancelled() && steps.ordinary.outcome == 'success' }}
+        working-directory: web
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts tests/integrated-native.spec.ts --reporter=line --output=test-results/portable-gdi
+      - name: Same-snapshot screen and PDF original-font geometry
+        if: ${{ !cancelled() && steps.ordinary.outcome == 'success' }}
+        working-directory: web
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts tests/role-continuation.spec.ts --reporter=line --output=test-results/portable-pdf
+      - name: Existing writing budgets, 224 pages, both locations and views
+        if: ${{ !cancelled() && steps.ordinary.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-portable-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="gdi-lines-$zoom" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/portable-perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-portable-$zoom/measurements.json" > "perf-portable-$zoom/budget.md" || status=1
+            cat "perf-portable-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Portable-font-start-evidence-${{ env.PROGRAM_COMMIT }}
+          path: |
+            evidence/**/*.png
+            evidence/**/result.json
+            web/test-results/portable*/
+            web/perf-portable-*/
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        if: ${{ success() }}
+        with:
+          name: STROMSCRIPT-Windows-Portable-${{ env.PROGRAM_COMMIT }}
+          path: dist/STROMSCRIPT-Windows-Portable-*.zip
+          retention-days: 30
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Screen and actual PDF on both browser engines
+        run: npx playwright test tests/role-continuation.spec.ts tests/b17-screen-pdf.spec.ts --workers=1 --reporter=line
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Screen-PDF-browser-evidence
+          path: web/test-results/
+          retention-days: 30
