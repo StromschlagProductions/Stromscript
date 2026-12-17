@@ -159,6 +159,8 @@ jobs:
   prebuilt:
     env:
       STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
+      STROM_GDI_DISPLAY_DIAGNOSTIC: ${{ contains(github.event.head_commit.message, '[display-cpu]') && '1' || '0' }}
+      STROM_GDI_DISPLAY_CPU: ${{ contains(github.event.head_commit.message, '[display-cpu]') && '1' || '0' }}
     if: contains(github.event.head_commit.message, '[prebuilt]')
     runs-on: windows-2022
     timeout-minutes: 30
@@ -218,7 +220,10 @@ jobs:
           STROM_PERF_SOURCE: ec107b75f5026aa30ff2ed16fd64e7698000db67
         run: |
           status=0
-          for variant in verify-125 verify-150; do
+          variants="verify-125 verify-150"
+          if [[ "$STROM_GDI_DISPLAY_DIAGNOSTIC" = 1 ]]; then variants="baseline-150 cpu-150"; fi
+          for variant in $variants; do
+            if [[ "$variant" = baseline-* ]]; then export STROM_GDI_DISPLAY_CPU=0; elif [[ "$variant" = cpu-* ]]; then export STROM_GDI_DISPLAY_CPU=1; fi
             export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$variant" STROM_PERF_ZOOM="${variant##*-}" STROM_PERF_PROFILE="gdi-$variant" STROM_PERF_WINDOW=1920x1080
             npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/prebuilt-perf-$variant" || status=1
             node ../ci/performance/budget.mjs web "perf-gdi-$variant/measurements.json" > "perf-gdi-$variant/budget.md" || status=1

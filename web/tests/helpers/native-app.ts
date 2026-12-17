@@ -3,6 +3,7 @@
 /// STROM_TAURI_EXE gibt es keine App, dann bleiben alle Tests übersprungen.
 /// STROM_TAURI=fake ersetzt die Rust-Befehle durch einen kleinen Node-Ersatz
 /// und prüft damit nur die Bedienoberfläche (nicht die Rust-Speicherlogik).
+import {installDisplayDiagnostic} from "./gdi-display-diagnostic";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
@@ -86,6 +87,10 @@ export async function launchReal(
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
+  if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
+    await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Lokal bereit',undefined,{timeout:60000});
+    await installDisplayDiagnostic(page,process.env.STROM_GDI_DISPLAY_CPU==='1');
+  }
   return {
     page,pid:child.pid,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),

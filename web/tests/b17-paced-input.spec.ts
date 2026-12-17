@@ -37,7 +37,7 @@ test('sustained paced input and repeated delete qualify the current native paint
   // A natural separate history group for the independent imported-text case;
   // this pause is in the test, never an input debounce in the application.
   await page.waitForTimeout(600);
-  const cold=await page.evaluate(()=>{const w=window as any,e=w.__strom.editor,from=e.state.selection.from,n=Math.min(80,e.state.selection.$from.parentOffset-1);if(n<20)throw Error('Imported paragraph is too short for an independent delete probe');w.paced.phase='cold-delete';w.paced.coldExpected=e.state.tr.delete(from-n,from).doc;return{n,start:{at:performance.now(),cacheHits:w.__STROM_GDI.cacheHits,requests:w.__STROM_GDI.requests}};});
+  const cold=await page.evaluate(()=>{const w=window as any,e=w.__strom.editor,from=e.state.selection.from,n=Math.min(80,e.state.selection.$from.parentOffset-1);if(n<20)throw Error('Imported paragraph is too short for an independent delete probe');w.paced.phase='cold-delete';w.paced.coldExpected=e.state.tr.delete(from-n,from).doc;return{n,start:{at:performance.now(),visible:document.visibilityState,focused:document.hasFocus(),cacheHits:w.__STROM_GDI.cacheHits,requests:w.__STROM_GDI.requests}};});
   const coldAt=Date.now(),coldCadence=await pacedKeys(page,'x'.repeat(cold.n),20,true),coldMs=Date.now()-coldAt;
   await page.waitForFunction(()=>(window as any).paced.keys.every((k:any)=>k.paint>0),{},{timeout:10000});
   expect(await page.evaluate(()=>{const w=window as any;return w.__strom.editor.state.doc.eq(w.paced.coldExpected);})).toBe(true);
@@ -53,8 +53,8 @@ test('sustained paced input and repeated delete qualify the current native paint
   results.at(-1).eightKeyStalls=eightKeyStalls;writeFileSync(info.outputPath('paced-input.json'),JSON.stringify(results,null,2));
   console.log('B17_COLD_NATIVE_PHASES',JSON.stringify({zoom,transport:result.native.transport,shared:(await page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT)),samples:result.native.samples.filter((s:any)=>s.at>=cold.start.at)}));
   console.log('B17_PACED_INPUT',JSON.stringify({zoom,deleteMax:Math.max(...result.keys.filter((k:any)=>k.phase==='repeat-delete').map((k:any)=>k.paint)),coldDeleteMax:Math.max(...result.keys.filter((k:any)=>k.phase==='cold-delete').map((k:any)=>k.paint)),warmReuse:warm,coldStart:cold.start,coldEnd:result.coldEnd,maxEightKeyStall:Math.max(...eightKeyStalls),p95,max:Math.max(...paints),keys:result.keys.length,repeatKeys:result.keys.filter((k:any)=>k.repeat).length,typeMs,deleteMs,restored:warm.restored,selection:warm.selection}));
-  expect(cadence.maxDispatchJitterMs,"Controller must actually issue the fixed cadence").toBeLessThan(30);
-  expect(coldCadence.maxDispatchJitterMs,'Cold delete cadence').toBeLessThan(30);expect(repeated.maxDispatchJitterMs,'Warm delete cadence').toBeLessThan(30);expect(result.keys.every((k:any)=>k.trusted)).toBe(true);expect(result.keys.some((k:any)=>k.repeat)).toBe(true);
+  expect.soft(cadence.maxDispatchJitterMs,"Controller must actually issue the fixed cadence").toBeLessThan(30);
+  expect.soft(coldCadence.maxDispatchJitterMs,'Cold delete cadence').toBeLessThan(30);expect.soft(repeated.maxDispatchJitterMs,'Warm delete cadence').toBeLessThan(30);expect(result.keys.every((k:any)=>k.trusted)).toBe(true);expect(result.keys.some((k:any)=>k.repeat)).toBe(true);
   for(const phase of ['repeat-delete','cold-delete'])expect.soft(Math.max(...result.keys.filter((k:any)=>k.phase===phase).map((k:any)=>k.paint)),phase).toBeLessThanOrEqual(budgets.commandMaxMs);
   expect.soft(p95).toBeLessThanOrEqual(budgets.typingP95Ms);expect.soft(Math.max(...paints)).toBeLessThanOrEqual(budgets.typingMaxMs);
   expect.soft(Math.max(...eightKeyStalls),"Unchanged stall limit for every eight-key window").toBeLessThanOrEqual(budgets.typingStallMs);expect.soft(Math.max(...result.keys.map((k:any)=>k.delay))).toBeLessThanOrEqual(budgets.inputDelayMaxMs);

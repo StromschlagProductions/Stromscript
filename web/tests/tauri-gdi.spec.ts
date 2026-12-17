@@ -18,7 +18,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
     const startupMs = Date.now() - launched;
     await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI?.status)).toBe("ready");
     const startupGdiReadyMs=Date.now()-launched;
-    console.log("B17_STARTUP", JSON.stringify({startupUiMs:startupMs,startupGdiReadyMs,includesCdpConnection:true,freshProfile:true}));
+    console.log("B17_STARTUP", JSON.stringify({startupUiMs:startupMs,startupGdiReadyMs,includesCdpConnection:true,freshProfile:true,diagnosticReload:process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'}));
     try {
       const cdp = await page.context().newCDPSession(page);
       const { windowId } = await cdp.send("Browser.getWindowForTarget");
@@ -77,6 +77,11 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await assertNativePixels(page,info,`cast-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind^="scene-cast"]');
       await assertNativePixels(page,info,`page-number-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind="page-number"]');
       const stats = await page.evaluate(() => ({ ...(window as any).__STROM_GDI }));
+      if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
+        const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getContextAttributes().willReadFrequently);
+        expect(cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');
+        console.log('B17_DISPLAY_DIAGNOSTIC',JSON.stringify({zoom,cpu,diagnosticReload:true,program:'ec107b7'}));
+      }
       expect(stats.engine).toContain("QWindowsFontEngine");
       expect(stats.runCount).toBeGreaterThan(0);
       expect(stats.edgeInkTiles,"Native line padding must not cut off glyphs/underlines").toBe(0);
@@ -154,7 +159,7 @@ test('restart timing ends only with restored long document and valid editable na
   await page.keyboard.insertText(' STARTPROBE');await page.evaluate(()=>(window as any).startProof);
   expect(await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent)).toBe(original+' STARTPROBE');
   await page.keyboard.press('Control+z');expect(await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent)).toBe(original);
-  const result={usableMs,includesCdpConnection:true,restoredLongDocument:true,pages:await page.locator('#paper').getAttribute('data-pages'),functionalInputAndUndo:true,osFontCacheCold:false};
+  const result={usableMs,includesCdpConnection:true,restoredLongDocument:true,pages:await page.locator('#paper').getAttribute('data-pages'),functionalInputAndUndo:true,osFontCacheCold:false,diagnosticReload:process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'};
   writeFileSync(info.outputPath('restart-ready.json'),JSON.stringify(result,null,2));console.log('B17_RESTART_READY',JSON.stringify(result));
  }finally{await app.stop();}
 });
