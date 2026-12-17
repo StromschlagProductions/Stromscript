@@ -116,6 +116,7 @@ Papier/Schrift und die öffentliche Webveröffentlichung werden nicht geändert.
 | B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Folge-PR #12 teilweise umgesetzt: Exportnamen, interne Windows-Sicherungen und vergängliche Windows-Sperren. Crash-Temporärdateien/Unix-Locks offen, keine vollständige Abnahme. |
 | B17 | Schriftbild soll Fade In bei identischem Font entsprechen; keine künstliche Verdickung. | Windows-Vergleich 4d61233 / Draft-PR #15 technisch qualifiziert; Original-12-pt-GDI, Raster, PDF und alle Zoommatrizen bestanden. Persönliche Abnahme offen. |
 | B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | Draft-PR #15: echtes Bold links in Compact auf Bildschirm/PDF umgesetzt und geprüft; andere Profile/Dialogschrift erhalten. Auf main nicht übernommen. |
+| B19 | Dateimenü übersichtlich gruppieren und doppelte Exporteinträge entfernen. | In [PR #25](https://github.com/StromschlagProductions/Stromscript/pull/25) auf PR23-Stand umgesetzt; Web, Offline und Windows geprüft. [Nachweise](MENU_CLEANUP_RESULT.md). |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
