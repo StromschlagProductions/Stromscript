@@ -161,12 +161,23 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: STROMSCRIPT-B17-Editable-Integration-Experiment
-          run-id: 49934942202
+          run-id: 49941422271
           github-token: ${{ github.token }}
           path: dist/B17-Verification
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
       - run: npm ci
         working-directory: web
-      - name: Physical compositor diagnostics on unchanged 57b78f4 program
+      - name: Native IPC diagnostic with and without CDP interception
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_PERF_SOURCE: 73022df17ad91b02957b6d7633f36720ab5cbac2
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-ipc-latency.spec.ts --reporter=line --output=test-results/prebuilt-ipc
+      - name: Physical compositor diagnostics on unchanged 73022df program
         working-directory: web
         shell: bash
         env:
@@ -183,7 +194,7 @@ jobs:
           STROM_PERF_LOCATIONS: middle,end
           STROM_PERF_RECORD: '0'
           STROM_PERF_RUNTIME: '1'
-          STROM_PERF_SOURCE: 57b78f48ae83a6f688a85f39746fe1851b761836
+          STROM_PERF_SOURCE: 73022df17ad91b02957b6d7633f36720ab5cbac2
         run: |
           status=0
           for zoom in 125 150; do
@@ -200,11 +211,47 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_SOURCE: 73022df17ad91b02957b6d7633f36720ab5cbac2
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/prebuilt-input
+      - name: Independent PDF read and actual same-snapshot screen captures
+        if: ${{ !cancelled() }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/prebuilt-pdf
+      - name: Actual native files, protected OAuth configuration and long sessions
+        if: ${{ !cancelled() }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_SOAK: '1'
+          STROM_SOAK_SOURCE: 73022df17ad91b02957b6d7633f36720ab5cbac2
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/prebuilt-safety
+      - name: Separate trace without screenshot recording, not a budget result
+        if: ${{ !cancelled() }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_PERF: ${{ github.workspace }}/web/perf-gdi-trace
+          STROM_PERF_SOURCE: 73022df17ad91b02957b6d7633f36720ab5cbac2
+          STROM_PERF_PROFILE: gdi-transport-trace
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle
+          STROM_PERF_ZOOM: '150'
+          STROM_PERF_WINDOW: 1920x1080
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_TRACE: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/prebuilt-trace
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: B17-57b78f4-Verification-Evidence
+          name: B17-73022df-Verification-Evidence
           path: |
             web/test-results/prebuilt-*/
             web/perf-gdi-*/

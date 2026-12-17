@@ -15,7 +15,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   test.setTimeout(1800000);
   const folder = process.env.STROM_PERF!;
   mkdirSync(folder, { recursive: true });
-  const google = await fakeGoogle(page);
+  // Even a Google-only Playwright route enables CDP interception for the
+  // native IPC fetches. The real desktop/offline case needs no fake provider.
+  const nativeOffline=!!process.env.STROM_TAURI_EXE&&(process.env.STROM_PERF_DRIVES??"").split(",").every(x=>x==="off");
+  const google = await fakeGoogle(page,undefined,!nativeOffline);
   if (process.env.STROM_PERF_RUNTIME) await page.addInitScript(() => {
     localStorage.setItem("stromscript-status-display", JSON.stringify(["runtimeTotal", "runtimeScene", "runtimeCursor"]));
   });
@@ -282,7 +285,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               );
             }
           });
-          if (video && cdp) {
+          if ((video || process.env.STROM_PERF_TRACE) && cdp) {
             await cdp.send("Profiler.enable");
             await cdp.send("Profiler.start");
             if (process.env.STROM_PERF_TRACE)
@@ -418,7 +421,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               blocks: editor.state.doc.childCount,
             };
           });
-          if (video && cdp) {
+          if ((video || process.env.STROM_PERF_TRACE) && cdp) {
             const profile = (await cdp.send("Profiler.stop")).profile;
             writeFileSync(join(folder, `cpu-${copies}-${drive}.json`), JSON.stringify(profile));
             console.log("CPU_PROFILE_SUMMARY", JSON.stringify(cpuSummary(profile)));
@@ -441,7 +444,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                 json,
               );
             }
-            await cdp.send("Page.stopScreencast");
+            if(video)await cdp.send("Page.stopScreencast");
             recording = false;
           }
           Object.assign(record, {

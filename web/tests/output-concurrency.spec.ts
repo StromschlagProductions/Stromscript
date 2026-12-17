@@ -2,6 +2,7 @@ import { test, expect } from "./helpers/platform-test";
 import { readFileSync, mkdirSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {spawnSync} from "node:child_process";
 import { PDFDocument } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { writingFixture } from "./helpers/writing";
@@ -55,13 +56,19 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
     for await (const chunk of stream!) chunks.push(chunk);
     return Buffer.concat(chunks);
   })()]);
+  let nativeSnapshot:unknown;
+  if(nativeApp&&new URL(page.url()).searchParams.get('b17gdi')==='1'){
+    const proof=spawnSync(process.env.PYTHON??'python',['-c',"import fitz,json,sys; d=fitz.open(sys.argv[1]); text=' '.join(' '.join(p.get_text() for p in d).split()); print(json.dumps({'hasLateInput':'messbar' in text,'containsOriginalTail':' '.join(sys.argv[2].split()) in text,'pages':len(d)}))",pdfPath,before.slice(-90)],{encoding:'utf8'});
+    expect(proof.status,'Independent PDF snapshot read: '+proof.stderr).toBe(0);
+    nativeSnapshot=JSON.parse(proof.stdout);expect(nativeSnapshot).toMatchObject({hasLateInput:false,containsOriginalTail:true});
+  }
   const pdf = await PDFDocument.load(bytes);
   expect(pdf.getPageCount()).toBeGreaterThan(100);
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.waitForFunction(()=>(window as any).outputProbe.keys.length===8&&(window as any).outputProbe.keys.every((k:any)=>k.paint>0));
   const result = await page.evaluate(() => { const state = window as any; state.outputObserver.disconnect(); return state.outputProbe; });
   const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,
-    pages: pdf.getPageCount(), stall, functionalVerified: false, complete: false,
+    pages: pdf.getPageCount(),nativeSnapshot, stall, functionalVerified: false, complete: false,
     commands: [] as { name: string; duration: number }[], ...result };
   const path = info.outputPath("output-concurrency.json"); mkdirSync(info.outputDir, { recursive: true });
   try {

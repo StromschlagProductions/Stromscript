@@ -115,3 +115,28 @@ test('native glyph pixels retain physical density at browser device scales 125 a
   }finally{await app.stop();}
  }
 });
+
+test('restart timing ends only with restored long document and valid editable native ink',async({},info)=>{
+ test.skip(!process.env.STROM_TAURI_EXE,'Actual Windows process');
+ const root=mkdtempSync(join(tmpdir(),'strom-gdi-startup-'));
+ let app=await launchReal(root,9360);
+ try{
+  let page=app.page;await expect(page.locator('#status')).toHaveText('Lokal bereit');
+  const {writingFixture}=await import('./helpers/writing');
+  await page.locator('#file').setInputFiles({name:'SYNTHETIC-STARTUP.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(writingFixture(12)))});
+  await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+  const original=await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent);
+  await app.closeWindow();expect(await app.exited()).toBe(true);await app.stop();
+  const start=Date.now();app=await launchReal(root,9361);page=app.page;
+  await expect(page.getByRole('tab',{selected:true})).toContainText('SYNTHETIC-STARTUP');
+  await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  const usableMs=Date.now()-start;
+  await page.evaluate(()=>{const w=window as any,e=w.__strom.editor;e.commands.focus('end');const expected=e.state.tr.insertText(' STARTPROBE').doc;w.startProof=new Promise<void>(resolve=>{function done(event:any){if(event.detail.doc.eq(expected)){window.removeEventListener('strom-gdi-painted',done);resolve();}}window.addEventListener('strom-gdi-painted',done);});});
+  await page.keyboard.insertText(' STARTPROBE');await page.evaluate(()=>(window as any).startProof);
+  expect(await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent)).toBe(original+' STARTPROBE');
+  await page.keyboard.press('Control+z');expect(await page.evaluate(()=>(window as any).__strom.editor.state.doc.textContent)).toBe(original);
+  const result={usableMs,includesCdpConnection:true,restoredLongDocument:true,pages:await page.locator('#paper').getAttribute('data-pages'),functionalInputAndUndo:true,osFontCacheCold:false};
+  writeFileSync(info.outputPath('restart-ready.json'),JSON.stringify(result,null,2));console.log('B17_RESTART_READY',JSON.stringify(result));
+ }finally{await app.stop();}
+});

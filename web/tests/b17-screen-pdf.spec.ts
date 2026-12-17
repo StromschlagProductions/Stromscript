@@ -8,7 +8,7 @@ import ts from 'typescript';
 
 test('current screen geometry matches searchable embedded-font PDF of the same snapshot',async({page,nativeApp,browserName},info)=>{
  test.skip(browserName!=="chromium","Windows/Chromium native geometry qualification; existing WebKit checks retained");
- test.setTimeout(180000);await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ test.setTimeout(180000);await page.setViewportSize({width:1600,height:1000});await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  const native=!!nativeApp;const failures:any[]=[];
  if(native)expect(new URL(page.url()).searchParams.get('b17gdi')).toBe('1');
  const source=ts.transpileModule(readFileSync('src/gdi-layout.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace('export class GdiLayout','window.B17Geometry = class GdiLayout');
@@ -40,6 +40,13 @@ test('current screen geometry matches searchable embedded-font PDF of the same s
     }
     return {runs,pages:Number(paper.dataset.pages)+(cover?1:0),scale:zoom,dpr:devicePixelRatio};
    });
+   if(native&&name==='cover'){
+    await page.locator('#editor-cover>[data-gdi-cover=text]').last().scrollIntoViewIfNeeded();
+    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
+   }
+   const screenshot=await page.screenshot({path:join(folder,'actual-screen.png')});
+   if(native&&profile==='classic'&&name!=='pages'&&zoom===150)console.log('B17_SAME_SNAPSHOT_SCREEN '+name+' '+screenshot.toString('base64'));
    const metadata=join(folder,'screen.json'),pdfPath=resolve(folder,'same-snapshot.pdf');writeFileSync(metadata,JSON.stringify(geometry));
    nativeApp?.dialogs([pdfPath]);const download=native?undefined:page.waitForEvent('download');
    await page.locator('#pdf').click();
