@@ -1,6 +1,6 @@
 {
   "source": "449fb939bac0671c4a0f1116f5d217df69a2da54",
   "proofRun": 50116253560,
-  "reason": "Continue the approved Web and Windows publication after repairing only the old-menu test helper. The complete application proof and Windows package are reused unchanged.",
-  "localRollback": "2 passed; text, cursor, offline models, waiting update and held upload assertions retained"
+  "attempt": 2,
+  "reason": "Continue the approved same-source publication with process-level build identity. The repaired rollback lifecycle already passed both locally and in run 50121990191; all application inputs and the qualified Windows archive remain unchanged."
 }
