@@ -611,6 +611,26 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 
 #### Szenen-Timeline nach ACTORIST-Referenz – konkretisiert am 16.12.2026
 
+**Nächste Entwicklungsstufe · eigener B-Stand vom 17.12.2026:** Auf Basis von
+PR #18 / `ef4f9d9` ist die interaktive Szenen- und Figurenanalyse in
+`feature/story-room-scene-analysis`, [PR #21](https://github.com/StromschlagProductions/Stromscript/pull/21),
+implementiert: gekoppelte Balken-/Tabellenwahl, expliziter Szenensprung und normale
+Rückkehr, aktuelle Schreibszene am aktiven Auswahlende, Kurzinfos, optionale
+Figurenspuren und überschneidungsbewusste Zeitaufschlüsselung. Der Nachtrag auf
+`e7eee79` ist ebenfalls umgesetzt: vollständige, zentrierte Phasentitel bei
+unveränderter Schriftgröße und gemeinsamer, inhaltsabhängiger Reihenhöhe. Auftrag:
+[STORY_ROOM_ANALYSE_AUFTRAG.md](STORY_ROOM_ANALYSE_AUFTRAG.md); tatsächlicher
+Programm-/Prüf-/Buildstand mit echten Aufnahmen:
+[STORY_ROOM_ANALYSIS_RESULT.md](STORY_ROOM_ANALYSIS_RESULT.md).
+Die Figurenmarkierung belegt Sprechtext, keine durchgehende Anwesenheit. Dialog
+und Erzähler bleiben ohne eindeutiges Typmerkmal gemeinsame Sprechzeit. Zeitkern,
+Projektformat, Drive und Schrift/GDI bleiben erhalten. Die B-Vergleichsversion ist
+kein gemeinsamer B17-Windows-Build; dessen Integration liegt beim Hauptentwickler.
+I01 / I08 / I18 / I19 berührt. Ältere Abschnitte darunter bewahren ihren jeweiligen
+historischen Stand. Die aktuellen Auftrags-/Integrationshinweise auf main
+`ab5650d` wurden gelesen; fremde Arbeitsbranches und öffentliche Workflows bleiben
+unverändert.
+
 **Story Room · Anschlussstand 17.12.2026:** Auf ausdrücklichen Auftrag jetzt der
 Menüpunkt **Story Room direkt unter Skript**, bei erhaltener Bereichs-ID 6. Er öffnet
 direkt die integrierte Timeline. Führende Nullen einschließlich korrekter Nummerierung
@@ -645,7 +665,7 @@ Der Anwender hat die ACTORIST-Timeline für „Erben der Finsternis“ beschrieb
 - Linke Navigation bietet den Zugang; die eigentliche Grafik und Tabelle gehören in den Hauptbereich, nicht als weitere lange Detail-/Rollenliste in die schmale Seitenleiste. Rückkehr zum Skript erhält Dokument, Cursor, Auswahl, Scrollposition und Undo.
 - Zweck: Der Autor kann zeitliche Verteilung, lange/kurze Szenen und dramaturgische Proportionen selbst beurteilen. Eine Szenendauer allein ist kein Nachweis einer automatisch erkannten Spannung oder Dramaturgiequalität; keine verpflichtenden Spannungsbewertungen/Beats/Metadaten hinzufügen.
 - Vorhandenen Spielzeitkern und Adapter wiederverwenden. Anzeige nicht mit Modellgüte verwechseln und keine bereits vorhandene Prognose durch eine einfachere Balkenberechnung ersetzen. Keine vollständige Neuanalyse oder Chart-Neuerstellung bei jedem Tastendruck; Hintergrundauswertung und dokument-/revisionsgebundene Ergebnisse verwenden und die bestehenden Schreibgrenzen erhalten. Bei geschlossener Ansicht unnötige Darstellungsarbeit vermeiden.
-- Sinnvolle Bedienergänzung als Vorschlag, noch nicht als ausdrücklich abgenommene Detailfunktion: Auswahl eines Szenenbalkens führt zur betreffenden Szene bzw. zeigt deren Zeiten. Die genaue Detailgestaltung wird separat festgelegt.
+- Die frühere Bedienergänzung ist durch [STORY_ROOM_ANALYSE_AUFTRAG.md](STORY_ROOM_ANALYSE_AUFTRAG.md) konkret beauftragt und im oben benannten eigenen B-Stand implementiert. Klick wählt in der Übersicht; Doppelklick oder „Im Skript öffnen“ springt bewusst. Die normale Rückkehr erhält die Schreibposition.
 
 **Quelle und Zahlen sauber erhalten:** Vom Anwender verlinktes öffentliches Referenzbild: https://www.hoer-talk.de/attachments/timeline-erben-der-finsternis-jpg.51076/ . Der Webabruf scheiterte; das danach direkt im Chat bereitgestellte Bild wurde angesehen und nicht in dieses Repository kopiert. Gemeldete reale Hörspiellänge 49:46; Prognose laut Bild 48:21,5 (im Begleittext auf 48:21 verkürzt). Bei Bezug auf die reale Länge ergeben 84,5 Sekunden Differenz rund **2,83 %**, bei 48:21 genau 85 Sekunden rund **2,85 %**. Die im Begleittext genannten 1,62 % folgen nicht aus diesen beiden Zeitangaben; eine andere Berechnungsgrundlage ist nicht mitgeteilt. Dies sind gemeldete externe Referenzwerte, kein eigener Qualitätsnachweis und keine zugesicherte Genauigkeit unseres Modells. Die bisherigen Anforderungen zu Kalibrierung, probabilistischen Lücken und ACTORIST-/Markus-Vergleich bleiben erhalten.
 

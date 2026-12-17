@@ -1,0 +1,69 @@
+{
+  "sourceCommit": "f50f61fb2e5950093cfedd4ee38706063c630aea",
+  "platform": "WebView2",
+  "pages": 225,
+  "stall": 446,
+  "functionalVerified": true,
+  "complete": true,
+  "commands": [
+    {
+      "name": "Undo",
+      "duration": 73
+    },
+    {
+      "name": "Redo",
+      "duration": 79
+    }
+  ],
+  "keys": [
+    {
+      "key": " ",
+      "trusted": true,
+      "paint": 61,
+      "delay": 0.40000000002328306
+    },
+    {
+      "key": "m",
+      "trusted": true,
+      "paint": 50.59999999997672,
+      "delay": 0.2000000000698492
+    },
+    {
+      "key": "e",
+      "trusted": true,
+      "paint": 45.10000000009313,
+      "delay": 0.2999999999301508
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 44,
+      "delay": 0.19999999995343387
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 45.300000000046566,
+      "delay": 0.19999999995343387
+    },
+    {
+      "key": "b",
+      "trusted": true,
+      "paint": 43.39999999990687,
+      "delay": 0.10000000009313226
+    },
+    {
+      "key": "a",
+      "trusted": true,
+      "paint": 45.59999999997672,
+      "delay": 0.10000000009313226
+    },
+    {
+      "key": "r",
+      "trusted": true,
+      "paint": 41.29999999993015,
+      "delay": 0.2000000000698492
+    }
+  ],
+  "tasks": []
+}

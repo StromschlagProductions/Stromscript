@@ -1,0 +1,44 @@
+{
+  "sourceCommit": "f50f61fb2e5950093cfedd4ee38706063c630aea",
+  "workflowRun": 50034420750,
+  "complete": true,
+  "conclusion": "success",
+  "jobs": {
+    "browser": 154240409798,
+    "windows": 154240409957,
+    "performance125": 154240410048,
+    "performance150": 154240409328
+  },
+  "browser": {
+    "tests": 602,
+    "passed": 483,
+    "skipped": 119,
+    "failed": 0,
+    "builtOfflinePassed": 6
+  },
+  "windows": {
+    "sharedUiPassed": 11,
+    "browserInjectionSkipped": 1,
+    "fileAndOAuthPassed": 10,
+    "rustPassed": [
+      24,
+      22
+    ],
+    "performance125": "all budgets passed",
+    "performance150": "all budgets passed",
+    "pdfWithTypingAndUndo": "passed"
+  },
+  "artifacts": {
+    "windowsPackage": 17106072896,
+    "windowsEvidence": 17107381712,
+    "browserEvidence": 17106134128,
+    "performance125": 17107045849,
+    "performance150": 17105804384
+  },
+  "browserArtifactSha256": "a2dda5f8c04ab98e24abd3c0b4dfdb4d1813848459ad109e4458dea97a72b8a6",
+  "localChromium": {
+    "passed": 245,
+    "skipped": 56
+  },
+  "gdiCombinedTestPerformed": false
+}
