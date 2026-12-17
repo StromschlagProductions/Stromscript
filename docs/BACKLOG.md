@@ -24,6 +24,18 @@ Diese Datei ist die maßgebliche, versionierte Sammlung der erhaltenen Funktions
 
 Die Sammlung wurde aus dem verfügbaren Gesprächsverlauf, früheren Gesprächstreffern und den unten genannten Projektunterlagen rekonstruiert. Sie ist keine Zusicherung, dass sämtliche jemals geführten Gespräche vollständig zugänglich waren. Historische Dokumente und Berichte bleiben erhalten.
 
+## Aktueller Umsetzungs- und Lieferauftrag vom 17.12.2026 – drei Codex-Sitzungen
+
+Der Anwender beauftragt jetzt ausdrücklich die parallele Umsetzung der gesammelten Korrekturen durch die drei vorhandenen Sitzungen mit anschließend tatsächlich veröffentlichter gemeinsamer Lieferung. Die verbindliche ausführbare Fassung und überprüften Ausgangsstände stehen in [AUFTRAG_20261217_GEMEINSAM.md](AUFTRAG_20261217_GEMEINSAM.md).
+
+- [Haupt-Codex](AUFTRAG_20261217_HAUPTCODEX.md): separaten GDI-Weg aus dem aktuellen Desktopprodukt entfernen, normale gemeinsame Browserdarstellung mit originalen 12 pt und stabiler Schärfe liefern, neueste Funktionen/Menüs erhalten, A/B integrieren und das gemeinsame Paket tatsächlich ausliefern.
+- [Codex A](AUFTRAG_20261217_CODEX_A.md): B21-Importnormalisierung, sichere Rollenidentitäten, Fortsetzungsrollen in Bildschirm/PDF sowie gezielt reproduzierbare Importfarben-/Besetzungsdoppelungen korrigieren. Für diese Runde keine weitere Spielzeitforschung; bisherige Prognose bleibt Standard.
+- [Codex B](AUFTRAG_20261217_CODEX_B.md): B20-Zoomanker, B22/I08-Wortumbruch und vollständige Modellbeschriftung. Eigene bisherige Menüarbeit erhalten; erreichbares Original-Avatarmaterial für spätere dezente Assistenzdarstellung berücksichtigen.
+- Drei abgegrenzte Implementierungszweige, eine gemeinsame Schlussqualifikation und Veröffentlichung durch den Haupt-Codex. Ziel: ein aktueller portabler Windows-DEV-Download mit STROMSCRIPT.exe ohne Installer und die entsprechende Webfassung über die bestehenden Wege. Frühere auf einzelne Prüfaufträge begrenzte Release-/Webverbote sind für diese ausdrücklich beauftragte Lieferung überholt. Kein unaufgeforderter Wechsel von Hosting/Konten, keine pauschale main-Historienbereinigung.
+- Geprüfter neuer Ausgangspunkt release/story-room-menu, 56cadbc65f53a4fb54d39c06a7f71683540a6dc7, führt #25 und den bisherigen öffentlichen Papierfix mit #23 zusammen. Vor Beginn neuere Heads, laufende Veröffentlichungen und Programmdiffs abgleichen. Nur gezielt den GDI-Zusatzweg zurückbauen, keinen aktuellen Funktionsstand ersetzen.
+- Diese Dokumentationslieferung startet keine externen Sitzungen automatisch und enthält selbst keinen Produktcode. Die drei vollständigen Einzelaufträge sind in den jeweiligen Sitzungen einzulesen. Keine neue parallele Renderer-Implementierung durch diesen Planungs-Chat.
+- Ollama/GEORGE/STEVEN bleiben der nächste praktische Anschluss nach dieser Korrekturrunde. Kein neuer KI-Prototyp oder Modellmarktvergleich als Voraussetzung der jetzt verlangten brauchbaren Version.
+
 ## Bestätigte Präzisierungen vom 16.12.2026: Marke und Übergabe
 
 Diese aktuellen ausdrücklichen Angaben ersetzen widersprechende ältere I19-/I22-Beschreibungen, insbesondere zusätzliche Projektnamen im linken Markenkopf und gemischte Schreibweisen:
@@ -543,7 +555,7 @@ Der Anwender hat ein gemeinsames Bild mit zwei runden Puppenporträts zur späte
 
 - Die beiden Porträts als zurückhaltende visuelle Kennzeichnung der optionalen Assistenten einplanen. Den Arbeitsbereich zum Schreiben, Entwickeln und Analysieren nicht mit großen Bildern überladen. Konkrete Größe, Position und Interaktion sind noch nicht festgelegt.
 - Daraus weder einen neuen Pflichtbereich noch zusätzliche Untermenüs, eine Animation oder automatisch beginnende Gespräche ableiten. Vorhandene Vorgaben zu freiwilliger Assistenz und vollständiger Nutzung ohne KI erhalten.
-- Status: gestalterischer Wunsch aufgenommen, noch nicht in der App umgesetzt. Die Originaldatei ist im Chat/der Library vorhanden; ein für die Entwickler erreichbarer Repository-Assetpfad ist noch nicht bereitgestellt. Den Zugriff anderer Sitzungen auf diesen Anhang nicht voraussetzen. Bei der späteren Bereitstellung Originalmaterial und Herkunft erhalten.
+- Status: gestalterischer Wunsch aufgenommen, noch nicht in der App umgesetzt. Mit dem aktuellen Dreifachauftrag ist das ausdrücklich zur App-Verwendung bereitgestellte Original unter assets/assistants/george-steven-original.webp erreichbar abgelegt: 126.246 Bytes, SHA-256 e61f9d217e254146355f16721fd167c0520ee55b30e401167524ce3787fea837. Herkunft und Grenzen stehen in assets/assistants/README.md. Kein automatischer Zugriff anderer Sitzungen auf private Chatbilder behauptet; diese konkrete Projektressource ist im Repository verfügbar. Eine tatsächliche KI-Anbindung wird durch die Bildbereitstellung nicht vorgetäuscht.
 
 
 #### Übergreifende Web-Verfügbarkeit und umfassende optionale Assistenten – 16.12.2026
