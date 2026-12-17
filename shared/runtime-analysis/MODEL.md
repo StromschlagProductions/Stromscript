@@ -1,5 +1,7 @@
 # Modell und Konfiguration
 
+> Dieser Text beschreibt den unveränderten Bestandskern v1. Der neue, getrennt versionierte probabilistische Kandidat steht unter [probabilistic/README.md](probabilistic/README.md); er ersetzt diesen Kern nicht.
+
 ## Merkmale und Semantik
 
 Ausgangspunkt sind die bestehenden Typen: Szene 0, Handlung 1, Rolle 2, Dialog 3, Spielanweisung 4, Atmo 5, SFX 6, Musik 7, Übergang 8, Notiz 9, Regiehinweis 10. Projekt- und Druckdaten werden nicht als Text ausgewertet. Seitenzahlen haben keinen Einfluss.

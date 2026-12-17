@@ -1,0 +1,45 @@
+{
+  "sourceCommit": "9c6e3986519cc9a74ed21079de968d60085e3c03",
+  "workflowRun": 50042179650,
+  "dataKind": "synthetic",
+  "actualProductionData": false,
+  "artifacts": [
+    {
+      "id": 17109607691,
+      "name": "STROMSCRIPT-runtime-candidate",
+      "zipSHA256": "1006f1363c8bd723cc5d9e58571bacd412129da161c76bd85b516433d66c4b60"
+    },
+    {
+      "id": 17109589066,
+      "name": "PR-Web-Schreiblatenz-125",
+      "zipSHA256": "124a1c30a7281818785de9a01d3ca08b2a7f6bcd132952797378cbacd7a951a0"
+    },
+    {
+      "id": 17109192934,
+      "name": "PR-Web-Schreiblatenz-150",
+      "zipSHA256": "2ac884b4c109d392ff5467e3b4dd50afb6a2044e0d7e926f7a73687de46f0fa6"
+    }
+  ],
+  "filesSHA256": {
+    "ci-result.json": "7bc7521821e88270fb0dec4543bd1f7e6c6de5e82bde74c8382f0a05cda4c466",
+    "measurements/calculation-cost.json": "219dfb8afd7c15fe270f00cb085158c646c5d8bb5ccf3b65e3f522ef4a74139c",
+    "measurements/comparison-fitted.json": "6668e3808a2a2135aba652e727b857d35a537bc2f6abe9397b7b03ddc9ba78cd",
+    "measurements/comparison-prior.json": "8ca2e954bcc9abf5094ef007fa34c7775c3b677d27788f3cda53f0e683287b82",
+    "measurements/comparison-word-clock.json": "1e5f49aba8fbafda934518b33dc6eb8ba5f97df52961a70d5ce588b3409a8840",
+    "measurements/method-controls.json": "a4a2702691fdd443a297b55746613c6037f79569a70b2efb24b819a76575f0f2",
+    "measurements/summary.json": "083fa5b1b18d6e4fd9a73647fba14971d92d9722944cae5550a3350085a3ad1b",
+    "measurements/synthetic-dataset.json": "69218d6348131fb6dba3722d5644b96914002fce7b920190165c8335ac52303e",
+    "measurements/synthetic-fit.json": "d4f56a89f1e1dffb031f41732e034ae5c2f5e52dd96cc9f611130f13c421bea5",
+    "shots/comparison-chromium.png": "a307d704ea183d9fd37bc7f8211085803c580b0be6f7a5c6f74995c26c0942af",
+    "shots/comparison-webkit.png": "0038159f154631603818e385222900a9bf414c8434bf6e771bf3ecd420cc96c2",
+    "typing-125/perf/budget.md": "cc59db1018dc17c8457790e97e81c1065f8711cc3c25de7a7dee053e2068e474",
+    "typing-125/perf/measurements.json": "b72b12aacfb8079145375f87a62d3df6d82e5765d13926980c444ba4c24ed405",
+    "typing-125/perf-packaged/budget.md": "5e34e6702fc0d209cb6eadf1d0a556905fdbad52009d49a7fad1c42e88e49fff",
+    "typing-125/perf-packaged/measurements.json": "b52fee3d9a520d494be6e236204429051798ef5720b058f5cdcf6bb53fafb6bc",
+    "typing-150/perf/budget.md": "3b9ce5bb6657fccf949bd12ae863b40b5f1ae8c6f6648a252d7248ad26012ff5",
+    "typing-150/perf/measurements.json": "f8fa4c53e7ac147633cd203e35d7e1a12f6357c56efe68102268eaa8486a1d09",
+    "typing-150/perf-packaged/budget.md": "576a22ddd6eeea404e4476d43ea7760be8e918485fa7e0832021c17922fea583",
+    "typing-150/perf-packaged/measurements.json": "11551ffc1f4177cbf860172916f6b86e13187cb2c3422543cb709cb19c6933b6"
+  },
+  "copiedFilesNormalization": "Only extra blank lines at end of budget.md files removed; measurement numbers unchanged."
+}
