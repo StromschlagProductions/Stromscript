@@ -29,6 +29,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
     await page.locator("#file").setInputFiles({ name: "GDI-SYNTHETISCH.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
+    if(process.env.STROM_GDI_SOCKET_DIAGNOSTIC==='1')await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI_SOCKET_DIAGNOSTIC?.calls??0)).toBeGreaterThan(0);
     console.log("B17_INITIAL_GDI_READY", JSON.stringify({ sinceProcessLaunchMs: Date.now() - launched }));
     for (const zoom of [125, 150]) {
       await page.locator("#zoom").selectOption(String(zoom));

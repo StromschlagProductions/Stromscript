@@ -1,3 +1,4 @@
+import { outputFontMetricRounding } from "./font-metrics";
 import { outputOriginalFonts, captureOutputFonts } from "./original-fonts";
 import type { Document } from "./model";
 import type { output, Profile } from "./output";
@@ -44,9 +45,16 @@ function start() {
     current.onmessageerror = () => finish(job, Error("Das PDF-Ergebnis konnte nicht übertragen werden."));
     timer = setTimeout(() => finish(job, Error("Die PDF-Erzeugung hat zu lange gedauert. Bitte erneut versuchen.")), 120000);
     const deliver=()=>{if(active===job&&worker===current)current.postMessage({id:job.id,request:job.request});};
-    if(job.request.document.project?.cover?.enabled&&job.request.document.project.cover.items.some(i=>i.type==='text'&&i.font&&i.font!=='Courier Prime')){
-      void outputOriginalFonts(job.request.document,job.request.options?.originalFonts).then(fonts=>{job.request.options={...job.request.options,originalFonts:fonts};deliver();}).catch(error=>finish(job,error));
-    }else deliver();
+    // The document/options/font bytes are already frozen. Resolve only the
+    // device engine policy and frozen original resources before delivery.
+    void Promise.all([
+      outputFontMetricRounding(),
+      job.request.document.project?.cover?.enabled&&job.request.document.project.cover.items.some(i=>i.type==='text'&&i.font&&i.font!=='Courier Prime')
+        ?outputOriginalFonts(job.request.document,job.request.options?.originalFonts):Promise.resolve(job.request.options?.originalFonts),
+    ]).then(([fontMetricRounding,originalFonts])=>{
+      if(active!==job||worker!==current)return;
+      job.request.options={...job.request.options,fontMetricRounding,originalFonts};deliver();
+    }).catch(error=>finish(job,error));
   } catch (error) { finish(job, error instanceof Error ? error : Error("PDF-Worker nicht verfügbar.")); }
 }
 /** Freeze the explicit output intent before queuing. Import sources and unrelated

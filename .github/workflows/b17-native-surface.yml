@@ -171,7 +171,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: STROMSCRIPT-B17-Editable-Integration-Experiment
-          run-id: 49946900384
+          run-id: 49956236981
           github-token: ${{ github.token }}
           path: dist/B17-Verification
       - uses: actions/setup-python@v6
@@ -186,19 +186,21 @@ jobs:
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
-          STROM_PERF_SOURCE: a11e8828a531c53d9967ba4674032ed729272028
+          STROM_PERF_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-ipc-latency.spec.ts --reporter=line --output=test-results/prebuilt-ipc
       - name: Inspect current text-plane layer ownership
+        if: contains(github.event.head_commit.message, '[layers]')
         working-directory: web
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-layer-diagnostic.spec.ts --reporter=line --output=test-results/prebuilt-layers
-      - name: Physical glyph proof on unchanged a11e882 program
+      - name: Physical glyph proof of diagnostic socket relay on unchanged b22879c program
         working-directory: web
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
+          STROM_GDI_SOCKET_DIAGNOSTIC: '1'
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/prebuilt-compositor
       - name: Current program unchanged writing limits
         if: ${{ !cancelled() }}
@@ -211,14 +213,16 @@ jobs:
           STROM_PERF_LOCATIONS: middle,end
           STROM_PERF_RECORD: '0'
           STROM_PERF_RUNTIME: '1'
-          STROM_PERF_SOURCE: a11e8828a531c53d9967ba4674032ed729272028
+          STROM_PERF_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
         run: |
           status=0
-          for zoom in 125 150; do
-            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="gdi-lines-$zoom" STROM_PERF_WINDOW=1920x1080
-            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/prebuilt-perf-$zoom" || status=1
-            node ../ci/performance/budget.mjs web "perf-gdi-$zoom/measurements.json" > "perf-gdi-$zoom/budget.md" || status=1
-            cat "perf-gdi-$zoom/budget.md"
+          for variant in baseline-150 socket-125 socket-150; do
+            unset STROM_GDI_SOCKET_DIAGNOSTIC
+            if [[ "$variant" = socket-* ]]; then export STROM_GDI_SOCKET_DIAGNOSTIC=1; fi
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$variant" STROM_PERF_ZOOM="${variant##*-}" STROM_PERF_PROFILE="gdi-$variant" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/prebuilt-perf-$variant" || status=1
+            node ../ci/performance/budget.mjs web "perf-gdi-$variant/measurements.json" > "perf-gdi-$variant/budget.md" || status=1
+            cat "perf-gdi-$variant/budget.md"
           done
           exit "$status"
       - name: Current program fixed-cadence typing and PDF concurrency
@@ -228,10 +232,11 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_OUTPUT_PERF: '1'
-          STROM_OUTPUT_SOURCE: a11e8828a531c53d9967ba4674032ed729272028
+          STROM_GDI_SOCKET_DIAGNOSTIC: '1'
+          STROM_OUTPUT_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/prebuilt-input
       - name: Independent PDF read and actual same-snapshot screen captures
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[socket]') }}
         working-directory: web
         shell: bash
         env:
@@ -244,7 +249,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_SOAK: '1'
-          STROM_SOAK_SOURCE: a11e8828a531c53d9967ba4674032ed729272028
+          STROM_SOAK_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/prebuilt-safety
       - name: Separate trace without screenshot recording, not a budget result
         if: ${{ !cancelled() && contains(github.event.head_commit.message, '[trace]') }}
@@ -253,7 +258,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_PERF: ${{ github.workspace }}/web/perf-gdi-trace
-          STROM_PERF_SOURCE: a11e8828a531c53d9967ba4674032ed729272028
+          STROM_PERF_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
           STROM_PERF_PROFILE: gdi-transport-trace
           STROM_PERF_SIZES: '12'
           STROM_PERF_MODES: pages

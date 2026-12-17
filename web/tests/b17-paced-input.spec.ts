@@ -39,7 +39,7 @@ test('sustained paced input and repeated delete qualify the current native paint
   const typedKeys=result.keys.filter((k:any)=>k.phase==='type');
   const eightKeyStalls=typedKeys.slice(0,-7).map((k:any,i:number)=>Math.max(0,typedKeys[i+7].upAt-k.at-(7*80+30)));
   results.at(-1).eightKeyStalls=eightKeyStalls;writeFileSync(info.outputPath('paced-input.json'),JSON.stringify(results,null,2));
-  console.log('B17_PACED_INPUT',JSON.stringify({zoom,maxEightKeyStall:Math.max(...eightKeyStalls),p95,max:Math.max(...paints),keys:result.keys.length,repeatKeys:result.keys.filter((k:any)=>k.repeat).length,typeMs,deleteMs,restored:result.restored,selection:result.selection}));
+  console.log('B17_PACED_INPUT',JSON.stringify({zoom,transportDiagnostic:process.env.STROM_GDI_SOCKET_DIAGNOSTIC==='1'?'loopback-relay':null,deleteMax:Math.max(...result.keys.filter((k:any)=>k.phase==='repeat-delete').map((k:any)=>k.paint)),maxEightKeyStall:Math.max(...eightKeyStalls),p95,max:Math.max(...paints),keys:result.keys.length,repeatKeys:result.keys.filter((k:any)=>k.repeat).length,typeMs,deleteMs,restored:result.restored,selection:result.selection}));
   expect(cadence.maxDispatchJitterMs,"Controller must actually issue the fixed cadence").toBeLessThan(30);
   expect(result.restored).toBe(true);expect(result.selection).toBe(true);expect(result.keys.every((k:any)=>k.trusted)).toBe(true);expect(result.keys.some((k:any)=>k.repeat)).toBe(true);
   expect.soft(Math.max(...result.keys.filter((k:any)=>k.phase==='repeat-delete').map((k:any)=>k.paint))).toBeLessThanOrEqual(budgets.commandMaxMs);

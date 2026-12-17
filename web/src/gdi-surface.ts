@@ -1,3 +1,4 @@
+import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { GdiPlane, type PlaneRow } from "./gdi-plane";
 import { nativePaint } from "./original-fonts";
 import type { Editor } from "@tiptap/core";
@@ -55,16 +56,20 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     if(disposed)return;
     for(const id of required){const s=surfaces.get(id);if(!s||s.ready||s.priority===0||s.canvas.hidden)required.delete(id);}
     if(!failed&&engineReady&&ioSeen&&!required.size&&compiledDoc===editor.state.doc){
-      if(locked){locked=false;editor.setEditable(wasEditable,false);}stats.status="ready";if(publishedDoc!==compiledDoc){publishedDoc=compiledDoc;semanticNodes=new WeakSet();window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:compiledDoc}}));}}
+      if(locked){locked=false;editor.view.updateState(editor.state);}stats.status="ready";if(publishedDoc!==compiledDoc){publishedDoc=compiledDoc;semanticNodes=new WeakSet();window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:compiledDoc}}));}}
   }
-  let engineReady=false, ioSeen=false,failed=false,locked=false,wasEditable=false,retries=0;
+  let engineReady=false, ioSeen=false,failed=false,locked=false,retries=0;
+  // Renderer availability is an additional view constraint. Never overwrite
+  // the controller's desired editable state when a document/view changes.
+  const inputGuard=new PluginKey('stromGdiInputGuard');
+  editor.registerPlugin(new Plugin({key:inputGuard,props:{editable:()=>!locked}}));
   let retryTimer:ReturnType<typeof setTimeout>|undefined;
   const retry=document.createElement('button');retry.type='button';retry.textContent='GDI erneut versuchen';retry.hidden=true;
   retry.style.cssText='position:absolute;right:8px;top:20px;z-index:20';document.querySelector('header')!.append(retry);
   function fail(error:unknown){
     if(disposed)return;
     failed=true;stats.status='failed';stats.lastError=String(error).slice(0,160);status.textContent='GDI-Ausgabe unterbrochen · Eingabe geschützt';status.style.color='#ff9090';
-    if(!locked){wasEditable=editor.isEditable;locked=true;editor.setEditable(false,false);}
+    if(!locked){locked=true;editor.view.updateState(editor.state);}
     retry.hidden=false;
     if(retries++<2)retryTimer=setTimeout(()=>retry.click(),200);
   }

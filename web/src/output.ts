@@ -1,3 +1,4 @@
+import { outputFontMetricRounding, type FontMetricRounding } from "./font-metrics";
 import { keepPlan } from "./pagination-rules";
 import {
   PDFDocument,
@@ -43,6 +44,7 @@ export async function output(
     colors?: Record<string, string>;
     cover?: boolean;
     originalFonts?: import("./original-fonts").OriginalFont[];
+    fontMetricRounding?: FontMetricRounding;
   } = {},
 ) {
   if (profile === "compact" && headingFont) {
@@ -53,6 +55,7 @@ export async function output(
     )
       throw Error("Bohemian Typewriter mit deutschen Umlauten erforderlich.");
   }
+  const fontMetricRounding=options.fontMetricRounding??(typeof document==='undefined'?'round':await outputFontMetricRounding());
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle("STROMSCRIPT – Hörspiel");
@@ -82,10 +85,11 @@ export async function output(
   // point size itself as baseline had shifted all PDF text down by ~3 pt.
   const baselineOffset=(font:string,size:number,lineHeight?:number)=>{
     const m=metrics[font]??metrics.regular, px=size/.75;
-    // geometricPrecision uses the unhinted face metrics: the negative
-    // ascent coordinate rounds upward (its positive magnitude down), while
-    // the positive descent rounds upward. This is not a size adjustment.
-    const ascent=Math.floor(m.ascent/m.unitsPerEm*px),descent=Math.ceil(-m.descent/m.unitsPerEm*px);
+    // Use the engine policy captured before worker delivery, not an OS/UA
+    // assumption or a global offset. Windows keeps nearest metrics even with
+    // precise advances; FreeType may ceil signed coordinates instead.
+    const ascent=(fontMetricRounding==='ceil'?Math.floor:Math.round)(m.ascent/m.unitsPerEm*px),
+      descent=(fontMetricRounding==='ceil'?Math.ceil:Math.round)(-m.descent/m.unitsPerEm*px);
     return .75*(ascent+(lineHeight===undefined?0:Math.floor((lineHeight/.75-ascent-descent)/2)));
   };
   const layout =
