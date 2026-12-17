@@ -1,5 +1,7 @@
 # Freigegebene Webbereitstellung aus PR #18
 
+> Aktuell: Papier-Startkorrektur am 17.12.2026 öffentlich auf `7afb399` ausgeliefert und geprüft; siehe [PAPER_WEB_PUBLICATION.md](PAPER_WEB_PUBLICATION.md). Die nachfolgenden Angaben dokumentieren die frühere Erstveröffentlichung.
+
 **Veröffentlicht und öffentlich geprüft:** `3b1950a` unter
 https://larseickstaedt.de/Stromscript/. [Abschlussbericht](WEB_PUBLICATION_RESULT.md).
 Die unten dokumentierte Branchsperre wurde nach der Administrationsänderung

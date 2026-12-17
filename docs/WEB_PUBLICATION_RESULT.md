@@ -1,5 +1,7 @@
 # Öffentliche STROMSCRIPT-Webversion aus PR #18
 
+> Aktuell: Papier-Startkorrektur am 17.12.2026 öffentlich auf `7afb399` ausgeliefert und geprüft; siehe [PAPER_WEB_PUBLICATION.md](PAPER_WEB_PUBLICATION.md). Die nachfolgenden Angaben dokumentieren die frühere Erstveröffentlichung.
+
 **Veröffentlicht und geprüft:** https://larseickstaedt.de/Stromscript/
 
 Tatsächlich ausgelieferter Quellstand: **`3b1950a57a0a9a23580d8cd290ed2f10381116fc`**.
