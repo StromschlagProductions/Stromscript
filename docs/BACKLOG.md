@@ -552,6 +552,8 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 
 #### Szenen-Timeline nach ACTORIST-Referenz – konkretisiert am 16.12.2026
 
+**Ergänzung 17.12.2026 – verständliche Hilfe:** Oben in der Timeline ein kleiner Hilfe-Button mit Erklärung zu Szenenbalken, Zeiten, Modell-Ebenen, Zeitbasis und praktischer Nutzung gewünscht. Umsetzung bei Codex B auf dessen gemeinsamem Timeline-/Modellstand; [TIMELINE_HILFE.md](TIMELINE_HILFE.md) enthält Bedienvorgabe und fertigen Hilfetext. Hier nur dokumentiert, noch kein Button eingebaut oder externe Sitzung automatisch beauftragt.
+
 **Erweiterung:** Zuschaltbare Erzählmodell-Ebene (Save the Cat, Heldenreise usw.) auf derselben Zeitachse mit Verknüpfung zu GEORGE/STEVEN ist ausdrücklich gewünscht; verbindliche Beschreibung im Abschnitt I03/I08. Die rein zeitliche Szenenansicht bleibt ohne Modell und ohne KI nutzbar.
 
 Der Anwender hat die ACTORIST-Timeline für „Erben der Finsternis“ beschrieben und ein zugehöriges Bild gezeigt. Laufzeitprognose und ACTORIST-Referenzen waren bereits erhalten; ausdrücklich ergänzt ist jetzt ein auswählbarer Eintrag in der aufklappbaren linken Navigation, der diese visuelle Analyse als eigenen Hauptarbeitsbereich öffnet. Unter I01 führen, keinen parallelen Laufzeitkern oder eine weitere unabhängig gepflegte Ideenliste anlegen.
