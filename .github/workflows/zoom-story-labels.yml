@@ -1,0 +1,51 @@
+name: Codex B · Zoomanker und Phasentitel
+on:
+  push:
+    branches: [fix/zoom-story-labels]
+    paths: ['web/**', '.github/workflows/zoom-story-labels.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zoom-story-labels-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Synthetic test configuration only
+        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/zoom-story-drive.json"
+        env:
+          GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      - run: npm ci
+      - run: npm run build
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Both engines, real zoom paths, late layouts, tabs, models and retained menu functions
+        run: npx playwright test -c playwright.zoom-story.config.ts --reporter=line,github --output=test-results/zoom-story-dev
+        env:
+          STROM_ZOOM_MEDIA: ${{ github.workspace }}/proof-media
+      - name: Actual built offline application, both engines
+        run: npx playwright test -c playwright.zoom-story.config.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/file-menu.spec.ts --grep-invert 'genuinely late font' --reporter=line,github --output=test-results/zoom-story-built
+        env:
+          STROM_ZOOM_BUILT: '1'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Codex-B-Zoom-Story-Nachweise
+          path: |
+            proof-media/
+            web/test-results/
+          retention-days: 30

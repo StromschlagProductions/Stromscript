@@ -1,6 +1,9 @@
 /** Freeze the actual font engine's vertical rounding for a PDF job. Original
  * files/point sizes and the fixed line boxes stay unchanged. No UA inference. */
 export type FontMetricRounding='round'|'ceil';
+/** Logical line baseline used by output and the noneditable cover projection. */
+export const lineBaselinePixels=(ascent:number,descent:number,lineHeight?:number)=>
+  ascent+(lineHeight===undefined?0:Math.floor((lineHeight-ascent-descent)/2));
 let pending:Promise<FontMetricRounding>|undefined;
 export function outputFontMetricRounding():Promise<FontMetricRounding>{
   if(pending)return pending;

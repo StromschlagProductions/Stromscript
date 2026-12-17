@@ -1,0 +1,340 @@
+name: Qualify the unchanged built common product
+on:
+  workflow_call:
+    inputs:
+      source_run:
+        required: true
+        type: string
+      native_run:
+        required: false
+        default: ''
+        type: string
+      browser_run:
+        required: false
+        default: ''
+        type: string
+      public_run:
+        required: false
+        default: ''
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    if: inputs.public_run == '' && inputs.native_run == ''
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STROM_SOURCE_RUN: ${{ inputs.source_run }}
+      STROM_PORTABLE_PATH: '1'
+      STROM_PERF_SOURCE: b995f90f18c0501fddbfafcbd14516e8a39841d2
+      STROM_OUTPUT_SOURCE: b995f90f18c0501fddbfafcbd14516e8a39841d2
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/current-display/resume-source.mjs
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: qualified-package
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Verify identical original archive and extract afresh
+        shell: pwsh
+        run: |
+          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;print(verify('qualified-package','portable',source='b995f90f18c0501fddbfafcbd14516e8a39841d2'))"
+          "STROM_TAURI_EXE=$((Resolve-Path portable/STROMSCRIPT.exe).Path)" | Add-Content $env:GITHUB_ENV
+      - run: npm ci
+        working-directory: web
+      - name: Independent prepared controller, same fixed input and application limits
+        working-directory: web
+        env:
+          STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_FIXED_CADENCE: '1'
+          STROM_LONG_REPEAT: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/resumed-paced
+      - name: Remaining repeated large-project resource qualification
+        working-directory: web
+        env:
+          STROM_SOAK: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/resumed-resources
+      - name: Every offered zoom against unchanged shared budgets
+        working-directory: web
+        shell: bash
+        env:
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_WINDOW: 1920x1080
+        run: |
+          status=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-current-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="immutable-common-$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/resumed-perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-current-$zoom/measurements.json" > "perf-current-$zoom/budget.md" || status=1
+            cat "perf-current-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Immutable-Windows-Qualification
+          path: |
+            web/test-results/
+            web/perf-current-*/
+          retention-days: 90
+  windows-reuse:
+    if: inputs.public_run == '' && inputs.native_run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify unchanged native product, controller, resource and six-zoom qualification
+        run: |
+          test "$STROM_NATIVE_RUN" = 50162116167
+          node ci/current-display/resume-source.mjs --native
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+          STROM_NATIVE_RUN: ${{ inputs.native_run }}
+  windows-result:
+    needs: [windows,windows-reuse]
+    if: inputs.public_run == '' && always() && !cancelled() && (needs.windows.result == 'success' || needs.windows-reuse.result == 'success')
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'The exact original Windows ZIP has completed the required qualification.'
+  browser:
+    if: inputs.public_run == '' && inputs.browser_run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      STROM_SOURCE_RUN: ${{ inputs.source_run }}
+      STROM_PERF_SOURCE: b995f90f18c0501fddbfafcbd14516e8a39841d2
+      STROM_PERF_PACKAGED: '1'
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_LOCATIONS: middle,end
+      STROM_PERF_DRIVES: off,upload
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_RUNTIME: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/current-display/resume-source.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Browser-All-Zooms
+          path: previous-browser-proof
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Re-evaluate the four already completed offered zooms
+        run: |
+          python - <<'PYTHON'
+          import pathlib,json,subprocess
+          for zoom in [100,200,50,75]:
+            paths=list(pathlib.Path('previous-browser-proof').rglob('perf-built-'+str(zoom)+'/measurements.json'))
+            assert len(paths)==1
+            data=json.loads(paths[0].read_text())
+            assert data['sourceCommit']=='b995f90f18c0501fddbfafcbd14516e8a39841d2' and data['complete']
+            subprocess.run(['node','ci/performance/budget.mjs','web',str(paths[0])],check=True)
+          PYTHON
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: node ci/preview/package.mjs
+      - name: Built shared Save commands and original writing budgets at both working zooms
+        working-directory: web
+        shell: bash
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-built-$zoom" STROM_PERF_ZOOM="$zoom"
+            npx playwright test -c playwright.current-perf.config.ts --reporter=line --output=test-results/resumed-browser-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-built-$zoom/measurements.json" > "perf-built-$zoom/budget.md" || status=1
+            cat "perf-built-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Immutable-Browser-Qualification
+          path: |
+            web/perf-built-*/
+            web/test-results/
+          retention-days: 90
+  web-source:
+    needs: browser
+    if: inputs.public_run == '' && always() && !cancelled() && (needs.browser.result == 'success' || inputs.browser_run == '50163836878')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      source: ${{ steps.source.outputs.source }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: source
+        run: |
+          if [ -n "$STROM_BROWSER_RUN" ]; then
+            test "$STROM_BROWSER_RUN" = 50163836878
+            node ci/current-display/resume-source.mjs --web --browser
+          else
+            node ci/current-display/resume-source.mjs --web
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+          STROM_BROWSER_RUN: ${{ inputs.browser_run }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: qualified-web
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Verify original immutable Web identity
+        run: node --input-type=module -e "import fs from 'node:fs';const i=JSON.parse(fs.readFileSync('qualified-web/build-info.json'));if(i.sourceCommit!=='b995f90f18c0501fddbfafcbd14516e8a39841d2'||i.mode!=='production')throw Error('Wrong original Web package');"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: qualified-web
+  deploy:
+    needs: [windows-result,web-source]
+    if: inputs.public_run == '' && always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify-and-release:
+    needs: [windows-result,web-source,deploy]
+    if: inputs.public_run == '' && always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success' && needs.deploy.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Actual public source, assets, writing, offline, models and PDFs
+        working-directory: web
+        env:
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: b995f90f18c0501fddbfafcbd14516e8a39841d2
+          STROM_EXPECT_PORTRAITS: '1'
+        run: node scripts/check-public.mjs
+      - name: Export unchanged actual public offline portrait screenshot for delivery
+        run: python -c "import pathlib,base64; p=pathlib.Path('web/public-check/Story-Room-oeffentlich-offline.png'); print('PUBLIC_PORTRAITS_SCREEN '+base64.b64encode(p.read_bytes()).decode())"
+      - name: Actual public initial paper and complete menu paths, both engines
+        working-directory: web
+        env:
+          STROM_PAPER_EXPECT_COMMIT: b995f90f18c0501fddbfafcbd14516e8a39841d2
+          STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
+          STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
+        run: |
+          npx playwright test -c playwright.paper-public.config.ts --reporter=line --output=public-check/paper-results
+          npx playwright test -c playwright.menu-public.config.ts --reporter=line --output=public-check/menu-results
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: release-assets
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Publish the same qualified original ZIP and verify anonymous redownload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_QUALIFIED_SOURCE: b995f90f18c0501fddbfafcbd14516e8a39841d2
+        run: python ci/current-display/publish-release.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Immutable-Publication-Proof
+          path: |
+            web/public-check/
+            release-publication.json
+          retention-days: 90
+
+  finish-assets:
+    if: inputs.public_run == '50164649515'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Revalidate all completed immutable product and public qualifications
+        run: node ci/current-display/resume-source.mjs --native --browser --web --public
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: release-assets
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Upload unchanged verified assets and independently redownload the public ZIP
+        run: python ci/current-display/publish-release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_QUALIFIED_SOURCE: b995f90f18c0501fddbfafcbd14516e8a39841d2
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Public-Release-Proof
+          path: release-publication.json
+          retention-days: 90

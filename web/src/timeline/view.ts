@@ -4,6 +4,7 @@ import { clock, durationText, estimateSeconds, sceneLabels, spanText } from "./f
 import { sceneFacts } from "./analysis";
 import { createAnalysisTools } from "./analysis-view";
 import { createTimelineHelp } from "./help";
+import { showStoryPortraits } from "../story-assistants";
 import "./timeline.css";
 export { spanText } from "./format";
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) {
@@ -17,6 +18,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
   const heading = node("div", root); heading.className = "timeline-heading";
   node("h1", heading, "Timeline");
   const summary = node("p", heading); summary.className = "timeline-total";
+  showStoryPortraits(heading);
   const controls = node("div", root); controls.className = "timeline-overlay-controls";
   createTimelineHelp(heading, root);
   const status = node("p", root); status.className = "timeline-status"; status.setAttribute("role", "status");

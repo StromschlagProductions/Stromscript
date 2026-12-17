@@ -1,3 +1,4 @@
+import { phaseLabels } from "./phase-labels";
 import type { TimelineContext, TimeBasis } from "../timeline/contracts";
 import type { NarrativeComponent, NarrativeOptions, NarrativePreferences, NarrativeModel } from "./contracts";
 import { models, getModel, mystery } from "./models";
@@ -78,6 +79,8 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   const bands = node("section", options.bandsHost); bands.className = "narrative-bands"; bands.setAttribute("aria-label", "Relative Modellbereiche auf der Szenenachse");
   const orientation = node("span", bands); orientation.className = "narrative-orientation";
   const phases = node("div", bands); phases.className = "narrative-phases";
+  const timePhases = node("div", bands); timePhases.className = "narrative-time-phases"; timePhases.hidden = true; timePhases.setAttribute("aria-hidden", "true");
+  const labels = phaseLabels(phases, timePhases);
   const markers = node("div", bands); markers.className = "narrative-markers";
   const detail = node("p", root); detail.className = "narrative-detail"; detail.setAttribute("aria-live", "polite");
   let referenceKey = "", graphicKey = "";
@@ -109,14 +112,20 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     bands.hidden = !preferences.visible || !context || seconds === null;
     const nextGraphic = JSON.stringify([model, context?.axis.endSeconds, seconds, preferences.visible]);
     if (graphicKey === nextGraphic) return;
-    graphicKey = nextGraphic; phases.replaceChildren(); markers.replaceChildren(); detail.textContent = "";
+    graphicKey = nextGraphic; phases.replaceChildren(); timePhases.replaceChildren(); markers.replaceChildren(); detail.textContent = "";
     if (bands.hidden || !context) return;
     const projected = projectModel(model, context);
     projected.phases.forEach(({ phase, start, width, startSeconds, endSeconds }, i) => {
       const p = button(phases, phase.name, () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${durationText(startSeconds)}–${durationText(endSeconds)}.`; });
       p.className = "narrative-phase"; p.dataset.phase = phase.id; p.style.left = `${start}%`; p.style.width = `${width}%`; p.style.setProperty("--phase-color", ["#516471", "#5a6873", "#526963", "#646b6d"][i % 4]);
       p.title = `${phase.name}: ${durationText(startSeconds)}–${durationText(endSeconds)}. ${phase.explanation}`; p.setAttribute("aria-label", p.title);
+      const strip = node("span", timePhases); strip.className = "narrative-time-phase"; strip.dataset.phase = phase.id;
+      strip.style.left = p.style.left; strip.style.width = p.style.width;
+      strip.style.setProperty("--phase-color", p.style.getPropertyValue("--phase-color")); strip.title = p.title;
+      const active = () => strip.toggleAttribute("data-active", p.matches(":hover,:focus-visible"));
+      p.onpointerenter = p.onpointerleave = p.onfocus = p.onblur = active;
     });
+    labels.update();
     projected.landmarks.forEach(({ landmark, at, seconds }, i) => {
       const p = button(markers, String(i + 1), () => { if (!disposed) detail.textContent = `${landmark.name}: ${landmark.explanation} Referenz: ${durationText(seconds)}.`; });
       p.className = "narrative-marker"; p.dataset.landmark = landmark.id; p.style.left = `${at}%`;
@@ -155,5 +164,5 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
       context = next; root.dataset.documentId = next.runtime.documentId ?? ""; root.dataset.revision = String(next.runtime.contentRevision ?? "");
       if (!same) render();
     },
-    dispose() { if (disposed) return; disposed = true; root.remove(); bands.remove(); } };
+    dispose() { if (disposed) return; disposed = true; labels.dispose(); root.remove(); bands.remove(); } };
 }

@@ -6,10 +6,10 @@ test('actual screen lines and generated numbers match the embedded PDF geometry'
  for(const profile of ['classic','compact']){
  await page.locator('#profile').selectOption(profile);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
  const result=await page.evaluate(async(profile)=>{
- const {editor}=await import('/Stromscript/src/main.ts' as string),{GdiLayout}=await import('/Stromscript/src/gdi-layout.ts' as string),{output}=await import('/Stromscript/src/output.ts' as string);
+ const {editor}=await import('/Stromscript/src/main.ts' as string),{ScreenGeometry}=await import('/Stromscript/tests/helpers/screen-geometry.ts' as string),{output}=await import('/Stromscript/src/output.ts' as string);
  const fixture=JSON.parse(JSON.stringify((window as any).__gdiFixture));
  const pdf=await output(fixture,profile as any);const paper=document.querySelector<HTMLElement>('#paper')!,box=paper.getBoundingClientRect(),scale=new DOMMatrixReadOnly(getComputedStyle(paper).transform).a;
- const compiler=new GdiLayout({rangeReads:0,layoutHits:0,layoutMisses:0,styleReads:0});
+ const compiler=new ScreenGeometry({rangeReads:0,layoutHits:0,layoutMisses:0,styleReads:0});
  const elements=[...paper.querySelectorAll<HTMLElement>('.tiptap>p,.scene-cast,.page-number')].slice(0,16);
  const screen=elements.map(el=>{const bounds=el.getBoundingClientRect(),texts:Text[]=[];const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode())texts.push(n as Text);const css=getComputedStyle(el),canvas=document.createElement("canvas").getContext("2d")!;canvas.font=`${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;const m=canvas.measureText("Mg");let range:DOMRect|null=null;if(texts[0]){const r=document.createRange();r.selectNodeContents(texts[0]);range=r.getBoundingClientRect();}return {metrics:{font:canvas.font,ascent:m.fontBoundingBoxAscent,descent:m.fontBoundingBoxDescent,top:(bounds.top-box.top)/scale,rangeTop:range?(range.top-box.top)/scale:null,rangeHeight:range?range.height/scale:null,lineHeight:css.lineHeight},label:el.textContent,kind:el.dataset.kind,lines:compiler.read(el,texts,bounds,scale,-Infinity,Infinity,true,true).map((l:any)=>l.runs.map((r:any)=>({...r,x:(r.x+(bounds.left-box.left)/scale)*.75,y:(r.y+(bounds.top-box.top)/scale)*.75})))}});
  return {profile,screen,pdf:pdf.placements};

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "STROMSCRIPT Desktop Prototyp",
-  "version": "0.1.0",
+  "productName": "STROMSCRIPT",
+  "version": "0.6.4",
   "identifier": "de.stromschlag.stromscript.prototype",
   "build": {
     "frontendDist": "../stage"
@@ -11,8 +11,8 @@
     "windows": [
       {
         "label": "main",
-        "title": "STROMSCRIPT \u00b7 B17 Qt/GDI integration experiment",
-        "url": "Stromscript/index.html?b17gdi=1",
+        "title": "STROMSCRIPT",
+        "url": "Stromscript/index.html",
         "width": 1280,
         "height": 800,
         "minWidth": 900,

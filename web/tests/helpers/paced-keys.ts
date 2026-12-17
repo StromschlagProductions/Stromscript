@@ -1,8 +1,10 @@
 import type {Page} from '@playwright/test';
+import {pacedNativeInput} from './native-input';
 /** Send trusted Chromium input on fixed host deadlines. Never wait for the
  * previous key's processing/paint before issuing the next key. Keep dispatch
  * jitter separate from application latency. Synthetic ASCII probe only. */
 export async function pacedKeys(page:Page,text:string,intervalMs:number,backspace=false){
+ const native=pacedNativeInput(page,text,intervalMs,backspace);if(native)return native;
  const cdp=await page.context().newCDPSession(page),origin=Date.now()+30,sent:{key:string;planned:number;sent:number}[]=[];
  const jobs:Promise<unknown>[]=[];
  const send=(at:number,params:any)=>new Promise<void>((resolve,reject)=>setTimeout(()=>{

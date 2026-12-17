@@ -1,0 +1,72 @@
+[
+  {
+    "file": "Exportieren-Windows.png",
+    "sha256": "eefb6647cf3b4f8124aac81f10bb7c1b24cc0b7e936eaa24bb9ba6254d52d155",
+    "sourceCommit": "449fb939bac0671c4a0f1116f5d217df69a2da54",
+    "capture": "Windows WebView2; extracted production archive; native Qt/GDI enabled",
+    "run": 50116253560,
+    "job": 154526121252,
+    "fixture": "shared/fixtures/studio-v1.json",
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    },
+    "scriptZoom": 150
+  },
+  {
+    "file": "Datei-Windows.png",
+    "sha256": "8bce9a7090476ccc2c6f7baddcd6d3af3fc69fbb6492728c0cefcd479b5e50f2",
+    "sourceCommit": "449fb939bac0671c4a0f1116f5d217df69a2da54",
+    "capture": "Windows WebView2; extracted production archive; native Qt/GDI enabled",
+    "run": 50116253560,
+    "job": 154526121252,
+    "fixture": "shared/fixtures/studio-v1.json",
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    },
+    "scriptZoom": 150
+  },
+  {
+    "file": "Datei-Web-Chromium.png",
+    "sha256": "39cac5eb78b9eb14e149e5b4f280696afd7309cb3196f6ce842e2fb6a7ea7623",
+    "sourceCommit": "449fb939bac0671c4a0f1116f5d217df69a2da54",
+    "capture": "Actual public HTTPS application; Chromium",
+    "publicURL": "https://larseickstaedt.de/Stromscript/",
+    "run": 50122630931,
+    "job": 154550037821,
+    "syntheticFixture": true,
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    }
+  },
+  {
+    "file": "Datei-WebKit.png",
+    "sha256": "122c92fcd0dce790024f37559833c618d2f6775511ea59c8f98703b52f5b2f55",
+    "sourceCommit": "449fb939bac0671c4a0f1116f5d217df69a2da54",
+    "capture": "Actual public HTTPS application; WebKit",
+    "publicURL": "https://larseickstaedt.de/Stromscript/",
+    "run": 50122630931,
+    "job": 154550037821,
+    "syntheticFixture": true,
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    }
+  },
+  {
+    "file": "Story-Room-Web-offline.png",
+    "sha256": "bc642bb1cca1161d54fd395f87da5f4a8bcb59faf5fd69fe127ba80e310c1ca6",
+    "sourceCommit": "449fb939bac0671c4a0f1116f5d217df69a2da54",
+    "capture": "Actual public HTTPS application; Chromium; actual offline page",
+    "publicURL": "https://larseickstaedt.de/Stromscript/",
+    "run": 50122630931,
+    "job": 154550037821,
+    "syntheticFixture": true,
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    }
+  }
+]

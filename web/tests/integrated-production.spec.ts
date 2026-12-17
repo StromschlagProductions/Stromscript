@@ -31,7 +31,9 @@ test('current native production: casting text, coordination, speaker CSV and rea
  await expect.poll(()=>existsSync(pdf),{timeout:30000}).toBe(true);expect(readFileSync(pdf).subarray(0,5).toString()).toBe('%PDF-');
  const actual=spawnSync(process.env.PYTHON??'python',['-c','import fitz,sys; d=fitz.open(sys.argv[1]); print(len(d)); print("\\n".join(p.get_text() for p in d))',pdf],{encoding:'utf8'});
  expect(actual.status,actual.stderr).toBe(0);const pdfText=actual.stdout.replace(/\s+/g,' ');expect(pdfText).toContain('MARA');expect(pdfText).toContain('Klang von unten');
- await page.locator('#workshop-section-0').click();await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+ await page.locator('#workshop-section-0').click();
+ await expect(page.locator('.tiptap')).toBeVisible();
+ expect(await page.evaluate(()=>!!(window as any).__STROM_GDI)).toBe(false);
  await expect(page.locator('.tiptap')).toBeFocused();
  console.log('INTEGRATED_PRODUCTION',JSON.stringify({sizes,castingBytes:readFileSync(casting).length,csvBytes:readFileSync(csv).length,pdfBytes:readFileSync(pdf).length,independentPdfText:true}));
 });

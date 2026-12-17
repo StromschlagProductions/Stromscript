@@ -1,0 +1,254 @@
+{
+  "programSource": "b995f90f18c0501fddbfafcbd14516e8a39841d2",
+  "producerRun": 50156811482,
+  "normalPortable": {
+    "exe": "D:\\a\\_temp\\stromscript-portable-0246c918-a05d-4739-a152-a7578cc606a9\\STROMSCRIPT.exe",
+    "debugging": false,
+    "developerTools": false,
+    "scriptInjection": false,
+    "testDialogs": false,
+    "profile": "fresh",
+    "externalWorkingDirectory": true,
+    "expect": "visible",
+    "bootObservations": [
+      {
+        "elapsedMs": 10437,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 20547,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 21766,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 22984,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 24203,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 25422,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 26625,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 27859,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 29062,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 30281,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 31516,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 32734,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 33953,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 35172,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 36391,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 37609,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 38828,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 40031,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 41250,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 42453,
+        "actualUiVisible": false
+      },
+      {
+        "elapsedMs": 45109,
+        "actualUiVisible": true
+      }
+    ],
+    "startupReadyMs": 45109,
+    "startup": {
+      "file": "01-start.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 0,
+      "darkInkPixels": 381176,
+      "coloredInkPixels": 380,
+      "elapsedMs": 47359
+    },
+    "loaded": {
+      "file": "02-loaded.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 338265,
+      "darkInkPixels": 25056,
+      "coloredInkPixels": 2022,
+      "elapsedMs": 55281
+    },
+    "screenText": [
+      "0 STROMSCRIPT STROMSCRIPT Skript Story Room Rollen und Besetzung Casting und Bewerber Sprecherkoordination Castingtexte Unterlagen und Berichte p Type here to search Datei Bearbeiten PORTABELTEST Ansicht Werkzeuge Szene IINT. SYNTHETISCHES BESETZUNG: DARIUS, CALVARIA Classic 150 % Sze nen STUDIO 1 - TAG IRMGARD DARIUS (ruhig und deuttich) Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer -s 01 02 03 04 05 06 07 08 09 10 INT. SYNTHETISCHES STUDIO 1 -TAG Seite 1\ufffd7 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 7\ufffd13 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 13\ufffd19 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 19-25 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 25-31 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 32-38 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 38\ufffd44 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 44\ufffd50 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 50-56 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 56-62 \ufffd 7 Seiten Lokal ge... O Nicht verbunden Anzeige PORTABELTEST \ufffd Datei In Datei gesichert um 21:11:09 \ufffd Datei: 12/17/2026"
+    ],
+    "processes": [
+      {
+        "Name": "STROMSCRIPT.exe",
+        "ProcessId": 6980,
+        "ParentProcessId": 4668,
+        "CommandLine": "D:\\a\\_temp\\stromscript-portable-0246c918-a05d-4739-a152-a7578cc606a9\\STROMSCRIPT.exe"
+      },
+      {
+        "Name": "msedgewebview2.exe",
+        "ProcessId": 2976,
+        "ParentProcessId": 6980,
+        "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --embedded-browser-webview=1 --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.6.4 --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\portable\\profile\\EBWebView\" --noerrdialogs --embedded-browser-webview-dpi-awareness=2 --autoplay-policy=no-user-gesture-required --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --lang=en-US --mojo-named-platform-channel-pipe=6980.5840.10200951823371717196"
+      },
+      {
+        "Name": "msedgewebview2.exe",
+        "ProcessId": 5132,
+        "ParentProcessId": 2976,
+        "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=crashpad-handler --user-data-dir=D:\\a\\Stromscript\\Stromscript\\evidence\\portable\\profile\\EBWebView /prefetch:4 --monitor-self-annotation=ptype=crashpad-handler --database=D:\\a\\Stromscript\\Stromscript\\evidence\\portable\\profile\\EBWebView\\Crashpad --annotation=IsOfficialBuild=1 --annotation=channel= --annotation=chromium-version=131.0.6778.109 \"--annotation=exe=C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --annotation=plat=Win64 \"--annotation=prod=Edge WebView2\" --annotation=ver=131.0.2903.86 --initial-client-data=0x180,0x184,0x188,0x15c,0x190,0x7ff8444e6070,0x7ff8444e607c,0x7ff8444e6088"
+      },
+      {
+        "Name": "msedgewebview2.exe",
+        "ProcessId": 5756,
+        "ParentProcessId": 2976,
+        "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=gpu-process --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\portable\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.6.4 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --gpu-preferences=UAAAAAAAAADgAAAEAAAAAAAAAAAAAAAAAABgAAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAA --field-trial-handle=1824,i,11588900797547612844,14371524334864336816,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=1820 /prefetch:2"
+      },
+      {
+        "Name": "msedgewebview2.exe",
+        "ProcessId": 3168,
+        "ParentProcessId": 2976,
+        "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\portable\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.6.4 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --field-trial-handle=2156,i,11588900797547612844,14371524334864336816,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=2176 /prefetch:3"
+      },
+      {
+        "Name": "msedgewebview2.exe",
+        "ProcessId": 3880,
+        "ParentProcessId": 2976,
+        "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=service --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\portable\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.6.4 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --field-trial-handle=2204,i,11588900797547612844,14371524334864336816,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=2432 /prefetch:8"
+      },
+      {
+        "Name": "msedgewebview2.exe",
+        "ProcessId": 7112,
+        "ParentProcessId": 2976,
+        "CommandLine": "\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\131.0.2903.86\\msedgewebview2.exe\" --type=renderer --string-annotations=is-enterprise-managed=no --noerrdialogs --user-data-dir=\"D:\\a\\Stromscript\\Stromscript\\evidence\\portable\\profile\\EBWebView\" --webview-exe-name=STROMSCRIPT.exe --webview-exe-version=0.6.4 --embedded-browser-webview=1 --embedded-browser-webview-dpi-awareness=2 --autoplay-policy=no-user-gesture-required --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=2 --enable-main-frame-before-activation --renderer-client-id=5 --js-flags=\"--harmony-weak-refs-with-cleanup-some --expose-gc --ms-user-locale=\" --time-ticks-at-unix-epoch=-1797540939089979 --launch-time-ticks=914286424 --field-trial-handle=3640,i,11588900797547612844,14371524334864336816,262144 --disable-features=msPdfOOUI,msSmartScreenProtection,msWebOOUI --variations-seed-version --mojo-platform-channel-handle=3652 /prefetch:1"
+      }
+    ],
+    "typed": {
+      "file": "03-typed.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 340009,
+      "darkInkPixels": 30256,
+      "coloredInkPixels": 2116,
+      "elapsedMs": 73062
+    },
+    "undo": {
+      "file": "04-undo.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 340009,
+      "darkInkPixels": 30256,
+      "coloredInkPixels": 2116,
+      "elapsedMs": 74437
+    },
+    "visibleAuthorText": "0 STROMSCRIPT STROMSCRIPT Skript Story Room Rollen und Besetzung Casting und Bewerber Sprecherkoordination Castingtexte Unterlagen und Berichte p Type here to search Datei Bearbeiten PORTABELTEST \ufffd Ansicht 504 Werkzeuge SFX SFX: SFX: PR CALVARIA Classic Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Synthetisches Ger\ufffdusch. IRMGARD (ruhtg und deutttch) Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . IRMGARD (FORTS. ) Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . synthetisches Ger\ufffdusch. SICHTBARER PORTABELTES$ 150 % ( MEHR ) 224. Sze nen 504 01 02 03 04 05 06 07 08 09 10 11 INT. SYNTHETISCHES STUDIO 1 - TAG Seite 1\ufffd7 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 7\ufffd13 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 13\ufffd19 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 19-25 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 25-31 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 32-38 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 38\ufffd44 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 44\ufffd50 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 50-56 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 56-62 \ufffd 7 Seiten INT. SYNTHETISCHES Lokal ge... O Nicht verbunden Anzeige PORTABELTEST \ufffd Datei \ufffd Ungesichert \ufffd Datei: 12/17/2026",
+    "visibleUndoText": "0 STROMSCRIPT STROMSCRIPT Skript Story Room Rollen und Besetzung Casting und Bewerber Sprecherkoordination Castingtexte Unterlagen und Berichte p Type here to search Datei Bearbeiten PORTABELTEST Ansicht 504 Werkzeuge SFX SFX: SFX: PR CALVARIA Classic Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Synthetisches Ger\ufffdusch. IRMGARD (ruhtg und deutttch) Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . IRMGARD (FORTS. ) Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Ausschlie\ufffdlich synthetischer Pr\ufffdftext. Ausschlie\ufffdlich synthetischer Pr\ufffdftext . Synthetisches Ger\ufffdusch.l 150 % ( MEHR ) 224. Sze nen 504 01 02 03 04 05 06 07 08 09 10 INT. SYNTHETISCHES STUDIO 1 - TAG Seite 1\ufffd7 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 7\ufffd13 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 13\ufffd19 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 19-25 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 25-31 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 32-38 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 38\ufffd44 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 2 - TAG Seite 44\ufffd50 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 3 - TAG Seite 50-56 \ufffd 7 Seiten INT. SYNTHETISCHES STUDIO 1 - TAG Seite 56-62 \ufffd 7 Seiten Lokal ge... O Nicht verbunden Anzeige PORTABELTEST \ufffd Datei In Datei gesichert um 21:11:09 \ufffd Datei: 12/17/2026",
+    "redo": {
+      "file": "04b-redo.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 340009,
+      "darkInkPixels": 30256,
+      "coloredInkPixels": 2116,
+      "elapsedMs": 76016
+    },
+    "selectionClipboard": true,
+    "ordinaryFileSave": true,
+    "zoom125": {
+      "file": "zoom-125.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 329264,
+      "darkInkPixels": 23368,
+      "coloredInkPixels": 0,
+      "elapsedMs": 81141
+    },
+    "zoom150": {
+      "file": "zoom-150.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 334629,
+      "darkInkPixels": 28651,
+      "coloredInkPixels": 0,
+      "elapsedMs": 84266
+    },
+    "secondProject": {
+      "file": "05-second-project.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 338416,
+      "darkInkPixels": 24942,
+      "coloredInkPixels": 2022,
+      "elapsedMs": 90344
+    },
+    "returnedProject": {
+      "file": "05b-returned-project.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 340553,
+      "darkInkPixels": 29988,
+      "coloredInkPixels": 2116,
+      "elapsedMs": 94156
+    },
+    "projectTabs": true,
+    "storyRoom": {
+      "file": "05c-story-room.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 0,
+      "darkInkPixels": 347510,
+      "coloredInkPixels": 11079,
+      "elapsedMs": 96844
+    },
+    "restart": {
+      "file": "06-restart.png",
+      "width": 1920,
+      "height": 1080,
+      "whitePaperPixels": 339080,
+      "darkInkPixels": 31757,
+      "coloredInkPixels": 3399,
+      "elapsedMs": 109687
+    },
+    "normalRestartRestoredSavedText": true,
+    "success": true
+  }
+}

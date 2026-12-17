@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { storyAnalysisFixture, storyId, storyRoles } from "./helpers/story-room-fixture";
 
-test("built offline package first opens figures, category occupancy and scene jump without any online assistance", async ({ page, context }) => {
+test("built offline package first opens figures, category occupancy and scene jump without any online assistance", async ({ page, context },info) => {
   test.skip(!process.env.STROM_PACKAGED, "Requires the separately built package");
   await page.addInitScript(() => { localStorage.setItem("stromscript-workshop-open", "true"); localStorage.setItem("stromscript-status-display", "[]"); });
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
@@ -15,6 +15,10 @@ test("built offline package first opens figures, category occupancy and scene ju
   try {
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
     await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'});
+    await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
+    await expect.poll(()=>portraits.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1344&&img.naturalHeight===756)).toBe(true);
+    await page.screenshot({path:info.outputPath('Story-Room-portraits-offline.png')});
     await page.locator(".timeline-figures > summary").click(); await page.getByRole("checkbox", { name: "LOTTE", exact: true }).check();
     const markers = page.locator(`.timeline-figure-row[data-role-id='${storyRoles.lotte}'] .timeline-figure-marker`); await expect(markers).toHaveCount(2);
     await markers.first().click(); await page.locator(".timeline-time-analysis > summary").click();

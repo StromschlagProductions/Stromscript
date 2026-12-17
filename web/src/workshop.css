@@ -25,6 +25,9 @@ body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
   body.focus main, body.focus.workshop-open main { left: 0; width: 100%; }
 }
 #workshop-content { position: fixed; top: var(--workspace-top); bottom: 0; left: var(--workshop-space); right: 0; overflow: auto; padding: 24px; color: #eee; background: #15191e; }
+/* Windows scrollbars occupy width. Expanding model details must not resize
+   the existing scene axis; reserve that width only in the Story Room. */
+#workshop-content:has(> .scene-timeline) { scrollbar-gutter: stable; }
 body.workshop-moving #workshop-content { transition: left var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
 #workshop-content[hidden] { display: none; }
 #workshop-content .workspace-dialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; box-sizing: border-box; border: 0; box-shadow: none; padding: 0; }

@@ -47,6 +47,14 @@ try{
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE ERHALTEN');await page.keyboard.press('Control+s');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await page.reload();await expect(page.locator('.tiptap')).toContainText('OFFLINE ERHALTEN');
  await page.getByRole('button',{name:'Story Room',exact:true}).click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
+ if(process.env.STROM_EXPECT_PORTRAITS==='1'){
+  const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'});
+  await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
+  await expect.poll(()=>portraits.locator('img').evaluate(img=>img.complete&&img.naturalWidth===1344&&img.naturalHeight===756)).toBe(true);
+  const src=await portraits.locator('img').getAttribute('src');
+  expect(createHash('sha256').update(await(await page.request.get(new URL(src,url).href)).body()).digest('hex')).toBe('e61f9d217e254146355f16721fd167c0520ee55b30e401167524ce3787fea837');
+ }
+
  const model=page.getByLabel('Erzählmodell',{exact:true});for(const id of ['save-cat','hero','three-act','circle','custom']){await model.selectOption(id);await expect(page.locator('.narrative-bands')).toBeVisible();}
  await model.selectOption('three-act');await page.screenshot({path:out+'/Story-Room-oeffentlich-offline.png'});
  await page.getByRole('button',{name:'? Hilfe',exact:true}).click();await expect(page.locator('.timeline-help')).toContainText('Alle diese Werkzeuge funktionieren');

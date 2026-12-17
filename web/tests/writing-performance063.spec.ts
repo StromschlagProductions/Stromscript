@@ -7,7 +7,7 @@ import { writingFixture } from "./helpers/writing";
 import { cpuSummary, mainThreadSummary } from "../../ci/performance/profile-summary.mjs";
 // The full matrix can be long; an individual hidden/blocked UI action must
 // still fail promptly and retain the current stage instead of hanging 30 min.
-test.use({ actionTimeout: 15000 });
+test.use({ actionTimeout: 15000, screenshot: 'only-on-failure' });
 test("063 real keyboard and mouse long-writing measurement", async ({
   page,
   browserName,
@@ -165,21 +165,22 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           )
             await connect(page);
           stage = "drive-save"; save();
-          await test.step("Confirm Drive before typing", () => page.evaluate(async () => {
-            const { saveToDrive } = await import(
-              "/Stromscript/src/drive-workspace.ts" as string
-            );
-            await saveToDrive();
-          }), { timeout: 120000 });
+          await test.step("Confirm Drive through the actual built Save As command before typing", async () => {
+            await page.locator("#save-as").evaluate((button:HTMLButtonElement)=>button.click());
+            const choice=page.getByRole("dialog",{name:"Speichern unter",exact:true});
+            await expect(choice).toBeVisible();
+            await choice.getByLabel("Speicherziel",{exact:true}).selectOption("drive");
+            await choice.getByRole("button",{name:"Speichern",exact:true}).click();
+            await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert",{timeout:120000});
+            await expect(page.locator("#sync-status")).toHaveClass(/confirmed/);
+          }, { timeout: 120000 });
           if (drive === "upload") {
             google.holdNextUpload();
             await page.locator(".tiptap").click();
             await page.keyboard.type("X");
-            await page.evaluate(() => {
-              void import("/Stromscript/src/drive-workspace.ts" as string).then(
-                (m) => m.saveToDrive(),
-              );
-            });
+            // Exercise the ordinary shared save command. Built products have
+            // no Vite source module URL or private debug API.
+            await page.locator("#save").evaluate((button:HTMLButtonElement)=>button.click());
             await expect.poll(() => google.held, { timeout: 15000 }).toBe(true);
           }
         }
@@ -225,6 +226,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             });
           }
           if (video && cdp) await page.waitForTimeout(100);
+          // Deliberate user browsing ends the semantic zoom lease before the
+          // instrument positions its middle/end writing sample. Otherwise a
+          // queued zoom restore can race the synthetic scroll and mouse click.
+          const viewport=await page.locator('main').boundingBox();
+          if(!viewport)throw Error('Writing viewport is not visible');
+          await page.mouse.move(viewport.x+viewport.width/2,viewport.y+Math.min(120,viewport.height/2));
+          await page.mouse.wheel(0,1);
           await paragraph.scrollIntoViewIfNeeded();
           const box = await paragraph.evaluate((el) => {
             const r = document.createRange();
@@ -232,16 +240,20 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             const main = document
               .querySelector("main")!
               .getBoundingClientRect();
+            const editor=el.closest('.tiptap')!;
             const rect = [...r.getClientRects()].find(
-              (r) =>
-                r.width > 8 &&
+              (r) => {
+                const left=Math.max(r.left,main.left+2),right=Math.min(r.right,main.right-2);
+                const x=left+Math.min(70,(right-left)/2),y=r.top+r.height/2;
+                return r.width > 8 &&
                 r.height > 0 &&
                 r.height < 45 &&
                 r.top > main.top + 5 &&
-                r.bottom < main.bottom - 5,
+                r.bottom < main.bottom - 5 && right-left>8 && editor.contains(document.elementFromPoint(x,y));
+              },
             );
             return rect
-              ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+              ? { x: Math.max(rect.left,main.left+2), y: rect.y, width: Math.min(rect.right,main.right-2)-Math.max(rect.left,main.left+2), height: rect.height }
               : null;
           });
           if (!box) throw Error("Missing visible text line");
@@ -249,6 +261,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             box.x + Math.min(70, box.width / 2),
             box.y + box.height / 2,
           );
+          if(!await editor.evaluate(el=>document.activeElement===el))console.log('PERF_MOUSE_FOCUS',JSON.stringify(await page.evaluate(({x,y})=>({
+            point:{x,y},hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,250),active:document.activeElement?.outerHTML.slice(0,250),
+            documentFocused:document.hasFocus(),mainInert:document.querySelector('main')?.inert,bodyClasses:document.body.className,
+          }),{x:box.x+Math.min(70,box.width/2),y:box.y+box.height/2})));
           await expect(editor).toBeFocused();
           if (video && cdp) await page.waitForTimeout(100);
           await page.evaluate(() => {

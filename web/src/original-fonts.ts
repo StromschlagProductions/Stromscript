@@ -1,39 +1,17 @@
-/** Original device font resources. Never persisted with documents or logged.
- * Web aliases identify existing FontFaces; the native service resolves their
- * real family from these same bytes instead of substituting Courier Prime. */
+/** Original font bytes for PDF embedding; never persisted with scripts or logged. */
 import type { Document } from './model';
-import { decodeNativeTiles } from './gdi-packet';
-import { nativeCall } from './gdi-shared';
 export interface OriginalFont { family:string;style:string;bytes:ArrayBuffer }
-const originals=new Map<string,{bytes:ArrayBuffer;source:ArrayBuffer;revision:number}>();
-const uploaded=new Map<string,number>();
-const retired=new Set<string>();
+const originals=new Map<string,{bytes:ArrayBuffer;source:ArrayBuffer}>();
 const system=new Map<string,ArrayBuffer>();
-let revision=0,tail:Promise<unknown>=Promise.resolve();
+const pending=new Map<string,Promise<ArrayBuffer>>();
+const bridge=()=> (window as any).__TAURI__?.core;
 export function registerOriginalFont(alias:string,bytes:ArrayBuffer){
   if(bytes.byteLength>15_000_000)throw Error('Originalschrift maximal 15 MB.');
   if(originals.get(alias)?.source===bytes)return;
-  retired.delete(alias);originals.set(alias,{bytes:bytes.slice(0),source:bytes,revision:++revision});
+  originals.set(alias,{bytes:bytes.slice(0),source:bytes});
   window.dispatchEvent(new Event('strom-font-resources'));
 }
-export function removeOriginalFont(alias:string){originals.delete(alias);uploaded.delete(alias);retired.add(alias);}
-function lane<T>(fn:()=>Promise<T>):Promise<T>{const result=tail.catch(()=>{}).then(fn);tail=result.catch(()=>{});return result;}
-const bridge=()=> (window as any).__TAURI__?.core;
-export async function nativePaint(encoded:Uint8Array){
-  return lane(async()=>{
-    const core=bridge();if(!core)throw Error('Nativer Zeichendienst fehlt.');
-    while(retired.size){const aliases=[...retired].slice(0,8);decodeNativeTiles(await nativeCall(core.invoke.bind(core),new TextEncoder().encode(JSON.stringify({forgetFonts:aliases}))));for(const alias of aliases)retired.delete(alias);}
-    for(const [alias,font] of originals){
-      if(uploaded.get(alias)===font.revision)continue;
-      const head=new TextEncoder().encode(JSON.stringify({font:{alias,bytes:font.bytes.byteLength}})+'\n');
-      const packet=new Uint8Array(head.length+font.bytes.byteLength);packet.set(head);packet.set(new Uint8Array(font.bytes),head.length);
-      const response=decodeNativeTiles(await nativeCall(core.invoke.bind(core),packet));
-      if(!(response.header as any).fontLoaded)throw Error('Originalschrift konnte nicht nativ geladen werden.');
-      uploaded.set(alias,font.revision);
-    }
-    return nativeCall(core.invoke.bind(core),encoded);
-  }).catch(error=>{uploaded.clear();throw error;});
-}
+export function removeOriginalFont(alias:string){originals.delete(alias);}
 export const coverFamily=(name:string)=>['Helvetica','Sans Serif'].includes(name)?'Arial':['Times Roman','Serif'].includes(name)?'Times New Roman':name;
 export function captureOutputFonts(doc:Document):OriginalFont[]{
   const result:OriginalFont[]=[];
@@ -60,12 +38,18 @@ export async function outputOriginalFonts(doc:Document,known=captureOutputFonts(
     const key=family+':'+style;
     let bytes=system.get(key);
     if(!bytes){
-      const response=await lane(()=>nativeCall(bridge().invoke.bind(bridge()),new TextEncoder().encode(JSON.stringify({systemFont:{family,bold:!!item.bold,italic:!!item.italic}}))));
-      const decoded=decodeNativeTiles(response as ArrayBuffer);
-      if((decoded.header as any).fontFamily!==family||!decoded.pixels.length)throw Error(`Originalschrift „${family}“ nicht verfügbar.`);
-      bytes=decoded.pixels.slice().buffer as ArrayBuffer;
-      if([...system.values()].reduce((s,b)=>s+b.byteLength,bytes.byteLength)>32_000_000)system.clear();
-      system.set(key,bytes);
+      let request=pending.get(key);
+      if(!request){
+        request=Promise.resolve().then(async()=>{
+          const response=await bridge().invoke('native_output_font',{family,bold:!!item.bold,italic:!!item.italic});
+          const data=response instanceof ArrayBuffer?response:Array.isArray(response)?Uint8Array.from(response).buffer:undefined;
+          if(!data?.byteLength||data.byteLength>15_000_000)throw Error(`Originalschrift „${family}“ nicht verfügbar.`);
+          if([...system.values()].reduce((sum,b)=>sum+b.byteLength,data.byteLength)>32_000_000)system.clear();
+          system.set(key,data);return data;
+        }).finally(()=>pending.delete(key));
+        pending.set(key,request);
+      }
+      bytes=await request;
     }
     result.push({family,style,bytes});
   }

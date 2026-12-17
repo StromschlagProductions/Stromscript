@@ -1,0 +1,3230 @@
+{
+  "programCommit": "887532fe176156567c0dac1c2615732f8286ec6c",
+  "run": 50148388092,
+  "syntheticDataOnly": true,
+  "stages": {
+    "dev": {
+      "zoom": [
+        {
+          "engine": "chromium",
+          "mode": "continuous",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.7109375,
+            "cursorDistance": 91105.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4296875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.140625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "continuous",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.7109375,
+            "cursorDistance": 91104.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5703125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.859375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "mode": "continuous",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.7109375,
+            "cursorDistance": 91105.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4296875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.140625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "continuous",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.7109375,
+            "cursorDistance": 91104.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5703125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.859375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "mode": "pages",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 111805.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4921875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.015625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "pages",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 111804.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5078125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.984375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "mode": "pages",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 111805.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4921875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.015625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "pages",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 111804.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5078125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.984375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        }
+      ],
+      "lateLayouts": [
+        {
+          "engine": "chromium",
+          "mode": "continuous",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.7109375,
+            "cursorDistance": 91105.921875
+          },
+          "frames": [
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375,
+            0.2109375
+          ],
+          "finalZoom": 125,
+          "manualScrollReleased": true,
+          "maxAbsoluteDrift": 0.2109375
+        },
+        {
+          "engine": "webkit",
+          "mode": "continuous",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.7109375,
+            "cursorDistance": 91104.921875
+          },
+          "frames": [
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375,
+            0.21484375
+          ],
+          "finalZoom": 125,
+          "manualScrollReleased": true,
+          "maxAbsoluteDrift": 0.21484375
+        },
+        {
+          "engine": "chromium",
+          "mode": "pages",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 111805.921875
+          },
+          "frames": [
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875,
+            0.2421875
+          ],
+          "finalZoom": 125,
+          "manualScrollReleased": true,
+          "maxAbsoluteDrift": 0.2421875
+        },
+        {
+          "engine": "webkit",
+          "mode": "pages",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 111804.921875
+          },
+          "frames": [
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375,
+            0.24609375
+          ],
+          "finalZoom": 125,
+          "manualScrollReleased": true,
+          "maxAbsoluteDrift": 0.24609375
+        }
+      ],
+      "tabs": [
+        {
+          "engine": "chromium",
+          "mode": "continuous",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.7109375,
+            "cursorDistance": 91105.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 31795.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        },
+        {
+          "engine": "webkit",
+          "mode": "continuous",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.7109375,
+            "cursorDistance": 91104.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 31794.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        },
+        {
+          "engine": "chromium",
+          "mode": "pages",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 111805.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.40625,
+            "cursorDistance": 26133.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        },
+        {
+          "engine": "webkit",
+          "mode": "pages",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 111804.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.40625,
+            "cursorDistance": 26133.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        }
+      ],
+      "phases": [
+        {
+          "engine": "chromium",
+          "combinations": 45,
+          "models": [
+            "circle",
+            "custom",
+            "hero",
+            "save-cat",
+            "three-act"
+          ],
+          "widths": [
+            420,
+            900,
+            1600
+          ],
+          "uiScales": [
+            100,
+            150,
+            200
+          ],
+          "boxes": 279,
+          "wordMeasurements": 729,
+          "fonts": [
+            "14px"
+          ],
+          "maxWordPieces": 1,
+          "minimumPadding": 7.5625,
+          "minimumMarkerGap": 4,
+          "maximumCenterXError": 0.0078125,
+          "maximumCenterYError": 0.796875,
+          "heroLabels": [
+            {
+              "label": "Gewohnte Welt",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Gewohnte",
+                  "pieces": 1,
+                  "left": 51.09375,
+                  "right": 86.578125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Welt",
+                  "pieces": 1,
+                  "left": 126.859375,
+                  "right": 51.109375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Ruf des Abenteuers",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Ruf",
+                  "pieces": 1,
+                  "left": 35.90625,
+                  "right": 150.1875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "des",
+                  "pieces": 1,
+                  "left": 63.25,
+                  "right": 120.9375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Abenteuers",
+                  "pieces": 1,
+                  "left": 92.5,
+                  "right": 35.90625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Weigerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Weigerung",
+                  "pieces": 1,
+                  "left": 66.78125,
+                  "right": 66.796875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Mentor",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Mentor",
+                  "pieces": 1,
+                  "left": 79.796875,
+                  "right": 79.8125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Erste Schwelle",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Erste",
+                  "pieces": 1,
+                  "left": 53.3125,
+                  "right": 119.6875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Schwelle",
+                  "pieces": 1,
+                  "left": 93.75,
+                  "right": 53.3125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Prüfungen und Verbündete",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Prüfungen",
+                  "pieces": 1,
+                  "left": 10.234375,
+                  "right": 126.890625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "und",
+                  "pieces": 1,
+                  "left": 86.546875,
+                  "right": 95.796875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Verbündete",
+                  "pieces": 1,
+                  "left": 117.640625,
+                  "right": 10.25,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Annäherung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Annäherung",
+                  "pieces": 1,
+                  "left": 61.609375,
+                  "right": 61.609375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Entscheidende Prüfung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Entscheidende",
+                  "pieces": 1,
+                  "left": 23.34375,
+                  "right": 82.203125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Prüfung",
+                  "pieces": 1,
+                  "left": 131.234375,
+                  "right": 23.359375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Belohnung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Belohnung",
+                  "pieces": 1,
+                  "left": 66.96875,
+                  "right": 66.96875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Rückweg",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückweg",
+                  "pieces": 1,
+                  "left": 73.125,
+                  "right": 73.140625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Erneuerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Erneuerung",
+                  "pieces": 1,
+                  "left": 63.640625,
+                  "right": 63.640625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Rückkehr mit dem Elixier",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückkehr",
+                  "pieces": 1,
+                  "left": 16.84375,
+                  "right": 127.515625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "mit",
+                  "pieces": 1,
+                  "left": 85.90625,
+                  "right": 100.0625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "dem",
+                  "pieces": 1,
+                  "left": 113.375,
+                  "right": 64.46875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Elixier",
+                  "pieces": 1,
+                  "left": 148.96875,
+                  "right": 16.84375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "combinations": 45,
+          "models": [
+            "circle",
+            "custom",
+            "hero",
+            "save-cat",
+            "three-act"
+          ],
+          "widths": [
+            420,
+            900,
+            1600
+          ],
+          "uiScales": [
+            100,
+            150,
+            200
+          ],
+          "boxes": 279,
+          "wordMeasurements": 729,
+          "fonts": [
+            "14px"
+          ],
+          "maxWordPieces": 1,
+          "minimumPadding": 7.5625,
+          "minimumMarkerGap": 4,
+          "maximumCenterXError": 0.0078125,
+          "maximumCenterYError": 0,
+          "heroLabels": [
+            {
+              "label": "Gewohnte Welt",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Gewohnte",
+                  "pieces": 1,
+                  "left": 51.09375,
+                  "right": 85.90625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Welt",
+                  "pieces": 1,
+                  "left": 126.09375,
+                  "right": 51.125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Ruf des Abenteuers",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Ruf",
+                  "pieces": 1,
+                  "left": 35.90625,
+                  "right": 150.09375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "des",
+                  "pieces": 1,
+                  "left": 62.90625,
+                  "right": 120.09375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Abenteuers",
+                  "pieces": 1,
+                  "left": 91.90625,
+                  "right": 35.921875,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Weigerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Weigerung",
+                  "pieces": 1,
+                  "left": 66.78515625,
+                  "right": 66.80078125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Mentor",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Mentor",
+                  "pieces": 1,
+                  "left": 79.80419921875,
+                  "right": 79.81982421875,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Erste Schwelle",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Erste",
+                  "pieces": 1,
+                  "left": 53.3125,
+                  "right": 119.6875,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Schwelle",
+                  "pieces": 1,
+                  "left": 93.3125,
+                  "right": 53.328125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Prüfungen und Verbündete",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Prüfungen",
+                  "pieces": 1,
+                  "left": 10.234375,
+                  "right": 126.765625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "und",
+                  "pieces": 1,
+                  "left": 86.234375,
+                  "right": 95.765625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Verbündete",
+                  "pieces": 1,
+                  "left": 117.234375,
+                  "right": 10.265625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Annäherung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Annäherung",
+                  "pieces": 1,
+                  "left": 61.611328125,
+                  "right": 61.611328125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Entscheidende Prüfung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Entscheidende",
+                  "pieces": 1,
+                  "left": 23.34375,
+                  "right": 81.65625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Prüfung",
+                  "pieces": 1,
+                  "left": 130.34375,
+                  "right": 23.375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Belohnung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Belohnung",
+                  "pieces": 1,
+                  "left": 66.97412109375,
+                  "right": 66.97412109375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Rückweg",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückweg",
+                  "pieces": 1,
+                  "left": 73.12890625,
+                  "right": 73.14453125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Erneuerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Erneuerung",
+                  "pieces": 1,
+                  "left": 63.6416015625,
+                  "right": 63.6416015625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Rückkehr mit dem Elixier",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückkehr",
+                  "pieces": 1,
+                  "left": 16.84375,
+                  "right": 127.15625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "mit",
+                  "pieces": 1,
+                  "left": 85.84375,
+                  "right": 99.15625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "dem",
+                  "pieces": 1,
+                  "left": 112.84375,
+                  "right": 64.15625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Elixier",
+                  "pieces": 1,
+                  "left": 148.84375,
+                  "right": 16.859375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "built": {
+      "zoom": [
+        {
+          "engine": "chromium",
+          "mode": "continuous",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.7109375,
+            "cursorDistance": 91105.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4296875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.140625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "continuous",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.7109375,
+            "cursorDistance": 91104.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5703125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.859375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "mode": "continuous",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.7109375,
+            "cursorDistance": 91105.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4296875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.140625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.35546875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2109375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "continuous",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.7109375,
+            "cursorDistance": 91104.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5703125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.859375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.64453125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4296875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.21484375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "mode": "pages",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 111805.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4921875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.015625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "pages",
+          "route": "dropdown",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 111804.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5078125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.984375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "chromium",
+          "mode": "pages",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 111805.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": -0.4921875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 100,
+              "delta": -0.5078125
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 50,
+              "delta": -0.015625
+            },
+            {
+              "zoom": 75,
+              "delta": -0.26171875
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.2421875
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "mode": "pages",
+          "route": "wheel",
+          "target": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 111804.921875
+          },
+          "records": [
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 200,
+              "delta": 0.5078125
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 50,
+              "delta": 0.984375
+            },
+            {
+              "zoom": 75,
+              "delta": 0.73828125
+            },
+            {
+              "zoom": 100,
+              "delta": 0.4921875
+            },
+            {
+              "zoom": 125,
+              "delta": 0.24609375
+            },
+            {
+              "zoom": 150,
+              "delta": 0
+            }
+          ]
+        }
+      ],
+      "lateLayouts": [],
+      "tabs": [
+        {
+          "engine": "chromium",
+          "mode": "continuous",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.7109375,
+            "cursorDistance": 91105.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 31795.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        },
+        {
+          "engine": "webkit",
+          "mode": "continuous",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.7109375,
+            "cursorDistance": 91104.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 31794.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        },
+        {
+          "engine": "chromium",
+          "mode": "pages",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 7.5234375,
+            "cursorDistance": 111805.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.40625,
+            "cursorDistance": 26133.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        },
+        {
+          "engine": "webkit",
+          "mode": "pages",
+          "a": {
+            "id": "63000000-0000-4000-8000-000000000602",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.5234375,
+            "cursorDistance": 111804.921875
+          },
+          "b": {
+            "id": "63000000-0000-4000-8000-000000000175",
+            "offset": 0,
+            "text": "Ausschließlich synthetischer Prüftext. Ausschließlich synthetischer Prüftext. Ausschließlich synthet",
+            "height": 8.40625,
+            "cursorDistance": 26133.921875
+          },
+          "lastDeviceZoom": 150,
+          "bothTextPositionsPreserved": true
+        }
+      ],
+      "phases": [
+        {
+          "engine": "chromium",
+          "combinations": 45,
+          "models": [
+            "circle",
+            "custom",
+            "hero",
+            "save-cat",
+            "three-act"
+          ],
+          "widths": [
+            420,
+            900,
+            1600
+          ],
+          "uiScales": [
+            100,
+            150,
+            200
+          ],
+          "boxes": 279,
+          "wordMeasurements": 729,
+          "fonts": [
+            "14px"
+          ],
+          "maxWordPieces": 1,
+          "minimumPadding": 7.5625,
+          "minimumMarkerGap": 4,
+          "maximumCenterXError": 0.0078125,
+          "maximumCenterYError": 0.796875,
+          "heroLabels": [
+            {
+              "label": "Gewohnte Welt",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Gewohnte",
+                  "pieces": 1,
+                  "left": 51.09375,
+                  "right": 86.578125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Welt",
+                  "pieces": 1,
+                  "left": 126.859375,
+                  "right": 51.109375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Ruf des Abenteuers",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Ruf",
+                  "pieces": 1,
+                  "left": 35.90625,
+                  "right": 150.1875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "des",
+                  "pieces": 1,
+                  "left": 63.25,
+                  "right": 120.9375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Abenteuers",
+                  "pieces": 1,
+                  "left": 92.5,
+                  "right": 35.90625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Weigerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Weigerung",
+                  "pieces": 1,
+                  "left": 66.78125,
+                  "right": 66.796875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Mentor",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Mentor",
+                  "pieces": 1,
+                  "left": 79.796875,
+                  "right": 79.8125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Erste Schwelle",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Erste",
+                  "pieces": 1,
+                  "left": 53.3125,
+                  "right": 119.6875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Schwelle",
+                  "pieces": 1,
+                  "left": 93.75,
+                  "right": 53.3125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Prüfungen und Verbündete",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Prüfungen",
+                  "pieces": 1,
+                  "left": 10.234375,
+                  "right": 126.890625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "und",
+                  "pieces": 1,
+                  "left": 86.546875,
+                  "right": 95.796875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Verbündete",
+                  "pieces": 1,
+                  "left": 117.640625,
+                  "right": 10.25,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Annäherung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Annäherung",
+                  "pieces": 1,
+                  "left": 61.609375,
+                  "right": 61.609375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Entscheidende Prüfung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Entscheidende",
+                  "pieces": 1,
+                  "left": 23.34375,
+                  "right": 82.203125,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Prüfung",
+                  "pieces": 1,
+                  "left": 131.234375,
+                  "right": 23.359375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Belohnung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Belohnung",
+                  "pieces": 1,
+                  "left": 66.96875,
+                  "right": 66.96875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Rückweg",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückweg",
+                  "pieces": 1,
+                  "left": 73.125,
+                  "right": 73.140625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Erneuerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Erneuerung",
+                  "pieces": 1,
+                  "left": 63.640625,
+                  "right": 63.640625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            },
+            {
+              "label": "Rückkehr mit dem Elixier",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0.796875,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückkehr",
+                  "pieces": 1,
+                  "left": 16.84375,
+                  "right": 127.515625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "mit",
+                  "pieces": 1,
+                  "left": 85.90625,
+                  "right": 100.0625,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "dem",
+                  "pieces": 1,
+                  "left": 113.375,
+                  "right": 64.46875,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                },
+                {
+                  "text": "Elixier",
+                  "pieces": 1,
+                  "left": 148.96875,
+                  "right": 16.84375,
+                  "top": 17.796875,
+                  "bottom": 19.390625
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "engine": "webkit",
+          "combinations": 45,
+          "models": [
+            "circle",
+            "custom",
+            "hero",
+            "save-cat",
+            "three-act"
+          ],
+          "widths": [
+            420,
+            900,
+            1600
+          ],
+          "uiScales": [
+            100,
+            150,
+            200
+          ],
+          "boxes": 279,
+          "wordMeasurements": 729,
+          "fonts": [
+            "14px"
+          ],
+          "maxWordPieces": 1,
+          "minimumPadding": 7.5625,
+          "minimumMarkerGap": 4,
+          "maximumCenterXError": 0.0078125,
+          "maximumCenterYError": 0,
+          "heroLabels": [
+            {
+              "label": "Gewohnte Welt",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Gewohnte",
+                  "pieces": 1,
+                  "left": 51.09375,
+                  "right": 85.90625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Welt",
+                  "pieces": 1,
+                  "left": 126.09375,
+                  "right": 51.125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Ruf des Abenteuers",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Ruf",
+                  "pieces": 1,
+                  "left": 35.90625,
+                  "right": 150.09375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "des",
+                  "pieces": 1,
+                  "left": 62.90625,
+                  "right": 120.09375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Abenteuers",
+                  "pieces": 1,
+                  "left": 91.90625,
+                  "right": 35.921875,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Weigerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Weigerung",
+                  "pieces": 1,
+                  "left": 66.78515625,
+                  "right": 66.80078125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Mentor",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Mentor",
+                  "pieces": 1,
+                  "left": 79.80419921875,
+                  "right": 79.81982421875,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Erste Schwelle",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Erste",
+                  "pieces": 1,
+                  "left": 53.3125,
+                  "right": 119.6875,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Schwelle",
+                  "pieces": 1,
+                  "left": 93.3125,
+                  "right": 53.328125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Prüfungen und Verbündete",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 75.1875,
+              "words": [
+                {
+                  "text": "Prüfungen",
+                  "pieces": 1,
+                  "left": 10.234375,
+                  "right": 126.765625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "und",
+                  "pieces": 1,
+                  "left": 86.234375,
+                  "right": 95.765625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Verbündete",
+                  "pieces": 1,
+                  "left": 117.234375,
+                  "right": 10.265625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Annäherung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Annäherung",
+                  "pieces": 1,
+                  "left": 61.611328125,
+                  "right": 61.611328125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Entscheidende Prüfung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Entscheidende",
+                  "pieces": 1,
+                  "left": 23.34375,
+                  "right": 81.65625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Prüfung",
+                  "pieces": 1,
+                  "left": 130.34375,
+                  "right": 23.375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Belohnung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Belohnung",
+                  "pieces": 1,
+                  "left": 66.97412109375,
+                  "right": 66.97412109375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Rückweg",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0.0078125,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückweg",
+                  "pieces": 1,
+                  "left": 73.12890625,
+                  "right": 73.14453125,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Erneuerung",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Erneuerung",
+                  "pieces": 1,
+                  "left": 63.6416015625,
+                  "right": 63.6416015625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            },
+            {
+              "label": "Rückkehr mit dem Elixier",
+              "height": 53.1875,
+              "font": "14px",
+              "minimum": 53.2,
+              "centerX": 0,
+              "centerY": 0,
+              "markerGap": 18,
+              "words": [
+                {
+                  "text": "Rückkehr",
+                  "pieces": 1,
+                  "left": 16.84375,
+                  "right": 127.15625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "mit",
+                  "pieces": 1,
+                  "left": 85.84375,
+                  "right": 99.15625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "dem",
+                  "pieces": 1,
+                  "left": 112.84375,
+                  "right": 64.15625,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                },
+                {
+                  "text": "Elixier",
+                  "pieces": 1,
+                  "left": 148.84375,
+                  "right": 16.859375,
+                  "top": 18.59375,
+                  "bottom": 18.59375
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "path": "Heldenreise-1600-UI100-chromium-Anfang.png",
+      "sha256": "80cc60482fc8d4551778257ee1fd810ffcb00403cb090f7931d4c8325ba540af",
+      "bytes": 258722
+    },
+    {
+      "path": "Heldenreise-420-UI200-chromium-Anfang.png",
+      "sha256": "feb8bd12fff09d0655544cff99a7b4833b64d42d816c9e5b533f4974c7c65c09",
+      "bytes": 72479
+    },
+    {
+      "path": "Heldenreise-420-UI200-chromium-Ende.png",
+      "sha256": "945ae267f2e256e1f2359dd11747697161732f7245d366408d1587876c75f4ef",
+      "bytes": 71747
+    },
+    {
+      "path": "Zoom-pages-100-chromium.png",
+      "sha256": "6a26f993a27397cb65bbb638a06cecbb0f025b5384adadbd12896ab418b4f5ef",
+      "bytes": 437440
+    },
+    {
+      "path": "Zoom-pages-150-chromium.png",
+      "sha256": "04992f6754ff98923859974dfdb188ba9aab65f01788dc94c2f82cf7b1632749",
+      "bytes": 431146
+    },
+    {
+      "path": "Heldenreise-1600-UI100-webkit-Anfang.png",
+      "sha256": "1f8406393290ef61d1400b279e46d364a62c2b1607beac03dee6ef02e26bc9c9",
+      "bytes": 155493
+    },
+    {
+      "path": "Heldenreise-420-UI200-webkit-Anfang.png",
+      "sha256": "a86c8a9981b24055ca7d156698b8bfb180dd44b6c0599cd3a315cb6838be89a1",
+      "bytes": 70317
+    },
+    {
+      "path": "Heldenreise-420-UI200-webkit-Ende.png",
+      "sha256": "ab1c5156c39e62777421d0ff2d397e44f3724dc0f47649ef658494c4989c2a94",
+      "bytes": 68618
+    },
+    {
+      "path": "Zoom-pages-100-webkit.png",
+      "sha256": "a3d94656dd947ecdb73b0d95f11a3ccbf98a56b51461e52a609c0c7d4f346c04",
+      "bytes": 345617
+    },
+    {
+      "path": "Zoom-pages-150-webkit.png",
+      "sha256": "870f68b5f416d3d522990ab04c64237420b37838dcf049dbd1f0044dc1e243d6",
+      "bytes": 363753
+    }
+  ]
+}

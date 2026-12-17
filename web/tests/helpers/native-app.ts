@@ -3,8 +3,8 @@
 /// STROM_TAURI_EXE gibt es keine App, dann bleiben alle Tests übersprungen.
 /// STROM_TAURI=fake ersetzt die Rust-Befehle durch einen kleinen Node-Ersatz
 /// und prüft damit nur die Bedienoberfläche (nicht die Rust-Speicherlogik).
-import {installDisplayDiagnostic} from "./gdi-display-diagnostic";
 import { chromium, type Browser, type Page } from "@playwright/test";
+import {registerNativeInput,disposeNativeInput} from './native-input';
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
   existsSync,
@@ -92,10 +92,14 @@ export async function launchReal(
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
-  if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
-    await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Lokal bereit',undefined,{timeout:60000});
-    await installDisplayDiagnostic(page,process.env.STROM_GDI_DISPLAY_CPU==='1');
-  }
+  const targetSession=await page.context().newCDPSession(page);
+  try {
+    const {targetInfo}=await targetSession.send('Target.getTargetInfo');
+    const targets=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    const target=targets.find((item:any)=>item.id===targetInfo.targetId);
+    if(!target?.webSocketDebuggerUrl)throw Error('Owned native input target is missing');
+    await registerNativeInput(page,target.webSocketDebuggerUrl);
+  } finally {await targetSession.detach();}
   return {
     page,pid:child.pid,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
@@ -120,8 +124,11 @@ export async function launchReal(
       return false;
     },
     stop: async () => {
-      await browser.close().catch(() => {});
+      await disposeNativeInput(page);
+      // CDP Browser.close can wait indefinitely for a WebView host to exit.
+      // Stop only this owned process first, then bound protocol shutdown.
       if (exitCode === undefined) child.kill();
+      await Promise.race([browser.close().catch(() => {}),new Promise(resolve=>setTimeout(resolve,3000))]);
       await until(async () => exitCode !== undefined ? true : undefined, 10000);
       await until(async () => {
         const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(600) }).catch(() => undefined);

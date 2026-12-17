@@ -1,4 +1,3 @@
-import { initializeGdiSurface } from "./gdi-surface";
 import { jumpToScene } from "./script-navigation";
 import { identityPlugin } from "./session";
 import { scriptIndex } from "./script-index";
@@ -48,6 +47,7 @@ import { refine, derived } from "./refinement";
 import { isNative } from "./native-bridge";
 import { insertParenthetical, continueParenthetical } from "./dialogue-commands";
 import { initializeDocumentControls } from "./document-controls";
+import { scriptFontsReady } from "./script-fonts";
 let updateRefinement: ReturnType<typeof refine> | undefined;
 let refreshedState: EditorState | undefined;
 /// <reference types="vite/client" />
@@ -59,6 +59,13 @@ root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6.4 DEV</small></s
     "",
   )}</select></label></header><main><div id="script-frame"><section id="paper" aria-label="Drehbuch"></section></div><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fadein,.fountain,.fdx,.txt,application/json,text/plain" hidden>`;
 const status = document.querySelector("#status")!;
+try {
+  await scriptFontsReady();
+} catch {
+  status.textContent = "Originalschrift Courier Prime konnte nicht geladen werden. Schreiben ist gesperrt. Bitte Verbindung beziehungsweise vollständiges Programmpaket prüfen und erneut öffnen.";
+  status.setAttribute("role", "alert");
+  throw Error("Originale Courier Prime nicht verfügbar; Editor wurde nicht aktiviert.");
+}
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
 let maximumSaveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false,
@@ -603,5 +610,3 @@ if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
     .catch(() => {
       status.textContent = "Offline-Start nicht verfügbar; Datei exportieren.";
     });
-
-initializeGdiSurface(editor);

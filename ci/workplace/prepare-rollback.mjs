@@ -1,9 +1,10 @@
-// Build the compatible PR17 fallback with the SAME production configuration.
+// Build the frozen previous-public reader with current UUID compatibility.
+// Same production configuration; exact reader commit, no unrecorded patch.
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {symlinkSync,cpSync,writeFileSync,mkdirSync} from 'node:fs';
 const root=resolve(import.meta.dirname,'../..');
-const source='78a6167a1bcfd712ce6b6504b34cad7e1f422653';
+const source='f5fcef7728d0ed0a8865e614e0cfd236de7f93f1';
 const scratch=resolve(process.env.RUNNER_TEMP||root+'/work','stromscript-compatible-rollback');
 const output=resolve(root,'rollback-proof');
 if(!process.env.STROMSCRIPT_DRIVE_CONFIG)throw Error('Production configuration is required');

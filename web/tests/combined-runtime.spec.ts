@@ -36,7 +36,6 @@ test('combined model comparison rejects a late previous project and returns to r
  expect(await page.evaluate(()=>{const e=(document.querySelector('.tiptap') as any).editor;return{text:e.state.doc.textContent,selection:e.state.selection.toJSON(),scroll:document.querySelector('main')!.scrollTop};})).toEqual(before);
  const posts=await page.evaluate(()=>(window as any).combinedWorkers.posts);
  await page.locator('.tiptap').focus();await page.keyboard.type(' INTEGRIERT');await expect(page.locator('.tiptap')).toContainText('INTEGRIERT');await page.keyboard.press('Control+z');expect(await page.evaluate(()=>(document.querySelector('.tiptap') as any).editor.state.doc.textContent)).toBe(before.text);await page.keyboard.press('Control+Shift+z');await expect(page.locator('.tiptap')).toContainText('INTEGRIERT');
- if(nativeApp){await expect(page.locator('#b17-gdi-surface')).toBeVisible();await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');expect(await page.evaluate(()=>(window as any).__STROM_GDI.proofTiles().length)).toBeGreaterThan(0);}
  expect(await page.evaluate(()=>(window as any).combinedWorkers.posts)).toBe(posts);
  if(process.env.STROM_CANDIDATE_SHOTS){mkdirSync(process.env.STROM_CANDIDATE_SHOTS,{recursive:true});await page.screenshot({path:process.env.STROM_CANDIDATE_SHOTS+'/combined-editor.png'});}
  console.log('COMBINED_WORKER_LIFETIME',JSON.stringify(await page.evaluate(()=>(window as any).combinedWorkers)));

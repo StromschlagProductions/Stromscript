@@ -1,4 +1,6 @@
+import { zoomRevision, zoomAnchorActive, rememberZoomViewport } from "./zoom-anchor";
 import { fileUnconfirmed } from "./file-receipt";
+import { normalizeInstalledImport } from "./import-normalization";
 import type { BackupHeader } from "./backup-records";
 import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
@@ -374,6 +376,7 @@ export function activate(id: string, persist = true) {
   if (id === workspace.active) return;
   if (!workspace.documents[id] || !workspace.order.includes(id)) return;
   flushDocumentControls();
+  rememberZoomViewport(editor.view.dom);
   capture();
   switching = true;
   workspace.active = id;
@@ -395,6 +398,7 @@ export function activate(id: string, persist = true) {
       from: entry.selection.anchor,
       to: entry.selection.head,
     });
+  if (!old) normalizeInstalledImport(editor);
   bindMetadata(editor.state.doc.attrs.native);
   sessions.observe(id, editor.state.doc);
   switching = false;
@@ -404,9 +408,10 @@ export function activate(id: string, persist = true) {
   editor.view.focus();
   const intent = sessions.intent(id, editor);
   const restoredScroll = document.querySelector("main")!.scrollTop;
+  const restoredZoom = zoomRevision(editor.view.dom);
   requestAnimationFrame(() => {
     const main = document.querySelector("main")!;
-    if (sessions.accepts(intent, workspace.active, editor) && main.scrollTop === restoredScroll)
+    if (!zoomAnchorActive(editor.view.dom) && sessions.accepts(intent, workspace.active, editor) && zoomRevision(editor.view.dom) === restoredZoom && main.scrollTop === restoredScroll)
       main.scrollTop = entry.scroll ?? 0;
   });
   if (persist) void persistWorkspace(false).catch(() => {});
@@ -719,6 +724,7 @@ export async function initializeWorkspace(
         from: activeEntry().selection!.anchor,
         to: activeEntry().selection!.head,
       });
+    normalizeInstalledImport(editor);
     document.querySelector("main")!.scrollTop = activeEntry().scroll ?? 0;
   } else deactivate();
   drawTabs();
@@ -839,6 +845,7 @@ export async function replaceEntryDocument(entry: Entry, revision: Revision, opt
         doc: editor.schema.nodeFromJSON(content),
       }),
     );
+    normalizeInstalledImport(editor);
     bindMetadata(editor.state.doc.attrs.native);
     sessions.observe(entry.id, editor.state.doc);
     if (revision.selection) {
