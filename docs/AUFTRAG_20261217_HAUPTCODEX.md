@@ -1,5 +1,17 @@
 # Haupt-Codex – Gemeinsame Browserdarstellung, Integration und fertige Lieferung
 
+## Aktuelle Präzisierung: GEORGE und STEVEN bereits sichtbar zeigen
+
+Der Anwender möchte die beiden bereitgestellten Porträts schon in der kommenden Oberfläche sehen. Ihre reine visuelle Einbindung braucht keine fertige Ollama-Anbindung. Die frühere Auftragsbedingung „nur bei bereits nutzbarem Assistentenbereich, sonst lediglich Material dokumentieren“ war zu eng und ist damit ersetzt.
+
+Da Codex Bs Fachaufgabe bereits abgeschlossen und integriert ist, übernimmt der Haupt-Codex diese kleine Ergänzung im gemeinsamen Lieferstand:
+- Originalporträts aus assets/assistants/george-steven-original.webp klein und dezent mit den Namen GEORGE und STEVEN im bestehenden Story-Room-Kopfbereich zeigen. Bei schmaler Ansicht ohne Überdeckung umbrechen; Arbeitsfläche, Zeitachse und Skripteditor nicht verdrängen.
+- Bildmaterial nicht verzerren oder ungefragt ersetzen. Keine neue Navigation, zusätzliche Klickstrecke, leere Chatmaske oder deaktivierte KI-Knöpfe. Keine laufende KI, Antwortfunktion oder Ollama-Verbindung behaupten; zunächst eine visuelle Kennzeichnung.
+- Gemeinsame Web-/Desktop-Anzeige und Offlineverfügbarkeit liefern. Das tatsächlich referenzierte WebP im Produktionscache berücksichtigen; aktuell muss web/scripts/offline.mjs dafür um den passenden Assettyp ergänzt werden, soweit noch erforderlich.
+- Eine gezielte echte UI-/Offline-Bildprüfung genügt für diese Ergänzung; keine weitere Schrift-/KI-Forschungsrunde daraus ableiten. Im Abschluss eine tatsächliche Story-Room-Aufnahme mit beiden sichtbaren Porträts zeigen.
+
+Status: beauftragt und dokumentiert, noch keine sichtbare Umsetzung durch diesen Planungs-Chat. Die andere Sitzung wird durch diese Dateipflege nicht automatisch benachrichtigt.
+
 **Verbindlicher Rahmen:** [Gemeinsamer Auftrag vom 17.12.2026](AUFTRAG_20261217_GEMEINSAM.md), aktuelles docs/BACKLOG.md auf main und AGENTS.md. Katalogbezug B08/B17, I19 sowie Integration der Ergebnisse B20/B21/B22 und Fortsetzungsrollen. Dies ist ein Umsetzungs- und Lieferauftrag, keine neue allgemeine Architekturstudie.
 
 ## Dein Ergebnis

@@ -1,5 +1,7 @@
 # Codex B – Zoomstelle erhalten und Story-Room-Beschriftung verbessern
 
+**Aktuelle Präzisierung nach Abschluss dieses B-Auftrags:** Die untenstehende ursprüngliche Bedingung, Porträts nur bei bereits nutzbarer Assistenz einzubinden, ist überholt. Der Haupt-Codex ergänzt jetzt die rein visuelle Anzeige beider Originalporträts im bestehenden Story Room; keine erneute B-Implementierungsrunde erforderlich. Maßgeblich ist die Präzisierung am Beginn von AUFTRAG_20261217_HAUPTCODEX.md. Bs bereits gelieferter Bericht bleibt eine korrekte Beschreibung seines damaligen Umfangs.
+
 **Verbindlicher Rahmen:** [Gemeinsamer Auftrag vom 17.12.2026](AUFTRAG_20261217_GEMEINSAM.md), aktuelles docs/BACKLOG.md auf main und AGENTS.md. Katalogbezug B20, B22/I08 sowie Erhaltung deiner Menüarbeit B19/I19. Dies ist die Umsetzung konkreter Bedienkorrekturen, keine erneute Menü- oder StoryForge-Neugestaltung.
 
 ## Ergebnis und Basis
