@@ -1,6 +1,9 @@
 import {test,expect} from './helpers/platform-test';
 import {readFileSync} from 'node:fs';
 const fixture=JSON.parse(readFileSync('../shared/fixtures/studio-v1.json','utf8'));
+// Exercise every real script style. A browser may evict an entirely unused
+// CSS face; its private cache status is not an independent rendering contract.
+fixture.blocks.find((b:any)=>b.kind===3).runs.push([' FETT UND KURSIV',true,true]);
 
 test('one visible original-font DOM survives project, cursor and focus changes at working zooms',async({page,nativeApp},info)=>{
   await page.setViewportSize({width:1600,height:1000});

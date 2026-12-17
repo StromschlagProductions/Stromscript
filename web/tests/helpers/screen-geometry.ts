@@ -41,6 +41,23 @@ export class ScreenGeometry {
   }
   read(container: HTMLElement, texts: Text[], bounds: DOMRect, scale: number, clipTop: number, clipBottom: number, dirty: boolean, geometry: boolean): InkLine[] {
     const pieces: Fragment[] = [], width = bounds.width / scale;
+    let coverBaseline: number | undefined, coverFirst = 0, coverLineHeight = 0;
+    if(container.dataset.coverText && texts[0]){
+      // Only the noneditable title page: an empty zero-size inline block has
+      // its bottom edge exactly on the actual CSS baseline. Canvas font bounds
+      // plus a DOM glyph rectangle are not that baseline on every engine.
+      // Never insert probes in the editable ProseMirror document.
+      coverLineHeight=parseFloat(getComputedStyle(container).lineHeight);
+      const probe=document.createElement('span');
+      probe.style.cssText='display:inline-block;width:0;height:0;margin:0;padding:0;border:0;vertical-align:baseline';
+      container.prepend(probe);
+      coverBaseline=(probe.getBoundingClientRect().top-bounds.top)/scale;
+      probe.remove();
+      coverFirst=this.rect(texts[0],0).top;
+      const after=container.getBoundingClientRect();
+      if(Math.abs(after.height-bounds.height)>.001||Math.abs(after.width-bounds.width)>.001)
+        throw Error('Baseline probe changed title-page geometry');
+    }
     // Text-node positions are monotonic within a paragraph, including the
     // existing page spacers. Binary search avoids scanning a huge paragraph.
     let lo = 0, hi = texts.length;
@@ -77,7 +94,7 @@ export class ScreenGeometry {
         const transform = getComputedStyle(parent).textTransform;
         const label = transform === "uppercase" ? raw.toLocaleUpperCase("de") : raw;
         const make=(from:number,to:number,rect:DOMRect,label:string):Fragment=>({start:from,end:to,x:(rect.left-bounds.left)/scale,top:(initial.top-bounds.top)/scale,width:rect.width/scale,height:initial.height/scale,
-          run:{...font.run,text:label,x:(rect.left-bounds.left)/scale,y:(initial.top-bounds.top)/scale+font.ascent}});
+          run:{...font.run,text:label,x:(rect.left-bounds.left)/scale,y:coverBaseline===undefined?(initial.top-bounds.top)/scale+font.ascent:coverBaseline+Math.round((initial.top-coverFirst)/scale/coverLineHeight)*coverLineHeight}});
         if(getComputedStyle(parent).textAlign==="justify"||raw.includes("\t")){
           let offset=start;for(const match of text.slice(start,end).matchAll(/\S+|[ \t]+/g)){const chunk=match[0],from=start+match.index!,to=from+chunk.length;if(chunk.trim())fragments.push(make(from,to,this.rect(node,from,to),transform==="uppercase"?chunk.toLocaleUpperCase("de"):chunk));offset=to;}
           if(offset<end)fragments.push(make(offset,end,this.rect(node,offset,end),text.slice(offset,end)));

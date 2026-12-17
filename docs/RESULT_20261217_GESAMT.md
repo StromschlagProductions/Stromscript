@@ -74,3 +74,28 @@ mit `face.load()` direkt und hält diese vier Ressourcen für die Seitenlebensda
 Kein erneutes Matching über Schrift-Kurzformen, keine pro Dokument wachsende
 Fontliste. Chromium einschließlich Fehlerpfad erneut bestanden; WebKit-Nachweis
 läuft gesondert. Der gleichzeitig laufende Windowsversuch wird nicht abgebrochen.
+
+## Präzisierte Messinstrumente
+
+- Windows `ac3de61`: 125/150-Schreibmatrix bestanden, P95 45/48 ms bei Grenze
+  120 ms; parallele 224-Seiten-PDF mit unveränderter Eingabe/Undo/Redo bestanden
+  (längstes Zeichen 57,6 ms). Fortlaufendes Tippen und zwei Löschphasen ebenfalls
+  bestanden. Der zusätzliche 320×20-ms-Lauf bleibt **ungültig**, weil der
+  Steuerrechner 35 ms Dispatch-Jitter erreichte (erlaubt <30 ms). Keine Appgrenze
+  wurde erhöht. Der Taktgeber verwendet nun einen eigenen Hostthread mit eigener
+  Loopback-CDP-Verbindung, ohne auf einzelne Tastenantworten zu warten. Unabhängige
+  Instrumentprobe: 320 echte Zeichen und 320 Löschereignisse, exakter Text,
+  alle `isTrusted`, 27/28 ms maximaler Jitter. Dies ersetzt nicht den erneuten
+  tatsächlichen Windows-Dauerlöschlauf am integrierten Produkt.
+- WebKit darf unbenutzte CSS-Schriftschnitte später aus seinem internen Cache
+  entfernen. Der Funktionstest verwendet deshalb alle vier tatsächlichen
+  Textstile; ein interner Cachezustand allein gilt nicht als Schärfefehler.
+- Titelblatt-Baselines werden im aktiven Testleser mit einem vorübergehenden,
+  nullgroßen Inline-Baselinepunkt am nicht editierbaren Titelblatt gemessen.
+  Keine Probes im ProseMirror-Dokument. Boxmaße vor/nach bleiben gleich; die
+  Punkte verschwinden synchron vor der Bildschirmaufnahme. Dadurch wird die
+  tatsächliche CSS-Baseline unabhängig von Canvas-Fontboundingbox-Annahmen mit
+  MuPDF verglichen. Fontbereitschaft und Geometrie stammen aus derselben Epoche.
+- Normaler portabler Prüfweg erweitert um Windows-Zwischenablage/Auswahl, Redo,
+  echte Dateispeicherung, zweites Projekt/Tabrückkehr, Story Room und normalen
+  Neustart mit unabhängig gelesenem gespeicherten Text. Noch auszuführen.
