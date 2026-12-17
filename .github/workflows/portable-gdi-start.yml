@@ -20,7 +20,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: portable-gdi-${{ github.ref }}
+  group: portable-gdi-${{ github.ref }}-${{ inputs.program_run && 'verify' || github.sha }}
   cancel-in-progress: false
 jobs:
   baseline:
@@ -172,6 +172,8 @@ jobs:
           node ci/performance/fixture.mjs work/CALVARIA-SYNTHETISCH.stromscript 12
           Set-Location web
           npm ci
+      - name: Freeze integrity of actual fully extracted test subject
+        run: node ci/portable/manifest.mjs snapshot work/actual-unpacked evidence/portable-tree.json
       - name: Normal portable start, real file dialog and real screen without developer tools
         id: ordinary
         shell: pwsh
@@ -213,6 +215,9 @@ jobs:
             cat "perf-portable-$zoom/budget.md"
           done
           exit "$status"
+      - name: Same files after all tests, no runtime data or private material in delivered folder
+        if: ${{ !cancelled() && steps.ordinary.outcome == 'success' }}
+        run: node ci/portable/manifest.mjs check work/actual-unpacked evidence/portable-tree.json
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -220,6 +225,7 @@ jobs:
           path: |
             evidence/**/*.png
             evidence/**/result.json
+            evidence/portable-tree.json
             web/test-results/portable*/
             web/perf-portable-*/
           retention-days: 30

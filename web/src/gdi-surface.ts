@@ -80,7 +80,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     // Do not acknowledge a changed viewport, metrics or unobserved new targets.
     const valid=projectionEligible()&&displayedDoc===compiledDoc&&displayedEpoch===epoch;
     if(!failed&&engineReady&&valid&&!required.size&&(!current||ioSeen&&!projectionPending)){
-      if(current){if(locked){locked=false;editor.view.updateState(editor.state);}clearTimeout(startupTimer);if(!shield.hidden){shield.hidden=true;shield.style.display="none";}stats.status="ready";if(status.textContent!=="Qt/GDI")status.textContent="Qt/GDI";if(status.style.color!=="rgb(119, 196, 162)")status.style.color="#77c4a2";}
+      if(current){if(locked){locked=false;editor.view.updateState(editor.state);}clearTimeout(startupTimer);startupTimer=undefined;syncShield();stats.status="ready";if(status.textContent!=="Qt/GDI")status.textContent="Qt/GDI";if(status.style.color!=="rgb(119, 196, 162)")status.style.color="#77c4a2";}
       else stats.status="rendering";
       if(publishedDoc!==compiledDoc){publishedDoc=compiledDoc;if(current)semanticNodes=new WeakSet();window.dispatchEvent(new CustomEvent("strom-gdi-painted",{detail:{epoch,doc:compiledDoc}}));}
     }
@@ -97,12 +97,18 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   function placeShield(){const box=main.getBoundingClientRect();Object.assign(shield.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});}
   placeShield();
   let startupTimer:ReturnType<typeof setTimeout>|undefined;
-  function awaitVisible(){clearTimeout(startupTimer);startupTimer=setTimeout(()=>{if(!disposed&&!failed&&locked&&activeEntry())fail(new Error('Die native Skriptschrift wurde nicht rechtzeitig sichtbar.'));},10000);}
+  function awaitVisible(){clearTimeout(startupTimer);startupTimer=setTimeout(()=>{startupTimer=undefined;if(!disposed&&!failed&&locked&&activeEntry()&&!document.body.classList.contains('production-area'))fail(new Error('Die native Skriptschrift wurde nicht rechtzeitig sichtbar.'));},10000);}
+  function syncShield(){
+    const show=locked&&!!activeEntry()&&!document.body.classList.contains('production-area');
+    if(shield.hidden===show){shield.hidden=!show;shield.style.display=show?'grid':'none';}
+    if(show){placeShield();if(!failed&&!startupTimer)awaitVisible();}
+    else{clearTimeout(startupTimer);startupTimer=undefined;}
+  }
 
   // Renderer availability is an additional view constraint. Never overwrite
   // the controller's desired editable state when a document/view changes.
   const inputGuard=new PluginKey('stromGdiInputGuard');
-  editor.registerPlugin(new Plugin({key:inputGuard,props:{editable:()=>!locked},filterTransaction:tr=>!locked||!tr.docChanged}));
+  editor.registerPlugin(new Plugin({key:inputGuard,props:{editable:()=>!locked},filterTransaction:tr=>!locked||!tr.docChanged||tr.doc.content.eq(editor.state.doc.content)}));
   const retry=document.createElement('button');retry.type='button';retry.textContent='GDI erneut versuchen';retry.hidden=true;
   retry.style.cssText='margin-top:8px';message.append(retry);
   function fail(error:unknown){
@@ -110,7 +116,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     failed=true;clearTimeout(startupTimer);stats.status='failed';stats.lastError=String(error).slice(0,160);status.textContent='GDI-Ausgabe unterbrochen · Eingabe geschützt';status.style.color='#ff9090';
     shield.hidden=false;shield.style.display='grid';shield.setAttribute('role','alert');title.textContent='Skriptschrift kann nicht angezeigt werden';explanation.textContent='Ihr Projekt ist weiterhin geladen und wurde durch diesen Fehler nicht verändert. Schreiben ist zum Schutz vor unsichtbaren Änderungen gesperrt. Speichern und Export bleiben über das Menü erreichbar. Bitte das vollständige portable Paket entpacken; alle Unterordner müssen erhalten bleiben.';reason.textContent=stats.lastError;
     if(!locked){locked=true;editor.view.updateState(editor.state);}
-    retry.hidden=false;
+    retry.hidden=false;syncShield();
   }
   retry.onclick=()=>{if(disposed||busy)return;failed=false;engineReady=false;ioSeen=false;retry.hidden=true;reason.textContent='';title.textContent='Skriptschrift wird vorbereitet …';shield.setAttribute('role','status');reset();awaitVisible();void handshake();};
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
@@ -184,8 +190,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   bodyChanges.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});
   let scaleKey = "";
   function update() {
-    if(document.body.dataset.workspace==='empty'&&!failed){shield.hidden=true;shield.style.display='none';}
-    if(!shield.hidden)placeShield();
+    syncShield();
     const waited=performance.now()-scheduledAt;
     frame = 0; if (disposed) return;
     // Work-area visibility is immediate even while raster geometry is frozen.

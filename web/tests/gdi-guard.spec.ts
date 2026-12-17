@@ -42,3 +42,21 @@ test('native startup blocks direct edits until an actual complete front; a stuck
  await page.evaluate(()=>{const w=window as any;w.startEditor.commands.undo();w.startEditor.commands.insertContent('STILL INVISIBLE');});
  expect(await page.evaluate(()=>{const w=window as any;return w.startEditor.state.doc===w.startDoc&&!w.startEditor.isEditable;})).toBe(true);
 });
+
+test('native font protection stays in the script and preserves visible project-management edits',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Native startup projection boundary');
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await page.locator('#file').setInputFiles({name:'SYNTH-OTHER-AREAS.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workshopFixture()))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ await page.evaluate(async()=>{
+  const w=window as any;w.__TAURI__={core:{invoke:()=>new Promise(()=>{})}};
+  history.replaceState(null,'',location.pathname+'?b17gdi=1');
+  const{editor}=await import('/Stromscript/src/main.ts' as string);w.areaEditor=editor;w.areaContent=editor.state.doc.content;
+  (await import('/Stromscript/src/gdi-surface.ts' as string)).initializeGdiSurface(editor);
+ });
+ await expect(page.locator('#gdi-unavailable')).toBeVisible();
+ await page.locator('#workshop-section-6').click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
+ await expect(page.locator('#gdi-unavailable')).toBeHidden();
+ const metadata=await page.evaluate(()=>{const w=window as any,e=w.areaEditor,native=structuredClone(e.state.doc.attrs.native??{});native.syntheticPortableProbe='visible-project-metadata';e.view.dispatch(e.state.tr.setDocAttribute('native',native));return{content:e.state.doc.content===w.areaContent,metadata:e.state.doc.attrs.native.syntheticPortableProbe};});
+ expect(metadata).toEqual({content:true,metadata:'visible-project-metadata'});
+ await page.locator('#workshop-section-0').click();await expect(page.locator('#gdi-unavailable')).toBeVisible();
+});

@@ -65,7 +65,7 @@ export async function nativeCall(invoke:Invoke,encoded:Uint8Array):Promise<Array
   if(stopped)throw Error('Nativer Zeichenkanal geschlossen.');
   const ready=await initialize(invoke);
   if(stopped)throw Error('Nativer Zeichenkanal geschlossen.');
-  if(!ready||!buffer)return invoke('native_gdi_render',encoded);
+  if(!ready||!buffer){stats.transport='invoke-white-runs';return invoke('native_gdi_render',encoded);}
   if(stats.pendingAcks>=64)throw Error('GDI-Befehlsquittungen bleiben aus; Eingabe wird geschützt.');
   if(rejectPending)throw Error('Gemeinsamer GDI-Kanal hat bereits einen laufenden Auftrag.');
   const shared=buffer,words=new Uint32Array(shared,0,4),id=serial=(serial+1)>>>0||1;
