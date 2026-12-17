@@ -1,5 +1,7 @@
 # Weißes Papier beim Wiederherstellen nach Browser-Neuladen
 
+**Nachträgliche ausdrückliche Veröffentlichungsfreigabe umgesetzt:** Der kleine Produktfix ist seit 17.12.2026 öffentlich unter https://larseickstaedt.de/Stromscript/ als Programmstand `7afb39951ec8c1aa0e560aab7e7bf19d88b7180d` verfügbar. [Abschließender Veröffentlichungsbericht](https://github.com/StromschlagProductions/Stromscript/blob/b9e54aa/docs/PAPER_WEB_PUBLICATION.md), [erfolgreiche direkte öffentliche Prüfung](https://github.com/StromschlagProductions/Stromscript/actions/runs/50081130597). Nur die 14 Produktzeilen auf die bestehende öffentliche Basis übernommen; keine Veröffentlichung der übrigen Windows-/Story-Room-/Prognoseentwicklung.
+
 Aktueller gemeinsamer Anschluss auf `fix/paper-reload-white`, Basis Gesamtstand `3fbf9db` aus PR #23 (Produktquellen identisch mit Windowsprogramm `0363e40`). Neue Nutzerbeobachtung: Nach Browser-Neuladen steht der schon sichtbare schwarze/farbige Skripttext mehrere Sekunden auf dunklem Hintergrund. Das private Nutzerbild und sein Skript wurden nicht in Repository, Tests oder Aufnahmen übernommen.
 
 ## Reproduktion und Ursache
@@ -30,7 +32,7 @@ Der erste CI-Lauf 50071696074 war bei beiden Chromium-Pixeltests negativ, obwohl
 
 `paper-reload.spec.ts` prüft den noch unvollständigen Anfangszustand explizit, erfasst in den Aufnahmen echte weiße Bildpunkte und kontrolliert danach dunkle reale Seitenzwischenräume, vollständigen Text, Schreiben und Undo. Beim bloßen Weiterschreiben darf kein erneuter Hintergrund-Zustandswechsel auftreten. `presentation-state.spec.ts` bleibt unverändert und prüft zusätzlich warmes Tabwechseln und begrenzte Darstellungsarbeit. Die Schreibgrenzen bei 125/150 % bleiben unverändert.
 
-Der Produktcommit lässt sich unabhängig von den nativen Schrift-/Story-Room-Erweiterungen auf den Webstand übernehmen: Änderungen betreffen nur `web/src/page-presentation.ts`, die Startstelle von `web/src/pagination.ts` und eine eng begrenzte CSS-Regel in `web/src/style.css`. Die öffentlich betreute Webbereitstellung wird hier nicht umgeschaltet. Kein main-Merge, Release, keine Hosting-Suche und kein neuer Windows-Gesamtbuild für diesen Browserauftrag. Das vorige Windows-ZIP enthält diese neue Korrektur noch nicht. Bestehende offene Schrift-, Live-Drive- und PDF-/Löschleistungsabnahmen sind davon getrennt.
+Der Produktcommit lässt sich unabhängig von den nativen Schrift-/Story-Room-Erweiterungen auf den Webstand übernehmen: Änderungen betreffen nur `web/src/page-presentation.ts`, die Startstelle von `web/src/pagination.ts` und eine eng begrenzte CSS-Regel in `web/src/style.css`. Dieser gemeinsame Fixzweig selbst schaltet keine Bereitstellung um; die anschließend ausdrücklich freigegebene separate Webübernahme ist oben dokumentiert. Kein main-Merge, Release, keine Hosting-Suche und kein neuer Windows-Gesamtbuild für diesen Browserauftrag. Das vorige Windows-ZIP enthält diese neue Korrektur noch nicht. Bestehende offene Schrift-, Live-Drive- und PDF-/Löschleistungsabnahmen sind davon getrennt.
 
 ## Echte Vorher-/Nachher-Aufnahmen
 
@@ -42,4 +44,4 @@ Der Produktcommit lässt sich unabhängig von den nativen Schrift-/Story-Room-Er
 
 Die beginnende Navigationsbewegung ist in frühen Aufnahmen ebenfalls sichtbar; sie ist kein neuer Gestaltungsstand. [Medienherkunft/Prüfsummen](paper-reload-checks/media-provenance.json), [Vorhermessung](paper-reload-checks/before.json), [vollständige Zusammenfassung der CI-Frame-/Pixelwerte und ursprünglichen Budgetauswertung](paper-reload-checks/ci-result.json).
 
-**Öffentliche Webversion weiterhin unverändert.** Für deren getrennt verantwortete Bereitstellung ist der kleine Produktcommit `3b27572` unabhängig übernehmbar. Sein Patch wurde gegen die drei archivierten Quelldateien des Web-Branches `ef4f9d9` mit `git apply --check` erfolgreich geprüft; dort keine Änderungen oder Veröffentlichung vorgenommen. Der Folge-[PR #24](https://github.com/StromschlagProductions/Stromscript/pull/24) enthält den nachvollziehbaren gemeinsamen Fix und die Prüfungen.
+**Öffentliche Webversion inzwischen ausdrücklich freigegeben und aktualisiert:** Produktfix `3b27572` separat auf die vorherige öffentliche Basis übernommen und als `7afb399` ausgeliefert; 125/150 % direkt per HTTPS ohne dunkle Anfangsbilder geprüft. Der zuvor dokumentierte `git apply --check` gegen Webstand `ef4f9d9` war lediglich die frühere Übernahmevorbereitung. Der Folge-[PR #24](https://github.com/StromschlagProductions/Stromscript/pull/24) enthält den nachvollziehbaren gemeinsamen Fix und die Prüfungen.
