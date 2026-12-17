@@ -1,0 +1,70 @@
+
+> stromscript-web@0.6.4 pretest
+> node scripts/patch-pm-view.mjs
+
+ProseMirror 1.44.3: geprüfter Dekorationspatch aktiv.
+
+> stromscript-web@0.6.4 test
+> playwright test --headed --project=webkit --workers=1 tests/brand-navigation.spec.ts --grep brand header --repeat-each=3 --reporter=line
+
+[WebServer] (node:32813) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:32834) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 6 tests using 1 worker
+
+(node:32854) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/6] [webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+[webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":24,"positions":[252,251,249,246,229,195,148,108,80,59,44,32,23,16,10,6,3,2,0]},{"direction":1,"count":22,"positions":[0,1,2,7,16,30,53,83,120,154,182,204,220,232,241,247,250,252]}]
+
+NAVIGATION_SCROLL_WRITES {"zoom":125,"horizontalWrites":0}
+
+[2/6] [webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+[webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":22,"positions":[252,251,243,218,173,127,92,67,47,35,25,18,11,7,4,2,1,0]},{"direction":1,"count":22,"positions":[0,3,8,17,31,53,82,113,146,175,196,213,226,236,243,248,251,252]}]
+
+NAVIGATION_SCROLL_WRITES {"zoom":150,"horizontalWrites":12}
+
+(node:33005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/6] [webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+[webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":24,"positions":[252,251,249,245,227,192,144,103,75,54,40,29,20,14,10,6,3,1,0]},{"direction":1,"count":21,"positions":[0,1,5,12,25,44,74,112,147,177,200,218,230,240,246,250,252]}]
+
+NAVIGATION_SCROLL_WRITES {"zoom":125,"horizontalWrites":0}
+
+[4/6] [webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+[webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":22,"positions":[252,250,243,208,157,110,80,58,43,32,24,17,11,8,4,3,1,0]},{"direction":1,"count":20,"positions":[1,2,9,20,40,68,102,137,168,193,214,228,239,247,250,252]}]
+
+NAVIGATION_SCROLL_WRITES {"zoom":150,"horizontalWrites":11}
+
+(node:33154) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[5/6] [webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+[webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 125 percent
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":24,"positions":[252,251,250,245,227,191,144,104,75,56,41,31,22,16,11,7,4,2,1,0]},{"direction":1,"count":20,"positions":[0,2,7,17,33,60,97,137,168,194,213,228,239,245,250,252]}]
+
+NAVIGATION_SCROLL_WRITES {"zoom":125,"horizontalWrites":0}
+
+[6/6] [webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+[webkit] › tests/brand-navigation.spec.ts:5:32 › brand header and continuous centered motion at 150 percent
+NAVIGATION_FRAME_COUNTS [{"direction":0,"count":22,"positions":[252,251,244,217,173,122,85,61,44,32,22,16,10,6,4,2,0]},{"direction":1,"count":20,"positions":[1,2,8,19,39,68,102,137,170,197,216,229,238,245,249,251,252]}]
+
+NAVIGATION_SCROLL_WRITES {"zoom":150,"horizontalWrites":11}
+
+  6 passed (1.1m)

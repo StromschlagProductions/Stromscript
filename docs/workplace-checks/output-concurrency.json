@@ -1,0 +1,71 @@
+{
+  "sourceCommit": "055bb9c84b34908dea32e0c0dccc9b8f1d9e5e1b",
+  "platform": "chromium",
+  "pages": 225,
+  "stall": 262,
+  "functionalVerified": true,
+  "complete": true,
+  "commands": [
+    {
+      "name": "Undo",
+      "duration": 80
+    },
+    {
+      "name": "Redo",
+      "duration": 67
+    }
+  ],
+  "keys": [
+    {
+      "key": " ",
+      "trusted": true,
+      "paint": 52.60000000009313,
+      "delay": 3
+    },
+    {
+      "key": "m",
+      "trusted": true,
+      "paint": 61.5,
+      "delay": 1.1000000000931323
+    },
+    {
+      "key": "e",
+      "trusted": true,
+      "paint": 34.89999999990687,
+      "delay": 7.800000000046566
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 43.5999999998603,
+      "delay": 4
+    },
+    {
+      "key": "s",
+      "trusted": true,
+      "paint": 35,
+      "delay": 0.10000000009313226
+    },
+    {
+      "key": "b",
+      "trusted": true,
+      "paint": 30.300000000046566,
+      "delay": 2.300000000046566
+    },
+    {
+      "key": "a",
+      "trusted": true,
+      "paint": 32.699999999953434,
+      "delay": 0.10000000009313226
+    },
+    {
+      "key": "r",
+      "trusted": true,
+      "paint": 36.300000000046566,
+      "delay": 2.3999999999068677
+    }
+  ],
+  "tasks": [
+    52
+  ]
+}

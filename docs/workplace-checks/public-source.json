@@ -1,0 +1,134 @@
+{
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "capturedAt": "2026-12-17T08:41:12.496Z",
+  "entries": [
+    {
+      "path": "/Stromscript/favicon.ico",
+      "sha256": "1916f4e4ce5a49b8c2776340f8422eca103428db47e50420d5f2bdfc8e6e9edb"
+    },
+    {
+      "path": "/Stromscript/index.html",
+      "sha256": "ddc419ceda8bcb3e3b86712971e106e1457365bcd9f071ea67bc2b80989fe272"
+    },
+    {
+      "path": "/Stromscript/logo.png",
+      "sha256": "24436cdc5b5c9f3ff649f628be566d591811e12e8946b41373a916a4e037b999"
+    },
+    {
+      "path": "/Stromscript/manifest.webmanifest",
+      "sha256": "e5906a678e1194ec755c824a01d7e20f87bbb2374f11f0a61571bd7800fa7f26"
+    },
+    {
+      "path": "/Stromscript/picker.html",
+      "sha256": "44e24ff02b2cc48cdf324f069821623b2d604eb14561ecd43f4009b08ab4845e"
+    },
+    {
+      "path": "/Stromscript/licenses/fflate.txt",
+      "sha256": "805f6cb28bb8b6d3a0badd83c93bccd9671fa01a3b4b92b7042b0743325ac243"
+    },
+    {
+      "path": "/Stromscript/icons/stromscript-16.png",
+      "sha256": "c8857bc4d960960b587a3f02451e92d9fae3a5cb9e6a40843c46f4516931cc21"
+    },
+    {
+      "path": "/Stromscript/icons/stromscript-180.png",
+      "sha256": "41bff0f467f65447dfcd59e39d3bd1d6e5a6d43878d4cc7c24444415038182c8"
+    },
+    {
+      "path": "/Stromscript/icons/stromscript-192.png",
+      "sha256": "23f69cbe3c6f7975919a36d4507839272f317f8cb727a858d4efb21ef9182650"
+    },
+    {
+      "path": "/Stromscript/icons/stromscript-32.png",
+      "sha256": "86fa445d758b45d7b6ba5f47910c31c2ca0d0b83185cd1c90f37eb05afd87e42"
+    },
+    {
+      "path": "/Stromscript/icons/stromscript-48.png",
+      "sha256": "3d648e8e5ca486f113f7f399c327e1b3a3fd1f5befa4f3a88531042efb01934c"
+    },
+    {
+      "path": "/Stromscript/icons/stromscript-512.png",
+      "sha256": "f0d19e3b57599866e1d4882c9e81996951fa58ade933e5598941eecec4a6f762"
+    },
+    {
+      "path": "/Stromscript/fonts/CourierPrime-Bold.ttf",
+      "sha256": "ff1f38786c849d1c41fa8e447960abdb2bd75fdfb0cfcdeb524fad65a5af3638"
+    },
+    {
+      "path": "/Stromscript/fonts/CourierPrime-BoldItalic.ttf",
+      "sha256": "3355273f3ea6d6362658f9564f4e83d59e156cf1a182e3c1592b5c5943627dcc"
+    },
+    {
+      "path": "/Stromscript/fonts/CourierPrime-Italic.ttf",
+      "sha256": "f1b9a5829789f7e56432a9f3bc7665ef4531dbba1c112639e48bef39621a006b"
+    },
+    {
+      "path": "/Stromscript/fonts/CourierPrime-Regular.ttf",
+      "sha256": "72f793376f8e2841656bf21d77a5de010f2929bd6956a22ee848ad0c7eb978af"
+    },
+    {
+      "path": "/Stromscript/fonts/OFL.txt",
+      "sha256": "9a755af092b494944c99f471be6fddd19b006a448fefdc4717e4ee0aa09a97b0"
+    },
+    {
+      "path": "/Stromscript/fonts/Selawik-Bold.woff2",
+      "sha256": "e8e9896309b2b003e2eefca4c51f82d2d3fb693a440cb969dd0650f0d5070012"
+    },
+    {
+      "path": "/Stromscript/fonts/Selawik-OFL.txt",
+      "sha256": "37759b799556a6b46c7e540fb7b2fb31d91b43d6943717099065f27f96c276d7"
+    },
+    {
+      "path": "/Stromscript/assets/drive-picker-F8qL_RQp.js",
+      "sha256": "7923cf51dbb048b1d33cbcb49479e7f5f78a9fe63ac7f8b5e2e1660e89870cb8"
+    },
+    {
+      "path": "/Stromscript/assets/fontkit.es-BRnFgKbe.js",
+      "sha256": "111550e14a8ee2b54ec2adacd22986926c5fc9055e78641228249d64d260e956"
+    },
+    {
+      "path": "/Stromscript/assets/main-BbIH-i8K.js",
+      "sha256": "ccfda2c9b205e7e30530be7235185612b9063dc2f3b0dbb6a3c6a6202e26c90e"
+    },
+    {
+      "path": "/Stromscript/assets/main-DcgU1ycX.css",
+      "sha256": "45c0982d1c3f69aec700fd26abfc43cd4eccfee7e2c7a135fb78d9b7fbe8d500"
+    },
+    {
+      "path": "/Stromscript/assets/model-DsgHXdmE.js",
+      "sha256": "462a986afe077d5ec20b76d957dc5e743f88182834e1c646609087faf0511fa0"
+    },
+    {
+      "path": "/Stromscript/assets/output-CcApB4tl.js",
+      "sha256": "12316aa011c901a4e17727ecf81e1cd9628f6940e78d2ceb95a13ebc7d2d2f1d"
+    },
+    {
+      "path": "/Stromscript/assets/pagination-rules-CH_tEXRd.js",
+      "sha256": "2a0a5e2f8820e0f1a263f14a8eee83d0eaf99f5eb7fe0e0d4698cbfdca751d00"
+    },
+    {
+      "path": "/Stromscript/assets/picker-DvK6k9nt.js",
+      "sha256": "ee77d1dafc0a0193d79845dbfae58d216f594b9fcd7ddf3e1309d9162c408076"
+    },
+    {
+      "path": "/Stromscript/assets/sync-protocol-Ajrf4brU.js",
+      "sha256": "1f0d3cc916b79ff9695a43d3758271450800fcfabad14af8a4dd648730ac0a34"
+    },
+    {
+      "path": "/Stromscript/assets/workspace-Rp6xjxxe.js",
+      "sha256": "5e1787c11c0e25470e12f8b0135a75647c699a3fd88b07d0f81addb04580bb82"
+    },
+    {
+      "path": "/Stromscript/assets/workspace-store-worker-t0Njl48X.js",
+      "sha256": "3f6d08f2d3b069ee9ccc46b6d87f037fda8abe1d5d0019a9db81d5e12046b83b"
+    },
+    {
+      "path": "/Stromscript/",
+      "sha256": "ddc419ceda8bcb3e3b86712971e106e1457365bcd9f071ea67bc2b80989fe272"
+    },
+    {
+      "path": "/Stromscript/sw.js",
+      "sha256": "8ffafb9a110d4826c25153a09d6ebca957e6e43b1f0221efaed54fdf02a432dc"
+    }
+  ]
+}

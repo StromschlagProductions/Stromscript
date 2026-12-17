@@ -1,0 +1,39 @@
+{
+  "sourceCommit": "055bb9c84b34908dea32e0c0dccc9b8f1d9e5e1b",
+  "workflowRun": 50011664692,
+  "workflowAttempt": 2,
+  "workflowURL": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50011664692",
+  "artifactId": 17095403986,
+  "artifact": "STROMSCRIPT-Web-Workplace-055bb9c84b34-qa.zip",
+  "sha256": "86084ee9120935eed7a556e6e06196f6faf76a27f6cdd6b01c08b2d826bad6f8",
+  "files": 33,
+  "results": {
+    "fullBrowsers": {
+      "passed": 469,
+      "skipped": 117,
+      "failed": 0
+    },
+    "targeted": {
+      "passed": 42,
+      "skipped": 2
+    },
+    "workplacePackage": 6,
+    "existingOfflinePackage": 2,
+    "webkitViewport": 4,
+    "runtimeCore": 54,
+    "serviceWorker": 3,
+    "largeDocumentLifetime": 1,
+    "writingDuringPDF": 1,
+    "productionCodePathSmoke": 2,
+    "publicCaptureToolSmokeFiles": 32
+  },
+  "realGoogleSyncProven": false,
+  "externallyVerifiedNewApp": false,
+  "publicDeployment": false,
+  "localExtraRun": {
+    "passed": 466,
+    "skipped": 117,
+    "failed": 3,
+    "limits": "Provisional WebKit with locally extracted dependencies; two motion timing probes and one reversal timing probe failed. Canonical Ubuntu CI passes the unchanged cases."
+  }
+}
