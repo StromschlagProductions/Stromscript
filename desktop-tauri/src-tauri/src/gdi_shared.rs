@@ -10,7 +10,7 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
     ICoreWebView2Environment12, ICoreWebView2_17, COREWEBVIEW2_SHARED_BUFFER_ACCESS_READ_ONLY,
 };
 use windows::{
-    core::{w, Interface},
+    core::{Interface, PCWSTR},
     Win32::{
         Foundation::{CloseHandle, DuplicateHandle, DUPLICATE_SAME_ACCESS, HANDLE},
         System::{
@@ -21,7 +21,9 @@ use windows::{
 };
 const CAPACITY: usize = 33 * 1024 * 1024;
 const PREFIX: usize = 16;
+static GENERATION: AtomicU32 = AtomicU32::new(0);
 pub struct Mapping {
+    pub generation: u32,
     address: usize,
     handle: HANDLE,
     writer: Mutex<()>,
@@ -97,15 +99,22 @@ pub async fn initialize(window: WebviewWindow, surface: Arc<Surface>) -> Result<
                         let _ = CloseHandle(handle);
                         return Err(windows::core::Error::from_thread());
                     }
+                    let generation = GENERATION.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
                     let mapping = Mapping {
+                        generation,
                         address: address.Value as usize,
                         handle,
                         writer: Mutex::new(()),
                     };
+                    let metadata =
+                        format!("{{\"type\":\"strom-gdi-reply-v1\",\"generation\":{generation}}}")
+                            .encode_utf16()
+                            .chain(Some(0))
+                            .collect::<Vec<_>>();
                     core.PostSharedBufferToScript(
                         &shared,
                         COREWEBVIEW2_SHARED_BUFFER_ACCESS_READ_ONLY,
-                        w!("{\"type\":\"strom-gdi-reply-v1\"}"),
+                        PCWSTR(metadata.as_ptr()),
                     )?;
                     // The browser and our duplicate mapping own their own lifetimes.
                     // Closing this UI-side COM object does not invalidate either view.
@@ -115,7 +124,7 @@ pub async fn initialize(window: WebviewWindow, surface: Arc<Surface>) -> Result<
             })();
             let ok = match result {
                 Ok(mapping) => surface
-                    .1
+                    .2
                     .lock()
                     .map(|mut slot| *slot = Some(Arc::new(mapping)))
                     .is_ok(),
@@ -130,4 +139,18 @@ pub async fn initialize(window: WebviewWindow, surface: Arc<Surface>) -> Result<
     })
     .await
     .map_err(|_| "Zeichenpufferaufbau unterbrochen.".to_string())
+}
+
+// Only a bounded completion marker is posted, after pixels are published. All
+// COM use stays on the owning UI thread; neither document text nor font bytes
+// travel in this notification. Generation prevents callbacks from a prior page
+// lifetime from completing a newly numbered request after reload.
+pub fn notify(window: WebviewWindow, id: u32, generation: u32, failed: bool) {
+    let _ = window.with_webview(move |view| unsafe {
+        let marker = format!("{{\"type\":\"strom-gdi-ready-v1\",\"id\":{id},\"generation\":{generation},\"failed\":{failed}}}")
+            .encode_utf16().chain(Some(0)).collect::<Vec<_>>();
+        if let Ok(core) = view.controller().CoreWebView2() {
+            let _ = core.PostWebMessageAsJson(PCWSTR(marker.as_ptr()));
+        }
+    });
 }

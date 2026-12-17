@@ -1,7 +1,7 @@
 //! Fixed local paint service. Bounded raw tiles; no author files or logs.
 use std::io::{BufReader, Read, Write};
 use std::process::{Child, Command, Stdio};
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{mpsc, Arc, Mutex, atomic::{AtomicBool,Ordering}};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use serde_json::Value;
@@ -13,14 +13,16 @@ struct Packet { meta: Value, pixels: Vec<u8>, write_ms: f64, read_ms: f64 }
 struct Renderer { child: Child, input: Option<mpsc::Sender<Vec<u8>>>, output: mpsc::Receiver<Result<Packet,String>>, worker: Option<JoinHandle<()>> }
 impl Drop for Renderer { fn drop(&mut self) { self.input.take(); let _=self.child.kill();let _=self.child.wait();if let Some(worker)=self.worker.take(){let _=worker.join();} } }
 #[derive(Default)]
-pub struct Surface(Mutex<Option<Renderer>>, #[cfg(windows)] Mutex<Option<Arc<shared::Mapping>>>);
+pub struct Surface(Mutex<Option<Renderer>>, AtomicBool, #[cfg(windows)] Mutex<Option<Arc<shared::Mapping>>>);
+struct ActiveCall(Arc<Surface>);
+impl Drop for ActiveCall {fn drop(&mut self){self.0.1.store(false,Ordering::Release);}}
 #[tauri::command]
 pub async fn native_gdi_shared_init(window:tauri::WebviewWindow,surface:State<'_,Arc<Surface>>)->Result<bool,String>{
     #[cfg(windows)]{shared::initialize(window,Arc::clone(surface.inner())).await}
     #[cfg(not(windows))]{let _=(window,surface);Ok(false)}
 }
 #[tauri::command]
-pub async fn native_gdi_render(surface: State<'_,Arc<Surface>>, request: Request<'_>) -> Result<Response,String> {
+pub async fn native_gdi_render(window:tauri::WebviewWindow,surface: State<'_,Arc<Surface>>, request: Request<'_>) -> Result<Response,String> {
     let received_wall=wall_ms();
     let encoded=match request.body(){InvokeBody::Raw(bytes)=>bytes.clone(),_=>return Err("Binärer GDI-Auftrag erforderlich.".into())};
     if encoded.len()>2_000_000 {
@@ -30,16 +32,33 @@ pub async fn native_gdi_render(surface: State<'_,Arc<Surface>>, request: Request
         if n>15_000_000||encoded.len()!=end+1+n{return Err("Originalschrift maximal 15 MB.".into())}
     }
     #[cfg(windows)]
-    let shared=request.headers().get("x-strom-gdi-id").and_then(|v|v.to_str().ok()).and_then(|v|v.parse::<u32>().ok()).filter(|id|*id!=0).and_then(|id|surface.1.lock().ok().and_then(|slot|slot.as_ref().map(|mapping|(id,Arc::clone(mapping)))));
+    let shared=if let Some(id)=request.headers().get("x-strom-gdi-id") {
+        let id=id.to_str().ok().and_then(|v|v.parse::<u32>().ok()).filter(|id|*id!=0).ok_or("Ungültige GDI-Auftragskennung.")?;
+        let generation=request.headers().get("x-strom-gdi-generation").and_then(|v|v.to_str().ok()).and_then(|v|v.parse::<u32>().ok()).ok_or("GDI-Pufferzuordnung fehlt.")?;
+        let mapping=surface.2.lock().map_err(|_|"Zeichenpuffer gesperrt.")?.as_ref().filter(|m|m.generation==generation).cloned().ok_or("GDI-Puffer gehört nicht zur aktuellen Ansicht.")?;
+        Some((id,mapping))
+    } else {None};
     let surface=Arc::clone(surface.inner());drop(request);
-    let bytes=tauri::async_runtime::spawn_blocking(move||->Result<Vec<u8>,String>{
-        let bytes=exchange(&surface,encoded,received_wall)?;
-        // Publish on the producer thread, before rescheduling the ordinary
-        // command completion. Its fetch response carries no pixel data.
-        #[cfg(windows)]
-        if let Some((id,mapping))=shared{mapping.publish(id,&bytes)?;return Ok::<_,String>(Vec::<u8>::new())}
-        Ok(bytes)
-    }).await.map_err(|_|"Zeichendienst unterbrochen.".to_string())??;
+    if surface.1.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err(){return Err("Ein GDI-Auftrag läuft bereits.".into())}
+    let active=ActiveCall(Arc::clone(&surface));
+    #[cfg(windows)]
+    if let Some((id,mapping))=shared {
+        // Acceptance is not a paint acknowledgement. Only published pixels and
+        // their matching completion marker finish the JS operation. Returning
+        // this empty response promptly prevents old fetch acknowledgements
+        // accumulating behind repeated input on WebView2's scheduling lane.
+        tauri::async_runtime::spawn_blocking(move||{
+            let result=exchange(&surface,encoded,received_wall);
+            drop(active); // Next input may start only after this exchange is complete.
+            let result=result.and_then(|bytes|mapping.publish(id,&bytes));
+            shared::notify(window,id,mapping.generation,result.is_err());
+        });
+        return Ok(Response::new(Vec::<u8>::new()));
+    }
+    #[cfg(not(windows))]
+    let _=window;
+    let bytes=tauri::async_runtime::spawn_blocking(move||{let result=exchange(&surface,encoded,received_wall);drop(active);result})
+        .await.map_err(|_|"Zeichendienst unterbrochen.".to_string())??;
     Ok(Response::new(bytes))
 }
 fn spawn_renderer()->Result<Renderer,String>{

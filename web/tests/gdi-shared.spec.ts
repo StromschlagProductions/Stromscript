@@ -3,17 +3,19 @@ test.beforeEach(async({page,browserName})=>{
  test.skip(browserName!=='chromium','The WebView2 platform transport is Windows/Chromium only');
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  await page.evaluate(()=>{
-  const w=window as any,listeners=new Set<(event:any)=>void>();
+  const w=window as any,listeners=new Map<string,Set<(event:any)=>void>>();
+  w.sharedNotify=(event:any)=>{for(const fn of listeners.get('message')??[])fn({data:event});};
+  w.sharedListeners=listeners;
   w.sharedProbe={buffer:new ArrayBuffer(33*1024*1024),released:0,pending:[],reject:false};
   Object.defineProperty(w.chrome??(w.chrome={}),'webview',{configurable:true,value:{
-   addEventListener:(_:string,fn:any)=>listeners.add(fn),removeEventListener:(_:string,fn:any)=>listeners.delete(fn),
+   addEventListener:(type:string,fn:any)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type)!.add(fn);},removeEventListener:(type:string,fn:any)=>listeners.get(type)?.delete(fn),
    releaseBuffer:()=>w.sharedProbe.released++,
   }});
   w.sharedInvoke=async(command:string,body:any,options:any)=>{
    const p=w.sharedProbe;
-   if(command==='native_gdi_shared_init'){for(const fn of listeners)fn({additionalData:{type:'strom-gdi-reply-v1'},getBuffer:()=>p.buffer});return true;}
+   if(command==='native_gdi_shared_init'){for(const fn of listeners.get('sharedbufferreceived')??[])fn({additionalData:{type:'strom-gdi-reply-v1',generation:1},getBuffer:()=>p.buffer});return true;}
    if(p.reject)throw Error('SYNTHETIC NATIVE FAILURE');
-   p.pending.push({id:Number(options.headers['x-strom-gdi-id']),body:[...body]});
+   p.pending.push({id:Number(options.headers['x-strom-gdi-id']),generation:Number(options.headers['x-strom-gdi-generation']),body:[...body]});
    return new Promise((resolve,reject)=>{p.slowResolve=resolve;p.slowReject=reject;p.pending.at(-1).ack=resolve;});
   };
   w.publishShared=(id:number,sequence:number,bytes:number[])=>{const p=w.sharedProbe,words=new Uint32Array(p.buffer,0,4);Atomics.store(words,0,sequence|1);Atomics.store(words,1,id);Atomics.store(words,2,bytes.length);new Uint8Array(p.buffer,16,bytes.length).set(bytes);if(!(sequence&1))Atomics.store(words,0,sequence);};
@@ -87,4 +89,38 @@ test('native publications remain readable when ordinary polling timers are delay
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const elapsed=await page.evaluate(async()=>{const w=window as any,start=performance.now();w.publishShared(w.sharedProbe.pending[0].id,2,[2,3,5,7]);await w.sharedResult;w.restorePollTimers();return performance.now()-start;});
  expect(elapsed,'A delayed low-priority timer must not withhold already published pixels').toBeLessThan(300);
+});
+
+test('host completion consumes ready pixels without a timer or frame; foreign lifetimes and requests cannot complete it',async({page})=>{
+ await page.evaluate(async()=>{
+  const w=window as any,timeout=window.setTimeout.bind(window),raf=window.requestAnimationFrame.bind(window);
+  w.restoreReceipt=()=>{window.setTimeout=timeout;window.requestAnimationFrame=raf;};
+  window.setTimeout=((fn:TimerHandler,ms?:number,...args:any[])=>timeout(fn,ms===4?2000:ms,...args)) as typeof setTimeout;
+  window.requestAnimationFrame=(()=>0) as typeof requestAnimationFrame;
+  const {nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);
+  w.sharedResult=nativeCall(w.sharedInvoke,new Uint8Array([19])).then(b=>{w.sharedDone=true;return [...new Uint8Array(b)];});
+ });
+ await expect.poll(()=>page.evaluate(()=>(window as any).sharedProbe.pending.length)).toBe(1);
+ expect(await page.evaluate(()=>(window as any).sharedProbe.pending[0].generation)).toBe(1);
+ const result=await page.evaluate(async()=>{
+  const w=window as any,id=w.sharedProbe.pending[0].id;
+  w.publishShared(id,2,[17,19,23,29]);
+  w.sharedNotify({type:'strom-gdi-ready-v1',generation:2,id,failed:true});
+  w.sharedNotify({type:'strom-gdi-ready-v1',generation:1,id:id+1,failed:false});
+  await Promise.resolve();const foreignCompleted=!!w.sharedDone;
+  const start=performance.now();w.sharedNotify({type:'strom-gdi-ready-v1',generation:1,id,failed:false});
+  const pixels=await w.sharedResult,elapsed=performance.now()-start;w.restoreReceipt();
+  return{foreignCompleted,pixels,elapsed,notifications:w.__STROM_GDI_TRANSPORT.notifications};
+ });
+ expect(result.foreignCompleted).toBe(false);expect(result.pixels).toEqual([17,19,23,29]);
+ expect(result.notifications).toBe(1);expect(result.elapsed).toBeLessThan(300);
+});
+test('host failure after an empty acceptance rejects the operation and removes the listener on page exit',async({page})=>{
+ await page.evaluate(async()=>{const w=window as any,{nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);w.sharedResult=nativeCall(w.sharedInvoke,new Uint8Array([0])).then(()=>null,e=>String(e));});
+ await expect.poll(()=>page.evaluate(()=>(window as any).sharedProbe.pending.length)).toBe(1);
+ await page.evaluate(()=>{const w=window as any;w.sharedProbe.pending[0].ack(new ArrayBuffer(0));w.sharedNotify({type:'strom-gdi-ready-v1',generation:1,id:w.sharedProbe.pending[0].id,failed:true});});
+ expect(await page.evaluate(()=>(window as any).sharedResult)).toContain('nicht abgeschlossen');
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
+ expect(await page.evaluate(()=>(window as any).sharedListeners.get('message').size)).toBe(0);
+ expect(await page.evaluate(()=>(window as any).sharedProbe.released)).toBe(1);
 });
