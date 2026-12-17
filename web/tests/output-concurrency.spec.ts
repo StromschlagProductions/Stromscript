@@ -26,14 +26,21 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   await page.evaluate(() => {
     const state = window as any;
     state.outputProbe = { keys: [], tasks: [] };
+    // Publish latency only when native ink belongs to this or a later author
+    // revision. An arbitrary earlier paint event is not a completed key.
+    if(state.__STROM_GDI){
+      const editor=state.__strom.editor,versions=new WeakMap();let revision=0;
+      editor.on('transaction',({transaction}:any)=>{if(!transaction.docChanged)return;versions.set(editor.state.doc,++revision);const key=state.outputProbe.keys.at(-1);if(key)key.version=revision;});
+      window.addEventListener('strom-gdi-painted',(event:any)=>{if(event.detail.doc!==editor.state.doc)return;const version=versions.get(event.detail.doc);if(!version)return;for(const key of state.outputProbe.keys)if(key.version&&key.version<=version&&!key.paint&&!key.scheduled){key.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.paint=performance.now()-key.at));}});
+    }
     state.outputObserver = new PerformanceObserver(list => state.outputProbe.tasks.push(...list.getEntries().map(item => item.duration)));
     state.outputObserver.observe({ type: "longtask" });
     document.addEventListener("keydown", event => {
       if (event.ctrlKey || event.metaKey || event.key.length !== 1) return;
-      const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, at:start,paint: 0, delay: Math.max(0, start - event.timeStamp) };
+      const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, at:start,paint: 0, version:0,scheduled:false, delay: Math.max(0, start - event.timeStamp) };
       state.outputProbe.keys.push(record);
       const painted=()=>requestAnimationFrame(() => requestAnimationFrame(() => record.paint = performance.now() - start));
-      if(state.__STROM_GDI)window.addEventListener('strom-gdi-painted',painted,{once:true});else painted();
+      if(!state.__STROM_GDI)painted();
     }, true);
   });
   page.on("pageerror", error => console.log("OUTPUT_PAGE_ERROR " + error.message));
@@ -67,7 +74,7 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.waitForFunction(()=>(window as any).outputProbe.keys.length===8&&(window as any).outputProbe.keys.every((k:any)=>k.paint>0));
   const result = await page.evaluate(() => { const state = window as any; state.outputObserver.disconnect(); return state.outputProbe; });
-  const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,nativePlaneDiagnostic:process.env.STROM_GDI_PLANE_DIAGNOSTIC==='1',
+  const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,
     pages: pdf.getPageCount(),nativeSnapshot, stall, functionalVerified: false, complete: false,
     commands: [] as { name: string; duration: number }[], ...result };
   const path = info.outputPath("output-concurrency.json"); mkdirSync(info.outputDir, { recursive: true });
@@ -79,7 +86,9 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
       await page.evaluate(()=>(window as any).commandPaint);
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       record.commands.push({ name, duration: Date.now() - start });
-      expect(digest(await authorText())).toBe(digest(expected));
+      const actual=await authorText();
+      if(actual!==expected)(record as any).undoDiagnostic={name,actualLength:actual.length,expectedLength:expected.length,remainingTypedCharacters:actual.length-before.length,keyIntervalsMs:result.keys.slice(1).map((k:any,i:number)=>k.at-result.keys[i].at)};
+      expect(digest(actual)).toBe(digest(expected));
     }
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     record.functionalVerified = true;

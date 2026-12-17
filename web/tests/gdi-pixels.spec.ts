@@ -17,8 +17,9 @@ test('physical opaque protocol pixels survive the browser compositor',async({pag
    for(const tile of tiles)for(let y=5;y<tile.height-5;y++)for(let x=5;x<tile.width-5;x++){const p=tile.offset+(y*tile.width+x)*4;rgba[p]=x%3*70;rgba[p+1]=y%4*50;rgba[p+2]=99;}
    return result;
   }}};
-  history.replaceState(null,'',location.pathname+'?b17gdi=1');const {editor}=await import('/Stromscript/src/main.ts' as string);(await import('/Stromscript/src/gdi-surface.ts' as string)).initializeGdiSurface(editor);
+  document.body.classList.add('native-shell');history.replaceState(null,'',location.pathname+'?b17gdi=1');const {editor}=await import('/Stromscript/src/main.ts' as string);(await import('/Stromscript/src/gdi-surface.ts' as string)).initializeGdiSurface(editor);
  });
+ expect(await page.locator('#paper').evaluate(el=>getComputedStyle(el).willChange)).toBe('transform');
  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
  const cdp=await page.context().newCDPSession(page);
  for(const density of [1,1.25,1.5]){

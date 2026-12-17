@@ -16,7 +16,11 @@ export function initializeGdiSurface(editor: Editor) {
   const layer = document.createElement("div"); layer.id = "b17-gdi-surface"; layer.ariaHidden = "true";
   Object.assign(layer.style, { position: "fixed", left:"0",top:"0", overflow:"hidden",pointerEvents: "none", zIndex: "10" }); document.body.append(layer);
   const style = document.createElement("style");
-  style.textContent = `body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
+  // The old native-shell rule disabled the paper layer to preserve WebView
+  // glyph smoothing. Native ink now lives OUTSIDE that scaled paper. Retain
+  // the existing paper acceleration without compositing/scaling the GDI tiles.
+  style.textContent = `body.native-shell.b17-gdi-enabled #paper {will-change:transform;}
+body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
 body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:transparent;text-decoration-color:transparent;}
 body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spelling-error,body.b17-gdi-enabled .tiptap::grammar-error,body.b17-gdi-enabled .tiptap ::grammar-error { color:transparent; }
 #b17-gdi-surface canvas { position:absolute; pointer-events:none;transform-origin:0 0; }

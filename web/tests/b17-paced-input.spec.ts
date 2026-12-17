@@ -33,7 +33,7 @@ test('sustained paced input and repeated delete qualify the current native paint
   const deleting=Date.now();const repeated=await pacedKeys(page,text,20,true);const deleteMs=Date.now()-deleting;
   await page.waitForFunction(()=>(window as any).paced.keys.every((k:any)=>k.paint>0),{},{timeout:10000});
   const result=await page.evaluate(()=>{const w=window as any;w.pacedObserver.disconnect();return {keys:w.paced.keys,long:w.paced.long,restored:w.__strom.editor.state.doc.eq(w.paced.before),selection:JSON.stringify(w.__strom.editor.state.selection.toJSON())===JSON.stringify(w.paced.beforeSelection),native:{...w.__STROM_GDI,samples:w.__STROM_GDI.samples}};});
-  results.push({zoom,nativePlaneDiagnostic:process.env.STROM_GDI_PLANE_DIAGNOSTIC==='1',pages:await page.locator('#paper').getAttribute('data-pages'),typeMs,deleteMs,cadence,repeated,textLength:text.length,...result});
+  results.push({zoom,pages:await page.locator('#paper').getAttribute('data-pages'),typeMs,deleteMs,cadence,repeated,textLength:text.length,...result});
   writeFileSync(info.outputPath('paced-input.json'),JSON.stringify(results,null,2));
   const paints=result.keys.filter((k:any)=>k.phase==='type').map((k:any)=>k.paint).sort((a:number,b:number)=>a-b),p95=paints[Math.ceil(.95*paints.length)-1];
   const typedKeys=result.keys.filter((k:any)=>k.phase==='type');

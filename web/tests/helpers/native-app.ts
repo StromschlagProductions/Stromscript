@@ -86,11 +86,6 @@ export async function launchReal(
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
-  if(process.env.STROM_GDI_PLANE_DIAGNOSTIC==='1'){
-    const css='#b17-gdi-surface {will-change:transform}';
-    await page.addInitScript(css=>{document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=css;document.head.append(s);},{once:true});},css);
-    await page.addStyleTag({content:css});
-  }
   return {
     page,pid:child.pid,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
