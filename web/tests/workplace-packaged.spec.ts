@@ -131,7 +131,7 @@ test('public old program: waiting update preserves open text and queued upload a
     profile=await browser.browserType().launchPersistentContext(folder,options);
     const p=profile.pages()[0]||await profile.newPage();await fakeGoogle(p,google.files,{workerSafe:true});await p.goto('./');await loaded(p);
     await expect(p.getByRole('button',{name:'Story Room',exact:true})).toHaveCount(1);
-    const expectedBuild=JSON.parse(readFileSync('dist/build-info.json','utf8'));
+    const expectedBuild=JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8'));
     expect(await p.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(expectedBuild.sourceCommit);
     await expect(p.locator('.tiptap')).toContainText('WARTESCHLANGE ALT');await expect(p.locator('.tiptap')).toContainText('UNGESICHERTE EINGABE');
     await connect(p,{workerSafe:true});await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert',{timeout:20000});

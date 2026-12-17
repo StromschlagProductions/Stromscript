@@ -407,6 +407,10 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="4"] {
   background: transparent;
   box-shadow: none;
 }
+/* The restored text exists before its first complete sheet plan. Cover its
+   full provisional extent, including deep restored scroll positions. Once the
+   real surfaces are committed the paper is transparent again between sheets. */
+#paper[data-paper="preparing"] { background: #fff; }
 #paper > :is(.tiptap, .script-measure) {
   position: relative;
   z-index: 1;
