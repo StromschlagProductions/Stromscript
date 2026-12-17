@@ -195,12 +195,11 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-layer-diagnostic.spec.ts --reporter=line --output=test-results/prebuilt-layers
-      - name: Physical glyph proof of diagnostic socket relay on unchanged b22879c program
+      - name: Physical glyph proof of the explicitly pinned program
         working-directory: web
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
-          STROM_GDI_SOCKET_DIAGNOSTIC: '1'
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/prebuilt-compositor
       - name: Current program unchanged writing limits
         if: ${{ !cancelled() }}
@@ -216,9 +215,7 @@ jobs:
           STROM_PERF_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
         run: |
           status=0
-          for variant in baseline-150 socket-125 socket-150; do
-            unset STROM_GDI_SOCKET_DIAGNOSTIC
-            if [[ "$variant" = socket-* ]]; then export STROM_GDI_SOCKET_DIAGNOSTIC=1; fi
+          for variant in verify-125 verify-150; do
             export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$variant" STROM_PERF_ZOOM="${variant##*-}" STROM_PERF_PROFILE="gdi-$variant" STROM_PERF_WINDOW=1920x1080
             npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/prebuilt-perf-$variant" || status=1
             node ../ci/performance/budget.mjs web "perf-gdi-$variant/measurements.json" > "perf-gdi-$variant/budget.md" || status=1
@@ -232,11 +229,10 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/B17-Verification/STROMSCRIPT-B17-Experiment.exe
           STROM_OUTPUT_PERF: '1'
-          STROM_GDI_SOCKET_DIAGNOSTIC: '1'
           STROM_OUTPUT_SOURCE: b22879cc7c78c2462f278868a73a94de31e9cda8
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/prebuilt-input
       - name: Independent PDF read and actual same-snapshot screen captures
-        if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[socket]') }}
+        if: ${{ !cancelled() }}
         working-directory: web
         shell: bash
         env:
@@ -273,7 +269,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: B17-a11e882-Verification-Evidence
+          name: B17-Pinned-Program-Verification-Evidence
           path: |
             web/test-results/prebuilt-*/
             web/perf-gdi-*/

@@ -3,7 +3,6 @@
 /// STROM_TAURI_EXE gibt es keine App, dann bleiben alle Tests übersprungen.
 /// STROM_TAURI=fake ersetzt die Rust-Befehle durch einen kleinen Node-Ersatz
 /// und prüft damit nur die Bedienoberfläche (nicht die Rust-Speicherlogik).
-import { diagnosticGdiSocket } from "./gdi-socket-relay";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
@@ -87,11 +86,6 @@ export async function launchReal(
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
-  let stopSocket:(()=>Promise<void>)|undefined;
-  if(process.env.STROM_GDI_SOCKET_DIAGNOSTIC==='1'){
-    try{stopSocket=await diagnosticGdiSocket(page,join(dirname(process.env.STROM_TAURI_EXE!),'gdi','stromscript-gdi.exe'));}
-    catch(error){await browser.close().catch(()=>{});child.kill();throw error;}
-  }
   return {
     page,pid:child.pid,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
@@ -116,7 +110,6 @@ export async function launchReal(
       return false;
     },
     stop: async () => {
-      await stopSocket?.();stopSocket=undefined;
       await browser.close().catch(() => {});
       if (exitCode === undefined) child.kill();
       await until(async () => exitCode !== undefined ? true : undefined, 10000);

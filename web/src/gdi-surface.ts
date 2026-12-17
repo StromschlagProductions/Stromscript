@@ -38,16 +38,26 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   const containers = new Map<HTMLElement, Container>(), surfaces = new Map<string, LineSurface>();
   const queue = new Map<string, { surface: LineSurface; version: number; tile: any; rasterKey:string;queuedAt:number }>();
   const rasterCache=new Map<string,ImageData>();let rasterBytes=0,canvasBytes=0;
+  const inkBounds=new WeakMap<ImageData,{width:number;height:number}>();
   function paint(surface:LineSurface,image:ImageData){
     const canvas=surface.canvas;canvasBytes-=canvas.width*canvas.height*4;
-    // Preserve the backing resource when the capacity still fits. Setting
-    // width/height, even to the same value, destroys the current canvas state.
-    if(canvas.width!==image.width)canvas.width=image.width;
-    if(canvas.height!==image.height)canvas.height=image.height;
-    // Keep CSS box dimensions integral; convert physical units in the matrix.
-    // Fractional CSS heights are rounded to 1/64 px before compositing.
-    canvas.style.width=image.width+"px";canvas.style.height=image.height+"px";
-    canvas.getContext("2d",{willReadFrequently:true})!.putImageData(image,0,0);canvasBytes+=image.data.byteLength;surface.ready=true;surface.paintRevision++;
+    let width=surface.capacityWidth,height=surface.capacityHeight;
+    // A semantic cache hit can originate from a different backing capacity.
+    // Clip only proven transparent tail space when reusing a larger image in
+    // a new small row; never cut native ink or inflate all rows to its capacity.
+    if(image.width>width||image.height>height){
+      let bounds=inkBounds.get(image);
+      if(!bounds){let right=0,bottom=0;for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if(image.data[(y*image.width+x)*4+3]){right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}bounds={width:Math.max(1,right),height:Math.max(1,bottom)};inkBounds.set(image,bounds);}
+      width=Math.max(width,Math.ceil(bounds.width/128)*128);height=Math.max(height,Math.ceil(bounds.height/8)*8);
+    }
+    surface.capacityWidth=width;surface.capacityHeight=height;
+    if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+    canvas.style.width=width+"px";canvas.style.height=height+"px";
+    const ctx=canvas.getContext("2d",{willReadFrequently:true})!;
+    // Retained memory may be wider than an older cached prefix. Erase every
+    // old pixel before copying that original bitmap without any resampling.
+    ctx.clearRect(0,0,width,height);ctx.putImageData(image,0,0);
+    canvasBytes+=width*height*4;surface.ready=true;surface.paintRevision++;
   }
   function cache(key:string,image:ImageData){const old=rasterCache.get(key);if(old)rasterBytes-=old.data.byteLength;rasterCache.delete(key);rasterCache.set(key,image);rasterBytes+=image.data.byteLength;while(rasterBytes>16*1024*1024||rasterCache.size>256){const [k,v]=rasterCache.entries().next().value!;rasterBytes-=v.data.byteLength;rasterCache.delete(k);}}
   let semanticNodes=new WeakSet<Element>();const required=new Set<string>();
@@ -182,7 +192,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
         surface.capacityWidth=width;surface.capacityHeight=height;
         const runs = line.runs.map(run => ({...run,x:run.x+(bounds.left-paperBox.left)/zoom-left,y:run.y+(bounds.top-paperBox.top)/zoom-upper}));
         const clip=el.dataset.gdiCover?{x:(bounds.left-paperBox.left)/zoom-left,y:(bounds.top-paperBox.top)/zoom-upper,width:bounds.width/zoom,height:bounds.height/zoom}:undefined;
-        const key = JSON.stringify([width,height,scale,runs,clip],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v);
+        const key = JSON.stringify([scale,runs,clip],(_k,v)=>typeof v === "number" ? +v.toFixed(5) : v);
         const lineTop=bounds.top+line.y*zoom,lineBottom=bounds.top+(line.y+line.height)*zoom;
         surface.priority=lineTop>=viewport.bottom||lineBottom<=viewport.top?0:el===caret&&caretBox.bottom>lineTop&&caretBox.top<lineBottom?3:1;
         surface.paperX=left;surface.paperY=upper;

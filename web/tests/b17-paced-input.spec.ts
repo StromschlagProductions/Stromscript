@@ -29,20 +29,32 @@ test('sustained paced input and repeated delete qualify the current native paint
   await page.waitForFunction(()=>{const k=(window as any).paced.keys;return k.length>0&&k.every((x:any)=>x.paint>0);},{},{timeout:10000});
   const typed=await page.evaluate(()=>{const w=window as any;return w.__strom.editor.state.doc.eq(w.paced.expected);});
   expect(typed).toBe(true);
-  await page.evaluate(()=>{(window as any).paced.phase='repeat-delete';});
+  await page.evaluate(()=>{const w=window as any;w.paced.phase='repeat-delete';w.paced.warmStart={cacheHits:w.__STROM_GDI.cacheHits,requests:w.__STROM_GDI.requests};});
   const deleting=Date.now();const repeated=await pacedKeys(page,text,20,true);const deleteMs=Date.now()-deleting;
   await page.waitForFunction(()=>(window as any).paced.keys.every((k:any)=>k.paint>0),{},{timeout:10000});
-  const result=await page.evaluate(()=>{const w=window as any;w.pacedObserver.disconnect();return {keys:w.paced.keys,long:w.paced.long,restored:w.__strom.editor.state.doc.eq(w.paced.before),selection:JSON.stringify(w.__strom.editor.state.selection.toJSON())===JSON.stringify(w.paced.beforeSelection),native:{...w.__STROM_GDI,samples:w.__STROM_GDI.samples}};});
-  results.push({zoom,pages:await page.locator('#paper').getAttribute('data-pages'),typeMs,deleteMs,cadence,repeated,textLength:text.length,...result});
+  const warm=await page.evaluate(()=>{const w=window as any;return{restored:w.__strom.editor.state.doc.eq(w.paced.before),selection:JSON.stringify(w.__strom.editor.state.selection.toJSON())===JSON.stringify(w.paced.beforeSelection),start:w.paced.warmStart,end:{cacheHits:w.__STROM_GDI.cacheHits,requests:w.__STROM_GDI.requests}};});
+  expect(warm.restored).toBe(true);expect(warm.selection).toBe(true);
+  // A natural separate history group for the independent imported-text case;
+  // this pause is in the test, never an input debounce in the application.
+  await page.waitForTimeout(600);
+  const cold=await page.evaluate(()=>{const w=window as any,e=w.__strom.editor,from=e.state.selection.from,n=Math.min(80,e.state.selection.$from.parentOffset-1);if(n<20)throw Error('Imported paragraph is too short for an independent delete probe');w.paced.phase='cold-delete';w.paced.coldExpected=e.state.tr.delete(from-n,from).doc;return{n,start:{cacheHits:w.__STROM_GDI.cacheHits,requests:w.__STROM_GDI.requests}};});
+  const coldAt=Date.now(),coldCadence=await pacedKeys(page,'x'.repeat(cold.n),20,true),coldMs=Date.now()-coldAt;
+  await page.waitForFunction(()=>(window as any).paced.keys.every((k:any)=>k.paint>0),{},{timeout:10000});
+  expect(await page.evaluate(()=>{const w=window as any;return w.__strom.editor.state.doc.eq(w.paced.coldExpected);})).toBe(true);
+  const result=await page.evaluate(()=>{const w=window as any;w.pacedObserver.disconnect();return{keys:w.paced.keys,long:w.paced.long,coldEnd:{cacheHits:w.__STROM_GDI.cacheHits,requests:w.__STROM_GDI.requests},native:{...w.__STROM_GDI,samples:w.__STROM_GDI.samples}};});
+  await page.keyboard.press('Control+z');
+  await expect.poll(()=>page.evaluate(()=>{const w=window as any;return w.__strom.editor.state.doc.eq(w.paced.before)&&JSON.stringify(w.__strom.editor.state.selection.toJSON())===JSON.stringify(w.paced.beforeSelection);}),'Undo must restore imported text and its original selection').toBe(true);
+  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  results.push({zoom,pages:await page.locator('#paper').getAttribute('data-pages'),typeMs,deleteMs,coldMs,cadence,repeated,coldCadence,cold,warm,textLength:text.length,...result});
   writeFileSync(info.outputPath('paced-input.json'),JSON.stringify(results,null,2));
   const paints=result.keys.filter((k:any)=>k.phase==='type').map((k:any)=>k.paint).sort((a:number,b:number)=>a-b),p95=paints[Math.ceil(.95*paints.length)-1];
   const typedKeys=result.keys.filter((k:any)=>k.phase==='type');
   const eightKeyStalls=typedKeys.slice(0,-7).map((k:any,i:number)=>Math.max(0,typedKeys[i+7].upAt-k.at-(7*80+30)));
   results.at(-1).eightKeyStalls=eightKeyStalls;writeFileSync(info.outputPath('paced-input.json'),JSON.stringify(results,null,2));
-  console.log('B17_PACED_INPUT',JSON.stringify({zoom,transportDiagnostic:process.env.STROM_GDI_SOCKET_DIAGNOSTIC==='1'?'loopback-relay':null,deleteMax:Math.max(...result.keys.filter((k:any)=>k.phase==='repeat-delete').map((k:any)=>k.paint)),maxEightKeyStall:Math.max(...eightKeyStalls),p95,max:Math.max(...paints),keys:result.keys.length,repeatKeys:result.keys.filter((k:any)=>k.repeat).length,typeMs,deleteMs,restored:result.restored,selection:result.selection}));
+  console.log('B17_PACED_INPUT',JSON.stringify({zoom,deleteMax:Math.max(...result.keys.filter((k:any)=>k.phase==='repeat-delete').map((k:any)=>k.paint)),coldDeleteMax:Math.max(...result.keys.filter((k:any)=>k.phase==='cold-delete').map((k:any)=>k.paint)),warmReuse:warm,coldStart:cold.start,coldEnd:result.coldEnd,maxEightKeyStall:Math.max(...eightKeyStalls),p95,max:Math.max(...paints),keys:result.keys.length,repeatKeys:result.keys.filter((k:any)=>k.repeat).length,typeMs,deleteMs,restored:warm.restored,selection:warm.selection}));
   expect(cadence.maxDispatchJitterMs,"Controller must actually issue the fixed cadence").toBeLessThan(30);
-  expect(result.restored).toBe(true);expect(result.selection).toBe(true);expect(result.keys.every((k:any)=>k.trusted)).toBe(true);expect(result.keys.some((k:any)=>k.repeat)).toBe(true);
-  expect.soft(Math.max(...result.keys.filter((k:any)=>k.phase==='repeat-delete').map((k:any)=>k.paint))).toBeLessThanOrEqual(budgets.commandMaxMs);
+  expect(coldCadence.maxDispatchJitterMs,'Cold delete cadence').toBeLessThan(30);expect(repeated.maxDispatchJitterMs,'Warm delete cadence').toBeLessThan(30);expect(result.keys.every((k:any)=>k.trusted)).toBe(true);expect(result.keys.some((k:any)=>k.repeat)).toBe(true);
+  for(const phase of ['repeat-delete','cold-delete'])expect.soft(Math.max(...result.keys.filter((k:any)=>k.phase===phase).map((k:any)=>k.paint)),phase).toBeLessThanOrEqual(budgets.commandMaxMs);
   expect.soft(p95).toBeLessThanOrEqual(budgets.typingP95Ms);expect.soft(Math.max(...paints)).toBeLessThanOrEqual(budgets.typingMaxMs);
   expect.soft(Math.max(...eightKeyStalls),"Unchanged stall limit for every eight-key window").toBeLessThanOrEqual(budgets.typingStallMs);expect.soft(Math.max(...result.keys.map((k:any)=>k.delay))).toBeLessThanOrEqual(budgets.inputDelayMaxMs);
  }

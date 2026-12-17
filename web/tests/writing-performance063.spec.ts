@@ -55,7 +55,6 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       JSON.stringify(
         {
           schema: 1,
-          transportDiagnostic:process.env.STROM_GDI_SOCKET_DIAGNOSTIC==='1'?'loopback-relay':null,
           
           sourceCommit: process.env.STROM_PERF_SOURCE ?? process.env.GITHUB_SHA,
           protocol: { typedKeys: typedWord.length, keyIntervalMs },
@@ -106,7 +105,6 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       {},
       { timeout: 120000 },
     );
-    if(process.env.STROM_GDI_SOCKET_DIAGNOSTIC==='1')expect(await page.evaluate(()=>(window as any).__STROM_GDI_SOCKET_DIAGNOSTIC?.calls??0)).toBeGreaterThan(0);
     if (process.env.STROM_PERF_RUNTIME)
       await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈", { timeout: 30000 });
     if (process.env.STROM_PERF_ZOOM) {
