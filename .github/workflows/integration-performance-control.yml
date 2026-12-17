@@ -135,18 +135,18 @@ jobs:
       - run: python -m pip install PyMuPDF==1.26.6
       - uses: actions/download-artifact@v7
         with:
-          name: STROMSCRIPT-Windows-Integrated-3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d
-          run-id: 50031496508
+          name: STROMSCRIPT-Windows-Integrated-3c5bbea303a190186c56ea1408861083ff1d023c
+          run-id: 50035997721
           github-token: ${{ github.token }}
           path: dist/STROMSCRIPT
       - name: Confirm actual unchanged program before targeted production checks
         shell: pwsh
         run: |
-          if ((Get-Content dist/STROMSCRIPT/VERSION.txt -Raw).Trim() -ne 'Build-Commit: 3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d') {throw 'Wrong program'}
+          if ((Get-Content dist/STROMSCRIPT/VERSION.txt -Raw).Trim() -ne 'Build-Commit: 3c5bbea303a190186c56ea1408861083ff1d023c') {throw 'Wrong program'}
           $expected=((Get-Content dist/STROMSCRIPT/SHA256.txt -Raw).Trim() -split '\s+')[0]
           $actual=(Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256).Hash
           if ($expected -ne $actual) {throw 'Executable checksum mismatch'}
-          Write-Host "PINNED_UI_PROOF 3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d $actual"
+          Write-Host "PINNED_UI_PROOF 3c5bbea303a190186c56ea1408861083ff1d023c $actual"
       - run: npm ci
         working-directory: web
       - name: Actual packaged production exports and expanded/collapsed interface
@@ -156,7 +156,7 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
           STROM_UI_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
           STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
-          STROM_UI_SOURCE: 3f3a5c39c570b0118056ae6b3d4b7ef29ba20a9d
+          STROM_UI_SOURCE: 3c5bbea303a190186c56ea1408861083ff1d023c
           STROM_LONG_REPEAT: '1'
         run: |
           set +e

@@ -37,11 +37,13 @@ test('extended native deletion keeps pending command acknowledgements bounded an
    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT.pendingAcks)).toBe(0);
    expect(await page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT.maxPendingAcks)).toBeLessThan(64);
+   const http=await page.evaluate(()=>(window as any).__STROM_GDI_ACK);
+   expect(http).toMatchObject({active:0,peak:1});expect(http.publication+http.response).toBeGreaterThan(0);
    complete=true;
   }finally{
-   const state=await page.evaluate(()=>{const w=window as any;return{keys:w.ackRepeat.keys,shared:w.__STROM_GDI_TRANSPORT,native:{status:w.__STROM_GDI.status,error:w.__STROM_GDI.lastError,samples:w.__STROM_GDI.samples}};});
+   const state=await page.evaluate(()=>{const w=window as any;return{keys:w.ackRepeat.keys,http:w.__STROM_GDI_ACK,shared:w.__STROM_GDI_TRANSPORT,native:{status:w.__STROM_GDI.status,error:w.__STROM_GDI.lastError,samples:w.__STROM_GDI.samples}};});
    const result={zoom,complete,cadence, ...state};records.push(result);writeFileSync(info.outputPath('extended-repeat.json'),JSON.stringify(records,null,2));
-   console.log('EXTENDED_NATIVE_REPEAT',JSON.stringify({zoom,complete,keys:state.keys.length,maxPaint:Math.max(...state.keys.map((k:any)=>k.paint)),maxEventPendingAcks:Math.max(...state.keys.map((k:any)=>k.pendingAcks)),shared:state.shared,native:state.native.status,error:state.native.error,cadenceJitter:cadence?.maxDispatchJitterMs}));
+   console.log('EXTENDED_NATIVE_REPEAT',JSON.stringify({zoom,complete,keys:state.keys.length,maxPaint:Math.max(...state.keys.map((k:any)=>k.paint)),maxEventPendingAcks:Math.max(...state.keys.map((k:any)=>k.pendingAcks)),shared:state.shared,http:state.http,native:state.native.status,error:state.native.error,cadenceJitter:cadence?.maxDispatchJitterMs}));
   }
  }
 });
