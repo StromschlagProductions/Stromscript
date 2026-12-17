@@ -634,6 +634,8 @@ Geprüfte Modulquellen: [MODEL.md](https://github.com/StromschlagProductions/Str
 
 ### I09 / I13 / I15–I18 – Weitere erhaltene Ziele und vorhandener Bestand
 
+**I18 · Rechte Szenenübersicht, 17.12.2026.** Die fett gesetzten Szenentitel in der rechten Übersicht um 10 % verkleinern, für aktive und inaktive Szenen gleichermaßen. Im gemeinsamen Stand von PR #20 (`9fd193a`) ist die maßgebliche Regel in `web/src/style.css` bei `#scenes button` mit `calc(16px * var(--ui-scale))` definiert. Ziel ist `calc(14.4px * var(--ui-scale))` bei bisherigem Gewicht 650. Die separat gesetzten Nummern und Seitenangaben, die Überschrift „Szenen“, die linke Navigation, der Story Room, die Schrift auf dem Skriptblatt und die PDF-Ausgabe behalten ihre Größe. Die Korrektur im gemeinsamen Editor für Web und Desktop dem Hauptentwickler zuordnen. Lange Titel weiterhin vollständig umbrechen lassen. Umsetzungsstand offen.
+
 - Optionale private GitHub-Sicherung in getrenntem privaten Repository: Sitzungsende, regelmäßige Zwischenstände, Versionshistorie. Niemals private Skripte im öffentlichen Entwicklungsrepository.
 - Verständliche Drive-Hauptablage, alternative lokale Arbeit, zuletzt geöffnete Projekte, zusätzliche Downloadkopien und klar getrennte Konto-/Speicherzustände.
 - Wiederherstellbare ältere lokale Fassungen und Browser-Speichergrenzen ausdrücklich berücksichtigen.
