@@ -17,7 +17,12 @@ test('combined model comparison rejects a late previous project and returns to r
  await ready(page);await page.setViewportSize({width:1600,height:1000});
  async function load(name:string,title:string){const doc=structuredClone(fixture);doc.blocks[0].runs=[[title,false,false]];await page.locator('#file').setInputFiles({name:name+'.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}
  await load('MODELLPROBE-A','ERSTE MODELLPROBE');await load('MODELLPROBE-B','ZWEITE MODELLPROBE');await page.getByRole('tab',{name:/MODELLPROBE-A/}).click();
+ await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getTiming().iterations)).map(a=>a.finished.catch(()=>{})));});
  await page.locator('.tiptap').press('Control+End');await page.keyboard.press('ArrowLeft');
+ // Native browser selectionchange and scrollIntoView complete asynchronously.
+ // Capture the real settled writing position rather than an older PM selection.
+ await expect.poll(()=>page.evaluate(()=>{const e=(document.querySelector('.tiptap') as any).editor,s=getSelection();return !!s?.focusNode&&e.state.selection.head===e.view.posAtDOM(s.focusNode,s.focusOffset);})).toBe(true);
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const before=await page.evaluate(()=>{const e=(document.querySelector('.tiptap') as any).editor;return{text:e.state.doc.textContent,selection:e.state.selection.toJSON(),scroll:document.querySelector('main')!.scrollTop};});
  expect((await page.evaluate(()=>(window as any).combinedWorkers)).candidate).toBe(0);
  await page.getByText('Werkzeuge',{exact:true}).click();await page.locator('#runtime-model-comparison').click();

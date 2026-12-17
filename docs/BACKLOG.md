@@ -558,6 +558,8 @@ Als frühere besprochene Ausgestaltung rekonstruiert:
 
 #### Gemeinsamer Stand nach PR #20, #21 und #22
 
+**Aktueller Integrationsauftrag umgesetzt, Paketnachweise in Arbeit:** Eigener Folgebranch `integration/story-runtime-current`, Draft-[PR #23](https://github.com/StromschlagProductions/Stromscript/pull/23), vereint #20 / `0d24e4a` mit genau den fehlenden Deltas aus #21 / `10b6803` und #22 / `ae3e6f4`. Genau ein normaler Runtime-Dienst und nativer GDI-Einstieg; der probabilistische Kandidat bleibt nur optionaler Vergleich, Bestandsmodell unverändert Standard. 75 Modultests, Deklarationen, Produktionsbuild und zwölf gebaute Chromiumfälle plus separater Entwicklermodul-Grenztest bestanden. Tatsächlicher Windows-/GDI-/Schreib-/PDF-Nachweis und Aufnahmen: [COMBINED_STORY_RUNTIME_RESULT.md](COMBINED_STORY_RUNTIME_RESULT.md). I01/I08/I18/I19 und B17/B18 berührt; persönliche/Fachmodell-/Live-Drive-Abnahmen separat erhalten. Keine Veröffentlichung oder main-Zusammenführung. Die folgende Tabelle beschreibt die Herkunft vor diesem Anschluss.
+
 **Abgleich vom 17.12.2026.** Grundlage aller drei Lieferungen ist PR #18. Die darunterstehende erste Zusammenführung von B17 und dem bisherigen Story Room ist in PR #20 erfolgt. Die neueren Funktionen aus #21 und #22 liegen separat vor.
 
 | Lieferung | Tatsächlicher Umfang |
