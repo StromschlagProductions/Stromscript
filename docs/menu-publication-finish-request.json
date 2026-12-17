@@ -1,0 +1,6 @@
+{
+  "source": "449fb939bac0671c4a0f1116f5d217df69a2da54",
+  "proofRun": 50116253560,
+  "reason": "Continue the approved Web and Windows publication after repairing only the old-menu test helper. The complete application proof and Windows package are reused unchanged.",
+  "localRollback": "2 passed; text, cursor, offline models, waiting update and held upload assertions retained"
+}
