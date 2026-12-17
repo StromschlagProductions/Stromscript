@@ -30,8 +30,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
     await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
     console.log("PERF_GDI_ACTIVE", JSON.stringify(await page.evaluate(() => (window as any).__STROM_GDI)));
     if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
-      const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getContextAttributes().willReadFrequently);
-      expect(cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');console.log('B17_DISPLAY_CONTEXT',JSON.stringify({cpu,diagnosticReload:true}));
+      const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>{const value=c.getContext('2d')!.getContextAttributes().willReadFrequently as unknown;return{raw:value,cpu:value===true||value==='true'};});
+      expect(cpu.cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');console.log('B17_DISPLAY_CONTEXT',JSON.stringify({cpu,diagnosticReload:true}));
     }
   }
   const cdp =

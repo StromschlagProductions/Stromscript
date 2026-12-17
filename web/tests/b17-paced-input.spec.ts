@@ -21,7 +21,7 @@ test('sustained paced input and repeated delete qualify the current native paint
     e.on('transaction',({transaction}:any)=>{if(!transaction.docChanged)return;versions.set(e.state.doc,++serial);const pending=w.paced?.keys.at(-1);if(pending)pending.version=serial;});
     document.addEventListener('keydown',event=>{if(!w.paced||event.ctrlKey||event.metaKey||!['Backspace'].includes(event.key)&&event.key.length!==1)return;const at=performance.now();w.paced.keys.push({key:event.key,phase:w.paced.phase,repeat:event.repeat,at,delay:Math.max(0,at-event.timeStamp),paint:0,version:0,trusted:event.isTrusted});},true);
     document.addEventListener('keyup',event=>{const key=w.paced?.keys.findLast((k:any)=>k.key===event.key&&!k.upAt);if(key)key.upAt=performance.now();},true);
-    window.addEventListener('strom-gdi-painted',(event:any)=>{const s=versions.get(event.detail.doc);if(!s)return;const ready=w.paced?.keys.filter((k:any)=>k.version&&k.version<=s&&!k.paint);if(ready?.length)requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const r of ready)r.paint=performance.now()-r.at;}));});
+    window.addEventListener('strom-gdi-painted',(event:any)=>{const s=versions.get(event.detail.doc);if(!s)return;const ready=w.paced?.keys.filter((k:any)=>k.version&&k.version<=s&&!k.paint&&!k.scheduled);if(ready?.length){for(const r of ready)r.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const r of ready)if(!r.paint)r.paint=performance.now()-r.at;}));}});
    }
   });
   const text=' A longer controlled writing sample checks current ink while keys keep arriving.';

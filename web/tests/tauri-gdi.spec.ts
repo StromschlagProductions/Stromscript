@@ -78,8 +78,8 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await assertNativePixels(page,info,`page-number-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind="page-number"]');
       const stats = await page.evaluate(() => ({ ...(window as any).__STROM_GDI }));
       if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
-        const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getContextAttributes().willReadFrequently);
-        expect(cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');
+        const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>{const value=c.getContext('2d')!.getContextAttributes().willReadFrequently as unknown;return{raw:value,cpu:value===true||value==='true'};});
+        expect(cpu.cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');
         console.log('B17_DISPLAY_DIAGNOSTIC',JSON.stringify({zoom,cpu,diagnosticReload:true,program:'ec107b7'}));
       }
       expect(stats.engine).toContain("QWindowsFontEngine");
