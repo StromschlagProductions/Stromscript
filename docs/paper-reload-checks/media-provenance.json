@@ -1,0 +1,24 @@
+{
+  "capture": "Unedited actual built Chromium UI screenshots, 1600x1000, synthetic writingFixture(12) only; ordinary reload with deep restored scroll; no private user screenshot or script copied",
+  "beforeProduct": "0363e40",
+  "afterProductSource": "3b27572e3754a90104d934e968ca723c60ec06ce",
+  "afterCICommit": "5cc2638fcb0eefba889bdfebe1cc5a212b3174f1",
+  "run": 50072571726,
+  "files": [
+    {
+      "file": "Nachher-Seiten-150.png",
+      "bytes": 359385,
+      "sha256": "70e7381b29d6fd2b4e50daa9200e306f4b8e8c26ba4554ab0f56df0194e40d96"
+    },
+    {
+      "file": "Nachher-Start-125.png",
+      "bytes": 231284,
+      "sha256": "34866bd59d02edc462a53b358378ae2536fc452f73d6abdf051a8bb79188a6f6"
+    },
+    {
+      "file": "Vorher-Start-125.png",
+      "bytes": 237105,
+      "sha256": "e4d9c648ecf95016820e9e6c9c5a3e97780c38fc7887779a6bc306b5266d7510"
+    }
+  ]
+}
