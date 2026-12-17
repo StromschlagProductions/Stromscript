@@ -135,3 +135,34 @@ test('workspace migration maps expanded Unicode positions and a delayed file nev
   await expect(page.locator('.tiptap')).toContainText('JÖRN');await expect(page.locator('.tiptap')).toContainText('KURZ VOR MITTERNACHT');
   await page.getByRole('tab',{name:tab!,exact:true}).click();expect((await saved(page)).blocks).toEqual(before.blocks);
 });
+test('native file opening confirms read bytes and writes normalized imports only after explicit save',async({page})=>{
+ const raw=legacy();
+ await page.addInitScript(({raw,grant})=>{
+  const w=window as any;w.nativeWrites=[];w.readDocument=raw;
+  w.__TAURI__={core:{invoke:async(command:string,args:any,options:any)=>{
+   if(command==='native_info')return{version:'SYNTHETIC',keepBackups:10};
+   if(command==='native_open')return{path:'ALT.stromscript',grant,version:'sha256:'+'a'.repeat(64),text:JSON.stringify(w.readDocument)};
+   if(command==='native_write'){
+    const written=JSON.parse(new TextDecoder().decode(args));w.nativeWrites.push(written);w.readDocument=written;
+    return{path:'ALT.stromscript',bytes:args.length,backup:null,version:'sha256:'+'b'.repeat(64),commit:options.headers['x-commit']};
+   }
+   throw Error('Unexpected synthetic native command '+command);
+  }},window:{getCurrentWindow:()=>({onCloseRequested:async()=>()=>{},destroy:async()=>{}})}};
+ },{raw,grant:id(99)});
+ await ready(page);await page.locator('#quick-open').click();await page.locator('[data-action=native-open]').click();
+ await expect(page.locator('.tiptap>p[data-kind="2"]').first()).toHaveText('GROSS');
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ const entry=()=>page.evaluate(async()=>{
+  const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('keyval-store');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+  const read=(key:string)=>new Promise<any>((resolve,reject)=>{const r=db.transaction('keyval').objectStore('keyval').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+  const manifest=await read('stromscript-workspace-04'),record=manifest.version===5?await read('stromscript-workspace-04:entry:'+manifest.active):manifest.documents[manifest.active];db.close();return record;
+ });
+ await expect.poll(async()=>(await entry()).savedDocument?.blocks[1].runs[0][0]).toBe('Groß');
+ expect(await page.evaluate(()=>(window as any).nativeWrites.length)).toBe(0);
+ const before=await entry();expect(before.document.blocks[1].runs[0][0]).toBe('GROSS');expect(before.changed).toBe(true);expect(before.file.path).toBe('ALT.stromscript');
+ await page.keyboard.press('Control+s');await expect.poll(()=>page.evaluate(()=>(window as any).nativeWrites.length)).toBe(1);
+ await expect.poll(async()=>(await entry()).savedDocument?.blocks[1].runs[0][0]).toBe('GROSS');
+ const written=await page.evaluate(()=>(window as any).nativeWrites[0]);
+ expect(written.blocks[1].role).toBe(id(20));expect(written.blocks[3].role).toBe(id(21));expect(written.project.final).toEqual(raw.project.final);
+ expect(written.blocks[2]).toEqual(raw.blocks[2]);expect(written.sourceImport.xml).toBe(raw.sourceImport.xml);
+});
