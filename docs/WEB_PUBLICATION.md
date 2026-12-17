@@ -73,3 +73,27 @@ werden veröffentlicht. Laufzeitprognose bleibt unkalibriert.
 Berührte Katalogpunkte: B15, B16, I01, I08, I19, I22. Der aktuelle main-Katalog wurde
 gelesen; seine parallelen Windows-Integrationshinweise bleiben unberührt. Der
 Bereitstellungsnachweis wird nach tatsächlicher öffentlicher Prüfung ergänzt.
+
+## Tatsächlicher Zwischenstand vor Umschaltung
+
+**Noch nicht veröffentlicht.** GitHub antwortet beim Ergänzen der exakten
+Deployment-Branchregel mit `HTTP 403: Resource not accessible by integration`.
+Die Umgebung `github-pages` erlaubt unverändert nur `main` und `dev/web-0.1`.
+Benötigt ist ausschließlich die zusätzliche Branchfreigabe
+`feature/web-workplace-publication`; keine gelockerte globale Regel. Der Anwender
+wurde um diese konkrete Administrationshandlung gebeten. Kein Workflow wurde zur
+öffentlichen Umschaltung gestartet, kein main-/Altbranch wurde verändert.
+
+[PR #19](https://github.com/StromschlagProductions/Stromscript/pull/19) hält die
+Bereitstellungsänderungen getrennt von PR #18 und der Schriftarbeit. Lokaler
+Produktions-Vorprüfstand ist `ad4626f`; nachfolgende Berichts-/Ignore-Dateien ändern
+den Anwendungscode nicht. [Maschinenlesbarer Vorbereitungsnachweis](publication-checks/preparation.json).
+Sechs Paketfälle in Chromium/WebKit bestanden. Kandidat → kompatible Rückfallfassung:
+zwei weitere Fälle bestanden, einschließlich echtem Profilneustart und ausstehendem
+Upload. Der Rückfallvalidator akzeptiert das passende Paket und verwirft QA-Modus,
+falschen Quellcommit und beschädigte Dateien. Produktionsabnahme am lokalen
+Prüfserver: [Kandidat](publication-checks/local-production-preflight.json),
+[Rückfallfassung](publication-checks/local-compatible-fallback.json).
+Diese lokalen Nachweise sind ausdrücklich keine Abnahme einer neuen öffentlichen
+Fassung und kein echter Google-Geräteabgleich. Öffentliche Aufnahmen folgen erst
+nach tatsächlich erfolgreicher Bereitstellung.

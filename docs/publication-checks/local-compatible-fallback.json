@@ -1,0 +1,32 @@
+{
+  "requestedURL": "http://127.0.0.1:4188/Stromscript/",
+  "finalURL": "http://127.0.0.1:4188/Stromscript/",
+  "status": 200,
+  "schemaVersion": 1,
+  "sourceCommit": "78a6167a1bcfd712ce6b6504b34cad7e1f422653",
+  "mode": "production",
+  "entry": "/Stromscript/assets/main-7YTqRIYn.js",
+  "verifiedFiles": 32,
+  "productionDriveConfiguration": true,
+  "localWriteSaveReload": true,
+  "offlineWriteSaveReload": true,
+  "storyRoomModels": 5,
+  "offlineHelp": true,
+  "pdfs": [
+    {
+      "profile": "classic",
+      "pages": 1,
+      "embeddedFonts": true
+    },
+    {
+      "profile": "compact",
+      "pages": 1,
+      "embeddedFonts": true
+    }
+  ],
+  "stableBlockIdentities": true,
+  "palette": "rgb(21, 25, 30)",
+  "errors": [],
+  "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+  "verifiedAt": "2026-12-17T09:44:15.379Z"
+}
