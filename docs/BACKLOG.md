@@ -259,6 +259,8 @@ Dieser Vergleich stützt den Befund und liefert den Referenzfall für eine Korre
 
 ## B09 – Graues Aufblitzen des Papiers beim Dokumentwechsel
 
+**Veröffentlichung der Erststart-Korrektur ausdrücklich freigegeben · 17.12.2026:** Der Anwender hat nach der geprüften Behebung des schwarzen Papiers beim Neuladen „veröffentlichen!“ angewiesen. Ausschließlich der kleine gemeinsame Produktfix aus PR #24 / `3b27572` wird auf die bisherige öffentliche Webfassung übernommen. Keine pauschale Veröffentlichung weiterer Windows-/Story-Room-/Prognosezweige. Bestehende Produktivkonfiguration, vollständige Prüfungen, kompatibler Rückweg und wartender Worker bleiben erhalten. Konkrete Quelle, öffentliche Umschaltung und anschließende HTTPS-Prüfung in [PAPER_WEB_PUBLICATION.md](PAPER_WEB_PUBLICATION.md); tatsächliches Ergebnis folgt dort.
+
 Nutzerbeobachtung vom 15.12.2026:
 
 - Zwischen bereits geöffneten Skripten über die Dokumentreiter wechseln.
