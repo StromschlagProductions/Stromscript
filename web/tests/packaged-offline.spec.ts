@@ -66,6 +66,15 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
     await page.locator("#workshop-section-6").click();
     await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     await expect(page.locator(".timeline-table tbody tr")).not.toHaveCount(0);
+    // First use of every model occurs after network disconnection.
+    for (const id of ["save-cat", "hero", "three-act", "circle", "custom"]) {
+      await page.getByLabel("Erzählmodell", {exact:true}).selectOption(id);
+      await expect(page.locator(".narrative-bands")).toBeVisible();
+    }
+    await page.getByLabel("Modell-Zeitbasis").selectOption("target");
+    await page.getByLabel("Zielspielzeit in Minuten").fill("30");
+    await page.getByLabel("Zielspielzeit in Minuten").press("Tab");
+    await expect(page.locator(".narrative-basis")).toContainText("Zielspielzeit: 30 min");
     await page.locator("#workshop-section-0").click();
     await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" OFFLINE-TIMELINE");
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
@@ -82,5 +91,7 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
     await expect(page.locator(".tiptap")).toContainText("OFFLINE-TIMELINE");
     await page.locator("#workshop-section-6").click();
     await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await expect(page.getByLabel("Erzählmodell", {exact:true})).toHaveValue("custom");
+    await expect(page.getByLabel("Zielspielzeit in Minuten")).toHaveValue("30");
   } finally { await context.setOffline(false); }
 });

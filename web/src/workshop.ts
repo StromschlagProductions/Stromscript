@@ -1,5 +1,6 @@
+import { createNarrativeComponent } from "./narrative-timeline/view";
 import type { Editor } from "@tiptap/core";
-import { activeEntry } from "./workspace";
+import { currentView, saveView, activeEntry } from "./workspace";
 import { casting } from "./management";
 import { castingText } from "./casting-text";
 import { el, button } from "./dialog";
@@ -75,7 +76,21 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
     else if (index === 5) openReports("Sprecher", content);
     else if (index === 4) castingText(editor, persist, content);
-    else if (index === 6) timeline = createTimeline(content, runtime);
+    else if (index === 6) {
+      const entry = activeEntry();
+      const view = timeline = createTimeline(content, runtime);
+      const overlay = createNarrativeComponent({
+        controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
+        preferences: currentView().narrativeTimeline,
+        setTimeBasis: basis => view.setTimeBasis(basis),
+        savePreferences: preferences => {
+          if (activeEntry() === entry && generation === token)
+            saveView({ ...currentView(), narrativeTimeline: preferences });
+        },
+      });
+      const unsubscribe = view.subscribe(context => overlay.update(context));
+      view.onDispose(() => { unsubscribe(); overlay.dispose(); });
+    }
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
     // The existing dialog's title is contextual when embedded in this area.

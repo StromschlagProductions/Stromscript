@@ -128,6 +128,20 @@ jobs:
           STROM_TAURI_PDF_OUT: ${{ github.workspace }}/dist/pdf-windows.pdf
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/tauri-files-junit.xml
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=list,junit --timeout=120000 --output=test-results/files
+      - name: Gemeinsame Timeline und Erzählmodelle in der gebauten App
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-Tauri-Testversion/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/ui-shots/narrative-windows
+        run: npx playwright test -c playwright.tauri.config.ts tests/narrative-platform.spec.ts --reporter=list --timeout=120000 --output=test-results/narrative
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Timeline-Modelle-Windows
+          path: ui-shots/narrative-windows/
+          retention-days: 14
+          if-no-files-found: error
       - name: Echte gemeinsame Oberfläche aufnehmen (synthetische Daten)
         shell: bash
         working-directory: web
