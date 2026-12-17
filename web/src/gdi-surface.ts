@@ -60,7 +60,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     canvasBytes+=width*height*4;surface.ready=true;surface.paintRevision++;
   }
   function cache(key:string,image:ImageData){const old=rasterCache.get(key);if(old)rasterBytes-=old.data.byteLength;rasterCache.delete(key);rasterCache.set(key,image);rasterBytes+=image.data.byteLength;while(rasterBytes>16*1024*1024||rasterCache.size>256){const [k,v]=rasterCache.entries().next().value!;rasterBytes-=v.data.byteLength;rasterCache.delete(k);}}
-  let semanticNodes=new WeakSet<Element>();const required=new Set<string>();
+  let semanticNodes=new WeakSet<Element>(),observedNodes=new WeakSet<Element>();const required=new Set<string>(),pendingVisibility=new Set<Element>();
   let compiledDoc=editor.state.doc,publishedDoc:unknown;
   function notify(){
     if(disposed)return;
@@ -96,21 +96,23 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
     plane.clear();epoch++;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
-    observer.disconnect(); watch(main,true); placement = true; schedule();
+    observer.disconnect();pendingVisibility.clear();observedNodes=new WeakSet<Element>();watch(main,true); placement = true; schedule();
   }
   const observer = new IntersectionObserver(entries => {
-    ioSeen=true;
     for (const item of entries) {
+      pendingVisibility.delete(item.target);
       const el = item.target as HTMLElement; let c = containers.get(el);
       if (!c && item.isIntersecting) { c = { element: el, texts: [], structure: true, dirty: true, geometry: true, visible: true, semantic:semanticNodes.has(el), lines: new Map(), cached: [], touched: performance.now() }; containers.set(el,c); }
       if (c) { c.visible = item.isIntersecting;for(const surface of c.lines.values())surface.canvas.hidden=!c.visible; if (c.visible) { c.geometry = true; c.touched = performance.now(); } }
     }
-    placement = true; schedule();
+    ioSeen=!pendingVisibility.size;placement = true; schedule();
   }, { root: main, rootMargin: "250px 0px" });
   function watch(root: Element, semantic=false) {
-    if (root.matches(targets)) {if(semantic)semanticNodes.add(root);observer.observe(root);}
-    for (const el of root.querySelectorAll(targets)){if(semantic)semanticNodes.add(el);observer.observe(el);}
+    const observe=(el:Element)=>{if(semantic)semanticNodes.add(el);if(observedNodes.has(el))return;observedNodes.add(el);pendingVisibility.add(el);ioSeen=false;observer.observe(el);};
+    if(root.matches(targets))observe(root);
+    for(const el of root.querySelectorAll(targets))observe(el);
   }
+  function unwatch(el:Element){observer.unobserve(el);observedNodes.delete(el);pendingVisibility.delete(el);ioSeen=!pendingVisibility.size;}
   function mark(element: Element | null, structure = false, geometry = false) {
     const target = element?.closest<HTMLElement>(targets); if (!target) return;
     const c = containers.get(target); if (c) { c.dirty = true;c.semantic=true; c.geometry ||= geometry; c.structure ||= structure; if(!c.visible)for(const surface of c.lines.values()){canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.ready=false;surface.key="";surface.version++;} }
@@ -124,8 +126,8 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
       if (record.type === "childList") {
         for (const node of record.addedNodes) if (node instanceof Element && node !== layer) watch(node,true);
         for (const node of record.removedNodes) if (node instanceof Element) {
-          if (node.matches(targets)) observer.unobserve(node);
-          for (const el of node.querySelectorAll(targets)) observer.unobserve(el);
+          if (observedNodes.has(node)) unwatch(node);
+          for (const el of node.querySelectorAll(targets)) unwatch(el);
         }
       }
       mark(element,record.type === "childList",record.type!=="characterData"); changed = true;
@@ -233,7 +235,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     const sentEpoch = epoch, begin = performance.now(),queueMs=Math.max(...batch.map(item=>performance.now()-item.queuedAt)); busy = true; if(required.size)stats.status = "rendering"; stats.requests++;
     const request = { epoch:String(epoch),wire:"white-runs",tiles:batch.map(item=>item.tile) };
     const serialization = performance.now(); const encoded = new TextEncoder().encode(JSON.stringify(request)); stats.serializeMs = performance.now()-serialization;
-    const transfer = performance.now();
+    const transfer = performance.now(),requestWall=Date.now();
     try {
       const buffer = await nativePaint(encoded) as ArrayBuffer;
       if(disposed)return;
@@ -259,7 +261,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
       if (accepted) { stats.renders++; if (!stats.readyMs) stats.readyMs=performance.now(); }
       stats.pending = queue.size; stats.status = required.size ? "rendering" : "ready";
       if(status.textContent!=="Qt/GDI")status.textContent="Qt/GDI"; if(status.style.color!=="rgb(119, 196, 162)")status.style.color="#77c4a2";
-      stats.samples.push({at:performance.now(),ms:stats.lastMs,queue:queueMs,frameWait:stats.frameWaitMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,decode:stats.decodeMs,rawBytes:header.rawBytes??header.bytes,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes,required:required.size,requiredPending:[...required].filter(id=>{const s=surfaces.get(id);return s&&!s.ready&&s.priority>0&&!s.canvas.hidden;}).length,queued:queue.size,priority:batch[0]?.surface.priority});
+      stats.samples.push({at:performance.now(),ms:stats.lastMs,queue:queueMs,frameWait:stats.frameWaitMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,decode:stats.decodeMs,rawBytes:header.rawBytes??header.bytes,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,ingress:header.rustCommandWallMs?header.rustCommandWallMs-requestWall:undefined,workerWait:header.rustWorkWallMs&&header.rustCommandWallMs?header.rustWorkWallMs-header.rustCommandWallMs:undefined,publishAge:(window as any).__STROM_GDI_TRANSPORT?.lastPublishAgeMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes,required:required.size,requiredPending:[...required].filter(id=>{const s=surfaces.get(id);return s&&!s.ready&&s.priority>0&&!s.canvas.hidden;}).length,queued:queue.size,priority:batch[0]?.surface.priority});
       if (stats.samples.length>256) stats.samples.shift();
       notify();
     } catch (error) { fail(error); }
@@ -325,5 +327,5 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     engineReady=true; stats.engine=header.engine; stats.status=queue.size?"rendering":ioSeen?"ready":"starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
   }).catch(fail).finally(()=>{busy=false;schedule();});}
   void handshake();
-  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();for(const c of containers.values())clearContainer(c);containers.clear();rasterCache.clear();rasterBytes=0;layout.invalidate();(stats as any).proofTiles=()=>[];stats.status="disposed";plane.destroy();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
+  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();pendingVisibility.clear();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();for(const c of containers.values())clearContainer(c);containers.clear();rasterCache.clear();rasterBytes=0;layout.invalidate();(stats as any).proofTiles=()=>[];stats.status="disposed";plane.destroy();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
 }

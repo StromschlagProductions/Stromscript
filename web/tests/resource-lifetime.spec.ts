@@ -115,6 +115,9 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
     await expect(page.locator(".tiptap")).toContainText(" TEST");
     reopened = true;
   } finally {
+    if(samples.length!==batches||!reopened)console.log('RESOURCE_FAILURE_CONTEXT',JSON.stringify(await page.evaluate(()=>{
+      const w=window as any;return{status:document.querySelector('#status')?.textContent,tabs:[...document.querySelectorAll('[role=tab]')].map(x=>x.textContent),dialogs:[...document.querySelectorAll('dialog[open]')].map(x=>({name:x.getAttribute('aria-label'),heading:x.querySelector('h1,h2,h3')?.textContent,message:x.querySelector('[role=alert]')?.textContent})),native:w.__STROM_GDI?{status:w.__STROM_GDI.status,error:w.__STROM_GDI.lastError,pending:w.__STROM_GDI.pending,requests:w.__STROM_GDI.requests}:null,shared:w.__STROM_GDI_TRANSPORT,visibility:document.visibilityState,focused:document.hasFocus()};
+    }).catch(()=>({available:false}))));
     writeFileSync(output, JSON.stringify({ sourceCommit: process.env.STROM_SOAK_SOURCE ?? process.env.GITHUB_SHA ?? "unrecorded-local-source",
       platform: nativeApp ? "WebView2" : browserName, plannedBatches: batches, completedBatches: samples.length,
       completedDocuments: samples.length * 3, reopened, complete: samples.length === batches && reopened, samples }, null, 2));

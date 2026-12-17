@@ -13,6 +13,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
   const observations: any[] = [];
   try {
     const page = app.page;
+    console.log('B17_NATIVE_ENVIRONMENT',JSON.stringify(await page.evaluate(()=>({userAgent:navigator.userAgent,dpr:devicePixelRatio,width:innerWidth,height:innerHeight,visibility:document.visibilityState,focused:document.hasFocus()}))));
     await expect(page.locator("#status")).toHaveText("Lokal bereit");
     const startupMs = Date.now() - launched;
     await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI?.status)).toBe("ready");

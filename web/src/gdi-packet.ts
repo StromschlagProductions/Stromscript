@@ -1,7 +1,7 @@
 /** Private local protocol: little-endian JSON header length, UTF-8 header,
  * then tightly packed RGBA tiles. No PNG or base64 in the paint path. */
 export interface NativeTile { id: string; key: string; width: number; height: number; offset: number; bytes: number; encoding?:"white-runs" }
-export interface NativeReply { engine: string; family: string; points: number; bytes: number; rawBytes?:number; tiles: NativeTile[]; cacheHits: number; paintMs: number; encodeMs: number; parseMs: number; rasterMs: number; edgeInkTiles?:number;maxAdvanceOverflow?:number;rustQueueMs?:number;rustWriteMs?:number;rustReadMs?:number;rustTotalMs?:number }
+export interface NativeReply { engine: string; family: string; points: number; bytes: number; rawBytes?:number; tiles: NativeTile[]; cacheHits: number; paintMs: number; encodeMs: number; parseMs: number; rasterMs: number; edgeInkTiles?:number;maxAdvanceOverflow?:number;rustQueueMs?:number;rustWriteMs?:number;rustReadMs?:number;rustTotalMs?:number;rustCommandWallMs?:number;rustWorkWallMs?:number;rustFinishWallMs?:number }
 export function decodeNativeTiles(data: ArrayBuffer): { header: NativeReply; pixels: Uint8Array } {
   if (!(data instanceof ArrayBuffer) || data.byteLength < 4) throw Error("Ungültiger GDI-Datenrahmen.");
   const n = new DataView(data).getUint32(0, true);

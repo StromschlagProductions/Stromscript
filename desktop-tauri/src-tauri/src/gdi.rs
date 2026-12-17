@@ -21,6 +21,7 @@ pub async fn native_gdi_shared_init(window:tauri::WebviewWindow,surface:State<'_
 }
 #[tauri::command]
 pub async fn native_gdi_render(surface: State<'_,Arc<Surface>>, request: Request<'_>) -> Result<Response,String> {
+    let received_wall=wall_ms();
     let encoded=match request.body(){InvokeBody::Raw(bytes)=>bytes.clone(),_=>return Err("Binärer GDI-Auftrag erforderlich.".into())};
     if encoded.len()>2_000_000 {
         let end=encoded.iter().position(|b|*b==b'\n').filter(|n|*n<4096).ok_or("Zeichenauftrag zu groß.")?;
@@ -31,9 +32,14 @@ pub async fn native_gdi_render(surface: State<'_,Arc<Surface>>, request: Request
     #[cfg(windows)]
     let shared=request.headers().get("x-strom-gdi-id").and_then(|v|v.to_str().ok()).and_then(|v|v.parse::<u32>().ok()).filter(|id|*id!=0).and_then(|id|surface.1.lock().ok().and_then(|slot|slot.as_ref().map(|mapping|(id,Arc::clone(mapping)))));
     let surface=Arc::clone(surface.inner());drop(request);
-    let bytes=tauri::async_runtime::spawn_blocking(move||exchange(&surface,encoded)).await.map_err(|_|"Zeichendienst unterbrochen.".to_string())??;
-    #[cfg(windows)]
-    if let Some((id,mapping))=shared{mapping.publish(id,&bytes)?;return Ok(Response::new(Vec::<u8>::new()))}
+    let bytes=tauri::async_runtime::spawn_blocking(move||->Result<Vec<u8>,String>{
+        let bytes=exchange(&surface,encoded,received_wall)?;
+        // Publish on the producer thread, before rescheduling the ordinary
+        // command completion. Its fetch response carries no pixel data.
+        #[cfg(windows)]
+        if let Some((id,mapping))=shared{mapping.publish(id,&bytes)?;return Ok::<_,String>(Vec::<u8>::new())}
+        Ok(bytes)
+    }).await.map_err(|_|"Zeichendienst unterbrochen.".to_string())??;
     Ok(Response::new(bytes))
 }
 fn spawn_renderer()->Result<Renderer,String>{
@@ -61,7 +67,9 @@ fn spawn_renderer()->Result<Renderer,String>{
     });
     Ok(Renderer{child,input:Some(tx),output:answers,worker:Some(worker)})
 }
-fn exchange(surface:&Surface,encoded:Vec<u8>)->Result<Vec<u8>,String>{
+fn wall_ms()->f64{std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs_f64()*1000.}
+fn exchange(surface:&Surface,encoded:Vec<u8>,received_wall:f64)->Result<Vec<u8>,String>{
+    let work_wall=wall_ms();
     let queued=Instant::now();let mut guard=surface.0.lock().map_err(|_|"Zeichendienst gesperrt.")?;let queue_ms=queued.elapsed().as_secs_f64()*1000.;
     if guard.is_none(){*guard=Some(spawn_renderer()?)}
     let result=(||{
@@ -70,6 +78,7 @@ fn exchange(surface:&Surface,encoded:Vec<u8>)->Result<Vec<u8>,String>{
         // One caller is in flight. Timeout includes a blocked pipe write, Qt
         // startup and a stalled read. Dropping kills and joins only our helper.
         let mut reply=renderer.output.recv_timeout(Duration::from_secs(5)).map_err(|_|"GDI-Zeichendienst antwortet nicht rechtzeitig.")??;
+        reply.meta["rustCommandWallMs"]=received_wall.into();reply.meta["rustWorkWallMs"]=work_wall.into();reply.meta["rustFinishWallMs"]=wall_ms().into();
         reply.meta["rustQueueMs"]=queue_ms.into();reply.meta["rustWriteMs"]=reply.write_ms.into();reply.meta["rustReadMs"]=reply.read_ms.into();reply.meta["rustTotalMs"]=(clock.elapsed().as_secs_f64()*1000.).into();
         let head=serde_json::to_vec(&reply.meta).map_err(|_|"Ungültiger GDI-Datenkopf.")?;
         let mut bytes=Vec::with_capacity(4+head.len()+reply.pixels.len());bytes.extend_from_slice(&(head.len()as u32).to_le_bytes());bytes.extend_from_slice(&head);bytes.extend_from_slice(&reply.pixels);Ok(bytes)

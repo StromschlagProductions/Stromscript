@@ -5,7 +5,7 @@ type Invoke = (command:string,body?:unknown,options?:unknown)=>Promise<any>;
 const capacity=33*1024*1024, prefix=16;
 let initialization:Promise<boolean>|undefined, buffer:ArrayBuffer|undefined;
 let serial=0, stopped=false, rejectPending:((error:Error)=>void)|undefined;
-const stats={transport:'invoke-white-runs',sharedBytes:0,replies:0,retries:0,pendingAcks:0,maxPendingAcks:0};
+const stats={transport:'invoke-white-runs',sharedBytes:0,replies:0,retries:0,pendingAcks:0,maxPendingAcks:0,lastPublishAgeMs:0,maxPublishAgeMs:0};
 const webview=()=> (window as any).chrome?.webview;
 
 function initialize(invoke:Invoke):Promise<boolean>{
@@ -42,9 +42,9 @@ export async function nativeCall(invoke:Invoke,encoded:Uint8Array):Promise<Array
   if(rejectPending)throw Error('Gemeinsamer GDI-Kanal hat bereits einen laufenden Auftrag.');
   const shared=buffer,words=new Uint32Array(shared,0,4),id=serial=(serial+1)>>>0||1;
   return new Promise<ArrayBuffer>((resolve,reject)=>{
-    let done=false,poll:ReturnType<typeof setTimeout>|undefined,timer:ReturnType<typeof setTimeout>|undefined;
+    let done=false,frame=0,poll:ReturnType<typeof setTimeout>|undefined,timer:ReturnType<typeof setTimeout>|undefined;
     const finish=(error?:Error,value?:ArrayBuffer)=>{
-      if(done)return;done=true;clearTimeout(poll);clearTimeout(timer);rejectPending=undefined;
+      if(done)return;done=true;cancelAnimationFrame(frame);clearTimeout(poll);clearTimeout(timer);rejectPending=undefined;
       if(error)reject(error);else resolve(value!);
     };
     rejectPending=error=>finish(error);
@@ -58,10 +58,19 @@ export async function nativeCall(invoke:Invoke,encoded:Uint8Array):Promise<Array
         const length=Atomics.load(words,2);
         if(length<4||length>capacity-prefix){finish(new Error('Ungültiger gemeinsamer GDI-Pixelumfang.'));return;}
         const copy=new Uint8Array(shared,prefix,length).slice().buffer;
-        if(Atomics.load(words,0)===sequence){stats.transport='shared-buffer-white-runs';stats.replies++;finish(undefined,copy);return;}
+        if(Atomics.load(words,0)===sequence){const stamp=Atomics.load(words,3);if(stamp){stats.lastPublishAgeMs=((Date.now()>>>0)-stamp)>>>0;stats.maxPublishAgeMs=Math.max(stats.maxPublishAgeMs,stats.lastPublishAgeMs);}
+          stats.transport='shared-buffer-white-runs';stats.replies++;finish(undefined,copy);return;}
         stats.retries++;
       }
-      poll=setTimeout(read,4);
+      schedule();
+    };
+    // Chromium can defer low-priority timers during sustained input. A visible
+    // render tick must also consume completed native ink; the timer remains
+    // useful between frames and when a background view has no animation tick.
+    // At most one of each is pending, and neither survives an idle channel.
+    const schedule=()=>{
+      if(!frame)frame=requestAnimationFrame(()=>{frame=0;read();});
+      if(!poll)poll=setTimeout(()=>{poll=undefined;read();},4);
     };
     timer=setTimeout(()=>finish(new Error('Gemeinsamer GDI-Zeichenkanal antwortet nicht rechtzeitig.')),5500);
     // Resolve at the native publication, not at the later IPC/fetch response.
@@ -70,6 +79,6 @@ export async function nativeCall(invoke:Invoke,encoded:Uint8Array):Promise<Array
     void Promise.resolve().then(()=>invoke('native_gdi_render',encoded,{headers:{'x-strom-gdi-id':String(id)}})).then(response=>{
       if(!done&&response instanceof ArrayBuffer&&response.byteLength){stats.transport='invoke-white-runs';finish(undefined,response);}
     },error=>finish(error instanceof Error?error:new Error(String(error)))).finally(()=>stats.pendingAcks--);
-    poll=setTimeout(read,0);
+    schedule();
   });
 }

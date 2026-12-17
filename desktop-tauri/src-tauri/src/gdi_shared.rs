@@ -61,6 +61,11 @@ impl Mapping {
                 (self.address + PREFIX) as *mut u8,
                 bytes.len(),
             );
+            let published = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_millis() as u32;
+            (*words.add(3)).store(published, Ordering::Relaxed);
             (*words).store(sequence.wrapping_add(1), Ordering::Release);
         }
         Ok(())

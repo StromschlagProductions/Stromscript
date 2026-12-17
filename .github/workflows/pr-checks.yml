@@ -67,6 +67,11 @@ jobs:
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/junit.xml
           PLAYWRIGHT_HTML_OPEN: never
+      - name: Isolierte synthetische Zeichenkanal-Probe, kein nativer Schriftbeleg
+        if: ${{ !cancelled() }}
+        run: npm test -- --project=chromium --workers=1 tests/gdi-shared-input.spec.ts --reporter=line --output=test-results/gdi-transport-probe
+        env:
+          STROM_GDI_TRANSPORT_PROBE: "1"
       - name: Gemeinsame Web-Oberfläche aufnehmen (synthetische Daten)
         run: npm test -- --project=chromium --workers=1 tests/workshop.spec.ts --grep 'real early' --reporter=line --output=test-results/ui-comparison
         env:

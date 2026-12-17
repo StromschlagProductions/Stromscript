@@ -14,7 +14,7 @@ test.beforeEach(async({page,browserName})=>{
    if(command==='native_gdi_shared_init'){for(const fn of listeners)fn({additionalData:{type:'strom-gdi-reply-v1'},getBuffer:()=>p.buffer});return true;}
    if(p.reject)throw Error('SYNTHETIC NATIVE FAILURE');
    p.pending.push({id:Number(options.headers['x-strom-gdi-id']),body:[...body]});
-   return new Promise((resolve,reject)=>{p.slowResolve=resolve;p.slowReject=reject;});
+   return new Promise((resolve,reject)=>{p.slowResolve=resolve;p.slowReject=reject;p.pending.at(-1).ack=resolve;});
   };
   w.publishShared=(id:number,sequence:number,bytes:number[])=>{const p=w.sharedProbe,words=new Uint32Array(p.buffer,0,4);Atomics.store(words,0,sequence|1);Atomics.store(words,1,id);Atomics.store(words,2,bytes.length);new Uint8Array(p.buffer,16,bytes.length).set(bytes);if(!(sequence&1))Atomics.store(words,0,sequence);};
  });
@@ -46,4 +46,45 @@ test('native failures reject the active operation and page lifetime releases the
  expect(await page.evaluate(()=>(window as any).sharedProbe.released)).toBe(1);
  const stopped=await page.evaluate(async()=>{const {nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);try{await nativeCall((window as any).sharedInvoke,new Uint8Array([1]));return null;}catch(e){return String(e);}});
  expect(stopped).toContain('Zeichenkanal geschlossen');
+});
+test('lost command acknowledgements stay bounded and later acknowledgement restores capacity',async({page})=>{
+ const result=await page.evaluate(async()=>{
+  const w=window as any,{nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);
+  for(let i=0;i<64;i++){
+   const pending=nativeCall(w.sharedInvoke,new Uint8Array([i]));
+   while(w.sharedProbe.pending.length<=i)await new Promise(r=>setTimeout(r,1));
+   w.publishShared(w.sharedProbe.pending[i].id,(i+1)*2,[1,2,3,4]);await pending;
+  }
+  let blocked='';try{await nativeCall(w.sharedInvoke,new Uint8Array([65]));}catch(e){blocked=String(e);}
+  const peak={...w.__STROM_GDI_TRANSPORT},calls=w.sharedProbe.pending.length;
+  for(const item of w.sharedProbe.pending)item.ack(new ArrayBuffer(0));
+  await new Promise(r=>setTimeout(r,0));
+  const recovered=nativeCall(w.sharedInvoke,new Uint8Array([66]));
+  while(w.sharedProbe.pending.length===calls)await new Promise(r=>setTimeout(r,1));
+  w.publishShared(w.sharedProbe.pending.at(-1).id,132,[7,11,13,17]);
+  return{blocked,peak,calls,pixels:[...new Uint8Array(await recovered)],after:{...w.__STROM_GDI_TRANSPORT}};
+ });
+ expect(result.blocked).toMatch(/quittungen bleiben aus/i);expect(result.calls).toBe(64);
+ expect(result.peak.pendingAcks).toBe(64);expect(result.peak.maxPendingAcks).toBe(64);
+ expect(result.pixels).toEqual([7,11,13,17]);expect(result.after.pendingAcks).toBe(1);
+});
+test('corrupt shared length is rejected before allocating or decoding a frame',async({page})=>{
+ await page.evaluate(async()=>{const w=window as any,{nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);w.sharedResult=nativeCall(w.sharedInvoke,new Uint8Array([0])).then(()=>null,e=>String(e));});
+ await expect.poll(()=>page.evaluate(()=>(window as any).sharedProbe.pending.length)).toBe(1);
+ await page.evaluate(()=>{const w=window as any,words=new Uint32Array(w.sharedProbe.buffer,0,4);Atomics.store(words,1,w.sharedProbe.pending[0].id);Atomics.store(words,2,0xffffffff);Atomics.store(words,0,2);});
+ expect(await page.evaluate(()=>(window as any).sharedResult)).toContain('Pixelumfang');
+ expect(await page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT.replies)).toBe(0);
+});
+test('native publications remain readable when ordinary polling timers are delayed',async({page})=>{
+ await page.evaluate(async()=>{
+  const w=window as any,original=window.setTimeout.bind(window);
+  w.restorePollTimers=()=>window.setTimeout=original;
+  window.setTimeout=((fn:TimerHandler,ms?:number,...args:any[])=>original(fn,ms===4?2000:ms,...args)) as typeof setTimeout;
+  const {nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);
+  w.sharedResult=nativeCall(w.sharedInvoke,new Uint8Array([0]));
+ });
+ await expect.poll(()=>page.evaluate(()=>(window as any).sharedProbe.pending.length)).toBe(1);
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const elapsed=await page.evaluate(async()=>{const w=window as any,start=performance.now();w.publishShared(w.sharedProbe.pending[0].id,2,[2,3,5,7]);await w.sharedResult;w.restorePollTimers();return performance.now()-start;});
+ expect(elapsed,'A delayed low-priority timer must not withhold already published pixels').toBeLessThan(300);
 });
