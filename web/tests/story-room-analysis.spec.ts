@@ -179,7 +179,7 @@ test("shared studio starting view and real recorded scene jump; reusable native 
 });
 
 test("revision boundary rejects stale actions, retains renamed identity and exposes zero-length speaking scenes", async ({ page }) => {
-  test.skip(!!process.env.STROM_TAURI_EXE, "Injected boundary; native cases above use the real service");
+  test.skip(!!process.env.STROM_TAURI_EXE || !!process.env.STROM_PACKAGED, "Developer module injection only; built/native cases above use the real service");
   const fixture = storyAnalysisFixture();
   const zero = analyze({ format: "stromscript", version: 2, blocks: fixture.blocks.filter(block => [storyId(10), storyId(12), storyId(13)].includes(block.id)) } as AnalysisDocument,
     { annotations: { version: 1, blocks: { [storyId(13)]: { duration: 0 } } } });

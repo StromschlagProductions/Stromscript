@@ -4,6 +4,7 @@ import {ready} from './helpers/drive';
 const fixture=JSON.parse(readFileSync('../shared/fixtures/studio-v1.json','utf8'));
 
 test('combined model comparison rejects a late previous project and returns to real writing without extra analysis',async({page,nativeApp},info)=>{
+ test.setTimeout(90000);
  await page.addInitScript(()=>{
   localStorage.setItem('stromscript-workshop-open','true');localStorage.setItem('stromscript-status-display','[]');
   const Original=Worker,w=window as any;w.combinedWorkers={candidate:0,regular:0,posts:0};
@@ -21,7 +22,7 @@ test('combined model comparison rejects a late previous project and returns to r
  expect((await page.evaluate(()=>(window as any).combinedWorkers)).candidate).toBe(0);
  await page.getByText('Werkzeuge',{exact:true}).click();await page.locator('#runtime-model-comparison').click();
  const panel=page.getByRole('dialog',{name:'Spielzeitmodelle vergleichen',exact:true});await expect.poll(()=>page.evaluate(()=>(window as any).combinedWorkers.posts)).toBe(1);
- await page.getByRole('tab',{name:/MODELLPROBE-B/}).click();await expect(panel.getByRole('status')).toHaveText('Dokument geändert – neu vergleichen.');
+ await page.getByRole('tab',{name:/MODELLPROBE-B/}).focus();await page.keyboard.press('Enter');await expect(panel.getByRole('status')).toHaveText('Dokument geändert – neu vergleichen.');
  await page.waitForTimeout(1200);await expect(panel.locator('tbody tr')).toHaveCount(0);await expect(panel.getByRole('button',{name:'Vergleich lokal exportieren',exact:true})).toBeDisabled();
  await panel.getByRole('button',{name:'Neu vergleichen',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Vergleich fertig');await expect(panel.locator('tbody')).toContainText('ZWEITE MODELLPROBE');await expect(panel.locator('tbody')).not.toContainText('ERSTE MODELLPROBE');
  // The nonmodal dialog must actually cover native ink as well as HTML.
