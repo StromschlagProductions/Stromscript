@@ -3,6 +3,7 @@
 /// STROM_TAURI_EXE gibt es keine App, dann bleiben alle Tests übersprungen.
 /// STROM_TAURI=fake ersetzt die Rust-Befehle durch einen kleinen Node-Ersatz
 /// und prüft damit nur die Bedienoberfläche (nicht die Rust-Speicherlogik).
+import {installDisplayDiagnostic} from "./gdi-display-diagnostic";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
@@ -19,6 +20,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 export interface NativeApp {
   page: Page;
+  readonly pid?: number;
   /// Nächste Dateidialog-Antworten (Pfad oder null für „Abbrechen“).
   dialogs(paths: (string | null)[]): void;
   closeWindow(): Promise<void>;
@@ -60,9 +62,14 @@ export async function launchReal(
   mkdirSync(work, { recursive: true });
   const queue = join(work, "dialogs.json");
   if (!existsSync(queue)) writeFileSync(queue, "[]");
+  const launchEnv={...process.env};
+  if(process.env.STROM_PORTABLE_PATH==='1'){
+    for(const key of Object.keys(launchEnv))if(['PATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QML2_IMPORT_PATH'].includes(key.toUpperCase()))delete launchEnv[key];
+    launchEnv.PATH=[process.env.SystemRoot+'\\System32',process.env.SystemRoot].join(';');
+  }
   const child: ChildProcess = spawn(process.env.STROM_TAURI_EXE!, [], {
     env: {
-      ...process.env,
+      ...launchEnv,
       STROMSCRIPT_TEST_DIALOGS: queue,
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} ${extraArgs}`.trim(),
       WEBVIEW2_USER_DATA_FOLDER: join(work, "webview-data"),
@@ -85,8 +92,12 @@ export async function launchReal(
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
+  if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
+    await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Lokal bereit',undefined,{timeout:60000});
+    await installDisplayDiagnostic(page,process.env.STROM_GDI_DISPLAY_CPU==='1');
+  }
   return {
-    page,
+    page,pid:child.pid,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
     // Wie der Schließknopf: Windows schickt WM_CLOSE an das Hauptfenster der App.
     closeWindow: async () => {

@@ -1,0 +1,147 @@
+name: Menue · gemeinsamer Web- und Windows-Vergleich
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/menu-cleanup]
+    paths: ['web/**', '.github/workflows/menu-cleanup.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: menu-cleanup-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[focused-recheck]') && 'focused' || 'all' }}
+  cancel-in-progress: true
+env:
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FOCUSED_RECHECK: ${{ contains(github.event.head_commit.message, '[focused-recheck]') }}
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/feature/menu-cleanup'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/drive.json"
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Browserregression beziehungsweise gezielte Nachpruefung unveraenderter Produktdateien
+        working-directory: web
+        run: |
+          if [ "$FOCUSED_RECHECK" = true ]; then
+            npm test -- tests/b17-screen-pdf.spec.ts tests/file-menu.spec.ts --workers=1 --reporter=line,junit --trace=retain-on-failure --output=test-results/menu-browser
+          else
+            npm test -- --workers=1 --reporter=line,junit --trace=retain-on-failure --output=test-results/menu-browser
+          fi
+        env:
+          STROM_MENU_SHOTS: ${{ github.workspace }}/menu-media/browser
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/menu-browser.xml
+      - name: Gebautes Offlinepaket in beiden Browsern
+        working-directory: web
+        run: |
+          node ../ci/preview/package.mjs
+          npx playwright test -c playwright.story-room-offline.config.ts --reporter=line
+        env:
+          STROM_PACKAGED: '1'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Menue-Browser-Nachweis
+          path: |
+            menu-media/browser/
+            web/results/
+            web/test-results/
+          retention-days: 30
+  windows:
+    if: github.ref == 'refs/heads/feature/menu-cleanup'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      STROM_PORTABLE_PATH: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Unveraenderte native Komponenten des Integrationsstands waehlen
+        id: baseline
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,appendFileSync} from 'node:fs';
+          const pin=JSON.parse(readFileSync('ci/integration/pinned-program.json','utf8'));
+          appendFileSync(process.env.GITHUB_OUTPUT,`run=${pin.run}\nartifact=${pin.artifact}\ncommit=${pin.commit}\n`);
+          JS
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          github-token: ${{ github.token }}
+          path: dist/STROMSCRIPT
+      - name: Herkunft und native Dateien sichern
+        shell: pwsh
+        run: |
+          if ((Get-Content dist/STROMSCRIPT/VERSION.txt -Raw).Trim() -ne 'Build-Commit: ${{ steps.baseline.outputs.commit }}') { throw 'Wrong baseline package' }
+          $expected = ((Get-Content dist/STROMSCRIPT/SHA256.txt -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256).Hash -ne $expected) { throw 'Wrong baseline executable' }
+          Get-ChildItem dist/STROMSCRIPT/gdi -File -Recurse | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/gdi-before.json"
+      - name: Aktuellen gemeinsamen Editor und Tauri-Host bauen
+        shell: bash
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/drive.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Menue-Vergleich eindeutig kennzeichnen und native Komponenten abgleichen
+        shell: pwsh
+        run: |
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe dist/STROMSCRIPT/STROMSCRIPT.exe -Force
+          "Build-Commit: $env:GITHUB_SHA" | Set-Content dist/STROMSCRIPT/VERSION.txt
+          "STROMSCRIPT-Menuevergleich auf dem gemeinsamen Stand aus PR23 / 3fbf9db. STROMSCRIPT.exe mit allen Unterordnern starten. Ergaenzt ausschliesslich die Menueordnung; Schrift-, GDI- und Laufzeitcode unveraendert. Native GDI-Komponenten unveraendert aus ${{ steps.baseline.outputs.commit }}. Bekannte Leistungsgrenzen des Basisstands bleiben separat dokumentiert. Keine allgemeine Produktfreigabe oder Webveroeffentlichung. Windows 10 1809/11 mit WebView2. Synthetische Google-Pruefkonfiguration. Kein manueller Pruefauftrag." | Set-Content dist/STROMSCRIPT/START-HERE.txt
+          $before = Get-Content "$env:RUNNER_TEMP/gdi-before.json" -Raw
+          $after = Get-ChildItem dist/STROMSCRIPT/gdi -File -Recurse | Get-FileHash -Algorithm SHA256 | ConvertTo-Json
+          if ($before.Trim() -ne $after.Trim()) { throw 'Native component changed' }
+          Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash) STROMSCRIPT.exe" } | Set-Content dist/STROMSCRIPT/SHA256.txt
+          Get-Content dist/STROMSCRIPT/VERSION.txt
+          Get-Content dist/STROMSCRIPT/SHA256.txt
+      - name: Menues, echte Exporte, Dateisicherheit und Story Room mit aktiver nativer Ausgabe
+        working-directory: web
+        run: npx playwright test -c playwright.menu.tauri.config.ts --reporter=line --timeout=120000 --output=test-results/menu-windows
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_EXPECT_GDI: '1'
+          STROM_MENU_SHOTS: ${{ github.workspace }}/menu-media/Windows
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Menue-Vergleich-Windows
+          path: dist/STROMSCRIPT/
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Menue-Windows-Nachweis
+          path: |
+            menu-media/Windows/
+            web/test-results/
+          retention-days: 30

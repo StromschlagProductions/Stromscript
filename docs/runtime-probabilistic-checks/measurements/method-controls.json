@@ -1,0 +1,145 @@
+{
+  "sourceCommit": "9c6e3986519cc9a74ed21079de968d60085e3c03",
+  "benchmarkScriptSHA256": "0a4b95d5130ba3deba1c389e8ad4e03edfddb98ce593ca2594e3fee2d0ca36fc",
+  "dataKind": "synthetic",
+  "actualProductionData": false,
+  "platform": "linux",
+  "node": "v24.22.3",
+  "linear": {
+    "exact": {
+      "mean": 29.5,
+      "variance": 15.578057823490683,
+      "standardDeviation": 3.9469048409469774
+    },
+    "mc": {
+      "mean": 29.462731215610148,
+      "standardDeviation": 3.9644572043317465,
+      "p05": 23.42783495830978,
+      "p50": 29.195268908660648,
+      "p95": 36.426257021681636,
+      "meanStandardError": 0.03134178612987967
+    },
+    "momentMatchedQuantiles": {
+      "p05": 23.486457458614588,
+      "p50": 29.23945785902238,
+      "p95": 36.401653906130505
+    }
+  },
+  "parallel": {
+    "exactLognormalMaximumMean": 2.795864377559009,
+    "methods": [
+      {
+        "family": "lognormal",
+        "samples": 128,
+        "wallMs": 1.2740069999999832,
+        "distribution": {
+          "mean": 2.774818496503547,
+          "standardDeviation": 1.582352125367333,
+          "p05": 0.9833476428149461,
+          "p50": 2.465461473358784,
+          "p95": 6.3125632794858815,
+          "meanStandardError": 0.13986148975902338
+        },
+        "plugInMeanGraph": 2
+      },
+      {
+        "family": "lognormal",
+        "samples": 512,
+        "wallMs": 3.1318539999999757,
+        "distribution": {
+          "mean": 2.855887817292174,
+          "standardDeviation": 1.9321612909801855,
+          "p05": 0.9667814249673625,
+          "p50": 2.337786298037298,
+          "p95": 6.582912754761486,
+          "meanStandardError": 0.0853902719498902
+        },
+        "plugInMeanGraph": 2
+      },
+      {
+        "family": "lognormal",
+        "samples": 2048,
+        "wallMs": 9.843735000000038,
+        "distribution": {
+          "mean": 2.8577960038654635,
+          "standardDeviation": 2.0777653884052474,
+          "p05": 0.8983904636642425,
+          "p50": 2.3166252218858556,
+          "p95": 6.50350199207975,
+          "meanStandardError": 0.045912562370501606
+        },
+        "plugInMeanGraph": 2
+      },
+      {
+        "family": "lognormal",
+        "samples": 4096,
+        "wallMs": 15.197341000000051,
+        "distribution": {
+          "mean": 2.8209192452256295,
+          "standardDeviation": 1.9833695030545848,
+          "p05": 0.8900672453330536,
+          "p50": 2.3051440178545484,
+          "p95": 6.390550456082411,
+          "meanStandardError": 0.030990148485227888
+        },
+        "plugInMeanGraph": 2
+      },
+      {
+        "family": "gamma",
+        "samples": 128,
+        "wallMs": 1.3044580000000678,
+        "distribution": {
+          "mean": 2.8708893695173123,
+          "standardDeviation": 1.6310815670681569,
+          "p05": 0.7742707107713186,
+          "p50": 2.647115490474376,
+          "p95": 5.631961431367549,
+          "meanStandardError": 0.1441686045927843
+        },
+        "plugInMeanGraph": 2
+      },
+      {
+        "family": "gamma",
+        "samples": 512,
+        "wallMs": 3.566212999999948,
+        "distribution": {
+          "mean": 3.0047550552688924,
+          "standardDeviation": 1.9459451680697448,
+          "p05": 0.775452263680574,
+          "p50": 2.588243250525748,
+          "p95": 6.68395912396388,
+          "meanStandardError": 0.08599943900995703
+        },
+        "plugInMeanGraph": 2
+      },
+      {
+        "family": "gamma",
+        "samples": 2048,
+        "wallMs": 9.059272999999962,
+        "distribution": {
+          "mean": 2.934952490071089,
+          "standardDeviation": 1.8830081272212216,
+          "p05": 0.7297902569164668,
+          "p50": 2.5189948130046576,
+          "p95": 6.546950587152508,
+          "meanStandardError": 0.04160899424335959
+        },
+        "plugInMeanGraph": 2
+      },
+      {
+        "family": "gamma",
+        "samples": 4096,
+        "wallMs": 15.983952999999929,
+        "distribution": {
+          "mean": 2.907847695729885,
+          "standardDeviation": 1.840683363435718,
+          "p05": 0.7201517972679281,
+          "p50": 2.5135395742565705,
+          "p95": 6.387797976287339,
+          "meanStandardError": 0.028760677553683094
+        },
+        "plugInMeanGraph": 2
+      }
+    ]
+  }
+}

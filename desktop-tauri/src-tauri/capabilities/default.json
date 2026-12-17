@@ -1,14 +1,29 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Nur Ereignisse und Fenster; Dateizugriff läuft ausschließlich über die eigenen, begrenzten Befehle.",
-  "windows": ["main"],
+  "description": "Nur Ereignisse und Fenster; Dateizugriff l\u00e4uft ausschlie\u00dflich \u00fcber die eigenen, begrenzten Befehle.",
+  "windows": [
+    "main"
+  ],
   "permissions": [
-    "core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-destroy",
-    "allow-native-info", "allow-native-open", "allow-native-choose-save", "allow-native-write",
-    "allow-native-write-export", "allow-native-backups", "allow-native-read-backup",
-    "allow-native-drive-configuration", "allow-native-drive-configure",
-    "allow-native-drive-authorize", "allow-native-drive-cancel", "allow-native-drive-accept",
-    "allow-native-drive-disconnect", "allow-native-drive-pick-folder"
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-destroy",
+    "allow-native-info",
+    "allow-native-open",
+    "allow-native-choose-save",
+    "allow-native-write",
+    "allow-native-write-export",
+    "allow-native-backups",
+    "allow-native-read-backup",
+    "allow-native-drive-configuration",
+    "allow-native-drive-configure",
+    "allow-native-drive-authorize",
+    "allow-native-drive-cancel",
+    "allow-native-drive-accept",
+    "allow-native-drive-disconnect",
+    "allow-native-drive-pick-folder",
+    "allow-native-gdi-render",
+    "allow-native-gdi-shared-init"
   ]
 }

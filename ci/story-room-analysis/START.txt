@@ -1,0 +1,21 @@
+STROMSCRIPT · B-Vergleichsversion · Story Room
+============================================
+
+ZIP entpacken und STROMSCRIPT-B-Story-Room.exe öffnen. Keine Installation.
+Windows 10/11 mit vorhandener Edge-WebView2-Laufzeit. Das Programm ist nicht signiert.
+
+Diese eigene Vergleichsversion basiert auf PR #18 und enthält die interaktive
+Szenen-Timeline, Figurenverteilung und Spielzeitaufschlüsselung. VERSION.txt nennt
+den genauen Programmstand; SHA256.txt enthält die EXE-Prüfsumme.
+
+Story Room steht direkt unter Skript. Figuren und Spielzeitaufschlüsselung sind
+zunächst zugeklappt. Ein Klick wählt eine Szene; Doppelklick oder „Im Skript öffnen“
+führt zum Schreiben. Die normale Rückkehr über Skript erhält die Schreibposition.
+Alles funktioniert lokal und offline ohne GEORGE, STEVEN oder Ollama.
+
+Dies ist die eigenständige B-Vergleichsversion ohne den B17-/GDI-Zusammenschluss.
+Sie ersetzt keine freigegebene gemeinsame Windows-Fassung. Die unabhängige
+Webveröffentlichung und andere Entwicklungsbranches wurden nicht verändert.
+Die Google-Konfiguration des Prüfpakets ist synthetisch, kein realer Konto-Nachweis.
+
+Die Entwicklungsprüfungen übernimmt Codex. Keine zusätzliche Testliste abzuarbeiten.

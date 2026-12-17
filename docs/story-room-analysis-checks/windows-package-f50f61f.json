@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "f50f61fb2e5950093cfedd4ee38706063c630aea",
+  "workflowRun": 50034420750,
+  "artifactId": 17106072896,
+  "exe": "STROMSCRIPT-B-Story-Room.exe",
+  "exeBytes": 13073408,
+  "exeSHA256": "56b88a2e5a39318af24e0cb53e0dae9c238bcbffb2b98f6be64c01bcf39edabd",
+  "zipSHA256": "994aa9a64cff8159e56bca701e27f82a86a1800c59331c7d0f241e61be659e2f",
+  "zipCRC": "all entries passed",
+  "version": "B-Vergleichsversion. Grundlage PR18 / ef4f9d9, ohne B17-GDI-Zusammenschluss. Build-Commit: f50f61fb2e5950093cfedd4ee38706063c630aea"
+}

@@ -1,0 +1,146 @@
+{
+  "sourceCommit": "9c6e3986519cc9a74ed21079de968d60085e3c03",
+  "benchmarkScriptSHA256": "0a4b95d5130ba3deba1c389e8ad4e03edfddb98ce593ca2594e3fee2d0ca36fc",
+  "dataKind": "synthetic",
+  "actualProductionData": false,
+  "platform": "linux",
+  "node": "v24.22.3",
+  "priorSyntheticTestProduction": [
+    {
+      "id": "word-only",
+      "split": "test",
+      "scope": "production",
+      "count": 1,
+      "maeSeconds": 22.650000000000006,
+      "biasSeconds": -22.650000000000006,
+      "mape": 0.3861892583120205,
+      "productionBalancedMaeSeconds": 22.650000000000006
+    },
+    {
+      "id": "core-v1",
+      "split": "test",
+      "scope": "production",
+      "count": 1,
+      "maeSeconds": 10.950000000000003,
+      "biasSeconds": -10.950000000000003,
+      "mape": 0.18670076726342713,
+      "productionBalancedMaeSeconds": 10.950000000000003
+    },
+    {
+      "id": "hierarchical",
+      "split": "test",
+      "scope": "production",
+      "count": 1,
+      "maeSeconds": 12.663036778897904,
+      "biasSeconds": -12.663036778897904,
+      "mape": 0.21590855547993015,
+      "productionBalancedMaeSeconds": 12.663036778897904
+    }
+  ],
+  "fitStatus": "fitted",
+  "fitParameters": {
+    "speechScale": 1.3247847587288655,
+    "gapScale": 1,
+    "mediaScale": 1,
+    "syllableWeight": 0.22,
+    "referenceSyllables": 1.7,
+    "longWordWeight": 0.015,
+    "structureWeight": 0.003,
+    "clauseComplexityWeight": 0.01,
+    "narratorRateFactor": 1,
+    "productionLogSD": 0.08,
+    "speakerLogSD": 0.1,
+    "sceneLogSD": 0.12,
+    "utteranceCV": 0.12,
+    "unitCV": 0.35,
+    "gapCV": 0.5,
+    "mediaCV": 0.85,
+    "emotionCV": 0.18,
+    "compensation": 0,
+    "unknownDirectionProbability": 0.35,
+    "unknownDirectionMean": 2,
+    "nonverbalMean": 1.2,
+    "sustainedFactor": 1.5
+  },
+  "linearMeanError": -0.03726878438985182,
+  "parallelExactMean": 2.795864377559009,
+  "methodMeans": [
+    {
+      "family": "lognormal",
+      "samples": 128,
+      "mean": 2.774818496503547,
+      "mcse": 0.13986148975902338
+    },
+    {
+      "family": "lognormal",
+      "samples": 512,
+      "mean": 2.855887817292174,
+      "mcse": 0.0853902719498902
+    },
+    {
+      "family": "lognormal",
+      "samples": 2048,
+      "mean": 2.8577960038654635,
+      "mcse": 0.045912562370501606
+    },
+    {
+      "family": "lognormal",
+      "samples": 4096,
+      "mean": 2.8209192452256295,
+      "mcse": 0.030990148485227888
+    },
+    {
+      "family": "gamma",
+      "samples": 128,
+      "mean": 2.8708893695173123,
+      "mcse": 0.1441686045927843
+    },
+    {
+      "family": "gamma",
+      "samples": 512,
+      "mean": 3.0047550552688924,
+      "mcse": 0.08599943900995703
+    },
+    {
+      "family": "gamma",
+      "samples": 2048,
+      "mean": 2.934952490071089,
+      "mcse": 0.04160899424335959
+    },
+    {
+      "family": "gamma",
+      "samples": 4096,
+      "mean": 2.907847695729885,
+      "mcse": 0.028760677553683094
+    }
+  ],
+  "runtime": [
+    {
+      "scenes": 3,
+      "turns": 4,
+      "blocks": 27,
+      "samples": 512,
+      "wallMs": 18.53560600000003,
+      "totalSeconds": 60.65133162945781,
+      "relativeSD": 0.11790593266832355
+    },
+    {
+      "scenes": 30,
+      "turns": 30,
+      "blocks": 1830,
+      "samples": 512,
+      "wallMs": 625.1565330000001,
+      "totalSeconds": 4456.896801613971,
+      "relativeSD": 0.10138147028522736
+    },
+    {
+      "scenes": 100,
+      "turns": 20,
+      "blocks": 4100,
+      "samples": 512,
+      "wallMs": 1428.0991900000001,
+      "totalSeconds": 9934.407176540046,
+      "relativeSD": 0.10012831939788425
+    }
+  ]
+}

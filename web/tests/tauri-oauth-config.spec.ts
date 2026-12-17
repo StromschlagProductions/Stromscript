@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { test, expect } from "@playwright/test";
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,7 +15,7 @@ test("Windows local OAuth setup rejects wrong files, preserves source and reload
   const open = async () => {
     await expect(app.page.locator("#status")).toHaveText("Lokal bereit");
     await app.page.getByText("Datei", { exact: true }).click();
-    await app.page.locator("#drive-connect").click();
+    await openFileSubmenu(app.page, "Google Drive"); await app.page.locator("#drive-connect").click();
     return app.page.getByRole("dialog", { name: "Google Drive verbinden", exact: true });
   };
   try {

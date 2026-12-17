@@ -72,7 +72,7 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   const bars = await page.locator(".timeline-bars").innerHTML();
   await help.focus(); await page.keyboard.press("Enter"); await expect(help).toHaveAttribute("aria-expanded", "true");
   expect(flat(await panel.innerText())).toBe(flat(helpText));
-  await expect(panel.getByRole("heading")).toHaveCount(5); await expect(panel).not.toContainText("Codex B");
+  await expect(panel.getByRole("heading")).toHaveCount(7); await expect(panel).not.toContainText("Codex B");
   await saveShot("Hilfe");
   await help.press("Space"); await expect(help).toHaveAttribute("aria-expanded", "false"); await expect(panel).toBeHidden();
   expect(await page.locator(".timeline-bars").innerHTML()).toBe(bars);

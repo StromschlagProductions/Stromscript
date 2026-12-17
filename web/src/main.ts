@@ -1,3 +1,5 @@
+import { initializeGdiSurface } from "./gdi-surface";
+import { jumpToScene } from "./script-navigation";
 import { identityPlugin } from "./session";
 import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
@@ -348,18 +350,7 @@ function refresh() {
       b.dataset.dragId = scene.id;
       b.dataset.dragHandle = "";
       b.dataset.number = String(scene.number).padStart(2, "0");
-      b.onclick = () => {
-        const current = scriptIndex(editor.state.doc).scenes.find(
-          (s) => s.id === scene.id,
-        );
-        if (current)
-          editor
-            .chain()
-            .focus()
-            .setTextSelection(current.pos + 1)
-            .scrollIntoView()
-            .run();
-      };
+      b.onclick = () => { jumpToScene(editor, scene.id); };
       scenes.append(b);
     }
     scenes.dataset.content = sceneKey;
@@ -612,3 +603,5 @@ if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
     .catch(() => {
       status.textContent = "Offline-Start nicht verfügbar; Datei exportieren.";
     });
+
+initializeGdiSurface(editor);

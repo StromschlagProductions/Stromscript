@@ -1,7 +1,7 @@
-name: STROMSCRIPT Web
+name: STROMSCRIPT Web und Windows
 on:
   push:
-    branches: [main]
+    branches: [main, feature/web-workplace-publication]
     paths: ['web/**', 'shared/**', 'src/**', 'tests/**', 'ci/**', 'fonts/**', 'CMakeLists.txt', '.github/workflows/*.yml']
   workflow_dispatch:
     inputs:
@@ -66,6 +66,10 @@ jobs:
       - name: Use official Ubuntu package mirror
         run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
       - name: Actual built first-reload paper, both engines, 125 and 150 percent
         env:
           STROM_PAPER_BUILT: '1'
@@ -74,6 +78,7 @@ jobs:
       - run: npm test -- --workers=1 --reporter=line,github
         env:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
+          STROM_MENU_SHOTS: ${{ github.workspace }}/web/previews/menu
       - name: Install recording encoder
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Record actual long-document keyboard and mouse writing
@@ -182,7 +187,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: bash ../ci/prepare-ubuntu.sh
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Verify the publicly served layout
         run: node scripts/check-public.mjs
         env:
@@ -195,6 +200,11 @@ jobs:
           STROM_PAPER_EXPECT_COMMIT: ${{ needs.build.outputs.source || needs.restore.outputs.source }}
           STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
         run: npx playwright test -c playwright.paper-public.config.ts --reporter=line,github --output=public-check/paper-start-results
+      - name: Actual public menu paths and exports in both engines
+        if: needs.build.result == 'success'
+        env:
+          STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
+        run: npx playwright test -c playwright.menu-public.config.ts --reporter=line,github --output=public-check/menu-results
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -206,6 +216,123 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create v0.6.4-DEV-Web-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.6.4 DEV – Schreibflusskorrektur" --notes "Schreibflusskorrektur für lange Dokumente bereitgestellt und öffentlich geprüft. Messungen mit tatsächlichen Tastatur-/Mausereignissen und synthetischen Konten. Das Windows-Paket folgt nach gesondertem Build und Test. Ergebnisbericht: docs/ERGEBNIS_064.md." public-check/*.png public-check/*.pdf public-check/evidence.json
+
+  windows-publication:
+    if: github.ref == 'refs/heads/feature/web-workplace-publication' && (github.event_name != 'workflow_dispatch' || (!inputs.qa_only && inputs.restore_from_run == '' && inputs.diagnostic_run == ''))
+    environment: github-pages
+    runs-on: windows-2022
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      STROM_PORTABLE_PATH: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Choose unchanged native components from the pinned common application
+        id: baseline
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,appendFileSync} from 'node:fs';
+          const pin=JSON.parse(readFileSync('ci/integration/pinned-program.json','utf8'));
+          appendFileSync(process.env.GITHUB_OUTPUT,`run=${pin.run}\nartifact=${pin.artifact}\ncommit=${pin.commit}\n`);
+          JS
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ steps.baseline.outputs.artifact }}
+          run-id: ${{ steps.baseline.outputs.run }}
+          github-token: ${{ github.token }}
+          path: dist/STROMSCRIPT
+      - name: Validate source and preserve native component hashes
+        shell: pwsh
+        run: |
+          if ((Get-Content dist/STROMSCRIPT/VERSION.txt -Raw).Trim() -ne 'Build-Commit: ${{ steps.baseline.outputs.commit }}') { throw 'Wrong native baseline' }
+          $expected = ((Get-Content dist/STROMSCRIPT/SHA256.txt -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash dist/STROMSCRIPT/STROMSCRIPT.exe -Algorithm SHA256).Hash -ne $expected) { throw 'Wrong baseline executable' }
+          Get-ChildItem dist/STROMSCRIPT/gdi -File -Recurse | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/publication-gdi-before.json"
+      - name: Build common production interface and Tauri host with regular Drive configuration
+        shell: bash
+        env:
+          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/publication-drive.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Identify the production DEV application
+        shell: pwsh
+        run: ./ci/menu-publication/package.ps1 prepare
+      - name: Actual common editor, menus, native files, Story Room and first restored paper
+        working-directory: web
+        run: npx playwright test -c playwright.menu.tauri.config.ts --reporter=line --timeout=180000 --output=test-results/publication-windows
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_EXPECT_GDI: '1'
+          STROM_MENU_SHOTS: ${{ github.workspace }}/publication-media/Windows
+          STROM_PAPER_SHOTS: ${{ github.workspace }}/publication-media/Paper-Windows
+      - name: Create archive and verify every extracted file
+        id: package
+        shell: pwsh
+        run: ./ci/menu-publication/package.ps1 zip
+      - name: Open and export from the extracted portable archive with a clean application PATH
+        working-directory: web
+        run: npx playwright test -c playwright.menu.tauri.config.ts tests/file-menu.spec.ts --reporter=line --timeout=120000 --output=test-results/publication-portable
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_MENU_SHOTS: ${{ github.workspace }}/publication-media/Portable
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: |
+            dist/STROMSCRIPT-DEV-Story-Room-Menue-Windows-x64.zip
+            dist/STROMSCRIPT-DEV-Story-Room-Menue-Windows-x64.zip.sha256
+            dist/STROMSCRIPT-build.json
+          retention-days: 30
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Windows-Publication-Evidence
+          path: |
+            publication-media/
+            web/test-results/
+          retention-days: 30
+
+  release-windows:
+    needs: [windows-publication, verify-public]
+    if: always() && !cancelled() && needs.windows-publication.result == 'success' && needs.verify-public.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: release-assets
+      - name: Publish approved DEV release and verify the anonymous public ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python ci/menu-publication/publish-release.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Public-Release-Proof
+          path: release-publication.json
+          retention-days: 90
 
   diagnose:
     if: github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != ''
