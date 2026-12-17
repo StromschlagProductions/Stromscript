@@ -730,7 +730,7 @@ export function refine(editor: Editor, persist: () => unknown) {
         img.style.cssText = "width:100%;height:100%;object-fit:contain";
         n.append(img);
       } else {
-        n.dataset.gdiCover="text";n.style.overflow="hidden";
+        n.dataset.coverText="text";n.style.overflow="hidden";
         n.textContent = item.text ?? "";
         Object.assign(n.style, coverTextStyle(item));
       }

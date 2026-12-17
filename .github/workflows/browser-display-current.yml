@@ -1,0 +1,111 @@
+name: Common browser display · current Windows qualification
+on:
+  push:
+    branches: [integration/browser-display-current]
+    paths: ['web/**', 'desktop-tauri/**', 'ci/current-display/**', '.github/workflows/browser-display-current.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-display-current-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 70
+    env:
+      STROM_PORTABLE_PATH: '1'
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6 pillow pyautogui pywin32 winrt-runtime winrt-Windows.Storage winrt-Windows.Graphics.Imaging winrt-Windows.Media.Ocr
+      - name: Build current common editor and bounded desktop services
+        shell: bash
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/qualification-drive.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo test --manifest-path src-tauri/Cargo.toml --workspace
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Package current product without Qt or drawing service
+        id: package
+        shell: pwsh
+        run: |
+          ./ci/current-display/package.ps1 prepare
+          ./ci/current-display/package.ps1 zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Common-Display-Candidate-${{ github.sha }}
+          path: |
+            dist/STROMSCRIPT-DEV-Windows-x64-*.zip
+            dist/STROMSCRIPT-DEV-Windows-x64-*.zip.sha256
+            dist/STROMSCRIPT-build.json
+          retention-days: 30
+      - name: Actual extracted portable start without developer tools
+        shell: pwsh
+        run: |
+          node ci/current-display/fixture.mjs "$env:RUNNER_TEMP/PORTABELTEST.stromscript"
+          python ci/current-display/desktop-proof.py --exe '${{ steps.package.outputs.root }}/STROMSCRIPT.exe' --fixture "$env:RUNNER_TEMP/PORTABELTEST.stromscript" --out evidence/portable --expect visible
+      - name: Original visible DOM, fonts and same-snapshot independent PDFs
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/common-renderer.spec.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/common-display
+      - name: Current Story Room, model comparison, files and OAuth configuration
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=line --output=test-results/current-functions
+      - name: Unchanged writing boundaries at working zooms
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-current-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="common-display-$zoom" STROM_PERF_WINDOW=1920x1080
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-current-$zoom/measurements.json" > "perf-current-$zoom/budget.md" || status=1
+            cat "perf-current-$zoom/budget.md"
+          done
+          exit "$status"
+      - name: Fixed-cadence PDF concurrency and independent sustained deletion
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_FIXED_CADENCE: '1'
+          STROM_LONG_REPEAT: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/paced
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Common-Display-Proof-${{ github.sha }}
+          path: |
+            evidence/
+            web/test-results/
+            web/perf-current-*/
+          retention-days: 30
