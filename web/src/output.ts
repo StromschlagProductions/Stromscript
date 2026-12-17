@@ -1,4 +1,4 @@
-import { outputFontMetricRounding, type FontMetricRounding } from "./font-metrics";
+import { outputFontMetricRounding, lineBaselinePixels, type FontMetricRounding } from "./font-metrics";
 import { keepPlan } from "./pagination-rules";
 import { continuationHeading, roleFormat } from "./role-format";
 import {
@@ -91,7 +91,7 @@ export async function output(
     // precise advances; FreeType may ceil signed coordinates instead.
     const ascent=(fontMetricRounding==='ceil'?Math.floor:Math.round)(m.ascent/m.unitsPerEm*px),
       descent=(fontMetricRounding==='ceil'?Math.ceil:Math.round)(-m.descent/m.unitsPerEm*px);
-    return .75*(ascent+(lineHeight===undefined?0:Math.floor((lineHeight/.75-ascent-descent)/2)));
+    return .75*lineBaselinePixels(ascent,descent,lineHeight===undefined?undefined:lineHeight/.75);
   };
   const layout =
     studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];

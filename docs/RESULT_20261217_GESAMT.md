@@ -99,3 +99,26 @@ läuft gesondert. Der gleichzeitig laufende Windowsversuch wird nicht abgebroche
 - Normaler portabler Prüfweg erweitert um Windows-Zwischenablage/Auswahl, Redo,
   echte Dateispeicherung, zweites Projekt/Tabrückkehr, Story Room und normalen
   Neustart mit unabhängig gelesenem gespeicherten Text. Noch auszuführen.
+
+## Integration A und Titelblattabschluss
+
+PR #29 zunächst bis `bc84753` integriert; finaler Fachstand `bf260c7` und
+Bericht/Nachweise `d91ff13` folgen im selben Verlauf. As abgeschlossener Lauf
+50144458704 besteht mit 108 Fällen und 52 unabhängig gelesenen tatsächlichen PDFs.
+Keine GDI-Dateien oder älteren Gesamtdateien zurückgenommen. Der eigene zusätzliche
+Native-Importfall prüft anschließend Originalbytes, Undo/Redo, reguläre Speicherung,
+getrennte ß/ss-UUIDs und erhaltene Projekt-/Quelldaten am echten Windows-Dateidienst.
+
+WebKit-Baselinebefund war auch mit wirklichem DOM-Baselinepunkt reproduzierbar.
+Die reine Titelblattprojektion benutzt jetzt dieselbe unveränderte logische
+Baselineformel wie PDF und misst den Textursprung mit der geladenen Originalface.
+Nur der Text innerhalb der festen Titelblattbox wird ausgerichtet; Punktgröße,
+Glyphen, Zeilenabstände, Boxkoordinaten, Skriptlayout und PDF bleiben erhalten.
+Keine UA-Erkennung, keine Raster-/Konturänderung und kein Papier-Compositing.
+Späte Fontantworten betreffen nur ihren noch verbundenen Titelblattknoten. Lokal
+vier betroffene Fälle einschließlich unabhängiger PDFs und Titelblattgestaltung
+bestanden; abschließender WebKit-/Windowsnachweis ist noch erforderlich.
+
+Desktop-Produktversion mit der gemeinsamen 0.6.4-DEV-Basis vereinheitlicht.
+Exakter Build wird weiterhin ausschließlich durch vollständigen Git-Commit und
+EXE-/ZIP-SHA256 identifiziert. Tauri-Speicherkennung unverändert.

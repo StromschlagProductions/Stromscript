@@ -50,7 +50,7 @@ export class ScreenGeometry {
       coverLineHeight=parseFloat(getComputedStyle(container).lineHeight);
       const probe=document.createElement('span');
       probe.style.cssText='display:inline-block;width:0;height:0;margin:0;padding:0;border:0;vertical-align:baseline';
-      container.prepend(probe);
+      (texts[0].parentElement??container).prepend(probe);
       coverBaseline=(probe.getBoundingClientRect().top-bounds.top)/scale;
       probe.remove();
       coverFirst=this.rect(texts[0],0).top;

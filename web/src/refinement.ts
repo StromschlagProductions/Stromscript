@@ -10,6 +10,7 @@ import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
 import { isNative, nativeExport } from "./native-bridge";
 import { coverTextStyle } from "./cover";
+import {alignCoverBaseline} from './cover-baseline';
 import { initializeUiScale } from "./ui-scale";
 import { Extension, type Editor } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
@@ -732,7 +733,9 @@ export function refine(editor: Editor, persist: () => unknown) {
         n.append(img);
       } else {
         n.dataset.coverText="text";n.style.overflow="hidden";
-        n.textContent = item.text ?? "";
+        const ink = document.createElement('span');
+        ink.className='cover-ink';ink.style.position='relative';
+        ink.textContent = item.text ?? "";n.append(ink);
         Object.assign(n.style, coverTextStyle(item));
       }
       page.append(n);
@@ -741,6 +744,8 @@ export function refine(editor: Editor, persist: () => unknown) {
     frame.id = "editor-cover-frame";
     frame.append(page);
     document.querySelector("#script-frame")!.before(frame);
+    for(const item of page.querySelectorAll<HTMLElement>('[data-cover-text]'))
+      alignCoverBaseline(item,item.querySelector<HTMLElement>('.cover-ink')!);
   }
   window.addEventListener("strom-document-changed", () => {
     document.body.classList.toggle(
