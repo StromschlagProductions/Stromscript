@@ -1,0 +1,507 @@
+{
+  "sourceCommit": "f50f61fb2e5950093cfedd4ee38706063c630aea",
+  "workflowRun": 50034420750,
+  "syntheticFixturesOnly": true,
+  "screenshots": "Actual unmodified Playwright screenshots of app viewports. No generated mockups.",
+  "videoEncoding": "ffmpeg concat with actual capture timestamp intervals; H.264 CRF 20, yuv420p, no interpolation or time acceleration. Final duplicated frame closes source duration at MP4 timebase.",
+  "files": [
+    {
+      "file": "Ausgangsansicht-Windows.png",
+      "bytes": 193766,
+      "sha256": "d650ce9d5fdc7f212fd90a960de5dfafe6015f0731652b99d245664f2d767915"
+    },
+    {
+      "file": "Ausgangsansicht-chromium.png",
+      "bytes": 237629,
+      "sha256": "d07e556939765452ebb8cc636a2eb609bb1b465a1b77ddcb1abcbab45d81574e"
+    },
+    {
+      "file": "Ausgangsansicht-webkit.png",
+      "bytes": 135423,
+      "sha256": "d4aea2710f27d9aaeca57e7e3edb5e01ebd65a3bf538b6d6fdb2bf2380129ed5"
+    },
+    {
+      "file": "Figuren-Windows.png",
+      "bytes": 211314,
+      "sha256": "ca7a3559ae7702ae86cd82d431abc55579e802104e8f918846cdd6bb4bff6c0c"
+    },
+    {
+      "file": "Figuren-chromium.png",
+      "bytes": 265707,
+      "sha256": "28dbecb478618faf8d09c7be3baf47bd0e7f2acd632a245193bbe5429a351d41"
+    },
+    {
+      "file": "Figuren-webkit.png",
+      "bytes": 160696,
+      "sha256": "3b5874cb391d898993cb2c4c7580870a74107a137dfd407447997a5e5b6b1c60"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Breit-Windows.png",
+      "bytes": 202451,
+      "sha256": "319c7a8e1807a3e04b9681dcb03b1a55e6afbd3210775842301e4b253cbc9dab"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Breit-chromium.png",
+      "bytes": 254041,
+      "sha256": "8d87c1b137ef15924a160d1e1b1fb600c94f67649c948f9a5851227c964e99ba"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Breit-webkit.png",
+      "bytes": 150159,
+      "sha256": "f754b3cd861bc6ef0ba0f8d64aa1201a8f871f5c86dac0791d23d09ec62ad041"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Schmal-Anfang-Windows.png",
+      "bytes": 52634,
+      "sha256": "e394668e9d715a585d4bbd19260e5fe216b9997bddcb0909d00f8a0bc3851886"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Schmal-Anfang-chromium.png",
+      "bytes": 70702,
+      "sha256": "deb1e9f72a2b25c6621c8d6d00b172d6a71d52e18098d617bf2d92823cc0532e"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Schmal-Anfang-webkit.png",
+      "bytes": 71124,
+      "sha256": "f0349dace356e645d25fa56302e4516dc5925e0f69852406d592daaf3cdbbe0f"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Schmal-Ende-Windows.png",
+      "bytes": 47394,
+      "sha256": "130edccc911e4df7390bda097f69794fd38e2d05f7b871796e9f1fafb5f0563c"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Schmal-Ende-chromium.png",
+      "bytes": 62815,
+      "sha256": "f384e934feb88a79167ce2c60daa478b0cd01c41674b80c5f4337a58efdd5557"
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Schmal-Ende-webkit.png",
+      "bytes": 61283,
+      "sha256": "18cbfced3e7663e71682b8731e3ab9fac582192c2011f9e70abe24d70c07fd19"
+    },
+    {
+      "file": "Schmales-Fenster-Windows.png",
+      "bytes": 48883,
+      "sha256": "6b5f5c8e73dd60fa16d04541e227b7253444867bce946dd9d1f00c0bf05793c7"
+    },
+    {
+      "file": "Schmales-Fenster-chromium.png",
+      "bytes": 66864,
+      "sha256": "0aa354fdee38681823770a887384ae8ccd4875de69bf4e99daff924e141a2b66"
+    },
+    {
+      "file": "Schmales-Fenster-webkit.png",
+      "bytes": 71275,
+      "sha256": "505bfb804b5927c69859cc8c8088c19642264e2edc70b836e19f32cfe6bdd75b"
+    },
+    {
+      "file": "Spielzeitdetails-Windows.png",
+      "bytes": 213077,
+      "sha256": "fb3c5de48c844d045bedf46ed620dbc14c0fb1ee1f5fbf561daaeb5e8cf123f3"
+    },
+    {
+      "file": "Spielzeitdetails-chromium.png",
+      "bytes": 279181,
+      "sha256": "a4ff965fd25e9aee3910627156d7d8a90f1bbdfc6d9b7477d3f041c27d37341c"
+    },
+    {
+      "file": "Spielzeitdetails-webkit.png",
+      "bytes": 178003,
+      "sha256": "70c0764183c00d01789a65b50260fd32be0d941436f20317349a4637300e7714"
+    },
+    {
+      "file": "Studio-Ausgangsansicht-Windows.png",
+      "bytes": 186754,
+      "sha256": "dffdb49f9ebd61196a51d721eae3b0f48b3413e131d183050cfb08b0ac0e6646"
+    },
+    {
+      "file": "Studio-Ausgangsansicht-chromium.png",
+      "bytes": 227141,
+      "sha256": "91073ab0f3fec1d5e02a2fabb91a3c34a954580876522882397250531c18e385"
+    },
+    {
+      "file": "Studio-Ausgangsansicht-webkit.png",
+      "bytes": 123898,
+      "sha256": "a34dc8d735aa64e0227eadbfd9046da010d1113cd7bf5b90f110b563617afd85"
+    },
+    {
+      "file": "Szenensprung-Windows.mp4",
+      "bytes": 351624,
+      "sha256": "53e1faed217f16a596db9814cb414db7a0146300c3f8be16ddbae96ca0341133",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1600,
+            "height": 1000,
+            "nb_frames": "37",
+            "side_data_list": [
+              {}
+            ]
+          }
+        ],
+        "format": {
+          "duration": "5.480000"
+        }
+      },
+      "capture": {
+        "duration": 5426,
+        "viewport": {
+          "width": 1600,
+          "height": 1000
+        },
+        "frames": [
+          {
+            "file": "frame-0000.jpg",
+            "milliseconds": 0
+          },
+          {
+            "file": "frame-0001.jpg",
+            "milliseconds": 156
+          },
+          {
+            "file": "frame-0002.jpg",
+            "milliseconds": 311
+          },
+          {
+            "file": "frame-0003.jpg",
+            "milliseconds": 468
+          },
+          {
+            "file": "frame-0004.jpg",
+            "milliseconds": 612
+          },
+          {
+            "file": "frame-0005.jpg",
+            "milliseconds": 765
+          },
+          {
+            "file": "frame-0006.jpg",
+            "milliseconds": 905
+          },
+          {
+            "file": "frame-0007.jpg",
+            "milliseconds": 1062
+          },
+          {
+            "file": "frame-0008.jpg",
+            "milliseconds": 1218
+          },
+          {
+            "file": "frame-0009.jpg",
+            "milliseconds": 1374
+          },
+          {
+            "file": "frame-0010.jpg",
+            "milliseconds": 1516
+          },
+          {
+            "file": "frame-0011.jpg",
+            "milliseconds": 1671
+          },
+          {
+            "file": "frame-0012.jpg",
+            "milliseconds": 1816
+          },
+          {
+            "file": "frame-0013.jpg",
+            "milliseconds": 1969
+          },
+          {
+            "file": "frame-0014.jpg",
+            "milliseconds": 2111
+          },
+          {
+            "file": "frame-0015.jpg",
+            "milliseconds": 2252
+          },
+          {
+            "file": "frame-0016.jpg",
+            "milliseconds": 2405
+          },
+          {
+            "file": "frame-0017.jpg",
+            "milliseconds": 2548
+          },
+          {
+            "file": "frame-0018.jpg",
+            "milliseconds": 2702
+          },
+          {
+            "file": "frame-0019.jpg",
+            "milliseconds": 2859
+          },
+          {
+            "file": "frame-0020.jpg",
+            "milliseconds": 3015
+          },
+          {
+            "file": "frame-0021.jpg",
+            "milliseconds": 3171
+          },
+          {
+            "file": "frame-0022.jpg",
+            "milliseconds": 3317
+          },
+          {
+            "file": "frame-0023.jpg",
+            "milliseconds": 3460
+          },
+          {
+            "file": "frame-0024.jpg",
+            "milliseconds": 3609
+          },
+          {
+            "file": "frame-0025.jpg",
+            "milliseconds": 3765
+          },
+          {
+            "file": "frame-0026.jpg",
+            "milliseconds": 3921
+          },
+          {
+            "file": "frame-0027.jpg",
+            "milliseconds": 4078
+          },
+          {
+            "file": "frame-0028.jpg",
+            "milliseconds": 4234
+          },
+          {
+            "file": "frame-0029.jpg",
+            "milliseconds": 4390
+          },
+          {
+            "file": "frame-0030.jpg",
+            "milliseconds": 4535
+          },
+          {
+            "file": "frame-0031.jpg",
+            "milliseconds": 4688
+          },
+          {
+            "file": "frame-0032.jpg",
+            "milliseconds": 4832
+          },
+          {
+            "file": "frame-0033.jpg",
+            "milliseconds": 4972
+          },
+          {
+            "file": "frame-0034.jpg",
+            "milliseconds": 5123
+          },
+          {
+            "file": "frame-0035.jpg",
+            "milliseconds": 5280
+          }
+        ]
+      }
+    },
+    {
+      "file": "Szenensprung-chromium.mp4",
+      "bytes": 351824,
+      "sha256": "a330405f19c15f6c3879ee1df42da28a18658086cdebed4d873951ae2b04c30d",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "width": 1600,
+            "height": 1000,
+            "nb_frames": "44",
+            "side_data_list": [
+              {}
+            ]
+          }
+        ],
+        "format": {
+          "duration": "5.320000"
+        }
+      },
+      "capture": {
+        "duration": 5317,
+        "viewport": {
+          "width": 1600,
+          "height": 1000
+        },
+        "frames": [
+          {
+            "file": "frame-0000.jpg",
+            "milliseconds": 0
+          },
+          {
+            "file": "frame-0001.jpg",
+            "milliseconds": 128
+          },
+          {
+            "file": "frame-0002.jpg",
+            "milliseconds": 253
+          },
+          {
+            "file": "frame-0003.jpg",
+            "milliseconds": 382
+          },
+          {
+            "file": "frame-0004.jpg",
+            "milliseconds": 516
+          },
+          {
+            "file": "frame-0005.jpg",
+            "milliseconds": 651
+          },
+          {
+            "file": "frame-0006.jpg",
+            "milliseconds": 776
+          },
+          {
+            "file": "frame-0007.jpg",
+            "milliseconds": 895
+          },
+          {
+            "file": "frame-0008.jpg",
+            "milliseconds": 1010
+          },
+          {
+            "file": "frame-0009.jpg",
+            "milliseconds": 1129
+          },
+          {
+            "file": "frame-0010.jpg",
+            "milliseconds": 1245
+          },
+          {
+            "file": "frame-0011.jpg",
+            "milliseconds": 1363
+          },
+          {
+            "file": "frame-0012.jpg",
+            "milliseconds": 1479
+          },
+          {
+            "file": "frame-0013.jpg",
+            "milliseconds": 1596
+          },
+          {
+            "file": "frame-0014.jpg",
+            "milliseconds": 1711
+          },
+          {
+            "file": "frame-0015.jpg",
+            "milliseconds": 1830
+          },
+          {
+            "file": "frame-0016.jpg",
+            "milliseconds": 1946
+          },
+          {
+            "file": "frame-0017.jpg",
+            "milliseconds": 2062
+          },
+          {
+            "file": "frame-0018.jpg",
+            "milliseconds": 2179
+          },
+          {
+            "file": "frame-0019.jpg",
+            "milliseconds": 2295
+          },
+          {
+            "file": "frame-0020.jpg",
+            "milliseconds": 2412
+          },
+          {
+            "file": "frame-0021.jpg",
+            "milliseconds": 2531
+          },
+          {
+            "file": "frame-0022.jpg",
+            "milliseconds": 2669
+          },
+          {
+            "file": "frame-0023.jpg",
+            "milliseconds": 2795
+          },
+          {
+            "file": "frame-0024.jpg",
+            "milliseconds": 2911
+          },
+          {
+            "file": "frame-0025.jpg",
+            "milliseconds": 3030
+          },
+          {
+            "file": "frame-0026.jpg",
+            "milliseconds": 3155
+          },
+          {
+            "file": "frame-0027.jpg",
+            "milliseconds": 3285
+          },
+          {
+            "file": "frame-0028.jpg",
+            "milliseconds": 3413
+          },
+          {
+            "file": "frame-0029.jpg",
+            "milliseconds": 3535
+          },
+          {
+            "file": "frame-0030.jpg",
+            "milliseconds": 3650
+          },
+          {
+            "file": "frame-0031.jpg",
+            "milliseconds": 3785
+          },
+          {
+            "file": "frame-0032.jpg",
+            "milliseconds": 3915
+          },
+          {
+            "file": "frame-0033.jpg",
+            "milliseconds": 4052
+          },
+          {
+            "file": "frame-0034.jpg",
+            "milliseconds": 4185
+          },
+          {
+            "file": "frame-0035.jpg",
+            "milliseconds": 4298
+          },
+          {
+            "file": "frame-0036.jpg",
+            "milliseconds": 4414
+          },
+          {
+            "file": "frame-0037.jpg",
+            "milliseconds": 4537
+          },
+          {
+            "file": "frame-0038.jpg",
+            "milliseconds": 4663
+          },
+          {
+            "file": "frame-0039.jpg",
+            "milliseconds": 4787
+          },
+          {
+            "file": "frame-0040.jpg",
+            "milliseconds": 4920
+          },
+          {
+            "file": "frame-0041.jpg",
+            "milliseconds": 5050
+          },
+          {
+            "file": "frame-0042.jpg",
+            "milliseconds": 5193
+          }
+        ]
+      }
+    }
+  ]
+}
