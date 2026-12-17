@@ -1,3 +1,4 @@
+import { zoomRevision, zoomAnchorActive, rememberZoomViewport, restoreZoomViewport } from "./zoom-anchor";
 import { createNarrativeComponent } from "./narrative-timeline/view";
 import type { Editor } from "@tiptap/core";
 import { currentView, saveView, activeEntry } from "./workspace";
@@ -54,12 +55,12 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (event.key === "Escape") { event.preventDefault(); if (innerWidth <= 700) setOpen(false, true); select(0); }
   });
   function preserveScroll(action: () => void, horizontal = true) {
-    const token = generation;
+    const token = generation, zoom = zoomRevision(editor.view.dom);
     const current = activeEntry(), top = main.scrollTop, left = main.scrollLeft;
     action(); main.scrollTop = top; if (horizontal) main.scrollLeft = left;
     const afterTop = main.scrollTop, afterLeft = main.scrollLeft;
     requestAnimationFrame(() => {
-      if (generation === token && activeEntry() === current && main.scrollTop === afterTop && main.scrollLeft === afterLeft) {
+      if (!zoomAnchorActive(editor.view.dom) && generation === token && zoomRevision(editor.view.dom) === zoom && activeEntry() === current && main.scrollTop === afterTop && main.scrollLeft === afterLeft) {
         main.scrollTop = top; if (horizontal) main.scrollLeft = left;
       }
     });
@@ -72,13 +73,15 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
     const producing = index !== 0 && (!!activeEntry() || index === 6);
+    if (producing && !main.inert) rememberZoomViewport(editor.view.dom);
     const transition = () => {
       document.body.classList.toggle("production-area", producing);
       main.inert = producing; main.setAttribute("aria-hidden", String(producing)); content.hidden = !producing;
     };
     if (sceneId) transition(); else preserveScroll(transition);
     if (!producing) {
-      if (sceneId) jumpToScene(editor, sceneId); else preserveScroll(() => editor.view.focus());
+      if (sceneId) jumpToScene(editor, sceneId);
+      else { preserveScroll(() => editor.view.focus()); restoreZoomViewport(editor.view.dom); }
       return;
     }
     content.setAttribute("aria-labelledby", buttons[index].id);

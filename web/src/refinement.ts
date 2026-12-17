@@ -1,3 +1,4 @@
+import { ZoomAnchor } from "./zoom-anchor";
 import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
 import { distributeToolbarCommands } from "./toolbar-menus";
 import { outputFilename } from "./output-filename";
@@ -19,7 +20,7 @@ import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
-import { activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
+import { operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { casting, coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
 
@@ -167,6 +168,7 @@ export function download(data: BlobPart, name: string, type: string) {
 }
 export function refine(editor: Editor, persist: () => unknown) {
   editor.on("destroy", disposeOutput);
+  let zoomAnchor: ZoomAnchor | undefined;
   initializeUiScale();
   let zoom = 150,
     profile: Profile = "classic",
@@ -501,8 +503,9 @@ export function refine(editor: Editor, persist: () => unknown) {
           studio.elementColors[id],
       );
     apply(false);
+    zoomAnchor?.finish();
   }
-  window.addEventListener("strom-document-changed", loadView);
+  window.addEventListener("strom-document-changed", () => { loadView(); zoomAnchor?.activate(); });
   value<HTMLSelectElement>("profile").onchange = (e) => {
     const selected = (e.target as HTMLSelectElement).value as Profile;
     updateAuthorLayout({ profile: selected, takePosition: selected === "compact" ? "left" : "both" });
@@ -512,14 +515,24 @@ export function refine(editor: Editor, persist: () => unknown) {
     apply();
     editor.view.focus();
   };
+  zoomAnchor = new ZoomAnchor(editor.view, document.querySelector("main")!, () => {
+    const intent = operationIntent();
+    return intent ? () => acceptsIntent(intent) : undefined;
+  }, () => zoom);
+  editor.on("destroy", () => zoomAnchor?.dispose());
   function changeZoom(n: number) {
-    zoom = nearestZoom(n);
+    const next = nearestZoom(n);
+    if (next === zoom) return;
+    zoomAnchor!.begin();
+    zoom = next;
     try {
       localStorage.setItem("strom-script-zoom", String(zoom));
     } catch {
       /* view still usable */
     }
-    apply();
+    apply(false);
+    zoomAnchor!.finish();
+    settings();
   }
   value<HTMLSelectElement>("zoom").onchange = (e) =>
     changeZoom(Number((e.target as HTMLSelectElement).value));

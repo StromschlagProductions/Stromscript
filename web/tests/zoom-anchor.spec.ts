@@ -1,0 +1,232 @@
+import { test, expect, type Page } from "@playwright/test";
+import { PDFDocument, PDFArray, PDFRawStream, decodePDFRawStream } from "pdf-lib";
+import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { writingFixture } from "./helpers/writing";
+
+async function start(page: Page, mode: string) {
+  await page.addInitScript(() => localStorage.setItem("stromscript-workshop-open", "true"));
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  if (process.env.STROM_ZOOM_BUILT) {
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true })); });
+    await page.context().setOffline(true);
+  }
+  await page.locator("#file").setInputFiles({ name: "ZOOMBELEG.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(writingFixture(7))) });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+  if (mode === "continuous") await page.locator("#view-mode").click();
+  await page.evaluate(async () => { await document.fonts.ready; });
+  await page.evaluate(() => {
+    const e = (document.querySelector(".tiptap") as any).editor;
+    (window as any).zoomOriginal = e.state.doc;
+    let target = 0; e.state.doc.forEach((n: any, p: number) => { if (!target && n.attrs.kind === 3) target = p + 4; });
+    e.commands.setTextSelection(target); e.view.focus();
+  });
+  await page.keyboard.type(" ZOOMBELEG ");
+  await page.evaluate(() => { (window as any).zoomEdited = (document.querySelector(".tiptap") as any).editor.state.doc; });
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+}
+async function middle(page: Page, range = false) {
+  await page.locator("main").dispatchEvent("wheel", { deltaY: 0, ctrlKey: false });
+  await page.evaluate(range => {
+    const e = (document.querySelector(".tiptap") as any).editor;
+    e.commands.setTextSelection(range ? { from: 6, to: 10 } : 6); e.view.focus();
+    const paragraphs = [...document.querySelectorAll<HTMLElement>(".tiptap p[data-kind='3']")];
+    const p = paragraphs[Math.floor(paragraphs.length / 2)], r = document.createRange(); r.selectNodeContents(p);
+    const main = document.querySelector<HTMLElement>("main")!;
+    main.scrollTop += r.getBoundingClientRect().top - main.getBoundingClientRect().top - 8;
+  }, range);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+async function reference(page: Page) {
+  return page.evaluate(() => {
+    const main = document.querySelector<HTMLElement>("main")!, box = main.getBoundingClientRect();
+    const dom = document.querySelector<HTMLElement>(".tiptap")!, e = (dom as any).editor, rect = dom.getBoundingClientRect();
+    const left = Math.max(box.left, rect.left), right = Math.min(box.right, rect.right);
+    let caret = (document as any).caretRangeFromPoint((left + right) / 2, box.top + 8) as Range;
+    let pos = caret ? e.view.posAtDOM(caret.startContainer, caret.startOffset) : -1;
+    if (pos < 0) {
+      // At physical scroll limits the top may be a genuine paper margin.
+      // Find actual visible text via DOM ranges instead of treating whitespace as text.
+      outer: for (const paragraph of dom.querySelectorAll("p")) {
+        const p = paragraph.getBoundingClientRect(); if (p.bottom <= box.top || p.top >= box.bottom) continue;
+        const walk = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+          if (walk.currentNode.parentElement?.closest('[contenteditable="false"]')) continue;
+          const range = document.createRange(); range.selectNodeContents(walk.currentNode);
+          for (const line of range.getClientRects()) if (line.width && line.bottom > box.top + 8 && line.top < box.bottom) {
+            caret = (document as any).caretRangeFromPoint(Math.max(left + 1, Math.min(right - 1, (line.left + line.right) / 2)), Math.max(box.top + 8, line.top + .5));
+            pos = e.view.posAtDOM(caret.startContainer, caret.startOffset); if (pos >= 0) break outer;
+          }
+        }
+      }
+    }
+    const resolved = e.state.doc.resolve(pos);
+    const sample = () => { const p = e.view.domAtPos(pos, 1), r = document.createRange();
+      r.setStart(p.node, p.offset); r.setEnd(p.node, Math.min(p.offset + 1, p.node.nodeType === 3 ? p.node.textContent.length : p.node.childNodes.length));
+      return r.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    };
+    (window as any).zoomReference = { pos, id: resolved.parent.attrs.id, offset: resolved.parentOffset, sample, height: sample(), selection: e.state.selection.toJSON(), doc: e.state.doc };
+    return { id: resolved.parent.attrs.id, offset: resolved.parentOffset, text: resolved.parent.textContent.slice(0, 100), height: sample(), cursorDistance: Math.abs(e.view.coordsAtPos(e.state.selection.head).top - box.top) };
+  });
+}
+async function unchanged(page: Page) {
+  return page.evaluate(() => {
+    const e = (document.querySelector(".tiptap") as any).editor, r = (window as any).zoomReference;
+    return { delta: r.sample() - r.height, sameDoc: r.doc === e.state.doc, selection: e.state.selection.toJSON(), expectedSelection: r.selection };
+  });
+}
+async function stable(page: Page) {
+  await expect.poll(async () => Math.abs((await unchanged(page)).delta)).toBeLessThanOrEqual(1);
+  const actual = await unchanged(page);
+  expect(actual.sameDoc).toBe(true); expect(actual.selection).toEqual(actual.expectedSelection);
+  return actual.delta;
+}
+async function geometry(page: Page) {
+  return page.evaluate(() => ({ pages: document.querySelector<HTMLElement>("#paper")!.dataset.pages,
+    breaks: document.querySelector<HTMLElement>("#paper")!.dataset.breaks,
+    paragraphWidths: [...document.querySelectorAll<HTMLElement>(".tiptap p")].slice(0, 40).map(p => p.offsetWidth),
+    font: getComputedStyle(document.querySelector(".tiptap")!).fontSize }));
+}
+async function pdf(page: Page) {
+  const download = page.waitForEvent("download"); await page.locator("#pdf").click();
+  const stream = await (await download).createReadStream(), parts: Buffer[] = []; for await (const part of stream!) parts.push(part);
+  const doc = await PDFDocument.load(Buffer.concat(parts));
+  return doc.getPages().map(page => { const contents = page.node.Contents();
+    const refs = contents instanceof PDFArray ? contents.asArray() : [contents];
+    const data = refs.map(ref => decodePDFRawStream(doc.context.lookup(ref!) as PDFRawStream).decode());
+    return { size: page.getSize(), hash: createHash("sha256").update(Buffer.concat(data)).digest("hex") };
+  });
+}
+for (const mode of ["pages", "continuous"]) for (const route of ["dropdown", "wheel"]) {
+  test(`${mode}: visible text survives every ${route} zoom step with distant cursor/range, history and PDF geometry`, async ({ page }, info) => {
+    await start(page, mode); await middle(page, mode === "continuous");
+    const before = await geometry(page), target = await reference(page); expect(target.cursorDistance).toBeGreaterThan(3000);
+    const records: any[] = [], captured = new Set<number>();
+    for (const zoom of [100, 125, 150, 200, 150, 125, 100, 75, 50, 75, 100, 125, 150]) {
+      if (route === "dropdown") { await page.locator("#zoom").focus(); await page.locator("#zoom").selectOption(String(zoom)); }
+      else {
+        let current = Number(await page.locator("#zoom").inputValue());
+        const main = (await page.locator("main").boundingBox())!;
+        await page.mouse.move(main.x + main.width / 2, main.y + 120); await page.keyboard.down("Control");
+        while (current !== zoom) {
+          const direction = zoom > current ? -100 : 100; await page.mouse.wheel(0, direction);
+          const values = [50, 75, 100, 125, 150, 200]; current = values[values.indexOf(current) + (direction < 0 ? 1 : -1)];
+          await expect(page.locator("#zoom")).toHaveValue(String(current));
+        }
+        await page.keyboard.up("Control");
+      }
+      const delta = await stable(page); records.push({ zoom, delta });
+      console.log("ZOOM_ANCHOR_MEASURE", JSON.stringify({ mode, route, zoom, delta }));
+      if (route === "dropdown") await expect(page.locator("#zoom")).toBeFocused();
+      expect(await geometry(page)).toEqual(before);
+      if (process.env.STROM_ZOOM_MEDIA && route === "dropdown" && [100, 125, 150].includes(zoom) && !captured.has(zoom)) {
+        captured.add(zoom); mkdirSync(process.env.STROM_ZOOM_MEDIA, { recursive: true });
+        await page.screenshot({ path: `${process.env.STROM_ZOOM_MEDIA}/Zoom-${mode}-${zoom}-${info.project.name}.png` });
+      }
+    }
+    await page.waitForTimeout(500); await stable(page);
+    if (route === "dropdown") {
+      const outputBefore = await pdf(page); await page.locator("#zoom").selectOption("200"); await stable(page);
+      expect(await pdf(page)).toEqual(outputBefore);
+    }
+    await page.evaluate(() => (document.querySelector(".tiptap") as any).editor.view.focus());
+    await page.keyboard.press("Control+z"); expect(await page.evaluate(() => (document.querySelector(".tiptap") as any).editor.state.doc.eq((window as any).zoomOriginal))).toBe(true);
+    await page.keyboard.press("Control+Shift+z"); expect(await page.evaluate(() => (document.querySelector(".tiptap") as any).editor.state.doc.eq((window as any).zoomEdited))).toBe(true);
+    writeFileSync(info.outputPath("zoom-measurements.json"), JSON.stringify({ mode, route, target, records }, null, 2));
+  });
+}
+
+for (const mode of ["pages", "continuous"]) {
+  test(`${mode}: rapid zooms survive genuinely late font/layout replies and release on manual browsing`, async ({ page }, info) => {
+    await start(page, mode); await middle(page, true); const target = await reference(page), before = await geometry(page);
+    let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/fonts/CourierPrime-Regular.ttf?zoom-late", async route => { await gate; await route.continue(); });
+    await page.evaluate(() => {
+      const w = window as any; w.zoomFrames = []; w.zoomTraceStop = false;
+      const sample = () => { if (w.zoomTraceStop) return; w.zoomFrames.push(w.zoomReference.sample() - w.zoomReference.height); requestAnimationFrame(sample); }; requestAnimationFrame(sample);
+      const face = new FontFace("ZoomLate", 'url("/Stromscript/fonts/CourierPrime-Regular.ttf?zoom-late")');
+      document.fonts.add(face); w.zoomLate = face.load(); window.dispatchEvent(new Event("strom-layout"));
+      const zoom = document.querySelector<HTMLSelectElement>("#zoom")!;
+      for (const n of [100, 200, 75, 125, 50, 150, 125]) { zoom.value = String(n); zoom.dispatchEvent(new Event("change", { bubbles: true })); }
+    });
+    await expect(page.locator("#zoom")).toHaveValue("125"); await stable(page);
+    await page.waitForTimeout(700); release(); await page.evaluate(() => (window as any).zoomLate);
+    await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready"); await stable(page);
+    // An obsolete pixel-only restore arriving after a completed layout must not
+    // produce a second visible jump. This is a timing perturbation, not a layout mock.
+    await page.evaluate(() => setTimeout(() => { document.querySelector("main")!.scrollTop += 900; }, 180));
+    await page.waitForTimeout(450); await stable(page);
+    const frames: number[] = await page.evaluate(() => { (window as any).zoomTraceStop = true; return (window as any).zoomFrames; });
+    expect(frames.length).toBeGreaterThan(10); expect(Math.max(...frames.map(Math.abs))).toBeLessThanOrEqual(1);
+    expect(await geometry(page)).toEqual(before);
+    const bounds = (await page.locator("main").boundingBox())!;
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 120); await page.mouse.wheel(0, 250);
+    await expect.poll(async () => Math.abs((await unchanged(page)).delta)).toBeGreaterThan(50);
+    await page.waitForTimeout(300); const scrolled = await page.locator("main").evaluate(el => el.scrollTop);
+    await page.evaluate(() => window.dispatchEvent(new Event("strom-layout"))); await page.waitForTimeout(200);
+    expect(await page.locator("main").evaluate(el => el.scrollTop)).toBeCloseTo(scrolled, 0);
+    writeFileSync(info.outputPath("late-frames.json"), JSON.stringify({ mode, target, frames, finalZoom: 125, manualScrollReleased: true }, null, 2));
+  });
+  test(`${mode}: document tabs keep independent semantic reading positions through queued restores and device-wide zoom`, async ({ page }, info) => {
+    await start(page, mode); await middle(page, true); const a = await reference(page);
+    await page.evaluate(() => { (window as any).zoomA = (window as any).zoomReference; });
+    await page.locator("#file").setInputFiles({ name: "ZWEITES.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(writingFixture(2))) });
+    await expect(page.locator("#status")).toHaveText("Lokal gespeichert"); await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+    if (mode === "pages") await page.locator("#view-mode").click();
+    await middle(page); const b = await reference(page);
+    await page.evaluate(() => { (window as any).zoomB = (window as any).zoomReference; });
+    await page.locator("#zoom").selectOption("200"); await stable(page);
+    await page.getByRole("tab", { name: /^ZOOMBELEG/ }).click();
+    await page.evaluate(() => { (window as any).zoomReference = (window as any).zoomA; });
+    await expect(page.locator("#zoom")).toHaveValue("200"); await stable(page);
+    await page.evaluate(() => {
+      const zoom = document.querySelector<HTMLSelectElement>("#zoom")!;
+      for (const n of [100, 125]) { zoom.value = String(n); zoom.dispatchEvent(new Event("change", { bubbles: true })); }
+      [...document.querySelectorAll<HTMLButtonElement>("[role=tab]")].find(b => b.textContent!.startsWith("ZWEITES"))!.click();
+      zoom.value = "150"; zoom.dispatchEvent(new Event("change", { bubbles: true }));
+      (window as any).zoomReference = (window as any).zoomB;
+    });
+    await expect(page.getByRole("tab", { name: /^ZWEITES/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#zoom")).toHaveValue("150"); await stable(page); await page.waitForTimeout(500); await stable(page);
+    expect(await page.evaluate(() => localStorage.getItem("strom-script-zoom"))).toBe("150");
+    await page.getByRole("tab", { name: /^ZOOMBELEG/ }).click();
+    await page.evaluate(() => { (window as any).zoomReference = (window as any).zoomA; }); await stable(page);
+    expect(await page.locator("body").getAttribute("data-view")).toBe(mode);
+    writeFileSync(info.outputPath("tab-anchors.json"), JSON.stringify({ mode, a, b, lastDeviceZoom: 150, bothTextPositionsPreserved: true }, null, 2));
+  });
+}
+
+for (const mode of ["pages", "continuous"]) test(`${mode}: anchor uses DOM geometry with CSS zoom instead of a transform`, async ({ page }) => {
+  await start(page, mode);
+  await page.addStyleTag({ content: "#paper { transform: none !important; zoom: var(--view-zoom) !important; }" });
+  await page.evaluate(() => window.dispatchEvent(new Event("strom-layout")));
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+  await middle(page, true); await reference(page); const before = await geometry(page);
+  for (const zoom of [100, 125, 150, 200, 125, 50, 150]) {
+    await page.locator("#zoom").selectOption(String(zoom)); await stable(page); expect(await geometry(page)).toEqual(before);
+  }
+});
+test("real scroll boundaries clamp the visible anchor without changing the manuscript", async ({ page }) => {
+  await start(page, "pages");
+  for (const edge of ["start", "end"]) {
+    await page.locator("main").dispatchEvent("wheel", { deltaY: 0, ctrlKey: false });
+    await page.locator("main").evaluate((el, edge) => {
+      if (edge === "start") el.scrollTop = 0;
+      else {
+        // Read actual final text, not the possibly empty tail of the last A4 sheet.
+        const last = [...document.querySelectorAll(".tiptap p")].at(-1)!;
+        el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top - 8;
+      }
+    }, edge);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await reference(page);
+    for (const zoom of [50, 200, 75, 150]) {
+      await page.locator("#zoom").selectOption(String(zoom));
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const x = await unchanged(page), scroll = await page.locator("main").evaluate(el => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight }));
+      expect(x.sameDoc).toBe(true); expect(x.selection).toEqual(x.expectedSelection);
+      if (Math.abs(x.delta) > 1) expect(Math.min(Math.abs(scroll.top), Math.abs(scroll.max - scroll.top))).toBeLessThanOrEqual(1);
+    }
+  }
+});
