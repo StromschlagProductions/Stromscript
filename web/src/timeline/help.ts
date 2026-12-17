@@ -1,7 +1,7 @@
 import documentText from "../../../docs/TIMELINE_HILFE.md?raw";
+import { timelineHelpContent } from "./help-content";
 // The versioned author-supplied help is bundled locally, not fetched at runtime.
-const content = documentText.split("## Hilfetext für die Oberfläche\n")[1]?.split("\n## Fertigstellung")[0];
-if (!content) throw new Error("Der verbindliche Timeline-Hilfetext fehlt.");
+const content = timelineHelpContent(documentText);
 let sequence = 0;
 function text(parent: HTMLElement, value: string) {
   for (const part of value.split(/(\*\*[^*]+\*\*)/)) {
@@ -19,7 +19,10 @@ export function createTimelineHelp(buttonHost: HTMLElement, host: HTMLElement) {
     panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden));
     button.title = panel.hidden ? "Timeline-Hilfe öffnen" : "Timeline-Hilfe schließen";
   };
-  for (const block of content!.trim().split(/\n\s*\n/)) {
+  if (!content) {
+    const message = document.createElement("p"); message.textContent = "Die Hilfe ist derzeit nicht verfügbar."; panel.append(message);
+  }
+  for (const block of content ? content.split(/\n\s*\n/) : []) {
     if (block.startsWith("### ")) {
       const heading = document.createElement("h2"); heading.textContent = block.slice(4).trim(); panel.append(heading);
     } else if (block.startsWith("- ")) {

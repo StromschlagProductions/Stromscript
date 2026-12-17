@@ -2,11 +2,19 @@ import { test, expect } from "./helpers/platform-test";
 import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { clock, durationText, estimateSeconds, sceneLabels, spanText } from "../src/timeline/format";
+import { timelineHelpContent } from "../src/timeline/help-content";
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const studio = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
-const helpText = readFileSync("../docs/TIMELINE_HILFE.md", "utf8").split("## Hilfetext für die Oberfläche\n")[1].split("\n## Fertigstellung")[0];
+const helpText = timelineHelpContent(readFileSync("../docs/TIMELINE_HILFE.md", "utf8"));
 const flat = (s: string) => s.replace(/\*\*|^### |^- /gm, "").replace(/\s+/g, " ").trim();
+
+test("author-supplied help supports Windows and Unix line endings without exposing task instructions", () => {
+  const markdown = "# Auftrag\n\n## Hilfetext für die Oberfläche\n\n### Hilfe\n\nEin verständlicher Absatz.\n\n## Fertigstellung\n\nEntwicklerauftrag.";
+  for (const ending of ["\n", "\r\n", "\r"]) expect(timelineHelpContent(markdown.replace(/\n/g, ending))).toBe("### Hilfe\n\nEin verständlicher Absatz.");
+  expect(timelineHelpContent("# Unvollständig")).toBe("");
+  expect(helpText).toContain("Alle diese Werkzeuge funktionieren auch ohne GEORGE");
+});
 
 test("friendly times preserve zero, bounded ranges, open upper bounds and missing data", () => {
   expect(durationText(187)).toBe("3 Min. 07 Sek."); expect(clock(187)).toBe("3:07");
