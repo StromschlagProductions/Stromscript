@@ -31,6 +31,10 @@
     "./probabilistic/calibration": {
       "types": "./probabilistic/calibration.d.ts",
       "default": "./probabilistic/calibration.js"
+    },
+    "./probabilistic/client": {
+      "types": "./probabilistic/client.d.ts",
+      "default": "./probabilistic/client.js"
     }
   },
   "types": "./index.d.ts",

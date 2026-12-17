@@ -60,6 +60,19 @@ jobs:
       - name: Use official Ubuntu package mirror
         run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
+      - name: Probabilistischer Kandidat · gebaute Offlineanbindung und synthetische Methodenkontrollen
+        if: github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        run: |
+          RUNTIME_CANDIDATE_BUILT=1 STROM_CANDIDATE_SHOTS="$PWD/runtime-candidate/shots" npx playwright test -c playwright.probabilistic.config.ts --reporter=line --output=test-results/runtime-candidate
+          node ../shared/runtime-analysis/examples/probabilistic-benchmark.mjs "$PWD/runtime-candidate/measurements"
+      - uses: actions/upload-artifact@v6
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        with:
+          name: STROMSCRIPT-runtime-candidate
+          path: |
+            web/runtime-candidate/
+            web/test-results/runtime-candidate/
+          if-no-files-found: warn
       - name: "Arbeitsplatz: sicherer Paketstand und gebaute Browserprüfung"
         if: github.event_name == 'workflow_dispatch' && inputs.workplace_only
         run: |
