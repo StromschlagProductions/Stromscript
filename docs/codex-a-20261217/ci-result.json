@@ -1,0 +1,104 @@
+{
+  "sourceCommit": "bf260c745f0762bebf6791301a000552c85f787e",
+  "workflowRun": 50144458704,
+  "url": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50144458704",
+  "conclusion": "success",
+  "sourceMode": {
+    "passed": 20,
+    "browserUI": 16,
+    "binaryAndIndexUnit": 4
+  },
+  "builtMode": {
+    "passed": 20,
+    "browserUI": 16,
+    "binaryAndIndexUnit": 4
+  },
+  "existingRegression": {
+    "passed": 66
+  },
+  "coldOffline": {
+    "passed": 2
+  },
+  "totalPassed": 108,
+  "failed": 0,
+  "skipped": 0,
+  "nativeFileService": "simulated Tauri IPC only; no Windows package executed",
+  "newIndependentPDFChecks": 52,
+  "jobs": [
+    {
+      "id": 154625260480,
+      "name": "focused",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Gezielte Abhängigkeiten und synthetische Konfiguration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Originalfont- und Programmstand",
+          "conclusion": "success"
+        },
+        {
+          "name": "Produktionsbuild",
+          "conclusion": "success"
+        },
+        {
+          "name": "Browser installieren",
+          "conclusion": "success"
+        },
+        {
+          "name": "Import, Bestandsschutz und echte Rollen-PDFs · Quellstand",
+          "conclusion": "success"
+        },
+        {
+          "name": "Dieselben Bedienfälle am gebauten Paket",
+          "conclusion": "success"
+        },
+        {
+          "name": "Bestehende betroffene Import-, Profil-, Seiten- und Dateiverträge",
+          "conclusion": "success"
+        },
+        {
+          "name": "Vorhandene kalte Offline-Worker-/PDF-Prüfung",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}
