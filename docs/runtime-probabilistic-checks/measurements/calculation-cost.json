@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "9c6e3986519cc9a74ed21079de968d60085e3c03",
+  "benchmarkScriptSHA256": "0a4b95d5130ba3deba1c389e8ad4e03edfddb98ce593ca2594e3fee2d0ca36fc",
+  "dataKind": "synthetic",
+  "actualProductionData": false,
+  "platform": "linux",
+  "node": "v24.22.3",
+  "results": [
+    {
+      "scenes": 3,
+      "turns": 4,
+      "blocks": 27,
+      "samples": 512,
+      "wallMs": 18.53560600000003,
+      "totalSeconds": 60.65133162945781,
+      "relativeSD": 0.11790593266832355
+    },
+    {
+      "scenes": 30,
+      "turns": 30,
+      "blocks": 1830,
+      "samples": 512,
+      "wallMs": 625.1565330000001,
+      "totalSeconds": 4456.896801613971,
+      "relativeSD": 0.10138147028522736
+    },
+    {
+      "scenes": 100,
+      "turns": 20,
+      "blocks": 4100,
+      "samples": 512,
+      "wallMs": 1428.0991900000001,
+      "totalSeconds": 9934.407176540046,
+      "relativeSD": 0.10012831939788425
+    }
+  ]
+}

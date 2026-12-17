@@ -556,6 +556,27 @@ Als frühere besprochene Ausgestaltung rekonstruiert:
 
 **Erzählmodelle:** Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle. Inhaltliche Orientierung auch ohne Zielspielzeit; zeitliche Orientierung bei vorhandener Laufzeitbasis. Keine verpflichtende Strukturwahl, Projektfragebögen, Figurenpflege, Beats, Szenenkarten oder manuelle Spannungsbewertung.
 
+#### Gemeinsamer Stand nach PR #20, #21 und #22
+
+**Gemeinsame Integration #20 + #21 + #22, 17.12.2026:** Eigener Folgebranch `integration/story-runtime-current`, Draft-[PR #23](https://github.com/StromschlagProductions/Stromscript/pull/23), vereint #20 / `0d24e4a` mit genau den fehlenden Deltas aus #21 / `10b6803` und #22 / `ae3e6f4`. Eine tatsächlich gebaute Windows-ZIP aus Programm `0363e40`, EXE `STROMSCRIPT.exe`, alle neuen Funktionen samt ursprünglicher GDI-Ausgabe bedienbar; Standard bleibt unverändert `runtime-analysis/1`, probabilistischer Kandidat nur optionaler Vergleich. 75 Modultests, 24 neue gebaute Chromium/WebKit-Fälle, sechs Offline-/Drive-/Updatefälle und zehn neue echte Windowsfälle bestanden; native GDI-/PDF-/Datei-/18-Projektprüfungen, 125/150-%-Schreibmatrix und feste Schreib-/Löschfolgen ebenfalls. **Volle Leistungsfreigabe offen:** PDF während fester Eingabe P95 130,7 statt höchstens 120 ms, drei lange Löschläufe mangels notwendiger Controllergenauigkeit nicht qualifizierbar. Kein Grenzwert gelockert, negative Messungen erhalten. Eine gemeinsame ZIP, echte Windows-Aufnahmen, genaue Quellen/Prüfsummen und konkrete technische Restarbeiten: [COMBINED_STORY_RUNTIME_RESULT.md](COMBINED_STORY_RUNTIME_RESULT.md). Persönliche/Fachmodell-/Live-Drive-Abnahmen separat erhalten. I01/I08/I18/I19 und B17/B18 berührt; kein Release, main-Merge oder Webdeployment. Die folgende Tabelle beschreibt die Herkunft vor diesem Anschluss.
+
+**Abgleich vom 17.12.2026.** Grundlage aller drei Lieferungen ist PR #18. Die darunterstehende erste Zusammenführung von B17 und dem bisherigen Story Room ist in PR #20 erfolgt. Die neueren Funktionen aus #21 und #22 liegen separat vor.
+
+| Lieferung | Tatsächlicher Umfang |
+| --- | --- |
+| [Öffentliche Webversion](https://github.com/StromschlagProductions/Stromscript/blob/daa808fca376fc8f7a94933e021d18f8ee7fa6a0/docs/WEB_PUBLICATION_RESULT.md) · `3b1950a` | PR #18 mit Story Room, Browser-Schriftausgabe. Die reale Windows–Google–Browser-Synchronisierung bleibt unbestätigt. |
+| [PR #20](https://github.com/StromschlagProductions/Stromscript/blob/0d24e4ae58b6e667ebb71a75049610dd660d16c4/docs/INTEGRATED_WINDOWS_RESULT.md) · `3c5bbea` | Gemeinsame Windows-EXE mit GDI, bisherigem Story Room und rechten Szenentiteln mit 14,4 px. [Erstlauf](https://github.com/StromschlagProductions/Stromscript/actions/runs/50035997721) mit Latenzfehlern. [Nachprüfung](https://github.com/StromschlagProductions/Stromscript/actions/runs/50039334925) desselben Pakets mit bestandener Zoomreihe und längeren Löschfolgen, aber noch negativem Takt-/PDF-Fall. [Fokusprüfung](https://github.com/StromschlagProductions/Stromscript/actions/runs/50040747079) bestanden. Die Schwankungen sind nicht vollständig erklärt. |
+| [PR #21](https://github.com/StromschlagProductions/Stromscript/blob/10b680346193675199a1919113f7713344ec8af2/docs/STORY_ROOM_ANALYSIS_RESULT.md) · `f50f61f` | Szenensprung, Figuren- und Zeitanalyse sowie mehrzeilige Phasentitel im getrennten Vergleichsstand. |
+| [PR #22](https://github.com/StromschlagProductions/Stromscript/blob/ae3e6f423a155fdc13d731072a015b7e4ff5ffad/docs/RUNTIME_PROBABILISTIC_RESULT.md) · `9c6e398` | Probabilistisches Modell im optionalen Vergleich, lokale Kalibrierwerkzeuge. Keine empirisch bestätigte Genauigkeit oder ACTORIST-Parität. |
+
+**Vorgeschlagener Anschlussauftrag für den Hauptentwickler.** Auf #20 aufbauen und nur die zusätzlichen Änderungen aus #21 (Übergabe `10b6803`) und #22 (Übergabe `ae3e6f4`) je einmal im eigenen Integrationsbranch übernehmen. #15 bis #18 sind bereits enthalten. Die Veröffentlichung aus #19 bleibt getrennt.
+
+1. In `web/src/main.ts` den Szenensprung und die einmalige Initialisierung von Spielzeit und nativer Darstellung erhalten. In `web/src/refinement.ts` den Menübefehl ergänzen und die vorhandene Darstellung bewahren. In `web/playwright.tauri.config.ts` und `.github/workflows/pr-checks.yml` die Tests beider Wege berücksichtigen.
+2. Im gebauten Windows-Paket mit aktiver GDI-Ausgabe den vorbereiteten Fall aus `story-room-analysis.spec.ts` mit `STROM_EXPECT_GDI=1` ausführen. Beim Bereichswechsel die native Ebene verbergen, nach dem Szenensprung korrekte Zielposition, vollständig gezeichneten Text und erneute Eingabe prüfen. Bei normaler Rückkehr Auswahl, Scrollposition und Undo erhalten. Figuren- und Zeitspuren sowie zweizeilige Heldenreise-Titel im gemeinsamen Stand prüfen.
+3. [Integration des Modellvergleichs](https://github.com/StromschlagProductions/Stromscript/blob/ae3e6f423a155fdc13d731072a015b7e4ff5ffad/shared/runtime-analysis/probabilistic/INTEGRATION.md) über „Werkzeuge → Spielzeitmodelle vergleichen …“. Erst auf Aufruf laden. Fenster, Worker, lokale Profile, Projektwechsel und Rückkehr zum Editor unter Windows und im gebauten Offline-Webpaket prüfen. Bisherige Werte in Story Room, Fußzeile und Cursoranzeige gemeinsam erhalten. Ein Wechsel des Standardmodells bleibt eine eigene Entscheidung nach privater Kalibrierung und unabhängiger Auswertung.
+4. Eine gemeinsame Windows-ZIP mit Programmcommit, EXE-Namen und echten Aufnahmen liefern. Gezielte Integrationsprüfungen, bestehende Schreibgrenzen und PDF am selben Paket belegen. Frühere Ausreißer einschließlich abweichender Wiederholungen getrennt ausweisen. Keine weiteren Handtests an den Autor delegieren. Kein Merge nach main oder Deployment durch diese Übergabe.
+
+
 #### Zuschaltbare Erzählmodell-Ebene auf der Szenen-Timeline – 16.12.2026
 
 **Feature-Stand Auftrag B:** Auf `feature/narrative-timeline-overlays`, Code `86c6876`,
@@ -611,6 +632,26 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 
 #### Szenen-Timeline nach ACTORIST-Referenz – konkretisiert am 16.12.2026
 
+**Nächste Entwicklungsstufe · eigener B-Stand vom 17.12.2026:** Auf Basis von
+PR #18 / `ef4f9d9` ist die interaktive Szenen- und Figurenanalyse in
+`feature/story-room-scene-analysis`, [PR #21](https://github.com/StromschlagProductions/Stromscript/pull/21),
+implementiert: gekoppelte Balken-/Tabellenwahl, expliziter Szenensprung und normale
+Rückkehr, aktuelle Schreibszene am aktiven Auswahlende, Kurzinfos, optionale
+Figurenspuren und überschneidungsbewusste Zeitaufschlüsselung. Der Nachtrag auf
+`e7eee79` ist ebenfalls umgesetzt: vollständige, zentrierte Phasentitel bei
+unveränderter Schriftgröße und gemeinsamer, inhaltsabhängiger Reihenhöhe. Auftrag:
+[STORY_ROOM_ANALYSE_AUFTRAG.md](STORY_ROOM_ANALYSE_AUFTRAG.md); tatsächlicher
+Programm-/Prüf-/Buildstand mit echten Aufnahmen:
+[STORY_ROOM_ANALYSIS_RESULT.md](STORY_ROOM_ANALYSIS_RESULT.md).
+Die Figurenmarkierung belegt Sprechtext, keine durchgehende Anwesenheit. Dialog
+und Erzähler bleiben ohne eindeutiges Typmerkmal gemeinsame Sprechzeit. Zeitkern,
+Projektformat, Drive und Schrift/GDI bleiben erhalten. Die B-Vergleichsversion ist
+kein gemeinsamer B17-Windows-Build; dessen Integration liegt beim Hauptentwickler.
+I01 / I08 / I18 / I19 berührt. Ältere Abschnitte darunter bewahren ihren jeweiligen
+historischen Stand. Die aktuellen Auftrags-/Integrationshinweise auf main
+`ab5650d` wurden gelesen; fremde Arbeitsbranches und öffentliche Workflows bleiben
+unverändert.
+
 **Story Room · Anschlussstand 17.12.2026:** Auf ausdrücklichen Auftrag jetzt der
 Menüpunkt **Story Room direkt unter Skript**, bei erhaltener Bereichs-ID 6. Er öffnet
 direkt die integrierte Timeline. Führende Nullen einschließlich korrekter Nummerierung
@@ -645,7 +686,7 @@ Der Anwender hat die ACTORIST-Timeline für „Erben der Finsternis“ beschrieb
 - Linke Navigation bietet den Zugang; die eigentliche Grafik und Tabelle gehören in den Hauptbereich, nicht als weitere lange Detail-/Rollenliste in die schmale Seitenleiste. Rückkehr zum Skript erhält Dokument, Cursor, Auswahl, Scrollposition und Undo.
 - Zweck: Der Autor kann zeitliche Verteilung, lange/kurze Szenen und dramaturgische Proportionen selbst beurteilen. Eine Szenendauer allein ist kein Nachweis einer automatisch erkannten Spannung oder Dramaturgiequalität; keine verpflichtenden Spannungsbewertungen/Beats/Metadaten hinzufügen.
 - Vorhandenen Spielzeitkern und Adapter wiederverwenden. Anzeige nicht mit Modellgüte verwechseln und keine bereits vorhandene Prognose durch eine einfachere Balkenberechnung ersetzen. Keine vollständige Neuanalyse oder Chart-Neuerstellung bei jedem Tastendruck; Hintergrundauswertung und dokument-/revisionsgebundene Ergebnisse verwenden und die bestehenden Schreibgrenzen erhalten. Bei geschlossener Ansicht unnötige Darstellungsarbeit vermeiden.
-- Sinnvolle Bedienergänzung als Vorschlag, noch nicht als ausdrücklich abgenommene Detailfunktion: Auswahl eines Szenenbalkens führt zur betreffenden Szene bzw. zeigt deren Zeiten. Die genaue Detailgestaltung wird separat festgelegt.
+- Die frühere Bedienergänzung ist durch [STORY_ROOM_ANALYSE_AUFTRAG.md](STORY_ROOM_ANALYSE_AUFTRAG.md) konkret beauftragt und im oben benannten eigenen B-Stand implementiert. Klick wählt in der Übersicht; Doppelklick oder „Im Skript öffnen“ springt bewusst. Die normale Rückkehr erhält die Schreibposition.
 
 **Quelle und Zahlen sauber erhalten:** Vom Anwender verlinktes öffentliches Referenzbild: https://www.hoer-talk.de/attachments/timeline-erben-der-finsternis-jpg.51076/ . Der Webabruf scheiterte; das danach direkt im Chat bereitgestellte Bild wurde angesehen und nicht in dieses Repository kopiert. Gemeldete reale Hörspiellänge 49:46; Prognose laut Bild 48:21,5 (im Begleittext auf 48:21 verkürzt). Bei Bezug auf die reale Länge ergeben 84,5 Sekunden Differenz rund **2,83 %**, bei 48:21 genau 85 Sekunden rund **2,85 %**. Die im Begleittext genannten 1,62 % folgen nicht aus diesen beiden Zeitangaben; eine andere Berechnungsgrundlage ist nicht mitgeteilt. Dies sind gemeldete externe Referenzwerte, kein eigener Qualitätsnachweis und keine zugesicherte Genauigkeit unseres Modells. Die bisherigen Anforderungen zu Kalibrierung, probabilistischen Lücken und ACTORIST-/Markus-Vergleich bleiben erhalten.
 

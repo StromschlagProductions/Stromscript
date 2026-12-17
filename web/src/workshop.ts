@@ -8,6 +8,7 @@ import { flushDocumentControls } from "./edit-leases";
 import "./workshop.css";
 import { createTimeline } from "./timeline/view";
 import type { RuntimeSource, TimelineView } from "./timeline/contracts";
+import { jumpToScene } from "./script-navigation";
 
 const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Story Room"];
 /** Device navigation owns no document data. Existing entry-bound author forms
@@ -53,16 +54,17 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (event.key === "Escape") { event.preventDefault(); if (innerWidth <= 700) setOpen(false, true); select(0); }
   });
   function preserveScroll(action: () => void, horizontal = true) {
+    const token = generation;
     const current = activeEntry(), top = main.scrollTop, left = main.scrollLeft;
     action(); main.scrollTop = top; if (horizontal) main.scrollLeft = left;
     const afterTop = main.scrollTop, afterLeft = main.scrollLeft;
     requestAnimationFrame(() => {
-      if (activeEntry() === current && main.scrollTop === afterTop && main.scrollLeft === afterLeft) {
+      if (generation === token && activeEntry() === current && main.scrollTop === afterTop && main.scrollLeft === afterLeft) {
         main.scrollTop = top; if (horizontal) main.scrollLeft = left;
       }
     });
   }
-  function select(index: number) {
+  function select(index: number, sceneId?: string) {
     const token = ++generation;
     timeline?.dispose(); timeline = undefined;
     flushDocumentControls();
@@ -70,11 +72,15 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
     const producing = index !== 0 && (!!activeEntry() || index === 6);
-    preserveScroll(() => {
+    const transition = () => {
       document.body.classList.toggle("production-area", producing);
       main.inert = producing; main.setAttribute("aria-hidden", String(producing)); content.hidden = !producing;
-    });
-    if (!producing) { preserveScroll(() => editor.view.focus()); return; }
+    };
+    if (sceneId) transition(); else preserveScroll(transition);
+    if (!producing) {
+      if (sceneId) jumpToScene(editor, sceneId); else preserveScroll(() => editor.view.focus());
+      return;
+    }
     content.setAttribute("aria-labelledby", buttons[index].id);
     if (open && innerWidth <= 700) setOpen(false, true);
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
@@ -82,7 +88,13 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6) {
       const entry = activeEntry();
-      const view = timeline = createTimeline(content, runtime);
+      const view = timeline = createTimeline(content, runtime, { openScene(request) {
+        flushDocumentControls();
+        const current = runtime.getSnapshot();
+        if (generation !== token || activeEntry() !== entry || current.status !== "ready" || current.documentId !== request.documentId ||
+            current.contentRevision !== request.contentRevision || !current.analysis.scenes.some(scene => scene.id === request.sceneId)) return false;
+        select(0, request.sceneId); return true;
+      } });
       const overlay = createNarrativeComponent({
         controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
         preferences: currentView().narrativeTimeline,

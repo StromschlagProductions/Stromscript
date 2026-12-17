@@ -1,0 +1,297 @@
+{
+  "workflowRun": 50042179650,
+  "url": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50042179650",
+  "sourceCommit": "9c6e3986519cc9a74ed21079de968d60085e3c03",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "Web · Build und Browserprüfungen",
+      "id": 154267107833,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Synthetische Drive-Konfiguration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs ../ci/performance/profile-summary.test.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Gepinnte Renderer-Abhängigkeit und Dekorationsgrenzen",
+          "conclusion": "success"
+        },
+        {
+          "name": "Unveränderter Spielzeitkern und Adapterdeklarationen",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Use official Ubuntu package mirror",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium webkit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Probabilistischer Kandidat · gebaute Offlineanbindung und synthetische Methodenkontrollen",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Arbeitsplatz: sicherer Paketstand und gebaute Browserprüfung",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Gebautes Offlinepaket einschließlich erstmaliger Worker-/PDF-Nutzung",
+          "conclusion": "success"
+        },
+        {
+          "name": "WebKit · kalter Dokumentwechsel und Navigationsgeometrie",
+          "conclusion": "success"
+        },
+        {
+          "name": "Browserprüfungen Chromium und WebKit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Gemeinsame Web-Oberfläche aufnehmen (synthetische Daten)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Wiederholte Sitzungen mit drei großen Dokumenten und Spielzeitworker",
+          "conclusion": "success"
+        },
+        {
+          "name": "Schreiben und Undo während großer PDF-Ausgabe",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Ergebnis im Pull Request",
+          "conclusion": "success"
+        },
+        {
+          "name": "Diagnose bei Fehlern",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Web · Schreiblatenz 224 Seiten · 125 %",
+      "id": 154267108321,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Synthetische Drive-Konfiguration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Use official Ubuntu package sources",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Vorhandenes Messraster als PR-Teilmenge",
+          "conclusion": "success"
+        },
+        {
+          "name": "Grenzwerte prüfen",
+          "conclusion": "success"
+        },
+        {
+          "name": "Gebautes Arbeitsplatzpaket · tatsächliche Schreiblatenz",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Web · Schreiblatenz 224 Seiten · 150 %",
+      "id": 154267108563,
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Synthetische Drive-Konfiguration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Use official Ubuntu package sources",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Vorhandenes Messraster als PR-Teilmenge",
+          "conclusion": "success"
+        },
+        {
+          "name": "Grenzwerte prüfen",
+          "conclusion": "success"
+        },
+        {
+          "name": "Gebautes Arbeitsplatzpaket · tatsächliche Schreiblatenz",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Windows · Qt 6.8.3 Build, Tests und Schreiblatenz",
+      "id": 154267111260,
+      "status": "completed",
+      "conclusion": "skipped",
+      "steps": []
+    }
+  ],
+  "moduleTests": {
+    "passed": 75,
+    "failed": 0
+  },
+  "builtCandidateBrowsers": {
+    "passed": 8,
+    "failed": 0
+  },
+  "fullBrowserSuite": {
+    "passed": 475,
+    "skipped": 119,
+    "failed": 0
+  },
+  "existingTargetedWorkplaceSuite": {
+    "passed": 42,
+    "skipped": 2
+  },
+  "builtWorkplace": {
+    "passed": 6
+  },
+  "builtOfflinePDFAndWorker": {
+    "passed": 2
+  },
+  "coldWebKitNavigation": {
+    "passed": 4
+  },
+  "repeatedLargeDocumentSessions": {
+    "passed": 1
+  },
+  "typingDuringPDF": {
+    "passed": 1
+  },
+  "windowsPackageExecuted": false
+}

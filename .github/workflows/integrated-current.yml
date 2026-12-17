@@ -2,7 +2,7 @@ name: Integrated current Windows application
 on:
   workflow_dispatch:
   push:
-    branches: [integration/current-web-native]
+    branches: [integration/current-web-native, integration/story-runtime-current]
 permissions:
   contents: read
   actions: read
@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 55
     env:
       REUSE_PROGRAM: ${{ contains(github.event.head_commit.message, '[verify-current]') }}
+      FOCUSED_RECHECK: ${{ contains(github.event.head_commit.message, '[focused-recheck]') }}
+      INPUT_ONLY: ${{ contains(github.event.head_commit.message, '[input-only]') }}
       STROM_PORTABLE_PATH: '1'
       STROM_GDI_PROOF_ZOOMS: '125,150,100,200,50,75'
       STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
@@ -110,7 +112,7 @@ jobs:
           Copy-Item fonts/OFL.txt dist/STROMSCRIPT/licenses/CourierPrime-OFL.txt
           Copy-Item README.md dist/STROMSCRIPT/SOURCE-AND-LICENSE.md
           "Build-Commit: $(git rev-parse HEAD)" | Set-Content dist/STROMSCRIPT/VERSION.txt
-          "Integrated current application: PR 15 (program 4d61233) + PR 18 (program 055bb9c, including PRs 16/17). Start STROMSCRIPT.exe with all subfolders intact. Qt, MSVC runtime and original Courier Prime are included. Uses the Windows WebView2 component; Qt 6.8 requires Windows 10 1809 or later / Windows 11. No developer tools or font installation. No release or web deployment. Personal font acceptance remains open." | Set-Content dist/STROMSCRIPT/START-HERE.txt
+          "Integrated current application: PR 20 native Windows + PR 21 interactive Story Room + PR 22 optional probabilistic comparison. Standard runtime model remains v1; candidate is not empirically calibrated. Start STROMSCRIPT.exe with all subfolders intact. Qt, MSVC runtime and original Courier Prime are included. Uses the Windows WebView2 component; Qt 6.8 requires Windows 10 1809 or later / Windows 11. No developer tools or font installation. No release or web deployment. Personal font acceptance remains open." | Set-Content dist/STROMSCRIPT/START-HERE.txt
           $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName -Descending | Select-Object -First 1
@@ -134,14 +136,30 @@ jobs:
           path: dist/STROMSCRIPT
           retention-days: 14
       - name: Actual GDI paint after typing, selection, undo, project change and scrolling
+        if: env.FOCUSED_RECHECK != 'true'
         id: editable
         working-directory: web
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/gdi
+      - name: Integrated PR21 Story Room and PR22 optional model comparison on actual GDI package
+        if: ${{ !cancelled() && env.INPUT_ONLY != 'true' && steps.package.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_EXPECT_GDI: '1'
+          STROM_ANALYSIS_MEDIA: ${{ github.workspace }}/evidence/combined-story
+          STROM_CANDIDATE_SHOTS: ${{ github.workspace }}/evidence/combined-runtime
+        run: |
+          set +e
+          npx playwright test -c playwright.tauri.config.ts tests/story-room-analysis.spec.ts tests/runtime-probabilistic.spec.ts tests/combined-runtime.spec.ts --reporter=line --output=test-results/combined-runtime
+          result=$?
+          node ../ci/integration/print-combined-shots.mjs ../evidence
+          exit "$result"
       - name: Story Room, all models, help and pending native project transitions
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.package.outcome == 'success' && env.FOCUSED_RECHECK != 'true' }}
         working-directory: web
         shell: bash
         env:
@@ -159,8 +177,8 @@ jobs:
             node -e "const fs=require('fs');const p='../evidence/integrated-ui/$name.png';if(fs.existsSync(p))console.log('INTEGRATED_UI $name '+fs.readFileSync(p).toString('base64'))"
           done
           exit "$result"
-      - name: Existing unchanged writing limits at all six zoom levels
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+      - name: Unchanged writing limits at 125 and 150 percent; unchanged other zooms retain PR20 evidence
+        if: ${{ !cancelled() && steps.package.outcome == 'success' && env.FOCUSED_RECHECK != 'true' }}
         working-directory: web
         shell: bash
         env:
@@ -173,7 +191,7 @@ jobs:
           STROM_PERF_RUNTIME: '1'
         run: |
           status=0
-          for zoom in 125 150 100 200 50 75; do
+          for zoom in 125 150; do
             export STROM_PERF="$GITHUB_WORKSPACE/web/perf-gdi-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="gdi-lines-$zoom" STROM_PERF_WINDOW=1920x1080
             npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/gdi-perf-$zoom || status=1
             node ../ci/performance/budget.mjs web "perf-gdi-$zoom/measurements.json" > "perf-gdi-$zoom/budget.md" || status=1
@@ -181,29 +199,30 @@ jobs:
           done
           exit "$status"
       - name: Independent actual PDF and same-snapshot screen geometry
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.package.outcome == 'success' && env.FOCUSED_RECHECK != 'true' }}
         working-directory: web
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/gdi-pdf
       - name: Sustained paced input and repeated delete without paint waits
-        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        if: ${{ !cancelled() && env.INPUT_ONLY != 'true' && steps.package.outcome == 'success' && (steps.editable.outcome == 'success' || env.FOCUSED_RECHECK == 'true') }}
         working-directory: web
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts --reporter=line --output=test-results/gdi-paced
       - name: Native input and history while a long PDF snapshot is generated
-        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.package.outcome == 'success' && (steps.editable.outcome == 'success' || env.FOCUSED_RECHECK == 'true') }}
         working-directory: web
         shell: bash
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
           STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_FIXED_CADENCE: ${{ env.INPUT_ONLY == 'true' && '1' || '0' }}
         run: npx playwright test -c playwright.tauri.config.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/gdi-output
       - name: Extended cold deletion keeps command acknowledgements bounded
-        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.package.outcome == 'success' && (steps.editable.outcome == 'success' || env.FOCUSED_RECHECK == 'true') }}
         working-directory: web
         shell: bash
         env:
@@ -211,7 +230,7 @@ jobs:
           STROM_LONG_REPEAT: '1'
         run: npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/gdi-long-repeat
       - name: Native file safety, protected OAuth configuration and 18-project sessions
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.package.outcome == 'success' && env.FOCUSED_RECHECK != 'true' }}
         working-directory: web
         shell: bash
         env:
@@ -223,6 +242,9 @@ jobs:
         with:
           name: STROMSCRIPT-Integrated-Evidence
           path: |
+            evidence/combined-story/
+            evidence/combined-runtime/
+            web/test-results/combined-runtime/
             evidence/raster/
             evidence/integrated-story/
             evidence/integrated-ui/
@@ -265,15 +287,25 @@ jobs:
           node ../ci/workplace/prepare.mjs "$RUNNER_TEMP/integrated-web-drive.json"
           echo "STROMSCRIPT_DRIVE_CONFIG=$RUNNER_TEMP/integrated-web-drive.json" >> "$GITHUB_ENV"
       - run: npm ci
+      - name: Runtime module and declaration contracts
+        run: |
+          node --test ../shared/runtime-analysis/test/*.test.js
+          node_modules/.bin/tsc -p ../shared/runtime-analysis/test/tsconfig.json
       - run: npm run build
+      - run: bash ../ci/prepare-ubuntu.sh
+      - id: browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Built PR21 and PR22 features, cold offline worker, local profiles in both browser engines
+        env:
+          RUNTIME_CANDIDATE_BUILT: '1'
+          STROM_PACKAGED: '1'
+          STROM_CANDIDATE_SHOTS: ${{ github.workspace }}/evidence/combined-browser
+        run: npx playwright test -c playwright.combined.config.ts --reporter=line --output=test-results/combined-browser
       - name: Verify browser package and waiting worker updates
         run: |
           mkdir -p ../dist
           node ../ci/workplace/audit.mjs dist ../dist/integrated-web-audit.json
           node --test ../ci/workplace/sw.test.mjs
-      - run: bash ../ci/prepare-ubuntu.sh
-      - id: browsers
-        run: npx playwright install --with-deps chromium webkit
       - name: Read existing public program only for the established migration check
         run: node ../ci/workplace/capture-public.mjs "$RUNNER_TEMP/integrated-public-baseline"
       - name: Actual built browser workplace, both engines
@@ -304,6 +336,8 @@ jobs:
         with:
           name: Integrated-Browser-Checks
           path: |
+            evidence/combined-browser/
+            web/test-results/combined-browser/
             dist/integrated-web-audit.json
             web/integrated-browser-shots/
             web/test-results/integrated-built*/

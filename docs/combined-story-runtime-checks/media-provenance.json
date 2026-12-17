@@ -1,0 +1,33 @@
+{
+  "programCommit": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+  "run": 50052341810,
+  "job": 154301701772,
+  "capture": "Actual Tauri WebView2 framebuffer with active GDI on Windows, Playwright page.screenshot, 1600x1000. Synthetic fixtures only. No compositing/editing of captures. Original comparison-chromium label is the name of the CDP test project, not a standalone browser.",
+  "files": [
+    {
+      "file": "Editor-Windows.png",
+      "sha256": "08500b9cb04a7dbb2b59608ad8e08f9151fc2042f335faf4f5e583eb994f3567",
+      "bytes": 227816
+    },
+    {
+      "file": "Figuren-Windows.png",
+      "sha256": "26454e33e3d83e70a61bb078f65170da4cb1be8b7fd8a24353594d0587a41801",
+      "bytes": 211857
+    },
+    {
+      "file": "Heldenreise-121-Minuten-Breit-Windows.png",
+      "sha256": "efbe4caa816da758544afbbf6a197879acc20f2b13dde2dc79e13968b746e608",
+      "bytes": 203008
+    },
+    {
+      "file": "Spielzeitdetails-Windows.png",
+      "sha256": "102c7f2958c74c7a1d7b9786592074e891794b35148352baf0fe5adc18420bf5",
+      "bytes": 213617
+    },
+    {
+      "file": "Spielzeitvergleich-Windows.png",
+      "sha256": "4ea3d985244079026d4c9c454f9a035a7b9cceccfc0731ca334d8b82843b35a3",
+      "bytes": 241272
+    }
+  ]
+}
