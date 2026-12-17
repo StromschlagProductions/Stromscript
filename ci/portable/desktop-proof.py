@@ -51,8 +51,8 @@ try:
  from winrt.windows.storage import StorageFile, FileAccessMode
  from winrt.windows.graphics.imaging import BitmapDecoder, BitmapPixelFormat, BitmapAlphaMode
  from winrt.windows.media.ocr import OcrEngine
- async def read_text():
-  file=await StorageFile.get_file_from_path_async(str(out/'02-loaded.png'));stream=await file.open_async(FileAccessMode.READ)
+ async def read_text(name='02-loaded.png'):
+  file=await StorageFile.get_file_from_path_async(str(out/name));stream=await file.open_async(FileAccessMode.READ)
   decoder=await BitmapDecoder.create_async(stream);bitmap=await decoder.get_software_bitmap_async(BitmapPixelFormat.BGRA8,BitmapAlphaMode.PREMULTIPLIED)
   result=await OcrEngine.try_create_from_user_profile_languages().recognize_async(bitmap);return result.text
  texts=[asyncio.run(read_text())];report['screenText']=texts
@@ -62,6 +62,10 @@ try:
  ui.click(960,450);ui.hotkey('ctrl','end');time.sleep(4);ui.write(' SICHTBARER PORTABELTEST',.09);time.sleep(3);report['typed']=shot('03-typed');ui.hotkey('ctrl','z');time.sleep(2);report['undo']=shot('04-undo');ui.hotkey('ctrl','home');time.sleep(2)
  report['final']=shot('05-return')
  if a.expect=='visible':
+  report['visibleAuthorText']=asyncio.run(read_text('03-typed.png'))
+  report['visibleUndoText']=asyncio.run(read_text('04-undo.png'))
+  if 'SICHTBARER' not in report['visibleAuthorText'] or 'SICHTBARER' in report['visibleUndoText']:raise RuntimeError('Actual ordinary keyboard typing/undo not confirmed in screen pixels')
+  if not any('synthetischer' in t.lower() for t in texts):raise RuntimeError('No real script words in initial portable window')
   for zoom,downs in [(125,3),(150,4)]:
    ui.click(1290,74);ui.press('home');ui.press('down',presses=downs,interval=.1);ui.press('enter');time.sleep(3)
    current=shot('zoom-'+str(zoom));report['zoom'+str(zoom)]=current
