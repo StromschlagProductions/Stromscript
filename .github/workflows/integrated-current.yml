@@ -7,10 +7,11 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: integrated-current-${{ github.ref }}
+  group: integrated-current-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[browser-only]') && 'browser' || contains(github.event.head_commit.message, '[verify-current]') && 'verify' || 'program' }}
   cancel-in-progress: false
 jobs:
   windows:
+    if: ${{ !contains(github.event.head_commit.message, '[browser-only]') }}
     runs-on: windows-2022
     timeout-minutes: 55
     env:
@@ -247,10 +248,12 @@ jobs:
       - run: npm run build
       - name: Verify browser package and waiting worker updates
         run: |
+          mkdir -p ../dist
           node ../ci/workplace/audit.mjs dist ../dist/integrated-web-audit.json
           node --test ../ci/workplace/sw.test.mjs
       - run: bash ../ci/prepare-ubuntu.sh
-      - run: npx playwright install --with-deps chromium webkit
+      - id: browsers
+        run: npx playwright install --with-deps chromium webkit
       - name: Read existing public program only for the established migration check
         run: node ../ci/workplace/capture-public.mjs "$RUNNER_TEMP/integrated-public-baseline"
       - name: Actual built browser workplace, both engines
@@ -259,7 +262,7 @@ jobs:
           STROM_WORKPLACE_SHOTS: ${{ github.workspace }}/web/integrated-browser-shots
         run: npx playwright test -c playwright.workplace.config.ts --reporter=line --output=test-results/integrated-built-web
       - name: Unchanged built-browser writing limits at 125 and 150 percent
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         env:
           STROM_PERF_PACKAGED: '1'
           STROM_PERF_SIZES: '12'
