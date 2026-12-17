@@ -5,7 +5,7 @@
 //! Dateien und feste Systembrowser-Anmeldung/Ordnerauswahl. Es gibt weder ein
 //! Shell- noch ein allgemeines Dateisystem-/Opener-Plugin.
 
-mod gdi;
+mod output_fonts;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use store::grants::{FileGrants, Target};
@@ -388,7 +388,6 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
-        .manage(std::sync::Arc::new(gdi::Surface::default()))
         .setup(|app| {
             let registry = match &app.state::<ScriptedDialogs>().0 {
                 Some(queue) => queue
@@ -410,8 +409,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            gdi::native_gdi_render,
-            gdi::native_gdi_shared_init,
+            output_fonts::native_output_font,
             native_info,
             native_open,
             native_choose_save,

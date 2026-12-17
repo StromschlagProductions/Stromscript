@@ -467,10 +467,21 @@ body[data-view="continuous"] .page-number {
   display: none;
 }
 .editor-cover {
+  /* Like the script, keep original logical font metrics at every view zoom.
+     CSS zoom re-rounds cover baselines (including Arial) at the zoomed size. */
+  zoom: 1;
+  transform: scale(var(--view-zoom));
+  transform-origin: top left;
+  margin: 0;
   height: 297mm;
-  margin-bottom: 18px;
   cursor: pointer;
   overflow: hidden;
+}
+#editor-cover-frame {
+  width: calc(210mm * var(--view-zoom));
+  height: calc(297mm * var(--view-zoom));
+  margin: 0 auto calc(18px * var(--view-zoom));
+  flex-shrink: 0;
 }
 aside {
   position: fixed;
@@ -798,7 +809,9 @@ dialog th {
     width: auto;
     height: auto !important;
   }
+  #editor-cover-frame { width: auto; height: auto; margin: 0; }
   .editor-cover {
+    transform: none;
     break-after: page;
   }
 }
@@ -2321,11 +2334,7 @@ aside {
   box-sizing: border-box;
 }
 #suggestions button { white-space: nowrap; }
-/* B08 (Tauri/WebView2): will-change:transform schaltet auf der skalierten Skriptfläche die
-   ClearType-Glättung ab. Text wäre dann grau-weich und würde nur in Absätzen scharf, die der
-   Cursor neu gezeichnet hat. In WebView2 hält die Messung (224 Seiten) die Eingabegrenzen auch
-   ohne diese Ebene ein; der Browser behält die Ebene aus der Geschwindigkeitskorrektur 0.6.3. */
-body.native-shell #paper { will-change: auto; }
+/* Web and WebView2 share the same paper raster and font path. */
 /* Windows-Prototyp (Tauri): Speicherziel deutlich anzeigen, Drive ausblenden */
 body.native-shell #native-target { font-weight: 600; margin-left: 1em; }
 body.native-shell #native-target[data-state="unsaved"] { color: #b3261e; }

@@ -8,6 +8,7 @@ import { writingFixture } from "./writing";
 // first loaded. No import, new-document command, focus or tab warm-up is allowed
 // between reload and the first samples. All text is synthetic.
 export async function prepareActivationWorkspace(page: Page) {
+  const native = !!process.env.STROM_TAURI_EXE;
   const id = (n: number) => `88000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const role = id(80), narrator = id(81);
   const small = {
@@ -24,8 +25,17 @@ export async function prepareActivationWorkspace(page: Page) {
     project: { roles: { [role]: { name: "LOTTE" }, [narrator]: { name: "ERZÄHLER" } },
       layout: { profile: "classic", cast: true } },
   };
-  await page.route("**/activation-seed.html", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Synthetic fixture preparation</title>" }));
-  await page.goto("http://127.0.0.1:5173/Stromscript/activation-seed.html");
+  if (native) {
+    // The portable host has its own custom protocol. Seed storage on its empty
+    // landing page, then perform a complete reload before any document action.
+    // Never import/focus/warm up the synthetic document being measured.
+    await page.goto('./');
+    await expect(page.locator('#status')).toHaveText('Lokal bereit');
+    await expect(page.getByRole('tab')).toHaveCount(0);
+  } else {
+    await page.route("**/activation-seed.html", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Synthetic fixture preparation</title>" }));
+    await page.goto("http://127.0.0.1:5173/Stromscript/activation-seed.html");
+  }
   await page.evaluate(async ({ small, large, first, second }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const open = indexedDB.open("keyval-store", 1);
@@ -99,7 +109,7 @@ export async function compareInitialActivation(page: Page, folder: string, css =
   }
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  await page.goto("http://127.0.0.1:5173/Stromscript/", { waitUntil: "domcontentloaded" });
+  await page.goto(process.env.STROM_TAURI_EXE ? './' : "http://127.0.0.1:5173/Stromscript/", { waitUntil: "domcontentloaded" });
   const samples: any[] = [];
   async function shot(label: string) {
     const file = `${label}.png`;

@@ -1,0 +1,54 @@
+{
+  "sourceCommit": "449fb939bac0671c4a0f1116f5d217df69a2da54",
+  "originalRun": 50116253560,
+  "fullBrowser": {
+    "passed": 531,
+    "skipped": 161,
+    "failed": 0
+  },
+  "builtPaper": {
+    "passed": 4
+  },
+  "writing": {
+    "cases": 54,
+    "typedCharacters": 432,
+    "p95Ms": 30,
+    "allOriginalBudgetsPassed": true,
+    "textCursorUndoVerified": true
+  },
+  "windows": {
+    "passed": 21,
+    "browserOnlySkipped": 1,
+    "portableArchivePassed": 2,
+    "regularProductionPickerConfiguration": true
+  },
+  "originalPublicationFailure": {
+    "step": "Prepare and test compatible fallback before switching",
+    "reason": "New test helper expected the new Drive submenu in the deliberately old flat-menu fallback",
+    "productChanged": false
+  },
+  "firstContinuation": {
+    "run": 50121990191,
+    "fallbackTestsPassed": 2,
+    "failedGuard": "Build identity; corrected by explicit process-level source assignment"
+  },
+  "successfulContinuation": {
+    "run": 50122630931,
+    "producerCommit": "961286eac36acc509fcd43a50357318b89f7b8e4",
+    "fallbackTestsPassed": 2,
+    "publicPaperTestsPassed": 2,
+    "publicMenuTestsPassed": 4,
+    "allJobsPassed": true,
+    "applicationInputsUnchanged": true
+  },
+  "publicRelease": {
+    "tag": "v0.6.4-DEV-story-room-menu-449fb939",
+    "anonymousDownloadHashAndCRCVerified": true
+  },
+  "limits": [
+    "DEV release; general paced GDI input and parallel PDF qualification remain open",
+    "Real private two-device Google sync not demonstrated",
+    "Optional runtime comparison not empirically calibrated"
+  ],
+  "manualUserTestsRequested": false
+}

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/platform-test";
 import { prepareActivationWorkspace, compareInitialActivation } from "./helpers/activation-sharpness";
 
 test("B08/B09 captures initial post-reload activation before any tab change", async ({ page, browserName }, testInfo) => {

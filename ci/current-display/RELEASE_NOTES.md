@@ -1,0 +1,23 @@
+Aktueller gemeinsamer Windows-/Web-DEV-Stand mit originaler Courier Prime in
+echten 12 pt. Der separate Qt/GDI-Zeichendienst ist aus dem Desktopprodukt
+entfernt. Eingabe, Cursor, Auswahl und Darstellung benutzen denselben Editor
+wie die Webfassung. Dunkle Navigation, aufgeräumtes Dateimenü, Story Room und
+optional auswählbarer Spielzeitvergleich bleiben enthalten.
+
+Windows-ZIP vollständig entpacken und **STROMSCRIPT.exe** starten. Kein Installer;
+Windows 10/11 x64 mit Microsoft WebView2. Originalschrift und benötigte
+Compilerlaufzeit sind enthalten. Keine Installation eigener Fonts nötig.
+
+Web: https://larseickstaedt.de/Stromscript/
+
+Die gemeinsame Qualifikation umfasst normale portable Starts ohne
+Entwicklerwerkzeuge, tatsächliche Bildschirmaufnahmen, Schreiben/Undo,
+Datei-/Projektwechsel, Offlinebetrieb, unabhängige PDF-Geometrie und bestehende
+Schreibgrenzen. Programmkennung und SHA256 stehen bei den Downloads.
+
+Der statistische Spielzeitkandidat ist weiterhin nicht empirisch kalibriert.
+Bildschirmraster können sich je GPU/Betriebssystem unterscheiden; universelle
+Pixelidentität und Hardwaredruck sind nicht zugesichert. Reale Google-Konten
+werden nicht für automatische synthetische Prüfungen verwendet. Eine ggf.
+benötigte Desktop-OAuth-Betreiberdatei wird ausschließlich lokal eingerichtet;
+keine Zugangsdaten sind in diesem Paket enthalten.

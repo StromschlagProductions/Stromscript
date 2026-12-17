@@ -304,7 +304,9 @@ export async function ready(page: Page) {
 export async function connect(page: Page, options: {workerSafe?: boolean} = {}) {
   if (options.workerSafe) await page.evaluate(() => {delete (window as any).__workplaceStorageLookup;});
   await page.getByText("Datei", { exact: true }).click();
-  await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
+  // The publication rollback deliberately exercises the older flat menu.
+  if (await page.locator("#file-drive-menu").count()) await openFileSubmenu(page, "Google Drive");
+  await page.locator("#drive-connect").click();
   const storageLookup = options.workerSafe
     ? page.waitForFunction(() => (window as any).__workplaceStorageLookup).then(h => h.jsonValue())
     : page.waitForResponse((response) => {
