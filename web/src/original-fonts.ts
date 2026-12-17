@@ -3,6 +3,7 @@
  * real family from these same bytes instead of substituting Courier Prime. */
 import type { Document } from './model';
 import { decodeNativeTiles } from './gdi-packet';
+import { nativeCall } from './gdi-shared';
 export interface OriginalFont { family:string;style:string;bytes:ArrayBuffer }
 const originals=new Map<string,{bytes:ArrayBuffer;source:ArrayBuffer;revision:number}>();
 const uploaded=new Map<string,number>();
@@ -21,16 +22,16 @@ const bridge=()=> (window as any).__TAURI__?.core;
 export async function nativePaint(encoded:Uint8Array){
   return lane(async()=>{
     const core=bridge();if(!core)throw Error('Nativer Zeichendienst fehlt.');
-    while(retired.size){const aliases=[...retired].slice(0,8);decodeNativeTiles(await core.invoke('native_gdi_render',new TextEncoder().encode(JSON.stringify({forgetFonts:aliases}))));for(const alias of aliases)retired.delete(alias);}
+    while(retired.size){const aliases=[...retired].slice(0,8);decodeNativeTiles(await nativeCall(core.invoke.bind(core),new TextEncoder().encode(JSON.stringify({forgetFonts:aliases}))));for(const alias of aliases)retired.delete(alias);}
     for(const [alias,font] of originals){
       if(uploaded.get(alias)===font.revision)continue;
       const head=new TextEncoder().encode(JSON.stringify({font:{alias,bytes:font.bytes.byteLength}})+'\n');
       const packet=new Uint8Array(head.length+font.bytes.byteLength);packet.set(head);packet.set(new Uint8Array(font.bytes),head.length);
-      const response=decodeNativeTiles(await core.invoke('native_gdi_render',packet));
+      const response=decodeNativeTiles(await nativeCall(core.invoke.bind(core),packet));
       if(!(response.header as any).fontLoaded)throw Error('Originalschrift konnte nicht nativ geladen werden.');
       uploaded.set(alias,font.revision);
     }
-    return core.invoke('native_gdi_render',encoded) as Promise<ArrayBuffer>;
+    return nativeCall(core.invoke.bind(core),encoded);
   }).catch(error=>{uploaded.clear();throw error;});
 }
 export const coverFamily=(name:string)=>['Helvetica','Sans Serif'].includes(name)?'Arial':['Times Roman','Serif'].includes(name)?'Times New Roman':name;
@@ -59,7 +60,7 @@ export async function outputOriginalFonts(doc:Document,known=captureOutputFonts(
     const key=family+':'+style;
     let bytes=system.get(key);
     if(!bytes){
-      const response=await lane(()=>bridge().invoke('native_gdi_render',new TextEncoder().encode(JSON.stringify({systemFont:{family,bold:!!item.bold,italic:!!item.italic}}))));
+      const response=await lane(()=>nativeCall(bridge().invoke.bind(bridge()),new TextEncoder().encode(JSON.stringify({systemFont:{family,bold:!!item.bold,italic:!!item.italic}}))));
       const decoded=decodeNativeTiles(response as ArrayBuffer);
       if((decoded.header as any).fontFamily!==family||!decoded.pixels.length)throw Error(`Originalschrift „${family}“ nicht verfügbar.`);
       bytes=decoded.pixels.slice().buffer as ArrayBuffer;

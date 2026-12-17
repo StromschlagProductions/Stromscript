@@ -1,0 +1,128 @@
+//! A read-only WebView2 reply mapping. Only this fixed bounded anonymous
+//! buffer is shared. No named mapping, path, network or author-file access.
+use super::Surface;
+use std::sync::{
+    atomic::{AtomicU32, Ordering},
+    Arc, Mutex,
+};
+use tauri::WebviewWindow;
+use webview2_com::Microsoft::Web::WebView2::Win32::{
+    ICoreWebView2Environment12, ICoreWebView2_17, COREWEBVIEW2_SHARED_BUFFER_ACCESS_READ_ONLY,
+};
+use windows::{
+    core::{w, Interface},
+    Win32::{
+        Foundation::{CloseHandle, DuplicateHandle, DUPLICATE_SAME_ACCESS, HANDLE},
+        System::{
+            Memory::{MapViewOfFile, UnmapViewOfFile, FILE_MAP_WRITE, MEMORY_MAPPED_VIEW_ADDRESS},
+            Threading::GetCurrentProcess,
+        },
+    },
+};
+const CAPACITY: usize = 33 * 1024 * 1024;
+const PREFIX: usize = 16;
+pub struct Mapping {
+    address: usize,
+    handle: HANDLE,
+    writer: Mutex<()>,
+}
+// Only a duplicated kernel mapping handle and its mapped bytes cross threads.
+// No WebView/COM interface leaves its owning UI thread. Writers serialize;
+// JavaScript receives READ_ONLY access and validates the publication counter.
+unsafe impl Send for Mapping {}
+unsafe impl Sync for Mapping {}
+impl Drop for Mapping {
+    fn drop(&mut self) {
+        unsafe {
+            let _ = UnmapViewOfFile(MEMORY_MAPPED_VIEW_ADDRESS {
+                Value: self.address as *mut _,
+            });
+            let _ = CloseHandle(self.handle);
+        }
+    }
+}
+impl Mapping {
+    pub fn publish(&self, id: u32, bytes: &[u8]) -> Result<(), String> {
+        if bytes.len() < 4 || bytes.len() > CAPACITY - PREFIX {
+            return Err("GDI-Antwort überschreitet gemeinsamen Puffer.".into());
+        }
+        let _guard = self
+            .writer
+            .lock()
+            .map_err(|_| "Gemeinsamer Zeichenpuffer gesperrt.")?;
+        unsafe {
+            let words = self.address as *mut AtomicU32;
+            let sequence = (*words).load(Ordering::Relaxed).wrapping_add(1) | 1;
+            (*words).store(sequence, Ordering::SeqCst);
+            (*words.add(1)).store(id, Ordering::Relaxed);
+            (*words.add(2)).store(bytes.len() as u32, Ordering::Relaxed);
+            std::ptr::copy_nonoverlapping(
+                bytes.as_ptr(),
+                (self.address + PREFIX) as *mut u8,
+                bytes.len(),
+            );
+            (*words).store(sequence.wrapping_add(1), Ordering::Release);
+        }
+        Ok(())
+    }
+}
+pub async fn initialize(window: WebviewWindow, surface: Arc<Surface>) -> Result<bool, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    window
+        .with_webview(move |view| {
+            let result = (|| -> windows::core::Result<Mapping> {
+                unsafe {
+                    let environment: ICoreWebView2Environment12 = view.environment().cast()?;
+                    let core: ICoreWebView2_17 = view.controller().CoreWebView2()?.cast()?;
+                    let shared = environment.CreateSharedBuffer(CAPACITY as u64)?;
+                    let mut original = HANDLE::default();
+                    shared.FileMappingHandle(&mut original)?;
+                    let mut handle = HANDLE::default();
+                    DuplicateHandle(
+                        GetCurrentProcess(),
+                        original,
+                        GetCurrentProcess(),
+                        &mut handle,
+                        0,
+                        false,
+                        DUPLICATE_SAME_ACCESS,
+                    )?;
+                    let address = MapViewOfFile(handle, FILE_MAP_WRITE, 0, 0, CAPACITY);
+                    if address.Value.is_null() {
+                        let _ = CloseHandle(handle);
+                        return Err(windows::core::Error::from_thread());
+                    }
+                    let mapping = Mapping {
+                        address: address.Value as usize,
+                        handle,
+                        writer: Mutex::new(()),
+                    };
+                    core.PostSharedBufferToScript(
+                        &shared,
+                        COREWEBVIEW2_SHARED_BUFFER_ACCESS_READ_ONLY,
+                        w!("{\"type\":\"strom-gdi-reply-v1\"}"),
+                    )?;
+                    // The browser and our duplicate mapping own their own lifetimes.
+                    // Closing this UI-side COM object does not invalidate either view.
+                    shared.Close()?;
+                    Ok(mapping)
+                }
+            })();
+            let ok = match result {
+                Ok(mapping) => surface
+                    .1
+                    .lock()
+                    .map(|mut slot| *slot = Some(Arc::new(mapping)))
+                    .is_ok(),
+                Err(_) => false,
+            };
+            let _ = tx.send(ok);
+        })
+        .map_err(|_| "WebView-Zeichenpuffer nicht erreichbar.".to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        rx.recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap_or(false)
+    })
+    .await
+    .map_err(|_| "Zeichenpufferaufbau unterbrochen.".to_string())
+}

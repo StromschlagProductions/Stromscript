@@ -60,6 +60,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.keyboard.press("ArrowRight");
       await page.evaluate(() => { const main = document.querySelector("main")!; main.scrollTop = 0; });
       await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.status)).toBe("ready");
+    if(process.env.STROM_GDI_EXPECT_TRANSPORT)await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT?.transport)).toBe(process.env.STROM_GDI_EXPECT_TRANSPORT);
       await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
       expect(await page.locator('.tiptap').getAttribute('spellcheck')).toBe('true');
       expect(await page.locator('.tiptap').evaluate(e=>getComputedStyle(e,'::spelling-error').color)).toBe('rgba(0, 0, 0, 0)');

@@ -23,6 +23,7 @@
     "allow-native-drive-accept",
     "allow-native-drive-disconnect",
     "allow-native-drive-pick-folder",
-    "allow-native-gdi-render"
+    "allow-native-gdi-render",
+    "allow-native-gdi-shared-init"
   ]
 }

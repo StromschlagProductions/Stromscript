@@ -6,11 +6,19 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use serde_json::Value;
 use tauri::{ipc::{InvokeBody, Request, Response}, State};
+#[cfg(windows)]
+#[path="gdi_shared.rs"]
+mod shared;
 struct Packet { meta: Value, pixels: Vec<u8>, write_ms: f64, read_ms: f64 }
 struct Renderer { child: Child, input: Option<mpsc::Sender<Vec<u8>>>, output: mpsc::Receiver<Result<Packet,String>>, worker: Option<JoinHandle<()>> }
 impl Drop for Renderer { fn drop(&mut self) { self.input.take(); let _=self.child.kill();let _=self.child.wait();if let Some(worker)=self.worker.take(){let _=worker.join();} } }
 #[derive(Default)]
-pub struct Surface(Mutex<Option<Renderer>>);
+pub struct Surface(Mutex<Option<Renderer>>, #[cfg(windows)] Mutex<Option<Arc<shared::Mapping>>>);
+#[tauri::command]
+pub async fn native_gdi_shared_init(window:tauri::WebviewWindow,surface:State<'_,Arc<Surface>>)->Result<bool,String>{
+    #[cfg(windows)]{shared::initialize(window,Arc::clone(surface.inner())).await}
+    #[cfg(not(windows))]{let _=(window,surface);Ok(false)}
+}
 #[tauri::command]
 pub async fn native_gdi_render(surface: State<'_,Arc<Surface>>, request: Request<'_>) -> Result<Response,String> {
     let encoded=match request.body(){InvokeBody::Raw(bytes)=>bytes.clone(),_=>return Err("Binärer GDI-Auftrag erforderlich.".into())};
@@ -20,8 +28,12 @@ pub async fn native_gdi_render(surface: State<'_,Arc<Surface>>, request: Request
         let n=meta["font"]["bytes"].as_u64().ok_or("Ungültiger Schriftumfang.")? as usize;
         if n>15_000_000||encoded.len()!=end+1+n{return Err("Originalschrift maximal 15 MB.".into())}
     }
+    #[cfg(windows)]
+    let shared=request.headers().get("x-strom-gdi-id").and_then(|v|v.to_str().ok()).and_then(|v|v.parse::<u32>().ok()).filter(|id|*id!=0).and_then(|id|surface.1.lock().ok().and_then(|slot|slot.as_ref().map(|mapping|(id,Arc::clone(mapping)))));
     let surface=Arc::clone(surface.inner());drop(request);
     let bytes=tauri::async_runtime::spawn_blocking(move||exchange(&surface,encoded)).await.map_err(|_|"Zeichendienst unterbrochen.".to_string())??;
+    #[cfg(windows)]
+    if let Some((id,mapping))=shared{mapping.publish(id,&bytes)?;return Ok(Response::new(Vec::<u8>::new()))}
     Ok(Response::new(bytes))
 }
 fn spawn_renderer()->Result<Renderer,String>{

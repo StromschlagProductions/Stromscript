@@ -237,7 +237,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     try {
       const buffer = await nativePaint(encoded) as ArrayBuffer;
       if(disposed)return;
-      const returned = performance.now(), {header,pixels} = decodeNativeTiles(buffer); stats.decodeMs=performance.now()-returned; stats.transferMs = returned-transfer;
+      const returned = performance.now(), {header,pixels} = decodeNativeTiles(buffer); stats.decodeMs=performance.now()-returned; stats.transferMs = returned-transfer; stats.transport=(window as any).__STROM_GDI_TRANSPORT?.transport??stats.transport;
       // Reconcile pending document/scroll mutations before accepting replies.
       // Waiting another animation frame kept valid ink behind an extra frame.
       if (frame) {cancelAnimationFrame(frame);update();}

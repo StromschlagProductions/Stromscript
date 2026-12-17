@@ -15,6 +15,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 45
     env:
+      STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
       GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
     steps:
       - uses: actions/checkout@v6

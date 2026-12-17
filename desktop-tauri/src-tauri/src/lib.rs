@@ -411,6 +411,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             gdi::native_gdi_render,
+            gdi::native_gdi_shared_init,
             native_info,
             native_open,
             native_choose_save,
