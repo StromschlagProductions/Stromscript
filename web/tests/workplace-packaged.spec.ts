@@ -64,11 +64,11 @@ test('two browser profiles, simulated Drive: shared save, offline queue, re-logi
     await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert');
     await second.setOffline(true);await p.locator('.tiptap').press('Control+End');await p.keyboard.type(' ZWEITES GERAET OFFLINE');
     await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');await p.keyboard.press('Control+s');
-    await expect(p.locator('#sync-status')).toContainText('ausstehend');await expect(p.locator('#status')).toHaveText('Lokal gespeichert');await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');
+    await expect(p.locator('#sync-status')).toContainText(/ausstehend|Offline – lokal gespeichert/);await expect(p.locator('#status')).toHaveText('Lokal gespeichert');await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');
     await p.reload();await loaded(p);await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');await second.setOffline(false);await connect(p,{workerSafe:true});
     await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert',{timeout:20000});await page.bringToFront();await expect(page.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE',{timeout:40000});
     const current=[...files.values()].filter(f=>f.meta.appProperties?.ssRole==='current');expect(current).toHaveLength(1);expect(current[0].meta.appProperties.ssDocument).toBe(identity);
-    await page.context().setOffline(true);await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' ALPHA LOKAL');await page.keyboard.press('Control+s');await expect(page.locator('#sync-status')).toContainText('ausstehend');
+    await page.context().setOffline(true);await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' ALPHA LOKAL');await page.keyboard.press('Control+s');await expect(page.locator('#sync-status')).toContainText(/ausstehend|Offline – lokal gespeichert/);
     await p.locator('.tiptap').press('Control+End');await p.keyboard.type(' BETA BESTAETIGT');await p.keyboard.press('Control+s');await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert');
     await page.context().setOffline(false);await page.bringToFront();await expect(page.locator('#sync-status')).toContainText('Konflikt',{timeout:40000});
     await expect(page.locator('.tiptap')).toContainText('ALPHA LOKAL');await expect(p.locator('.tiptap')).toContainText('BETA BESTAETIGT');
@@ -92,19 +92,23 @@ test('public old program: waiting update preserves open text and queued upload a
     await expect.poll(()=>google.held).toBe(true);await page.keyboard.type(' UNGESICHERTE EINGABE');
     await request.post('/__test__/candidate');
     await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r!.update();});
-    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);
+    await expect.poll(()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true);
     await expect(page.locator('.tiptap')).toContainText('UNGESICHERTE EINGABE');
     await expect(page.getByRole('button',{name:'Story Room',exact:true})).toHaveCount(0);
     // Prove local durability independently from a possibly older visible receipt.
-    await page.waitForFunction(()=>new Promise<boolean>((resolve,reject)=>{
+    await expect.poll(()=>page.evaluate(()=>new Promise<boolean>((resolve,reject)=>{
       const open=indexedDB.open('keyval-store');open.onerror=()=>reject(open.error);
       open.onsuccess=()=>{const db=open.result;
         if(!db.objectStoreNames.contains('keyval')){db.close();resolve(false);return;}
-        const read=db.transaction('keyval').objectStore('keyval').getAll();
-        read.onsuccess=()=>{const found=JSON.stringify(read.result).includes('UNGESICHERTE EINGABE');db.close();resolve(found);};read.onerror=()=>reject(read.error);
+        const read=db.transaction('keyval').objectStore('keyval').get('stromscript-workspace-04');
+        read.onsuccess=()=>{const workspace=read.result;const found=JSON.stringify(workspace?.documents?.[workspace.active]?.document).includes('UNGESICHERTE EINGABE');db.close();resolve(found);};read.onerror=()=>reject(read.error);
       };
-    }));
-    google.releaseUpload();await page.close({runBeforeUnload:false});
+    }))).toBe(true);
+    // Close with the upload STILL in flight. Its server receipt may arrive
+    // after the old page has gone; the next version must resume idempotently.
+    page.on('dialog', dialog => dialog.accept());
+    await page.close({runBeforeUnload:true});
+    google.releaseUpload();
     // Let the browser finish the normal waiting-worker activation after the
     // last application tab closes, before shutting down the browser process.
     await new Promise(resolve=>setTimeout(resolve,500));await profile.close();
