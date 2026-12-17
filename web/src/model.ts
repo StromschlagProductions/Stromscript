@@ -43,8 +43,7 @@ export function validate(data: unknown): Document {
   )
     throw Error("Unbekanntes Dokumentformat.");
 
-  const ids = new Set<string>(),
-    roles = new Map<string, string>();
+  const ids = new Set<string>();
   for (const b of d.blocks) {
     if (
       !b ||
@@ -68,10 +67,10 @@ export function validate(data: unknown): Document {
       throw Error("Ungültige Absätze oder Textläufe.");
     ids.add(b.id);
     if (b.kind === 2 && normalize(b.runs.map((r) => r[0]).join(""))) {
-      const name = normalize(b.runs.map((r) => r[0]).join(""));
-      if (!uuid(b.role) || (roles.has(name) && roles.get(name) !== b.role))
+      // Compatibility reader: distinct UUIDs may have the same visible label.
+      // Never reject or merge preserved imported identities by their names.
+      if (!uuid(b.role))
         throw Error("Ungültige Rollenreferenz.");
-      roles.set(name, b.role!);
     }
   }
   if (
