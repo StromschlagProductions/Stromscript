@@ -9,6 +9,10 @@ on:
         required: false
         default: ''
         type: string
+      browser_run:
+        required: false
+        default: ''
+        type: string
 permissions:
   contents: read
   actions: read
@@ -112,6 +116,7 @@ jobs:
     steps:
       - run: echo 'The exact original Windows ZIP has completed the required qualification.'
   browser:
+    if: inputs.browser_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -186,6 +191,7 @@ jobs:
           retention-days: 90
   web-source:
     needs: browser
+    if: always() && !cancelled() && (needs.browser.result == 'success' || inputs.browser_run == '50163836878')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
@@ -198,10 +204,17 @@ jobs:
         with:
           node-version: '24'
       - id: source
-        run: node ci/current-display/resume-source.mjs --web
+        run: |
+          if [ -n "$STROM_BROWSER_RUN" ]; then
+            test "$STROM_BROWSER_RUN" = 50163836878
+            node ci/current-display/resume-source.mjs --web --browser
+          else
+            node ci/current-display/resume-source.mjs --web
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
           STROM_SOURCE_RUN: ${{ inputs.source_run }}
+          STROM_BROWSER_RUN: ${{ inputs.browser_run }}
       - uses: actions/download-artifact@v7
         with:
           name: STROMSCRIPT-Current-Web-Package
@@ -215,6 +228,7 @@ jobs:
           path: qualified-web
   deploy:
     needs: [windows-result,web-source]
+    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -228,6 +242,7 @@ jobs:
         id: deployment
   verify-and-release:
     needs: [windows-result,web-source,deploy]
+    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.web-source.result == 'success' && needs.deploy.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

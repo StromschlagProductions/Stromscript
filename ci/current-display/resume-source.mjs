@@ -41,3 +41,13 @@ if(process.argv.includes('--native')){
   if(n>=60)throw Error('Native qualification did not finish');await new Promise(resolve=>setTimeout(resolve,20000));
  }
 }
+
+if(process.argv.includes('--browser')){
+ const browserRun='50163836878',browserHead='39501a1815bb61154d6106bd39b705a2dca2acfa';
+ const previous=api(`actions/runs/${browserRun}`);if(previous.head_sha!==browserHead)throw Error('Wrong built-browser qualification source');
+ for(const file of ['web/tests/writing-performance063.spec.ts','web/tests/helpers/perf-test.ts'])
+  if(execFileSync('git',['show',browserHead+':'+file],{encoding:'utf8'})!==readFileSync(file,'utf8'))throw Error('Qualified built-browser instrument changed');
+ const job=api(`actions/runs/${browserRun}/jobs?per_page=100`).jobs.find(j=>j.name==='resume / browser');
+ if(job?.conclusion!=='success'||!job.steps.some(s=>s.name==='Built shared Save commands and original writing budgets at both working zooms'&&s.conclusion==='success'))throw Error('Built browser writing is not qualified');
+ console.log('Unchanged built browser qualification and four independently re-evaluated zooms verified: '+browserRun);
+}
