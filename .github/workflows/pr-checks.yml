@@ -4,6 +4,11 @@ name: PR-Prüfungen
 # Der PR-Code läuft nur mit Leserechten und synthetischer Google-Konfiguration.
 on:
   workflow_dispatch:
+    inputs:
+      workplace_only:
+        description: Browser-only workplace checks and package, never publish or build Windows
+        type: boolean
+        default: false
   pull_request:
     branches: [main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar, feature/navigation-workflow]
 permissions:
@@ -16,6 +21,7 @@ env:
   # Formal gültiger, synthetischer Picker-Schlüssel wie bei qa_only; kein Secret.
   GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
   FORCE_COLOR: "0"
+  VITE_WORKPLACE_PREVIEW: ${{ inputs.workplace_only && '1' || '0' }}
 jobs:
   web:
     name: Web · Build und Browserprüfungen
@@ -34,7 +40,13 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Synthetische Drive-Konfiguration
-        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+        run: |
+          if [ "${{ inputs.workplace_only }}" = "true" ]; then
+            node ../ci/workplace/prepare.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+            echo "STROMSCRIPT_DRIVE_CONFIG=$RUNNER_TEMP/stromscript-drive-v1.json" >> "$GITHUB_ENV"
+          else
+            node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          fi
       - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs ../ci/performance/profile-summary.test.mjs
       - run: npm ci
       - name: Gepinnte Renderer-Abhängigkeit und Dekorationsgrenzen
@@ -48,6 +60,30 @@ jobs:
       - name: Use official Ubuntu package mirror
         run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
+      - name: "Arbeitsplatz: sicherer Paketstand und gebaute Browserprüfung"
+        if: github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        run: |
+          node ../ci/workplace/bundle.mjs
+          node ../ci/workplace/audit.mjs dist
+          node --test ../ci/workplace/sw.test.mjs
+          node ../ci/workplace/capture-public.mjs "$RUNNER_TEMP/stromscript-public-baseline"
+          npm test -- --workers=1 tests/shared-projects.spec.ts tests/drive05.spec.ts tests/drive-lifetime.spec.ts tests/output-filename.spec.ts tests/pdf-reference.spec.ts tests/unified.spec.ts tests/story-room.spec.ts --reporter=line
+          npx playwright test -c playwright.workplace.config.ts --reporter=line --output=test-results/workplace
+        env:
+          NODE_USE_ENV_PROXY: "1"
+          STROM_UPDATE_FROM: ${{ runner.temp }}/stromscript-public-baseline
+          STROM_WORKPLACE_SHOTS: ${{ github.workspace }}/web/workplace-shots
+      - uses: actions/upload-artifact@v6
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        with:
+          name: STROMSCRIPT-Web-Workplace
+          path: |
+            dist/STROMSCRIPT-Web-Workplace-*.zip
+            dist/workplace-package.json
+            web/workplace-shots/
+            web/test-results/workplace/
+            ${{ runner.temp }}/stromscript-public-baseline/public-source.json
+          if-no-files-found: warn
       - name: Gebautes Offlinepaket einschließlich erstmaliger Worker-/PDF-Nutzung
         run: |
           node ../ci/preview/package.mjs
@@ -55,8 +91,10 @@ jobs:
         env:
           STROM_PACKAGED: "1"
       - name: WebKit · kalter Dokumentwechsel und Navigationsgeometrie
+        if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
         run: npm test -- --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
       - name: Browserprüfungen Chromium und WebKit
+        if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
         run: npm test -- --reporter=line,github,junit,html --trace=retain-on-failure --output=test-results/browser
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/junit.xml
@@ -93,7 +131,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - name: Ergebnis im Pull Request
-        if: always()
+        if: always() && (github.event_name != 'workflow_dispatch' || !inputs.workplace_only)
         run: node ../ci/pr/junit-summary.mjs "Web-Browserprüfungen" results/junit.xml
       - name: Diagnose bei Fehlern
         if: failure()
@@ -128,7 +166,13 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Synthetische Drive-Konfiguration
-        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+        run: |
+          if [ "${{ inputs.workplace_only }}" = "true" ]; then
+            node ../ci/workplace/prepare.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+            echo "STROMSCRIPT_DRIVE_CONFIG=$RUNNER_TEMP/stromscript-drive-v1.json" >> "$GITHUB_ENV"
+          else
+            node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+          fi
       - run: npm ci
       - name: Use official Ubuntu package sources
         run: bash ../ci/prepare-ubuntu.sh
@@ -167,6 +211,7 @@ jobs:
           if-no-files-found: ignore
 
   windows:
+    if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
     name: Windows · Qt 6.8.3 Build, Tests und Schreiblatenz
     runs-on: windows-2022
     timeout-minutes: 60
@@ -201,7 +246,7 @@ jobs:
           }
           exit $code
       - name: Ergebnis im Pull Request
-        if: always()
+        if: always() && (github.event_name != 'workflow_dispatch' || !inputs.workplace_only)
         run: node ci/pr/qt-summary.mjs build/writing-results.txt
       - name: Native Schreiblatenz (vorhandene Messung)
         run: |
