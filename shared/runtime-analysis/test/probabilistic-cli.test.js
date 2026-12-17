@@ -13,6 +13,7 @@ test('private CLI verifies exact script hashes, packs/evaluates/fits, and refuse
  try{
   const data=syntheticDataset(),documents=data.documents.map((d,i)=>{const file=`script-${i}.stromscript`;writeFileSync(join(dir,file),JSON.stringify(d.document));return {productionId:d.productionId,cutId:d.cutId,file};});
   const manifest={documents,references:data.references.map(r=>({...r,revision:'$script'}))};writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest));
+  const template=JSON.parse(execFileSync(process.execPath,[cli,'prepare',join(dir,'manifest.json')]));assert.ok(template.references.every(r=>r.actualSeconds===null&&r.measurement.status==='unmeasured'));assert.equal(template.references[0].sceneId,data.references[0].sceneId);
   execFileSync(process.execPath,[cli,'pack',join(dir,'manifest.json'),'--out',join(dir,'packed.json')]);
   const packed=JSON.parse(readFileSync(join(dir,'packed.json')));assert.equal(packed.documents[0].revision,createHash('sha256').update(readFileSync(join(dir,documents[0].file))).digest('hex'));assert.equal(packed.references[0].revision,packed.documents[0].revision);
   const report=JSON.parse(execFileSync(process.execPath,[cli,'evaluate',join(dir,'manifest.json'),'--samples','16']));assert.equal(report.reports.length,3);assert.equal(report.dataKind,'synthetic');
