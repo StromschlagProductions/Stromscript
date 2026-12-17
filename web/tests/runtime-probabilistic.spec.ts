@@ -1,15 +1,19 @@
-import {test,expect} from '@playwright/test';
-import {readFileSync,mkdirSync} from 'node:fs';
+import {test,expect} from './helpers/platform-test';
+import {readFileSync,mkdirSync,existsSync} from 'node:fs';
 import {ready} from './helpers/drive';
 import {syntheticDataset,syntheticScript} from '../../shared/runtime-analysis/fixtures/probabilistic-synthetic.js';
 const fixture=JSON.parse(readFileSync('../shared/fixtures/studio-v1.json','utf8'));
 async function open(page:any){await page.getByText('Werkzeuge',{exact:true}).click();await page.locator('#runtime-model-comparison').click();return page.getByRole('dialog',{name:'Spielzeitmodelle vergleichen',exact:true});}
 async function load(page:any,document=fixture){await page.locator('#file').setInputFiles({name:'MODELLPROBE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}
-test('three actual worker models compare without replacing Story Room, changing source or invoking AI',async({page},info)=>{
- const workers:string[]=[];page.on('worker',w=>workers.push(w.url()));await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));await ready(page);await load(page);
+test('three actual worker models compare without replacing Story Room, changing source or invoking AI',async({page,nativeApp},info)=>{
+ const workers:string[]=[];page.on('worker',w=>workers.push(w.url()));await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));await ready(page);await load(page);await page.setViewportSize({width:1600,height:1000});
+ if(nativeApp){await expect(page.locator('#b17-gdi-surface')).toBeVisible();await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI?.status)).toBe('ready');}
  await page.getByRole('button',{name:'Story Room',exact:true}).click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');const oldTime=await page.locator('.scene-timeline').innerText();await page.locator('#workshop-section-0').click();expect(workers.some(w=>w.includes('comparison'))).toBe(false);
  const panel=await open(page);await expect(panel.getByRole('status')).toContainText('Vergleich fertig');await expect(panel).toContainText('Keine empirisch validierte Trefferwahrscheinlichkeit');await expect(panel.locator('tbody tr')).toHaveCount(2);
- const event=page.waitForEvent('download');await panel.getByRole('button',{name:'Vergleich lokal exportieren',exact:true}).click();const file=await event,stream=await file.createReadStream(),parts=[];for await(const p of stream!)parts.push(p);const report=JSON.parse(Buffer.concat(parts).toString());expect(report.comparison.activeModel).toBe('runtime-analysis/1');expect(report.comparison.existing).toEqual(report.timeline);expect(report.comparison.candidate.calibrated).toBe(false);expect(report.comparison.candidate.total.high).toBeNull();expect(report.parameters).toEqual(report.comparison.candidate.parameters);
+ let report:any;
+ if(nativeApp){const target=info.outputPath('comparison-export.json');nativeApp.dialogs([target]);await panel.getByRole('button',{name:'Vergleich lokal exportieren',exact:true}).click();await expect.poll(()=>existsSync(target)).toBe(true);report=JSON.parse(readFileSync(target,'utf8'));}
+ else {const event=page.waitForEvent('download');await panel.getByRole('button',{name:'Vergleich lokal exportieren',exact:true}).click();const file=await event,stream=await file.createReadStream(),parts=[];for await(const p of stream!)parts.push(p);report=JSON.parse(Buffer.concat(parts).toString());}
+ expect(report.comparison.activeModel).toBe('runtime-analysis/1');expect(report.comparison.existing).toEqual(report.timeline);expect(report.comparison.candidate.calibrated).toBe(false);expect(report.comparison.candidate.total.high).toBeNull();expect(report.parameters).toEqual(report.comparison.candidate.parameters);
  await panel.getByLabel('Parameterprofil laden',{exact:false}).setInputFiles({name:'exported-profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});await panel.getByRole('button',{name:'Neu vergleichen',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Vergleich fertig');
  if(process.env.STROM_CANDIDATE_SHOTS){mkdirSync(process.env.STROM_CANDIDATE_SHOTS,{recursive:true});await page.screenshot({path:process.env.STROM_CANDIDATE_SHOTS+'/comparison-'+info.project.name+'.png'});}
  await panel.getByRole('button',{name:'Schließen',exact:true}).click();await page.getByRole('button',{name:'Story Room',exact:true}).click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');expect(await page.locator('.scene-timeline').innerText()).toBe(oldTime);
@@ -35,7 +39,7 @@ test('local calibration and profile files stay optional and do not alter author 
  await panel.getByRole('button',{name:'Schließen',exact:true}).click();await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' SCHREIBEN BLEIBT MOEGLICH');await expect(page.locator('.tiptap')).toContainText('SCHREIBEN BLEIBT MOEGLICH');
 });
 test('built offline app lazily loads the comparison worker without Node or AI',async({page,context},info)=>{
- test.skip(info.config.metadata.candidateBuilt!==true,'Actual built package only');await ready(page);await load(page);
+ test.skip(!!process.env.STROM_TAURI_EXE||info.config.metadata.candidateBuilt!==true,'Actual built package only');await ready(page);await load(page);
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
  await context.setOffline(true);try{await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');const panel=await open(page);await expect(panel.getByRole('status')).toContainText('Vergleich fertig');await expect(panel.locator('tbody tr')).toHaveCount(2);await panel.getByRole('button',{name:'Schließen',exact:true}).click();await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE');await expect(page.locator('.tiptap')).toContainText('OFFLINE');}finally{await context.setOffline(false);}
 });
