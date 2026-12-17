@@ -1,3 +1,4 @@
+import {pacedKeys} from "./helpers/paced-keys";
 import { test, expect } from "./helpers/platform-test";
 import { readFileSync, mkdirSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -55,7 +56,9 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   const downloaded = nativeApp ? undefined : page.waitForEvent("download", { timeout: 30000 });
   await page.evaluate(() => document.querySelector<HTMLButtonElement>("#pdf")!.click());
   const start = Date.now();
-  await page.keyboard.type(" messbar", { delay: 80 });
+  const fixedCadence=process.env.STROM_OUTPUT_FIXED_CADENCE==='1';
+  const cadence=fixedCadence?await pacedKeys(page," messbar",80):undefined;
+  if(!fixedCadence)await page.keyboard.type(" messbar", { delay: 80 });
   const stall = Date.now() - start - 640;
   const bytes = await Promise.race([error, (async () => {
     if (nativeApp) { await expect.poll(() => existsSync(pdfPath), { timeout: 30000 }).toBe(true); return readFileSync(pdfPath); }
@@ -75,7 +78,7 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   await page.waitForFunction(()=>(window as any).outputProbe.keys.length===8&&(window as any).outputProbe.keys.every((k:any)=>k.paint>0));
   const result = await page.evaluate(() => { const state = window as any; state.outputObserver.disconnect(); return state.outputProbe; });
   const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,
-    pages: pdf.getPageCount(),nativeSnapshot, stall, functionalVerified: false, complete: false,
+    protocol:fixedCadence?'trusted-cdp-fixed-80ms':'playwright-serial-delay-80ms',cadence,pages: pdf.getPageCount(),nativeSnapshot, stall, functionalVerified: false, complete: false,
     commands: [] as { name: string; duration: number }[], ...result };
   const path = info.outputPath("output-concurrency.json"); mkdirSync(info.outputDir, { recursive: true });
   try {
@@ -92,6 +95,7 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
     }
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     record.functionalVerified = true;
+    if(cadence)expect(cadence.maxDispatchJitterMs,'Controller must keep independent 80 ms deadlines').toBeLessThan(30);
     expect(result.keys).toHaveLength(8);
     expect(result.keys.every((key: any) => key.trusted)).toBe(true);
     const paints = result.keys.map((key: any) => key.paint).sort((a: number, b: number) => a - b);

@@ -17,6 +17,7 @@ jobs:
     env:
       REUSE_PROGRAM: ${{ contains(github.event.head_commit.message, '[verify-current]') }}
       FOCUSED_RECHECK: ${{ contains(github.event.head_commit.message, '[focused-recheck]') }}
+      INPUT_ONLY: ${{ contains(github.event.head_commit.message, '[input-only]') }}
       STROM_PORTABLE_PATH: '1'
       STROM_GDI_PROOF_ZOOMS: '125,150,100,200,50,75'
       STROM_GDI_EXPECT_TRANSPORT: shared-buffer-white-runs
@@ -143,7 +144,7 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-gdi.spec.ts --reporter=line --output=test-results/gdi
       - name: Integrated PR21 Story Room and PR22 optional model comparison on actual GDI package
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        if: ${{ !cancelled() && env.INPUT_ONLY != 'true' && steps.package.outcome == 'success' }}
         working-directory: web
         shell: bash
         env:
@@ -205,7 +206,7 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/gdi-pdf
       - name: Sustained paced input and repeated delete without paint waits
-        if: ${{ !cancelled() && steps.package.outcome == 'success' && (steps.editable.outcome == 'success' || env.FOCUSED_RECHECK == 'true') }}
+        if: ${{ !cancelled() && env.INPUT_ONLY != 'true' && steps.package.outcome == 'success' && (steps.editable.outcome == 'success' || env.FOCUSED_RECHECK == 'true') }}
         working-directory: web
         shell: bash
         env:
@@ -218,6 +219,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
           STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_FIXED_CADENCE: ${{ env.INPUT_ONLY == 'true' && '1' || '0' }}
         run: npx playwright test -c playwright.tauri.config.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/gdi-output
       - name: Extended cold deletion keeps command acknowledgements bounded
         if: ${{ !cancelled() && steps.package.outcome == 'success' && (steps.editable.outcome == 'success' || env.FOCUSED_RECHECK == 'true') }}
