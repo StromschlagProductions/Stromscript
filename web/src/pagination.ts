@@ -1,3 +1,4 @@
+import { zoomAnchorActive } from "./zoom-anchor";
 import { PagePresenter, type PagePresentation } from "./page-presentation";
 import { keepPlan } from "./pagination-rules";
 import { continuationHeading } from "./role-format";
@@ -73,8 +74,8 @@ export const pagination = Extension.create({
           mirror.style.cssText =
             "position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;contain:layout style paint;z-index:-1";
           document.body.append(mirror);
-          const writing = () => {
-            followCaret = true;
+          const writing = (event: KeyboardEvent) => {
+            if (!["Control", "Shift", "Alt", "Meta"].includes(event.key)) followCaret = true;
           };
           const browsing = () => {
             followCaret = false;
@@ -423,7 +424,7 @@ export const pagination = Extension.create({
               presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config } satisfies PagePresentation,
             }));
             // Use the CURRENT logical selection at commit, never a saved pixel offset.
-            if ((visible || followCaret) && view.hasFocus()) {
+            if (!zoomAnchorActive(view.dom) && (visible || followCaret) && view.hasFocus()) {
               const caret = view.coordsAtPos(view.state.selection.head),
                 bounds = main.getBoundingClientRect();
               if (caret.top < bounds.top + 8)
