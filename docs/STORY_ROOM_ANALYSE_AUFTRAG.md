@@ -37,6 +37,15 @@ Implementiere alle nachstehenden Funktionen im gemeinsamen Editor für Browser u
 - Den vorhandenen gemeinsamen Worker, Cache und die gemeinsame Zeitachse verwenden. Rollen- und Szeneninformationen nur für die passende Revision an die Ansicht übergeben. Neue Auswertungen außerhalb des Tastendrucks und nur nach Bedarf berechnen. Bei geschlossener Ansicht keine zusätzlichen Auswertungen oder Hintergrundprozesse. Keine Übertragung von Skriptdaten.
 - „Story Room“ direkt unter „Skript“, bestehende Erzählmodelle, freiwillige Zielzeit, Zeitdetails, Nummerierung 01 bis 100 und Offline-Hilfe erhalten. Neue Werkzeuge zunächst eingeklappt lassen. Die vorhandene Hilfe knapp um das tatsächliche Verhalten ergänzen. Unnötige Erklärtexte aus der Hauptansicht heraushalten. Die Ansicht bleibt auch bei schmalem Fenster bedienbar.
 
+### Phasentitel vollständig anzeigen
+
+Nachtrag vom 17.12.2026 für PR #21. In der oberen Spur „Orientierung“ der Heldenreise fehlt bei „Gewohnte Welt“, „Ruf des Abenteuers“, „Prüfungen und Verbündete“, „Entscheidende Prüfung“ und „Rückkehr mit dem Elixier“ der untere Teil der zweiten Zeile. Der Umbruch ist erwünscht.
+
+- Die Phasenkästchen in allen Erzählmodellen auf eine einheitliche Höhe bringen, die mindestens zwei vollständige Textzeilen einschließlich Ober- und Unterlängen, Innenabstand und Rahmen aufnimmt. Einzeilige und mehrzeilige Titel horizontal und vertikal zentrieren. Bestehende Schriftgröße beibehalten.
+- Im geprüften Stand `d915958` setzt `web/src/narrative-timeline/narrative.css` die absolut positionierten `.narrative-phase` auf 36 px und ihren Container `.narrative-phases` auf 38 px. Beide Höhen an der tatsächlichen Zeilenhöhe ausrichten. Wenn bei schmalen Breiten mehr Platz nötig ist, die gemeinsame Höhe anpassen oder die vorhandene horizontal scrollbare Grafik nutzen. Texte dürfen weder abgeschnitten werden noch aus den Kästchen herausragen.
+- Nummerierte Orientierungspunkte und Minutenachse müssen unterhalb der Titel Platz behalten. Proportionen, zeitliche Ausrichtung der Spuren und die Szenenbalken darunter erhalten.
+- In der tatsächlichen Web-/Desktop-Ansicht mit Heldenreise bei breitem und schmalem Fenster prüfen. Für die breite Ansicht den gemeldeten Fall mit ca. 121 Minuten und zwölf Phasen nachstellen und die zweite Zeile auf einer echten Aufnahme kontrollieren. Diese kleine Korrektur im laufenden Auftrag mitliefern.
+
 ## 5. Nachweis und Übergabe
 
 - Mit synthetischen Projekten den kompletten Weg vom Schreiben über Auswahl, Figurenvergleich und Sprung zum Weiterschreiben prüfen. Zusätzlich normale Rückkehr ohne Sprung, Undo/Redo, Tastatur, Touch-Alternative, Projektwechsel bei laufender Berechnung, Vorspann, kurze und lange Szenen, mindestens 100 Szenen, wiederkehrende Rollen, mehrere Absätze je Take, überlappende Ereignisse und unbekannte Zeiten prüfen.
