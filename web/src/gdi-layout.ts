@@ -6,6 +6,10 @@ interface Fragment { start: number; end: number; x: number; top: number; width: 
 interface NodeLayout { text: string; style: string; width: number; fragments: Fragment[] }
 export interface LayoutCounters { rangeReads: number; layoutHits: number; layoutMisses: number; styleReads: number }
 const hex = (color: string) => "#" + (color.match(/[\d.]+/g) ?? ["0","0","0"]).slice(0,3).map(n => Math.round(+n).toString(16).padStart(2,"0")).join("");
+// CSS keyword serialization is lowercase in Blink; the Canvas enum uses
+// camel case. Passing the CSS string directly silently keeps Canvas on auto.
+const canvasModes:Record<string,CanvasTextRendering>={geometricprecision:'geometricPrecision',optimizelegibility:'optimizeLegibility',optimizespeed:'optimizeSpeed'};
+const canvasRendering=(value:string):CanvasTextRendering=>canvasModes[value.toLowerCase()]??'auto';
 const quoted = (content: string) => content === "none" || content === "normal" ? "" : content.replace(/^['"]|['"]$/g, "");
 export class GdiLayout {
   private nodes = new WeakMap<Text, NodeLayout>();
@@ -22,9 +26,10 @@ export class GdiLayout {
       if (getComputedStyle(parent).textDecorationLine.includes("underline")) { underlined = true; break; }
     const run = { points: Math.round(pixels * .75 * 1000)/1000, family: css.fontFamily.split(/,(?![^\"]*\")/)[0].replace(/["']/g, "").trim(), color: hex(css.color), bold: +css.fontWeight >= 600, italic: css.fontStyle === "italic", underline: underlined };
     this.metric.font = `${css.fontStyle} ${css.fontWeight} ${pixels}px ${css.fontFamily}`;
+    this.metric.textRendering = canvasRendering(css.textRendering);
     const measured=this.metric.measureText("Mg"),lineHeight=parseFloat(css.lineHeight);
     const baseline=measured.fontBoundingBoxAscent+(Number.isFinite(lineHeight)?Math.floor((lineHeight-measured.fontBoundingBoxAscent-measured.fontBoundingBoxDescent)/2):0);
-    const value = { baseline, signature: JSON.stringify([run,css.lineHeight,css.textTransform,css.textAlign,css.letterSpacing]), run, ascent: this.metric.measureText("Mg").fontBoundingBoxAscent, advance: this.metric.measureText("M").width };
+    const value = { baseline, signature: JSON.stringify([run,css.lineHeight,css.textTransform,css.textAlign,css.letterSpacing,css.textRendering]), run, ascent: this.metric.measureText("Mg").fontBoundingBoxAscent, advance: this.metric.measureText("M").width };
     if (!pseudo) this.styles.set(el, value);
     return value;
   }
@@ -109,6 +114,7 @@ export class GdiLayout {
       const css = getComputedStyle(container,side), value = quoted(css.content); if (!value || css.display === "none") continue;
       const font = this.style(container,true,side), parentFont = this.style(container,dirty);
       this.metric.font = `${css.fontStyle} ${css.fontWeight} ${parseFloat(css.fontSize)}px ${css.fontFamily}`;
+      this.metric.textRendering = canvasRendering(css.textRendering);
       const w = this.metric.measureText(value).width;
       const absolute = css.position === "absolute", first = lines[0], last = lines.at(-1);
       let x = absolute ? parseFloat(css.left) : side === "::before" ? (first?.x ?? 0) - w : (last ? last.x + last.width : 0);

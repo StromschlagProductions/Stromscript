@@ -13,18 +13,19 @@ export async function assertNativePixels(page:Page,info:TestInfo,label:string,se
  // update has replaced its canvases. Check the actual current scale and pixels,
  // not merely a readiness value belonging to the previous scale.
  await expect.poll(()=>page.evaluate(()=>{const s=(window as any).__STROM_GDI,scale=new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#paper')!).transform).a*devicePixelRatio;return s.status==='ready'&&s.scale===scale&&s.pending===0;})).toBe(true);
- await expect.poll(()=>page.locator(selector).nth(index).evaluate((c:HTMLCanvasElement)=>c.width>0&&c.height>0).catch(()=>false)).toBe(true);
+ await expect.poll(()=>page.evaluate(({selector,index})=>{const tiles=(window as any).__STROM_GDI.proofTiles?.();const c=tiles?tiles.filter((t:any)=>t.canvas.matches(selector.replace(/^#b17-gdi-surface /,'')))[index]?.canvas:document.querySelectorAll<HTMLCanvasElement>(selector)[index];return !!c?.width&&!!c?.height;},{selector,index})).toBe(true);
  // Isolate font raster from the browser's red/green diagnostic squiggles.
  // Production keeps those marks. Do not hide, mask or recolor any glyph pixels.
  const markers=await page.addStyleTag({content:'.tiptap::spelling-error,.tiptap ::spelling-error,.tiptap::grammar-error,.tiptap ::grammar-error {text-decoration:none;}'});
- const tile=await page.locator(selector).nth(index).evaluate((c:HTMLCanvasElement)=>{
-  const r=c.getBoundingClientRect(),ctx=c.getContext('2d')!,pixels=ctx.getImageData(0,0,c.width,c.height).data;
+ const tile=await page.evaluate(({selector,index})=>{
+  const tiles=(window as any).__STROM_GDI.proofTiles?.(),entry=tiles?.filter((t:any)=>t.canvas.matches(selector.replace(/^#b17-gdi-surface /,'')))[index];
+  const c:HTMLCanvasElement=entry?.canvas??document.querySelectorAll<HTMLCanvasElement>(selector)[index],r=entry??c.getBoundingClientRect(),ctx=c.getContext('2d')!,pixels=ctx.getImageData(0,0,c.width,c.height).data;
   let left=c.width,top=c.height,right=0,bottom=0;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(pixels[i+3]&&(pixels[i]<255||pixels[i+1]<255||pixels[i+2]<255)){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}}
   if(right<=left||bottom<=top)throw Error('Missing native ink in '+c.dataset.gdiKind);
   const crop=document.createElement('canvas');crop.width=right-left;crop.height=bottom-top;crop.getContext('2d')!.putImageData(ctx.getImageData(left,top,crop.width,crop.height),0,0);
   return {x:r.x+left/devicePixelRatio,y:r.y+top/devicePixelRatio,width:crop.width/devicePixelRatio,height:crop.height/devicePixelRatio,physicalWidth:crop.width,physicalHeight:crop.height,dpr:devicePixelRatio,png:crop.toDataURL('image/png').split(',')[1]};
- });
+ },{selector,index});
  const expected=info.outputPath(`native-${label}.png`),actual=info.outputPath(`screen-${label}.png`);writeFileSync(expected,Buffer.from(tile.png,'base64'));
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  // Fractional CSS screenshot clips can resample at noninteger DPR. Capture

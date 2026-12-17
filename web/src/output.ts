@@ -82,7 +82,10 @@ export async function output(
   // point size itself as baseline had shifted all PDF text down by ~3 pt.
   const baselineOffset=(font:string,size:number,lineHeight?:number)=>{
     const m=metrics[font]??metrics.regular, px=size/.75;
-    const ascent=Math.round(m.ascent/m.unitsPerEm*px),descent=Math.round(-m.descent/m.unitsPerEm*px);
+    // geometricPrecision uses the unhinted face metrics: the negative
+    // ascent coordinate rounds upward (its positive magnitude down), while
+    // the positive descent rounds upward. This is not a size adjustment.
+    const ascent=Math.floor(m.ascent/m.unitsPerEm*px),descent=Math.ceil(-m.descent/m.unitsPerEm*px);
     return .75*(ascent+(lineHeight===undefined?0:Math.floor((lineHeight/.75-ascent-descent)/2)));
   };
   const layout =

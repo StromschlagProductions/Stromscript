@@ -14,6 +14,11 @@ test('diagnostic original font bytes, loading state and actual browser advances'
    }
   }
   return{sha256:hash,bytes:b.byteLength,independentAliasAdvance:originalAdvance,rendering,userAgent:navigator.userAgent};});
- console.log('B17_FONT_METRICS',JSON.stringify({browserName,before,ready,...bytes}));
+ const actual=await page.evaluate(()=>{
+  const paper=document.querySelector<HTMLElement>('#paper')!,scale=new DOMMatrixReadOnly(getComputedStyle(paper).transform).a,styles=[];
+  for(const style of ['normal','bold','italic','bold italic']){const span=document.createElement('span');span.style.cssText=`position:absolute;left:0;top:0;font:${style} 16px "Courier Prime";white-space:pre`;span.textContent='MMMMMMMMMM';paper.append(span);const css=getComputedStyle(span),ctx=document.createElement('canvas').getContext('2d')!;ctx.font=`${style} 16px "Courier Prime"`;ctx.textRendering=css.textRendering.toLowerCase()==='geometricprecision'?'geometricPrecision':'auto';styles.push({style,textRendering:css.textRendering,domAdvance:span.getBoundingClientRect().width/scale,canvasAdvance:ctx.measureText(span.textContent).width});span.remove();}return styles;
+ });
+ console.log('B17_FONT_METRICS',JSON.stringify({browserName,before,ready,...bytes,actual}));
+ for(const style of actual){expect(style.textRendering.toLowerCase()).toBe('geometricprecision');expect(style.domAdvance).toBeCloseTo(95.9375,3);expect(style.canvasAdvance).toBeCloseTo(95.9375,3);}
  expect(bytes.sha256).toBe('72f793376f8e2841656bf21d77a5de010f2929bd6956a22ee848ad0c7eb978af');
 });

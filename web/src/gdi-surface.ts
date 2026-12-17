@@ -1,3 +1,4 @@
+import { GdiPlane, type PlaneRow } from "./gdi-plane";
 import { nativePaint } from "./original-fonts";
 import type { Editor } from "@tiptap/core";
 import { activeEntry } from "./workspace";
@@ -6,7 +7,7 @@ import { GdiLayout, type InkLine } from "./gdi-layout";
 
 const targets = ".tiptap > p,.scene-cast,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]";
 interface Container { element: HTMLElement; texts: Text[]; structure: boolean; dirty: boolean; geometry: boolean; visible: boolean; semantic:boolean; lines: Map<string, LineSurface>; touched: number; cached: InkLine[] }
-interface LineSurface { id: string; key: string; canvas: HTMLCanvasElement; version: number; ready: boolean; priority:number; paperX:number;paperY:number;capacityWidth:number;capacityHeight:number }
+interface LineSurface { id: string; key: string; canvas: HTMLCanvasElement; version: number; ready: boolean; priority:number; paperX:number;paperY:number;capacityWidth:number;capacityHeight:number;paintRevision:number }
 /** One bounded, disposable projection. The author editor owns every edit and
  * history operation. Position changes reuse pixels; dirty lines use binary RGBA. */
 export function initializeGdiSurface(editor: Editor) {
@@ -26,6 +27,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
 #b17-gdi-surface canvas { position:absolute; pointer-events:none;transform-origin:0 0; }
 @media print {#b17-gdi-surface {display:none!important} body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]),body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;}}`;
   document.head.append(style); document.body.classList.add("b17-gdi-enabled");
+  const plane=new GdiPlane(layer);
   const status = document.createElement("span"); status.id = "gdi-status"; status.role = "status";
   status.style.cssText = "font-size:11px;color:#aab4be;position:absolute;right:8px;top:3px;pointer-events:none";
   status.textContent = "GDI wird vorbereitet …"; document.querySelector("header")!.append(status);
@@ -44,7 +46,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     // Keep CSS box dimensions integral; convert physical units in the matrix.
     // Fractional CSS heights are rounded to 1/64 px before compositing.
     canvas.style.width=image.width+"px";canvas.style.height=image.height+"px";
-    canvas.getContext("2d")!.putImageData(image,0,0);canvasBytes+=image.data.byteLength;surface.ready=true;
+    canvas.getContext("2d",{willReadFrequently:true})!.putImageData(image,0,0);canvasBytes+=image.data.byteLength;surface.ready=true;surface.paintRevision++;
   }
   function cache(key:string,image:ImageData){const old=rasterCache.get(key);if(old)rasterBytes-=old.data.byteLength;rasterCache.delete(key);rasterCache.set(key,image);rasterBytes+=image.data.byteLength;while(rasterBytes>16*1024*1024||rasterCache.size>256){const [k,v]=rasterCache.entries().next().value!;rasterBytes-=v.data.byteLength;rasterCache.delete(k);}}
   let semanticNodes=new WeakSet<Element>();const required=new Set<string>();
@@ -60,6 +62,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   const retry=document.createElement('button');retry.type='button';retry.textContent='GDI erneut versuchen';retry.hidden=true;
   retry.style.cssText='position:absolute;right:8px;top:20px;z-index:20';document.querySelector('header')!.append(retry);
   function fail(error:unknown){
+    if(disposed)return;
     failed=true;stats.status='failed';stats.lastError=String(error).slice(0,160);status.textContent='GDI-Ausgabe unterbrochen · Eingabe geschützt';status.style.color='#ff9090';
     if(!locked){wasEditable=editor.isEditable;locked=true;editor.setEditable(false,false);}
     retry.hidden=false;
@@ -77,7 +80,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   } };
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
-    epoch++;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
+    plane.clear();epoch++;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
     observer.disconnect(); watch(main,true); placement = true; schedule();
   }
   const observer = new IntersectionObserver(entries => {
@@ -166,7 +169,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
           upper = Math.floor(localY*scale)/scale-padding;
         const slot = line.slot??`${Math.round(line.y*64)}:${Math.round(line.x*64)}`; used.add(slot);
         let surface = c.lines.get(slot);
-        if (!surface) { const canvas = document.createElement("canvas"); canvas.width=0;canvas.height=0;canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className;canvas.style.left="0";canvas.style.top="0";writes.push(()=>layer.append(canvas)); surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false,priority:0,paperX:0,paperY:0,capacityWidth:0,capacityHeight:0 }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
+        if (!surface) { const canvas = document.createElement("canvas"); canvas.width=0;canvas.height=0;canvas.ariaHidden = "true";canvas.dataset.gdiKind=el.dataset.kind??el.className;canvas.style.left="0";canvas.style.top="0";surface = { id: String(++sequence), key: "", canvas, version: 0, ready: false,priority:0,paperX:0,paperY:0,capacityWidth:0,capacityHeight:0,paintRevision:0 }; c.lines.set(slot,surface); surfaces.set(surface.id,surface); }
         // Grow in bounded physical row capacities, not by one glyph per key.
         // Retain capacity on delete; whole row pixels still overwrite old ink.
         const width=Math.max(surface.capacityWidth,Math.ceil((line.width+2*padding+2)*scale/128)*128);
@@ -195,6 +198,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     const beforeRenders=stats.renders;
     for (const write of writes) write();
     positionPixels(paperBox,viewport,zoom);
+    if(failed)return;
     compiledDoc=editor.state.doc;notify();
     placement = false; stats.geometryMs = performance.now()-started; (stats as any).rasterCacheBytes=rasterBytes;(stats as any).canvasBytes=canvasBytes;(stats as any).containers=containers.size;stats.pending = queue.size;
     if (!failed && !busy && queue.size) void send();
@@ -217,6 +221,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     const transfer = performance.now();
     try {
       const buffer = await nativePaint(encoded) as ArrayBuffer;
+      if(disposed)return;
       const returned = performance.now(), {header,pixels} = decodeNativeTiles(buffer); stats.decodeMs=performance.now()-returned; stats.transferMs = returned-transfer;
       // Reconcile pending document/scroll mutations before accepting replies.
       // Waiting another animation frame kept valid ink behind an extra frame.
@@ -231,6 +236,8 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
         if(!surface||surface.version!==item.version){stats.stale++;continue;}
         paint(surface,image); accepted++;
       } else stats.stale += header.tiles.length;
+      positionPixels();
+      if(failed)return;
       stats.edgeInkTiles=(stats.edgeInkTiles??0)+(header.edgeInkTiles??0);stats.maxAdvanceOverflow=Math.max(stats.maxAdvanceOverflow??0,header.maxAdvanceOverflow??0);
       stats.runCount = batch.reduce((n,item)=>n+item.tile.runs.length,0);
       Object.assign(stats,{engine:header.engine,paintMs:header.paintMs,rasterMs:header.rasterMs,encodeMs:header.encodeMs,parseMs:header.parseMs,uptakeMs:performance.now()-uptake,lastMs:performance.now()-begin,tiles:stats.tiles+accepted,bytes:stats.bytes+header.bytes,cacheHits:stats.cacheHits+header.cacheHits});
@@ -263,13 +270,19 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     if(layer.style.transform!==root)layer.style.transform=root;
     if(layer.style.width!==main.clientWidth+"px")layer.style.width=main.clientWidth+"px";
     if(layer.style.height!==main.clientHeight+"px")layer.style.height=main.clientHeight+"px";
+    const rows:PlaneRow[]=[];
     for(const surface of surfaces.values()){
-      if(surface.canvas.hidden)continue;
-      const x=Math.round((paperBox.left+surface.paperX*zoom)*dpr)/dpr-rootLeft;
-      const y=Math.round((paperBox.top+surface.paperY*zoom)*dpr)/dpr-rootTop;
-      const transform=`matrix(${1/dpr},0,0,${1/dpr},${x},${y})`;
-      if(surface.canvas.style.transform!==transform)surface.canvas.style.transform=transform;
+      if(surface.canvas.hidden||!surface.canvas.width||!surface.canvas.height)continue;
+      rows.push({id:surface.id,revision:surface.paintRevision,canvas:surface.canvas,
+        x:Math.round((paperBox.left+surface.paperX*zoom)*dpr)-Math.round(rootLeft*dpr),
+        y:Math.round((paperBox.top+surface.paperY*zoom)*dpr)-Math.round(rootTop*dpr)});
     }
+    try{plane.present(rows,main.clientWidth,main.clientHeight,dpr);}catch(error){fail(error);}
+    (stats as any).display=plane.stats;
+    // Read-only raster provenance for independent physical-framebuffer tests.
+    // No text, logging or capture occurs unless a caller explicitly asks.
+    (stats as any).proofTiles=()=>rows.map(row=>({canvas:row.canvas,kind:row.canvas.dataset.gdiKind,
+      x:layer.getBoundingClientRect().left+row.x/dpr,y:layer.getBoundingClientRect().top+row.y/dpr,dpr}));
   }
   const invalidate = () => { placement=true; schedule(); };
   const documentChanged = () => { const next=activeEntry(); if(next!==owner) {owner=next;reset();} else invalidate(); };
@@ -288,12 +301,14 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     // the usable initial surface, including the first BoldItalic paragraph.
     const fonts=['12pt "Courier Prime"','bold 12pt "Courier Prime"','italic 12pt "Courier Prime"','bold italic 12pt "Courier Prime"'];
     return Promise.all(fonts.map(font=>document.fonts.load(font))).then(faces=>{
+      if(disposed)throw new DOMException("Native surface disposed","AbortError");
       if(faces.some(face=>!face.length))throw Error("Originale Courier-Prime-Schrift für die Dokumentgeometrie fehlt.");
       return nativePaint(new TextEncoder().encode(JSON.stringify({epoch:String(epoch),tiles:[]})));
     }).then((data: ArrayBuffer)=>{
+    if(disposed)return;
     const {header}=decodeNativeTiles(data); if (!header.engine.includes("QWindowsFontEngine")) throw Error("GDI nicht aktiv");
     engineReady=true; stats.engine=header.engine; stats.status=queue.size?"rendering":ioSeen?"ready":"starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
   }).catch(fail).finally(()=>{busy=false;schedule();});}
   void handshake();
-  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
+  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();for(const c of containers.values())clearContainer(c);containers.clear();rasterCache.clear();rasterBytes=0;layout.invalidate();(stats as any).proofTiles=()=>[];stats.status="disposed";plane.destroy();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
 }

@@ -235,6 +235,11 @@ main {
   padding: 24.8mm 29.9mm 22.6mm;
   min-height: 297mm;
 }
+/* Use original fractional font advances, including CSS-zoomed title pages.
+   Chrome 160 otherwise rounds Courier's 1228/2048-em advance to whole pixels;
+   this changes wrapping versus the embedded original font in searchable PDFs.
+   No font-size, tracking, glyph stretch or substitute font is applied. */
+#paper, .editor-cover, .script-measure { text-rendering: geometricPrecision; }
 :is(.tiptap, .script-measure) {
   outline: 0;
   font:

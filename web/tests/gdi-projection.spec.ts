@@ -41,13 +41,16 @@ test("native paint adapter collects current visible text without mutating editor
   await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap")).not.toContainText("NATIVE-ADAPTER");
   await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
   const incremental=await page.evaluate(async()=>{
-    const w=window as any;w.nativePaintRequests=[];const {editor}=await import('/Stromscript/src/main.ts' as string);editor.commands.focus('end');
+    const w=window as any;w.nativePaintRequests=[];w.beforePlane={...w.__STROM_GDI.display};const {editor}=await import('/Stromscript/src/main.ts' as string);editor.commands.focus('end');
   });
   await page.keyboard.type('x');
   await page.waitForFunction(()=>{const w=window as any;return w.nativePublishedDoc===w.mockEditor.state.doc;});
   await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
   const tiles=await page.evaluate(()=>(window as any).nativePaintRequests.flatMap((r:any)=>r.tiles).length);
   expect(tiles,'One character must not repaint the full viewport').toBeLessThan(6);
+  const display=await page.evaluate(()=>{const w=window as any;return{before:w.beforePlane,after:{...w.__STROM_GDI.display},area:document.querySelector('main')!.clientWidth*document.querySelector('main')!.clientHeight*devicePixelRatio**2};});
+  expect(display.after.partial).toBeGreaterThan(display.before.partial);expect(display.after.full).toBe(display.before.full);
+  expect(display.after.lastPixels).toBeGreaterThan(0);expect(display.after.lastPixels).toBeLessThan(display.area/2);
   const beforeMovement=await page.evaluate(()=>(window as any).nativePaintRequests.length);
   await page.locator('#workshop-toggle').click();await page.waitForTimeout(600);
   expect(await page.evaluate(()=>(window as any).nativePaintRequests.length),'Moving navigation reuses line pixels').toBe(beforeMovement);
@@ -61,6 +64,7 @@ test("native paint adapter collects current visible text without mutating editor
   await page.evaluate(()=>{(window as any).holdPaint=true;});await page.keyboard.type('y');
   await expect.poll(()=>page.evaluate(()=>(window as any).heldPaint)).toBe(true);
   const pendingScale=await page.locator('#b17-gdi-surface canvas').evaluateAll((canvases:HTMLCanvasElement[])=>canvases.filter(c=>c.width&&!c.hidden).map(c=>Math.max(Math.abs(c.getBoundingClientRect().width*devicePixelRatio-c.width),Math.abs(c.getBoundingClientRect().height*devicePixelRatio-c.height))));
+  expect(pendingScale).toHaveLength(1);
   expect(Math.max(...pendingScale),'Pending native output must never stretch the previously painted glyph bitmap').toBeLessThan(.05);
   const next=workshopFixture();next.blocks[0].runs=[['NEUES SYNTHETISCHES PROJEKT',false,false]];
   await page.locator('#file').setInputFiles({name:'PROJECT-B.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(next))});
