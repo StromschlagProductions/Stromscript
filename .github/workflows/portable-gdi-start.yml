@@ -2,6 +2,14 @@ name: Portable Windows native font start
 on:
   workflow_dispatch:
     inputs:
+      program_run:
+        type: number
+        default: 0
+        description: Reuse an already built candidate run (zero builds current source)
+      program_commit:
+        type: string
+        default: ''
+        description: Exact existing candidate commit, required for reuse
       baseline:
         type: boolean
         default: false
@@ -60,10 +68,20 @@ jobs:
       STROM_GDI_EXPECT_NOTIFICATIONS: '1'
       STROM_GDI_PROOF_ZOOMS: '125,150'
       PYTHONUTF8: '1'
+      PROGRAM_COMMIT: ${{ inputs.program_commit || github.sha }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Validate exact candidate identity
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const run=Number(process.env.REUSE_RUN);
+          if(!Number.isSafeInteger(run)||run<0||!/^[a-f0-9]{40}$/.test(process.env.PROGRAM_COMMIT))throw Error('Invalid candidate identity');
+          JS
+        env:
+          REUSE_RUN: ${{ inputs.program_run || 0 }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -74,16 +92,19 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pyautogui==0.9.54 pywinauto==0.6.9 pillow==11.3.0 pywin32==311 winrt-Windows.Media.Ocr winrt-Windows.Graphics.Imaging winrt-Windows.Storage winrt-Windows.Storage.Streams PyMuPDF==1.26.6
       - uses: actions/download-artifact@v7
+        if: ${{ !inputs.program_run }}
         with:
           name: STROMSCRIPT-Windows-Integrated-0363e40df71c28ddf5b7551b4586b2df3a63d53d
           run-id: 50050880709
           github-token: ${{ github.token }}
           path: work/original
       - uses: Swatinem/rust-cache@v2
+        if: ${{ !inputs.program_run }}
         with:
           workspaces: desktop-tauri/src-tauri
           cache-on-failure: true
       - name: Build current interface and native host, preserve original verified GDI renderer
+        if: ${{ !inputs.program_run }}
         shell: bash
         run: |
           node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
@@ -94,6 +115,7 @@ jobs:
           node stage.mjs
           cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
       - name: Make one portable ZIP and fully extract that ZIP as the actual test subject
+        if: ${{ !inputs.program_run }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist/STROMSCRIPT | Out-Null
@@ -121,10 +143,35 @@ jobs:
           "STROM_PERF_SOURCE=$env:GITHUB_SHA" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
           node ci/performance/fixture.mjs work/CALVARIA-SYNTHETISCH.stromscript 12
       - uses: actions/upload-artifact@v6
+        if: ${{ !inputs.program_run }}
         with:
           name: UNQUALIFIED-portable-candidate-${{ github.sha }}
           path: dist/STROMSCRIPT-Windows-Portable-*.zip
           retention-days: 7
+      - uses: actions/download-artifact@v7
+        if: ${{ inputs.program_run }}
+        with:
+          name: UNQUALIFIED-portable-candidate-${{ env.PROGRAM_COMMIT }}
+          run-id: ${{ inputs.program_run }}
+          github-token: ${{ github.token }}
+          path: work/reused
+      - name: Verify and extract unchanged reused candidate; install harness only
+        if: ${{ inputs.program_run }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zip=Get-ChildItem work/reused/*.zip
+          if ($zip.Count -ne 1) { throw 'Expected exactly one candidate ZIP' }
+          Copy-Item $zip.FullName dist/
+          Expand-Archive $zip.FullName work/actual-unpacked
+          if ((Get-Content work/actual-unpacked/VERSION.txt -Raw).Trim() -ne "Build-Commit: $env:PROGRAM_COMMIT") { throw 'Wrong candidate commit' }
+          $expected=((Get-Content work/actual-unpacked/SHA256.txt -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash work/actual-unpacked/STROMSCRIPT.exe -Algorithm SHA256).Hash -ne $expected) { throw 'Wrong executable checksum' }
+          "STROM_TAURI_EXE=$pwd/work/actual-unpacked/STROMSCRIPT.exe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "STROM_PERF_SOURCE=$env:PROGRAM_COMMIT" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          node ci/performance/fixture.mjs work/CALVARIA-SYNTHETISCH.stromscript 12
+          Set-Location web
+          npm ci
       - name: Normal portable start, real file dialog and real screen without developer tools
         id: ordinary
         shell: pwsh
@@ -169,7 +216,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Portable-font-start-evidence-${{ github.sha }}
+          name: Portable-font-start-evidence-${{ env.PROGRAM_COMMIT }}
           path: |
             evidence/**/*.png
             evidence/**/result.json
@@ -179,6 +226,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ success() }}
         with:
-          name: STROMSCRIPT-Windows-Portable-${{ github.sha }}
+          name: STROMSCRIPT-Windows-Portable-${{ env.PROGRAM_COMMIT }}
           path: dist/STROMSCRIPT-Windows-Portable-*.zip
           retention-days: 30

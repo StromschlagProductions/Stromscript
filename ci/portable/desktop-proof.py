@@ -78,7 +78,7 @@ try:
   if not report['protectedFileUnchanged']:raise RuntimeError('Failure accepted invisible changes into project file')
  if a.expect!='failure' and report['loaded']['whitePaperPixels']<60000:raise RuntimeError('No document was actually loaded in ordinary portable proof')
  if a.expect=='visible' and (report['loaded']['whitePaperPixels']<60000 or report['loaded']['darkInkPixels']+report['loaded']['coloredInkPixels']<700):raise RuntimeError('No proven visible script ink in real portable window')
- if a.expect=='failure' and not any('Schriftausgabe' in t or 'Eingabe geschützt' in t for t in texts):raise RuntimeError('No understandable visible font failure')
+ if a.expect=='failure' and not any(('Skriptschrift' in t and 'angezeigt' in t) or 'Eingabe geschützt' in t for t in texts):raise RuntimeError('No understandable visible font failure')
  report['success']=True
 finally:
  (out/'result.json').write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
