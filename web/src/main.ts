@@ -1,3 +1,4 @@
+import { initializeGdiSurface } from "./gdi-surface";
 import { identityPlugin } from "./session";
 import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
@@ -612,3 +613,5 @@ if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
     .catch(() => {
       status.textContent = "Offline-Start nicht verfügbar; Datei exportieren.";
     });
+
+initializeGdiSurface(editor);

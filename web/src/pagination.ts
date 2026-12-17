@@ -205,9 +205,14 @@ export const pagination = Extension.create({
               if (!value.length) continue;
               const range = document.createRange();
               range.selectNodeContents(child);
+              const cssLine=parseFloat(getComputedStyle((child as Node).parentElement!).lineHeight);
               for (const r of range.getClientRects()) {
                 if (!r.width || !r.height) continue;
-                const y = Math.round(r.top - bounds.top);
+                // Pagination consumes CSS line boxes, not the font's larger ink
+                // rectangle. Courier's 18px range sits in a 16px line box.
+                // Rounding absolute rows accumulated baseline drift at breaks.
+                const leading=Number.isFinite(cssLine)?(r.height-cssLine)/2:0;
+                const y = Math.round((r.top - bounds.top+leading)*64)/64;
                 if (lines.has(y)) continue;
                 let low = 0,
                   high = value.length - 1;
@@ -220,8 +225,8 @@ export const pagination = Extension.create({
                   else high = mid;
                 }
                 lines.set(y, {
-                  y: r.top - bounds.top,
-                  bottom: r.bottom - bounds.top,
+                  y: r.top - bounds.top+leading,
+                  bottom: r.bottom - bounds.top-leading,
                   offset: offset + low,
                 });
                 if (performance.now() - slice >= 8) await checkpoint();
@@ -322,7 +327,7 @@ export const pagination = Extension.create({
               m.lines.forEach((line, n) =>
                 rows.push({
                   pos: pos + 1 + line.offset,
-                  y: Math.round(y + line.y),
+                  y: y + line.y,
                   bottom: y + line.bottom,
                   kind,
                   role,

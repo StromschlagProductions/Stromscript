@@ -1,0 +1,17 @@
+{
+  "program": "edd2df541b6f40051d0550c4c95cc2f9aaf86217",
+  "testHarness": "6c2d26e74e6b6feb8066d8a4109fc4a90bd7c44b",
+  "run": 49925095398,
+  "zoom": 125,
+  "dpr": 1,
+  "kind": "Actual Windows WebView2 crop and original native RGBA. Synthetic content. CSS blend changed only for diagnosis, no resize/blur of evidence.",
+  "groupBlend": {
+    "differentPixels": 1146,
+    "maxChannelDelta": 112
+  },
+  "noBlend": {
+    "differentPixels": 0,
+    "maxChannelDelta": 0
+  },
+  "limits": "Proves this processing defect, not whole current application qualification."
+}

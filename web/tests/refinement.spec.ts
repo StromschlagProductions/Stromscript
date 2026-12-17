@@ -7,6 +7,7 @@ const fixtureData = JSON.parse(
   ),
 );
 import { test, expect } from "@playwright/test";
+import studio from "../../shared/studio.json" with {type:"json"};
 import { analyze } from "../src/production";
 import { validate, type Document } from "../src/model";
 function fixture(): Document {
@@ -156,7 +157,11 @@ test("Mehrseitige Ausgabe bleibt bei Zoom identisch; lokale Schrift", async ({
   expect(first.pages).toBeGreaterThan(2);
   for (const p of first.placements) {
     expect(p.x).toBeGreaterThan(0);
-    expect(p.y).toBeLessThan(780);
+    if (p.text === "(MEHR)") {
+      // The footer is below the body, matching the visible page continuation.
+      expect(p.y).toBeCloseTo((297-studio.profiles[0].bottom)*72/25.4+9,0);
+      expect(p.baseline!+p.size).toBeLessThan(297*72/25.4);
+    } else expect(p.y).toBeLessThan(780);
   }
   await page.locator("#zoom").selectOption("200");
   expect(await inspect()).toEqual(first);

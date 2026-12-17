@@ -15,7 +15,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   test.setTimeout(1800000);
   const folder = process.env.STROM_PERF!;
   mkdirSync(folder, { recursive: true });
-  const google = await fakeGoogle(page);
+  // Even a Google-only Playwright route enables CDP interception for the
+  // native IPC fetches. The real desktop/offline case needs no fake provider.
+  const nativeOffline=!!process.env.STROM_TAURI_EXE&&(process.env.STROM_PERF_DRIVES??"").split(",").every(x=>x==="off");
+  const google = await fakeGoogle(page,undefined,!nativeOffline);
   if (process.env.STROM_PERF_RUNTIME) await page.addInitScript(() => {
     localStorage.setItem("stromscript-status-display", JSON.stringify(["runtimeTotal", "runtimeScene", "runtimeCursor"]));
   });
@@ -23,6 +26,14 @@ test("063 real keyboard and mouse long-writing measurement", async ({
     localStorage.setItem("stromscript-workshop-open", open);
   }, process.env.STROM_PERF_WORKSHOP_OPEN);
   await ready(page);
+  if (new URL(page.url()).searchParams.get("b17gdi") === "1") {
+    await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
+    console.log("PERF_GDI_ACTIVE", JSON.stringify(await page.evaluate(() => (window as any).__STROM_GDI)));
+    if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
+      const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>{const value=c.getContext('2d')!.getContextAttributes().willReadFrequently as unknown;return{raw:value,cpu:value===true||value==='true'};});
+      expect(cpu.cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');console.log('B17_DISPLAY_CONTEXT',JSON.stringify({cpu,diagnosticReload:true}));
+    }
+  }
   const cdp =
     browserName === "chromium"
       ? await page.context().newCDPSession(page)
@@ -48,6 +59,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       JSON.stringify(
         {
           schema: 1,
+          
+          displayDiagnostic:process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'?{cpu:process.env.STROM_GDI_DISPLAY_CPU==='1',reload:true}:null,
           sourceCommit: process.env.STROM_PERF_SOURCE ?? process.env.GITHUB_SHA,
           protocol: { typedKeys: typedWord.length, keyIntervalMs },
           expectedCases,
@@ -240,6 +253,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           await page.evaluate(() => {
             const w = window as any;
             w.perf063 = { keys: [], long: [] };
+            if(w.__STROM_GDI)w.__STROM_GDI.samples=[];
             w.observer063?.disconnect();
             w.observer063 = new PerformanceObserver((list) =>
               w.perf063.long.push(
@@ -251,6 +265,11 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             w.observer063.observe({ type: "longtask", buffered: false });
             if (!w.key063) {
               w.key063 = true;
+              let revision=0;const versions=new WeakMap();
+              if(w.__STROM_GDI){const editor=w.__strom.editor;
+                editor.on('transaction',({transaction}:any)=>{if(!transaction.docChanged)return;versions.set(editor.state.doc,++revision);const key=w.perf063?.keys.at(-1);if(key)key.version=revision;});
+                window.addEventListener('strom-gdi-painted',(event:any)=>{if(event.detail.doc!==editor.state.doc)return;const version=versions.get(event.detail.doc);if(!version)return;for(const key of w.perf063.keys)if(key.version&&key.version<=version&&!key.paint&&!key.scheduled){key.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.paint=performance.now()-key.at));}});
+              }
               document.addEventListener(
                 "keydown",
                 (e) => {
@@ -260,20 +279,19 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                       trusted: e.isTrusted,
                       at,
                       delay: Math.max(0, at - e.timeStamp),
-                      paint: 0,
+                      paint: 0,version:0,scheduled:false,
                     };
                   w.perf063.keys.push(rec);
-                  requestAnimationFrame(() =>
-                    requestAnimationFrame(
-                      () => (rec.paint = performance.now() - at),
-                    ),
-                  );
+                  // Every document-changing key, including Undo/Enter/Tab,
+                  // waits for valid native ink. Cursor-only commands still use
+                  // the unchanged two-frame caret measurement.
+                  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!w.__STROM_GDI||!rec.version)rec.paint=performance.now()-at;}));
                 },
                 true,
               );
             }
           });
-          if (video && cdp) {
+          if ((video || process.env.STROM_PERF_TRACE) && cdp) {
             await cdp.send("Profiler.enable");
             await cdp.send("Profiler.start");
             if (process.env.STROM_PERF_TRACE)
@@ -396,6 +414,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               viewport = main.getBoundingClientRect();
             return {
               metrics: (window as any).perf063,
+              gdi: (window as any).__STROM_GDI,
               text: editor.state.doc.textContent,
               from: pos,
               scroll: main.scrollTop,
@@ -408,7 +427,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               blocks: editor.state.doc.childCount,
             };
           });
-          if (video && cdp) {
+          if ((video || process.env.STROM_PERF_TRACE) && cdp) {
             const profile = (await cdp.send("Profiler.stop")).profile;
             writeFileSync(join(folder, `cpu-${copies}-${drive}.json`), JSON.stringify(profile));
             console.log("CPU_PROFILE_SUMMARY", JSON.stringify(cpuSummary(profile)));
@@ -431,7 +450,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                 json,
               );
             }
-            await cdp.send("Page.stopScreencast");
+            if(video)await cdp.send("Page.stopScreencast");
             recording = false;
           }
           Object.assign(record, {
@@ -446,6 +465,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             zoom: process.env.STROM_PERF_ZOOM ?? "150",
             typed,
             frameSamples: after.metrics.keys,
+            gdi: after.gdi,
             blocking: after.metrics.long,
             pages: after.pages,
             blocks: after.blocks,
@@ -456,6 +476,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             textAdded: after.text.length - before.text.length,
           });
           save();
+          if(after.gdi)console.log("GDI_CASE_PHASES",JSON.stringify({copies,mode,drive,location,samples:after.gdi.samples}));
           console.log(
             JSON.stringify({
               copies,
@@ -464,6 +485,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               location,
               pages: after.pages,
               typeMs,
+              gdi:after.gdi?{...after.gdi,samples:undefined}:undefined,
               paintMax: Math.max(
                 ...after.metrics.keys.map((x: any) => x.paint),
               ),
