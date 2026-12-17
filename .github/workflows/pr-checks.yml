@@ -90,8 +90,10 @@ jobs:
           npx playwright test -c playwright.packaged.config.ts --reporter=line --output=test-results/packaged
         env:
           STROM_PACKAGED: "1"
-      - name: WebKit · kalter Dokumentwechsel und Navigationsgeometrie
-        run: npm test -- --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
+      - name: WebKit · dargestellter kalter Dokumentwechsel und Navigationsgeometrie
+        # Exercise the unchanged frame/geometry limits in a displayed GTK view.
+        # The WPE headless viewport result is not a displayed-browser proof.
+        run: xvfb-run -a -s '-screen 0 1920x1200x24' npm test -- --headed --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
       - name: Browserprüfungen Chromium und WebKit
         if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
         run: npm test -- --reporter=line,github,junit,html --trace=retain-on-failure --output=test-results/browser
