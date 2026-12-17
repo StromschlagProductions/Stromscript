@@ -783,3 +783,16 @@ Nur als Auftrag dokumentiert, keine Import- oder Bestandsdateien in diesem Planu
 - Mit synthetischen Daten in Chromium, WebKit und Windows-WebView2 visuell nachweisen. Die bereits bestandenen Höhenprüfungen von PR #21 ersetzen diese zusätzliche Umbruchprüfung nicht.
 
 Für den nächsten Auftrag aufgenommen, noch nicht implementiert oder geprüft.
+
+
+## Nach der aktuellen Lieferung: Layout-Feinabstimmung – B01/B02/I13
+
+**Anwenderpräzisierung vom 17.12.2026, bewusst für später.** Nach Abschluss der grundlegenden gemeinsamen Web-/Desktopdarstellung und der aktuell laufenden drei Aufträge sollen die Seitenränder, Textblockpositionen und Abstände der Take-Nummern gezielt feinabgestimmt werden. Der Anwender beobachtet gegenüber Fade In teilweise einen um ein Wort früheren/späteren Zeilenumbruch und vermutet wenige Millimeter Differenz. Diese Vermutung ist keine bereits gemessene Ursache.
+
+- Verbindliches Ziel für den eigenen Druck-/PDF-Arbeitsweg: **DIN A4, 210 × 297 mm**. Maße in der Bedienoberfläche **Millimeter**, keine nötige Umrechnung aus Inches; kein Letter als Standard oder als stillschweigender Ersatz.
+- Vor einer Korrektur gleiche Skriptfassung, Profil, Originalfont, tatsächliche Schriftgröße und A4-Geometrie vergleichen. Seitenränder, verfügbare Textbreite, Rollen-/Dialogeinzüge und linke/rechte Take-Positionen in echten PDF-Koordinaten bestimmen. Andere Umbruchursachen wie Schriftmetriken und Formatunterschiede nicht ungeprüft als Randfehler ausgeben.
+- Gewünschte spätere Einstellmöglichkeit: eine überschaubare Formateinstellung für Seitenränder, Lage/Breite der Textblöcke und Take-Abstände zum Seitenrand bzw. Text. Gute vorhandene Standardprofile müssen ohne Pflichtpflege direkt benutzbar bleiben. Keine vielen dauerhaften Regler auf der Schreibfläche. Genaue Felder, Speicherung je Projekt/Profil und Bedienplatz sind noch auszugestalten, nicht durch diese Notiz entschieden.
+- Einstellungen müssen dieselbe gemeinsame Layoutgrundlage für Web, Desktop, PDF und Druck steuern. Ansichtszoom bleibt davon getrennt. Bestehende Projekt-/Profilwerte und unbekannte Importdaten erhalten; sichere Rückkehr zu den Profilvorgaben vorsehen. Keine künstliche Schriftstauchung oder Größenänderung zum Kaschieren abweichender Textbreiten.
+- Zunächst mit guten Vorgaben und gemessenen Abständen abgleichen; manuelles Einstellen soll eine bewusste Möglichkeit sein und keine Voraussetzung für korrekte Ausgabe.
+
+**Reihenfolge:** Vorgemerkt für nach der jetzt beauftragten brauchbaren gemeinsamen Lieferung. Kein zusätzlicher Arbeitsumfang und kein neuer Freigabeblocker für die drei bereits laufenden Codex-Aufträge. Die bestehende aktuelle Bildschirm-/PDF-Konsistenzprüfung bleibt erforderlich; eine neue umfassende Formatverwaltung wird darin nicht stillschweigend mitbeauftragt.
