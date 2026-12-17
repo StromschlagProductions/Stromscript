@@ -28,6 +28,12 @@ test('built package: direct start, profiles, native round trip, PDF and all five
   await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
   const unexpected:string[]=[];page.on('request',r=>{if(/11434|ollama|george|steven|tauri:\/|ipc:/.test(r.url()))unexpected.push(r.url());});
   await page.goto('./');await loaded(page);await load(page);
+  const badge=page.locator('#workplace-preview-label');
+  if(await badge.count()) {
+    const label=await badge.boundingBox(),sync=await page.locator('#sync-status').boundingBox();
+    expect(sync!.y+sync!.height).toBeLessThanOrEqual(label!.y);
+    await expect(page.locator('#sync-status')).toBeInViewport();
+  }
   const native=await bytes(page,'#download-copy'),document=JSON.parse(native.data.toString());
   expect(document.blocks).toEqual(fixture.blocks);expect(native.name).toBe('ARBEITSPLATZ.stromscript');
   for(const label of ['CALVARIA Classic','KADAITCHA Compact']){
