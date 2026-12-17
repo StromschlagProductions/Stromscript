@@ -245,6 +245,11 @@ Die hier festgehaltenen Entscheidungen stammen aus der Produktplanung und persö
 
 ## I11 – Dual Dialog: neue konkrete Anforderung vom 15.12.2026
 
+**Am 17.12.2026 erneut bekräftigt:** Der Anwender möchte Dual Dialog als gelegentlich benötigte optionale Schreibfunktion weiterverfolgen. Der frühere Wunsch ist erhalten; es wird kein zweiter Katalogpunkt angelegt. Die normale spartanische Schreibansicht bleibt Standard. Dies ergänzt nicht die laufende gemeinsame Auslieferung.
+
+Für die spätere Ausgestaltung: Ein einfacher Befehl für zwei zusammengehörige Sprecherblöcke, möglichst auch per Tastatur, ist eine naheliegende Bedienidee; genaue Auswahl, Kürzel und Menüposition sind noch nicht entschieden. Gleichzeitigkeit als gespeicherte fachliche Beziehung von bloßer Darstellung nebeneinander/untereinander unterscheiden. Nur die Ansicht zu wechseln darf weder die Zeitprognose verändern noch die gemeinsame Zuordnung verlieren. Wiederholt gleichzeitiges Ansetzen/Unterbrechen und normales anschließendes Weiterschreiben müssen möglich sein. Ohne KI im gemeinsamen Web-/Desktop-Kern, einschließlich echter PDF-/Sprecherunterlagen-Ausgabe vorsehen. Take-Zuordnung, Seitenumbruchregeln und Austauschkompatibilität vor dem späteren konkreten Auftrag spezifizieren, keine aktuelle fertige Unterstützung behaupten.
+
+
 **Anwendungsfall:** Zwei Figuren setzen gleichzeitig an, unterbrechen sich, hören auf und beginnen erneut. Die Überlagerung soll bereits im Skript lesbar werden, auch wenn Sprecher getrennt aufnehmen.
 
 - Zwei zusammengehörige Rollen-/Spielanweisungs-/Dialogblöcke stehen nebeneinander und beginnen auf derselben Höhe.
