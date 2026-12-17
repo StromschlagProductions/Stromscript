@@ -91,7 +91,6 @@ jobs:
         env:
           STROM_PACKAGED: "1"
       - name: WebKit · kalter Dokumentwechsel und Navigationsgeometrie
-        if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
         run: npm test -- --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
       - name: Browserprüfungen Chromium und WebKit
         if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
