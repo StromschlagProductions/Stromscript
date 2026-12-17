@@ -1,5 +1,7 @@
 # B17 – isolierter Integrationsversuch in der gemeinsamen Anwendung
 
+> **Aktueller benutzbarer Windows-Vergleichsstand:** [B17_CURRENT_RESULT.md](B17_CURRENT_RESULT.md) mit Programmcommit, Paket und tatsächlichen Messwerten.
+
 > **Fortsetzung:** Dieser Bericht dokumentiert den historischen Ganzbildversuch und dessen damalige negative Endquittung. Der aktuelle, fortgesetzte Zeilen-/RGBA-Weg mit seinen tatsächlichen Prüfungen und offenen Punkten steht in [B17_LINE_PIPELINE.md](B17_LINE_PIPELINE.md). Die damalige Zweistundengrenze gilt für die ausdrücklich beauftragte Fortsetzung nicht.
 
 Basis: Menüprogramm `b826f3423af5e89c81411ecba05211f7acd30b11`, eigener Branch `feature/b17-native-surface`, Draft-PR #15. Die bestehende Arbeitsversion/PR #13 bleibt erhalten. Kein Merge, Release oder produktives Deployment.

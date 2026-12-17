@@ -6,6 +6,8 @@ import { assertNativePixels } from "./helpers/gdi-proof";
 import { launchReal } from "./helpers/native-app";
 import { workshopFixture } from "./helpers/workshop-fixture";
 
+const proofZooms=(process.env.STROM_GDI_PROOF_ZOOMS??'125,150').split(',').map(Number);
+if(!proofZooms.length||proofZooms.some(z=>![50,75,100,125,150,200].includes(z)))throw Error('Unsupported native proof zoom');
 test("editable current application with confirmed Qt GDI paint", async ({}, info) => {
   test.skip(!process.env.STROM_TAURI_EXE, "Real Windows integration only");
   const root = mkdtempSync(join(process.env.RUNNER_TEMP ?? tmpdir(), "strom-gdi-"));
@@ -31,7 +33,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
     console.log("B17_INITIAL_GDI_READY", JSON.stringify({ sinceProcessLaunchMs: Date.now() - launched }));
-    for (const zoom of [125, 150]) {
+    for (const zoom of proofZooms) {
       await page.locator("#zoom").selectOption(String(zoom));
       await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
       await page.evaluate(() => (window as any).__strom.editor.commands.focus("end"));
@@ -81,7 +83,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
         const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>{const value=c.getContext('2d')!.getContextAttributes().willReadFrequently as unknown;return{raw:value,cpu:value===true||value==='true'};});
         expect(cpu.cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');
-        console.log('B17_DISPLAY_DIAGNOSTIC',JSON.stringify({zoom,cpu,diagnosticReload:true,program:'ec107b7'}));
+        console.log('B17_DISPLAY_DIAGNOSTIC',JSON.stringify({zoom,cpu,diagnosticReload:true,program:process.env.STROM_PERF_SOURCE??'built-current'}));
       }
       expect(stats.engine).toContain("QWindowsFontEngine");
       expect(stats.runCount).toBeGreaterThan(0);
@@ -92,7 +94,7 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       console.log("B17_INTEGRATION", JSON.stringify({...result,stats:{...stats,samples:undefined}}));
     }
     await page.locator('#profile').selectOption('compact');
-    for(const zoom of [125,150]){
+    for(const zoom of proofZooms){
       await page.locator('#zoom').selectOption(String(zoom));await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
       await page.evaluate(()=>document.querySelector('main')!.scrollTop=0);
       await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
