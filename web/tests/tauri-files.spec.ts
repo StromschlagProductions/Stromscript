@@ -83,6 +83,8 @@ test("Start: nur Wiederherstellungskopie, keine Datei; Drive-Verbindung erreichb
   await expect(app.page.locator("#drive-connect")).toBeVisible();
   await expect(app.page.locator("#drive-account-status")).toContainText("Nicht verbunden");
   await app.page.keyboard.press("Escape");
+  await app.page.keyboard.press("Escape");
+  await expect(app.page.locator("nav details[open]")).toHaveCount(0);
 });
 
 test("Öffnen über den Dateidialog; Umlaute im Pfad; fehlerhafte Dateien werden abgewiesen", async () => {

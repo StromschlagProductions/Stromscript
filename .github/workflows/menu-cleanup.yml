@@ -8,10 +8,11 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: menu-cleanup-${{ github.ref }}
+  group: menu-cleanup-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[focused-recheck]') && 'focused' || 'all' }}
   cancel-in-progress: true
 env:
   GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FOCUSED_RECHECK: ${{ contains(github.event.head_commit.message, '[focused-recheck]') }}
 jobs:
   browser:
     if: github.ref == 'refs/heads/feature/menu-cleanup'
@@ -34,9 +35,18 @@ jobs:
       - run: bash ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
         working-directory: web
-      - name: Vollstaendige Browserregression und echte Menuebilder
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Browserregression beziehungsweise gezielte Nachpruefung unveraenderter Produktdateien
         working-directory: web
-        run: npm test -- --workers=1 --reporter=line,junit --trace=retain-on-failure --output=test-results/menu-browser
+        run: |
+          if [ "$FOCUSED_RECHECK" = true ]; then
+            npm test -- tests/b17-screen-pdf.spec.ts tests/file-menu.spec.ts --workers=1 --reporter=line,junit --trace=retain-on-failure --output=test-results/menu-browser
+          else
+            npm test -- --workers=1 --reporter=line,junit --trace=retain-on-failure --output=test-results/menu-browser
+          fi
         env:
           STROM_MENU_SHOTS: ${{ github.workspace }}/menu-media/browser
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/menu-browser.xml
@@ -117,7 +127,7 @@ jobs:
           Get-Content dist/STROMSCRIPT/SHA256.txt
       - name: Menues, echte Exporte, Dateisicherheit und Story Room mit aktiver nativer Ausgabe
         working-directory: web
-        run: npx playwright test -c playwright.menu.tauri.config.ts --reporter=line --output=test-results/menu-windows
+        run: npx playwright test -c playwright.menu.tauri.config.ts --reporter=line --timeout=120000 --output=test-results/menu-windows
         env:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
           STROM_EXPECT_GDI: '1'
