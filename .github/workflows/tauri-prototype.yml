@@ -5,6 +5,10 @@ name: Tauri-Prototyp (Windows)
 on:
   workflow_dispatch:
     inputs:
+      verify_existing:
+        description: Vorhandenen gemeinsamen Feature-Build und Vorgänger ohne Neubau nachprüfen
+        type: boolean
+        default: false
       compare_only:
         description: Nur festen Vorgängervergleich ausführen, vorhandene Builds verwenden
         type: boolean
@@ -47,7 +51,7 @@ jobs:
       candidate_run: ${{ inputs.candidate_run }}
       candidate_sha: ${{ inputs.candidate_sha }}
   windows:
-    if: inputs.compare_only != true
+    if: inputs.compare_only != true && inputs.verify_existing != true
     name: Windows · Build, Dateisicherheit, Schreibgeschwindigkeit, PDF
     runs-on: windows-2022
     timeout-minutes: 75
@@ -271,6 +275,106 @@ jobs:
             dist/pdf-windows.pdf
           retention-days: 14
           if-no-files-found: ignore
+
+  narrative-recheck:
+    if: inputs.verify_existing == true
+    name: Windows · vorhandener Feature-Build und Vorgänger · feste Schreibvektoren
+    runs-on: windows-2022
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Tauri-Testversion-Windows
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+          path: verification/candidate
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Markenkopf-Windows
+          run-id: 49896400668
+          github-token: ${{ github.token }}
+          path: verification/baseline
+      - name: Vorhandene unveränderte Programmstände und Binärhashes prüfen
+        shell: pwsh
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          $versions = @{ baseline = 'b826f3423af5e89c81411ecba05211f7acd30b11'; candidate = $env:CANDIDATE_SHA }
+          foreach ($kind in @('baseline','candidate')) {
+            if (!(Get-Content "verification/$kind/VERSION.txt" | Select-String -SimpleMatch "Build-Commit: $($versions[$kind])")) { throw "Falscher Programmstand: $kind" }
+            $actual = (Get-FileHash "verification/$kind/STROMSCRIPT-Desktop-Prototyp.exe" -Algorithm SHA256).Hash
+            if (!(Get-Content "verification/$kind/SHA256.txt" | Select-String -SimpleMatch $actual)) { throw "Falscher Binaerhash: $kind" }
+          }
+      - name: Fester 75-Prozent-Vektor · ABBA auf demselben Runner
+        shell: bash
+        working-directory: web
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_WINDOW: 1920x1080
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle
+          STROM_PERF_ZOOM: '75'
+        run: |
+          status=0
+          index=0
+          for kind in baseline candidate candidate baseline; do
+            index=$((index+1))
+            export STROM_TAURI_EXE="$GITHUB_WORKSPACE/verification/$kind/STROMSCRIPT-Desktop-Prototyp.exe"
+            export STROM_PERF_SOURCE="$CANDIDATE_SHA"
+            if [ "$kind" = baseline ]; then export STROM_PERF_SOURCE=b826f3423af5e89c81411ecba05211f7acd30b11; fi
+            export STROM_PERF="$GITHUB_WORKSPACE/verification/results/abba-$index-$kind-75" STROM_PERF_PROFILE="narrative-abba-$index"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=list --output="test-results/abba-$index" || status=1
+            node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md" || status=1
+            cat "$STROM_PERF/budget.md"
+          done
+          exit $status
+      - name: Gesamtes ursprüngliches Zoomraster am vorhandenen Kandidaten wiederholen
+        if: always() && !cancelled()
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/verification/candidate/STROMSCRIPT-Desktop-Prototyp.exe
+          STROM_PERF_SOURCE: ${{ inputs.candidate_sha }}
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_WINDOW: 1920x1080
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle
+          STROM_PERF_PROFILE: narrative-original-zoom-sequence
+        run: |
+          status=0
+          for zoom in 125 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/verification/results/sequence-$zoom" STROM_PERF_ZOOM="$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=list --output="test-results/sequence-$zoom" || status=1
+            node ../ci/performance/budget.mjs web "$STROM_PERF/measurements.json" > "$STROM_PERF/budget.md" || status=1
+            cat "$STROM_PERF/budget.md"
+          done
+          exit $status
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Timeline-Modelle-Windows-Nachpruefung
+          path: verification/results/
+          if-no-files-found: error
+          retention-days: 14
 
   pdf-vergleich:
     name: PDF · Windows (WebView2) gegen Chromium
