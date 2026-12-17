@@ -20,7 +20,7 @@ function initialize(invoke:Invoke):Promise<boolean>{
     const marker=event.data;
     if(stopped||marker?.type!=='strom-gdi-ready-v1'||marker.generation!==generation||marker.id!==activeId||!readPending)return;
     stats.notifications++;
-    if(marker.failed===true)rejectPending?.(new Error('Nativer Zeichendienst hat den Auftrag nicht abgeschlossen.'));
+    if(marker.failed===true)rejectPending?.(new Error(typeof marker.error==='string'?marker.error.slice(0,200):'Nativer Zeichendienst hat den Auftrag nicht abgeschlossen.'));
     else readPending();
   };
   host.addEventListener('message',completed);

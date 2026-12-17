@@ -43,22 +43,24 @@ try:
  if not hwnd:raise RuntimeError('No application window')
  win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);win32gui.SetForegroundWindow(hwnd);time.sleep(18)
  report['startup']=shot('01-start')
- ui.hotkey('ctrl','o');time.sleep(2);paste(str(pathlib.Path(a.fixture).resolve()));ui.press('enter');time.sleep(22)
+ ui.click(308,74);time.sleep(2);shot('01b-open-dialog');paste(str(pathlib.Path(a.fixture).resolve()));ui.press('enter');time.sleep(22)
  report['loaded']=shot('02-loaded')
  # Accessibility is inspected only AFTER untouched window captures.
- from pywinauto import Desktop
- texts=[]
- for w in Desktop(backend='uia').windows():
-  if w.process_id()==proc.pid:
-   for e in w.descendants():
-    text=e.window_text()
-    if text and len(text)<300:texts.append(text)
- report['accessibleText']=texts
+ import asyncio
+ from winrt.windows.storage import StorageFile, FileAccessMode
+ from winrt.windows.graphics.imaging import BitmapDecoder, BitmapPixelFormat, BitmapAlphaMode
+ from winrt.windows.media.ocr import OcrEngine
+ async def read_text():
+  file=await StorageFile.get_file_from_path_async(str(out/'02-loaded.png'));stream=await file.open_async(FileAccessMode.READ)
+  decoder=await BitmapDecoder.create_async(stream);bitmap=await decoder.get_software_bitmap_async(BitmapPixelFormat.BGRA8,BitmapAlphaMode.PREMULTIPLIED)
+  result=await OcrEngine.try_create_from_user_profile_languages().recognize_async(bitmap);return result.text
+ texts=[asyncio.run(read_text())];report['screenText']=texts
  report['processes']=json.loads(subprocess.check_output(['powershell','-NoProfile','-Command',"Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(STROMSCRIPT|stromscript-gdi|msedgewebview2)\\.exe$' } | Select-Object Name,ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress"],text=True,encoding='utf-8-sig'))
  if any('remote-debugging' in str(q.get('CommandLine','')) for q in report['processes']):raise RuntimeError('Debugging enabled in supposed normal portable proof')
  # User-visible writing, undo and scrolling use only normal keyboard input.
  ui.click(960,450);ui.hotkey('ctrl','end');time.sleep(4);ui.write(' SICHTBARER PORTABELTEST',.09);time.sleep(3);report['typed']=shot('03-typed');ui.hotkey('ctrl','z');time.sleep(2);report['undo']=shot('04-undo');ui.hotkey('ctrl','home');time.sleep(2)
  report['final']=shot('05-return')
+ if a.expect!='failure' and report['loaded']['whitePaperPixels']<60000:raise RuntimeError('No document was actually loaded in ordinary portable proof')
  if a.expect=='visible' and (report['loaded']['whitePaperPixels']<60000 or report['loaded']['darkInkPixels']+report['loaded']['coloredInkPixels']<700):raise RuntimeError('No proven visible script ink in real portable window')
  if a.expect=='failure' and not any('Schriftausgabe' in t or 'Eingabe geschützt' in t for t in texts):raise RuntimeError('No understandable visible font failure')
  report['success']=True

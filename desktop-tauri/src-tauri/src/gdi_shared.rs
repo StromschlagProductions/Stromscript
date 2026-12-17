@@ -145,10 +145,11 @@ pub async fn initialize(window: WebviewWindow, surface: Arc<Surface>) -> Result<
 // COM use stays on the owning UI thread; neither document text nor font bytes
 // travel in this notification. Generation prevents callbacks from a prior page
 // lifetime from completing a newly numbered request after reload.
-pub fn notify(window: WebviewWindow, id: u32, generation: u32, failed: bool) {
+pub fn notify(window: WebviewWindow, id: u32, generation: u32, error: Option<String>) {
     let _ = window.with_webview(move |view| unsafe {
-        let marker = format!("{{\"type\":\"strom-gdi-ready-v1\",\"id\":{id},\"generation\":{generation},\"failed\":{failed}}}")
-            .encode_utf16().chain(Some(0)).collect::<Vec<_>>();
+        let marker = serde_json::json!({"type":"strom-gdi-ready-v1","id":id,"generation":generation,
+            "failed":error.is_some(),"error":error.map(|message|message.chars().take(200).collect::<String>())})
+            .to_string().encode_utf16().chain(Some(0)).collect::<Vec<_>>();
         if let Ok(core) = view.controller().CoreWebView2() {
             let _ = core.PostWebMessageAsJson(PCWSTR(marker.as_ptr()));
         }
