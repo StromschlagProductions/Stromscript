@@ -552,6 +552,8 @@ Besprochener technischer Vorschlag, noch nicht als endgültige Dateiformatentsch
 
 #### Dezente Porträts für GEORGE und STEVEN – 17.12.2026
 
+**Aktuelle Präzisierung nach Bs Abschluss:** Beide Porträts sollen schon in der kommenden Oberfläche klein und dezent mit Namen im bestehenden Story-Room-Kopfbereich sichtbar sein. Die frühere Kopplung an einen bereits fertig nutzbaren Assistentenbereich ist aufgehoben; eine rein visuelle Einbindung braucht keine Ollama-Funktion. Haupt-Codex übernimmt dies im gemeinsamen Lieferstand, einschließlich Offline-Assetaufnahme und einer echten Aufnahme. Keine neue Navigation oder leere KI-Chatmaske. Die historische Beschreibung der bislang nur vorbereiteten Datei bleibt als damaliger Status erhalten. Vollständige aktuelle Anweisung im Anfangsabschnitt von [AUFTRAG_20261217_HAUPTCODEX.md](AUFTRAG_20261217_HAUPTCODEX.md). Diese Dokumentation ist keine schon erfolgte Umsetzung oder automatische Benachrichtigung.
+
 Der Anwender hat ein gemeinsames Bild mit zwei runden Puppenporträts zur späteren dezenten Einbindung von GEORGE und STEVEN im Story Room beziehungsweise StoryForge bereitgestellt. Dieses konkrete Bildmaterial verwenden, keine ungefragte Neuzeichnung oder Ersetzung. Der Bereichsname ist durch diesen Wunsch nicht abschließend entschieden.
 
 - Die beiden Porträts als zurückhaltende visuelle Kennzeichnung der optionalen Assistenten einplanen. Den Arbeitsbereich zum Schreiben, Entwickeln und Analysieren nicht mit großen Bildern überladen. Konkrete Größe, Position und Interaktion sind noch nicht festgelegt.
