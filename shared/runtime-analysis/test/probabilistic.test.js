@@ -101,3 +101,7 @@ test('two reported totals cannot trigger artificial fitting; rank deficiency is 
  const enough=syntheticDataset();const result=fitRuntimeParameters(enough,{samples:8,fitParameters:['speechScale','mediaScale']});assert.equal(result.status,'unidentifiable');
  const approximate=syntheticDataset();approximate.references[0].measurement.status='approximate';assert.throws(()=>fitRuntimeParameters(approximate));
 });
+
+test('finite large durations cannot turn numerical moments into misleading JSON nulls',()=>{
+ const d=describe([1e250,1.1e250,1.2e250]);assert.ok(Object.values(d).every(Number.isFinite));assert.ok(d.standardDeviation>0);assert.throws(()=>describe([Infinity]));assert.throws(()=>describe([]));
+});

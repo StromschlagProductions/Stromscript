@@ -26,10 +26,16 @@ export function bounded(span,rng){
   return span.low+(span.high-span.low)*(a/(a+b));
 }
 export function describe(values){
-  const sorted=[...values].sort((a,b)=>a-b),n=values.length,m=mean(values);
-  const variance=values.reduce((sum,x)=>sum+(x-m)**2,0)/Math.max(1,n-1);
-  const quantile=p=>{const at=(n-1)*p,i=Math.floor(at);return sorted[i]+(sorted[Math.min(i+1,n-1)]-sorted[i])*(at-i);};
-  return {mean:m,standardDeviation:Math.sqrt(variance),p05:quantile(.05),p50:quantile(.5),p95:quantile(.95),meanStandardError:Math.sqrt(variance/n)};
+  if(!values.length||Array.from(values).some(x=>!Number.isFinite(x)))throw new RangeError('Finite nonempty simulation required');
+  const scale=Array.from(values).reduce((a,b)=>Math.max(a,Math.abs(b)),0);
+  if(scale===0)return {mean:0,standardDeviation:0,p05:0,p50:0,p95:0,meanStandardError:0};
+  // Normalize before moments: finite durations must not overflow a sum or square.
+  const normalized=Array.from(values,x=>x/scale),sorted=[...normalized].sort((a,b)=>a-b),n=values.length,m=mean(normalized);
+  const variance=normalized.reduce((sum,x)=>sum+(x-m)**2,0)/Math.max(1,n-1);
+  const quantile=p=>{const at=(n-1)*p,i=Math.floor(at);return scale*(sorted[i]+(sorted[Math.min(i+1,n-1)]-sorted[i])*(at-i));};
+  const result={mean:scale*m,standardDeviation:scale*Math.sqrt(variance),p05:quantile(.05),p50:quantile(.5),p95:quantile(.95),meanStandardError:scale*Math.sqrt(variance/n)};
+  if(Object.values(result).some(x=>!Number.isFinite(x)))throw new RangeError('Non-finite distribution summary');
+  return result;
 }
 export function canonical(value){
   if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
