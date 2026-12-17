@@ -14,7 +14,7 @@ Das unveränderte Originalpaket wurde aus Lauf 50050880709 vollständig archivie
 
 Aufrufweg: `initializeGdiSurface` → `handshake` → `nativePaint` → `nativeCall` → `native_gdi_shared_init` → WebView2 `PostSharedBufferToScript` → Registrierung in `surface.2`. Im Altstand wertet JavaScript schon `sharedbufferreceived` als erfolgreiche Initialisierung. Die native Registrierung und ihr Befehlsresultat können zu diesem Zeitpunkt noch ausstehen. Ein sofortiger erster `native_gdi_render` mit Pufferkennung kann deshalb vor der Registrierung beginnen oder trotz später abgewiesener Registrierung auf den ungültigen gemeinsamen Kanal gehen.
 
-Die unabhängige [negative Gegenprobe mit Originalcode](portable-gdi-checks/start-order-original-negative.log) liefert **einen tatsächlich gesendeten Zeichenauftrag statt null**, während die native Registrierung noch nicht bestätigt ist. Sie erzwingt die Ereignisreihenfolge an der Protokollgrenze; sie ist kein natürlicher Windows-Nachweis des konkreten Anwenderausfalls.
+Die unabhängige [negative Gegenprobe mit Originalcode](portable-gdi-checks/start-order-original-negative.txt) liefert **einen tatsächlich gesendeten Zeichenauftrag statt null**, während die native Registrierung noch nicht bestätigt ist. Sie erzwingt die Ereignisreihenfolge an der Protokollgrenze; sie ist kein natürlicher Windows-Nachweis des konkreten Anwenderausfalls.
 
 Jetzt müssen sowohl das Pufferereignis als auch der erfolgreiche native Initialisierungsabschluss vorliegen. Eine abgewiesene Registrierung verwendet den bereits vorhandenen normalen nativen Antwortweg, keine andere Schrift. Generation, Auftragskennung, Publikationssequenz, Größen- und Quittungsgrenzen bleiben erhalten. Die zusätzliche Bestätigung betrifft den einmaligen Start, nicht jeden Tastendruck.
 
@@ -25,7 +25,7 @@ Jetzt müssen sowohl das Pufferereignis als auch der erfolgreiche native Initial
 - Vorhandene native 5-s-Antwortgrenze bleibt erhalten; Schrift-/Engine-Start ist je Stufe auf 7,5 s begrenzt, der sichtbare erste Skriptabschluss hat eine 10-s-Überwachung im aktiven Skriptbereich. Das ist Fehlerschutz, keine beschleunigte Pagination oder eine gelockerte Schreibgrenze. Fehler werden nicht durch automatische Wiederholungen kurz verdeckt.
 - Die Anzeige blockiert keine anderen Projektbereiche. Story Room und sichtbare Verwaltungsdaten bleiben erreichbar; reine Projektmetadaten dürfen weiterhin geändert werden. Auswahltransaktionen bleiben erlaubt. Schreiben/Undo werden nach tatsächlicher Wiederherstellung freigegeben, ohne den vom Controller gewünschten Nur-Lesezustand zu überschreiben.
 
-Eine [negative Zwischenprobe](portable-gdi-checks/intermediate-shield-negative.log) hat die zunächst zu breite Schutzfläche über dem Story Room erkannt; diese eigene Zwischenregression wurde vor dem abschließenden Programm behoben. Der neue Vertrag prüft Bereichswechsel und sichtbare Metadatenänderungen zusätzlich zum Schreibschutz.
+Eine [negative Zwischenprobe](portable-gdi-checks/intermediate-shield-negative.txt) hat die zunächst zu breite Schutzfläche über dem Story Room erkannt; diese eigene Zwischenregression wurde vor dem abschließenden Programm behoben. Der neue Vertrag prüft Bereichswechsel und sichtbare Metadatenänderungen zusätzlich zum Schreibschutz.
 
 ## Originale Schriftausgabe und Lieferkontrolle
 

@@ -1,0 +1,48 @@
+[WebServer] (node:320324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:320345) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 1 test using 1 worker
+
+(node:320366) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests/gdi-guard.spec.ts:46:1 › native font protection stays in the script and preserves visible project-management edits
+  1) [chromium] › tests/gdi-guard.spec.ts:46:1 › native font protection stays in the script and preserves visible project-management edits 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('#gdi-unavailable')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('#gdi-unavailable') with timeout 5000ms
+      - waiting for locator('#gdi-unavailable')
+        14 × locator resolved to <section role="status" aria-live="polite" id="gdi-unavailable">…</section>
+           - unexpected value "visible"
+
+
+      56 |  await expect(page.locator('#gdi-unavailable')).toBeVisible();
+      57 |  await page.locator('#workshop-section-6').click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
+    > 58 |  await expect(page.locator('#gdi-unavailable')).toBeHidden();
+         |                                                 ^
+      59 |  const metadata=await page.evaluate(()=>{const w=window as any,e=w.areaEditor,native=structuredClone(e.state.doc.attrs.native??{});native.syntheticPortableProbe='visible-project-metadata';e.view.dispatch(e.state.tr.setDocAttribute('native',native));return{content:e.state.doc.content===w.areaContent,metadata:e.state.doc.attrs.native.syntheticPortableProbe};});
+      60 |  expect(metadata).toEqual({content:true,metadata:'visible-project-metadata'});
+      61 |  await page.locator('#workshop-section-0').click();await expect(page.locator('#gdi-unavailable')).toBeVisible();
+        at /workspace/work/stromscript-portable-gdi/web/tests/gdi-guard.spec.ts:58:49
+
+    Error Context: ../work/guard-area-before/gdi-guard-native-font-prot-106d8-le-project-management-edits-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › tests/gdi-guard.spec.ts:46:1 › native font protection stays in the script and preserves visible project-management edits 
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
