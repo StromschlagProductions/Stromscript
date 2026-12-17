@@ -1,4 +1,4 @@
-import type { RuntimeSource, TimeBasis, TimelineContext, TimelineView, TimelineNavigation } from "./contracts";
+import type { RuntimeSource, TimeBasis, TimelineContext, TimelineView, TimelineNavigation, SceneRequest } from "./contracts";
 import { timelineContext } from "./axis";
 import { clock, durationText, estimateSeconds, sceneLabels, spanText } from "./format";
 import { sceneFacts } from "./analysis";
@@ -57,12 +57,14 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
     for (const [id, row] of rows) { row.dataset.selected = String(id === selectedId); row.dataset.current = String(id === current); }
     root.dataset.selectedScene = selectedId ?? ""; root.dataset.cursorScene = current ?? "";
   }
-  function openScene(id: string) {
-    if (disposed) return;
+  function current(request: SceneRequest) {
     const snapshot = context.runtime, now = source.getSnapshot();
-    if (snapshot.status !== "ready" || now.status !== "ready" || snapshot.documentId !== now.documentId || snapshot.contentRevision !== now.contentRevision ||
-        !now.analysis.scenes.some(scene => scene.id === id)) return;
-    if (!navigation?.openScene({ documentId: snapshot.documentId, contentRevision: snapshot.contentRevision, sceneId: id }))
+    return !disposed && snapshot.status === "ready" && now.status === "ready" && request.documentId === snapshot.documentId && request.documentId === now.documentId &&
+      request.contentRevision === snapshot.contentRevision && request.contentRevision === now.contentRevision && now.analysis.scenes.some(scene => scene.id === request.sceneId);
+  }
+  function openScene(request: SceneRequest) {
+    if (!current(request)) return;
+    if (!navigation?.openScene(request))
       status.textContent = "Die Szene ist in diesem Dokument nicht mehr erreichbar.";
   }
   function showDetail(id: string, reveal = false) {
@@ -72,7 +74,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
     const scene = snapshot.analysis.scenes.find(scene => scene.id === id); if (!scene) return;
     selectedId = id; detail.replaceChildren(); tooltip.hidden = true;
     node("strong", detail, labels.get(id));
-    if (navigation) { const open = node("button", detail, "Im Skript öffnen"); open.type = "button"; open.onclick = () => openScene(id); }
+    if (navigation) { const open = node("button", detail, "Im Skript öffnen"); open.type = "button"; open.onclick = () => openScene({ documentId: snapshot.documentId, contentRevision: snapshot.contentRevision, sceneId: id }); }
     node("p", detail, `Geschätzte Dauer: ${durationText(estimateSeconds(scene.duration))}. Beginn: ${durationText(estimateSeconds(scene.start))}. Ende: ${durationText(estimateSeconds(scene.end))}.`);
     const data = facts?.scenes.get(id), roleNames = facts?.roles.filter(role => data?.roleIds.has(role.id)).map(role => role.label) ?? [];
     node("p", detail, `Sprechrollen: ${roleNames.length ? roleNames.join(", ") : "Keine zugeordneten Sprechrollen"}. Takes: ${data?.takes ?? 0}.${data?.unassigned ? ` ${data.unassigned} Sprechereignis(se) ohne Rollenzuordnung.` : ""}`);
@@ -86,11 +88,13 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
       else if (rect.bottom > area.bottom) tableScroll.scrollTop += rect.bottom - area.bottom;
     }
   }
-  const tools = createAnalysisTools(toolHost, plot, timeHost, id => showDetail(id, true));
+  const tools = createAnalysisTools(toolHost, plot, timeHost, request => { if (current(request)) showDetail(request.sceneId, true); });
   function connect(button: HTMLButtonElement, id: string, info: string) {
+    const snapshot = context.runtime; if (snapshot.status !== "ready") return;
+    const request = { documentId: snapshot.documentId, contentRevision: snapshot.contentRevision, sceneId: id };
     button.type = "button"; button.dataset.sceneId = id; button.title = info; button.setAttribute("aria-label", info);
     const own = buttons.get(id) ?? []; own.push(button); buttons.set(id, own);
-    button.onclick = () => showDetail(id, true); button.ondblclick = () => openScene(id);
+    button.onclick = () => { if (current(request)) showDetail(id, true); }; button.ondblclick = () => openScene(request);
     button.onfocus = () => {
       tooltip.textContent = info; tooltip.hidden = false;
       const box = button.getBoundingClientRect(); tooltip.style.left = `${Math.max(8, Math.min(box.left, innerWidth - 350))}px`;
@@ -142,7 +146,8 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
         }
         const row = node("tr", body), heading = node("th", row); heading.scope = "row"; rows.set(scene.id, row); row.dataset.sceneId = scene.id;
         const button = node("button", heading, name); button.style.borderLeftColor = color; connect(button, scene.id, info);
-        row.onclick = event => { if (!(event.target as Element).closest("button")) showDetail(scene.id, true); };
+        const request = { documentId: snapshot.documentId, contentRevision: snapshot.contentRevision, sceneId: scene.id };
+        row.onclick = event => { if (!(event.target as Element).closest("button") && current(request)) showDetail(scene.id, true); };
         for (const span of [scene.duration, scene.start, scene.end]) node("td", row, clock(estimateSeconds(span)));
       });
       if (selectedId) showDetail(selectedId);

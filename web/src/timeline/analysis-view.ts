@@ -1,4 +1,4 @@
-import type { TimelineContext } from "./contracts";
+import type { SceneRequest, TimelineContext } from "./contracts";
 import { sceneFacts, timeBreakdown } from "./analysis";
 import { durationText, estimateSeconds } from "./format";
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, host: HTMLElement, text?: string) {
@@ -6,7 +6,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, host: HTMLElement, te
 }
 type Facts = ReturnType<typeof sceneFacts>;
 /** Optional projections only. The existing worker and axis remain authoritative. */
-export function createAnalysisTools(host: HTMLElement, plot: HTMLElement, timeHost: HTMLElement, select: (id: string) => void) {
+export function createAnalysisTools(host: HTMLElement, plot: HTMLElement, timeHost: HTMLElement, select: (request: SceneRequest) => void) {
   const figures = el("details", host); figures.className = "timeline-figures";
   el("summary", figures, "Figuren");
   el("p", figures, "Markiert sind Szenen mit gesprochenem Text. Das belegt keine durchgehende Anwesenheit oder Sprechzeit.");
@@ -24,6 +24,7 @@ export function createAnalysisTools(host: HTMLElement, plot: HTMLElement, timeHo
   let documentId: string | null | undefined;
   const selectedRoles = new Set<string>();
   let choicesFor: Facts | undefined;
+  let timeFor: unknown, timeKey = "";
   const renderChoices = () => {
     if (!figures.open || choicesFor === facts) return;
     choicesFor = facts; choices.replaceChildren();
@@ -38,7 +39,8 @@ export function createAnalysisTools(host: HTMLElement, plot: HTMLElement, timeHo
   const renderTracks = () => {
     tracks.hidden = !figures.open; if (!figures.open || context?.runtime.status !== "ready" || !facts) return;
     tracks.replaceChildren(); legend.replaceChildren();
-    const { analysis } = context.runtime, axis = context.axis;
+    const snapshot = context.runtime, { analysis } = snapshot, axis = context.axis;
+    const choose = (sceneId: string) => select({ sceneId, documentId: snapshot.documentId, contentRevision: snapshot.contentRevision });
     const sceneById = new Map(analysis.scenes.map((scene, index) => [scene.id, { scene, index }]));
     for (const role of facts.roles.filter(role => selectedRoles.has(role.id))) {
       const row = el("section", tracks); row.className = "timeline-figure-row"; row.dataset.roleId = role.id;
@@ -56,11 +58,11 @@ export function createAnalysisTools(host: HTMLElement, plot: HTMLElement, timeHo
         const boundary = index === 0 && index === role.scenes.length - 1 ? "Erster und letzter Einsatz" : index === 0 ? "Erster Einsatz" : index === role.scenes.length - 1 ? "Letzter Einsatz" : "Sprecheinsatz";
         const info = `${role.label} spricht in ${labels.get(id)} · ${boundary}. Die Markierung bezeichnet die Szene, keine durchgehende Sprechzeit.`;
         const link = el("button", el("li", list), `${labels.get(id)} · ${boundary}${!(scene.duration.estimate > 0) ? " · ohne messbare Dauer" : ""}`);
-        link.type = "button"; link.onclick = () => select(id);
+        link.type = "button"; link.onclick = () => choose(id);
         if (left !== null && right !== null && right > left) {
           const marker = el("button", lane, boundary); marker.type = "button"; marker.className = "timeline-figure-marker";
           marker.dataset.sceneId = id; marker.style.left = `${left}%`; marker.style.width = `${right - left}%`;
-          marker.setAttribute("aria-label", info); marker.title = info; marker.onclick = () => select(id);
+          marker.setAttribute("aria-label", info); marker.title = info; marker.onclick = () => choose(id);
           marker.dataset.boundary = String(index === 0 || index === role.scenes.length - 1);
         }
         const previous = index > 0 ? sceneById.get(role.scenes[index - 1]) : undefined;
@@ -80,6 +82,9 @@ export function createAnalysisTools(host: HTMLElement, plot: HTMLElement, timeHo
   };
   const renderTime = () => {
     if (!time.open || context?.runtime.status !== "ready") return;
+    const key = `${context.runtime.documentId}/${scope.value}/${scope.value === "scene" ? selectedId ?? "" : ""}/${scope.value === "scene" ? labels.get(selectedId ?? "") ?? "" : ""}`;
+    if (timeFor === context.runtime.analysis && timeKey === key) return;
+    timeFor = context.runtime.analysis; timeKey = key;
     timeBody.replaceChildren();
     if (scope.value === "scene" && !selectedId) { el("p", timeBody, "Zuerst eine Szene auswählen."); return; }
     const { analysis } = context.runtime;

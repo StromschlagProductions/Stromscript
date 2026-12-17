@@ -1,30 +1,31 @@
 import { recordSceneJump } from "./helpers/scene-jump-recording";
 import { test, expect } from "./helpers/platform-test";
+import type { Page } from "@playwright/test";
 import { analyze, type AnalysisDocument } from "../../shared/runtime-analysis/index.js";
 import { sceneFacts, timeBreakdown, occupied } from "../src/timeline/analysis";
 import { storyAnalysisFixture, storyId, storyRoles } from "./helpers/story-room-fixture";
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-async function start(page: any, fixture = storyAnalysisFixture()) {
+async function start(page: Page, fixture = storyAnalysisFixture()) {
   await page.addInitScript(() => { localStorage.setItem("stromscript-workshop-open", "true"); localStorage.setItem("stromscript-status-display", "[]"); });
   await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await load(page, fixture);
 }
-async function load(page: any, fixture: any, name = "SZENENANALYSE") {
+async function load(page: Page, fixture: any, name = "SZENENANALYSE") {
   await page.locator("#file").setInputFiles({ name: name + ".stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
 }
-async function room(page: any) { await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); }
-async function script(page: any) {
+async function room(page: Page) { await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); }
+async function script(page: Page) {
   if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
   await page.locator("#workshop-section-0").click();
 }
-const bar = (page: any, n: number) => page.locator(`.timeline-bar[data-scene-id='${storyId(n)}']`);
-const row = (page: any, n: number) => page.locator(`.timeline-table tr[data-scene-id='${storyId(n)}']`);
-async function selectionId(page: any) { return page.evaluate(() => (document.querySelector(".tiptap") as any)?.editor?.state.selection.$head.parent.attrs.id); }
-async function settled(page: any) { await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))); }
-async function shot(page: any, name: string, platform: string) {
+const bar = (page: Page, n: number) => page.locator(`.timeline-bar[data-scene-id='${storyId(n)}']`);
+const row = (page: Page, n: number) => page.locator(`.timeline-table tr[data-scene-id='${storyId(n)}']`);
+async function selectionId(page: Page) { return page.evaluate(() => (document.querySelector(".tiptap") as any)?.editor?.state.selection.$head.parent.attrs.id); }
+async function settled(page: Page) { await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))); }
+async function shot(page: Page, name: string, platform: string) {
   if (!process.env.STROM_ANALYSIS_MEDIA) return;
   mkdirSync(process.env.STROM_ANALYSIS_MEDIA, { recursive: true });
   await page.screenshot({ path: join(process.env.STROM_ANALYSIS_MEDIA, `${name}-${platform}.png`) });
@@ -175,4 +176,43 @@ test("shared studio starting view and real recorded scene jump; reusable native 
   };
   if (process.env.STROM_ANALYSIS_MEDIA) await recordSceneJump(page, join(process.env.STROM_ANALYSIS_MEDIA, `Szenensprung-${platform}-frames`), action);
   else await action();
+});
+
+test("revision boundary rejects stale actions, retains renamed identity and exposes zero-length speaking scenes", async ({ page }) => {
+  test.skip(!!process.env.STROM_TAURI_EXE, "Injected boundary; native cases above use the real service");
+  const fixture = storyAnalysisFixture();
+  const zero = analyze({ format: "stromscript", version: 2, blocks: fixture.blocks.filter(block => [storyId(10), storyId(12), storyId(13)].includes(block.id)) } as AnalysisDocument,
+    { annotations: { version: 1, blocks: { [storyId(13)]: { duration: 0 } } } });
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await page.evaluate(async ({ zero, role }) => {
+    const { createTimeline } = await import("/Stromscript/src/timeline/view.ts" as string);
+    const host = document.createElement("section"); host.id = "revision-contract"; host.style.cssText = "position:fixed;inset:100px 0 0;overflow:auto;z-index:30;background:#15191e;padding:16px"; document.body.append(host);
+    let state: any = { status: "ready", documentId: "one", contentRevision: 1, analysis: zero, sceneNames: { [zero.scenes[0].id]: "NULLSZENE" }, roleNames: { [role]: "LOTTE" } };
+    const listeners = new Set<(value: any) => void>(), requests: any[] = []; let releases = 0;
+    const source = { getSnapshot: () => state, acquire: () => () => releases++, subscribe(fn: (value: any) => void) { listeners.add(fn); fn(state); return () => listeners.delete(fn); } };
+    const view = createTimeline(host, source, { openScene(request: any) { requests.push(request); return true; } });
+    (window as any).sceneContract = { emit(patch: any) { state = { ...state, ...patch }; for (const fn of listeners) fn(state); }, requests, dispose: () => view.dispose(), stats: () => ({ releases, listeners: listeners.size }) };
+  }, { zero, role: storyRoles.lotte });
+  const host = page.locator("#revision-contract");
+  await host.locator(".timeline-table button").click(); const oldAction = await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).elementHandle();
+  await host.locator(".timeline-figures > summary").click(); await host.getByRole("checkbox", { name: "LOTTE", exact: true }).check();
+  await host.locator(".timeline-figure-details details > summary").click();
+  await expect(host.locator(".timeline-figure-marker")).toHaveCount(0); await expect(host.locator(".timeline-figure-details")).toContainText("ohne messbare Dauer");
+  await page.evaluate(() => (window as any).sceneContract.emit({ documentId: "two", contentRevision: 2 }));
+  await oldAction!.evaluate((button: HTMLButtonElement) => button.click()); expect(await page.evaluate(() => (window as any).sceneContract.requests)).toEqual([]);
+  await expect(host.locator(".timeline-figures")).not.toHaveAttribute("open");
+  await host.locator(".timeline-figures > summary").click(); await expect(host.getByRole("checkbox", { name: "LOTTE", exact: true })).not.toBeChecked();
+  await host.getByRole("checkbox", { name: "LOTTE", exact: true }).check();
+  await page.evaluate(role => (window as any).sceneContract.emit({ contentRevision: 3, roleNames: { [role]: "NEUER NAME" } }), storyRoles.lotte);
+  await expect(host.getByRole("checkbox", { name: "NEUER NAME", exact: true })).toBeChecked();
+  await host.locator(".timeline-table button").click(); await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).click();
+  expect(await page.evaluate(() => (window as any).sceneContract.requests)).toEqual([{ documentId: "two", contentRevision: 3, sceneId: storyId(10) }]);
+  const obsolete = await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).elementHandle();
+  await page.evaluate(zero => (window as any).sceneContract.emit({ contentRevision: 4, analysis: { ...zero, scenes: [], events: [], takes: [] } }), zero);
+  await expect(host.locator(".timeline-table tbody tr")).toHaveCount(0); await expect(host.locator(".timeline-detail")).toBeEmpty();
+  await obsolete!.evaluate((button: HTMLButtonElement) => button.click()); expect(await page.evaluate(() => (window as any).sceneContract.requests.length)).toBe(1);
+  await page.evaluate(zero => (window as any).sceneContract.emit({ contentRevision: 5, analysis: zero }), zero);
+  await host.locator(".timeline-table button").click(); const detached = await host.getByRole("button", { name: "Im Skript öffnen", exact: true }).elementHandle();
+  await page.evaluate(() => (window as any).sceneContract.dispose()); await detached!.evaluate((button: HTMLButtonElement) => button.click());
+  expect(await page.evaluate(() => ({ requests: (window as any).sceneContract.requests.length, ...(window as any).sceneContract.stats() }))).toEqual({ requests: 1, releases: 1, listeners: 0 });
 });

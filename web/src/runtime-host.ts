@@ -20,7 +20,7 @@ function seconds(span: Span) {
  * One worker, one newest analysis request, one result per open document. */
 export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): void } {
   type Cache = { content: PMNode["content"]; timeline: AnalysisResult; names: Readonly<Record<string, string>>; scenes: Map<string, Span>; locate: ReturnType<typeof cursorIndex>;
-    rolesReference?: Project["roles"]; roleNames?: Readonly<Record<string, string>>; blockRoles: Record<string, string> };
+    rolesReference?: Project["roles"]; roleNames?: Readonly<Record<string, string>>; blockRoles?: Record<string, string>; roleBlocks(): Record<string, string> };
   const cache = new Map<Entry, Cache>();
   const paragraphs = new WeakMap<PMNode, AnalysisDocument["blocks"][number]>();
   let client: RuntimeWorkerClient | undefined, timer: ReturnType<typeof setTimeout> | undefined;
@@ -35,8 +35,9 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
   };
   const ready = (result: Cache) => {
     const roles: Project["roles"] = editor.state.doc.attrs.native?.project?.roles;
-    if (!result.roleNames || result.rolesReference !== roles) {
+    if (consumers.size && (!result.roleNames || result.rolesReference !== roles)) {
       result.rolesReference = roles;
+      result.blockRoles ??= result.roleBlocks();
       result.roleNames = Object.freeze({ ...result.blockRoles, ...Object.fromEntries(Object.entries(roles ?? {}).map(([id, role]) => [id, role.name])) });
     }
     let cursorSceneId: string | undefined;
@@ -125,8 +126,8 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
         const headings = new Map(blocks.filter(block => block.kind === 0).map(block => [block.id, block.runs.map(run => run[0]).join("").trim()]));
         const names = Object.freeze(Object.fromEntries(timeline.scenes.map(scene => [scene.id,
           scene.implicit ? "Vor der ersten Szene" : headings.get(scene.id) || "Szene ohne Titel"])));
-        const blockRoles = Object.fromEntries(blocks.filter(block => block.kind === 2 && block.role).map(block => [block.role!, block.runs.map(run => run[0]).join("").trim()]));
-        const result = { content: nextContent, timeline, names, blockRoles,
+        const roleBlocks = () => Object.fromEntries(blocks.filter(block => block.kind === 2 && block.role).map(block => [block.role!, block.runs.map(run => run[0]).join("").trim()]));
+        const result = { content: nextContent, timeline, names, roleBlocks,
           scenes: new Map(outcome.result.timeline.scenes.map(scene => [scene.id, scene.duration])), locate: cursorIndex(snapshot, outcome.result.timeline) };
         cache.set(entry, result); ready(result);
       }).catch(() => {
