@@ -39,8 +39,8 @@ test('local calibration and profile files stay optional and do not alter author 
  await panel.getByLabel('Parameterprofil laden',{exact:false}).setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({parameters:{speechScale:0}}))});await panel.getByRole('button',{name:'Neu vergleichen',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Vergleich nicht verfügbar');expect(await page.locator('.tiptap').innerText()).toBe(before);
  await panel.getByRole('button',{name:'Schließen',exact:true}).click();await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' SCHREIBEN BLEIBT MOEGLICH');await expect(page.locator('.tiptap')).toContainText('SCHREIBEN BLEIBT MOEGLICH');
 });
-test('built offline app lazily loads the comparison worker without Node or AI',async({page,context},info)=>{
- test.skip(!!process.env.STROM_TAURI_EXE||info.config.metadata.candidateBuilt!==true,'Actual built package only');await ready(page);await load(page);
+test('built offline app lazily loads the comparison worker without Node or AI',async({page},info)=>{
+ test.skip(!!process.env.STROM_TAURI_EXE||info.config.metadata.candidateBuilt!==true,'Actual built package only');const context=page.context();await ready(page);await load(page);
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
  await context.setOffline(true);try{await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');const panel=await open(page);await expect(panel.getByRole('status')).toContainText('Vergleich fertig');await expect(panel.locator('tbody tr')).toHaveCount(2);await panel.getByRole('button',{name:'Schließen',exact:true}).click();await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE');await expect(page.locator('.tiptap')).toContainText('OFFLINE');}finally{await context.setOffline(false);}
 });

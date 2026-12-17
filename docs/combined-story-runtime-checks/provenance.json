@@ -1,0 +1,47 @@
+{
+  "programCommit": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+  "executable": "STROMSCRIPT.exe",
+  "exeSha256": "4AD686A96995C2C772486B62BEEA0C8B003EFCBCF2FB99F796921774C0DAC23E",
+  "basePR20": "0d24e4ae58b6e667ebb71a75049610dd660d16c4",
+  "storyPR21": "10b680346193675199a1919113f7713344ec8af2",
+  "runtimePR22": "ae3e6f423a155fdc13d731072a015b7e4ff5ffad",
+  "commonPR18": "ef4f9d977c8f08c05654942230946b4997a5aff8",
+  "programBuildRun": 50050880709,
+  "buildArtifactId": 17115527193,
+  "qualifiedWindowsRun": 50052341810,
+  "qualifiedBrowserRun": 50052024045,
+  "defaultModel": "runtime-analysis/1",
+  "originalRuntimeBlob": "e429bfe963f5a124b01b9c0e0c8d90dca5062cbe",
+  "privateDataIncluded": false,
+  "publicDeployment": false,
+  "local": {
+    "runtimeModuleTests": 75,
+    "moduleFailures": 0,
+    "typesPassed": true,
+    "buildPassed": true,
+    "builtChromiumPassed": 12,
+    "builtChromiumDevInjectionSkipped": 1,
+    "separateDevBoundaryPassed": 1,
+    "extraStandardFooterCursorComparisonPassed": 1
+  },
+  "status": "Windows and browser CI results pending; not final qualification",
+  "browser": {
+    "run": 50052024045,
+    "programFilesUnchangedFrom": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+    "featureCasesPassed": 24,
+    "devInjectionCasesSkipped": 2,
+    "builtWorkplaceCasesPassed": 6,
+    "runtimeModuleTestsPassed": 75,
+    "assetIntegrityVerifiedFiles": 39,
+    "waitingUpdates": true,
+    "writingZooms": [
+      125,
+      150
+    ],
+    "writingP95Ms": [
+      29,
+      30
+    ],
+    "allUnchangedWritingLimitsPassed": true
+  }
+}
