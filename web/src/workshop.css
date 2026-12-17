@@ -41,3 +41,8 @@ body.focus main { transition: none !important; }
 body.focus #workshop, body.focus #workshop-heading { display: none; }
 @media (prefers-reduced-motion: reduce) { :root { --workshop-motion: 0ms; } }
 @media print { body main { transition: none !important; } #workshop, #workshop-heading, #workshop-content { display: none !important; } body.production-area main { visibility: visible; } }
+/* Blurred page shadows are expensive to repaint while WebKit resizes the
+   viewport. Restore them with the existing end of the navigation motion. */
+@media screen {
+  body:not(.native-shell).workshop-moving .page-surface { box-shadow: none; }
+}

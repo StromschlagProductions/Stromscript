@@ -52,7 +52,7 @@ jobs:
       - name: Use official Ubuntu package mirror
         run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm test -- --reporter=line,github
+      - run: npm test -- --workers=1 --reporter=line,github
         env:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
       - name: Install recording encoder

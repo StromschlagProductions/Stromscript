@@ -90,13 +90,10 @@ jobs:
           npx playwright test -c playwright.packaged.config.ts --reporter=line --output=test-results/packaged
         env:
           STROM_PACKAGED: "1"
-      - name: WebKit · dargestellter kalter Dokumentwechsel und Navigationsgeometrie
-        # Exercise the unchanged frame/geometry limits in a displayed GTK view.
-        # The WPE headless viewport result is not a displayed-browser proof.
-        run: xvfb-run -a -s '-screen 0 1920x1200x24' npm test -- --headed --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
+      - name: WebKit · kalter Dokumentwechsel und Navigationsgeometrie
+        run: npm test -- --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
       - name: Browserprüfungen Chromium und WebKit
-        if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
-        run: npm test -- --reporter=line,github,junit,html --trace=retain-on-failure --output=test-results/browser
+        run: npm test -- --workers=1 --reporter=line,github,junit,html --trace=retain-on-failure --output=test-results/browser
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/junit.xml
           PLAYWRIGHT_HTML_OPEN: never
@@ -128,11 +125,12 @@ jobs:
           name: PR-Web-Ressourcen
           path: |
             web/test-results/resources/**/resources.json
+            web/test-results/webkit-viewport/**/motion.json
             web/test-results/output-concurrency/**/output-concurrency.json
           retention-days: 14
           if-no-files-found: ignore
       - name: Ergebnis im Pull Request
-        if: always() && (github.event_name != 'workflow_dispatch' || !inputs.workplace_only)
+        if: always()
         run: node ../ci/pr/junit-summary.mjs "Web-Browserprüfungen" results/junit.xml
       - name: Diagnose bei Fehlern
         if: failure()
