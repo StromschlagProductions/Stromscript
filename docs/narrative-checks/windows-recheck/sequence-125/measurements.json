@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "sourceCommit": "86c687660195c9b2c90ffc67aa752c060f8edfd2",
+  "protocol": {
+    "typedKeys": 8,
+    "keyIntervalMs": 80
+  },
+  "expectedCases": 1,
+  "complete": true,
+  "stage": "writing-case",
+  "browser": "chromium",
+  "runtimeEnabled": true,
+  "recordedAt": "2026-12-17T00:25:47.117Z",
+  "results": [
+    {
+      "copies": 12,
+      "mode": "pages",
+      "drive": "off",
+      "location": "middle",
+      "typeMs": 1131,
+      "typed": {
+        "from": 148381,
+        "head": 148381,
+        "exact": true,
+        "visible": true,
+        "focused": true,
+        "length": 292121,
+        "lastTypedAt": 5917.699999999953,
+        "scroll": 159949
+      },
+      "typedExact": true,
+      "typedCursorExact": true,
+      "undoExact": true,
+      "undoCursorExact": true,
+      "navigationSliding": false,
+      "nativeFile": false,
+      "environment": {
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "dpr": 1
+        },
+        "main": {
+          "left": 252,
+          "width": 1402
+        },
+        "navigationOpen": "true",
+        "paperZoom": "1",
+        "paperTransform": "matrix(1.25, 0, 0, 1.25, 0, 0)",
+        "paragraphContain": "layout"
+      },
+      "zoom": "125",
+      "frameSamples": [
+        {
+          "key": " ",
+          "trusted": true,
+          "at": 4911.699999999953,
+          "delay": 1,
+          "paint": 69
+        },
+        {
+          "key": "m",
+          "trusted": true,
+          "at": 5038.09999999986,
+          "delay": 0.19999999995343387,
+          "paint": 51.800000000046566
+        },
+        {
+          "key": "e",
+          "trusted": true,
+          "at": 5146.300000000047,
+          "delay": 0.20000000018626451,
+          "paint": 62.89999999990687
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 5308.59999999986,
+          "delay": 0.09999999986030161,
+          "paint": 49.700000000186265
+        },
+        {
+          "key": "s",
+          "trusted": true,
+          "at": 5473.09999999986,
+          "delay": 0.19999999995343387,
+          "paint": 81.80000000004657
+        },
+        {
+          "key": "b",
+          "trusted": true,
+          "at": 5634.300000000047,
+          "delay": 0.10000000009313226,
+          "paint": 64.29999999981374
+        },
+        {
+          "key": "a",
+          "trusted": true,
+          "at": 5781.09999999986,
+          "delay": 0.19999999995343387,
+          "paint": 64.80000000004657
+        },
+        {
+          "key": "r",
+          "trusted": true,
+          "at": 5917.699999999953,
+          "delay": 0.30000000004656613,
+          "paint": 57.5
+        },
+        {
+          "key": "Backspace",
+          "trusted": true,
+          "at": 6740.300000000047,
+          "delay": 0.4000000001396984,
+          "paint": 49.0999999998603
+        },
+        {
+          "key": "Control",
+          "trusted": true,
+          "at": 6813.300000000047,
+          "delay": 4,
+          "paint": 44.699999999953434
+        },
+        {
+          "key": "z",
+          "trusted": true,
+          "at": 6833.5,
+          "delay": 8.5,
+          "paint": 63.0999999998603
+        },
+        {
+          "key": "ArrowLeft",
+          "trusted": true,
+          "at": 6917.399999999907,
+          "delay": 0.30000000004656613,
+          "paint": 17.800000000046566
+        },
+        {
+          "key": "ArrowRight",
+          "trusted": true,
+          "at": 6937,
+          "delay": 0.19999999995343387,
+          "paint": 174.69999999995343
+        },
+        {
+          "key": "Enter",
+          "trusted": true,
+          "at": 6944.09999999986,
+          "delay": 0.19999999995343387,
+          "paint": 167.60000000009313
+        },
+        {
+          "key": "Tab",
+          "trusted": true,
+          "at": 7164,
+          "delay": 0.8000000000465661,
+          "paint": 90.89999999990687
+        }
+      ],
+      "blocking": [
+        {
+          "start": 7038.699999999953,
+          "duration": 58
+        },
+        {
+          "start": 7098.09999999986,
+          "duration": 57
+        },
+        {
+          "start": 7201.5,
+          "duration": 53
+        },
+        {
+          "start": 7319.899999999907,
+          "duration": 56
+        }
+      ],
+      "pages": 224,
+      "blocks": 2054,
+      "visible": true,
+      "focused": true,
+      "scrollDelta": 192,
+      "selectionShift": 1069,
+      "textAdded": 8,
+      "undoSteps": 3,
+      "historyStates": 13
+    }
+  ]
+}

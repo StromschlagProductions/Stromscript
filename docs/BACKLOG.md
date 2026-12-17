@@ -114,14 +114,14 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 
 | Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
 | --- | --- | --- | --- |
-| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Szenen-Timeline im Feature-Stand A integriert; Bericht [TIMELINE_RESULT.md](TIMELINE_RESULT.md). B-Overlay-/B17-Integration, Kalibrierung und Markus-Qualitätsvergleich offen. |
+| I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Szenen-Timeline und B-Erzählmodelle im gemeinsamen Feature-Stand integriert; Berichte [TIMELINE_RESULT.md](TIMELINE_RESULT.md) und [NARRATIVE_TIMELINE_RESULT.md](NARRATIVE_TIMELINE_RESULT.md). B17-Integration, Kalibrierung und Markus-Qualitätsvergleich offen. |
 | I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
 | I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Castingverwaltung vorhanden; Aufruf-/Anschreibengenerator weiterhin offen. |
 | I06 | Sprecherunterlagen, Übersichten und Produktion | Vollständige Sprecher-PDFs mit Hervorhebung (gewünscht gelb), Sammelausgabe, mehrere Rollen je Sprecher, relevante Szenen mit Kontext, Nachaufnahme-Unterlagen; Rollen-/Besetzungs-/Szenenübersichten und Berichte mit Takes, Wörtern, Seiten und Sprechzeiten. Bereits implementierte Teile verbessern; Vorhandenes und Fehlendes vor Umsetzung abgleichen. | Berichte/Verwaltung teilweise vorhanden; weitergehende PDF-/SOLO-/Batch-Wünsche abgleichen. |
 | I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, 0 für Handlung/Regie, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. | Erhaltener Wunsch; keine fertige Integration nachgewiesen. |
-| I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Erhaltener Wunsch; Teilideen im separaten Kreativmodul, kein vollständiger Editorworkflow nachgewiesen. |
+| I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Freiwillige Modellwahl und eigene/Mystery-Schemata mit Timeline im Feature-Stand B integriert; [Ergebnis und Prüfgrenzen](NARRATIVE_TIMELINE_RESULT.md). Weitergehender Creative Room und KI-Unterstützung separat offen. |
 | I09 | Sicherung und Austausch | Verständliche Wiederherstellung älterer Fassungen, optionale private Sicherung und verlässlicher Rückweg in andere Schreibprogramme; FDX-Export als Prüfidee aus Claudes Audit, noch keine bestätigte Produktentscheidung. | Drive/Export/Wiederherstellung vorhanden; zusätzliche Sicherungs-/Austauschwünsche getrennt offen. |
 | I10 | Seitenumbrüche | Saubere Gruppen aus Rolle, Spielanweisung und Dialog; optionale neue Seite bei Szenenbeginn. Aktuellen Funktionsstand vor Änderungen prüfen. | Grundregeln und Szenenoptionen seit 0.6 dokumentiert; erhalten und persönlich prüfen. |
 | I11 | Dual Dialog | Zwei Sprecherblöcke wahlweise nebeneinander auf gleicher Ausgangshöhe oder wieder untereinander darstellen. Konkrete Anforderungen siehe unten. | Neu gesammelt; Umsetzung nicht beauftragt. |
@@ -520,6 +520,25 @@ Als frühere besprochene Ausgestaltung rekonstruiert:
 
 #### Zuschaltbare Erzählmodell-Ebene auf der Szenen-Timeline – 16.12.2026
 
+**Feature-Stand Auftrag B:** Auf `feature/narrative-timeline-overlays`, Code `86c6876`,
+[PR #17](https://github.com/StromschlagProductions/Stromscript/pull/17), sind die fünf
+Modellvarianten und eigene/Mystery-Schemata tatsächlich mit As abgegrenzter Timeline
+(`0afbb9b`, PR #16) verbunden. Modellwahl, getrennte Zeitbasis, maßstäbliche
+Phasenbänder, Orientierungspunkte, qualitative Erklärungen und validierbare eigene
+Schemata sind im gemeinsamen Browser-/Tauri-Frontend implementiert. Lokale
+Ansichtseinstellungen bleiben vom Manuskript getrennt. Browser-/Offline-/PDF- und
+Cursor-/Auswahl-/Undo-Prüfungen selbst bestanden; gebündelte Windows-/CI-Nachweise im
+[Ergebnisbericht](NARRATIVE_TIMELINE_RESULT.md). Die Windows-Funktion und der
+unabhängige PDF-Vergleich bestehen; eine vollständige Windows-Latenzfreigabe bleibt
+wegen 75-%-Ausreißern aus. Kontrollmessungen zeigen Ausreißer auch im unveränderten
+Vorgänger (50 %); keine identische Ursache oder gelockerte Grenze wird behauptet.
+Der gemeinsame PR bleibt als Entwurf gesichert. Modellreferenzen sind keine erkannten
+Wendepunkte. [Varianten, Quellen und eigene Annahmen](NARRATIVE_MODELS.md), einschließlich
+der blockierten externen Primärquellenprüfung. Mit B17 noch nicht integriert, kein
+Merge/Release/Deployment; keine Kalibrierung oder neue KI-Integration beansprucht.
+I01 und I19 sind durch den gemeinsamen Timeline-Stand berührt, I03 bleibt optional.
+
+
 **Neue konkrete Verbindung von I03/I08 und I01:** Der Anwender möchte ein Erzählmodell auswählen und dessen dramaturgische Phasen, Orientierungspunkte und mögliche Wendepunktbereiche über/oberhalb der farbigen Szenenbalken auf derselben Timeline einblenden können. So lässt sich freiwillig vergleichen, wie die eigene Geschichte zeitlich zum gewählten Schema steht. Es handelt sich um eine Analysehilfe im über I19 erreichbaren Hauptarbeitsbereich, nicht um eine neue Pflichtstruktur des Skripts.
 
 - Die bereits bestätigten Modelle erhalten: **Save the Cat, Hero's Journey/Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle**. Weitere Modelle über einen erweiterbaren Modellkatalog ergänzen können. Keine vollständige Liste aller je erwähnten Modelle oder „tausender“ implementierter Schemata behaupten; gesicherte vorhandene Definitionen und gewünschte Erweiterungen getrennt führen.
@@ -531,7 +550,7 @@ Als frühere besprochene Ausgestaltung rekonstruiert:
 - Keine manuelle Beat-, Spannungs- oder Figurenpflege voraussetzen. Eine Zeitproportion allein ist keine automatisch ermittelte Spannungskurve. Spätere analytische Zuordnungen müssen ihre Herkunft/Unsicherheit erkennbar lassen und dürfen nicht als sichere Szenenerkennung vorgetäuscht werden.
 - Vorhandenen Spielzeitadapter wiederverwenden; zusätzliche Modell-/KI-Analyse nicht auf den kritischen Tastaturpfad legen. Nur zur passenden Dokumentidentität und Revision gehörige Ergebnisse anzeigen; bei ausgeblendeter Ansicht unnötige Berechnung vermeiden.
 
-**Status:** Als konkrete gewünschte Funktionsverbindung gespeichert. Die Detailauswahl der Modellvarianten und die Ausgestaltung der Hinweise sind noch offen. Keine Implementierung behauptet, keine neue Nebenaufgabe für den laufenden B17-Schriftauftrag gestartet.
+**Status nach Auftrag B:** Modellvarianten und Erklärungen im abgegrenzten gemeinsamen Feature-Stand implementiert und mit As Timeline verbunden; Nachweise oben. Persönliche Gestaltungsabnahme, B17-Zusammenschluss und produktive Bereitstellung sind damit nicht behauptet.
 
 
 ### I07 – Lokales Diktieren
