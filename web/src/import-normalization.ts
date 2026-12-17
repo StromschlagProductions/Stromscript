@@ -51,11 +51,13 @@ export function normalizeInstalledImport(editor: Editor): boolean {
   const before = fromEditor(editor.state.doc.toJSON());
   const after = normalizeImportedDocument(before);
   if (after === before) return false;
-  const converted = new Map(after.blocks.filter((block, i) => block !== before.blocks[i]).map(b => [b.id, b]));
+  const converted = new Map(after.blocks.flatMap((block, i) => block === before.blocks[i] ? [] : [[block.id, {
+    block, old: before.blocks[i].runs.map(run => run[0]).join(""),
+  }] as const]));
   const changes: { pos: number; old: string; node: any; block: Document["blocks"][number] }[] = [];
   editor.state.doc.forEach((node, pos) => {
-    const block = converted.get(node.attrs.id);
-    if (block) changes.push({ pos, old: before.blocks.find(b => b.id === block.id)!.runs.map(r => r[0]).join(""), node, block });
+    const change = converted.get(node.attrs.id);
+    if (change) changes.push({ pos, old: change.old, node, block: change.block });
   });
   const selection = editor.state.selection;
   editor.view.dispatch(closeHistory(editor.state.tr));
