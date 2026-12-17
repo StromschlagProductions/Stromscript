@@ -202,6 +202,14 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
           STROM_OUTPUT_PERF: '1'
         run: npx playwright test -c playwright.tauri.config.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/gdi-output
+      - name: Extended cold deletion keeps command acknowledgements bounded
+        if: ${{ !cancelled() && steps.editable.outcome == 'success' }}
+        working-directory: web
+        shell: bash
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
+          STROM_LONG_REPEAT: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/gdi-long-repeat
       - name: Native file safety, protected OAuth configuration and 18-project sessions
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         working-directory: web
@@ -223,6 +231,7 @@ jobs:
             web/test-results/gdi-pdf/
             web/test-results/gdi-paced/
             web/test-results/gdi-output/
+            web/test-results/gdi-long-repeat/
             web/test-results/gdi-safety/
             web/perf-gdi-*/
           retention-days: 14

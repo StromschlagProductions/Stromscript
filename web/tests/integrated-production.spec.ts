@@ -16,7 +16,8 @@ test('current native production: casting text, coordination, speaker CSV and rea
  });
  expect(sizes).toEqual({title:14.4,weight:'650',number:14,pages:14});
  await page.locator('#workshop-section-1').click();await expect(page.locator('#role-table tbody tr')).toHaveCount(2);
- await page.locator('#workshop-section-2').click();await expect(page.locator('#workshop-content')).toContainText('Stimme Nord');await expect(page.locator('#workshop-content')).toContainText('Studio West');
+ await page.locator('#workshop-section-2').click();await expect(page.locator('#workshop-content')).toContainText('Stimme Nord');
+ await page.locator('#casting-overview tbody tr').filter({hasText:'JONAS'}).click();await expect(page.getByRole('region',{name:'Castingdetails',exact:true})).toContainText('Studio West');
  await page.locator('#workshop-section-3').click();await page.getByRole('checkbox',{name:'Takes eingereicht: MARA',exact:true}).check();
  await page.locator('#workshop-section-4').click();await page.getByRole('button',{name:'Castingtext erzeugen',exact:true}).click();
  const text=await page.getByLabel('Bearbeitbarer Castingtext',{exact:true}).inputValue();expect(text).toContain('JONAS');

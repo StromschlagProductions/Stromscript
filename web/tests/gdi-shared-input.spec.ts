@@ -61,3 +61,46 @@ test('published native replies survive deferred timers, frames and notifications
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide')));
  expect(await page.evaluate(()=>(window as any).inputReplyProbe.released)).toBe(1);
 });
+
+test('native publication retires HTTP body reads and acknowledgements without replay or growing promises',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Windows IPC');await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const result=await page.evaluate(async()=>{
+  const w=window as any,listeners=new Map<string,Set<any>>(),shared=new ArrayBuffer(33*1024*1024),p={active:0,peak:0,aborted:0,replays:0,passes:0,calls:0,bodyReads:0,publishReady:undefined as undefined|(()=>void),error:false};let sequence=0;
+  Object.defineProperty(w.chrome??(w.chrome={}),'webview',{configurable:true,value:{addEventListener:(type:string,fn:any)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type)!.add(fn);},removeEventListener:(type:string,fn:any)=>listeners.get(type)?.delete(fn),releaseBuffer:()=>{}}});
+  const timeout=window.setTimeout.bind(window),raf=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window),fetch=window.fetch;
+  window.setTimeout=((fn:any,ms?:number,...args:any[])=>ms===4?2147483000:timeout(fn,ms,...args)) as typeof setTimeout;
+  window.requestAnimationFrame=()=>2147483001;window.cancelAnimationFrame=id=>{if(id!==2147483001)cancel(id);};
+  window.fetch=(async(input:any,init:any)=>{
+   if(String(input)!=='http://ipc.localhost/native_gdi_render'){p.passes++;return new Response('PASSTHROUGH');}
+   if(p.error)return new Response(JSON.stringify('SYNTHETIC NATIVE REJECTION'),{status:200,headers:{'Tauri-Response':'error','Content-Type':'application/json'}});
+   p.active++;p.peak=Math.max(p.peak,p.active);const headers=new Headers(init.headers),id=Number(headers.get('x-strom-gdi-id')),words=new Uint32Array(shared,0,4);
+   const publish=()=>{Atomics.store(words,0,++sequence);Atomics.store(words,1,id);Atomics.store(words,2,4);new Uint8Array(shared,16,4).set([10,20,30,40]);Atomics.store(words,0,++sequence);p.publishReady!();};
+   // Model the real deferred HTTP/body acknowledgement. Aborting the now
+   // completed native request must release it, not replay the native command.
+   const waiting=new Promise<any>((_resolve,reject)=>init.signal?.addEventListener('abort',()=>{p.active--;p.aborted++;reject(new DOMException('Aborted','AbortError'));},{once:true}));
+   if(++p.calls%2){publish();return waiting;}
+   return{status:200,statusText:'OK',headers:new Headers({'Tauri-Response':'ok','Content-Type':'application/octet-stream'}),arrayBuffer(){p.bodyReads++;publish();return waiting;}} as Response;
+  }) as typeof fetch;
+  const invoke=async(command:string,body?:any,options?:any)=>{
+   if(command==='native_gdi_shared_init'){for(const fn of listeners.get('sharedbufferreceived')??[])fn({additionalData:{type:'strom-gdi-reply-v1',generation:42},getBuffer:()=>shared});return true;}
+   const response=await window.fetch('http://ipc.localhost/native_gdi_render',{method:'POST',body,headers:options.headers}).catch(error=>{p.replays++;throw error;});
+   if(response.headers.get('Tauri-Response')==='error')throw new Error(await response.json());
+   return response.arrayBuffer();
+  };
+  try{
+   const{nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);
+   for(let i=0;i<100;i++){
+    const published=new Promise<void>(resolve=>{p.publishReady=resolve;});const reply=nativeCall(invoke,new Uint8Array([i]));
+    await Promise.race([published,reply]);document.dispatchEvent(new KeyboardEvent('keyup',{key:'Shift',bubbles:true}));
+    const bytes=await reply;if(String(new Uint8Array(bytes))!=='10,20,30,40')throw Error('Incorrect native result');
+   }
+   for(let i=0;i<50&&w.__STROM_GDI_TRANSPORT.pendingAcks;i++)await Promise.resolve();
+   const passthrough=await(await window.fetch('https://example.invalid/health')).text();
+   p.error=true;const rejection=await nativeCall(invoke,new Uint8Array([1])).then(()=>'',error=>String(error));
+   const result={active:p.active,peak:p.peak,aborted:p.aborted,replays:p.replays,passes:p.passes,bodyReads:p.bodyReads,passthrough,rejection,acks:{...w.__STROM_GDI_TRANSPORT},http:{...w.__STROM_GDI_ACK}};
+   window.dispatchEvent(new PageTransitionEvent('pagehide'));return result;
+  }finally{window.setTimeout=timeout;window.requestAnimationFrame=raf;window.cancelAnimationFrame=cancel;window.fetch=fetch;}
+ });
+ expect(result).toMatchObject({active:0,peak:1,aborted:100,replays:0,passes:1,bodyReads:50,passthrough:'PASSTHROUGH'});expect(result.rejection).toContain('SYNTHETIC NATIVE REJECTION');
+ expect(result.acks.pendingAcks).toBe(0);expect(result.acks.maxPendingAcks).toBeLessThan(4);expect(result.http).toMatchObject({active:0,peak:1,publication:100});
+});

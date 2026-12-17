@@ -2,10 +2,12 @@
  * existing restricted Tauri command. Pixels never travel through a fetch
  * response, JSON array or base64. Only host completion markers; no incoming native message handler, port or external resource. */
 type Invoke = (command:string,body?:unknown,options?:unknown)=>Promise<any>;
+import {paintAcknowledgements} from './gdi-ack';
 const capacity=33*1024*1024, prefix=16;
 let initialization:Promise<boolean>|undefined, buffer:ArrayBuffer|undefined;
 let generation=0,activeId=0,readPending:(()=>void)|undefined;
 let serial=0, stopped=false, rejectPending:((error:Error)=>void)|undefined;
+let acknowledgements:ReturnType<typeof paintAcknowledgements>|undefined;
 const stats={transport:'invoke-white-runs',sharedBytes:0,replies:0,retries:0,pendingAcks:0,maxPendingAcks:0,lastPublishAgeMs:0,maxPublishAgeMs:0,notifications:0,inputPolls:0};
 const webview=()=> (window as any).chrome?.webview;
 
@@ -22,6 +24,8 @@ function initialize(invoke:Invoke):Promise<boolean>{
     else readPending();
   };
   host.addEventListener('message',completed);
+  acknowledgements=paintAcknowledgements((id,incoming)=>!stopped&&id===activeId&&incoming===generation);
+  (window as any).__STROM_GDI_ACK=acknowledgements.stats;
   // WebView2 can prioritize a sustained input stream over timers, animation
   // callbacks and the native completion message. Consume an already published
   // reply at the next input turn too. This never waits for native work: the
@@ -47,6 +51,7 @@ function initialize(invoke:Invoke):Promise<boolean>{
   });
   window.addEventListener('pagehide',()=>{
     stopped=true;host.removeEventListener('message',completed);rejectPending?.(new Error('Nativer Zeichenkanal geschlossen.'));
+    acknowledgements?.dispose();
     for(const name of inputEvents)document.removeEventListener(name,input,true);
     if(buffer){host.releaseBuffer(buffer);buffer=undefined;stats.sharedBytes=0;}
   },{once:true});
@@ -64,7 +69,7 @@ export async function nativeCall(invoke:Invoke,encoded:Uint8Array):Promise<Array
   return new Promise<ArrayBuffer>((resolve,reject)=>{
     let done=false,frame=0,poll:ReturnType<typeof setTimeout>|undefined,timer:ReturnType<typeof setTimeout>|undefined;
     const finish=(error?:Error,value?:ArrayBuffer)=>{
-      if(done)return;done=true;cancelAnimationFrame(frame);clearTimeout(poll);clearTimeout(timer);rejectPending=undefined;readPending=undefined;activeId=0;
+      if(done)return;done=true;acknowledgements?.complete(id,generation,error);cancelAnimationFrame(frame);clearTimeout(poll);clearTimeout(timer);rejectPending=undefined;readPending=undefined;activeId=0;
       if(error)reject(error);else resolve(value!);
     };
     activeId=id;rejectPending=error=>finish(error);
