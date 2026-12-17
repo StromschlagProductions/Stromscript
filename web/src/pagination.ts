@@ -205,12 +205,12 @@ export const pagination = Extension.create({
               if (!value.length) continue;
               const range = document.createRange();
               range.selectNodeContents(child);
+              const cssLine=parseFloat(getComputedStyle((child as Node).parentElement!).lineHeight);
               for (const r of range.getClientRects()) {
                 if (!r.width || !r.height) continue;
                 // Pagination consumes CSS line boxes, not the font's larger ink
                 // rectangle. Courier's 18px range sits in a 16px line box.
                 // Rounding absolute rows accumulated baseline drift at breaks.
-                const cssLine=parseFloat(getComputedStyle((child as Node).parentElement!).lineHeight);
                 const leading=Number.isFinite(cssLine)?(r.height-cssLine)/2:0;
                 const y = Math.round((r.top - bounds.top+leading)*64)/64;
                 if (lines.has(y)) continue;

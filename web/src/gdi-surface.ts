@@ -18,6 +18,7 @@ export function initializeGdiSurface(editor: Editor) {
   const style = document.createElement("style");
   style.textContent = `body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]) { -webkit-text-fill-color:transparent; caret-color:#000; text-decoration-color:transparent; }
 body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:transparent;text-decoration-color:transparent;}
+body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spelling-error,body.b17-gdi-enabled .tiptap::grammar-error,body.b17-gdi-enabled .tiptap ::grammar-error { color:transparent; }
 #b17-gdi-surface canvas { position:absolute; pointer-events:none;transform-origin:0 0; }
 @media print {#b17-gdi-surface {display:none!important} body.b17-gdi-enabled :is(.tiptap p,.tiptap p *,.scene-cast,.scene-cast *,.page-number,.page-more,.page-continuation,#editor-cover>[data-gdi-cover=text]),body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-webkit-text-fill-color:currentColor;text-decoration-color:currentColor;}}`;
   document.head.append(style); document.body.classList.add("b17-gdi-enabled");
@@ -52,6 +53,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   }
   retry.onclick=()=>{if(disposed||busy)return;failed=false;engineReady=false;ioSeen=false;retry.hidden=true;reset();void handshake();};
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
+  let backgroundAfter=0,backgroundTimer:ReturnType<typeof setTimeout>|undefined;
   let scheduledAt = 0;
   const schedule = () => { if (!frame && !disposed) { scheduledAt = performance.now(); frame = requestAnimationFrame(update); } };
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
@@ -180,9 +182,12 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     const all=[...queue.values()].sort((a,b)=>b.surface.priority-a.surface.priority);
     const changes=all.filter(item=>item.surface.priority>0&&required.has(item.surface.id));
     const ordered=changes.length?changes:all;
+    if(!ordered.some(item=>item.surface.priority>0)&&performance.now()<backgroundAfter){
+      clearTimeout(backgroundTimer);backgroundTimer=setTimeout(()=>{backgroundTimer=undefined;void send();},Math.ceil(backgroundAfter-performance.now()));return;
+    }
     const batch:typeof ordered=[];let batchBytes=0;
-    const urgent=ordered.some(item=>item.surface.priority>0),limit=urgent?768*1024:192*1024;
-    for(const item of ordered){if(urgent&&item.surface.priority===0)break;const bytes=item.tile.width*item.tile.height*4;if(batch.length&&(batchBytes+bytes>limit||batch.length>=(urgent?24:4)))break;batch.push(item);batchBytes+=bytes;} for (const item of batch) queue.delete(item.surface.id);
+    const urgent=ordered.some(item=>item.surface.priority>0),limit=urgent?4*1024*1024:64*1024;
+    for(const item of ordered){if(urgent&&item.surface.priority===0)break;const bytes=item.tile.width*item.tile.height*4;if(batch.length&&(batchBytes+bytes>limit||batch.length>=(urgent?128:1)))break;batch.push(item);batchBytes+=bytes;} for (const item of batch) queue.delete(item.surface.id);
     const sentEpoch = epoch, begin = performance.now(); busy = true; if(required.size)stats.status = "rendering"; stats.requests++;
     const request = { epoch:String(epoch),tiles:batch.map(item=>item.tile) };
     const serialization = performance.now(); const encoded = new TextEncoder().encode(JSON.stringify(request)); stats.serializeMs = performance.now()-serialization;
@@ -190,7 +195,9 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     try {
       const buffer = await nativePaint(encoded) as ArrayBuffer;
       const returned = performance.now(), {header,pixels} = decodeNativeTiles(buffer); stats.transferMs = returned-transfer;
-      if (frame) await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+      // Reconcile pending document/scroll mutations before accepting replies.
+      // Waiting another animation frame kept valid ink behind an extra frame.
+      if (frame) {cancelAnimationFrame(frame);update();}
       if (!header.engine.includes("QWindowsFontEngine") || header.points !== 12 || header.family !== "Courier Prime") throw Error("GDI-Schriftausgabe nicht bestätigt.");
       const uptake = performance.now(); let accepted = 0;
       if (sentEpoch === epoch && !disposed) for (const tile of header.tiles) {
@@ -213,7 +220,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     } catch (error) { fail(error); }
     finally { busy=false; if (queue.size&&!failed&&!disposed&&!frame) void send(); }
   }
-  const editorChanged=()=>{stats.status="rendering";schedule();};
+  const editorChanged=()=>{backgroundAfter=performance.now()+120;stats.status="rendering";schedule();};
   editor.on("update",editorChanged);
   const fontsChanged=()=>{epoch++;publishedDoc=undefined;layout.invalidate();rasterCache.clear();rasterBytes=0;for(const c of containers.values()){clearContainer(c);c.dirty=c.geometry=c.semantic=true;}invalidate();};
   window.addEventListener('strom-font-resources',fontsChanged);
@@ -238,7 +245,7 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
   const invalidate = () => { placement=true; schedule(); };
   const documentChanged = () => { const next=activeEntry(); if(next!==owner) {owner=next;reset();} else invalidate(); };
   window.addEventListener("strom-document-changed",documentChanged);
-  const scrolled=()=>{positionPixels();invalidate();};
+  const scrolled=()=>{backgroundAfter=performance.now()+120;positionPixels();invalidate();};
   main.addEventListener("strom-pagination",invalidate); main.addEventListener("scroll",scrolled,{passive:true});
   window.addEventListener("resize",invalidate);
   let densityQuery=matchMedia(`(resolution:${devicePixelRatio}dppx)`);
@@ -251,5 +258,5 @@ body.b17-gdi-enabled .tiptap p::before,body.b17-gdi-enabled .tiptap p::after {-w
     engineReady=true; stats.engine=header.engine; stats.status=queue.size?"rendering":ioSeen?"ready":"starting"; status.textContent="Qt/GDI"; status.style.color="#77c4a2";
   }).catch(fail).finally(()=>{busy=false;schedule();});}
   void handshake();
-  editor.on("destroy",()=>{disposed=true;densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
+  editor.on("destroy",()=>{disposed=true;clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
 }

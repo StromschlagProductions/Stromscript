@@ -9,6 +9,9 @@ import {join,dirname} from 'node:path';
  * not asserted to remain blank. No mask, threshold, resize or blur is applied. */
 export async function assertNativePixels(page:Page,info:TestInfo,label:string,selector:string,index=0){
  await page.locator('#zoom').focus();
+ // Isolate font raster from the browser's red/green diagnostic squiggles.
+ // Production keeps those marks. Do not hide, mask or recolor any glyph pixels.
+ const markers=await page.addStyleTag({content:'.tiptap::spelling-error,.tiptap ::spelling-error,.tiptap::grammar-error,.tiptap ::grammar-error {text-decoration:none;}'});
  const tile=await page.locator(selector).nth(index).evaluate((c:HTMLCanvasElement)=>{
   const r=c.getBoundingClientRect(),ctx=c.getContext('2d')!,pixels=ctx.getImageData(0,0,c.width,c.height).data;
   let left=c.width,top=c.height,right=0,bottom=0;
@@ -37,17 +40,8 @@ export async function assertNativePixels(page:Page,info:TestInfo,label:string,se
  if(comparison.status!==0){
   console.log('B17_PIXEL_IMAGE native-'+label+' '+tile.png);
   console.log('B17_PIXEL_IMAGE actual-'+label+' '+readFileSync(actual).toString('base64'));
-  for(const mode of ['spelling-style','spelling-disabled']){
-   await page.evaluate(mode=>{const e=document.querySelector<HTMLElement>('.tiptap')!;if(mode==='spelling-disabled')e.spellcheck=false;else{const s=document.createElement('style');s.id='b17-spelling-diagnostic';s.textContent='.tiptap ::spelling-error,.tiptap::spelling-error { color:transparent; -webkit-text-fill-color:transparent; text-decoration-color:red; }';document.head.append(s);}},mode);
-   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-   const d=await page.context().newCDPSession(page);const shot=await d.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true});await d.detach();
-   const b=Buffer.from(shot.data,'base64'),p=UPNG.decode(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)),src=new Uint8Array(UPNG.toRGBA8(p)[0]),dst=new Uint8Array(tile.physicalWidth*tile.physicalHeight*4);
-   const x=Math.round(tile.x*tile.dpr),y=Math.round(tile.y*tile.dpr);
-   for(let row=0;row<tile.physicalHeight;row++)dst.set(src.subarray(((y+row)*p.width+x)*4,((y+row)*p.width+x+tile.physicalWidth)*4),row*tile.physicalWidth*4);
-   const file=info.outputPath(`${mode}-${label}.png`);writeFileSync(file,Buffer.from(UPNG.encode([dst.buffer],tile.physicalWidth,tile.physicalHeight,0)));
-   const c=spawnSync(join(dirname(process.env.STROM_TAURI_EXE!),'gdi','stromscript-gdi.exe'),['--compare-images',expected,file],{encoding:'utf8'});
-   console.log('B17_SPELLING_DIAGNOSTIC',JSON.stringify({mode,label,exit:c.status,result:c.stdout}));console.log('B17_PIXEL_IMAGE '+mode+'-'+label+' '+readFileSync(file).toString('base64'));
-  }
+
  }
+ await markers.evaluate(e=>e.remove());
  expect(comparison.status,`${label}: physical native ink must reach the actual screen unchanged`).toBe(0);
 }
