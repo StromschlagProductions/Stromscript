@@ -424,7 +424,7 @@ jobs:
 
   release-windows:
     needs: [windows-publication, windows-all-zooms, browser-all-zooms, verify-public]
-    if: always() && !cancelled() && needs.windows-publication.result == 'success' && needs.verify-public.result == 'success'
+    if: always() && !cancelled() && needs.windows-publication.result == 'success' && needs.windows-all-zooms.result == 'success' && needs.browser-all-zooms.result == 'success' && needs.verify-public.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

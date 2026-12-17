@@ -4,6 +4,11 @@ entfernt. Eingabe, Cursor, Auswahl und Darstellung benutzen denselben Editor
 wie die Webfassung. Dunkle Navigation, aufgeräumtes Dateimenü, Story Room und
 optional auswählbarer Spielzeitvergleich bleiben enthalten.
 
+Integriert sind Import-/Rollenidentität und Fortsetzungsrollen aus PR #29 sowie
+sichtbarer Zoomanker und vollständige Modellphasen aus PR #30. Das Standardmodell
+der Spielzeit bleibt erhalten. Frühere Groß-/Kleinschreibungen werden nur bei
+belegter Importherkunft korrigiert; uneindeutige Autorenzeilen bleiben erhalten.
+
 Windows-ZIP vollständig entpacken und **STROMSCRIPT.exe** starten. Kein Installer;
 Windows 10/11 x64 mit Microsoft WebView2. Originalschrift und benötigte
 Compilerlaufzeit sind enthalten. Keine Installation eigener Fonts nötig.
@@ -21,3 +26,6 @@ Pixelidentität und Hardwaredruck sind nicht zugesichert. Reale Google-Konten
 werden nicht für automatische synthetische Prüfungen verwendet. Eine ggf.
 benötigte Desktop-OAuth-Betreiberdatei wird ausschließlich lokal eingerichtet;
 keine Zugangsdaten sind in diesem Paket enthalten.
+
+Die im Katalog separat vorgemerkte A4-/Millimeter-Feinabstimmung und die einheitliche
+obere Ausrichtung beim Szenennavigatorsprung (B23) gehören zur nächsten Runde.
