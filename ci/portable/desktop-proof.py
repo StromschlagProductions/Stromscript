@@ -43,7 +43,7 @@ try:
  if not hwnd:raise RuntimeError('No application window')
  win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);win32gui.SetForegroundWindow(hwnd);time.sleep(18)
  report['startup']=shot('01-start')
- ui.click(308,74);time.sleep(2);shot('01b-open-dialog');paste(str(pathlib.Path(a.fixture).resolve()));ui.press('enter');time.sleep(22)
+ ui.click(308,74);time.sleep(2);shot('01b-open-dialog');ui.click(642,490);time.sleep(2);shot('01c-native-file-dialog');paste(str(pathlib.Path(a.fixture).resolve()));ui.press('enter');time.sleep(22)
  report['loaded']=shot('02-loaded')
  # Accessibility is inspected only AFTER untouched window captures.
  import asyncio

@@ -22,3 +22,23 @@ test('a renderer outage cannot override controller readonly intent or admit invi
  expect(await page.evaluate(()=>(window as any).guardEditor.options.editable),'Recovery preserves the controller readonly intent').toBe(false);
  expect(await page.evaluate(()=>(window as any).guardEditor.isEditable)).toBe(false);
 });
+
+test('native startup blocks direct edits until an actual complete front; a stuck start is explicit',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Native startup contract; simulated protocol, not a GDI raster proof');
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await page.locator('#file').setInputFiles({name:'SYNTH-START.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workshopFixture()))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ await page.evaluate(async()=>{
+  const w=window as any;w.__TAURI__={core:{invoke:()=>new Promise(()=>{})}};
+  history.replaceState(null,'',location.pathname+'?b17gdi=1');
+  const{editor}=await import('/Stromscript/src/main.ts' as string);w.startEditor=editor;w.startDoc=editor.state.doc;
+  (await import('/Stromscript/src/gdi-surface.ts' as string)).initializeGdiSurface(editor);
+  editor.commands.insertContent('THIS MUST NOT BECOME AN INVISIBLE EDIT');
+ });
+ await expect(page.locator('#gdi-unavailable')).toBeVisible();
+ expect(await page.evaluate(()=>{const w=window as any;return w.startEditor.state.doc===w.startDoc&&!w.startEditor.isEditable;})).toBe(true);
+ await expect(page.locator('#gdi-unavailable')).toHaveAttribute('role','alert',{timeout:12000});
+ await expect(page.locator('#gdi-unavailable')).toContainText('Skriptschrift kann nicht angezeigt werden');
+ await expect(page.locator('#gdi-unavailable')).toContainText('Schriftstart');
+ await page.evaluate(()=>{const w=window as any;w.startEditor.commands.undo();w.startEditor.commands.insertContent('STILL INVISIBLE');});
+ expect(await page.evaluate(()=>{const w=window as any;return w.startEditor.state.doc===w.startDoc&&!w.startEditor.isEditable;})).toBe(true);
+});

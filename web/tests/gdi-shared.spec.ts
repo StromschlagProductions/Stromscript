@@ -124,3 +124,10 @@ test('host failure after an empty acceptance rejects the operation and removes t
  expect(await page.evaluate(()=>(window as any).sharedListeners.get('message').size)).toBe(0);
  expect(await page.evaluate(()=>(window as any).sharedProbe.released)).toBe(1);
 });
+
+test('matching host failure retains the actual bounded Windows service error',async({page})=>{
+ await page.evaluate(async()=>{const w=window as any,{nativeCall}=await import('/Stromscript/src/gdi-shared.ts' as string);w.sharedResult=nativeCall(w.sharedInvoke,new Uint8Array([0])).then(()=>null,e=>String(e));});
+ await expect.poll(()=>page.evaluate(()=>(window as any).sharedProbe.pending.length)).toBe(1);
+ await page.evaluate(()=>{const w=window as any;w.sharedNotify({type:'strom-gdi-ready-v1',generation:1,id:w.sharedProbe.pending[0].id,failed:true,error:'GDI-Antwort fehlt. Zeichendienst beendet (Windows-Code 0xC0000135).'});});
+ expect(await page.evaluate(()=>(window as any).sharedResult)).toContain('Windows-Code 0xC0000135');
+});

@@ -86,7 +86,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     }
   }
   // Do not admit invisible typing before the first complete native front.
-  let engineReady=false, ioSeen=false,failed=false,locked=true,retries=0;
+  let engineReady=false, ioSeen=false,failed=false,locked=true;
   const shield=document.createElement('section');shield.id='gdi-unavailable';shield.setAttribute('role','status');shield.setAttribute('aria-live','polite');
   shield.style.cssText='position:fixed;z-index:25;display:grid;place-items:center;background:rgba(9,13,17,.94);color:#eee;padding:24px;box-sizing:border-box';
   const message=document.createElement('div');message.style.cssText='max-width:540px;padding:24px;background:linear-gradient(#2c333b,#20262c);border:1px solid #39434d;border-radius:6px;box-shadow:0 6px 24px #0008';
@@ -97,13 +97,12 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   function placeShield(){const box=main.getBoundingClientRect();Object.assign(shield.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});}
   placeShield();
   let startupTimer:ReturnType<typeof setTimeout>|undefined;
-  function awaitVisible(){clearTimeout(startupTimer);startupTimer=setTimeout(()=>{if(!disposed&&!failed&&locked)fail(new Error('Die native Skriptschrift wurde nicht rechtzeitig sichtbar.'));},10000);}
+  function awaitVisible(){clearTimeout(startupTimer);startupTimer=setTimeout(()=>{if(!disposed&&!failed&&locked&&activeEntry())fail(new Error('Die native Skriptschrift wurde nicht rechtzeitig sichtbar.'));},10000);}
 
   // Renderer availability is an additional view constraint. Never overwrite
   // the controller's desired editable state when a document/view changes.
   const inputGuard=new PluginKey('stromGdiInputGuard');
   editor.registerPlugin(new Plugin({key:inputGuard,props:{editable:()=>!locked},filterTransaction:tr=>!locked||!tr.docChanged}));
-  let retryTimer:ReturnType<typeof setTimeout>|undefined;
   const retry=document.createElement('button');retry.type='button';retry.textContent='GDI erneut versuchen';retry.hidden=true;
   retry.style.cssText='margin-top:8px';message.append(retry);
   function fail(error:unknown){
@@ -112,7 +111,6 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     shield.hidden=false;shield.style.display='grid';shield.setAttribute('role','alert');title.textContent='Skriptschrift kann nicht angezeigt werden';explanation.textContent='Ihr Projekt ist weiterhin geladen und wurde durch diesen Fehler nicht verändert. Schreiben ist zum Schutz vor unsichtbaren Änderungen gesperrt. Speichern und Export bleiben über das Menü erreichbar. Bitte das vollständige portable Paket entpacken; alle Unterordner müssen erhalten bleiben.';reason.textContent=stats.lastError;
     if(!locked){locked=true;editor.view.updateState(editor.state);}
     retry.hidden=false;
-    if(retries++<2)retryTimer=setTimeout(()=>retry.click(),200);
   }
   retry.onclick=()=>{if(disposed||busy)return;failed=false;engineReady=false;ioSeen=false;retry.hidden=true;reason.textContent='';title.textContent='Skriptschrift wird vorbereitet …';shield.setAttribute('role','status');reset();awaitVisible();void handshake();};
   let frame = 0, busy = true, disposed = false, sequence = 0, epoch = 0, owner = activeEntry(), metricKey = "", placement = true;
@@ -133,6 +131,8 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   function guardedUpdate(){try{update();}catch(error){fail(error);}}
   function clearContainer(c: Container) { for (const surface of c.lines.values()) { canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove(); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); } c.lines.clear(); }
   function reset() {
+    if(!locked){locked=true;editor.view.updateState(editor.state);}
+    shield.hidden=false;shield.style.display='grid';awaitVisible();
     clearPlane();epoch++;compiledDoc=undefined;compiledEpoch=-1;stats.status="rendering";ioSeen=false;semanticNodes=new WeakSet(); required.clear();publishedDoc=undefined;queue.clear();rasterCache.clear();rasterBytes=0; for (const c of containers.values()) clearContainer(c); containers.clear(); layout.invalidate();
     observer.disconnect();pendingVisibility.clear();observedNodes=new WeakSet<Element>();watch(main,true); placement = true; schedule();
   }
@@ -184,6 +184,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   bodyChanges.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});
   let scaleKey = "";
   function update() {
+    if(document.body.dataset.workspace==='empty'&&!failed){shield.hidden=true;shield.style.display='none';}
     if(!shield.hidden)placeShield();
     const waited=performance.now()-scheduledAt;
     frame = 0; if (disposed) return;
@@ -406,5 +407,5 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     engineReady=true; stats.engine=header.engine; stats.status="starting"; status.textContent="Schrift wird angezeigt …";
   }).catch(error=>{if(attempt===handshakeGeneration)fail(error);}).finally(()=>{if(attempt===handshakeGeneration){busy=false;schedule();}});}
   awaitVisible();void handshake();
-  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(startupTimer);shield.remove();clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);clearTimeout(retryTimer);retry.remove();observer.disconnect();pendingVisibility.clear();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();for(const c of containers.values())clearContainer(c);containers.clear();rasterCache.clear();rasterBytes=0;layout.invalidate();(stats as any).proofTiles=()=>[];stats.status="disposed";plane.destroy();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
+  editor.on("destroy",()=>{disposed=true;document.fonts.removeEventListener('loadingdone',loadedFonts);document.fonts.removeEventListener('loadingerror',loadedFonts);clearTimeout(startupTimer);shield.remove();clearTimeout(backgroundTimer);densityQuery.removeEventListener("change",densityChanged);retry.remove();observer.disconnect();pendingVisibility.clear();resize.disconnect();mutations.disconnect();bodyChanges.disconnect();cancelAnimationFrame(frame);queue.clear();for(const c of containers.values())clearContainer(c);containers.clear();rasterCache.clear();rasterBytes=0;layout.invalidate();(stats as any).proofTiles=()=>[];stats.status="disposed";plane.destroy();layer.remove();style.remove();status.remove();document.body.classList.remove("b17-gdi-enabled");window.removeEventListener("strom-document-changed",documentChanged);main.removeEventListener("strom-pagination",invalidate);main.removeEventListener("scroll",scrolled);window.removeEventListener("resize",invalidate);window.removeEventListener("strom-font-resources",fontsChanged);});
 }

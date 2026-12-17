@@ -120,6 +120,11 @@ jobs:
           "STROM_TAURI_EXE=$pwd/work/actual-unpacked/STROMSCRIPT.exe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
           "STROM_PERF_SOURCE=$env:GITHUB_SHA" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
           node ci/performance/fixture.mjs work/CALVARIA-SYNTHETISCH.stromscript 12
+      - uses: actions/upload-artifact@v6
+        with:
+          name: UNQUALIFIED-portable-candidate-${{ github.sha }}
+          path: dist/STROMSCRIPT-Windows-Portable-*.zip
+          retention-days: 7
       - name: Normal portable start, real file dialog and real screen without developer tools
         id: ordinary
         shell: pwsh
