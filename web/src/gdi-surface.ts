@@ -27,9 +27,9 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   status.textContent = "GDI wird vorbereitet …"; document.querySelector("header")!.append(status);
   const counters = { rangeReads: 0, layoutHits: 0, layoutMisses: 0, styleReads: 0 };
   const layout = new GdiLayout(counters);
-  const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", transport: "raw-rgba-lines", scale:0,dpr:devicePixelRatio, renders: 0, stale: 0, runCount: 0, pending: 0, readyMs: 0, lastMs: 0, lastError: "", paintMs: 0, rasterMs: 0, encodeMs: 0, parseMs: 0, geometryMs: 0, serializeMs: 0, transferMs: 0, uptakeMs: 0, bytes: 0, requests: 0, tiles: 0, cacheHits: 0, edgeInkTiles:0, maxAdvanceOverflow:0, counters, samples: [] as any[] };
+  const stats = (window as any).__STROM_GDI = { status: "starting", engine: "", transport: "rgba-white-runs", scale:0,dpr:devicePixelRatio, renders: 0, stale: 0, runCount: 0, pending: 0, readyMs: 0, lastMs: 0, lastError: "", paintMs: 0, rasterMs: 0, encodeMs: 0, parseMs: 0, decodeMs:0, frameWaitMs:0, geometryMs: 0, serializeMs: 0, transferMs: 0, uptakeMs: 0, bytes: 0, requests: 0, tiles: 0, cacheHits: 0, edgeInkTiles:0, maxAdvanceOverflow:0, counters, samples: [] as any[] };
   const containers = new Map<HTMLElement, Container>(), surfaces = new Map<string, LineSurface>();
-  const queue = new Map<string, { surface: LineSurface; version: number; tile: any; rasterKey:string }>();
+  const queue = new Map<string, { surface: LineSurface; version: number; tile: any; rasterKey:string;queuedAt:number }>();
   const rasterCache=new Map<string,ImageData>();let rasterBytes=0,canvasBytes=0;
   function paint(surface:LineSurface,image:ImageData){canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=image.width;surface.canvas.height=image.height;surface.canvas.getContext("2d")!.putImageData(image,0,0);canvasBytes+=image.data.byteLength;surface.ready=true;}
   function cache(key:string,image:ImageData){const old=rasterCache.get(key);if(old)rasterBytes-=old.data.byteLength;rasterCache.delete(key);rasterCache.set(key,image);rasterBytes+=image.data.byteLength;while(rasterBytes>16*1024*1024||rasterCache.size>256){const [k,v]=rasterCache.entries().next().value!;rasterBytes-=v.data.byteLength;rasterCache.delete(k);}}
@@ -107,6 +107,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
   bodyChanges.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});
   let scaleKey = "";
   function update() {
+    stats.frameWaitMs=frame?performance.now()-scheduledAt:0;
     frame = 0; if (disposed) return;
     const started = performance.now(), paperBox = paper.getBoundingClientRect(), viewport = main.getBoundingClientRect();
     const transform = new DOMMatrixReadOnly(getComputedStyle(paper).transform);
@@ -161,7 +162,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
           const saved=rasterCache.get(key);
           if(saved){rasterCache.delete(key);rasterCache.set(key,saved);queue.delete(surface.id);const target=surface;
             writes.push(()=>{paint(target,saved);stats.cacheHits++;stats.renders++;});
-          } else queue.set(surface.id,{surface,version:surface.version,rasterKey:key,tile:{id:surface.id,key:String(surface.version),width,height,scale,runs,...(clip?{clip}:{})}});
+          } else queue.set(surface.id,{surface,version:surface.version,rasterKey:key,queuedAt:performance.now(),tile:{id:surface.id,key:String(surface.version),width,height,scale,runs,...(clip?{clip}:{})}});
         }
       }
       for (const [slot,surface] of c.lines) if (!used.has(slot)) { writes.push(()=>{canvasBytes-=surface.canvas.width*surface.canvas.height*4;surface.canvas.width=0;surface.canvas.remove();}); surfaces.delete(surface.id);required.delete(surface.id); queue.delete(surface.id); c.lines.delete(slot); }
@@ -188,13 +189,13 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
     const batch:typeof ordered=[];let batchBytes=0;
     const urgent=ordered.some(item=>item.surface.priority>0),limit=urgent?4*1024*1024:64*1024;
     for(const item of ordered){if(urgent&&item.surface.priority===0)break;const bytes=item.tile.width*item.tile.height*4;if(batch.length&&(batchBytes+bytes>limit||batch.length>=(urgent?128:1)))break;batch.push(item);batchBytes+=bytes;} for (const item of batch) queue.delete(item.surface.id);
-    const sentEpoch = epoch, begin = performance.now(); busy = true; if(required.size)stats.status = "rendering"; stats.requests++;
-    const request = { epoch:String(epoch),tiles:batch.map(item=>item.tile) };
+    const sentEpoch = epoch, begin = performance.now(),queueMs=Math.max(...batch.map(item=>performance.now()-item.queuedAt)); busy = true; if(required.size)stats.status = "rendering"; stats.requests++;
+    const request = { epoch:String(epoch),wire:"white-runs",tiles:batch.map(item=>item.tile) };
     const serialization = performance.now(); const encoded = new TextEncoder().encode(JSON.stringify(request)); stats.serializeMs = performance.now()-serialization;
     const transfer = performance.now();
     try {
       const buffer = await nativePaint(encoded) as ArrayBuffer;
-      const returned = performance.now(), {header,pixels} = decodeNativeTiles(buffer); stats.transferMs = returned-transfer;
+      const returned = performance.now(), {header,pixels} = decodeNativeTiles(buffer); stats.decodeMs=performance.now()-returned; stats.transferMs = returned-transfer;
       // Reconcile pending document/scroll mutations before accepting replies.
       // Waiting another animation frame kept valid ink behind an extra frame.
       if (frame) {cancelAnimationFrame(frame);update();}
@@ -214,7 +215,7 @@ body.b17-gdi-enabled .tiptap::spelling-error,body.b17-gdi-enabled .tiptap ::spel
       if (accepted) { stats.renders++; if (!stats.readyMs) stats.readyMs=performance.now(); }
       stats.pending = queue.size; stats.status = required.size ? "rendering" : "ready";
       status.textContent = "Qt/GDI"; status.style.color = "#77c4a2";
-      stats.samples.push({at:performance.now(),ms:stats.lastMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes,required:required.size,requiredPending:[...required].filter(id=>{const s=surfaces.get(id);return s&&!s.ready&&s.priority>0&&!s.canvas.hidden;}).length,queued:queue.size,priority:batch[0]?.surface.priority});
+      stats.samples.push({at:performance.now(),ms:stats.lastMs,queue:queueMs,frameWait:stats.frameWaitMs,geometry:stats.geometryMs,serialization:stats.serializeMs,raster:header.rasterMs,reorder:header.encodeMs,transport:stats.transferMs,decode:stats.decodeMs,rawBytes:header.rawBytes??header.bytes,rustQueue:header.rustQueueMs,rustWrite:header.rustWriteMs,rustRead:header.rustReadMs,rustTotal:header.rustTotalMs,uptake:stats.uptakeMs,tiles:header.tiles.length,accepted,bytes:header.bytes,required:required.size,requiredPending:[...required].filter(id=>{const s=surfaces.get(id);return s&&!s.ready&&s.priority>0&&!s.canvas.hidden;}).length,queued:queue.size,priority:batch[0]?.surface.priority});
       if (stats.samples.length>256) stats.samples.shift();
       notify();
     } catch (error) { fail(error); }

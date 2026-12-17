@@ -29,13 +29,18 @@ for run in screen['runs']:
  if match is None or abs(chars[match]['x']-run['x'])>.4:
   errors.append({'missingOrShifted':text,'page':page_no,'x':run['x'],'y':run['y'],'nearby':joined});continue
  matched=chars[match:match+len(text)];first=matched[0];span=first['span'];dx=abs(first['x']-run['x']);dy=abs(first['y']-run['y']);max_x=max(max_x,dx);max_y=max(max_y,dy)
- if abs(span['size']-run['points'])>.001:errors.append({'size':text,'screen':run['points'],'pdf':span['size']})
- name=span['font'].lower();bold='bold' in name;italic='italic' in name
- if bold!=run['bold'] or italic!=run['italic']:errors.append({'style':text,'screen':[run['bold'],run['italic']],'pdf':name})
  expected=tuple(int(run['color'][i:i+2],16)/255 for i in (1,3,5))
- if len(span['color'])==1:color=(span['color'][0],)*3
- else:color=span['color']
- if max(abs(a-b) for a,b in zip(expected,color))>1/255:errors.append({'color':text,'screen':expected,'pdf':color})
+ expected_family=''.join(c for c in run['family'].lower() if c.isalnum())
+ # Read the actual embedded PDF spans for every character, including a later
+ # span in the same visible run. Similar start points cannot prove its font.
+ for part in {id(c['span']):c['span'] for c in matched}.values():
+  if abs(part['size']-run['points'])>.001:errors.append({'size':text,'screen':run['points'],'pdf':part['size']})
+  name=part['font'].lower();bold='bold' in name;italic='italic' in name
+  if bold!=run['bold'] or italic!=run['italic']:errors.append({'style':text,'screen':[run['bold'],run['italic']],'pdf':name})
+  actual_family=''.join(c for c in name if c.isalnum())
+  if expected_family in ('courierprime','arial','timesnewroman') and expected_family not in actual_family:errors.append({'family':text,'screen':run['family'],'pdf':part['font']})
+  color=(part['color'][0],)*3 if len(part['color'])==1 else part['color']
+  if max(abs(a-b) for a,b in zip(expected,color))>1/255:errors.append({'color':text,'screen':expected,'pdf':color})
  if run['underline']:
   found=False
   for path in page.get_drawings():

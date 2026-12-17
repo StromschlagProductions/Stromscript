@@ -15,7 +15,9 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
     const page = app.page;
     await expect(page.locator("#status")).toHaveText("Lokal bereit");
     const startupMs = Date.now() - launched;
-    console.log("B17_STARTUP", JSON.stringify({ startupMs }));
+    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI?.status)).toBe("ready");
+    const startupGdiReadyMs=Date.now()-launched;
+    console.log("B17_STARTUP", JSON.stringify({startupUiMs:startupMs,startupGdiReadyMs,includesCdpConnection:true,freshProfile:true}));
     try {
       const cdp = await page.context().newCDPSession(page);
       const { windowId } = await cdp.send("Browser.getWindowForTarget");
@@ -59,6 +61,8 @@ test("editable current application with confirmed Qt GDI paint", async ({}, info
       await page.evaluate(() => { const main = document.querySelector("main")!; main.scrollTop = 0; });
       await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI.status)).toBe("ready");
       await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.pending)).toBe(0);
+      expect(await page.locator('.tiptap').getAttribute('spellcheck')).toBe('true');
+      expect(await page.locator('.tiptap').evaluate(e=>getComputedStyle(e,'::spelling-error').color)).toBe('rgba(0, 0, 0, 0)');
       for(const kind of ['0','2','3','4'])await assertNativePixels(page,info,`classic-${kind}-${zoom}`,`#b17-gdi-surface canvas[data-gdi-kind="${kind}"]`);
       await assertNativePixels(page,info,`cast-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind^="scene-cast"]');
       await assertNativePixels(page,info,`page-number-${zoom}`,'#b17-gdi-surface canvas[data-gdi-kind="page-number"]');

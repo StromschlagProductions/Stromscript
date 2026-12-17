@@ -1,6 +1,7 @@
 // Bounded native line painter. No document, history, file or network ownership.
 #include <QtGui>
 #include "metrics.h"
+#include "wire.h"
 #include "reference.h"
 #include "fonts.h"
 #include <QtGui/private/qfont_p.h>
@@ -70,12 +71,12 @@ int main(int argc, char **argv) {
     const auto tiles = request["tiles"].toArray();
     if (input.size() > 2000000 || tiles.size() > 256) return 4;
     if (request["epoch"].toString() != epoch) { epoch = request["epoch"].toString(); cache.clear(); }
-    QJsonArray reply; QList<QImage> images; int bytes = 0, hits = 0; double rasterMs = 0, encodeMs = 0;int edgeInkTiles=0;double maxAdvanceOverflow=0;
+    QJsonArray reply; QList<QImage> images; QList<QByteArray> wire; int rawBytes=0; int bytes = 0, hits = 0; double rasterMs = 0, encodeMs = 0;int edgeInkTiles=0;double maxAdvanceOverflow=0;
     for (const auto value : tiles) {
       const auto tile = value.toObject(); const int width = tile["width"].toInt(), height = tile["height"].toInt();
       const double scale = tile["scale"].toDouble(); const auto runs = tile["runs"].toArray();
       if (width < 1 || height < 1 || qint64(width) * height > 4000000 || scale < .5 || scale > 12 || runs.size() > 512) return 4;
-      if (bytes + qint64(width) * height * 4 > 32000000) return 4;
+      if (rawBytes + qint64(width) * height * 4 > 32000000) return 4;
       auto identity = tile; identity.remove("id"); identity.remove("key");
       const auto hash = QCryptographicHash::hash(QJsonDocument(identity).toJson(QJsonDocument::Compact), QCryptographicHash::Sha256);
       QImage image;
@@ -120,11 +121,16 @@ int main(int argc, char **argv) {
         if(edge)edgeInkTiles++;
       }
       const int size = image.sizeInBytes();
-      reply.append(QJsonObject{{"id", tile["id"]}, {"key", tile["key"]}, {"width", width}, {"height", height}, {"offset", bytes}, {"bytes", size}});
-      images.append(image); bytes += size;
+      QElapsedTimer packing;packing.start();
+      const auto packed=request["wire"].toString()=="white-runs"?whiteRuns(image.constBits(),size):std::vector<unsigned char>{};
+      const auto data=packed.empty()?QByteArray::fromRawData(reinterpret_cast<const char*>(image.constBits()),size):QByteArray(reinterpret_cast<const char*>(packed.data()),int(packed.size()));
+      auto entry=QJsonObject{{"id", tile["id"]}, {"key", tile["key"]}, {"width", width}, {"height", height}, {"offset", bytes}, {"bytes",int(data.size())}};
+      if(!packed.empty())entry["encoding"]="white-runs";
+      reply.append(entry);wire.append(data);images.append(image);bytes+=data.size();rawBytes+=size;
+      encodeMs+=packing.nsecsElapsed()/1000000.;
     }
-    header({{"engine", engine}, {"family", "Courier Prime"}, {"points", 12}, {"edgeInkTiles",edgeInkTiles},{"maxAdvanceOverflow",maxAdvanceOverflow},{"bytes", bytes}, {"tiles", reply}, {"cacheHits", hits}, {"parseMs", parseMs}, {"rasterMs", rasterMs}, {"encodeMs", encodeMs}, {"paintMs", clock.nsecsElapsed() / 1000000.}});
-    for (const auto &image : images) std::cout.write(reinterpret_cast<const char *>(image.constBits()), image.sizeInBytes());
+    header({{"engine", engine}, {"family", "Courier Prime"}, {"points", 12}, {"edgeInkTiles",edgeInkTiles},{"maxAdvanceOverflow",maxAdvanceOverflow},{"bytes", bytes}, {"rawBytes",rawBytes}, {"tiles", reply}, {"cacheHits", hits}, {"parseMs", parseMs}, {"rasterMs", rasterMs}, {"encodeMs", encodeMs}, {"paintMs", clock.nsecsElapsed() / 1000000.}});
+    for (const auto &data : wire) std::cout.write(data.constData(),data.size());
     std::cout.flush();
   }
 }

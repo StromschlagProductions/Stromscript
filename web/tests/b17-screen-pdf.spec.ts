@@ -45,7 +45,9 @@ test('current screen geometry matches searchable embedded-font PDF of the same s
    await page.locator('#pdf').click();
    if(native)await expect.poll(()=>existsSync(pdfPath),{timeout:30000}).toBe(true);else await(await download!).saveAs(pdfPath);
    const result=spawnSync(process.env.PYTHON??'python',['../ci/b17/screen-pdf.py',metadata,pdfPath,folder],{encoding:'utf8'});
-   console.log('B17_SCREEN_PDF',JSON.stringify({name,profile,zoom,native,status:result.status,result:result.stdout,error:result.stderr}));
+   const nativeState=native?await page.evaluate(()=>{const s=(window as any).__STROM_GDI;return{engine:s.engine,status:s.status,edgeInkTiles:s.edgeInkTiles,maxAdvanceOverflow:s.maxAdvanceOverflow};}):undefined;
+   console.log('B17_SCREEN_PDF',JSON.stringify({name,profile,zoom,native,status:result.status,result:result.stdout,error:result.stderr,nativeState}));
+   if(nativeState?.edgeInkTiles||nativeState?.maxAdvanceOverflow)failures.push({name,profile,zoom,nativeState});
    if(result.status!==0)failures.push({name,profile,zoom,status:result.status});
   }
  }

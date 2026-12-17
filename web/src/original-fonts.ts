@@ -21,7 +21,7 @@ const bridge=()=> (window as any).__TAURI__?.core;
 export async function nativePaint(encoded:Uint8Array){
   return lane(async()=>{
     const core=bridge();if(!core)throw Error('Nativer Zeichendienst fehlt.');
-    if(retired.size){const aliases=[...retired];decodeNativeTiles(await core.invoke('native_gdi_render',new TextEncoder().encode(JSON.stringify({forgetFonts:aliases}))));for(const alias of aliases)retired.delete(alias);}
+    while(retired.size){const aliases=[...retired].slice(0,8);decodeNativeTiles(await core.invoke('native_gdi_render',new TextEncoder().encode(JSON.stringify({forgetFonts:aliases}))));for(const alias of aliases)retired.delete(alias);}
     for(const [alias,font] of originals){
       if(uploaded.get(alias)===font.revision)continue;
       const head=new TextEncoder().encode(JSON.stringify({font:{alias,bytes:font.bytes.byteLength}})+'\n');
