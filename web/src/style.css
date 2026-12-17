@@ -1357,7 +1357,7 @@ aside h2 {
   color: #394650;
 }
 #scenes button {
-  font-size: calc(16px * var(--ui-scale));
+  font-size: calc(14.4px * var(--ui-scale));
   line-height: 1.35;
   padding: calc(10px * var(--ui-scale)) calc(10px * var(--ui-scale))
     calc(28px * var(--ui-scale)) calc(38px * var(--ui-scale));

@@ -148,7 +148,16 @@ jobs:
           STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT/STROMSCRIPT.exe
           STROM_STORY_ROOM_SHOTS: ${{ github.workspace }}/evidence/integrated-story
           STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/evidence/integrated-story
-        run: npx playwright test -c playwright.tauri.config.ts tests/integrated-native.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts --reporter=line --output=test-results/integrated-story
+          STROM_UI_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
+          STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/integrated-ui
+          STROM_UI_SOURCE: ${{ steps.program.outputs.commit }}
+        run: |
+          npx playwright test -c playwright.tauri.config.ts tests/integrated-native.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts --reporter=line --output=test-results/integrated-story
+          result=$?
+          for name in 01-expanded 02-collapsed 03-roles 05-casting-text; do
+            node -e "const fs=require('fs');const p='../evidence/integrated-ui/$name.png';if(fs.existsSync(p))console.log('INTEGRATED_UI $name '+fs.readFileSync(p).toString('base64'))"
+          done
+          exit "$result"
       - name: Existing unchanged writing limits at all six zoom levels
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         working-directory: web
@@ -207,6 +216,7 @@ jobs:
           path: |
             evidence/raster/
             evidence/integrated-story/
+            evidence/integrated-ui/
             web/test-results/integrated-story/
             web/test-results/gdi/
             web/test-results/gdi-pdf/
