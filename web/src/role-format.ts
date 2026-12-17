@@ -10,9 +10,20 @@ export function roleFormat(profile: string | undefined) {
   } as const;
 }
 
-/** Identical token wrapping for screen and PDF, using each original font's
- * measured advances in points. Includes long single words and soft breaks. */
-export function continuationHeading(profile: string | undefined, name: string, measure: (text: string) => number) {
+/** Verified hmtx metrics of the shipped original Bold TTF. Browser canvas can
+ * return a fallback's advances while fonts load; it must not choose page breaks.
+ * A binary/fontkit test pins the source and checks all supported codepoints. */
+export const roleFontMetrics = {
+  sha256: "ff1f38786c849d1c41fa8e447960abdb2bd75fdfb0cfcdeb524fad65a5af3638",
+  unitsPerEm: 2048, advance: 1228, zeroAdvance: 0x0326,
+} as const;
+export const roleAdvancePoints = (text: string) => [...text].reduce((units, c) =>
+  units + (c.codePointAt(0) === roleFontMetrics.zeroAdvance ? 0 : roleFontMetrics.advance), 0) * 12 / roleFontMetrics.unitsPerEm;
+
+/** Identical token wrapping for screen and PDF from the original Bold font's
+ * intrinsic advances in points. Includes long single words and soft breaks. */
+export function continuationHeading(profile: string | undefined, name: string) {
+  const measure = roleAdvancePoints;
   const format = roleFormat(profile), mm = 72 / 25.4;
   const width = (210 - format.left - format.right) * mm;
   const rows = [""];

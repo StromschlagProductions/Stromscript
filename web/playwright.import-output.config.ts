@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 const built = process.env.STROM_A_BUILT === "1";
 export default defineConfig({
-  testDir: "./tests", testMatch: ["import-role-output.spec.ts", "role-continuation.spec.ts"],
+  testDir: "./tests", testMatch: ["import-role-output.spec.ts", "role-continuation.spec.ts", "role-font-metrics.spec.ts"],
   workers: 2, timeout: 90000, metadata: { importOutputBuilt: built },
   use: { baseURL: "http://127.0.0.1:5198/Stromscript/", headless: true, viewport: { width: 1600, height: 1000 } },
   webServer: { command: built ? "PORT=5198 node ../ci/workplace/serve.mjs" : "npm run dev -- --host 127.0.0.1 --port 5198",

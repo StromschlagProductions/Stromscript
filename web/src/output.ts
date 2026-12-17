@@ -108,7 +108,7 @@ export async function output(
   const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
   const heading = (name: string) => {
     if (!headingCache.has(name)) headingCache.set(name,
-      continuationHeading(profile, name, text => fonts[continuedRole.font].widthOfTextAtSize(text, continuedRole.size)));
+      continuationHeading(profile, name));
     return headingCache.get(name)!;
   };
   let page = 0,

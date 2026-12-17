@@ -1,6 +1,6 @@
 import { PagePresenter, type PagePresentation } from "./page-presentation";
 import { keepPlan } from "./pagination-rules";
-import { continuationHeading, roleFormat } from "./role-format";
+import { continuationHeading } from "./role-format";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
 import studio from "../../shared/studio.json" with { type: "json" };
@@ -356,10 +356,7 @@ export const pagination = Extension.create({
             const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
             const heading = (name: string) => {
               if (!headingCache.has(name)) {
-                const format = roleFormat(document.body.dataset.profile);
-                const canvas = document.createElement("canvas").getContext("2d")!;
-                canvas.font = `${format.weight} ${format.size / .75}px "${format.family}"`;
-                headingCache.set(name, continuationHeading(document.body.dataset.profile, name, text => canvas.measureText(text).width * .75));
+                headingCache.set(name, continuationHeading(document.body.dataset.profile, name));
               }
               return headingCache.get(name)!;
             };
