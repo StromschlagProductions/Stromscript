@@ -21,12 +21,19 @@ export class PagePresenter {
     const height = this.page.offsetHeight * scale + "px";
     if (this.frame.style.height !== height) this.frame.style.height = height;
   }
+  /** A restored document can already be visible far below its first sheet.
+   * Keep its whole provisional text area opaque until a complete plan replaces
+   * it atomically; the single bootstrap sheet cannot cover that scroll position. */
+  prepare() {
+    if (!this.last || this.last.geometry === "bootstrap") this.page.dataset.paper = "preparing";
+  }
   clear() {
     this.last = undefined;
     this.surfaceGeometry = undefined;
     this.page.querySelectorAll(".page-surface,.page-number,.page-more,.page-continuation").forEach(node => node.remove());
     this.page.dataset.pages = "0"; this.page.dataset.breaks = "[]";
     delete this.page.dataset.continuations;
+    delete this.page.dataset.paper;
     this.page.style.minHeight = ""; this.frame.style.height = "0px";
   }
   bootstrap() {
@@ -37,6 +44,8 @@ export class PagePresenter {
       height: 297 * mm, gap: 22, top: 0, bottom: 0, geometry: "bootstrap" });
   }
   apply(plan: PagePresentation) {
+    if (plan.geometry === "bootstrap") this.page.dataset.paper = "preparing";
+    else delete this.page.dataset.paper;
     if (this.last === plan) { this.extent(); return; }
     this.last = plan;
     const { count, breaks, continuations, continuous, height, gap, top, bottom } = plan;
