@@ -54,18 +54,18 @@ test('built package: direct start, profiles, native round trip, PDF and all five
 });
 
 test('two browser profiles, simulated Drive: shared save, offline queue, re-login, automatic return and conflict protection',async({page,browser,baseURL})=>{
-  const files=new Map<string,Stored>();await fakeGoogle(page,files);await ready(page);await loaded(page);await connect(page);await load(page,'GEMEINSAMES PROJEKT');await saveNew(page,'GEMEINSAMES PROJEKT');
+  const files=new Map<string,Stored>();await fakeGoogle(page,files,{workerSafe:true});await ready(page);await loaded(page);await connect(page,{workerSafe:true});await load(page,'GEMEINSAMES PROJEKT');await saveNew(page,'GEMEINSAMES PROJEKT');
   await expect(page.locator('#sync-status')).toContainText('Auf Drive gespeichert');const identity=[...files.values()].find(f=>f.meta.appProperties?.ssRole==='current')!.meta.appProperties.ssDocument;
   const second=await browser.newContext({baseURL});
   try{
-    const p=await second.newPage();await fakeGoogle(p,files);await ready(p);await loaded(p);await connect(p);await p.locator('#open').evaluate((b:HTMLButtonElement)=>b.click());
+    const p=await second.newPage();await fakeGoogle(p,files,{workerSafe:true});await ready(p);await loaded(p);await connect(p,{workerSafe:true});await p.locator('#open').evaluate((b:HTMLButtonElement)=>b.click());
     await p.getByRole('dialog',{name:'Öffnen',exact:true}).getByRole('button',{name:'GEMEINSAMES PROJEKT',exact:true}).click();
     await expect(p.locator('.tiptap')).toContainText(fixture.blocks.find((b:any)=>b.kind===3).runs[0][0]);
     await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert');
     await second.setOffline(true);await p.locator('.tiptap').press('Control+End');await p.keyboard.type(' ZWEITES GERAET OFFLINE');
     await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');await p.keyboard.press('Control+s');
     await expect(p.locator('#sync-status')).toContainText('ausstehend');await expect(p.locator('#status')).toHaveText('Lokal gespeichert');await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');
-    await p.reload();await loaded(p);await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');await second.setOffline(false);await connect(p);
+    await p.reload();await loaded(p);await expect(p.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE');await second.setOffline(false);await connect(p,{workerSafe:true});
     await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert',{timeout:20000});await page.bringToFront();await expect(page.locator('.tiptap')).toContainText('ZWEITES GERAET OFFLINE',{timeout:40000});
     const current=[...files.values()].filter(f=>f.meta.appProperties?.ssRole==='current');expect(current).toHaveLength(1);expect(current[0].meta.appProperties.ssDocument).toBe(identity);
     await page.context().setOffline(true);await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' ALPHA LOKAL');await page.keyboard.press('Control+s');await expect(page.locator('#sync-status')).toContainText('ausstehend');
@@ -83,7 +83,7 @@ test('public old program: waiting update preserves open text and queued upload a
   let profile=await browser.browserType().launchPersistentContext(folder,options);
   try{
     const page=profile.pages()[0]||await profile.newPage();
-    const google=await fakeGoogle(page);await ready(page);await loaded(page);await load(page,'ALTBESTAND');await connect(page);await page.locator('.tiptap').press('Control+s');
+    const google=await fakeGoogle(page,undefined,{workerSafe:true});await ready(page);await loaded(page);await load(page,'ALTBESTAND');await connect(page,{workerSafe:true});await page.locator('.tiptap').press('Control+s');
     const save=page.getByRole('dialog',{name:'Speichern unter',exact:true});if(await save.count()){
       if(await save.getByLabel('Speicherziel',{exact:true}).count())await save.getByLabel('Speicherziel',{exact:true}).selectOption('drive');
       await save.getByRole('button',{name:'Speichern',exact:true}).click();}
@@ -109,10 +109,10 @@ test('public old program: waiting update preserves open text and queued upload a
     // last application tab closes, before shutting down the browser process.
     await new Promise(resolve=>setTimeout(resolve,500));await profile.close();
     profile=await browser.browserType().launchPersistentContext(folder,options);
-    const p=profile.pages()[0]||await profile.newPage();await fakeGoogle(p,google.files);await p.goto('./');await loaded(p);
+    const p=profile.pages()[0]||await profile.newPage();await fakeGoogle(p,google.files,{workerSafe:true});await p.goto('./');await loaded(p);
     await expect(p.getByRole('button',{name:'Story Room',exact:true})).toHaveCount(1);
     await expect(p.locator('.tiptap')).toContainText('WARTESCHLANGE ALT');await expect(p.locator('.tiptap')).toContainText('UNGESICHERTE EINGABE');
-    await connect(p);await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert',{timeout:20000});
+    await connect(p,{workerSafe:true});await expect(p.locator('#sync-status')).toContainText('Auf Drive gespeichert',{timeout:20000});
     expect([...google.files.values()].filter(f=>f.meta.appProperties?.ssRole==='current')).toHaveLength(1);
   }finally{await profile.close();rmSync(folder,{recursive:true,force:true});}
 });

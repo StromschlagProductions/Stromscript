@@ -5,6 +5,7 @@ let deviceCounter = 0;
 export async function fakeGoogle(
   page: Page,
   sharedFiles?: Map<string, Stored>,
+  options: { workerSafe?: boolean } = {},
 ) {
   const files = sharedFiles ?? new Map<string, Stored>();
   const device = ++deviceCounter;
@@ -30,7 +31,7 @@ export async function fakeGoogle(
       body: `window.google={accounts:{oauth2:{initTokenClient:(o)=>{window.syntheticOAuth=o;return{requestAccessToken:()=>o.callback({access_token:'SYNTHETIC_ACCESS_TOKEN',expires_in:3600,scope:'https://www.googleapis.com/auth/drive.file'})}}}}};`,
     }),
   );
-  await page.route("https://www.googleapis.com/**", async (route) => {
+  const handle = async (route: any) => {
     const request = route.request(),
       u = new URL(request.url()),
       method = request.method();
@@ -195,7 +196,52 @@ export async function fakeGoogle(
             {},
           );
     throw Error(`Unzulässige Anfrage ${method} ${u.pathname}`);
-  });
+  };
+  await page.route("https://www.googleapis.com/**", handle);
+  if (options.workerSafe) {
+    // WebKit does not route requests that pass a service worker, even when its
+    // fetch handler leaves them alone. Keep this synthetic service IN the test
+    // page instead; never allow a real Google request carrying a fake token.
+    await page.exposeBinding("__workplaceDriveFetch", async (_, input) => {
+      let result: any;
+      await handle({
+        request: () => ({url: () => input.url, method: () => input.method,
+          headers: () => input.headers, postDataJSON: () => JSON.parse(input.body),
+          postDataBuffer: () => Buffer.from(input.body)}),
+        fulfill: (response: any) => {result = response;},
+        abort: () => {throw Error("Synthetic network failure");},
+      });
+      return result;
+    });
+    await page.addInitScript(() => {
+      (window as any).google = {accounts: {oauth2: {initTokenClient: (o: any) => ({
+        requestAccessToken: () => o.callback({access_token: 'SYNTHETIC_ACCESS_TOKEN',
+          expires_in: 3600, scope: 'https://www.googleapis.com/auth/drive.file'}),
+      })}}};
+      const original = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const req = new Request(input, init);
+        if (new URL(req.url).hostname !== 'www.googleapis.com') return original(input, init);
+        if (!navigator.onLine) throw new TypeError('Synthetic offline network');
+        req.signal.throwIfAborted();
+        const payload = {url: req.url, method: req.method,
+          headers: Object.fromEntries(req.headers), body: await req.text()};
+        let cancel: () => void;
+        const abort = new Promise<never>((_, reject) => {
+          cancel = () => reject(new DOMException('Aborted', 'AbortError'));
+          req.signal.addEventListener('abort', cancel, {once: true});
+        });
+        try {
+          const response: any = await Promise.race([(window as any).__workplaceDriveFetch(payload), abort]);
+          if (new URL(req.url).pathname === '/drive/v3/files' &&
+              (new URL(req.url).searchParams.get('q') ?? '').includes("value='storage'"))
+            (window as any).__workplaceStorageLookup = JSON.parse(response.body);
+          return new Response(response.body, {status: response.status ?? 200,
+            headers: {'Content-Type': response.contentType, ...response.headers}});
+        } finally {req.signal.removeEventListener('abort', cancel!);}
+      };
+    });
+  }
   return {
     files,
     delayStorageLookup(ms: number) {
@@ -252,17 +298,20 @@ export async function ready(page: Page) {
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await ensureDocument(page);
 }
-export async function connect(page: Page) {
+export async function connect(page: Page, options: {workerSafe?: boolean} = {}) {
+  if (options.workerSafe) await page.evaluate(() => {delete (window as any).__workplaceStorageLookup;});
   await page.getByText("Datei", { exact: true }).click();
   await page.locator("#drive-connect").click();
-  const storageLookup = page.waitForResponse((response) => {
+  const storageLookup = options.workerSafe
+    ? page.waitForFunction(() => (window as any).__workplaceStorageLookup).then(h => h.jsonValue())
+    : page.waitForResponse((response) => {
     const u = new URL(response.url());
     return (
       u.hostname === "www.googleapis.com" &&
       u.pathname === "/drive/v3/files" &&
       (u.searchParams.get("q") ?? "").includes("value='storage'")
     );
-  });
+  }).then(response => response.json());
   await page
     .getByRole("dialog", { name: "Google Drive verbinden", exact: true })
     .getByRole("button", { name: "Mit Google anmelden", exact: true })
@@ -276,7 +325,7 @@ export async function connect(page: Page) {
   });
   // Wait for this login's storage lookup, not an earlier sticky network-idle event.
   // An empty marker list requires the user's storage choice before saving.
-  const marker = await (await storageLookup).json();
+  const marker = await storageLookup;
   if (!(marker.files ?? []).length) await expect(storage).toBeVisible();
   else await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
   if (await storage.count()) {

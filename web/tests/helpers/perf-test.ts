@@ -54,6 +54,21 @@ export const test = process.env.STROM_TAURI_EXE
         try { await use(page); } finally { await app.stop(); }
       },
     })
+  : process.env.STROM_PERF_PACKAGED
+    ? base.extend({
+        page: async ({ page }, use) => {
+          // Same immutable history observer as the native harness, injected by
+          // the test only. Production gets no debug API and no source imports.
+          const history = ts.transpileModule(readFileSync("tests/helpers/history063.ts", "utf8"), {
+            compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+          }).outputText.replace("export function beginHistoryProbe", "window.beginHistoryProbe = function");
+          await page.addInitScript({ content: history });
+          await page.addInitScript(() => Object.defineProperty(window, "__strom", {
+            get: () => ({ editor: (document.querySelector(".tiptap") as any)?.editor }),
+          }));
+          await use(page);
+        },
+      })
   : process.env.STROM_PERF_CSS
     ? base.extend({
         page: async ({ page }, use) => {
