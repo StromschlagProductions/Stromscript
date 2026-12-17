@@ -9,11 +9,14 @@ test('extended native deletion keeps pending command acknowledgements bounded an
  const fixture=writingFixture(12),dialogs=fixture.blocks.filter((b:any)=>b.kind===3),block=dialogs[Math.floor(dialogs.length/2)];
  block.runs=[['Independent longer imported paragraph. '.repeat(24),false,false]];
  await page.locator('#file').setInputFiles({name:'SYNTH-LONG-REPEAT.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+ await expect(page.getByRole('tab',{selected:true})).toContainText('SYNTH-LONG-REPEAT');
+ await expect(page.locator('.tiptap>p')).toHaveCount(fixture.blocks.length);await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  const records:any[]=[];
  for(const zoom of [125,150]){
   await page.locator('#zoom').selectOption(String(zoom));await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
-  await page.evaluate(id=>{const e=(window as any).__strom.editor;let at=0;e.state.doc.forEach((n:any,pos:number)=>{if(n.attrs.id===id)at=pos+1+n.content.size;});e.commands.setTextSelection(at);e.commands.focus();},block.id);
-  await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
+  await page.evaluate(id=>{const e=(window as any).__strom.editor;let at=0;e.state.doc.forEach((n:any,pos:number)=>{if(n.attrs.id===id)at=pos+1+n.content.size;});if(!at)throw Error('Imported target paragraph is not active');e.commands.setTextSelection(at);e.commands.focus();},block.id);
+  await expect(page.locator('.tiptap')).toBeFocused();
+  await expect.poll(()=>page.evaluate(()=>{const s=(window as any).__STROM_GDI;return s.status==='ready'&&s.pending===0&&s.scale===new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#paper')!).transform).a*devicePixelRatio;})).toBe(true);
   await page.waitForTimeout(600);
   await page.evaluate(()=>{
    const w=window as any,e=w.__strom.editor,from=e.state.selection.from;
@@ -37,11 +40,13 @@ test('extended native deletion keeps pending command acknowledgements bounded an
    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI.status)).toBe('ready');
    await expect.poll(()=>page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT.pendingAcks)).toBe(0);
    expect(await page.evaluate(()=>(window as any).__STROM_GDI_TRANSPORT.maxPendingAcks)).toBeLessThan(64);
+   const http=await page.evaluate(()=>(window as any).__STROM_GDI_ACK);
+   expect(http).toMatchObject({active:0,peak:1});expect(http.publication+http.response).toBeGreaterThan(0);
    complete=true;
   }finally{
-   const state=await page.evaluate(()=>{const w=window as any;return{keys:w.ackRepeat.keys,shared:w.__STROM_GDI_TRANSPORT,native:{status:w.__STROM_GDI.status,error:w.__STROM_GDI.lastError,samples:w.__STROM_GDI.samples}};});
+   const state=await page.evaluate(()=>{const w=window as any;return{keys:w.ackRepeat.keys,http:w.__STROM_GDI_ACK,shared:w.__STROM_GDI_TRANSPORT,native:{status:w.__STROM_GDI.status,error:w.__STROM_GDI.lastError,samples:w.__STROM_GDI.samples}};});
    const result={zoom,complete,cadence, ...state};records.push(result);writeFileSync(info.outputPath('extended-repeat.json'),JSON.stringify(records,null,2));
-   console.log('EXTENDED_NATIVE_REPEAT',JSON.stringify({zoom,complete,keys:state.keys.length,maxPaint:Math.max(...state.keys.map((k:any)=>k.paint)),maxEventPendingAcks:Math.max(...state.keys.map((k:any)=>k.pendingAcks)),shared:state.shared,native:state.native.status,error:state.native.error,cadenceJitter:cadence?.maxDispatchJitterMs}));
+   console.log('EXTENDED_NATIVE_REPEAT',JSON.stringify({zoom,complete,keys:state.keys.length,maxPaint:Math.max(...state.keys.map((k:any)=>k.paint)),maxEventPendingAcks:Math.max(...state.keys.map((k:any)=>k.pendingAcks)),shared:state.shared,http:state.http,native:state.native.status,error:state.native.error,cadenceJitter:cadence?.maxDispatchJitterMs}));
   }
  }
 });
