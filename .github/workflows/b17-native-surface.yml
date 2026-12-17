@@ -7,11 +7,11 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: b17-native-surface-${{ github.ref }}
+  group: b17-native-surface-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[browser-only]') && 'browser' || contains(github.event.head_commit.message, '[prebuilt]') && 'prebuilt' || 'program' }}
   cancel-in-progress: true
 jobs:
   integration:
-    if: "!contains(github.event.head_commit.message, '[prebuilt]')"
+    if: "!contains(github.event.head_commit.message, '[prebuilt]') && !contains(github.event.head_commit.message, '[browser-only]')"
     runs-on: windows-2022
     timeout-minutes: 45
     env:
