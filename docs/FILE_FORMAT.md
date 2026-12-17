@@ -109,3 +109,27 @@ Formatversion 2 bleibt unverändert. `documentId` bleibt die gemeinsame Projekti
 Optionales `project.castingText` enthält `intro`, `genre`, `duration`, `production`, `editing`, `conditions`, `contact`, `deadline`, `coverUrl`, ausgewählte `roleIds`/`takeIds` und vollständig bearbeitete `drafts` nach `bbcode`/`html`/`text`. Es verwendet vorhandene Rollen-/Absatz-IDs. Diese Angaben und Entwürfe sind Projektdaten; nur der bewusst erzeugte Aufruf wird kopiert/exportiert. Private Bewerbernotizen und Personenangaben werden nicht automatisch in öffentliche Castingtexte übernommen. Unbekannte Projektdaten bleiben erhalten.
 
 Die lokale native Dateiquittung verwendet einen begrenzten SHA-256-Hash des bestätigten kanonischen Schreibauftrags. Sie enthält keine zweite vollständige Dokumentkopie. Der Hash ersetzt weder die Datei-CAS-Version noch die unveränderlichen Drive-Revisionen. Alte Zwischenstandsquittungen mit vollständiger Signatur werden lokal einmalig auf den Hash umgestellt.
+
+## B21 · Importnormalisierung vom 17.12.2026
+
+Die ausdrückliche neue Importvorgabe ersetzt für nachweislich importierte Rollen
+und Szenen die frühere reine Anzeige-Großschreibung: Textläufe der Typen 0/2 und
+Namen in `project.roles` werden deutsch großgeschrieben. UUIDs und Run-Markierungen,
+Sprechzusätze, Casting, Personen, freie Texte und unbekannte Daten bleiben erhalten.
+Verschiedene bestehende Rollen-UUIDs dürfen denselben sichtbaren Namen besitzen,
+etwa nach `Groß`/`Gross` → `GROSS`. Ein Name ist kein eindeutiger Identitätsschlüssel.
+Der bisherige Dateiversionswert bleibt erhalten; keine neue Pflichtangabe.
+
+Dateiimporte aus Fade In/FDX/Fountain/Text bewahren `sourceImport`; bekannte ältere
+Importprojekte werden beim Installieren ihres Editorzustands in einem Undo-Schritt
+korrigiert. `sourceImport.stromscriptUppercaseV1` bewahrt dabei ursprüngliche
+betroffene Textläufe/Registerbezeichnungen; ein schon vorhandenes unbekanntes Feld
+dieses Namens wird nicht ersetzt. Original-XML/-Container bleiben unverändert.
+Ein nativer Autorenbestand ohne nachweisbare Importherkunft wird nicht pauschal
+umgeschrieben. Externe Quelldateien und historische Fassungen werden nicht verändert.
+
+Eindeutige einheitliche XML-Formatfarben werden als vorhandene
+`project.layout.colors` übernommen. Rollen bleiben schwarz/fett. Uneinheitliche
+Text-/Absatzfarben werden nicht als pauschale Farbe über andere Absätze gelegt;
+sie bleiben mit Warnung in der Originalquelle. Vorhandene explizite Projektfarben
+werden bei der Namenskorrektur nicht ersetzt.

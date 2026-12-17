@@ -179,7 +179,9 @@ function openText(
   const entry = activeEntry();
   entry.file = { path: target.path, grant: target.grant, version: target.version };
   entry.target = "file";
-  confirmSaved(entry, entry.document, entry.name);
+  // Loading may have applied the undoable import correction. Only the bytes
+  // actually read from disk are confirmed; that correction is still unsaved.
+  confirmSaved(entry, document, entry.name);
   if (unsaved) {
     entry.changed = true;
     entry.savedSignature = undefined;
