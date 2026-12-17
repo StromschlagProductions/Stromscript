@@ -389,6 +389,13 @@ Native Sperrkoordination so gestalten, dass reguläres Speichern/Exportieren kei
 
 ## B17 – Schriftbild im direkten Vergleich mit Fade In
 
+### B17 · Unsichtbare Skriptschrift im portablen Gesamtstand 0363e40
+
+**Neuer Auftrag vom 17.12.2026:** CALVARIA lädt mit Szenen und Wortzahl; die gesamte Skriptschrift bleibt unsichtbar. Ergänzendes privates Bild bestätigt „GDI-Ausgabe unterbrochen · Eingabe geschützt“. Nativen Dienst, Übertragung und tatsächliche Ausgabe ohne Entwicklerwerkzeuge am vollständig entpackten portablen Paket prüfen; klare Fehleranzeige statt scheinbar benutzbarem leerem Skript. Bestätigten originalen GDI-Zeichenweg erhalten; korrigierte portable ZIP, kein Installer.
+
+Umsetzung auf eigenem Branch `fix/portable-gdi-start`, [PR #27](https://github.com/StromschlagProductions/Stromscript/pull/27). Gemeinsamer Gesamtstand aus #23 plus bestehender Papier-Startfix #24 bleibt Basis. Das Originalpaket zeigt den langen synthetischen Testtext auf dem Testsystem auch ohne CDP sichtbar; der konkrete Anwenderausfall ist dort bisher **nicht natürlich reproduziert**. Eine unabhängige negative Gegenprobe bestätigt aber einen Fehler in der Startreihenfolge: Das Pufferereignis allein lässt bereits einen Zeichenauftrag beginnen, bevor die native Registrierung bestätigt ist. Wartebedingung, Fehlerweitergabe und deutlich sichtbarer Eingabeschutz korrigiert; Qt/GDI-Rasterer, Originalfonts, 12 pt, Fachfunktionen und Speicherung erhalten. 16 gezielte lokale Verträge bestanden; das ist kein Windows-Rasternachweis. Tatsächlicher Paketnachweis und endgültiger Lieferstatus stehen in [PORTABLE_GDI_START_RESULT.md](PORTABLE_GDI_START_RESULT.md). Keine vollständige Ursachen- oder Schriftfreigabe aus der Gegenprobe ableiten.
+
+
 ### B17 · Startfehler der Windows-Schriftausgabe am Arbeitsplatz, 17.12.2026
 
 **Beobachtung beim lokalen Start von `4d61233`.** Windows meldet für `stromscript-gdi.exe` beim Laden der mitgelieferten `gdi/Qt6Core.dll` den fehlenden Einsprungpunkt `SetThreadDescription`. Die neue Schriftausgabe ist dort nicht nutzbar. Windows-Version der ausführenden Sitzung und konkrete DLL-Importkette sind ungeklärt. Der Screenshot und der darin sichtbare persönliche Pfad bleiben privat.
