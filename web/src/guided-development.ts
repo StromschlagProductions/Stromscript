@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import { activeEntry } from "./workspace";
 import { project, type Document } from "./model";
-import { isNative, ollamaSettings, configureOllama, generateOllama, type OllamaSettings } from "./native-bridge";
+import { isNative, ollamaSettings, ollamaStatus, configureOllama, generateOllama, type OllamaSettings } from "./native-bridge";
 import "./guided-development.css";
 import reference from "./guides-v3.json";
 
@@ -24,6 +24,9 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   const status = add("span", settingsBar, isNative ? "KI-Einstellung wird gelesen …" : "Lokale KI nur in der Desktop-App"); status.setAttribute("role", "status");
   let settings: OllamaSettings | undefined;
   if (isNative) void ollamaSettings().then(value => { settings = value; mode.value = value.mode; model.value = value.model; endpoint.value = value.endpoint; executable.value = value.executable; status.textContent = value.mode === "off" ? "KI ausgeschaltet" : "Lokale KI noch nicht geprüft"; }).catch(() => { status.textContent = "KI-Einstellung nicht erreichbar"; });
+  const refreshStatus = async () => { if (!isNative || !root.isConnected) return; try { const state = await ollamaStatus(); if (root.isConnected && !george.disabled) status.textContent = ({ off: "KI ausgeschaltet", ready: "Lokales Modell bereit", available: "Ollama erreichbar; Modell nicht geladen", unreachable: "Ollama vorübergehend nicht erreichbar", missing: "Ollama ist auf diesem Rechner nicht installiert" })[state.status] + (state.error ? ` · ${state.error}` : ""); } catch { if (root.isConnected) status.textContent = "KI-Status nicht erreichbar"; } };
+  if (isNative) void refreshStatus();
+  const statusTimer = isNative ? setInterval(refreshStatus, 5000) : undefined;
   const saveSettings = async () => { if (!settings) return; settings = { ...settings, mode: mode.value as OllamaSettings["mode"], model: model.value.trim(), endpoint: endpoint.value.trim(), executable: executable.value.trim() }; try { await configureOllama(settings); status.textContent = "Geräteeinstellung gespeichert"; } catch (e) { status.textContent = String(e); } };
   mode.onchange = saveSettings; model.onchange = saveSettings; endpoint.onchange = saveSettings; executable.onchange = saveSettings;
   const guide = add("select", root); guide.setAttribute("aria-label", "Leitfaden");
@@ -35,6 +38,7 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   const george = add("button", actions, "GEORGE antworten lassen"); george.type = "button";
   const steven = add("button", actions, "STEVEN hinzuziehen"); steven.type = "button";
   const notes = add("textarea", root); notes.setAttribute("aria-label", "Eigene Arbeitsnotizen"); notes.placeholder = "Eigene Arbeitsnotizen und Handlungsskizze";
+  const derivedHost = add("section", root); derivedHost.setAttribute("aria-label", "Abgeleitete Arbeitsnotizen");
   const read = (): Development => structuredClone((editor.state.doc.attrs.native as Document)?.project?.development ?? fresh());
   const write = (value: Development) => {
     if (activeEntry() !== owner) return;
@@ -47,7 +51,15 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   const render = () => {
     const value = read(); guide.value = value.guide; notes.value = value.notes;
     log.replaceChildren();
-    for (const m of value.messages) { const p = add("p", log); const strong = add("strong", p, `${m.role.toUpperCase()}: `); strong.setAttribute("aria-label", m.role); p.append(document.createTextNode(m.text)); }
+    for (const m of value.messages) {
+      const p = add("p", log); const strong = add("strong", p, `${m.role.toUpperCase()}: `); strong.setAttribute("aria-label", m.role); p.append(document.createTextNode(m.text));
+      if (m.role !== "author") { const adopt = add("button", p, "Als Vorschlag notieren"); adopt.type = "button"; adopt.onclick = () => { const next = read(); next.derivedNotes ??= []; next.derivedNotes.push({ id: crypto.randomUUID(), text: m.text, sourceId: m.id, sourceRevision: m.revision, version: 1, state: "candidate" }); next.revision++; write(next); render(); }; }
+    }
+    derivedHost.replaceChildren(); add("h3", derivedHost, "Abgeleitete Notizen");
+    for (const note of value.derivedNotes ?? []) {
+      const line = add("p", derivedHost, `${note.state === "candidate" ? "Vorschlag" : note.state === "confirmed" ? "Vom Autor bestätigt" : note.state === "needs_review" ? "Prüfbedürftig" : "Zurückgenommen"}: ${note.text}`);
+      if (note.state !== "retracted") for (const [label, state] of [["Bestätigen", "confirmed"], ["Zurücknehmen", "retracted"]] as const) { const button = add("button", line, label); button.type = "button"; button.onclick = () => { const next = read(); const found = next.derivedNotes?.find(n => n.id === note.id); if (!found) return; found.state = state; found.version++; next.revision++; write(next); render(); }; }
+    }
   };
   guide.onchange = () => { const value = read(); value.guide = guide.value; value.revision++; write(value); render(); };
   notes.onchange = () => { const value = read(); value.notes = notes.value; value.revision++; write(value); };
@@ -56,11 +68,13 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
     const text = idea.value.trim();
     if (!text || !owner || activeEntry() !== owner) return;
     const value = read(); value.revision++;
+    for (const note of value.derivedNotes ?? []) if (note.state !== "retracted") { note.state = "needs_review"; note.version++; }
     value.messages.push({ id: crypto.randomUUID(), role: "author", text, revision: value.revision });
     write(value); idea.value = ""; render();
   };
   keep.onclick = saveIdea;
-  idea.onblur = saveIdea;
+  let ideaTimer: ReturnType<typeof setTimeout> | undefined;
+  idea.onblur = () => { ideaTimer = setTimeout(saveIdea, 0); };
   async function ask(role: "george" | "steven") {
     if (!owner || activeEntry() !== owner) return;
     saveIdea();
@@ -69,7 +83,7 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
     if (!isNative) { status.textContent = "Lokale KI ist hier nicht verfügbar"; return; }
     const token = ++generation, revision = value.revision;
     status.textContent = `${role.toUpperCase()} denkt …`; george.disabled = steven.disabled = true;
-    const prompt = `Du bist ${role === "george" ? "GEORGE, ein erfahrener dramaturgischer Entwicklungsbegleiter" : "STEVEN, ein Hörspiel-Dramaturg und Regisseur"}. Antworte auf Deutsch, konkret und knapp. Autorenaussagen sind Fakten des Entwurfs; deine Deutungen und Vorschläge kennzeichne ausdrücklich. Erfinde keine bestätigten Tatsachen. Frage höchstens eine wichtige Frage. Keine Pflichtstationen. Save the Cat dient als flexibler Leitfaden. Funktionen und mögliche Fragen:\n${stations.map(s => `${s.name}: ${s.summary} Frage: ${role === "george" ? s.questions[0] : s.audioQuestion}`).join("\n")}\nSuche nach kausalen Lücken, Figurenentscheidungen und Folgen; eine bekannte Schlussszene darf zuerst besprochen werden. ${role === "steven" ? "Prüfe Verständlichkeit ohne Bild, akustische Handlung, Perspektive, Atmosphäre und Rhythmus." : "Hilf bei Figur, Ziel, Konflikt, Ursachen, Wendungen und Schluss."}\nBisheriger Dialog:\n${value.messages.slice(-12).map(m => `${m.role}: ${m.text}`).join("\n")}\nAntworte nur als ${role.toUpperCase()}.`;
+    const prompt = `Du bist ${role === "george" ? "GEORGE, ein erfahrener dramaturgischer Entwicklungsbegleiter" : "STEVEN, ein Hörspiel-Dramaturg und Regisseur"}. Antworte auf Deutsch, konkret und knapp. Autorenaussagen sind Fakten des Entwurfs; deine Deutungen und Vorschläge kennzeichne ausdrücklich. Erfinde keine bestätigten Tatsachen. Zurückgenommene Vorschläge dürfen nicht wieder als gültige Annahme erscheinen. Frage höchstens eine wichtige Frage. Keine Pflichtstationen. Save the Cat dient als flexibler Leitfaden. Funktionen und mögliche Fragen:\n${stations.map(s => `${s.name}: ${s.summary} Frage: ${role === "george" ? s.questions[0] : s.audioQuestion}`).join("\n")}\nSuche nach kausalen Lücken, Figurenentscheidungen und Folgen; eine bekannte Schlussszene darf zuerst besprochen werden. ${role === "steven" ? "Prüfe Verständlichkeit ohne Bild, akustische Handlung, Perspektive, Atmosphäre und Rhythmus." : "Hilf bei Figur, Ziel, Konflikt, Ursachen, Wendungen und Schluss."}\nEigene Arbeitsnotizen des Autors: ${value.notes}\nAbgeleitete Notizen (nur bestätigte sind beschlossen): ${(value.derivedNotes ?? []).filter(n => n.state !== "retracted").map(n => `[${n.state}] ${n.text}`).join("; ")}\nBisheriger Dialog:\n${value.messages.slice(-12).map(m => `${m.role}: ${m.text}`).join("\n")}\nAntworte nur als ${role.toUpperCase()}.`;
     try { const answer = await generateOllama(prompt); if (token !== generation || activeEntry() !== owner || read().revision !== revision) { status.textContent = "Veraltete Antwort verworfen"; return; } const next = read(); next.messages.push({ id: crypto.randomUUID(), role, text: answer, revision }); write(next); render(); status.textContent = "Antwort gespeichert"; }
     catch (e) { status.textContent = `KI momentan nicht verfügbar: ${String(e)}`; }
     finally { george.disabled = steven.disabled = false; }
@@ -77,7 +91,7 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   george.onclick = () => void ask("george"); steven.onclick = () => void ask("steven");
   const changed = () => { generation++; };
   window.addEventListener("strom-document-changed", changed);
-  const observer = new MutationObserver(() => { if (!root.isConnected) { generation++; window.removeEventListener("strom-document-changed", changed); observer.disconnect(); } });
+  const observer = new MutationObserver(() => { if (!root.isConnected) { generation++; clearTimeout(ideaTimer); if (statusTimer) clearInterval(statusTimer); window.removeEventListener("strom-document-changed", changed); observer.disconnect(); } });
   observer.observe(host, { childList: true });
   render();
 }

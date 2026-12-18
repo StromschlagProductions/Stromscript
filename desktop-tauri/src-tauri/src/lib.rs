@@ -394,7 +394,7 @@ pub fn run() {
             let ollama = std::sync::Arc::new(ollama::Ollama::new(ollama_path));
             let automatic = ollama.settings.lock().unwrap().mode == "automatic";
             app.manage(ollama.clone());
-            if automatic { tauri::async_runtime::spawn(async move { if let Err(error) = ollama.warm().await { eprintln!("STROMSCRIPT Ollama: {error}"); } }); }
+            if automatic { tauri::async_runtime::spawn(async move { if let Err(error) = ollama.warm().await { eprintln!("STROMSCRIPT Ollama: {error}"); *ollama.last_error.lock().unwrap() = Some(error); } }); }
             // The portable product has no installer/bundler-created window icon.
             // Supply the approved original pixels to the live Windows window
             // as well as the separately embedded PE icon resource.
@@ -435,6 +435,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             ollama::native_ollama_settings,
+            ollama::native_ollama_status,
             ollama::native_ollama_configure,
             ollama::native_ollama_prepare,
             ollama::native_ollama_generate,

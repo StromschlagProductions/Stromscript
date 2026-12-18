@@ -16,5 +16,6 @@ test("free idea and notes survive reload without Ollama", async ({ page }) => {
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await page.locator("#workshop-section-6").click();
+  await expect(page.locator(".guided-dialogue")).toContainText("Eine Funkerin hört ihre eigene Stimme aus der Zukunft.");
   await expect(page.getByRole("textbox", { name: "Eigene Arbeitsnotizen" })).toHaveValue("Das Ende ist bereits bekannt.");
 });

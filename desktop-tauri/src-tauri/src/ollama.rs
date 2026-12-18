@@ -22,6 +22,7 @@ pub struct Ollama {
     pub load_lock: tokio::sync::Mutex<()>,
     pub client: reqwest::Client,
     pub path: PathBuf,
+    pub last_error: std::sync::Mutex<Option<String>>,
 }
 
 fn machine() -> String {
@@ -36,7 +37,7 @@ impl Ollama {
     pub fn new(path: PathBuf) -> Self {
         let mut settings: Settings = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(default_settings);
         if settings.machine != machine() { settings = default_settings(); }
-        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), start_lock: tokio::sync::Mutex::new(()), load_lock: tokio::sync::Mutex::new(()), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path }
+        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), start_lock: tokio::sync::Mutex::new(()), load_lock: tokio::sync::Mutex::new(()), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path, last_error: std::sync::Mutex::new(None) }
     }
     fn save(&self, settings: Settings) -> Result<(), String> {
         if !["off", "onDemand", "automatic"].contains(&settings.mode.as_str()) { return Err("Unbekannte KI-Betriebsart".into()); }
@@ -48,6 +49,19 @@ impl Ollama {
         *self.settings.lock().unwrap() = settings;
         Ok(())
     }
+    fn executable(settings: &Settings) -> String {
+        if !settings.executable.is_empty() { return settings.executable.clone(); }
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            let candidate = PathBuf::from(local).join("Programs/Ollama/ollama.exe");
+            if candidate.exists() { return candidate.to_string_lossy().into_owned(); }
+        }
+        "ollama".into()
+    }
+    fn installed(settings: &Settings) -> bool {
+        let exe = Self::executable(settings);
+        if PathBuf::from(&exe).is_file() { return true; }
+        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).any(|p| p.join("ollama.exe").is_file())
+    }
     async fn reachable(&self, endpoint: &str) -> bool {
         self.client.get(format!("{endpoint}/api/version")).timeout(std::time::Duration::from_secs(2)).send().await.map(|r| r.status().is_success()).unwrap_or(false)
     }
@@ -57,7 +71,7 @@ impl Ollama {
         let settings = self.settings.lock().unwrap().clone();
         if settings.mode == "off" { return Err("Lokale KI ist ausgeschaltet".into()); }
         if self.reachable(&settings.endpoint).await { return Ok(()); }
-        let executable = if settings.executable.is_empty() { "ollama" } else { &settings.executable };
+        let executable = Self::executable(&settings);
         let child = Command::new(executable).arg("serve").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e| format!("Ollama konnte nicht gestartet werden: {e}"))?;
         *self.child.lock().unwrap() = Some(child);
         for _ in 0..30 {
@@ -126,6 +140,16 @@ impl Drop for Ollama {
 
 #[tauri::command]
 pub async fn native_ollama_shutdown(app: tauri::AppHandle) { app.state::<Arc<Ollama>>().shutdown().await }
+
+#[tauri::command]
+pub async fn native_ollama_status(app: tauri::AppHandle) -> serde_json::Value {
+    let service = app.state::<Arc<Ollama>>();
+    let settings = service.settings.lock().unwrap().clone();
+    let status = if settings.mode == "off" { "off" } else if service.loaded.load(Ordering::SeqCst) { "ready" }
+        else if service.reachable(&settings.endpoint).await { "available" }
+        else if Ollama::installed(&settings) { "unreachable" } else { "missing" };
+    serde_json::json!({"status": status, "error": service.last_error.lock().unwrap().clone()})
+}
 
 #[tauri::command]
 pub fn native_ollama_settings(app: tauri::AppHandle) -> Settings { app.state::<Arc<Ollama>>().settings.lock().unwrap().clone() }
