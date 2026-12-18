@@ -30,6 +30,7 @@ test("one portable EXE opens and saves a project without Ollama", async () => {
     await room.getByRole("button", { name: "Idee festhalten" }).click();
     await room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" }).fill("Der Schluss ist noch offen.");
     await room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" }).blur();
+    await app.page.locator("nav > details > summary", { hasText: "Datei" }).first().click();
     await app.page.locator("#save").click();
     await expect.poll(() => JSON.parse(readFileSync(project, "utf8")).project?.development?.notes).toBe("Der Schluss ist noch offen.");
     await app.closeWindow();
