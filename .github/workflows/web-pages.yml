@@ -96,6 +96,11 @@ jobs:
           STROM_NAV_BUILT: '1'
           STROM_NAV_SHOTS: ${{ github.workspace }}/web/previews/navigation-offline
         run: npx playwright test -c playwright.navigation.config.ts tests/navigation-controls.spec.ts --reporter=line,github --output=test-results/navigation-offline
+      - name: Integrated PR41 phase band and growing table in the actual built offline Web package
+        env:
+          STROM_ZOOM_BUILT: '1'
+          STROM_ZOOM_MEDIA: ${{ github.workspace }}/web/previews/story-display-offline
+        run: npx playwright test -c playwright.zoom-story.config.ts tests/narrative-labels.spec.ts --reporter=line,github --output=test-results/story-display-offline
       - name: Install recording encoder
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Record actual long-document keyboard and mouse writing

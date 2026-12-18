@@ -1,9 +1,32 @@
-import { test, expect } from "./helpers/platform-test";
+import { test, expect, nativeHostFor } from "./helpers/platform-test";
+import { spawnSync } from "node:child_process";
 import type {Page} from '@playwright/test';
 import { mkdirSync, writeFileSync } from "node:fs";
 import { storyAnalysisFixture, storyId } from "./helpers/story-room-fixture";
 
+// Use the owned, fully visible Windows window, never a CDP viewport substitute.
+async function windowSize(page: Page, width: number, height: number) {
+  const native = nativeHostFor(page);
+  if (!native) { await page.setViewportSize({ width, height }); return; }
+  width = Math.max(900, width); // actual desktop minimum; 420 px remains a browser case
+  const r = spawnSync("python", ["tests/helpers/navigation-window.py", String(native.pid), "resize", String(width), String(height)], { encoding: "utf8", timeout: 15000 });
+  expect(r.status, r.stdout + r.stderr).toBe(0);
+  await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+  await expect.poll(() => page.evaluate(() => innerHeight)).toBe(height);
+}
+async function shot(page: Page, name: string) {
+  if (!process.env.STROM_ZOOM_MEDIA) return;
+  mkdirSync(process.env.STROM_ZOOM_MEDIA, { recursive: true });
+  const native = nativeHostFor(page), path = `${process.env.STROM_ZOOM_MEDIA}/StoryRoom-${name}-${native ? "Windows" : "Browser"}`;
+  await page.screenshot({ path: path + ".png" });
+  if (native) {
+    const r = spawnSync("python", ["tests/helpers/navigation-window.py", String(native.pid), "shot", path + "-OS.png"], { encoding: "utf8", timeout: 15000 });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    writeFileSync(path + "-window.json", r.stdout);
+  }
+}
 async function start(page: Page) {
+  await windowSize(page, 1600, 1000);
   const fixture = storyAnalysisFixture(); fixture.blocks = [
     { id: storyId(501), kind: 0, runs: [["INT. BESCHRIFTUNG – NACHT", false, false]] },
     { id: storyId(502), kind: 7, runs: [["Musik [Dauer: 3600 s] [solo]", false, false]] },
@@ -24,7 +47,7 @@ async function start(page: Page) {
 async function geometry(page: Page) {
   return page.locator(".timeline-bar").evaluateAll(els => els.map(el => {
     const r = el.getBoundingClientRect(), plot = el.closest(".timeline-plot")!.getBoundingClientRect();
-    return { left: r.left - plot.left, width: r.width, axis: plot.width };
+    return { left: Math.round((r.left - plot.left) / plot.width * 1000), width: Math.round(r.width / plot.width * 1000) };
   }));
 }
 async function labels(page: Page) {
@@ -57,8 +80,8 @@ function verify(items: Awaited<ReturnType<typeof labels>>) {
 }
 test("all model words stay whole at 14 px, equal centered boxes at each UI scale, unchanged time and scene proportions", async ({ page }, info) => {
   await start(page); const records: any[] = [];
-  for (const width of [1600, 900, 420]) for (const scale of [100, 150, 200]) {
-    await page.setViewportSize({ width, height: width === 1600 ? 1000 : 900 });
+  for (const width of (nativeHostFor(page) ? [1600, 900] : [1600, 900, 420])) for (const scale of [100, 150, 200]) {
+    await windowSize(page, width, width === 1600 ? 1000 : 900);
     await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
     await page.locator("#ui-scale").fill(String(scale)); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
     await page.waitForTimeout(700); const before = await geometry(page);
@@ -79,14 +102,44 @@ test("all model words stay whole at 14 px, equal centered boxes at each UI scale
   writeFileSync(info.outputPath("phase-words.json"), JSON.stringify(records, null, 2));
 });
 test("narrow custom phase and a long unbreakable name stay readable without moving time boundaries", async ({ page }) => {
-  await start(page); await page.setViewportSize({ width: 420, height: 900 }); await page.waitForTimeout(700);
+  await start(page); await windowSize(page, 420, 900); await page.waitForTimeout(700);
   await page.getByLabel("Erzählmodell", { exact: true }).selectOption("custom"); const before = await geometry(page);
   await page.locator(".narrative-settings > summary").click(); await page.locator(".narrative-custom > summary").click();
   const phase = page.getByRole("group", { name: "Phase", exact: true }).first();
   await phase.getByLabel("Name", { exact: true }).fill("W".repeat(100)); await phase.getByLabel("Ende %", { exact: true }).fill("1");
   await page.getByRole("button", { name: "Schema übernehmen", exact: true }).click();
   verify(await labels(page)); expect(await geometry(page)).toEqual(before);
-  const strips = page.locator(".narrative-time-phase");
+  const strips = page.locator(".narrative-phase");
+  await expect(page.locator(".narrative-time-phase")).toHaveCount(0);
   expect(await strips.first().evaluate(el => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width)).toBeCloseTo(.01 * 7260 / 8400, 4);
-  expect(await page.locator(".narrative-phases").evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await page.locator(".timeline-chart-scroll").evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+});
+
+test("shared axis, growing table and scene jumps", async ({ page }) => {
+ await start(page);
+ for(const width of (nativeHostFor(page) ? [1600,900] : [1600,420])) for(const zoom of [125,150]) {
+  await windowSize(page, 1600, 1000);await page.locator('#zoom').selectOption(String(zoom));await windowSize(page, width, 1000);
+  for(const model of ['hero','save-cat','three-act','circle','custom']) {
+   await page.getByLabel('Erzählmodell',{exact:true}).selectOption(model);await expect(page.locator('.narrative-time-phases')).toHaveCount(0);
+   if(model==='hero') {
+    await page.locator('.timeline-chart-scroll').evaluate(el=>{el.scrollLeft=0;});
+    await shot(page, `Phasen-${width}-z${zoom}-Anfang`);
+    await page.locator('.timeline-chart-scroll').evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth;});
+    await shot(page, `Phasen-${width}-z${zoom}-Ende`);
+   }
+   await page.locator('.timeline-chart-scroll').evaluate(el=>el.scrollLeft=Math.min(100,el.scrollWidth-el.clientWidth));
+   expect(await page.locator('.timeline-plot').evaluate(plot=>{const box=plot.getBoundingClientRect();return ['.narrative-phases','.timeline-axis','.timeline-bars'].every(s=>{const r=plot.querySelector(s)!.getBoundingClientRect();return Math.abs(r.left-box.left)<1&&Math.abs(r.width-box.width)<1;});})).toBe(true);
+  }
+ }
+ await page.getByLabel('Erzählmodell',{exact:true}).selectOption('none');
+ await expect.poll(()=>page.locator('.timeline-plot').evaluate(el=>el.style.minWidth)).toBe('640px');
+ await windowSize(page, 1600, 1000);
+ for(const count of [2,80]) {
+  const fixture=storyAnalysisFixture();fixture.blocks=[];
+  for(let i=0;i<count;i++)fixture.blocks.push({id:storyId(1000+i*2),kind:0,runs:[['INT. PROBE '+i+' – TAG',false,false]]},{id:storyId(1001+i*2),kind:7,runs:[['Musik [Dauer: 10 s] [solo]',false,false]]});
+  await page.locator('#file').setInputFiles({name:'LANG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();await expect(page.locator('.timeline-table tbody tr')).toHaveCount(count);
+  expect(await page.locator('.timeline-table-scroll').evaluate(el=>({overflow:getComputedStyle(el).overflowY,max:getComputedStyle(el).maxHeight,inner:el.scrollHeight-el.clientHeight}))).toEqual({overflow:'visible',max:'none',inner:0});
+  await shot(page, `Tabelle-${count}-Anfang`);
+  const last=page.locator('.timeline-table tbody button').last();await last.click();await expect(last).toHaveAttribute('aria-pressed','true');await shot(page, `Tabelle-${count}-Ende`);await last.dblclick();await expect(page.locator('body')).not.toHaveClass(/production-area/);if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();
+ }
 });

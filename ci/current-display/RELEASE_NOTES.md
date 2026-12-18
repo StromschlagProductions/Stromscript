@@ -27,6 +27,11 @@ ausgerichtete Szenenziele durch den bestehenden Zoomanker. Die neueren
 Speicher-/Fokuskorrekturen bleiben enthalten; laufende neuere Sicherungen und
 bewusst abgebrochene Uploads erzeugen keinen falschen modalen Speicherfehler.
 
+PR #41 ist vollständig integriert: eine einzige beschriftete proportionale
+Phasenleiste mit gemeinsamer horizontaler Zeitachse und eine vollständig
+wachsende Szenentabelle ohne eigenen vertikalen Scrollbereich. Alle fünf
+Erzählmodelle, Szenenauswahl und direkter Skriptsprung bleiben erhalten.
+
 Windows-ZIP vollständig entpacken und **STROMSCRIPT.exe** starten. Kein Installer;
 Windows 10/11 x64 mit Microsoft WebView2. Originalschrift und benötigte
 Compilerlaufzeit sind enthalten. Keine Installation eigener Fonts nötig.

@@ -139,6 +139,29 @@ test("injected lifecycle handles no data, pending, error and inert disposed cont
   })).toEqual({ qualitative: true, noPositions: 0, remaining: 0, saved: 0 });
 });
 
+test("an injected component mounts onto a shared axis after construction and releases its width on disposal", async ({ page }) => {
+  await start(page);
+  const runtime = { status: "ready", documentId: "late-mount", contentRevision: 1, analysis: analyze(fixture()), sceneNames: {} } as const;
+  const result = await page.evaluate(async runtime => {
+    const { createNarrativeComponent } = await import("/Stromscript/src/narrative-timeline/view.ts" as string);
+    const { timelineContext } = await import("/Stromscript/src/timeline/axis.ts" as string);
+    const context = timelineContext(runtime, { kind: "estimate" });
+    const controlsHost = document.createElement("div"), bandsHost = document.createElement("div"), plot = document.createElement("div");
+    const component = createNarrativeComponent({ controlsHost, bandsHost, preferences: { modelId: "hero" }, setTimeBasis() {}, savePreferences() { throw Error("Mounting must not save preferences"); } });
+    plot.className = "timeline-plot"; plot.append(bandsHost); document.body.append(controlsHost, plot);
+    component.update(context);
+    const phases = bandsHost.querySelector<HTMLElement>(".narrative-phases")!;
+    const shared = parseFloat(plot.style.minWidth), local = phases.style.minWidth, count = phases.children.length;
+    component.dispose(); component.dispose();
+    document.fonts.dispatchEvent(new Event("loadingdone"));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const released = plot.style.minWidth, remaining = controlsHost.children.length + bandsHost.children.length;
+    controlsHost.remove(); plot.remove(); return { shared, local, count, released, remaining };
+  }, runtime);
+  expect(result.shared).toBeGreaterThan(640); expect(result.local).toBe(""); expect(result.count).toBe(12);
+  expect(result.released).toBe(""); expect(result.remaining).toBe(0);
+});
+
 test("keyboard explanations and narrow layout remain usable with real app captures", async ({ page }) => {
   await start(page); await open(page); await page.getByLabel("Erzählmodell", { exact: true }).selectOption("three-act");
   await page.locator(".narrative-phase").first().focus(); await page.keyboard.press("Enter"); await expect(page.locator(".narrative-detail")).toContainText("Einrichtung");

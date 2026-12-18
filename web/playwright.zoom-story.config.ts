@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests", workers: 1, timeout: 120000,
-  testMatch: ["zoom-anchor.spec.ts", "narrative-labels.spec.ts", "file-menu.spec.ts", "controls064.spec.ts", "narrative-platform.spec.ts", "story-room-analysis.spec.ts"],
+  testMatch: ["zoom-anchor.spec.ts", "narrative-labels.spec.ts", "narrative-timeline.spec.ts", "brand-navigation.spec.ts", "cold-pagination.spec.ts", "file-menu.spec.ts", "controls064.spec.ts", "narrative-platform.spec.ts", "story-room-analysis.spec.ts"],
   use: { baseURL: "http://127.0.0.1:5191/Stromscript/", headless: true, viewport: { width: 1600, height: 1000 } },
   webServer: { command: process.env.STROM_ZOOM_BUILT ? "node ../ci/workplace/serve.mjs" : "npm run dev -- --port 5191",
     env: { PORT: "5191", STROM_WEB_ROOT: process.env.STROM_ZOOM_BUILT ? "dist" : "" },
