@@ -57,3 +57,21 @@ jobs:
             web/audit33-candidates/
             web/test-results/audit33-candidates-*/
           retention-days: 30
+  evidence:
+    needs: windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v7
+        with:
+          name: Audit33-native-CSS-candidates
+          path: ${{ runner.temp }}/synthetic-frames
+      - name: Preserve selected original synthetic frames for visual review
+        run: node ci/audit33/publish-evidence.mjs "$RUNNER_TEMP/synthetic-frames" candidates

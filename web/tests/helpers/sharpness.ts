@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { browseToAuthorParagraph } from "./author-scroll";
 import { expect } from "@playwright/test";
 
 export const lines = [
@@ -18,6 +19,7 @@ export async function runSequence(
   tag: string,
   out: string,
 ) {
+  const records: any[] = [];
   const measure = () =>
     page.evaluate(() => {
       const main = document.querySelector<HTMLElement>("main"), box = main?.getBoundingClientRect();
@@ -117,6 +119,11 @@ export async function runSequence(
             "--view-zoom",
           ),
           wc: getComputedStyle(document.querySelector("#paper")!).willChange,
+          transform: getComputedStyle(document.querySelector("#paper")!).transform,
+          paperZoom: getComputedStyle(document.querySelector("#paper")!).zoom,
+          textRendering: getComputedStyle(document.querySelector("#paper")!).textRendering,
+          scriptFont: getComputedStyle(document.querySelector(".tiptap")!).font,
+          paragraphs: rs.length,
           font: [...document.fonts]
             .filter((f) => f.status === "loaded")
             .map((f) => f.family)
@@ -125,6 +132,9 @@ export async function runSequence(
       },
       [png.toString("base64"), rects],
     );
+    records.push({ label, ...res });
+    writeFileSync(join(out, `${scale}-${name}-${tag}-${label}.json`), JSON.stringify({ scale, variant:name, documentKind:tag, label, screenshot:`${scale}-${name}-${tag}-${label}.png`, ...res }, null, 2));
+    if (process.env.STROM_SHARP_EXPECT_WC) expect(res.wc).toBe(process.env.STROM_SHARP_EXPECT_WC);
     console.log(
       `ZUSTAND skala=${scale} ${name} ${tag} ${label} dpr=${res.dpr} iw=${res.iw} zoom=${res.zoom} wc=${res.wc} edge=${res.edges.join(",")} regions=${JSON.stringify(res.regions)}`,
     );
@@ -191,6 +201,14 @@ export async function runSequence(
   await page.waitForTimeout(600);
   const s: Record<string, any[]> = {};
   s.start = await shot("0-start");
+  const original = process.env.STROM_SHARP_TABS ? await page.evaluate(() => JSON.stringify((document.querySelector('.tiptap') as any).editor.getJSON())) : undefined;
+  if (process.env.STROM_SHARP_TABS) {
+    await browseToAuthorParagraph(page, page.locator('.tiptap p').nth(5));
+    await shot('0-before-first-click-bottom');
+    await browseToAuthorParagraph(page, page.locator('.tiptap p').first());
+    await shot('0-before-first-click-top');
+    for (let p = 0; p < 6; p++) expect(records.some(r => r.label.startsWith('0-') && Number(r.edges[p].split('/')[0]) > 2), `Original paragraph ${p+1} must be visibly measured before the first glyph click`).toBe(true);
+  }
   await clickWord(1, 3);
   s.k2 = await shot("1-klick-absatz2");
   await clickWord(3, 5);
@@ -202,6 +220,16 @@ export async function runSequence(
   s.links = await shot("4-pfeil-links");
   await clickWord(1, 3);
   s.zurueck = await shot("5-zurueck-absatz2");
+  if (process.env.STROM_SHARP_TABS) {
+    const index = await page.getByRole('tab', { selected:true }).evaluate((el: Element) => [...document.querySelectorAll('[role=tab]')].indexOf(el));
+    await page.locator('#quick-new').click();
+    await page.getByRole('tab').nth(index).click();
+    await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+    await shot('6-returned-tab');
+    await clickWord(1,3);
+    await shot('7-click-after-tab');
+    expect(await page.evaluate(() => JSON.stringify((document.querySelector('.tiptap') as any).editor.getJSON()))).toBe(original);
+  }
   const ps = [0, 1, 2, 3, 4, 5].map((p) => {
     const e = Object.values(s).map((v) => v[p]);
     const ink = new Set(e.map((v: string) => v.split("/")[2].split("@")[0]));
@@ -209,5 +237,6 @@ export async function runSequence(
     return `A${p + 1}:${e.map((v: string) => v.split("@")[0].split("/").slice(0, 2).join("/")).join(">")} tinte=${[...ink].join(";")} pos=${pos.size}`;
   });
   console.log(`SCHAERFE skala=${scale} ${name} ${tag} ${ps.join(" ")}`);
+  return records;
 }
 
