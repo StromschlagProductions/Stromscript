@@ -93,7 +93,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6) {
       const entry = activeEntry();
-      createGuidedDevelopment(content, editor, persist);
+      createGuidedDevelopment(content, editor);
       const view = timeline = createTimeline(content, runtime, { openScene(request) {
         flushDocumentControls();
         const current = runtime.getSnapshot();

@@ -4,7 +4,7 @@ Grundlage: gemeinsamer Integrationsstand `29969eaa84658a6a74280fde6611b649c779d3
 
 ## Start und Benutzung
 
-Den Windows-Testbuild vollständig in einen Ordner entpacken und `STROMSCRIPT.exe` öffnen. Im vorhandenen **Story Room** steht die freie Entwicklungseingabe vor der Timeline. „Idee festhalten“ speichert Autorentext ohne KI. GEORGE antwortet auf Wunsch; STEVEN wird gezielt hinzugezogen. Der Desktop verwendet ausschließlich den eingestellten lokalen Ollama-Endpunkt. Die Webfassung zeigt den Entwicklungsstand und eigene Notizen, startet aber keinen lokalen Prozess und bietet keine vorgetäuschte KI-Antwort.
+Den Windows-Testbuild vollständig in einen Ordner entpacken und `STROMSCRIPT.exe` öffnen. Im vorhandenen **Story Room** steht die freie Entwicklungseingabe vor der Timeline. GEORGE ist als Gesprächspartner vorausgewählt; über die kleinen Originalporträts kann STEVEN ausgewählt werden. Im gemeinsamen Nachrichtenfeld sendet **Enter** oder „Senden“; **Umschalt+Enter** erzeugt einen Zeilenumbruch. Entwürfe werden lokal automatisch gesichert. Bei Betriebsart **Aus** wird die Nachricht gespeichert und ausdrücklich keine Modellantwort angefordert. Technische Pfade und Endpunkt liegen unter „Verbindungseinstellungen“. Der Desktop verwendet ausschließlich den eingestellten lokalen Ollama-Endpunkt. Die Webfassung zeigt den Entwicklungsstand und eigene Notizen, startet aber keinen lokalen Prozess und bietet keine vorgetäuschte KI-Antwort.
 
 Als freiwillige Gesprächsreferenz stehen Save the Cat und Voglers Heldenreise aus dem v3-Paket zur Auswahl; der gewählte Leitfaden wird mit dem Projekt gespeichert. Beide sind Fragenangebote, keine Pflichtschritte des Skripts.
 

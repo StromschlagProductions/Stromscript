@@ -91,7 +91,7 @@ export function validate(data: unknown): Document {
       const state = p.development;
       if (!state || typeof state !== "object" || !["save-cat", "hero"].includes(state.guide) ||
           !Number.isSafeInteger(state.revision) || state.revision < 0 ||
-          typeof state.notes !== "string" || !Array.isArray(state.messages) || state.messages.length > 10000 ||
+          typeof state.notes !== "string" || (state.draft !== undefined && typeof state.draft !== "string") || !Array.isArray(state.messages) || state.messages.length > 10000 ||
           state.messages.some(m => !m || !uuid(m.id) || !["author", "george", "steven"].includes(m.role) ||
             typeof m.text !== "string" || !Number.isSafeInteger(m.revision) || m.revision < 0) ||
           (state.derivedNotes !== undefined && (!Array.isArray(state.derivedNotes) || state.derivedNotes.length > 10000 ||
@@ -242,7 +242,7 @@ export interface CastingTextData {
   roleIds?: string[]; takeIds?: string[]; drafts?: Partial<Record<"bbcode" | "html" | "text", string>>;
 }
 export interface Project {
-  development?: { guide: string; messages: { id: string; role: "author" | "george" | "steven"; text: string; revision: number }[]; notes: string; revision: number; derivedNotes?: { id: string; text: string; sourceId: string; sourceRevision: number; version: number; state: "candidate" | "confirmed" | "needs_review" | "retracted" }[] };
+  development?: { guide: string; messages: { id: string; role: "author" | "george" | "steven"; text: string; revision: number }[]; notes: string; draft?: string; revision: number; derivedNotes?: { id: string; text: string; sourceId: string; sourceRevision: number; version: number; state: "candidate" | "confirmed" | "needs_review" | "retracted" }[] };
   castingText?: CastingTextData;
   id?: string;
   roleOrder?: string[];
