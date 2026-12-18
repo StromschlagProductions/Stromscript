@@ -7,9 +7,10 @@ import { createServer } from "node:http";
 import { spawnSync } from "node:child_process";
 
 test.skip(!process.env.STROM_TAURI_EXE, "Requires packaged desktop application");
+const comparisonProject = join(mkdtempSync(join(tmpdir(), "strom-guided-comparison-")), "Teststoff.stromscript");
 test("one portable EXE opens and saves a project without Ollama", async () => {
   const work = mkdtempSync(join(tmpdir(), "strom-guided-"));
-  const project = join(work, "Teststoff.stromscript");
+  const project = comparisonProject;
   writeFileSync(project, JSON.stringify({ format: "stromscript", version: 1, blocks: [{ id: "00000000-0000-4000-8000-000000000001", kind: 0, runs: [["TESTSZENE", false, false]] }] }));
   const app: NativeApp = await launchReal(work);
   try {
@@ -80,8 +81,14 @@ test("uses an existing local service and leaves it running", async () => {
   const app = await launchReal(work, 9334);
   try {
     await expect(app.page.locator("#status")).toHaveText(/Lokal bereit/);
+    app.dialogs([comparisonProject]);
+    await app.page.locator("nav > details > summary", { hasText: "Datei" }).first().click();
+    await app.page.locator("#open").click();
+    await app.page.locator('button[data-action="native-open"]').click();
+    await expect(app.page.locator(".tiptap")).toContainText("TESTSZENE");
     await app.page.locator("#workshop-section-6").click();
     const room = app.page.locator(".guided-development");
+    await expect(room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" })).toHaveValue("Der Schluss ist noch offen.");
     await expect(room.getByText("KI ausgeschaltet")).toBeVisible();
     await room.getByRole("textbox", { name: "Lokaler Ollama-Endpunkt" }).fill("http://127.0.0.1:11439");
     await room.getByRole("textbox", { name: "Lokal verfügbares Modell" }).fill("synthetic:1");

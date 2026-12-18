@@ -93,6 +93,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6) {
       const entry = activeEntry();
+      createGuidedDevelopment(content, editor, persist);
       const view = timeline = createTimeline(content, runtime, { openScene(request) {
         flushDocumentControls();
         const current = runtime.getSnapshot();
@@ -111,7 +112,6 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       });
       const unsubscribe = view.subscribe(context => overlay.update(context));
       view.onDispose(() => { unsubscribe(); overlay.dispose(); });
-      createGuidedDevelopment(content, editor, persist);
     }
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
