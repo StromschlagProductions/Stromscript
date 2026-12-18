@@ -19,16 +19,19 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   const mode = add("select", settingsBar); mode.setAttribute("aria-label", "Lokale KI");
   for (const [value, name] of [["off", "Aus"], ["onDemand", "Bei Bedarf"], ["automatic", "Automatisch"]]) { const o = add("option", mode, name); o.value = value; }
   const model = add("input", settingsBar); model.placeholder = "Lokal verfügbares Modell"; model.setAttribute("aria-label", "Ollama-Modell");
+  const endpoint = add("input", settingsBar); endpoint.placeholder = "http://127.0.0.1:11434"; endpoint.setAttribute("aria-label", "Lokaler Ollama-Endpunkt");
+  const executable = add("input", settingsBar); executable.placeholder = "Ollama-Programmpfad (optional)"; executable.setAttribute("aria-label", "Ollama-Programmpfad");
   const status = add("span", settingsBar, isNative ? "KI-Einstellung wird gelesen …" : "Lokale KI nur in der Desktop-App"); status.setAttribute("role", "status");
   let settings: OllamaSettings | undefined;
-  if (isNative) void ollamaSettings().then(value => { settings = value; mode.value = value.mode; model.value = value.model; status.textContent = value.mode === "off" ? "KI ausgeschaltet" : "Lokale KI bereitstellbar"; }).catch(() => { status.textContent = "KI-Einstellung nicht erreichbar"; });
-  const saveSettings = async () => { if (!settings) return; settings = { ...settings, mode: mode.value as OllamaSettings["mode"], model: model.value.trim() }; try { await configureOllama(settings); status.textContent = "Geräteeinstellung gespeichert"; } catch (e) { status.textContent = String(e); } };
-  mode.onchange = saveSettings; model.onchange = saveSettings;
+  if (isNative) void ollamaSettings().then(value => { settings = value; mode.value = value.mode; model.value = value.model; endpoint.value = value.endpoint; executable.value = value.executable; status.textContent = value.mode === "off" ? "KI ausgeschaltet" : "Lokale KI noch nicht geprüft"; }).catch(() => { status.textContent = "KI-Einstellung nicht erreichbar"; });
+  const saveSettings = async () => { if (!settings) return; settings = { ...settings, mode: mode.value as OllamaSettings["mode"], model: model.value.trim(), endpoint: endpoint.value.trim(), executable: executable.value.trim() }; try { await configureOllama(settings); status.textContent = "Geräteeinstellung gespeichert"; } catch (e) { status.textContent = String(e); } };
+  mode.onchange = saveSettings; model.onchange = saveSettings; endpoint.onchange = saveSettings; executable.onchange = saveSettings;
   const guide = add("select", root); guide.setAttribute("aria-label", "Leitfaden");
   const stc = add("option", guide, "Save the Cat · Arbeitsleitfaden"); stc.value = "save-cat";
   const log = add("div", root); log.className = "guided-dialogue"; log.setAttribute("aria-label", "Entwicklungsgespräch");
   const idea = add("textarea", root); idea.placeholder = "Schreibe deine Idee frei auf. Eine Schlussszene ist ebenso ein guter Anfang."; idea.setAttribute("aria-label", "Idee oder Antwort");
   const actions = add("div", root);
+  const keep = add("button", actions, "Idee festhalten"); keep.type = "button";
   const george = add("button", actions, "GEORGE antworten lassen"); george.type = "button";
   const steven = add("button", actions, "STEVEN hinzuziehen"); steven.type = "button";
   const notes = add("textarea", root); notes.setAttribute("aria-label", "Eigene Arbeitsnotizen"); notes.placeholder = "Eigene Arbeitsnotizen und Handlungsskizze";
@@ -49,11 +52,21 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   guide.onchange = () => { const value = read(); value.guide = guide.value; value.revision++; write(value); render(); };
   notes.onchange = () => { const value = read(); value.notes = notes.value; value.revision++; write(value); };
   let generation = 0;
+  const saveIdea = () => {
+    const text = idea.value.trim();
+    if (!text || !owner || activeEntry() !== owner) return;
+    const value = read(); value.revision++;
+    value.messages.push({ id: crypto.randomUUID(), role: "author", text, revision: value.revision });
+    write(value); idea.value = ""; render();
+  };
+  keep.onclick = saveIdea;
+  idea.onblur = saveIdea;
   async function ask(role: "george" | "steven") {
-    if (!owner || activeEntry() !== owner || !isNative) { status.textContent = "Lokale KI ist hier nicht verfügbar"; return; }
-    const value = read(); const input = idea.value.trim();
-    if (input) { value.revision++; value.messages.push({ id: crypto.randomUUID(), role: "author", text: input, revision: value.revision }); write(value); idea.value = ""; render(); }
+    if (!owner || activeEntry() !== owner) return;
+    saveIdea();
+    const value = read();
     if (!value.messages.some(m => m.role === "author")) { status.textContent = "Schreibe zuerst eine Idee"; return; }
+    if (!isNative) { status.textContent = "Lokale KI ist hier nicht verfügbar"; return; }
     const token = ++generation, revision = value.revision;
     status.textContent = `${role.toUpperCase()} denkt …`; george.disabled = steven.disabled = true;
     const prompt = `Du bist ${role === "george" ? "GEORGE, ein erfahrener dramaturgischer Entwicklungsbegleiter" : "STEVEN, ein Hörspiel-Dramaturg und Regisseur"}. Antworte auf Deutsch, konkret und knapp. Autorenaussagen sind Fakten des Entwurfs; deine Deutungen und Vorschläge kennzeichne ausdrücklich. Erfinde keine bestätigten Tatsachen. Frage höchstens eine wichtige Frage. Keine Pflichtstationen. Save the Cat dient als flexibler Leitfaden. Funktionen und mögliche Fragen:\n${stations.map(s => `${s.name}: ${s.summary} Frage: ${role === "george" ? s.questions[0] : s.audioQuestion}`).join("\n")}\nSuche nach kausalen Lücken, Figurenentscheidungen und Folgen; eine bekannte Schlussszene darf zuerst besprochen werden. ${role === "steven" ? "Prüfe Verständlichkeit ohne Bild, akustische Handlung, Perspektive, Atmosphäre und Rhythmus." : "Hilf bei Figur, Ziel, Konflikt, Ursachen, Wendungen und Schluss."}\nBisheriger Dialog:\n${value.messages.slice(-12).map(m => `${m.role}: ${m.text}`).join("\n")}\nAntworte nur als ${role.toUpperCase()}.`;

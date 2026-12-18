@@ -17,6 +17,10 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npx playwright test tests/guided-development.spec.ts --project=chromium
+        working-directory: web
   windows:
     runs-on: windows-2022
     steps:

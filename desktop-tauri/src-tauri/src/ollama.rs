@@ -18,6 +18,8 @@ pub struct Ollama {
     pub closing: AtomicBool,
     pub loaded: AtomicBool,
     pub cancelled: tokio::sync::Notify,
+    pub start_lock: tokio::sync::Mutex<()>,
+    pub load_lock: tokio::sync::Mutex<()>,
     pub client: reqwest::Client,
     pub path: PathBuf,
 }
@@ -34,7 +36,7 @@ impl Ollama {
     pub fn new(path: PathBuf) -> Self {
         let mut settings: Settings = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(default_settings);
         if settings.machine != machine() { settings = default_settings(); }
-        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path }
+        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), start_lock: tokio::sync::Mutex::new(()), load_lock: tokio::sync::Mutex::new(()), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path }
     }
     fn save(&self, settings: Settings) -> Result<(), String> {
         if !["off", "onDemand", "automatic"].contains(&settings.mode.as_str()) { return Err("Unbekannte KI-Betriebsart".into()); }
@@ -50,6 +52,7 @@ impl Ollama {
         self.client.get(format!("{endpoint}/api/version")).timeout(std::time::Duration::from_secs(2)).send().await.map(|r| r.status().is_success()).unwrap_or(false)
     }
     pub async fn prepare(&self) -> Result<(), String> {
+        let _guard = self.start_lock.lock().await;
         if self.closing.load(Ordering::SeqCst) { return Err("STROMSCRIPT wird beendet".into()); }
         let settings = self.settings.lock().unwrap().clone();
         if settings.mode == "off" { return Err("Lokale KI ist ausgeschaltet".into()); }
@@ -66,6 +69,7 @@ impl Ollama {
     }
     pub async fn warm(&self) -> Result<(), String> {
         self.prepare().await?;
+        let _guard = self.load_lock.lock().await;
         if self.loaded.load(Ordering::SeqCst) { return Ok(()); }
         let settings = self.settings.lock().unwrap().clone();
         if settings.model.is_empty() { return Err("Kein lokales Modell ausgewählt".into()); }
@@ -97,7 +101,7 @@ impl Ollama {
                 Ok(data) => data["models"].as_array().map(|models| models.iter().any(|m| m["name"] != settings.model)).unwrap_or(true),
                 Err(_) => true,
             },
-            Err(_) => true,
+            Err(_) => self.reachable(&settings.endpoint).await,
         };
         if let Some(mut child) = self.child.lock().unwrap().take() {
             if others { eprintln!("STROMSCRIPT Ollama: Dienststatus unsicher; eigener Dienst bleibt zum Schutz anderer Nutzer aktiv"); return; }
