@@ -1,0 +1,25 @@
+{
+  "productSource": "64d7f8ba36de3fd6c852a083cf053870a6cfcbb9",
+  "run": "50278352957",
+  "job": "155078163003",
+  "originArtifactID": 17219227672,
+  "originArtifactName": "Web-064-writing",
+  "actualApplication": true,
+  "captureMethod": "original trusted Playwright UI performance recording, local CI development server; not the public HTTPS session",
+  "syntheticDataOnly": true,
+  "completeCases": 54,
+  "files": [
+    {
+      "name": "12-pages-connected-middle.mp4",
+      "sha256": "0964f3e9af09434f9ec57905f13f24d82537c9bfb5b5670c81dd89eab4c8161c"
+    },
+    {
+      "name": "measurements.json",
+      "sha256": "df8d227c727c0e77456554f112a9b57baa518c093f9cff0fa5e7ce175c6c27f8"
+    },
+    {
+      "name": "budget.md",
+      "sha256": "67c8c27b6b97a763b4f31dd17d1d4e25b0b0d141251b8623516e1e4ddcd6d0a0"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:5214/Stromscript/",
+  "schemaVersion": 1,
+  "sourceCommit": "64d7f8ba36de3fd6c852a083cf053870a6cfcbb9",
+  "mode": "production",
+  "entry": "/Stromscript/assets/main-CenIEr4H.js",
+  "freshFaviconSHA256": "71adc1e961ba078e15fc4f9c6f0e35cd0141cf4ac888c37c6569e0f4b2fafce8",
+  "syntheticData": true,
+  "actualBuiltProductionApplication": true,
+  "publicURL": "https://larseickstaedt.de/Stromscript/",
+  "directHTTPSCapture": false,
+  "cssInjection": false,
+  "capturedAt": "2026-12-18T11:10:51.192Z"
+}

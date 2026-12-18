@@ -1,0 +1,42 @@
+{
+  "productSource": "64d7f8ba36de3fd6c852a083cf053870a6cfcbb9",
+  "run": "50278352957",
+  "job": "155092893815",
+  "originArtifactID": 17219073753,
+  "artifactSHA256": "ce8225865bb09c9f9739cdd8dffbbcf3dee61f28464e36f877a4418c6cb162ed",
+  "captureMethod": "Original CI screenshots at the actual public HTTPS URL, then same service-worker-controlled application offline",
+  "publicURL": "https://larseickstaedt.de/Stromscript/",
+  "syntheticDataOnly": true,
+  "cssInjection": false,
+  "visualReview": "Actual public menu opened, narrow navigation closed, original GEORGE/STEVEN offline and white brand reviewed. Early Skript-oeffentlich frame still has an empty left navigation area; retained as observed, not used as a completed-brand acceptance image. Later menu/Story Room and separately settled exact production-package frames show the brand and navigation. This single early frame does not measure its duration or prove a persistent rendering defect.",
+  "files": [
+    {
+      "name": "evidence.json",
+      "sha256": "b8e89f85c34ab4e125da6ee5b066a0bb5f9d215bfcead108f2ecd3552f91cb03"
+    },
+    {
+      "name": "Story-Room-oeffentlich-offline.png",
+      "sha256": "bf9209a45840bfd97f28fe4116eff36f6546c31085338a180941fea5ea9dff14"
+    },
+    {
+      "name": "Skript-oeffentlich.png",
+      "sha256": "11c48fb3974dd06beeba74731f52e9f62b903d33ae0cc35685474db8060a7541"
+    },
+    {
+      "name": "menu/Datei-chromium.png",
+      "sha256": "1e451ef65656586673c66161b880bd787af5ff9c10206d3993cf1569cec4e02e"
+    },
+    {
+      "name": "menu/Datei-schmal-chromium.png",
+      "sha256": "da3c8ba6b536cdc7d5960cad051669796395ef2b80d42859dae94070847be3bf"
+    },
+    {
+      "name": "paper-start/initial-chromium-125.png",
+      "sha256": "f6721a1ca9e5f8b799977b8663bc483a3d64e610148d69073d18cd6ef211e5e4"
+    },
+    {
+      "name": "paper-start/initial-chromium-150.png",
+      "sha256": "ea53071c2ad382d6f001f90b6ab1d464f211037a4b3465b12be407f353c02086"
+    }
+  ]
+}

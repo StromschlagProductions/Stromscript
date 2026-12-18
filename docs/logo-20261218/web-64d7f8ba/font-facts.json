@@ -1,0 +1,25 @@
+{
+  "source": "64d7f8ba36de3fd6c852a083cf053870a6cfcbb9",
+  "platform": "Chromium",
+  "actualFonts": {
+    "fonts": [
+      {
+        "familyName": "Courier Prime",
+        "postScriptName": "CourierPrime-Regular",
+        "isCustomFont": true,
+        "glyphCount": 13
+      }
+    ]
+  },
+  "raster": {
+    "fontFamily": "\"Courier Prime\", monospace",
+    "fontSize": "16px",
+    "weight": "400",
+    "lineHeight": "16px",
+    "devicePixelRatio": 1,
+    "paperTransform": "matrix(1.5, 0, 0, 1.5, 0, 0)",
+    "paperWillChange": "transform",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "limitation": "Does not identify the user's Fade In font or rasterizer"
+}

@@ -1,0 +1,50 @@
+{
+  "productSource": "64d7f8ba36de3fd6c852a083cf053870a6cfcbb9",
+  "producerRun": "50278352957",
+  "originArtifactID": 17218064534,
+  "artifactSHA256": "83f6444d095853fd8afdc7351a93d14d0a2b8c856d6f9592483cce1f9e2f5c83",
+  "captureMethod": "Exact qualified production Web artifact served unchanged on isolated loopback 5214; actual Chromium 156 UI",
+  "publicURL": "https://larseickstaedt.de/Stromscript/",
+  "directHTTPSCapture": false,
+  "directHTTPSCaptureBoundary": "Local work-container DNS EAI_AGAIN before first request; actual public qualification performed independently in CI job 155092893815",
+  "syntheticDataOnly": true,
+  "cssInjection": false,
+  "files": [
+    {
+      "name": "01-expanded.png",
+      "sha256": "61ef8fdb34e9c388ef69e2f74aac8c9796fc1c82485c37541e5f269d51f35796"
+    },
+    {
+      "name": "02-collapsed.png",
+      "sha256": "8782de02593405373c85cb9308f4b483a948bfe1fe7d1507241cdcb765de8bb3"
+    },
+    {
+      "name": "03-roles.png",
+      "sha256": "e6d2b762ae07fb03c6449950e513b7ef276780e72fdb03ca671a0b9c45c2b051"
+    },
+    {
+      "name": "04-projects.png",
+      "sha256": "b6c3a2eb6734a8d95b34051d9179d026a2045865ca20a730302431c841d4c3af"
+    },
+    {
+      "name": "05-casting-text.png",
+      "sha256": "9cec64907aab6c760cd1a541d5409615dbfacd1973125f5b18778ae7b1bcfc8f"
+    },
+    {
+      "name": "font-facts.json",
+      "sha256": "5dc956cfd63a487dacfff795dd724cdb3bfd9e46f5f7dff1ca3a09483cc2fddd"
+    },
+    {
+      "name": "capture.json",
+      "sha256": "e5048cbde2a1b6089bb1f9bc8e003fc5c128fa170e2383d0e16a89d7a8f316f3"
+    },
+    {
+      "name": "public-source.json",
+      "sha256": "c74e30643471e7fb79ce81d0f8d4e5e65df8b58a0ae1f08ee53cadf855c201d0"
+    },
+    {
+      "name": "package-integrity.json",
+      "sha256": "1f9654d705378b308a3f04cfb9a944c321f4b930fd365a405d294346cdbc0d87"
+    }
+  ]
+}
