@@ -1,0 +1,6 @@
+/* View-only tail: even the final scene may reach the top of the writing area.
+   This is outside the paper/measurement/export tree and creates no PDF page. */
+.script-scroll-reserve { width: 1px; height: max(0px, calc(100dvh - var(--workspace-top) - 24px)); pointer-events: none; }
+body.focus .script-scroll-reserve { height: max(0px, calc(100dvh - 24px)); }
+body[data-workspace="empty"] .script-scroll-reserve { display: none; }
+@media print { .script-scroll-reserve { display: none !important; } }
