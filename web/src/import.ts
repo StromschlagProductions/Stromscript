@@ -149,7 +149,7 @@ export function parseScriptXML(
   if (!body) throw Error("Keine Skriptabsätze gefunden.");
   const nodes = children(body, format === "fadein" ? "para" : "paragraph");
   if (!nodes.length) throw Error("Keine Skriptabsätze gefunden.");
-  const ids = new Map<string, string>(),
+  const ids = new Map<string, Set<string>>(),
     blocks: Block[] = [],
     unmapped: { id: string; style: string }[] = [];
   const importedColors = new Map<number, (string | undefined)[]>();
@@ -481,7 +481,7 @@ export function htmlDocument(
     }
     if (b.kind === 2) b.role = newId();
   });
-  const ids = new Map<string, string>();
+  const ids = new Map<string, Set<string>>();
   for (const b of result.doc.blocks)
     if (b.kind === 2)
       b.role = assignRole(ids, b.runs.map((r) => r[0]).join(""), newId);

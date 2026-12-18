@@ -52,30 +52,35 @@ export function splitRole(name: string, extra: readonly string[] = []) {
 export const roleBaseKey = (name: string, extra: readonly string[] = []) =>
   normalize(splitRole(name, extra).base);
 
-/**
- * Liefert die Rollen-UUID für einen Namen. Bekannte Namen behalten ihre ID.
- * Ein neuer Name mit Sprechzusatz übernimmt die ID seiner Grundrolle; ein
- * neuer Grundname übernimmt die ID bereits vorhandener Zusatzvarianten, wenn
- * diese eindeutig ist. Mehrdeutige Altbestände erhalten keine Zuordnung.
- */
+/** A label is a search key, never a unique identity. Keep every candidate. */
+export type RoleCandidates = Map<string, Set<string>>;
+export function addRole(map: RoleCandidates, name: string, id: string) {
+  const key = normalize(name);
+  if (!key) return;
+  if (!map.has(key)) map.set(key, new Set());
+  map.get(key)!.add(id);
+}
+
+/** Exact aliases and known suffix variants must agree before automatic reuse. */
+export function matchingRoles(map: RoleCandidates, name: string, extra: readonly string[] = []) {
+  const base = roleBaseKey(name, extra), found = new Set<string>();
+  for (const [key, ids] of map)
+    if (roleBaseKey(key, extra) === base) for (const id of ids) found.add(id);
+  return found;
+}
+
 export function assignRole(
-  map: Map<string, string>,
+  map: RoleCandidates,
   name: string,
   make: () => string,
   extra: readonly string[] = [],
 ) {
-  const key = normalize(name);
-  const existing = map.get(key);
-  if (existing) return existing;
-  const base = roleBaseKey(name, extra);
-  let id = base !== key ? map.get(base) : undefined;
-  if (!id && base) {
-    const found = new Set<string>();
-    for (const [n, v] of map) if (roleBaseKey(n, extra) === base) found.add(v);
-    if (found.size === 1) id = [...found][0];
-  }
-  id ??= make();
-  map.set(key, id);
+  // An exact unique label (or explicit unique base role for a new suffix)
+  // remains selectable. A collision at either level is never bypassed by
+  // falling through to a different alias or by choosing the first UUID.
+  const found = map.get(normalize(name)) ?? map.get(roleBaseKey(name, extra)) ?? matchingRoles(map, name, extra);
+  const id = found.size === 1 ? [...found][0] : make();
+  addRole(map, name, id);
   return id;
 }
 

@@ -96,7 +96,7 @@ export function textDocument(
     .replace(/\r\n?/g, "\n")
     .split("\n");
   const blocks: Block[] = [],
-    ids = new Map<string, string>(),
+    ids = new Map<string, Set<string>>(),
     names = new Set(known.map(normalize));
   let dialogue = false,
     structured = false;
