@@ -1,7 +1,7 @@
 name: Story Room · one phase band and growing table
 on:
   push:
-    branches: [fix/story-room-single-phase-band]
+    branches: [fix/story-room-single-phase-band, integration/story-room-display-current]
     paths: ['web/**', '.github/workflows/story-room-display.yml']
 permissions:
   contents: read
@@ -16,6 +16,18 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Test-only follow-up must keep the qualified product unchanged
+        if: github.ref == 'refs/heads/integration/story-room-display-current'
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          const base='d137b010ae228fa371066a09045a90f253ecd22d';
+          const changed=execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+          const allowed=['web/tests/brand-navigation.spec.ts','web/playwright.zoom-story.config.ts','.github/workflows/story-room-display.yml'];
+          if(changed.some(p=>!p.startsWith('docs/')&&!allowed.includes(p)))throw Error('Product changes invalidate reused qualification');
+          console.log(JSON.stringify({productSource:base,testOnly:true,changed}));
+          JS
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -23,7 +35,9 @@ jobs:
       - run: npm run build
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
-      - run: npx playwright test -c playwright.zoom-story.config.ts tests/narrative-labels.spec.ts tests/story-room-analysis.spec.ts tests/narrative-platform.spec.ts --reporter=line --output=test-results/story-display
+      - name: Cold WebKit input clock and document switch, original assertions
+        run: npx playwright test -c playwright.zoom-story.config.ts tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --project=webkit --reporter=line --output=test-results/story-display-cold
+      - run: npx playwright test -c playwright.zoom-story.config.ts tests/narrative-labels.spec.ts tests/narrative-timeline.spec.ts tests/story-room-analysis.spec.ts tests/narrative-platform.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/story-display
         env:
           STROM_ZOOM_MEDIA: ${{ github.workspace }}/story-display-media
       - run: npx playwright test -c playwright.zoom-story.config.ts tests/narrative-labels.spec.ts --reporter=line --output=test-results/story-display-offline

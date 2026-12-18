@@ -46,11 +46,11 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
   await page.evaluate(() => {
     const samples: any[] = [], positions: any[] = [], inputs: any[] = [];
     const main = document.querySelector<HTMLElement>("main")!, paper = document.querySelector("#paper")!, toggle = document.querySelector("#workshop-toggle")!;
-    let direction = -1, start = 0, started = false, frame = 0, sampling = true;
+    let direction = -1, start = 0, armedAt = 0, clicked = false, started = false, frame = 0, sampling = true;
     const sample = () => {
       if (!started) return;
       const sheet = paper.getBoundingClientRect(), viewport = main.getBoundingClientRect();
-      samples.push({ direction, time: performance.now() - start, left: viewport.x, width: viewport.width,
+      samples.push({ direction, phase: clicked ? "after-input" : "before-input", time: clicked ? performance.now() - start : -1, armedElapsed: performance.now() - armedAt, left: viewport.x, width: viewport.width,
         sheetWidth: sheet.width, centerError: sheet.x + sheet.width / 2 - (viewport.x + main.clientWidth / 2),
         chrome: ["header", ".refinement", "#document-tabs"].map(s => document.querySelector(s)!.getBoundingClientRect().x), top: main.scrollTop });
     };
@@ -60,10 +60,16 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
       if (sampling) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    const input = (event: Event) => { start = performance.now(); started = true; inputs.push({ direction, trusted: event.isTrusted }); };
+    const input = (event: Event) => { start = performance.now(); clicked = true; started = true; inputs.push({ direction, trusted: event.isTrusted }); };
     toggle.addEventListener("click", input, true);
     (window as any).motionRecorder = {
-      async arm(next: number) { direction = next; start = performance.now(); started = true; await new Promise(requestAnimationFrame); sample(); started = false; return main.getBoundingClientRect().x; },
+      async arm(next: number) {
+        direction = next; armedAt = start = performance.now(); clicked = false; started = true;
+        // Reproduce the cold WebKit pre-input delay (1317 ms in the failed run).
+        // It must never count against the unchanged 550 ms AFTER the real click.
+        if (next === 0) await new Promise(resolve => setTimeout(resolve, 1400));
+        await new Promise(requestAnimationFrame); sample(); started = false; return main.getBoundingClientRect().x;
+      },
       sample,
       stop() { sampling = false; cancelAnimationFrame(frame); observer.disconnect(); toggle.removeEventListener("click", input, true); return { frames: samples, positions, inputs }; },
     };
@@ -81,6 +87,8 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
     frames: any[], positions: { direction: number, timestamp: number, measuredAt: number, left: number }[], inputs: { direction: number, trusted: boolean }[]
   };
   expect(inputs).toEqual([{ direction: 0, trusted: true }, { direction: 1, trusted: true }]);
+  expect(frames.some(f => f.direction === 0 && f.phase === "before-input" && f.armedElapsed >= 1300)).toBe(true);
+  for (const f of frames.filter(f => f.phase === "before-input")) expect(f.time).toBe(-1);
   for (const direction of [0, 1]) expect(positions.find(p => p.direction === direction)!.left).toBe(initialPositions[direction]);
   mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("motion.json"), JSON.stringify({ zoom, frames, positions, inputs, initialPositions }, null, 2));
   await info.attach("motion-frames", { body: JSON.stringify({ zoom, frames, positions, inputs, initialPositions }, null, 2), contentType: "application/json" });
@@ -96,6 +104,7 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
     const path = frames.filter(f => f.direction === direction);
     expect(new Set(positions.filter(f => f.direction === direction).map(f => Math.round(f.left))).size).toBeGreaterThan(8);
     const finished = path.filter(f => f.time >= 550);
+    expect(finished.length).toBeGreaterThanOrEqual(3);
     expect(Math.max(...finished.map(f => f.left)) - Math.min(...finished.map(f => f.left))).toBeLessThan(.1);
   }
   const horizontalWrites = await page.evaluate(() => (window as any).horizontalWrites);
