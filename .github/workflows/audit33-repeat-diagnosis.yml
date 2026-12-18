@@ -48,11 +48,11 @@ jobs:
           $results=@()
           foreach ($product in @('old','current')) {
             $env:STROM_TAURI_EXE=(Resolve-Path "../$product/STROMSCRIPT.exe").Path
-            foreach ($window in @('original','large')) {
-              if ($window -eq 'large') { $env:STROM_PERF_WINDOW='1920x1080' } else { Remove-Item Env:STROM_PERF_WINDOW -ErrorAction SilentlyContinue }
+            foreach ($window in @('passive','original','large')) {
+              $env:STROM_REPEAT_FOREGROUND=$window
               & npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --reporter=line --output="test-results/compare-$product-$window" *> "compare-$product-$window.log"
               $results+=@{product=$product;window=$window;exitCode=$LASTEXITCODE}
-              Get-Content "compare-$product-$window.log" | Select-String 'EXTENDED_DOM_REPEAT|Expected:|Received:|Error:|passed|failed' | ForEach-Object { Write-Host $_.Line }
+              Get-Content "compare-$product-$window.log" | Select-String 'REPEAT_OS_WINDOW|EXTENDED_DOM_REPEAT|Expected:|Received:|Error:|passed|failed' | ForEach-Object { Write-Host $_.Line }
             }
           }
           $results | ConvertTo-Json | Set-Content comparison.json
