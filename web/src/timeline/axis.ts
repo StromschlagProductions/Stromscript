@@ -1,3 +1,4 @@
+import { clock } from "./format";
 import type { RuntimeSnapshot, TimeBasis, TimelineAxis, TimelineContext } from "./contracts";
 
 export function timelineContext(runtime: RuntimeSnapshot, basis: TimeBasis): TimelineContext {
@@ -8,17 +9,17 @@ export function timelineContext(runtime: RuntimeSnapshot, basis: TimeBasis): Tim
   let endSeconds: number | null = null;
   const ticks: { seconds: number; percent: number; label: string }[] = [];
   if (extent > 0) {
-    // At most eight readable ticks. Domain includes all current material and any voluntary target.
+    // Round intermediate ticks, exact material/target extent. Never round up the domain.
     const unit = extent >= 60 ? 60 : 1;
     const rough = Math.max(Number.MIN_VALUE, extent / unit / 7), magnitude = Math.max(Number.MIN_VALUE, 10 ** Math.floor(Math.log10(rough)));
     const step = [1, 2, 5, 10].map(n => n * magnitude).find(n => n >= rough)! * unit;
-    const rounded = Math.ceil(extent / step) * step;
-    endSeconds = Number.isFinite(rounded) ? rounded : extent;
-    for (let i = 0; i <= 8 && i * step <= endSeconds; i++) {
+    endSeconds = extent;
+    for (let i = 0; i <= 8 && i * step < endSeconds; i++) {
       const seconds = i * step;
       ticks.push(Object.freeze({ seconds, percent: seconds / endSeconds * 100,
-        label: (seconds / 60).toLocaleString("de-DE", { maximumFractionDigits: 2 }) }));
+        label: extent < 60 ? clock(seconds) : (seconds / 60).toLocaleString("de-DE", { maximumFractionDigits: 2 }) }));
     }
+    ticks.push(Object.freeze({ seconds: extent, percent: 100, label: clock(extent) }));
   }
   const end = endSeconds;
   const axis: TimelineAxis = Object.freeze({ startSeconds: 0, endSeconds, ticks: Object.freeze(ticks),

@@ -115,7 +115,8 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     if (bands.hidden || !context) { labels.update(); return; }
     const projected = projectModel(model, context);
     projected.phases.forEach(({ phase, start, width, startSeconds, endSeconds }, i) => {
-      const p = button(phases, phase.name, () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${durationText(startSeconds)}–${durationText(endSeconds)}.`; });
+      const p = button(phases, "", () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${durationText(startSeconds)}–${durationText(endSeconds)}.`; });
+      const title = node("span", p, phase.name); title.className = "narrative-phase-label";
       p.className = "narrative-phase"; p.dataset.phase = phase.id; p.style.left = `${start}%`; p.style.width = `${width}%`; p.style.setProperty("--phase-color", ["#516471", "#5a6873", "#526963", "#646b6d"][i % 4]);
       p.title = `${phase.name}: ${durationText(startSeconds)}–${durationText(endSeconds)}. ${phase.explanation}`; p.setAttribute("aria-label", p.title);
 
