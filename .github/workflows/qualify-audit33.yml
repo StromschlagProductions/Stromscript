@@ -27,8 +27,8 @@ concurrency:
   group: audit33-immutable-publication-${{ github.ref }}
   cancel-in-progress: false
 env:
-  STROM_PERF_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
-  STROM_OUTPUT_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+  STROM_PERF_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
+  STROM_OUTPUT_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
 jobs:
   windows:
     if: inputs.native_run == ''
@@ -57,12 +57,12 @@ jobs:
         with:
           name: STROMSCRIPT-Windows-Publication-Files
           path: qualified-package
-          run-id: 50251962579
+          run-id: 50270050751
           github-token: ${{ github.token }}
       - name: Verify the original archive and extract afresh
         shell: pwsh
         run: |
-          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;print(verify('qualified-package','portable',source='b0d322ccfff87a0e165100b5cfa4740a43be0185'))"
+          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;print(verify('qualified-package','portable',source='b7886dc8c9629599e87e52db0806e1102c84ad76'))"
           "STROM_TAURI_EXE=$((Resolve-Path portable/STROMSCRIPT.exe).Path)" | Add-Content $env:GITHUB_ENV
       - uses: actions/setup-python@v6
         with:
@@ -88,7 +88,7 @@ jobs:
           STROM_SHARP_ZOOMS: '125,150'
           STROM_SHARP_TABS: '1'
           STROM_SHARP_MAXIMIZE: '1'
-          STROM_SHARP_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+          STROM_SHARP_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
           STROM_SHARP_OUT: audit33-sharpness
         run: npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts tests/native-test-mode.spec.ts --workers=1 --reporter=line --output=test-results/audit33-sharpness
       - name: Original visible DOM, fonts and same-snapshot independent PDFs
@@ -105,7 +105,7 @@ jobs:
           STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/evidence/assistants
           STROM_UI_SHOTS: ${{ github.workspace }}/evidence/current-ui
           STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/current-ui
-          STROM_UI_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+          STROM_UI_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
           STROM_ZOOM_MEDIA: ${{ github.workspace }}/evidence/zoom
           STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/evidence/narrative
         run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/audit33-native.spec.ts --reporter=line --output=test-results/current-functions
@@ -184,7 +184,7 @@ jobs:
       - name: Record actual final qualification without changing the ZIP
         shell: pwsh
         run: |
-          python -c "import json,os,pathlib; p=pathlib.Path('qualified-package/STROMSCRIPT-build.json'); j=json.loads(p.read_text(encoding='utf-8-sig')); assert j['sourceCommit']=='b0d322ccfff87a0e165100b5cfa4740a43be0185'; j.update(qualificationRun=os.environ['GITHUB_RUN_ID'],publicationRun=os.environ['GITHUB_RUN_ID'],coreQualificationRun='50261905248'); p.write_text(json.dumps(j,indent=2))"
+          python -c "import json,os,pathlib; p=pathlib.Path('qualified-package/STROMSCRIPT-build.json'); j=json.loads(p.read_text(encoding='utf-8-sig')); assert j['sourceCommit']=='b7886dc8c9629599e87e52db0806e1102c84ad76'; j.update(qualificationRun=os.environ['GITHUB_RUN_ID'],publicationRun=os.environ['GITHUB_RUN_ID'],nativeQualificationRun=os.environ['GITHUB_RUN_ID']); p.write_text(json.dumps(j,indent=2))"
       - uses: actions/upload-artifact@v6
         with:
           name: Audit33-Qualified-Windows-Package
@@ -215,7 +215,7 @@ jobs:
           python - <<'PYTHON'
           import sys,json,os,pathlib
           sys.path.insert(0,'ci/current-display');from verify_package import verify
-          data=verify('qualified-package',source='b0d322ccfff87a0e165100b5cfa4740a43be0185')
+          data=verify('qualified-package',source='b7886dc8c9629599e87e52db0806e1102c84ad76')
           data['nativeQualificationRun']='50264654851'
           data.update(qualificationRun=os.environ['GITHUB_RUN_ID'],publicationRun=os.environ['GITHUB_RUN_ID'])
           pathlib.Path('qualified-package/STROMSCRIPT-build.json').write_text(json.dumps(data,indent=2))
@@ -231,7 +231,7 @@ jobs:
     steps:
       - run: echo 'The exact immutable Windows product has completed all mandatory gates.'
   browser:
-    if: inputs.browser_run != '50261905248'
+    if: inputs.browser_run != '50270050751'
     environment: github-pages
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -257,10 +257,10 @@ jobs:
         with:
           name: STROMSCRIPT-Current-Web-Package
           path: web/dist
-          run-id: 50251962579
+          run-id: 50270050751
           github-token: ${{ github.token }}
       - name: Verify original Web identity
-        run: node --input-type=module -e "import fs from 'node:fs';let j=JSON.parse(fs.readFileSync('web/dist/build-info.json'));if(j.sourceCommit!=='b0d322ccfff87a0e165100b5cfa4740a43be0185'||j.mode!=='production')throw Error('Wrong product');"
+        run: node --input-type=module -e "import fs from 'node:fs';let j=JSON.parse(fs.readFileSync('web/dist/build-info.json'));if(j.sourceCommit!=='b7886dc8c9629599e87e52db0806e1102c84ad76'||j.mode!=='production')throw Error('Wrong product');"
       - run: node ci/configure-drive.mjs "$RUNNER_TEMP/qualification-drive.json"
         if: inputs.browser_run == ''
       - run: npm ci
@@ -315,7 +315,7 @@ jobs:
         with:
           path: web/dist
   browser-reuse:
-    if: inputs.browser_run == '50261905248'
+    if: inputs.browser_run == '50270050751'
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
@@ -327,21 +327,22 @@ jobs:
         with:
           node-version: '24'
       - run: node ci/audit33/resume-source.mjs
+      - run: node ci/branding/wait-browser.mjs
       - uses: actions/download-artifact@v7
         with:
-          name: Audit33-Final-Browser-Proof
+          name: STROMSCRIPT-Browser-All-Zooms
           path: previous-browser-proof
-          run-id: 50261905248
+          run-id: 50270050751
           github-token: ${{ github.token }}
       - run: node ci/audit33/reuse-built-browser.mjs
       - uses: actions/download-artifact@v7
         with:
           name: STROMSCRIPT-Current-Web-Package
           path: qualified-web
-          run-id: 50251962579
+          run-id: 50270050751
           github-token: ${{ github.token }}
       - name: Verify frozen production Web source
-        run: node -e "let j=require('./qualified-web/build-info.json');if(j.sourceCommit!=='b0d322ccfff87a0e165100b5cfa4740a43be0185'||j.mode!=='production')throw Error('Wrong Web package');"
+        run: node -e "let j=require('./qualified-web/build-info.json');if(j.sourceCommit!=='b7886dc8c9629599e87e52db0806e1102c84ad76'||j.mode!=='production')throw Error('Wrong Web package');"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: qualified-web
@@ -387,7 +388,7 @@ jobs:
         working-directory: web
         env:
           STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: b0d322ccfff87a0e165100b5cfa4740a43be0185
+          STROM_EXPECTED_COMMIT: b7886dc8c9629599e87e52db0806e1102c84ad76
           STROM_EXPECT_PORTRAITS: '1'
         run: node scripts/check-public.mjs
       - name: Export unchanged actual public offline portrait screenshot for delivery
@@ -395,7 +396,7 @@ jobs:
       - name: Actual public initial paper and complete menu paths, both engines
         working-directory: web
         env:
-          STROM_PAPER_EXPECT_COMMIT: b0d322ccfff87a0e165100b5cfa4740a43be0185
+          STROM_PAPER_EXPECT_COMMIT: b7886dc8c9629599e87e52db0806e1102c84ad76
           STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
           STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
         run: |
@@ -409,7 +410,7 @@ jobs:
       - name: Publish the same qualified original ZIP and verify anonymous redownload
         env:
           GH_TOKEN: ${{ github.token }}
-          STROM_QUALIFIED_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+          STROM_QUALIFIED_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
         run: python ci/current-display/publish-release.py
       - uses: actions/upload-artifact@v6
         if: always()
@@ -439,7 +440,7 @@ jobs:
           path: ${{ runner.temp }}/synthetic-frames
       - name: Preserve selected original package frames for visual review
         env:
-          STROM_PROOF_PRODUCT_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+          STROM_PROOF_PRODUCT_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
           STROM_PROOF_CAPTURE_RUN: ${{ inputs.core_run || github.run_id }}
           STROM_PROOF_CAPTURE_TOOLS: ${{ inputs.core_run == '50261905248' && '2af6aee84f2c909cf1c841d56a47370262126db1' || github.sha }}
         run: node ci/audit33/publish-evidence.mjs "$RUNNER_TEMP/synthetic-frames" package
