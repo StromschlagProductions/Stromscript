@@ -1,0 +1,51 @@
+{
+  "productCommit": "7ac0494ba0dd54ddf63b8462ffb510f0c786b529",
+  "fixture": "shared/fixtures/studio-v1.json",
+  "browser": "Chromium / actual Vite production build with controlled service worker and network offline",
+  "scriptProfile": "CALVARIA Classic",
+  "scriptZoom": 150,
+  "originalFrames": true,
+  "publicRelease": false,
+  "files": [
+    {
+      "path": "docs/navigation-20261218/Chromium/01-rechts-offen-150-chromium.png",
+      "size": 280071,
+      "sha": "c7438d4b3c57eb035a61bd7be2d1674335e1a029",
+      "sha256": "c1cb50776b3abdb13edee10cfa41c00f7e42d469078cff23e0550cdc71b992f9",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/Chromium/02-rechts-geschlossen-150-chromium.png",
+      "size": 269802,
+      "sha": "ca866912aca99968fdb4533d93818b20ba071ec3",
+      "sha256": "50bca7b37c0c66d69a16bae8d1c566ed789bac3dfab6d5467e75d87cb8444e81",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/Chromium/03-beide-geschlossen-150-chromium.png",
+      "size": 130747,
+      "sha": "9a72e3c026dda8c3ca42a8bab901e69af399c0ae",
+      "sha256": "fd943a8d1536e647122c89cb55f70e725d01aaa855513f7a63dd9f4d41d50268",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/Chromium/04-schmal-150-chromium.png",
+      "size": 68329,
+      "sha": "42033425f591b2b88af973bbc6a4c31de20d51b2",
+      "sha256": "48062678083700d5f92b354daf715127153eb34d29bff57606ba9c2c5ca18274",
+      "width": 600,
+      "height": 760
+    },
+    {
+      "path": "docs/navigation-20261218/Chromium/05-szene-oben-150-chromium.png",
+      "size": 285347,
+      "sha": "9bd143d6eb3a0be0a5a6cc9c2cc5cd7d8a287d0e",
+      "sha256": "7b9fda1539473ff12143e45571315818a688f79de736deb109d46fa299e5f99a",
+      "width": 1600,
+      "height": 1000
+    }
+  ]
+}
