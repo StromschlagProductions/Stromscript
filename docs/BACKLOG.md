@@ -943,3 +943,7 @@ Bei der gemeinsamen Qualifikation zusätzlich bestätigt und im selben kleinen F
 ## Gemeinsame Übernahme von PR #38 – B23/B24
 
 Übergabe c648e882 vollständig auf dem neuesten Logo-/Audit-/Speicher-/Fokusstand 5098d7f (Programm 64d7f8ba) in `integration/navigation-current` zusammengeführt. Eigenständige Quellen-/Nachweise von B erhalten; dessen ältere Basis ersetzt den aktuellen Gesamtstand nicht. Gemeinsame Schlussqualifikation und Web-/portable Windows-Auslieferung 94ec5eb0 am 18.12.2026 13:55 UTC abgeschlossen; Lauf 50300535771/Versuch 2 erfolgreich. Die erste native Einzelüberschreitung bleibt unverändert dokumentiert, keine Grenzen gelockert; [Nachweis](RESULT_20261218_NAVIGATION_GESAMT.md). PR #33 bleibt ungemergt.
+
+## B22 / I08 – Einzige proportionale Phasenleiste und durchgehende Szenentabelle
+
+Neuer ausdrücklicher Anwenderauftrag: vollständige Phasennamen direkt in den proportionalen Segmenten, gemeinsame horizontale Zeitgrafik statt separater Legendenkästen/Miniaturband. Tabelle ohne Maximalhöhe und eigenen vertikalen Scrollbereich, ohne Zeilenlimit. Auf `fix/story-room-single-phase-band` / PR #41 implementiert; noch nicht gemeinsam integriert oder veröffentlicht. Die frühere Ausweichdarstellung aus PR #30 wird damit ersetzt. Fachmodelle, Positionen, Laufzeitberechnung und gespeicherte Zuordnungen bleiben unverändert. [Prüfung und Integrationshinweise](RESULT_STORY_ROOM_PHASE_TABLE.md).
