@@ -40,43 +40,58 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
     const rect = Element.prototype.getBoundingClientRect; Element.prototype.getBoundingClientRect = function() { if (this.matches(".tiptap p,.script-measure p")) w.paragraphMeasures++; return rect.call(this); };
     const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function(...args: any[]) { w.writes++; return put.apply(this, args as any); };
   });
-  const frames = await page.evaluate(async () => {
-    const samples: any[] = [], main = document.querySelector<HTMLElement>("main")!, paper = document.querySelector("#paper")!;
-    let direction = 0, start = performance.now();
+  // Arm passive geometry sampling before the first real input. Scheduling RAF
+  // and toggling in the same task can miss the beginning of a cold WebKit
+  // transition: the failed run first observed x=75 instead of the visible x=252.
+  await page.evaluate(() => {
+    const samples: any[] = [], positions: any[] = [], inputs: any[] = [];
+    const main = document.querySelector<HTMLElement>("main")!, paper = document.querySelector("#paper")!, toggle = document.querySelector("#workshop-toggle")!;
+    let direction = -1, start = 0, started = false, frame = 0, sampling = true;
     const sample = () => {
+      if (!started) return;
       const sheet = paper.getBoundingClientRect(), viewport = main.getBoundingClientRect();
       samples.push({ direction, time: performance.now() - start, left: viewport.x, width: viewport.width,
         sheetWidth: sheet.width, centerError: sheet.x + sheet.width / 2 - (viewport.x + main.clientWidth / 2),
         chrome: ["header", ".refinement", "#document-tabs"].map(s => document.querySelector(s)!.getBoundingClientRect().x), top: main.scrollTop });
     };
-    // ResizeObserver reads final layout after the application's scroll placement.
-    // A separate RAF sampler counts motion positions without claiming its
-    // pre-layout scroll coordinates are already the image that will be painted.
     const observer = new ResizeObserver(sample); observer.observe(main);
-    let frame = 0, sampling = true;
-    const positions: any[] = [];
-    const tick = () => { positions.push({ direction, left: main.getBoundingClientRect().x }); if (sampling) frame = requestAnimationFrame(tick); };
+    const tick = (timestamp: number) => {
+      if (direction >= 0) positions.push({ direction, timestamp, measuredAt: performance.now(), left: main.getBoundingClientRect().x });
+      if (sampling) frame = requestAnimationFrame(tick);
+    };
     frame = requestAnimationFrame(tick);
-    for (direction = 0; direction < 2; direction++) {
-      start = performance.now(); (document.querySelector("#workshop-toggle") as HTMLButtonElement).click();
-      await new Promise(resolve => setTimeout(resolve, 550)); sample();
-      await new Promise(resolve => setTimeout(resolve, 80)); sample();
-      await new Promise(resolve => setTimeout(resolve, 90)); sample();
-    }
-    sampling = false; cancelAnimationFrame(frame); observer.disconnect();
-    (window as any).motionPositions = positions;
-    return samples;
+    const input = (event: Event) => { start = performance.now(); started = true; inputs.push({ direction, trusted: event.isTrusted }); };
+    toggle.addEventListener("click", input, true);
+    (window as any).motionRecorder = {
+      async arm(next: number) { direction = next; start = performance.now(); started = true; await new Promise(requestAnimationFrame); sample(); started = false; return main.getBoundingClientRect().x; },
+      sample,
+      stop() { sampling = false; cancelAnimationFrame(frame); observer.disconnect(); toggle.removeEventListener("click", input, true); return { frames: samples, positions, inputs }; },
+    };
   });
-  mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("motion.json"), JSON.stringify({ zoom, frames }, null, 2));
-  await info.attach("motion-frames", { body: JSON.stringify({ zoom, frames }, null, 2), contentType: "application/json" });
+  const initialPositions: number[] = [];
+  for (const direction of [0, 1]) {
+    initialPositions.push(await page.evaluate(direction => (window as any).motionRecorder.arm(direction), direction));
+    await page.locator("#workshop-toggle").click();
+    for (const delay of [550, 80, 90]) {
+      await page.waitForTimeout(delay);
+      await page.evaluate(() => (window as any).motionRecorder.sample());
+    }
+  }
+  const { frames, positions, inputs } = await page.evaluate(() => (window as any).motionRecorder.stop()) as {
+    frames: any[], positions: { direction: number, timestamp: number, measuredAt: number, left: number }[], inputs: { direction: number, trusted: boolean }[]
+  };
+  expect(inputs).toEqual([{ direction: 0, trusted: true }, { direction: 1, trusted: true }]);
+  for (const direction of [0, 1]) expect(positions.find(p => p.direction === direction)!.left).toBe(initialPositions[direction]);
+  mkdirSync(info.outputDir, { recursive: true }); writeFileSync(info.outputPath("motion.json"), JSON.stringify({ zoom, frames, positions, inputs, initialPositions }, null, 2));
+  await info.attach("motion-frames", { body: JSON.stringify({ zoom, frames, positions, inputs, initialPositions }, null, 2), contentType: "application/json" });
   console.log("NAVIGATION_FRAME_COUNTS", JSON.stringify([0, 1].map(direction => ({ direction, count: frames.filter(f => f.direction === direction).length, positions: [...new Set(frames.filter(f => f.direction === direction).map(f => Math.round(f.left)))] }))));
+  console.log("NAVIGATION_RAF_COUNTS", JSON.stringify([0, 1].map(direction => ({ direction, initial: initialPositions[direction], positions: [...new Set(positions.filter(f => f.direction === direction).map(f => Math.round(f.left)))] }))));
   for (const frame of frames) {
     for (const chrome of frame.chrome) expect(Math.abs(chrome - frame.left)).toBeLessThan(1);
     expect(Math.abs(frame.sheetWidth - frames[0].sheetWidth)).toBeLessThan(.05);
     expect(Math.abs(frame.centerError)).toBeLessThan(1.6);
     expect(frame.top).toBe(frames[0].top);
   }
-  const positions = await page.evaluate(() => (window as any).motionPositions as { direction: number, left: number }[]);
   for (const direction of [0, 1]) {
     const path = frames.filter(f => f.direction === direction);
     expect(new Set(positions.filter(f => f.direction === direction).map(f => Math.round(f.left))).size).toBeGreaterThan(8);

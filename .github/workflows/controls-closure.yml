@@ -2,7 +2,7 @@ name: Controls 064 · targeted closure
 on:
   push:
     branches: [fix/controls064-closure]
-    paths: ['web/tests/controls064-long.spec.ts', 'web/tests/helpers/author-scroll.ts', 'ci/controls-closure/**', '.github/workflows/controls-closure.yml']
+    paths: ['web/tests/controls064-long.spec.ts', 'web/tests/brand-navigation.spec.ts', 'web/tests/helpers/author-scroll.ts', 'ci/controls-closure/**', '.github/workflows/controls-closure.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +33,10 @@ jobs:
           node ../ci/controls-closure/probe.mjs
         env:
           STROM_CLOSURE_OUT: ${{ github.workspace }}/web/closure-evidence
+      - name: Cold WebKit navigation and pagination, five independent passes
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: npx playwright test tests/brand-navigation.spec.ts tests/cold-pagination.spec.ts --project=webkit --repeat-each=5 --workers=1 --reporter=line --trace=retain-on-failure --output=test-results/controls-cold
       - name: Corrected long-script control case, three independent passes per engine
         if: ${{ !cancelled() }}
         working-directory: web
@@ -49,4 +53,5 @@ jobs:
             web/closure-evidence/
             web/test-results/controls-closure/
             web/test-results/controls-contracts/
+            web/test-results/controls-cold/
           retention-days: 30
