@@ -10,6 +10,11 @@ on:
         type: string
         required: false
         default: ''
+      browser_run:
+        description: Reuse the completed unchanged functional browser contracts
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -27,6 +32,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       STROM_PORTABLE_PATH: '1'
+      STROM_REPEAT_FOREGROUND: original
       STROM_PERF_SIZES: '12'
       STROM_PERF_DRIVES: off
       STROM_PERF_LOCATIONS: middle,end
@@ -102,6 +108,12 @@ jobs:
           STROM_OUTPUT_FIXED_CADENCE: '1'
           STROM_LONG_REPEAT: '1'
         run: npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/output-concurrency.spec.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/paced
+      - name: Same strict sustained deletion in the real maximized foreground window
+        working-directory: web
+        env:
+          STROM_LONG_REPEAT: '1'
+          STROM_REPEAT_FOREGROUND: large
+        run: npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/large-repeat
       - name: Repeated large-project sessions release resources
         working-directory: web
         env:
@@ -220,22 +232,32 @@ jobs:
       - name: Verify original Web identity
         run: node --input-type=module -e "import fs from 'node:fs';let j=JSON.parse(fs.readFileSync('web/dist/build-info.json'));if(j.sourceCommit!=='b0d322ccfff87a0e165100b5cfa4740a43be0185'||j.mode!=='production')throw Error('Wrong product');"
       - run: node ci/configure-drive.mjs "$RUNNER_TEMP/qualification-drive.json"
+        if: inputs.browser_run == ''
       - run: npm ci
         working-directory: web
       - run: bash ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
+        if: inputs.browser_run == ''
         working-directory: web
+      - run: npx playwright install --with-deps chromium
+        if: inputs.browser_run == '50257046737'
+        working-directory: web
+      - run: node ci/audit33/reuse-browser.mjs
+        if: inputs.browser_run == '50257046737'
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install PyMuPDF==1.26.6
       - name: Atomic B25 samples and current K2/K3 contracts, both engines
+        if: inputs.browser_run == ''
         working-directory: web
         run: npx playwright test -c playwright.audit33-close.config.ts --reporter=line --output=test-results/atomic-tabs
       - name: Repeat actual WebKit focus and tab colors without relaxing an assertion
+        if: inputs.browser_run == ''
         working-directory: web
         run: npx playwright test -c playwright.audit33-close.config.ts --project=webkit tests/file-menu.spec.ts --grep B25 --repeat-each=5 --reporter=line --output=test-results/repeated-tabs
       - name: Actual immutable current package to compatible fallback
+        if: inputs.browser_run == ''
         run: node ci/workplace/prepare-rollback.mjs
       - run: node ci/preview/package.mjs
       - name: All six offered browser zooms against original budgets

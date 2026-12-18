@@ -76,6 +76,15 @@ export async function launchReal(
     },
     stdio: "ignore",
   });
+  const terminateOwned = () => {
+    if (process.platform === 'win32' && child.pid) {
+      // Terminate only this test-owned tree, including its WebView children.
+      // Killing just the host can leave renderer/GPU processes between cases.
+      const stopped = spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
+      console.log('OWNED_NATIVE_TREE_CLEANUP',JSON.stringify({pid:child.pid,status:stopped.status}));
+      if (stopped.status !== 0) child.kill();
+    } else child.kill();
+  };
   let exitCode: number | null | undefined;
   child.on("exit", (c) => (exitCode = c ?? -1));
   try {
@@ -89,7 +98,7 @@ export async function launchReal(
     // A failed fixture cannot hand ownership to its teardown. Do not leave an
     // unconnected owned host alive or hide its exit state behind an empty error.
     const state = exitCode === undefined ? "noch aktiv" : `beendet (${exitCode})`;
-    if (exitCode === undefined) child.kill();
+    if (exitCode === undefined) terminateOwned();
     throw Error(`WebView-Prüfanschluss an Port ${port} nicht bereit; eigener Prozess ${state}. ${error}`);
   }
   const browser: Browser = await chromium.connectOverCDP(
@@ -135,7 +144,7 @@ export async function launchReal(
       await disposeNativeInput(page);
       // CDP Browser.close can wait indefinitely for a WebView host to exit.
       // Stop only this owned process first, then bound protocol shutdown.
-      if (exitCode === undefined) child.kill();
+      if (exitCode === undefined) terminateOwned();
       await Promise.race([browser.close().catch(() => {}),new Promise(resolve=>setTimeout(resolve,3000))]);
       await until(async () => exitCode !== undefined ? true : undefined, 10000);
       await until(async () => {
