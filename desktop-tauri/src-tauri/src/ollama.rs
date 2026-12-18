@@ -17,6 +17,7 @@ pub struct Ollama {
     pub child: std::sync::Mutex<Option<Child>>,
     pub closing: AtomicBool,
     pub loaded: AtomicBool,
+    pub owns_load: AtomicBool,
     pub cancelled: tokio::sync::Notify,
     pub start_lock: tokio::sync::Mutex<()>,
     pub load_lock: tokio::sync::Mutex<()>,
@@ -37,7 +38,7 @@ impl Ollama {
     pub fn new(path: PathBuf) -> Self {
         let mut settings: Settings = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(default_settings);
         if settings.machine != machine() { settings = default_settings(); }
-        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), start_lock: tokio::sync::Mutex::new(()), load_lock: tokio::sync::Mutex::new(()), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path, last_error: std::sync::Mutex::new(None) }
+        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), owns_load: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), start_lock: tokio::sync::Mutex::new(()), load_lock: tokio::sync::Mutex::new(()), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path, last_error: std::sync::Mutex::new(None) }
     }
     fn save(&self, settings: Settings) -> Result<(), String> {
         if !["off", "onDemand", "automatic"].contains(&settings.mode.as_str()) { return Err("Unbekannte KI-Betriebsart".into()); }
@@ -83,7 +84,11 @@ impl Ollama {
         *self.child.lock().unwrap() = Some(child);
         for _ in 0..30 {
             if self.closing.load(Ordering::SeqCst) { return Err("Start abgebrochen".into()); }
-            if self.reachable(&settings.endpoint).await { return Ok(()); }
+            if self.reachable(&settings.endpoint).await {
+                let mut owned = self.child.lock().unwrap();
+                if owned.as_mut().is_some_and(|child| matches!(child.try_wait(), Ok(Some(_)))) { owned.take(); }
+                return Ok(());
+            }
             tokio::time::sleep(std::time::Duration::from_millis(200)).await;
         }
         Err("Ollama antwortet nach dem Start nicht".into())
@@ -99,6 +104,10 @@ impl Ollama {
         let installed = tags["models"].as_array().is_some_and(|models| models.iter().any(|m| m["name"] == settings.model));
         if !installed { return Err("Das gewählte Modell ist lokal nicht installiert".into()); }
         if self.closing.load(Ordering::SeqCst) { return Err("Modellladen abgebrochen".into()); }
+        let absent_before = match self.client.get(format!("{}/api/ps", settings.endpoint)).timeout(std::time::Duration::from_secs(2)).send().await {
+            Ok(response) => response.json::<serde_json::Value>().await.ok().and_then(|data| data["models"].as_array().map(|models| !models.iter().any(|m| m["name"] == settings.model))).unwrap_or(false),
+            Err(_) => false,
+        };
         let request = self.client.post(format!("{}/api/generate", settings.endpoint))
             .json(&serde_json::json!({"model": settings.model, "prompt": "", "stream": false, "think": false, "keep_alive": "5m"}))
             .send();
@@ -108,6 +117,7 @@ impl Ollama {
         };
         if !response.status().is_success() { return Err(format!("Modellladen: HTTP {}", response.status())); }
         if self.closing.load(Ordering::SeqCst) { return Err("Modellladen abgebrochen".into()); }
+        self.owns_load.store(absent_before, Ordering::SeqCst);
         self.loaded.store(true, Ordering::SeqCst);
         Ok(())
     }
@@ -117,7 +127,7 @@ impl Ollama {
         let owned = self.child.lock().unwrap().is_some();
         let settings = self.settings.lock().unwrap().clone();
         // A service found before this app started may belong to another application.
-        if self.loaded.load(Ordering::SeqCst) && owned && !settings.model.is_empty() {
+        if self.loaded.load(Ordering::SeqCst) && (owned || self.owns_load.load(Ordering::SeqCst)) && !settings.model.is_empty() {
             let result = self.client.post(format!("{}/api/generate", settings.endpoint))
                 .json(&serde_json::json!({"model": settings.model, "prompt": "", "stream": false, "keep_alive": 0}))
                 .timeout(std::time::Duration::from_secs(3)).send().await;
@@ -127,13 +137,14 @@ impl Ollama {
                 Err(error) => self.record(&format!("Modellfreigabe fehlgeschlagen: {error}")),
             }
         }
-        let others = match self.client.get(format!("{}/api/ps", settings.endpoint)).timeout(std::time::Duration::from_secs(2)).send().await {
+        let (others, still_loaded) = match self.client.get(format!("{}/api/ps", settings.endpoint)).timeout(std::time::Duration::from_secs(2)).send().await {
             Ok(response) => match response.json::<serde_json::Value>().await {
-                Ok(data) => data["models"].as_array().map(|models| models.iter().any(|m| m["name"] != settings.model)).unwrap_or(true),
-                Err(_) => true,
+                Ok(data) => data["models"].as_array().map(|models| (models.iter().any(|m| m["name"] != settings.model), models.iter().any(|m| m["name"] == settings.model))).unwrap_or((true, false)),
+                Err(_) => (true, false),
             },
-            Err(_) => self.reachable(&settings.endpoint).await,
+            Err(_) => (self.reachable(&settings.endpoint).await, false),
         };
+        if still_loaded && (owned || self.owns_load.load(Ordering::SeqCst)) { self.record("Modell nach Freigabe weiterhin geladen"); }
         let owned_child = { self.child.lock().unwrap().take() };
         if let Some(mut child) = owned_child {
             if others { self.record("Dienststatus unsicher oder fremdes Modell geladen; eigener Dienst bleibt zum Schutz anderer Nutzer aktiv"); return; }

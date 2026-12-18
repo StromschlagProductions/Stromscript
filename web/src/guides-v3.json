@@ -282,5 +282,104 @@
         }
       ]
     }
+  ],
+  "storyTypes": [
+    {
+      "id": "monster",
+      "name": "Monster in the House",
+      "summary": "Eine Bedrohung wirkt in einem begrenzten Raum, aus dem man nicht einfach fliehen kann. Bei Snyder öffnet eine begangene Schuld, meist Gier, dem Monster den Zugang; es bestraft die Schuldigen und verschont jene, die die Schuld erkennen.",
+      "question": "Welche Schuld lässt nach dieser Lesart die Gefahr herein, gegen wen richtet sie sich und was hält die Figuren im Raum fest – falls dieses Modell zu deinem Stoff passt?"
+    },
+    {
+      "id": "fleece",
+      "name": "Golden Fleece",
+      "summary": "Ein äußeres Such- oder Reiseziel führt über Begegnungen zu persönlicher Entwicklung.",
+      "question": "Welche Begegnung verändert die Figur, statt nur den Weg zu verlängern?"
+    },
+    {
+      "id": "bottle",
+      "name": "Out of the Bottle",
+      "summary": "Ein ungewöhnlicher Vorteil oder Fluch erfüllt oder verdreht einen Wunsch und erzwingt Konsequenzen.",
+      "question": "Wie verändert die neue Möglichkeit das ursprüngliche Bedürfnis?"
+    },
+    {
+      "id": "dude",
+      "name": "Dude with a Problem",
+      "summary": "Eine vergleichsweise gewöhnliche Figur muss sich einer außergewöhnlichen Übermacht stellen.",
+      "question": "Was macht den Konflikt persönlich und die Übermacht konkret?"
+    },
+    {
+      "id": "passage",
+      "name": "Rites of Passage",
+      "summary": "Eine Lebenskrise verlangt einen veränderten Umgang mit Bedingungen, die sich nicht einfach besiegen lassen.",
+      "question": "Was muss die Figur anerkennen, und wie zeigt sich das im Handeln?"
+    },
+    {
+      "id": "buddy",
+      "name": "Buddy Love",
+      "summary": "Eine Beziehung konfrontiert Figuren mit Unvollständigkeit, Abhängigkeit und Veränderung.",
+      "question": "Warum brauchen diese Figuren einander trotz ihres Konflikts?"
+    },
+    {
+      "id": "why",
+      "name": "Whydunit",
+      "summary": "Eine Untersuchung legt Motive und verstörende Zusammenhänge menschlichen Handelns offen. Snyder betont die Erkenntnis des Publikums über menschliche Natur, nicht vorrangig die Veränderung des ermittelnden Helden.",
+      "question": "Was soll der Hörer am Ende über Menschen verstehen, das er vorher nicht für möglich hielt?"
+    },
+    {
+      "id": "fool",
+      "name": "The Fool Triumphant",
+      "summary": "Eine unterschätzte Außenseiterfigur stellt eine stärkere Ordnung bloß oder überwindet sie.",
+      "question": "Was unterschätzt die Umgebung an der Figur?"
+    },
+    {
+      "id": "institution",
+      "name": "Institutionalized",
+      "summary": "Zugehörigkeit zu einer Gruppe gerät mit Individualität, Gewissen oder Überleben in Konflikt.",
+      "question": "Welchen persönlichen Preis verlangt die Gruppe?"
+    },
+    {
+      "id": "super",
+      "name": "Superhero",
+      "summary": "Eine außergewöhnliche Figur ringt mit einer Welt, die ihre Besonderheit nicht integrieren kann.",
+      "question": "Welche Belastung oder Verletzbarkeit macht ihre Lage menschlich?"
+    }
+  ],
+  "stevenChecks": [
+    {
+      "id": "hear.voice",
+      "question": "Kann der Hörer die relevanten Stimmen beziehungsweise Rollen auseinanderhalten, soweit das beabsichtigt ist?",
+      "limit": "Bewusst unbekannte oder verwechselte Identitäten sind zulässige Gestaltung; aus dem Skript keine tatsächlich gemessene Stimmähnlichkeit behaupten."
+    },
+    {
+      "id": "hear.orientation",
+      "question": "Erkennt der Hörer den nötigen Orts-, Zeit- oder Perspektivwechsel?",
+      "limit": "Nicht jede genaue Ortsangabe muss sofort bekannt sein. Geplante Desorientierung von versehentlicher Unklarheit unterscheiden."
+    },
+    {
+      "id": "hear.visual",
+      "question": "Welche Funktion hat eine sichtbare Information, und wie könnte der Hörer diese Funktion erfahren?",
+      "limit": "Handlung, Klang, Dialog, Hörperspektive oder ein bewusst gewählter Erzähler sind Optionen; kein pauschales Erzählerverbot."
+    },
+    {
+      "id": "hear.cause",
+      "question": "Ist die entscheidende Handlung mit Handelndem, Ziel und Konsequenz ohne Bild nachvollziehbar?",
+      "limit": "Ein Geräusch kann mehrere Ursachen haben. Keine eindeutig gehörte Tat behaupten, wenn nur ein mehrdeutiger Klang beschrieben ist."
+    },
+    {
+      "id": "hear.sound",
+      "question": "Was verändert der vorgeschlagene Klang, die Stille oder die Atmosphäre am Verständnis oder Erleben der Szene?",
+      "limit": "Klang nicht nur als Dekoration hinzufügen; Wiedererkennung und Mehrdeutigkeit bewusst prüfen."
+    },
+    {
+      "id": "hear.rhythm",
+      "question": "Tragen Pausen, Wechsel und Informationsmenge den beabsichtigten Rhythmus?",
+      "limit": "Konzept-/Skriptprüfung, keine bereits erfolgte Wirkungs- oder Laufzeitmessung."
+    },
+    {
+      "id": "hear.intelligibility",
+      "question": "Wo könnten Sprache, gleichzeitige Aktionen und Klang wichtige Informationen verdecken?",
+      "limit": "Ohne Audio nur mögliche Inszenierungsrisiken benennen, keine tatsächliche Mischqualität beurteilen."
+    }
   ]
 }
