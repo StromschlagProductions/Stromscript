@@ -1,0 +1,71 @@
+name: Audit33 A · Rollen und einmaliger Import
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/audit33-role-identity-import]
+    paths: ['web/**', 'ci/audit33/**', '.github/workflows/audit33-a.yml']
+permissions:
+  contents: read
+concurrency:
+  group: audit33-a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VITE_WORKPLACE_PREVIEW: '1'
+      AUDIT33_RED_ROOT: ${{ github.workspace }}/work/audit33-red
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Synthetische Prüfabhängigkeiten
+        run: |
+          npm ci
+          python -m pip install PyMuPDF==1.26.6
+          node ../ci/workplace/prepare.mjs "$RUNNER_TEMP/audit33-drive.json"
+          echo "STROMSCRIPT_DRIVE_CONFIG=$RUNNER_TEMP/audit33-drive.json" >> "$GITHUB_ENV"
+          bash ../ci/prepare-ubuntu.sh
+          npx playwright install --with-deps chromium webkit
+      - name: A1/A1b/A2 rot am unveränderten b995f90f
+        run: node ../ci/audit33/reproduce-old.mjs
+      - name: Aktueller Produktionsbuild
+        run: npm run build
+      - name: Identitäten, Einmalmigration, Speicherquittungen und echte PDFs
+        run: npx playwright test -c playwright.audit33.config.ts --reporter=line --output=test-results/audit33-a
+      - name: Bestehende betroffene Import- und Rollenverträge
+        run: npx playwright test --workers=2 tests/refinement041.spec.ts tests/fountain062.spec.ts tests/unified.spec.ts tests/undo063.spec.ts tests/native-lifetime.spec.ts --reporter=line --output=test-results/audit33-contracts
+      - name: Import- und Fortsetzungs-PDFs am gebauten Paket
+        run: STROM_A_BUILT=1 npx playwright test -c playwright.import-output.config.ts --reporter=line --output=test-results/audit33-built
+      - name: Kalter Offlinebetrieb des gebauten Pakets
+        run: |
+          node ../ci/preview/package.mjs
+          STROM_PACKAGED=1 npx playwright test -c playwright.packaged.config.ts --reporter=line --output=test-results/audit33-offline
+      - name: Unveränderte Vergleichsbasis und Originalfonts
+        run: |
+          git rev-parse HEAD
+          git diff --exit-code b995f90f18c0501fddbfafcbd14516e8a39841d2 -- ../shared/runtime-analysis ../web/public/fonts
+          sha256sum ../shared/runtime-analysis/index.js public/fonts/CourierPrime-Bold.ttf
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-A-Qualifikation
+          path: |
+            web/test-results/audit33-*/
+            work/audit33-red/old-report.json
+            work/audit33-red/red-evidence.json
+            work/audit33-red/results/
+          retention-days: 14
