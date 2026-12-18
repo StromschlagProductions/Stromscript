@@ -8,7 +8,7 @@
   "cssInjection": false,
   "files": [
     {
-      "name": "before-original-test.log",
+      "name": "before-original-test.txt",
       "sha256": "cdc32d10f09ad63318af4fca1a336bc410053101e4e61ca819fca8f15a2de4c7"
     },
     {
@@ -16,7 +16,7 @@
       "sha256": "85412e414fc09382420bd2cf61ca7129f34d9ad3ec1e1aee5e74771addb17a6f"
     },
     {
-      "name": "after-original-test.log",
+      "name": "after-original-test.txt",
       "sha256": "2f1866900981ab34ca6ddf9420e2e631bb786225d9b54abcf8b65431200d4a48"
     },
     {

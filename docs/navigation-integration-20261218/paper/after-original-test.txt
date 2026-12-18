@@ -1,0 +1,27 @@
+[WebServer] (node:391368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 2 tests using 1 worker
+
+(node:391392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/2] [chromium] › tests/paper-reload.spec.ts:7:29 › reload keeps visible restored script on opaque white paper before initial pagination at 125 percent
+[chromium] › tests/paper-reload.spec.ts:7:29 › reload keeps visible restored script on opaque white paper before initial pagination at 125 percent
+PAPER_PIXEL_CAPTURE {"zoom":125,"before":{"pending":"pending","paperLeft":170.9375,"mainLeft":0,"mainTop":122,"frame":{"at":607.6999999880791,"x":178.9375,"y":222,"pending":"pending","pages":1,"scroll":259363,"opaqueWhite":true,"paperHeight":260205.484375},"dpr":1},"after":{"pending":"pending","paperLeft":296.9375,"mainLeft":252,"mainTop":101.390625},"x":304.9375,"y":222,"pixel":[255,255,255]}
+
+PAPER_RELOAD_FRAMES {"platform":"chromium","zoom":125,"frames":148,"pending":147,"bad":[]}
+
+[2/2] [chromium] › tests/paper-reload.spec.ts:7:29 › reload keeps visible restored script on opaque white paper before initial pagination at 150 percent
+[chromium] › tests/paper-reload.spec.ts:7:29 › reload keeps visible restored script on opaque white paper before initial pagination at 150 percent
+PAPER_PIXEL_CAPTURE {"zoom":150,"before":{"pending":"pending","paperLeft":197,"mainLeft":252,"mainTop":101.390625,"frame":{"at":1005,"x":260,"y":201.390625,"pending":"pending","pages":1,"scroll":311383,"opaqueWhite":true,"paperHeight":312246.59375},"dpr":1},"after":{"pending":"pending","paperLeft":197,"mainLeft":252,"mainTop":101.390625},"x":260,"y":201.390625,"pixel":[255,255,255]}
+
+PAPER_RELOAD_FRAMES {"platform":"chromium","zoom":150,"frames":144,"pending":143,"bad":[]}
+
+  2 passed (29.5s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

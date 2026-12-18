@@ -1,0 +1,39 @@
+[WebServer] (node:390282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 2 tests using 1 worker
+
+(node:390294) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/2] [chromium] › tests/paper-reload.spec.ts:7:29 › reload keeps visible restored script on opaque white paper before initial pagination at 125 percent
+  1) [chromium] › tests/paper-reload.spec.ts:7:29 › reload keeps visible restored script on opaque white paper before initial pagination at 125 percent 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: page.waitForFunction: Test timeout of 120000ms exceeded.
+
+      33 |  await page.reload();
+      34 |  if(process.env.STROM_PAPER_SHOTS){
+    > 35 |   await page.waitForFunction(()=>(window as any).paperReload?.frames.some((f:any)=>f.pending==='pending'));
+         |              ^
+      36 |   const phase=await page.evaluate(()=>({pending:document.querySelector<HTMLElement>('#paper')!.dataset.pagination,paperLeft:document.querySelector('#paper')!.getBoundingClientRect().left,mainLeft:document.querySelector('main')!.getBoundingClientRect().left,mainTop:document.querySelector('main')!.getBoundingClientRect().top,frame:(window as any).paperReload.frames.at(-1),dpr:devicePixelRatio}));
+      37 |   mkdirSync(process.env.STROM_PAPER_SHOTS,{recursive:true});
+      38 |   const bytes=await page.screenshot({path:process.env.STROM_PAPER_SHOTS+`/initial-${nativeApp?'Windows':info.project.name}-${zoom}.png`});
+        at /workspace/work/stromscript-navigation-current/web/tests/paper-reload.spec.ts:35:14
+
+    Error Context: ../../navigation-paper-local-results/paper-reload-reload-keeps--d2faa-l-pagination-at-125-percent-chromium/error-context.md
+
+
+Testing stopped early after 1 maximum allowed failures.
+
+  1 failed
+    [chromium] › tests/paper-reload.spec.ts:7:29 › reload keeps visible restored script on opaque white paper before initial pagination at 125 percent 
+  1 did not run
+  1 error was not a part of any test, see above for details
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
