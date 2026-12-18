@@ -928,3 +928,12 @@ Status: Reparaturaufträge formuliert und im Repository bereitgestellt; durch di
 - Private Referenzbilder image(20261218-061455).webp und image(20261218-061511).png wurden nicht öffentlich hochgeladen. Die genaue Textanforderung ist vollständig zugänglich; fremde Entwickler haben nicht automatisch Zugriff auf die Chatbilder.
 
 Status: Aufgenommen, noch nicht implementiert; als eng abgegrenztes B-Delta im aktuellen Reparaturauftrag beschrieben.
+
+
+## I19 / I22 – freigegebenes STROMSCRIPT-Produktlogo, 18.12.2026
+
+Der Anwender hat das neue Blitz-Schreibfeder-Emblem angenommen und die Bereitstellung direkt an den Haupt-Codex beauftragt. **Reinweiß #FFFFFF mit transparentem Hintergrund**, ausdrücklich kein Beige/Warmweiß. STROMSCRIPT bleibt in der bisherigen Original-Markenschrift; die Platzhalterschrift des generierten Vergleichsentwurfs wird nicht übernommen.
+
+Aktuelle konkrete Fassung: [Einbauauftrag und Ressourcenübergabe](LOGO_EINBAU_20261218.md). Paket und Vorschau liegen im Repository unter `assets/branding/stromscript-white/`. Doppelring-Emblem für den linken Markenkopf, vereinfachtes Einzelring-Symbol für Windows-App/Taskleiste und Browser-Favicon. Vorhandene Navigation, Produktfunktionen und Skriptschrift erhalten. Diese bestätigte Produktlogo-Entscheidung ersetzt insoweit frühere Vorgaben zum Stromschlag-Audio-Logokopf; historische Originaldateien bleiben erhalten.
+
+Status: Reinweiße PNG-/ICO-Ressourcen bereitgestellt und Farbwerte geprüft, Einbau im nächsten gemeinsamen Web-/Windows-Build an den Haupt-Codex übergeben. Noch keine Produktintegration, tatsächliche Symbolflächenprüfung oder Veröffentlichung durch diesen Planungs-Chat. Externe Sitzungen müssen den neuen Auftrag ausdrücklich einlesen. Berührt I19/I22; kein neuer ®-Auftrag und keine Schärfe-/PDF-Änderung.
