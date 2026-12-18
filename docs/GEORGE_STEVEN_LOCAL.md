@@ -6,6 +6,8 @@ Grundlage: gemeinsamer Integrationsstand `29969eaa84658a6a74280fde6611b649c779d3
 
 Den Windows-Testbuild vollständig in einen Ordner entpacken und `STROMSCRIPT.exe` öffnen. Im vorhandenen **Story Room** steht die freie Entwicklungseingabe vor der Timeline. „Idee festhalten“ speichert Autorentext ohne KI. GEORGE antwortet auf Wunsch; STEVEN wird gezielt hinzugezogen. Der Desktop verwendet ausschließlich den eingestellten lokalen Ollama-Endpunkt. Die Webfassung zeigt den Entwicklungsstand und eigene Notizen, startet aber keinen lokalen Prozess und bietet keine vorgetäuschte KI-Antwort.
 
+Als freiwillige Gesprächsreferenz stehen Save the Cat und Voglers Heldenreise aus dem v3-Paket zur Auswahl; der gewählte Leitfaden wird mit dem Projekt gespeichert. Beide sind Fragenangebote, keine Pflichtschritte des Skripts.
+
 Auf einem neuen Rechner ist die gerätebezogene Betriebsart **Aus**. Im Story Room können Betriebsart, lokaler Endpunkt, Ollama-Programmpfad und ein bereits lokal installiertes Modell eingestellt werden. Für den Studiorechner ist `gemma4:12b` vorhanden; nach einmaliger Einrichtung kann **Automatisch** gewählt werden. **Bei Bedarf** startet den lokalen Dienst erst bei einer ausdrücklich ausgelösten Antwort. Es werden weder Ollama noch Modelle installiert oder heruntergeladen. Die Geräteeinstellung liegt in der lokalen Anwendungs-Konfiguration außerhalb der portablen Programmdateien und enthält eine Rechnerbindung; sie ist kein Projektfeld und wird nicht über Drive übertragen.
 
 Nach einem geladenen Modell werden Änderungen an Betriebsart, Endpunkt, Programmpfad oder Modell bis zum nächsten App-Start abgewiesen, damit das bisher verwendete Modell beim Schließen zuverlässig zugeordnet und aufgeräumt werden kann.
@@ -21,3 +23,5 @@ Ollama bietet keine verlässliche Kennung für **andere Anwendungen, die gleichz
 ## Prüfung
 
 Der branchgebundene Workflow `guided-development-check.yml` baut den Web-Editor und die portable Windows-Fassung. Er prüft den freien Offline-Einstieg, Speichern und Neustart, Quellbindung und Zurücknahme sowie die EXE mit fehlendem, vorhandenem und selbst gestartetem synthetischem Ollama-Dienst. Ein echter kurzer Modellversuch mit `gemma4:12b` wurde gesondert ausgeführt; ein technisch vorhandener Modelltext ist keine fachliche Abnahme seiner Dramaturgie.
+
+Am 18.12.2026 wurde die CI-EXE `e6813ff` am Studiorechner mit dem bereits laufenden Ollama-Dienst geprüft: `gemma4:12b` beantwortete einen George-Aufruf im Story Room. Nach „Verwerfen und beenden“ war der STROMSCRIPT-Prozess beendet, `/api/ps` meldete kein geladenes Modell mehr, und der vorher vorhandene Ollama-Prozess blieb bestehen. Im separaten Modus **Aus** ließ sich ein synthetisches `.stromscript`-Projekt in derselben EXE öffnen. Die erste Windows-CI scheiterte anschließend an eingeklappter Testnavigation; der Test wurde korrigiert, seine erneute Ausführung ist bis zum grünen Lauf offen.

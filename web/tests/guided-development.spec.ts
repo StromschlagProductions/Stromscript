@@ -13,6 +13,7 @@ test("free idea and notes survive reload without Ollama", async ({ page }) => {
   await expect(room.getByText("Lokale KI ist hier nicht verfügbar")).toBeVisible();
   await room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" }).fill("Das Ende ist bereits bekannt.");
   await room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" }).blur();
+  await room.getByRole("combobox", { name: "Leitfaden" }).selectOption("hero");
   await room.getByRole("textbox", { name: "Idee oder Antwort" }).fill("Reicht für heute.");
   await room.getByRole("button", { name: "Idee festhalten" }).click();
   await expect(room.getByText(/Runde beendet/)).toBeVisible();
@@ -22,6 +23,7 @@ test("free idea and notes survive reload without Ollama", async ({ page }) => {
   await expect(page.locator(".guided-dialogue")).toContainText("Eine Funkerin hört ihre eigene Stimme aus der Zukunft.");
   await expect(page.getByText(/Runde beendet/)).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Eigene Arbeitsnotizen" })).toHaveValue("Das Ende ist bereits bekannt.");
+  await expect(page.getByRole("combobox", { name: "Leitfaden" })).toHaveValue("hero");
 });
 
 test("author correction marks a sourced suggestion for review and keeps retraction", async ({ page }) => {

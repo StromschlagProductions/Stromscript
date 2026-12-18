@@ -89,7 +89,7 @@ export function validate(data: unknown): Document {
       throw Error("Ungültige Projektdaten.");
     if (p.development !== undefined) {
       const state = p.development;
-      if (!state || typeof state !== "object" || state.guide !== "save-cat" ||
+      if (!state || typeof state !== "object" || !["save-cat", "hero"].includes(state.guide) ||
           !Number.isSafeInteger(state.revision) || state.revision < 0 ||
           typeof state.notes !== "string" || !Array.isArray(state.messages) || state.messages.length > 10000 ||
           state.messages.some(m => !m || !uuid(m.id) || !["author", "george", "steven"].includes(m.role) ||
