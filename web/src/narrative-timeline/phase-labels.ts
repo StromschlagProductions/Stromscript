@@ -1,11 +1,14 @@
 /** Reserve enough shared plot width for whole words at a uniform 14 px.
  * Percentages remain untouched: phases, axis and scenes scroll as one surface. */
 export function phaseLabels(phases: HTMLElement) {
-  const plot = phases.closest<HTMLElement>(".timeline-plot")!;
   const canvas = document.createElement("canvas"), context = canvas.getContext("2d")!;
-  let disposed = false;
+  let disposed = false, widthHost: HTMLElement | undefined;
   function update() {
     if (disposed) return;
+    // Injected hosts may be standalone or mounted before their first context.
+    // Reserve the shared axis only when present; never capture a null ancestor.
+    const plot = phases.closest<HTMLElement>(".timeline-plot") ?? phases;
+    if (widthHost !== plot) { widthHost?.style.removeProperty("min-width"); widthHost = plot; }
     let minimum = 640;
     for (const button of phases.querySelectorAll<HTMLElement>(".narrative-phase")) {
       const s = getComputedStyle(button), fraction = parseFloat(button.style.width) / 100;
@@ -21,7 +24,7 @@ export function phaseLabels(phases: HTMLElement) {
   const resize = new ResizeObserver(update); resize.observe(phases);
   document.fonts.addEventListener("loadingdone", update);
   return { update, dispose() {
-    disposed = true; resize.disconnect(); plot.style.removeProperty("min-width");
+    disposed = true; resize.disconnect(); widthHost?.style.removeProperty("min-width");
     document.fonts.removeEventListener("loadingdone", update);
   } };
 }
