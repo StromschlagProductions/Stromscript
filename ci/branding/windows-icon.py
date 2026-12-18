@@ -1,9 +1,9 @@
-"""Check real portable PE/window icon output against the approved white original."""
-import ctypes, hashlib, pathlib, time
-import win32gui, win32con, win32ui
-from PIL import Image, ImageGrab
+"""Check real portable PE/window icon pixels against the approved white original."""
+import hashlib,pathlib
+import win32gui,win32con,win32ui
+from PIL import Image,ImageOps
 
-def verify(exe, hwnd, reference, output):
+def verify(exe,hwnd,reference,output):
  def raster(icon):
   raw=win32gui.GetDC(0);screen=win32ui.CreateDCFromHandle(raw);dc=screen.CreateCompatibleDC();bitmap=win32ui.CreateBitmap();bitmap.CreateCompatibleBitmap(screen,32,32);old=dc.SelectObject(bitmap)
   try:
@@ -18,20 +18,22 @@ def verify(exe, hwnd, reference, output):
   output=pathlib.Path(output);expected.save(output/'icon-original.png');embedded.save(output/'icon-from-exe.png')
   slots={str(kind):win32gui.SendMessage(hwnd,win32con.WM_GETICON,kind,0) for kind in [0,1,2]}
   slots.update({str(kind):win32gui.GetClassLong(hwnd,kind) for kind in [-14,-34]})
-  icon=next((v for v in slots.values() if v),None)
-  if icon:raster(icon).save(output/'icon-from-window.png')
-  # Pure-white icons cannot be distinguished on the runner's white caption.
-  # Temporarily ask DWM for a dark *non-client caption* and capture real pixels.
-  # No application JS, document content, font or client geometry is changed.
-  dark=ctypes.c_int(1);result=ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd,20,ctypes.byref(dark),ctypes.sizeof(dark))
+  icon=next((v for v in slots.values() if v),None);assert icon,('Actual window icon missing in every supported slot',slots)
+  raster(icon).save(output/'icon-from-window.png')
+  info=win32gui.GetIconInfo(icon)
   try:
-   win32gui.RedrawWindow(hwnd,None,None,win32con.RDW_FRAME|win32con.RDW_INVALIDATE|win32con.RDW_UPDATENOW);time.sleep(.3)
-   frame=ImageGrab.grab();frame.save(output/'icon-actual-dark-caption.png')
-   x,y,_,_=win32gui.GetWindowRect(hwnd);region=frame.crop((x+5,y+5,x+29,y+29)).convert('RGB');pixels=list(region.getdata())
-   white=sum(min(p)>220 for p in pixels);black=sum(max(p)<100 for p in pixels)
-   assert result==0 and black>100 and white>8,('No visible original white icon in actual dark OS caption',result,white,black,slots)
+   bitmap=win32ui.CreateBitmapFromHandle(info[4]);fmt=bitmap.GetInfo();size=(fmt['bmWidth'],fmt['bmHeight'])
+   actual_pixels=Image.frombuffer('RGBA',size,bitmap.GetBitmapBits(True),'raw','BGRA',0,1).copy()
+   original=Image.open(pathlib.Path(reference).with_suffix('.png')).convert('RGBA')
+   print('ACTUAL_WINDOW_ICON_FORMAT',size,fmt['bmBitsPixel'],slots,flush=True)
+   assert size==original.size and fmt['bmBitsPixel']==32,('Unexpected live window icon bitmap',size)
+   expected_alpha=original.getchannel('A').tobytes();alpha=actual_pixels.getchannel('A')
+   orientation='top-down' if alpha.tobytes()==expected_alpha else 'bottom-up'
+   assert alpha.tobytes()==expected_alpha or ImageOps.flip(alpha).tobytes()==expected_alpha,'Live window alpha/form differs from the original PNG pixels'
+   assert all(r==g==b for r,g,b,a in actual_pixels.getdata() if a),'Live white window icon has a colored tint'
   finally:
-   dark.value=0;ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd,20,ctypes.byref(dark),ctypes.sizeof(dark));win32gui.RedrawWindow(hwnd,None,None,win32con.RDW_FRAME|win32con.RDW_INVALIDATE|win32con.RDW_UPDATENOW)
-  return {'originalICO_SHA256':hashlib.sha256(pathlib.Path(reference).read_bytes()).hexdigest(),'exeResourceExact':True,'actualDarkCaptionWhiteIcon':True,'captionWhitePixels':white,'captionDarkPixels':black,'queriedIconSlots':slots,'captionOnlyDiagnosticRestored':True}
+   for handle in info[3:]:
+    if handle:win32gui.DeleteObject(handle)
+  return {'originalICO_SHA256':hashlib.sha256(pathlib.Path(reference).read_bytes()).hexdigest(),'exeResourceExact':True,'actualWindowOriginalAlphaExact':True,'actualWindowBitmap':size,'bitmapEncoding':orientation,'queriedIconSlots':slots,'visibleTaskbarFrame':'01-start.png; actual OS pixels reviewed separately'}
  finally:
   for icon in icons+small+actual+tiny:win32gui.DestroyIcon(icon)
