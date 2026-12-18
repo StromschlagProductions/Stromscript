@@ -1,4 +1,4 @@
-name: Codex B · Navigation B23 B24 final
+name: Codex B · Navigation B23 B24 OS proof
 on:
   push:
     branches: [verify/scene-navigation-controls]
@@ -65,6 +65,10 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow pywin32
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop-tauri/src-tauri
