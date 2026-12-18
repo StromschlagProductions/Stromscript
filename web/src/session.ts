@@ -142,6 +142,7 @@ export function identityPlugin() {
               addRole(roles, visibleRole(info.name), id);
           }
           const fields = { ...attrs.extra };
+          let fieldsChanged = false;
           let origin = recordEntry(fields, editKey, (v): v is RoleEdit => validEdit(v) && v.paragraph === attrs.id);
           // Record only an observed authoritative binding, never infer an old
           // assignment from a label. Needed when edits leave an ambiguous name.
@@ -152,15 +153,15 @@ export function identityPlugin() {
           if (name) {
             if (origin && editBase(name, extra) === editBase(origin[1].key, extra)) {
               attrs.role = origin[1].role;
-              delete fields[origin[0]];
+              if (Object.hasOwn(fields, origin[0])) { delete fields[origin[0]]; fieldsChanged = true; }
               origin = undefined;
             } else if (!(attrs.role && attrs.roleKey && editBase(name, extra) === editBase(attrs.roleKey, extra))) {
               attrs.role = assignRole(roles, visibleRole(node.textContent), newId, extra);
             }
             attrs.roleKey = name;
           } else { attrs.role = null; attrs.roleKey = null; }
-          if (origin) fields[origin[0]] = origin[1];
-          if (JSON.stringify(fields) !== JSON.stringify(attrs.extra ?? {})) attrs.extra = fields;
+          if (origin && fields[origin[0]] !== origin[1]) { fields[origin[0]] = origin[1]; fieldsChanged = true; }
+          if (fieldsChanged) attrs.extra = fields;
           if (name) addRole(roles, visibleRole(name), attrs.role);
         }
         if (attrs.kind !== 2) { attrs.role = null; attrs.roleKey = null; }
