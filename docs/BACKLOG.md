@@ -824,3 +824,36 @@ Für den nächsten Auftrag aufgenommen, noch nicht implementiert oder geprüft.
 - Direkt gelesener aktueller Integrationscode: main.ts delegiert Navigator-Klicks an script-navigation.ts; jumpToScene verwendet setTextSelection(...).focus().scrollIntoView(), ohne ausdrücklich einen oberen Ansichtsanker festzulegen. Das ist ein konkreter Untersuchungsansatz für bloßes In-Sicht-Bringen, kein unabhängig reproduzierter Nachweis des Auslösers in der vom Anwender gerade verwendeten öffentlichen Fassung. Die beobachtete wechselnde Position oder ein Zusammenhang mit Neurendern ist noch nicht erklärt.
 
 **Status und Reihenfolge:** Nur aufgenommen, noch nicht implementiert oder in der öffentlichen Fassung reproduziert. Der Anwender hat ausdrücklich „fürs nächste Mal“ angewiesen. Die drei bereits laufenden Aufträge und deren gemeinsame Lieferung werden durch diese Katalogpflege nicht erweitert oder unterbrochen; keine automatische Nachricht an andere Sitzungen. Nach der aktuellen Runde gezielt beheben und im gemeinsamen Web-/Windows-Paket mit synthetischen Szenenfolgen prüfen.
+
+
+## B24 / I19 – Rechter Klapppfeil für die Szenenleiste
+
+**Bestätigter Bedienwunsch vom 17.12.2026.** Die rechte Szenenleiste soll zusätzlich zum bisherigen manuellen Breitenziehen einen kleinen grünen Ein-/Ausklapppfeil erhalten, im selben visuellen Stil und mit derselben sanften Bewegung wie die linke Navigation. Der Autor möchte bei Bedarf beide Seiten schnell freiräumen können, ohne die rechte Spalte erst mit der Maus zusammenschieben zu müssen.
+
+- Bevorzugte Position nach Beschreibung des Anwenders: in der oberen Textmenüzeile ungefähr über der linken Begrenzung/Scrollkante der rechten Szenenspalte. Der Pfeil gehört zur variablen Panelgrenze, nicht zu einer festen Bildschirm-X-Koordinate. Er soll bei Größenänderung und manueller Breitenänderung passend mitwandern, ohne Menü-/Werkzeugbefehle zu verdecken.
+- Beim Einklappen fährt die gesamte rechte Szenenspalte ruhig zum rechten Fensterrand. Im eingeklappten Zustand bleibt der Pfeil oben am rechten Rand erreichbar. Er darf nicht mit dem Panel verschwinden.
+- Erneutes Klicken stellt die zuletzt vom Nutzer eingestellte offene Breite wieder her. Eine Zwischenbreite während der Animation oder 0 beim Einklappen darf diese Breite nicht überschreiben. Bei kleinerem Fenster sinnvoll begrenzen, ohne die eigentliche Nutzervorgabe unnötig zu verlieren.
+- Manuelles Anfassen/Ziehen zum Schmaler-/Breitermachen bleibt erhalten, einschließlich vollständigem Wegschieben. Manuelles und per Pfeil ausgelöstes Einklappen verwenden einen konsistenten Zustand. Linke und rechte Leiste lassen sich unabhängig schalten; keinen neuen Pflicht-Fokusmodus oder ein zusätzliches Einstellmenü dafür verlangen.
+- Beim Bewegen den frei werdenden Skriptbereich passend nutzen und das Blatt wie bei der vorhandenen linken Bewegung zentrieren. Text nicht skalieren oder weichzeichnen; tatsächliche Schriftgröße, Zeilen-/Seitenumbrüche und PDF bleiben unverändert. Kein Fokusraub, Textverlust oder ungefragter Cursor-/Szenensprung. Bestehende F6-/Fokusbefehle erhalten und mit dem Panelzustand abgleichen.
+- Pfeilrichtung zeigt die aktuelle Aktion an. Der kleine Button bleibt sichtbar und per Tastatur bedienbar, mit verständlicher Beschriftung/Tooltip und passendem Auf-/Zu-Zustand.
+- Spätere gezielte Prüfung im gemeinsamen Web-/Windows-Code: verschiedene Fensterbreiten und Skriptzooms, manuell gesetzte Breite → schließen → öffnen, beide Seiten zu, wiederholte schnelle Klicks, Fensterresize bei geschlossener Leiste und erhaltene aktuelle Szene/Scrollposition.
+
+Status: Für eine folgende Bedienrunde aufgenommen, keine neue Nebenimplementierung oder Unterbrechung der laufenden gemeinsamen Auslieferung durch diesen Planungs-Chat.
+
+## I19 – Gewünschtes kleines ® am STROMSCRIPT-Schriftzug
+
+**Gestalterischer Wunsch vom 17.12.2026:** Im ausgeklappten linken Markenkopf soll am oberen rechten Ende des abschließenden T von STROMSCRIPT ein kleines hochgestelltes R im Kreis stehen. Vorhandenes Original-Logo, Markenschrift und Schreibweise STROMSCRIPT erhalten; das Zeichen wäre ein kleiner zusätzlicher Hinweis neben dem Wortbild, keine Umbenennung von Produkten/Dateien.
+
+**Offene Voraussetzung:** ® bezeichnet eine geschützte eingetragene Marke; Quelle direkt geprüft: https://www.dpma.de/schuetzen/marken/fragen-rund-um-die-marke („Was bedeuten die Zeichen ® und TM bzw. SM?“). Die tatsächliche Eintragung von STROMSCRIPT ist in diesem Gespräch bislang nicht bestätigt. Der Anwender wurde dazu gefragt. Bis zur Klärung lediglich den Platzierungswunsch dokumentieren, das Zeichen nicht als reine Dekoration ausliefern und keine Eintragung behaupten. Nicht ungefragt ein anderes Schutzzeichen einsetzen oder eine Markenanmeldung starten.
+
+Status: Gestaltungsidee mit offener Sachvoraussetzung, noch nicht zur konkreten Umsetzung freigegeben. Der rechte Klapppfeil B24 ist davon unabhängig.
+
+## Abgleich vom 18.12.2026: veröffentlichtes Produkt und späterer roter PR-Lauf
+
+Die neue gemeinsame Web-/Windows-DEV b995f90f wurde veröffentlicht, Release v0.6.4-DEV-common-display-b995f90f. GDI entfernt, aktuelle Funktionen/Menüs und A/PR #29 sowie B/PR #30 enthalten, Originalporträts sichtbar. Veröffentlichung 50166688595 erfolgreich. Die öffentliche Seite wurde lesend mit dem dokumentierten tatsächlichen Einstieg main-BgUwjgd-.js bestätigt. Diese Planungsnotiz verändert keine Produktdatei oder Veröffentlichung.
+
+**Noch zu schließen:** Der anschließend ausgeführte allgemeine PR-Lauf 50167471919 auf af7db361 scheiterte in Chromium und WebKit an controls064-long.spec.ts:83, weil vor dem geplanten Mausklick kein geeignetes sichtbares Textrechteck gefunden wurde (point === null). Ergebnis 564 bestanden, 132 bedingt ausgenommen, zwei fehlgeschlagen; die separaten Schreibmatrizen bestanden. Weder eine harmlose reine Testpanne noch ein tatsächlicher Benutzerfehler sind allein dadurch bewiesen.
+
+Der Anwender beauftragt den gezielten Abschluss beim Haupt-Codex: [aktualisierter Hauptauftrag](AUFTRAG_20261217_HAUPTCODEX.md). Reproduktion/realen Bedienweg vergleichen, tatsächliche Ursache korrigieren, betroffene Fälle und erforderliche Abschlussprüfungen erfolgreich beenden. Nur bei Produktänderung neue Lieferung; bei nachgewiesen reiner Testkorrektur vorhandenes Paket erhalten. A/B nicht erneut beauftragen und keine späteren Funktionsideen in diese kleine Abschlussrunde ziehen. B08-Ursache bleibt mangels gleichartiger Reproduktion offen; kein Schärfeversprechen ableiten.
+
+Status: Auftrag formuliert und zugänglich dokumentiert, durch diesen Planungs-Chat noch keine Reparatur und keine automatische externe Sitzungsbenachrichtigung.
