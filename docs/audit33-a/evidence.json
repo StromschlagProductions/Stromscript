@@ -1,0 +1,61 @@
+{
+  "programCommit": "6411c0b5c87fffc2d19e8fbda0ae15fd5b94259e",
+  "base": "af7db361cd4d3c64fb5ecd571ba2469e1d2c62f1",
+  "run": 50245602759,
+  "conclusion": "success",
+  "artifact": {
+    "id": 17204067986,
+    "sha256": "10e5442154bb12a6adbda986c7be623d00af113d7a579315ba53d6aa2bde9ca2",
+    "crcVerified": true
+  },
+  "oldProduct": "b995f90f18c0501fddbfafcbd14516e8a39841d2",
+  "redAssertions": [
+    {
+      "title": "A1: Tippfehler und Korrektur im zweiten gleichnamigen Rollenabsatz ändert dessen Rollen-UUID",
+      "project": "chromium",
+      "expected": "role 21",
+      "actual": "role 20"
+    },
+    {
+      "title": "A1: Tippfehler und Korrektur im zweiten gleichnamigen Rollenabsatz ändert dessen Rollen-UUID",
+      "project": "webkit",
+      "expected": "role 21",
+      "actual": "role 20"
+    },
+    {
+      "title": "A1b: Sprechzusatz entfernen verbindet Absatz mit der anderen gleichnamigen Rolle",
+      "project": "chromium",
+      "expected": "role 21",
+      "actual": "role 20"
+    },
+    {
+      "title": "A1b: Sprechzusatz entfernen verbindet Absatz mit der anderen gleichnamigen Rolle",
+      "project": "webkit",
+      "expected": "role 21",
+      "actual": "role 20"
+    },
+    {
+      "title": "A2: nach Import neu geschriebene Szene/Rolle wird beim nächsten Öffnen umgeschrieben und als Änderung markiert",
+      "project": "chromium",
+      "expected": "author spelling retained",
+      "actual": "author spelling rewritten"
+    },
+    {
+      "title": "A2: nach Import neu geschriebene Szene/Rolle wird beim nächsten Öffnen umgeschrieben und als Änderung markiert",
+      "project": "webkit",
+      "expected": "author spelling retained",
+      "actual": "author spelling rewritten"
+    }
+  ],
+  "green": {
+    "audit33": 32,
+    "existingContracts": 54,
+    "builtImportsAndPDF": 20,
+    "coldOffline": 2
+  },
+  "productionBuild": true,
+  "realWindowsQualified": false,
+  "realGoogleDeviceSyncQualified": false,
+  "runtimeAnalysisSha256": "32ce971af4bb104b3c80b61306824f56d0cea659de904db1ec555307d33c1cd0",
+  "courierPrimeBoldSha256": "ff1f38786c849d1c41fa8e447960abdb2bd75fdfb0cfcdeb524fad65a5af3638"
+}
