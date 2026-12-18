@@ -112,6 +112,11 @@ export async function launchReal(
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
   if(process.env.STROM_DIAG_HOST_TRACE)console.log('NATIVE_APP_PRIORITY',os.getPriority(child.pid!));
+  if(process.env.STROM_PERF_WINDOW==='1920x1080'){
+    const sized=spawnSync(process.env.PYTHON??'python',['../ci/audit33/window-state.py',String(child.pid),'large'],{encoding:'utf8',timeout:10000});
+    if(sized.status!==0){terminateOwned();throw Error('Actual native performance window unavailable: '+sized.stderr);}
+    console.log('ACTUAL_NATIVE_PERFORMANCE_WINDOW',sized.stdout.trim());
+  }
   const targetSession=await page.context().newCDPSession(page);
   try {
     const {targetInfo}=await targetSession.send('Target.getTargetInfo');

@@ -16,6 +16,8 @@ jobs:
       STROM_LONG_REPEAT: '1'
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -57,7 +59,9 @@ jobs:
         run: |
           $env:STROM_TAURI_EXE=(Resolve-Path '../current/STROMSCRIPT.exe').Path
           Copy-Item tests/helpers/native-input.ts "$env:RUNNER_TEMP/new-native-input.ts"
-          git show 2af6aee84f2c909cf1c841d56a47370262126db1:web/tests/helpers/native-input.ts | Set-Content tests/helpers/native-input.ts
+          node -e "require('fs').writeFileSync('tests/helpers/native-input.ts',require('child_process').execFileSync('git',['show','2af6aee84f2c909cf1c841d56a47370262126db1:web/tests/helpers/native-input.ts']))"
+          if ($LASTEXITCODE -ne 0) { throw 'Original controller not available; comparison is invalid' }
+          if ((Get-Content tests/helpers/native-input.ts -Raw).Contains('NATIVE_CONTROLLER_PRIORITY_RESTORED')) { throw 'Old controller was not installed' }
           $results=@()
           foreach ($controller in @('old','restored')) {
             if ($controller -eq 'restored') { Copy-Item "$env:RUNNER_TEMP/new-native-input.ts" tests/helpers/native-input.ts }

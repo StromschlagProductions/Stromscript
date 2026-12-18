@@ -20,7 +20,9 @@ git(['worktree','add','-b',branch,dir,base]);
 const relative=`docs/audit33-media/${kind}-${run}`,target=join(dir,relative);mkdirSync(target,{recursive:true});
 const productSource=kind==='candidates'?'b995f90f18c0501fddbfafcbd14516e8a39841d2':(process.env.STROM_PROOF_PRODUCT_SOURCE??source);
 if(!/^[a-f0-9]{40}$/.test(productSource))throw Error('Explicit product source required');
-const manifest={kind,toolsCommit:source,run,productSource,cssInjection:kind==='candidates',files:[]};
+const captureRun=process.env.STROM_PROOF_CAPTURE_RUN??run,captureToolsCommit=process.env.STROM_PROOF_CAPTURE_TOOLS??source;
+if(!/^\d+$/.test(captureRun)||!/^[a-f0-9]{40}$/.test(captureToolsCommit))throw Error('Invalid capture provenance');
+const manifest={kind,toolsCommit:source,run,captureRun,captureToolsCommit,productSource,cssInjection:kind==='candidates',files:[]};
 for(const f of files){const name=basename(f);copyFileSync(f,join(target,name));manifest.files.push({name,sha256:createHash('sha256').update(readFileSync(f)).digest('hex')});}
 writeFileSync(join(target,'provenance.json'),JSON.stringify(manifest,null,2));
 git(['config','user.name','github-actions[bot]'],dir);git(['config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],dir);
