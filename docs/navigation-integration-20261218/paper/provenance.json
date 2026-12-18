@@ -1,0 +1,31 @@
+{
+  "beforeSource": "1f1f9799d3360dba6be593c65d9f4c06d9072cd8",
+  "afterAppSourceEquivalentTo": "94ec5eb042408a1f56bf53f76f75eeae01581ca3",
+  "afterCaptureBoundary": "Local development working tree with the exact 4-line navigation-viewport.css fix before its commit; built metadata still names base 1f1f9799 and has not been rewritten. Not proof of a Windows ZIP or public HTTPS session.",
+  "test": "Original unchanged paper-reload.spec.ts; before fails at line 35/120 seconds, after both cases pass; no timeouts or assertions weakened",
+  "browser": "Linux Chromium 156, isolated loopback 5203; independent read-only diagnostic on loopback 5215",
+  "syntheticDataOnly": true,
+  "cssInjection": false,
+  "files": [
+    {
+      "name": "before-original-test.log",
+      "sha256": "cdc32d10f09ad63318af4fca1a336bc410053101e4e61ca819fca8f15a2de4c7"
+    },
+    {
+      "name": "before-readonly-frames.json",
+      "sha256": "85412e414fc09382420bd2cf61ca7129f34d9ad3ec1e1aee5e74771addb17a6f"
+    },
+    {
+      "name": "after-original-test.log",
+      "sha256": "2f1866900981ab34ca6ddf9420e2e631bb786225d9b54abcf8b65431200d4a48"
+    },
+    {
+      "name": "after-pending-125.png",
+      "sha256": "3a8d017489521d8482775722d897a1132fcc5749ab68f44c774bafb0b36a3c24"
+    },
+    {
+      "name": "after-pending-150.png",
+      "sha256": "9f6b6f4753ff4ff6afd0be535a3d4d243f5d4d40d1959178da72730dc4772535"
+    }
+  ]
+}

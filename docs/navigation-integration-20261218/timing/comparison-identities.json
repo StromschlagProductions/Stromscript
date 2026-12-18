@@ -1,0 +1,14 @@
+[
+  {
+    "variant": "candidate",
+    "exeSHA256": "fdff0dfa7c006e59befc231d86c3ae01babec46781d06095761b46b12be51eb4",
+    "source": "94ec5eb042408a1f56bf53f76f75eeae01581ca3",
+    "exitCode": 0
+  },
+  {
+    "variant": "previous",
+    "exeSHA256": "3f15a8543eddfbde13194eaee5bdb4ad951f119059d787bc5df173b733c14af9",
+    "source": "64d7f8ba36de3fd6c852a083cf053870a6cfcbb9",
+    "exitCode": 0
+  }
+]

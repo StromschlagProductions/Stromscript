@@ -1,0 +1,7716 @@
+[
+  {
+    "zoom": 125,
+    "complete": true,
+    "cadence": {
+      "intervalMs": 20,
+      "keys": 320,
+      "sent": [
+        {
+          "key": "Backspace",
+          "planned": 5559.3131,
+          "sent": 5559.3135
+        },
+        {
+          "key": "Backspace",
+          "planned": 5579.3131,
+          "sent": 5579.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 5599.3131,
+          "sent": 5599.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 5619.3131,
+          "sent": 5619.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 5639.3131,
+          "sent": 5639.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 5659.3131,
+          "sent": 5659.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 5679.3131,
+          "sent": 5679.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 5699.3131,
+          "sent": 5699.9082
+        },
+        {
+          "key": "Backspace",
+          "planned": 5719.3131,
+          "sent": 5719.3138
+        },
+        {
+          "key": "Backspace",
+          "planned": 5739.3131,
+          "sent": 5739.3135
+        },
+        {
+          "key": "Backspace",
+          "planned": 5759.3131,
+          "sent": 5759.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 5779.3131,
+          "sent": 5779.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 5799.3131,
+          "sent": 5799.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 5819.3131,
+          "sent": 5819.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 5839.3131,
+          "sent": 5839.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 5859.3131,
+          "sent": 5859.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 5879.3131,
+          "sent": 5879.6737
+        },
+        {
+          "key": "Backspace",
+          "planned": 5899.3131,
+          "sent": 5899.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 5919.3131,
+          "sent": 5919.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 5939.3131,
+          "sent": 5939.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 5959.3131,
+          "sent": 5959.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 5979.3131,
+          "sent": 5979.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 5999.3131,
+          "sent": 5999.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6019.3131,
+          "sent": 6019.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 6039.3131,
+          "sent": 6039.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6059.3131,
+          "sent": 6059.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6079.3131,
+          "sent": 6079.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6099.3131,
+          "sent": 6099.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6119.3131,
+          "sent": 6119.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6139.3131,
+          "sent": 6139.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6159.3131,
+          "sent": 6159.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6179.3131,
+          "sent": 6179.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6199.3131,
+          "sent": 6199.3138
+        },
+        {
+          "key": "Backspace",
+          "planned": 6219.3131,
+          "sent": 6219.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6239.3131,
+          "sent": 6239.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6259.3131,
+          "sent": 6259.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6279.3131,
+          "sent": 6279.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6299.3131,
+          "sent": 6299.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 6319.3131,
+          "sent": 6319.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 6339.3131,
+          "sent": 6339.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6359.3131,
+          "sent": 6359.6817
+        },
+        {
+          "key": "Backspace",
+          "planned": 6379.3131,
+          "sent": 6379.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6399.3131,
+          "sent": 6399.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6419.3131,
+          "sent": 6419.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6439.3131,
+          "sent": 6439.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6459.3131,
+          "sent": 6459.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6479.3131,
+          "sent": 6479.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6499.3131,
+          "sent": 6499.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6519.3131,
+          "sent": 6519.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 6539.3131,
+          "sent": 6539.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6559.3131,
+          "sent": 6559.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6579.3131,
+          "sent": 6579.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6599.3131,
+          "sent": 6599.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6619.3131,
+          "sent": 6619.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6639.3131,
+          "sent": 6639.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6659.3131,
+          "sent": 6659.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6679.3131,
+          "sent": 6679.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6699.3131,
+          "sent": 6699.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 6719.3131,
+          "sent": 6719.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6739.3131,
+          "sent": 6739.8541
+        },
+        {
+          "key": "Backspace",
+          "planned": 6759.3131,
+          "sent": 6759.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6779.3131,
+          "sent": 6779.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6799.3131,
+          "sent": 6799.331
+        },
+        {
+          "key": "Backspace",
+          "planned": 6819.3131,
+          "sent": 6819.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6839.3131,
+          "sent": 6839.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6859.3131,
+          "sent": 6859.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6879.3131,
+          "sent": 6879.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6899.3131,
+          "sent": 6899.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6919.3131,
+          "sent": 6919.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6939.3131,
+          "sent": 6939.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6959.3131,
+          "sent": 6959.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6979.3131,
+          "sent": 6979.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 6999.3131,
+          "sent": 6999.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7019.3131,
+          "sent": 7019.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7039.3131,
+          "sent": 7039.3799
+        },
+        {
+          "key": "Backspace",
+          "planned": 7059.3131,
+          "sent": 7059.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7079.3131,
+          "sent": 7079.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7099.3131,
+          "sent": 7099.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7119.3131,
+          "sent": 7119.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7139.3131,
+          "sent": 7139.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7159.3131,
+          "sent": 7159.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7179.3131,
+          "sent": 7179.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7199.3131,
+          "sent": 7199.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7219.3131,
+          "sent": 7219.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7239.3131,
+          "sent": 7239.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7259.3131,
+          "sent": 7259.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7279.3131,
+          "sent": 7279.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 7299.3131,
+          "sent": 7299.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7319.3131,
+          "sent": 7319.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7339.3131,
+          "sent": 7339.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7359.3131,
+          "sent": 7359.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 7379.3131,
+          "sent": 7379.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7399.3131,
+          "sent": 7399.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7419.3131,
+          "sent": 7419.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 7439.3131,
+          "sent": 7439.5766
+        },
+        {
+          "key": "Backspace",
+          "planned": 7459.3131,
+          "sent": 7459.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7479.3131,
+          "sent": 7479.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7499.3131,
+          "sent": 7499.3238
+        },
+        {
+          "key": "Backspace",
+          "planned": 7519.3131,
+          "sent": 7519.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7539.3131,
+          "sent": 7539.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7559.3131,
+          "sent": 7559.3986
+        },
+        {
+          "key": "Backspace",
+          "planned": 7579.3131,
+          "sent": 7579.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7599.3131,
+          "sent": 7599.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7619.3131,
+          "sent": 7619.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 7639.3131,
+          "sent": 7639.5709
+        },
+        {
+          "key": "Backspace",
+          "planned": 7659.3131,
+          "sent": 7659.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 7679.3131,
+          "sent": 7679.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7699.3131,
+          "sent": 7699.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7719.3131,
+          "sent": 7719.9234
+        },
+        {
+          "key": "Backspace",
+          "planned": 7739.3131,
+          "sent": 7739.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7759.3131,
+          "sent": 7759.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7779.3131,
+          "sent": 7779.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7799.3131,
+          "sent": 7799.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7819.3131,
+          "sent": 7819.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7839.3131,
+          "sent": 7839.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7859.3131,
+          "sent": 7859.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 7879.3131,
+          "sent": 7879.3179
+        },
+        {
+          "key": "Backspace",
+          "planned": 7899.3131,
+          "sent": 7899.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7919.3131,
+          "sent": 7920.1633
+        },
+        {
+          "key": "Backspace",
+          "planned": 7939.3131,
+          "sent": 7939.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7959.3131,
+          "sent": 7959.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7979.3131,
+          "sent": 7979.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 7999.3131,
+          "sent": 7999.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8019.3131,
+          "sent": 8019.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8039.3131,
+          "sent": 8039.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8059.3131,
+          "sent": 8059.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8079.3131,
+          "sent": 8079.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8099.3131,
+          "sent": 8099.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8119.3131,
+          "sent": 8119.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8139.3131,
+          "sent": 8139.3203
+        },
+        {
+          "key": "Backspace",
+          "planned": 8159.3131,
+          "sent": 8159.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8179.3131,
+          "sent": 8179.5777
+        },
+        {
+          "key": "Backspace",
+          "planned": 8199.3131,
+          "sent": 8199.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8219.3131,
+          "sent": 8219.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8239.3131,
+          "sent": 8239.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8259.3131,
+          "sent": 8259.3761
+        },
+        {
+          "key": "Backspace",
+          "planned": 8279.3131,
+          "sent": 8279.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8299.3131,
+          "sent": 8299.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8319.3131,
+          "sent": 8320.0001
+        },
+        {
+          "key": "Backspace",
+          "planned": 8339.3131,
+          "sent": 8339.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8359.3131,
+          "sent": 8359.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8379.3131,
+          "sent": 8379.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8399.3131,
+          "sent": 8399.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8419.3131,
+          "sent": 8419.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8439.3131,
+          "sent": 8439.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8459.3131,
+          "sent": 8459.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8479.3131,
+          "sent": 8479.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8499.3131,
+          "sent": 8499.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8519.3131,
+          "sent": 8519.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8539.3131,
+          "sent": 8539.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8559.3131,
+          "sent": 8559.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8579.3131,
+          "sent": 8580.1533
+        },
+        {
+          "key": "Backspace",
+          "planned": 8599.3131,
+          "sent": 8599.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8619.3131,
+          "sent": 8619.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8639.3131,
+          "sent": 8639.6841
+        },
+        {
+          "key": "Backspace",
+          "planned": 8659.3131,
+          "sent": 8659.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8679.3131,
+          "sent": 8679.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8699.3131,
+          "sent": 8699.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8719.3131,
+          "sent": 8719.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8739.3131,
+          "sent": 8739.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8759.3131,
+          "sent": 8759.335
+        },
+        {
+          "key": "Backspace",
+          "planned": 8779.3131,
+          "sent": 8779.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8799.3131,
+          "sent": 8799.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8819.3131,
+          "sent": 8819.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8839.3131,
+          "sent": 8839.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8859.3131,
+          "sent": 8859.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8879.3131,
+          "sent": 8879.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8899.3131,
+          "sent": 8899.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8919.3131,
+          "sent": 8919.3252
+        },
+        {
+          "key": "Backspace",
+          "planned": 8939.3131,
+          "sent": 8939.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 8959.3131,
+          "sent": 8959.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8979.3131,
+          "sent": 8979.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 8999.3131,
+          "sent": 8999.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9019.3131,
+          "sent": 9019.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9039.3131,
+          "sent": 9039.3195
+        },
+        {
+          "key": "Backspace",
+          "planned": 9059.3131,
+          "sent": 9059.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9079.3131,
+          "sent": 9079.3154
+        },
+        {
+          "key": "Backspace",
+          "planned": 9099.3131,
+          "sent": 9099.4954
+        },
+        {
+          "key": "Backspace",
+          "planned": 9119.3131,
+          "sent": 9119.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9139.3131,
+          "sent": 9139.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9159.3131,
+          "sent": 9159.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9179.3131,
+          "sent": 9179.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9199.3131,
+          "sent": 9199.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9219.3131,
+          "sent": 9219.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9239.3131,
+          "sent": 9239.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9259.3131,
+          "sent": 9259.9488
+        },
+        {
+          "key": "Backspace",
+          "planned": 9279.3131,
+          "sent": 9279.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9299.3131,
+          "sent": 9299.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9319.3131,
+          "sent": 9319.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9339.3131,
+          "sent": 9339.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9359.3131,
+          "sent": 9359.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9379.3131,
+          "sent": 9379.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 9399.3131,
+          "sent": 9399.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9419.3131,
+          "sent": 9419.5018
+        },
+        {
+          "key": "Backspace",
+          "planned": 9439.3131,
+          "sent": 9439.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9459.3131,
+          "sent": 9459.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9479.3131,
+          "sent": 9479.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9499.3131,
+          "sent": 9499.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 9519.3131,
+          "sent": 9519.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9539.3131,
+          "sent": 9539.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9559.3131,
+          "sent": 9559.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9579.3131,
+          "sent": 9579.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9599.3131,
+          "sent": 9599.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 9619.3131,
+          "sent": 9619.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9639.3131,
+          "sent": 9639.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9659.3131,
+          "sent": 9659.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9679.3131,
+          "sent": 9679.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9699.3131,
+          "sent": 9699.4047
+        },
+        {
+          "key": "Backspace",
+          "planned": 9719.3131,
+          "sent": 9719.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9739.3131,
+          "sent": 9739.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9759.3131,
+          "sent": 9759.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9779.3131,
+          "sent": 9779.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9799.3131,
+          "sent": 9799.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9819.3131,
+          "sent": 9819.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9839.3131,
+          "sent": 9839.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9859.3131,
+          "sent": 9859.5382
+        },
+        {
+          "key": "Backspace",
+          "planned": 9879.3131,
+          "sent": 9879.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9899.3131,
+          "sent": 9899.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9919.3131,
+          "sent": 9919.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9939.3131,
+          "sent": 9939.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9959.3131,
+          "sent": 9959.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 9979.3131,
+          "sent": 9979.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 9999.3131,
+          "sent": 9999.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10019.3131,
+          "sent": 10019.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10039.3131,
+          "sent": 10040.6699
+        },
+        {
+          "key": "Backspace",
+          "planned": 10059.3131,
+          "sent": 10059.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10079.3131,
+          "sent": 10079.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10099.3131,
+          "sent": 10099.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10119.3131,
+          "sent": 10119.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 10139.3131,
+          "sent": 10139.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10159.3131,
+          "sent": 10159.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10179.3131,
+          "sent": 10179.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10199.3131,
+          "sent": 10199.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10219.3131,
+          "sent": 10219.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10239.3131,
+          "sent": 10239.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 10259.3131,
+          "sent": 10259.3142
+        },
+        {
+          "key": "Backspace",
+          "planned": 10279.3131,
+          "sent": 10279.3831
+        },
+        {
+          "key": "Backspace",
+          "planned": 10299.3131,
+          "sent": 10299.3135
+        },
+        {
+          "key": "Backspace",
+          "planned": 10319.3131,
+          "sent": 10319.3135
+        },
+        {
+          "key": "Backspace",
+          "planned": 10339.3131,
+          "sent": 10339.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10359.3131,
+          "sent": 10359.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 10379.3131,
+          "sent": 10379.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 10399.3131,
+          "sent": 10399.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 10419.3131,
+          "sent": 10419.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 10439.3131,
+          "sent": 10439.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10459.3131,
+          "sent": 10459.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10479.3131,
+          "sent": 10479.3256
+        },
+        {
+          "key": "Backspace",
+          "planned": 10499.3131,
+          "sent": 10499.3137
+        },
+        {
+          "key": "Backspace",
+          "planned": 10519.3131,
+          "sent": 10519.3217
+        },
+        {
+          "key": "Backspace",
+          "planned": 10539.3131,
+          "sent": 10539.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 10559.3131,
+          "sent": 10559.3134
+        },
+        {
+          "key": "Backspace",
+          "planned": 10579.3131,
+          "sent": 10579.4873
+        },
+        {
+          "key": "Backspace",
+          "planned": 10599.3131,
+          "sent": 10599.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10619.3131,
+          "sent": 10619.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10639.3131,
+          "sent": 10639.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10659.3131,
+          "sent": 10659.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 10679.3131,
+          "sent": 10679.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10699.3131,
+          "sent": 10699.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10719.3131,
+          "sent": 10719.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10739.3131,
+          "sent": 10739.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10759.3131,
+          "sent": 10759.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10779.3131,
+          "sent": 10779.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10799.3131,
+          "sent": 10799.3133
+        },
+        {
+          "key": "Backspace",
+          "planned": 10819.3131,
+          "sent": 10819.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10839.3131,
+          "sent": 10839.5647
+        },
+        {
+          "key": "Backspace",
+          "planned": 10859.3131,
+          "sent": 10859.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10879.3131,
+          "sent": 10879.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 10899.3131,
+          "sent": 10899.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10919.3131,
+          "sent": 10919.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10939.3131,
+          "sent": 10939.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10959.3131,
+          "sent": 10959.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 10979.3131,
+          "sent": 10979.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 10999.3131,
+          "sent": 10999.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11019.3131,
+          "sent": 11019.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 11039.3131,
+          "sent": 11039.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11059.3131,
+          "sent": 11059.4577
+        },
+        {
+          "key": "Backspace",
+          "planned": 11079.3131,
+          "sent": 11079.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11099.3131,
+          "sent": 11099.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11119.3131,
+          "sent": 11119.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11139.3131,
+          "sent": 11139.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11159.3131,
+          "sent": 11159.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11179.3131,
+          "sent": 11179.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 11199.3131,
+          "sent": 11199.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11219.3131,
+          "sent": 11219.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11239.3131,
+          "sent": 11239.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11259.3131,
+          "sent": 11259.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11279.3131,
+          "sent": 11279.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 11299.3131,
+          "sent": 11299.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11319.3131,
+          "sent": 11319.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11339.3131,
+          "sent": 11339.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11359.3131,
+          "sent": 11359.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11379.3131,
+          "sent": 11379.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11399.3131,
+          "sent": 11399.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11419.3131,
+          "sent": 11419.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 11439.3131,
+          "sent": 11439.3159
+        },
+        {
+          "key": "Backspace",
+          "planned": 11459.3131,
+          "sent": 11459.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11479.3131,
+          "sent": 11479.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11499.3131,
+          "sent": 11499.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11519.3131,
+          "sent": 11519.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11539.3131,
+          "sent": 11540.1082
+        },
+        {
+          "key": "Backspace",
+          "planned": 11559.3131,
+          "sent": 11559.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11579.3131,
+          "sent": 11579.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11599.3131,
+          "sent": 11599.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11619.3131,
+          "sent": 11619.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 11639.3131,
+          "sent": 11639.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11659.3131,
+          "sent": 11659.3164
+        },
+        {
+          "key": "Backspace",
+          "planned": 11679.3131,
+          "sent": 11679.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 11699.3131,
+          "sent": 11699.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11719.3131,
+          "sent": 11719.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11739.3131,
+          "sent": 11739.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11759.3131,
+          "sent": 11759.4573
+        },
+        {
+          "key": "Backspace",
+          "planned": 11779.3131,
+          "sent": 11779.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11799.3131,
+          "sent": 11799.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11819.3131,
+          "sent": 11819.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11839.3131,
+          "sent": 11839.3131
+        },
+        {
+          "key": "Backspace",
+          "planned": 11859.3131,
+          "sent": 11859.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11879.3131,
+          "sent": 11879.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11899.3131,
+          "sent": 11899.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11919.3131,
+          "sent": 11919.3132
+        },
+        {
+          "key": "Backspace",
+          "planned": 11939.3131,
+          "sent": 11939.3132
+        }
+      ],
+      "maxDispatchJitterMs": 1.3568000000013853,
+      "clock": "monotonic-performance",
+      "priority": "controller-above-normal",
+      "mode": "trusted-cdp-prepared-dedicated-fixed-deadlines"
+    },
+    "keys": [
+      {
+        "at": 3241.9000000000233,
+        "trusted": true,
+        "paint": 91.20000000001164,
+        "version": 1,
+        "delay": 10
+      },
+      {
+        "at": 3270,
+        "trusted": true,
+        "paint": 63.100000000034925,
+        "version": 2,
+        "delay": 18.099999999976717
+      },
+      {
+        "at": 3299.7999999999884,
+        "trusted": true,
+        "paint": 69.5,
+        "version": 3,
+        "delay": 27.899999999965075
+      },
+      {
+        "at": 3316.7999999999884,
+        "trusted": true,
+        "paint": 52.5,
+        "version": 4,
+        "delay": 24.899999999965075
+      },
+      {
+        "at": 3337.7000000000116,
+        "trusted": true,
+        "paint": 64.79999999998836,
+        "version": 5,
+        "delay": 25.79999999998836
+      },
+      {
+        "at": 3355,
+        "trusted": true,
+        "paint": 47.5,
+        "version": 6,
+        "delay": 23.099999999976717
+      },
+      {
+        "at": 3373.2000000000116,
+        "trusted": true,
+        "paint": 66.09999999997672,
+        "version": 7,
+        "delay": 21.29999999998836
+      },
+      {
+        "at": 3386.7000000000116,
+        "trusted": true,
+        "paint": 52.59999999997672,
+        "version": 8,
+        "delay": 14.799999999988358
+      },
+      {
+        "at": 3406.7000000000116,
+        "trusted": true,
+        "paint": 49.40000000002328,
+        "version": 9,
+        "delay": 14.799999999988358
+      },
+      {
+        "at": 3423.5,
+        "trusted": true,
+        "paint": 32.600000000034925,
+        "version": 10,
+        "delay": 11.599999999976717
+      },
+      {
+        "at": 3443,
+        "trusted": true,
+        "paint": 30.70000000001164,
+        "version": 11,
+        "delay": 11.099999999976717
+      },
+      {
+        "at": 3460.7999999999884,
+        "trusted": true,
+        "paint": 69,
+        "version": 12,
+        "delay": 8.899999999965075
+      },
+      {
+        "at": 3497.5,
+        "trusted": true,
+        "paint": 63.70000000001164,
+        "version": 13,
+        "delay": 25.599999999976717
+      },
+      {
+        "at": 3515.7000000000116,
+        "trusted": true,
+        "paint": 45.5,
+        "version": 14,
+        "delay": 23.79999999998836
+      },
+      {
+        "at": 3534.5,
+        "trusted": true,
+        "paint": 45.29999999998836,
+        "version": 15,
+        "delay": 22.599999999976717
+      },
+      {
+        "at": 3546.5,
+        "trusted": true,
+        "paint": 33.29999999998836,
+        "version": 16,
+        "delay": 14.700000000011642
+      },
+      {
+        "at": 3565.2000000000116,
+        "trusted": true,
+        "paint": 29,
+        "version": 17,
+        "delay": 13.299999999988358
+      },
+      {
+        "at": 3583.4000000000233,
+        "trusted": true,
+        "paint": 31,
+        "version": 18,
+        "delay": 11.5
+      },
+      {
+        "at": 3600.600000000035,
+        "trusted": true,
+        "paint": 56.09999999997672,
+        "version": 19,
+        "delay": 8.700000000011642
+      },
+      {
+        "at": 3627.7000000000116,
+        "trusted": true,
+        "paint": 49.09999999997672,
+        "version": 20,
+        "delay": 15.799999999988358
+      },
+      {
+        "at": 3642,
+        "trusted": true,
+        "paint": 34.79999999998836,
+        "version": 21,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 3661.7000000000116,
+        "trusted": true,
+        "paint": 30.599999999976717,
+        "version": 22,
+        "delay": 9.799999999988358
+      },
+      {
+        "at": 3680.7000000000116,
+        "trusted": true,
+        "paint": 34,
+        "version": 23,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 3700.4000000000233,
+        "trusted": true,
+        "paint": 64.20000000001164,
+        "version": 24,
+        "delay": 8.5
+      },
+      {
+        "at": 3736.9000000000233,
+        "trusted": true,
+        "paint": 63,
+        "version": 25,
+        "delay": 25.100000000034925
+      },
+      {
+        "at": 3750.9000000000233,
+        "trusted": true,
+        "paint": 49,
+        "version": 26,
+        "delay": 19
+      },
+      {
+        "at": 3773.4000000000233,
+        "trusted": true,
+        "paint": 41.5,
+        "version": 27,
+        "delay": 21.5
+      },
+      {
+        "at": 3787,
+        "trusted": true,
+        "paint": 27.900000000023283,
+        "version": 28,
+        "delay": 15.099999999976717
+      },
+      {
+        "at": 3803.2000000000116,
+        "trusted": true,
+        "paint": 55.20000000001164,
+        "version": 29,
+        "delay": 11.299999999988358
+      },
+      {
+        "at": 3827.7999999999884,
+        "trusted": true,
+        "paint": 48.40000000002328,
+        "version": 30,
+        "delay": 15.899999999965075
+      },
+      {
+        "at": 3842.2999999999884,
+        "trusted": true,
+        "paint": 33.90000000002328,
+        "version": 31,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 3862.2999999999884,
+        "trusted": true,
+        "paint": 31.300000000046566,
+        "version": 32,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 3880.4000000000233,
+        "trusted": true,
+        "paint": 61.59999999997672,
+        "version": 33,
+        "delay": 8.600000000034925
+      },
+      {
+        "at": 3907.7999999999884,
+        "trusted": true,
+        "paint": 51.40000000002328,
+        "version": 34,
+        "delay": 15.899999999965075
+      },
+      {
+        "at": 3924.5,
+        "trusted": true,
+        "paint": 34.70000000001164,
+        "version": 35,
+        "delay": 12.599999999976717
+      },
+      {
+        "at": 3946.7000000000116,
+        "trusted": true,
+        "paint": 28.20000000001164,
+        "version": 36,
+        "delay": 14.799999999988358
+      },
+      {
+        "at": 3962.5,
+        "trusted": true,
+        "paint": 29.5,
+        "version": 37,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 3980.2999999999884,
+        "trusted": true,
+        "paint": 39.600000000034925,
+        "version": 38,
+        "delay": 8.399999999965075
+      },
+      {
+        "at": 4005.7999999999884,
+        "trusted": true,
+        "paint": 33.90000000002328,
+        "version": 39,
+        "delay": 13.899999999965075
+      },
+      {
+        "at": 4025.9000000000233,
+        "trusted": true,
+        "paint": 30.399999999965075,
+        "version": 40,
+        "delay": 14
+      },
+      {
+        "at": 4043,
+        "trusted": true,
+        "paint": 31.20000000001164,
+        "version": 41,
+        "delay": 11.099999999976717
+      },
+      {
+        "at": 4060.4000000000233,
+        "trusted": true,
+        "paint": 39.20000000001164,
+        "version": 42,
+        "delay": 8.5
+      },
+      {
+        "at": 4086.4000000000233,
+        "trusted": true,
+        "paint": 33.20000000001164,
+        "version": 43,
+        "delay": 14.5
+      },
+      {
+        "at": 4105.799999999988,
+        "trusted": true,
+        "paint": 47.20000000001164,
+        "version": 44,
+        "delay": 13.899999999965075
+      },
+      {
+        "at": 4123.700000000012,
+        "trusted": true,
+        "paint": 72.5,
+        "version": 45,
+        "delay": 11.799999999988358
+      },
+      {
+        "at": 4140.700000000012,
+        "trusted": true,
+        "paint": 55.5,
+        "version": 46,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 4167.600000000035,
+        "trusted": true,
+        "paint": 45.5,
+        "version": 47,
+        "delay": 15.800000000046566
+      },
+      {
+        "at": 4182.600000000035,
+        "trusted": true,
+        "paint": 30.599999999976717,
+        "version": 48,
+        "delay": 10.800000000046566
+      },
+      {
+        "at": 4200.299999999988,
+        "trusted": true,
+        "paint": 31.900000000023283,
+        "version": 49,
+        "delay": 8.399999999965075
+      },
+      {
+        "at": 4220.200000000012,
+        "trusted": true,
+        "paint": 52.59999999997672,
+        "version": 50,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 4245.5,
+        "trusted": true,
+        "paint": 70.29999999998836,
+        "version": 51,
+        "delay": 13.599999999976717
+      },
+      {
+        "at": 4261,
+        "trusted": true,
+        "paint": 54.79999999998836,
+        "version": 52,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 4287.900000000023,
+        "trusted": true,
+        "paint": 52.09999999997672,
+        "version": 53,
+        "delay": 16
+      },
+      {
+        "at": 4301.100000000035,
+        "trusted": true,
+        "paint": 38.899999999965075,
+        "version": 54,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 4326.299999999988,
+        "trusted": true,
+        "paint": 33.70000000001164,
+        "version": 55,
+        "delay": 14.399999999965075
+      },
+      {
+        "at": 4344.100000000035,
+        "trusted": true,
+        "paint": 33.899999999965075,
+        "version": 56,
+        "delay": 12.200000000011642
+      },
+      {
+        "at": 4363.900000000023,
+        "trusted": true,
+        "paint": 29.70000000001164,
+        "version": 57,
+        "delay": 12.100000000034925
+      },
+      {
+        "at": 4382.400000000023,
+        "trusted": true,
+        "paint": 62,
+        "version": 58,
+        "delay": 10.5
+      },
+      {
+        "at": 4416.600000000035,
+        "trusted": true,
+        "paint": 65.89999999996508,
+        "version": 59,
+        "delay": 24.70000000001164
+      },
+      {
+        "at": 4429.400000000023,
+        "trusted": true,
+        "paint": 53.09999999997672,
+        "version": 60,
+        "delay": 17.5
+      },
+      {
+        "at": 4454.200000000012,
+        "trusted": true,
+        "paint": 67.90000000002328,
+        "version": 61,
+        "delay": 22.29999999998836
+      },
+      {
+        "at": 4467.900000000023,
+        "trusted": true,
+        "paint": 54.20000000001164,
+        "version": 62,
+        "delay": 16.100000000034925
+      },
+      {
+        "at": 4486.299999999988,
+        "trusted": true,
+        "paint": 71.80000000004657,
+        "version": 63,
+        "delay": 14.399999999965075
+      },
+      {
+        "at": 4505.600000000035,
+        "trusted": true,
+        "paint": 52.5,
+        "version": 64,
+        "delay": 13.800000000046566
+      },
+      {
+        "at": 4527.100000000035,
+        "trusted": true,
+        "paint": 52.399999999965075,
+        "version": 65,
+        "delay": 15.200000000011642
+      },
+      {
+        "at": 4541.900000000023,
+        "trusted": true,
+        "paint": 37.59999999997672,
+        "version": 66,
+        "delay": 10
+      },
+      {
+        "at": 4562.5,
+        "trusted": true,
+        "paint": 55.70000000001164,
+        "version": 67,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 4584.200000000012,
+        "trusted": true,
+        "paint": 54.59999999997672,
+        "version": 68,
+        "delay": 12.299999999988358
+      },
+      {
+        "at": 4600.799999999988,
+        "trusted": true,
+        "paint": 38,
+        "version": 69,
+        "delay": 9
+      },
+      {
+        "at": 4623.299999999988,
+        "trusted": true,
+        "paint": 36.90000000002328,
+        "version": 70,
+        "delay": 11.5
+      },
+      {
+        "at": 4644,
+        "trusted": true,
+        "paint": 49.100000000034925,
+        "version": 71,
+        "delay": 12.099999999976717
+      },
+      {
+        "at": 4665.400000000023,
+        "trusted": true,
+        "paint": 69.39999999996508,
+        "version": 72,
+        "delay": 13.5
+      },
+      {
+        "at": 4680.400000000023,
+        "trusted": true,
+        "paint": 54.399999999965075,
+        "version": 73,
+        "delay": 8.5
+      },
+      {
+        "at": 4710,
+        "trusted": true,
+        "paint": 44.5,
+        "version": 74,
+        "delay": 18.099999999976717
+      },
+      {
+        "at": 4723.100000000035,
+        "trusted": true,
+        "paint": 31.399999999965075,
+        "version": 75,
+        "delay": 11.200000000011642
+      },
+      {
+        "at": 4741.900000000023,
+        "trusted": true,
+        "paint": 37.20000000001164,
+        "version": 76,
+        "delay": 10
+      },
+      {
+        "at": 4766.299999999988,
+        "trusted": true,
+        "paint": 31.20000000001164,
+        "version": 77,
+        "delay": 14.399999999965075
+      },
+      {
+        "at": 4785.100000000035,
+        "trusted": true,
+        "paint": 29.79999999998836,
+        "version": 78,
+        "delay": 13.200000000011642
+      },
+      {
+        "at": 4801.600000000035,
+        "trusted": true,
+        "paint": 31.5,
+        "version": 79,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 4820.799999999988,
+        "trusted": true,
+        "paint": 29.600000000034925,
+        "version": 80,
+        "delay": 9
+      },
+      {
+        "at": 4863.400000000023,
+        "trusted": true,
+        "paint": 108.20000000001164,
+        "version": 81,
+        "delay": 31.5
+      },
+      {
+        "at": 4880.400000000023,
+        "trusted": true,
+        "paint": 91.20000000001164,
+        "version": 82,
+        "delay": 28.5
+      },
+      {
+        "at": 4900.100000000035,
+        "trusted": true,
+        "paint": 71.5,
+        "version": 83,
+        "delay": 28.300000000046566
+      },
+      {
+        "at": 4928.200000000012,
+        "trusted": true,
+        "paint": 76.5,
+        "version": 84,
+        "delay": 36.29999999998836
+      },
+      {
+        "at": 4943.5,
+        "trusted": true,
+        "paint": 61.20000000001164,
+        "version": 85,
+        "delay": 31.599999999976717
+      },
+      {
+        "at": 4957.200000000012,
+        "trusted": true,
+        "paint": 47.5,
+        "version": 86,
+        "delay": 25.29999999998836
+      },
+      {
+        "at": 4976.100000000035,
+        "trusted": true,
+        "paint": 60.29999999998836,
+        "version": 87,
+        "delay": 24.20000000001164
+      },
+      {
+        "at": 4990.200000000012,
+        "trusted": true,
+        "paint": 46.20000000001164,
+        "version": 88,
+        "delay": 18.29999999998836
+      },
+      {
+        "at": 5008.700000000012,
+        "trusted": true,
+        "paint": 46.40000000002328,
+        "version": 89,
+        "delay": 16.79999999998836
+      },
+      {
+        "at": 5021.600000000035,
+        "trusted": true,
+        "paint": 33.5,
+        "version": 90,
+        "delay": 9.800000000046566
+      },
+      {
+        "at": 5040.799999999988,
+        "trusted": true,
+        "paint": 36.20000000001164,
+        "version": 91,
+        "delay": 8.899999999965075
+      },
+      {
+        "at": 5062.200000000012,
+        "trusted": true,
+        "paint": 32.70000000001164,
+        "version": 92,
+        "delay": 10.299999999988358
+      },
+      {
+        "at": 5081.5,
+        "trusted": true,
+        "paint": 91.5,
+        "version": 93,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 5123.700000000012,
+        "trusted": true,
+        "paint": 103.09999999997672,
+        "version": 94,
+        "delay": 31.79999999998836
+      },
+      {
+        "at": 5138.799999999988,
+        "trusted": true,
+        "paint": 88,
+        "version": 95,
+        "delay": 26.899999999965075
+      },
+      {
+        "at": 5156,
+        "trusted": true,
+        "paint": 70.79999999998836,
+        "version": 96,
+        "delay": 24.20000000001164
+      },
+      {
+        "at": 5184.400000000023,
+        "trusted": true,
+        "paint": 59.79999999998836,
+        "version": 97,
+        "delay": 32.5
+      },
+      {
+        "at": 5197.5,
+        "trusted": true,
+        "paint": 46.70000000001164,
+        "version": 98,
+        "delay": 25.599999999976717
+      },
+      {
+        "at": 5211.700000000012,
+        "trusted": true,
+        "paint": 32.5,
+        "version": 99,
+        "delay": 19.79999999998836
+      },
+      {
+        "at": 5231.200000000012,
+        "trusted": true,
+        "paint": 47.59999999997672,
+        "version": 100,
+        "delay": 19.29999999998836
+      },
+      {
+        "at": 5253.700000000012,
+        "trusted": true,
+        "paint": 38.29999999998836,
+        "version": 101,
+        "delay": 21.900000000023283
+      },
+      {
+        "at": 5269,
+        "trusted": true,
+        "paint": 23,
+        "version": 102,
+        "delay": 17.099999999976717
+      },
+      {
+        "at": 5282,
+        "trusted": true,
+        "paint": 37.5,
+        "version": 103,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 5301,
+        "trusted": true,
+        "paint": 42.29999999998836,
+        "version": 104,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 5328,
+        "trusted": true,
+        "paint": 46.100000000034925,
+        "version": 105,
+        "delay": 16.099999999976717
+      },
+      {
+        "at": 5347.299999999988,
+        "trusted": true,
+        "paint": 49.90000000002328,
+        "version": 106,
+        "delay": 15.399999999965075
+      },
+      {
+        "at": 5361,
+        "trusted": true,
+        "paint": 36.20000000001164,
+        "version": 107,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 5383.5,
+        "trusted": true,
+        "paint": 37.40000000002328,
+        "version": 108,
+        "delay": 11.599999999976717
+      },
+      {
+        "at": 5407.200000000012,
+        "trusted": true,
+        "paint": 29.29999999998836,
+        "version": 109,
+        "delay": 15.299999999988358
+      },
+      {
+        "at": 5424.700000000012,
+        "trusted": true,
+        "paint": 29,
+        "version": 110,
+        "delay": 12.799999999988358
+      },
+      {
+        "at": 5440.299999999988,
+        "trusted": true,
+        "paint": 35.300000000046566,
+        "version": 111,
+        "delay": 8.399999999965075
+      },
+      {
+        "at": 5460.600000000035,
+        "trusted": true,
+        "paint": 33.59999999997672,
+        "version": 112,
+        "delay": 8.700000000011642
+      },
+      {
+        "at": 5480.5,
+        "trusted": true,
+        "paint": 63.20000000001164,
+        "version": 113,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 5516.5,
+        "trusted": true,
+        "paint": 63.29999999998836,
+        "version": 114,
+        "delay": 24.599999999976717
+      },
+      {
+        "at": 5531.400000000023,
+        "trusted": true,
+        "paint": 48.399999999965075,
+        "version": 115,
+        "delay": 19.5
+      },
+      {
+        "at": 5551.700000000012,
+        "trusted": true,
+        "paint": 42.79999999998836,
+        "version": 116,
+        "delay": 19.79999999998836
+      },
+      {
+        "at": 5566.200000000012,
+        "trusted": true,
+        "paint": 28.29999999998836,
+        "version": 117,
+        "delay": 14.299999999988358
+      },
+      {
+        "at": 5582.799999999988,
+        "trusted": true,
+        "paint": 53.20000000001164,
+        "version": 118,
+        "delay": 10.899999999965075
+      },
+      {
+        "at": 5607,
+        "trusted": true,
+        "paint": 51,
+        "version": 119,
+        "delay": 15.099999999976717
+      },
+      {
+        "at": 5622.299999999988,
+        "trusted": true,
+        "paint": 35.800000000046566,
+        "version": 120,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 5640.400000000023,
+        "trusted": true,
+        "paint": 38.70000000001164,
+        "version": 121,
+        "delay": 8.5
+      },
+      {
+        "at": 5662.5,
+        "trusted": true,
+        "paint": 33.100000000034925,
+        "version": 122,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 5683.600000000035,
+        "trusted": true,
+        "paint": 27.599999999976717,
+        "version": 123,
+        "delay": 11.800000000046566
+      },
+      {
+        "at": 5700.200000000012,
+        "trusted": true,
+        "paint": 37.70000000001164,
+        "version": 124,
+        "delay": 8.400000000023283
+      },
+      {
+        "at": 5722.700000000012,
+        "trusted": true,
+        "paint": 34.59999999997672,
+        "version": 125,
+        "delay": 10.799999999988358
+      },
+      {
+        "at": 5743.799999999988,
+        "trusted": true,
+        "paint": 33.600000000034925,
+        "version": 126,
+        "delay": 11.899999999965075
+      },
+      {
+        "at": 5761.5,
+        "trusted": true,
+        "paint": 33,
+        "version": 127,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 5781.600000000035,
+        "trusted": true,
+        "paint": 54.09999999997672,
+        "version": 128,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 5808.299999999988,
+        "trusted": true,
+        "paint": 46.40000000002328,
+        "version": 129,
+        "delay": 16.399999999965075
+      },
+      {
+        "at": 5823.600000000035,
+        "trusted": true,
+        "paint": 31.099999999976717,
+        "version": 130,
+        "delay": 11.700000000011642
+      },
+      {
+        "at": 5841.799999999988,
+        "trusted": true,
+        "paint": 29.5,
+        "version": 131,
+        "delay": 9.899999999965075
+      },
+      {
+        "at": 5861.100000000035,
+        "trusted": true,
+        "paint": 34.79999999998836,
+        "version": 132,
+        "delay": 9.300000000046566
+      },
+      {
+        "at": 5883.200000000012,
+        "trusted": true,
+        "paint": 29.79999999998836,
+        "version": 133,
+        "delay": 11.299999999988358
+      },
+      {
+        "at": 5902.700000000012,
+        "trusted": true,
+        "paint": 54.20000000001164,
+        "version": 134,
+        "delay": 10.799999999988358
+      },
+      {
+        "at": 5927.100000000035,
+        "trusted": true,
+        "paint": 45.79999999998836,
+        "version": 135,
+        "delay": 15.300000000046566
+      },
+      {
+        "at": 5941.700000000012,
+        "trusted": true,
+        "paint": 31.20000000001164,
+        "version": 136,
+        "delay": 9.799999999988358
+      },
+      {
+        "at": 5961.100000000035,
+        "trusted": true,
+        "paint": 39.59999999997672,
+        "version": 137,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 5986.200000000012,
+        "trusted": true,
+        "paint": 49.90000000002328,
+        "version": 138,
+        "delay": 14.299999999988358
+      },
+      {
+        "at": 6008.200000000012,
+        "trusted": true,
+        "paint": 51.29999999998836,
+        "version": 139,
+        "delay": 16.29999999998836
+      },
+      {
+        "at": 6023.299999999988,
+        "trusted": true,
+        "paint": 36.20000000001164,
+        "version": 140,
+        "delay": 11.399999999965075
+      },
+      {
+        "at": 6045,
+        "trusted": true,
+        "paint": 29.5,
+        "version": 141,
+        "delay": 13.200000000011642
+      },
+      {
+        "at": 6062.700000000012,
+        "trusted": true,
+        "paint": 83.59999999997672,
+        "version": 142,
+        "delay": 10.799999999988358
+      },
+      {
+        "at": 6102.700000000012,
+        "trusted": true,
+        "paint": 80.90000000002328,
+        "version": 143,
+        "delay": 30.79999999998836
+      },
+      {
+        "at": 6116.200000000012,
+        "trusted": true,
+        "paint": 67.40000000002328,
+        "version": 144,
+        "delay": 24.400000000023283
+      },
+      {
+        "at": 6131.100000000035,
+        "trusted": true,
+        "paint": 52.5,
+        "version": 145,
+        "delay": 19.20000000001164
+      },
+      {
+        "at": 6154.5,
+        "trusted": true,
+        "paint": 61.40000000002328,
+        "version": 146,
+        "delay": 22.599999999976717
+      },
+      {
+        "at": 6168.200000000012,
+        "trusted": true,
+        "paint": 47.70000000001164,
+        "version": 147,
+        "delay": 16.29999999998836
+      },
+      {
+        "at": 6189.5,
+        "trusted": true,
+        "paint": 44.600000000034925,
+        "version": 148,
+        "delay": 17.70000000001164
+      },
+      {
+        "at": 6204.799999999988,
+        "trusted": true,
+        "paint": 29.300000000046566,
+        "version": 149,
+        "delay": 12.899999999965075
+      },
+      {
+        "at": 6221.900000000023,
+        "trusted": true,
+        "paint": 54.20000000001164,
+        "version": 150,
+        "delay": 10.100000000034925
+      },
+      {
+        "at": 6246.200000000012,
+        "trusted": true,
+        "paint": 47.59999999997672,
+        "version": 151,
+        "delay": 14.299999999988358
+      },
+      {
+        "at": 6262.799999999988,
+        "trusted": true,
+        "paint": 31,
+        "version": 152,
+        "delay": 10.899999999965075
+      },
+      {
+        "at": 6280.5,
+        "trusted": true,
+        "paint": 36,
+        "version": 153,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 6300.700000000012,
+        "trusted": true,
+        "paint": 36.70000000001164,
+        "version": 154,
+        "delay": 8.900000000023283
+      },
+      {
+        "at": 6320.900000000023,
+        "trusted": true,
+        "paint": 38.20000000001164,
+        "version": 155,
+        "delay": 9
+      },
+      {
+        "at": 6344.100000000035,
+        "trusted": true,
+        "paint": 33.5,
+        "version": 156,
+        "delay": 12.300000000046566
+      },
+      {
+        "at": 6362.799999999988,
+        "trusted": true,
+        "paint": 30.100000000034925,
+        "version": 157,
+        "delay": 10.899999999965075
+      },
+      {
+        "at": 6381.200000000012,
+        "trusted": true,
+        "paint": 53.29999999998836,
+        "version": 158,
+        "delay": 9.299999999988358
+      },
+      {
+        "at": 6404.799999999988,
+        "trusted": true,
+        "paint": 73.5,
+        "version": 159,
+        "delay": 12.899999999965075
+      },
+      {
+        "at": 6421.299999999988,
+        "trusted": true,
+        "paint": 57,
+        "version": 160,
+        "delay": 9.399999999965075
+      },
+      {
+        "at": 6448.299999999988,
+        "trusted": true,
+        "paint": 50,
+        "version": 161,
+        "delay": 16.399999999965075
+      },
+      {
+        "at": 6464.900000000023,
+        "trusted": true,
+        "paint": 33.399999999965075,
+        "version": 162,
+        "delay": 13.100000000034925
+      },
+      {
+        "at": 6482.299999999988,
+        "trusted": true,
+        "paint": 37.100000000034925,
+        "version": 163,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 6502.799999999988,
+        "trusted": true,
+        "paint": 34.70000000001164,
+        "version": 164,
+        "delay": 10.899999999965075
+      },
+      {
+        "at": 6523.700000000012,
+        "trusted": true,
+        "paint": 29.5,
+        "version": 165,
+        "delay": 11.799999999988358
+      },
+      {
+        "at": 6541.200000000012,
+        "trusted": true,
+        "paint": 36.5,
+        "version": 166,
+        "delay": 9.299999999988358
+      },
+      {
+        "at": 6565.600000000035,
+        "trusted": true,
+        "paint": 34.09999999997672,
+        "version": 167,
+        "delay": 13.700000000011642
+      },
+      {
+        "at": 6584.600000000035,
+        "trusted": true,
+        "paint": 33.29999999998836,
+        "version": 168,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 6603.5,
+        "trusted": true,
+        "paint": 30.400000000023283,
+        "version": 169,
+        "delay": 11.599999999976717
+      },
+      {
+        "at": 6621.600000000035,
+        "trusted": true,
+        "paint": 33.09999999997672,
+        "version": 170,
+        "delay": 9.800000000046566
+      },
+      {
+        "at": 6641.400000000023,
+        "trusted": true,
+        "paint": 57.20000000001164,
+        "version": 171,
+        "delay": 9.5
+      },
+      {
+        "at": 6672.100000000035,
+        "trusted": true,
+        "paint": 62.899999999965075,
+        "version": 172,
+        "delay": 20.20000000001164
+      },
+      {
+        "at": 6683.799999999988,
+        "trusted": true,
+        "paint": 51.20000000001164,
+        "version": 173,
+        "delay": 11.899999999965075
+      },
+      {
+        "at": 6706,
+        "trusted": true,
+        "paint": 68.40000000002328,
+        "version": 174,
+        "delay": 14.099999999976717
+      },
+      {
+        "at": 6720.700000000012,
+        "trusted": true,
+        "paint": 53.70000000001164,
+        "version": 175,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 6747.799999999988,
+        "trusted": true,
+        "paint": 51,
+        "version": 176,
+        "delay": 16
+      },
+      {
+        "at": 6762.200000000012,
+        "trusted": true,
+        "paint": 36.59999999997672,
+        "version": 177,
+        "delay": 10.299999999988358
+      },
+      {
+        "at": 6787.400000000023,
+        "trusted": true,
+        "paint": 30.099999999976717,
+        "version": 178,
+        "delay": 15.5
+      },
+      {
+        "at": 6804.5,
+        "trusted": true,
+        "paint": 28.79999999998836,
+        "version": 179,
+        "delay": 12.599999999976717
+      },
+      {
+        "at": 6820.299999999988,
+        "trusted": true,
+        "paint": 40.90000000002328,
+        "version": 180,
+        "delay": 8.399999999965075
+      },
+      {
+        "at": 6847.200000000012,
+        "trusted": true,
+        "paint": 29.900000000023283,
+        "version": 181,
+        "delay": 15.299999999988358
+      },
+      {
+        "at": 6867,
+        "trusted": true,
+        "paint": 25.20000000001164,
+        "version": 182,
+        "delay": 15.099999999976717
+      },
+      {
+        "at": 6881,
+        "trusted": true,
+        "paint": 55.29999999998836,
+        "version": 183,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 6904.600000000035,
+        "trusted": true,
+        "paint": 49.699999999953434,
+        "version": 184,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 6920.5,
+        "trusted": true,
+        "paint": 33.79999999998836,
+        "version": 185,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 6941.100000000035,
+        "trusted": true,
+        "paint": 41.899999999965075,
+        "version": 186,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 6969.100000000035,
+        "trusted": true,
+        "paint": 29.79999999998836,
+        "version": 187,
+        "delay": 17.20000000001164
+      },
+      {
+        "at": 6989.400000000023,
+        "trusted": true,
+        "paint": 25.599999999976717,
+        "version": 188,
+        "delay": 17.5
+      },
+      {
+        "at": 7002.5,
+        "trusted": true,
+        "paint": 33.5,
+        "version": 189,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 7020.5,
+        "trusted": true,
+        "paint": 31.79999999998836,
+        "version": 190,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 7040.400000000023,
+        "trusted": true,
+        "paint": 36.09999999997672,
+        "version": 191,
+        "delay": 8.600000000034925
+      },
+      {
+        "at": 7063.299999999988,
+        "trusted": true,
+        "paint": 30.600000000034925,
+        "version": 192,
+        "delay": 11.399999999965075
+      },
+      {
+        "at": 7082.799999999988,
+        "trusted": true,
+        "paint": 37.5,
+        "version": 193,
+        "delay": 10.899999999965075
+      },
+      {
+        "at": 7106.5,
+        "trusted": true,
+        "paint": 33.20000000001164,
+        "version": 194,
+        "delay": 14.700000000011642
+      },
+      {
+        "at": 7126.400000000023,
+        "trusted": true,
+        "paint": 28.20000000001164,
+        "version": 195,
+        "delay": 14.5
+      },
+      {
+        "at": 7142.700000000012,
+        "trusted": true,
+        "paint": 53.09999999997672,
+        "version": 196,
+        "delay": 10.799999999988358
+      },
+      {
+        "at": 7168,
+        "trusted": true,
+        "paint": 50.29999999998836,
+        "version": 197,
+        "delay": 16.099999999976717
+      },
+      {
+        "at": 7182.299999999988,
+        "trusted": true,
+        "paint": 36,
+        "version": 198,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 7204.600000000035,
+        "trusted": true,
+        "paint": 29.29999999998836,
+        "version": 199,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 7222,
+        "trusted": true,
+        "paint": 26.70000000001164,
+        "version": 200,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 7291.700000000012,
+        "trusted": true,
+        "paint": 125.59999999997672,
+        "version": 201,
+        "delay": 59.79999999998836
+      },
+      {
+        "at": 7306.200000000012,
+        "trusted": true,
+        "paint": 111.09999999997672,
+        "version": 202,
+        "delay": 54.29999999998836
+      },
+      {
+        "at": 7319.700000000012,
+        "trusted": true,
+        "paint": 97.59999999997672,
+        "version": 203,
+        "delay": 47.79999999998836
+      },
+      {
+        "at": 7333.200000000012,
+        "trusted": true,
+        "paint": 84.09999999997672,
+        "version": 204,
+        "delay": 41.29999999998836
+      },
+      {
+        "at": 7346.200000000012,
+        "trusted": true,
+        "paint": 71.09999999997672,
+        "version": 205,
+        "delay": 34.40000000002328
+      },
+      {
+        "at": 7374.5,
+        "trusted": true,
+        "paint": 89.10000000003492,
+        "version": 206,
+        "delay": 42.59999999997672
+      },
+      {
+        "at": 7389.400000000023,
+        "trusted": true,
+        "paint": 74.20000000001164,
+        "version": 207,
+        "delay": 37.600000000034925
+      },
+      {
+        "at": 7400.700000000012,
+        "trusted": true,
+        "paint": 62.90000000002328,
+        "version": 208,
+        "delay": 28.79999999998836
+      },
+      {
+        "at": 7421.100000000035,
+        "trusted": true,
+        "paint": 73.79999999998836,
+        "version": 209,
+        "delay": 29.20000000001164
+      },
+      {
+        "at": 7432.900000000023,
+        "trusted": true,
+        "paint": 62,
+        "version": 210,
+        "delay": 21
+      },
+      {
+        "at": 7448.400000000023,
+        "trusted": true,
+        "paint": 46.5,
+        "version": 211,
+        "delay": 16.599999999976717
+      },
+      {
+        "at": 7467.799999999988,
+        "trusted": true,
+        "paint": 49.70000000001164,
+        "version": 212,
+        "delay": 15.899999999965075
+      },
+      {
+        "at": 7481.400000000023,
+        "trusted": true,
+        "paint": 36.09999999997672,
+        "version": 213,
+        "delay": 9.5
+      },
+      {
+        "at": 7500.900000000023,
+        "trusted": true,
+        "paint": 35.79999999998836,
+        "version": 214,
+        "delay": 9
+      },
+      {
+        "at": 7521.5,
+        "trusted": true,
+        "paint": 36,
+        "version": 215,
+        "delay": 9.599999999976717
+      },
+      {
+        "at": 7540.900000000023,
+        "trusted": true,
+        "paint": 35.59999999997672,
+        "version": 216,
+        "delay": 9
+      },
+      {
+        "at": 7561.799999999988,
+        "trusted": true,
+        "paint": 31.100000000034925,
+        "version": 217,
+        "delay": 9.899999999965075
+      },
+      {
+        "at": 7580.600000000035,
+        "trusted": true,
+        "paint": 55.29999999998836,
+        "version": 218,
+        "delay": 8.700000000011642
+      },
+      {
+        "at": 7606.600000000035,
+        "trusted": true,
+        "paint": 48,
+        "version": 219,
+        "delay": 14.700000000011642
+      },
+      {
+        "at": 7621.5,
+        "trusted": true,
+        "paint": 33.100000000034925,
+        "version": 220,
+        "delay": 9.599999999976717
+      },
+      {
+        "at": 7640.400000000023,
+        "trusted": true,
+        "paint": 39.5,
+        "version": 221,
+        "delay": 8.600000000034925
+      },
+      {
+        "at": 7663.600000000035,
+        "trusted": true,
+        "paint": 33.699999999953434,
+        "version": 222,
+        "delay": 11.700000000011642
+      },
+      {
+        "at": 7683.200000000012,
+        "trusted": true,
+        "paint": 33.40000000002328,
+        "version": 223,
+        "delay": 11.400000000023283
+      },
+      {
+        "at": 7701.100000000035,
+        "trusted": true,
+        "paint": 53.5,
+        "version": 224,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 7725,
+        "trusted": true,
+        "paint": 53.100000000034925,
+        "version": 225,
+        "delay": 13.099999999976717
+      },
+      {
+        "at": 7740.5,
+        "trusted": true,
+        "paint": 37.600000000034925,
+        "version": 226,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 7762.700000000012,
+        "trusted": true,
+        "paint": 50.70000000001164,
+        "version": 227,
+        "delay": 10.799999999988358
+      },
+      {
+        "at": 7781.799999999988,
+        "trusted": true,
+        "paint": 79.5,
+        "version": 228,
+        "delay": 9.899999999965075
+      },
+      {
+        "at": 7801.200000000012,
+        "trusted": true,
+        "paint": 60.20000000001164,
+        "version": 229,
+        "delay": 9.299999999988358
+      },
+      {
+        "at": 7835.100000000035,
+        "trusted": true,
+        "paint": 63.5,
+        "version": 230,
+        "delay": 23.20000000001164
+      },
+      {
+        "at": 7847.299999999988,
+        "trusted": true,
+        "paint": 51.300000000046566,
+        "version": 231,
+        "delay": 15.399999999965075
+      },
+      {
+        "at": 7870.5,
+        "trusted": true,
+        "paint": 45.600000000034925,
+        "version": 232,
+        "delay": 18.70000000001164
+      },
+      {
+        "at": 7885.5,
+        "trusted": true,
+        "paint": 30.70000000001164,
+        "version": 233,
+        "delay": 13.599999999976717
+      },
+      {
+        "at": 7902,
+        "trusted": true,
+        "paint": 33.5,
+        "version": 234,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 7920.900000000023,
+        "trusted": true,
+        "paint": 34.899999999965075,
+        "version": 235,
+        "delay": 9
+      },
+      {
+        "at": 7941,
+        "trusted": true,
+        "paint": 35,
+        "version": 236,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 7960.600000000035,
+        "trusted": true,
+        "paint": 34.09999999997672,
+        "version": 237,
+        "delay": 8.700000000011642
+      },
+      {
+        "at": 7980.700000000012,
+        "trusted": true,
+        "paint": 58.40000000002328,
+        "version": 238,
+        "delay": 8.900000000023283
+      },
+      {
+        "at": 8008.100000000035,
+        "trusted": true,
+        "paint": 48.199999999953434,
+        "version": 239,
+        "delay": 16.20000000001164
+      },
+      {
+        "at": 8025.5,
+        "trusted": true,
+        "paint": 30.79999999998836,
+        "version": 240,
+        "delay": 13.599999999976717
+      },
+      {
+        "at": 8043.700000000012,
+        "trusted": true,
+        "paint": 31,
+        "version": 241,
+        "delay": 11.799999999988358
+      },
+      {
+        "at": 8061.299999999988,
+        "trusted": true,
+        "paint": 55.800000000046566,
+        "version": 242,
+        "delay": 9.399999999965075
+      },
+      {
+        "at": 8087.600000000035,
+        "trusted": true,
+        "paint": 49,
+        "version": 243,
+        "delay": 15.700000000011642
+      },
+      {
+        "at": 8102.900000000023,
+        "trusted": true,
+        "paint": 33.70000000001164,
+        "version": 244,
+        "delay": 11
+      },
+      {
+        "at": 8122.100000000035,
+        "trusted": true,
+        "paint": 33.29999999998836,
+        "version": 245,
+        "delay": 10.200000000011642
+      },
+      {
+        "at": 8140.799999999988,
+        "trusted": true,
+        "paint": 34.800000000046566,
+        "version": 246,
+        "delay": 8.899999999965075
+      },
+      {
+        "at": 8160.900000000023,
+        "trusted": true,
+        "paint": 33.899999999965075,
+        "version": 247,
+        "delay": 9
+      },
+      {
+        "at": 8180.5,
+        "trusted": true,
+        "paint": 58.29999999998836,
+        "version": 248,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 8206.200000000012,
+        "trusted": true,
+        "paint": 51.79999999998836,
+        "version": 249,
+        "delay": 14.299999999988358
+      },
+      {
+        "at": 8223.799999999988,
+        "trusted": true,
+        "paint": 34.20000000001164,
+        "version": 250,
+        "delay": 12
+      },
+      {
+        "at": 8243.299999999988,
+        "trusted": true,
+        "paint": 33.5,
+        "version": 251,
+        "delay": 11.5
+      },
+      {
+        "at": 8262.5,
+        "trusted": true,
+        "paint": 33.20000000001164,
+        "version": 252,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 8280.700000000012,
+        "trusted": true,
+        "paint": 62,
+        "version": 253,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 8311.299999999988,
+        "trusted": true,
+        "paint": 64.80000000004657,
+        "version": 254,
+        "delay": 19.399999999965075
+      },
+      {
+        "at": 8328.100000000035,
+        "trusted": true,
+        "paint": 48,
+        "version": 255,
+        "delay": 16.20000000001164
+      },
+      {
+        "at": 8346.600000000035,
+        "trusted": true,
+        "paint": 100,
+        "version": 256,
+        "delay": 14.700000000011642
+      },
+      {
+        "at": 8361.900000000023,
+        "trusted": true,
+        "paint": 84.70000000001164,
+        "version": 257,
+        "delay": 10
+      },
+      {
+        "at": 8405.799999999988,
+        "trusted": true,
+        "paint": 75.20000000001164,
+        "version": 258,
+        "delay": 34
+      },
+      {
+        "at": 8422.100000000035,
+        "trusted": true,
+        "paint": 58.899999999965075,
+        "version": 259,
+        "delay": 30.20000000001164
+      },
+      {
+        "at": 8433.5,
+        "trusted": true,
+        "paint": 47.5,
+        "version": 260,
+        "delay": 21.599999999976717
+      },
+      {
+        "at": 8450.600000000035,
+        "trusted": true,
+        "paint": 62.59999999997672,
+        "version": 261,
+        "delay": 18.800000000046566
+      },
+      {
+        "at": 8464.299999999988,
+        "trusted": true,
+        "paint": 48.90000000002328,
+        "version": 262,
+        "delay": 12.399999999965075
+      },
+      {
+        "at": 8485.600000000035,
+        "trusted": true,
+        "paint": 79.09999999997672,
+        "version": 263,
+        "delay": 13.700000000011642
+      },
+      {
+        "at": 8501,
+        "trusted": true,
+        "paint": 63.70000000001164,
+        "version": 264,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 8535.400000000023,
+        "trusted": true,
+        "paint": 65.09999999997672,
+        "version": 265,
+        "delay": 23.5
+      },
+      {
+        "at": 8549.100000000035,
+        "trusted": true,
+        "paint": 51.399999999965075,
+        "version": 266,
+        "delay": 17.20000000001164
+      },
+      {
+        "at": 8573.600000000035,
+        "trusted": true,
+        "paint": 45.59999999997672,
+        "version": 267,
+        "delay": 21.70000000001164
+      },
+      {
+        "at": 8587.299999999988,
+        "trusted": true,
+        "paint": 31.900000000023283,
+        "version": 268,
+        "delay": 15.399999999965075
+      },
+      {
+        "at": 8605.100000000035,
+        "trusted": true,
+        "paint": 31.699999999953434,
+        "version": 269,
+        "delay": 13.200000000011642
+      },
+      {
+        "at": 8623.400000000023,
+        "trusted": true,
+        "paint": 31.399999999965075,
+        "version": 270,
+        "delay": 11.5
+      },
+      {
+        "at": 8640.600000000035,
+        "trusted": true,
+        "paint": 57.59999999997672,
+        "version": 271,
+        "delay": 8.700000000011642
+      },
+      {
+        "at": 8669.5,
+        "trusted": true,
+        "paint": 47,
+        "version": 272,
+        "delay": 17.599999999976717
+      },
+      {
+        "at": 8684.200000000012,
+        "trusted": true,
+        "paint": 32.29999999998836,
+        "version": 273,
+        "delay": 12.299999999988358
+      },
+      {
+        "at": 8701.900000000023,
+        "trusted": true,
+        "paint": 31.79999999998836,
+        "version": 274,
+        "delay": 10
+      },
+      {
+        "at": 8720.299999999988,
+        "trusted": true,
+        "paint": 56.40000000002328,
+        "version": 275,
+        "delay": 8.5
+      },
+      {
+        "at": 8746.799999999988,
+        "trusted": true,
+        "paint": 49.800000000046566,
+        "version": 276,
+        "delay": 14.899999999965075
+      },
+      {
+        "at": 8763.299999999988,
+        "trusted": true,
+        "paint": 33.300000000046566,
+        "version": 277,
+        "delay": 11.399999999965075
+      },
+      {
+        "at": 8781.100000000035,
+        "trusted": true,
+        "paint": 36.199999999953434,
+        "version": 278,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 8800.900000000023,
+        "trusted": true,
+        "paint": 34.59999999997672,
+        "version": 279,
+        "delay": 9.100000000034925
+      },
+      {
+        "at": 8821.100000000035,
+        "trusted": true,
+        "paint": 34,
+        "version": 280,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 8840.5,
+        "trusted": true,
+        "paint": 59.40000000002328,
+        "version": 281,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 8869.400000000023,
+        "trusted": true,
+        "paint": 47,
+        "version": 282,
+        "delay": 17.600000000034925
+      },
+      {
+        "at": 8886.299999999988,
+        "trusted": true,
+        "paint": 30.100000000034925,
+        "version": 283,
+        "delay": 14.399999999965075
+      },
+      {
+        "at": 8904.100000000035,
+        "trusted": true,
+        "paint": 28.5,
+        "version": 284,
+        "delay": 12.200000000011642
+      },
+      {
+        "at": 8920.400000000023,
+        "trusted": true,
+        "paint": 53.79999999998836,
+        "version": 285,
+        "delay": 8.5
+      },
+      {
+        "at": 8944.5,
+        "trusted": true,
+        "paint": 51.40000000002328,
+        "version": 286,
+        "delay": 12.599999999976717
+      },
+      {
+        "at": 8961.400000000023,
+        "trusted": true,
+        "paint": 34.5,
+        "version": 287,
+        "delay": 9.5
+      },
+      {
+        "at": 8982,
+        "trusted": true,
+        "paint": 79.20000000001164,
+        "version": 288,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 9022.400000000023,
+        "trusted": true,
+        "paint": 77.59999999997672,
+        "version": 289,
+        "delay": 30.5
+      },
+      {
+        "at": 9035.100000000035,
+        "trusted": true,
+        "paint": 64.89999999996508,
+        "version": 290,
+        "delay": 23.20000000001164
+      },
+      {
+        "at": 9048.400000000023,
+        "trusted": true,
+        "paint": 51.59999999997672,
+        "version": 291,
+        "delay": 16.5
+      },
+      {
+        "at": 9070.299999999988,
+        "trusted": true,
+        "paint": 48.300000000046566,
+        "version": 292,
+        "delay": 18.399999999965075
+      },
+      {
+        "at": 9085.5,
+        "trusted": true,
+        "paint": 33.100000000034925,
+        "version": 293,
+        "delay": 13.599999999976717
+      },
+      {
+        "at": 9104.100000000035,
+        "trusted": true,
+        "paint": 33.29999999998836,
+        "version": 294,
+        "delay": 12.200000000011642
+      },
+      {
+        "at": 9122.600000000035,
+        "trusted": true,
+        "paint": 33.79999999998836,
+        "version": 295,
+        "delay": 10.700000000011642
+      },
+      {
+        "at": 9141.600000000035,
+        "trusted": true,
+        "paint": 59.5,
+        "version": 296,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 9169.900000000023,
+        "trusted": true,
+        "paint": 50.399999999965075,
+        "version": 297,
+        "delay": 18
+      },
+      {
+        "at": 9186.900000000023,
+        "trusted": true,
+        "paint": 33.399999999965075,
+        "version": 298,
+        "delay": 15
+      },
+      {
+        "at": 9205.400000000023,
+        "trusted": true,
+        "paint": 32,
+        "version": 299,
+        "delay": 13.5
+      },
+      {
+        "at": 9223.200000000012,
+        "trusted": true,
+        "paint": 31.70000000001164,
+        "version": 300,
+        "delay": 11.400000000023283
+      },
+      {
+        "at": 9241.299999999988,
+        "trusted": true,
+        "paint": 33.90000000002328,
+        "version": 301,
+        "delay": 9.5
+      },
+      {
+        "at": 9260.200000000012,
+        "trusted": true,
+        "paint": 34.90000000002328,
+        "version": 302,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 9280.5,
+        "trusted": true,
+        "paint": 35.600000000034925,
+        "version": 303,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 9301,
+        "trusted": true,
+        "paint": 33.70000000001164,
+        "version": 304,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 9320,
+        "trusted": true,
+        "paint": 57.29999999998836,
+        "version": 305,
+        "delay": 8.099999999976717
+      },
+      {
+        "at": 9347.900000000023,
+        "trusted": true,
+        "paint": 47.79999999998836,
+        "version": 306,
+        "delay": 16
+      },
+      {
+        "at": 9362.799999999988,
+        "trusted": true,
+        "paint": 33,
+        "version": 307,
+        "delay": 10.899999999965075
+      },
+      {
+        "at": 9381.400000000023,
+        "trusted": true,
+        "paint": 34.399999999965075,
+        "version": 308,
+        "delay": 9.600000000034925
+      },
+      {
+        "at": 9400.900000000023,
+        "trusted": true,
+        "paint": 35.59999999997672,
+        "version": 309,
+        "delay": 9
+      },
+      {
+        "at": 9422.5,
+        "trusted": true,
+        "paint": 33.29999999998836,
+        "version": 310,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 9440.600000000035,
+        "trusted": true,
+        "paint": 35.399999999965075,
+        "version": 311,
+        "delay": 8.700000000011642
+      },
+      {
+        "at": 9460.400000000023,
+        "trusted": true,
+        "paint": 35.59999999997672,
+        "version": 312,
+        "delay": 8.5
+      },
+      {
+        "at": 9480.5,
+        "trusted": true,
+        "paint": 36.5,
+        "version": 313,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 9500.700000000012,
+        "trusted": true,
+        "paint": 37,
+        "version": 314,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 9521.400000000023,
+        "trusted": true,
+        "paint": 56.20000000001164,
+        "version": 315,
+        "delay": 9.5
+      },
+      {
+        "at": 9545.600000000035,
+        "trusted": true,
+        "paint": 50.09999999997672,
+        "version": 316,
+        "delay": 13.700000000011642
+      },
+      {
+        "at": 9561.799999999988,
+        "trusted": true,
+        "paint": 33.90000000002328,
+        "version": 317,
+        "delay": 9.899999999965075
+      },
+      {
+        "at": 9582.100000000035,
+        "trusted": true,
+        "paint": 35.399999999965075,
+        "version": 318,
+        "delay": 10.200000000011642
+      },
+      {
+        "at": 9600.900000000023,
+        "trusted": true,
+        "paint": 36.59999999997672,
+        "version": 319,
+        "delay": 9
+      },
+      {
+        "at": 9622.299999999988,
+        "trusted": true,
+        "paint": 19.400000000023283,
+        "version": 321,
+        "delay": 10.5
+      }
+    ],
+    "renderer": "browser-dom"
+  },
+  {
+    "zoom": 150,
+    "complete": true,
+    "cadence": {
+      "intervalMs": 20,
+      "keys": 320,
+      "sent": [
+        {
+          "key": "Backspace",
+          "planned": 12981.9334,
+          "sent": 12994.0135
+        },
+        {
+          "key": "Backspace",
+          "planned": 13001.9334,
+          "sent": 13001.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13021.9334,
+          "sent": 13021.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13041.9334,
+          "sent": 13041.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 13061.9334,
+          "sent": 13062.1403
+        },
+        {
+          "key": "Backspace",
+          "planned": 13081.9334,
+          "sent": 13081.9337
+        },
+        {
+          "key": "Backspace",
+          "planned": 13101.9334,
+          "sent": 13101.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 13121.9334,
+          "sent": 13121.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 13141.9334,
+          "sent": 13141.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13161.9334,
+          "sent": 13161.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 13181.9334,
+          "sent": 13181.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 13201.9334,
+          "sent": 13201.9337
+        },
+        {
+          "key": "Backspace",
+          "planned": 13221.9334,
+          "sent": 13221.9337
+        },
+        {
+          "key": "Backspace",
+          "planned": 13241.9334,
+          "sent": 13241.9337
+        },
+        {
+          "key": "Backspace",
+          "planned": 13261.9334,
+          "sent": 13261.9337
+        },
+        {
+          "key": "Backspace",
+          "planned": 13281.9334,
+          "sent": 13281.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13301.9334,
+          "sent": 13301.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13321.9334,
+          "sent": 13322.6197
+        },
+        {
+          "key": "Backspace",
+          "planned": 13341.9334,
+          "sent": 13341.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13361.9334,
+          "sent": 13361.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13381.9334,
+          "sent": 13381.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 13401.9334,
+          "sent": 13401.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13421.9334,
+          "sent": 13421.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13441.9334,
+          "sent": 13441.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13461.9334,
+          "sent": 13461.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 13481.9334,
+          "sent": 13481.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13501.9334,
+          "sent": 13501.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13521.9334,
+          "sent": 13521.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 13541.9334,
+          "sent": 13541.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13561.9334,
+          "sent": 13561.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13581.9334,
+          "sent": 13581.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 13601.9334,
+          "sent": 13601.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13621.9334,
+          "sent": 13621.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13641.9334,
+          "sent": 13641.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 13661.9334,
+          "sent": 13661.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13681.9334,
+          "sent": 13681.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13701.9334,
+          "sent": 13701.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 13721.9334,
+          "sent": 13721.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13741.9334,
+          "sent": 13741.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13761.9334,
+          "sent": 13761.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13781.9334,
+          "sent": 13781.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13801.9334,
+          "sent": 13801.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13821.9334,
+          "sent": 13821.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13841.9334,
+          "sent": 13841.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13861.9334,
+          "sent": 13861.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 13881.9334,
+          "sent": 13881.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 13901.9334,
+          "sent": 13902.2178
+        },
+        {
+          "key": "Backspace",
+          "planned": 13921.9334,
+          "sent": 13921.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13941.9334,
+          "sent": 13941.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13961.9334,
+          "sent": 13961.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 13981.9334,
+          "sent": 13981.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14001.9334,
+          "sent": 14001.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14021.9334,
+          "sent": 14021.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14041.9334,
+          "sent": 14041.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14061.9334,
+          "sent": 14061.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14081.9334,
+          "sent": 14081.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14101.9334,
+          "sent": 14101.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14121.9334,
+          "sent": 14121.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14141.9334,
+          "sent": 14141.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14161.9334,
+          "sent": 14161.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14181.9334,
+          "sent": 14181.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14201.9334,
+          "sent": 14201.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14221.9334,
+          "sent": 14221.9341
+        },
+        {
+          "key": "Backspace",
+          "planned": 14241.9334,
+          "sent": 14241.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14261.9334,
+          "sent": 14261.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14281.9334,
+          "sent": 14281.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14301.9334,
+          "sent": 14302.1209
+        },
+        {
+          "key": "Backspace",
+          "planned": 14321.9334,
+          "sent": 14323.0765
+        },
+        {
+          "key": "Backspace",
+          "planned": 14341.9334,
+          "sent": 14342.1172
+        },
+        {
+          "key": "Backspace",
+          "planned": 14361.9334,
+          "sent": 14361.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14381.9334,
+          "sent": 14381.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14401.9334,
+          "sent": 14401.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14421.9334,
+          "sent": 14421.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14441.9334,
+          "sent": 14441.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14461.9334,
+          "sent": 14462.1071
+        },
+        {
+          "key": "Backspace",
+          "planned": 14481.9334,
+          "sent": 14481.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14501.9334,
+          "sent": 14501.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14521.9334,
+          "sent": 14521.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14541.9334,
+          "sent": 14541.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14561.9334,
+          "sent": 14561.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14581.9334,
+          "sent": 14581.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14601.9334,
+          "sent": 14601.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14621.9334,
+          "sent": 14621.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14641.9334,
+          "sent": 14641.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14661.9334,
+          "sent": 14661.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14681.9334,
+          "sent": 14681.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14701.9334,
+          "sent": 14701.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14721.9334,
+          "sent": 14721.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 14741.9334,
+          "sent": 14741.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14761.9334,
+          "sent": 14761.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14781.9334,
+          "sent": 14781.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14801.9334,
+          "sent": 14801.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 14821.9334,
+          "sent": 14822.2257
+        },
+        {
+          "key": "Backspace",
+          "planned": 14841.9334,
+          "sent": 14841.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14861.9334,
+          "sent": 14861.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14881.9334,
+          "sent": 14881.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14901.9334,
+          "sent": 14901.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14921.9334,
+          "sent": 14921.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14941.9334,
+          "sent": 14941.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14961.9334,
+          "sent": 14961.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 14981.9334,
+          "sent": 14981.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15001.9334,
+          "sent": 15001.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15021.9334,
+          "sent": 15021.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15041.9334,
+          "sent": 15041.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15061.9334,
+          "sent": 15061.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15081.9334,
+          "sent": 15081.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15101.9334,
+          "sent": 15101.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15121.9334,
+          "sent": 15121.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15141.9334,
+          "sent": 15142.2388
+        },
+        {
+          "key": "Backspace",
+          "planned": 15161.9334,
+          "sent": 15161.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15181.9334,
+          "sent": 15181.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15201.9334,
+          "sent": 15201.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15221.9334,
+          "sent": 15221.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15241.9334,
+          "sent": 15241.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15261.9334,
+          "sent": 15261.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15281.9334,
+          "sent": 15281.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15301.9334,
+          "sent": 15301.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15321.9334,
+          "sent": 15321.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15341.9334,
+          "sent": 15341.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15361.9334,
+          "sent": 15361.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15381.9334,
+          "sent": 15381.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15401.9334,
+          "sent": 15401.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15421.9334,
+          "sent": 15421.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15441.9334,
+          "sent": 15441.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15461.9334,
+          "sent": 15461.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15481.9334,
+          "sent": 15481.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15501.9334,
+          "sent": 15502.035
+        },
+        {
+          "key": "Backspace",
+          "planned": 15521.9334,
+          "sent": 15521.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15541.9334,
+          "sent": 15541.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15561.9334,
+          "sent": 15561.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 15581.9334,
+          "sent": 15581.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15601.9334,
+          "sent": 15601.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15621.9334,
+          "sent": 15621.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15641.9334,
+          "sent": 15641.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15661.9334,
+          "sent": 15661.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15681.9334,
+          "sent": 15681.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15701.9334,
+          "sent": 15701.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15721.9334,
+          "sent": 15721.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15741.9334,
+          "sent": 15741.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15761.9334,
+          "sent": 15761.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15781.9334,
+          "sent": 15783.3823
+        },
+        {
+          "key": "Backspace",
+          "planned": 15801.9334,
+          "sent": 15801.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15821.9334,
+          "sent": 15821.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15841.9334,
+          "sent": 15841.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 15861.9334,
+          "sent": 15861.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15881.9334,
+          "sent": 15881.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15901.9334,
+          "sent": 15901.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15921.9334,
+          "sent": 15921.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15941.9334,
+          "sent": 15941.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15961.9334,
+          "sent": 15961.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 15981.9334,
+          "sent": 15981.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 16001.9334,
+          "sent": 16001.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16021.9334,
+          "sent": 16021.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16041.9334,
+          "sent": 16041.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16061.9334,
+          "sent": 16061.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16081.9334,
+          "sent": 16081.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16101.9334,
+          "sent": 16101.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16121.9334,
+          "sent": 16121.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16141.9334,
+          "sent": 16141.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16161.9334,
+          "sent": 16161.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16181.9334,
+          "sent": 16181.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16201.9334,
+          "sent": 16201.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16221.9334,
+          "sent": 16221.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16241.9334,
+          "sent": 16241.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16261.9334,
+          "sent": 16261.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16281.9334,
+          "sent": 16281.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16301.9334,
+          "sent": 16301.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16321.9334,
+          "sent": 16321.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16341.9334,
+          "sent": 16341.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16361.9334,
+          "sent": 16361.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16381.9334,
+          "sent": 16381.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16401.9334,
+          "sent": 16401.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 16421.9334,
+          "sent": 16421.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16441.9334,
+          "sent": 16441.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16461.9334,
+          "sent": 16461.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16481.9334,
+          "sent": 16481.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16501.9334,
+          "sent": 16501.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16521.9334,
+          "sent": 16521.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16541.9334,
+          "sent": 16541.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16561.9334,
+          "sent": 16561.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16581.9334,
+          "sent": 16581.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16601.9334,
+          "sent": 16601.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16621.9334,
+          "sent": 16621.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16641.9334,
+          "sent": 16641.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16661.9334,
+          "sent": 16661.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16681.9334,
+          "sent": 16681.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16701.9334,
+          "sent": 16701.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16721.9334,
+          "sent": 16721.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16741.9334,
+          "sent": 16741.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16761.9334,
+          "sent": 16761.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16781.9334,
+          "sent": 16781.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16801.9334,
+          "sent": 16801.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16821.9334,
+          "sent": 16821.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 16841.9334,
+          "sent": 16841.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16861.9334,
+          "sent": 16861.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16881.9334,
+          "sent": 16881.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16901.9334,
+          "sent": 16901.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16921.9334,
+          "sent": 16921.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16941.9334,
+          "sent": 16941.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 16961.9334,
+          "sent": 16961.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 16981.9334,
+          "sent": 16981.9424
+        },
+        {
+          "key": "Backspace",
+          "planned": 17001.9334,
+          "sent": 17001.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17021.9334,
+          "sent": 17021.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17041.9334,
+          "sent": 17041.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17061.9334,
+          "sent": 17061.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17081.9334,
+          "sent": 17081.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17101.9334,
+          "sent": 17101.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17121.9334,
+          "sent": 17121.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17141.9334,
+          "sent": 17143.2999
+        },
+        {
+          "key": "Backspace",
+          "planned": 17161.9334,
+          "sent": 17161.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17181.9334,
+          "sent": 17181.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17201.9334,
+          "sent": 17201.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17221.9334,
+          "sent": 17221.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17241.9334,
+          "sent": 17241.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 17261.9334,
+          "sent": 17261.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 17281.9334,
+          "sent": 17281.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17301.9334,
+          "sent": 17301.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17321.9334,
+          "sent": 17321.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17341.9334,
+          "sent": 17341.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17361.9334,
+          "sent": 17361.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17381.9334,
+          "sent": 17381.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17401.9334,
+          "sent": 17401.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17421.9334,
+          "sent": 17421.9509
+        },
+        {
+          "key": "Backspace",
+          "planned": 17441.9334,
+          "sent": 17441.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 17461.9334,
+          "sent": 17461.9771
+        },
+        {
+          "key": "Backspace",
+          "planned": 17481.9334,
+          "sent": 17481.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17501.9334,
+          "sent": 17501.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17521.9334,
+          "sent": 17521.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17541.9334,
+          "sent": 17541.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17561.9334,
+          "sent": 17562.3796
+        },
+        {
+          "key": "Backspace",
+          "planned": 17581.9334,
+          "sent": 17581.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17601.9334,
+          "sent": 17601.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17621.9334,
+          "sent": 17621.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17641.9334,
+          "sent": 17641.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 17661.9334,
+          "sent": 17661.9337
+        },
+        {
+          "key": "Backspace",
+          "planned": 17681.9334,
+          "sent": 17681.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17701.9334,
+          "sent": 17701.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17721.9334,
+          "sent": 17721.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 17741.9334,
+          "sent": 17741.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17761.9334,
+          "sent": 17761.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17781.9334,
+          "sent": 17781.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 17801.9334,
+          "sent": 17801.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17821.9334,
+          "sent": 17821.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17841.9334,
+          "sent": 17841.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17861.9334,
+          "sent": 17861.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 17881.9334,
+          "sent": 17883.0936
+        },
+        {
+          "key": "Backspace",
+          "planned": 17901.9334,
+          "sent": 17901.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17921.9334,
+          "sent": 17921.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17941.9334,
+          "sent": 17941.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 17961.9334,
+          "sent": 17961.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 17981.9334,
+          "sent": 17981.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18001.9334,
+          "sent": 18001.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18021.9334,
+          "sent": 18021.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18041.9334,
+          "sent": 18041.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18061.9334,
+          "sent": 18061.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 18081.9334,
+          "sent": 18081.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18101.9334,
+          "sent": 18101.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18121.9334,
+          "sent": 18121.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18141.9334,
+          "sent": 18143.3407
+        },
+        {
+          "key": "Backspace",
+          "planned": 18161.9334,
+          "sent": 18161.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18181.9334,
+          "sent": 18181.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18201.9334,
+          "sent": 18201.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18221.9334,
+          "sent": 18221.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 18241.9334,
+          "sent": 18241.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 18261.9334,
+          "sent": 18261.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18281.9334,
+          "sent": 18281.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18301.9334,
+          "sent": 18301.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 18321.9334,
+          "sent": 18321.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18341.9334,
+          "sent": 18341.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18361.9334,
+          "sent": 18361.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18381.9334,
+          "sent": 18381.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18401.9334,
+          "sent": 18401.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18421.9334,
+          "sent": 18421.9403
+        },
+        {
+          "key": "Backspace",
+          "planned": 18441.9334,
+          "sent": 18441.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18461.9334,
+          "sent": 18461.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18481.9334,
+          "sent": 18481.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18501.9334,
+          "sent": 18501.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18521.9334,
+          "sent": 18521.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 18541.9334,
+          "sent": 18541.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18561.9334,
+          "sent": 18561.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18581.9334,
+          "sent": 18581.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18601.9334,
+          "sent": 18601.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18621.9334,
+          "sent": 18621.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18641.9334,
+          "sent": 18641.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18661.9334,
+          "sent": 18661.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18681.9334,
+          "sent": 18681.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18701.9334,
+          "sent": 18701.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18721.9334,
+          "sent": 18721.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18741.9334,
+          "sent": 18741.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18761.9334,
+          "sent": 18761.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18781.9334,
+          "sent": 18781.9334
+        },
+        {
+          "key": "Backspace",
+          "planned": 18801.9334,
+          "sent": 18801.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18821.9334,
+          "sent": 18821.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18841.9334,
+          "sent": 18841.9336
+        },
+        {
+          "key": "Backspace",
+          "planned": 18861.9334,
+          "sent": 18862.0413
+        },
+        {
+          "key": "Backspace",
+          "planned": 18881.9334,
+          "sent": 18881.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18901.9334,
+          "sent": 18901.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 18921.9334,
+          "sent": 18921.9337
+        },
+        {
+          "key": "Backspace",
+          "planned": 18941.9334,
+          "sent": 18941.9338
+        },
+        {
+          "key": "Backspace",
+          "planned": 18961.9334,
+          "sent": 18963.0227
+        },
+        {
+          "key": "Backspace",
+          "planned": 18981.9334,
+          "sent": 18981.9339
+        },
+        {
+          "key": "Backspace",
+          "planned": 19001.9334,
+          "sent": 19002.0939
+        },
+        {
+          "key": "Backspace",
+          "planned": 19021.9334,
+          "sent": 19021.9462
+        },
+        {
+          "key": "Backspace",
+          "planned": 19041.9334,
+          "sent": 19041.9683
+        },
+        {
+          "key": "Backspace",
+          "planned": 19061.9334,
+          "sent": 19061.9339
+        },
+        {
+          "key": "Backspace",
+          "planned": 19081.9334,
+          "sent": 19081.9339
+        },
+        {
+          "key": "Backspace",
+          "planned": 19101.9334,
+          "sent": 19102.2494
+        },
+        {
+          "key": "Backspace",
+          "planned": 19121.9334,
+          "sent": 19121.9783
+        },
+        {
+          "key": "Backspace",
+          "planned": 19141.9334,
+          "sent": 19141.9339
+        },
+        {
+          "key": "Backspace",
+          "planned": 19161.9334,
+          "sent": 19162.2115
+        },
+        {
+          "key": "Backspace",
+          "planned": 19181.9334,
+          "sent": 19182.3793
+        },
+        {
+          "key": "Backspace",
+          "planned": 19201.9334,
+          "sent": 19201.9339
+        },
+        {
+          "key": "Backspace",
+          "planned": 19221.9334,
+          "sent": 19221.9339
+        },
+        {
+          "key": "Backspace",
+          "planned": 19241.9334,
+          "sent": 19241.9339
+        },
+        {
+          "key": "Backspace",
+          "planned": 19261.9334,
+          "sent": 19261.9556
+        },
+        {
+          "key": "Backspace",
+          "planned": 19281.9334,
+          "sent": 19281.9338
+        },
+        {
+          "key": "Backspace",
+          "planned": 19301.9334,
+          "sent": 19301.934
+        },
+        {
+          "key": "Backspace",
+          "planned": 19321.9334,
+          "sent": 19321.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 19341.9334,
+          "sent": 19341.9335
+        },
+        {
+          "key": "Backspace",
+          "planned": 19361.9334,
+          "sent": 19361.9336
+        }
+      ],
+      "maxDispatchJitterMs": 12.08009999999922,
+      "clock": "monotonic-performance",
+      "priority": "controller-above-normal",
+      "mode": "trusted-cdp-prepared-dedicated-fixed-deadlines"
+    },
+    "keys": [
+      {
+        "at": 10675,
+        "trusted": true,
+        "paint": 48.70000000001164,
+        "version": 322,
+        "delay": 20.099999999976717
+      },
+      {
+        "at": 10693.400000000023,
+        "trusted": true,
+        "paint": 30.29999999998836,
+        "version": 323,
+        "delay": 18.5
+      },
+      {
+        "at": 10712.400000000023,
+        "trusted": true,
+        "paint": 27.899999999965075,
+        "version": 324,
+        "delay": 17.600000000034925
+      },
+      {
+        "at": 10727,
+        "trusted": true,
+        "paint": 31.100000000034925,
+        "version": 325,
+        "delay": 12.200000000011642
+      },
+      {
+        "at": 10744.600000000035,
+        "trusted": true,
+        "paint": 36.5,
+        "version": 326,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 10769.5,
+        "trusted": true,
+        "paint": 31,
+        "version": 327,
+        "delay": 14.599999999976717
+      },
+      {
+        "at": 10787.600000000035,
+        "trusted": true,
+        "paint": 30.399999999965075,
+        "version": 328,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 10804.5,
+        "trusted": true,
+        "paint": 50.100000000034925,
+        "version": 329,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 10829.400000000023,
+        "trusted": true,
+        "paint": 50.59999999997672,
+        "version": 330,
+        "delay": 14.5
+      },
+      {
+        "at": 10842.900000000023,
+        "trusted": true,
+        "paint": 37.09999999997672,
+        "version": 331,
+        "delay": 8
+      },
+      {
+        "at": 10867.400000000023,
+        "trusted": true,
+        "paint": 30.70000000001164,
+        "version": 332,
+        "delay": 12.5
+      },
+      {
+        "at": 10886.600000000035,
+        "trusted": true,
+        "paint": 27.699999999953434,
+        "version": 333,
+        "delay": 11.700000000011642
+      },
+      {
+        "at": 10903,
+        "trusted": true,
+        "paint": 37,
+        "version": 334,
+        "delay": 8.099999999976717
+      },
+      {
+        "at": 10927.400000000023,
+        "trusted": true,
+        "paint": 33.29999999998836,
+        "version": 335,
+        "delay": 12.5
+      },
+      {
+        "at": 10947.299999999988,
+        "trusted": true,
+        "paint": 28.70000000001164,
+        "version": 336,
+        "delay": 12.399999999965075
+      },
+      {
+        "at": 10964,
+        "trusted": true,
+        "paint": 35.40000000002328,
+        "version": 337,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 10987.700000000012,
+        "trusted": true,
+        "paint": 31.099999999976717,
+        "version": 338,
+        "delay": 12.799999999988358
+      },
+      {
+        "at": 11006.100000000035,
+        "trusted": true,
+        "paint": 48.699999999953434,
+        "version": 339,
+        "delay": 11.200000000011642
+      },
+      {
+        "at": 11028.900000000023,
+        "trusted": true,
+        "paint": 67.20000000001164,
+        "version": 340,
+        "delay": 14
+      },
+      {
+        "at": 11043.100000000035,
+        "trusted": true,
+        "paint": 53,
+        "version": 341,
+        "delay": 8.300000000046566
+      },
+      {
+        "at": 11067.700000000012,
+        "trusted": true,
+        "paint": 53.79999999998836,
+        "version": 342,
+        "delay": 12.799999999988358
+      },
+      {
+        "at": 11083.400000000023,
+        "trusted": true,
+        "paint": 38.09999999997672,
+        "version": 343,
+        "delay": 8.5
+      },
+      {
+        "at": 11108.400000000023,
+        "trusted": true,
+        "paint": 47,
+        "version": 344,
+        "delay": 13.5
+      },
+      {
+        "at": 11130.900000000023,
+        "trusted": true,
+        "paint": 68.70000000001164,
+        "version": 345,
+        "delay": 16.100000000034925
+      },
+      {
+        "at": 11144,
+        "trusted": true,
+        "paint": 55.600000000034925,
+        "version": 346,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 11172.799999999988,
+        "trusted": true,
+        "paint": 46.20000000001164,
+        "version": 347,
+        "delay": 17.899999999965075
+      },
+      {
+        "at": 11187.5,
+        "trusted": true,
+        "paint": 31.5,
+        "version": 348,
+        "delay": 12.599999999976717
+      },
+      {
+        "at": 11207.5,
+        "trusted": true,
+        "paint": 27.70000000001164,
+        "version": 349,
+        "delay": 12.599999999976717
+      },
+      {
+        "at": 11223,
+        "trusted": true,
+        "paint": 38.79999999998836,
+        "version": 350,
+        "delay": 8.099999999976717
+      },
+      {
+        "at": 11248.700000000012,
+        "trusted": true,
+        "paint": 32.40000000002328,
+        "version": 351,
+        "delay": 13.799999999988358
+      },
+      {
+        "at": 11268.400000000023,
+        "trusted": true,
+        "paint": 30.399999999965075,
+        "version": 352,
+        "delay": 13.5
+      },
+      {
+        "at": 11284.400000000023,
+        "trusted": true,
+        "paint": 30.79999999998836,
+        "version": 353,
+        "delay": 9.5
+      },
+      {
+        "at": 11302.900000000023,
+        "trusted": true,
+        "paint": 54.59999999997672,
+        "version": 354,
+        "delay": 8
+      },
+      {
+        "at": 11328.900000000023,
+        "trusted": true,
+        "paint": 52.899999999965075,
+        "version": 355,
+        "delay": 14
+      },
+      {
+        "at": 11343.900000000023,
+        "trusted": true,
+        "paint": 38,
+        "version": 356,
+        "delay": 9
+      },
+      {
+        "at": 11367.5,
+        "trusted": true,
+        "paint": 32.79999999998836,
+        "version": 357,
+        "delay": 12.599999999976717
+      },
+      {
+        "at": 11388.900000000023,
+        "trusted": true,
+        "paint": 28,
+        "version": 358,
+        "delay": 14
+      },
+      {
+        "at": 11404.100000000035,
+        "trusted": true,
+        "paint": 35.699999999953434,
+        "version": 359,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 11427.799999999988,
+        "trusted": true,
+        "paint": 30.5,
+        "version": 360,
+        "delay": 12.899999999965075
+      },
+      {
+        "at": 11446.799999999988,
+        "trusted": true,
+        "paint": 29.900000000023283,
+        "version": 361,
+        "delay": 11.899999999965075
+      },
+      {
+        "at": 11464.200000000012,
+        "trusted": true,
+        "paint": 37.79999999998836,
+        "version": 362,
+        "delay": 9.400000000023283
+      },
+      {
+        "at": 11488.200000000012,
+        "trusted": true,
+        "paint": 33.40000000002328,
+        "version": 363,
+        "delay": 13.299999999988358
+      },
+      {
+        "at": 11508.5,
+        "trusted": true,
+        "paint": 27.70000000001164,
+        "version": 364,
+        "delay": 13.599999999976717
+      },
+      {
+        "at": 11525.200000000012,
+        "trusted": true,
+        "paint": 50.70000000001164,
+        "version": 365,
+        "delay": 10.299999999988358
+      },
+      {
+        "at": 11550.100000000035,
+        "trusted": true,
+        "paint": 50.29999999998836,
+        "version": 366,
+        "delay": 15.200000000011642
+      },
+      {
+        "at": 11563.400000000023,
+        "trusted": true,
+        "paint": 37,
+        "version": 367,
+        "delay": 8.600000000034925
+      },
+      {
+        "at": 11587.600000000035,
+        "trusted": true,
+        "paint": 31.599999999976717,
+        "version": 368,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 11606.799999999988,
+        "trusted": true,
+        "paint": 28.600000000034925,
+        "version": 369,
+        "delay": 11.899999999965075
+      },
+      {
+        "at": 11623.400000000023,
+        "trusted": true,
+        "paint": 38.399999999965075,
+        "version": 370,
+        "delay": 8.5
+      },
+      {
+        "at": 11647.600000000035,
+        "trusted": true,
+        "paint": 32.09999999997672,
+        "version": 371,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 11667.700000000012,
+        "trusted": true,
+        "paint": 27.5,
+        "version": 372,
+        "delay": 12.799999999988358
+      },
+      {
+        "at": 11683.200000000012,
+        "trusted": true,
+        "paint": 38,
+        "version": 373,
+        "delay": 8.400000000023283
+      },
+      {
+        "at": 11707.400000000023,
+        "trusted": true,
+        "paint": 50.79999999998836,
+        "version": 374,
+        "delay": 12.5
+      },
+      {
+        "at": 11735.5,
+        "trusted": true,
+        "paint": 67.10000000003492,
+        "version": 375,
+        "delay": 20.599999999976717
+      },
+      {
+        "at": 11746.600000000035,
+        "trusted": true,
+        "paint": 56,
+        "version": 376,
+        "delay": 11.700000000011642
+      },
+      {
+        "at": 11776,
+        "trusted": true,
+        "paint": 63.100000000034925,
+        "version": 377,
+        "delay": 21.099999999976717
+      },
+      {
+        "at": 11789.700000000012,
+        "trusted": true,
+        "paint": 49.40000000002328,
+        "version": 378,
+        "delay": 14.799999999988358
+      },
+      {
+        "at": 11811,
+        "trusted": true,
+        "paint": 45.79999999998836,
+        "version": 379,
+        "delay": 16.099999999976717
+      },
+      {
+        "at": 11825.5,
+        "trusted": true,
+        "paint": 31.29999999998836,
+        "version": 380,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 11843.200000000012,
+        "trusted": true,
+        "paint": 37.29999999998836,
+        "version": 381,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 11869.200000000012,
+        "trusted": true,
+        "paint": 29.5,
+        "version": 382,
+        "delay": 14.299999999988358
+      },
+      {
+        "at": 11887.200000000012,
+        "trusted": true,
+        "paint": 28.20000000001164,
+        "version": 383,
+        "delay": 12.299999999988358
+      },
+      {
+        "at": 11902.799999999988,
+        "trusted": true,
+        "paint": 57.40000000002328,
+        "version": 384,
+        "delay": 7.899999999965075
+      },
+      {
+        "at": 11929.100000000035,
+        "trusted": true,
+        "paint": 46.59999999997672,
+        "version": 385,
+        "delay": 14.300000000046566
+      },
+      {
+        "at": 11944.600000000035,
+        "trusted": true,
+        "paint": 31.099999999976717,
+        "version": 386,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 11963.799999999988,
+        "trusted": true,
+        "paint": 34.5,
+        "version": 387,
+        "delay": 8.899999999965075
+      },
+      {
+        "at": 11986.200000000012,
+        "trusted": true,
+        "paint": 30.599999999976717,
+        "version": 388,
+        "delay": 11.299999999988358
+      },
+      {
+        "at": 12004.299999999988,
+        "trusted": true,
+        "paint": 37.300000000046566,
+        "version": 389,
+        "delay": 9.399999999965075
+      },
+      {
+        "at": 12028.5,
+        "trusted": true,
+        "paint": 33,
+        "version": 390,
+        "delay": 13.700000000011642
+      },
+      {
+        "at": 12048.100000000035,
+        "trusted": true,
+        "paint": 31.29999999998836,
+        "version": 391,
+        "delay": 13.200000000011642
+      },
+      {
+        "at": 12065.299999999988,
+        "trusted": true,
+        "paint": 30.600000000034925,
+        "version": 392,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 12082.799999999988,
+        "trusted": true,
+        "paint": 56.5,
+        "version": 393,
+        "delay": 7.899999999965075
+      },
+      {
+        "at": 12109.799999999988,
+        "trusted": true,
+        "paint": 46,
+        "version": 394,
+        "delay": 14.899999999965075
+      },
+      {
+        "at": 12125,
+        "trusted": true,
+        "paint": 30.79999999998836,
+        "version": 395,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 12143.400000000023,
+        "trusted": true,
+        "paint": 37.899999999965075,
+        "version": 396,
+        "delay": 8.5
+      },
+      {
+        "at": 12168.100000000035,
+        "trusted": true,
+        "paint": 32.29999999998836,
+        "version": 397,
+        "delay": 13.200000000011642
+      },
+      {
+        "at": 12188.900000000023,
+        "trusted": true,
+        "paint": 27.29999999998836,
+        "version": 398,
+        "delay": 14
+      },
+      {
+        "at": 12204.299999999988,
+        "trusted": true,
+        "paint": 38.300000000046566,
+        "version": 399,
+        "delay": 9.399999999965075
+      },
+      {
+        "at": 12229.900000000023,
+        "trusted": true,
+        "paint": 48.899999999965075,
+        "version": 400,
+        "delay": 15
+      },
+      {
+        "at": 12248.799999999988,
+        "trusted": true,
+        "paint": 49.5,
+        "version": 401,
+        "delay": 13.899999999965075
+      },
+      {
+        "at": 12264.700000000012,
+        "trusted": true,
+        "paint": 33.59999999997672,
+        "version": 402,
+        "delay": 9.799999999988358
+      },
+      {
+        "at": 12286.200000000012,
+        "trusted": true,
+        "paint": 79.70000000001164,
+        "version": 403,
+        "delay": 11.299999999988358
+      },
+      {
+        "at": 12325.200000000012,
+        "trusted": true,
+        "paint": 76.5,
+        "version": 404,
+        "delay": 30.29999999998836
+      },
+      {
+        "at": 12337.900000000023,
+        "trusted": true,
+        "paint": 63.79999999998836,
+        "version": 405,
+        "delay": 23
+      },
+      {
+        "at": 12350.700000000012,
+        "trusted": true,
+        "paint": 51,
+        "version": 406,
+        "delay": 15.799999999988358
+      },
+      {
+        "at": 12374.700000000012,
+        "trusted": true,
+        "paint": 43.79999999998836,
+        "version": 407,
+        "delay": 19.900000000023283
+      },
+      {
+        "at": 12388.700000000012,
+        "trusted": true,
+        "paint": 29.79999999998836,
+        "version": 408,
+        "delay": 13.799999999988358
+      },
+      {
+        "at": 12404.600000000035,
+        "trusted": true,
+        "paint": 29.199999999953434,
+        "version": 409,
+        "delay": 9.900000000023283
+      },
+      {
+        "at": 12423.200000000012,
+        "trusted": true,
+        "paint": 37,
+        "version": 410,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 12445.700000000012,
+        "trusted": true,
+        "paint": 52.79999999998836,
+        "version": 411,
+        "delay": 10.799999999988358
+      },
+      {
+        "at": 12468.900000000023,
+        "trusted": true,
+        "paint": 47.20000000001164,
+        "version": 412,
+        "delay": 14
+      },
+      {
+        "at": 12485.400000000023,
+        "trusted": true,
+        "paint": 30.70000000001164,
+        "version": 413,
+        "delay": 10.5
+      },
+      {
+        "at": 12504.100000000035,
+        "trusted": true,
+        "paint": 37.899999999965075,
+        "version": 414,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 12528.400000000023,
+        "trusted": true,
+        "paint": 52,
+        "version": 415,
+        "delay": 13.5
+      },
+      {
+        "at": 12550.200000000012,
+        "trusted": true,
+        "paint": 46.59999999997672,
+        "version": 416,
+        "delay": 15.299999999988358
+      },
+      {
+        "at": 12563.799999999988,
+        "trusted": true,
+        "paint": 33,
+        "version": 417,
+        "delay": 8.899999999965075
+      },
+      {
+        "at": 12584.5,
+        "trusted": true,
+        "paint": 36.20000000001164,
+        "version": 418,
+        "delay": 9.800000000046566
+      },
+      {
+        "at": 12608.200000000012,
+        "trusted": true,
+        "paint": 34.40000000002328,
+        "version": 419,
+        "delay": 13.299999999988358
+      },
+      {
+        "at": 12627.900000000023,
+        "trusted": true,
+        "paint": 32.09999999997672,
+        "version": 420,
+        "delay": 13
+      },
+      {
+        "at": 12645.700000000012,
+        "trusted": true,
+        "paint": 30.099999999976717,
+        "version": 421,
+        "delay": 10.799999999988358
+      },
+      {
+        "at": 12663.100000000035,
+        "trusted": true,
+        "paint": 53.5,
+        "version": 422,
+        "delay": 8.300000000046566
+      },
+      {
+        "at": 12689.299999999988,
+        "trusted": true,
+        "paint": 66.30000000004657,
+        "version": 423,
+        "delay": 14.399999999965075
+      },
+      {
+        "at": 12704.799999999988,
+        "trusted": true,
+        "paint": 50.800000000046566,
+        "version": 424,
+        "delay": 9.899999999965075
+      },
+      {
+        "at": 12728.700000000012,
+        "trusted": true,
+        "paint": 47.29999999998836,
+        "version": 425,
+        "delay": 13.799999999988358
+      },
+      {
+        "at": 12743.299999999988,
+        "trusted": true,
+        "paint": 32.70000000001164,
+        "version": 426,
+        "delay": 8.399999999965075
+      },
+      {
+        "at": 12763.5,
+        "trusted": true,
+        "paint": 26.5,
+        "version": 427,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 12796.5,
+        "trusted": true,
+        "paint": 74.90000000002328,
+        "version": 428,
+        "delay": 21.599999999976717
+      },
+      {
+        "at": 12812.900000000023,
+        "trusted": true,
+        "paint": 58.5,
+        "version": 429,
+        "delay": 18
+      },
+      {
+        "at": 12841,
+        "trusted": true,
+        "paint": 59.5,
+        "version": 430,
+        "delay": 26.099999999976717
+      },
+      {
+        "at": 12858.100000000035,
+        "trusted": true,
+        "paint": 42.399999999965075,
+        "version": 431,
+        "delay": 23.20000000001164
+      },
+      {
+        "at": 12874.700000000012,
+        "trusted": true,
+        "paint": 42.29999999998836,
+        "version": 432,
+        "delay": 19.79999999998836
+      },
+      {
+        "at": 12887.200000000012,
+        "trusted": true,
+        "paint": 29.79999999998836,
+        "version": 433,
+        "delay": 12.299999999988358
+      },
+      {
+        "at": 12904.200000000012,
+        "trusted": true,
+        "paint": 33,
+        "version": 434,
+        "delay": 9.400000000023283
+      },
+      {
+        "at": 12922.799999999988,
+        "trusted": true,
+        "paint": 33.800000000046566,
+        "version": 435,
+        "delay": 8
+      },
+      {
+        "at": 12943.299999999988,
+        "trusted": true,
+        "paint": 62.800000000046566,
+        "version": 436,
+        "delay": 8.399999999965075
+      },
+      {
+        "at": 12977.400000000023,
+        "trusted": true,
+        "paint": 63.09999999997672,
+        "version": 437,
+        "delay": 22.5
+      },
+      {
+        "at": 12992.5,
+        "trusted": true,
+        "paint": 48,
+        "version": 438,
+        "delay": 17.599999999976717
+      },
+      {
+        "at": 13013.900000000023,
+        "trusted": true,
+        "paint": 42.5,
+        "version": 439,
+        "delay": 19.100000000034925
+      },
+      {
+        "at": 13029.700000000012,
+        "trusted": true,
+        "paint": 26.70000000001164,
+        "version": 440,
+        "delay": 14.799999999988358
+      },
+      {
+        "at": 13044.100000000035,
+        "trusted": true,
+        "paint": 38,
+        "version": 441,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 13064.799999999988,
+        "trusted": true,
+        "paint": 50.100000000034925,
+        "version": 442,
+        "delay": 9.899999999965075
+      },
+      {
+        "at": 13085.200000000012,
+        "trusted": true,
+        "paint": 69.09999999997672,
+        "version": 443,
+        "delay": 10.400000000023283
+      },
+      {
+        "at": 13103.5,
+        "trusted": true,
+        "paint": 50.79999999998836,
+        "version": 444,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 13128.299999999988,
+        "trusted": true,
+        "paint": 51.600000000034925,
+        "version": 445,
+        "delay": 13.399999999965075
+      },
+      {
+        "at": 13143,
+        "trusted": true,
+        "paint": 36.90000000002328,
+        "version": 446,
+        "delay": 8.099999999976717
+      },
+      {
+        "at": 13166.799999999988,
+        "trusted": true,
+        "paint": 31.70000000001164,
+        "version": 447,
+        "delay": 11.899999999965075
+      },
+      {
+        "at": 13186.799999999988,
+        "trusted": true,
+        "paint": 28.300000000046566,
+        "version": 448,
+        "delay": 11.899999999965075
+      },
+      {
+        "at": 13202.900000000023,
+        "trusted": true,
+        "paint": 37.20000000001164,
+        "version": 449,
+        "delay": 8
+      },
+      {
+        "at": 13227.299999999988,
+        "trusted": true,
+        "paint": 31.100000000034925,
+        "version": 450,
+        "delay": 12.399999999965075
+      },
+      {
+        "at": 13246.200000000012,
+        "trusted": true,
+        "paint": 28.79999999998836,
+        "version": 451,
+        "delay": 11.400000000023283
+      },
+      {
+        "at": 13263,
+        "trusted": true,
+        "paint": 37.29999999998836,
+        "version": 452,
+        "delay": 8.200000000011642
+      },
+      {
+        "at": 13288.5,
+        "trusted": true,
+        "paint": 27.20000000001164,
+        "version": 453,
+        "delay": 13.599999999976717
+      },
+      {
+        "at": 13306.299999999988,
+        "trusted": true,
+        "paint": 34.300000000046566,
+        "version": 454,
+        "delay": 11.5
+      },
+      {
+        "at": 13328.400000000023,
+        "trusted": true,
+        "paint": 30.899999999965075,
+        "version": 455,
+        "delay": 13.5
+      },
+      {
+        "at": 13347.600000000035,
+        "trusted": true,
+        "paint": 25.79999999998836,
+        "version": 456,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 13362.900000000023,
+        "trusted": true,
+        "paint": 37,
+        "version": 457,
+        "delay": 8
+      },
+      {
+        "at": 13385.799999999988,
+        "trusted": true,
+        "paint": 33.70000000001164,
+        "version": 458,
+        "delay": 10.899999999965075
+      },
+      {
+        "at": 13407.799999999988,
+        "trusted": true,
+        "paint": 28.5,
+        "version": 459,
+        "delay": 13
+      },
+      {
+        "at": 13423.400000000023,
+        "trusted": true,
+        "paint": 58.79999999998836,
+        "version": 460,
+        "delay": 8.5
+      },
+      {
+        "at": 13449.299999999988,
+        "trusted": true,
+        "paint": 69.30000000004657,
+        "version": 461,
+        "delay": 14.5
+      },
+      {
+        "at": 13465.900000000023,
+        "trusted": true,
+        "paint": 52.70000000001164,
+        "version": 462,
+        "delay": 11.100000000034925
+      },
+      {
+        "at": 13489.900000000023,
+        "trusted": true,
+        "paint": 46.20000000001164,
+        "version": 463,
+        "delay": 15
+      },
+      {
+        "at": 13505.400000000023,
+        "trusted": true,
+        "paint": 30.70000000001164,
+        "version": 464,
+        "delay": 10.600000000034925
+      },
+      {
+        "at": 13523,
+        "trusted": true,
+        "paint": 83.5,
+        "version": 465,
+        "delay": 8.099999999976717
+      },
+      {
+        "at": 13565.100000000035,
+        "trusted": true,
+        "paint": 78.39999999996508,
+        "version": 466,
+        "delay": 30.20000000001164
+      },
+      {
+        "at": 13578.600000000035,
+        "trusted": true,
+        "paint": 64.89999999996508,
+        "version": 467,
+        "delay": 23.800000000046566
+      },
+      {
+        "at": 13593.700000000012,
+        "trusted": true,
+        "paint": 49.79999999998836,
+        "version": 468,
+        "delay": 18.79999999998836
+      },
+      {
+        "at": 13616,
+        "trusted": true,
+        "paint": 42.600000000034925,
+        "version": 469,
+        "delay": 21.20000000001164
+      },
+      {
+        "at": 13629.400000000023,
+        "trusted": true,
+        "paint": 29.20000000001164,
+        "version": 470,
+        "delay": 14.5
+      },
+      {
+        "at": 13646.400000000023,
+        "trusted": true,
+        "paint": 29,
+        "version": 471,
+        "delay": 11.5
+      },
+      {
+        "at": 13662.799999999988,
+        "trusted": true,
+        "paint": 56.100000000034925,
+        "version": 472,
+        "delay": 7.899999999965075
+      },
+      {
+        "at": 13687,
+        "trusted": true,
+        "paint": 46.600000000034925,
+        "version": 473,
+        "delay": 12.099999999976717
+      },
+      {
+        "at": 13703.600000000035,
+        "trusted": true,
+        "paint": 30,
+        "version": 474,
+        "delay": 8.800000000046566
+      },
+      {
+        "at": 13723.200000000012,
+        "trusted": true,
+        "paint": 35.09999999997672,
+        "version": 475,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 13745.5,
+        "trusted": true,
+        "paint": 37.20000000001164,
+        "version": 476,
+        "delay": 10.599999999976717
+      },
+      {
+        "at": 13767.700000000012,
+        "trusted": true,
+        "paint": 30.79999999998836,
+        "version": 477,
+        "delay": 12.799999999988358
+      },
+      {
+        "at": 13785.600000000035,
+        "trusted": true,
+        "paint": 32.399999999965075,
+        "version": 478,
+        "delay": 10.700000000011642
+      },
+      {
+        "at": 13802.799999999988,
+        "trusted": true,
+        "paint": 31.5,
+        "version": 479,
+        "delay": 8
+      },
+      {
+        "at": 13822.799999999988,
+        "trusted": true,
+        "paint": 35.800000000046566,
+        "version": 480,
+        "delay": 8
+      },
+      {
+        "at": 13844.5,
+        "trusted": true,
+        "paint": 33,
+        "version": 481,
+        "delay": 9.599999999976717
+      },
+      {
+        "at": 13865.600000000035,
+        "trusted": true,
+        "paint": 28.199999999953434,
+        "version": 482,
+        "delay": 10.800000000046566
+      },
+      {
+        "at": 13883,
+        "trusted": true,
+        "paint": 37.5,
+        "version": 483,
+        "delay": 8.099999999976717
+      },
+      {
+        "at": 13906.100000000035,
+        "trusted": true,
+        "paint": 34,
+        "version": 484,
+        "delay": 11.300000000046566
+      },
+      {
+        "at": 13928.100000000035,
+        "trusted": true,
+        "paint": 28.699999999953434,
+        "version": 485,
+        "delay": 13.200000000011642
+      },
+      {
+        "at": 13944.400000000023,
+        "trusted": true,
+        "paint": 33.09999999997672,
+        "version": 486,
+        "delay": 9.5
+      },
+      {
+        "at": 13963.200000000012,
+        "trusted": true,
+        "paint": 55.40000000002328,
+        "version": 487,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 13990.299999999988,
+        "trusted": true,
+        "paint": 47.90000000002328,
+        "version": 488,
+        "delay": 15.5
+      },
+      {
+        "at": 14005.600000000035,
+        "trusted": true,
+        "paint": 32.59999999997672,
+        "version": 489,
+        "delay": 10.700000000011642
+      },
+      {
+        "at": 14022.900000000023,
+        "trusted": true,
+        "paint": 34.20000000001164,
+        "version": 490,
+        "delay": 8
+      },
+      {
+        "at": 14043.799999999988,
+        "trusted": true,
+        "paint": 36.70000000001164,
+        "version": 491,
+        "delay": 9
+      },
+      {
+        "at": 14067.400000000023,
+        "trusted": true,
+        "paint": 29.5,
+        "version": 492,
+        "delay": 12.5
+      },
+      {
+        "at": 14084.100000000035,
+        "trusted": true,
+        "paint": 55.699999999953434,
+        "version": 493,
+        "delay": 9.200000000011642
+      },
+      {
+        "at": 14114.799999999988,
+        "trusted": true,
+        "paint": 47.600000000034925,
+        "version": 494,
+        "delay": 19.899999999965075
+      },
+      {
+        "at": 14127.5,
+        "trusted": true,
+        "paint": 34.90000000002328,
+        "version": 495,
+        "delay": 12.599999999976717
+      },
+      {
+        "at": 14146.900000000023,
+        "trusted": true,
+        "paint": 33.29999999998836,
+        "version": 496,
+        "delay": 12
+      },
+      {
+        "at": 14166.5,
+        "trusted": true,
+        "paint": 29.100000000034925,
+        "version": 497,
+        "delay": 11.599999999976717
+      },
+      {
+        "at": 14184,
+        "trusted": true,
+        "paint": 32.600000000034925,
+        "version": 498,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 14206.299999999988,
+        "trusted": true,
+        "paint": 29.900000000023283,
+        "version": 499,
+        "delay": 11.399999999965075
+      },
+      {
+        "at": 14222.700000000012,
+        "trusted": true,
+        "paint": 39.29999999998836,
+        "version": 500,
+        "delay": 7.7999999999883585
+      },
+      {
+        "at": 14247.799999999988,
+        "trusted": true,
+        "paint": 33,
+        "version": 501,
+        "delay": 12.899999999965075
+      },
+      {
+        "at": 14269.100000000035,
+        "trusted": true,
+        "paint": 28.29999999998836,
+        "version": 502,
+        "delay": 14.300000000046566
+      },
+      {
+        "at": 14285,
+        "trusted": true,
+        "paint": 52.40000000002328,
+        "version": 503,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 14310.200000000012,
+        "trusted": true,
+        "paint": 64.70000000001164,
+        "version": 504,
+        "delay": 15.299999999988358
+      },
+      {
+        "at": 14323.900000000023,
+        "trusted": true,
+        "paint": 51,
+        "version": 505,
+        "delay": 9.100000000034925
+      },
+      {
+        "at": 14349.700000000012,
+        "trusted": true,
+        "paint": 69.20000000001164,
+        "version": 506,
+        "delay": 14.900000000023283
+      },
+      {
+        "at": 14362.900000000023,
+        "trusted": true,
+        "paint": 56,
+        "version": 507,
+        "delay": 8
+      },
+      {
+        "at": 14389.100000000035,
+        "trusted": true,
+        "paint": 47.79999999998836,
+        "version": 508,
+        "delay": 14.200000000011642
+      },
+      {
+        "at": 14403.900000000023,
+        "trusted": true,
+        "paint": 33,
+        "version": 509,
+        "delay": 9
+      },
+      {
+        "at": 14423.100000000035,
+        "trusted": true,
+        "paint": 58.399999999965075,
+        "version": 510,
+        "delay": 8.200000000011642
+      },
+      {
+        "at": 14449.700000000012,
+        "trusted": true,
+        "paint": 49.59999999997672,
+        "version": 511,
+        "delay": 14.799999999988358
+      },
+      {
+        "at": 14465.600000000035,
+        "trusted": true,
+        "paint": 33.699999999953434,
+        "version": 512,
+        "delay": 10.800000000046566
+      },
+      {
+        "at": 14485.299999999988,
+        "trusted": true,
+        "paint": 32.70000000001164,
+        "version": 513,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 14503.100000000035,
+        "trusted": true,
+        "paint": 53.199999999953434,
+        "version": 514,
+        "delay": 8.200000000011642
+      },
+      {
+        "at": 14529.799999999988,
+        "trusted": true,
+        "paint": 51.40000000002328,
+        "version": 515,
+        "delay": 14.899999999965075
+      },
+      {
+        "at": 14543.799999999988,
+        "trusted": true,
+        "paint": 37.40000000002328,
+        "version": 516,
+        "delay": 8.899999999965075
+      },
+      {
+        "at": 14568.200000000012,
+        "trusted": true,
+        "paint": 31,
+        "version": 517,
+        "delay": 13.299999999988358
+      },
+      {
+        "at": 14587.600000000035,
+        "trusted": true,
+        "paint": 29.699999999953434,
+        "version": 518,
+        "delay": 12.800000000046566
+      },
+      {
+        "at": 14603.200000000012,
+        "trusted": true,
+        "paint": 35.5,
+        "version": 519,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 14626.900000000023,
+        "trusted": true,
+        "paint": 29.20000000001164,
+        "version": 520,
+        "delay": 12
+      },
+      {
+        "at": 14643.700000000012,
+        "trusted": true,
+        "paint": 88.79999999998836,
+        "version": 521,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 14696.799999999988,
+        "trusted": true,
+        "paint": 87.60000000003492,
+        "version": 522,
+        "delay": 41.899999999965075
+      },
+      {
+        "at": 14709.5,
+        "trusted": true,
+        "paint": 74.90000000002328,
+        "version": 523,
+        "delay": 34.59999999997672
+      },
+      {
+        "at": 14720.900000000023,
+        "trusted": true,
+        "paint": 63.5,
+        "version": 524,
+        "delay": 26
+      },
+      {
+        "at": 14744.200000000012,
+        "trusted": true,
+        "paint": 58.40000000002328,
+        "version": 525,
+        "delay": 29.29999999998836
+      },
+      {
+        "at": 14757.5,
+        "trusted": true,
+        "paint": 45.100000000034925,
+        "version": 526,
+        "delay": 22.599999999976717
+      },
+      {
+        "at": 14770.400000000023,
+        "trusted": true,
+        "paint": 32.20000000001164,
+        "version": 527,
+        "delay": 15.600000000034925
+      },
+      {
+        "at": 14790.100000000035,
+        "trusted": true,
+        "paint": 29.899999999965075,
+        "version": 528,
+        "delay": 15.300000000046566
+      },
+      {
+        "at": 14806,
+        "trusted": true,
+        "paint": 30.900000000023283,
+        "version": 529,
+        "delay": 11.099999999976717
+      },
+      {
+        "at": 14825,
+        "trusted": true,
+        "paint": 35.20000000001164,
+        "version": 530,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 14846.900000000023,
+        "trusted": true,
+        "paint": 29.70000000001164,
+        "version": 531,
+        "delay": 12
+      },
+      {
+        "at": 14866.600000000035,
+        "trusted": true,
+        "paint": 55.699999999953434,
+        "version": 532,
+        "delay": 11.900000000023283
+      },
+      {
+        "at": 14890.299999999988,
+        "trusted": true,
+        "paint": 71.30000000004657,
+        "version": 533,
+        "delay": 15.399999999965075
+      },
+      {
+        "at": 14906.400000000023,
+        "trusted": true,
+        "paint": 55.20000000001164,
+        "version": 534,
+        "delay": 11.600000000034925
+      },
+      {
+        "at": 14927.700000000012,
+        "trusted": true,
+        "paint": 52.90000000002328,
+        "version": 535,
+        "delay": 12.799999999988358
+      },
+      {
+        "at": 14944.200000000012,
+        "trusted": true,
+        "paint": 36.40000000002328,
+        "version": 536,
+        "delay": 9.400000000023283
+      },
+      {
+        "at": 14966,
+        "trusted": true,
+        "paint": 30.600000000034925,
+        "version": 537,
+        "delay": 11.099999999976717
+      },
+      {
+        "at": 14984,
+        "trusted": true,
+        "paint": 36.90000000002328,
+        "version": 538,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 15008.600000000035,
+        "trusted": true,
+        "paint": 30.5,
+        "version": 539,
+        "delay": 13.700000000011642
+      },
+      {
+        "at": 15027.799999999988,
+        "trusted": true,
+        "paint": 29.900000000023283,
+        "version": 540,
+        "delay": 12.899999999965075
+      },
+      {
+        "at": 15043.100000000035,
+        "trusted": true,
+        "paint": 34.699999999953434,
+        "version": 541,
+        "delay": 8.200000000011642
+      },
+      {
+        "at": 15063.100000000035,
+        "trusted": true,
+        "paint": 37,
+        "version": 542,
+        "delay": 8.300000000046566
+      },
+      {
+        "at": 15088.799999999988,
+        "trusted": true,
+        "paint": 30.20000000001164,
+        "version": 543,
+        "delay": 13.899999999965075
+      },
+      {
+        "at": 15106.700000000012,
+        "trusted": true,
+        "paint": 28.29999999998836,
+        "version": 544,
+        "delay": 11.799999999988358
+      },
+      {
+        "at": 15123.5,
+        "trusted": true,
+        "paint": 28.100000000034925,
+        "version": 545,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 15163.400000000023,
+        "trusted": true,
+        "paint": 84.5,
+        "version": 546,
+        "delay": 28.5
+      },
+      {
+        "at": 15178.799999999988,
+        "trusted": true,
+        "paint": 69.10000000003492,
+        "version": 547,
+        "delay": 23.899999999965075
+      },
+      {
+        "at": 15192.799999999988,
+        "trusted": true,
+        "paint": 55.100000000034925,
+        "version": 548,
+        "delay": 17.899999999965075
+      },
+      {
+        "at": 15212.600000000035,
+        "trusted": true,
+        "paint": 51.79999999998836,
+        "version": 549,
+        "delay": 17.70000000001164
+      },
+      {
+        "at": 15235.600000000035,
+        "trusted": true,
+        "paint": 28.79999999998836,
+        "version": 550,
+        "delay": 20.800000000046566
+      },
+      {
+        "at": 15251,
+        "trusted": true,
+        "paint": 27.20000000001164,
+        "version": 551,
+        "delay": 16.099999999976717
+      },
+      {
+        "at": 15267.600000000035,
+        "trusted": true,
+        "paint": 56.29999999998836,
+        "version": 552,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 15294.900000000023,
+        "trusted": true,
+        "paint": 51,
+        "version": 553,
+        "delay": 20.100000000034925
+      },
+      {
+        "at": 15307.100000000035,
+        "trusted": true,
+        "paint": 38.79999999998836,
+        "version": 554,
+        "delay": 12.300000000046566
+      },
+      {
+        "at": 15333,
+        "trusted": true,
+        "paint": 44.29999999998836,
+        "version": 555,
+        "delay": 18.099999999976717
+      },
+      {
+        "at": 15349.700000000012,
+        "trusted": true,
+        "paint": 69.29999999998836,
+        "version": 556,
+        "delay": 14.799999999988358
+      },
+      {
+        "at": 15364.900000000023,
+        "trusted": true,
+        "paint": 54.09999999997672,
+        "version": 557,
+        "delay": 10
+      },
+      {
+        "at": 15390.400000000023,
+        "trusted": true,
+        "paint": 50.70000000001164,
+        "version": 558,
+        "delay": 15.5
+      },
+      {
+        "at": 15403.700000000012,
+        "trusted": true,
+        "paint": 37.40000000002328,
+        "version": 559,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 15427.600000000035,
+        "trusted": true,
+        "paint": 29.29999999998836,
+        "version": 560,
+        "delay": 12.700000000011642
+      },
+      {
+        "at": 15444.600000000035,
+        "trusted": true,
+        "paint": 34.59999999997672,
+        "version": 561,
+        "delay": 9.700000000011642
+      },
+      {
+        "at": 15465.200000000012,
+        "trusted": true,
+        "paint": 29.70000000001164,
+        "version": 562,
+        "delay": 10.299999999988358
+      },
+      {
+        "at": 15483.5,
+        "trusted": true,
+        "paint": 38,
+        "version": 563,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 15506.700000000012,
+        "trusted": true,
+        "paint": 35.79999999998836,
+        "version": 564,
+        "delay": 11.799999999988358
+      },
+      {
+        "at": 15529.100000000035,
+        "trusted": true,
+        "paint": 30.79999999998836,
+        "version": 565,
+        "delay": 14.200000000011642
+      },
+      {
+        "at": 15547,
+        "trusted": true,
+        "paint": 28.5,
+        "version": 566,
+        "delay": 12.099999999976717
+      },
+      {
+        "at": 15564.900000000023,
+        "trusted": true,
+        "paint": 52.09999999997672,
+        "version": 567,
+        "delay": 10
+      },
+      {
+        "at": 15587.200000000012,
+        "trusted": true,
+        "paint": 50.5,
+        "version": 568,
+        "delay": 12.400000000023283
+      },
+      {
+        "at": 15603.200000000012,
+        "trusted": true,
+        "paint": 34.5,
+        "version": 569,
+        "delay": 8.400000000023283
+      },
+      {
+        "at": 15623.5,
+        "trusted": true,
+        "paint": 37.70000000001164,
+        "version": 570,
+        "delay": 8.599999999976717
+      },
+      {
+        "at": 15648.5,
+        "trusted": true,
+        "paint": 29.400000000023283,
+        "version": 571,
+        "delay": 13.599999999976717
+      },
+      {
+        "at": 15667.299999999988,
+        "trusted": true,
+        "paint": 27.300000000046566,
+        "version": 572,
+        "delay": 12.399999999965075
+      },
+      {
+        "at": 15682.799999999988,
+        "trusted": true,
+        "paint": 40.5,
+        "version": 573,
+        "delay": 7.899999999965075
+      },
+      {
+        "at": 15732.400000000023,
+        "trusted": true,
+        "paint": 87.29999999998836,
+        "version": 574,
+        "delay": 37.5
+      },
+      {
+        "at": 15749.700000000012,
+        "trusted": true,
+        "paint": 70,
+        "version": 575,
+        "delay": 34.79999999998836
+      },
+      {
+        "at": 15763.400000000023,
+        "trusted": true,
+        "paint": 56.29999999998836,
+        "version": 576,
+        "delay": 28.5
+      },
+      {
+        "at": 15777.5,
+        "trusted": true,
+        "paint": 42.20000000001164,
+        "version": 577,
+        "delay": 22.599999999976717
+      },
+      {
+        "at": 15796.600000000035,
+        "trusted": true,
+        "paint": 45,
+        "version": 578,
+        "delay": 21.70000000001164
+      },
+      {
+        "at": 15808.900000000023,
+        "trusted": true,
+        "paint": 32.70000000001164,
+        "version": 579,
+        "delay": 14.100000000034925
+      },
+      {
+        "at": 15827.100000000035,
+        "trusted": true,
+        "paint": 29,
+        "version": 580,
+        "delay": 12.300000000046566
+      },
+      {
+        "at": 15845.600000000035,
+        "trusted": true,
+        "paint": 63,
+        "version": 581,
+        "delay": 10.700000000011642
+      },
+      {
+        "at": 15879.299999999988,
+        "trusted": true,
+        "paint": 65.60000000003492,
+        "version": 582,
+        "delay": 24.399999999965075
+      },
+      {
+        "at": 15893.5,
+        "trusted": true,
+        "paint": 51.40000000002328,
+        "version": 583,
+        "delay": 18.599999999976717
+      },
+      {
+        "at": 15916,
+        "trusted": true,
+        "paint": 61.79999999998836,
+        "version": 584,
+        "delay": 21.099999999976717
+      },
+      {
+        "at": 15931.5,
+        "trusted": true,
+        "paint": 46.29999999998836,
+        "version": 585,
+        "delay": 16.599999999976717
+      },
+      {
+        "at": 15948.200000000012,
+        "trusted": true,
+        "paint": 47.90000000002328,
+        "version": 586,
+        "delay": 13.400000000023283
+      },
+      {
+        "at": 15967.200000000012,
+        "trusted": true,
+        "paint": 28.900000000023283,
+        "version": 587,
+        "delay": 12.299999999988358
+      },
+      {
+        "at": 15983.299999999988,
+        "trusted": true,
+        "paint": 37.800000000046566,
+        "version": 588,
+        "delay": 8.399999999965075
+      },
+      {
+        "at": 16006.600000000035,
+        "trusted": true,
+        "paint": 32.29999999998836,
+        "version": 589,
+        "delay": 11.700000000011642
+      },
+      {
+        "at": 16027.299999999988,
+        "trusted": true,
+        "paint": 27.70000000001164,
+        "version": 590,
+        "delay": 12.399999999965075
+      },
+      {
+        "at": 16042.799999999988,
+        "trusted": true,
+        "paint": 38.70000000001164,
+        "version": 591,
+        "delay": 7.899999999965075
+      },
+      {
+        "at": 16068.600000000035,
+        "trusted": true,
+        "paint": 28.099999999976717,
+        "version": 592,
+        "delay": 13.700000000011642
+      },
+      {
+        "at": 16087.100000000035,
+        "trusted": true,
+        "paint": 52.199999999953434,
+        "version": 593,
+        "delay": 12.200000000011642
+      },
+      {
+        "at": 16110.100000000035,
+        "trusted": true,
+        "paint": 47.399999999965075,
+        "version": 594,
+        "delay": 15.200000000011642
+      },
+      {
+        "at": 16125.700000000012,
+        "trusted": true,
+        "paint": 31.79999999998836,
+        "version": 595,
+        "delay": 10.900000000023283
+      },
+      {
+        "at": 16143.900000000023,
+        "trusted": true,
+        "paint": 31.099999999976717,
+        "version": 596,
+        "delay": 9
+      },
+      {
+        "at": 16162.900000000023,
+        "trusted": true,
+        "paint": 52.79999999998836,
+        "version": 597,
+        "delay": 8
+      },
+      {
+        "at": 16187.299999999988,
+        "trusted": true,
+        "paint": 52.100000000034925,
+        "version": 598,
+        "delay": 12.399999999965075
+      },
+      {
+        "at": 16202.799999999988,
+        "trusted": true,
+        "paint": 36.600000000034925,
+        "version": 599,
+        "delay": 7.899999999965075
+      },
+      {
+        "at": 16226.600000000035,
+        "trusted": true,
+        "paint": 31.199999999953434,
+        "version": 600,
+        "delay": 11.700000000011642
+      },
+      {
+        "at": 16245.600000000035,
+        "trusted": true,
+        "paint": 50.29999999998836,
+        "version": 601,
+        "delay": 10.800000000046566
+      },
+      {
+        "at": 16270.299999999988,
+        "trusted": true,
+        "paint": 51.5,
+        "version": 602,
+        "delay": 15.399999999965075
+      },
+      {
+        "at": 16284,
+        "trusted": true,
+        "paint": 37.79999999998836,
+        "version": 603,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 16309.200000000012,
+        "trusted": true,
+        "paint": 31,
+        "version": 604,
+        "delay": 14.400000000023283
+      },
+      {
+        "at": 16327.799999999988,
+        "trusted": true,
+        "paint": 29.20000000001164,
+        "version": 605,
+        "delay": 12.899999999965075
+      },
+      {
+        "at": 16343.100000000035,
+        "trusted": true,
+        "paint": 32,
+        "version": 606,
+        "delay": 8.200000000011642
+      },
+      {
+        "at": 16363.200000000012,
+        "trusted": true,
+        "paint": 53.29999999998836,
+        "version": 607,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 16388.29999999999,
+        "trusted": true,
+        "paint": 51.5,
+        "version": 608,
+        "delay": 13.399999999965075
+      },
+      {
+        "at": 16403.20000000001,
+        "trusted": true,
+        "paint": 36.59999999997672,
+        "version": 609,
+        "delay": 8.299999999988358
+      },
+      {
+        "at": 16425.29999999999,
+        "trusted": true,
+        "paint": 33,
+        "version": 610,
+        "delay": 10.399999999965075
+      },
+      {
+        "at": 16444.79999999999,
+        "trusted": true,
+        "paint": 33,
+        "version": 611,
+        "delay": 9.899999999965075
+      },
+      {
+        "at": 16463.20000000001,
+        "trusted": true,
+        "paint": 66.09999999997672,
+        "version": 612,
+        "delay": 8.400000000023283
+      },
+      {
+        "at": 16500.5,
+        "trusted": true,
+        "paint": 64.5,
+        "version": 613,
+        "delay": 25.70000000001164
+      },
+      {
+        "at": 16516.29999999999,
+        "trusted": true,
+        "paint": 48.70000000001164,
+        "version": 614,
+        "delay": 21.399999999965075
+      },
+      {
+        "at": 16538.400000000023,
+        "trusted": true,
+        "paint": 58.70000000001164,
+        "version": 615,
+        "delay": 23.600000000034925
+      },
+      {
+        "at": 16552.5,
+        "trusted": true,
+        "paint": 44.600000000034925,
+        "version": 616,
+        "delay": 17.599999999976717
+      },
+      {
+        "at": 16567.70000000001,
+        "trusted": true,
+        "paint": 53.79999999998836,
+        "version": 617,
+        "delay": 12.799999999988358
+      },
+      {
+        "at": 16583.79999999999,
+        "trusted": true,
+        "paint": 37.70000000001164,
+        "version": 618,
+        "delay": 8.899999999965075
+      },
+      {
+        "at": 16607.900000000023,
+        "trusted": true,
+        "paint": 31.899999999965075,
+        "version": 619,
+        "delay": 13
+      },
+      {
+        "at": 16628.79999999999,
+        "trusted": true,
+        "paint": 28.5,
+        "version": 620,
+        "delay": 14
+      },
+      {
+        "at": 16645.29999999999,
+        "trusted": true,
+        "paint": 32.800000000046566,
+        "version": 621,
+        "delay": 10.5
+      },
+      {
+        "at": 16667.20000000001,
+        "trusted": true,
+        "paint": 27.29999999998836,
+        "version": 622,
+        "delay": 12.299999999988358
+      },
+      {
+        "at": 16684.5,
+        "trusted": true,
+        "paint": 53,
+        "version": 623,
+        "delay": 9.599999999976717
+      },
+      {
+        "at": 16706.600000000035,
+        "trusted": true,
+        "paint": 55.09999999997672,
+        "version": 624,
+        "delay": 11.700000000011642
+      },
+      {
+        "at": 16723,
+        "trusted": true,
+        "paint": 38.70000000001164,
+        "version": 625,
+        "delay": 8.099999999976717
+      },
+      {
+        "at": 16749.100000000035,
+        "trusted": true,
+        "paint": 30.199999999953434,
+        "version": 626,
+        "delay": 14.200000000011642
+      },
+      {
+        "at": 16768,
+        "trusted": true,
+        "paint": 30,
+        "version": 627,
+        "delay": 13.099999999976717
+      },
+      {
+        "at": 16784,
+        "trusted": true,
+        "paint": 31.29999999998836,
+        "version": 628,
+        "delay": 9.099999999976717
+      },
+      {
+        "at": 16803.70000000001,
+        "trusted": true,
+        "paint": 35.40000000002328,
+        "version": 629,
+        "delay": 8.799999999988358
+      },
+      {
+        "at": 16825,
+        "trusted": true,
+        "paint": 30.79999999998836,
+        "version": 630,
+        "delay": 10.200000000011642
+      },
+      {
+        "at": 16845.400000000023,
+        "trusted": true,
+        "paint": 35.79999999998836,
+        "version": 631,
+        "delay": 10.600000000034925
+      },
+      {
+        "at": 16868.70000000001,
+        "trusted": true,
+        "paint": 33.5,
+        "version": 632,
+        "delay": 13.799999999988358
+      },
+      {
+        "at": 16887.900000000023,
+        "trusted": true,
+        "paint": 28.899999999965075,
+        "version": 633,
+        "delay": 13.100000000034925
+      },
+      {
+        "at": 16905,
+        "trusted": true,
+        "paint": 35.600000000034925,
+        "version": 634,
+        "delay": 10.099999999976717
+      },
+      {
+        "at": 16928.20000000001,
+        "trusted": true,
+        "paint": 31.400000000023283,
+        "version": 635,
+        "delay": 13.299999999988358
+      },
+      {
+        "at": 16947.29999999999,
+        "trusted": true,
+        "paint": 30.70000000001164,
+        "version": 636,
+        "delay": 12.399999999965075
+      },
+      {
+        "at": 16966.900000000023,
+        "trusted": true,
+        "paint": 80.09999999997672,
+        "version": 637,
+        "delay": 12
+      },
+      {
+        "at": 17005.5,
+        "trusted": true,
+        "paint": 64.10000000003492,
+        "version": 638,
+        "delay": 30.599999999976717
+      },
+      {
+        "at": 17020.900000000023,
+        "trusted": true,
+        "paint": 48.70000000001164,
+        "version": 639,
+        "delay": 26
+      },
+      {
+        "at": 17034.5,
+        "trusted": true,
+        "paint": 35.100000000034925,
+        "version": 640,
+        "delay": 19.599999999976717
+      },
+      {
+        "at": 17055.5,
+        "trusted": true,
+        "paint": 26.5,
+        "version": 642,
+        "delay": 20.70000000001164
+      }
+    ],
+    "renderer": "browser-dom"
+  }
+]
