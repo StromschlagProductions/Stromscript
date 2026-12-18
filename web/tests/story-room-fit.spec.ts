@@ -20,9 +20,18 @@ async function capture(page:Page,name:string,engine:string){
  if(!process.env.STROM_FIT_SHOTS)return;
  mkdirSync(process.env.STROM_FIT_SHOTS,{recursive:true});
  const path=`${process.env.STROM_FIT_SHOTS}/${name}-${engine}`;
+ const native=nativeHostFor(page),viewport=page.viewportSize();
+ if(!native&&viewport){const box=await page.locator('.scene-timeline').boundingBox();await page.setViewportSize({width:viewport.width,height:Math.max(viewport.height,Math.ceil(box!.height+220))});}
+ await page.locator('#workshop-content').evaluate(el=>el.scrollTop=0);
  await page.locator('.scene-timeline').screenshot({path:path+'.png'});
- const native=nativeHostFor(page);
- if(native){const r=spawnSync('python',['tests/helpers/navigation-window.py',String(native.pid),'shot',path+'-OS.png'],{encoding:'utf8',timeout:15000});expect(r.status,r.stdout+r.stderr).toBe(0);writeFileSync(path+'-window.json',r.stdout);}
+ if(native){
+   for(const edge of ['top','bottom']){
+     await page.locator('#workshop-content').evaluate((el,edge)=>{el.scrollTop=edge==='top'?0:el.scrollHeight;},edge);
+     const r=spawnSync('python',['tests/helpers/navigation-window.py',String(native.pid),'shot',path+`-${edge}-OS.png`],{encoding:'utf8',timeout:15000});expect(r.status,r.stdout+r.stderr).toBe(0);writeFileSync(path+`-${edge}-window.json`,r.stdout);
+   }
+ }
+ if(!native&&viewport)await page.setViewportSize(viewport);
+ await page.locator('#workshop-content').evaluate(el=>el.scrollTop=0);
 }
 async function fitted(page:Page){
  await expect.poll(()=>page.locator('.timeline-chart-scroll').evaluate(el=>Math.max(el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight))).toBeLessThanOrEqual(1);
