@@ -1,0 +1,44 @@
+{
+  "source": "025979203ec67672218e5eef91b6af3495860bff",
+  "run": 50338079138,
+  "originalFrames": true,
+  "platform": "Actual Chromium/WebKit browser captures; no Windows OS capture",
+  "files": [
+    {
+      "path": "docs/story-room-display-evidence/Heldenreise-1600-UI100-chromium-Anfang.png",
+      "size": 257588,
+      "sha": "24ddfe6ab0771081777f71db904b71eccdef52c1",
+      "sha256": "b8a1807f6e99eaf0450a2d0d9a94aeb2cc6f02161a274bd86af6b09cce043934"
+    },
+    {
+      "path": "docs/story-room-display-evidence/Heldenreise-1600-UI100-chromium-Ende.png",
+      "size": 250409,
+      "sha": "0dea7119c7ca8bdde3730732606bc0e758233e8b",
+      "sha256": "674705929f8c08fe7606c927b230301ae8811b7176ae93ca7fa073c2bc310bc6"
+    },
+    {
+      "path": "docs/story-room-display-evidence/Heldenreise-420-UI100-chromium-Anfang.png",
+      "size": 77584,
+      "sha": "90b6adff24f76a4dd44115f51e76ea956c2aa173",
+      "sha256": "29f68448235021b641fd97baa35d82adb1671b76f00163f7f1ee884562e6f619"
+    },
+    {
+      "path": "docs/story-room-display-evidence/Heldenreise-420-UI100-chromium-Ende.png",
+      "size": 70335,
+      "sha": "7265bfd5c28b6fe4c79351242b283d9f2992575f",
+      "sha256": "466e28988468b4168854ad156931f7f5015e6bfdfbf62369af65e42d5e7bdaf8"
+    },
+    {
+      "path": "docs/story-room-display-evidence/Tabelle-80-Anfang.png",
+      "size": 149616,
+      "sha": "3661e71a293b204f22730bb9a1d6a4ed745ce140",
+      "sha256": "5b84157d55d52ab5c886e29bda79fa0696fbc2af2307945edf6a264e28b9f6ad"
+    },
+    {
+      "path": "docs/story-room-display-evidence/Tabelle-80-Ende.png",
+      "size": 155024,
+      "sha": "aa266e9851140ce7552c7d4c7366fc09e467edef",
+      "sha256": "f4eee3fef348a1e7cd8677b421e3784d5b13bf75186b938322ee45edcc911606"
+    }
+  ]
+}
