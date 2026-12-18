@@ -14,7 +14,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: audit33-immutable-publication
+  group: audit33-immutable-publication-${{ github.ref }}
   cancel-in-progress: false
 env:
   STROM_PERF_b0d322ccfff87a0e165100b5cfa4740a43be0185: b0d322ccfff87a0e165100b5cfa4740a43be0185
