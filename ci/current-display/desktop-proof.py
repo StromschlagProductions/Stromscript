@@ -115,6 +115,8 @@ try:
   if ready:break
   if time.monotonic()>boot_deadline:raise RuntimeError('Application UI never became visibly ready within the existing 60-second startup boundary')
   time.sleep(1)
+ report['windowTitle']=win32gui.GetWindowText(hwnd)
+ if report['windowTitle']!='STROMSCRIPT': raise RuntimeError('Normal portable start must have the ordinary product title, without a test-mode marker')
  report['startupReadyMs']=round((time.monotonic()-started)*1000)
  win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);time.sleep(2)
  report['startup']=shot('01-start')

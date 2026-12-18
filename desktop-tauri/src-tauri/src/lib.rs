@@ -389,6 +389,14 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
         .setup(|app| {
+            // The same shipping binary is qualified with scripted dialogs.
+            // Make that deliberately selected mode visible without exposing
+            // its queue path or changing normal storage/credential locations.
+            if app.state::<ScriptedDialogs>().active() {
+                app.get_webview_window("main")
+                    .ok_or("STROMSCRIPT-Hauptfenster fehlt")?
+                    .set_title("STROMSCRIPT · TESTMODUS (gesteuerte Dialoge)")?;
+            }
             let registry = match &app.state::<ScriptedDialogs>().0 {
                 Some(queue) => queue
                     .parent()
