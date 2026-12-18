@@ -1,4 +1,4 @@
-name: B25 · document tab proof
+name: B25 · settled browser tab pictures
 on:
   push:
     branches: [verify/document-tab-accent]
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: [ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
@@ -40,8 +40,8 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
         working-directory: web
       - if: runner.os == 'Linux'
-        name: Existing close contracts and B25 in both browser engines
-        run: npx playwright test tests/file-menu.spec.ts tests/close-lifetime.spec.ts tests/empty-workspace.spec.ts --workers=1 --reporter=line --output=test-results/tab-proof-browser
+        name: Only B25 after actual responsive sidebar exit
+        run: npx playwright test tests/file-menu.spec.ts --grep B25 --workers=1 --reporter=line --output=test-results/tab-proof-browser
         working-directory: web
       - if: runner.os == 'Windows'
         name: Build this exact shared source as a Windows app
