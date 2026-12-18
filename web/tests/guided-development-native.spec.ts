@@ -89,7 +89,7 @@ test("starts and unloads only its own service on the next launch", async () => {
 
 test("uses an existing local service and leaves it running", async () => {
   console.log("GUIDED_NATIVE shared launch");
-  let sawAbort = false;
+  let abortedResponses = 0;
   const server = createServer((request, response) => {
     response.setHeader("Content-Type", "application/json");
     if (request.url === "/api/version") response.end(JSON.stringify({ version: "test" }));
@@ -99,9 +99,9 @@ test("uses an existing local service and leaves it running", async () => {
       let body = ""; request.on("data", chunk => body += chunk); request.on("end", () => {
         const prompt = JSON.parse(body).prompt as string;
         if (prompt.includes("Langsame Frage")) {
-          response.on("close", () => { if (!response.writableEnded) sawAbort = true; });
+          response.on("close", () => { if (!response.writableEnded) abortedResponses++; });
           setTimeout(() => { if (!response.destroyed) response.end(JSON.stringify({ response: "Späte Antwort", done: true })); }, 10000);
-        } else response.end(JSON.stringify({ response: prompt ? "Welche Entscheidung löst die Warnung aus?" : "", done: true }));
+        } else response.end(JSON.stringify({ response: prompt ? (prompt.includes("Du bist STEVEN") ? "**Wie klingt die Warnung?**" : "**Welche Entscheidung löst die Warnung aus?**") : "", done: true }));
       });
     } else { response.statusCode = 404; response.end("{}"); }
   });
@@ -130,11 +130,17 @@ test("uses an existing local service and leaves it running", async () => {
     await expect(room.locator(".guided-dialogue")).toContainText("Welche Entscheidung löst die Warnung aus?", { timeout: 30000 });
     await room.getByRole("button", { name: "STEVEN auswählen" }).click();
     await expect(room.getByRole("button", { name: "STEVEN auswählen" })).toHaveAttribute("aria-pressed", "true");
+    await room.getByRole("textbox", { name: "Nachricht" }).fill("Wie hört man den Unterschied?");
+    await room.getByRole("button", { name: "Senden" }).click();
+    await expect(room.locator(".guided-message-steven")).toContainText("Wie klingt die Warnung?");
+    await expect(room.locator(".guided-message-steven .guided-portrait img")).toBeVisible();
+    await expect(room.locator(".guided-message-steven")).not.toContainText("*");
     await room.getByRole("textbox", { name: "Nachricht" }).fill("Langsame Frage");
     await room.getByRole("button", { name: "Senden" }).click();
     await expect(room.getByText("STEVEN denkt …")).toBeVisible();
     await room.getByRole("button", { name: "Antwort abbrechen" }).click();
     await expect(room.getByText("Antwort abgebrochen")).toBeVisible();
+    await expect.poll(() => abortedResponses).toBe(1);
     await room.getByRole("textbox", { name: "Nachricht" }).fill("Noch eine Frage");
     await room.getByRole("button", { name: "Senden" }).click();
     await expect(room.getByText("STEVEN denkt …")).toBeVisible();
@@ -142,7 +148,7 @@ test("uses an existing local service and leaves it running", async () => {
     await expect(app.page.getByRole("button", { name: "Verwerfen und beenden" })).toBeVisible();
     await app.page.getByRole("button", { name: "Verwerfen und beenden" }).click();
     expect(await app.exited(20000)).toBe(true);
-    await expect.poll(() => sawAbort, { timeout: 10000 }).toBe(true);
+    await expect.poll(() => abortedResponses, { timeout: 10000 }).toBe(2);
     expect((await fetch("http://127.0.0.1:11439/api/version")).ok).toBe(true);
   } finally { await app.stop(); await new Promise<void>(resolve => server.close(() => resolve())); }
 });
