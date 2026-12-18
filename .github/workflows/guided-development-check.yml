@@ -1,0 +1,101 @@
+name: Guided development candidate
+on:
+  push:
+    branches: [feature/george-steven-guided-development]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: guided-development-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npx playwright test tests/guided-development.spec.ts --project=chromium
+        working-directory: web
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: node stage.mjs
+        working-directory: desktop-tauri
+      - run: cargo check
+        working-directory: desktop-tauri/src-tauri
+      - name: Build native display service
+        shell: pwsh
+        run: |
+          cmake -S desktop-tauri/qt-surface -B build-gdi -A x64
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build-gdi --config Release --parallel 3
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Build desktop application
+        run: cargo build --release --features custom-protocol
+        working-directory: desktop-tauri/src-tauri
+      - name: Package portable candidate
+        shell: pwsh
+        run: |
+          $out = 'dist/STROMSCRIPT-Guided-Development'
+          New-Item -ItemType Directory -Force "$out/gdi" | Out-Null
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe "$out/STROMSCRIPT.exe"
+          Copy-Item build-gdi/Release/stromscript-gdi.exe "$out/gdi/"
+          windeployqt "$out/gdi/stromscript-gdi.exe" --release --compiler-runtime --no-translations --no-system-d3d-compiler --no-opengl-sw
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item licenses "$out/licenses" -Recurse
+          Copy-Item fonts/OFL.txt "$out/licenses/CourierPrime-OFL.txt"
+          "Build-Commit: $(git rev-parse HEAD)" | Set-Content "$out/VERSION.txt"
+          $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$crt) { throw 'MSVC runtime not found' }
+          Copy-Item "$($crt.FullName)/*.dll" "$out/"
+          Copy-Item "$($crt.FullName)/*.dll" "$out/gdi/"
+          Get-FileHash "$out/STROMSCRIPT.exe" -Algorithm SHA256 | ForEach-Object { "$($_.Hash) STROMSCRIPT.exe" } | Set-Content "$out/SHA256.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STROMSCRIPT-Guided-Development-${{ github.sha }}
+          path: dist/STROMSCRIPT-Guided-Development
+          retention-days: 14
+      - name: Portable EXE without Ollama
+        shell: pwsh
+        working-directory: web
+        env:
+          STROM_PORTABLE_PATH: '1'
+        run: |
+          $env:STROM_TAURI_EXE = (Resolve-Path '../dist/STROMSCRIPT-Guided-Development/STROMSCRIPT.exe').Path
+          npx playwright test --config playwright.guided-native.config.ts
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Guided-Native-Test-Results-${{ github.sha }}
+          path: web/test-results
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,25 @@
+.guided-development { margin: 1.5rem auto; padding: 1rem; max-width: 62rem; display: grid; gap: .75rem; background: #1b222a; color: #eee; border: 1px solid #39434d; font-size: calc(16px * var(--ui-scale, 1)); line-height: 1.5; }
+.guided-development .guided-settings, .guided-development .guided-recipients { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.guided-development .guided-connection { border: 1px solid #39434d; padding: .35rem .65rem; }
+.guided-development .guided-connection summary { cursor: pointer; }
+.guided-development .guided-connection[open] { display: grid; gap: .5rem; }
+.guided-development textarea { box-sizing: border-box; width: 100%; min-height: 7rem; padding: .7rem; font: inherit; }
+.guided-development .guided-dialogue { max-height: 26rem; overflow: auto; border: 1px solid #9996; padding: .75rem; }
+.guided-development .guided-message { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .65rem; padding: .7rem .35rem; border-bottom: 1px solid #ffffff24; }
+.guided-development .guided-message-author { grid-template-columns: minmax(0, 1fr); }
+.guided-development .guided-message-body { min-width: 0; }
+.guided-development .guided-message-body strong { display: block; margin-bottom: .35rem; font-size: .85em; letter-spacing: .03em; }
+.guided-development .guided-message-body p { margin: 0 0 .65rem; line-height: 1.5; overflow-wrap: anywhere; }
+.guided-development .guided-message-body p:last-of-type { margin-bottom: 0; }
+.guided-development .guided-recipients { gap: .75rem; }
+.guided-development .guided-recipient { display: inline-flex; gap: .45rem; align-items: center; border: 2px solid #52606e; background: #222b33; }
+.guided-development .guided-recipient[aria-pressed="true"] { border-color: #91c6aa; box-shadow: 0 0 0 2px #91c6aa55; color: #fff; }
+.guided-development .guided-portrait { display: inline-block; flex: none; position: relative; width: 2.5rem; height: 2.5rem; overflow: hidden; border-radius: 50%; background: #eee; vertical-align: middle; }
+.guided-development .guided-portrait img { display: block; position: absolute; top: -.15rem; left: 0; width: 5rem; max-width: none; height: auto; }
+.guided-development .guided-steven .guided-portrait img, .guided-development .guided-portrait-steven img { left: -2.5rem; }
+.guided-development button, .guided-development select, .guided-development input { font: inherit; }
+.guided-development input { min-width: 8rem; flex: 1 1 11rem; }
+.guided-development :is(input, select, textarea) { color: #eee; background: #111820; border: 1px solid #52606e; }
+.guided-development :is(input, select, textarea):focus-visible { outline: 2px solid #91c6aa; outline-offset: 1px; }
+.guided-development button { padding: .35rem .65rem; }
+.guided-development button:disabled { opacity: .55; }
