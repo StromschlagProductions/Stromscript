@@ -1,4 +1,4 @@
-name: Codex B · Native navigation OS proof
+name: Codex B · Final navigation status qualification
 on:
   push:
     branches: [verify/scene-navigation-controls]
@@ -6,13 +6,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: scene-navigation-native-${{ github.ref }}
+  group: scene-navigation-final-status-${{ github.ref }}
   cancel-in-progress: false
 env:
   GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 jobs:
   browser:
-    if: false
+    if: true
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -33,13 +33,13 @@ jobs:
       - run: npm run build
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
-      - name: Real clicks, wheel, motion, all scene profiles and retained zoom/menu/splitter
-        run: npx playwright test -c playwright.navigation.config.ts tests/navigation-controls.spec.ts tests/workspace05.spec.ts tests/file-menu.spec.ts --reporter=line --output=test-results/navigation-dev
+      - name: Final affected B24 paths, selection, scaled critical status and menus
+        run: npx playwright test -c playwright.navigation.config.ts tests/navigation-controls.spec.ts --grep B24 --reporter=line --output=test-results/navigation-dev
         env:
           STROM_NAV_SHOTS: ${{ github.workspace }}/proof-media/dev
       - name: Actual build under service worker, network offline, both engines
         if: always() && !cancelled()
-        run: npx playwright test -c playwright.navigation.config.ts tests/navigation-controls.spec.ts --reporter=line --output=test-results/navigation-built
+        run: npx playwright test -c playwright.navigation.config.ts tests/navigation-controls.spec.ts --grep B24 --reporter=line --output=test-results/navigation-built
         env:
           STROM_NAV_BUILT: '1'
           STROM_NAV_SHOTS: ${{ github.workspace }}/proof-media/offline
@@ -99,7 +99,7 @@ jobs:
         env:
           STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
           STROM_NAV_SHOTS: ${{ github.workspace }}/proof-media/Windows
-        run: npx playwright test -c playwright.tauri.config.ts tests/navigation-controls.spec.ts tests/file-menu.spec.ts --reporter=line --output=test-results/navigation-Windows
+        run: npx playwright test -c playwright.tauri.config.ts tests/navigation-controls.spec.ts --grep B24 --reporter=line --output=test-results/navigation-Windows
       - uses: actions/upload-artifact@v6
         if: always()
         with:

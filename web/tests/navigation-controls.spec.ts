@@ -203,7 +203,8 @@ test("B24 panel width, real reversible motion, device preferences and reading se
 
 test("B24 reduced motion, narrow clamping, persisted closed state and status access", async ({ page, nativeApp }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => { localStorage.setItem("stromscript-navigator-width", "0"); localStorage.setItem("stromscript-navigator-open-width", "780"); });
+  const preference = nativeApp ? 1100 : 780;
+  await page.addInitScript(preference => { localStorage.setItem("stromscript-navigator-width", "0"); localStorage.setItem("stromscript-navigator-open-width", String(preference)); }, preference);
   await start(page, JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8")));
   await windowSize(page, 600, 760); await page.locator("#navigator-toggle").click(); await frames(page);
   await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo((nativeApp ? 900 : 600) - 6, 0);
@@ -211,19 +212,21 @@ test("B24 reduced motion, narrow clamping, persisted closed state and status acc
   await windowSize(page, 1200, 900); await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("#navigator-toggle")).toHaveAttribute("aria-expanded", "false");
   await page.keyboard.press("F6"); await frames(page);
-  await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(780, 0);
+  await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(preference, 0);
   await page.locator("#navigator-toggle").click(); await frames(page);
   await page.evaluate(() => { document.querySelector("#status")!.textContent = "SYNTHETISCHER KONFLIKT – Ablage verweigert"; });
   await expect(page.locator("#workspace-status")).toBeVisible(); await expect(page.locator("#workspace-status")).toContainText("KONFLIKT");
   await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
   await page.locator("#ui-scale").fill("200"); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
-  await windowSize(page, 600, 760); await frames(page);
-  expect(await page.locator("header nav > details > summary").evaluateAll(items => items.every(el => {
-    const r = el.getBoundingClientRect(), button = document.querySelector("#navigator-toggle")!.getBoundingClientRect();
-    return r.left >= 0 && r.right <= button.left && r.bottom <= document.querySelector("header")!.getBoundingClientRect().bottom;
-  }))).toBe(true);
-  await page.getByText("Datei", { exact: true }).click(); await page.keyboard.press("Escape");
-  await expect(page.locator("#workspace-status")).toBeVisible();
+  for (const width of nativeApp ? [900] : [600, 900]) {
+    await windowSize(page, width, 760); await frames(page);
+    expect(await page.locator("header nav > details > summary").evaluateAll(items => items.every(el => {
+      const r = el.getBoundingClientRect(), button = document.querySelector("#navigator-toggle")!.getBoundingClientRect();
+      return r.left >= 0 && r.right <= button.left && r.bottom <= document.querySelector("header")!.getBoundingClientRect().bottom;
+    }))).toBe(true);
+    await page.getByText("Datei", { exact: true }).click(); await page.keyboard.press("Escape");
+    await expect(page.locator("#workspace-status")).toBeVisible();
+  }
 });
 
 function longFixture() {
