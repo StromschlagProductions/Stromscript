@@ -8,6 +8,11 @@ import { spawnSync } from "node:child_process";
 
 test.skip(!process.env.STROM_TAURI_EXE, "Requires packaged desktop application");
 const comparisonProject = join(mkdtempSync(join(tmpdir(), "strom-guided-comparison-")), "Teststoff.stromscript");
+async function openStoryRoom(app: NativeApp) {
+  const toggle = app.page.getByRole("button", { name: "Projektbereiche öffnen" });
+  if (await toggle.isVisible()) await toggle.click();
+  await app.page.locator("#workshop-section-6").click();
+}
 test("one portable EXE opens and saves a project without Ollama", async () => {
   console.log("GUIDED_NATIVE no-service launch");
   const work = mkdtempSync(join(tmpdir(), "strom-guided-"));
@@ -22,7 +27,7 @@ test("one portable EXE opens and saves a project without Ollama", async () => {
     await app.page.locator("#open").click();
     await app.page.locator('button[data-action="native-open"]').click();
     await expect(app.page.locator(".tiptap")).toContainText("TESTSZENE");
-    await app.page.locator("#workshop-section-6").click();
+    await openStoryRoom(app);
     const room = app.page.locator(".guided-development");
     await expect(room.getByText("KI ausgeschaltet")).toBeVisible();
     await expect(room.getByRole("combobox", { name: "Lokale KI" })).toHaveValue("off");
@@ -51,7 +56,7 @@ test("starts and unloads only its own service on the next launch", async () => {
   console.log("GUIDED_NATIVE owned connected");
   try {
     await expect(app.page.locator("#status")).toHaveText(/Lokal bereit/);
-    await app.page.locator("#workshop-section-6").click();
+    await openStoryRoom(app);
     const room = app.page.locator(".guided-development");
     await expect(room.getByText("KI ausgeschaltet")).toBeVisible();
     await room.getByRole("textbox", { name: "Lokaler Ollama-Endpunkt" }).fill("http://127.0.0.1:11440");
@@ -109,7 +114,7 @@ test("uses an existing local service and leaves it running", async () => {
     await app.page.locator("#open").click();
     await app.page.locator('button[data-action="native-open"]').click();
     await expect(app.page.locator(".tiptap")).toContainText("TESTSZENE");
-    await app.page.locator("#workshop-section-6").click();
+    await openStoryRoom(app);
     const room = app.page.locator(".guided-development");
     await expect(room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" })).toHaveValue("Der Schluss ist noch offen.");
     await expect(room.getByText("KI ausgeschaltet")).toBeVisible();
