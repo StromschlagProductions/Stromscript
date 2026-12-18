@@ -389,6 +389,17 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
         .setup(|app| {
+            // The portable product has no installer/bundler-created window icon.
+            // Supply the approved original pixels to the live Windows window
+            // as well as the separately embedded PE icon resource.
+            #[cfg(target_os = "windows")]
+            app.get_webview_window("main")
+                .ok_or("STROMSCRIPT-Hauptfenster fehlt")?
+                .set_icon(tauri::image::Image::new(
+                    include_bytes!("../icons/stromscript-white.rgba"),
+                    256,
+                    256,
+                ))?;
             // The same shipping binary is qualified with scripted dialogs.
             // Make that deliberately selected mode visible without exposing
             // its queue path or changing normal storage/credential locations.
