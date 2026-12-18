@@ -1,0 +1,63 @@
+name: Audit33 · bounded original and current deletion comparison
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  comparison:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      STROM_PORTABLE_PATH: '1'
+      STROM_LONG_REPEAT: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: qualified-package
+          run-id: 50251962579
+          github-token: ${{ github.token }}
+      - name: Verify the two immutable products
+        shell: pwsh
+        run: |
+          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;verify('qualified-package','current',source='b0d322ccfff87a0e165100b5cfa4740a43be0185')"
+          curl.exe --fail --silent --show-error --location --retry 3 --output old.zip https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-b995f90f/STROMSCRIPT-DEV-Windows-x64-b995f90f.zip
+          if ((Get-FileHash old.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '4c12175d12a82fa3480b481625be1a1caf54ce19a6585e651abe5de411513410') { throw 'Wrong original archive' }
+          Expand-Archive old.zip old
+          if ((Get-FileHash old/STROMSCRIPT.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne '4a5df8039e1f17fa0d1232bb41756090e0020d99f571df6fb58e3029dab6cddf') { throw 'Wrong original EXE' }
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow pyautogui pywin32
+      - run: npm ci
+        working-directory: web
+      - name: Exactly the original assertions, old and current, original and large windows
+        working-directory: web
+        shell: pwsh
+        run: |
+          $results=@()
+          foreach ($product in @('old','current')) {
+            $env:STROM_TAURI_EXE=(Resolve-Path "../$product/STROMSCRIPT.exe").Path
+            foreach ($window in @('original','large')) {
+              if ($window -eq 'large') { $env:STROM_PERF_WINDOW='1920x1080' } else { Remove-Item Env:STROM_PERF_WINDOW -ErrorAction SilentlyContinue }
+              & npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --reporter=line --output="test-results/compare-$product-$window" *> "compare-$product-$window.log"
+              $results+=@{product=$product;window=$window;exitCode=$LASTEXITCODE}
+              Get-Content "compare-$product-$window.log" | Select-String 'EXTENDED_DOM_REPEAT|Expected:|Received:|Error:|passed|failed' | ForEach-Object { Write-Host $_.Line }
+            }
+          }
+          $results | ConvertTo-Json | Set-Content comparison.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-original-current-deletion
+          path: |
+            web/compare-*.log
+            web/comparison.json
+            web/test-results/

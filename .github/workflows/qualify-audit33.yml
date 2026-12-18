@@ -17,8 +17,8 @@ concurrency:
   group: audit33-immutable-publication-${{ github.ref }}
   cancel-in-progress: false
 env:
-  STROM_PERF_b0d322ccfff87a0e165100b5cfa4740a43be0185: b0d322ccfff87a0e165100b5cfa4740a43be0185
-  STROM_OUTPUT_b0d322ccfff87a0e165100b5cfa4740a43be0185: b0d322ccfff87a0e165100b5cfa4740a43be0185
+  STROM_PERF_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+  STROM_OUTPUT_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
 jobs:
   windows:
     if: inputs.native_run == ''
@@ -32,7 +32,6 @@ jobs:
       STROM_PERF_LOCATIONS: middle,end
       STROM_PERF_RECORD: '0'
       STROM_PERF_RUNTIME: '1'
-      STROM_PERF_WINDOW: 1920x1080
     steps:
       - uses: actions/checkout@v6
         with:
@@ -121,6 +120,8 @@ jobs:
           retention-days: 30
       - name: All six offered zooms, original shared budgets
         working-directory: web
+        env:
+          STROM_PERF_WINDOW: 1920x1080
         shell: bash
         run: |
           status=0
