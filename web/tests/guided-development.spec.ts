@@ -9,6 +9,7 @@ test("free idea and notes survive reload without Ollama", async ({ page }) => {
   await expect(room.getByText("Lokale KI nur in der Desktop-App")).toBeVisible();
   await room.getByRole("textbox", { name: "Idee oder Antwort" }).fill("Eine Funkerin hört ihre eigene Stimme aus der Zukunft.");
   await room.getByRole("button", { name: "GEORGE antworten lassen" }).click();
+  console.log("GUIDED_ROOM_AFTER_CLICK", await room.innerText());
   await expect(room.getByText("Lokale KI ist hier nicht verfügbar")).toBeVisible();
   await room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" }).fill("Das Ende ist bereits bekannt.");
   await room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" }).blur();
