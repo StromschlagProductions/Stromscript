@@ -121,6 +121,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       hints.textContent = "Enter: neuer Gedanke · Umschalt+Enter: neue Zeile · Rückschritt am Anfang: mit vorherigem verbinden · Alt+↑↓: verschieben";
       forge.ideas.mount("forge", area, content, focusIdeas);
       shortToggle(forge.ideas, "forge", bar);
+      // The view switch sits in the heading row; it adds no row of its own.
+      const views = content.querySelector(".forge-views");
+      if (views) bar.prepend(views);
     } else if (index === 6) {
       const entry = activeEntry();
       const view = timeline = createTimeline(content, runtime, { openScene(request) {
@@ -141,6 +144,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       });
       const unsubscribe = view.subscribe(context => overlay.update(context));
       view.onDispose(() => { unsubscribe(); overlay.dispose(); });
+      const views = content.querySelector(".forge-views");
+      if (views) content.querySelector(".timeline-heading")?.prepend(views);
     }
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });

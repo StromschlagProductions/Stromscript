@@ -296,12 +296,12 @@ test("script and plan keep separate undo; plan text never reaches the script, PD
   expect(await texts(page)).toEqual(["PLANUNGSNOTIZ Zollstation"]);
   // A script history step that rewrites project metadata (profile) cannot take back ideas.
   await page.locator("#profile").selectOption("classic");
-  await doc(page).click(); await page.keyboard.press("End"); await page.keyboard.type(" zwei");
+  await caretIn(page, 0, "End"); await page.keyboard.type(" zwei");
   await page.locator(".tiptap p[data-kind='3']").first().click();
   await page.keyboard.press("ControlOrMeta+z"); await page.keyboard.press("ControlOrMeta+z");
   expect(await texts(page)).toEqual(["PLANUNGSNOTIZ Zollstation zwei"]);
   // Plan undo/redo, also through the menu, takes back only plan text.
-  await doc(page).click(); await page.keyboard.press("End");
+  await caretIn(page, 0, "End");
   await page.keyboard.press("ControlOrMeta+z");
   expect(await texts(page)).toEqual(["PLANUNGSNOTIZ Zollstation"]);
   await page.getByText("Bearbeiten", { exact: true }).click(); await page.locator("#redo").click();
