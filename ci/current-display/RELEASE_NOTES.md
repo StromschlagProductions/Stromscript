@@ -16,6 +16,11 @@ nicht erneut normalisiert. Aktiver Testdialogmodus ist im Fenstertitel markiert.
 Flache Dokumenttabs mit gemeinsamem Goldakzent für aktiven Titel und X sind
 integriert; Hintergrundtabs werden beim Schließen nicht mehr erst aktiviert.
 
+Das freigegebene reinweiße Blitz-Schreibfeder-Emblem ersetzt den bisherigen
+Markenkopf. Originale Markenschrift und einklappbare Navigation bleiben erhalten.
+App-/Fenster-/Taskleistensymbol sowie Browser-/Manifesticons stammen aus dem
+bestätigten Originalpaket; keine Markenbilder auf Skript- oder PDF-Seiten.
+
 Windows-ZIP vollständig entpacken und **STROMSCRIPT.exe** starten. Kein Installer;
 Windows 10/11 x64 mit Microsoft WebView2. Originalschrift und benötigte
 Compilerlaufzeit sind enthalten. Keine Installation eigener Fonts nötig.

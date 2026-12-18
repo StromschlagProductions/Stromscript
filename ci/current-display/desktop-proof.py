@@ -118,6 +118,13 @@ try:
  report['windowTitle']=win32gui.GetWindowText(hwnd)
  if report['windowTitle']!='STROMSCRIPT': raise RuntimeError('Normal portable start must have the ordinary product title, without a test-mode marker')
  report['startupReadyMs']=round((time.monotonic()-started)*1000)
+ icon_reference=pathlib.Path(__file__).resolve().parents[2]/'desktop-tauri/src-tauri/icons/stromscript-white.ico'
+ if icon_reference.exists():
+  import importlib.util
+  spec=importlib.util.spec_from_file_location('white_icon',pathlib.Path(__file__).resolve().parents[1]/'branding/windows-icon.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  report['approvedProductIcon']=module.verify(pathlib.Path(a.exe).resolve(),hwnd,icon_reference,out)
+  print('ACTUAL_PRODUCT_ICON '+json.dumps(report['approvedProductIcon']),flush=True)
+
  win32gui.ShowWindow(hwnd,win32con.SW_MAXIMIZE);time.sleep(2)
  report['startup']=shot('01-start')
  open_fixture(pathlib.Path(a.fixture).resolve(),'01-open')
