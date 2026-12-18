@@ -1,0 +1,100 @@
+name: Story Forge · Ideenliste und Mein Plan
+# Synthetische Daten. Kein Release, kein Deployment, keine Secrets.
+on:
+  push:
+    branches: [feature/story-forge-ideas]
+    paths: ['web/**', 'docs/TIMELINE_HILFE.md', 'ci/current-display/desktop-proof.py', '.github/workflows/story-forge-ideas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  # Synthetischer Platzhalter wie in den übrigen Prüfabläufen; kein echter Schlüssel.
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+jobs:
+  browser:
+    name: Chromium und WebKit · neue Abnahme und betroffene Bestandsprüfungen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Synthetische Drive-Konfiguration wie in den übrigen Prüfabläufen
+        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+      - run: npm run build
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Story Forge – neue Abnahme mit Aufnahmen
+        env:
+          PYTHON: python
+          STROM_FORGE_SHOTS: ${{ github.workspace }}/forge-media/browser
+        run: npx playwright test tests/story-forge-ideas.spec.ts --reporter=line --output=test-results/forge
+      - name: Betroffene Bestandsprüfungen (Navigation, Story Room/Forge, Datei, Undo, Drive)
+        env:
+          PYTHON: python
+        run: >-
+          npx playwright test tests/story-room.spec.ts tests/story-room-analysis.spec.ts tests/story-portraits.spec.ts
+          tests/narrative-timeline.spec.ts tests/narrative-platform.spec.ts tests/navigation-controls.spec.ts
+          tests/file-menu.spec.ts tests/editor.spec.ts tests/undo063.spec.ts tests/drive05.spec.ts tests/workspace05.spec.ts
+          tests/empty-workspace.spec.ts tests/audit33-storage-output.spec.ts tests/import-role-output.spec.ts
+          --reporter=line --output=test-results/regression
+      - name: Gebautes Offlinepaket
+        env:
+          STROM_FIT_BUILT: '1'
+        run: npx playwright test -c playwright.fit.config.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts --reporter=line --output=test-results/offline
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Story-Forge-Browser-${{ github.sha }}
+          path: |
+            forge-media/
+            web/test-results/
+          retention-days: 30
+  windows:
+    name: Windows · Tauri/WebView2 · tatsächliche Anwendung
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+      - name: Gemeinsamer Offline-Editor und native Hülle bauen
+        shell: bash
+        run: |
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Story Forge und Mein Plan in der echten Windows-Anwendung
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/desktop-tauri/src-tauri/target/release/stromscript-desktop.exe
+          STROM_FORGE_SHOTS: ${{ github.workspace }}/forge-media/windows
+        run: npx playwright test tests/story-forge-ideas.spec.ts tests/story-room.spec.ts --project=chromium --workers=1 --reporter=line --output=test-results/forge-windows
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Story-Forge-Windows-${{ github.sha }}
+          path: |
+            forge-media/
+            web/test-results/forge-windows/
+          retention-days: 30

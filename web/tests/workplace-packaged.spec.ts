@@ -46,7 +46,7 @@ test('built package: direct start, profiles, native round trip, PDF and all five
   if(process.env.STROM_WORKPLACE_SHOTS){mkdirSync(process.env.STROM_WORKPLACE_SHOTS,{recursive:true});await page.screenshot({path:`${process.env.STROM_WORKPLACE_SHOTS}/Skript-${info.project.name}.png`});}
   await context.setOffline(true);
   try{
-    await page.reload();await loaded(page);await page.getByRole('button',{name:'Story Room',exact:true}).click();
+    await page.reload();await loaded(page);await page.getByRole('button',{name:'Story Forge',exact:true}).click();
     await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');const model=page.getByLabel('Erzählmodell',{exact:true});
     for(const id of ['save-cat','hero','three-act','circle','custom']){await model.selectOption(id);await expect(page.locator('.narrative-orientation')).toBeVisible();await expect(page.locator('.narrative-bands')).toBeVisible();}
     await model.selectOption('three-act');
@@ -130,7 +130,7 @@ test('public old program: waiting update preserves open text and queued upload a
     await new Promise(resolve=>setTimeout(resolve,500));await profile.close();
     profile=await browser.browserType().launchPersistentContext(folder,options);
     const p=profile.pages()[0]||await profile.newPage();await fakeGoogle(p,google.files,{workerSafe:true});await p.goto('./');await loaded(p);
-    await expect(p.getByRole('button',{name:'Story Room',exact:true})).toHaveCount(1);
+    await expect(p.getByRole('button',{name:'Story Forge',exact:true})).toHaveCount(1);
     const expectedBuild=JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8'));
     expect(await p.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(expectedBuild.sourceCommit);
     await expect(p.locator('.tiptap')).toContainText('WARTESCHLANGE ALT');await expect(p.locator('.tiptap')).toContainText('UNGESICHERTE EINGABE');
