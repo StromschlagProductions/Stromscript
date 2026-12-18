@@ -126,7 +126,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B05 | Drive: bestehendes Projekt öffnen, ändern, wiederholt speichern, erneut öffnen; später Konkurrenz zweier Geräte prüfen. | Erfolgreiche einzelne Speichervorgänge berichtet; vollständige Abnahme offen. |
 | B06 | Gleichnamige, bewusst neu importierte andere Projektfassung: verständlicher Weg über „Speichern unter“. | Die gemeldete Namenskollision wurde vom Anwender als in diesem Fall korrekt bestätigt; kein pauschal offener Speicherfehler. |
 | B07 | Web-Rechtsklickmenü schneidet Untermenüs ab und zeigt Scrollbalken. | Konkreter Nutzerbefund, offen; Details unten. |
-| B08 | Wechselnde Textschärfe: Windows klickabhängig, zusätzlich kurz leichte Web-Unschärfe beim Tabwechsel gemeldet. | Audit #33/K1 reproduziert den Windows-Mechanismus an der ausgelieferten EXE; native Compositing-Ausnahme und verbindliche Schärfeabnahme zu reparieren. Web-Befund bleibt nicht gleichartig reproduziert. |
+| B08 | Wechselnde Textschärfe: Windows klickabhängig, zusätzlich kurz leichte Web-Unschärfe beim Tabwechsel gemeldet. | Audit #33/K1 reproduziert den Windows-Mechanismus an der ausgelieferten EXE; native Compositing-Ausnahme und verbindliche Schärfeabnahme in b0d322cc am 18.12.2026 ausgeliefert, bei 125/150 % und drei Windows-Skalierungen geprüft. Web-Befund bleibt nicht gleichartig reproduziert. |
 | B09 | Beim Wechsel zwischen Dokumentreitern wird das weiße Papier kurz grau und danach wieder weiß. | In Web und Tauri vom Anwender gemeldet; Qt laut Vergleich nicht betroffen. |
 | B10 | Alle Dokumente schließen können; kein automatisch erzwungenes „Unbenannt“-Skript. | Konkreter Nutzerwunsch; Umsetzung noch nicht erfolgt. |
 | B11 | Ansichtswechsel zwischen Seiten und fortlaufender Darstellung mit konstanter Schaltflächenbreite. | Fester Icon-Button wie in der bisherigen Desktop-App gewünscht; Beschriftung prüfen. |
@@ -135,14 +135,14 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B14 | Tab im leeren Dialog nach einer Rolle führt zur Sprechanweisung; nach geschriebenem Dialog bleibt Tab → SFX. | Bestätigter Bedienwunsch vom 16.12.2026; Umsetzung offen. |
 | B15 | Ein gemeinsames Projekt zu Hause/Arbeit: normales Speichern mit lokaler Sicherung und automatischem Drive-Abgleich. | Manuelle Umwandlung/Übernahme/Upload als Normalablauf abgelehnt; gemeinsame Projektöffnung und kompakte Liste, Umsetzung offen. |
 | B16 | Exportname aus Projektname; im gewählten Ordner ausschließlich bewusst gespeicherte Projekt-/Exportdateien. | Keine zusätzlichen sichtbaren oder versteckten Begleitdateien oder automatischen Sicherungsordner; sicherer Bestandsschutz intern, Korrektur offen. |
-| B17 | Gemeinsamer Browsereditor in Web/Windows, originale Courier Prime 12 pt und übereinstimmende PDF-Geometrie. | In b995f90f ohne GDI ausgeliefert; unabhängige PDF-Prüfung bestanden. Audit K1 verlangt begrenzte Windows-Glättungskorrektur bei erhaltenen Maßen und Tempo, keine GDI-Rückkehr. |
+| B17 | Gemeinsamer Browsereditor in Web/Windows, originale Courier Prime 12 pt und übereinstimmende PDF-Geometrie. | In b995f90f ohne GDI ausgeliefert; unabhängige PDF-Prüfung bestanden. Audit K1 in b0d322cc durch begrenzte native Compositing-Ausnahme korrigiert; originale Fonts/12 pt, PDF-Maße und Schreibgrenzen geprüft. Keine GDI-Rückkehr. |
 | B18 | KADAITCHA Compact: vorne/links stehende Take-Ziffern fett, einschließlich PDF. | In PR #20 mit nativer Schriftausgabe integriert. Bildschirm-/PDF-Nachweise im Integrationsbericht. |
 | B20 | Beim Skriptzoomwechsel bleibt die gerade sichtbare Textstelle an derselben Bildschirmposition; kein Sprung um mehrere Seiten. | Mit PR #30 in b995f90f integriert; gezielte Prüfung bestanden. Korrigierte tatsächliche Scroll-/Klickansteuerung aus PR #32 erhalten, B08 davon getrennt. |
-| B21 | Importierte Rollennamen und vollständige Szenenüberschriften einschließlich Zeitangabe formgerecht in Großbuchstaben normalisieren. | Mit PR #29 ausgeliefert, aber Audit #33 reproduziert stille UUID-Umhängung bei Namenskollision (K2) und wiederholte Umschrift späterer Autorentexte beim Öffnen (K3). Beides vorrangig zu reparieren. |
+| B21 | Importierte Rollennamen und vollständige Szenenüberschriften einschließlich Zeitangabe formgerecht in Großbuchstaben normalisieren. | Mit PR #29 ausgeliefert, aber Audit #33 reproduziert stille UUID-Umhängung bei Namenskollision (K2) und wiederholte Umschrift späterer Autorentexte beim Öffnen (K3). Beides in b0d322cc repariert und mit echten Datei-/Neustart-/Sprecher-PDF-Fällen gemeinsam ausgeliefert. Historisch falsche UUIDs werden nicht geraten; unmarkierte Altimporte bleiben dokumentiert begrenzt. |
 | B22 | Erzählmodell-Phasentitel an Wortgrenzen umbrechen; keine einzelnen abgetrennten Buchstaben. | Mit PR #30 in b995f90f integriert und breit/schmal einschließlich Offline geprüft; vollständige zentrierte Beschriftungen bei 14 px erhalten. |
 | B23 | Klick im rechten Szenennavigator zeigt die gewählte Szenenüberschrift zuverlässig oben im sichtbaren Skriptbereich statt wechselnd am unteren Rand. | Neuer Web-Anwenderbefund bei 150 % vom 17.12.2026; ausdrücklich für die nächste Runde vorgemerkt. Ursache und Korrektur offen. |
 | B24 | Rechte Szenenleiste über einen kleinen grünen Pfeil sanft ein-/ausklappen und zuletzt eingestellte Breite wiederherstellen; manuelles Ziehen erhalten. | Neuer Anwenderwunsch vom 17.12.2026; als weitere Bedienverbesserung vorgemerkt, noch nicht implementiert. |
-| B25 | Dokumenttabs behalten denselben flachen Hintergrund wie inaktiv; aktiver Titel fett/goldbeige, zugehöriges X in derselben vorhandenen Akzentfarbe. | Ausdrücklicher Anwenderwunsch mit zwei privaten Referenzbildern vom 18.12.2026; auf dem Reparaturzweig integriert; gemeinsame Qualifikation/Veröffentlichung noch offen. |
+| B25 | Dokumenttabs behalten denselben flachen Hintergrund wie inaktiv; aktiver Titel fett/goldbeige, zugehöriges X in derselben vorhandenen Akzentfarbe. | Ausdrücklicher Anwenderwunsch mit zwei privaten Referenzbildern vom 18.12.2026; mit PR #34 integriert und in b0d322cc gemeinsam qualifiziert/veröffentlicht; aktiver Titel/X gleichfarbig, Hintergrundschließen ohne Aktivierung. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -914,7 +914,7 @@ Der Anwender hat Claudes vollständige unabhängige Prüfung übergeben. [Review
 
 Vollständiger gezielter Auftrag: [AUDIT33_REPARATUR_20261218.md](AUDIT33_REPARATUR_20261218.md). Haupt-Codex: K1, K4, Integration, neue gemeinsame qualifizierte Web-/Windowslieferung. A: K2/K3 samt Identitäts-/Speicherregressionen. B: unabhängige kleine Tab-Gestaltung B25; fertiges UI-Delta übernehmen, dringende Daten-/Schärfereparatur nicht wegen kosmetischer Arbeit zurückhalten. Den neuen Ollama-/Drive-Font-Ausbau bis nach diesen bestätigten Reparaturen priorisieren. Reviewbranch nicht als Produktbasis mergen, gezielt passende Reprotests übernehmen.
 
-Status der Umsetzung: K1/K4 sowie die fertigen K2/K3- und B25-Deltas sind auf `integration/audit33-repairs` integriert. Gemeinsame Schlussqualifikation und Veröffentlichung sind noch nicht abgeschlossen. [Nachweise und verbleibende Grenzen](RESULT_20261218_AUDIT33_GESAMT.md).
+Status der Umsetzung: K1/K4 sowie die fertigen K2/K3- und B25-Deltas sind auf `integration/audit33-repairs` integriert. Gemeinsame Qualifikation und Veröffentlichung abgeschlossen: b0d322cc, Lauf 50267277379, 18.12.2026. K1/K2/K3 einzeln nachgewiesen; K4 markiert; ursprüngliche PDF-/Zoom-/Schreibgrenzen erhalten. V1–V4 bleiben ausdrücklich offen. [Nachweise und verbleibende Grenzen](RESULT_20261218_AUDIT33_GESAMT.md).
 
 ## B25 / I22 – Flache Dokumenttabs, aktive Schrift und X goldbeige
 
@@ -928,4 +928,11 @@ Status der Umsetzung: K1/K4 sowie die fertigen K2/K3- und B25-Deltas sind auf `i
 - Gemeinsamer Web-/Desktop-Stil, kurze tatsächliche visuelle Prüfung mit mehreren Tabs und schmaler Ansicht. Keine neue umfangreiche Testarchitektur für diese kleine Farbkorrektur.
 - Private Referenzbilder image(20261218-061455).webp und image(20261218-061511).png wurden nicht öffentlich hochgeladen. Die genaue Textanforderung ist vollständig zugänglich; fremde Entwickler haben nicht automatisch Zugriff auf die Chatbilder.
 
-Status: B25-Fach- und Prüfcommits aus PR #34 integriert, einschließlich sicherem Schließen/Speichern inaktiver Tabs ohne Aktivierung. [B-Nachweis](RESULT_20261218_TAB_ACCENT.md); gemeinsame Auslieferung wird separat qualifiziert.
+Status: B25-Fach- und Prüfcommits aus PR #34 integriert, einschließlich sicherem Schließen/Speichern inaktiver Tabs ohne Aktivierung. [B-Nachweis](RESULT_20261218_TAB_ACCENT.md); gemeinsam in b0d322cc ausgeliefert und tatsächlich nativ/Web geprüft.
+
+
+## I19 / I22 – freigegebenes weißes Produktlogo (Folgebuild)
+
+Main-Zusatzauftrag `02885993` nach Produkteinfrierung eingelesen: [Logoauftrag und Originalpaket](https://github.com/StromschlagProductions/Stromscript/blob/02885993d7e98364c2d3eda3397b5594371da99e/docs/LOGO_EINBAU_20261218.md). Reinweißes transparentes Doppelring-Emblem im vorhandenen Markenkopf, vereinfachtes App-Symbol für Windows/Favicon, bisherige Original-Markenschrift. Keine neue Restleiste oder Skript-/PDF-Änderung.
+
+Status: Nächster gemeinsamer Build beauftragt. Die bereits qualifizierte und veröffentlichte Reparaturlieferung b0d322cc wird dafür nicht verzögert; sie enthält noch den bisherigen Markenkopf. Logo-Integration und tatsächliche Symbol-/Oberflächenprüfung werden separat abgeschlossen.
