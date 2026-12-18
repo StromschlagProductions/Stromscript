@@ -112,7 +112,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     const nextGraphic = JSON.stringify([model, context?.axis.endSeconds, seconds, preferences.visible]);
     if (graphicKey === nextGraphic) return;
     graphicKey = nextGraphic; phases.replaceChildren(); markers.replaceChildren(); detail.textContent = "";
-    if (bands.hidden || !context) return;
+    if (bands.hidden || !context) { labels.update(); return; }
     const projected = projectModel(model, context);
     projected.phases.forEach(({ phase, start, width, startSeconds, endSeconds }, i) => {
       const p = button(phases, phase.name, () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${durationText(startSeconds)}–${durationText(endSeconds)}.`; });

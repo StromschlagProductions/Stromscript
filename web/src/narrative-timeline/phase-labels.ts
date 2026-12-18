@@ -5,7 +5,7 @@ export function phaseLabels(phases: HTMLElement) {
   const canvas = document.createElement("canvas"), context = canvas.getContext("2d")!;
   let disposed = false;
   function update() {
-    if (disposed || !phases.clientWidth) return;
+    if (disposed) return;
     let minimum = 640;
     for (const button of phases.querySelectorAll<HTMLElement>(".narrative-phase")) {
       const s = getComputedStyle(button), fraction = parseFloat(button.style.width) / 100;

@@ -2,7 +2,7 @@ name: Story Room · one phase band and growing table
 on:
   push:
     branches: [fix/story-room-single-phase-band]
-    paths: ['.github/workflows/story-room-display.yml']
+    paths: ['web/**', '.github/workflows/story-room-display.yml']
 permissions:
   contents: read
 jobs:

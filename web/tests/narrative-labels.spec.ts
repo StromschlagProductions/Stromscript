@@ -102,6 +102,8 @@ test("shared axis, growing table and scene jumps", async ({ page }) => {
    expect(await page.locator('.timeline-plot').evaluate(plot=>{const box=plot.getBoundingClientRect();return ['.narrative-phases','.timeline-axis','.timeline-bars'].every(s=>{const r=plot.querySelector(s)!.getBoundingClientRect();return Math.abs(r.left-box.left)<1&&Math.abs(r.width-box.width)<1;});})).toBe(true);
   }
  }
+ await page.getByLabel('Erzählmodell',{exact:true}).selectOption('none');
+ await expect.poll(()=>page.locator('.timeline-plot').evaluate(el=>el.style.minWidth)).toBe('640px');
  await page.setViewportSize({width:1600,height:1000});
  for(const count of [2,80]) {
   const fixture=storyAnalysisFixture();fixture.blocks=[];
