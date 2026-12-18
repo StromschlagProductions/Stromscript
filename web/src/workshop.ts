@@ -21,7 +21,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   const panel = el("section", document.body); panel.id = "workshop";
   panel.setAttribute("aria-label", "Projektbereiche");
   const brand = el("div", panel); brand.id = "workshop-brand";
-  const logo = el("img", brand); logo.src = "/Stromscript/logo.png"; logo.alt = "Stromschlag Audio";
+  const logo = el("img", brand); logo.src = "/Stromscript/branding/stromscript-white/emblem-256.png"; logo.srcset = "/Stromscript/branding/stromscript-white/emblem-256.png 1x, /Stromscript/branding/stromscript-white/emblem-512.png 2x"; logo.alt = "STROMSCRIPT-Emblem";
   const wordmark = el("strong", brand); wordmark.textContent = "STROMSCRIPT";
   const nav = el("nav", panel); nav.setAttribute("aria-label", "Projektbereich auswählen");
   const content = el("section", document.body); content.id = "workshop-content";

@@ -9,6 +9,7 @@ permissions:
   actions: read
 jobs:
   comparison:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/integration/audit33-repairs'
     runs-on: windows-2022
     timeout-minutes: 20
     env:

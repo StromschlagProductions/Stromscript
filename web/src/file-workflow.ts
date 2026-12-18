@@ -1,4 +1,5 @@
 import { openProjectPicker } from "./project-picker";
+import { DriveError } from "./drive-client";
 import { type Editor } from "@tiptap/core";
 import {
   activeEntry,
@@ -49,8 +50,10 @@ export function initializeFileWorkflow(editor: Editor) {
     const offerSharing = !as && !entry.drive && !entry.sharing && !!entry.target && localStorage.getItem("stromscript-shared-projects") === "true";
     if (isNative && !offerSharing && entry.sharing !== "shared" && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as, preserveActive);
     saving = true;
-    document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
-    document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
+    document.querySelectorAll<HTMLButtonElement>("#save,#save-as,#quick-save,#quick-save-as").forEach(control => {
+      control.disabled = true;
+      control.dataset.busy = "true";
+    });
     try {
       if (!preserveActive && entry.id !== workspace.active) activate(entry.id);
       capture();
@@ -138,6 +141,9 @@ export function initializeFileWorkflow(editor: Editor) {
       }
       return ok;
     } catch (e) {
+      // Disconnecting/cancelling invalidates the old request deliberately.
+      // Its stale completion must not put an error modal over the new action.
+      if (e instanceof DriveError && e.kind === "superseded") return false;
       const d = modal("Speichern fehlgeschlagen");
       el("p", d, e instanceof Error ? e.message : String(e));
       button(d, "Schließen", () => d.close());
@@ -145,7 +151,7 @@ export function initializeFileWorkflow(editor: Editor) {
       return false;
     } finally {
       saving = false;
-      document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "false";
+      document.querySelectorAll<HTMLButtonElement>("#save,#save-as,#quick-save,#quick-save-as").forEach(control => { control.dataset.busy = "false"; });
       refreshDocumentAvailability();
       editor.view.focus();
     }

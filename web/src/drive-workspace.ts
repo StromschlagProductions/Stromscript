@@ -295,7 +295,10 @@ async function synchronizeEntry(job: EntryOperation) {
 }
 /** A durable sharing intent belongs to one project and one chosen account.
  * Account connection alone never opts any older local project into upload. */
-export const sharedSaveDeferred = (entry: Entry) => entry.sharing === "shared" && !entry.localPending &&
+// New author input can still await its own local recovery acknowledgement when
+// an earlier manual save finishes. That pending work is not a storage error;
+// actual failures/conflicts below still block deferral. No save receipt changes.
+export const sharedSaveDeferred = (entry: Entry) => entry.sharing === "shared" &&
   !entry.drive?.conflict?.length && !messages.has(entry.id) && (!entry.drive || entry.drive.accountId === account?.permissionId);
 function adoptSharedIntent(entry: Entry) {
   if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id)) return;
