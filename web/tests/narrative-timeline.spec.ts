@@ -107,7 +107,7 @@ test("model views preserve manuscript, actual selection, scroll, undo and projec
   await page.getByLabel("Erzählmodell", { exact: true }).selectOption("circle");
   await page.getByRole("tab", { name: /MODELL-PROBE/ }).click();
   await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("hero"); await expect(page.getByLabel("Zielspielzeit in Minuten")).toHaveValue("60");
-  await page.reload(); await open(page); await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("hero");
+  await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await open(page); await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("hero");
 });
 
 test("custom Mystery editor validates, renders text safely and persists only in view", async ({ page }) => {

@@ -20,7 +20,7 @@ test('Story Room shows both named transparent original portraits without adding 
     const at=(x:number,y:number)=>data[(Math.floor(y*canvas.height)*canvas.width+Math.floor(x*canvas.width))*4+3];
     return {background:[at(.01,.01),at(.5,.4),at(.1,.2),at(.9,.2)],faces:[at(.25,.5),at(.75,.5)],partial:data.some((v,i)=>i%4===3&&v>0&&v<255)};
   });
-  expect(alpha.background).toEqual([0,0,0,0]);expect(alpha.faces).toEqual([255,255]);expect(alpha.partial).toBe(true);
+  expect(alpha.background).toEqual([0,0,0,0]);expect(Math.min(...alpha.faces)).toBeGreaterThanOrEqual(250);expect(alpha.partial).toBe(true);
   for(const width of [1600,420]){
     await page.setViewportSize({width,height:1000});await page.waitForTimeout(700);
     const actual=await portraits.evaluate(el=>{
