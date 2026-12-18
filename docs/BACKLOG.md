@@ -937,3 +937,12 @@ Der Anwender hat das neue Blitz-Schreibfeder-Emblem angenommen und die Bereitste
 Aktuelle konkrete Fassung: [Einbauauftrag und Ressourcenübergabe](LOGO_EINBAU_20261218.md). Paket und Vorschau liegen im Repository unter `assets/branding/stromscript-white/`. Doppelring-Emblem für den linken Markenkopf, vereinfachtes Einzelring-Symbol für Windows-App/Taskleiste und Browser-Favicon. Vorhandene Navigation, Produktfunktionen und Skriptschrift erhalten. Diese bestätigte Produktlogo-Entscheidung ersetzt insoweit frühere Vorgaben zum Stromschlag-Audio-Logokopf; historische Originaldateien bleiben erhalten.
 
 Status: Reinweiße PNG-/ICO-Ressourcen bereitgestellt und Farbwerte geprüft, Einbau im nächsten gemeinsamen Web-/Windows-Build an den Haupt-Codex übergeben. Noch keine Produktintegration, tatsächliche Symbolflächenprüfung oder Veröffentlichung durch diesen Planungs-Chat. Externe Sitzungen müssen den neuen Auftrag ausdrücklich einlesen. Berührt I19/I22; kein neuer ®-Auftrag und keine Schärfe-/PDF-Änderung.
+
+
+## B24/I19 und B23 – konkrete Folgerunde an Codex B, 18.12.2026
+
+Der Anwender hat jetzt die Ausarbeitung des Folgeauftrags für B freigegeben: [CODEX_B_NAVIGATION_20261218.md](CODEX_B_NAVIGATION_20261218.md). Umzusetzen sind der grüne rechte Klapppfeil mit wiederhergestellter Nutzerbreite und erhaltenem manuellen Splitter sowie die konsistente obere Ausrichtung einer bewusst angeklickten Szene. Die vorstehenden Statusangaben „nur vorgemerkt/nicht beauftragt“ sind damit für diese beiden Punkte überholt; sie sind noch kein Implementierungsnachweis.
+
+Aktueller Abgleich: PR #36 auf integration/audit33-repairs, e4a2f285c22bce21d159f9bc14899c8a92bf7e5e, führt laut aktuellem PR-Bericht die fertigen A/PR-#35- und B/PR-#34-Deltas bereits zusammen. Der Haupt-Codex setzt seine Auditqualifikation und Lieferung fort; Bs neue abgegrenzte Navigationsrunde blockiert diese nicht und setzt beim Beginn auf dem tatsächlich neuesten Gesamtstand auf. Der separate Logoauftrag bleibt beim Haupt-Codex. Keine gemeinsame Schrift-/Renderer-Neuentwicklung oder Erweiterung um spätere Featureideen.
+
+Status: Auftrag zugänglich bereitgestellt; keine Programmänderung, neue Produktprüfung oder Veröffentlichung durch diesen Planungs-Chat. Die externe B-Sitzung muss den Auftrag ausdrücklich einlesen. Berührt B24/I19, B23; B20, B25/I22 und B08/K1 sind zu erhalten.
