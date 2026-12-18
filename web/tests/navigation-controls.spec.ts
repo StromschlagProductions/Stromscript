@@ -42,7 +42,7 @@ async function snapshot(page: Page, initial = false) {
     return { sameDocument: e.state.doc === (window as any).navDoc, selection: e.state.selection.toJSON(),
       tab: document.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
       pages: (document.querySelector("#paper") as HTMLElement).dataset.pages,
-      breaks: (document.querySelector("#paper") as HTMLElement).dataset.breaks,
+      breaks: [...document.querySelectorAll(".page-break")].map(el => e.view.posAtDOM(el, 0)),
       font: getComputedStyle(document.querySelector(".tiptap")!).fontSize };
   }, initial);
 }
@@ -140,11 +140,13 @@ test("B24 panel width, real reversible motion, device preferences and reading se
     const p = page.locator('.tiptap p[data-kind="3"]').first(), { point } = await browseToAuthorParagraph(page, p);
     await page.mouse.click(point.x, point.y); await page.keyboard.press("Shift+ArrowLeft");
     await expect.poll(() => page.locator(".tiptap").evaluate(el => (el as any).editor.state.selection.empty)).toBe(false);
+    const panelPdf = await pdf(page, nativeApp, info.outputPath(`before-panel-${zoom}.pdf`));
     const before = await snapshot(page, true); await readingPoint(page);
     const headerHeight = await page.locator("header").evaluate(el => el.getBoundingClientRect().height);
     const grip = page.locator("#workspace-separator"), g = (await grip.boundingBox())!;
     await page.mouse.move(g.x + 3, g.y + 80); await page.mouse.down(); await page.mouse.move(1600 - 380 - 3, g.y + 80, { steps: 10 }); await page.mouse.up();
     await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(380, 0);
+    expect(await snapshot(page)).toEqual(before);
     expect(await page.locator("#navigator-toggle").evaluate(el => Math.abs(el.getBoundingClientRect().right - document.querySelector("aside")!.getBoundingClientRect().left))).toBeLessThanOrEqual(1);
     const platform = `${zoom}-${nativeApp ? "Windows" : info.project.name}`;
     await shot(page, "01-rechts-offen", platform);
@@ -191,6 +193,7 @@ test("B24 panel width, real reversible motion, device preferences and reading se
       await expect(page.locator("#navigator-toggle")).toBeFocused();
     }
     expect(await snapshot(page)).toEqual(before);
+    expect(await pdf(page, nativeApp, info.outputPath(`after-panel-${zoom}.pdf`))).toEqual(panelPdf);
     if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") === "false") await page.locator("#workshop-toggle").click();
     await expect(page.locator("body")).not.toHaveClass(/workshop-moving/);
     await sceneClick(page, 0); await shot(page, "05-szene-oben", platform);
@@ -212,6 +215,15 @@ test("B24 reduced motion, narrow clamping, persisted closed state and status acc
   await page.locator("#navigator-toggle").click(); await frames(page);
   await page.evaluate(() => { document.querySelector("#status")!.textContent = "SYNTHETISCHER KONFLIKT – Ablage verweigert"; });
   await expect(page.locator("#workspace-status")).toBeVisible(); await expect(page.locator("#workspace-status")).toContainText("KONFLIKT");
+  await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
+  await page.locator("#ui-scale").fill("200"); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
+  await windowSize(page, 600, 760); await frames(page);
+  expect(await page.locator("header nav > details > summary").evaluateAll(items => items.every(el => {
+    const r = el.getBoundingClientRect(), button = document.querySelector("#navigator-toggle")!.getBoundingClientRect();
+    return r.left >= 0 && r.right <= button.left && r.bottom <= document.querySelector("header")!.getBoundingClientRect().bottom;
+  }))).toBe(true);
+  await page.getByText("Datei", { exact: true }).click(); await page.keyboard.press("Escape");
+  await expect(page.locator("#workspace-status")).toBeVisible();
 });
 
 function longFixture() {
