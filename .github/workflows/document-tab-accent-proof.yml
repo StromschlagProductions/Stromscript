@@ -1,0 +1,66 @@
+name: B25 · document tab proof
+on:
+  push:
+    branches: [verify/document-tab-accent]
+permissions:
+  contents: read
+jobs:
+  tabs:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      STROM_TAB_SHOTS: ${{ github.workspace }}/tab-proof
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: Swatinem/rust-cache@v2
+        if: runner.os == 'Windows'
+        with:
+          workspaces: desktop-tauri/src-tauri
+      - shell: bash
+        run: node ci/configure-drive.mjs "$RUNNER_TEMP/tab-proof-drive.json"
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - if: runner.os == 'Linux'
+        run: bash ci/prepare-ubuntu.sh
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - if: runner.os == 'Linux'
+        name: Existing close contracts and B25 in both browser engines
+        run: npx playwright test tests/file-menu.spec.ts tests/close-lifetime.spec.ts tests/empty-workspace.spec.ts --workers=1 --reporter=line --output=test-results/tab-proof-browser
+        working-directory: web
+      - if: runner.os == 'Windows'
+        name: Build this exact shared source as a Windows app
+        shell: bash
+        working-directory: desktop-tauri
+        run: |
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - if: runner.os == 'Windows'
+        name: Actual Windows WebView2 tabs, native saved identity and retained file-close contracts
+        working-directory: web
+        run: npx playwright test -c playwright.tauri.config.ts tests/file-menu.spec.ts tests/tauri-files.spec.ts --workers=1 --timeout=120000 --reporter=line --output=test-results/tab-proof-windows
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/desktop-tauri/src-tauri/target/release/stromscript-desktop.exe
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B25-Tab-Proof-${{ runner.os }}
+          path: |
+            tab-proof/
+            web/test-results/tab-proof-*/
+          retention-days: 30
