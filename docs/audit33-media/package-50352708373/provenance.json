@@ -1,0 +1,387 @@
+{
+  "kind": "package",
+  "toolsCommit": "d137b010ae228fa371066a09045a90f253ecd22d",
+  "run": "50352708373",
+  "captureRun": "50352708373",
+  "captureToolsCommit": "d137b010ae228fa371066a09045a90f253ecd22d",
+  "productSource": "d137b010ae228fa371066a09045a90f253ecd22d",
+  "cssInjection": false,
+  "files": [
+    {
+      "name": "01-expanded.png",
+      "sha256": "5591b46b21f813c225ba29760ffe0e28e5b05aa9c11020e51465903aafda7ca9"
+    },
+    {
+      "name": "02-collapsed.png",
+      "sha256": "b1928c9bfac98058dea96232b38152e4797de0b06a6a6f08e2d38c79a084a3e5"
+    },
+    {
+      "name": "01-rechts-offen-125-Windows-OS.png",
+      "sha256": "1aadc0cb10668c3d989242c6c890cc15c747c90036a23d162f58c303302c83e0"
+    },
+    {
+      "name": "01-rechts-offen-125-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "01-rechts-offen-125-Windows.png",
+      "sha256": "96b7f32cf0854f486e743d604a1552ca77678aa56a3f3046ffb393fea11d84ef"
+    },
+    {
+      "name": "01-rechts-offen-150-Windows-OS.png",
+      "sha256": "8741c3f2e13638c9650f8792e73e678f5ec4cdcd7181a47622177c6374780f9f"
+    },
+    {
+      "name": "01-rechts-offen-150-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "01-rechts-offen-150-Windows.png",
+      "sha256": "af220fea72db781f02911175601ae239755ed66d8656a59ba51cb89c328d165b"
+    },
+    {
+      "name": "02-rechts-geschlossen-125-Windows-OS.png",
+      "sha256": "c58a45b288e08b148da76d34cceaa0509a78906afd89bbc79d2242655fcbc9d3"
+    },
+    {
+      "name": "02-rechts-geschlossen-125-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "02-rechts-geschlossen-125-Windows.png",
+      "sha256": "f35d0de9376205c6af968657682d274feec26cf5c8e61d617da52797bc3590b4"
+    },
+    {
+      "name": "02-rechts-geschlossen-150-Windows-OS.png",
+      "sha256": "15182d66d575407cad3a2748cf548f5d6503c43f05c7b5c391b6ffb62d6aa53f"
+    },
+    {
+      "name": "02-rechts-geschlossen-150-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "02-rechts-geschlossen-150-Windows.png",
+      "sha256": "0c305db313c29742c0e076e421c38cfc86848caa68227046d20848a4b883a09b"
+    },
+    {
+      "name": "03-beide-geschlossen-125-Windows-OS.png",
+      "sha256": "ec524585c7cfd374597eb00ed27819244013d806cf997c1a1a892d49e6c7addb"
+    },
+    {
+      "name": "03-beide-geschlossen-125-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "03-beide-geschlossen-125-Windows.png",
+      "sha256": "2dc33b74a86618ce4cd1c3ba1333b0b40185283c1646bfb3825a7c3c09ea56ea"
+    },
+    {
+      "name": "03-beide-geschlossen-150-Windows-OS.png",
+      "sha256": "cd6b2c7490c3b4de95e4badd6f34f92e090392fcf01a16ea15fe9410c90fcddb"
+    },
+    {
+      "name": "03-beide-geschlossen-150-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "03-beide-geschlossen-150-Windows.png",
+      "sha256": "a973b8fc5bec78207c408039ea3db606555516c9b4fd0f6309b2660fb3232f88"
+    },
+    {
+      "name": "04-schmal-125-Windows-OS.png",
+      "sha256": "ff0e273589592a0296ea045cf25c6a12a9b92b0222bed4b6cb4e0453f1588202"
+    },
+    {
+      "name": "04-schmal-125-Windows-window.json",
+      "sha256": "ba59fbbf73531e193eeb8ed861f116fafb81eb1c6be0bcaaaecd205d2eccc6b2"
+    },
+    {
+      "name": "04-schmal-125-Windows.png",
+      "sha256": "6bdc6ec8dc7b829f00b0870d6931fe847a3567ee4601f95a413487c8132cad1d"
+    },
+    {
+      "name": "04-schmal-150-Windows-OS.png",
+      "sha256": "58e07dda57f960b3db837138344130f6bfd9b668c8c0300d724c50b1ba99704e"
+    },
+    {
+      "name": "04-schmal-150-Windows-window.json",
+      "sha256": "ba59fbbf73531e193eeb8ed861f116fafb81eb1c6be0bcaaaecd205d2eccc6b2"
+    },
+    {
+      "name": "04-schmal-150-Windows.png",
+      "sha256": "5233072a29014cbc049e08cc338ad951a677e2e974a17a7ebf78b4b0414495e7"
+    },
+    {
+      "name": "05-szene-oben-125-Windows-OS.png",
+      "sha256": "692b2dd3d511bd8ba6006f604a49404509b9e24c04e82417586c8a79c7d61094"
+    },
+    {
+      "name": "05-szene-oben-125-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "05-szene-oben-125-Windows.png",
+      "sha256": "9a7a448f5831aea379a68421d402a8edc3443e1c1c7f39a3f1532d57b51e0b14"
+    },
+    {
+      "name": "05-szene-oben-150-Windows-OS.png",
+      "sha256": "f217ee5ffece5b25702f8270a4eb70c75eb6508e65839cbafb12b00efb1265ff"
+    },
+    {
+      "name": "05-szene-oben-150-Windows-window.json",
+      "sha256": "347a0c748b2e60fd5e3b90290e8854a32d23d288e61a54b3cbbc867af32935a0"
+    },
+    {
+      "name": "05-szene-oben-150-Windows.png",
+      "sha256": "311db7ad90e2e1dfdb102fe5ed1d2f53ab5bbfd429e52d8131444f6ec99ec1f3"
+    },
+    {
+      "name": "02-loaded.png",
+      "sha256": "118d4de6f97ae9a7fa8ee90c499c4309f04e5c946e8b7d4603e7c12071fcff2d"
+    },
+    {
+      "name": "icon-from-exe.png",
+      "sha256": "04ca8cc8246d3ae2d4fc7a9cfa4caaa3662f68e486d03ce0f73606b81e717301"
+    },
+    {
+      "name": "icon-from-window.png",
+      "sha256": "b72c3b9eff154f4985755d6ed8436ce87476952b336bc6c5ec29d55cd2b453c0"
+    },
+    {
+      "name": "icon-original.png",
+      "sha256": "04ca8cc8246d3ae2d4fc7a9cfa4caaa3662f68e486d03ce0f73606b81e717301"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z125-Anfang-Windows-OS.png",
+      "sha256": "ae8575178f36ca10f2e6263b446c557f333253cdc82b956c8fcd569ccfa98a84"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z125-Anfang-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z125-Anfang-Windows.png",
+      "sha256": "689f772c1c7a04964fb8b4333733c02ce64ebb5e13e4b1853693f050d0df2ed0"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z125-Ende-Windows-OS.png",
+      "sha256": "ec4bf172e8a53ca59b4a06f1ebae4571329157110521417c31876766736595cb"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z125-Ende-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z125-Ende-Windows.png",
+      "sha256": "961c20642fece9c3906d8b90a4f11442403c6e847b7aa09f856e6b685573b3d2"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z150-Anfang-Windows-OS.png",
+      "sha256": "59015890d9df5d5e9a386cb6619b7936bbf5af1d3ff9bb54324513b23422c6e4"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z150-Anfang-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z150-Anfang-Windows.png",
+      "sha256": "1c9ac47076896bc64ded7be30792ad4207c88451b467a01f4ad18bf6be928247"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z150-Ende-Windows-OS.png",
+      "sha256": "a33853c7a3a4286020c9fa293825e47e9f2d05add09157793e4b39b8e3dc7956"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z150-Ende-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Phasen-1600-z150-Ende-Windows.png",
+      "sha256": "24345218b193f3277c1e07035ab78e6e130ea9f0f240b28967ac0fdb63316772"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z125-Anfang-Windows-OS.png",
+      "sha256": "56f13d772141cbcd2f8e1966589af5ffd90a794d4b2fd62b1af9b92edf5721e6"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z125-Anfang-Windows-window.json",
+      "sha256": "1b94675c05316d39ad27b197f813e6d6a433937da781667d715a39615c4bdb10"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z125-Anfang-Windows.png",
+      "sha256": "122586fdd9e2293848b03fcc9289ebc0c0465dacef083b2f52aa0d84b7e66996"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z125-Ende-Windows-OS.png",
+      "sha256": "ba578d45b54e1212c3af14295737d2051d4b1f33be6021967198064989fe1324"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z125-Ende-Windows-window.json",
+      "sha256": "1b94675c05316d39ad27b197f813e6d6a433937da781667d715a39615c4bdb10"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z125-Ende-Windows.png",
+      "sha256": "e56ecb1ce262e73a7e5fb610073d20a1081c545526c7ba261dc877f606900224"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z150-Anfang-Windows-OS.png",
+      "sha256": "56f13d772141cbcd2f8e1966589af5ffd90a794d4b2fd62b1af9b92edf5721e6"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z150-Anfang-Windows-window.json",
+      "sha256": "1b94675c05316d39ad27b197f813e6d6a433937da781667d715a39615c4bdb10"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z150-Anfang-Windows.png",
+      "sha256": "122586fdd9e2293848b03fcc9289ebc0c0465dacef083b2f52aa0d84b7e66996"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z150-Ende-Windows-OS.png",
+      "sha256": "ba578d45b54e1212c3af14295737d2051d4b1f33be6021967198064989fe1324"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z150-Ende-Windows-window.json",
+      "sha256": "1b94675c05316d39ad27b197f813e6d6a433937da781667d715a39615c4bdb10"
+    },
+    {
+      "name": "StoryRoom-Phasen-900-z150-Ende-Windows.png",
+      "sha256": "e56ecb1ce262e73a7e5fb610073d20a1081c545526c7ba261dc877f606900224"
+    },
+    {
+      "name": "StoryRoom-Tabelle-2-Anfang-Windows-OS.png",
+      "sha256": "feecd9c2ffbefec487485c9b48367a9cdab318844873d1c4555657ecd3ae0a87"
+    },
+    {
+      "name": "StoryRoom-Tabelle-2-Anfang-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Tabelle-2-Anfang-Windows.png",
+      "sha256": "753c8b1d3b52c9cc9c236bef684c8da97369a30746baa5b08c4770a1dd71d721"
+    },
+    {
+      "name": "StoryRoom-Tabelle-2-Ende-Windows-OS.png",
+      "sha256": "490ebcddf16b4d90febdf44112ce9616fe62cae6c097bedd49c2f7bfccef095f"
+    },
+    {
+      "name": "StoryRoom-Tabelle-2-Ende-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Tabelle-2-Ende-Windows.png",
+      "sha256": "58a2cdb78fa1a4d220a4bbf3d702891080da48e590b88d18493f4cf7e3cee281"
+    },
+    {
+      "name": "StoryRoom-Tabelle-80-Anfang-Windows-OS.png",
+      "sha256": "3c3e934cea8ee6d2b59f30e737f7a3198adfd0bb864029cbe1509768455a28a7"
+    },
+    {
+      "name": "StoryRoom-Tabelle-80-Anfang-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Tabelle-80-Anfang-Windows.png",
+      "sha256": "6297277fb0a98cbfa1cbf51220c50a0afd3981acba713a0666936f77dbbd27f4"
+    },
+    {
+      "name": "StoryRoom-Tabelle-80-Ende-Windows-OS.png",
+      "sha256": "1c3358ad94e31803ffcac4bd2938cdcce1dc6cc42d1e4c2905f480e8ee5ad583"
+    },
+    {
+      "name": "StoryRoom-Tabelle-80-Ende-Windows-window.json",
+      "sha256": "804d462ab0f1fdd88b67674c30e3ad0889beeac0df20e228dc705308bd68f468"
+    },
+    {
+      "name": "StoryRoom-Tabelle-80-Ende-Windows.png",
+      "sha256": "b3199550b29c224b6e37643cb2aa2a432bfefe46137bee6fc7175c5a8ed1aa61"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.json",
+      "sha256": "52dd277d2dd48bb9fbf6827becaea6af98ef06a8fb2575b447d0dfcd7f757d00"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.png",
+      "sha256": "068e5fc3d01ea96bdae6da8ec68b9909b78457cf7cdb3800af6110e0be0079ef"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.json",
+      "sha256": "31c451ac55191ccb310d5e0c9647ed1d58fb35b96e14afb54d5895a753bcb2b4"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.png",
+      "sha256": "e9295332795867ff882e997568be849c63227064b856dc5d699fcf0e4455a49b"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.json",
+      "sha256": "62287123c7ad6c484b26f7b26d8fc509eccc71537d6d4d0d3afcd6f9f743dd47"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.png",
+      "sha256": "eb132907bf977c51208fe752e5e3a7d16c7f10974b6bcab6f1b683534eecb330"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.json",
+      "sha256": "0edd4ce0ccaf74edbead7ce7f3a10f64f30e02ef1d602633f45952097a088ebc"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.png",
+      "sha256": "1979357c0461cff06925ce7ff4e5fd2f24492323743ab2132234509fdb8fe816"
+    },
+    {
+      "name": "1-basis-z125-origin.json",
+      "sha256": "6cb88b2c956d56d19da416f9d1472ee51cca1de77b1c8d8246ce920b8a2fff3f"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.json",
+      "sha256": "87047711f85b030a4f6d69af25fbb9bcd8195999d82ccad4fd27cb76b29040c1"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.png",
+      "sha256": "0c11ed08edef310bdee441e7c5e0fb3f641d4805864b380c8c2f017dcb65fe5c"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.json",
+      "sha256": "a5fb39e8803a3a77ba32074c9a82d4ced4a4a521b165d62c17a804dbe9b5499d"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.png",
+      "sha256": "e21adcc6afaeadffb7aa3dd92cd5a7906e91d7dca051139c0c352d138bf5a6f1"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.json",
+      "sha256": "1d70d375e1cb384173a2644e97e8a4b6217df4f80b540785491363b6572e332c"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.png",
+      "sha256": "b78a9a9067e4a01d3abd25521e0198e93ee7f3e8b074d047e9dba4057793ca8e"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.json",
+      "sha256": "2b6dbabb2bc28c4fc6b18ec76c87659e472d5e60b42419dd75cf5d98109121b7"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.png",
+      "sha256": "d9e130bf8aa5bf7aa2bcd456c08fe3f73c90cb1564adcf961ad064954c554fce"
+    },
+    {
+      "name": "1-basis-z150-origin.json",
+      "sha256": "b8240b0051231aa4844068f3e5d6f2a28647091b4536bd0df89dd4b1c1133c44"
+    },
+    {
+      "name": "1.25-basis-z125-origin.json",
+      "sha256": "7a0f40e332ca0312d5caeedcaac7a3604b33dc48ef52b55a6fba9dc4b40954a6"
+    },
+    {
+      "name": "1.25-basis-z150-origin.json",
+      "sha256": "7bf68b33ac36e9b6d185e3a3c43967d47a61503e5302e7b1b011b116d614a550"
+    },
+    {
+      "name": "1.5-basis-z125-origin.json",
+      "sha256": "32c4d588f55f6b9e903d3461f57f0f117e8c72b4fa5939c25ef55e42ddfec369"
+    },
+    {
+      "name": "1.5-basis-z150-origin.json",
+      "sha256": "ef4ad1fca6eca68b2364fc59e240c08a99086d3d507fa10f1074046173b4d918"
+    }
+  ]
+}
