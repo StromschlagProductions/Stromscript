@@ -1,3 +1,6 @@
+import { holdWritingViewport } from "./zoom-anchor";
+import "./navigator-controls.css";
+
 /** Device-only workspace split and compact, optional navigator information. */
 export function initializeWritingWorkspace() {
   const root = document.documentElement;
@@ -86,8 +89,10 @@ export function initializeWritingWorkspace() {
   const fallback = document.createElement("span");
   fallback.id = "workspace-status";
   fallback.role = "status";
-  document.querySelector("header")!.append(fallback);
+  const header = document.querySelector("header")!;
+  header.append(fallback);
   const updateStatus = () => {
+    const wasHidden = fallback.hidden;
     const texts = [storage.textContent, sync?.textContent].filter(Boolean);
     storage.title = storage.textContent ?? "";
     if (sync) sync.title = sync.textContent ?? "";
@@ -108,10 +113,9 @@ export function initializeWritingWorkspace() {
       !!sync?.textContent;
     fallback.classList.toggle("important", error);
     panel.classList.toggle("important", error);
-    fallback.hidden =
-      !error &&
-      !document.body.classList.contains("no-nav") &&
-      currentWidth > 35;
+    fallback.title = fallback.textContent ?? "";
+    fallback.hidden = document.body.classList.contains("focus") ? !error : !error && currentWidth > 35;
+    if (wasHidden !== fallback.hidden) placeToggle();
   };
   new MutationObserver(updateStatus).observe(panel, {
     childList: true,
@@ -129,74 +133,110 @@ export function initializeWritingWorkspace() {
     values = { ...values, ...e.detail }; render();
   }) as EventListener);
   window.dispatchEvent(new Event("strom-statistics-request"));
-  let currentWidth = 0,
-    lastWidth = 260;
+  const readWidth = (key: string, fallback: number) => {
+    try { const raw = localStorage.getItem(key), n = Number(raw); return raw !== null && Number.isFinite(n) && n >= 0 ? n : fallback; } catch { return fallback; }
+  };
+  let requestedWidth = readWidth("stromscript-navigator-width", 260);
+  let lastWidth = readWidth("stromscript-navigator-open-width", requestedWidth > 35 ? requestedWidth : 260);
+  let currentWidth = 0, dragging = false, motion = 0;
+  let wasFocused = document.body.classList.contains("focus");
+  let wasWorkshopOpen = document.body.classList.contains("workshop-open");
+  aside.id = "scene-navigator";
+  const toggle = document.createElement("button");
+  toggle.id = "navigator-toggle"; toggle.setAttribute("aria-controls", aside.id);
+  // Pointer use keeps author focus; explicit Tab/Enter focus remains available.
+  toggle.onpointerdown = e => { if (e.button === 0) e.preventDefault(); };
+  document.body.append(toggle);
   const separator = document.createElement("div");
-  separator.id = "workspace-separator";
-  separator.role = "separator";
-  separator.tabIndex = 0;
+  separator.id = "workspace-separator"; separator.role = "separator"; separator.tabIndex = 0;
   separator.setAttribute("aria-label", "Breite des Szenennavigators");
   separator.setAttribute("aria-orientation", "vertical");
   document.body.append(separator);
   const available = () => Math.max(0, innerWidth - 6);
-  function width(n: number, save = true) {
-    currentWidth = Math.max(0, Math.min(available(), n));
-    if (currentWidth > 35) lastWidth = currentWidth;
-    const hidden =
-      document.body.classList.contains("no-nav") ||
-      document.body.classList.contains("focus");
-    const value = (hidden ? 0 : currentWidth) + "px";
-    if (root.style.getPropertyValue("--navigator-width") !== value) root.style.setProperty("--navigator-width", value);
-    for (const [name, value] of [["aria-valuemin", "0"], ["aria-valuemax", String(available())], ["aria-valuenow", String(Math.round(currentWidth))]])
-      if (separator.getAttribute(name) !== value) separator.setAttribute(name, value);
-    if (save)
-      localStorage.setItem("stromscript-navigator-width", String(currentWidth));
-    updateStatus();
+  const hold = () => { const dom = main.querySelector<HTMLElement>(".tiptap"); if (dom) holdWritingViewport(dom); };
+  const property = (key: string, value: string) => { if (root.style.getPropertyValue(key) !== value) root.style.setProperty(key, value); };
+  function placeToggle() {
+    const headerLeft = header.getBoundingClientRect().left;
+    const targetLeft = innerWidth > 700 && document.body.classList.contains("workshop-open")
+      ? document.querySelector("#workshop")?.getBoundingClientRect().width ?? 0 : 0;
+    const occupied = [...header.children].flatMap(el => el.tagName === "NAV" ? [...el.querySelectorAll(":scope > details > summary")] : [el]).filter(el => !(el as HTMLElement).hidden)
+      .reduce((right, el) => Math.max(right, el.getBoundingClientRect().right - headerLeft + targetLeft), targetLeft + 32);
+    // Dock at the outer edge if the panel boundary would cover a menu/status.
+    property("--navigator-toggle-edge", (innerWidth - currentWidth - 30 >= occupied + 6 ? currentWidth : 0) + "px");
   }
-  width(
-    Number(localStorage.getItem("stromscript-navigator-width") ?? 260),
-    false,
-  );
-  separator.onpointerdown = (e) => {
-    document.body.classList.remove("no-nav");
-    separator.setPointerCapture(e.pointerId);
-    document.body.classList.add("resizing-workspace");
+  function renderWidth() {
+    const focused = document.body.classList.contains("focus");
+    currentWidth = focused ? 0 : Math.min(requestedWidth, available());
+    property("--navigator-width", currentWidth + "px");
+    property("--navigator-panel-width", Math.min(requestedWidth > 35 ? requestedWidth : lastWidth, available()) + "px");
+    const closed = requestedWidth === 0;
+    if (document.body.classList.contains("no-nav") !== closed) document.body.classList.toggle("no-nav", closed);
+    const open = currentWidth > 35;
+    aside.inert = !open; aside.setAttribute("aria-hidden", String(!open));
+    toggle.textContent = open ? "›" : "‹";
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Szenenleiste einklappen" : "Szenenleiste öffnen");
+    toggle.title = toggle.getAttribute("aria-label")! + " · F6";
+    document.querySelector("#nav")?.setAttribute("aria-pressed", String(open));
+    for (const [name, value] of [["aria-valuemin", "0"], ["aria-valuemax", String(available())], ["aria-valuenow", String(Math.round(currentWidth))]]) separator.setAttribute(name, value);
+    if (focused && fallback.parentElement !== document.body) document.body.append(fallback);
+    else if (!focused && fallback.parentElement !== header) header.append(fallback);
+    updateStatus(); placeToggle();
+  }
+  function width(n: number, save = true, remember = true, animate = false) {
+    hold(); const token = ++motion;
+    if (animate) document.body.classList.add("navigator-moving");
+    else document.body.classList.remove("navigator-moving");
+    requestedWidth = Math.max(0, n);
+    if (remember && requestedWidth > 35) lastWidth = requestedWidth;
+    if (save) try {
+      localStorage.setItem("stromscript-navigator-width", String(requestedWidth));
+      localStorage.setItem("stromscript-navigator-open-width", String(lastWidth));
+    } catch { /* Device view remains usable without storage. */ }
+    renderWidth();
+    if (animate) requestAnimationFrame(() => {
+      void Promise.all(aside.getAnimations().map(animation => animation.finished.catch(() => {}))).then(() => {
+        if (token === motion) document.body.classList.remove("navigator-moving");
+      });
+    });
+  }
+  toggle.onclick = () => {
+    const focused = document.body.classList.contains("focus");
+    hold();
+    if (focused) document.body.classList.remove("focus");
+    width(focused || currentWidth < 35 ? lastWidth : 0, true, false, true);
   };
-  separator.onpointermove = (e) => {
-    if (separator.hasPointerCapture(e.pointerId))
-      width(innerWidth - e.clientX - 3);
+  separator.onpointerdown = e => {
+    if (e.button !== 0) return;
+    // WebKit otherwise extends the author selection during a chrome drag.
+    e.preventDefault();
+    hold(); dragging = true; ++motion;
+    document.body.classList.remove("navigator-moving");
+    separator.setPointerCapture(e.pointerId); document.body.classList.add("resizing-workspace");
   };
-  separator.onpointerup = (e) => {
-    separator.releasePointerCapture(e.pointerId);
+  separator.onpointermove = e => { if (separator.hasPointerCapture(e.pointerId)) width(innerWidth - e.clientX - 3, false, false); };
+  const stopDrag = () => {
+    if (!dragging) return; dragging = false;
     document.body.classList.remove("resizing-workspace");
+    width(currentWidth < 35 ? 0 : currentWidth);
   };
-  separator.onpointercancel = () =>
-    document.body.classList.remove("resizing-workspace");
-  separator.ondblclick = () => {
-    document.body.classList.remove("no-nav");
-    width(currentWidth < 35 ? Math.min(lastWidth, available()) : 0);
+  separator.onpointerup = e => { separator.releasePointerCapture(e.pointerId); stopDrag(); };
+  separator.onpointercancel = stopDrag;
+  separator.ondblclick = () => width(currentWidth < 35 ? lastWidth : 0, true, false, true);
+  separator.onkeydown = e => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End", "Enter"].includes(e.key)) return;
+    e.preventDefault();
+    width(e.key === "Home" ? 0 : e.key === "End" ? available() : e.key === "Enter" ? currentWidth < 35 ? lastWidth : 0 : currentWidth + (e.key === "ArrowLeft" ? 10 : -10));
   };
-  separator.onkeydown = (e) => {
-    if (["ArrowLeft", "ArrowRight", "Home", "End", "Enter"].includes(e.key)) {
-      e.preventDefault();
-      document.body.classList.remove("no-nav");
-      width(
-        e.key === "Home"
-          ? 0
-          : e.key === "End"
-            ? available()
-            : e.key === "Enter"
-              ? currentWidth < 35
-                ? lastWidth
-                : 0
-              : currentWidth + (e.key === "ArrowLeft" ? 10 : -10),
-      );
-    }
-  };
-  new MutationObserver(() => width(currentWidth, false)).observe(
-    document.body,
-    { attributes: true, attributeFilter: ["class"] },
-  );
+  new MutationObserver(() => {
+    const focused = document.body.classList.contains("focus");
+    if (focused !== wasFocused) { wasFocused = focused; renderWidth(); }
+    const workshopOpen = document.body.classList.contains("workshop-open");
+    if (workshopOpen !== wasWorkshopOpen) { wasWorkshopOpen = workshopOpen; placeToggle(); }
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  document.querySelector("#focus")?.addEventListener("click", hold, true);
+  document.addEventListener("keydown", e => { if (e.key === "F11") hold(); }, true);
+  renderWidth();
   const chrome = () => {
     const menuHeight = document.querySelector("header")!.getBoundingClientRect().height + "px";
     if (root.style.getPropertyValue("--menubar-height") !== menuHeight) root.style.setProperty("--menubar-height", menuHeight);
@@ -206,7 +246,7 @@ export function initializeWritingWorkspace() {
       ),
     ].reduce((n, el) => n + el.getBoundingClientRect().height, 0);
     if (root.style.getPropertyValue("--workspace-top") !== top + "px") root.style.setProperty("--workspace-top", top + "px");
-    width(currentWidth, false);
+    renderWidth();
   };
   let chromeFrame = 0;
   const scheduleChrome = () => {
@@ -229,10 +269,5 @@ export function initializeWritingWorkspace() {
     .forEach((el) => resize.observe(el));
   window.addEventListener("resize", scheduleChrome);
   chrome();
-  // Reopening via F6 restores a completely collapsed navigator as well.
-  document.querySelector("#nav")?.addEventListener("click", () => {
-    if (!document.body.classList.contains("no-nav") && currentWidth < 35)
-      width(lastWidth);
-  });
   main.setAttribute("aria-label", "Skriptarbeitsfläche");
 }

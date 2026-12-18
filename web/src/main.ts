@@ -476,7 +476,7 @@ bind("bold", () => editor.chain().focus().toggleBold().run());
 bind("italic", () => editor.chain().focus().toggleItalic().run());
 bind("underline", () => editor.chain().focus().toggleUnderline().run());
 bind("focus", () => document.body.classList.toggle("focus"));
-bind("nav", () => document.body.classList.toggle("no-nav"));
+bind("nav", () => document.getElementById("navigator-toggle")?.click());
 bind("print", () => window.print());
 bind("new", () => {
   clearTimeout(timer);
@@ -528,7 +528,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "F6") {
     e.preventDefault();
-    document.body.classList.toggle("no-nav");
+    document.getElementById("nav")!.click();
   }
   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
     e.preventDefault();

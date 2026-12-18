@@ -2115,9 +2115,6 @@ aside h2 {
   color: #8e1515 !important;
   font-weight: 600;
 }
-.no-nav main {
-  width: calc(100% - 6px);
-}
 .no-nav aside {
   display: none;
 }
