@@ -1,0 +1,67 @@
+{
+  "productCommit": "895a4ee168f66a03d3a04cadcad3c01eb52ed963",
+  "buildCommit": "a0aa7d3fb2b7b167ea6724105163b14a1f196fd2",
+  "run": 50294605108,
+  "fixture": "shared/fixtures/studio-v1.json",
+  "offline": true,
+  "originalFrames": true,
+  "publicRelease": false,
+  "files": [
+    {
+      "path": "docs/navigation-20261218/final/browser/01-rechts-offen-150-chromium.png",
+      "size": 284998,
+      "sha": "d540dd5c809f931e69c405d058be750320c95746",
+      "sha256": "6133646467d74e707d59bd359dfb9d535da967a05781611c2c7e29bcbf288fdc",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/browser/01-rechts-offen-150-webkit.png",
+      "size": 191775,
+      "sha": "527e0fed2be5c3c935eb8e1ef7a7448eebf02ace",
+      "sha256": "b7d262d8abbe430ba567939bbbee1d339945ace69c283d577d40345d61733afc",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/browser/02-rechts-geschlossen-150-chromium.png",
+      "size": 274680,
+      "sha": "c4ca9f0a42665cfd8ba7fbfd86fcc609454ccef5",
+      "sha256": "dc6d73088541d8e1ec6f5d57107181062de868aaa61b9f1288fe17d015a0d273",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/browser/03-beide-geschlossen-150-chromium.png",
+      "size": 134160,
+      "sha": "615d38910fe25757c81e845e52c13ce3a6dd4771",
+      "sha256": "077d125dcf5876abc5ab8e2b363628f22b4e37d10391c95c3dae176f26efa203",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/browser/04-schmal-150-chromium.png",
+      "size": 72054,
+      "sha": "07d24992ebf4a977b8e5cc61699c49faae6eb351",
+      "sha256": "2b243f3fc3f4cd231d4667df817148b3aa44e0c6c0a1bf438795a365f1ed80a0",
+      "width": 600,
+      "height": 760
+    },
+    {
+      "path": "docs/navigation-20261218/final/browser/05-szene-oben-150-chromium.png",
+      "size": 290452,
+      "sha": "3b7f38787055e320eb153ecbebc729a5b1855e7f",
+      "sha256": "ded807c64657f5530d196c67571f70c3cd0865f359c5254ee299c77fe0e4fa07",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/browser/05-szene-oben-150-webkit.png",
+      "size": 198093,
+      "sha": "52e3412daffa6717ac52be600692d7fb765fb116",
+      "sha256": "1f9eb0bd46f2e5f77e7bdca7181b6da4f82194a59e7b399f1da4511051897ea6",
+      "width": 1600,
+      "height": 1000
+    }
+  ]
+}
