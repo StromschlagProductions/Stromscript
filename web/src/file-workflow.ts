@@ -43,16 +43,16 @@ function modal(title: string) {
 }
 export function initializeFileWorkflow(editor: Editor) {
   let saving = false;
-  async function save(entry = activeEntry(), as = false): Promise<boolean> {
+  async function save(entry = activeEntry(), as = false, preserveActive = false): Promise<boolean> {
     if (saving || !entry) return false;
     flushDocumentControls();
     const offerSharing = !as && !entry.drive && !entry.sharing && !!entry.target && localStorage.getItem("stromscript-shared-projects") === "true";
-    if (isNative && !offerSharing && entry.sharing !== "shared" && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as);
+    if (isNative && !offerSharing && entry.sharing !== "shared" && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as, preserveActive);
     saving = true;
     document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
     document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
     try {
-      if (entry.id !== workspace.active) activate(entry.id);
+      if (!preserveActive && entry.id !== workspace.active) activate(entry.id);
       capture();
       if (as || offerSharing || (!entry.target && !entry.drive)) {
         const choice = await new Promise<
@@ -114,10 +114,10 @@ export function initializeFileWorkflow(editor: Editor) {
       let ok = false;
       if (entry.drive || entry.sharing === "shared" || entry.target === "drive") {
         prepareSharedProject(entry);
-        if (isNative && entry.file && !(await nativeSave(editor, entry))) return false;
+        if (isNative && entry.file && !(await nativeSave(editor, entry, false, preserveActive))) return false;
         ok = await saveSharedProject(entry);
       }
-      else if (isNative) ok = await nativeSave(editor, entry, as);
+      else if (isNative) ok = await nativeSave(editor, entry, as, preserveActive);
       else {
         capture();
         await persistWorkspace(false);
@@ -150,7 +150,8 @@ export function initializeFileWorkflow(editor: Editor) {
       editor.view.focus();
     }
   }
-  registerSaveHandler((entry) => save(entry));
+  // Closing a background tab saves its own Entry without selecting it first.
+  registerSaveHandler((entry) => save(entry, false, true));
   const menu = document.querySelector("nav > details .menu-items")!;
   const add = (id: string, label: string, fn: () => unknown) => {
     const b = button(menu, label, () => void fn());

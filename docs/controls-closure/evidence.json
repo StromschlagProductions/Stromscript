@@ -1,0 +1,2628 @@
+{
+  "baseline": {
+    "run": "50223350564",
+    "commit": "987aa5548d01d598a6a9ebc70e60c0f6f673c10f",
+    "originalCase": "unchanged from af7db361; three failures per engine, all at point === null before mouse click",
+    "traces": [
+      {
+        "engine": "chromium",
+        "mode": "old-dom-scroll",
+        "tailEvents": [
+          {
+            "type": "fonts-loading",
+            "at": 225.89999999990687
+          },
+          {
+            "type": "fonts-loadingdone",
+            "at": 258.79999999993015
+          },
+          {
+            "type": "fonts-loading",
+            "at": 302.39999999990687
+          },
+          {
+            "type": "fonts-loadingdone",
+            "at": 306.19999999995343
+          }
+        ],
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212962,
+            "paragraph": {
+              "top": -58.796875,
+              "bottom": 1160.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 131.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -60.046875,
+              "right": 941.859375,
+              "bottom": -37.546875,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      },
+      {
+        "engine": "chromium",
+        "mode": "actual-wheel",
+        "realWheelGestures": 79,
+        "actualPoint": {
+          "x": 644.0859375,
+          "y": 516.203125
+        },
+        "tailEvents": [
+          {
+            "type": "wheel",
+            "at": 7780.199999999953,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 7863.400000000023,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 7946.699999999953,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 8030.099999999977,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 8113.199999999953,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 8196.800000000047,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 8280.199999999953,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 8363.5,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 8446.900000000023,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 8531.099999999977,
+            "trusted": true,
+            "deltaY": 2122.438232421875,
+            "target": "DIV"
+          }
+        ],
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 504.953125,
+              "right": 941.859375,
+              "bottom": 527.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "mode": "old-dom-scroll",
+        "tailEvents": [
+          {
+            "type": "fonts-loading",
+            "at": 129
+          },
+          {
+            "type": "fonts-loading",
+            "at": 385
+          }
+        ],
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212963,
+            "paragraph": {
+              "top": -59.80078125,
+              "bottom": 1159.57421875,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 130.19921875
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -61.05078125,
+              "right": 941.859375,
+              "bottom": -38.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "mode": "actual-wheel",
+        "realWheelGestures": 80,
+        "actualPoint": {
+          "x": 644.0859375,
+          "y": 291.19921875
+        },
+        "tailEvents": [
+          {
+            "type": "wheel",
+            "at": 12037,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12125,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12230,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12328,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12433,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12532,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12641,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "DIV"
+          },
+          {
+            "type": "wheel",
+            "at": 12738,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "DIV"
+          },
+          {
+            "type": "wheel",
+            "at": 12832,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12927,
+            "trusted": true,
+            "deltaY": 2516,
+            "target": "P"
+          }
+        ],
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 212901.953125,
+              "right": 941.859375,
+              "bottom": 212924.453125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": true,
+              "revision": 5
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212622,
+            "paragraph": {
+              "top": 281.19921875,
+              "bottom": 1500.57421875,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 291.19921875
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": 279.94921875,
+              "right": 941.859375,
+              "bottom": 302.44921875,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 213657,
+            "paragraph": {
+              "top": -753.80078125,
+              "bottom": 465.57421875,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 135.57421875
+            },
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -755.05078125,
+              "right": 941.859375,
+              "bottom": -732.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 214554,
+            "paragraph": {
+              "top": -1650.80078125,
+              "bottom": -431.42578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -1652.05078125,
+              "right": 941.859375,
+              "bottom": -1629.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 215170,
+            "paragraph": {
+              "top": -2266.80078125,
+              "bottom": -1047.42578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -2268.05078125,
+              "right": 941.859375,
+              "bottom": -2245.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 215395,
+            "paragraph": {
+              "top": -2491.80078125,
+              "bottom": -1272.42578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -2493.05078125,
+              "right": 941.859375,
+              "bottom": -2470.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 215420,
+            "paragraph": {
+              "top": -2516.80078125,
+              "bottom": -1297.42578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -2518.05078125,
+              "right": 941.859375,
+              "bottom": -2495.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 215421,
+            "paragraph": {
+              "top": -2517.80078125,
+              "bottom": -1298.42578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -2519.05078125,
+              "right": 941.859375,
+              "bottom": -2496.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 215421,
+            "paragraph": {
+              "top": -2517.80078125,
+              "bottom": -1298.42578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -2519.05078125,
+              "right": 941.859375,
+              "bottom": -2496.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 215421,
+            "paragraph": {
+              "top": -2517.80078125,
+              "bottom": -1298.42578125,
+              "height": 1219.375
+            },
+            "viewport": {
+              "top": 101.390625,
+              "bottom": 1000,
+              "left": 252,
+              "right": 1334
+            },
+            "point": null,
+            "rectCount": 49,
+            "firstRect": {
+              "left": 594.0859375,
+              "top": -2519.05078125,
+              "right": 941.859375,
+              "bottom": -2496.55078125,
+              "width": 347.7734375,
+              "height": 22.5
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      }
+    ]
+  },
+  "identity": {
+    "productSource": "b995f90f18c0501fddbfafcbd14516e8a39841d2",
+    "testedCommit": "772aa2580cc01d0159f4543b0a8db49dd58b10d7",
+    "productObjects": {
+      "web/src": {
+        "released": "167931fbd27e0c2bb8f7267d6e068887aac920c6",
+        "checked": "167931fbd27e0c2bb8f7267d6e068887aac920c6"
+      },
+      "web/public": {
+        "released": "168cfc6a574f2b25901d0796d1c411d0f7c2172e",
+        "checked": "168cfc6a574f2b25901d0796d1c411d0f7c2172e"
+      },
+      "web/index.html": {
+        "released": "65b9a874649156d82e0f5501ad5a3b0ef16778e7",
+        "checked": "65b9a874649156d82e0f5501ad5a3b0ef16778e7"
+      },
+      "web/vite.config.ts": {
+        "released": "5e214551291c695256c2c470b979f10dcc4b8682",
+        "checked": "5e214551291c695256c2c470b979f10dcc4b8682"
+      },
+      "web/package.json": {
+        "released": "ff934fac760e74729f2bcd3cda42a34a0c44b084",
+        "checked": "ff934fac760e74729f2bcd3cda42a34a0c44b084"
+      },
+      "web/package-lock.json": {
+        "released": "ce2b9ba5b77147a331006669a5ea36531a4ac304",
+        "checked": "ce2b9ba5b77147a331006669a5ea36531a4ac304"
+      },
+      "web/scripts/offline.mjs": {
+        "released": "882da8e625400ca14a519d1e2226e5ca23aec5cf",
+        "checked": "882da8e625400ca14a519d1e2226e5ca23aec5cf"
+      },
+      "shared": {
+        "released": "46fef34f8243141525012457430d8560b6cb96aa",
+        "checked": "46fef34f8243141525012457430d8560b6cb96aa"
+      },
+      "fonts": {
+        "released": "dbc7bb6d5647a5128b951d38e16e414dcdae19a8",
+        "checked": "dbc7bb6d5647a5128b951d38e16e414dcdae19a8"
+      },
+      "desktop-tauri": {
+        "released": "8420a8d0007392c6cb2bbf528273a32f756d12c1",
+        "checked": "8420a8d0007392c6cb2bbf528273a32f756d12c1"
+      },
+      "assets": {
+        "released": "5c2d4e2d1d58561581dd0016bcd300f1f18eba0a",
+        "checked": "5c2d4e2d1d58561581dd0016bcd300f1f18eba0a"
+      },
+      "ci/performance/budgets.json": {
+        "released": "c63c41d90ff728e05e4fc57c95f9956f9a032545",
+        "checked": "c63c41d90ff728e05e4fc57c95f9956f9a032545"
+      }
+    },
+    "nonProductChangesSinceRelease": [
+      ".github/workflows/browser-display-current.yml",
+      ".github/workflows/controls-closure.yml",
+      ".github/workflows/qualify-built-common.yml",
+      "ci/controls-closure/probe.mjs",
+      "ci/current-display/publish-release.py",
+      "ci/current-display/resume-source.mjs",
+      "docs/AUFTRAG_20261217_HAUPTCODEX.md",
+      "docs/BACKLOG.md",
+      "docs/RESULT_20261217_GESAMT.md",
+      "docs/common-display-media/README.md",
+      "docs/common-display-media/public-story-room-offline.png",
+      "docs/common-display-media/qualification.json",
+      "docs/common-display-media/release-publication.json",
+      "docs/common-display-media/web-01-expanded.png",
+      "docs/common-display-media/web-02-collapsed.png",
+      "docs/common-display-media/web-03-roles.png",
+      "docs/common-display-media/web-Story-Room-1600-chromium.png",
+      "docs/common-display-media/web-Story-Room-420-chromium.png",
+      "docs/common-display-media/web-font-facts.json",
+      "docs/common-display-media/windows-normal-125.png",
+      "docs/common-display-media/windows-normal-150.png",
+      "docs/common-display-media/windows-normal-result.json",
+      "web/scripts/check-public.mjs",
+      "web/tests/brand-navigation.spec.ts",
+      "web/tests/controls064-long.spec.ts",
+      "web/tests/helpers/author-scroll.ts",
+      "web/tests/helpers/native-app.ts",
+      "web/tests/helpers/native-input.ts",
+      "web/tests/helpers/paced-native-worker.mjs",
+      "web/tests/writing-performance063.spec.ts"
+    ],
+    "zipSha256": "4c12175d12a82fa3480b481625be1a1caf54ce19a6585e651abe5de411513410"
+  },
+  "qualified": {
+    "run": "50223744527",
+    "commit": "c27d1053bdf49aaff8a03686dd8a0e4698a8b648",
+    "longScriptPasses": 6,
+    "existingContractPasses": 50,
+    "traces": [
+      {
+        "engine": "chromium",
+        "mode": "old-dom-scroll",
+        "tailEvents": [
+          {
+            "type": "fonts-loading",
+            "at": 246.69999999995343
+          },
+          {
+            "type": "fonts-loadingdone",
+            "at": 299.39999999990687
+          },
+          {
+            "type": "fonts-loading",
+            "at": 351.19999999995343
+          },
+          {
+            "type": "fonts-loadingdone",
+            "at": 357.10000000009313
+          }
+        ],
+        "realClickTypingUndoRedo": null,
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212962,
+            "paragraph": {
+              "top": -58.796875,
+              "bottom": 1160.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 131.203125
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      },
+      {
+        "engine": "chromium",
+        "mode": "actual-wheel",
+        "realWheelGestures": 79,
+        "actualPoint": {
+          "x": 644.0859375,
+          "y": 516.203125
+        },
+        "tailEvents": [
+          {
+            "type": "wheel",
+            "at": 11076,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 11192.899999999907,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 11309.399999999907,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 11426,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 11542.799999999814,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 11659.299999999814,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 11775.799999999814,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 11892.699999999953,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12009.299999999814,
+            "trusted": true,
+            "deltaY": 2695.828125,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 12127.59999999986,
+            "trusted": true,
+            "deltaY": 2122.438232421875,
+            "target": "DIV"
+          }
+        ],
+        "realClickTypingUndoRedo": true,
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.203125,
+              "bottom": 1725.578125,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.203125
+            },
+            "anchor": {
+              "active": false,
+              "revision": 3
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "mode": "old-dom-scroll",
+        "tailEvents": [
+          {
+            "type": "fonts-loading",
+            "at": 176
+          },
+          {
+            "type": "fonts-loading",
+            "at": 295
+          }
+        ],
+        "realClickTypingUndoRedo": null,
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212963,
+            "paragraph": {
+              "top": -59.80078125,
+              "bottom": 1159.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 130.19921875
+            },
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 2
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      },
+      {
+        "engine": "webkit",
+        "mode": "actual-wheel",
+        "realWheelGestures": 79,
+        "actualPoint": {
+          "x": 644.0859375,
+          "y": 516.19921875
+        },
+        "tailEvents": [
+          {
+            "type": "wheel",
+            "at": 26467,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 26777,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 27067,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 27345,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 27635,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 27930,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "DIV"
+          },
+          {
+            "type": "wheel",
+            "at": 28220,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 28511,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 28805,
+            "trusted": true,
+            "deltaY": 2695,
+            "target": "P"
+          },
+          {
+            "type": "wheel",
+            "at": 29097,
+            "trusted": true,
+            "deltaY": 2187,
+            "target": "DIV"
+          }
+        ],
+        "realClickTypingUndoRedo": true,
+        "samples": [
+          {
+            "label": "before-scroll",
+            "scrollTop": 0,
+            "paragraph": {
+              "top": 212903.203125,
+              "bottom": 214122.578125,
+              "height": 1219.375
+            },
+            "point": null,
+            "anchor": {
+              "active": true,
+              "revision": 5
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "immediately-after-scroll",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-0",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-1",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-2",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-3",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-4",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-5",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-6",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          },
+          {
+            "label": "frame-7",
+            "scrollTop": 212397,
+            "paragraph": {
+              "top": 506.19921875,
+              "bottom": 1725.57421875,
+              "height": 1219.375
+            },
+            "point": {
+              "x": 644.0859375,
+              "y": 516.19921875
+            },
+            "anchor": {
+              "active": false,
+              "revision": 6
+            },
+            "pagination": "ready",
+            "fontStatus": "loaded"
+          }
+        ]
+      }
+    ]
+  },
+  "performance": {
+    "run": "50224472476",
+    "commit": "c27d1053bdf49aaff8a03686dd8a0e4698a8b648",
+    "p95ms": {
+      "125": 33,
+      "150": 31
+    },
+    "charactersPerZoom": 64,
+    "allOriginalLimitsMet": true
+  },
+  "firstFullPR": {
+    "run": "50224472476",
+    "commit": "c27d1053bdf49aaff8a03686dd8a0e4698a8b648",
+    "conclusion": "failure",
+    "fullBrowserSuite": {
+      "passed": 566,
+      "skipped": 132
+    },
+    "failedAdditionalStep": {
+      "file": "web/tests/brand-navigation.spec.ts",
+      "engine": "webkit",
+      "zoom": 125,
+      "oldLine": 82,
+      "requiredDistinctRafPositions": ">8",
+      "actualDistinctRafPositions": 7,
+      "postLayoutObserverPositions": [
+        75,
+        35,
+        23,
+        11,
+        4,
+        1,
+        0
+      ],
+      "expectedInitialViewportLeft": 252
+    },
+    "otherCompletedChecks": [
+      "packaged-offline",
+      "common-renderer",
+      "resource-lifetime",
+      "output-concurrency",
+      "Windows Qt 51 and existing latency",
+      "Web 125 and 150 latency"
+    ]
+  },
+  "finalPerformance": {
+    "run": "50228593907",
+    "commit": "772aa2580cc01d0159f4543b0a8db49dd58b10d7",
+    "p95ms": {
+      "125": 40,
+      "150": 29
+    },
+    "charactersPerZoom": 64,
+    "allOriginalLimitsMet": true
+  },
+  "finalWindowsStandardCheck": {
+    "run": "50228593907",
+    "commit": "772aa2580cc01d0159f4543b0a8db49dd58b10d7",
+    "qtTestsPassed": 51,
+    "qtTestsSkipped": 0,
+    "qtTestsFailed": 0,
+    "latencyCases": 6,
+    "p95ms": 41,
+    "characters": 48,
+    "allOriginalLimitsMet": true
+  },
+  "finalTargeted": {
+    "run": "50228172266",
+    "commit": "772aa2580cc01d0159f4543b0a8db49dd58b10d7",
+    "conclusion": "success",
+    "coldWebKitPasses": 20,
+    "longScriptPasses": 6,
+    "existingContractPasses": 50,
+    "totalPasses": 76,
+    "motionDirectionsObserved": 28,
+    "minimumDistinctActualRafPositions": 11,
+    "maximumDistinctActualRafPositions": 29,
+    "unchangedRequiredDistinctRafPositions": ">8",
+    "initialPositions": [
+      252,
+      0
+    ],
+    "trustedClicksAndObservedInitialFrameAsserted": true
+  },
+  "finalFullPR": {
+    "run": "50228593907",
+    "commit": "772aa2580cc01d0159f4543b0a8db49dd58b10d7",
+    "passed": 566,
+    "skipped": 132,
+    "failed": 0,
+    "sourceJob": 154912987122,
+    "rawSummary": "566 passed (19.9m)",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Web \u00b7 Schreiblatenz 224 Seiten \u00b7 125 %",
+        "conclusion": "success",
+        "jobId": 154912986838
+      },
+      {
+        "name": "Web \u00b7 Build und Browserpr\u00fcfungen",
+        "conclusion": "success",
+        "jobId": 154912987122
+      },
+      {
+        "name": "Web \u00b7 Schreiblatenz 224 Seiten \u00b7 150 %",
+        "conclusion": "success",
+        "jobId": 154912987137
+      },
+      {
+        "name": "Windows \u00b7 Qt 6.8.3 Build, Tests und Schreiblatenz",
+        "conclusion": "success",
+        "jobId": 154912987207
+      }
+    ],
+    "allRequiredWebStepsPassed": [
+      "Gebautes Offlinepaket einschlie\u00dflich erstmaliger Worker-/PDF-Nutzung",
+      "WebKit \u00b7 kalter Dokumentwechsel und Navigationsgeometrie",
+      "Browserpr\u00fcfungen Chromium und WebKit",
+      "Gemeinsame sichtbare Originalschrift ohne separaten Zeichendienst",
+      "Gemeinsame Web-Oberfl\u00e4che aufnehmen (synthetische Daten)",
+      "Wiederholte Sitzungen mit drei gro\u00dfen Dokumenten und Spielzeitworker",
+      "Schreiben und Undo w\u00e4hrend gro\u00dfer PDF-Ausgabe"
+    ],
+    "unchangedReleaseAsset": {
+      "size": 6735315,
+      "digest": "sha256:4c12175d12a82fa3480b481625be1a1caf54ce19a6585e651abe5de411513410"
+    }
+  }
+}

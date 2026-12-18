@@ -2,6 +2,14 @@
 
 Programmquelle **`b995f90f18c0501fddbfafcbd14516e8a39841d2`**, Produktversion **0.6.4 DEV**. Ausgangspunkt `56cadbc`; jüngste Menüarbeit #25, Story Room/Spielzeitvergleich #23, Papierstart #24 und sämtliche Datei-/Drive-/Exportdienste erhalten. Kein Merge nach main und kein Installer.
 
+## Nachtrag vom 18.12.2026 · spätere PR-Abweichung abgeschlossen
+
+Der spätere allgemeine PR-Lauf **50167471919 auf af7db361 war rot**: 564 bestanden, 132 bedingt ausgenommen, zwei Ausführungen desselben Langskriptfalls vor dem Mausklick gescheitert. Er wird nicht nachträglich als bestanden ausgegeben. Ursache: Der programmgesteuerte Testscroll arbeitete gegen den noch aktiven semantischen Zoomanker. Echte Mausradbedienung, Zielklick, Schreiben und Undo/Redo funktionieren; ausschließlich die Prüfansteuerung wurde korrigiert. Ein zusätzlich im ersten Abschlusslauf 50224472476 entdeckter zu spät startender Bewegungsrecorder ist ebenfalls korrigiert, ohne Animation oder Anforderungen zu ändern.
+
+**Endgültiger Prüfstand 772aa25:** [76 gezielte Fälle bestanden](https://github.com/StromschlagProductions/Stromscript/actions/runs/50228172266). [Vollständige PR-Matrix 50228593907](https://github.com/StromschlagProductions/Stromscript/actions/runs/50228593907): alle vier Jobs erfolgreich; 566 Browserfälle bestanden, 132 unveränderte bedingte Ausnahmen, Windows 51 Tests und ursprüngliche Schreibgrenzen bei 125/150 % bestanden. P95 Web 40/29 ms; keine Grenzlockerung oder Abschaltung von B20. Der endgültige Code-/Teststand blieb während beider Läufe eingefroren; nachfolgende Änderungen dokumentieren ausschließlich das Ergebnis.
+
+**Programm und Lieferung bleiben b995f90f:** keine Produktdatei oder Schrift geändert, keine neue Veröffentlichung, kein Ersatz der portablen ZIP. Produktgleichheit und gültige Paket-/Veröffentlichungsnachweise bleiben belegt. [Konkrete Ursache, gemessene Aufrufwege, rote Vorläufe, neue Ergebnisse und Grenzen](RESULT_20261218_CONTROLS_CLOSURE.md). B08 bleibt unabhängig davon mangels gleichartiger Reproduktion offen.
+
 ## Umsetzung und erhaltene Funktionen
 
 - Gemeinsame editierbare Browser-DOM-Ausgabe in Web und Windows-WebView2. Kein separater GDI-Prozess, Handshake, SharedBuffer, transparentes Manuskript, native Pixel-/Caret-Ebene, GDI-Eingabesperre oder Qt-Paketballast. Historische Quellen und eigenständige Qt-Rückfallversion bleiben erhalten.

@@ -498,7 +498,6 @@ export async function closeDocument(id: string) {
   }
 }
 async function performCloseDocument(id: string, entry: Entry) {
-  activate(id);
   flushDocumentControls();
   entry.closing = true;
   closeDocumentDialogs(id);
