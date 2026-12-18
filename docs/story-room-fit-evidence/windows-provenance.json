@@ -1,0 +1,25 @@
+{
+  "productCommit": "b8cdd3b4c89f926304f349b3cc9ab98aeeecd343",
+  "qualifiedSourceCommit": "1a2420ca59e979ab9ca844caa4b15b8bb6aa1682",
+  "run": 50382652571,
+  "job": 155439298344,
+  "exe": "desktop-tauri/src-tauri/target/release/stromscript-desktop.exe",
+  "browserMetadata": "provenance.json",
+  "source": "Unmodified Windows ImageGrab desktop captures from the owned real Tauri/WebView2 test process. Synthetic two-scene 121:26 fixture; actual client sizes 1600x1000 and 900x1000; script zoom150; OS1920x1080. The narrow desktop naturally reaches the table through the normal outer Story Room scroll.",
+  "files": [
+    {
+      "source": "/workspace/work/fit-windows/fit-media/Heldenreise-1600-z150-chromium-OS.png",
+      "path": "docs/story-room-fit-evidence/Windows-Heldenreise-1600-z150-chromium-OS.png",
+      "size": 614872,
+      "sha": "71ac496436c37016d77514f532e349f4caac1050",
+      "sha256": "8924ad0c84fa1bbf3b2129a948c2e76c3ef331cb96397e7eb054993f8a86f817"
+    },
+    {
+      "source": "/workspace/work/fit-windows/fit-media/Heldenreise-900-z150-chromium-OS.png",
+      "path": "docs/story-room-fit-evidence/Windows-Heldenreise-900-z150-chromium-OS.png",
+      "size": 910997,
+      "sha": "7657ec1904120d1686e54e1d70c8ccd00b1fc291",
+      "sha256": "d69cf8c6d2ab382e2b66cb282807cfbc95386cbb7d652d67facec0504cc6b929"
+    }
+  ]
+}
