@@ -21,6 +21,12 @@ Markenkopf. Originale Markenschrift und einklappbare Navigation bleiben erhalten
 App-/Fenster-/Taskleistensymbol sowie Browser-/Manifesticons stammen aus dem
 bestätigten Originalpaket; keine Markenbilder auf Skript- oder PDF-Seiten.
 
+PR #38 ist vollständig integriert: rechter grüner Klapppfeil mit wiederhergestellter
+Wunschbreite, ein gemeinsamer Zustand für Pfeil/F6/Menü/Splitter sowie oben
+ausgerichtete Szenenziele durch den bestehenden Zoomanker. Die neueren
+Speicher-/Fokuskorrekturen bleiben enthalten; laufende neuere Sicherungen und
+bewusst abgebrochene Uploads erzeugen keinen falschen modalen Speicherfehler.
+
 Windows-ZIP vollständig entpacken und **STROMSCRIPT.exe** starten. Kein Installer;
 Windows 10/11 x64 mit Microsoft WebView2. Originalschrift und benötigte
 Compilerlaufzeit sind enthalten. Keine Installation eigener Fonts nötig.
@@ -39,8 +45,8 @@ werden nicht für automatische synthetische Prüfungen verwendet. Eine ggf.
 benötigte Desktop-OAuth-Betreiberdatei wird ausschließlich lokal eingerichtet;
 keine Zugangsdaten sind in diesem Paket enthalten.
 
-Die im Katalog separat vorgemerkte A4-/Millimeter-Feinabstimmung und die einheitliche
-obere Ausrichtung beim Szenennavigatorsprung (B23) gehören zur nächsten Runde.
+Die im Katalog separat vorgemerkte A4-/Millimeter-Feinabstimmung bleibt eine
+eigenständige offene Anforderung.
 
 Bereits falsch gespeicherte Rollenbindungen werden nicht anhand eines Namens
 erraten. Unmarkierte historische Importe ohne gültigen Abschlussbeleg benötigen
