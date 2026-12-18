@@ -248,7 +248,7 @@ for (const profile of ["classic", "compact"]) for (const mode of ["pages", "cont
     for (const target of [count - 1, 0, Math.floor(count / 2), Math.floor(count / 2)]) {
       records.push({ zoom, target, ...await sceneClick(page, target) });
       await expect(page.locator("#zoom")).toHaveValue(String(zoom));
-      const actual = await snapshot(page); expect(actual.sameDocument).toBe(true); expect(actual.pages).toBe(before.pages); expect(actual.breaks).toBe(before.breaks); expect(actual.font).toBe(before.font); expect(actual.tab).toBe(before.tab);
+      const actual = await snapshot(page); expect(actual.sameDocument).toBe(true); expect(actual.pages).toBe(before.pages); expect(actual.breaks).toEqual(before.breaks); expect(actual.font).toBe(before.font); expect(actual.tab).toBe(before.tab);
     }
   }
   // Late layout and an obsolete pixel answer are timing perturbations, not user scrolling.
