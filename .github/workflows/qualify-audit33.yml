@@ -190,7 +190,7 @@ jobs:
           name: Audit33-Qualified-Windows-Package
           path: qualified-package/
   windows-reuse:
-    if: inputs.native_run == '50256240990'
+    if: inputs.native_run == '50264654851'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -208,7 +208,7 @@ jobs:
         with:
           name: Audit33-Qualified-Windows-Package
           path: qualified-package
-          run-id: 50256240990
+          run-id: 50264654851
           github-token: ${{ github.token }}
       - name: Verify the exact archive and record the joint publication qualifier
         run: |
@@ -216,7 +216,7 @@ jobs:
           import sys,json,os,pathlib
           sys.path.insert(0,'ci/current-display');from verify_package import verify
           data=verify('qualified-package',source='b0d322ccfff87a0e165100b5cfa4740a43be0185')
-          data['nativeQualificationRun']='50256240990'
+          data['nativeQualificationRun']='50264654851'
           data.update(qualificationRun=os.environ['GITHUB_RUN_ID'],publicationRun=os.environ['GITHUB_RUN_ID'])
           pathlib.Path('qualified-package/STROMSCRIPT-build.json').write_text(json.dumps(data,indent=2))
           PYTHON
