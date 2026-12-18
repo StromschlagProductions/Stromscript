@@ -862,3 +862,13 @@ Status: Für eine folgende Bedienrunde aufgenommen, keine neue Nebenimplementier
 **Offene Voraussetzung:** ® bezeichnet eine geschützte eingetragene Marke; Quelle direkt geprüft: https://www.dpma.de/schuetzen/marken/fragen-rund-um-die-marke („Was bedeuten die Zeichen ® und TM bzw. SM?“). Die tatsächliche Eintragung von STROMSCRIPT ist in diesem Gespräch bislang nicht bestätigt. Der Anwender wurde dazu gefragt. Bis zur Klärung lediglich den Platzierungswunsch dokumentieren, das Zeichen nicht als reine Dekoration ausliefern und keine Eintragung behaupten. Nicht ungefragt ein anderes Schutzzeichen einsetzen oder eine Markenanmeldung starten.
 
 Status: Gestaltungsidee mit offener Sachvoraussetzung, noch nicht zur konkreten Umsetzung freigegeben. Der rechte Klapppfeil B24 ist davon unabhängig.
+
+## Abgleich vom 18.12.2026: veröffentlichtes Produkt und späterer roter PR-Lauf
+
+Die neue gemeinsame Web-/Windows-DEV b995f90f wurde veröffentlicht, Release v0.6.4-DEV-common-display-b995f90f. GDI entfernt, aktuelle Funktionen/Menüs und A/PR #29 sowie B/PR #30 enthalten, Originalporträts sichtbar. Veröffentlichung 50166688595 erfolgreich. Die öffentliche Seite wurde lesend mit dem dokumentierten tatsächlichen Einstieg main-BgUwjgd-.js bestätigt. Diese Planungsnotiz verändert keine Produktdatei oder Veröffentlichung.
+
+**Noch zu schließen:** Der anschließend ausgeführte allgemeine PR-Lauf 50167471919 auf af7db361 scheiterte in Chromium und WebKit an controls064-long.spec.ts:83, weil vor dem geplanten Mausklick kein geeignetes sichtbares Textrechteck gefunden wurde (point === null). Ergebnis 564 bestanden, 132 bedingt ausgenommen, zwei fehlgeschlagen; die separaten Schreibmatrizen bestanden. Weder eine harmlose reine Testpanne noch ein tatsächlicher Benutzerfehler sind allein dadurch bewiesen.
+
+Der Anwender beauftragt den gezielten Abschluss beim Haupt-Codex: [aktualisierter Hauptauftrag](AUFTRAG_20261217_HAUPTCODEX.md). Reproduktion/realen Bedienweg vergleichen, tatsächliche Ursache korrigieren, betroffene Fälle und erforderliche Abschlussprüfungen erfolgreich beenden. Nur bei Produktänderung neue Lieferung; bei nachgewiesen reiner Testkorrektur vorhandenes Paket erhalten. A/B nicht erneut beauftragen und keine späteren Funktionsideen in diese kleine Abschlussrunde ziehen. B08-Ursache bleibt mangels gleichartiger Reproduktion offen; kein Schärfeversprechen ableiten.
+
+Status: Auftrag formuliert und zugänglich dokumentiert, durch diesen Planungs-Chat noch keine Reparatur und keine automatische externe Sitzungsbenachrichtigung.
