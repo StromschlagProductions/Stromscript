@@ -1,0 +1,77 @@
+name: Audit 18.12. · B08-Schärfekriterium an der ausgelieferten EXE
+# Unabhängige Prüfung (Claude). Lädt das veröffentlichte portable ZIP b995f90f anonym,
+# prüft die SHA-256 und startet die unveränderte STROMSCRIPT.exe. Kein Build, kein Release,
+# keine Secrets, kein pull_request_target. Nur synthetischer Text aus tests/helpers/sharpness.ts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [review/claude-audit-20261218]
+    paths: ['.github/workflows/audit-b08-delivered.yml']
+permissions:
+  contents: read
+concurrency:
+  group: audit-b08-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  delivered:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Ausgeliefertes ZIP laden und prüfen
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-b995f90f/STROMSCRIPT-DEV-Windows-x64-b995f90f.zip'
+          Invoke-WebRequest $url -OutFile delivered.zip
+          $hash = (Get-FileHash delivered.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "SHA256 $hash"
+          if ($hash -ne '4c12175d12a82fa3480b481625be1a1caf54ce19a6585e651abe5de411513410') { throw 'ZIP-Hash weicht ab' }
+          Expand-Archive delivered.zip -DestinationPath delivered
+          Get-Content delivered/VERSION.txt
+          $exe = (Get-FileHash delivered/STROMSCRIPT.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "EXE $exe"
+          if ($exe -ne '4a5df8039e1f17fa0d1232bb41756090e0020d99f571df6fb58e3029dab6cddf') { throw 'EXE-Hash weicht ab' }
+      - name: Abhängigkeiten (nur Testwerkzeug)
+        shell: bash
+        working-directory: web
+        run: npm ci
+      - name: Schärfe ausgelieferte EXE (Basis) und Vergleichsvariante
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/delivered/STROMSCRIPT.exe
+          STROM_SHARP_SCALES: "1,1.25"
+          STROM_SHARP_VARIANTS: basis,zoom-statt-transform
+          STROM_SHARP_OUT: perf-schaerfe
+        run: |
+          set +e
+          npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line --workers=1 --output=test-results/sharpness 2>&1 | tee sharp.log
+          grep -E "^(ZUSTAND|SCHAERFE|SCHRIFTEN)" sharp.log | sed 's/>/ /g' >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Gleiches Kriterium mit Zusicherung (Basis)
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/delivered/STROMSCRIPT.exe
+          STROM_SHARP_SCALES: "1,1.25"
+          STROM_SHARP_VARIANTS: basis
+          STROM_SHARP_ASSERT: "1"
+          STROM_SHARP_OUT: perf-schaerfe-assert
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --reporter=line --workers=1 --output=test-results/sharpness-assert 2>&1 | tee assert.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: audit-b08-delivered
+          path: |
+            web/sharp.log
+            web/assert.log
+            web/perf-schaerfe/
+            web/perf-schaerfe-assert/
+          retention-days: 14
