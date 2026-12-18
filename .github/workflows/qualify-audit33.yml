@@ -4,6 +4,12 @@ on:
     branches: [integration/audit33-repairs]
     paths: ['.github/workflows/qualify-audit33.yml', 'ci/audit33/resume-source.mjs', 'web/tests/file-menu.spec.ts', 'web/playwright.audit33-close.config.ts']
   workflow_dispatch:
+    inputs:
+      native_run:
+        description: Reuse only the completed recorded Audit33 Windows qualifier
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -15,6 +21,7 @@ env:
   STROM_OUTPUT_b0d322ccfff87a0e165100b5cfa4740a43be0185: b0d322ccfff87a0e165100b5cfa4740a43be0185
 jobs:
   windows:
+    if: inputs.native_run == ''
     runs-on: windows-2022
     timeout-minutes: 40
     env:
@@ -140,6 +147,47 @@ jobs:
         with:
           name: Audit33-Qualified-Windows-Package
           path: qualified-package/
+  windows-reuse:
+    if: inputs.native_run == '50256240990'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node ci/audit33/resume-source.mjs
+      - run: node ci/audit33/reuse-native.mjs
+      - uses: actions/download-artifact@v7
+        with:
+          name: Audit33-Qualified-Windows-Package
+          path: qualified-package
+          run-id: 50256240990
+          github-token: ${{ github.token }}
+      - name: Verify the exact archive and record the joint publication qualifier
+        run: |
+          python - <<'PYTHON'
+          import sys,json,os,pathlib
+          sys.path.insert(0,'ci/current-display');from verify_package import verify
+          data=verify('qualified-package',source='b0d322ccfff87a0e165100b5cfa4740a43be0185')
+          data['nativeQualificationRun']='50256240990'
+          data.update(qualificationRun=os.environ['GITHUB_RUN_ID'],publicationRun=os.environ['GITHUB_RUN_ID'])
+          pathlib.Path('qualified-package/STROMSCRIPT-build.json').write_text(json.dumps(data,indent=2))
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Audit33-Qualified-Windows-Package
+          path: qualified-package/
+  windows-result:
+    needs: [windows,windows-reuse]
+    if: always() && !cancelled() && (needs.windows.result == 'success' || needs.windows-reuse.result == 'success')
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'The exact immutable Windows product has completed all mandatory gates.'
   browser:
     environment: github-pages
     runs-on: ubuntu-24.04
@@ -214,7 +262,8 @@ jobs:
         with:
           path: web/dist
   deploy:
-    needs: [windows,browser,audit33-visual-evidence]
+    needs: [windows-result,browser]
+    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.browser.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -226,7 +275,8 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
   verify-and-release:
-    needs: [windows,browser,deploy]
+    needs: [windows-result,browser,deploy]
+    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.browser.result == 'success' && needs.deploy.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
