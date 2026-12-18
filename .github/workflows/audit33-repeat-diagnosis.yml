@@ -1,7 +1,7 @@
 name: Audit33 · bounded controller lifetime comparison
 on:
   push:
-    branches: [integration/audit33-repairs]
+    branches: [integration/audit33-repairs, feature/white-logo-audit33]
     paths: ['.github/workflows/audit33-repeat-diagnosis.yml']
   workflow_dispatch:
 permissions:
@@ -9,6 +9,7 @@ permissions:
   actions: read
 jobs:
   comparison:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/integration/audit33-repairs'
     runs-on: windows-2022
     timeout-minutes: 20
     env:
@@ -80,3 +81,25 @@ jobs:
             web/compare-*.log
             web/comparison.json
             web/test-results/
+
+  stop-obsolete-own-candidates:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/white-logo-audit33'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Stop only the two verified own obsolete publication candidates
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          const repo='StromschlagProductions/Stromscript';
+          for(const [run,sha] of [['50276078986','7262b912d9e2c22e379a7e44b06d95785f36bbc6'],['50277362969','fe6243495692ec55ef64432322a929f58aa931ee']]){
+            const r=JSON.parse(execFileSync('gh',['api',`repos/${repo}/actions/runs/${run}`],{encoding:'utf8'}));
+            if(r.head_sha!==sha||r.head_branch!=='feature/web-workplace-publication'||r.path!=='.github/workflows/web-pages.yml'||r.repository.full_name!==repo)throw Error('Refusing to cancel an unrelated run');
+            if(r.status!=='completed')execFileSync('gh',['api','--method','POST',`repos/${repo}/actions/runs/${run}/cancel`],{stdio:'inherit'});
+          }
+          JS

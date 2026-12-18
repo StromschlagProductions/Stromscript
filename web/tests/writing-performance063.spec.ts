@@ -166,6 +166,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             await connect(page);
           stage = "drive-save"; save();
           await test.step("Confirm Drive through the actual built Save As command before typing", async () => {
+            // The preceding manual save may still be completing a newer
+            // snapshot. A real user cannot invoke a disabled Save As command.
+            // Only command setup waits here; typing still overlaps saving.
+            await expect(page.locator("#save-as")).toBeEnabled({timeout:15000});
             await page.locator("#save-as").evaluate((button:HTMLButtonElement)=>button.click());
             const choice=page.getByRole("dialog",{name:"Speichern unter",exact:true});
             await expect(choice).toBeVisible();

@@ -18,7 +18,7 @@ test('continued input during a manual shared save stays exact while local acknow
  await page.keyboard.press('Control+s');const choice=page.getByRole('dialog',{name:'Speichern unter',exact:true});await choice.getByLabel('Geräteabgleich',{exact:true}).check();await choice.getByRole('button',{name:'Speichern',exact:true}).click();
  await expect(page.locator('#sync-status')).toContainText('Auf Drive gespeichert');await expect(page.locator('#save')).toHaveAttribute('data-busy','false');
  await page.locator('.tiptap').click();await page.keyboard.press('Control+End');await page.keyboard.type(' VORHER');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
- google.holdNextUpload();await page.keyboard.press('Control+s');await expect.poll(()=>google.held).toBe(true);
+ google.holdNextUpload();await page.keyboard.press('Control+s');await expect.poll(()=>google.held).toBe(true);await expect.soft(page.locator('#save-as')).toBeDisabled();
  const text=' laeuft weiter'.repeat(12);
  await page.evaluate(async(text)=>{const {editor}=await import('/Stromscript/src/main.ts' as string),ws=await import('/Stromscript/src/workspace.ts' as string),drive=await import('/Stromscript/src/drive-workspace.ts' as string);(window as any).saveProblemProbe=()=>{const entry=ws.activeEntry();return{localPending:entry.localPending,deferred:drive.sharedSaveDeferred(entry),deferredIgnoringLocalPending:drive.sharedSaveDeferred({...entry,localPending:false})};};(window as any).saveExpected=editor.state.tr.insertText(text).doc;(window as any).slowSaveAck=true;},text);
  const typing=page.keyboard.type(text,{delay:40});google.releaseUpload();await typing;

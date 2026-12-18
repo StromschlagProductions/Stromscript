@@ -50,8 +50,10 @@ export function initializeFileWorkflow(editor: Editor) {
     const offerSharing = !as && !entry.drive && !entry.sharing && !!entry.target && localStorage.getItem("stromscript-shared-projects") === "true";
     if (isNative && !offerSharing && entry.sharing !== "shared" && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as, preserveActive);
     saving = true;
-    document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
-    document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
+    document.querySelectorAll<HTMLButtonElement>("#save,#save-as,#quick-save,#quick-save-as").forEach(control => {
+      control.disabled = true;
+      control.dataset.busy = "true";
+    });
     try {
       if (!preserveActive && entry.id !== workspace.active) activate(entry.id);
       capture();
@@ -149,7 +151,7 @@ export function initializeFileWorkflow(editor: Editor) {
       return false;
     } finally {
       saving = false;
-      document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "false";
+      document.querySelectorAll<HTMLButtonElement>("#save,#save-as,#quick-save,#quick-save-as").forEach(control => { control.dataset.busy = "false"; });
       refreshDocumentAvailability();
       editor.view.focus();
     }
