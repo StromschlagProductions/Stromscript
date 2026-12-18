@@ -1,6 +1,7 @@
 /* Device chrome only: the existing splitter remains the sole width owner. */
 @media screen {
-  body header { padding-right: 36px; }
+  body header { padding-right: 36px; display: flex; align-items: center; }
+  body header > nav { flex: 0 0 auto; }
   #navigator-toggle {
     position: fixed; top: 0; right: var(--navigator-toggle-edge, 0px);
     z-index: 23; width: 30px; height: var(--menubar-height, 30px);

@@ -125,6 +125,7 @@ test("B24 panel width, real reversible motion, device preferences and reading se
     await page.mouse.click(point.x, point.y); await page.keyboard.press("Shift+ArrowLeft");
     await expect.poll(() => page.locator(".tiptap").evaluate(el => (el as any).editor.state.selection.empty)).toBe(false);
     const before = await snapshot(page, true); await readingPoint(page);
+    const headerHeight = await page.locator("header").evaluate(el => el.getBoundingClientRect().height);
     const grip = page.locator("#workspace-separator"), g = (await grip.boundingBox())!;
     await page.mouse.move(g.x + 3, g.y + 80); await page.mouse.down(); await page.mouse.move(1600 - 380 - 3, g.y + 80, { steps: 10 }); await page.mouse.up();
     await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(380, 0);
@@ -139,6 +140,7 @@ test("B24 panel width, real reversible motion, device preferences and reading se
     const trace: any[] = await page.evaluate(() => { (window as any).panelTrace = false; return (window as any).panelFrames; });
     expect(new Set(trace.map(f => f.width.toFixed(1))).size).toBeGreaterThan(8); expect(trace[0].width).toBeCloseTo(380, 0);
     await readingStable(page); expect(await snapshot(page)).toEqual(before);
+    expect(await page.locator("header").evaluate(el => el.getBoundingClientRect().height)).toBe(headerHeight);
     await expect(page.locator("#navigator-toggle")).toHaveAttribute("aria-expanded", "false");
     await shot(page, "02-rechts-geschlossen", platform);
     await page.locator("#workshop-toggle").click(); await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
@@ -167,6 +169,12 @@ test("B24 panel width, real reversible motion, device preferences and reading se
     await page.setViewportSize({ width: 1600, height: 1000 }); await frames(page);
     await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(380, 0);
     expect(await page.evaluate(() => localStorage.getItem("stromscript-navigator-open-width"))).toBe("380");
+    await page.locator("#navigator-toggle").focus();
+    for (let n = 0; n < 2; n++) {
+      await page.keyboard.press("Enter"); await expect(page.locator("body")).not.toHaveClass(/navigator-moving/);
+      await expect(page.locator("#navigator-toggle")).toBeFocused();
+    }
+    expect(await snapshot(page)).toEqual(before);
     if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") === "false") await page.locator("#workshop-toggle").click();
     await expect(page.locator("body")).not.toHaveClass(/workshop-moving/);
     await sceneClick(page, 0); await shot(page, "05-szene-oben", platform);
