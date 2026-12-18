@@ -32,8 +32,12 @@
     color: var(--shell-secondary);
   }
   .document-tab { border-color: var(--shell-line); }
-  .document-tab button { background: transparent; color: var(--shell-secondary); box-shadow: none; }
-  .document-tab [aria-selected="true"], .management-dialog .dialog-tabs button[aria-selected="true"] {
+  #document-tabs .document-tab > button { background: transparent; color: var(--shell-secondary); box-shadow: none; }
+  /* The selected title and its sibling close button belong to one document.
+     Keep the same flat surface through hover/press; retain the neutral underline. */
+  #document-tabs .document-tab:has(> [role="tab"][aria-selected="true"]) > button { color: var(--shell-gold); }
+  #document-tabs .document-tab > [aria-selected="true"] { box-shadow: inset 0 -3px var(--shell-selection-accent); }
+  .management-dialog .dialog-tabs button[aria-selected="true"] {
     background: var(--shell-selection);
     color: var(--shell-selection-accent);
     box-shadow: inset 0 -3px var(--shell-selection-accent), inset 0 1px #ffffff0a;
