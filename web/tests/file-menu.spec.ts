@@ -156,6 +156,8 @@ for (const action of ["discard", "save"] as const) test(`B25 ${action}: tab titl
   await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.getByRole("tab")).toHaveText([/^ALPHA(?: •)?$/, /^BETA(?: •)?$/]); await colors("ALPHA");
   await page.setViewportSize({ width: 600, height: 760 });
+  await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(() => page.locator("#workshop").evaluate(el => el.getBoundingClientRect().right)).toBeLessThanOrEqual(1);
   await tab("ALPHA").focus(); await page.keyboard.press("Tab");
   const close = group("ALPHA").getByRole("button").last(); await expect(close).toBeFocused();
   expect(await close.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe("none");
