@@ -3,10 +3,8 @@
   body header { padding-right: 36px; display: flex; align-items: center; }
   body header > nav { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; }
   body header > #workspace-status { flex: 1 1 0; }
-  @media (max-width: 700px) {
-    body header:has(#workspace-status.important:not([hidden])) { flex-wrap: wrap; }
-    body header > #workspace-status.important:not([hidden]) { flex: 1 0 100%; }
-  }
+  body header:has(#workspace-status.important:not([hidden])) { flex-wrap: wrap; }
+  body header > #workspace-status.important:not([hidden]) { flex: 1 0 min(240px, 100%); }
   #navigator-toggle {
     position: fixed; top: 0; right: var(--navigator-toggle-edge, 0px);
     z-index: 23; width: 30px; height: var(--menubar-height, 30px);

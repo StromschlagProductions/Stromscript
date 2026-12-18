@@ -217,13 +217,15 @@ test("B24 reduced motion, narrow clamping, persisted closed state and status acc
   await expect(page.locator("#workspace-status")).toBeVisible(); await expect(page.locator("#workspace-status")).toContainText("KONFLIKT");
   await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
   await page.locator("#ui-scale").fill("200"); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
-  await windowSize(page, 600, 760); await frames(page);
-  expect(await page.locator("header nav > details > summary").evaluateAll(items => items.every(el => {
-    const r = el.getBoundingClientRect(), button = document.querySelector("#navigator-toggle")!.getBoundingClientRect();
-    return r.left >= 0 && r.right <= button.left && r.bottom <= document.querySelector("header")!.getBoundingClientRect().bottom;
-  }))).toBe(true);
-  await page.getByText("Datei", { exact: true }).click(); await page.keyboard.press("Escape");
-  await expect(page.locator("#workspace-status")).toBeVisible();
+  for (const width of nativeApp ? [900] : [600, 900]) {
+    await windowSize(page, width, 760); await frames(page);
+    expect(await page.locator("header nav > details > summary").evaluateAll(items => items.every(el => {
+      const r = el.getBoundingClientRect(), button = document.querySelector("#navigator-toggle")!.getBoundingClientRect();
+      return r.left >= 0 && r.right <= button.left && r.bottom <= document.querySelector("header")!.getBoundingClientRect().bottom;
+    }))).toBe(true);
+    await page.getByText("Datei", { exact: true }).click(); await page.keyboard.press("Escape");
+    await expect(page.locator("#workspace-status")).toBeVisible();
+  }
 });
 
 function longFixture() {
