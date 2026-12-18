@@ -104,7 +104,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install pillow pywin32
+      - run: python -m pip install pillow pywin32 pyautogui
       - name: Require unchanged product, test vector and budgets
         shell: bash
         run: |
@@ -133,7 +133,7 @@ jobs:
           python -c "import win32api,win32con; m=win32api.EnumDisplaySettings(None,win32con.ENUM_CURRENT_SETTINGS);m.PelsWidth=1920;m.PelsHeight=1080;m.Fields=win32con.DM_PELSWIDTH|win32con.DM_PELSHEIGHT; assert win32api.ChangeDisplaySettings(m,0)==0"
       - run: npm ci
         working-directory: web
-      - name: One bounded candidate and previous-product comparison, original tests and cadence
+      - name: Complete only the previously unexecuted deletion comparison, original assertions
         working-directory: web
         shell: pwsh
         run: |
@@ -143,7 +143,7 @@ jobs:
             $env:STROM_TAURI_EXE=(Resolve-Path "../$variant/STROMSCRIPT.exe").Path
             $env:STROM_PERF_SOURCE=$source
             $env:STROM_OUTPUT_SOURCE=$source
-            & npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/native-long-repeat.spec.ts tests/output-concurrency.spec.ts --workers=1 --reporter=line --output="test-results/navigation-comparison-$variant" *> "navigation-comparison-$variant.log"
+            & npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --workers=1 --reporter=line --output="test-results/navigation-comparison-$variant" *> "navigation-comparison-$variant.log"
             $code=$LASTEXITCODE
             $results+=@{variant=$variant;source=$source;exitCode=$code;exeSHA256=(Get-FileHash $env:STROM_TAURI_EXE -Algorithm SHA256).Hash.ToLowerInvariant()}
             Get-Content "navigation-comparison-$variant.log" | Select-String 'B17_PACED_INPUT|EXTENDED_DOM_REPEAT|NATIVE_CONTROLLER_PRIORITY|REPEAT_OS_WINDOW|Expected:|Received:|Error:|passed|failed' | ForEach-Object { Write-Host $_.Line }
