@@ -2,5 +2,9 @@
    This is outside the paper/measurement/export tree and creates no PDF page. */
 .script-scroll-reserve { width: 1px; height: max(0px, calc(100dvh - var(--workspace-top) - 24px)); pointer-events: none; }
 body.focus .script-scroll-reserve { height: max(0px, calc(100dvh - 24px)); }
+/* Bootstrap paper has only a provisional extent. A tail must not let restored
+   scroll positions pass below it before the complete page plan exists. Ordinary
+   edits keep the existing page geometry and never switch this bootstrap flag. */
+#script-frame:has(> #paper[data-paper="preparing"]) ~ .script-scroll-reserve { display: none; }
 body[data-workspace="empty"] .script-scroll-reserve { display: none; }
 @media print { .script-scroll-reserve { display: none !important; } }
