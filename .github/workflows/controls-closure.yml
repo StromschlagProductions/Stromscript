@@ -34,8 +34,9 @@ jobs:
         env:
           STROM_CLOSURE_OUT: ${{ github.workspace }}/web/closure-evidence
       - name: Original long-script control case, Chromium and WebKit
+        if: ${{ !cancelled() }}
         working-directory: web
-        run: npx playwright test tests/controls064-long.spec.ts --workers=1 --reporter=line --trace=retain-on-failure --output=test-results/controls-closure
+        run: npx playwright test tests/controls064-long.spec.ts --repeat-each=3 --workers=1 --reporter=line --trace=retain-on-failure --output=test-results/controls-closure
       - uses: actions/upload-artifact@v6
         if: always()
         with:

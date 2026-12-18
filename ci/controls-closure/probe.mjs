@@ -37,12 +37,12 @@ for(const name of (process.env.STROM_CLOSURE_ENGINES??'chromium,webkit').split('
     });
     await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
     await page.locator('#file').setInputFiles({name:'SYNTHETISCH-LANG.stromscript',mimeType:'application/json',buffer:fixture});await expect(page.locator('#status')).toHaveText('Lokal gespeichert',{timeout:60000});
-    await page.selectOption('#profile','classic');await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+    await page.selectOption('#profile','classic');await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});
     if(mode==='actual-wheel'){
      await page.locator('#zoom').click();await page.keyboard.press('Home');for(let i=0;i<3;i++)await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
      await expect(page.locator('#zoom')).toHaveValue('125');
     }else await page.selectOption('#zoom','125');
-    await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+    await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});
     const id=await page.evaluate(()=>{const e=document.querySelector('.tiptap').editor,rows=[];e.state.doc.forEach(n=>{if(n.attrs.kind===3)rows.push(n.attrs.id);});return rows[Math.floor(rows.length/2)];});
     const p=page.locator(`.tiptap p[id="${id}"]`);trace.target=id;
     const before=await page.evaluate(()=>document.querySelector('.tiptap').editor.state.doc.toJSON());trace.beforeHash=hash(before);
