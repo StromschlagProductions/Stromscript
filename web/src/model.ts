@@ -229,6 +229,7 @@ export interface CastingTextData {
   roleIds?: string[]; takeIds?: string[]; drafts?: Partial<Record<"bbcode" | "html" | "text", string>>;
 }
 export interface Project {
+  development?: { guide: string; messages: { id: string; role: "author" | "george" | "steven"; text: string; revision: number }[]; notes: string; revision: number };
   castingText?: CastingTextData;
   id?: string;
   roleOrder?: string[];

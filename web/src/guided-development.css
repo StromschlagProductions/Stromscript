@@ -1,0 +1,6 @@
+.guided-development { margin: 1.5rem auto; padding: 1rem; max-width: 62rem; display: grid; gap: .75rem; background: var(--surface, #fff); color: var(--ink, #222); }
+.guided-development > div:first-of-type, .guided-development > div:nth-of-type(3) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.guided-development textarea { box-sizing: border-box; width: 100%; min-height: 7rem; padding: .7rem; font: inherit; }
+.guided-development .guided-dialogue { max-height: 24rem; overflow: auto; border: 1px solid #9996; padding: .5rem 1rem; }
+.guided-development .guided-dialogue p { line-height: 1.45; white-space: pre-wrap; }
+.guided-development button, .guided-development select, .guided-development input { font: inherit; }

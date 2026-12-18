@@ -6,6 +6,7 @@
 //! Shell- noch ein allgemeines Dateisystem-/Opener-Plugin.
 
 mod output_fonts;
+mod ollama;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use store::grants::{FileGrants, Target};
@@ -389,6 +390,11 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
         .setup(|app| {
+            let ollama_path = app.path().app_config_dir()?.join("ollama-device-v1.json");
+            let ollama = std::sync::Arc::new(ollama::Ollama::new(ollama_path));
+            let automatic = ollama.settings.lock().unwrap().mode == "automatic";
+            app.manage(ollama.clone());
+            if automatic { tauri::async_runtime::spawn(async move { if let Err(error) = ollama.warm().await { eprintln!("STROMSCRIPT Ollama: {error}"); } }); }
             // The portable product has no installer/bundler-created window icon.
             // Supply the approved original pixels to the live Windows window
             // as well as the separately embedded PE icon resource.
@@ -428,6 +434,11 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            ollama::native_ollama_settings,
+            ollama::native_ollama_configure,
+            ollama::native_ollama_prepare,
+            ollama::native_ollama_generate,
+            ollama::native_ollama_shutdown,
             output_fonts::native_output_font,
             native_info,
             native_open,

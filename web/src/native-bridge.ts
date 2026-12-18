@@ -13,6 +13,11 @@ interface TauriGlobal {
 }
 const tauri = (globalThis as { __TAURI__?: TauriGlobal }).__TAURI__;
 export const isNative = !!tauri?.core?.invoke;
+export interface OllamaSettings { mode: "off" | "onDemand" | "automatic"; endpoint: string; model: string; executable: string; machine: string }
+export const ollamaSettings = (): Promise<OllamaSettings> => call("native_ollama_settings");
+export const configureOllama = (settings: OllamaSettings): Promise<void> => call("native_ollama_configure", { settings });
+export const generateOllama = (prompt: string): Promise<string> => call("native_ollama_generate", { prompt });
+export const shutdownOllama = (): Promise<void> => call("native_ollama_shutdown");
 export interface NativeBackup {
   id: string;
   bytes: number;

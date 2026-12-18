@@ -1,0 +1,152 @@
+use serde::{Deserialize, Serialize};
+use std::{path::PathBuf, process::{Child, Command, Stdio}, sync::{Arc, atomic::{AtomicBool, Ordering}}};
+use tauri::Manager;
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Settings {
+    pub mode: String,
+    pub endpoint: String,
+    pub model: String,
+    pub executable: String,
+    pub machine: String,
+}
+
+pub struct Ollama {
+    pub settings: std::sync::Mutex<Settings>,
+    pub child: std::sync::Mutex<Option<Child>>,
+    pub closing: AtomicBool,
+    pub loaded: AtomicBool,
+    pub cancelled: tokio::sync::Notify,
+    pub client: reqwest::Client,
+    pub path: PathBuf,
+}
+
+fn machine() -> String {
+    format!("{}:{}", std::env::var("COMPUTERNAME").unwrap_or_default(), std::env::var("USERNAME").unwrap_or_default())
+}
+
+fn default_settings() -> Settings {
+    Settings { mode: "off".into(), endpoint: "http://127.0.0.1:11434".into(), model: String::new(), executable: String::new(), machine: machine() }
+}
+
+impl Ollama {
+    pub fn new(path: PathBuf) -> Self {
+        let mut settings: Settings = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(default_settings);
+        if settings.machine != machine() { settings = default_settings(); }
+        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path }
+    }
+    fn save(&self, settings: Settings) -> Result<(), String> {
+        if !["off", "onDemand", "automatic"].contains(&settings.mode.as_str()) { return Err("Unbekannte KI-Betriebsart".into()); }
+        if !settings.endpoint.starts_with("http://127.0.0.1:") && !settings.endpoint.starts_with("http://localhost:") { return Err("Nur lokaler Ollama-Endpunkt erlaubt".into()); }
+        let mut settings = settings;
+        settings.machine = machine();
+        if let Some(parent) = self.path.parent() { std::fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+        std::fs::write(&self.path, serde_json::to_vec(&settings).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        *self.settings.lock().unwrap() = settings;
+        Ok(())
+    }
+    async fn reachable(&self, endpoint: &str) -> bool {
+        self.client.get(format!("{endpoint}/api/version")).timeout(std::time::Duration::from_secs(2)).send().await.map(|r| r.status().is_success()).unwrap_or(false)
+    }
+    pub async fn prepare(&self) -> Result<(), String> {
+        if self.closing.load(Ordering::SeqCst) { return Err("STROMSCRIPT wird beendet".into()); }
+        let settings = self.settings.lock().unwrap().clone();
+        if settings.mode == "off" { return Err("Lokale KI ist ausgeschaltet".into()); }
+        if self.reachable(&settings.endpoint).await { return Ok(()); }
+        let executable = if settings.executable.is_empty() { "ollama" } else { &settings.executable };
+        let child = Command::new(executable).arg("serve").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e| format!("Ollama konnte nicht gestartet werden: {e}"))?;
+        *self.child.lock().unwrap() = Some(child);
+        for _ in 0..30 {
+            if self.closing.load(Ordering::SeqCst) { return Err("Start abgebrochen".into()); }
+            if self.reachable(&settings.endpoint).await { return Ok(()); }
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        }
+        Err("Ollama antwortet nach dem Start nicht".into())
+    }
+    pub async fn warm(&self) -> Result<(), String> {
+        self.prepare().await?;
+        if self.loaded.load(Ordering::SeqCst) { return Ok(()); }
+        let settings = self.settings.lock().unwrap().clone();
+        if settings.model.is_empty() { return Err("Kein lokales Modell ausgewählt".into()); }
+        let tags: serde_json::Value = self.client.get(format!("{}/api/tags", settings.endpoint)).send().await.map_err(|e| e.to_string())?.json().await.map_err(|e| e.to_string())?;
+        let installed = tags["models"].as_array().is_some_and(|models| models.iter().any(|m| m["name"] == settings.model));
+        if !installed { return Err("Das gewählte Modell ist lokal nicht installiert".into()); }
+        let response = self.client.post(format!("{}/api/generate", settings.endpoint))
+            .json(&serde_json::json!({"model": settings.model, "prompt": "", "stream": false, "think": false, "keep_alive": "5m"}))
+            .send().await.map_err(|e| e.to_string())?;
+        if !response.status().is_success() { return Err(format!("Modellladen: HTTP {}", response.status())); }
+        if self.closing.load(Ordering::SeqCst) { return Err("Modellladen abgebrochen".into()); }
+        self.loaded.store(true, Ordering::SeqCst);
+        Ok(())
+    }
+    pub async fn shutdown(&self) {
+        if self.closing.swap(true, Ordering::SeqCst) { return; }
+        self.cancelled.notify_waiters();
+        let owned = self.child.lock().unwrap().is_some();
+        let settings = self.settings.lock().unwrap().clone();
+        // A service found before this app started may belong to another application.
+        if self.loaded.load(Ordering::SeqCst) && owned && !settings.model.is_empty() {
+            let result = self.client.post(format!("{}/api/generate", settings.endpoint))
+                .json(&serde_json::json!({"model": settings.model, "prompt": "", "stream": false, "keep_alive": 0}))
+                .timeout(std::time::Duration::from_secs(3)).send().await;
+            if let Err(error) = result { eprintln!("STROMSCRIPT Ollama unload: {error}"); }
+        }
+        let others = match self.client.get(format!("{}/api/ps", settings.endpoint)).timeout(std::time::Duration::from_secs(2)).send().await {
+            Ok(response) => match response.json::<serde_json::Value>().await {
+                Ok(data) => data["models"].as_array().map(|models| models.iter().any(|m| m["name"] != settings.model)).unwrap_or(true),
+                Err(_) => true,
+            },
+            Err(_) => true,
+        };
+        if let Some(mut child) = self.child.lock().unwrap().take() {
+            if others { eprintln!("STROMSCRIPT Ollama: Dienststatus unsicher; eigener Dienst bleibt zum Schutz anderer Nutzer aktiv"); return; }
+            #[cfg(windows)]
+            {
+                let result = Command::new("taskkill").args(["/PID", &child.id().to_string(), "/T", "/F"]).output();
+                if let Err(error) = result { eprintln!("STROMSCRIPT Ollama process tree: {error}"); }
+            }
+            if matches!(child.try_wait(), Ok(None)) { if let Err(error) = child.kill() { eprintln!("STROMSCRIPT Ollama stop: {error}"); } }
+            if let Err(error) = child.wait() { eprintln!("STROMSCRIPT Ollama wait: {error}"); }
+        }
+    }
+}
+
+impl Drop for Ollama {
+    fn drop(&mut self) {
+        if let Ok(mut guard) = self.child.lock() {
+            if let Some(mut child) = guard.take() { let _ = child.kill(); let _ = child.wait(); }
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn native_ollama_shutdown(app: tauri::AppHandle) { app.state::<Arc<Ollama>>().shutdown().await }
+
+#[tauri::command]
+pub fn native_ollama_settings(app: tauri::AppHandle) -> Settings { app.state::<Arc<Ollama>>().settings.lock().unwrap().clone() }
+
+#[tauri::command]
+pub fn native_ollama_configure(app: tauri::AppHandle, settings: Settings) -> Result<(), String> { app.state::<Arc<Ollama>>().save(settings) }
+
+#[tauri::command]
+pub async fn native_ollama_prepare(app: tauri::AppHandle) -> Result<(), String> { app.state::<Arc<Ollama>>().warm().await }
+
+#[tauri::command]
+pub async fn native_ollama_generate(app: tauri::AppHandle, prompt: String) -> Result<String, String> {
+    let service = app.state::<Arc<Ollama>>();
+    service.warm().await?;
+    let settings = service.settings.lock().unwrap().clone();
+    if settings.model.is_empty() { return Err("Kein lokales Modell ausgewählt".into()); }
+    let request = service.client.post(format!("{}/api/generate", settings.endpoint))
+        .json(&serde_json::json!({"model": settings.model, "prompt": prompt, "stream": false, "think": false, "keep_alive": "5m"}))
+        .send();
+    let response = tokio::select! {
+        result = request => result.map_err(|e| e.to_string())?,
+        _ = service.cancelled.notified() => return Err("Antwort abgebrochen".into()),
+    };
+    if !response.status().is_success() { return Err(format!("Ollama: HTTP {}", response.status())); }
+    let data: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
+    if service.closing.load(Ordering::SeqCst) { return Err("Antwort verworfen: Anwendung wird beendet".into()); }
+    data["response"].as_str().map(str::to_owned).ok_or_else(|| "Ollama lieferte keine Antwort".into())
+}

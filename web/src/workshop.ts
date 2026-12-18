@@ -8,6 +8,7 @@ import { el, button } from "./dialog";
 import { flushDocumentControls } from "./edit-leases";
 import "./workshop.css";
 import { createTimeline } from "./timeline/view";
+import { createGuidedDevelopment } from "./guided-development";
 import type { RuntimeSource, TimelineView } from "./timeline/contracts";
 import { jumpToScene } from "./script-navigation";
 
@@ -109,6 +110,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       });
       const unsubscribe = view.subscribe(context => overlay.update(context));
       view.onDispose(() => { unsubscribe(); overlay.dispose(); });
+      createGuidedDevelopment(content, editor, persist);
     }
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
