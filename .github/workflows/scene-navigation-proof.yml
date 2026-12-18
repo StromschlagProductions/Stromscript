@@ -1,0 +1,105 @@
+name: Codex B · Navigation B23 B24
+on:
+  push:
+    branches: [verify/scene-navigation-controls]
+    paths: ['.github/workflows/scene-navigation-proof.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scene-navigation-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/navigation-drive.json"
+      - run: npm ci
+      - run: npm run build
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Real clicks, wheel, motion, all scene profiles and retained zoom/menu/splitter
+        run: npx playwright test -c playwright.navigation.config.ts --reporter=line --output=test-results/navigation-dev
+        env:
+          STROM_NAV_SHOTS: ${{ github.workspace }}/proof-media/dev
+      - name: Actual build under service worker, network offline, both engines
+        if: always() && !cancelled()
+        run: npx playwright test -c playwright.navigation.config.ts tests/navigation-controls.spec.ts --reporter=line --output=test-results/navigation-built
+        env:
+          STROM_NAV_BUILT: '1'
+          STROM_NAV_SHOTS: ${{ github.workspace }}/proof-media/offline
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B-Navigation-Browser
+          path: |
+            proof-media/
+            web/test-results/navigation-*/
+          retention-days: 30
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      STROM_PORTABLE_PATH: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
+      - name: Build exact common product for the internal test only
+        shell: bash
+        run: |
+          node ci/configure-drive.mjs "$RUNNER_TEMP/navigation-drive.json"
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo test --manifest-path src-tauri/Cargo.toml --workspace
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Build, ZIP, extract and verify every portable file
+        id: package
+        shell: pwsh
+        run: |
+          ./ci/current-display/package.ps1 prepare
+          ./ci/current-display/package.ps1 zip
+          New-Item -ItemType Directory -Force proof-media | Out-Null
+          Copy-Item dist/STROMSCRIPT-build.json proof-media/build.json
+          Copy-Item dist/STROMSCRIPT/VERSION.txt proof-media/VERSION.txt
+      - name: Extracted actual Windows application at 125 and 150 percent
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_NAV_SHOTS: ${{ github.workspace }}/proof-media/Windows
+        run: npx playwright test -c playwright.tauri.config.ts tests/navigation-controls.spec.ts tests/zoom-anchor.spec.ts tests/file-menu.spec.ts --reporter=line --output=test-results/navigation-Windows
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B-Navigation-Windows
+          path: |
+            proof-media/
+            web/test-results/navigation-Windows/
+          retention-days: 30
