@@ -70,14 +70,7 @@
       "sha256": "6ba89fff69774bb76eeb7a49e9bb35065297fdb90882cd64c18e3512924f0c1a",
       "width": 1920,
       "height": 1080
-    },
-    {
-      "path": "docs/navigation-20261218/final/Windows/04-schmal-150-Windows-OS.png",
-      "size": 773692,
-      "sha": "a1b6001898188b7bdd5cebdd35e249e340919502",
-      "sha256": "6acca1b9f280509ee81d915a5e0bb1144de8a3367e7c5249dc038f24414d5b63",
-      "width": 1920,
-      "height": 1080
     }
-  ]
+  ],
+  "originalArtifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50294605108/artifacts/17224967975"
 }
