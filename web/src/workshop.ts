@@ -1,7 +1,7 @@
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport, restoreZoomViewport } from "./zoom-anchor";
 import { createNarrativeComponent } from "./narrative-timeline/view";
 import type { Editor } from "@tiptap/core";
-import { currentView, saveView, activeEntry } from "./workspace";
+import { currentView, saveView, activeEntry, addDocument } from "./workspace";
 import { casting } from "./management";
 import { castingText } from "./casting-text";
 import { el, button } from "./dialog";
@@ -67,6 +67,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     });
   }
   function select(index: number, sceneId?: string) {
+    if (index === 6 && !activeEntry()) addDocument();
     const token = ++generation;
     timeline?.dispose(); timeline = undefined;
     flushDocumentControls();

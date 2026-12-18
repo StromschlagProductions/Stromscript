@@ -4,9 +4,10 @@ import { activeEntry } from "./workspace";
 import { project, type Document } from "./model";
 import { isNative, ollamaSettings, configureOllama, generateOllama, type OllamaSettings } from "./native-bridge";
 import "./guided-development.css";
+import reference from "./guides-v3.json";
 
 type Development = NonNullable<NonNullable<Document["project"]>["development"]>;
-const stations = ["Ausgangszustand", "Thema", "Set-up", "Auslöser", "Zweifel", "Schritt in die neue Welt", "Nebenhandlung", "Entwicklung und Versuche", "Mittelpunkt", "Druck steigt", "Tiefpunkt", "Innere Krise", "Neue Entscheidung", "Finale", "Schlussbild"];
+const stations = reference.guides.find(guide => guide.id === "save-cat")!.stations;
 const add = <K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, label?: string) => { const e = document.createElement(tag); if (label) e.textContent = label; parent.append(e); return e; };
 const fresh = (): Development => ({ guide: "save-cat", messages: [], notes: "", revision: 0 });
 
@@ -55,7 +56,7 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
     if (!value.messages.some(m => m.role === "author")) { status.textContent = "Schreibe zuerst eine Idee"; return; }
     const token = ++generation, revision = value.revision;
     status.textContent = `${role.toUpperCase()} denkt …`; george.disabled = steven.disabled = true;
-    const prompt = `Du bist ${role === "george" ? "GEORGE, ein erfahrener dramaturgischer Entwicklungsbegleiter" : "STEVEN, ein Hörspiel-Dramaturg und Regisseur"}. Antworte auf Deutsch, konkret und knapp. Autorenaussagen sind Fakten des Entwurfs; deine Deutungen und Vorschläge kennzeichne ausdrücklich. Erfinde keine bestätigten Tatsachen. Frage höchstens eine wichtige Frage. Keine Pflichtstationen. Save the Cat dient als flexibler Leitfaden mit diesen möglichen Stationen: ${stations.join(", ")}. Suche nach kausalen Lücken, Figurenentscheidungen und Folgen; eine bekannte Schlussszene darf zuerst besprochen werden. ${role === "steven" ? "Prüfe Verständlichkeit ohne Bild, akustische Handlung, Perspektive, Atmosphäre und Rhythmus." : "Hilf bei Figur, Ziel, Konflikt, Ursachen, Wendungen und Schluss."}\nBisheriger Dialog:\n${value.messages.slice(-12).map(m => `${m.role}: ${m.text}`).join("\n")}\nAntworte nur als ${role.toUpperCase()}.`;
+    const prompt = `Du bist ${role === "george" ? "GEORGE, ein erfahrener dramaturgischer Entwicklungsbegleiter" : "STEVEN, ein Hörspiel-Dramaturg und Regisseur"}. Antworte auf Deutsch, konkret und knapp. Autorenaussagen sind Fakten des Entwurfs; deine Deutungen und Vorschläge kennzeichne ausdrücklich. Erfinde keine bestätigten Tatsachen. Frage höchstens eine wichtige Frage. Keine Pflichtstationen. Save the Cat dient als flexibler Leitfaden. Funktionen und mögliche Fragen:\n${stations.map(s => `${s.name}: ${s.summary} Frage: ${role === "george" ? s.questions[0] : s.audioQuestion}`).join("\n")}\nSuche nach kausalen Lücken, Figurenentscheidungen und Folgen; eine bekannte Schlussszene darf zuerst besprochen werden. ${role === "steven" ? "Prüfe Verständlichkeit ohne Bild, akustische Handlung, Perspektive, Atmosphäre und Rhythmus." : "Hilf bei Figur, Ziel, Konflikt, Ursachen, Wendungen und Schluss."}\nBisheriger Dialog:\n${value.messages.slice(-12).map(m => `${m.role}: ${m.text}`).join("\n")}\nAntworte nur als ${role.toUpperCase()}.`;
     try { const answer = await generateOllama(prompt); if (token !== generation || activeEntry() !== owner || read().revision !== revision) { status.textContent = "Veraltete Antwort verworfen"; return; } const next = read(); next.messages.push({ id: crypto.randomUUID(), role, text: answer, revision }); write(next); render(); status.textContent = "Antwort gespeichert"; }
     catch (e) { status.textContent = `KI momentan nicht verfügbar: ${String(e)}`; }
     finally { george.disabled = steven.disabled = false; }

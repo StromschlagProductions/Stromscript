@@ -1,0 +1,286 @@
+{
+  "format": "stromscript-guided-reference",
+  "version": 3,
+  "guides": [
+    {
+      "id": "save-cat",
+      "stations": [
+        {
+          "id": "stc.opening",
+          "name": "Erster Eindruck / Ausgangszustand",
+          "summary": "Der Anfang vermittelt Ton und Ausgangslage; das Ende macht daran eine Veränderung wahrnehmbar.",
+          "questions": [
+            "Welche konkrete Situation lässt uns die Hauptfigur am Anfang erleben?",
+            "Was soll am Schluss daran anders oder bewusst unverändert wirken?"
+          ],
+          "audioQuestion": "Welcher hörbare Vorgang etabliert die Situation, ohne sie erst erklären zu müssen?"
+        },
+        {
+          "id": "stc.theme",
+          "name": "Thematische Frage",
+          "summary": "Meist spricht eine andere, häufig beiläufig auftretende Figur das Thema früh gegenüber der Hauptfigur aus; diese versteht es zunächst noch nicht. Die Handlung erprobt die Aussage über Lebensführung anschließend praktisch.",
+          "questions": [
+            "Welche menschliche Frage steckt hinter dem äußeren Problem?",
+            "Welche gegensätzlichen Antworten könnten Figuren durch ihr Handeln vertreten?"
+          ],
+          "audioQuestion": "Wie entsteht die Frage aus einem alltäglichen Austausch statt aus einer erklärenden Ansprache?"
+        },
+        {
+          "id": "stc.setup",
+          "name": "Ausgangslage und offene Bedürfnisse",
+          "summary": "Snyder verlangt im frühen Set-Up Figur, Ziel, Einsatz, alle A-Story-Figuren beziehungsweise ihre Erwähnung sowie vorbereitete Bedürfnisse und Verhaltensweisen für spätere Auflösungen.",
+          "questions": [
+            "Was versucht die Figur zunächst zu erreichen?",
+            "Welche Gewohnheit oder Beziehung macht den späteren Konflikt persönlich?"
+          ],
+          "audioQuestion": "Welche Information kann durch Tätigkeit, Beziehung oder räumliche Hörperspektive vermittelt werden?"
+        },
+        {
+          "id": "stc.catalyst",
+          "name": "Veränderungsanstoß",
+          "summary": "Ein Ereignis stört die etablierte Lage und eröffnet oder erzwingt Veränderung.",
+          "questions": [
+            "Was geschieht, das die bisherige Routine konkret verändert?",
+            "Welche Reaktion wird dadurch notwendig?"
+          ],
+          "audioQuestion": "Woran hört das Publikum die Störung und ihre Wirkung auf die Figur?"
+        },
+        {
+          "id": "stc.debate",
+          "name": "Abwägung und offene Handlungsfrage",
+          "summary": "Die Figur reagiert auf den Anstoß; Unsicherheit oder die Frage nach dem möglichen Vorgehen führt zum Aufbruch.",
+          "questions": [
+            "Welche schwierige Frage stellt sich der Figur durch das Ereignis?",
+            "Welche Handlung klärt diese Frage zumindest vorläufig?"
+          ],
+          "audioQuestion": "Kann die Abwägung in einer Handlung oder Auseinandersetzung hörbar werden?"
+        },
+        {
+          "id": "stc.break2",
+          "name": "Verbindlicher Aufbruch",
+          "summary": "Der Übergang führt in eine neue Situation; Snyder betont die eigene Entscheidung der Hauptfigur.",
+          "questions": [
+            "Was entscheidet die Figur, nachdem sie die Schwierigkeit erkannt hat?",
+            "Welche bisherige Möglichkeit gibt sie dadurch auf?"
+          ],
+          "audioQuestion": "Wodurch unterscheidet sich die neue Situation hörbar von der Ausgangslage?"
+        },
+        {
+          "id": "stc.bstory",
+          "name": "Ergänzende Beziehung / thematische Gegenperspektive",
+          "summary": "Snyder schreibt eine thematisch tragende B-Story vor, meist als Liebes- oder unterstützende Beziehung; sie gibt der A-Story eine Gegenperspektive und hilft beim späteren Lösungsansatz.",
+          "questions": [
+            "Wer stellt die bisherige Sicht der Hauptfigur auf eine konkrete Weise infrage?",
+            "Wie wirkt diese Beziehung auf den Hauptkonflikt zurück?"
+          ],
+          "audioQuestion": "Welche Gesprächsdynamik macht diese Beziehung unterscheidbar?"
+        },
+        {
+          "id": "stc.fun",
+          "name": "Besonderes Versprechen der Idee erproben",
+          "summary": "Der zentrale Reiz der Prämisse wird in Situationen eingelöst; dies gilt auch für ernste Stoffe.",
+          "questions": [
+            "Welche Situationen bekommt das Publikum gerade wegen dieser Idee?",
+            "Was lernt oder verändert die Figur dabei?"
+          ],
+          "audioQuestion": "Welche dieser Situationen gewinnt durch Hören eine besondere Wirkung?"
+        },
+        {
+          "id": "stc.midpoint",
+          "name": "Umschlag und veränderter Einsatz",
+          "summary": "Ein scheinbarer Erfolg oder scheinbarer Zusammenbruch erhöht den Einsatz und beendet die Phase des Ausprobierens; All Is Lost bildet dazu das Gegenstück.",
+          "questions": [
+            "Welche Entdeckung oder Entscheidung verändert das Verständnis des Konflikts?",
+            "Weshalb reicht der bisherige Ansatz danach nicht mehr?"
+          ],
+          "audioQuestion": "Kann ein schon bekanntes Geräusch oder Gespräch nun anders verstanden werden?"
+        },
+        {
+          "id": "stc.pressure",
+          "name": "Äußerer und innerer Druck",
+          "summary": "Gegenkräfte formieren sich neu; zusätzlich können Zweifel und Spannungen innerhalb der Gruppe wachsen.",
+          "questions": [
+            "Wie reagieren Gegenkräfte auf das bisherige Vorgehen?",
+            "Welche Schwäche macht den wachsenden Druck für die Hauptfigur besonders wirksam?"
+          ],
+          "audioQuestion": "Wie verändern sich Gesprächsräume, Pausen oder Handlungsmöglichkeiten unter Druck?"
+        },
+        {
+          "id": "stc.lost",
+          "name": "Krise des bisherigen Wegs",
+          "summary": "Snyder schreibt die Krise des bisherigen Wegs im Gegenbezug zum Midpoint vor und verlangt dabei ein tatsächliches oder symbolisches Todesmotiv.",
+          "questions": [
+            "Was verliert die Figur, das ihren bisherigen Lösungsweg zerstört?",
+            "Wodurch ist dieser Verlust vorbereitet und persönlich bedeutsam?"
+          ],
+          "audioQuestion": "Welche ausbleibende Antwort, abgebrochene Verbindung oder andere hörbare Folge trägt den Verlust?"
+        },
+        {
+          "id": "stc.dark",
+          "name": "Krise verarbeiten",
+          "summary": "Die Reaktion auf den Zusammenbruch schafft Raum für Einsicht vor dem neuen Ansatz.",
+          "questions": [
+            "Was muss die Figur über ihr bisheriges Vorgehen erkennen?",
+            "Welche Erfahrung ermöglicht eine neue Handlung statt bloßer Resignation?"
+          ],
+          "audioQuestion": "Welche Pause oder veränderte Interaktion lässt die Wirkung der Krise erleben?"
+        },
+        {
+          "id": "stc.break3",
+          "name": "Neuer Ansatz",
+          "summary": "Äußerer Konflikt und thematische beziehungsweise persönliche Erfahrung verbinden sich zu einer Lösungsidee.",
+          "questions": [
+            "Welche frühere Erfahrung wird jetzt neu nutzbar?",
+            "Was wird die Figur tatsächlich anders tun?"
+          ],
+          "audioQuestion": "Wie wird die neue Entschlossenheit durch Verhalten statt nur durch Erklärung hörbar?"
+        },
+        {
+          "id": "stc.finale",
+          "name": "Lösung handelnd erproben",
+          "summary": "Snyder beschreibt das Finale als handelnde Anwendung des Gelernten mit Triumph in A- und B-Story, Überwindung der Gegenkräfte bis zur zentralen Problemquelle und veränderter Weltordnung.",
+          "questions": [
+            "Welche Entscheidung kann nur die jetzt entwickelte Figur treffen?",
+            "Welche Folgen löst diese Entscheidung für Konflikt und Beziehungen aus?"
+          ],
+          "audioQuestion": "Sind Ort, Handelnde und entscheidende Zustandswechsel ohne Bild verständlich?"
+        },
+        {
+          "id": "stc.final",
+          "name": "Letzter Eindruck / veränderte Lage",
+          "summary": "Der Schluss spiegelt den Anfang und macht die erreichte Veränderung deutlich.",
+          "questions": [
+            "Was können wir am Ende erleben, das die Anfangssituation neu beleuchtet?",
+            "Welche offene Frage ist beabsichtigt und welche wäre nur übersehen?"
+          ],
+          "audioQuestion": "Welches veränderte Handeln oder Klangverhältnis trägt den letzten Eindruck?"
+        }
+      ]
+    },
+    {
+      "id": "hero",
+      "stations": [
+        {
+          "id": "hero.ordinary",
+          "name": "Gewohnte Welt",
+          "summary": "Die bisherige Welt und ein inneres oder äußeres Ungleichgewicht stellen die Figur und den späteren Kontrast vor.",
+          "questions": [
+            "Wie handelt die Figur in ihrem bisherigen Alltag?",
+            "Welches Bedürfnis oder Problem macht die spätere Reise persönlich?"
+          ],
+          "audioQuestion": "Welche Tätigkeit und Beziehung orientiert den Hörer, bevor etwas verändert wird?"
+        },
+        {
+          "id": "hero.call",
+          "name": "Ruf zur Veränderung",
+          "summary": "Ein Ereignis, eine Nachricht oder ein Mangel bringt neue Energie in die bisherige Lage.",
+          "questions": [
+            "Was fordert die Figur konkret heraus?",
+            "Weshalb betrifft es gerade sie?"
+          ],
+          "audioQuestion": "Wie erlebt die Figur die Nachricht, Entdeckung oder Störung akustisch?"
+        },
+        {
+          "id": "hero.refusal",
+          "name": "Zögern, Grenze oder Warnung",
+          "summary": "Die Gefährlichkeit und der Preis des Aufbruchs werden erfahrbar; bei entschlossenen Figuren können andere Kräfte diese Funktion tragen.",
+          "questions": [
+            "Was macht den Weg riskant oder teuer?",
+            "Wie wird das deutlich, falls die Hauptfigur selbst gar nicht zögert?"
+          ],
+          "audioQuestion": "Wie kann ein Verhalten oder eine Reaktion die Gefahr vermitteln?"
+        },
+        {
+          "id": "hero.mentor",
+          "name": "Hilfe, Vorbereitung oder innerer Halt",
+          "summary": "Die Figur erhält Wissen, Mittel oder Zuversicht; Mentorfunktionen müssen nicht von einer festen Person erfüllt werden.",
+          "questions": [
+            "Was braucht die Figur, bevor sie weitergehen kann?",
+            "Woher bekommt sie diese Hilfe und welche Grenzen hat sie?"
+          ],
+          "audioQuestion": "Welche Interaktion vermittelt Hilfe, ohne zum Lehrvortrag zu werden?"
+        },
+        {
+          "id": "hero.threshold",
+          "name": "Die erste Schwelle überschreiten",
+          "summary": "Die Figur verpflichtet sich dem Abenteuer und betritt eine anders funktionierende Situation.",
+          "questions": [
+            "Welche Handlung macht den Aufbruch verbindlich?",
+            "Welche bislang verfügbare Ausweichmöglichkeit entfällt dadurch?"
+          ],
+          "audioQuestion": "Wie hört man den Wechsel der Bedingungen oder der Beziehung zur Umgebung?"
+        },
+        {
+          "id": "hero.tests",
+          "name": "Erproben, Beziehungen und neue Regeln",
+          "summary": "Die Figur lernt die neue Welt durch Versuche, Bündnisse und Widerstände kennen.",
+          "questions": [
+            "Welcher Versuch zeigt eine neue Regel und hat eine Folge?",
+            "Wem vertraut die Figur aus welchem erlebten Grund?"
+          ],
+          "audioQuestion": "Woran lassen sich wechselnde Nähe, Vertrauen und Macht hören?"
+        },
+        {
+          "id": "hero.approach",
+          "name": "Auf die zentrale Prüfung zugehen",
+          "summary": "Vorbereitung und Annäherung verdichten den Konflikt vor einer entscheidenden Krise.",
+          "questions": [
+            "Welche konkrete Gefahr oder innere Grenze rückt näher?",
+            "Welcher Plan und welche Beziehung werden vor der Prüfung noch belastet?"
+          ],
+          "audioQuestion": "Was muss der Hörer über Raum, Plan oder Absprachen wissen, um die Prüfung zu verfolgen?"
+        },
+        {
+          "id": "hero.ordeal",
+          "name": "Zentrale Krise / Prüfung",
+          "summary": "Die Figur begegnet einer existenziellen Gefahr oder einem symbolischen Verlust; daraus kann eine veränderte Haltung entstehen.",
+          "questions": [
+            "Was steht hier für die Figur wirklich auf dem Spiel?",
+            "Wie verändert die Erfahrung ihr weiteres Handeln?"
+          ],
+          "audioQuestion": "Sind Handlung, Risiko und Ausgang hörbar unterscheidbar statt nur laut?"
+        },
+        {
+          "id": "hero.reward",
+          "name": "Ergebnis und neue Wahrnehmung",
+          "summary": "Nach der Krise gewinnt die Figur etwas: Mittel, Beziehung, Einsicht oder eine veränderte Wahrnehmung; der Gewinn kann unsicher bleiben.",
+          "questions": [
+            "Was ist durch die überstandene Prüfung jetzt möglich?",
+            "Welcher Preis oder Irrtum haftet diesem Gewinn noch an?"
+          ],
+          "audioQuestion": "Wie wirkt das Erlebte in Stimme, Rhythmus oder Beziehung nach?"
+        },
+        {
+          "id": "hero.road",
+          "name": "Rückweg oder erneute Verpflichtung",
+          "summary": "Die Figur richtet sich auf Rückkehr oder ein neues Ziel aus; erneut steigende Kräfte setzen sie in Bewegung.",
+          "questions": [
+            "Was muss mit dem Gewonnenen nun geschehen?",
+            "Warum kann die Geschichte an diesem Punkt noch nicht enden?"
+          ],
+          "audioQuestion": "Wie wechselt das Tempo, ohne dass Orientierung oder Konsequenzen verloren gehen?"
+        },
+        {
+          "id": "hero.resurrection",
+          "name": "Veränderung in letzter Bewährung",
+          "summary": "Eine abschließende Prüfung macht sichtbar, ob das Gelernte im Verhalten trägt; sie ist von der früheren Krise zu unterscheiden.",
+          "questions": [
+            "Welche letzte Entscheidung prüft die Entwicklung der Figur?",
+            "Wodurch unterscheidet sich ihre Reaktion von der am Anfang?"
+          ],
+          "audioQuestion": "Welche hörbare Handlung beweist die Veränderung, statt sie nachträglich zu behaupten?"
+        },
+        {
+          "id": "hero.return",
+          "name": "Folgen und das Mitgebrachte",
+          "summary": "Das Erfahrene verändert das weitere Leben oder wirkt auf andere; auch offene und tragische Enden haben mögliche Erkenntnisse und Folgen.",
+          "questions": [
+            "Was bleibt nach dem Geschehen für die Figur oder andere verändert?",
+            "Welche Fragen werden beantwortet, welche bewusst offengehalten?"
+          ],
+          "audioQuestion": "Was kann der Hörer am Schluss anders wahrnehmen als am Anfang?"
+        }
+      ]
+    }
+  ]
+}
