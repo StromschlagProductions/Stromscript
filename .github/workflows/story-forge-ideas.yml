@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # Synthetischer Platzhalter wie in den übrigen Prüfabläufen; kein echter Schlüssel.
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 jobs:
   browser:
     name: Chromium und WebKit · neue Abnahme und betroffene Bestandsprüfungen
