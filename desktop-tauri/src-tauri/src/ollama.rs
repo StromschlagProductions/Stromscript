@@ -134,7 +134,8 @@ impl Ollama {
             },
             Err(_) => self.reachable(&settings.endpoint).await,
         };
-        if let Some(mut child) = self.child.lock().unwrap().take() {
+        let owned_child = { self.child.lock().unwrap().take() };
+        if let Some(mut child) = owned_child {
             if others { self.record("Dienststatus unsicher oder fremdes Modell geladen; eigener Dienst bleibt zum Schutz anderer Nutzer aktiv"); return; }
             #[cfg(windows)]
             {
