@@ -1,0 +1,123 @@
+{
+  "kind": "package",
+  "toolsCommit": "ebae93f57703691c92bb125a9f9743baebc7c834",
+  "run": "50272260494",
+  "captureRun": "50272260494",
+  "captureToolsCommit": "ebae93f57703691c92bb125a9f9743baebc7c834",
+  "productSource": "b7886dc8c9629599e87e52db0806e1102c84ad76",
+  "cssInjection": false,
+  "files": [
+    {
+      "name": "01-expanded.png",
+      "sha256": "82732d57128d35a1a1e0a2b4082c7e71ca22bceaf0311c385193f418f7de8f62"
+    },
+    {
+      "name": "02-collapsed.png",
+      "sha256": "48cc8eab22edbbb6cc8902b9376673613194417cb271f6c569c2618ceb82cada"
+    },
+    {
+      "name": "02-loaded.png",
+      "sha256": "7f2bcb2b45a33757aec091d277d59112e7c3d5b8ed7275c784dbf2bd6e054247"
+    },
+    {
+      "name": "icon-from-exe.png",
+      "sha256": "04ca8cc8246d3ae2d4fc7a9cfa4caaa3662f68e486d03ce0f73606b81e717301"
+    },
+    {
+      "name": "icon-from-window.png",
+      "sha256": "b72c3b9eff154f4985755d6ed8436ce87476952b336bc6c5ec29d55cd2b453c0"
+    },
+    {
+      "name": "icon-original.png",
+      "sha256": "04ca8cc8246d3ae2d4fc7a9cfa4caaa3662f68e486d03ce0f73606b81e717301"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.json",
+      "sha256": "32e6dca99589e560eea267ceb8752978c4b3671b9b322d9013c3db1a1536931d"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.png",
+      "sha256": "43566c7fb59d945d80de0be99a71001a324bc0fb5754a0cb66353130a8dfb996"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.json",
+      "sha256": "d5eedf504ad761f5c31f381c7907cea887e9d37571a759fddf341b16286ca262"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.png",
+      "sha256": "ceff3fe43acec85cbed9bf0b45ff844758ef14f86b3f9d76ddefd3a27bfda07c"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.json",
+      "sha256": "ad0c663395438477afed5b7c496d07eca59f393f33113f83a6d3f220449ad351"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.png",
+      "sha256": "cf59600a3b47b31fa34ffcf37d3d0f06f0980de342d87fb90891f416cbf6bc2d"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.json",
+      "sha256": "346832ec22fdadabd9803f422f8f2c87d1f617b5fb8438ac1b07813ebb9e9aee"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.png",
+      "sha256": "9eb60e7e46bbb02d0357d1dac7f29c68215ae2dd4f4bde6fa86fb618b2cf69c1"
+    },
+    {
+      "name": "1-basis-z125-origin.json",
+      "sha256": "ac5dc41e8321aa9f0eda76e8804b832ec8dabec52482854c92267eb7076a96f4"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.json",
+      "sha256": "87047711f85b030a4f6d69af25fbb9bcd8195999d82ccad4fd27cb76b29040c1"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.png",
+      "sha256": "f30bad18ae23bf8f25a906df5b023d7644364718cf4a216540befacbc4ff2eee"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.json",
+      "sha256": "de9c8340b34df471cd0c4865c98a6f4496ab1f7c03f857247db8a04097052fcb"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.png",
+      "sha256": "803913984fa1c2fc9a0365031260137a6d190dc76cf1197ab108b20ebb4be16e"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.json",
+      "sha256": "1d70d375e1cb384173a2644e97e8a4b6217df4f80b540785491363b6572e332c"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.png",
+      "sha256": "bfcf30c7bb934a251c60844a1e3dd45ef2611a1c40af1596ace517a635a63a35"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.json",
+      "sha256": "2b6dbabb2bc28c4fc6b18ec76c87659e472d5e60b42419dd75cf5d98109121b7"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.png",
+      "sha256": "1e2178531cc44d6ebf0c1a28ec5748b3dfe4b708f91836c7be001939c8e9c87f"
+    },
+    {
+      "name": "1-basis-z150-origin.json",
+      "sha256": "b5114283c769c88c7d79e11e4bb7425b4b19c0bdc18784ad9da8a68651c5a712"
+    },
+    {
+      "name": "1.25-basis-z125-origin.json",
+      "sha256": "43cdd8e073476e5b29e312a3c330424081ba4c9ceab57a2e82323dead891e540"
+    },
+    {
+      "name": "1.25-basis-z150-origin.json",
+      "sha256": "b49cba0b14c9bd1fc36da0b1078a5ca323d78e7351a9eaf06db1685ff1e4fbf2"
+    },
+    {
+      "name": "1.5-basis-z125-origin.json",
+      "sha256": "33f3c188ad45e7dbe169e98c6ff02f8928ab996497c92297336a99dab502d6ae"
+    },
+    {
+      "name": "1.5-basis-z150-origin.json",
+      "sha256": "19565f174388d3940cb8a75b5ed3a2f5e1b7ed2c973b8c7c8190ba87d51f84e1"
+    }
+  ]
+}
