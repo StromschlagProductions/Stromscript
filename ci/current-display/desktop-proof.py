@@ -177,7 +177,7 @@ try:
  if 'SICHTBARER' not in asyncio.run(read_text('05b-returned-project.png')):raise RuntimeError('Tab return lost or displayed another project snapshot')
  if 'SICHTBARER' in secondary_path.read_text(encoding='utf-8-sig'):raise RuntimeError('Late save changed the wrong native project')
  report['projectTabs']=True
- click_text('Story Room',max_x=240);time.sleep(2);report['storyRoom']=shot('05c-story-room')
+ click_text('Story Forge',max_x=240);time.sleep(2);report['storyRoom']=shot('05c-story-room')
  story=flat(asyncio.run(read_text('05c-story-room.png')))
  if not any(word in story for word in ['erzhlmodell','erzahlmodell','zielspielzeit','modellbasis']):raise RuntimeError('Normal navigation did not expose actual Story Room controls')
  click_text('Skript',max_x=240);time.sleep(1)
