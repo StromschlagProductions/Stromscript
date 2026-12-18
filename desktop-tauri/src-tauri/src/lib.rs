@@ -390,7 +390,10 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
         .setup(|app| {
-            let ollama_path = app.path().app_config_dir()?.join("ollama-device-v1.json");
+            let ollama_path = match &app.state::<ScriptedDialogs>().0 {
+                Some(queue) => queue.parent().unwrap_or(Path::new(".")).join("native-data/ollama-device-v1.json"),
+                None => app.path().app_config_dir()?.join("ollama-device-v1.json"),
+            };
             let ollama = std::sync::Arc::new(ollama::Ollama::new(ollama_path));
             let automatic = ollama.settings.lock().unwrap().mode == "automatic";
             app.manage(ollama.clone());

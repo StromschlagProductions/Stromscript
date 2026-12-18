@@ -27,7 +27,8 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   const refreshStatus = async () => { if (!isNative || !root.isConnected) return; try { const state = await ollamaStatus(); if (root.isConnected && !george.disabled) status.textContent = ({ off: "KI ausgeschaltet", ready: "Lokales Modell bereit", available: "Ollama erreichbar; Modell nicht geladen", unreachable: "Ollama vorübergehend nicht erreichbar", missing: "Ollama ist auf diesem Rechner nicht installiert" })[state.status] + (state.error ? ` · ${state.error}` : ""); } catch { if (root.isConnected) status.textContent = "KI-Status nicht erreichbar"; } };
   if (isNative) void refreshStatus();
   const statusTimer = isNative ? setInterval(refreshStatus, 5000) : undefined;
-  const saveSettings = async () => { if (!settings) return; settings = { ...settings, mode: mode.value as OllamaSettings["mode"], model: model.value.trim(), endpoint: endpoint.value.trim(), executable: executable.value.trim() }; try { await configureOllama(settings); status.textContent = "Geräteeinstellung gespeichert"; } catch (e) { status.textContent = String(e); } };
+  let settingsQueue = Promise.resolve();
+  const saveSettings = () => { if (!settings) return; settings = { ...settings, mode: mode.value as OllamaSettings["mode"], model: model.value.trim(), endpoint: endpoint.value.trim(), executable: executable.value.trim() }; const snapshot = settings; settingsQueue = settingsQueue.then(() => configureOllama(snapshot)).then(() => { status.textContent = "Geräteeinstellung gespeichert"; }).catch(e => { status.textContent = String(e); }); };
   mode.onchange = saveSettings; model.onchange = saveSettings; endpoint.onchange = saveSettings; executable.onchange = saveSettings;
   const guide = add("select", root); guide.setAttribute("aria-label", "Leitfaden");
   const stc = add("option", guide, "Save the Cat · Arbeitsleitfaden"); stc.value = "save-cat";

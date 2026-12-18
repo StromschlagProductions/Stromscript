@@ -29,6 +29,10 @@ jobs:
         with:
           node-version: '24'
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+          cache-on-failure: true
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
@@ -76,3 +80,12 @@ jobs:
           name: STROMSCRIPT-Guided-Development-${{ github.sha }}
           path: dist/STROMSCRIPT-Guided-Development
           retention-days: 14
+      - name: Portable EXE without Ollama
+        shell: pwsh
+        working-directory: web
+        env:
+          STROM_PORTABLE_PATH: '1'
+        run: |
+          $env:STROM_TAURI_EXE = (Resolve-Path '../dist/STROMSCRIPT-Guided-Development/STROMSCRIPT.exe').Path
+          npx playwright test --config playwright.guided-native.config.ts
+          if ($LASTEXITCODE) { exit 1 }
