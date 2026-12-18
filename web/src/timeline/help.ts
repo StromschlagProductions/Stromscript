@@ -13,7 +13,7 @@ function text(parent: HTMLElement, value: string) {
 export function createTimelineHelp(buttonHost: HTMLElement, host: HTMLElement) {
   const button = document.createElement("button"); button.type = "button"; button.className = "timeline-help-toggle"; button.textContent = "? Hilfe";
   const panel = document.createElement("section"); panel.id = `timeline-help-${++sequence}`; panel.className = "timeline-help"; panel.hidden = true;
-  panel.tabIndex = 0; panel.setAttribute("aria-label", "Hilfe zum Story Room");
+  panel.tabIndex = 0; panel.setAttribute("aria-label", "Hilfe zur Timeline in Story Forge");
   button.setAttribute("aria-controls", panel.id); button.setAttribute("aria-expanded", "false"); button.title = "Timeline-Hilfe öffnen";
   button.onclick = () => {
     panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden));
