@@ -144,6 +144,8 @@ export function initializeWritingWorkspace() {
   aside.id = "scene-navigator";
   const toggle = document.createElement("button");
   toggle.id = "navigator-toggle"; toggle.setAttribute("aria-controls", aside.id);
+  // Pointer use keeps author focus; explicit Tab/Enter focus remains available.
+  toggle.onpointerdown = e => { if (e.button === 0) e.preventDefault(); };
   document.body.append(toggle);
   const separator = document.createElement("div");
   separator.id = "workspace-separator"; separator.role = "separator"; separator.tabIndex = 0;
@@ -205,6 +207,9 @@ export function initializeWritingWorkspace() {
     width(focused || currentWidth < 35 ? lastWidth : 0, true, false, true);
   };
   separator.onpointerdown = e => {
+    if (e.button !== 0) return;
+    // WebKit otherwise extends the author selection during a chrome drag.
+    e.preventDefault();
     hold(); dragging = true; ++motion;
     document.body.classList.remove("navigator-moving");
     separator.setPointerCapture(e.pointerId); document.body.classList.add("resizing-workspace");

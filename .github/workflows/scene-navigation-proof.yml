@@ -1,4 +1,4 @@
-name: Codex B · Navigation B23 B24 OS proof
+name: Codex B · Navigation B23 B24 selection fix
 on:
   push:
     branches: [verify/scene-navigation-controls]
