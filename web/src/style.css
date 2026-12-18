@@ -235,6 +235,10 @@ main {
   padding: 24.8mm 29.9mm 22.6mm;
   min-height: 297mm;
 }
+/* Windows/WebView2 must not retain the paper in a promoted grayscale layer:
+   otherwise only the clicked paragraph can be rerasterized with LCD smoothing.
+   Keep the shared transform, original font metrics and browser acceleration. */
+body.native-shell #paper { will-change: auto; }
 /* Use original fractional font advances, including CSS-zoomed title pages.
    Chrome 160 otherwise rounds Courier's 1228/2048-em advance to whole pixels;
    this changes wrapping versus the embedded original font in searchable PDFs.

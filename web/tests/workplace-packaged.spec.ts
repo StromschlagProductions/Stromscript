@@ -177,7 +177,12 @@ test('public old program: compatible rollback preserves distinct role UUIDs with
     const copied=JSON.parse((await bytes(q,'#download-copy')).data.toString());
     expect(copied.blocks.map((b:any)=>[b.id,b.role])).toEqual(document.blocks.map(b=>[b.id,'role' in b?b.role:undefined]));
     expect(copied.project.roles).toEqual(document.project.roles);expect(copied.project.final).toEqual(document.project.final);
-    expect(copied.futureRoot).toEqual(document.futureRoot);expect(copied.sourceImport).toEqual(document.sourceImport);
+    expect(copied.futureRoot).toEqual(document.futureRoot);
+    // K3 adds exactly one versioned completion receipt on the new reader.
+    // The fallback must preserve it alongside every original/unknown field;
+    // requiring the pre-migration object would reject the intended repair.
+    expect(copied.sourceImport).toEqual({...document.sourceImport,
+      stromscriptImportUppercase:{schema:'stromscript/import-uppercase',version:1,state:'complete',format:'fadein',basis:'legacy'}});
     expect(JSON.stringify(copied)).toContain('RUECKWEG');
   }finally{await profile.close();rmSync(folder,{recursive:true,force:true});}
 });

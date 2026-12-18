@@ -169,7 +169,7 @@ jobs:
           path: rollback-proof/site
   deploy:
     if: always() && !cancelled() && !failure() && (needs.build.result == 'success' || needs.restore.result == 'success') && (github.event_name != 'workflow_dispatch' || !inputs.qa_only)
-    needs: [build, restore, windows-publication, windows-all-zooms, browser-all-zooms]
+    needs: [build, restore, windows-publication, windows-all-zooms, browser-all-zooms, audit33-visual-evidence]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -284,6 +284,20 @@ jobs:
         run: |
           node ci/current-display/fixture.mjs "$env:RUNNER_TEMP/PORTABELTEST.stromscript"
           python ci/current-display/desktop-proof.py --exe '${{ steps.package.outputs.root }}/STROMSCRIPT.exe' --fixture "$env:RUNNER_TEMP/PORTABELTEST.stromscript" --out evidence/portable --expect visible
+      - name: Required K1 Windows glyph smoothing before clicks and after project tabs
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_SHARP_ASSERT: '1'
+          STROM_SHARP_VARIANTS: basis
+          STROM_SHARP_EXPECT_WC: auto
+          STROM_SHARP_SCALES: '1,1.25,1.5'
+          STROM_SHARP_ZOOMS: '125,150'
+          STROM_SHARP_TABS: '1'
+          STROM_SHARP_MAXIMIZE: '1'
+          STROM_SHARP_SOURCE: ${{ github.sha }}
+          STROM_SHARP_OUT: audit33-sharpness
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts tests/native-test-mode.spec.ts --workers=1 --reporter=line --output=test-results/audit33-sharpness
       - name: Original visible DOM, fonts and same-snapshot independent PDFs
         working-directory: web
         env:
@@ -299,7 +313,7 @@ jobs:
           STROM_UI_SOURCE: ${{ github.sha }}
           STROM_ZOOM_MEDIA: ${{ github.workspace }}/evidence/zoom
           STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/evidence/narrative
-        run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=line --output=test-results/current-functions
+        run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/audit33-native.spec.ts --reporter=line --output=test-results/current-functions
       - name: Fixed-cadence PDF concurrency and independent sustained deletion
         working-directory: web
         env:
@@ -320,6 +334,7 @@ jobs:
           name: STROMSCRIPT-Current-Windows-Proof
           path: |
             evidence/
+            web/audit33-sharpness/
             web/test-results/
             web/perf-current-*/
           retention-days: 30
@@ -480,3 +495,23 @@ jobs:
           const lines=readFileSync('failure.txt','utf8').replace(/https:\/\/\S*sig=\S+/g,'[temporary log URL omitted]').replace(/\x1b\[[0-9;]*m/g,'').split('\n').slice(-160);
           for(let i=0;i<lines.length;i+=25){const message=lines.slice(i,i+25).join('\n').replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');console.log('::notice title=Browser failure details::'+message);}
           JS
+
+  audit33-visual-evidence:
+    needs: windows-publication
+    if: always() && needs.windows-publication.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Windows-Proof
+          path: ${{ runner.temp }}/synthetic-frames
+      - name: Preserve selected original package frames for visual review
+        run: node ci/audit33/publish-evidence.mjs "$RUNNER_TEMP/synthetic-frames" package

@@ -53,5 +53,5 @@ foreach ($file in $files) {
 }
 if (@(Get-ChildItem $verify -File -Recurse).Count -ne $files.Count + 1) { throw 'Unexpected archive contents' }
 $exeHash = (Get-FileHash "$verify/STROMSCRIPT.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
-@{sourceCommit=$source;archive=$name;executable='STROMSCRIPT.exe';exeSHA256=$exeHash;zipSHA256=$zipHash;renderer='shared-browser-dom';producerRun=$env:GITHUB_RUN_ID;webURL='https://larseickstaedt.de/Stromscript/'} | ConvertTo-Json | Set-Content dist/STROMSCRIPT-build.json
+@{sourceCommit=$source;archive=$name;executable='STROMSCRIPT.exe';exeSHA256=$exeHash;zipSHA256=$zipHash;renderer='shared-browser-dom';producerRun=$env:GITHUB_RUN_ID;qualificationRun=$env:GITHUB_RUN_ID;publicationRun=$env:GITHUB_RUN_ID;webURL='https://larseickstaedt.de/Stromscript/'} | ConvertTo-Json | Set-Content dist/STROMSCRIPT-build.json
 "root=$verify" | Add-Content $env:GITHUB_OUTPUT

@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { browseToAuthorParagraph } from "./author-scroll";
 import { expect } from "@playwright/test";
 
 export const lines = [
@@ -18,6 +19,7 @@ export async function runSequence(
   tag: string,
   out: string,
 ) {
+  const records: any[] = [];
   const measure = () =>
     page.evaluate(() => {
       const main = document.querySelector<HTMLElement>("main"), box = main?.getBoundingClientRect();
@@ -44,10 +46,27 @@ export async function runSequence(
     });
   async function shot(label: string) {
     const rects = await measure();
+    // Observe original black glyphs, not red spellcheck decoration below them.
+    const glyphs = await page.evaluate(() => {
+      const main=document.querySelector('main')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.tiptap p')].slice(0,6).map(p=>{
+        const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+        while(walker.nextNode()){
+          const node=walker.currentNode, parent=node.parentElement;
+          if(!parent||parent.closest('[contenteditable="false"],[aria-hidden="true"]')||getComputedStyle(parent).color!=='rgb(0, 0, 0)')continue;
+          for(const match of (node.textContent??'').matchAll(/[A-ZÄÖÜa-zäöüß]{3,}/g)){
+            const range=document.createRange();range.setStart(node,match.index!);range.setEnd(node,match.index!+3);
+            const r=range.getBoundingClientRect();
+            if(r.left>=Math.max(0,main.left)+1&&r.right<=Math.min(innerWidth,main.right)-1&&r.top>=main.top+1&&r.bottom<=Math.min(innerHeight,main.bottom)-1)
+              return {text:match[0].slice(0,3),x:r.x,y:r.y,width:r.width,height:r.height*.65};
+          }
+        }return null;
+      });
+    });
     const png = await page.screenshot({ type: "png", caret: "initial", animations: "allow" });
     writeFileSync(join(out, `${scale}-${name}-${tag}-${label}.png`), png);
     const res = await page.evaluate(
-      async ([b64, rs]: any) => {
+      async ([b64, rs, gs]: any) => {
         // Decode the already captured bytes locally. Fetching a data: URL is
         // governed by connect-src and is correctly blocked by native CSP.
         const bytes = Uint8Array.from(atob(b64), character => character.charCodeAt(0));
@@ -109,6 +128,13 @@ export async function runSequence(
         });
         return {
           edges,
+          glyphBands: gs.map((r:any)=>{
+            if(!r)return null;
+            const x=Math.floor(r.x*k),y=Math.floor(r.y*k),w=Math.max(2,Math.floor(r.width*k)),h=Math.max(2,Math.floor(r.height*k));
+            const d=g.getImageData(x,y,w,h).data;let chroma=0,ink=0;
+            for(let i=0;i<d.length;i+=4){chroma+=Math.abs(d[i]-d[i+2]);if(Math.max(d[i],d[i+1],d[i+2])<180)ink++;}
+            return {...r,chroma:chroma/(w*h),ink};
+          }),
           regions: rs.map((r: any) => ({ visible: r.visible, clipped: r.clipped, x: r.x, y: r.y, width: r.width, height: r.height })),
           ascii: rows.join("\n"),
           dpr: devicePixelRatio,
@@ -117,14 +143,22 @@ export async function runSequence(
             "--view-zoom",
           ),
           wc: getComputedStyle(document.querySelector("#paper")!).willChange,
+          transform: getComputedStyle(document.querySelector("#paper")!).transform,
+          paperZoom: getComputedStyle(document.querySelector("#paper")!).zoom,
+          textRendering: getComputedStyle(document.querySelector("#paper")!).textRendering,
+          scriptFont: getComputedStyle(document.querySelector(".tiptap")!).font,
+          paragraphs: rs.length,
           font: [...document.fonts]
             .filter((f) => f.status === "loaded")
             .map((f) => f.family)
             .join("|"),
         };
       },
-      [png.toString("base64"), rects],
+      [png.toString("base64"), rects, glyphs],
     );
+    records.push({ label, ...res });
+    writeFileSync(join(out, `${scale}-${name}-${tag}-${label}.json`), JSON.stringify({ scale, variant:name, documentKind:tag, label, screenshot:`${scale}-${name}-${tag}-${label}.png`, ...res }, null, 2));
+    if (process.env.STROM_SHARP_EXPECT_WC) expect(res.wc).toBe(process.env.STROM_SHARP_EXPECT_WC);
     console.log(
       `ZUSTAND skala=${scale} ${name} ${tag} ${label} dpr=${res.dpr} iw=${res.iw} zoom=${res.zoom} wc=${res.wc} edge=${res.edges.join(",")} regions=${JSON.stringify(res.regions)}`,
     );
@@ -135,6 +169,10 @@ export async function runSequence(
     // acceptance; grayscale/colored text and viewport coverage remain limits.
     if (process.env.STROM_SHARP_ASSERT) {
       expect(res.regions.some((region: any) => region.visible), "No paragraph is in the script viewport; sharpness is unmeasured").toBe(true);
+      if(process.env.STROM_SHARP_TABS){
+        expect(res.glyphBands.some((g:any)=>g&&g.ink>3),'Actual visible original black glyphs must be measured independently of underlines').toBe(true);
+        for(const glyph of res.glyphBands)if(glyph&&glyph.ink>3)expect(glyph.chroma,`Actual black glyph ${glyph.text} in ${label}`).toBeGreaterThanOrEqual(3);
+      }
       res.edges.forEach((v: string, i: number) => {
         const [e, c] = v.split("/").map(Number);
         if (e > 2)
@@ -191,6 +229,14 @@ export async function runSequence(
   await page.waitForTimeout(600);
   const s: Record<string, any[]> = {};
   s.start = await shot("0-start");
+  const original = process.env.STROM_SHARP_TABS ? await page.evaluate(() => JSON.stringify((document.querySelector('.tiptap') as any).editor.getJSON())) : undefined;
+  if (process.env.STROM_SHARP_TABS) {
+    await browseToAuthorParagraph(page, page.locator('.tiptap p').nth(5));
+    await shot('0-before-first-click-bottom');
+    await browseToAuthorParagraph(page, page.locator('.tiptap p').first());
+    await shot('0-before-first-click-top');
+    for (let p = 0; p < 6; p++) expect(records.some(r => r.label.startsWith('0-') && Number(r.edges[p].split('/')[0]) > 2), `Original paragraph ${p+1} must be visibly measured before the first glyph click`).toBe(true);
+  }
   await clickWord(1, 3);
   s.k2 = await shot("1-klick-absatz2");
   await clickWord(3, 5);
@@ -202,6 +248,16 @@ export async function runSequence(
   s.links = await shot("4-pfeil-links");
   await clickWord(1, 3);
   s.zurueck = await shot("5-zurueck-absatz2");
+  if (process.env.STROM_SHARP_TABS) {
+    const index = await page.getByRole('tab', { selected:true }).evaluate((el: Element) => [...document.querySelectorAll('[role=tab]')].indexOf(el));
+    await page.locator('#quick-new').click();
+    await page.getByRole('tab').nth(index).click();
+    await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+    await shot('6-returned-tab');
+    await clickWord(1,3);
+    await shot('7-click-after-tab');
+    expect(await page.evaluate(() => JSON.stringify((document.querySelector('.tiptap') as any).editor.getJSON()))).toBe(original);
+  }
   const ps = [0, 1, 2, 3, 4, 5].map((p) => {
     const e = Object.values(s).map((v) => v[p]);
     const ink = new Set(e.map((v: string) => v.split("/")[2].split("@")[0]));
@@ -209,5 +265,6 @@ export async function runSequence(
     return `A${p + 1}:${e.map((v: string) => v.split("@")[0].split("/").slice(0, 2).join("/")).join(">")} tinte=${[...ink].join(";")} pos=${pos.size}`;
   });
   console.log(`SCHAERFE skala=${scale} ${name} ${tag} ${ps.join(" ")}`);
+  return records;
 }
 

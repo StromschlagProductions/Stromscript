@@ -133,6 +133,20 @@ jobs:
         run: |
           node ci/current-display/fixture.mjs "$env:RUNNER_TEMP/PORTABELTEST.stromscript"
           python ci/current-display/desktop-proof.py --exe '${{ steps.package.outputs.root }}/STROMSCRIPT.exe' --fixture "$env:RUNNER_TEMP/PORTABELTEST.stromscript" --out evidence/portable --expect visible
+      - name: Required K1 Windows glyph smoothing before clicks and after project tabs
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_SHARP_ASSERT: '1'
+          STROM_SHARP_VARIANTS: basis
+          STROM_SHARP_EXPECT_WC: auto
+          STROM_SHARP_SCALES: '1,1.25,1.5'
+          STROM_SHARP_ZOOMS: '125,150'
+          STROM_SHARP_TABS: '1'
+          STROM_SHARP_MAXIMIZE: '1'
+          STROM_SHARP_SOURCE: ${{ github.sha }}
+          STROM_SHARP_OUT: audit33-sharpness
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts tests/native-test-mode.spec.ts --workers=1 --reporter=line --output=test-results/audit33-sharpness
       - name: Original visible DOM, fonts and same-snapshot independent PDFs
         working-directory: web
         env:
@@ -142,7 +156,7 @@ jobs:
         working-directory: web
         env:
           STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
-        run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=line --output=test-results/current-functions
+        run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/file-menu.spec.ts tests/audit33-native.spec.ts --reporter=line --output=test-results/current-functions
       - name: Unchanged writing boundaries at working zooms
         working-directory: web
         shell: bash
@@ -176,6 +190,27 @@ jobs:
           name: STROMSCRIPT-Common-Display-Proof-${{ github.sha }}
           path: |
             evidence/
+            web/audit33-sharpness/
             web/test-results/
             web/perf-current-*/
           retention-days: 30
+
+  audit33-visual-evidence:
+    needs: windows
+    if: always() && needs.windows.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Common-Display-Proof-${{ github.sha }}
+          path: ${{ runner.temp }}/synthetic-frames
+      - name: Preserve selected original package frames for visual review
+        run: node ci/audit33/publish-evidence.mjs "$RUNNER_TEMP/synthetic-frames" package

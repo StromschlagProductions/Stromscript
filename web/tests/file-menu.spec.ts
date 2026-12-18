@@ -90,3 +90,83 @@ test("grouped file menu and submenus stay reachable by pointer and keyboard at n
   }
   expect(await snapshot(page)).toEqual(before);
 });
+
+for (const action of ["discard", "save"] as const) test(`B25 ${action}: tab titles and their own close buttons keep a flat surface and active accent`, async ({ page, nativeApp }, info) => {
+  await page.addInitScript(() => localStorage.setItem("stromscript-workshop-open", "true"));
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  for (const [i, name] of ["ALPHA", "BETA", "GAMMA"].entries()) {
+    const doc = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
+    doc.documentId = `25000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
+    await page.locator("#file").setInputFiles({ name: name + ".stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(doc)) });
+    await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  }
+  const tab = (name: string) => page.getByRole("tab", { name: new RegExp(`^${name}(?: •)?$`) });
+  const group = (name: string) => page.locator(".document-tab").filter({ has: tab(name) });
+  const shots = process.env.STROM_TAB_SHOTS;
+  const shot = async (label: string) => {
+    if (!shots || action !== "discard") return;
+    mkdirSync(shots, { recursive: true });
+    await page.screenshot({ path: join(shots, `${label}-${nativeApp ? "Windows" : info.project.name}.png`) });
+  };
+  const colors = async (active: string) => {
+    // Resolve and read in the same main-thread callback. WebKit can detach a
+    // locator's previously resolved array when the key action rebuilds tabs.
+    const rows = await page.evaluate(() => [...document.querySelectorAll(".document-tab")].map(group => {
+      const buttons = [...group.querySelectorAll("button")];
+      return buttons.map(button => { const s = getComputedStyle(button); return { connected: button.isConnected, title: button.textContent, selected: button.getAttribute("aria-selected"), color: s.color, background: s.backgroundColor, image: s.backgroundImage, weight: s.fontWeight }; });
+    }));
+    const tokens = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return [s.getPropertyValue("--shell-gold"), s.getPropertyValue("--shell-secondary")].map(hex => { const n = parseInt(hex.trim().slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; }); });
+    expect(rows.length).toBeGreaterThan(0);
+    for (const [title, close] of rows) {
+      const selected = title.title?.replace(/ •$/, "") === active;
+      expect(title.connected).toBe(true); expect(close.connected).toBe(true);
+      expect(title.selected).toBe(String(selected));
+      expect(title.color).toBe(tokens[selected ? 0 : 1]); expect(close.color).toBe(title.color);
+      if (selected) expect(Number(title.weight)).toBeGreaterThanOrEqual(700);
+      for (const button of [title, close]) { expect(button.image).toBe("none"); expect(button.background).toBe("rgba(0, 0, 0, 0)"); }
+    }
+  };
+  await page.evaluate(() => document.fonts.ready);
+  const gammaId = await page.locator(".tiptap").evaluate(el => (el as any).editor.state.doc.attrs.native.documentId);
+  await shot("01-drei-Tabs"); await colors("GAMMA");
+  await tab("GAMMA").hover(); await page.mouse.down(); await colors("GAMMA"); await page.mouse.up();
+  await group("GAMMA").getByRole("button").last().hover(); await colors("GAMMA");
+  await tab("ALPHA").hover(); await colors("GAMMA");
+  await tab("ALPHA").focus(); await page.keyboard.press("Enter"); await colors("ALPHA");
+  const before = await snapshot(page);
+  await group("GAMMA").dragTo(group("ALPHA"));
+  await expect(page.getByRole("tab")).toHaveText([/^GAMMA(?: •)?$/, /^ALPHA(?: •)?$/, /^BETA(?: •)?$/]); await colors("ALPHA");
+  await page.evaluate(() => {
+    const w = window as any, identity = () => (document.querySelector(".tiptap") as any).editor.state.doc.attrs.native.documentId;
+    w.tabActiveId = identity(); w.tabActivations = []; window.addEventListener("strom-document-changed", () => w.tabActivations.push(identity()));
+  });
+  await group("GAMMA").getByRole("button").last().click();
+  await page.getByRole("dialog", { name: "Änderungen speichern", exact: true }).getByRole("button", { name: "Abbrechen", exact: true }).click();
+  await colors("ALPHA"); expect(await snapshot(page)).toEqual(before);
+  if (nativeApp && action === "save") nativeApp.dialogs([info.outputPath("GAMMA.stromscript")]);
+  await group("GAMMA").getByRole("button").last().click();
+  await page.getByRole("dialog", { name: "Änderungen speichern", exact: true }).getByRole("button", { name: action === "save" ? "Speichern" : "Verwerfen", exact: true }).click();
+  if (action === "save") {
+    const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
+    await save.getByLabel("Geräteabgleich").uncheck();
+    await save.getByRole("button", { name: "Speichern", exact: true }).click();
+  }
+  await expect(tab("GAMMA")).toHaveCount(0); await colors("ALPHA");
+  if (nativeApp && action === "save") expect(JSON.parse(readFileSync(info.outputPath("GAMMA.stromscript"), "utf8")).documentId).toBe(gammaId);
+  expect(await page.evaluate(() => (window as any).tabActivations.every((id: string) => id === (window as any).tabActiveId))).toBe(true);
+  expect(await snapshot(page)).toEqual(before);
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await expect(page.getByRole("tab")).toHaveText([/^ALPHA(?: •)?$/, /^BETA(?: •)?$/]); await colors("ALPHA");
+  await page.setViewportSize({ width: 600, height: 760 });
+  await expect(page.locator("#workshop-toggle")).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(() => page.locator("#workshop").evaluate(el => el.getBoundingClientRect().right)).toBeLessThanOrEqual(1);
+  await tab("ALPHA").focus(); await page.keyboard.press("Tab");
+  const close = group("ALPHA").getByRole("button").last(); await expect(close).toBeFocused();
+  expect(await close.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe("none");
+  await colors("ALPHA"); await shot("02-schmal-Fokus-X");
+  await close.click();
+  await page.getByRole("dialog", { name: "Änderungen speichern", exact: true }).getByRole("button", { name: "Verwerfen", exact: true }).click();
+  await expect(tab("ALPHA")).toHaveCount(0); await colors("BETA");
+});

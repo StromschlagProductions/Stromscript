@@ -1,0 +1,82 @@
+name: Audit33 · bounded controller lifetime comparison
+on:
+  push:
+    branches: [integration/audit33-repairs]
+    paths: ['.github/workflows/audit33-repeat-diagnosis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  comparison:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      STROM_PORTABLE_PATH: '1'
+      STROM_LONG_REPEAT: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: qualified-package
+          run-id: 50251962579
+          github-token: ${{ github.token }}
+      - name: Verify the two immutable products
+        shell: pwsh
+        run: |
+          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;verify('qualified-package','current',source='b0d322ccfff87a0e165100b5cfa4740a43be0185')"
+          curl.exe --fail --silent --show-error --location --retry 3 --output old.zip https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-b995f90f/STROMSCRIPT-DEV-Windows-x64-b995f90f.zip
+          if ((Get-FileHash old.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '4c12175d12a82fa3480b481625be1a1caf54ce19a6585e651abe5de411513410') { throw 'Wrong original archive' }
+          Expand-Archive old.zip old
+          if ((Get-FileHash old/STROMSCRIPT.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne '4a5df8039e1f17fa0d1232bb41756090e0020d99f571df6fb58e3029dab6cddf') { throw 'Wrong original EXE' }
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow pyautogui pywin32
+      - run: npm ci
+        working-directory: web
+      - name: Use the same real desktop as the ordinary portable proof
+        run: python -c "import win32api,win32con; m=win32api.EnumDisplaySettings(None,win32con.ENUM_CURRENT_SETTINGS);print('DESKTOP_BEFORE',m.PelsWidth,m.PelsHeight); m.PelsWidth=1920;m.PelsHeight=1080;m.Fields=win32con.DM_PELSWIDTH|win32con.DM_PELSHEIGHT; assert win32api.ChangeDisplaySettings(m,0)==0"
+      - name: Same immutable product and assertions, before and after restoring controller priority
+        working-directory: web
+        shell: pwsh
+        env:
+          STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_FIXED_CADENCE: '1'
+          STROM_LONG_REPEAT: '1'
+          STROM_REPEAT_FOREGROUND: original
+          STROM_DIAG_HOST_TRACE: '1'
+          STROM_PERF_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+          STROM_OUTPUT_SOURCE: b0d322ccfff87a0e165100b5cfa4740a43be0185
+        run: |
+          $env:STROM_TAURI_EXE=(Resolve-Path '../current/STROMSCRIPT.exe').Path
+          Copy-Item tests/helpers/native-input.ts "$env:RUNNER_TEMP/new-native-input.ts"
+          node -e "require('fs').writeFileSync('tests/helpers/native-input.ts',require('child_process').execFileSync('git',['show','2af6aee84f2c909cf1c841d56a47370262126db1:web/tests/helpers/native-input.ts']))"
+          if ($LASTEXITCODE -ne 0) { throw 'Original controller not available; comparison is invalid' }
+          if ((Get-Content tests/helpers/native-input.ts -Raw).Contains('NATIVE_CONTROLLER_PRIORITY_RESTORED')) { throw 'Old controller was not installed' }
+          $results=@()
+          foreach ($controller in @('old','restored')) {
+            if ($controller -eq 'restored') { Copy-Item "$env:RUNNER_TEMP/new-native-input.ts" tests/helpers/native-input.ts }
+            & npx playwright test -c playwright.tauri.config.ts tests/b17-paced-input.spec.ts tests/native-long-repeat.spec.ts tests/output-concurrency.spec.ts --workers=1 --reporter=line --output="test-results/compare-controller-$controller" *> "compare-controller-$controller.log"
+            $code=$LASTEXITCODE
+            $results+=@{controller=$controller;exitCode=$code}
+            Get-Content "compare-controller-$controller.log" | Select-String 'NATIVE_HOST_PRIORITY|NATIVE_APP_PRIORITY|PRIORITY_RESTORED|REPEAT_OS_WINDOW|EXTENDED_DOM_REPEAT|Expected:|Received:|Error:|passed|failed' | ForEach-Object { Write-Host $_.Line }
+          }
+          $results | ConvertTo-Json | Set-Content comparison.json
+          if ($results[1].exitCode -ne 0) { throw 'Restored controller still fails unchanged assertions' }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-original-current-deletion
+          path: |
+            web/compare-*.log
+            web/comparison.json
+            web/test-results/

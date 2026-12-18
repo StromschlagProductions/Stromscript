@@ -1,0 +1,57 @@
+name: Controls 064 · targeted closure
+on:
+  push:
+    branches: [fix/controls064-closure]
+    paths: ['web/tests/controls064-long.spec.ts', 'web/tests/brand-navigation.spec.ts', 'web/tests/helpers/author-scroll.ts', 'ci/controls-closure/**', '.github/workflows/controls-closure.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/closure-drive.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Independent old-scroll and actual browser-input observations, both engines
+        working-directory: web
+        run: |
+          npm run dev -- --port 5173 > "$RUNNER_TEMP/closure-vite.log" 2>&1 &
+          for i in $(seq 1 50); do if curl --fail --silent http://127.0.0.1:5173/Stromscript/ > /dev/null; then break; fi; sleep 0.2; done
+          node ../ci/controls-closure/probe.mjs
+        env:
+          STROM_CLOSURE_OUT: ${{ github.workspace }}/web/closure-evidence
+      - name: Cold WebKit navigation and pagination, five independent passes
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: npx playwright test tests/brand-navigation.spec.ts tests/cold-pagination.spec.ts --project=webkit --repeat-each=5 --workers=1 --reporter=line --trace=retain-on-failure --output=test-results/controls-cold
+      - name: Corrected long-script control case, three independent passes per engine
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: npx playwright test tests/controls064-long.spec.ts --repeat-each=3 --workers=1 --reporter=line --trace=retain-on-failure --output=test-results/controls-closure
+      - name: Existing B20, navigation and exact Undo/Redo contracts, both engines
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: npx playwright test tests/zoom-anchor.spec.ts tests/controls064.spec.ts tests/brand-navigation.spec.ts tests/undo063.spec.ts --workers=1 --reporter=line --trace=retain-on-failure --output=test-results/controls-contracts
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Controls-064-closure
+          path: |
+            web/closure-evidence/
+            web/test-results/controls-closure/
+            web/test-results/controls-contracts/
+            web/test-results/controls-cold/
+          retention-days: 30

@@ -42,7 +42,7 @@ test('one visible original-font DOM survives project, cursor and focus changes a
     expect(await snapshot()).toEqual(before);
     await page.screenshot({path:info.outputPath(`reactivated-${zoom}.png`),caret:'initial'});
     await expect(page.locator('#b17-gdi-surface,#gdi-status,#gdi-retry')).toHaveCount(0);
-    expect(await page.evaluate(()=>({gdi:!!(window as any).__STROM_GDI,mode:getComputedStyle(document.querySelector('#paper')!).willChange}))).toEqual({gdi:false,mode:'transform'});
+    expect(await page.evaluate(()=>({gdi:!!(window as any).__STROM_GDI,mode:getComputedStyle(document.querySelector('#paper')!).willChange}))).toEqual({gdi:false,mode:nativeApp?'auto':'transform'});
     await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' SICHTBAR');
     await expect(page.locator('.tiptap')).toContainText('SICHTBAR');await page.keyboard.press('Control+z');
     await expect(page.locator('.tiptap')).not.toContainText('SICHTBAR');

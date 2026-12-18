@@ -2,9 +2,12 @@ import {test,expect} from './helpers/platform-test';
 import {writingFixture} from './helpers/writing';
 import {pacedKeys} from './helpers/paced-keys';
 import {writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 
 test('extended native deletion preserves visible DOM paint and restores author history',async({page,nativeApp},info)=>{
  test.skip(!nativeApp||process.env.STROM_LONG_REPEAT!=='1','Explicit current Windows deletion soak');test.setTimeout(120000);
+ const osWindow=spawnSync(process.env.PYTHON??'python',['../ci/audit33/window-state.py',String(nativeApp!.pid),process.env.STROM_REPEAT_FOREGROUND??'passive'],{encoding:'utf8'});
+ expect(osWindow.status,osWindow.stdout+osWindow.stderr).toBe(0);console.log('REPEAT_OS_WINDOW',osWindow.stdout.trim());
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  const fixture=writingFixture(12),dialogs=fixture.blocks.filter((b:any)=>b.kind===3),block=dialogs[Math.floor(dialogs.length/2)];
  block.runs=[['Independent longer imported paragraph. '.repeat(24),false,false]];

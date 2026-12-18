@@ -9,6 +9,13 @@ sichtbarer Zoomanker und vollständige Modellphasen aus PR #30. Das Standardmode
 der Spielzeit bleibt erhalten. Frühere Groß-/Kleinschreibungen werden nur bei
 belegter Importherkunft korrigiert; uneindeutige Autorenzeilen bleiben erhalten.
 
+Reparatur nach Claude-Audit #33: native Windows-Compositing-Ausnahme gegen
+klickabhängige Textglättung, erhaltene Rollen-UUID bei Namenskollisionen und
+einmalige versionierte Importnormalisierung. Später verfasste Zeilen werden
+nicht erneut normalisiert. Aktiver Testdialogmodus ist im Fenstertitel markiert.
+Flache Dokumenttabs mit gemeinsamem Goldakzent für aktiven Titel und X sind
+integriert; Hintergrundtabs werden beim Schließen nicht mehr erst aktiviert.
+
 Windows-ZIP vollständig entpacken und **STROMSCRIPT.exe** starten. Kein Installer;
 Windows 10/11 x64 mit Microsoft WebView2. Originalschrift und benötigte
 Compilerlaufzeit sind enthalten. Keine Installation eigener Fonts nötig.
@@ -29,3 +36,9 @@ keine Zugangsdaten sind in diesem Paket enthalten.
 
 Die im Katalog separat vorgemerkte A4-/Millimeter-Feinabstimmung und die einheitliche
 obere Ausrichtung beim Szenennavigatorsprung (B23) gehören zur nächsten Runde.
+
+Bereits falsch gespeicherte Rollenbindungen werden nicht anhand eines Namens
+erraten. Unmarkierte historische Importe ohne gültigen Abschlussbeleg benötigen
+weiterhin einen einmaligen, rückgängig machbaren Importübergang. Konkrete
+Web-/GPU-Unschärfe, Persistenz unter Speicherdruck und Langzeitverhalten sind
+separat offen; der Windows-Runner ist kein Versprechen für jede Grafikhardware.

@@ -1,0 +1,77 @@
+name: Audit33 · bounded native CSS candidates
+on:
+  push:
+    branches: [integration/audit33-repairs]
+    paths: ['.github/workflows/audit33-candidates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Immutable published baseline, independently checked hashes
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-b995f90f/STROMSCRIPT-DEV-Windows-x64-b995f90f.zip' -OutFile delivered.zip
+          if ((Get-FileHash delivered.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '4c12175d12a82fa3480b481625be1a1caf54ce19a6585e651abe5de411513410') { throw 'Wrong immutable ZIP' }
+          Expand-Archive delivered.zip -DestinationPath delivered
+          if ((Get-FileHash delivered/STROMSCRIPT.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne '4a5df8039e1f17fa0d1232bb41756090e0020d99f571df6fb58e3029dab6cddf') { throw 'Wrong immutable EXE' }
+      - run: npm ci
+        working-directory: web
+      - name: Original assertions against baseline and exactly two native CSS candidates
+        shell: pwsh
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/delivered/STROMSCRIPT.exe
+          STROM_SHARP_SCALES: '1,1.25'
+          STROM_SHARP_ASSERT: '1'
+        run: |
+          $results = @()
+          foreach ($variant in @('basis','ohne-will-change','zoom-statt-transform')) {
+            $env:STROM_SHARP_VARIANTS=$variant
+            $env:STROM_SHARP_OUT="audit33-candidates/$variant"
+            New-Item -ItemType Directory -Force audit33-candidates | Out-Null
+            & npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts --workers=1 --reporter=line --output="test-results/audit33-candidates-$variant" *> "audit33-candidates/$variant.log"
+            $code=$LASTEXITCODE
+            $results+=@{variant=$variant;exitCode=$code}
+            Get-Content "audit33-candidates/$variant.log" | Select-String 'ZUSTAND|SCHAERFE|Expected:|Received:|passed|failed' | ForEach-Object { Write-Host $_.Line }
+          }
+          $results | ConvertTo-Json | Set-Content audit33-candidates/results.json
+          if ($results[0].exitCode -eq 0) { throw 'The previously reproduced baseline unexpectedly passes; examine evidence' }
+          if (@($results | Where-Object { $_.variant -ne 'basis' -and $_.exitCode -eq 0 }).Count -eq 0) { throw 'Neither bounded native CSS candidate meets original sharpness assertions' }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-native-CSS-candidates
+          path: |
+            web/audit33-candidates/
+            web/test-results/audit33-candidates-*/
+          retention-days: 30
+  evidence:
+    needs: windows
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v7
+        with:
+          name: Audit33-native-CSS-candidates
+          path: ${{ runner.temp }}/synthetic-frames
+      - name: Preserve selected original synthetic frames for visual review
+        run: node ci/audit33/publish-evidence.mjs "$RUNNER_TEMP/synthetic-frames" candidates

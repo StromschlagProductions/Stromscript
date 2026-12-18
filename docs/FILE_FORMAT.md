@@ -17,7 +17,7 @@ Die Datei enthält ein einzelnes kompaktes UTF-8-JSON-Objekt. Ohne eingebettete 
 - blocks enthält mindestens einen Absatz in Lesereihenfolge. Jede id ist eine eindeutige UUID. Eine Szenenüberschrift identifiziert ihre Szene durch diese UUID.
 - kind ist ein stabiler Index von 0 bis 9 in der Reihenfolge Szene, Handlung, Rolle, Dialog, Sprecher-Regie, Atmosphäre, Geräusch, Musik, Übergang, Notiz. Neue Typen niemals dazwischen einfügen.
 - runs enthält Tripel aus Text, fett und kursiv. Leere Listen sind zulässig. U+2028 steht für einen weichen Zeilenwechsel. Absatztrenner stehen außerhalb des Textes.
-- Jeder nicht leere Rollenabsatz referenziert eine Rollen-UUID. Der Namensvergleich vereinheitlicht Zwischenräume, NFC und Großschreibung. Unterschiedliche Schreibweisen bleiben im Text erhalten. Eine einzelne Namensänderung zu einem unbekannten Namen legt eine andere Rolle an. Dokumentweites Umbenennen erfolgt über die Rollenverwaltung und erhält die Rollen-UUID.
+- Jeder nicht leere Rollenabsatz referenziert eine Rollen-UUID. Der Namensvergleich vereinheitlicht Zwischenräume, NFC und Großschreibung. Unterschiedliche Schreibweisen bleiben im Text erhalten. Eine Änderung zu einem unbekannten anderen Grundnamen legt eine andere Rolle an; bekannte Sprechzusätze und gleiche sichtbare Schreibweisen ändern eine bestehende autoritative UUID nicht. Dokumentweites Umbenennen erfolgt über die Rollenverwaltung und erhält die Rollen-UUID.
 - Vorschläge, Szenenindex, Drucklayout, Schriftpfade und Statistiken sind keine Dateifelder. Ab 0.4.2 bleiben unbekannte Wurzel- und Absatzfelder beim erneuten Speichern erhalten. Frühere Versionen boten diese Zusicherung nicht.
 
 ## Fehler und Wiederherstellung
@@ -120,11 +120,37 @@ Verschiedene bestehende Rollen-UUIDs dürfen denselben sichtbaren Namen besitzen
 etwa nach `Groß`/`Gross` → `GROSS`. Ein Name ist kein eindeutiger Identitätsschlüssel.
 Der bisherige Dateiversionswert bleibt erhalten; keine neue Pflichtangabe.
 
-Dateiimporte aus Fade In/FDX/Fountain/Text bewahren `sourceImport`; bekannte ältere
-Importprojekte werden beim Installieren ihres Editorzustands in einem Undo-Schritt
-korrigiert. `sourceImport.stromscriptUppercaseV1` bewahrt dabei ursprüngliche
-betroffene Textläufe/Registerbezeichnungen; ein schon vorhandenes unbekanntes Feld
-dieses Namens wird nicht ersetzt. Original-XML/-Container bleiben unverändert.
+Dateiimporte aus Fade In/FDX/Fountain/Text bewahren `sourceImport`. Der einmalige
+Altübergang beim Installieren eines noch unmarkierten Importzustands korrigiert
+Text und Register in einem Undo-Schritt. `sourceImport.stromscriptUppercaseV1`
+bewahrt ursprüngliche betroffene Textläufe/Registerbezeichnungen; ein schon
+vorhandenes unbekanntes Feld dieses Namens wird nicht ersetzt. Eine vollständig
+geprüfte, nicht leere Quittung des früheren Produzenten gilt bereits als erledigt:
+späterer Autorentext in einem solchen fortgeschriebenen Projekt bleibt erhalten.
+Original-XML/-Container bleiben unverändert.
+
+Ab Audit33 A trägt auch ein bereits vollständig großgeschriebener Import automatisch
+`sourceImport.stromscriptImportUppercase` mit `schema: "stromscript/import-uppercase"`,
+`version: 1`, `state: "complete"`, dem passenden `format` und `basis`
+(`import`, `legacy` oder `legacy-receipt`). Nur eine gültige passende Kennung
+beendet den Übergang. Belegte fremde/ungültige gleichnamige Felder bleiben erhalten;
+die eigene Kennung verwendet dann den ersten freien Zusatz `$1`, `$2`, … .
+Bei Altimporten liegt diese Kennung außerhalb des rückgängig machbaren Textschritts:
+Undo ist eine bewusste Textentscheidung und löst beim Wiederöffnen keine neue
+Korrektur aus. Nach Abschluss erfolgt kein neuer Undo-/Änderungsschritt.
+
+Für mehrdeutige Rollenbearbeitung kann ein Absatz automatisch ein optionales
+`stromscriptRoleEditV1` enthalten: `schema: "stromscript/role-edit"`, `version: 1`,
+`paragraph` (genau diese Absatz-UUID), `role` (zuvor beobachtete Rollen-UUID) und
+`key` (damaliger normalisierter Text). Diese begrenzte Bearbeitungsherkunft macht
+Rückkehr zur ursprünglichen sichtbaren Grundrolle auch nach Neustart eindeutig.
+Sie enthält keine aus Labels erratene historische Zuordnung. Rückkehr entfernt
+sie; ausdrückliches globales Umbenennen bereinigt betroffene Herkunft im selben
+Undo-Schritt. Unbekannte belegte Felder bleiben auch hier über freie `$n`-Slots
+erhalten. Native Absatzkopien übernehmen eine im Zieldokument bekannte Rollen-UUID,
+aber erhalten eine neue Absatz-UUID; fremde/unbekannte Rollen-UUIDs werden nicht
+blind angebunden. Ein Namensschlüssel hält sämtliche Kandidaten, nicht einen
+beliebigen Gewinner. Diese optionalen Felder verlangen keine Autorenangaben.
 Ein nativer Autorenbestand ohne nachweisbare Importherkunft wird nicht pauschal
 umgeschrieben. Externe Quelldateien und historische Fassungen werden nicht verändert.
 
