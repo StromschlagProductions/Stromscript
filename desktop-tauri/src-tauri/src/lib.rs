@@ -442,6 +442,7 @@ pub fn run() {
             ollama::native_ollama_configure,
             ollama::native_ollama_prepare,
             ollama::native_ollama_generate,
+            ollama::native_ollama_cancel,
             ollama::native_ollama_shutdown,
             output_fonts::native_output_font,
             native_info,

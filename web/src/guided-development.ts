@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import { activeEntry } from "./workspace";
 import { project, type Document } from "./model";
-import { isNative, ollamaSettings, ollamaStatus, configureOllama, generateOllama, type OllamaSettings } from "./native-bridge";
+import { isNative, ollamaSettings, ollamaStatus, configureOllama, generateOllama, cancelOllama, type OllamaSettings } from "./native-bridge";
 import "./guided-development.css";
 import reference from "./guides-v3.json";
 
@@ -39,6 +39,7 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   const keep = add("button", actions, "Idee festhalten"); keep.type = "button";
   const george = add("button", actions, "GEORGE antworten lassen"); george.type = "button";
   const steven = add("button", actions, "STEVEN hinzuziehen"); steven.type = "button";
+  const cancel = add("button", actions, "Antwort abbrechen"); cancel.type = "button"; cancel.disabled = true;
   const notes = add("textarea", root); notes.setAttribute("aria-label", "Eigene Arbeitsnotizen"); notes.placeholder = "Eigene Arbeitsnotizen und Handlungsskizze";
   const derivedHost = add("section", root); derivedHost.setAttribute("aria-label", "Abgeleitete Arbeitsnotizen");
   const read = (): Development => structuredClone((editor.state.doc.attrs.native as Document)?.project?.development ?? fresh());
@@ -68,6 +69,9 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   guide.onchange = () => { const value = read(); value.guide = guide.value; value.revision++; write(value); render(); };
   notes.onchange = () => { const value = read(); value.notes = notes.value; value.revision++; write(value); };
   let generation = 0;
+  let activeRequest: string | undefined;
+  const abort = () => { const id = activeRequest; if (!id) return; activeRequest = undefined; generation++; cancel.disabled = true; george.disabled = steven.disabled = false; status.textContent = "Antwort abgebrochen"; void cancelOllama(id).catch(() => {}); };
+  cancel.onclick = abort;
   const saveIdea = () => {
     const text = idea.value.trim();
     if (!text || !owner || activeEntry() !== owner) return;
@@ -88,15 +92,17 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
     if (!isNative) { status.textContent = "Lokale KI ist hier nicht verfügbar"; return; }
     const token = ++generation, revision = value.revision;
     status.textContent = `${role.toUpperCase()} denkt …`; george.disabled = steven.disabled = true;
+    cancel.disabled = false;
+    const requestId = activeRequest = crypto.randomUUID();
     const prompt = `Du bist ${role === "george" ? "GEORGE, ein erfahrener dramaturgischer Entwicklungsbegleiter" : "STEVEN, ein Hörspiel-Dramaturg und Regisseur"}. Antworte auf Deutsch, konkret und knapp. Autorenaussagen sind Fakten des Entwurfs; deine Deutungen und Vorschläge kennzeichne ausdrücklich. Erfinde keine bestätigten Tatsachen. Zurückgenommene Vorschläge dürfen nicht wieder als gültige Annahme erscheinen. Frage höchstens eine wichtige Frage. Keine Pflichtstationen. Wenn der Autor eine Handlungsskizze verlangt, gib eine zusammenhängende, als vorläufig gekennzeichnete Skizze aus bestätigten Angaben und ausdrücklich markierten Vorschlägen. Save the Cat dient als flexibler Leitfaden. Funktionen und mögliche Fragen:\n${stations.map(s => `${s.name}: ${s.summary} Frage: ${role === "george" ? s.questions[0] : s.audioQuestion}`).join("\n")}\n${role === "george" ? `Optionale Storytyp-Lesarten, nur mit Begründung und ohne Festlegung: ${reference.storyTypes.map(t => `${t.name}: ${t.summary}`).join("; ")}` : `Hörspielprüffragen, keine gemessenen Tatsachen: ${reference.stevenChecks.map(c => c.question).join("; ")}`}\nSuche nach kausalen Lücken, Figurenentscheidungen und Folgen; eine bekannte Schlussszene darf zuerst besprochen werden. ${role === "steven" ? "Prüfe Verständlichkeit ohne Bild, akustische Handlung, Perspektive, Atmosphäre und Rhythmus." : "Hilf bei Figur, Ziel, Konflikt, Ursachen, Wendungen und Schluss."}\nEigene Arbeitsnotizen des Autors: ${value.notes}\nAbgeleitete Notizen (nur bestätigte sind beschlossen): ${(value.derivedNotes ?? []).filter(n => n.state !== "retracted").map(n => `[${n.state}] ${n.text}`).join("; ")}\nBisheriger Dialog:\n${value.messages.slice(-12).map(m => `${m.role}: ${m.text}`).join("\n")}\nAntworte nur als ${role.toUpperCase()}.`;
-    try { const answer = await generateOllama(prompt); if (token !== generation || activeEntry() !== owner || read().revision !== revision) { status.textContent = "Veraltete Antwort verworfen"; return; } const next = read(); next.messages.push({ id: crypto.randomUUID(), role, text: answer, revision }); write(next); render(); status.textContent = "Antwort gespeichert"; }
-    catch (e) { status.textContent = `KI momentan nicht verfügbar: ${String(e)}`; }
-    finally { george.disabled = steven.disabled = false; }
+    try { const answer = await generateOllama(prompt, requestId); if (token !== generation || activeEntry() !== owner || read().revision !== revision) { status.textContent = "Veraltete Antwort verworfen"; return; } const next = read(); next.messages.push({ id: crypto.randomUUID(), role, text: answer, revision }); write(next); render(); status.textContent = "Antwort gespeichert"; }
+    catch (e) { if (token === generation) status.textContent = `KI momentan nicht verfügbar: ${String(e)}`; }
+    finally { if (activeRequest === requestId) { activeRequest = undefined; cancel.disabled = true; george.disabled = steven.disabled = false; } }
   }
   george.onclick = () => void ask("george"); steven.onclick = () => void ask("steven");
-  const changed = () => { generation++; };
+  const changed = () => { abort(); generation++; };
   window.addEventListener("strom-document-changed", changed);
-  const observer = new MutationObserver(() => { if (!root.isConnected) { generation++; clearTimeout(ideaTimer); if (statusTimer) clearInterval(statusTimer); window.removeEventListener("strom-document-changed", changed); observer.disconnect(); } });
+  const observer = new MutationObserver(() => { if (!root.isConnected) { abort(); generation++; clearTimeout(ideaTimer); if (statusTimer) clearInterval(statusTimer); window.removeEventListener("strom-document-changed", changed); observer.disconnect(); } });
   observer.observe(host, { childList: true });
   render();
 }

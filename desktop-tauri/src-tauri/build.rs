@@ -8,6 +8,7 @@ fn main() {
             "native_ollama_configure",
             "native_ollama_prepare",
             "native_ollama_generate",
+            "native_ollama_cancel",
             "native_ollama_shutdown",
             "native_open",
             "native_choose_save",

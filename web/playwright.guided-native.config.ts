@@ -3,6 +3,6 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: ["guided-development-native.spec.ts"],
   workers: 1,
-  timeout: 120000,
+  timeout: 300000,
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
 });

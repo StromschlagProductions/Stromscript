@@ -91,7 +91,7 @@ export async function launchReal(
   child.on("exit", (c) => (exitCode = c ?? -1));
   try {
     await until(async () => {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(
+      const r = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1000) }).catch(
         () => undefined,
       );
       return r?.ok ? true : undefined;

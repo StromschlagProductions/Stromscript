@@ -9,10 +9,12 @@ import { spawnSync } from "node:child_process";
 test.skip(!process.env.STROM_TAURI_EXE, "Requires packaged desktop application");
 const comparisonProject = join(mkdtempSync(join(tmpdir(), "strom-guided-comparison-")), "Teststoff.stromscript");
 test("one portable EXE opens and saves a project without Ollama", async () => {
+  console.log("GUIDED_NATIVE no-service launch");
   const work = mkdtempSync(join(tmpdir(), "strom-guided-"));
   const project = comparisonProject;
   writeFileSync(project, JSON.stringify({ format: "stromscript", version: 1, blocks: [{ id: "00000000-0000-4000-8000-000000000001", kind: 0, runs: [["TESTSZENE", false, false]] }] }));
   const app: NativeApp = await launchReal(work);
+  console.log("GUIDED_NATIVE no-service connected");
   try {
     await expect(app.page.locator("#status")).toHaveText(/Lokal bereit/);
     app.dialogs([project]);
@@ -36,13 +38,16 @@ test("one portable EXE opens and saves a project without Ollama", async () => {
 });
 
 test("starts and unloads only its own service on the next launch", async () => {
+  console.log("GUIDED_NATIVE owned launch");
   const work = mkdtempSync(join(tmpdir(), "strom-guided-owned-"));
   const script = join(process.cwd(), "serve");
-  const pidFile = join(work, "fake-ollama.pid"), unloadFile = join(work, "unloaded.txt");
-  writeFileSync(script, `import { createServer } from 'node:http';\nimport { writeFileSync } from 'node:fs';\nwriteFileSync(process.env.STROM_TEST_FAKE_PID_FILE, String(process.pid));\nlet loaded=false;\ncreateServer((req,res)=>{res.setHeader('Content-Type','application/json');if(req.url==='/api/version')return res.end(JSON.stringify({version:'test'}));if(req.url==='/api/tags')return res.end(JSON.stringify({models:[{name:'synthetic:1'}]}));if(req.url==='/api/ps')return res.end(JSON.stringify({models:loaded?[{name:'synthetic:1'}]:[]}));if(req.url==='/api/generate'){let body='';req.on('data',c=>body+=c);req.on('end',()=>{const v=JSON.parse(body);loaded=v.keep_alive!==0;if(!loaded)writeFileSync(process.env.STROM_TEST_FAKE_UNLOAD_FILE,'yes');res.end(JSON.stringify({response:'',done:true}));});return;}res.statusCode=404;res.end('{}');}).listen(11440,'127.0.0.1');\n`);
+  const pidFile = join(work, "fake-ollama.pid"), unloadFile = join(work, "unloaded.txt"), loadFile = join(work, "loading.txt");
+  writeFileSync(script, `import { createServer } from 'node:http';\nimport { writeFileSync } from 'node:fs';\nwriteFileSync(process.env.STROM_TEST_FAKE_PID_FILE, String(process.pid));\nlet loaded=false;\ncreateServer((req,res)=>{res.setHeader('Content-Type','application/json');if(req.url==='/api/version')return res.end(JSON.stringify({version:'test'}));if(req.url==='/api/tags')return res.end(JSON.stringify({models:[{name:'synthetic:1'}]}));if(req.url==='/api/ps')return res.end(JSON.stringify({models:loaded?[{name:'synthetic:1'}]:[]}));if(req.url==='/api/generate'){let body='';req.on('data',c=>body+=c);req.on('end',()=>{const v=JSON.parse(body);if(process.env.STROM_TEST_FAKE_SLOW_LOAD==='1'&&v.keep_alive!==0){writeFileSync(process.env.STROM_TEST_FAKE_LOAD_FILE,'yes');setTimeout(()=>{if(!res.destroyed){loaded=true;res.end(JSON.stringify({response:'',done:true}));}},10000);return;}loaded=v.keep_alive!==0;if(!loaded)writeFileSync(process.env.STROM_TEST_FAKE_UNLOAD_FILE,'yes');res.end(JSON.stringify({response:'',done:true}));});return;}res.statusCode=404;res.end('{}');}).listen(11440,'127.0.0.1');\n`);
   process.env.STROM_TEST_FAKE_PID_FILE = pidFile;
   process.env.STROM_TEST_FAKE_UNLOAD_FILE = unloadFile;
+  process.env.STROM_TEST_FAKE_LOAD_FILE = loadFile;
   let app = await launchReal(work, 9335);
+  console.log("GUIDED_NATIVE owned connected");
   try {
     await expect(app.page.locator("#status")).toHaveText(/Lokal bereit/);
     await app.page.locator("#workshop-section-6").click();
@@ -63,22 +68,39 @@ test("starts and unloads only its own service on the next launch", async () => {
     expect(await app.exited(20000)).toBe(true);
     expect(existsSync(unloadFile)).toBe(true);
     expect(spawnSync("powershell", ["-NoProfile", "-Command", `Get-Process -Id ${pid} -ErrorAction SilentlyContinue`], { encoding: "utf8" }).stdout.trim()).toBe("");
-  } finally { await app.stop(); rmSync(script, { force: true }); delete process.env.STROM_TEST_FAKE_PID_FILE; delete process.env.STROM_TEST_FAKE_UNLOAD_FILE; }
+    process.env.STROM_TEST_FAKE_SLOW_LOAD = "1";
+    app = await app.restart();
+    await expect.poll(() => existsSync(loadFile), { timeout: 30000 }).toBe(true);
+    const loadingPid = Number(readFileSync(pidFile, "utf8"));
+    expect(loadingPid).not.toBe(pid);
+    await app.closeWindow();
+    expect(await app.exited(20000)).toBe(true);
+    expect(spawnSync("powershell", ["-NoProfile", "-Command", `Get-Process -Id ${loadingPid} -ErrorAction SilentlyContinue`], { encoding: "utf8" }).stdout.trim()).toBe("");
+  } finally { await app.stop(); rmSync(script, { force: true }); delete process.env.STROM_TEST_FAKE_PID_FILE; delete process.env.STROM_TEST_FAKE_UNLOAD_FILE; delete process.env.STROM_TEST_FAKE_LOAD_FILE; delete process.env.STROM_TEST_FAKE_SLOW_LOAD; }
 });
 
 test("uses an existing local service and leaves it running", async () => {
+  console.log("GUIDED_NATIVE shared launch");
+  let sawAbort = false;
   const server = createServer((request, response) => {
     response.setHeader("Content-Type", "application/json");
     if (request.url === "/api/version") response.end(JSON.stringify({ version: "test" }));
     else if (request.url === "/api/tags") response.end(JSON.stringify({ models: [{ name: "synthetic:1" }] }));
     else if (request.url === "/api/ps") response.end(JSON.stringify({ models: [] }));
     else if (request.url === "/api/generate") {
-      let body = ""; request.on("data", chunk => body += chunk); request.on("end", () => response.end(JSON.stringify({ response: JSON.parse(body).prompt ? "Welche Entscheidung löst die Warnung aus?" : "", done: true })));
+      let body = ""; request.on("data", chunk => body += chunk); request.on("end", () => {
+        const prompt = JSON.parse(body).prompt as string;
+        if (prompt.includes("Langsame Frage")) {
+          response.on("close", () => { if (!response.writableEnded) sawAbort = true; });
+          setTimeout(() => { if (!response.destroyed) response.end(JSON.stringify({ response: "Späte Antwort", done: true })); }, 10000);
+        } else response.end(JSON.stringify({ response: prompt ? "Welche Entscheidung löst die Warnung aus?" : "", done: true }));
+      });
     } else { response.statusCode = 404; response.end("{}"); }
   });
   await new Promise<void>(resolve => server.listen(11439, "127.0.0.1", resolve));
   const work = mkdtempSync(join(tmpdir(), "strom-guided-shared-"));
   const app = await launchReal(work, 9334);
+  console.log("GUIDED_NATIVE shared connected");
   try {
     await expect(app.page.locator("#status")).toHaveText(/Lokal bereit/);
     app.dialogs([comparisonProject]);
@@ -97,10 +119,14 @@ test("uses an existing local service and leaves it running", async () => {
     await room.getByRole("textbox", { name: "Idee oder Antwort" }).fill("Eine Funkerin hört eine Warnung.");
     await room.getByRole("button", { name: "GEORGE antworten lassen" }).click();
     await expect(room.locator(".guided-dialogue")).toContainText("Welche Entscheidung löst die Warnung aus?", { timeout: 30000 });
+    await room.getByRole("textbox", { name: "Idee oder Antwort" }).fill("Langsame Frage");
+    await room.getByRole("button", { name: "GEORGE antworten lassen" }).click();
+    await expect(room.getByText("GEORGE denkt …")).toBeVisible();
     await app.closeWindow();
     await expect(app.page.getByRole("button", { name: "Verwerfen und beenden" })).toBeVisible();
     await app.page.getByRole("button", { name: "Verwerfen und beenden" }).click();
     expect(await app.exited(20000)).toBe(true);
+    await expect.poll(() => sawAbort, { timeout: 10000 }).toBe(true);
     expect((await fetch("http://127.0.0.1:11439/api/version")).ok).toBe(true);
   } finally { await app.stop(); await new Promise<void>(resolve => server.close(() => resolve())); }
 });

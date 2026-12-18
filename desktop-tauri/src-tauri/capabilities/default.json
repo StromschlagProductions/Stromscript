@@ -15,6 +15,7 @@
     "allow-native-ollama-configure",
     "allow-native-ollama-prepare",
     "allow-native-ollama-generate",
+    "allow-native-ollama-cancel",
     "allow-native-ollama-shutdown",
     "allow-native-open",
     "allow-native-choose-save",

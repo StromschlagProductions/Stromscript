@@ -89,3 +89,10 @@ jobs:
           $env:STROM_TAURI_EXE = (Resolve-Path '../dist/STROMSCRIPT-Guided-Development/STROMSCRIPT.exe').Path
           npx playwright test --config playwright.guided-native.config.ts
           if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Guided-Native-Test-Results-${{ github.sha }}
+          path: web/test-results
+          if-no-files-found: ignore
+          retention-days: 7

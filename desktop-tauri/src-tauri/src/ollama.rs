@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::{io::Write, path::PathBuf, process::{Child, Command, Stdio}, sync::{Arc, atomic::{AtomicBool, Ordering}}};
+use std::{collections::HashMap, io::Write, path::PathBuf, process::{Child, Command, Stdio}, sync::{Arc, atomic::{AtomicBool, Ordering}}};
 use tauri::Manager;
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -24,7 +24,13 @@ pub struct Ollama {
     pub client: reqwest::Client,
     pub path: PathBuf,
     pub last_error: std::sync::Mutex<Option<String>>,
+    pub requests: std::sync::Mutex<HashMap<String, Arc<RequestCancel>>>,
 }
+
+pub struct RequestCancel { cancelled: AtomicBool, notify: tokio::sync::Notify }
+impl RequestCancel { fn new() -> Self { Self { cancelled: AtomicBool::new(false), notify: tokio::sync::Notify::new() } } }
+struct RequestGuard { service: Arc<Ollama>, id: String }
+impl Drop for RequestGuard { fn drop(&mut self) { self.service.requests.lock().unwrap().remove(&self.id); } }
 
 fn machine() -> String {
     format!("{}:{}", std::env::var("COMPUTERNAME").unwrap_or_default(), std::env::var("USERNAME").unwrap_or_default())
@@ -38,11 +44,17 @@ impl Ollama {
     pub fn new(path: PathBuf) -> Self {
         let mut settings: Settings = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(default_settings);
         if settings.machine != machine() { settings = default_settings(); }
-        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), owns_load: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), start_lock: tokio::sync::Mutex::new(()), load_lock: tokio::sync::Mutex::new(()), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path, last_error: std::sync::Mutex::new(None) }
+        Self { settings: settings.into(), child: std::sync::Mutex::new(None), closing: AtomicBool::new(false), loaded: AtomicBool::new(false), owns_load: AtomicBool::new(false), cancelled: tokio::sync::Notify::new(), start_lock: tokio::sync::Mutex::new(()), load_lock: tokio::sync::Mutex::new(()), client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(120)).build().unwrap(), path, last_error: std::sync::Mutex::new(None), requests: std::sync::Mutex::new(HashMap::new()) }
     }
     fn save(&self, settings: Settings) -> Result<(), String> {
         if !["off", "onDemand", "automatic"].contains(&settings.mode.as_str()) { return Err("Unbekannte KI-Betriebsart".into()); }
-        if !settings.endpoint.starts_with("http://127.0.0.1:") && !settings.endpoint.starts_with("http://localhost:") { return Err("Nur lokaler Ollama-Endpunkt erlaubt".into()); }
+        let endpoint = reqwest::Url::parse(&settings.endpoint).map_err(|_| "Ungültiger Ollama-Endpunkt".to_string())?;
+        if endpoint.scheme() != "http" || !["127.0.0.1", "localhost"].contains(&endpoint.host_str().unwrap_or("")) ||
+            !endpoint.username().is_empty() || endpoint.password().is_some() || endpoint.port().is_none() ||
+            endpoint.path() != "/" || endpoint.query().is_some() || endpoint.fragment().is_some() {
+            return Err("Nur ein lokaler Ollama-Endpunkt ohne Zusatzpfad ist erlaubt".into());
+        }
+        if settings.mode == "automatic" && settings.model.trim().is_empty() { return Err("Für Automatisch ein lokal verfügbares Modell wählen".into()); }
         let mut settings = settings;
         settings.machine = machine();
         if let Some(parent) = self.path.parent() { std::fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
@@ -176,6 +188,14 @@ impl Drop for Ollama {
 pub async fn native_ollama_shutdown(app: tauri::AppHandle) { app.state::<Arc<Ollama>>().shutdown().await }
 
 #[tauri::command]
+pub fn native_ollama_cancel(app: tauri::AppHandle, request_id: String) {
+    if let Some(request) = app.state::<Arc<Ollama>>().requests.lock().unwrap().get(&request_id) {
+        request.cancelled.store(true, Ordering::SeqCst);
+        request.notify.notify_waiters();
+    }
+}
+
+#[tauri::command]
 pub async fn native_ollama_status(app: tauri::AppHandle) -> serde_json::Value {
     let service = app.state::<Arc<Ollama>>();
     let settings = service.settings.lock().unwrap().clone();
@@ -195,9 +215,20 @@ pub fn native_ollama_configure(app: tauri::AppHandle, settings: Settings) -> Res
 pub async fn native_ollama_prepare(app: tauri::AppHandle) -> Result<(), String> { app.state::<Arc<Ollama>>().warm().await }
 
 #[tauri::command]
-pub async fn native_ollama_generate(app: tauri::AppHandle, prompt: String) -> Result<String, String> {
-    let service = app.state::<Arc<Ollama>>();
-    service.warm().await?;
+pub async fn native_ollama_generate(app: tauri::AppHandle, prompt: String, request_id: String) -> Result<String, String> {
+    let service = app.state::<Arc<Ollama>>().inner().clone();
+    let request_cancel = Arc::new(RequestCancel::new());
+    {
+        let mut requests = service.requests.lock().unwrap();
+        if requests.contains_key(&request_id) { return Err("Anfragekennung bereits in Gebrauch".into()); }
+        requests.insert(request_id.clone(), request_cancel.clone());
+    }
+    let _guard = RequestGuard { service: service.clone(), id: request_id };
+    tokio::select! {
+        result = service.warm() => result?,
+        _ = request_cancel.notify.notified() => return Err("Anfrage abgebrochen".into()),
+    }
+    if service.closing.load(Ordering::SeqCst) || request_cancel.cancelled.load(Ordering::SeqCst) { return Err("Anfrage abgebrochen".into()); }
     let settings = service.settings.lock().unwrap().clone();
     if settings.model.is_empty() { return Err("Kein lokales Modell ausgewählt".into()); }
     let request = service.client.post(format!("{}/api/generate", settings.endpoint))
@@ -206,9 +237,10 @@ pub async fn native_ollama_generate(app: tauri::AppHandle, prompt: String) -> Re
     let response = tokio::select! {
         result = request => result.map_err(|e| e.to_string())?,
         _ = service.cancelled.notified() => return Err("Antwort abgebrochen".into()),
+        _ = request_cancel.notify.notified() => return Err("Antwort abgebrochen".into()),
     };
     if !response.status().is_success() { return Err(format!("Ollama: HTTP {}", response.status())); }
     let data: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
-    if service.closing.load(Ordering::SeqCst) { return Err("Antwort verworfen: Anwendung wird beendet".into()); }
+    if service.closing.load(Ordering::SeqCst) || request_cancel.cancelled.load(Ordering::SeqCst) { return Err("Antwort abgebrochen".into()); }
     data["response"].as_str().map(str::to_owned).ok_or_else(|| "Ollama lieferte keine Antwort".into())
 }
