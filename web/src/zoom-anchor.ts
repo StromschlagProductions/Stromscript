@@ -16,6 +16,8 @@ export const zoomAnchorActive = (editor: HTMLElement) => anchors.get(editor)?.ac
 export const rememberZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.remember();
 export const restoreZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.activate();
 export const releaseZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.release();
+/** Hold the viewed text while surrounding device chrome changes size. */
+export const holdWritingViewport = (editor: HTMLElement) => { const anchor = anchors.get(editor); anchor?.begin(); anchor?.finish(); };
 
 /** An ephemeral viewport lease, never an editor transaction or saved project field.
  * Geometry comes from the live text/scroll boxes, independent of CSS zoom/transform.
