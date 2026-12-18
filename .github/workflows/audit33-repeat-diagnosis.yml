@@ -1,5 +1,8 @@
 name: Audit33 · bounded original and current deletion comparison
 on:
+  push:
+    branches: [integration/audit33-repairs]
+    paths: ['.github/workflows/audit33-repeat-diagnosis.yml']
   workflow_dispatch:
 permissions:
   contents: read
