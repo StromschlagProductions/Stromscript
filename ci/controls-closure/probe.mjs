@@ -68,7 +68,10 @@ for(const name of (process.env.STROM_CLOSURE_ENGINES??'chromium,webkit').split('
      trace.realClickTypingUndoRedo=true;trace.finalEvents=await page.evaluate(()=>window.closureEvents);
     }
     console.log('CONTROL_SCROLL_PROBE '+JSON.stringify({engine:name,mode,gestures:trace.realWheelGestures,samples:trace.samples.map(s=>({label:s.label,scrollTop:s.scrollTop,targetTop:s.paragraph.top,point:!!s.oldPoint,anchor:s.anchor,pagination:s.pagination,fontStatus:s.fonts.status})),realClickTypingUndoRedo:trace.realClickTypingUndoRedo}));
-   }finally{writeFileSync(join(folder,'measurements.json'),JSON.stringify(results,null,2));await context.close();}
+   }finally{
+    console.log('CONTROL_SCROLL_DETAIL '+JSON.stringify({engine:name,mode,gestures:trace.realWheelGestures,actualPoint:trace.actualPoint,samples:trace.samples.map(s=>({label:s.label,scrollTop:s.scrollTop,paragraph:s.paragraph,viewport:s.viewport,oldPoint:s.oldPoint,rects:s.rects,anchor:s.anchor,pagination:s.pagination,fonts:s.fonts.status})),events:trace.events?.slice(-10)}));
+    writeFileSync(join(folder,'measurements.json'),JSON.stringify(results,null,2));await context.close();
+   }
   }
  }finally{await browser.close();}
 }
