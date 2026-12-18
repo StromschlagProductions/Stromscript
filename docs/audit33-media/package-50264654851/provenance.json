@@ -1,0 +1,101 @@
+{
+  "kind": "package",
+  "toolsCommit": "ba54b1fb43cc76f1b398f220cca8520acfd6643b",
+  "run": "50264654851",
+  "productSource": "b0d322ccfff87a0e165100b5cfa4740a43be0185",
+  "cssInjection": false,
+  "files": [
+    {
+      "name": "02-loaded.png",
+      "sha256": "831845f529d59aff16af830728b9c4ebea7bcb156c3ee33675065b8f168318eb"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.json",
+      "sha256": "32e6dca99589e560eea267ceb8752978c4b3671b9b322d9013c3db1a1536931d"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.png",
+      "sha256": "6a15fb402562b56d748a3dda786f55b5285a3a1c5aaaaef5e6290ace3d4c31ea"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.json",
+      "sha256": "d5eedf504ad761f5c31f381c7907cea887e9d37571a759fddf341b16286ca262"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.png",
+      "sha256": "0f6eadf336fd56c7a49f152ee80118883a8228aa3c1a3119ae5ac3169693dd59"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.json",
+      "sha256": "ad0c663395438477afed5b7c496d07eca59f393f33113f83a6d3f220449ad351"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.png",
+      "sha256": "b5ea2a47eb940a511ce2c58fa8b41886bd2b1faa57deef46a0b9da61ad2f6158"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.json",
+      "sha256": "346832ec22fdadabd9803f422f8f2c87d1f617b5fb8438ac1b07813ebb9e9aee"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.png",
+      "sha256": "bb7889655a1f161d2ca080b034d22402a6e0eb81c88ff2dbcf2bcea6853b9cad"
+    },
+    {
+      "name": "1-basis-z125-origin.json",
+      "sha256": "e7ddf05327f4a3acba2a06c9cf9c29b1ab0adfaf7cbfbd0d544835075e26d1ce"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.json",
+      "sha256": "87047711f85b030a4f6d69af25fbb9bcd8195999d82ccad4fd27cb76b29040c1"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.png",
+      "sha256": "3da9e9b92cdc3b777ca9fdd13f8beeb3c3e0bc5b0cead910d02c70d9a5343b71"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.json",
+      "sha256": "a5fb39e8803a3a77ba32074c9a82d4ced4a4a521b165d62c17a804dbe9b5499d"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.png",
+      "sha256": "f3adfd800d26d35daa28bb7fe425112bcd9c2cca15711a2529c15f2898ce83b3"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.json",
+      "sha256": "1d70d375e1cb384173a2644e97e8a4b6217df4f80b540785491363b6572e332c"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.png",
+      "sha256": "602f1802d95e26294d3e730d3b1eb9fe2ceb2c0220e1d07b1d2dc34a412f1eea"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.json",
+      "sha256": "2b6dbabb2bc28c4fc6b18ec76c87659e472d5e60b42419dd75cf5d98109121b7"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.png",
+      "sha256": "21b8179054842a98371aa52bfe2971dde94e02bf48d2a289f8b436e0917e216b"
+    },
+    {
+      "name": "1-basis-z150-origin.json",
+      "sha256": "b92617b8ba178ccb4f6c297e6e2378adf03206b5396ed483630ab4eb2590590c"
+    },
+    {
+      "name": "1.25-basis-z125-origin.json",
+      "sha256": "17a6cb7eefbb62d049d2da435e8323ed3b0220df02f5553a798c7de477c500a5"
+    },
+    {
+      "name": "1.25-basis-z150-origin.json",
+      "sha256": "70e77b5c38034ca7cffbf6e795617342c8759ab9dedde4cde24cede377dc5257"
+    },
+    {
+      "name": "1.5-basis-z125-origin.json",
+      "sha256": "12c6f2863c3342a85a0ffe7f768982da0e26bc49b04a93d41def959d1fdd76ed"
+    },
+    {
+      "name": "1.5-basis-z150-origin.json",
+      "sha256": "a9f1204537d3b9e853db97c799ec4449472cc8d7d997877907caed90fa2917ed"
+    }
+  ]
+}
