@@ -1,0 +1,83 @@
+{
+  "productCommit": "895a4ee168f66a03d3a04cadcad3c01eb52ed963",
+  "buildCommit": "a0aa7d3fb2b7b167ea6724105163b14a1f196fd2",
+  "executable": "STROMSCRIPT.exe",
+  "exeSHA256": "054a2df73452aa3abf0e5d450d4326381ab2b9117ec62f9f1a7c51c3466db840",
+  "zipSHA256": "3d923c00b84849bb25916df5508edb5f7ba92d3b8fe41ad05138e4a6cc1eee10",
+  "archive": "STROMSCRIPT-DEV-Windows-x64-a0aa7d3f.zip",
+  "run": 50294605108,
+  "originalFrames": true,
+  "actualOSWindowSizes": true,
+  "fixture": "shared/fixtures/studio-v1.json",
+  "publicRelease": false,
+  "fullSceneProof": {
+    "browserRun": 50276363325,
+    "nativeRun": 50277135160
+  },
+  "files": [
+    {
+      "path": "docs/navigation-20261218/final/Windows/01-rechts-offen-150-Windows.png",
+      "size": 253358,
+      "sha": "0807245e9f8d976ead918d26364786c0d27fa076",
+      "sha256": "a758e03cd3e1983d796997cc3b557cca6224a981b8869fd006a16623058d668f",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/Windows/02-rechts-geschlossen-150-Windows.png",
+      "size": 240161,
+      "sha": "d9350ab84faf3c5e57dc2944a19f6ffe9f04ffac",
+      "sha256": "e9d788c86534f9efda04f0a7a3da2c0cac5f71aa35a5d70a6e5499ebbf6e1d87",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/Windows/03-beide-geschlossen-150-Windows.png",
+      "size": 114727,
+      "sha": "12fb31629e86e4ff6e88cd5cb25d8fb9d73bc681",
+      "sha256": "e96d11ae54df29673bdea4a183f025ffeb646cd2383168291987ced0f8b1a69a",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/Windows/04-schmal-150-Windows.png",
+      "size": 89603,
+      "sha": "358ae19336e084c7531e6ddf90c2e3a0d4d9bd48",
+      "sha256": "bf4252333f19c788ab4b6d85b3a31fac9071788f91c14686172686a1d1a94699",
+      "width": 900,
+      "height": 760
+    },
+    {
+      "path": "docs/navigation-20261218/final/Windows/05-szene-oben-150-Windows.png",
+      "size": 252807,
+      "sha": "cb80c88d2d6b5cb5fa31f51882feb65615011a7a",
+      "sha256": "b83f45d346d0acdbb98e40d128379dd8e1c21424c1eb8161369aaa43fddc008d",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/Windows/01-rechts-offen-125-Windows.png",
+      "size": 231106,
+      "sha": "27f808bd34d475d416749d1de4e4e093d4d4cdfe",
+      "sha256": "0a331f65ccd01212b54b50b90b2a5c905c501215497a627cee1ffa1ac354bbbc",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "docs/navigation-20261218/final/Windows/05-szene-oben-150-Windows-OS.png",
+      "size": 580677,
+      "sha": "1ef14899912cdeebe9e238959946e8ad452d84bb",
+      "sha256": "6ba89fff69774bb76eeb7a49e9bb35065297fdb90882cd64c18e3512924f0c1a",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "docs/navigation-20261218/final/Windows/04-schmal-150-Windows-OS.png",
+      "size": 773692,
+      "sha": "a1b6001898188b7bdd5cebdd35e249e340919502",
+      "sha256": "6acca1b9f280509ee81d915a5e0bb1144de8a3367e7c5249dc038f24414d5b63",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}
