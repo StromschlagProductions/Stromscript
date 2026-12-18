@@ -11,6 +11,7 @@ import {
   kinds,
   uiKinds,
   registeredRoles,
+  normalize,
   type Document,
 } from "./model";
 import { htmlDocument, nativeHTML } from "./import";
@@ -34,10 +35,16 @@ function known(editor: Editor) {
 }
 export function insertDocument(editor: Editor, d: Document) {
   if (!editor.isEditable) return;
+  // A native copy may carry an authoritative UUID already known by this
+  // owner. Keep it; a name collision is not a reason to remap the copy.
+  const ownerRoles = new Set(Object.keys(editor.state.doc.attrs.native?.project?.roles ?? {}));
+  editor.state.doc.forEach(node => { if (node.attrs.kind === 2 && node.attrs.role) ownerRoles.add(node.attrs.role); });
   const nodes = d.blocks.map((b) =>
     editor.schema.node(
       "paragraph",
-      { kind: b.kind, id: newId(), role: null },
+      { kind: b.kind, id: newId(),
+        role: b.kind === 2 && b.role && ownerRoles.has(b.role) ? b.role : null,
+        roleKey: b.kind === 2 && b.role && ownerRoles.has(b.role) ? normalize(b.runs.map(r => r[0]).join("")) : null },
       b.runs.flatMap((r) =>
         r[0].split("\u2028").flatMap((t, i) => {
           const marks = [

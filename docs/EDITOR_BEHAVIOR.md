@@ -166,8 +166,20 @@ Bei fachlich erkannten Importrollen und vollständigen Szenenüberschriften gilt
 tatsächliche deutsche Großschreibung, einschließlich frei geschriebener Zeitangaben.
 Die ältere Aussage zur unveränderten Rohschreibweise gilt weiter für native
 Autorenbestände ohne Importherkunft, nicht für diese ausdrückliche B21-Korrektur.
-Ein älterer nachweislicher Import erhält beim Laden einen einzelnen rückgängig
-machbaren Korrekturschritt; seine Rollen-UUIDs und gespeicherten Zuordnungen bleiben.
+Ein noch unmarkierter älterer nachweislicher Import erhält beim Laden einmalig
+einen rückgängig machbaren Korrekturschritt; seine Rollen-UUIDs und gespeicherten
+Zuordnungen bleiben. Der automatische versionierte Abschluss gilt auch bei bereits
+großem Originaltext und bleibt nach Undo erhalten. Gültige ältere Originalquittungen
+werden als bereits erledigt übernommen. Später geschriebene Szenen und Rollen
+werden bei abgeschlossenen Projekten nicht beim Öffnen erneut normalisiert.
+
+Gleiche sichtbare Rollenlabels sind kein eindeutiger Identitätsschlüssel. Kleine
+Korrekturen und bekannte Sprechzusätze erhalten die zuvor beobachtete Absatzbindung;
+eine begrenzte Bearbeitungsherkunft erlaubt die Rückkehr nach vorübergehend anderem
+Text auch über Neustart und Undo/Redo hinweg. Ein wirklich anderer unbekannter
+Grundname darf weiterhin eine neue Rolle werden; eindeutige bekannte Rollen bleiben
+wählbar. Bekannte UUIDs nativer Absatzkopien bleiben erhalten. Schon falsch
+abgespeicherte Zuordnungen werden nicht anhand von Namensähnlichkeit repariert.
 
 Abgeleitete Fortsetzungsrollen verwenden reguläre Courier Prime Bold 12 pt,
 Schwarz und den Profileinzug. Bildschirm und PDF planen zusätzliche Höhe langer
