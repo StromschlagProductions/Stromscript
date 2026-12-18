@@ -1,0 +1,37 @@
+{
+  "productSource": "94ec5eb042408a1f56bf53f76f75eeae01581ca3",
+  "run": 50300535771,
+  "attempt": 2,
+  "job": 155183140220,
+  "originArtifactID": 17232601954,
+  "artifactSHA256": "35dadf3434fae639a1726ff96d2a68a07e49d7eb51c8d0d959445ce09771306d",
+  "publicURL": "https://larseickstaedt.de/Stromscript/",
+  "captureMethod": "Original CI screenshots at real public HTTPS, same loaded program offline for Story Room; no mock or CSS injection",
+  "syntheticDataOnly": true,
+  "files": [
+    {
+      "name": "evidence.json",
+      "sha256": "1c0ce29c940866c0285d3f558655cde138ef2cca9f35281f7bf077500b980fa8"
+    },
+    {
+      "name": "menu/Datei-chromium.png",
+      "sha256": "a0f78e91c4db8dbb6cc895789e9bc04cb21e85c1054bfe6a34b19486876bda82"
+    },
+    {
+      "name": "menu/Datei-schmal-chromium.png",
+      "sha256": "dfede66cc174f4af86c76a0be9028ee673d4881b0c2be0bf6b3c3cfc919c792c"
+    },
+    {
+      "name": "Story-Room-oeffentlich-offline.png",
+      "sha256": "5212fea1d748f6edfcbae8bcb01353d0c228baa06b0e54739f3ad3a8e19911c1"
+    },
+    {
+      "name": "paper-start/initial-chromium-125.png",
+      "sha256": "7293f337214c0e2e993ae0f05855b13f1737d0c71bb97194f9c63a855e39c856"
+    },
+    {
+      "name": "paper-start/initial-chromium-150.png",
+      "sha256": "7fa4cba1e8d73d599073097d62cb64d36fe932077574ae0f48577d344949d7e6"
+    }
+  ]
+}
