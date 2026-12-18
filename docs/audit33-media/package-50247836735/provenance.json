@@ -1,0 +1,77 @@
+{
+  "kind": "package",
+  "toolsCommit": "3595b2dc3cbbbb20bb5938c7cea0f0fbdb953d4d",
+  "run": "50247836735",
+  "productSource": "3595b2dc3cbbbb20bb5938c7cea0f0fbdb953d4d",
+  "cssInjection": false,
+  "files": [
+    {
+      "name": "02-loaded.png",
+      "sha256": "ee2c16db7a5e2b2b1fdb3a005aac4e87a4e7bf5383c31dde5028d377a4fb454d"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.json",
+      "sha256": "32e6dca99589e560eea267ceb8752978c4b3671b9b322d9013c3db1a1536931d"
+    },
+    {
+      "name": "1-basis-z125-import-0-start.png",
+      "sha256": "09871550a947fe3a8da0406b0cfe51cc338fdc0f80c6a076b24a8b9a670ccb2d"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.json",
+      "sha256": "d5eedf504ad761f5c31f381c7907cea887e9d37571a759fddf341b16286ca262"
+    },
+    {
+      "name": "1-basis-z125-import-2-klick-absatz4.png",
+      "sha256": "a53809e5e9ce93b42c65a0a76eb55a4d45fb1028c8f7aaf3f9eddf20bfcaaec5"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.json",
+      "sha256": "ad0c663395438477afed5b7c496d07eca59f393f33113f83a6d3f220449ad351"
+    },
+    {
+      "name": "1-basis-z125-import-6-returned-tab.png",
+      "sha256": "f1ab21a853e6ba138a4bea7b5f82dbfd884438dcd2a0f555649950a516f1ef3d"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.json",
+      "sha256": "346832ec22fdadabd9803f422f8f2c87d1f617b5fb8438ac1b07813ebb9e9aee"
+    },
+    {
+      "name": "1-basis-z125-import-7-click-after-tab.png",
+      "sha256": "7620b29d168bcbdb87f40909af651aaf48010811e07ea512eb2393179d620ffb"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.json",
+      "sha256": "87047711f85b030a4f6d69af25fbb9bcd8195999d82ccad4fd27cb76b29040c1"
+    },
+    {
+      "name": "1-basis-z150-import-0-start.png",
+      "sha256": "40143805d11063f2b0d28aec8b682f1cce0c9cf1ede41b4a86eb92cda77bb32e"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.json",
+      "sha256": "de9c8340b34df471cd0c4865c98a6f4496ab1f7c03f857247db8a04097052fcb"
+    },
+    {
+      "name": "1-basis-z150-import-2-klick-absatz4.png",
+      "sha256": "025329dae5c9e2805de8b760f3dbefee59ea991cc022e0130660f0fbc8acd62f"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.json",
+      "sha256": "1d70d375e1cb384173a2644e97e8a4b6217df4f80b540785491363b6572e332c"
+    },
+    {
+      "name": "1-basis-z150-import-6-returned-tab.png",
+      "sha256": "46f7bdd8c01248a769dbe431b04da9cc5e90436ac19b3c5a7ba8d71aba1a8952"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.json",
+      "sha256": "2b6dbabb2bc28c4fc6b18ec76c87659e472d5e60b42419dd75cf5d98109121b7"
+    },
+    {
+      "name": "1-basis-z150-import-7-click-after-tab.png",
+      "sha256": "fc8f9424e76b5cd1e88dbf569f9abcdb39d0b79b60dae491437053813ce594bc"
+    }
+  ]
+}
