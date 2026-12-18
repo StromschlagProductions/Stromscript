@@ -1,6 +1,7 @@
 import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import { writingFixture } from "./helpers/writing";
+import { browseToAuthorParagraph } from "./helpers/author-scroll";
 
 test("064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stabiler Cursor und exaktes Undo/Redo", async ({
   page,
@@ -67,21 +68,15 @@ test("064 200+ Seiten: 125/150/200, gleiche Rechtecke, echte Maus/Tastatur, stab
         return rows[Math.floor(rows.length / 2)];
       });
       const p = page.locator(`.tiptap p[id="${id}"]`);
-      await p.scrollIntoViewIfNeeded();
-      const point = await p.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const main = document.querySelector("main")!.getBoundingClientRect();
-        const r = [...range.getClientRects()].find(
-          (r) =>
-            r.width > 30 && r.top > main.top + 8 && r.bottom < main.bottom - 8,
-        );
-        return r
-          ? { x: r.left + Math.min(50, r.width / 2), y: r.top + r.height / 2 }
-          : null;
-      });
+      // Real navigation intentionally supersedes B20's zoom lease. A DOM-only
+      // scroll is layout work, not an author's navigation gesture.
+      const { point } = await browseToAuthorParagraph(page, p);
       expect(point).not.toBeNull();
-      await page.mouse.click(point!.x, point!.y);
+      await page.mouse.click(point.x, point.y);
+      await expect(page.locator('.tiptap')).toBeFocused();
+      expect(await page.evaluate(() =>
+        (document.querySelector('.tiptap') as any).editor.state.selection.$head.parent.attrs.id,
+      )).toBe(id);
       const before = await page.evaluate(async () => {
         const { editor } = await import("/Stromscript/src/main.ts" as string);
         (window as any).original064 = editor.state.doc;

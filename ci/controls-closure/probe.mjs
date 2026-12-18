@@ -57,6 +57,7 @@ for(const name of (process.env.STROM_CLOSURE_ENGINES??'chromium,webkit').split('
     if(mode==='actual-wheel'){
      expect(trace.realWheelGestures).toBeGreaterThan(0);expect(trace.events.filter(e=>e.type==='wheel').every(e=>e.trusted)).toBe(true);
      expect(trace.samples.at(-1).oldPoint).not.toBeNull();
+     expect(new Set(trace.samples.slice(1).map(s=>s.scrollTop)).size).toBe(1);
      await page.mouse.click(trace.actualPoint.x,trace.actualPoint.y);
      await expect(page.locator('.tiptap')).toBeFocused();
      expect(await page.evaluate(()=>document.querySelector('.tiptap').editor.state.selection.$head.parent.attrs.id)).toBe(id);

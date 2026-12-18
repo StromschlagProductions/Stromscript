@@ -34,8 +34,20 @@ export async function browseToAuthorParagraph(page:Page,paragraph:Locator){
     const delta=Math.abs(remaining)>v.height*.1?Math.max(-3*v.height,Math.min(3*v.height,remaining)):
       (geometry.bottom>v.y+v.height?v.height*.75:-v.height*.75);
     await page.mouse.move(v.x+v.width/2,v.y+Math.min(120,v.height/2));
+    const previous=await page.locator('main').evaluate(el=>el.scrollTop);
     await page.mouse.wheel(0,delta);gestures++;
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    // wheel() only sends input; WebKit may apply its default scroll later.
+    // Observe delivery and settled geometry before sending another gesture.
+    await page.waitForFunction(previous=>document.querySelector('main')!.scrollTop!==previous,previous,{timeout:5000});
+    await page.evaluate(()=>new Promise<void>((resolve,reject)=>{
+      const main=document.querySelector('main')!;let previous=main.scrollTop,stable=0,frames=0;
+      const sample=()=>{
+        const current=main.scrollTop;stable=current===previous?stable+1:0;previous=current;
+        if(stable>=3)resolve();
+        else if(++frames>=60)reject(Error('Actual wheel scrolling did not settle'));
+        else requestAnimationFrame(sample);
+      };requestAnimationFrame(sample);
+    }));
   }
   throw Error('No visible authored target after actual wheel browsing');
 }
