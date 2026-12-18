@@ -8,6 +8,8 @@ Den Windows-Testbuild vollständig in einen Ordner entpacken und `STROMSCRIPT.ex
 
 Auf einem neuen Rechner ist die gerätebezogene Betriebsart **Aus**. Im Story Room können Betriebsart, lokaler Endpunkt, Ollama-Programmpfad und ein bereits lokal installiertes Modell eingestellt werden. Für den Studiorechner ist `gemma4:12b` vorhanden; nach einmaliger Einrichtung kann **Automatisch** gewählt werden. **Bei Bedarf** startet den lokalen Dienst erst bei einer ausdrücklich ausgelösten Antwort. Es werden weder Ollama noch Modelle installiert oder heruntergeladen. Die Geräteeinstellung liegt in der lokalen Anwendungs-Konfiguration außerhalb der portablen Programmdateien und enthält eine Rechnerbindung; sie ist kein Projektfeld und wird nicht über Drive übertragen.
 
+Nach einem geladenen Modell werden Änderungen an Betriebsart, Endpunkt, Programmpfad oder Modell bis zum nächsten App-Start abgewiesen, damit das bisher verwendete Modell beim Schließen zuverlässig zugeordnet und aufgeräumt werden kann.
+
 Entwicklungsgespräch, eigene Notizen und ausdrücklich übernommene Vorschläge liegen in `project.development` der `.stromscript`-Datei. Vorschläge tragen Nachrichtenquelle und Version. Eine neue Autorenangabe markiert bestehende abgeleitete Notizen prüfbedürftig. Bestätigung und Zurücknahme sind bewusste Autorenhandlungen. Antworten werden bei Projektwechsel oder veränderter Revision verworfen; laufende Anfragen können abgebrochen werden. `think=false` ist in den Modellanfragen gesetzt. Skriptabsätze werden nicht durch Modellantworten geändert.
 
 ## Desktop-Ressourcen

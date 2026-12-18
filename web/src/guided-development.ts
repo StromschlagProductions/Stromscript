@@ -28,7 +28,7 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor, persi
   if (isNative) void refreshStatus();
   const statusTimer = isNative ? setInterval(refreshStatus, 5000) : undefined;
   let settingsQueue = Promise.resolve();
-  const saveSettings = () => { if (!settings) return; settings = { ...settings, mode: mode.value as OllamaSettings["mode"], model: model.value.trim(), endpoint: endpoint.value.trim(), executable: executable.value.trim() }; const snapshot = settings; settingsQueue = settingsQueue.then(() => configureOllama(snapshot)).then(() => { status.textContent = "Geräteeinstellung gespeichert"; }).catch(e => { status.textContent = String(e); }); };
+  const saveSettings = () => { if (!settings) return; settings = { ...settings, mode: mode.value as OllamaSettings["mode"], model: model.value.trim(), endpoint: endpoint.value.trim(), executable: executable.value.trim() }; const snapshot = settings; settingsQueue = settingsQueue.then(() => configureOllama(snapshot)).then(() => { status.textContent = "Geräteeinstellung gespeichert"; }).catch(async e => { status.textContent = String(e); settings = await ollamaSettings(); mode.value = settings.mode; model.value = settings.model; endpoint.value = settings.endpoint; executable.value = settings.executable; }); };
   mode.onchange = saveSettings; model.onchange = saveSettings; endpoint.onchange = saveSettings; executable.onchange = saveSettings;
   const guide = add("select", root); guide.setAttribute("aria-label", "Leitfaden");
   const stc = add("option", guide, "Save the Cat · Arbeitsleitfaden"); stc.value = "save-cat";

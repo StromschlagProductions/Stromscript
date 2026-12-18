@@ -55,11 +55,18 @@ impl Ollama {
             return Err("Nur ein lokaler Ollama-Endpunkt ohne Zusatzpfad ist erlaubt".into());
         }
         if settings.mode == "automatic" && settings.model.trim().is_empty() { return Err("Für Automatisch ein lokal verfügbares Modell wählen".into()); }
+        if self.loaded.load(Ordering::SeqCst) || self.child.lock().unwrap().is_some() {
+            let current = self.settings.lock().unwrap();
+            if current.mode != settings.mode || current.model != settings.model || current.endpoint != settings.endpoint || current.executable != settings.executable {
+                return Err("KI-Einstellung nach dem Beenden und erneuten Öffnen ändern".into());
+            }
+        }
         let mut settings = settings;
         settings.machine = machine();
         if let Some(parent) = self.path.parent() { std::fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
         std::fs::write(&self.path, serde_json::to_vec(&settings).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
         *self.settings.lock().unwrap() = settings;
+        *self.last_error.lock().unwrap() = None;
         Ok(())
     }
     fn record(&self, message: &str) {
@@ -131,6 +138,7 @@ impl Ollama {
         if self.closing.load(Ordering::SeqCst) { return Err("Modellladen abgebrochen".into()); }
         self.owns_load.store(absent_before, Ordering::SeqCst);
         self.loaded.store(true, Ordering::SeqCst);
+        *self.last_error.lock().unwrap() = None;
         Ok(())
     }
     pub async fn shutdown(&self) {
@@ -162,15 +170,22 @@ impl Ollama {
             if others { self.record("Dienststatus unsicher oder fremdes Modell geladen; eigener Dienst bleibt zum Schutz anderer Nutzer aktiv"); return; }
             #[cfg(windows)]
             {
-                let result = Command::new("taskkill").args(["/PID", &child.id().to_string(), "/T", "/F"]).output();
+                let mut command = tokio::process::Command::new("taskkill");
+                command.args(["/PID", &child.id().to_string(), "/T", "/F"]);
+                let result = tokio::time::timeout(std::time::Duration::from_secs(5), command.output()).await;
                 match result {
-                    Ok(output) if output.status.success() => {},
-                    Ok(output) => self.record(&format!("Prozessbaum konnte nicht beendet werden: {}", output.status)),
-                    Err(error) => self.record(&format!("Prozessbaum konnte nicht beendet werden: {error}")),
+                    Ok(Ok(output)) if output.status.success() => {},
+                    Ok(Ok(output)) => self.record(&format!("Prozessbaum konnte nicht beendet werden: {}", output.status)),
+                    Ok(Err(error)) => self.record(&format!("Prozessbaum konnte nicht beendet werden: {error}")),
+                    Err(_) => self.record("Prozessbaum-Stopp nach fünf Sekunden abgebrochen"),
                 }
             }
-            if matches!(child.try_wait(), Ok(None)) { if let Err(error) = child.kill() { self.record(&format!("Dienst-Stopp fehlgeschlagen: {error}")); } }
-            if let Err(error) = child.wait() { self.record(&format!("Dienst-Warten fehlgeschlagen: {error}")); }
+            let stopped = match child.try_wait() {
+                Ok(Some(_)) => true,
+                Ok(None) => match child.kill() { Ok(()) => true, Err(error) => { self.record(&format!("Dienst-Stopp fehlgeschlagen: {error}")); false } },
+                Err(error) => { self.record(&format!("Dienststatus nicht prüfbar: {error}")); false },
+            };
+            if stopped { if let Err(error) = child.wait() { self.record(&format!("Dienst-Warten fehlgeschlagen: {error}")); } }
             if self.reachable(&settings.endpoint).await { self.record("Dienst nach dem Beenden weiter erreichbar; Eigentümerschaft und Fremdnutzung prüfen"); }
         }
     }
