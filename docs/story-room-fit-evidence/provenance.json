@@ -1,0 +1,35 @@
+{
+  "productCommit": "b8cdd3b4c89f926304f349b3cc9ab98aeeecd343",
+  "testCommit": "d112e3329578bfb6c35d3d39a30b8eea62d2cc4a",
+  "source": "Real Chromium rendering; synthetic two-scene 121:26 fixture; full work-area captures use a taller browser viewport at the same width, no CSS or image modification. Script zoom 150%; both goal/material case included.",
+  "files": [
+    {
+      "source": "/workspace/work/fit-final-media/Heldenreise-1600-z150-chromium.png",
+      "path": "docs/story-room-fit-evidence/Heldenreise-1600-z150-chromium.png",
+      "size": 175081,
+      "sha": "aa48fdcd3be8be69fe0eb5f802015600c719212b",
+      "sha256": "628123cabc7d5bca9119b7409de3a4c68c67b9d1f955782561848a4f6d71be90"
+    },
+    {
+      "source": "/workspace/work/fit-final-media/Heldenreise-900-z150-chromium.png",
+      "path": "docs/story-room-fit-evidence/Heldenreise-900-z150-chromium.png",
+      "size": 142684,
+      "sha": "1771ae956f15f7d719126cb459b9a9df18f750f3",
+      "sha256": "461f61f817b165924405cb35b57638154ee67cd207cc37e72a00979e16f5764f"
+    },
+    {
+      "source": "/workspace/work/fit-final-media/Heldenreise-420-z150-chromium.png",
+      "path": "docs/story-room-fit-evidence/Heldenreise-420-z150-chromium.png",
+      "size": 135535,
+      "sha": "35b5594a0e3579470caa1c6cc234824128742f5a",
+      "sha256": "e528ac85be72080e34ac7900fc4b4c4d8a9df174f98bc1fe0786b6f8a6a1ddb0"
+    },
+    {
+      "source": "/workspace/work/fit-final-media/Zielzeit-ueberschritten-chromium.png",
+      "path": "docs/story-room-fit-evidence/Zielzeit-ueberschritten-chromium.png",
+      "size": 183536,
+      "sha": "6ee05d5bc14e95bdd4770a0d726b43091a9eeb53",
+      "sha256": "a465e9e7a58100887562e2424b0ec728ec6baa6240f0c945f30a19bdf126b047"
+    }
+  ]
+}
