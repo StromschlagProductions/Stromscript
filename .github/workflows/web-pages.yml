@@ -236,6 +236,7 @@ jobs:
     timeout-minutes: 70
     env:
       STROM_PORTABLE_PATH: '1'
+      STROM_REPEAT_FOREGROUND: original
       GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
     steps:
       - uses: actions/checkout@v6
