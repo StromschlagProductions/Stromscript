@@ -1,35 +1,27 @@
-/** Keep whole words at 14 px without stretching the shared time/scene axis.
- * Where proportional boxes are too narrow, labels form balanced rows above a
- * separate, unchanged proportional band. Long custom words remain scrollable. */
-export function phaseLabels(phases: HTMLElement, band: HTMLElement) {
+/** Reserve enough shared plot width for whole words at a uniform 14 px.
+ * Percentages remain untouched: phases, axis and scenes scroll as one surface. */
+export function phaseLabels(phases: HTMLElement) {
+  const plot = phases.closest<HTMLElement>(".timeline-plot")!;
   const canvas = document.createElement("canvas"), context = canvas.getContext("2d")!;
   let disposed = false;
   function update() {
     if (disposed || !phases.clientWidth) return;
-    const buttons = [...phases.querySelectorAll<HTMLButtonElement>(".narrative-phase")];
-    if (!buttons.length) { band.hidden = true; return; }
-    const widths = buttons.map(button => {
-      const s = getComputedStyle(button);
+    let minimum = 640;
+    for (const button of phases.querySelectorAll<HTMLElement>(".narrative-phase")) {
+      const s = getComputedStyle(button), fraction = parseFloat(button.style.width) / 100;
+      if (!(fraction > 0)) continue;
       context.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
-      const longest = Math.max(...(button.textContent ?? "").split(/\s+/u).map(word => context.measureText(word).width));
-      return Math.ceil(longest + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) +
-        parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth) + 2);
-    });
-    const width = phases.clientWidth;
-    const wrapped = buttons.some((button, i) => width * parseFloat(button.style.width) / 100 < widths[i]);
-    if (wrapped) {
-      const minimum = Math.max(...widths), capacity = Math.max(1, Math.floor((width + 4) / (minimum + 4)));
-      const rows = Math.ceil(buttons.length / capacity), columns = Math.ceil(buttons.length / rows);
-      phases.style.setProperty("--phase-columns", String(columns));
-      phases.style.setProperty("--phase-label-min", minimum + "px");
+      const word = Math.max(0, ...(button.textContent ?? "").split(/\s+/u).map(w => context.measureText(w).width));
+      const padding = parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+      minimum = Math.max(minimum, Math.ceil((word + padding + 2) / fraction));
     }
-    phases.toggleAttribute("data-wrapped", wrapped);
-    band.hidden = !wrapped;
+    const value = minimum + "px";
+    if (plot.style.minWidth !== value) plot.style.minWidth = value;
   }
   const resize = new ResizeObserver(update); resize.observe(phases);
   document.fonts.addEventListener("loadingdone", update);
   return { update, dispose() {
-    disposed = true; resize.disconnect();
+    disposed = true; resize.disconnect(); plot.style.removeProperty("min-width");
     document.fonts.removeEventListener("loadingdone", update);
   } };
 }
