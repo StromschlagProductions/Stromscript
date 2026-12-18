@@ -10,7 +10,7 @@ if(!['candidates','package'].includes(kind)||!/^[a-f0-9]{40}$/.test(source)||!/^
 const walk=d=>readdirSync(d).flatMap(n=>{const p=join(d,n);return statSync(p).isDirectory()?walk(p):[p];});
 const files=walk(root).filter(p=>kind==='candidates'
  ? /[\\/]1-(basis-neu-0-start|ohne-will-change-neu-(0-start|2-klick-absatz4))\.png$/.test(p)
- : /[\\/](1-basis-z(125|150)-import-(0-start|2-klick-absatz4|6-returned-tab|7-click-after-tab)\.(png|json)|02-loaded\.png|03-story-room\.png)$/.test(p));
+ : /[\\/](1(?:\.25|\.5)?-basis-z(?:125|150)-origin\.json|1-basis-z(125|150)-import-(0-start|2-klick-absatz4|6-returned-tab|7-click-after-tab)\.(png|json)|02-loaded\.png|03-story-room\.png)$/.test(p));
 if(files.length<3)throw Error('Expected actual synthetic proof images are missing');
 const git=(args,cwd)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 const branch='evidence/audit33-native',dir=mkdtempSync(join(process.env.RUNNER_TEMP,'audit33-proof-git-'));
@@ -18,7 +18,9 @@ let base='feebf053f416b92cd19e14f905963f4fac77c62b';
 if(git(['ls-remote','--heads','origin',branch])){git(['fetch','origin',branch]);base='FETCH_HEAD';}
 git(['worktree','add','-b',branch,dir,base]);
 const relative=`docs/audit33-media/${kind}-${run}`,target=join(dir,relative);mkdirSync(target,{recursive:true});
-const manifest={kind,toolsCommit:source,run,productSource:kind==='candidates'?'b995f90f18c0501fddbfafcbd14516e8a39841d2':source,cssInjection:kind==='candidates',files:[]};
+const productSource=kind==='candidates'?'b995f90f18c0501fddbfafcbd14516e8a39841d2':(process.env.STROM_PROOF_PRODUCT_SOURCE??source);
+if(!/^[a-f0-9]{40}$/.test(productSource))throw Error('Explicit product source required');
+const manifest={kind,toolsCommit:source,run,productSource,cssInjection:kind==='candidates',files:[]};
 for(const f of files){const name=basename(f);copyFileSync(f,join(target,name));manifest.files.push({name,sha256:createHash('sha256').update(readFileSync(f)).digest('hex')});}
 writeFileSync(join(target,'provenance.json'),JSON.stringify(manifest,null,2));
 git(['config','user.name','github-actions[bot]'],dir);git(['config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],dir);

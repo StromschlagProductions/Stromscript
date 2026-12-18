@@ -78,12 +78,20 @@ export async function launchReal(
   });
   let exitCode: number | null | undefined;
   child.on("exit", (c) => (exitCode = c ?? -1));
-  await until(async () => {
-    const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(
-      () => undefined,
-    );
-    return r?.ok ? true : undefined;
-  }, 60000);
+  try {
+    await until(async () => {
+      const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(
+        () => undefined,
+      );
+      return r?.ok ? true : undefined;
+    }, 60000);
+  } catch (error) {
+    // A failed fixture cannot hand ownership to its teardown. Do not leave an
+    // unconnected owned host alive or hide its exit state behind an empty error.
+    const state = exitCode === undefined ? "noch aktiv" : `beendet (${exitCode})`;
+    if (exitCode === undefined) child.kill();
+    throw Error(`WebView-Prüfanschluss an Port ${port} nicht bereit; eigener Prozess ${state}. ${error}`);
+  }
   const browser: Browser = await chromium.connectOverCDP(
     `http://127.0.0.1:${port}`,
   );

@@ -110,13 +110,17 @@ for (const action of ["discard", "save"] as const) test(`B25 ${action}: tab titl
     await page.screenshot({ path: join(shots, `${label}-${nativeApp ? "Windows" : info.project.name}.png`) });
   };
   const colors = async (active: string) => {
-    const rows = await page.locator(".document-tab").evaluateAll(groups => groups.map(group => {
+    // Resolve and read in the same main-thread callback. WebKit can detach a
+    // locator's previously resolved array when the key action rebuilds tabs.
+    const rows = await page.evaluate(() => [...document.querySelectorAll(".document-tab")].map(group => {
       const buttons = [...group.querySelectorAll("button")];
-      return buttons.map(button => { const s = getComputedStyle(button); return { title: button.textContent, selected: button.getAttribute("aria-selected"), color: s.color, background: s.backgroundColor, image: s.backgroundImage, weight: s.fontWeight }; });
+      return buttons.map(button => { const s = getComputedStyle(button); return { connected: button.isConnected, title: button.textContent, selected: button.getAttribute("aria-selected"), color: s.color, background: s.backgroundColor, image: s.backgroundImage, weight: s.fontWeight }; });
     }));
     const tokens = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return [s.getPropertyValue("--shell-gold"), s.getPropertyValue("--shell-secondary")].map(hex => { const n = parseInt(hex.trim().slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; }); });
+    expect(rows.length).toBeGreaterThan(0);
     for (const [title, close] of rows) {
       const selected = title.title?.replace(/ •$/, "") === active;
+      expect(title.connected).toBe(true); expect(close.connected).toBe(true);
       expect(title.selected).toBe(String(selected));
       expect(title.color).toBe(tokens[selected ? 0 : 1]); expect(close.color).toBe(title.color);
       if (selected) expect(Number(title.weight)).toBeGreaterThanOrEqual(700);
