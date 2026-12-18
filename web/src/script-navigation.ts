@@ -1,4 +1,4 @@
-import { releaseZoomViewport } from "./zoom-anchor";
+import { releaseZoomViewport, alignSceneViewport } from "./zoom-anchor";
 import type { Editor } from "@tiptap/core";
 import { scriptIndex } from "./script-index";
 
@@ -10,5 +10,7 @@ export function jumpToScene(editor: Editor, id: string): boolean {
   const pos = scene?.pos ?? (preamble ? 0 : undefined);
   if (pos === undefined) return false;
   releaseZoomViewport(editor.view.dom);
-  return editor.chain().setTextSelection(pos + 1).focus().scrollIntoView().run();
+  const moved = editor.chain().setTextSelection(pos + 1).focus(undefined, { scrollIntoView: false }).run();
+  if (moved) alignSceneViewport(editor.view.dom, pos + 1);
+  return moved;
 }

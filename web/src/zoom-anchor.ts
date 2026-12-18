@@ -1,5 +1,6 @@
 import type { EditorView } from "@tiptap/pm/view";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import "./navigation-viewport.css";
 
 interface Anchor {
   doc: PMNode;
@@ -16,6 +17,10 @@ export const zoomAnchorActive = (editor: HTMLElement) => anchors.get(editor)?.ac
 export const rememberZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.remember();
 export const restoreZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.activate();
 export const releaseZoomViewport = (editor: HTMLElement) => anchors.get(editor)?.release();
+/** Hold the viewed text while surrounding device chrome changes size. */
+export const holdWritingViewport = (editor: HTMLElement) => { const anchor = anchors.get(editor); anchor?.begin(); anchor?.finish(); };
+/** Explicit scene navigation replaces the old read position after selecting it. */
+export const alignSceneViewport = (editor: HTMLElement, pos: number) => anchors.get(editor)?.align(pos);
 
 /** An ephemeral viewport lease, never an editor transaction or saved project field.
  * Geometry comes from the live text/scroll boxes, independent of CSS zoom/transform.
@@ -30,11 +35,15 @@ export class ZoomAnchor {
   private mutations: MutationObserver;
   private page: HTMLElement;
   private extent: HTMLElement;
+  private reserve: HTMLElement;
   constructor(private view: EditorView, private viewport: HTMLElement,
     private scope: () => (() => boolean) | undefined, private zoom: () => number) {
     anchors.set(view.dom, this);
     this.page = view.dom.closest<HTMLElement>("#paper")!;
     this.extent = this.page.parentElement!;
+    this.reserve = document.createElement("div");
+    this.reserve.className = "script-scroll-reserve"; this.reserve.setAttribute("aria-hidden", "true");
+    viewport.append(this.reserve);
     this.resize = new ResizeObserver(this.changed);
     this.mutations = new MutationObserver(this.changed);
     viewport.addEventListener("scroll", this.changed, { passive: true });
@@ -76,6 +85,14 @@ export class ZoomAnchor {
     this.revision++; this.observe(); this.finish();
   }
   /** Keep the original line through a burst, even before an earlier zoom paints. */
+  align(pos: number) {
+    this.release();
+    const current = this.scope(), point = this.view.state.doc.resolve(pos);
+    if (!current || this.viewport.inert || !point.depth || !point.parent.isTextblock || !point.parent.attrs.id) return;
+    this.anchor = { doc: this.view.state.doc, block: point.before(), id: point.parent.attrs.id,
+      offset: point.parentOffset, height: 8, current };
+    this.revision++; this.observe(); this.finish();
+  }
   begin() {
     const keep = this.active();
     this.revision++;
@@ -188,6 +205,7 @@ export class ZoomAnchor {
   };
   dispose() {
     this.cancel(); anchors.delete(this.view.dom);
+    this.reserve.remove();
     this.viewport.removeEventListener("scroll", this.changed);
     this.viewport.removeEventListener("strom-pagination", this.changed);
     document.removeEventListener("wheel", this.wheel, true);
