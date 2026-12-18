@@ -26,12 +26,3 @@
 .narrative-marker::after { content: ''; position: absolute; top: 100%; left: var(--pin, 50%); height: 5px; border-left: 1px solid #aab4be; }
 .narrative-controls :focus-visible, .narrative-bands :focus-visible { outline: 2px solid #a9d8f4; outline-offset: 2px; z-index: 2; }
 .narrative-controls [hidden], .narrative-bands[hidden] { display: none; }
-
-/* Label rows never rescale the timeline or scene widths. The slim band below
-   preserves the exact phase percentages when labels need additional rows. */
-.narrative-phases[data-wrapped] { grid-template-columns: repeat(var(--phase-columns), minmax(var(--phase-label-min), 1fr)); grid-auto-rows: 1fr; gap: 4px; overflow-x: auto; }
-.narrative-phases[data-wrapped] > .narrative-phase { grid-area: auto; left: auto !important; width: auto !important; }
-.narrative-time-phases { position: relative; height: 8px; margin-top: 6px; }
-.narrative-time-phases[hidden] { display: none; }
-.narrative-time-phase { position: absolute; top: 0; height: 8px; box-sizing: border-box; border-right: 1px solid #15191e; background: var(--phase-color); }
-.narrative-time-phase[data-active] { outline: 2px solid #d5e7f2; outline-offset: -2px; }

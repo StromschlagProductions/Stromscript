@@ -24,7 +24,7 @@ async function start(page: Page) {
 async function geometry(page: Page) {
   return page.locator(".timeline-bar").evaluateAll(els => els.map(el => {
     const r = el.getBoundingClientRect(), plot = el.closest(".timeline-plot")!.getBoundingClientRect();
-    return { left: r.left - plot.left, width: r.width, axis: plot.width };
+    return { left: Math.round((r.left - plot.left) / plot.width * 1000), width: Math.round(r.width / plot.width * 1000) };
   }));
 }
 async function labels(page: Page) {
@@ -86,7 +86,31 @@ test("narrow custom phase and a long unbreakable name stay readable without movi
   await phase.getByLabel("Name", { exact: true }).fill("W".repeat(100)); await phase.getByLabel("Ende %", { exact: true }).fill("1");
   await page.getByRole("button", { name: "Schema übernehmen", exact: true }).click();
   verify(await labels(page)); expect(await geometry(page)).toEqual(before);
-  const strips = page.locator(".narrative-time-phase");
+  const strips = page.locator(".narrative-phase");
+  await expect(page.locator(".narrative-time-phase")).toHaveCount(0);
   expect(await strips.first().evaluate(el => el.getBoundingClientRect().width / el.parentElement!.getBoundingClientRect().width)).toBeCloseTo(.01 * 7260 / 8400, 4);
-  expect(await page.locator(".narrative-phases").evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await page.locator(".timeline-chart-scroll").evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+});
+
+test("shared axis, growing table and scene jumps", async ({ page }) => {
+ await start(page);
+ for(const width of [1600,420]) for(const zoom of [125,150]) {
+  await page.setViewportSize({width:1600,height:1000});await page.locator('#zoom').selectOption(String(zoom));await page.setViewportSize({width,height:1000});
+  for(const model of ['hero','save-cat','three-act','circle','custom']) {
+   await page.getByLabel('Erzählmodell',{exact:true}).selectOption(model);await expect(page.locator('.narrative-time-phases')).toHaveCount(0);
+   await page.locator('.timeline-chart-scroll').evaluate(el=>el.scrollLeft=Math.min(100,el.scrollWidth-el.clientWidth));
+   expect(await page.locator('.timeline-plot').evaluate(plot=>{const box=plot.getBoundingClientRect();return ['.narrative-phases','.timeline-axis','.timeline-bars'].every(s=>{const r=plot.querySelector(s)!.getBoundingClientRect();return Math.abs(r.left-box.left)<1&&Math.abs(r.width-box.width)<1;});})).toBe(true);
+  }
+ }
+ await page.getByLabel('Erzählmodell',{exact:true}).selectOption('none');
+ await expect.poll(()=>page.locator('.timeline-plot').evaluate(el=>el.style.minWidth)).toBe('640px');
+ await page.setViewportSize({width:1600,height:1000});
+ for(const count of [2,80]) {
+  const fixture=storyAnalysisFixture();fixture.blocks=[];
+  for(let i=0;i<count;i++)fixture.blocks.push({id:storyId(1000+i*2),kind:0,runs:[['INT. PROBE '+i+' – TAG',false,false]]},{id:storyId(1001+i*2),kind:7,runs:[['Musik [Dauer: 10 s] [solo]',false,false]]});
+  await page.locator('#file').setInputFiles({name:'LANG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();await expect(page.locator('.timeline-table tbody tr')).toHaveCount(count);
+  expect(await page.locator('.timeline-table-scroll').evaluate(el=>({overflow:getComputedStyle(el).overflowY,max:getComputedStyle(el).maxHeight,inner:el.scrollHeight-el.clientHeight}))).toEqual({overflow:'visible',max:'none',inner:0});
+  if(process.env.STROM_ZOOM_MEDIA){mkdirSync(process.env.STROM_ZOOM_MEDIA,{recursive:true});await page.screenshot({path:`${process.env.STROM_ZOOM_MEDIA}/Tabelle-${count}-Anfang.png`});}
+  const last=page.locator('.timeline-table tbody button').last();await last.click();await expect(last).toHaveAttribute('aria-pressed','true');if(process.env.STROM_ZOOM_MEDIA)await page.screenshot({path:`${process.env.STROM_ZOOM_MEDIA}/Tabelle-${count}-Ende.png`});await last.dblclick();await expect(page.locator('body')).not.toHaveClass(/production-area/);if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();
+ }
 });
