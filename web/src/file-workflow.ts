@@ -1,4 +1,5 @@
 import { openProjectPicker } from "./project-picker";
+import { DriveError } from "./drive-client";
 import { type Editor } from "@tiptap/core";
 import {
   activeEntry,
@@ -138,6 +139,9 @@ export function initializeFileWorkflow(editor: Editor) {
       }
       return ok;
     } catch (e) {
+      // Disconnecting/cancelling invalidates the old request deliberately.
+      // Its stale completion must not put an error modal over the new action.
+      if (e instanceof DriveError && e.kind === "superseded") return false;
       const d = modal("Speichern fehlgeschlagen");
       el("p", d, e instanceof Error ? e.message : String(e));
       button(d, "Schließen", () => d.close());

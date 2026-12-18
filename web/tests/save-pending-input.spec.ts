@@ -28,3 +28,18 @@ test('continued input during a manual shared save stays exact while local acknow
  await expect(page.locator('#sync-status')).toContainText('Auf Drive gespeichert',{timeout:30000});
  const current=[...google.files.values()].find(f=>f.meta.appProperties?.ssRole==='current');expect(JSON.stringify(current?.revision)).toContain(text);
 });
+
+test('disconnecting an in-flight manual save does not open a stale save-error dialog above connection controls',async({page})=>{
+ const {openFileSubmenu}=await import('./helpers/menus');
+ const google=await fakeGoogle(page);await ready(page);await connect(page);
+ await page.locator('.tiptap').click();await page.keyboard.type('SYNTHETISCH VORHER');await page.keyboard.press('Control+s');
+ const save=page.getByRole('dialog',{name:'Speichern unter',exact:true});await save.getByLabel('Geräteabgleich',{exact:true}).check();await save.getByRole('button',{name:'Speichern',exact:true}).click();
+ await expect(page.locator('#save')).toHaveAttribute('data-busy','false');
+ google.holdNextUpload();await page.locator('.tiptap').click();await page.keyboard.press('Control+End');await page.keyboard.type(' BLEIBT LOKAL');await page.keyboard.press('Control+s');await expect.poll(()=>google.held).toBe(true);
+ await page.getByText('Datei',{exact:true}).click();await openFileSubmenu(page,'Google Drive');await page.locator('#drive-connect').click();
+ const connection=page.getByRole('dialog',{name:'Google Drive verbinden',exact:true});await connection.getByRole('button',{name:'Verbindung trennen',exact:true}).click();google.releaseUpload();
+ await expect(page.locator('#save')).toHaveAttribute('data-busy','false');
+ await expect(page.getByRole('dialog',{name:'Speichern fehlgeschlagen',exact:true})).toHaveCount(0);
+ await connection.getByRole('button',{name:'Schließen',exact:true}).click();
+ await expect(page.locator('.tiptap')).toContainText('SYNTHETISCH VORHER BLEIBT LOKAL');await expect(page.locator('#sync-status')).not.toHaveClass(/confirmed/);
+});

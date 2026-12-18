@@ -22,12 +22,15 @@ on:
         type: string
         required: false
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != '' && format('stromscript-diagnostics-{0}', github.run_id) || 'stromscript-pages' }}
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != '' && format('stromscript-diagnostics-{0}', github.run_id) || 'stromscript-pages-audit33-closure' }}
   cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   build:
+    permissions:
+      contents: read
+      actions: write
     environment: github-pages
     if: github.event_name != 'workflow_dispatch' || (inputs.diagnostic_run == '' && inputs.restore_from_run == '')
     outputs:
@@ -38,6 +41,17 @@ jobs:
       run:
         working-directory: web
     steps:
+      - name: Stop only the known obsolete own save-race candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          const repo='StromschlagProductions/Stromscript',run='50276078986';
+          const r=JSON.parse(execFileSync('gh',['api',`repos/${repo}/actions/runs/${run}`],{encoding:'utf8'}));
+          if(r.head_sha!=='7262b912d9e2c22e379a7e44b06d95785f36bbc6'||r.head_branch!=='feature/web-workplace-publication'||r.path!=='.github/workflows/web-pages.yml')throw Error('Refusing to cancel an unrelated run');
+          if(r.status!=='completed')execFileSync('gh',['api','--method','POST',`repos/${repo}/actions/runs/${run}/cancel`],{stdio:'inherit'});
+          JS
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
         with:
