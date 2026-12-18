@@ -1,5 +1,12 @@
 # PR #41 – Integration in den gemeinsamen aktuellen Web-/Windows-Stand
 
+**Abgeschlossen:** PR #41 vollständig integriert, gemeinsame Qualifikation erfolgreich, Programm **`d137b010`** als Webfassung und portable Windows-DEV-ZIP veröffentlicht. Die zusätzlich gefundene Komponentenregression ist repariert; der getrennte Vor-Klick-Messfehler ist mit unveränderten Animationsgrenzen korrigiert und separat nachgeprüft. [Folge-PR #42](https://github.com/StromschlagProductions/Stromscript/pull/42), kein Merge nach main.
+
+- [Webfassung](https://larseickstaedt.de/Stromscript/)
+- [Portable Windows-ZIP mit STROMSCRIPT.exe](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-d137b010/STROMSCRIPT-DEV-Windows-x64-d137b010.zip)
+- [Echte Windows-Bildschirmaufnahmen](https://github.com/StromschlagProductions/Stromscript/tree/3b3a64f54d9db19215e5fb5dd85211980fc4930f/docs/audit33-media/package-50352708373)
+- [Öffentliche Web-Aufnahmen, Messdaten und Original-Gegenproben](https://github.com/StromschlagProductions/Stromscript/tree/0a09cd8c7cbeef950d2e7617fff32f4125ce13eb/docs/story-room-integration-20261218)
+
 ## Abgegrenzte Übernahme
 
 Ausgangspunkt: `29969eaa84658a6a74280fde6611b649c779d34a`, Dokumentationsabschluss des gemeinsam veröffentlichten Programmstands `94ec5eb042408a1f56bf53f76f75eeae01581ca3`. PR #41 vollständig bis `e84e114e14d25d7d461cd009dc5e07550399ba07` übernommen. Kein älterer Gesamtstand, keine erneute Übernahme alter Logo-/Navigationscommits. [Bs Bericht](RESULT_STORY_ROOM_PHASE_TABLE.md) und dessen Browserlauf 50338079138 bleiben eigenständige Nachweise.
@@ -18,7 +25,7 @@ Die bestehende Veröffentlichungspipeline fordert weiterhin normale portable OS-
 
 ## Lieferstatus
 
-Gemeinsame Schlussqualifikation und Veröffentlichung sind noch ausstehend. Die vorherige öffentliche Version bleibt bis zum erfolgreichen Abschluss bestehen. Kein Installer, kein Merge nach main; PR #33 bleibt ungemergt. Verbleibende geräteabhängige Rastergrenzen, reale OAuth-Anmeldung, Hardwaredruck und andere separat offene Anforderungen werden durch diese Darstellungskorrektur nicht als erledigt ausgegeben.
+Gemeinsame Schlussqualifikation und Veröffentlichung sind am 18.12.2026 abgeschlossen. Maßgeblicher gemeinsamer Produktlauf 50352708373 ist erfolgreich; Web und Windows tragen denselben unveränderlichen Programmstand d137b010. Der spätere Test-/Nachweisstand cc196037 verändert keine Programmdatei. Kein Installer, kein Merge nach main; PR #33 bleibt ungemergt. Verbleibende geräteabhängige Rastergrenzen, reale OAuth-Anmeldung, Hardwaredruck und andere separat offene Anforderungen werden durch diese Darstellungskorrektur nicht als erledigt ausgegeben.
 
 ## Nicht veröffentlichter erster Kandidat und bestätigte Integrationsregression
 
@@ -34,7 +41,7 @@ Korrigierter Arbeitsbaum lokal geprüft: Produktions-/Offlinebuild bestanden; 18
 
 ## Korrigierter gemeinsamer Paketstand
 
-Programmstand **`d137b010ae228fa371066a09045a90f253ecd22d`**, gemeinsame Qualifikation [50352708373](https://github.com/StromschlagProductions/Stromscript/actions/runs/50352708373). Neue EXE und neue vollständig entpackte ZIP, keine Umbenennung des vorherigen Pakets. Der vollständige Windows-Teil besteht: 48 Rust-Prüfungen; normaler OS-Start ohne Entwicklerwerkzeuge; sieben verbindliche Schärfe-/Testmodusfälle; vier Schrift-/PDF-Fälle (eine unveränderte bedingte Ausnahme); 63 Bedien-/Fachfälle (zwei unveränderte bedingte Ausnahmen); drei feste Eingabe-/unabhängige Dauerlösch-/PDF-Nebenläufigkeitsfälle; eine wiederholte Ressourcenprüfung. Die korrigierte Browser-Gesamtmatrix und abschließende Veröffentlichungsprüfung sind beim Schreiben dieses Abschnitts noch nicht abgeschlossen.
+Programmstand **`d137b010ae228fa371066a09045a90f253ecd22d`**, gemeinsame Qualifikation [50352708373](https://github.com/StromschlagProductions/Stromscript/actions/runs/50352708373). Neue EXE und neue vollständig entpackte ZIP, keine Umbenennung des vorherigen Pakets. Der vollständige Windows-Teil besteht: 48 Rust-Prüfungen; normaler OS-Start ohne Entwicklerwerkzeuge; sieben verbindliche Schärfe-/Testmodusfälle; vier Schrift-/PDF-Fälle (eine unveränderte bedingte Ausnahme); 63 Bedien-/Fachfälle (zwei unveränderte bedingte Ausnahmen); drei feste Eingabe-/unabhängige Dauerlösch-/PDF-Nebenläufigkeitsfälle; eine wiederholte Ressourcenprüfung. Auch die korrigierte Browser-Gesamtmatrix und sämtliche abschließenden Veröffentlichungsprüfungen sind erfolgreich; Ergebnisse unten.
 
 Feste Eingabekadenz bei 125/150: P95 **31,9/32,4 ms**. Unabhängige 320-Tasten-Dauerlöschprobe: maximale Paintlatenz **114,6/84,6 ms**, Taktjitter **10,0628/9,4791 ms**, sämtliche ursprünglichen Paint-/Zustell-/Takt-/Undo-Assertions bestanden. Unabhängige Bildschirm-/PDF-Prüfung erneut am neuen Paket: maximal **0,01523 pt X** und **0,10295 pt Baseline**, beide unter unveränderten **0,4 pt**; übereinstimmende 19/14 Seiten in beiden Profilen.
 
@@ -56,3 +63,30 @@ Der getrennte PR-Lauf [50352719406](https://github.com/StromschlagProductions/St
 Ausschließlich Testkorrektur: Vor-Eingabe-Geometrie bleibt mit eigenem `phase`/`armedElapsed` erhalten; die Animationszeit beginnt erst beim unveränderten echten vertrauenswürdigen Klick. Die 550-ms-Grenze, mindestens neun tatsächliche Zwischenpositionen, gemeinsamer Chromerand, unveränderte Blattgröße, Zentrierung, Scrollposition, Cursor/Dokument/Undo und keine Analysen/Speicherungen bleiben unverändert geprüft. Zusätzlich wird eine 1400-ms-Verzögerung **vor dem ersten Klick** deterministisch erzeugt und nachgewiesen; mindestens drei echte Endruhepunkte werden nun ausdrücklich verlangt. Zwei lokale Chromium-Fälle bestehen damit. Kein Programm-, CSS- oder Animationsumbau und keine neue Windows-/Web-Paketversion wegen dieses Testaufbaus.
 
 Der vorhandene gezielte Story-Room-CI-Weg führt den reparierten kalten WebKit-Fall, beide Browser und die gebauten Offlinefälle aus. Ein expliziter Diff-Guard erlaubt gegenüber Programm `d137b010` ausschließlich die benannten Test-/Konfigurations-/Nachweisdateien. Die bereits erfolgreiche vollständige Produktqualifikation wird damit sachgerecht wiederverwendet; der alte rote Messaufbau bleibt als solcher dokumentiert und wird nicht durch einen unveränderten Wiederholungsversuch überschrieben.
+
+## Abgeschlossene Browser- und öffentliche Qualifikation
+
+Produktlauf **50352708373 vollständig erfolgreich**, Quelle `d137b010ae228fa371066a09045a90f253ecd22d`. Vier tatsächliche gebaute Erstlade-Papierfälle bei 125/150 in beiden Engines, **624 Browserfälle bestanden**, **136 unveränderte bedingte Ausnahmen**. Anschließend sechs bisherige gebaute Offlinefälle, 14 Navigationsfälle und sechs neue Phasen-/Tabellenfälle am gebauten Offlinepaket bestanden. Das vollständige **54-Fall-Schreibmessraster mit 432 Zeichen** hält alle unveränderten gemeinsamen Budgets ein: gepoolte P95 **33 ms**. Drei kompatible Dateirückwegfälle bestanden. Kein erneuter Produktlauf wegen der nachfolgenden reinen Messaufbaukorrektur.
+
+Zusätzliche Raster am gleichen tatsächlich gebauten beziehungsweise entpackten Produkt, jeweils sämtliche Einzelgrenzen bestanden:
+
+| Skriptzoom | Windows P95 | Gebauter Browser P95 |
+| --- | ---: | ---: |
+| 125 % | 61 ms | 33 ms |
+| 150 % | 62 ms | 33 ms |
+| 100 % | 60 ms | 35 ms |
+| 200 % | 67 ms | 28 ms |
+| 50 % | 58 ms | 34 ms |
+| 75 % | 56 ms | 37 ms |
+
+Die Zahlen beschreiben diese konkreten Messläufe, keine kausale Leistungssteigerung durch das Story-Room-CSS und keine neue Grenze.
+
+Die reale HTTPS-Veröffentlichung wurde um **18:20:46 UTC** auf Quellstand d137b010, Entry `/Stromscript/assets/main-B22RNDxt.js` und **55 vollständige Dateihashes** geprüft. Produktionseinstellung für Drive vorhanden; tatsächliches lokales und Offline-Schreiben/Speichern/Neuladen, fünf Erzählmodelle, Offlinehilfe, stabile Blockidentität und eingebettete Originalfonts in beiden PDF-Profilen erfolgreich. Zusätzlich zwei öffentliche Erstlade-Papierfälle und acht öffentliche Menü-/Exportfälle in Chromium/WebKit bestanden. Echte öffentliche Story-Room-Aufnahme angesehen; Originalporträts bleiben klein mit Namen sichtbar, auch offline. Keine neue lokale GEORGE-/STEVEN-Funktion vorweggenommen.
+
+Die veröffentlichte Windows-ZIP wurde um **18:21:48 UTC** anonym zurückgeladen, CRC, vollständiges Manifest und **frische vollständige Extraktion** erneut erfolgreich geprüft; Quelle, ZIP- und EXE-Hash entsprechen den oben tatsächlich geprüften Windows-Bildern und Messungen. Kein Installer. ZIP vollständig entpacken und `STROMSCRIPT.exe` starten.
+
+## Abgeschlossene Messaufbaukorrektur und Prüfgrenzen
+
+Nachweisstand **cc19603750a23c4b8694afa3c68730034a07408f**, [Lauf 50359566041](https://github.com/StromschlagProductions/Stromscript/actions/runs/50359566041) erfolgreich: **vier kalte WebKit-Fälle**, **44 gezielte Fälle in Chromium/WebKit**, **sechs gebaute Offlinefälle**. Der explizite Diff-Guard bestätigt unveränderte Programmdateien gegenüber d137b010. Sechs originale positive Bewegungsprotokolle zusätzlich unabhängig geprüft: vertrauenswürdige Klicks, nachgewiesene Verzögerung von mindestens 1300 ms vor dem ersten Klick, mindestens drei Endruhepunkte je Richtung ab unveränderten 550 ms, Differenz jeweils unter 0,1 px. Alte negative 125-%- und kontrollierende 150-%-Protokolle bleiben unverändert erhalten. Alle 15 ausgewählten öffentlichen, Schreib-, Release- und Bewegungsdateien sind mit SHA256/Herkunft manifestiert; Originalbytes einschließlich Generatorformatierung bleiben erhalten. Dieser Test-/Nachweisstand erzeugt keine neue Produktversion und ersetzt nicht den realen Windows-/Web-Paketlauf.
+
+Offen bleiben die bereits separat ausgewiesenen geräteabhängigen Web-/GPU-Rasterfragen, reale Google-Anmeldung und tatsächlicher Geräteabgleich mit autorisierten Konten, Hardwaredruck, empirische Spielzeitkalibrierung und die übrigen unabhängigen Katalogpunkte. Ein Windows-CI-Desktop ist kein Nachweis für jede Grafikhardware. Die separate lokale GEORGE-/STEVEN-Entwicklung gehört nicht zu diesem PR. Keine neue Einschränkung der Phasen-/Tabellenanforderung festgestellt; keine offenen Reparaturpunkte dieses begrenzten Deltas. PR #33 bleibt ausdrücklich offen und ungemergt.
