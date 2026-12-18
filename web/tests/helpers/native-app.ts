@@ -6,6 +6,7 @@
 import { chromium, type Browser, type Page } from "@playwright/test";
 import {registerNativeInput,disposeNativeInput} from './native-input';
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import os from 'node:os';
 import {
   existsSync,
   mkdirSync,
@@ -67,6 +68,7 @@ export async function launchReal(
     for(const key of Object.keys(launchEnv))if(['PATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QML2_IMPORT_PATH'].includes(key.toUpperCase()))delete launchEnv[key];
     launchEnv.PATH=[process.env.SystemRoot+'\\System32',process.env.SystemRoot].join(';');
   }
+  if(process.env.STROM_DIAG_HOST_TRACE)console.log('NATIVE_HOST_PRIORITY_BEFORE_LAUNCH',os.getPriority(0));
   const child: ChildProcess = spawn(process.env.STROM_TAURI_EXE!, [], {
     env: {
       ...launchEnv,
@@ -109,6 +111,7 @@ export async function launchReal(
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
+  if(process.env.STROM_DIAG_HOST_TRACE)console.log('NATIVE_APP_PRIORITY',os.getPriority(child.pid!));
   const targetSession=await page.context().newCDPSession(page);
   try {
     const {targetInfo}=await targetSession.send('Target.getTargetInfo');

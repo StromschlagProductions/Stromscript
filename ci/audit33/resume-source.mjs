@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 const source='b0d322ccfff87a0e165100b5cfa4740a43be0185',baseline='3595b2dc3cbbbb20bb5938c7cea0f0fbdb953d4d';
 const repo='StromschlagProductions/Stromscript';
 const api=p=>JSON.parse(execFileSync('gh',['api',`repos/${repo}/${p}`],{encoding:'utf8'}));
-const allowed=/^(docs\/|\.github\/workflows\/|ci\/audit33\/|web\/tests\/helpers\/native-app\.ts$|web\/tests\/native-long-repeat\.spec\.ts$|web\/tests\/(file-menu\.spec\.ts|workplace-packaged\.spec\.ts)|web\/playwright\.audit33-close\.config\.ts$)/;
+const allowed=/^(docs\/|\.github\/workflows\/|ci\/audit33\/|web\/tests\/helpers\/native-(app|input)\.ts$|web\/tests\/native-long-repeat\.spec\.ts$|web\/tests\/(file-menu\.spec\.ts|workplace-packaged\.spec\.ts)|web\/playwright\.audit33-close\.config\.ts$)/;
 execFileSync('git',['merge-base','--is-ancestor',source,'HEAD']);
 for(const p of execFileSync('git',['diff','--name-only',source,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean))if(!allowed.test(p))throw Error('Product or budget changed: '+p);
 execFileSync('git',['diff','--exit-code',baseline,source,'--','web/src','web/public','web/index.html','web/package.json','web/package-lock.json','web/vite.config.ts','desktop-tauri','shared','fonts','ci/performance']);
