@@ -1,0 +1,1405 @@
+{
+  "zoom": 125,
+  "frames": [
+    {
+      "direction": 0,
+      "phase": "before-input",
+      "time": -1,
+      "armedElapsed": 3,
+      "left": 252,
+      "width": 1082,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        252,
+        252,
+        252
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "before-input",
+      "time": -1,
+      "armedElapsed": 1403,
+      "left": 252,
+      "width": 1082,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        252,
+        252,
+        252
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 50,
+      "armedElapsed": 1493,
+      "left": 248.21875,
+      "width": 1085.765625,
+      "sheetWidth": 992.109375,
+      "centerError": -0.1328125,
+      "chrome": [
+        248.21875,
+        248.21875,
+        248.21875
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 91,
+      "armedElapsed": 1534,
+      "left": 231.984375,
+      "width": 1102,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        231.984375,
+        231.984375,
+        231.984375
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 131,
+      "armedElapsed": 1574,
+      "left": 197.09375,
+      "width": 1136.890625,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0703125,
+      "chrome": [
+        197.09375,
+        197.09375,
+        197.09375
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 171,
+      "armedElapsed": 1614,
+      "left": 145.71875,
+      "width": 1188.265625,
+      "sheetWidth": 992.109375,
+      "centerError": 0.1171875,
+      "chrome": [
+        145.71875,
+        145.71875,
+        145.71875
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 211,
+      "armedElapsed": 1654,
+      "left": 96.34375,
+      "width": 1237.640625,
+      "sheetWidth": 992.109375,
+      "centerError": -0.1953125,
+      "chrome": [
+        96.34375,
+        96.34375,
+        96.34375
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 249,
+      "armedElapsed": 1692,
+      "left": 63.921875,
+      "width": 1270.0625,
+      "sheetWidth": 992.109375,
+      "centerError": 0.0234375,
+      "chrome": [
+        63.921875,
+        63.921875,
+        63.921875
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 288,
+      "armedElapsed": 1731,
+      "left": 41.421875,
+      "width": 1292.5625,
+      "sheetWidth": 992.109375,
+      "centerError": -0.2265625,
+      "chrome": [
+        41.421875,
+        41.421875,
+        41.421875
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 325,
+      "armedElapsed": 1768,
+      "left": 26.0625,
+      "width": 1307.921875,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0546875,
+      "chrome": [
+        26.0625,
+        26.0625,
+        26.0625
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 362,
+      "armedElapsed": 1805,
+      "left": 15.078125,
+      "width": 1318.90625,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0546875,
+      "chrome": [
+        15.078125,
+        15.078125,
+        15.078125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 402,
+      "armedElapsed": 1845,
+      "left": 7.53125,
+      "width": 1326.453125,
+      "sheetWidth": 992.109375,
+      "centerError": 0.2109375,
+      "chrome": [
+        7.53125,
+        7.53125,
+        7.53125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 441,
+      "armedElapsed": 1884,
+      "left": 2.796875,
+      "width": 1331.1875,
+      "sheetWidth": 992.109375,
+      "centerError": 0.0859375,
+      "chrome": [
+        2.796875,
+        2.796875,
+        2.796875
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 480,
+      "armedElapsed": 1923,
+      "left": 0.484375,
+      "width": 1333.5,
+      "sheetWidth": 992.109375,
+      "centerError": -0.2578125,
+      "chrome": [
+        0.484375,
+        0.484375,
+        0.484375
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 526,
+      "armedElapsed": 1969,
+      "left": 0,
+      "width": 1334,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        0,
+        0,
+        0
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 559,
+      "armedElapsed": 2002,
+      "left": 0,
+      "width": 1334,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        0,
+        0,
+        0
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 645,
+      "armedElapsed": 2088,
+      "left": 0,
+      "width": 1334,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        0,
+        0,
+        0
+      ],
+      "top": 0
+    },
+    {
+      "direction": 0,
+      "phase": "after-input",
+      "time": 740,
+      "armedElapsed": 2183,
+      "left": 0,
+      "width": 1334,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        0,
+        0,
+        0
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "before-input",
+      "time": -1,
+      "armedElapsed": 4,
+      "left": 0,
+      "width": 1334,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        0,
+        0,
+        0
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 50,
+      "armedElapsed": 91,
+      "left": 3.34375,
+      "width": 1330.640625,
+      "sheetWidth": 992.109375,
+      "centerError": -0.1953125,
+      "chrome": [
+        3.34375,
+        3.34375,
+        3.34375
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 95,
+      "armedElapsed": 136,
+      "left": 19.40625,
+      "width": 1314.578125,
+      "sheetWidth": 992.109375,
+      "centerError": -0.2265625,
+      "chrome": [
+        19.40625,
+        19.40625,
+        19.40625
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 134,
+      "armedElapsed": 175,
+      "left": 56.046875,
+      "width": 1277.9375,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0390625,
+      "chrome": [
+        56.046875,
+        56.046875,
+        56.046875
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 176,
+      "armedElapsed": 217,
+      "left": 110.328125,
+      "width": 1223.65625,
+      "sheetWidth": 992.109375,
+      "centerError": -0.1796875,
+      "chrome": [
+        110.328125,
+        110.328125,
+        110.328125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 223,
+      "armedElapsed": 264,
+      "left": 162.53125,
+      "width": 1171.453125,
+      "sheetWidth": 992.109375,
+      "centerError": 0.2109375,
+      "chrome": [
+        162.53125,
+        162.53125,
+        162.53125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 260,
+      "armedElapsed": 301,
+      "left": 193.5,
+      "width": 1140.484375,
+      "sheetWidth": 992.109375,
+      "centerError": 0.2265625,
+      "chrome": [
+        193.5,
+        193.5,
+        193.5
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 300,
+      "armedElapsed": 341,
+      "left": 215.703125,
+      "width": 1118.28125,
+      "sheetWidth": 992.109375,
+      "centerError": 0.1328125,
+      "chrome": [
+        215.703125,
+        215.703125,
+        215.703125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 340,
+      "armedElapsed": 381,
+      "left": 230.453125,
+      "width": 1103.53125,
+      "sheetWidth": 992.109375,
+      "centerError": -0.2421875,
+      "chrome": [
+        230.453125,
+        230.453125,
+        230.453125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 382,
+      "armedElapsed": 423,
+      "left": 240.796875,
+      "width": 1093.1875,
+      "sheetWidth": 992.109375,
+      "centerError": 0.0859375,
+      "chrome": [
+        240.796875,
+        240.796875,
+        240.796875
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 429,
+      "armedElapsed": 470,
+      "left": 247.828125,
+      "width": 1086.15625,
+      "sheetWidth": 992.109375,
+      "centerError": 0.0703125,
+      "chrome": [
+        247.828125,
+        247.828125,
+        247.828125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 469,
+      "armedElapsed": 510,
+      "left": 250.953125,
+      "width": 1083.03125,
+      "sheetWidth": 992.109375,
+      "centerError": 0.0078125,
+      "chrome": [
+        250.953125,
+        250.953125,
+        250.953125
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 508,
+      "armedElapsed": 549,
+      "left": 251.984375,
+      "width": 1082,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        251.984375,
+        251.984375,
+        251.984375
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 558,
+      "armedElapsed": 599,
+      "left": 252,
+      "width": 1082,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        252,
+        252,
+        252
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 645,
+      "armedElapsed": 686,
+      "left": 252,
+      "width": 1082,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        252,
+        252,
+        252
+      ],
+      "top": 0
+    },
+    {
+      "direction": 1,
+      "phase": "after-input",
+      "time": 738,
+      "armedElapsed": 779,
+      "left": 252,
+      "width": 1082,
+      "sheetWidth": 992.109375,
+      "centerError": -0.0078125,
+      "chrome": [
+        252,
+        252,
+        252
+      ],
+      "top": 0
+    }
+  ],
+  "positions": [
+    {
+      "direction": 0,
+      "timestamp": 1279,
+      "measuredAt": 1279,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1295,
+      "measuredAt": 1295,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1311,
+      "measuredAt": 1311,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1327,
+      "measuredAt": 1327,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1343,
+      "measuredAt": 1343,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1360,
+      "measuredAt": 1360,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1376,
+      "measuredAt": 1376,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1392,
+      "measuredAt": 1392,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1408,
+      "measuredAt": 1408,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1424,
+      "measuredAt": 1424,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1440,
+      "measuredAt": 1440,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1456,
+      "measuredAt": 1456,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1472,
+      "measuredAt": 1472,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1488,
+      "measuredAt": 1488,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1504,
+      "measuredAt": 1504,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1520,
+      "measuredAt": 1520,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1536,
+      "measuredAt": 1536,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1553,
+      "measuredAt": 1553,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1569,
+      "measuredAt": 1569,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1585,
+      "measuredAt": 1585,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1601,
+      "measuredAt": 1601,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1617,
+      "measuredAt": 1617,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1633,
+      "measuredAt": 1633,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1649,
+      "measuredAt": 1649,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1665,
+      "measuredAt": 1665,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1681,
+      "measuredAt": 1681,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1697,
+      "measuredAt": 1697,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1713,
+      "measuredAt": 1713,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1730,
+      "measuredAt": 1730,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1746,
+      "measuredAt": 1746,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1762,
+      "measuredAt": 1762,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1778,
+      "measuredAt": 1778,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1794,
+      "measuredAt": 1794,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1810,
+      "measuredAt": 1810,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1826,
+      "measuredAt": 1826,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1842,
+      "measuredAt": 1842,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1859,
+      "measuredAt": 1859,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1875,
+      "measuredAt": 1875,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1891,
+      "measuredAt": 1891,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1907,
+      "measuredAt": 1907,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1923,
+      "measuredAt": 1923,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1939,
+      "measuredAt": 1939,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1955,
+      "measuredAt": 1955,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1971,
+      "measuredAt": 1971,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 1987,
+      "measuredAt": 1987,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2003,
+      "measuredAt": 2004,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2020,
+      "measuredAt": 2020,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2036,
+      "measuredAt": 2036,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2052,
+      "measuredAt": 2052,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2068,
+      "measuredAt": 2068,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2084,
+      "measuredAt": 2084,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2100,
+      "measuredAt": 2100,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2116,
+      "measuredAt": 2116,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2132,
+      "measuredAt": 2132,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2148,
+      "measuredAt": 2148,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2164,
+      "measuredAt": 2164,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2181,
+      "measuredAt": 2181,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2197,
+      "measuredAt": 2197,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2213,
+      "measuredAt": 2213,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2229,
+      "measuredAt": 2229,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2245,
+      "measuredAt": 2245,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2261,
+      "measuredAt": 2261,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2277,
+      "measuredAt": 2277,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2293,
+      "measuredAt": 2293,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2309,
+      "measuredAt": 2309,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2325,
+      "measuredAt": 2325,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2341,
+      "measuredAt": 2341,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2358,
+      "measuredAt": 2358,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2374,
+      "measuredAt": 2374,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2390,
+      "measuredAt": 2390,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2406,
+      "measuredAt": 2406,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2422,
+      "measuredAt": 2422,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2438,
+      "measuredAt": 2438,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2454,
+      "measuredAt": 2454,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2470,
+      "measuredAt": 2470,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2486,
+      "measuredAt": 2486,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2502,
+      "measuredAt": 2502,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2518,
+      "measuredAt": 2519,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2535,
+      "measuredAt": 2535,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2551,
+      "measuredAt": 2551,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2567,
+      "measuredAt": 2567,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2583,
+      "measuredAt": 2583,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2599,
+      "measuredAt": 2599,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2615,
+      "measuredAt": 2615,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2631,
+      "measuredAt": 2631,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2647,
+      "measuredAt": 2647,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2663,
+      "measuredAt": 2663,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2679,
+      "measuredAt": 2679,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2695,
+      "measuredAt": 2695,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2712,
+      "measuredAt": 2712,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2713,
+      "measuredAt": 2713,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2728,
+      "measuredAt": 2729,
+      "left": 252
+    },
+    {
+      "direction": 0,
+      "timestamp": 2767,
+      "measuredAt": 2767,
+      "left": 248.21875
+    },
+    {
+      "direction": 0,
+      "timestamp": 2809,
+      "measuredAt": 2809,
+      "left": 231.984375
+    },
+    {
+      "direction": 0,
+      "timestamp": 2849,
+      "measuredAt": 2849,
+      "left": 197.09375
+    },
+    {
+      "direction": 0,
+      "timestamp": 2888,
+      "measuredAt": 2889,
+      "left": 145.71875
+    },
+    {
+      "direction": 0,
+      "timestamp": 2929,
+      "measuredAt": 2929,
+      "left": 96.34375
+    },
+    {
+      "direction": 0,
+      "timestamp": 2967,
+      "measuredAt": 2967,
+      "left": 63.921875
+    },
+    {
+      "direction": 0,
+      "timestamp": 3005,
+      "measuredAt": 3005,
+      "left": 41.421875
+    },
+    {
+      "direction": 0,
+      "timestamp": 3042,
+      "measuredAt": 3042,
+      "left": 26.0625
+    },
+    {
+      "direction": 0,
+      "timestamp": 3080,
+      "measuredAt": 3080,
+      "left": 15.078125
+    },
+    {
+      "direction": 0,
+      "timestamp": 3119,
+      "measuredAt": 3120,
+      "left": 7.53125
+    },
+    {
+      "direction": 0,
+      "timestamp": 3159,
+      "measuredAt": 3159,
+      "left": 2.796875
+    },
+    {
+      "direction": 0,
+      "timestamp": 3198,
+      "measuredAt": 3198,
+      "left": 0.484375
+    },
+    {
+      "direction": 0,
+      "timestamp": 3243,
+      "measuredAt": 3243,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3305,
+      "measuredAt": 3305,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3316,
+      "measuredAt": 3317,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3333,
+      "measuredAt": 3333,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3349,
+      "measuredAt": 3349,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3407,
+      "measuredAt": 3407,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3420,
+      "measuredAt": 3421,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3432,
+      "measuredAt": 3432,
+      "left": 0
+    },
+    {
+      "direction": 0,
+      "timestamp": 3448,
+      "measuredAt": 3448,
+      "left": 0
+    },
+    {
+      "direction": 1,
+      "timestamp": 3464,
+      "measuredAt": 3464,
+      "left": 0
+    },
+    {
+      "direction": 1,
+      "timestamp": 3480,
+      "measuredAt": 3480,
+      "left": 0
+    },
+    {
+      "direction": 1,
+      "timestamp": 3496,
+      "measuredAt": 3496,
+      "left": 0
+    },
+    {
+      "direction": 1,
+      "timestamp": 3497,
+      "measuredAt": 3497,
+      "left": 0
+    },
+    {
+      "direction": 1,
+      "timestamp": 3498,
+      "measuredAt": 3498,
+      "left": 0
+    },
+    {
+      "direction": 1,
+      "timestamp": 3512,
+      "measuredAt": 3512,
+      "left": 0
+    },
+    {
+      "direction": 1,
+      "timestamp": 3549,
+      "measuredAt": 3549,
+      "left": 3.34375
+    },
+    {
+      "direction": 1,
+      "timestamp": 3592,
+      "measuredAt": 3595,
+      "left": 19.40625
+    },
+    {
+      "direction": 1,
+      "timestamp": 3634,
+      "measuredAt": 3634,
+      "left": 56.046875
+    },
+    {
+      "direction": 1,
+      "timestamp": 3675,
+      "measuredAt": 3676,
+      "left": 110.328125
+    },
+    {
+      "direction": 1,
+      "timestamp": 3720,
+      "measuredAt": 3722,
+      "left": 162.53125
+    },
+    {
+      "direction": 1,
+      "timestamp": 3759,
+      "measuredAt": 3759,
+      "left": 193.5
+    },
+    {
+      "direction": 1,
+      "timestamp": 3800,
+      "measuredAt": 3800,
+      "left": 215.703125
+    },
+    {
+      "direction": 1,
+      "timestamp": 3840,
+      "measuredAt": 3840,
+      "left": 230.453125
+    },
+    {
+      "direction": 1,
+      "timestamp": 3882,
+      "measuredAt": 3882,
+      "left": 240.796875
+    },
+    {
+      "direction": 1,
+      "timestamp": 3929,
+      "measuredAt": 3929,
+      "left": 247.828125
+    },
+    {
+      "direction": 1,
+      "timestamp": 3969,
+      "measuredAt": 3969,
+      "left": 250.953125
+    },
+    {
+      "direction": 1,
+      "timestamp": 4008,
+      "measuredAt": 4008,
+      "left": 251.984375
+    },
+    {
+      "direction": 1,
+      "timestamp": 4046,
+      "measuredAt": 4046,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4083,
+      "measuredAt": 4086,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4098,
+      "measuredAt": 4098,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4114,
+      "measuredAt": 4114,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4130,
+      "measuredAt": 4130,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4183,
+      "measuredAt": 4183,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4195,
+      "measuredAt": 4195,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4211,
+      "measuredAt": 4211,
+      "left": 252
+    },
+    {
+      "direction": 1,
+      "timestamp": 4227,
+      "measuredAt": 4227,
+      "left": 252
+    }
+  ],
+  "inputs": [
+    {
+      "direction": 0,
+      "trusted": true
+    },
+    {
+      "direction": 1,
+      "trusted": true
+    }
+  ],
+  "initialPositions": [
+    252,
+    0
+  ]
+}

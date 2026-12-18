@@ -1,0 +1,100 @@
+{
+  "productSource": "d137b010ae228fa371066a09045a90f253ecd22d",
+  "productRun": "50352708373",
+  "testOnlyCommit": "cc19603750a23c4b8694afa3c68730034a07408f",
+  "testRun": "50359566041",
+  "exeSHA256": "f4277c8e883d5ca77898ce3460a018942adc3557de1343b8cbccd2dd386c56e5",
+  "cssInjection": false,
+  "files": [
+    {
+      "file": "public/Story-Room-oeffentlich-offline.png",
+      "artifact": 17255476075,
+      "originalPath": "Story-Room-oeffentlich-offline.png",
+      "sha256": "fed8b86b2b4c07163bc38959b1d5aa7e0227448ab616c3355431b82e23034e6d"
+    },
+    {
+      "file": "public/evidence.json",
+      "artifact": 17255476075,
+      "originalPath": "evidence.json",
+      "sha256": "9c8827b96e649109a84a18de48c1396c3a99e1c67e2c1c91648a22ba3f4e5687"
+    },
+    {
+      "file": "public/Datei-chromium.png",
+      "artifact": 17255476075,
+      "originalPath": "menu/Datei-chromium.png",
+      "sha256": "a0f78e91c4db8dbb6cc895789e9bc04cb21e85c1054bfe6a34b19486876bda82"
+    },
+    {
+      "file": "public/Datei-schmal-webkit.png",
+      "artifact": 17255476075,
+      "originalPath": "menu/Datei-schmal-webkit.png",
+      "sha256": "653dbd85b7ff0453365168f2f96d3e5fb01e275cd71ed308ae5296b4915cec15"
+    },
+    {
+      "file": "release/release-publication.json",
+      "artifact": 17254233113,
+      "originalPath": "release-publication.json",
+      "sha256": "d1cbb6f3643accc07ffac90a73617626d62a9350b21bd2f7fbc0cf130298ddba"
+    },
+    {
+      "file": "writing/budget.md",
+      "artifact": 17254960407,
+      "originalPath": "budget.md",
+      "sha256": "3419cd6270200a25967d84792e5b27e7a7d73a8809c7664e34b45b401adc693a"
+    },
+    {
+      "file": "writing/measurements.json",
+      "artifact": 17254960407,
+      "originalPath": "measurements.json",
+      "sha256": "66f8b1ae571137fa92aeca80b0d2a65b6a812deb801e445120a8bb4a4fc86bc9"
+    },
+    {
+      "file": "input-clock/negative/125-WebKit-motion.json",
+      "artifact": 17254471277,
+      "originalPath": "webkit-viewport/brand-navigation-brand-hea-c0858-tered-motion-at-125-percent-webkit/motion.json",
+      "sha256": "4607a0667e2227f86da62f2f2b973bc7e1030c3e62faae7ee1fb9160d094d8d2"
+    },
+    {
+      "file": "input-clock/negative/150-WebKit-motion.json",
+      "artifact": 17254471277,
+      "originalPath": "webkit-viewport/brand-navigation-brand-hea-edeb2-tered-motion-at-150-percent-webkit/motion.json",
+      "sha256": "5453ed1a79f792ab03f61e019697fdc32a517f63a4f844a2bfd43f3a3d84c2a1"
+    },
+    {
+      "file": "input-clock/fixed/matrix-Chromium-125-motion.json",
+      "artifact": 17254352662,
+      "originalPath": "web/test-results/story-display/brand-navigation-brand-hea-c0858-tered-motion-at-125-percent-chromium/motion.json",
+      "sha256": "111d8dca6baa0fa70411bc7480f191531d89f0ce110b24157d38877d6a385cbb"
+    },
+    {
+      "file": "input-clock/fixed/matrix-WebKit-125-motion.json",
+      "artifact": 17254352662,
+      "originalPath": "web/test-results/story-display/brand-navigation-brand-hea-c0858-tered-motion-at-125-percent-webkit/motion.json",
+      "sha256": "8e04d00c21e149da645635816193aae7cd13a563dbf4dcd2079b4c4bb715b3de"
+    },
+    {
+      "file": "input-clock/fixed/matrix-Chromium-150-motion.json",
+      "artifact": 17254352662,
+      "originalPath": "web/test-results/story-display/brand-navigation-brand-hea-edeb2-tered-motion-at-150-percent-chromium/motion.json",
+      "sha256": "9f62b7e637061faa5a9eea1c62408480b24fbb4e2b0c86916e57e3c361780d60"
+    },
+    {
+      "file": "input-clock/fixed/matrix-WebKit-150-motion.json",
+      "artifact": 17254352662,
+      "originalPath": "web/test-results/story-display/brand-navigation-brand-hea-edeb2-tered-motion-at-150-percent-webkit/motion.json",
+      "sha256": "c876c6cdb1fa74905aa46c76c3f35d3ef87f33c7245fe40f4c0bf8a64bb36b55"
+    },
+    {
+      "file": "input-clock/fixed/cold-WebKit-125-motion.json",
+      "artifact": 17254352662,
+      "originalPath": "web/test-results/story-display-cold/brand-navigation-brand-hea-c0858-tered-motion-at-125-percent-webkit/motion.json",
+      "sha256": "fc1471eafcfedf3473767858cf1dbe3205ed3edfc7906e78a6b599977db3dfdd"
+    },
+    {
+      "file": "input-clock/fixed/cold-WebKit-150-motion.json",
+      "artifact": 17254352662,
+      "originalPath": "web/test-results/story-display-cold/brand-navigation-brand-hea-edeb2-tered-motion-at-150-percent-webkit/motion.json",
+      "sha256": "5dbdb563705a56f2fe11e9c636c10f0c57033f4c614dbd3e3d3a4e793a3804d2"
+    }
+  ]
+}
