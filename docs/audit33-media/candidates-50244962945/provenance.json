@@ -1,0 +1,21 @@
+{
+  "kind": "candidates",
+  "toolsCommit": "ec5d3e321b36c209622a5554ef35212fb18506ff",
+  "run": "50244962945",
+  "productSource": "b995f90f18c0501fddbfafcbd14516e8a39841d2",
+  "cssInjection": true,
+  "files": [
+    {
+      "name": "1-basis-neu-0-start.png",
+      "sha256": "8531955cb3b07a07e565832095e7f8372830d26fd629535f028bdc450e727167"
+    },
+    {
+      "name": "1-ohne-will-change-neu-0-start.png",
+      "sha256": "d1f4cdc328b6188f71c5aafaf58550a525b91563ec07011ec1c0d2a607e4fb04"
+    },
+    {
+      "name": "1-ohne-will-change-neu-2-klick-absatz4.png",
+      "sha256": "63e19b27539785006c010c16d7e466f3e32504f055e4736872e6584736e666be"
+    }
+  ]
+}
