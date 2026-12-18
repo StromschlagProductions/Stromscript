@@ -98,14 +98,17 @@ test("shared axis, growing table and scene jumps", async ({ page }) => {
   await page.setViewportSize({width:1600,height:1000});await page.locator('#zoom').selectOption(String(zoom));await page.setViewportSize({width,height:1000});
   for(const model of ['hero','save-cat','three-act','circle','custom']) {
    await page.getByLabel('Erzählmodell',{exact:true}).selectOption(model);await expect(page.locator('.narrative-time-phases')).toHaveCount(0);
+   await page.locator('.timeline-chart-scroll').evaluate(el=>el.scrollLeft=Math.min(100,el.scrollWidth-el.clientWidth));
    expect(await page.locator('.timeline-plot').evaluate(plot=>{const box=plot.getBoundingClientRect();return ['.narrative-phases','.timeline-axis','.timeline-bars'].every(s=>{const r=plot.querySelector(s)!.getBoundingClientRect();return Math.abs(r.left-box.left)<1&&Math.abs(r.width-box.width)<1;});})).toBe(true);
   }
  }
+ await page.setViewportSize({width:1600,height:1000});
  for(const count of [2,80]) {
   const fixture=storyAnalysisFixture();fixture.blocks=[];
   for(let i=0;i<count;i++)fixture.blocks.push({id:storyId(1000+i*2),kind:0,runs:[['INT. PROBE '+i+' – TAG',false,false]]},{id:storyId(1001+i*2),kind:7,runs:[['Musik [Dauer: 10 s] [solo]',false,false]]});
-  await page.locator('#file').setInputFiles({name:'LANG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await page.locator('#workshop-section-6').click();await expect(page.locator('.timeline-table tbody tr')).toHaveCount(count);
+  await page.locator('#file').setInputFiles({name:'LANG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();await expect(page.locator('.timeline-table tbody tr')).toHaveCount(count);
   expect(await page.locator('.timeline-table-scroll').evaluate(el=>({overflow:getComputedStyle(el).overflowY,max:getComputedStyle(el).maxHeight,inner:el.scrollHeight-el.clientHeight}))).toEqual({overflow:'visible',max:'none',inner:0});
-  const last=page.locator('.timeline-table tbody button').last();await last.click();await expect(last).toHaveAttribute('aria-pressed','true');await last.dblclick();await expect(page.locator('body')).not.toHaveClass(/production-area/);await page.locator('#workshop-section-6').click();
+  if(process.env.STROM_ZOOM_MEDIA){mkdirSync(process.env.STROM_ZOOM_MEDIA,{recursive:true});await page.screenshot({path:`${process.env.STROM_ZOOM_MEDIA}/Tabelle-${count}-Anfang.png`});}
+  const last=page.locator('.timeline-table tbody button').last();await last.click();await expect(last).toHaveAttribute('aria-pressed','true');if(process.env.STROM_ZOOM_MEDIA)await page.screenshot({path:`${process.env.STROM_ZOOM_MEDIA}/Tabelle-${count}-Ende.png`});await last.dblclick();await expect(page.locator('body')).not.toHaveClass(/production-area/);if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();
  }
 });
