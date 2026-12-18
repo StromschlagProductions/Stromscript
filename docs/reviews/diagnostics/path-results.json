@@ -1,0 +1,234 @@
+{
+  "source": "7b19dde017611ea112d7663866030a3b0877382f",
+  "browser": "156.0.8078.79",
+  "note": "Instrumented counts, not timings. Fonts settled, original code, main thread except Worker commit.",
+  "cases": [
+    {
+      "copies": 0,
+      "size": {
+        "blocks": 5,
+        "scenes": 1,
+        "pages": 1,
+        "breaks": 0
+      },
+      "actions": {
+        "dialogue-key": {
+          "doc.descendants.calls": 1,
+          "doc.descendants.nodes": 10,
+          "transaction": 1,
+          "doc.forEach.index.calls": 1,
+          "doc.forEach.index.blocks": 5,
+          "scene.setAttribute": 2,
+          "refinement.filter.calls": 21,
+          "refinement.filter.items": 3,
+          "breaks.parse.calls": 3,
+          "breaks.parse.items": 0,
+          "strom-statistics": 3,
+          "selectionUpdate": 1,
+          "strom-unsaved": 1,
+          "update": 1,
+          "pagination.measuredParagraphs": 1,
+          "pagination.commit": 1,
+          "getJSON.calls": 1,
+          "getJSON.blocks": 5,
+          "worker.snapshot.calls": 1,
+          "worker.snapshot.documents": 2,
+          "strom-saved": 1
+        },
+        "cursor": {
+          "transaction": 1,
+          "scene.setAttribute": 1,
+          "refinement.filter.calls": 7,
+          "refinement.filter.items": 1,
+          "breaks.parse.calls": 1,
+          "breaks.parse.items": 0,
+          "strom-statistics": 1,
+          "selectionUpdate": 1
+        },
+        "clean-save": {
+          "worker.snapshot.calls": 2,
+          "worker.snapshot.documents": 4,
+          "strom-saved": 2,
+          "strom-layout": 2,
+          "scene.setAttribute": 1,
+          "refinement.filter.calls": 14,
+          "refinement.filter.items": 2,
+          "breaks.parse.calls": 2,
+          "breaks.parse.items": 0,
+          "strom-statistics": 2,
+          "strom-document-changed": 1,
+          "pagination.commit": 1
+        },
+        "zoom": {
+          "refinement.filter.calls": 11,
+          "refinement.filter.items": 10,
+          "strom-unsaved": 1,
+          "getJSON.calls": 1,
+          "getJSON.blocks": 5,
+          "strom-layout": 1,
+          "worker.snapshot.calls": 1,
+          "worker.snapshot.documents": 2,
+          "breaks.parse.calls": 1,
+          "breaks.parse.items": 0,
+          "strom-statistics": 1,
+          "pagination.commit": 1,
+          "strom-saved": 1
+        }
+      }
+    },
+    {
+      "copies": 7,
+      "size": {
+        "blocks": 1197,
+        "scenes": 21,
+        "pages": 131,
+        "breaks": 130
+      },
+      "actions": {
+        "dialogue-key": {
+          "doc.descendants.calls": 1,
+          "doc.descendants.nodes": 2394,
+          "transaction": 1,
+          "doc.forEach.index.calls": 1,
+          "doc.forEach.index.blocks": 1197,
+          "scene.removeAttribute": 40,
+          "scene.setAttribute": 2,
+          "refinement.filter.calls": 141,
+          "refinement.filter.items": 17262,
+          "breaks.parse.calls": 3,
+          "breaks.parse.items": 390,
+          "strom-statistics": 3,
+          "selectionUpdate": 1,
+          "strom-unsaved": 1,
+          "update": 1,
+          "pagination.measuredParagraphs": 1,
+          "pagination.commit": 1,
+          "getJSON.calls": 1,
+          "getJSON.blocks": 1197,
+          "worker.snapshot.calls": 1,
+          "worker.snapshot.documents": 3,
+          "strom-saved": 1
+        },
+        "cursor": {
+          "transaction": 1,
+          "scene.removeAttribute": 20,
+          "scene.setAttribute": 1,
+          "refinement.filter.calls": 47,
+          "refinement.filter.items": 5754,
+          "breaks.parse.calls": 1,
+          "breaks.parse.items": 130,
+          "strom-statistics": 1,
+          "selectionUpdate": 1
+        },
+        "clean-save": {
+          "worker.snapshot.calls": 2,
+          "worker.snapshot.documents": 6,
+          "strom-saved": 2,
+          "strom-layout": 2,
+          "scene.removeAttribute": 20,
+          "scene.setAttribute": 1,
+          "refinement.filter.calls": 94,
+          "refinement.filter.items": 11508,
+          "breaks.parse.calls": 2,
+          "breaks.parse.items": 260,
+          "strom-statistics": 2,
+          "strom-document-changed": 1,
+          "pagination.commit": 1
+        },
+        "zoom": {
+          "refinement.filter.calls": 51,
+          "refinement.filter.items": 5764,
+          "strom-unsaved": 1,
+          "getJSON.calls": 1,
+          "getJSON.blocks": 1197,
+          "strom-layout": 1,
+          "worker.snapshot.calls": 1,
+          "worker.snapshot.documents": 3,
+          "breaks.parse.calls": 1,
+          "breaks.parse.items": 130,
+          "strom-statistics": 1,
+          "pagination.commit": 1,
+          "strom-saved": 1
+        }
+      }
+    },
+    {
+      "copies": 12,
+      "size": {
+        "blocks": 2052,
+        "scenes": 36,
+        "pages": 224,
+        "breaks": 223
+      },
+      "actions": {
+        "dialogue-key": {
+          "doc.descendants.calls": 1,
+          "doc.descendants.nodes": 4104,
+          "transaction": 2,
+          "doc.forEach.index.calls": 1,
+          "doc.forEach.index.blocks": 2052,
+          "scene.removeAttribute": 70,
+          "scene.setAttribute": 2,
+          "refinement.filter.calls": 231,
+          "refinement.filter.items": 49680,
+          "breaks.parse.calls": 3,
+          "breaks.parse.items": 669,
+          "strom-statistics": 3,
+          "selectionUpdate": 1,
+          "strom-unsaved": 1,
+          "update": 1,
+          "pagination.measuredParagraphs": 1,
+          "doc.forEach.other.calls": 1,
+          "doc.forEach.other.blocks": 2052,
+          "pagination.commit": 1,
+          "getJSON.calls": 1,
+          "getJSON.blocks": 2052,
+          "worker.snapshot.calls": 1,
+          "worker.snapshot.documents": 4,
+          "strom-saved": 1
+        },
+        "cursor": {
+          "transaction": 1,
+          "scene.removeAttribute": 35,
+          "scene.setAttribute": 1,
+          "refinement.filter.calls": 77,
+          "refinement.filter.items": 16560,
+          "breaks.parse.calls": 1,
+          "breaks.parse.items": 223,
+          "strom-statistics": 1,
+          "selectionUpdate": 1
+        },
+        "clean-save": {
+          "worker.snapshot.calls": 2,
+          "worker.snapshot.documents": 8,
+          "strom-saved": 2,
+          "strom-layout": 2,
+          "scene.removeAttribute": 35,
+          "scene.setAttribute": 1,
+          "refinement.filter.calls": 154,
+          "refinement.filter.items": 33120,
+          "breaks.parse.calls": 2,
+          "breaks.parse.items": 446,
+          "strom-statistics": 2,
+          "strom-document-changed": 1,
+          "pagination.commit": 1
+        },
+        "zoom": {
+          "refinement.filter.calls": 81,
+          "refinement.filter.items": 16571,
+          "strom-unsaved": 1,
+          "getJSON.calls": 1,
+          "getJSON.blocks": 2052,
+          "strom-layout": 1,
+          "worker.snapshot.calls": 1,
+          "worker.snapshot.documents": 4,
+          "breaks.parse.calls": 1,
+          "breaks.parse.items": 223,
+          "strom-statistics": 1,
+          "pagination.commit": 1,
+          "strom-saved": 1
+        }
+      }
+    }
+  ]
+}

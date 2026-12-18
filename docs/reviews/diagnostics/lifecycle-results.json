@@ -1,0 +1,108 @@
+{
+  "source": "7b19dde017611ea112d7663866030a3b0877382f",
+  "browser": "156.0.8078.79",
+  "snapshots": [
+    {
+      "label": "baseline",
+      "heap": {
+        "usedSize": 3983344,
+        "totalSize": 4415488,
+        "embedderHeapUsedSize": 1424400,
+        "backingStorageSize": 2505041
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 546,
+        "jsEventListeners": 226
+      },
+      "workspace": {
+        "documents": 1,
+        "open": 1,
+        "payloadCharacters": 0,
+        "dialogs": 0,
+        "listeners": {
+          "added": 0,
+          "removed": 0
+        }
+      }
+    },
+    {
+      "label": "after-5-new-open-close-cycles",
+      "heap": {
+        "usedSize": 14921028,
+        "totalSize": 15507456,
+        "embedderHeapUsedSize": 1488320,
+        "backingStorageSize": 2505493
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 548,
+        "jsEventListeners": 229
+      },
+      "workspace": {
+        "documents": 6,
+        "open": 1,
+        "payloadCharacters": 2621510,
+        "dialogs": 0,
+        "listeners": {
+          "added": 90,
+          "removed": 90
+        }
+      }
+    },
+    {
+      "label": "after-20-new-open-close-cycles",
+      "heap": {
+        "usedSize": 46524852,
+        "totalSize": 47472640,
+        "embedderHeapUsedSize": 1476984,
+        "backingStorageSize": 2506239
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 548,
+        "jsEventListeners": 229
+      },
+      "workspace": {
+        "documents": 21,
+        "open": 1,
+        "payloadCharacters": 10486051,
+        "dialogs": 0,
+        "listeners": {
+          "added": 360,
+          "removed": 360
+        }
+      }
+    },
+    {
+      "label": "after-20-management-open-close-cycles",
+      "heap": {
+        "usedSize": 46679888,
+        "totalSize": 47734784,
+        "embedderHeapUsedSize": 1614640,
+        "backingStorageSize": 2506578
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 548,
+        "jsEventListeners": 229
+      },
+      "workspace": {
+        "documents": 21,
+        "open": 1,
+        "payloadCharacters": 10486051,
+        "dialogs": 0,
+        "listeners": {
+          "added": 380,
+          "removed": 380
+        }
+      }
+    }
+  ],
+  "clipboard": {
+    "startedIn": "SYNTHETISCH A",
+    "completedIn": "SYNTHETISCH B",
+    "currentText": "SYNTHETISCHER CLIPBOARDTEXTDOKUMENT B",
+    "sourceText": "DOKUMENT A"
+  }
+}
