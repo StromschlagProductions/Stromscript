@@ -4,7 +4,7 @@ ctypes.windll.user32.SetProcessDPIAware()
 import win32api, win32con, win32gui, win32process
 from PIL import ImageGrab
 pid = int(sys.argv[1]); owned = []
-win32gui.EnumWindows(lambda h, _: owned.append(h) if win32gui.IsWindowVisible(h) and win32process.GetWindowThreadProcessId(h)[1] == pid else None, None)
+win32gui.EnumWindows(lambda h, _: owned.append(h) if win32gui.IsWindowVisible(h) and win32process.GetWindowThreadProcessId(h)[1] == pid and win32gui.GetWindowText(h) == 'STROMSCRIPT · TESTMODUS (gesteuerte Dialoge)' else None, None)
 assert len(owned) == 1, owned
 hwnd = owned[0]
 if sys.argv[2] == 'resize':

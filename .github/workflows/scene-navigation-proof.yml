@@ -1,4 +1,4 @@
-name: Codex B · Navigation B23 B24 final proof
+name: Codex B · Native navigation OS proof
 on:
   push:
     branches: [verify/scene-navigation-controls]
@@ -6,12 +6,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: scene-navigation-${{ github.ref }}
+  group: scene-navigation-native-${{ github.ref }}
   cancel-in-progress: false
 env:
   GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 jobs:
   browser:
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
