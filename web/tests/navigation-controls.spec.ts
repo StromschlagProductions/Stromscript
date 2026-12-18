@@ -1,15 +1,25 @@
-import { test, expect } from "./helpers/platform-test";
+import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { browseToAuthorParagraph } from "./helpers/author-scroll";
 import { writingFixture } from "./helpers/writing";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { PDFDocument, PDFArray, PDFRawStream, decodePDFRawStream } from "pdf-lib";
+import { spawnSync } from "node:child_process";
 import type { Page } from "@playwright/test";
 
+async function windowSize(page: Page, width: number, height: number) {
+  const native = nativeHostFor(page);
+  if (!native) { await page.setViewportSize({ width, height }); return; }
+  width = Math.max(900, width); // actual desktop minimum, no CDP viewport emulation
+  const r = spawnSync("python", ["tests/helpers/navigation-window.py", String(native.pid), "resize", String(width), String(height)], { encoding: "utf8", timeout: 15000 });
+  expect(r.status, r.stdout + r.stderr).toBe(0);
+  await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+  await expect.poll(() => page.evaluate(() => innerHeight)).toBe(height);
+}
 async function start(page: Page, fixture: any) {
   await page.addInitScript(() => localStorage.setItem("stromscript-workshop-open", "true"));
-  await page.setViewportSize({ width: 1600, height: 1000 });
+  await windowSize(page, 1600, 1000);
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   if (process.env.STROM_NAV_BUILT) {
     await page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true })); });
@@ -62,6 +72,12 @@ async function shot(page: Page, label: string, platform: string) {
   if (!process.env.STROM_NAV_SHOTS) return;
   mkdirSync(process.env.STROM_NAV_SHOTS, { recursive: true });
   await page.screenshot({ path: join(process.env.STROM_NAV_SHOTS, `${label}-${platform}.png`) });
+  const native = nativeHostFor(page);
+  if (native) {
+    const r = spawnSync("python", ["tests/helpers/navigation-window.py", String(native.pid), "shot", join(process.env.STROM_NAV_SHOTS, `${label}-${platform}-OS.png`)], { encoding: "utf8", timeout: 15000 });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    writeFileSync(join(process.env.STROM_NAV_SHOTS, `${label}-${platform}-window.json`), r.stdout);
+  }
 }
 async function wheel(page: Page, selector: string, delta: number) {
   const area = page.locator(selector), b = (await area.boundingBox())!, previous = await area.evaluate(el => el.scrollTop);
@@ -158,7 +174,7 @@ test("B24 panel width, real reversible motion, device preferences and reading se
     await page.keyboard.press("F6"); await expect(page.locator("body")).not.toHaveClass(/navigator-moving/);
     await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(380, 0);
     await page.locator("#navigator-toggle").click(); await expect(page.locator("body")).not.toHaveClass(/navigator-moving/);
-    await page.setViewportSize({ width: 600, height: 760 }); await page.keyboard.press("F6");
+    await windowSize(page, 600, 760); await page.keyboard.press("F6");
     await expect(page.locator("body")).not.toHaveClass(/navigator-moving/);
     await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(380, 0);
     await expect(page.locator("#navigator-toggle")).toBeVisible(); await shot(page, "04-schmal", platform);
@@ -166,7 +182,7 @@ test("B24 panel width, real reversible motion, device preferences and reading se
     await page.keyboard.press("F11"); await expect(page.locator("#navigator-toggle")).toBeHidden();
     await page.keyboard.press("F6"); await expect(page.locator("#navigator-toggle")).toBeVisible();
     await expect(page.locator("body")).not.toHaveClass(/navigator-moving/);
-    await page.setViewportSize({ width: 1600, height: 1000 }); await frames(page);
+    await windowSize(page, 1600, 1000); await frames(page);
     await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(380, 0);
     expect(await page.evaluate(() => localStorage.getItem("stromscript-navigator-open-width"))).toBe("380");
     await page.locator("#navigator-toggle").focus();
@@ -182,14 +198,14 @@ test("B24 panel width, real reversible motion, device preferences and reading se
   }
 });
 
-test("B24 reduced motion, narrow clamping, persisted closed state and status access", async ({ page }) => {
+test("B24 reduced motion, narrow clamping, persisted closed state and status access", async ({ page, nativeApp }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => { localStorage.setItem("stromscript-navigator-width", "0"); localStorage.setItem("stromscript-navigator-open-width", "780"); });
   await start(page, JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8")));
-  await page.setViewportSize({ width: 600, height: 760 }); await page.locator("#navigator-toggle").click(); await frames(page);
-  await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(594, 0);
+  await windowSize(page, 600, 760); await page.locator("#navigator-toggle").click(); await frames(page);
+  await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo((nativeApp ? 900 : 600) - 6, 0);
   await page.locator("#navigator-toggle").click(); await frames(page);
-  await page.setViewportSize({ width: 1200, height: 900 }); await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await windowSize(page, 1200, 900); await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await expect(page.locator("#navigator-toggle")).toHaveAttribute("aria-expanded", "false");
   await page.keyboard.press("F6"); await frames(page);
   await expect.poll(() => page.locator("aside").evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(780, 0);
