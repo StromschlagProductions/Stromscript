@@ -1,0 +1,29 @@
+{
+  "productSource": "d97f9878033788aadaf0cbecda74a513cc7904d4",
+  "capture": "actual shared Web application, local Chromium 156 on Linux, isolated dev server",
+  "syntheticFixture": true,
+  "imageEditing": false,
+  "publicDeploymentProof": false,
+  "files": [
+    {
+      "name": "01-expanded.png",
+      "sha256": "61ef8fdb34e9c388ef69e2f74aac8c9796fc1c82485c37541e5f269d51f35796"
+    },
+    {
+      "name": "02-collapsed.png",
+      "sha256": "8782de02593405373c85cb9308f4b483a948bfe1fe7d1507241cdcb765de8bb3"
+    },
+    {
+      "name": "03-roles.png",
+      "sha256": "e6d2b762ae07fb03c6449950e513b7ef276780e72fdb03ca671a0b9c45c2b051"
+    },
+    {
+      "name": "capture.json",
+      "sha256": "f3a5e25079c8ebeca7a015556da11eb5f77643f8afeb6724cf7fb8fb7e5d2d9f"
+    },
+    {
+      "name": "font-facts.json",
+      "sha256": "8f84017a2469ef59ce03e14899be64ec991bf08e118a9b3c25a0d946997c1208"
+    }
+  ]
+}
