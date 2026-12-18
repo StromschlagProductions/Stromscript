@@ -60,7 +60,7 @@ test("starts and unloads only its own service on the next launch", async () => {
     const room = app.page.locator(".guided-development");
     await expect(room.getByText("KI ausgeschaltet")).toBeVisible();
     await room.getByRole("textbox", { name: "Lokaler Ollama-Endpunkt" }).fill("http://127.0.0.1:11440");
-    await room.getByRole("textbox", { name: "Lokal verfügbares Modell" }).fill("synthetic:1");
+    await room.getByRole("textbox", { name: "Ollama-Modell" }).fill("synthetic:1");
     await room.getByRole("textbox", { name: "Ollama-Programmpfad" }).fill(process.execPath);
     await room.getByRole("combobox", { name: "Lokale KI" }).selectOption("automatic");
     await expect.poll(() => app.page.evaluate(async () => (await (window as any).__TAURI__.core.invoke("native_ollama_settings")).mode)).toBe("automatic");
@@ -119,7 +119,7 @@ test("uses an existing local service and leaves it running", async () => {
     await expect(room.getByRole("textbox", { name: "Eigene Arbeitsnotizen" })).toHaveValue("Der Schluss ist noch offen.");
     await expect(room.getByText("KI ausgeschaltet")).toBeVisible();
     await room.getByRole("textbox", { name: "Lokaler Ollama-Endpunkt" }).fill("http://127.0.0.1:11439");
-    await room.getByRole("textbox", { name: "Lokal verfügbares Modell" }).fill("synthetic:1");
+    await room.getByRole("textbox", { name: "Ollama-Modell" }).fill("synthetic:1");
     await room.getByRole("combobox", { name: "Lokale KI" }).selectOption("onDemand");
     await expect(room.getByText("Ollama erreichbar; Modell nicht geladen")).toBeVisible({ timeout: 10000 });
     await room.getByRole("textbox", { name: "Idee oder Antwort" }).fill("Eine Funkerin hört eine Warnung.");
