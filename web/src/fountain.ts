@@ -137,7 +137,7 @@ export function parseFountain(source: string): Document {
     .replace(/\r\n?/g, "\n")
     .split("\n");
   const blocks: Block[] = [],
-    ids = new Map<string, string>();
+    ids = new Map<string, Set<string>>();
   const runs = (t: string) => inlineRuns(t);
   const push = (kind: number, t: string) => {
     const r = runs(t),
