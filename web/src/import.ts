@@ -340,7 +340,7 @@ export function parseScriptXML(
     },
     sourceImport: { format, xml, unmapped, warnings },
     blocks,
-  });
+  }, "import");
 }
 export async function importFile(file: File): Promise<Document> {
   const extension = file.name.split(".").at(-1)?.toLowerCase();
