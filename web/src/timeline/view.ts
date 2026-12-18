@@ -15,20 +15,22 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement
 /** One local projection. Selection never replaces its click target or edits the manuscript. */
 export function createTimeline(host: HTMLElement, source: RuntimeSource, navigation?: TimelineNavigation): TimelineView {
   const root = node("section", host); root.className = "scene-timeline"; root.setAttribute("aria-label", "Szenen-Timeline");
-  const heading = node("div", root); heading.className = "timeline-heading";
+  const top = node("div", root); top.className = "timeline-top";
+  const heading = node("div", top); heading.className = "timeline-heading";
   node("h1", heading, "Timeline");
   const summary = node("p", heading); summary.className = "timeline-total";
-  showStoryPortraits(heading);
-  const controls = node("div", root); controls.className = "timeline-overlay-controls";
+  showStoryPortraits(top);
+  const controls = node("div", top); controls.className = "timeline-overlay-controls";
   createTimelineHelp(heading, root);
   const status = node("p", root); status.className = "timeline-status"; status.setAttribute("role", "status");
   const toolHost = node("div", root); toolHost.className = "timeline-tools";
   const scroller = node("div", root); scroller.className = "timeline-chart-scroll";
-  scroller.tabIndex = 0; scroller.setAttribute("role", "region"); scroller.setAttribute("aria-label", "Zeitgrafik, horizontal scrollbar");
+  scroller.setAttribute("role", "region"); scroller.setAttribute("aria-label", "Zeitgrafik");
   const plot = node("div", scroller); plot.className = "timeline-plot";
   const overlays = node("div", plot); overlays.className = "timeline-overlay-host";
   const axis = node("div", plot); axis.className = "timeline-axis"; axis.setAttribute("aria-hidden", "true");
   const bars = node("div", plot); bars.className = "timeline-bars"; bars.setAttribute("role", "list"); bars.setAttribute("aria-label", "Szenen nach geschätzter Spielzeit");
+  const endings = node("p", scroller); endings.className = "timeline-ends";
   const detail = node("section", root); detail.className = "timeline-detail"; detail.setAttribute("aria-live", "polite");
   const tableScroll = node("div", root); tableScroll.className = "timeline-table-scroll";
   const table = node("table", tableScroll); table.className = "timeline-table";
@@ -131,6 +133,12 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
       context.axis.ticks.forEach((tick, index) => {
         const label = node("span", axis, `${tick.label}${index === context.axis.ticks.length - 1 ? " Min." : ""}`); label.style.left = `${tick.percent}%`;
       });
+      const actualEnd = estimateSeconds(analysis.total), targetEnd = context.timeBasis.kind === "target" ? context.timeBasis.seconds : null;
+      endings.textContent = targetEnd === null ? "" : `Zielzeit ${clock(targetEnd)} · Geschätztes Szenenende ${clock(actualEnd)}`;
+      if (targetEnd !== null) for (const [kind, seconds] of [["target", targetEnd], ["actual", actualEnd]] as const) {
+        const at = seconds === null ? null : context.axis.percentFor(seconds);
+        if (at !== null) { const line = node("span", bars); line.className = "timeline-boundary"; line.dataset.kind = kind; line.style.left = `calc(${at}% - 1px)`; line.title = `${kind === "target" ? "Zielzeit" : "Geschätztes Szenenende"} ${clock(seconds)}`; }
+      }
       plot.dataset.axisEnd = String(context.axis.endSeconds ?? "");
       const roleLabels = new Map(facts.roles.map(role => [role.id, role.label]));
       analysis.scenes.forEach((scene, index) => {
@@ -157,6 +165,19 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
     highlight(); tools.update(context, facts, labels, selectedId, true);
     for (const listener of listeners) listener(context);
   };
+  const fitTicks = () => {
+    const ticks = [...axis.querySelectorAll<HTMLElement>("span")];
+    ticks.forEach(t => t.hidden = false);
+    const end = ticks.at(-1); if (!end) return;
+    let right = end.getBoundingClientRect().left;
+    for (let i = ticks.length - 2; i > 0; i--) {
+      const r = ticks[i].getBoundingClientRect();
+      if (r.right + 12 > right) ticks[i].hidden = true; else right = r.left;
+    }
+  };
+  const axisResize = new ResizeObserver(fitTicks); axisResize.observe(axis);
+  const axisMutation = new MutationObserver(fitTicks); axisMutation.observe(axis, { childList: true });
+  document.fonts.addEventListener("loadingdone", fitTicks);
   const unsubscribe = source.subscribe(render);
   return {
     overlayHost: overlays, overlayControlsHost: controls,
@@ -169,7 +190,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
       basis = Object.freeze({ ...next }); drawn = undefined; render();
     },
     onDispose(listener) { if (disposed) { listener(); return () => {}; } disposers.add(listener); return () => { disposers.delete(listener); }; },
-    dispose() {
+    dispose() { axisResize.disconnect(); axisMutation.disconnect(); document.fonts.removeEventListener("loadingdone", fitTicks);
       if (disposed) return;
       disposed = true; unsubscribe(); release(); listeners.clear();
       for (const listener of disposers) listener();
