@@ -17,7 +17,7 @@
 .scene-timeline .timeline-bar { position: absolute; top: 0; height: 48px; box-sizing: border-box; overflow: hidden; white-space: nowrap; color: #101923; font-size: 14px; line-height: 48px; text-indent: 8px; box-shadow: inset -1px 0 #15191e; }
 .scene-timeline .timeline-detail { color: #c6d9e8; font-size: 14px; line-height: 1.5; }
 .scene-timeline .timeline-detail:empty { display: none; }
-.scene-timeline .timeline-table-scroll { overflow: auto; max-height: min(52vh, 640px); border: 1px solid #3c4652; }
+.scene-timeline .timeline-table-scroll { overflow: visible; border: 1px solid #3c4652; }
 .scene-timeline .timeline-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; margin: 0; }
 .scene-timeline .timeline-table caption { text-align: left; padding: 12px; color: #bbc7d1; background: #1d232b; }
 .scene-timeline .timeline-table thead th { position: sticky; top: 0; z-index: 1; background: #252e38; }
@@ -113,3 +113,12 @@
 .scene-timeline .timeline-time-analysis[open] > summary::before,
 .scene-timeline .timeline-time-body details[open] > summary::before,
 .scene-timeline .timeline-tools details[open] > summary::before { content: '▾'; }
+
+/* The Story Room owns vertical scrolling, including the complete scene table. */
+.scene-timeline .timeline-table { table-layout: fixed; }
+.scene-timeline .timeline-table th:first-child { width: 40%; min-width: 0; max-width: none; }
+.scene-timeline .timeline-table th { overflow-wrap: anywhere; }
+.scene-timeline .timeline-table td { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .scene-timeline .timeline-table th, .scene-timeline .timeline-table td { padding: 7px 4px; }
+}
