@@ -11,7 +11,7 @@ Branch `feature/story-forge-ideas`, Grundlage `e9401eb` (= Kopf von PR #43 `fix/
 | `ee894e8` | Neue Abnahme `web/tests/story-forge-ideas.spec.ts`; bestehende Tests/Windows-Nachweis auf den neuen Menünamen |
 | `7e9f959` | Workflow `story-forge-ideas.yml` (Chromium, WebKit, Offlinepaket, Windows-Tauri) |
 | `27b0353` | Umschalter in der Kopfzeile (keine Mehrhöhe), flachere Seitenleiste, deterministischer Cursor im Test |
-| letzter Commit | Picker-Platzhalter im Workflow, Aufnahmen, dieser Bericht, Katalog I23 |
+| `6680542`, folgende | Aufnahmen, dieser Bericht, Katalog I23; synthetische Drive-Konfiguration im Workflow |
 
 
 ## Implementiert
@@ -28,13 +28,13 @@ Branch `feature/story-forge-ideas`, Grundlage `e9401eb` (= Kopf von PR #43 `fix/
 
 - Lokal, Chromium (Linux, Dev-Server): neue Abnahme 8/8, dreifach wiederholt 21/21 ohne Ausreißer (vor Hinzufügen des Drive-Falls); betroffene Suiten (Story Room/Forge, Zeitgrafik, Erzählmodelle, Navigation, Zoom-Anker, workflow042) 71 bestanden.
 - Lokal, vollständige Chromium-Suite (389 Tests, Zwischenstand vor `27b0353`): 318 bestanden, 64 übersprungen, 7 rot – Einordnung unten.
-- CI-Lauf [50397205102](https://github.com/StromschlagProductions/Stromscript/actions/runs/50397205102) auf `27b0353`: Story-Forge-Abnahme Chromium + WebKit 16/16; tatsächliche Windows-Tauri/WebView2-Anwendung 7/7 der Story-Forge-Abnahme (Zwischenablage-, Dokumentreiter-, Drive- und Ausgabedateifälle sind dort bewusst übersprungen und browserseitig geprüft); betroffene Bestandssuiten Chromium + WebKit 112 bestanden.
+- CI-Lauf [50399883515](https://github.com/StromschlagProductions/Stromscript/actions/runs/50399883515) auf dem Programmstand dieses PR: Story-Forge-Abnahme Chromium + WebKit 16/16; tatsächliche Windows-Tauri/WebView2-Anwendung 7/7 der Story-Forge-Abnahme (Zwischenablage-, Dokumentreiter-, Drive- und Ausgabedateifälle dort bewusst übersprungen und browserseitig geprüft); betroffene Bestandssuiten (Story Room/Forge, Erzählmodelle, Navigation, Datei, Editor, Undo, Drive, Arbeitsbereich, Ausgaben) Chromium + WebKit 114 bestanden, 2 rot = der unten beschriebene vorbestehende `story-room.spec.ts`-Fall. Der Schritt „Gebautes Offlinepaket“ wurde in diesem Lauf wegen des vorangehenden roten Schritts nicht ausgeführt.
 - Echte Browser-Aufnahmen beider Ansichten: `docs/story-forge-evidence/`. Windows-Aufnahmen als CI-Artefakt.
 
 ## Offen bzw. nicht als bestanden ausgewiesen
 
 - **`story-room.spec.ts` (420-px-Fenster, Diagrammlage < 790 px)** ist rot, aber nicht durch diese Arbeit: auf der unveränderten Grundlage `e9401eb` lokal identischer Wert 818,75 px. Wahrscheinlich Folge der größeren Porträts aus PR #43; der PR-#43-Workflow führt diesen Test nicht aus. Nicht korrigiert, um Bs Porträtarbeit nicht zu überschneiden.
-- **`drive05` Picker-Fall** braucht `GOOGLE_PICKER_API_KEY` (synthetischer Platzhalter); im Workflow ab dem letzten Commit gesetzt. Lokal ohne Schlüssel rot.
+- **`drive05` Picker-Fall** braucht die synthetische Drive-Konfiguration (`ci/configure-drive.mjs` mit Platzhalterschlüssel); im Workflow gesetzt und dort grün, lokal ohne Konfiguration rot.
 - **Lokal umgebungsbedingt rot, auf der Grundlage gleich**: `file-menu.spec.ts:22`, `casting-text.spec.ts:15` (Downloadname „download“ in dieser Sandbox), `scene-timeline.spec.ts:204` (innerer Diagrammscroll seit PR #43 entfernt).
 - Kein echtes Google-Konto und kein echtes zweites Gerät; Drive nur über den vorhandenen synthetischen Drive-Vertrag (Übernahme und Abgleich einer reinen Listenänderung).
 - Zwischenablage in Tests über synthetische Clipboard-Ereignisse, nicht über die Betriebssystem-Zwischenablage.
