@@ -1,0 +1,35 @@
+name: Target exact PR46 secondary WebKit failures
+on:
+  push:
+    branches: [ci/pr46-publication-dispatch]
+    paths: ['.github/workflows/pr46-secondary-diagnosis.yml', 'ci/pr46/secondary-probe.spec.ts', 'ci/pr46/action-timing-reporter.mjs']
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Controlled read-only precondition and duplicate-read probes
+        run: |
+          cp ../ci/pr46/secondary-probe.spec.ts tests/pr46-secondary-probe.spec.ts
+          npx playwright test tests/pr46-secondary-probe.spec.ts --workers=1 --reporter=line,github --output=test-results/controlled-pr46
+      - name: Unmodified original failures with per-action timing
+        if: always()
+        run: npx playwright test tests/pagination05.spec.ts tests/save-pending-input.spec.ts --project=webkit --workers=1 --reporter=line,../ci/pr46/action-timing-reporter.mjs --output=test-results/original-pr46
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: PR46-Secondary-Read-Only-Proof
+          path: web/test-results/
+          retention-days: 90
