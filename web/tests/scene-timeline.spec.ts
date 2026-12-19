@@ -210,7 +210,8 @@ test("many scenes and narrow windows keep the table/chart local and every label 
   const last = page.locator(".timeline-table button").last();
   await last.focus(); await page.keyboard.press("Enter");
   await expect(page.locator(".timeline-detail")).toContainText("300");
-  expect(await page.locator(".timeline-chart-scroll").evaluate(e => e.scrollWidth > e.clientWidth)).toBe(true);
+  // PR43 replaces inner horizontal scrolling with a fitted shared axis.
+  expect(await page.locator(".timeline-chart-scroll").evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test("worker failure is contained and reopening can retry without losing author work", async ({ page }) => {

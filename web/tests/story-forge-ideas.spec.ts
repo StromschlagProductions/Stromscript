@@ -1,6 +1,6 @@
 import { test, expect } from "./helpers/platform-test";
 import type { Page, TestInfo } from "@playwright/test";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { ensureDocument } from "./helpers/document";
@@ -16,6 +16,10 @@ const doc = (page: Page) => page.locator(".ideas-doc");
 async function start(page: Page, document?: object, name = "IDEENPROBE") {
   await page.addInitScript(() => { localStorage.setItem("stromscript-workshop-open", "true"); localStorage.setItem("stromscript-status-display", "[]"); });
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  if (process.env.STROM_FORGE_BUILT) {
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true})); });
+    await page.context().setOffline(true);
+  }
   await page.setViewportSize({ width: 1600, height: 1000 });
   if (document) {
     await page.locator("#file").setInputFiles({ name: `${name}.stromscript`, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(document)) });
@@ -91,6 +95,14 @@ async function shot(page: Page, name: string) {
   mkdirSync(dir, { recursive: true });
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(dir, `${name}.png`) });
+}
+async function delivered(page: Page, nativeApp: NativeApp | undefined, info: TestInfo, name: string, action: () => Promise<unknown>) {
+  const path = info.outputPath(name);
+  if (nativeApp) {
+    nativeApp.dialogs([path]); await action();
+    await expect.poll(() => existsSync(path) && readFileSync(path).length > 0).toBe(true);
+  } else { const download = page.waitForEvent("download"); await action(); await (await download).saveAs(path); }
+  return path;
 }
 const pdfText = (path: string) => {
   const result = spawnSync(process.env.PYTHON ?? "python3", ["-c", "import sys,fitz;print(' '.join(p.get_text() for p in fitz.open(sys.argv[1])))", path], { encoding: "utf8" });
@@ -312,12 +324,10 @@ test("script and plan keep separate undo; plan text never reaches the script, PD
   const file = await saved(page, nativeApp, info, "ausgaben");
   expect(file.project.ideas.map((e: { text: string }) => e.text)).toEqual(["PLANUNGSNOTIZ Zollstation"]);
   expect(JSON.stringify(file.blocks)).not.toContain("PLANUNGSNOTIZ");
-  test.skip(!!nativeApp, "Output files are produced by the shared web pipeline; checked in the browsers.");
   expect(await page.locator(".tiptap").innerText()).toBe(scriptBefore);
   for (const [command, extension] of [["menu-pdf", "pdf"], ["fountain-export", "fountain"]]) {
     await openFileSubmenu(page, "Exportieren");
-    const download = page.waitForEvent("download"); await page.locator("#" + command).click();
-    const path = info.outputPath(`ausgabe.${extension}`); await (await download).saveAs(path);
+    const path = await delivered(page,nativeApp,info,`ausgabe.${extension}`,()=>page.locator("#"+command).click());
     const text = extension === "pdf" ? pdfText(path) : readFileSync(path, "utf8");
     expect(text.replace(/\s+/g, " ")).toContain("LEUCHTTURM");
     expect(text).not.toContain("PLANUNGSNOTIZ");
@@ -326,13 +336,11 @@ test("script and plan keep separate undo; plan text never reaches the script, PD
   await page.locator("#workshop-section-5").click();
   const report = page.locator("#workshop-content select").first();
   await report.selectOption("Szenen");
-  const download = page.waitForEvent("download"); await page.getByRole("button", { name: "PDF ↓", exact: true }).click();
-  const path = info.outputPath("szenen.pdf"); await (await download).saveAs(path);
+  const path = await delivered(page,nativeApp,info,"szenen.pdf",()=>page.getByRole("button", { name: "PDF ↓", exact: true }).click());
   expect(pdfText(path)).not.toContain("PLANUNGSNOTIZ");
 });
 
 test("each document keeps its own list and history across switching, restart and reopening a saved copy", async ({ page, nativeApp }, info) => {
-  test.skip(!!nativeApp, "Document tabs and file reopening are covered by the shared browser path.");
   await start(page); await plan(page);
   await doc(page).click(); await page.keyboard.type("A-Gedanke");
   const aId = (await ids(page))[0];
@@ -407,6 +415,7 @@ test.afterAll(() => {
 });
 
 test("Drive contract: plan-only edits are a document change, uploaded with the project and without script changes", async ({ page }) => {
+  test.skip(!!process.env.STROM_FORGE_BUILT, "Drive requires connectivity; the synthetic Drive contract is qualified separately");
   test.skip(!!process.env.STROM_TAURI_EXE, "Synthetic Drive endpoints run in the shared browser path.");
   const { fakeGoogle, connect, manager, manualSync } = await import("./helpers/drive");
   const google = await fakeGoogle(page);

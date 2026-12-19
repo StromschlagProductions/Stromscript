@@ -22,18 +22,26 @@ const nativeIdeas = (doc: PMNode): Entries => (doc.attrs.native as Document | nu
 const sameIdeas = (a: Entries, b: Entries) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 const blockTags = ["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "dt", "dd"];
+function clipboardAttributes(dom: HTMLElement) {
+  let extra: Record<string, unknown> | null = null;
+  try {
+    const value = JSON.parse(dom.getAttribute("data-idea-extra") ?? "null");
+    if (value && typeof value === "object" && !Array.isArray(value)) extra = value;
+  } catch { /* Foreign HTML without valid entry metadata remains ordinary text. */ }
+  return { id: dom.getAttribute("data-idea-id"), extra, clipboardCopy: dom.getAttribute("data-idea-copy") === "true" };
+}
 export const ideasSchema = new Schema({
   nodes: {
     doc: { content: "idea+" },
     idea: {
       content: "inline*",
-      attrs: { id: { default: null }, extra: { default: null } },
+      attrs: { id: { default: null }, extra: { default: null }, clipboardCopy: { default: false } },
       parseDOM: [
-        { tag: "div[data-idea-id]", contentElement: ".idea-text", getAttrs: dom => ({ id: (dom as HTMLElement).getAttribute("data-idea-id") }) },
+        { tag: "div[data-idea-id]", contentElement: ".idea-text", getAttrs: dom => clipboardAttributes(dom as HTMLElement) },
         ...blockTags.map(tag => ({ tag })),
         { tag: "pre", preserveWhitespace: "full" as const },
       ],
-      toDOM: node => ["div", { class: "idea", ...(node.attrs.id ? { "data-idea-id": node.attrs.id, "data-drag-id": node.attrs.id } : {}) },
+      toDOM: node => ["div", { class: "idea", ...(node.attrs.extra ? { "data-idea-extra": JSON.stringify(node.attrs.extra) } : {}), ...(node.attrs.clipboardCopy ? { "data-idea-copy": "true" } : {}), ...(node.attrs.id ? { "data-idea-id": node.attrs.id, "data-drag-id": node.attrs.id } : {}) },
         ["span", { class: "idea-handle", "data-idea-handle": "", contenteditable: "false", "aria-hidden": "true", title: "Ziehen zum Verschieben" }],
         ["div", { class: "idea-text" }, 0]],
     },
@@ -141,6 +149,7 @@ function vertical(dir: -1 | 1, extend: boolean): Command {
 }
 function behaviour() {
   let cutRange: { from: number; to: number } | undefined;
+  let copying = true;
   return new Plugin({
     key: new PluginKey("ideasBehaviour"),
     /** Unique UUID per entry. Existing, untouched entries keep theirs; pasted
@@ -175,9 +184,9 @@ function behaviour() {
         let id = node.attrs.id as string | null;
         if (!id || seen.has(id) || (changed.has(pos) && unchanged.has(id))) id = newId();
         seen.add(id);
-        if (id !== node.attrs.id) {
+        if (id !== node.attrs.id || node.attrs.clipboardCopy) {
           tr ??= state.tr;
-          tr.setNodeMarkup(pos, undefined, { id, extra: null });
+          tr.setNodeMarkup(pos, undefined, { ...node.attrs, id, clipboardCopy: false });
         }
       });
       return tr ?? null;
@@ -199,7 +208,9 @@ function behaviour() {
           if ((event.target as Element).closest?.("[data-idea-handle]")) { event.preventDefault(); return true; }
           return false;
         },
+        copy() { copying = true; return false; },
         cut(view) {
+          copying = false;
           const whole = wholeEntries(view.state);
           cutRange = whole ? { from: whole.from, to: whole.to } : undefined;
           return false;
@@ -210,18 +221,26 @@ function behaviour() {
       handlePaste(view, _event, slice) {
         const first = slice.content.firstChild;
         if (slice.openStart || slice.openEnd || !first || first.type !== ideasSchema.nodes.idea) return false;
+        // The clipboard carries copy intent across projects and process restarts.
+        // Every paste of a copy receives fresh IDs, even without a collision in
+        // the destination. Cuts retain their IDs; the duplicate guard still
+        // protects repeated pastes into the same document.
+        const nodes: PMNode[] = [];
+        slice.content.forEach(node => nodes.push(node.type.create({ ...node.attrs,
+          id: node.attrs.clipboardCopy ? newId() : node.attrs.id, clipboardCopy: false }, node.content, node.marks)));
+        const content = Fragment.from(nodes);
         const tr = view.state.tr;
         if (!tr.selection.empty) tr.deleteSelection();
         const $pos = tr.selection.$from, entry = $pos.parent;
         let at: number;
-        if (!entry.content.size) { at = $pos.before(1); tr.replaceWith(at, $pos.after(1), slice.content); }
+        if (!entry.content.size) { at = $pos.before(1); tr.replaceWith(at, $pos.after(1), content); }
         else {
           if ($pos.parentOffset === entry.content.size) at = $pos.after(1);
           else if ($pos.parentOffset === 0) at = $pos.before(1);
           else { tr.split($pos.pos); at = $pos.pos + 1; }
-          tr.insert(at, slice.content);
+          tr.insert(at, content);
         }
-        const end = at + slice.content.size;
+        const end = at + content.size;
         tr.setSelection(TextSelection.near(tr.doc.resolve(end - 1), -1)).scrollIntoView().setMeta("uiEvent", "paste");
         view.dispatch(tr);
         return true;
@@ -229,8 +248,12 @@ function behaviour() {
       /** Copying whole entries copies the entries, not only their text. */
       transformCopied(slice, view) {
         const whole = wholeEntries(view.state);
-        if (!whole) return slice;
-        return new Slice(view.state.doc.slice(whole.from, whole.to).content, 0, 0);
+        if (!whole) { copying = true; return slice; }
+        const nodes: PMNode[] = [];
+        view.state.doc.slice(whole.from, whole.to).content.forEach(node =>
+          nodes.push(node.type.create({ ...node.attrs, clipboardCopy: copying }, node.content, node.marks)));
+        copying = true;
+        return new Slice(Fragment.from(nodes), 0, 0);
       },
     },
   });

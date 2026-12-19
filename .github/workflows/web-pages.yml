@@ -101,6 +101,13 @@ jobs:
           STROM_ZOOM_BUILT: '1'
           STROM_ZOOM_MEDIA: ${{ github.workspace }}/web/previews/story-display-offline
         run: npx playwright test -c playwright.zoom-story.config.ts tests/narrative-labels.spec.ts --reporter=line,github --output=test-results/story-display-offline
+      - name: Integrated PR43/44 fitted timeline, transparent portraits and editable ideas in the built offline package
+        env:
+          STROM_FIT_BUILT: '1'
+          STROM_FORGE_BUILT: '1'
+          STROM_FIT_SHOTS: ${{ github.workspace }}/web/previews/forge-offline
+          STROM_FORGE_SHOTS: ${{ github.workspace }}/web/previews/forge-offline
+        run: npx playwright test -c playwright.fit.config.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts tests/story-forge-ideas.spec.ts --reporter=line,github --output=test-results/forge-offline
       - name: Install recording encoder
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Record actual long-document keyboard and mouse writing
@@ -295,6 +302,13 @@ jobs:
         run: |
           node ci/current-display/fixture.mjs "$env:RUNNER_TEMP/PORTABELTEST.stromscript"
           python ci/current-display/desktop-proof.py --exe '${{ steps.package.outputs.root }}/STROMSCRIPT.exe' --fixture "$env:RUNNER_TEMP/PORTABELTEST.stromscript" --out evidence/portable --expect visible
+      - name: Required new Story Forge actual Windows clipboard and process restart
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ steps.package.outputs.root }}/STROMSCRIPT.exe
+          STROM_FORGE_SOURCE: ${{ github.sha }}
+          STROM_FORGE_SHOTS: ${{ github.workspace }}/evidence/forge
+        run: npx playwright test -c playwright.tauri.config.ts tests/forge-integration.spec.ts --reporter=line --output=test-results/forge-data
       - name: Required K1 Windows glyph smoothing before clicks and after project tabs
         working-directory: web
         env:
@@ -325,7 +339,9 @@ jobs:
           STROM_ZOOM_MEDIA: ${{ github.workspace }}/evidence/zoom
           STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/evidence/narrative
           STROM_NAV_SHOTS: ${{ github.workspace }}/evidence/navigation
-        run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/audit33-native.spec.ts tests/navigation-controls.spec.ts --reporter=line --output=test-results/current-functions
+          STROM_FIT_SHOTS: ${{ github.workspace }}/evidence/forge-fit
+          STROM_FORGE_SHOTS: ${{ github.workspace }}/evidence/forge
+        run: npx playwright test -c playwright.tauri.config.ts tests/story-forge-ideas.spec.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/audit33-native.spec.ts tests/navigation-controls.spec.ts --reporter=line --output=test-results/current-functions
       - name: Fixed-cadence PDF concurrency and independent sustained deletion
         working-directory: web
         env:
