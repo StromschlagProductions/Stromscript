@@ -1,0 +1,50 @@
+name: Verify normal restart of exact common Windows package
+on:
+  push:
+    branches: [ci/stop-own-obsolete-50449746581]
+    paths: ['.github/workflows/reproduce-own-forge-restart.yml', 'web/tests/forge-integration.spec.ts']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-built-windows:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      STROM_PORTABLE_PATH: '1'
+      STROM_FORGE_SOURCE: 850aa44688f4568629b431a974d2c175468e779f
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow pyautogui pywin32
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: probe-package
+          run-id: 50452655138
+          github-token: ${{ github.token }}
+      - name: Verify the original archive and extract all portable contents
+        shell: pwsh
+        run: |
+          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;print(verify('probe-package','portable',source='850aa44688f4568629b431a974d2c175468e779f'))"
+          "STROM_TAURI_EXE=$((Resolve-Path portable/STROMSCRIPT.exe).Path)" | Add-Content $env:GITHUB_ENV
+      - run: npm ci
+        working-directory: web
+      - name: Same real clipboard and two normal user-requested window restarts
+        working-directory: web
+        env:
+          STROM_FORGE_SHOTS: ${{ github.workspace }}/evidence/forge
+        run: npx playwright test -c playwright.tauri.config.ts tests/forge-integration.spec.ts --reporter=line --output=test-results/forge-data
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Exact-Built-Forge-Restart-Reproduction
+          path: |
+            evidence/forge/
+            web/test-results/forge-data/
+          retention-days: 30

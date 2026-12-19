@@ -140,8 +140,12 @@ test('Windows process restarts retain both project plans, file identity and inde
   await page.locator('#quick-new').click();await page.locator('.ideas-doc').click();await page.keyboard.type('B-GEDANKE');
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert');const bIds=await ids(page);
   for(let n=0;n<2;n++) {
+   await app.closeWindow();
+   await page.locator('[data-action="close-discard"]').click();
+   expect(await app.exited()).toBe(true);
    app=await app.restart();page=app.page;await expect(page.locator('#status')).toHaveText(/Lokal/,{timeout:60000});
    const resized=spawnSync('python',['tests/helpers/navigation-window.py',String(app.pid),'resize','1600','1000'],{encoding:'utf8',timeout:15000});expect(resized.status,resized.stdout+resized.stderr).toBe(0);await expect.poll(()=>page.evaluate(()=>innerWidth)).toBe(1600);
+   writeFileSync(info.outputPath('restart-observation-'+n+'.json'),JSON.stringify({view:await page.evaluate(()=>localStorage.getItem('stromscript-side-view')),texts:await texts(page),ids:await ids(page)},null,2));
    await expect(page.locator('#plan-panel')).toBeVisible();expect(await texts(page)).toEqual(['B-GEDANKE']);expect(await ids(page)).toEqual(bIds);
    await page.getByRole('tab').first().click();expect(await texts(page)).toEqual(['Alpha BEARBEITET','Beta','Gamma','Delta']);expect(await ids(page)).toEqual(aIds);
    expect(readFileSync(target,'utf8')).toBe(file);
