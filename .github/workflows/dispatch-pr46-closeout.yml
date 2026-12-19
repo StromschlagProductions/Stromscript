@@ -1,0 +1,20 @@
+name: Start exact PR46 technical completion
+on:
+  push:
+    branches: [ci/pr46-publication-dispatch]
+    paths: ['.github/workflows/dispatch-pr46-closeout.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify the exact tools commit and dispatch the existing publication route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          strom_ref=$(gh api repos/StromschlagProductions/Stromscript/git/ref/heads/feature/web-workplace-publication --jq .object.sha)
+          test "$strom_ref" = 34c6656f4fc15e91b7fe0c927d1d455fcd8802c1
+          gh workflow run web-pages.yml --repo StromschlagProductions/Stromscript --ref feature/web-workplace-publication -f qualified_pr46_run=50474920590
