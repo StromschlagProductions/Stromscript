@@ -4,6 +4,25 @@ import {test,expect} from './helpers/platform-test';
 import {writingFixture} from './helpers/writing';
 import {mkdirSync,writeFileSync} from 'node:fs';
 
+// Diagnostic harness only, never part of the application/product source.
+// Original assertions and time limits below remain unchanged.
+test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>{
+  const w=window as any;w.paperSetupProbe={zoomChanges:[],states:[]};
+  document.addEventListener('change',e=>{if((e.target as HTMLElement)?.id==='zoom')w.paperSetupProbe.zoomChanges.push({at:performance.now(),value:(e.target as HTMLSelectElement).value});},true);
+  new MutationObserver(records=>{for(const r of records){const el=r.target as HTMLElement;if(el.id==='paper'&&r.attributeName==='data-pagination')w.paperSetupProbe.states.push({at:performance.now(),value:el.dataset.pagination});}}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-pagination']});
+ });
+});
+test.afterEach(async({page},info)=>{
+ if(info.status===info.expectedStatus)return;
+ const atFailure=await page.evaluate(()=>(window as any).paperSetupProbe);
+ const start=Date.now();let eventuallyReady=false;
+ try{await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});eventuallyReady=true;}catch{}
+ const after=await page.evaluate(()=>(window as any).paperSetupProbe);
+ writeFileSync(info.outputPath('setup-failure-observation.json'),JSON.stringify({source:process.env.STROM_PAPER_EXPECT_COMMIT,atFailure,eventuallyReady,observationAfterFailureMs:Date.now()-start,after},null,2));
+ await page.screenshot({path:info.outputPath('setup-after-failure.png')});
+});
+
 for(const zoom of [125,150])test(`reload keeps visible restored script on opaque white paper before initial pagination at ${zoom} percent`,async({page,nativeApp},info)=>{
  test.setTimeout(120000);
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');

@@ -1,0 +1,56 @@
+name: Reproduce fixed-package WebKit paper setup
+on:
+  push:
+    branches: [ci/stop-own-obsolete-50449746581]
+    paths: ['.github/workflows/reproduce-own-paper-setup.yml', 'web/tests/paper-reload.spec.ts']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-built-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: probe-current
+          run-id: 50452655138
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: probe-baseline
+          run-id: 50449746581
+          github-token: ${{ github.token }}
+      - name: Same original five-second assertion, three repeats per actual package
+        working-directory: web
+        env:
+          STROM_PAPER_BUILT: '1'
+        run: |
+          mkdir -p paper-probe
+          strom_code=0
+          for strom_kind in current baseline; do
+            rm -rf dist
+            cp -R "../probe-$strom_kind" dist
+            export STROM_PAPER_EXPECT_COMMIT=$(node -e 'console.log(require("./dist/build-info.json").sourceCommit)')
+            export STROM_PAPER_SHOTS="$PWD/paper-probe/$strom_kind"
+            npx playwright test -c playwright.paper.config.ts --project=webkit --grep '125 percent' --repeat-each=3 --reporter=line --output="paper-probe/$strom_kind-results" > "paper-probe/$strom_kind.log" 2>&1 || strom_code=1
+            cat "paper-probe/$strom_kind.log"
+          done
+          exit "$strom_code"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Exact-Built-Paper-Setup-Reproduction
+          path: web/paper-probe/
+          retention-days: 30
