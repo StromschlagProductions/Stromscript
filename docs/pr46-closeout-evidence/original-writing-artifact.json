@@ -1,0 +1,13 @@
+{
+  "originalRun": 50474920590,
+  "artifact": 17305532651,
+  "archiveSHA256": "3b321be02918beaa465141fcda66fe990031fb5cbfdf5c3d027678933f824ef2",
+  "files": [
+    {
+      "name": "budget.md",
+      "bytes": 0
+    }
+  ],
+  "measurementPresent": false,
+  "status": "not measured: skipped after failed browser matrix"
+}

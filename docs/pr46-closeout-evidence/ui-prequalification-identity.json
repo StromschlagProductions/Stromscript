@@ -1,0 +1,14 @@
+{
+  "prequalificationRun": 50473835214,
+  "prequalificationSource": "09ea9c05588bd9f23b97ba5b28d3b45c613e77af",
+  "productSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "changedFiles": [
+    "docs/BACKLOG.md",
+    "docs/RESULT_20261219_UI_SPIELZEIT.md"
+  ],
+  "allChangesDocumentationOnly": true,
+  "nativeJob": 155740687421,
+  "browserJob": 155740687138,
+  "nativeAndBrowserConclusion": "success",
+  "nativeRequiredStep": "Oberfl\u00e4che und Spielzeit in der echten Windows-Anwendung"
+}

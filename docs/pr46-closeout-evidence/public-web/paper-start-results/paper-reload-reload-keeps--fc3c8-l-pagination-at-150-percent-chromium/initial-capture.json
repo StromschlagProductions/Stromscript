@@ -1,0 +1,32 @@
+{
+  "before": {
+    "pending": "pending",
+    "paperLeft": 71.71875,
+    "mainLeft": 0,
+    "mainTop": 122,
+    "frame": {
+      "at": 157.20000000001164,
+      "x": 79.71875,
+      "y": 222,
+      "pending": "pending",
+      "pages": 1,
+      "scroll": 311404,
+      "opaqueWhite": true,
+      "paperHeight": 312246.59375
+    },
+    "dpr": 1
+  },
+  "after": {
+    "pending": "pending",
+    "paperLeft": 197,
+    "mainLeft": 252,
+    "mainTop": 101.390625
+  },
+  "x": 260,
+  "y": 222,
+  "pixel": [
+    255,
+    255,
+    255
+  ]
+}

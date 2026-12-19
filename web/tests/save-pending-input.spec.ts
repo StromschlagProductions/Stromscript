@@ -14,7 +14,12 @@ test('continued input during a manual shared save stays exact while local acknow
  });
  const google=await fakeGoogle(page);await ready(page);await connect(page);
  await page.locator('#file').setInputFiles({name:'SYNTHETIC-SAVE-RACE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(writingFixture(12)))});
+ // setInputFiles only dispatches the asynchronous import. The old paper
+ // may still be ready; bind this save to the intended imported document.
+ await expect(page.locator('#document-tabs [aria-selected=true]')).toContainText('SYNTHETIC-SAVE-RACE');
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+ await expect(page.locator('#save')).toBeEnabled();
  await page.keyboard.press('Control+s');const choice=page.getByRole('dialog',{name:'Speichern unter',exact:true});await choice.getByLabel('Geräteabgleich',{exact:true}).check();await choice.getByRole('button',{name:'Speichern',exact:true}).click();
  await expect(page.locator('#sync-status')).toContainText('Auf Drive gespeichert');await expect(page.locator('#save')).toHaveAttribute('data-busy','false');
  await page.locator('.tiptap').click();await page.keyboard.press('Control+End');await page.keyboard.type(' VORHER');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');

@@ -40,9 +40,9 @@ Die Tabelle zeigt, wann jede Szene beginnt, wie lange sie dauert und wie viel Ze
 
 ### Wie genau ist die Spielzeit?
 
-STROMSCRIPT schätzt die Dauer des bisher geschriebenen Skripts anhand von Sprechzeit, Pausen und akustischen Ereignissen. Nach Textänderungen aktualisiert sich die Schätzung. Sprechweise und Inszenierung verändern die tatsächliche Dauer. Der Abgleich mit fertigen Produktionen steht noch aus.
+STROMSCRIPT zählt die gesprochenen Wörter und rechnet mit einem Hörspieltempo von 122 Wörtern pro Minute. In diesem Tempo stecken Pausen, Übergangsmusiken, Intro und Atmos bereits mit drin. Der Wert stammt aus zwei fertigen Produktionen, jeweils gemessen bis zum letzten gesprochenen Satz vor „THE END“. Dort traf er beide Laufzeiten auf etwa zwei Prozent genau. Zwei Produktionen sind noch wenig; neue Stoffe, ein anderes Sprechtempo oder lange Klangpassagen können abweichen.
 
-Steht etwa nur „Musik“ im Skript, kann die Musik wenige Sekunden oder deutlich länger dauern. STROMSCRIPT rechnet dann mit einem vorläufigen Wert. Für die längste mögliche Dauer fehlt eine verlässliche Angabe. Auch der Wert für eine kurze Ausführung ist eine Schätzung. Deine fertige Aufnahme kann kürzer ausfallen.
+Eine Zeile „THE END“, „ENDE“, „CREDITS“ oder „ABSPANN“ beendet die Geschichte. Szenen danach, etwa Post-Credit-Szenen, erscheinen als Nachspann und zählen nicht zur Spielzeit. Für eine bekannte lange Passage kannst du die Dauer angeben, zum Beispiel „Atmo: Sturm zieht auf [Dauer: 1 Min.] [solo]“. Szenen ohne gesprochenen Text erhalten einen vorläufigen Klangwert.
 
 ### Was machen die Erzählmodelle?
 

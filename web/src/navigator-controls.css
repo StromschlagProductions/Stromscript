@@ -9,7 +9,7 @@
     position: fixed; top: 0; right: var(--navigator-toggle-edge, 0px);
     z-index: 23; width: 30px; height: var(--menubar-height, 30px);
     padding: 0 8px; margin: 0; border-radius: 0;
-    font-size: 24px; line-height: 1; color: var(--shell-signal, #77c4a2);
+    font-size: 24px; font-weight: 700; line-height: 1; color: var(--shell-signal, #77c4a2);
   }
   #scene-navigator, body.no-nav #scene-navigator { display: flex; }
   #scene-navigator > * { width: var(--navigator-panel-width); box-sizing: border-box; flex-shrink: 0; }

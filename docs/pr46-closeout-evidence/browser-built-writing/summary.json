@@ -1,0 +1,50 @@
+[
+  {
+    "zoom": 125,
+    "cases": 8,
+    "characters": 64,
+    "visibleIdeas": 50,
+    "pages": 224,
+    "allOriginalBudgetsPassed": true
+  },
+  {
+    "zoom": 150,
+    "cases": 8,
+    "characters": 64,
+    "visibleIdeas": 50,
+    "pages": 224,
+    "allOriginalBudgetsPassed": true
+  },
+  {
+    "zoom": 100,
+    "cases": 4,
+    "characters": 32,
+    "visibleIdeas": 50,
+    "pages": 224,
+    "allOriginalBudgetsPassed": true
+  },
+  {
+    "zoom": 200,
+    "cases": 4,
+    "characters": 32,
+    "visibleIdeas": 50,
+    "pages": 224,
+    "allOriginalBudgetsPassed": true
+  },
+  {
+    "zoom": 50,
+    "cases": 4,
+    "characters": 32,
+    "visibleIdeas": 50,
+    "pages": 224,
+    "allOriginalBudgetsPassed": true
+  },
+  {
+    "zoom": 75,
+    "cases": 4,
+    "characters": 32,
+    "visibleIdeas": 50,
+    "pages": 224,
+    "allOriginalBudgetsPassed": true
+  }
+]

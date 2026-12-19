@@ -104,7 +104,7 @@ export function createAnalysisTools(host: HTMLElement, plot: HTMLElement, timeHo
     const explanation = el("details", timeBody); el("summary", explanation, "Einordnung der Werte");
     el("p", explanation, "Erzählertext ist nicht gesondert gekennzeichnet. Daher zeigen wir Dialog und Erzähler gemeinsam als Sprechzeit. Leere Kategorien sind nicht mit null Sekunden gleichgesetzt.");
     el("p", explanation, "Sprechzeit enthält gewöhnliche Satzpausen. Pausen zeigt zusätzlich ausgewiesene Pausen und die bisherigen kurzen Rollen- und Szenenwechsel.");
-    el("p", explanation, "Innerhalb einer Kategorie zählt zeitgleiche Belegung nur einmal. Die Gesamtspielzeit stammt unverändert aus dem Rechenkern; eine Atmo über der Szene verlängert diese nicht zusätzlich.");
+    el("p", explanation, "Innerhalb einer Kategorie zählt zeitgleiche Belegung nur einmal. Die Gesamtspielzeit folgt dem Hörspieltempo von 122 Wörtern pro Minute; die Kategorien zeigen, wie sich diese Zeit innerhalb der Szenen verteilt. Eine Atmo über der Szene verlängert sie nicht zusätzlich.");
   };
   figures.addEventListener("toggle", () => { renderChoices(); renderTracks(); }); time.addEventListener("toggle", renderTime); scope.onchange = renderTime;
   return {

@@ -148,7 +148,8 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
         const info = `${name} · Geschätzte Dauer: ${durationText(estimateSeconds(scene.duration))} · Sprechrollen: ${names.slice(0, 4).join(", ") || "keine zugeordnet"}${names.length > 4 ? ` und ${names.length - 4} weitere` : ""} · ${data.takes} Takes${data.unassigned ? " · Sprechtext ohne Rollenzuordnung" : ""}`;
         const left = context.axis.percentFor(scene.start?.estimate), end = context.axis.percentFor(scene.end?.estimate);
         const color = ["#78b8cf", "#e7b373", "#aa9ddd", "#7ec7a3", "#db93a4", "#c6c47b"][index % 6];
-        if (left !== null && end !== null) {
+        // Scenes after THE END (Nachspann) lie beyond the story axis: table only.
+        if (left !== null && end !== null && left < 100) {
           const item = node("span", bars); item.setAttribute("role", "listitem");
           const bar = node("button", item); bar.className = "timeline-bar"; connect(bar, scene.id, info);
           bar.style.left = `${left}%`; bar.style.width = `${end - left}%`; bar.style.backgroundColor = color;

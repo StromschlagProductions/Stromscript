@@ -58,6 +58,22 @@ werden nicht für automatische synthetische Prüfungen verwendet. Eine ggf.
 benötigte Desktop-OAuth-Betreiberdatei wird ausschließlich lokal eingerichtet;
 keine Zugangsdaten sind in diesem Paket enthalten.
 
+Oberflächenabstimmung vom 19.12.2026: kleinere Textmenüleiste, kleinerer
+Statusbereich (Auswahl heißt jetzt „Infos“), größere Gedanken im rechten
+Ideenpool und eine größere Zeitleistenhilfe, die jetzt mit der
+Oberflächenskalierung wächst. Szenentitel in den Zeitleistenbalken sind etwas
+kleiner. Beide Seitenleistenpfeile bleiben grün und sind kräftiger. Skriptschrift,
+Seiten, PDF und Druck sind unverändert.
+
+Die normale Spielzeitanzeige rechnet jetzt mit einem Hörspieltempo von 122
+gesprochenen Wörtern pro Minute (Modell „hoerspieltempo/1“). Das Tempo enthält
+Pausen, Übergänge, Intro und Atmos und stammt aus zwei fertigen Produktionen; dort
+lag es im Gegentest bei etwa zwei Prozent. Eine Zeile „THE END“, „ENDE“, „CREDITS“
+oder „ABSPANN“ beendet die Geschichte; spätere Szenen werden als Nachspann
+gezeigt und nicht mitgezählt. Alle Spielzeiten bleiben Schätzungen, keine
+Messungen. Der optionale Spielzeitvergleich verwendet unverändert das bisherige
+Modell.
+
 Die im Katalog separat vorgemerkte A4-/Millimeter-Feinabstimmung bleibt eine
 eigenständige offene Anforderung.
 

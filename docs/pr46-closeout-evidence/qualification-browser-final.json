@@ -1,0 +1,129 @@
+{
+  "programSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "toolsSource": "ba3d56839a56c74b00248dd05755246763813159",
+  "run": 50485041009,
+  "job": 155775239364,
+  "conclusion": "success",
+  "matrix": {
+    "passed": 657,
+    "skippedConditional": 139,
+    "failed": 0,
+    "durationMinutes": 24.8
+  },
+  "additional": {
+    "coldPaperPassed": 4,
+    "offlineCorePassed": 6,
+    "offlineNavigationPassed": 14,
+    "offlineLabelsPassed": 6,
+    "offlineForgePassed": 23,
+    "offlineForgeConditionalSkips": 5,
+    "fallbackPassed": 3
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@v6",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Configure packaged Google Picker",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/download-artifact@v7",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify identical original built Web package",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm ci",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run bash ../ci/prepare-ubuntu.sh",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npx playwright install --with-deps chromium webkit",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-python@v6",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run python -m pip install PyMuPDF==1.26.6",
+      "conclusion": "success"
+    },
+    {
+      "name": "Actual built first-reload paper, both engines, 125 and 150 percent",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm test -- --workers=1 --reporter=line,github",
+      "conclusion": "success"
+    },
+    {
+      "name": "Built offline package in Chromium and WebKit",
+      "conclusion": "success"
+    },
+    {
+      "name": "Integrated PR38 navigation in the actual built offline Web package",
+      "conclusion": "success"
+    },
+    {
+      "name": "Integrated PR41 phase band and growing table in the actual built offline Web package",
+      "conclusion": "success"
+    },
+    {
+      "name": "Integrated PR43/44 fitted timeline, transparent portraits and editable ideas in the built offline package",
+      "conclusion": "success"
+    },
+    {
+      "name": "Prepare and test compatible fallback before switching",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/upload-artifact@v6",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/upload-artifact@v6",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/upload-pages-artifact@v3",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/setup-python@v6",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@v6",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "priorRedRunsRemainRed": [
+    50474920590,
+    50480440689,
+    50484847989
+  ]
+}

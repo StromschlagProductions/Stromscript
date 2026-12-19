@@ -11,7 +11,7 @@ export function initializeWritingWorkspace() {
   const sync = document.querySelector<HTMLElement>("#sync-status");
   const panel = document.createElement("section");
   panel.id = "navigator-status";
-  panel.setAttribute("aria-label", "Speicherstatus und Anzeige");
+  panel.setAttribute("aria-label", "Speicherstatus und Infos");
   const row = document.createElement("div");
   row.className = "navigator-status-row";
   row.append(storage);
@@ -24,7 +24,7 @@ export function initializeWritingWorkspace() {
   const menu = document.createElement("details");
   menu.className = "status-display";
   menu.innerHTML =
-    '<summary>Anzeige</summary><div class="status-options"></div>';
+    '<summary title="Infos im Statusbereich auswählen">Infos</summary><div class="status-options" role="group" aria-label="Infos im Statusbereich"></div>';
   const stats = document.createElement("div");
   stats.id = "navigator-statistics";
   const choices = {
