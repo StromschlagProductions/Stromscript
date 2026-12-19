@@ -125,7 +125,9 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     },
   });
 
-  function select(id: string | undefined) { selected = id; schedule(); }
+  // A crowded spot's list survives redraws until a point is chosen.
+  let crowd: string[] | undefined;
+  function select(id: string | undefined) { selected = id; crowd = undefined; schedule(); }
 
   // Points keep their element across redraws, so focus and a held pointer survive.
   const points = new Map<string, { item: HTMLElement; point: HTMLButtonElement; label: HTMLElement }>();
@@ -220,6 +222,11 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
   }
   function showCrowd(list: Entry[]) {
     if (!detail) { options.revealInList(list[0].id); return; }
+    selected = undefined; crowd = list.map(entry => entry.id);
+    drawCrowd(list);
+  }
+  function drawCrowd(list: Entry[]) {
+    if (!detail) return;
     detail.replaceChildren();
     node("h2", detail, "Weitere Punkte an dieser Stelle");
     const items = node("ul", detail);
@@ -229,7 +236,12 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     if (!detail) return;
     detail.replaceChildren();
     const entry = selected ? entries.find(item => item.id === selected) : undefined;
-    if (!entry) { selected = undefined; return; }
+    if (!entry) {
+      selected = undefined;
+      const list = crowd ? entries.filter(item => crowd!.includes(item.id) && placement(item.extra) !== null) : [];
+      if (list.length) drawCrowd(list); else crowd = undefined;
+      return;
+    }
     const at = placement(entry.extra), target = targetSeconds(ideas.plan());
     node("h2", detail, at === null ? "Gedanke (nicht platziert)" : "Planungspunkt");
     const text = node("p", detail, entry.text || "(leerer Gedanke)"); text.className = "plan-detail-text";

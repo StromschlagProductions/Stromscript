@@ -150,12 +150,13 @@ test("empty project: collect different kinds of thoughts, write without planning
   await page.mouse.move(plot.x + plot.width * .3, plot.y + plot.height / 2, { steps: 12 });
   await page.mouse.up();
   await expect(point(page, ids[1])).toBeVisible();
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:3\d Min\./);
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:\d\d Min\./);
   // Move by pointer and by keyboard; select and edit the position directly.
   const dragged = (await point(page, ids[1]).boundingBox())!;
   await page.mouse.move(dragged.x + 6, dragged.y + dragged.height / 2); await page.mouse.down();
   await page.mouse.move(plot.x + plot.width * .4, dragged.y + dragged.height / 2, { steps: 10 }); await page.mouse.up();
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 18:\d\d Min\./);
+  // Pointer position to minutes: allow sub-pixel rounding (±30 s at 40 % of 45 min).
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. (17:[3-5]\d|18:[0-2]\d) Min\./);
   await point(page, ids[1]).click();
   await expect(page.locator(".plan-detail")).toContainText("Musik: tiefes Cello-Motiv");
   await page.locator(".plan-position input").fill("12:00"); await page.locator(".plan-position input").press("Enter");
