@@ -112,6 +112,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Automatische DEV-Tags gegen Fehlzuordnung und API-Fehler prüfen
+        run: python -m unittest discover -s ../ci/current-display -p test_release_tag.py -v
       - run: python -m pip install PyMuPDF==1.26.6
       - name: Actual built first-reload paper, both engines, 125 and 150 percent
         env:

@@ -979,3 +979,18 @@ Oberfläche und bereits autorbestätigte Spielzeitgrundlage unverändert auf Pro
 Abschlusslauf50485041009 erfolgreich:657 Browserfälle bestanden/139 bedingte Ausnahmen, zusätzliche Offline-/Rückfall-/öffentliche Prüfungen erfolgreich. Tatsächliche54-Fall-Web-Schreibmessung sowie sechs gebaute Browserzooms schließen die ursprüngliche übersprungene Messung; native Schrift-/PDF-/Schreibnachweise nur für die nachweislich identische Original-ZIP wiederverwendet. DEV-Tag `v0.6.4-DEV-common-display-7af744ff` ausschließlich auf exaktem7af744ff-Commit; anonymer ZIP-Rückdownload/CRC/Manifest/frische Extraktion erfolgreich.
 
 Web: https://larseickstaedt.de/Stromscript/ · [Portable Windows-ZIP](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-7af744ff/STROMSCRIPT-DEV-Windows-x64-7af744ff.zip). Bericht/Nachweise: [RESULT_PR46_TECHNICAL_CLOSEOUT.md](RESULT_PR46_TECHNICAL_CLOSEOUT.md). Echte Google-Konto-/Geräteprüfungen und persönliche Gestaltungsgenehmigung getrennt offen. PR#46 ungemergt; Main unverändert.
+
+## Veröffentlichung: automatische DEV-Tags – 19.12.2026
+
+Der Anwender beauftragt ausdrücklich, den bisherigen manuellen Tag-Schritt
+abzuschaffen. Der bestehende gemeinsame Release-Helfer legt fehlende Tags
+künftig erst nach den vorhandenen Freigabeprüfungen und Paketverifikation
+selbst auf dem vollständigen qualifizierten Quellcommit an. Vorhandene Tags
+werden niemals umgebogen. Keine neuen Zugangsdaten oder Berechtigungen,
+keine Änderung an Anwendung, Spielzeit oder Prüfgrenzen. Zwölf lokale
+Gegenproben bestanden; CI und Integrationsstatus im zugehörigen PR.
+Ein echter automatischer Release ist damit noch nicht vorweggenommen.
+[Ablauf und Prüfgrenzen](RELEASE_TAG_AUTOMATION.md).
+
+Web: https://larseickstaedt.de/Stromscript/ · [Portable Windows-ZIP](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-7af744ff/STROMSCRIPT-DEV-Windows-x64-7af744ff.zip). Bericht/Nachweise: [RESULT_PR46_TECHNICAL_CLOSEOUT.md](RESULT_PR46_TECHNICAL_CLOSEOUT.md). Echte Google-Konto-/Geräteprüfungen und persönliche Gestaltungsgenehmigung getrennt offen. PR#46 ungemergt; Main unverändert.
+

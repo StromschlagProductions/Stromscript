@@ -1,0 +1,26 @@
+name: Release-Tag-Automatik
+on:
+  pull_request:
+    paths:
+      - ci/current-display/release_tag.py
+      - ci/current-display/test_release_tag.py
+      - ci/current-display/publish-release.py
+      - .github/workflows/release-tag-checks.yml
+      - .github/workflows/web-pages.yml
+  push:
+    branches: [fix/automatic-release-tags]
+permissions:
+  contents: read
+jobs:
+  release-tag-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Offline-API-Gegenproben ohne Schreibzugriff
+        run: python -m unittest discover -s ci/current-display -p test_release_tag.py -v
