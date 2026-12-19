@@ -17,6 +17,9 @@
 .plan-bar { flex: none; padding: 0 10px 8px; border-bottom: 1px solid var(--shell-line, #39434d); }
 .plan-open-forge { margin: 0 0 0 auto; padding: 2px 4px; border: 0; box-shadow: none; background: transparent; color: var(--shell-signal, #77c4a2); font-size: calc(12px * var(--ui-scale, 1)); }
 .plan-open-forge:hover { text-decoration: underline; background: transparent; }
+.plan-show-timeline { margin: 0 0 0 auto; padding: 2px 4px; border: 0; box-shadow: none; background: transparent; color: var(--shell-signal, #77c4a2); font-size: calc(12px * var(--ui-scale, 1)); }
+.plan-show-timeline:hover { text-decoration: underline; background: transparent; }
+.plan-show-timeline + .plan-open-forge { margin-left: 8px; }
 .plan-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 4px 8px; }
 .ideas-hints { flex: none; margin: 0; padding: 7px 10px; border-top: 1px solid var(--shell-line, #39434d); color: var(--shell-secondary, #aab4be); font-size: calc(12px * var(--ui-scale, 1)); line-height: 1.45; }
 
@@ -60,3 +63,23 @@
 .forge-ideas .ideas .idea { padding: 8px 8px; }
 .forge-ideas .ideas-hints { border-top: 0; padding: 12px 0 0; }
 @media print { #plan-panel, .side-tabs, .forge-ideas, .forge-views { display: none !important; } }
+
+/* Planning hints on thoughts (position, optional category). Shown as a quiet
+   chip; the text itself is never changed. */
+.ideas .idea[data-meta] { flex-wrap: wrap; }
+.ideas .idea[data-meta]::after { content: attr(data-meta); flex: 0 1 auto; align-self: center; margin-left: auto; padding: 1px 7px; border: 1px solid #39434d; border-radius: 999px;
+  color: #9fb0bd; font-size: calc(11.5px * var(--ui-scale, 1)); line-height: 1.5; white-space: nowrap; pointer-events: none; }
+.ideas .idea[data-placed]::after { color: var(--shell-signal, #77c4a2); border-color: #35584a; }
+/* Beside the script: the hint is its own small line under the thought. */
+.ideas[data-view="side"] .idea[data-meta]::after { flex: 0 0 calc(100% - 2.6em - 10px); box-sizing: border-box; overflow-wrap: anywhere; margin: 1px 0 0 calc(2.6em + 10px); padding: 0; border: 0; border-radius: 0; white-space: normal; text-align: left; }
+/* Device-only filters of the large planning list; the current entry stays visible. */
+.ideas[data-placed-filter="open"] .idea[data-placed]:not(.current),
+.ideas[data-placed-filter="placed"] .idea:not([data-placed]):not(.current),
+.ideas[data-category-filter="handlung"] .idea:not([data-category="handlung"]):not(.current),
+.ideas[data-category-filter="klang"] .idea:not([data-category="klang"]):not(.current),
+.ideas[data-category-filter="dialog"] .idea:not([data-category="dialog"]):not(.current),
+.ideas[data-category-filter="notiz"] .idea:not([data-category="notiz"]):not(.current),
+.ideas[data-category-filter="none"] .idea[data-category]:not(.current) {
+  /* Collapsed, not removed: the entry keeps its number in every view. */
+  height: 0; min-height: 0; padding-top: 0; padding-bottom: 0; border: 0; overflow: hidden; opacity: 0; }
+.ideas.dropping-outside .idea.drag-source, .dropping-outside .idea.drag-source { opacity: .3; }

@@ -32,7 +32,13 @@ export function initializeSidePanel(ideas: Ideas) {
   const forge = document.createElement("button");
   forge.type = "button"; forge.className = "plan-open-forge"; forge.textContent = "In Story Forge öffnen";
   forge.onclick = () => window.dispatchEvent(new Event("strom-open-forge-ideas"));
-  bar.append(forge);
+  // The thought with the caret, shown in the large planning view.
+  const plan = document.createElement("button");
+  plan.type = "button"; plan.className = "plan-show-timeline"; plan.textContent = "In Planung zeigen";
+  plan.title = "Den aktuellen Gedanken in der Story-Forge-Zeitleiste zeigen";
+  plan.onpointerdown = e => { if (e.button === 0) e.preventDefault(); };
+  plan.onclick = () => window.dispatchEvent(new CustomEvent("strom-open-forge-plan", { detail: ideas.currentId() }));
+  bar.append(plan, forge);
 
   let view: "scenes" | "plan" = "scenes";
   try { if (localStorage.getItem("stromscript-side-view") === "plan") view = "plan"; } catch { /* device preference only */ }

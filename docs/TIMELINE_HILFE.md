@@ -53,8 +53,17 @@ Die Markierungen sind eine freiwillige Strukturreferenz. Sie erkennen keine tats
 ### Welche Zeitbasis soll ich wählen?
 
 - **Aktuelle Ist-Schätzung:** Das Schema bezieht sich auf die bisher geschätzte Gesamtdauer deines Skripts. Während des Schreibens kann sich diese Grundlage verschieben.
+- **Planungszielzeit:** Das Schema richtet sich nach der Zielzeit, die du oben bei der Planung eingestellt hast, zum Beispiel 45 oder 60 Minuten.
 - **Zielspielzeit:** Du gibst freiwillig die angestrebte Gesamtdauer vor. Das Schema orientiert sich daran; vorhandenes Material jenseits des Ziels bleibt sichtbar.
 - **Keine:** Du nutzt die qualitativen Erläuterungen ohne zeitliche Modellmarkierungen. Die Szenenzeiten bleiben davon unabhängig.
+
+### Wie plane ich mit meinen Gedanken?
+
+Jeder Gedanke aus dem Ideenpool kann einen Platz auf der Zeitleiste bekommen, er muss aber nicht. Zieh ihn am Griff ⋮⋮ auf die Grafik oder nimm „Auf Zeitleiste platzieren …“ und gib eine Zeit wie „12:00“ oder einen Anteil wie „30 %“ ein. Der Gedanke bleibt derselbe: Was du im Ideenpool oder rechts neben dem Skript änderst, siehst du überall.
+
+Mit einer Planungszielzeit planst du in Minuten. Ohne Zielzeit planst du zwischen Anfang und Ende. Änderst du die Zielzeit, wandern die Punkte im gleichen Verhältnis mit. Wenn dein Skript wächst, verschiebt das keinen geplanten Punkt. Eine Position heißt nur „ungefähr hier“, sie gibt dem Gedanken keine Dauer.
+
+„Zuordnung entfernen“ nimmt nur den Zeitpunkt weg, der Gedanke bleibt im Ideenpool. Eine Kategorie wie Handlung oder Klang/Musik ist freiwillig. Schreibst du „Musik:“ an den Anfang, schlägt STROMSCRIPT die Kategorie vor, ändert aber deinen Text nicht.
 
 ### Wie hilft mir das beim Schreiben?
 

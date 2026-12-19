@@ -16,5 +16,7 @@ export interface NarrativeOptions {
   readonly preferences?: unknown;
   readonly setTimeBasis: (basis: TimeBasis) => void;
   readonly savePreferences: (preferences: NarrativePreferences) => void;
+  /** Story Forge: told which model is shown (for an optional model function of a thought). */
+  readonly onModel?: (model: NarrativeModel | undefined) => void;
 }
 export interface NarrativeComponent { update(context: TimelineContext): void; dispose(): void }

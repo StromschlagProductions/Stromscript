@@ -1,11 +1,13 @@
 import { clock } from "./format";
 import type { RuntimeSnapshot, TimeBasis, TimelineAxis, TimelineContext } from "./contracts";
 
-export function timelineContext(runtime: RuntimeSnapshot, basis: TimeBasis): TimelineContext {
+export function timelineContext(runtime: RuntimeSnapshot, basis: TimeBasis, planTarget: number | null = null): TimelineContext {
   if (basis.kind === "target" && (!Number.isFinite(basis.seconds) || basis.seconds <= 0)) throw new RangeError("Positive target duration required");
+  const plan = planTarget !== null && Number.isFinite(planTarget) && planTarget > 0 ? planTarget : null;
   const estimate = runtime.status === "ready" ? runtime.analysis.total.estimate : 0;
-  const basisSeconds = basis.kind === "target" ? basis.seconds : basis.kind === "estimate" ? estimate : 0;
-  const extent = Math.max(estimate, basisSeconds);
+  const basisSeconds = basis.kind === "target" ? basis.seconds : basis.kind === "estimate" ? estimate : basis.kind === "plan" ? plan ?? 0 : 0;
+  // Material beyond the target stays fully visible; the target remains a mark.
+  const extent = Math.max(estimate, basisSeconds, plan ?? 0);
   let endSeconds: number | null = null;
   const ticks: { seconds: number; percent: number; label: string }[] = [];
   if (extent > 0) {
@@ -24,5 +26,5 @@ export function timelineContext(runtime: RuntimeSnapshot, basis: TimeBasis): Tim
   const end = endSeconds;
   const axis: TimelineAxis = Object.freeze({ startSeconds: 0, endSeconds, ticks: Object.freeze(ticks),
     percentFor: (seconds: number) => end !== null && Number.isFinite(seconds) && seconds >= 0 ? seconds / end * 100 : null });
-  return Object.freeze({ runtime, axis, timeBasis: Object.freeze({ kind: basis.kind, seconds: basisSeconds > 0 ? basisSeconds : null }) });
+  return Object.freeze({ runtime, axis, timeBasis: Object.freeze({ kind: basis.kind, seconds: basisSeconds > 0 ? basisSeconds : null }), planTargetSeconds: plan });
 }

@@ -29,6 +29,7 @@ export function readPreferences(value: unknown): NarrativePreferences {
   let custom = defaults.custom;
   if (value.custom !== undefined) { try { custom = validateCustom(value.custom); } catch {} }
   const basis = record(value.basis) && value.basis.kind === "target" && Number.isFinite(value.basis.seconds) && value.basis.seconds > 0 && value.basis.seconds <= 604800
-    ? { kind: "target" as const, seconds: value.basis.seconds } : value.basis?.kind === "none" ? { kind: "none" as const } : { kind: "estimate" as const };
+    ? { kind: "target" as const, seconds: value.basis.seconds } : value.basis?.kind === "none" ? { kind: "none" as const }
+    : value.basis?.kind === "plan" ? { kind: "plan" as const } : { kind: "estimate" as const };
   return { modelId: value.modelId === "none" || models.some(m => m.id === value.modelId) ? value.modelId : "none", visible: value.visible !== false, basis, custom };
 }

@@ -18,7 +18,8 @@ export interface RuntimeSource {
   subscribe(listener: (snapshot: RuntimeSnapshot) => void): () => void;
   acquire(): () => void;
 }
-export type TimeBasis = Readonly<{ kind: "none" } | { kind: "estimate" } | { kind: "target"; seconds: number }>;
+/** "plan" uses the Story Forge planning target (project data), when one is set. */
+export type TimeBasis = Readonly<{ kind: "none" } | { kind: "estimate" } | { kind: "plan" } | { kind: "target"; seconds: number }>;
 export interface TimelineAxis {
   readonly startSeconds: 0;
   /** null means no positive time range; not a fabricated one-second document. */
@@ -31,6 +32,8 @@ export interface TimelineContext {
   readonly runtime: RuntimeSnapshot;
   readonly axis: TimelineAxis;
   readonly timeBasis: Readonly<{ kind: TimeBasis["kind"]; seconds: number | null }>;
+  /** Story Forge planning target. It widens the axis but never moves scenes. */
+  readonly planTargetSeconds: number | null;
 }
 /** Injection boundary for Codex B: no editor, worker or global event access needed. */
 export interface TimelineView {
@@ -39,6 +42,10 @@ export interface TimelineView {
   getContext(): TimelineContext;
   subscribe(listener: (context: TimelineContext) => void): () => void;
   setTimeBasis(basis: TimeBasis): void;
+  /** Planning lane host inside the shared plot (above model bands). */
+  readonly planHost: HTMLElement;
+  readonly plotElement: HTMLElement;
+  setPlanTarget(seconds: number | null): void;
   onDispose(listener: () => void): () => void;
   dispose(): void;
 }

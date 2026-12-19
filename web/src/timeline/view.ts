@@ -13,13 +13,23 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement
 }
 
 /** One local projection. Selection never replaces its click target or edits the manuscript. */
-export function createTimeline(host: HTMLElement, source: RuntimeSource, navigation?: TimelineNavigation): TimelineView {
+export interface TimelineOptions {
+  /** Story Forge: the plot is shown for planning even without script scenes. */
+  readonly planning?: boolean;
+  /** Same component, graphic only (below the idea list). */
+  readonly compact?: boolean;
+  /** Common Story Forge head; the portraits are shown there instead. */
+  readonly headHost?: HTMLElement;
+}
+export function createTimeline(host: HTMLElement, source: RuntimeSource, navigation?: TimelineNavigation, options: TimelineOptions = {}): TimelineView {
   const root = node("section", host); root.className = "scene-timeline"; root.setAttribute("aria-label", "Szenen-Timeline");
+  if (options.compact) root.classList.add("compact");
+  if (options.planning) root.classList.add("planning");
   const top = node("div", root); top.className = "timeline-top";
-  const heading = node("div", top); heading.className = "timeline-heading";
+  const heading = node("div", options.headHost ?? top); heading.className = "timeline-heading";
   node("h1", heading, "Timeline");
   const summary = node("p", heading); summary.className = "timeline-total";
-  showStoryPortraits(top);
+  if (!options.headHost) showStoryPortraits(top);
   const controls = node("div", top); controls.className = "timeline-overlay-controls";
   createTimelineHelp(heading, root);
   const status = node("p", root); status.className = "timeline-status"; status.setAttribute("role", "status");
@@ -27,6 +37,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
   const scroller = node("div", root); scroller.className = "timeline-chart-scroll";
   scroller.setAttribute("role", "region"); scroller.setAttribute("aria-label", "Zeitgrafik");
   const plot = node("div", scroller); plot.className = "timeline-plot";
+  const planHost = node("div", plot); planHost.className = "timeline-plan-host";
   const overlays = node("div", plot); overlays.className = "timeline-overlay-host";
   const axis = node("div", plot); axis.className = "timeline-axis"; axis.setAttribute("aria-hidden", "true");
   const bars = node("div", plot); bars.className = "timeline-bars"; bars.setAttribute("role", "list"); bars.setAttribute("aria-label", "Szenen nach geschätzter Spielzeit");
@@ -45,6 +56,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
   node("p", calculation, "Alle Zeitangaben sind Schätzungen. Auch die Rechenwerte für kurze und lange Ausführungen sind keine zugesicherten Grenzen und keine statistischen Konfidenzintervalle. Der Abgleich mit fertigen Produktionen steht noch aus.");
   const tooltip = node("div", root); tooltip.className = "timeline-tooltip"; tooltip.setAttribute("role", "tooltip"); tooltip.hidden = true;
   let basis: TimeBasis = Object.freeze({ kind: "estimate" });
+  let planTarget: number | null = null;
   let context: TimelineContext;
   let disposed = false, selectedId: string | undefined, documentId: string | null = null;
   let labels = new Map<string, string>(), facts: ReturnType<typeof sceneFacts> | undefined;
@@ -109,36 +121,56 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
   const release = source.acquire();
   const render = () => {
     if (disposed) return;
-    context = timelineContext(source.getSnapshot(), basis);
+    context = timelineContext(source.getSnapshot(), basis, planTarget);
     const snapshot = context.runtime;
     if (snapshot.documentId !== documentId) { documentId = snapshot.documentId; selectedId = undefined; }
     root.dataset.state = snapshot.status; root.dataset.documentId = snapshot.documentId ?? ""; root.dataset.contentRevision = String(snapshot.contentRevision ?? "");
     const old = drawn?.runtime;
     const unchanged = old?.status === "ready" && snapshot.status === "ready" && old.documentId === snapshot.documentId && old.contentRevision === snapshot.contentRevision && old.analysis === snapshot.analysis &&
-      old.roleNames === snapshot.roleNames && old.sceneNames === snapshot.sceneNames && drawn?.axis.endSeconds === context.axis.endSeconds;
+      old.roleNames === snapshot.roleNames && old.sceneNames === snapshot.sceneNames && drawn?.axis.endSeconds === context.axis.endSeconds &&
+      drawn?.planTargetSeconds === context.planTargetSeconds;
     if (unchanged) { highlight(); return; }
     drawn = context; tooltip.hidden = true;
     summary.textContent = "Geschätzte Spielzeit · —";
-    status.textContent = snapshot.status === "empty" ? (snapshot.documentId ? "Noch keine Spielzeit verfügbar." : "Kein Projekt geöffnet.") : snapshot.status === "analyzing"
+    status.textContent = snapshot.status === "empty" ? (snapshot.documentId ? (options.planning ? "Noch keine Skriptszenen. Die Grafik zeigt die Planung." : "Noch keine Spielzeit verfügbar.") : "Kein Projekt geöffnet.") : snapshot.status === "analyzing"
       ? "Spielzeit wird berechnet …" : snapshot.status === "error" ? "Spielzeit konnte nicht berechnet werden." : "";
     axis.replaceChildren(); bars.replaceChildren(); body.replaceChildren(); detail.replaceChildren(); buttons.clear(); rows.clear();
-    scroller.hidden = tableScroll.hidden = calculation.hidden = snapshot.status !== "ready";
-    facts = undefined; labels = new Map();
+    tableScroll.hidden = calculation.hidden = snapshot.status !== "ready";
+    scroller.hidden = snapshot.status !== "ready" && !(options.planning && snapshot.documentId);
+    facts = undefined; labels = new Map(); endings.textContent = "";
+    const drawTicks = () => {
+      plot.dataset.relative = String(context.axis.endSeconds === null);
+      if (context.axis.endSeconds === null) {
+        // Relative planning: neither a target nor script material defines minutes.
+        if (options.planning) for (const [label, at] of [["Anfang", 0], ["Mitte", 50], ["Ende", 100]] as const) { const tick = node("span", axis, label); tick.style.left = `${at}%`; }
+        return;
+      }
+      context.axis.ticks.forEach((tick, index) => {
+        const label = node("span", axis, `${tick.label}${index === context.axis.ticks.length - 1 ? " Min." : ""}`); label.style.left = `${tick.percent}%`;
+      });
+    };
+    const planEnd = context.planTargetSeconds;
+    const markPlanTarget = (actual: number | null, describe = true) => {
+      if (planEnd === null) return;
+      const at = context.axis.percentFor(planEnd);
+      if (at !== null) { const line = node("span", bars); line.className = "timeline-boundary"; line.dataset.kind = "plan-target"; line.style.left = `calc(${at}% - 1px)`; line.title = `Planungsziel ${clock(planEnd)}`; }
+      if (describe) endings.textContent = `Planungsziel ${clock(planEnd)}${actual === null ? "" : ` · Geschätztes Szenenende ${clock(actual)}`}`;
+    };
+    if (snapshot.status !== "ready" && options.planning) { drawTicks(); markPlanTarget(null); plot.dataset.axisEnd = String(context.axis.endSeconds ?? ""); }
     if (snapshot.status === "ready") {
       const { analysis, sceneNames } = snapshot; labels = sceneLabels(analysis.scenes, sceneNames); facts = sceneFacts(analysis, snapshot.roleNames);
       if (selectedId && !analysis.scenes.some(scene => scene.id === selectedId)) selectedId = undefined;
       summary.textContent = `Geschätzte Spielzeit · ${estimateSeconds(analysis.total) === null ? "—" : durationText(estimateSeconds(analysis.total))}`;
       totalDetails.textContent = spanText(analysis.total);
       status.textContent = context.axis.endSeconds === null ? "Für die Grafik liegt noch keine positive Dauer vor. Alle Szenen bleiben in der Tabelle erreichbar." : "";
-      context.axis.ticks.forEach((tick, index) => {
-        const label = node("span", axis, `${tick.label}${index === context.axis.ticks.length - 1 ? " Min." : ""}`); label.style.left = `${tick.percent}%`;
-      });
+      drawTicks();
       const actualEnd = estimateSeconds(analysis.total), targetEnd = context.timeBasis.kind === "target" ? context.timeBasis.seconds : null;
       endings.textContent = targetEnd === null ? "" : `Zielzeit ${clock(targetEnd)} · Geschätztes Szenenende ${clock(actualEnd)}`;
       if (targetEnd !== null) for (const [kind, seconds] of [["target", targetEnd], ["actual", actualEnd]] as const) {
         const at = seconds === null ? null : context.axis.percentFor(seconds);
         if (at !== null) { const line = node("span", bars); line.className = "timeline-boundary"; line.dataset.kind = kind; line.style.left = `calc(${at}% - 1px)`; line.title = `${kind === "target" ? "Zielzeit" : "Geschätztes Szenenende"} ${clock(seconds)}`; }
       }
+      if (targetEnd === null) markPlanTarget(actualEnd); else if (planEnd !== targetEnd) markPlanTarget(actualEnd, false);
       plot.dataset.axisEnd = String(context.axis.endSeconds ?? "");
       const roleLabels = new Map(facts.roles.map(role => [role.id, role.label]));
       analysis.scenes.forEach((scene, index) => {
@@ -181,7 +213,12 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
   document.fonts.addEventListener("loadingdone", fitTicks);
   const unsubscribe = source.subscribe(render);
   return {
-    overlayHost: overlays, overlayControlsHost: controls,
+    overlayHost: overlays, overlayControlsHost: controls, planHost, plotElement: plot,
+    setPlanTarget(seconds) {
+      const next = seconds !== null && Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+      if (disposed || next === planTarget) return;
+      planTarget = next; drawn = undefined; render();
+    },
     getContext: () => context,
     subscribe(listener) { listeners.add(listener); listener(context); return () => { listeners.delete(listener); }; },
     setTimeBasis(next) {

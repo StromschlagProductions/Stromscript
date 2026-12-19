@@ -1,0 +1,372 @@
+import type { Ideas } from "./ideas";
+import type { TimelineContext, TimelineView } from "./timeline/contracts";
+import type { NarrativeModel } from "./narrative-timeline/contracts";
+import {
+  categories, categoryLabels, clockText, effectiveCategory, explicitCategory, firstLine, maxTargetSeconds, modelRole,
+  parsePosition, percentText, placement, positionText, targetSeconds,
+} from "./forge-plan-data";
+import "./forge-plan.css";
+
+/* Story Forge planning: placed thoughts on the shared minute timeline.
+   The idea list stays the single source; this module only filters and draws it.
+   Every change goes through the idea editor (its own undo history). */
+
+function node<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, text?: string) {
+  const element = document.createElement(tag); if (text !== undefined) element.textContent = text;
+  parent.append(element); return element;
+}
+function button(parent: HTMLElement, text: string, action: () => void) {
+  const b = node("button", parent, text); b.type = "button"; b.onclick = action; return b;
+}
+type Entry = ReturnType<Ideas["entries"]>[number];
+const undoKeys = (event: KeyboardEvent, ideas: Ideas) => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return false;
+  const key = event.key.toLowerCase();
+  if (key === "z") { event.preventDefault(); ideas.history(event.shiftKey ? "redo" : "undo"); return true; }
+  if (key === "y") { event.preventDefault(); ideas.history("redo"); return true; }
+  return false;
+};
+
+/** Span the stored fraction refers to: target, else (relative) the current script length. */
+function span(context: TimelineContext | undefined) {
+  if (!context) return null;
+  if (context.planTargetSeconds !== null) return context.planTargetSeconds;
+  const estimate = context.runtime.status === "ready" ? context.runtime.analysis.total.estimate : 0;
+  return estimate > 0 ? estimate : null;
+}
+export function percentFor(at: number, context: TimelineContext | undefined) {
+  const seconds = span(context);
+  if (seconds !== null && context?.axis.endSeconds) return context.axis.percentFor(at * seconds) ?? at * 100;
+  return at * 100;
+}
+export function fractionFor(percent: number, context: TimelineContext | undefined) {
+  const seconds = span(context), clamp = (v: number) => Math.max(0, Math.min(1, v));
+  if (seconds !== null && context?.axis.endSeconds) return clamp(percent / 100 * context.axis.endSeconds / seconds);
+  return clamp(percent / 100);
+}
+/** Human description of a planned position, honest about its basis. */
+export function describePosition(at: number, context: TimelineContext | undefined, target: number | null) {
+  if (target !== null) return `Geplant ${positionText(at, target)}`;
+  const seconds = span(context);
+  return `Geplant bei ${percentText(at)} der Gesamtlänge${seconds === null ? "" : ` (nach aktueller Skriptschätzung ca. ${clockText(at * seconds)} Min.)`}`;
+}
+
+export interface PlanOptions {
+  ideas: Ideas;
+  /** Row above the graphic: planning target and messages. */
+  controlsHost: HTMLElement;
+  /** Detail of the selected point, below the graphic. */
+  detailHost?: HTMLElement;
+  /** Shows the thought in the idea list (same editor). */
+  revealInList(id: string): void;
+  model(): NarrativeModel | undefined;
+}
+
+/** Planning lane inside one timeline view (large or compact). */
+export function attachPlanLane(view: TimelineView, options: PlanOptions) {
+  const { ideas } = options;
+  let context = view.getContext(), selected: string | undefined, frame = 0, disposed = false;
+  // While a point is held, the lane is not rebuilt (the held element must stay).
+  let holding = false, deferred = false;
+  const lane = node("div", view.planHost); lane.className = "plan-lane"; lane.setAttribute("role", "list"); lane.setAttribute("aria-label", "Planungspunkte auf der Zeitleiste");
+  const empty = node("p", view.planHost); empty.className = "plan-lane-empty";
+  const controls = node("div", options.controlsHost); controls.className = "plan-controls"; controls.setAttribute("role", "group"); controls.setAttribute("aria-label", "Planung");
+  const targetLabel = node("label", controls, "Planungszielzeit ");
+  const target = node("input", targetLabel), targetField = target; target.type = "number"; target.min = "1"; target.max = String(maxTargetSeconds / 60); target.step = "any";
+  target.placeholder = "relativ"; target.setAttribute("aria-describedby", "plan-target-help");
+  node("span", targetLabel, " Min.");
+  for (const minutes of [45, 60]) button(controls, `${minutes} Min.`, () => setTarget(minutes * 60)).className = "plan-preset";
+  const relative = button(controls, "Relativ planen", () => setTarget(null)); relative.className = "plan-preset";
+  const help = node("span", controls); help.id = "plan-target-help"; help.className = "plan-help";
+  const message = node("p", options.controlsHost); message.className = "plan-message"; message.setAttribute("role", "status");
+  const detail = options.detailHost ? node("section", options.detailHost) : undefined;
+  if (detail) { detail.className = "plan-detail"; detail.setAttribute("aria-label", "Ausgewählter Planungspunkt"); }
+
+  function setTarget(seconds: number | null) {
+    const before = targetSeconds(ideas.plan()), count = ideas.entries().filter(entry => placement(entry.extra) !== null).length;
+    if (seconds !== null && (!Number.isFinite(seconds) || seconds <= 0 || seconds > maxTargetSeconds)) {
+      message.textContent = "Bitte eine positive Minutenzahl bis 10080 eingeben."; return;
+    }
+    if (!ideas.setPlan({ targetSeconds: seconds ?? undefined })) return;
+    // The stored fractions stay; say what that means in minutes.
+    message.textContent = !count ? "" : seconds === null
+      ? `Relative Planung: ${count} Punkt(e) behalten ihre Lage zwischen Anfang und Ende.`
+      : before === null ? `${count} Punkt(e) werden jetzt in Minuten bezogen auf ${clockText(seconds)} Min. gezeigt; ihre relative Lage bleibt.`
+      : `${count} Punkt(e) wurden proportional von ${clockText(before)} auf ${clockText(seconds)} Min. übertragen; ihre relative Lage bleibt.`;
+  }
+  target.oninput = () => { target.dataset.editing = "true"; };
+  target.onblur = () => { delete target.dataset.editing; };
+  target.onchange = () => {
+    delete target.dataset.editing;
+    const value = target.value.trim();
+    setTarget(value === "" ? null : Number(value.replace(",", ".")) * 60);
+  };
+
+  function place(id: string, at: number) {
+    ideas.update(id, { plan: { at: Math.round(at * 100000) / 100000 } });
+    // Keep the drawn data current at once, so repeated keys build on it.
+    const known = latest.get(id); if (known) known.at = Math.round(at * 100000) / 100000;
+    select(id);
+  }
+
+  // List entries dropped onto the graphic are placed at the pointer position.
+  const releaseDrop = ideas.setDropTarget({
+    over(x, y) {
+      const rect = view.plotElement.getBoundingClientRect();
+      const inside = !view.plotElement.closest("[hidden]") && rect.width > 0 && x >= rect.left && x <= rect.right && y >= rect.top - 24 && y <= rect.bottom;
+      view.plotElement.classList.toggle("plan-drop", inside);
+      return inside;
+    },
+    drop(id, x) {
+      view.plotElement.classList.remove("plan-drop");
+      const rect = view.plotElement.getBoundingClientRect();
+      place(id, fractionFor((x - rect.left) / rect.width * 100, context));
+      return true;
+    },
+  });
+
+  function select(id: string | undefined) { selected = id; schedule(); }
+
+  // Points keep their element across redraws, so focus and a held pointer survive.
+  const points = new Map<string, { item: HTMLElement; point: HTMLButtonElement; label: HTMLElement }>();
+  const latest = new Map<string, Entry & { at: number }>();
+  function layout(entries: (Entry & { at: number })[]) {
+    lane.querySelectorAll(".plan-more").forEach(more => more.remove());
+    latest.clear(); for (const entry of entries) latest.set(entry.id, entry);
+    for (const [id, item] of points) if (!latest.has(id)) { item.item.remove(); points.delete(id); }
+    const width = view.plotElement.getBoundingClientRect().width || 800;
+    const rows: number[] = [];
+    const overflow = new Map<HTMLElement, (Entry & { at: number })[]>();
+    let last: HTMLElement | undefined;
+    for (const entry of [...entries].sort((a, b) => a.at - b.at)) {
+      const percent = percentFor(entry.at, context), x = percent / 100 * width;
+      const text = firstLine(entry.text, 40), estimate = Math.min(190, text.length * 7 + 26);
+      const flip = x + estimate > width;
+      const [from, to] = flip ? [x - estimate, x] : [x, x + estimate];
+      let row = rows.findIndex(right => right + 4 <= from);
+      if (row < 0 && rows.length < 3) { row = rows.length; rows.push(-Infinity); }
+      let held = points.get(entry.id);
+      if (row < 0) {
+        // Crowded spot: the thought stays reachable through the neighbour's "+n".
+        if (held && document.activeElement !== held.point) { held.item.remove(); points.delete(entry.id); held = undefined; }
+        if (!held) { if (last) { const list = overflow.get(last) ?? []; list.push(entry); overflow.set(last, list); } continue; }
+        row = rows.length - 1;
+      }
+      rows[row] = Math.max(rows[row], to);
+      if (!held) {
+        const item = node("span", lane); item.setAttribute("role", "listitem");
+        const point = node("button", item); point.type = "button"; point.className = "plan-point"; point.dataset.ideaId = entry.id;
+        const label = node("span", point); label.className = "plan-point-label";
+        held = { item, point, label }; points.set(entry.id, held); wire(point, entry.id);
+      }
+      const { point, label } = held;
+      const kind = effectiveCategory(entry.extra, entry.text);
+      if (kind.category) point.dataset.category = kind.category; else delete point.dataset.category;
+      point.dataset.row = String(row);
+      if (!point.classList.contains("dragging")) point.style.left = `${percent}%`;
+      point.style.top = `${row * 30}px`;
+      point.classList.toggle("flip", flip);
+      label.textContent = text;
+      const where = describePosition(entry.at, context, targetSeconds(ideas.plan()));
+      point.title = `${firstLine(entry.text, 200)} · ${where}`;
+      point.setAttribute("aria-label", `Planungspunkt: ${firstLine(entry.text, 200)}. ${where}.`);
+      point.setAttribute("aria-pressed", String(entry.id === selected));
+      last = point;
+    }
+    for (const [point, list] of overflow) {
+      const more = node("button", point.parentElement!, `+${list.length}`); more.type = "button"; more.className = "plan-more";
+      more.style.left = point.style.left; more.style.top = point.style.top;
+      more.setAttribute("aria-label", `${list.length} weitere Planungspunkte an dieser Stelle`);
+      more.onclick = () => showCrowd(list);
+    }
+    lane.style.height = `${Math.max(1, rows.length) * 30}px`;
+  }
+  function wire(point: HTMLButtonElement, id: string) {
+    let drag: { pointer: number; x: number; moved: boolean } | undefined;
+    const at = () => latest.get(id)?.at ?? 0;
+    point.onpointerdown = event => {
+      if (event.button !== 0 || !ideas.enabled()) return;
+      drag = { pointer: event.pointerId, x: event.clientX, moved: false }; holding = true;
+      point.setPointerCapture(event.pointerId);
+    };
+    point.onpointermove = event => {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      if (!drag.moved && Math.abs(event.clientX - drag.x) < 4) return;
+      drag.moved = true; point.classList.add("dragging");
+      const rect = view.plotElement.getBoundingClientRect();
+      point.style.left = `${Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100))}%`;
+    };
+    const finish = (event: PointerEvent, commit: boolean) => {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      const moved = drag.moved; drag = undefined; point.classList.remove("dragging");
+      holding = false;
+      if (!moved) { if (deferred) schedule(); return; }
+      point.dataset.dragged = "true";
+      const rect = view.plotElement.getBoundingClientRect();
+      if (commit) place(id, fractionFor((event.clientX - rect.left) / rect.width * 100, context)); else schedule();
+    };
+    point.onpointerup = event => finish(event, true);
+    point.onpointercancel = event => finish(event, false);
+    point.onclick = () => { if (point.dataset.dragged) { delete point.dataset.dragged; return; } select(id); };
+    point.onkeydown = event => {
+      if (undoKeys(event, ideas)) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const target = targetSeconds(ideas.plan());
+      // Fine steps: 10 s (Shift: 1 min) with a target, otherwise 1 % (Shift: 5 %).
+      const step = target !== null ? (event.shiftKey ? 60 : 10) / target : event.shiftKey ? .05 : .01;
+      place(id, Math.max(0, Math.min(1, at() + (event.key === "ArrowLeft" ? -step : step))));
+    };
+  }
+  function showCrowd(list: Entry[]) {
+    if (!detail) { options.revealInList(list[0].id); return; }
+    detail.replaceChildren();
+    node("h2", detail, "Weitere Punkte an dieser Stelle");
+    const items = node("ul", detail);
+    for (const entry of list) button(node("li", items), firstLine(entry.text, 80), () => select(entry.id));
+  }
+  function renderDetail(entries: Entry[]) {
+    if (!detail) return;
+    detail.replaceChildren();
+    const entry = selected ? entries.find(item => item.id === selected) : undefined;
+    if (!entry) { selected = undefined; return; }
+    const at = placement(entry.extra), target = targetSeconds(ideas.plan());
+    node("h2", detail, at === null ? "Gedanke (nicht platziert)" : "Planungspunkt");
+    const text = node("p", detail, entry.text || "(leerer Gedanke)"); text.className = "plan-detail-text";
+    node("p", detail, at === null ? "Noch nicht auf der Zeitleiste platziert." : describePosition(at, context, target)).className = "plan-detail-where";
+    const form = node("form", detail); form.className = "plan-position";
+    const label = node("label", form, "Position "), field = node("input", label);
+    field.value = at === null ? "" : target === null ? percentText(at) : clockText(at * target);
+    field.placeholder = target === null ? "z. B. 30 %" : "z. B. 12:00 oder 30 %";
+    field.setAttribute("aria-describedby", "plan-position-error");
+    node("button", form, at === null ? "Platzieren" : "Verschieben").type = "submit";
+    const error = node("span", form); error.id = "plan-position-error"; error.className = "plan-error"; error.setAttribute("role", "alert");
+    form.onsubmit = event => {
+      event.preventDefault();
+      const value = parsePosition(field.value, target);
+      if (value instanceof Error) { error.textContent = value.message; return; }
+      place(entry.id, value);
+    };
+    const actions = node("div", detail); actions.className = "plan-detail-actions";
+    button(actions, "Im Ideenpool bearbeiten", () => options.revealInList(entry.id));
+    if (at !== null) {
+      // Removing the assignment never deletes the thought.
+      const remove = button(actions, "Zuordnung entfernen", () => { ideas.update(entry.id, { plan: undefined, modelRole: undefined }); message.textContent = "Zuordnung entfernt. Der Gedanke bleibt im Ideenpool."; });
+      remove.title = "Nur die Zeitposition entfernen; der Gedanke bleibt erhalten.";
+    }
+    categorySelect(actions, ideas, entry);
+    const model = options.model(), role = modelRole(entry.extra);
+    if (model?.landmarks.length || role) {
+      const roleLabel = node("label", actions, "Modellfunktion "), choice = node("select", roleLabel);
+      node("option", choice, "— keine —").value = "";
+      for (const landmark of model?.landmarks ?? []) node("option", choice, landmark.name).value = landmark.id;
+      if (role && role.model !== model?.id) node("option", choice, `${role.landmark} (anderes Modell)`).value = "__other";
+      choice.value = role ? (role.model === model?.id ? role.landmark : "__other") : "";
+      choice.onchange = () => {
+        if (choice.value === "__other") return;
+        ideas.update(entry.id, { modelRole: choice.value && model ? { model: model.id, landmark: choice.value } : undefined });
+      };
+      const chosen = model?.landmarks.find(landmark => role?.model === model.id && landmark.id === role.landmark);
+      if (chosen) node("p", detail, `${chosen.name}: ${chosen.explanation} Eine Zeitposition allein bestätigt diese Funktion nicht.`).className = "plan-detail-model";
+    }
+  }
+  function render() {
+    frame = 0;
+    if (disposed) return;
+    if (holding) { deferred = true; return; }
+    deferred = false;
+    const entries = ideas.entries(), target = targetSeconds(ideas.plan());
+    const placed = entries.flatMap(entry => { const at = placement(entry.extra); return at === null ? [] : [{ ...entry, at }]; });
+    // Never overwrite the field while the author types into it.
+    if (!targetField.dataset.editing) targetField.value = target === null ? "" : String(Math.round(target / 60 * 100) / 100);
+    relative.disabled = target === null;
+    help.textContent = target === null ? "Ohne Zielzeit: Planung zwischen Anfang und Ende." : "Positionen beziehen sich auf diese Zielzeit, nicht auf die Skriptschätzung.";
+    controls.toggleAttribute("inert", !ideas.enabled());
+    view.setPlanTarget(target);
+    layout(placed);
+    empty.textContent = placed.length ? "" : "Gedanken aus der Liste hierher ziehen oder „Auf Zeitleiste platzieren …“ verwenden.";
+    renderDetail(entries);
+  }
+  function schedule() { if (!frame && !disposed) frame = requestAnimationFrame(render); }
+  const unsubscribeIdeas = ideas.onChange(schedule);
+  const unsubscribeView = view.subscribe(next => { context = next; schedule(); });
+  const resize = new ResizeObserver(schedule); resize.observe(view.plotElement);
+  options.controlsHost.addEventListener("keydown", event => undoKeys(event, ideas));
+  detail?.addEventListener("keydown", event => { if (!(event.target as Element).closest("input,select")) undoKeys(event, ideas); });
+  render();
+  const handle = {
+    /** Re-read outside state (for example the shown narrative model). */
+    refresh: () => schedule(),
+    select(id: string) { select(id); requestAnimationFrame(() => lane.querySelector<HTMLElement>(`.plan-point[data-idea-id="${id}"]`)?.scrollIntoView({ block: "nearest" })); },
+    dispose() {
+      if (disposed) return;
+      disposed = true; cancelAnimationFrame(frame); unsubscribeIdeas(); unsubscribeView(); resize.disconnect(); releaseDrop();
+      points.clear(); lane.remove(); empty.remove(); controls.remove(); message.remove(); detail?.remove();
+    },
+  };
+  view.onDispose(handle.dispose);
+  return handle;
+}
+
+/** Optional category: never required, never rewrites the text. */
+export function categorySelect(parent: HTMLElement, ideas: Ideas, entry: Entry) {
+  const label = node("label", parent, "Kategorie "), choice = node("select", label);
+  const kind = effectiveCategory(entry.extra, entry.text), explicit = explicitCategory(entry.extra);
+  node("option", choice, kind.suggested ? `Vorschlag: ${categoryLabels[kind.category!]}` : "— keine —").value = "";
+  for (const category of categories) node("option", choice, categoryLabels[category]).value = category;
+  if (kind.suggested) node("option", choice, "Keine (Vorschlag verwerfen)").value = "keine";
+  choice.value = explicit ?? "";
+  choice.onchange = () => ideas.update(entry.id, { category: choice.value || undefined });
+  return choice;
+}
+
+/** Actions for the thought with the caret, above a list host. */
+export function attachIdeaActions(host: HTMLElement, ideas: Ideas, options: { place(id: string): void; show?(id: string): void }) {
+  const bar = node("div", host); bar.className = "idea-actions"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Aktionen für den aktuellen Gedanken");
+  let frame = 0;
+  const render = () => {
+    frame = 0;
+    const id = ideas.currentId(), entry = ideas.entries().find(item => item.id === id);
+    bar.replaceChildren();
+    if (!entry || !ideas.enabled() || (!entry.text && ideas.entries().length === 1)) return;
+    const at = placement(entry.extra);
+    const place = button(bar, at === null ? "Auf Zeitleiste platzieren …" : "Position ändern …", () => options.place(entry.id));
+    place.className = "idea-action-place";
+    if (at !== null && options.show) button(bar, "In Zeitleiste zeigen", () => options.show!(entry.id));
+    if (at !== null) button(bar, "Zuordnung entfernen", () => ideas.update(entry.id, { plan: undefined, modelRole: undefined })).title = "Nur die Zeitposition entfernen; der Gedanke bleibt erhalten.";
+    categorySelect(bar, ideas, entry);
+  };
+  // Pointer use keeps the caret in the list.
+  bar.addEventListener("pointerdown", event => { if ((event.target as Element).closest("button")) event.preventDefault(); });
+  bar.addEventListener("keydown", event => { if (!(event.target as Element).closest("select")) undoKeys(event, ideas); });
+  // A select the author is using is not replaced under the pointer.
+  const unsubscribe = ideas.onChange(() => { if (!frame && !(document.activeElement instanceof HTMLSelectElement && bar.contains(document.activeElement))) frame = requestAnimationFrame(render); });
+  render();
+  return { dispose() { cancelAnimationFrame(frame); unsubscribe(); bar.remove(); }, element: bar };
+}
+
+/** Inline "Auf Zeitleiste platzieren …" form; no drag over several screen heights. */
+export function placeForm(host: HTMLElement, ideas: Ideas, id: string, done: () => void) {
+  host.querySelector(".place-form")?.remove();
+  const entry = ideas.entries().find(item => item.id === id);
+  if (!entry) return;
+  const target = targetSeconds(ideas.plan()), at = placement(entry.extra);
+  const form = node("form", host); form.className = "place-form"; form.setAttribute("aria-label", "Auf Zeitleiste platzieren");
+  node("strong", form, firstLine(entry.text, 60));
+  const label = node("label", form, target === null ? "Position (Anteil) " : "Position (Minuten oder Anteil) "), field = node("input", label);
+  field.placeholder = target === null ? "z. B. 30 %" : `z. B. 12:00 (Ziel ${clockText(target)} Min.)`;
+  field.value = at === null ? "" : target === null ? percentText(at) : clockText(at * target);
+  node("button", form, "Platzieren").type = "submit";
+  button(form, "Abbrechen", () => { form.remove(); done(); });
+  const error = node("span", form); error.className = "plan-error"; error.setAttribute("role", "alert");
+  form.onsubmit = event => {
+    event.preventDefault();
+    const value = parsePosition(field.value, target);
+    if (value instanceof Error) { error.textContent = value.message; field.focus(); return; }
+    ideas.update(id, { plan: { at: Math.round(value * 100000) / 100000 } });
+    form.remove(); done();
+  };
+  form.onkeydown = event => { if (event.key === "Escape") { event.preventDefault(); form.remove(); done(); } };
+  field.focus();
+  return form;
+}

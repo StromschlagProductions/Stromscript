@@ -11,6 +11,12 @@ import { createTimeline } from "./timeline/view";
 import type { RuntimeSource, TimelineView } from "./timeline/contracts";
 import { jumpToScene } from "./script-navigation";
 import { shortToggle, type Ideas } from "./ideas";
+import { showStoryPortraits } from "./story-assistants";
+import { attachIdeaActions, attachPlanLane, placeForm } from "./forge-plan";
+import { getModel } from "./narrative-timeline/models";
+import { readPreferences } from "./narrative-timeline/preferences";
+import type { NarrativeModel } from "./narrative-timeline/contracts";
+import { placement } from "./forge-plan-data";
 
 const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Story Forge"];
 /** Device navigation owns no document data. Existing entry-bound author forms
@@ -20,6 +26,9 @@ const forgeKey = "stromscript-forge-view";
 function forgeView(): ForgeView {
   try { return localStorage.getItem(forgeKey) === "ideas" ? "ideas" : "timeline"; } catch { return "timeline"; }
 }
+const compactKey = "stromscript-forge-compact-timeline";
+const compactShown = () => { try { return localStorage.getItem(compactKey) === "true"; } catch { return false; } };
+const filterKey = "stromscript-forge-plan-filter";
 export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown, runtime: RuntimeSource,
   forge?: { ideas: Ideas; returnToSide: () => void }) {
   const heading = el("div", document.body); heading.id = "workshop-heading";
@@ -35,6 +44,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   content.setAttribute("aria-label", "Projektarbeitsbereich"); content.hidden = true;
   let selected = 0, generation = 0;
   let timeline: TimelineView | undefined;
+  let lane: ReturnType<typeof attachPlanLane> | undefined;
+  let cleanup: (() => void)[] = [];
   let motionEnd: ReturnType<typeof setTimeout> | undefined;
   let owner = activeEntry();
   let open = localStorage.getItem("stromscript-workshop-open") === null
@@ -74,11 +85,12 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   function select(index: number, sceneId?: string, focusIdeas = false) {
     const token = ++generation;
-    timeline?.dispose(); timeline = undefined;
+    timeline?.dispose(); timeline = undefined; lane = undefined;
+    for (const done of cleanup.splice(0)) done();
     flushDocumentControls();
     content.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(d => d.close());
     // The one idea list returns to "Ideenpool" whenever Story Forge does not show it.
-    if (forge && !(index === 6 && forgeView() === "ideas")) forge.returnToSide();
+    if (forge && index !== 6) forge.returnToSide();
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
     const producing = index !== 0 && (!!activeEntry() || index === 6);
@@ -98,59 +110,131 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
     else if (index === 5) openReports("Sprecher", content);
     else if (index === 4) castingText(editor, persist, content);
-    else if (index === 6 && forge) {
-      // Story Forge: one direct switch between the idea list and the existing timeline.
-      const views = el("div", content); views.className = "forge-views"; views.setAttribute("role", "group"); views.setAttribute("aria-label", "Story-Forge-Ansicht");
-      const current = forgeView();
-      for (const [value, label] of [["ideas", "Ideenpool"], ["timeline", "Zeitleiste"]] as const) {
-        const b = button(views, label, () => {
-          if (forgeView() === value) return;
-          try { localStorage.setItem(forgeKey, value); } catch { /* device preference only */ }
-          select(6);
-          content.querySelector<HTMLButtonElement>(`#forge-view-${value}`)?.focus();
-        });
-        b.id = `forge-view-${value}`; b.setAttribute("aria-pressed", String(value === current));
-      }
-    }
-    if (index === 6 && forge && forgeView() === "ideas") {
-      const section = el("section", content); section.className = "forge-ideas"; section.setAttribute("aria-label", "Ideenpool");
-      const bar = el("div", section); bar.className = "forge-ideas-bar";
-      const title = el("h1", bar); title.textContent = "Ideenpool";
-      const area = el("div", section); area.className = "forge-ideas-list";
-      const hints = el("p", section); hints.className = "ideas-hints";
-      hints.textContent = "Enter: neuer Gedanke · Umschalt+Enter: neue Zeile · Rückschritt am Anfang: mit vorherigem verbinden · Alt+↑↓: verschieben";
-      forge.ideas.mount("forge", area, content, focusIdeas);
-      shortToggle(forge.ideas, "forge", bar);
-      // The view switch sits in the heading row; it adds no row of its own.
-      const views = content.querySelector(".forge-views");
-      if (views) bar.prepend(views);
-    } else if (index === 6) {
-      const entry = activeEntry();
-      const view = timeline = createTimeline(content, runtime, { openScene(request) {
-        flushDocumentControls();
-        const current = runtime.getSnapshot();
-        if (generation !== token || activeEntry() !== entry || current.status !== "ready" || current.documentId !== request.documentId ||
-            current.contentRevision !== request.contentRevision || !current.analysis.scenes.some(scene => scene.id === request.sceneId)) return false;
-        select(0, request.sceneId); return true;
-      } });
-      const overlay = createNarrativeComponent({
-        controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
-        preferences: currentView().narrativeTimeline,
-        setTimeBasis: basis => view.setTimeBasis(basis),
-        savePreferences: preferences => {
-          if (activeEntry() === entry && generation === token)
-            saveView({ ...currentView(), narrativeTimeline: preferences });
-        },
-      });
-      const unsubscribe = view.subscribe(context => overlay.update(context));
-      view.onDispose(() => { unsubscribe(); overlay.dispose(); });
-      const views = content.querySelector(".forge-views");
-      if (views) content.querySelector(".timeline-heading")?.prepend(views);
-    }
+    else if (index === 6 && forge) storyForge(token, focusIdeas);
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
     // The existing dialog's title is contextual when embedded in this area.
     if (index <= 3) dialog?.querySelector("h2")?.replaceChildren(document.createTextNode(sections[index]));
+  }
+  /** Story Forge: one area, one head, two views of the same thoughts. */
+  function storyForge(token: number, focusIdeas: boolean) {
+    if (!forge) return;
+    const { ideas } = forge;
+    const current = forgeView();
+    const root = el("div", content); root.className = "forge"; root.dataset.view = current;
+    const head = el("div", root); head.className = "forge-head"; head.setAttribute("role", "group"); head.setAttribute("aria-label", "Story Forge");
+    const headMain = el("div", head); headMain.className = "forge-head-main";
+    const views = el("div", headMain); views.className = "forge-views"; views.setAttribute("role", "group"); views.setAttribute("aria-label", "Story-Forge-Ansicht");
+    for (const [value, label] of [["ideas", "Ideenpool"], ["timeline", "Zeitleiste"]] as const) {
+      const b = button(views, label, () => {
+        if (forgeView() === value) return;
+        try { localStorage.setItem(forgeKey, value); } catch { /* device preference only */ }
+        select(6);
+        content.querySelector<HTMLButtonElement>(`#forge-view-${value}`)?.focus();
+      });
+      b.id = `forge-view-${value}`; b.setAttribute("aria-pressed", String(value === current));
+    }
+    showStoryPortraits(head);
+    const entry = activeEntry();
+    let model: NarrativeModel | undefined;
+    try { const preferences = readPreferences(currentView().narrativeTimeline); model = getModel(preferences.modelId, preferences.custom); } catch { model = undefined; }
+    const navigation = { openScene(request: { documentId: string; contentRevision: number; sceneId: string }) {
+      flushDocumentControls();
+      const now = runtime.getSnapshot();
+      if (generation !== token || activeEntry() !== entry || now.status !== "ready" || now.documentId !== request.documentId ||
+          now.contentRevision !== request.contentRevision || !now.analysis.scenes.some(scene => scene.id === request.sceneId)) return false;
+      select(0, request.sceneId); return true;
+    } };
+    if (current === "ideas") {
+      el("h1", headMain).textContent = "Ideenpool";
+      const section = el("section", root); section.className = "forge-ideas"; section.setAttribute("aria-label", "Ideenpool");
+      const bar = el("div", section); bar.className = "forge-ideas-bar";
+      const actions = el("div", section); actions.className = "forge-idea-actions";
+      const area = el("div", section); area.className = "forge-ideas-list";
+      const hints = el("p", section); hints.className = "ideas-hints";
+      hints.textContent = "Enter: neuer Gedanke · Umschalt+Enter: neue Zeile · Rückschritt am Anfang: mit vorherigem verbinden · Alt+↑↓: verschieben";
+      ideas.mount("forge", area, content, focusIdeas);
+      shortToggle(ideas, "forge", bar);
+      const compactToggle = button(bar, "Zeitleiste darunter", () => {
+        const next = !compactShown();
+        try { localStorage.setItem(compactKey, String(next)); } catch { /* device preference only */ }
+        showCompact(next);
+      });
+      compactToggle.className = "ideas-short-toggle forge-compact-toggle";
+      compactToggle.innerHTML = '<span class="switch" aria-hidden="true"></span><span>Zeitleiste darunter</span>';
+      compactToggle.onpointerdown = event => { if (event.button === 0) event.preventDefault(); };
+      const compactHost = el("div", root); compactHost.className = "forge-compact";
+      const placeHost = actions;
+      const ideaActions = attachIdeaActions(actions, ideas, { place: id => placeForm(placeHost, ideas, id, () => ideas.reveal(id)) });
+      cleanup.push(() => ideaActions.dispose());
+      // Showing or hiding the graphic never re-mounts the list: text and caret stay.
+      function showCompact(on: boolean) {
+        compactToggle.setAttribute("aria-pressed", String(on));
+        timeline?.dispose(); timeline = undefined; lane = undefined; compactHost.replaceChildren();
+        if (!on) return;
+        const view = timeline = createTimeline(compactHost, runtime, navigation, { planning: true, compact: true });
+        const controls = el("div", compactHost); controls.className = "forge-compact-controls";
+        compactHost.prepend(controls);
+        lane = attachPlanLane(view, { ideas, controlsHost: controls, revealInList: id => ideas.reveal(id), model: () => model });
+      }
+      showCompact(compactShown());
+      return;
+    }
+    const view = timeline = createTimeline(root, runtime, navigation, { planning: true, headHost: headMain });
+    const timelineRoot = root.querySelector<HTMLElement>(".scene-timeline")!;
+    const planRow = el("div", timelineRoot); planRow.className = "forge-plan-row";
+    timelineRoot.querySelector(".timeline-status")?.before(planRow);
+    const planDetail = el("div", timelineRoot); planDetail.className = "forge-plan-detail";
+    timelineRoot.querySelector(".timeline-chart-scroll")?.after(planDetail);
+    // The same thoughts below the graphic, filtered (one list, no copy).
+    const thoughts = el("section", timelineRoot); thoughts.className = "forge-plan-ideas"; thoughts.setAttribute("aria-label", "Gedanken zur Planung");
+    planDetail.after(thoughts);
+    const thoughtsHead = el("div", thoughts); thoughtsHead.className = "forge-plan-ideas-head";
+    el("h2", thoughtsHead).textContent = "Gedanken";
+    let filter: { placed: "all" | "placed" | "open"; category: string } = { placed: "open", category: "all" };
+    try { const saved = JSON.parse(localStorage.getItem(filterKey) ?? "null"); if (saved && ["all", "placed", "open"].includes(saved.placed)) filter = { placed: saved.placed, category: typeof saved.category === "string" ? saved.category : "all" }; } catch { /* device preference only */ }
+    const placedLabel = el("label", thoughtsHead); placedLabel.textContent = "Zeigen ";
+    const placedChoice = el("select", placedLabel);
+    for (const [value, text] of [["open", "Nicht platzierte"], ["placed", "Platzierte"], ["all", "Alle"]]) { const option = el("option", placedChoice); option.value = value; option.textContent = text; }
+    const categoryLabel = el("label", thoughtsHead); categoryLabel.textContent = "Kategorie ";
+    const categoryChoice = el("select", categoryLabel);
+    for (const [value, text] of [["all", "Alle"], ["handlung", "Handlung"], ["klang", "Klang/Musik"], ["dialog", "Dialog"], ["notiz", "Notiz/Frage"], ["none", "Ohne Kategorie"]]) { const option = el("option", categoryChoice); option.value = value; option.textContent = text; }
+    const applyFilter = () => {
+      placedChoice.value = filter.placed; categoryChoice.value = filter.category; ideas.setFilter(filter);
+      try { localStorage.setItem(filterKey, JSON.stringify(filter)); } catch { /* device preference only */ }
+    };
+    placedChoice.onchange = () => { filter = { ...filter, placed: placedChoice.value as typeof filter.placed }; applyFilter(); };
+    categoryChoice.onchange = () => { filter = { ...filter, category: categoryChoice.value }; applyFilter(); };
+    const actions = el("div", thoughts); actions.className = "forge-idea-actions";
+    const area = el("div", thoughts); area.className = "forge-ideas-list";
+    const hints = el("p", thoughts); hints.className = "ideas-hints";
+    hints.textContent = "Ziehen am Griff ⋮⋮ auf die Grafik platziert einen Gedanken · Enter: neuer Gedanke · Alt+↑↓: verschieben";
+    ideas.mount("forge", area, content, focusIdeas);
+    applyFilter();
+    const revealInList = (id: string) => {
+      const item = ideas.entries().find(candidate => candidate.id === id);
+      const placed = item ? placement(item.extra) !== null : false;
+      if ((filter.placed === "open" && placed) || (filter.placed === "placed" && !placed) || filter.category !== "all") { filter = { placed: "all", category: "all" }; applyFilter(); }
+      ideas.reveal(id);
+    };
+    const ideaActions = attachIdeaActions(actions, ideas, {
+      place: id => placeForm(actions, ideas, id, () => { lane?.select(id); }),
+      show: id => lane?.select(id),
+    });
+    cleanup.push(() => ideaActions.dispose());
+    const overlay = createNarrativeComponent({
+      controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
+      preferences: currentView().narrativeTimeline,
+      setTimeBasis: basis => view.setTimeBasis(basis),
+      savePreferences: preferences => {
+        if (activeEntry() === entry && generation === token)
+          saveView({ ...currentView(), narrativeTimeline: preferences });
+      },
+      onModel: next => { if (next !== model) { model = next; lane?.refresh(); } },
+    });
+    const unsubscribe = view.subscribe(context => overlay.update(context));
+    view.onDispose(() => { unsubscribe(); overlay.dispose(); });
+    lane = attachPlanLane(view, { ideas, controlsHost: planRow, detailHost: planDetail, revealInList, model: () => model });
   }
   function setOpen(value: boolean, save = false) {
     if (save) {
@@ -177,6 +261,13 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   window.addEventListener("strom-open-forge-ideas", () => {
     try { localStorage.setItem(forgeKey, "ideas"); } catch { /* device preference only */ }
     select(6, undefined, true);
+  });
+  // "In Planung zeigen" from the script sidebar: the large timeline with that thought.
+  window.addEventListener("strom-open-forge-plan", event => {
+    const id = (event as CustomEvent<string>).detail;
+    try { localStorage.setItem(forgeKey, "timeline"); } catch { /* device preference only */ }
+    select(6);
+    if (id) requestAnimationFrame(() => lane?.select(id));
   });
   const narrow = matchMedia("(max-width: 700px)");
   narrow.addEventListener("change", event => { if (event.matches && open) setOpen(false); });

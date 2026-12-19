@@ -25,7 +25,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   models.forEach(model => { node("option", choice, model.name).value = model.id; }); choice.value = preferences.modelId;
   const modelOptions = node("div", toolbar); modelOptions.className = "narrative-model-options";
   const basisLabel = node("label", modelOptions, "Zeitbasis "), basis = node("select", basisLabel); basis.setAttribute("aria-label", "Modell-Zeitbasis");
-  for (const [value, text] of [["none", "Keine"], ["estimate", "Aktuelle Ist-Schätzung"], ["target", "Zielspielzeit"]]) node("option", basis, text).value = value;
+  for (const [value, text] of [["none", "Keine"], ["estimate", "Aktuelle Ist-Schätzung"], ["plan", "Planungszielzeit"], ["target", "Zielspielzeit"]]) node("option", basis, text).value = value;
   basis.value = preferences.basis.kind;
   const target = input(modelOptions, "Zielspielzeit in Minuten ", preferences.basis.kind === "target" ? String(preferences.basis.seconds / 60) : "", "number");
   target.min = "0.01"; target.max = "10080"; target.step = "any"; target.disabled = basis.value !== "target";
@@ -86,6 +86,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   function render() {
     if (disposed) return;
     const model = getModel(preferences.modelId, preferences.custom);
+    options.onModel?.(model);
     visible.disabled = !model; custom.hidden = preferences.modelId !== "custom";
     modelOptions.hidden = settings.hidden = error.hidden = !model;
     target.disabled = basis.value !== "target"; target.parentElement!.hidden = target.disabled;
@@ -95,10 +96,13 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     heading.textContent = `${model.name} · ${model.variant}`; description.textContent = model.description; timing.textContent = model.timingNote;
     const seconds = context?.timeBasis.seconds ?? null;
     const basisKind = context?.timeBasis.kind ?? preferences.basis.kind;
-    basisInfo.textContent = basisKind === "none" ? "Keine Zeitbasis: qualitative Orientierung ohne Sekundenpositionen." : basisKind === "target" && seconds !== null
+    basisInfo.textContent = basisKind === "none" ? "Keine Zeitbasis: qualitative Orientierung ohne Sekundenpositionen."
+      : basisKind === "plan" ? (seconds !== null ? `Planungszielzeit: ${durationText(seconds)}. Die Modellanker werden relativ darauf übertragen.` : "Noch keine Planungszielzeit eingestellt: qualitative Orientierung ohne Sekundenpositionen.")
+      : basisKind === "target" && seconds !== null
       ? `Zielspielzeit: ${durationText(seconds)}. Das Ziel ist eine Planungsvorgabe; die Ist-Schätzung bleibt separat sichtbar.`
       : seconds !== null ? `Aktuelle Ist-Schätzung: ${durationText(seconds)}. Bei unvollständigem Skript verändert sich diese Referenz mit dem Material.` : "Aktuelle Ist-Schätzung noch nicht positiv verfügbar: qualitative Orientierung ohne Sekundenpositionen.";
-    if (basisKind === "target" && seconds !== null && context?.runtime.status === "ready" && context.runtime.analysis.total.estimate > seconds) basisInfo.textContent += " Das geschätzte Material reicht über das Ziel hinaus; die gemeinsame Achse zeigt beides.";
+    if ((basisKind === "target" || basisKind === "plan") && seconds !== null && context?.runtime.status === "ready" && context.runtime.analysis.total.estimate > seconds) basisInfo.textContent += " Das geschätzte Material reicht über das Ziel hinaus; die gemeinsame Achse zeigt beides.";
+    basisInfo.textContent += " Modellanker sind Orientierung, keine nachgewiesenen Grenzen, an denen Zuhörer abschalten.";
     const nextKey = JSON.stringify([model, seconds, basisKind]);
     if (referenceKey !== nextKey) {
       referenceKey = nextKey; reference.replaceChildren();
@@ -147,7 +151,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
         options.setTimeBasis({ kind: "none" }); return;
       }
       next = { kind: "target", seconds };
-    } else next = { kind: basis.value === "none" ? "none" : "estimate" };
+    } else next = { kind: basis.value === "none" ? "none" : basis.value === "plan" ? "plan" : "estimate" };
     error.textContent = ""; preferences = { ...preferences, basis: next }; options.setTimeBasis(next); commit();
   }
   basis.onchange = changeBasis; target.onchange = changeBasis;
