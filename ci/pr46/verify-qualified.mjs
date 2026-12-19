@@ -31,7 +31,7 @@ if(process.env.STROM_WRITING_RUN){
   const bytes=readFileSync(path);assert.equal(createHash('sha256').update(bytes).digest('hex'),digest,path);const data=JSON.parse(bytes);assert.equal(data.sourceCommit,source);assert.equal(data.complete,true);assert.deepEqual(data.protocol,{typedKeys:8,keyIntervalMs:80});
   const full=path.includes('/browser-original-writing/'),expected=full?54:/perf-built-(125|150)\//.test(path)?8:4;assert.equal(data.expectedCases,expected);assert.equal(data.results.length,expected);
   if(!full)assert(data.runtimeEnabled&&data.results.every(r=>r.visiblePlanningIdeas===50&&r.pages===224));
-  execFileSync(process.execPath,['ci/performance/budget.mjs','web',path],{encoding:'utf8'});
+  execFileSync(process.execPath,['ci/performance/budget.mjs','web',path],{encoding:'utf8',env:{...process.env,STROM_PERF_SOURCE:source}});
  }
  console.log('Exact original full 54-case and six-built-zoom writing datasets verified and all original budgets re-evaluated.');
 }
