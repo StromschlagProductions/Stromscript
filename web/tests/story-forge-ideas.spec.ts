@@ -268,7 +268,7 @@ test("Ideenpool and Story Forge show one list: same entries, same entry, one his
   await expect(page.locator(".forge-ideas")).toBeVisible();
   await expect(page.locator("#forge-view-ideas")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('.forge-views button')).toHaveText(['Ideenpool', 'Zeitleiste']);
-  await expect(page.locator('.forge-ideas h1')).toHaveText('Ideenpool');
+  await expect(page.locator('.forge-head h1')).toHaveText('Ideenpool'); // common Story Forge head (19.12.2026)
   await expect(page.locator('.forge-ideas')).toHaveAttribute('aria-label','Ideenpool');
   await expect(page.locator("#workshop-section-6")).toHaveText("Story Forge");
   expect(await ids(page)).toEqual(side);
