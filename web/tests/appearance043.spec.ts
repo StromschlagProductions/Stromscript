@@ -50,7 +50,8 @@ test("UI-Skalierung bleibt frei eingebbar; Skriptzoom-Dropdown bleibt unabhängi
   }, big);
   await scale(page, 150);
   await expect(page.locator("#zoom")).toHaveValue("125");
-  expect(await css(page, "nav summary", "font-size")).toBe("24px");
+  // 19.12.2026: text menu titles 14 px base (85 % of 16 px) at UI 150 %.
+  expect(await css(page, "nav summary", "font-size")).toBe("21px");
   expect(
     await page.locator("#paper").evaluate((el) => ({
       width: getComputedStyle(el).width,

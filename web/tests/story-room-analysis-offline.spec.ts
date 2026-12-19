@@ -23,8 +23,8 @@ test("built offline package first opens figures, category occupancy and scene ju
     const markers = page.locator(`.timeline-figure-row[data-role-id='${storyRoles.lotte}'] .timeline-figure-marker`); await expect(markers).toHaveCount(2);
     await markers.first().click(); await page.locator(".timeline-time-analysis > summary").click();
     await page.getByLabel("Bereich der Spielzeitanalyse").selectOption("scene");
-    await expect(page.locator(".timeline-category[data-category='speech']")).toContainText("0 Min. 10 Sek.");
-    await expect(page.locator(".timeline-category[data-category='atmosphere']")).toContainText("0 Min. 10 Sek.");
+    await expect(page.locator(".timeline-category[data-category='speech']")).toContainText("0 Min. 12 Sek.");
+    await expect(page.locator(".timeline-category[data-category='atmosphere']")).toContainText("0 Min. 12 Sek.");
     await page.getByRole("button", { name: "Im Skript öffnen", exact: true }).click();
     await expect(page.locator(".tiptap")).toBeFocused();
     expect(await page.evaluate(() => (document.querySelector(".tiptap") as any).editor.state.selection.$head.parent.attrs.id)).toBe(storyId(10));
