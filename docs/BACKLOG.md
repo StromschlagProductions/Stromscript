@@ -145,6 +145,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B24 | Rechte Szenenleiste über einen kleinen grünen Pfeil sanft ein-/ausklappen und zuletzt eingestellte Breite wiederherstellen; manuelles Ziehen erhalten. | Im Auftrag vom 18.12.2026 auf feature/scene-navigation-controls / PR #38 implementiert: unabhängige Wunschbreite, reversibles Einklappen und gemeinsame F6-/Menübedienung. Vollständig in 94ec5eb0 / PR #39 integriert, gemeinsam qualifiziert und veröffentlicht; siehe RESULT_20261218_NAVIGATION_GESAMT.md. |
 | B25 | Dokumenttabs behalten denselben flachen Hintergrund wie inaktiv; aktiver Titel fett/goldbeige, zugehöriges X in derselben vorhandenen Akzentfarbe. | Ausdrücklicher Anwenderwunsch mit zwei privaten Referenzbildern vom 18.12.2026; mit PR #34 integriert und in b0d322cc gemeinsam qualifiziert/veröffentlicht; aktiver Titel/X gleichfarbig, Hintergrundschließen ohne Aktivierung. |
 | B26 | Oberflächen-Grundgrößen relativ zu 100 %: Textmenüleiste ~85 %, Statusbereich und Statuswähler ~90 %, Ideenpool-Gedanken und Zeitleistenhilfe ~110 % (Hilfe an Oberflächenskalierung gebunden), Balkenbeschriftung ~90 %; Statuswähler „Anzeige“ → „Infos“; beide Leistenpfeile dauerhaft grün und kräftiger. | Auftrag vom 19.12.2026 auf `release/ui-runtime-20261219` umgesetzt, Größen vorher/nachher in `docs/RESULT_20261219_UI_SPIELZEIT.md`; gemeinsame Web-/portable Windows-Veröffentlichung 7af744ff nach technischer Schlussqualifikation50485041009 abgeschlossen, siehe `docs/RESULT_PR46_TECHNICAL_CLOSEOUT.md`. Persönliche gestalterische Freigabe bleibt getrennt offen. |
+| B27 | Sprecher-PDF: Die Hervorhebung der gewählten Rolle ist als **fette Schrift** umgesetzt (`web/src/output.ts`, `boldRole`) statt als Textmarker. Fett fällt neben fetten Überschriften und Take-Nummern kaum auf. Gewünscht: Schrift unverändert, ganzer Take sanft gelb hinterlegt. | Vom Hauptanwender am 19.12.2026 gemeldet; Korrektur als Teil A im Abschnitt „Rollen-PDFs und Rollen-Solo“ unten bestätigt. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -177,7 +178,9 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I21 | Grundlegende Architekturprüfung und Konsolidierung | Gesamten Schreib-/Darstellungs-/Analyse-/Speicherweg nachvollziehbar durchleuchten; strukturelle Mängel gezielt neu aufbauen. | Vom Anwender verlangt; nach laufendem Auftrag, vor weiteren großen Modulintegrationen. |
 | I22 | Dunkler Gehäuselook mit leichten Verläufen | Weißes Papier und Formatfarben erhalten; aktive Tabs/Szenen nach neuer Korrektur neutral grau statt Gold/Braun. | Erster Entwurf nicht freigegeben; Auswahlkorrektur angefordert. |
 | I23 | Story Forge – Ideenpool | Fortlaufend beschreibbare Ideenliste (Absatz = Eintrag mit stabiler unsichtbarer Kennung, Enter/Umschalt+Enter, Verbinden, Alt+↑↓, Griffe, ganze Einträge ausschneiden/einfügen), einfache Kurzansicht; dieselbe Liste rechts neben dem Skript („Ideenpool“). Gespeichert als `project.ideas` im Skriptdokument, nie im PDF/Fountain/Sprecher-/Produktionsausgaben. „Story Room“ heißt jetzt „Story Forge“ mit direktem Wechsel Ideenpool/Zeitleiste. | Erster Umfang vom 18.12.2026 auf Branch `feature/story-forge-ideas` umgesetzt (PR an `fix/story-room-fit-exact-axis`); Gemeinsam in `integration/story-forge-current` übernommen, als Programm `e1b24a13` am 19.12.2026 qualifiziert und als gemeinsame Webfassung/portable Windows-ZIP veröffentlicht (Produktlauf 50455677446, erfolgreiche begrenzte Abschlussfortsetzung 50459791253). [Gemeinsamer Bericht](RESULT_STORY_FORGE_GESAMT.md). Ausdrücklich später: Zielzeit, Planungspunkte/Spuren auf der Zeitleiste, Szenenverknüpfung, Save-the-Cat-/Vogler-Hilfen, GEORGE/STEVEN, mehrere Listen, Status/Metadaten. Gestalterische Abnahme durch den Hauptanwender offen. |
-| I24 | Story Forge – Minutenplanung der Gedanken | Gedanken frei sammeln, ausgewählte auf einer Minuten-Zeitleiste anordnen (Ziehen, Tastatur, Direkteingabe), beim Schreiben dieselben Gedanken weiterverwenden. Planungszielzeit oder relative Planung; keine Seitenzahl, keine Pflichtfelder, keine Kartenwand. Optionale Kategorie und Modellfunktion. Gespeichert an den Ideeneinträgen und als `project.forgePlan`. | Am 19.12.2026 auf `feature/forge-beat-planning` umgesetzt; Bericht `docs/RESULT_20261219_FORGE_PLANUNG.md`. Gestalterische Freigabe durch den Hauptanwender offen. |
+| I24 | Story Forge – Minutenplanung der Gedanken | Gedanken frei sammeln, ausgewählte auf einer Minuten-Zeitleiste anordnen (Ziehen, Tastatur, Direkteingabe), beim Schreiben dieselben Gedanken weiterverwenden. Planungszielzeit oder relative Planung; keine Seitenzahl, keine Pflichtfelder, keine Kartenwand. Optionale Kategorie und Modellfunktion. Gespeichert an den Ideeneinträgen und als `project.forgePlan`. | Am 19.12.2026 umgesetzt und gemeinsam veröffentlicht: Web und Windows auf `d90c1603` (PR #47, Bericht `docs/RESULT_20261219_FORGE_PLANUNG.md`). Gestalterische Freigabe durch den Hauptanwender offen. |
+| I25 | Sammelausgabe personalisierter Sprecher-PDFs | Ausgewählte Rollen (oder Sprecher) mit einem Befehl als je eigenes PDF des vollständigen Skripts mit gelb markierten Takes, gesammelt als ZIP bzw. in einen gewählten Ordner, mit automatischen Dateinamen. Siehe Teil A unten; Bezug I06. | Am 19.12.2026 bestätigt; noch nicht umgesetzt. |
+| I26 | Rollen-Solo und -Mute in der Skriptansicht | Rechter Reiter „Rollen“ als Kanalliste mit S/M je Rolle und für Atmo/SFX/Musik, Kennzahlen je Rolle, optional „mit Stichwort“, Filterwirkung direkt auf der Skriptseite, gefiltertes PDF nur nach Rückfrage. Siehe Teil B unten. | Am 19.12.2026 bestätigt; nach Teil A umzusetzen. |
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -238,6 +241,56 @@ Neue Idee vom 15.12.2026 im Zusammenhang mit I19:
 - Optional ein vom Anwender gewähltes Titel-/Coverbild daneben oder darüber vorsehen. Kein Pflichtbild und kein Einrichtungsdialog als Voraussetzung zum Schreiben.
 - Beziehung zu bereits vorhandenen Titelblattbildern bei Umsetzung klären; das Seiten-/Drucklayout nicht allein durch die Auswahl eines Navigationsbildes ändern.
 - Status: gesammelt, keine Implementierung beauftragt.
+
+## Rollen-PDFs und Rollen-Solo – bestätigter Auftrag vom 19.12.2026
+
+Mit dem Hauptanwender am 19.12.2026 abgestimmt. Zwei getrennte Aufträge, jeweils bis zur geprüften gemeinsamen Veröffentlichung für Web und portable Windows-ZIP über die bestehenden Wege. Der Veröffentlichungslauf setzt den Tag selbst (PR #48); vom Anwender werden keine Handschritte verlangt. PR #40/Ollama bleibt draußen, kein Merge nach `main`, kein Installer. Synthetische Prüfdaten; echte Browser- und Windows-Aufnahmen selbst ansehen. Vor dem Veröffentlichen auch die öffentlichen Abnahmeskripte (`web/scripts/check-public.mjs` und die öffentlichen Playwright-Konfigurationen) gegen geänderte Strukturen prüfen.
+
+### Teil A – Textmarker und Sammelausgabe (B27, I25; zuerst)
+
+**Textmarker statt fett (B27):**
+- Die Schrift der gewählten Rolle bleibt in Stärke, Größe und Art unverändert (kein Fett als Hervorhebung).
+- Hinter dem **ganzen Take** liegt ein dezentes, sanftes Gelb wie von einem Textmarker auf Papier: Take-Nummer, Rollenname, Regieanweisung in Klammern und alle Dialogzeilen.
+- Das Gelb läuft über Zeilenumbrüche und über einen Seitenwechsel mitten im Take sauber weiter.
+- Ausgedruckt gut lesbar: so hell, dass der Text nicht absäuft.
+- Beide Seitenprofile (CALVARIA Classic, KADAITCHA Compact), Originalschriften, 12 pt, Umbruch und Seitenzahl bleiben unverändert. Das normale PDF ohne Hervorhebung bleibt bytegenau wie bisher, soweit die bestehenden Prüfungen das festhalten.
+
+**Sammelausgabe (I25):**
+- Rollen auswählen: alle oder einzelne. Ein Befehl erzeugt **pro Rolle ein eigenes PDF** des vollständigen Skripts; die Takes dieser Rolle sind gelb markiert.
+- Wahlweise **pro Sprecher** laut Besetzung: ein PDF mit allen Rollen dieses Sprechers gelb markiert (Bezug I06 „mehrere Rollen je Sprecher“).
+- Dateinamen automatisch aus Projektname und Rolle bzw. Sprecher, etwa „KADAITCHA – DARIUS.pdf“. Zeichen, die in Dateinamen Probleme machen, ersetzen; Umlaute bleiben.
+- **Browser:** alle PDFs gesammelt als **eine ZIP-Datei**, keine Einzel-Downloads. **Windows-App:** einmal einen Zielordner wählen; vorhandene gleichnamige Dateien nicht still überschreiben.
+- Die bisherige Einzelausgabe einer Rolle bleibt erhalten, ebenfalls mit Textmarker.
+- Fortschritt bei vielen Rollen sichtbar; Abbrechen ohne halbfertige ZIP.
+
+### Teil B – Rollen-Solo und -Mute in der Skriptansicht (I26; danach)
+
+**Ort und Bedienung:**
+- Rechts neben dem Skript ein dritter Reiter: **„Szenen | Ideenpool | Rollen“**, auf Höhe der Dokumenttabs wie die beiden anderen.
+- Der Reiter „Rollen“ ist eine Kanalliste. Jede Rolle hat ihre Farbe und zwei Knöpfe: **S** (Solo) und **M** (Mute). Zusätzlich drei Kanäle für **Atmo, SFX und Musik** mit denselben Knöpfen.
+- Neben jeder Rolle die Kennzahlen: geschätzte Sprechzeit (nach dem Hörspieltempo `hoerspieltempo/1`, ausdrücklich als Schätzung), Zahl der Takes, Zahl der Szenen.
+- Das Figur-Symbol in der Werkzeugleiste öffnet diesen Reiter statt der Besetzung. Die Besetzung selbst bleibt unverändert.
+- Kein nachgebautes Mischpult: keine Regler, keine Farbwahl je Kanal, keine gespeicherten „Mischungen“.
+
+**Regeln wie im Mischpult:**
+- Ist irgendwo Solo gedrückt, zeigt das Skript nur die Solo-Kanäle; Mute ist dann ohne Wirkung.
+- Ohne Solo zeigt das Skript alles außer den stummgeschalteten Kanälen.
+- Mehrere Solos und mehrere Mutes gleichzeitig sind möglich.
+
+**Wirkung auf der Skriptseite:**
+- Die Filterwirkung zeigt sich **direkt auf der normalen Skriptseite**, in Originalschrift und Zoomstufe. Kein eigenes Fenster (wie in Fade In, vom Anwender ausdrücklich nicht gewünscht).
+- Szenenüberschriften bleiben als schmale, blasse Trennzeilen sichtbar; Szenen ohne sichtbaren Inhalt fallen weg.
+- Derselbe Editor, keine Kopie: Sätze sind direkt bearbeitbar, Rückgängig wie immer. Im gefilterten Zustand zunächst nur vorhandene Zeilen bearbeiten, keine neuen Elemente anlegen, damit nichts unsichtbar landet.
+- Solange etwas ausgeblendet ist, steht über der Seite deutlich, was fehlt, etwa „Solo: DARIUS, MARA“ bzw. „Ausgeblendet: ERZÄHLER, SFX“, mit „Alle zeigen“. „Alle zeigen“ kehrt an dieselbe Stelle im vollständigen Skript zurück, Cursor im zuletzt bearbeiteten Satz.
+- Optional **„mit Stichwort“**: vor jedem sichtbaren Take blass die Zeile, auf die er antwortet. Voreinstellung aus, Wahl je Gerät gemerkt.
+- Der Solo-/Mute-Zustand gilt nur für die laufende Sitzung und wird nicht in der Projektdatei gespeichert.
+- Später möglich, nicht Teil dieses Auftrags: dieselbe Auswahl in der Story-Forge-Zeitleiste (Szenen ohne gewählte Rollen blass).
+
+**PDF mit Filter:**
+- Ohne aktiven Filter bleibt der normale PDF-Export unverändert.
+- Mit aktivem Filter fragt der Export kurz: „Komplettes Skript“ oder „Nur die gefilterte Ansicht“. Voreingestellt ist das komplette Skript.
+- Ein gefiltertes PDF trägt auf jeder Seite einen deutlichen Vermerk wie „Auszug: nur DARIUS, MARA“. Szenen- und Take-Nummern bleiben die originalen.
+- Damit entstehen auch Geräusch-/Musikliste (Solo auf Atmo, SFX, Musik) und reines Dialogskript (Mute auf alle drei) als PDF.
 
 ## Übergabe zwischen Planung und laufender Implementierung
 
