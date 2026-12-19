@@ -22,7 +22,23 @@ else:
     assert sys.argv[2] == 'shot'
     # A restarted owned host may leave the hosted runner console in front.
     # Select the actual test window before recording the physical desktop.
-    win32gui.SetForegroundWindow(hwnd)
+    if win32gui.GetForegroundWindow() != hwnd:
+        try: win32gui.SetForegroundWindow(hwnd)
+        except Exception: pass
+    if win32gui.GetForegroundWindow() != hwnd:
+        # Respect the foreground lock: bring up only our verified window and
+        # use genuine input on its non-client caption, away from editor text.
+        win32gui.SetWindowPos(hwnd, win32con.HWND_TOP, 0, 0, 0, 0,
+            win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_SHOWWINDOW)
+        rect = win32gui.GetWindowRect(hwnd)
+        client_top = win32gui.ClientToScreen(hwnd, (0, 0))[1]
+        assert client_top - rect[1] > 10, 'Owned caption must be visible'
+        point = (rect[0]+80, (rect[1]+client_top)//2)
+        hit = win32gui.WindowFromPoint(point)
+        assert ctypes.windll.user32.GetAncestor(hit, 2) == hwnd, 'Never click another window'
+        win32api.SetCursorPos(point)
+        win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
+        win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
     assert win32gui.GetForegroundWindow() == hwnd
     ctypes.windll.dwmapi.DwmFlush()
     ImageGrab.grab().save(pathlib.Path(sys.argv[3]))
