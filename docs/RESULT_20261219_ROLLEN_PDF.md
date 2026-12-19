@@ -78,5 +78,14 @@ Neue begrenzte Befehle der Tauri-Hülle: `native_choose_folder`, `native_folder_
   - PDF-Seitenbilder beider Profile mit Seitenwechsel,
   - in Windows erzeugte Rollen- und Sprecher-PDFs.
 
-### Veröffentlichung
-Wird nach dem gemeinsamen Lauf auf `feature/web-workplace-publication` ergänzt.
+### Veröffentlichung, Lauf 50539134976 (Programm `b2d1be92`)
+- Der erste Veröffentlichungslauf 50538577472 (`86a0cba1`) wurde nach dem Farbwunsch nach wenigen Minuten und vor jeder Bereitstellung abgebrochen.
+- **Lauf 50539134976, alle Jobs grün:**
+  - Windows-Paket mit `cargo test --workspace`. In der gepackten portablen Anwendung bestanden `role-pdfs.spec.ts` und `audit33-native`.
+  - Alle Zoomstufen in Windows und im Browser.
+  - Vollständige Browser-Suite in Chromium und WebKit, Offline-Paket.
+  - Web-Bereitstellung und öffentliche Abnahme unter https://larseickstaedt.de/Stromscript/ (Programm `b2d1be92e4ab84f0b70ebe19e09eefe26c8cfe39`).
+- **Windows-Release:** `v0.6.4-DEV-common-display-b2d1be92`, Tag automatisch gesetzt (PR #48), ZIP-SHA256 `3969d455fd4128c9d667425149ba046f24ef0dd79d5428b7631a95171b0b4473`, EXE-SHA256 `07148bd507d64f737f346d2d952441229d46cf78d153752ede1740ab63499567`.
+  - Im ersten Versuch des Freigabe-Jobs lieferte GitHub die gerade hochgeladene ZIP beim anonymen Prüfdownload noch mit 404 aus. Release und Tag waren da schon korrekt angelegt.
+  - Die Wiederholung nur dieses Jobs (Versuch 2) hat Tag und Release unverändert geprüft und den anonymen Download samt frischer Entpackung verifiziert. Nichts wurde neu gebaut.
+- Kein Merge nach `main`, kein Installer, PR #40 nicht enthalten.
