@@ -129,4 +129,4 @@ Eine erfolgreiche CI ersetzt keine gestalterische Freigabe durch den Hauptanwend
 
 ## Veröffentlichung
 
-Wird nach der Qualifikation unten ergänzt.
+Veröffentlicht wird genau dieser Programmstand über den bestehenden Weg: Push auf `feature/web-workplace-publication`, Workflow „STROMSCRIPT Web und Windows“, GitHub Pages und Vorabrelease `v0.6.4-DEV-common-display-<Commit>` mit portabler ZIP-Datei samt `STROMSCRIPT.exe`, ohne Installer. Laufnummer, öffentliche Webprüfung und endgültiger Windows-Download stehen im zugehörigen PR, damit dieser Bericht nicht nachträglich einen anderen Programmstand erzeugt. Kein Merge nach `main`.
