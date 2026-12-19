@@ -1,0 +1,148 @@
+{
+  "run": 50474920590,
+  "job": 155744067938,
+  "productSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "test": "dark-shell.spec.ts:35",
+  "failedAssertion": "expect(await snapshot(page)).toEqual(actual)",
+  "changedCoordinates": [
+    {
+      "before": 252,
+      "after": 197,
+      "delta": -55
+    },
+    {
+      "before": 252,
+      "after": 197,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 781.5,
+      "after": 726.5,
+      "delta": -55
+    },
+    {
+      "before": 704.953125,
+      "after": 649.953125,
+      "delta": -55
+    },
+    {
+      "before": 608.578125,
+      "after": 553.578125,
+      "delta": -55
+    },
+    {
+      "before": 781.5,
+      "after": 726.5,
+      "delta": -55
+    },
+    {
+      "before": 608.578125,
+      "after": 553.578125,
+      "delta": -55
+    },
+    {
+      "before": 781.5,
+      "after": 726.5,
+      "delta": -55
+    },
+    {
+      "before": 608.578125,
+      "after": 553.578125,
+      "delta": -55
+    },
+    {
+      "before": 781.5,
+      "after": 726.5,
+      "delta": -55
+    },
+    {
+      "before": 608.578125,
+      "after": 553.578125,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 781.5,
+      "after": 726.5,
+      "delta": -55
+    },
+    {
+      "before": 608.578125,
+      "after": 553.578125,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 421.5,
+      "after": 366.5,
+      "delta": -55
+    },
+    {
+      "before": 252,
+      "after": 197,
+      "delta": -55
+    },
+    {
+      "before": 1244.25,
+      "after": 1189.25,
+      "delta": -55
+    }
+  ],
+  "writingStep": "skipped",
+  "writingEvaluation": "ENOENT writing-proof/measurements.json",
+  "writingStatus": "no valid Web release measurement; must run before publication",
+  "screenshotsFromFailedCase": "No original error-context/screenshot artifact was uploaded; comparison artifact step was skipped. Original raw job diff is retained as the source, not a reconstruction of a missing image."
+}

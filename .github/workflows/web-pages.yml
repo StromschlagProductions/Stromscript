@@ -17,6 +17,11 @@ on:
         description: Restore only the compatible fallback artifact prepared by a publication run
         type: string
         required: false
+      qualified_pr46_run:
+        description: Finish only the immutable 7af744ff PR46 product from run 50474920590
+        type: string
+        required: false
+        default: ''
       qualified_forge_run:
         description: Finish only the immutable e1b24a13 common product from run 50455677446
         type: string
@@ -32,6 +37,17 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  finish-pr46:
+    if: github.event_name == 'workflow_dispatch' && inputs.qualified_pr46_run == '50474920590' && inputs.qualified_forge_run == '' && inputs.diagnostic_run == '' && inputs.restore_from_run == '' && !inputs.qa_only
+    uses: ./.github/workflows/qualify-pr46-built.yml
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
+    with:
+      source_run: ${{ inputs.qualified_pr46_run }}
+    secrets: inherit
   finish-forge:
     if: github.event_name == 'workflow_dispatch' && inputs.qualified_forge_run == '50455677446' && inputs.diagnostic_run == '' && inputs.restore_from_run == '' && !inputs.qa_only
     uses: ./.github/workflows/qualify-forge-built.yml
@@ -45,7 +61,7 @@ jobs:
     secrets: inherit
   build:
     environment: github-pages
-    if: github.event_name != 'workflow_dispatch' || (inputs.diagnostic_run == '' && inputs.restore_from_run == '' && inputs.qualified_forge_run == '')
+    if: github.event_name != 'workflow_dispatch' || (inputs.diagnostic_run == '' && inputs.restore_from_run == '' && inputs.qualified_forge_run == '' && inputs.qualified_pr46_run == '')
     outputs:
       entry: ${{ steps.entry.outputs.entry }}
       source: ${{ github.sha }}
@@ -263,7 +279,7 @@ jobs:
           gh release create v0.6.4-DEV-Web-Review --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "STROMSCRIPT 0.6.4 DEV – Schreibflusskorrektur" --notes "Schreibflusskorrektur für lange Dokumente bereitgestellt und öffentlich geprüft. Messungen mit tatsächlichen Tastatur-/Mausereignissen und synthetischen Konten. Das Windows-Paket folgt nach gesondertem Build und Test. Ergebnisbericht: docs/ERGEBNIS_064.md." public-check/*.png public-check/*.pdf public-check/evidence.json
 
   windows-publication:
-    if: github.ref == 'refs/heads/feature/web-workplace-publication' && (github.event_name != 'workflow_dispatch' || (!inputs.qa_only && inputs.restore_from_run == '' && inputs.diagnostic_run == '' && inputs.qualified_forge_run == ''))
+    if: github.ref == 'refs/heads/feature/web-workplace-publication' && (github.event_name != 'workflow_dispatch' || (!inputs.qa_only && inputs.restore_from_run == '' && inputs.diagnostic_run == '' && inputs.qualified_forge_run == '' && inputs.qualified_pr46_run == ''))
     environment: github-pages
     runs-on: windows-2022
     timeout-minutes: 70
