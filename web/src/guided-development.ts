@@ -58,8 +58,9 @@ export function createGuidedDevelopment(host: HTMLElement, editor: Editor) {
   const updateRecipient = () => { for (const role of ["george", "steven"] as const) recipientButtons[role].setAttribute("aria-pressed", String(role === selected)); };
   updateRecipient();
   const log = add("div", root); log.className = "guided-dialogue"; log.setAttribute("aria-label", "Entwicklungsgespräch");
-  const idea = add("textarea", root); idea.placeholder = "Schreibe deine Idee oder Antwort …"; idea.setAttribute("aria-label", "Nachricht");
-  const actions = add("div", root);
+  const composer = add("div", root); composer.className = "guided-composer";
+  const idea = add("textarea", composer); idea.placeholder = "Schreibe deine Idee oder Antwort …"; idea.setAttribute("aria-label", "Nachricht");
+  const actions = add("div", composer);
   const send = add("button", actions, "Senden"); send.type = "button";
   const cancel = add("button", actions, "Antwort abbrechen"); cancel.type = "button"; cancel.disabled = true;
   const notes = add("textarea", root); notes.setAttribute("aria-label", "Eigene Arbeitsnotizen"); notes.placeholder = "Eigene Arbeitsnotizen und Handlungsskizze";
