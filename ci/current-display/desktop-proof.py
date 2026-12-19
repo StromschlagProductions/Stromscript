@@ -110,7 +110,7 @@ try:
  while True:
   ImageGrab.grab(all_screens=False).save(out/'boot-observation.png')
   boot_text=asyncio.run(read_text('boot-observation.png'));boot_words=''.join(boot_text.lower().split())
-  ready='storyroom' in boot_words and ('bearbeiten' in boot_words or 'werkzeuge' in boot_words)
+  ready='storyforge' in boot_words and ('bearbeiten' in boot_words or 'werkzeuge' in boot_words)
   report['bootObservations'].append({'elapsedMs':round((time.monotonic()-started)*1000),'actualUiVisible':ready})
   if ready:break
   if time.monotonic()>boot_deadline:raise RuntimeError('Application UI never became visibly ready within the existing 60-second startup boundary')
@@ -177,7 +177,7 @@ try:
  if 'SICHTBARER' not in asyncio.run(read_text('05b-returned-project.png')):raise RuntimeError('Tab return lost or displayed another project snapshot')
  if 'SICHTBARER' in secondary_path.read_text(encoding='utf-8-sig'):raise RuntimeError('Late save changed the wrong native project')
  report['projectTabs']=True
- click_text('Story Room',max_x=240);time.sleep(2);report['storyRoom']=shot('05c-story-room')
+ click_text('Story Forge',max_x=240);time.sleep(2);report['storyRoom']=shot('05c-story-room')
  story=flat(asyncio.run(read_text('05c-story-room.png')))
  if not any(word in story for word in ['erzhlmodell','erzahlmodell','zielspielzeit','modellbasis']):raise RuntimeError('Normal navigation did not expose actual Story Room controls')
  click_text('Skript',max_x=240);time.sleep(1)

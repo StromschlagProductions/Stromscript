@@ -1,0 +1,59 @@
+/* Story Forge idea list and "Ideenpool" in the right sidebar. */
+.side-tabs { flex: none; display: flex; gap: 2px; box-sizing: border-box; height: var(--document-tabs-height, 26px); margin: 0; padding: 1px 5px; border-bottom: 1px solid var(--shell-line, #39434d); background: linear-gradient(#20262d, #15191e); }
+.side-tabs button { flex: 1 1 0; min-width: 0; min-height: 0; margin: 0; padding: 1px 6px; border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: var(--shell-secondary, #aab4be); font-size: calc(13px * var(--ui-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-tabs button:hover { background: var(--shell-control, #272d34); }
+.side-tabs button[aria-pressed="true"] { background: var(--shell-selection, #2f3a44); color: var(--shell-text, #eee); }
+#scene-navigator > .side-tabs { width: var(--navigator-panel-width); }
+@media screen {
+  #scene-navigator { top: calc(var(--workspace-top) - var(--document-tabs-height, 26px)); }
+  body.production-area #scene-navigator { visibility: hidden; }
+  body:not(.production-area) #document-tabs { width: max(0px, calc(100% - var(--workshop-space, 0px) - var(--navigator-width) - 6px)); }
+  body.navigator-moving #document-tabs { transition: margin-left var(--workshop-motion, 500ms) cubic-bezier(.4,0,.2,1), width var(--workshop-motion, 500ms) cubic-bezier(.4,0,.2,1); }
+  body.resizing-workspace #document-tabs { transition: none !important; }
+}
+#scenes[hidden], #plan-panel[hidden] { display: none !important; }
+#plan-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.plan-bar, .forge-ideas-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.plan-bar { flex: none; padding: 0 10px 8px; border-bottom: 1px solid var(--shell-line, #39434d); }
+.plan-open-forge { margin: 0 0 0 auto; padding: 2px 4px; border: 0; box-shadow: none; background: transparent; color: var(--shell-signal, #77c4a2); font-size: calc(12px * var(--ui-scale, 1)); }
+.plan-open-forge:hover { text-decoration: underline; background: transparent; }
+.plan-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 4px 8px; }
+.ideas-hints { flex: none; margin: 0; padding: 7px 10px; border-top: 1px solid var(--shell-line, #39434d); color: var(--shell-secondary, #aab4be); font-size: calc(12px * var(--ui-scale, 1)); line-height: 1.45; }
+
+.ideas-short-toggle { display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 3px 10px 3px 5px; min-height: calc(26px * var(--ui-scale, 1)); border: 1px solid var(--shell-line, #39434d); border-radius: 999px; box-shadow: none; background: var(--shell-control, #272d34); color: var(--shell-text, #eee); font-size: calc(12px * var(--ui-scale, 1)); }
+.ideas-short-toggle .switch { position: relative; width: 26px; height: 15px; border-radius: 8px; background: #4a545e; flex: none; }
+.ideas-short-toggle .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #eee; }
+.ideas-short-toggle[aria-pressed="true"] .switch { background: #3f8f6c; }
+.ideas-short-toggle[aria-pressed="true"] .switch::after { left: 13px; }
+
+.ideas { color: var(--shell-text, #eee); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.45; }
+.ideas-doc { outline: none; counter-reset: idea; padding: 0; }
+.ideas-doc:focus, .ideas-doc:focus-visible { outline: none; }
+.ideas .idea { counter-increment: idea; display: flex; align-items: flex-start; gap: 6px; padding: 6px 6px; border-bottom: 1px solid #262d35; border-radius: 4px; }
+.ideas .idea.current { background: #1f262d; box-shadow: inset 2px 0 var(--shell-signal, #77c4a2); }
+.ideas .idea-handle { flex: none; display: flex; align-items: baseline; gap: 4px; color: #5d6873; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; font-variant-numeric: tabular-nums; }
+.ideas .idea-handle::before { content: "⋮⋮"; letter-spacing: -2px; }
+.ideas .idea-handle::after { content: counter(idea); min-width: 2.2ch; text-align: right; color: #8a959f; font-size: .9em; }
+.ideas .idea-handle:hover { color: var(--shell-signal, #77c4a2); }
+.ideas .idea-text { position: relative; flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Short view: first line only; the entry with the cursor is always complete. */
+.ideas.short .idea:not(.current) .idea-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
+.ideas .idea[data-placeholder] .idea-text::before { content: attr(data-placeholder); position: absolute; left: 0; top: 0; color: #7c8792; font-style: italic; pointer-events: none; }
+.ideas .ideas-next { display: block; width: 100%; margin: 0; padding: 7px 6px 7px calc(2.6em + 16px); border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: #8a959f; font-style: italic; text-align: left; font-size: inherit; }
+.ideas .ideas-next:hover, .ideas .ideas-next:focus-visible { background: #1b2026; color: var(--shell-text, #eee); }
+.ideas .ideas-next[hidden], .ideas .ideas-unavailable[hidden] { display: none; }
+.ideas .ideas-unavailable { margin: 8px 6px; color: var(--shell-secondary, #aab4be); }
+.ideas .idea.drag-source { opacity: .45; }
+
+/* Story Forge */
+.forge-views { display: inline-flex; flex: none; gap: 2px; margin: 0; padding: 2px; border: 1px solid var(--shell-line, #39434d); border-radius: 6px; background: var(--shell-well, #090d11); }
+.forge-views button { margin: 0; padding: 3px 10px; font-size: calc(13px * var(--ui-scale, 1)); border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: var(--shell-secondary, #aab4be); font-weight: 600; }
+.forge-views button:hover { background: var(--shell-control, #272d34); }
+.forge-views button[aria-pressed="true"] { background: var(--shell-selection, #2f3a44); color: var(--shell-text, #eee); }
+.forge-ideas { max-width: 920px; }
+.forge-ideas-bar { gap: 10px 24px; margin: 0 0 14px; }
+.forge-ideas-bar h1 { margin: 0 auto 0 0; font-size: calc(22px * var(--ui-scale, 1)); }
+.forge-ideas .ideas { font-size: calc(16px * var(--ui-scale, 1)); }
+.forge-ideas .ideas .idea { padding: 8px 8px; }
+.forge-ideas .ideas-hints { border-top: 0; padding: 12px 0 0; }
+@media print { #plan-panel, .side-tabs, .forge-ideas, .forge-views { display: none !important; } }

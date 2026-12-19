@@ -1,0 +1,78 @@
+name: Story Room · fitted exact axis and transparent portraits
+on:
+  push:
+    branches: [fix/story-room-fit-exact-axis]
+    paths: ['web/**', 'assets/assistants/**', '.github/workflows/story-room-fit.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test -c playwright.fit.config.ts --reporter=line --output=test-results/fit-browser
+        env:
+          STROM_FIT_SHOTS: ${{ github.workspace }}/fit-media
+      - run: npx playwright test -c playwright.fit.config.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts --reporter=line --output=test-results/fit-offline
+        env:
+          STROM_FIT_BUILT: '1'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Story-Room-Fit-Browser-${{ github.sha }}
+          path: |
+            fit-media/
+            web/test-results/fit*/
+          retention-days: 30
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow pywin32
+      - name: Build common offline editor and native host
+        shell: bash
+        run: |
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Actual Windows WebView2, owned window and scene navigation
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/desktop-tauri/src-tauri/target/release/stromscript-desktop.exe
+          STROM_FIT_SHOTS: ${{ github.workspace }}/fit-media
+          STROM_ZOOM_MEDIA: ${{ github.workspace }}/fit-media
+        run: npx playwright test -c playwright.fit.config.ts tests/story-room-fit.spec.ts tests/narrative-labels.spec.ts tests/story-room-analysis.spec.ts --project=chromium --reporter=line --output=test-results/fit-windows
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Story-Room-Fit-Windows-${{ github.sha }}
+          path: |
+            fit-media/
+            web/test-results/fit-windows/
+          retention-days: 30

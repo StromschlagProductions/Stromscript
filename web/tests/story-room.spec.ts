@@ -1,9 +1,19 @@
-import { test, expect } from "./helpers/platform-test";
+import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { readFileSync, mkdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { clock, durationText, estimateSeconds, sceneLabels, spanText } from "../src/timeline/format";
 import { timelineHelpContent } from "../src/timeline/help-content";
 
+async function windowSize(page: import("@playwright/test").Page, width: number, height: number) {
+  const native = nativeHostFor(page);
+  if (!native) { await page.setViewportSize({width,height}); return; }
+  width = Math.max(900,width);
+  const r = spawnSync("python",["tests/helpers/navigation-window.py",String(native.pid),"resize",String(width),String(height)],{encoding:"utf8",timeout:15000});
+  expect(r.status,r.stdout+r.stderr).toBe(0);
+  await expect.poll(()=>page.evaluate(()=>innerWidth)).toBe(width);
+  await expect.poll(()=>page.evaluate(()=>innerHeight)).toBe(height);
+}
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const studio = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
 const helpText = timelineHelpContent(readFileSync("../docs/TIMELINE_HILFE.md", "utf8"));
@@ -40,7 +50,7 @@ test("friendly times preserve zero, bounded ranges, open upper bounds and missin
 
 test("Story Room opens directly in visible keyboard order; complete local help and preferences preserve writing", async ({ page, nativeApp }, info) => {
   await page.addInitScript(() => { localStorage.setItem("stromscript-workshop-open", "true"); localStorage.setItem("stromscript-status-display", "[]"); });
-  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await windowSize(page,1600,1000);
   await page.locator("#file").setInputFiles({ name: "STORY-ROOM-PROBE.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(studio)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.locator("#profile").selectOption("classic"); await page.locator("#zoom").selectOption("150");
@@ -49,11 +59,11 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   const selection = await page.evaluate(() => getSelection()?.toString()), manuscript = await page.locator(".tiptap").innerText();
   const geometry = await page.locator("#paper").evaluate(el => ({ transform: getComputedStyle(el).transform, top: document.querySelector("main")!.scrollTop }));
   const nav = page.locator("#workshop nav button");
-  expect(await nav.allTextContents()).toEqual(["Skript", "Story Room", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte"]);
+  expect(await nav.allTextContents()).toEqual(["Skript", "Story Forge", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte"]);
   expect(await nav.evaluateAll(els => els.map(el => el.id))).toEqual([0, 6, 1, 2, 3, 4, 5].map(n => `workshop-section-${n}`));
   await page.locator("#workshop-section-0").focus(); await page.keyboard.press("ArrowDown"); await expect(page.locator("#workshop-section-6")).toBeFocused(); await page.keyboard.press("Enter");
   await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
-  const help = page.getByRole("button", { name: "? Hilfe", exact: true }), panel = page.getByRole("region", { name: "Hilfe zum Story Room", exact: true });
+  const help = page.getByRole("button", { name: "? Hilfe", exact: true }), panel = page.getByRole("region", { name: "Hilfe zur Timeline in Story Forge", exact: true });
   await expect(help).toHaveAttribute("aria-expanded", "false"); await expect(panel).toBeHidden();
   await expect(page.locator(".timeline-total")).toHaveText(/Geschätzte Spielzeit · \d+ Min\. \d{2} Sek\./);
   await expect(page.locator(".timeline-status")).toBeEmpty();
@@ -81,9 +91,29 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   await expect(page.locator(".narrative-settings")).not.toHaveAttribute("open");
   await expect(page.locator(".narrative-orientation")).toHaveText("Orientierung");
   await saveShot("Mit-Modell-Breit");
-  await page.setViewportSize({ width: 420, height: 800 }); await page.waitForTimeout(700);
+  await windowSize(page,420,800); await page.waitForTimeout(700);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const chart = await page.locator(".timeline-chart-scroll").boundingBox(); expect(chart!.y + Math.min(chart!.height, 200)).toBeLessThan(790);
+  const chart = await page.locator(".timeline-chart-scroll").boundingBox();
+  console.log("NARROW_INITIAL", JSON.stringify({chart, viewport: await page.evaluate(()=>({width:innerWidth,height:innerHeight})),content: await page.locator("#workshop-content").evaluate(el=>({height:el.clientHeight,scrollHeight:el.scrollHeight,scrollTop:el.scrollTop,overflow:getComputedStyle(el).overflowY}))}));
+  await saveShot("Mit-Modell-Schmal-Anfang");
+  // PR43 intentionally puts the larger portraits above the chart on narrow
+  // windows. Test actual access through the outer work-area scroll, not the
+  // obsolete requirement that 200 chart pixels start above absolute y=790.
+  const area = page.locator("#workshop-content");
+  for (let i=0;i<8;i++) {
+    const visible = await page.locator(".timeline-chart-scroll").evaluate(el=>{
+      const r=el.getBoundingClientRect(),a=document.querySelector("#workshop-content")!.getBoundingClientRect();
+      return r.top>=a.top && r.bottom<=a.bottom;
+    });
+    if(visible) break;
+    const a=(await area.boundingBox())!,before=await area.evaluate(el=>el.scrollTop);
+    await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.wheel(0,160);
+    await expect.poll(()=>area.evaluate(el=>el.scrollTop)).not.toBe(before);
+  }
+  await expect(page.locator(".timeline-chart-scroll")).toBeInViewport({ratio:1});
+  expect(await page.locator(".timeline-chart-scroll").evaluate(el=>({horizontal:el.scrollWidth-el.clientWidth,overflow:getComputedStyle(el).overflowY}))).toEqual({horizontal:0,overflow:"visible"});
+  await page.locator(".timeline-bar").first().focus();await page.keyboard.press("Enter");
+  await expect(page.locator(".timeline-detail")).not.toBeEmpty();
   await saveShot("Mit-Modell-Schmal");
   await page.getByLabel("Erzählmodell", { exact: true }).selectOption("none");
   await saveShot("Ohne-Modell-Schmal");
@@ -98,21 +128,21 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   expect(await page.locator("#paper").evaluate(el => ({ transform: getComputedStyle(el).transform, top: document.querySelector("main")!.scrollTop }))).toEqual(geometry);
   await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap")).not.toContainText("STORYROOMTEST");
   await page.keyboard.press("Control+Shift+z"); await expect(page.locator(".tiptap")).toContainText("STORYROOMTEST");
-  await page.setViewportSize({ width: 1600, height: 1000 });
+  await windowSize(page,1600,1000);
   if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
-  await page.getByRole("button", { name: "Story Room", exact: true }).click();
+  await page.getByRole("button", { name: "Story Forge", exact: true }).click();
   await expect(help).toHaveAttribute("aria-expanded", "false"); await expect(page.locator(".narrative-settings")).not.toHaveAttribute("open");
   await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("three-act"); await expect(page.getByLabel("Zielspielzeit in Minuten")).toHaveValue("2");
   await expect(page.locator(".narrative-bands")).toBeHidden();
   await page.getByRole("button", { name: "? Hilfe", exact: true }).click();
   await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
-  await page.getByRole("button", { name: "Story Room", exact: true }).click(); await expect(help).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Story Forge", exact: true }).click(); await expect(help).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("three-act");
 });
 
 test("preamble has no number and real scene labels match the script navigator through 100", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("stromscript-workshop-open", "true"));
-  await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await windowSize(page,1600,1000); await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   for (const preamble of [false, true]) {
     const blocks: any[] = preamble ? [{ id: uuid(1000), kind: 3, runs: [["Synthetischer Vorspann", false, false]] }] : [];
     for (let i = 1; i <= 100; i++) blocks.push({ id: uuid(i * 2), kind: 0, runs: [[`PRÜFSZENE ${i}`, false, false]] }, { id: uuid(i * 2 + 1), kind: 6, runs: [["Signal [Dauer: 2 s]", false, false]] });
@@ -121,7 +151,7 @@ test("preamble has no number and real scene labels match the script navigator th
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     const expected = await page.locator("#scenes button").evaluateAll(els => els.map(el => (el as HTMLElement).dataset.number));
     expect(expected.slice(0, 2)).toEqual(["01", "02"]); expect(expected[99]).toBe("100");
-    await page.getByRole("button", { name: "Story Room", exact: true }).click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await page.getByRole("button", { name: "Story Forge", exact: true }).click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     const rows = page.locator(".timeline-table button"); await expect(rows).toHaveCount(100 + Number(preamble));
     if (preamble) await expect(rows.first()).toHaveText("Vor der ersten Szene");
     for (const i of [0, 8, 9, 99]) {

@@ -241,8 +241,9 @@ test("all model phase boxes retain full centered text and equal row heights; twe
       }));
       const markerTop = await page.locator(".narrative-markers").evaluate(element => element.getBoundingClientRect().top);
       expect(new Set(boxes.map(box => Math.round(box.height * 10))).size).toBe(1);
+      expect(new Set(boxes.map(box => box.font)).size).toBe(1);
       for (const box of boxes) {
-        expect(box.font).toBe(14); expect(box.height).toBeGreaterThanOrEqual(box.minimum - .5);
+        expect(box.font).toBeGreaterThanOrEqual(10); expect(box.font).toBeLessThanOrEqual(14); expect(box.height).toBeGreaterThanOrEqual(box.minimum - .5);
         expect(box.top).toBeGreaterThanOrEqual(box.paddingTop); expect(box.bottom).toBeGreaterThanOrEqual(box.paddingBottom);
         expect(box.horizontal).toBeLessThan(1.5); expect(box.vertical).toBeLessThan(2);
         expect(markerTop - box.boxBottom).toBeGreaterThanOrEqual(3.5);

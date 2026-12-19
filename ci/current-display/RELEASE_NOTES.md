@@ -1,7 +1,7 @@
 Aktueller gemeinsamer Windows-/Web-DEV-Stand mit originaler Courier Prime in
 echten 12 pt. Der separate Qt/GDI-Zeichendienst ist aus dem Desktopprodukt
 entfernt. Eingabe, Cursor, Auswahl und Darstellung benutzen denselben Editor
-wie die Webfassung. Dunkle Navigation, aufgeräumtes Dateimenü, Story Room und
+wie die Webfassung. Dunkle Navigation, aufgeräumtes Dateimenü, Story Forge und
 optional auswählbarer Spielzeitvergleich bleiben enthalten.
 
 Integriert sind Import-/Rollenidentität und Fortsetzungsrollen aus PR #29 sowie
@@ -31,6 +31,14 @@ PR #41 ist vollständig integriert: eine einzige beschriftete proportionale
 Phasenleiste mit gemeinsamer horizontaler Zeitachse und eine vollständig
 wachsende Szenentabelle ohne eigenen vertikalen Scrollbereich. Alle fünf
 Erzählmodelle, Szenenauswahl und direkter Skriptsprung bleiben erhalten.
+
+PR #43/#44 sind vollständig integriert: vollständig eingepasste Zeitgrafik mit
+exaktem Achsenende, größere freigestellte Porträts und die bearbeitbare Liste „Ideenpool“
+in Story Forge sowie rechts im Skripteditor unter „Ideenpool“. Eine Liste je
+Dokument, eigener Undo-Verlauf, gemeinsame sichere Ablage. Planungsnotizen
+erscheinen nicht in Skript-PDF, Fountain oder Produktionsausgaben. Die separate
+Ollama-Anbindung und Planungspunkte auf der Zeitleiste gehören nicht zu diesem
+Stand.
 
 Windows-ZIP vollständig entpacken und **STROMSCRIPT.exe** starten. Kein Installer;
 Windows 10/11 x64 mit Microsoft WebView2. Originalschrift und benötigte

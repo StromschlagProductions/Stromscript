@@ -41,6 +41,7 @@ export function sortable(
   container: HTMLElement,
   selector: string,
   move: (id: string, before?: string) => void,
+  handle?: string,
 ) {
   let active:
     | {
@@ -107,6 +108,7 @@ export function sortable(
     if (
       !row ||
       !row.dataset.dragId ||
+      (handle && !(e.target as Element).closest(handle)) ||
       (e.target as Element).closest(
         "input,textarea,select,button:not([data-drag-handle])",
       )

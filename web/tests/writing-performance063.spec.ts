@@ -40,6 +40,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       ? await page.context().newCDPSession(page)
       : undefined;
   const results: any[] = [];
+  const planningIdeas = Number(process.env.STROM_PERF_IDEAS ?? 0);
   const typedWord = " messbar",
     keyIntervalMs = 80;
   const expectedCases =
@@ -95,10 +96,15 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   for (const copies of (process.env.STROM_PERF_SIZES ?? "0,7,12")
     .split(",")
     .map(Number)) {
+    const fixture = writingFixture(copies);
+    if (planningIdeas) fixture.project = { ...fixture.project, ideas: Array.from({length:planningIdeas},(_,i)=>({
+      id: "06400000-0000-4000-8000-"+String(i+1).padStart(12,"0"),
+      text: "Synthetischer Planungsgedanke "+i+". "+"Notiz außerhalb des Skripts. ".repeat(12),
+    })) };
     await page.locator("#file").setInputFiles({
       name: `SYNTHETISCH-${copies}.stromscript`,
       mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(writingFixture(copies))),
+      buffer: Buffer.from(JSON.stringify(fixture)),
     });
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
       timeout: 120000,
@@ -111,6 +117,12 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       {},
       { timeout: 120000 },
     );
+    if (planningIdeas) {
+      if(await page.locator("#navigator-toggle").getAttribute("aria-expanded")==="false")await page.locator("#navigator-toggle").click();
+      await page.locator("#side-tab-plan").click();
+      await expect(page.locator("#plan-panel")).toBeVisible();
+      await expect(page.locator(".ideas .idea")).toHaveCount(planningIdeas);
+    }
     if (process.env.STROM_PERF_RUNTIME)
       await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈", { timeout: 30000 });
     if (process.env.STROM_PERF_ZOOM) {
@@ -482,6 +494,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             typeMs,
             navigationSliding: !!process.env.STROM_PERF_NAV_SLIDE,
             nativeFile: !!process.env.STROM_PERF_FILE,
+            visiblePlanningIdeas: planningIdeas,
             environment: before.environment,
             zoom: process.env.STROM_PERF_ZOOM ?? "150",
             typed,

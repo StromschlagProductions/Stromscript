@@ -43,16 +43,25 @@ try{
  const palette=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);expect(palette).toBe('rgb(21, 25, 30)');
  await expect(page.locator('#workshop-brand strong')).toHaveText('STROMSCRIPT');await expect(page.locator('#workshop-brand img')).toBeVisible();
  await page.screenshot({path:out+'/Skript-oeffentlich.png'});
+ await expect(page.locator('#side-tab-plan')).toHaveText('Ideenpool');
+ await page.locator('#side-tab-plan').click();await page.locator('.ideas-doc').click();await page.keyboard.type('OEFFENTLICHER PLANUNGSGEDANKE');
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ const ideaIds=await page.locator('.ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')));
  await context.setOffline(true);await page.reload();await expect(page.locator('.tiptap')).toContainText('OEFFENTLICH GESCHRIEBEN');
+ await expect(page.locator('.ideas-doc')).toContainText('OEFFENTLICHER PLANUNGSGEDANKE');
+ expect(await page.locator('.ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')))).toEqual(ideaIds);
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE ERHALTEN');await page.keyboard.press('Control+s');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await page.reload();await expect(page.locator('.tiptap')).toContainText('OFFLINE ERHALTEN');
- await page.getByRole('button',{name:'Story Room',exact:true}).click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
+ await page.locator('.plan-open-forge').click();await expect(page.locator('.forge-ideas .ideas-doc')).toContainText('OEFFENTLICHER PLANUNGSGEDANKE');
+ await expect(page.locator('#forge-view-ideas')).toHaveText('Ideenpool');await expect(page.locator('.forge-ideas h1')).toHaveText('Ideenpool');
+ await page.screenshot({path:out+'/Story-Forge-Ideen-oeffentlich-offline.png'});
+ await page.locator('#forge-view-timeline').click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
  if(process.env.STROM_EXPECT_PORTRAITS==='1'){
   const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'});
   await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
-  await expect.poll(()=>portraits.locator('img').evaluate(img=>img.complete&&img.naturalWidth===1344&&img.naturalHeight===756)).toBe(true);
+  await expect.poll(()=>portraits.locator('img').evaluate(img=>img.complete&&img.naturalWidth===1672&&img.naturalHeight===941)).toBe(true);
   const src=await portraits.locator('img').getAttribute('src');
-  expect(createHash('sha256').update(await(await page.request.get(new URL(src,url).href)).body()).digest('hex')).toBe('e61f9d217e254146355f16721fd167c0520ee55b30e401167524ce3787fea837');
+  expect(createHash('sha256').update(await(await page.request.get(new URL(src,url).href)).body()).digest('hex')).toBe('786467d1f53683081756deadddaeb830c7a763a3f9247d647fba00aa5a082a55');
  }
 
  const model=page.getByLabel('Erzählmodell',{exact:true});for(const id of ['save-cat','hero','three-act','circle','custom']){await model.selectOption(id);await expect(page.locator('.narrative-bands')).toBeVisible();}
@@ -67,8 +76,9 @@ try{
   await writeFile(out+'/'+profile+'-offline.pdf',bytes);const pdf=await PDFDocument.load(bytes);expect(pdf.getPageCount()).toBeGreaterThan(0);expect(pdf.context.enumerateIndirectObjects().some(([,o])=>String(o).includes('/FontFile2'))).toBe(true);pdfs.push({profile,pages:pdf.getPageCount(),embeddedFonts:true});
  }
  const native=page.waitForEvent('download');await page.locator('#download-copy').evaluate(b=>b.click());const copy=await native,stream=await copy.createReadStream(),parts=[];for await(const p of stream)parts.push(p);const saved=JSON.parse(Buffer.concat(parts));
+ expect(saved.project.ideas.map(e=>e.id)).toEqual(ideaIds);expect(saved.project.ideas[0].text).toBe('OEFFENTLICHER PLANUNGSGEDANKE');expect(JSON.stringify(saved.blocks)).not.toContain('PLANUNGSGEDANKE');
  expect(saved.blocks.map(b=>b.id)).toEqual(fixture.blocks.map(b=>b.id));expect(JSON.stringify(saved)).toContain('OFFLINE ERHALTEN');
  await context.setOffline(false);expect(errors).toEqual([]);
- const evidence={requestedURL:url,finalURL:page.url(),status:response.status(),...info,verifiedFiles:entries.length,productionDriveConfiguration:!localProbe,localWriteSaveReload:true,offlineWriteSaveReload:true,storyRoomModels:5,offlineHelp:true,pdfs,stableBlockIdentities:true,palette,errors,realGoogleDeviceSync:'not demonstrated; no authorized real STROMSCRIPT test session',verifiedAt:new Date().toISOString()};
+ const evidence={requestedURL:url,finalURL:page.url(),status:response.status(),...info,verifiedFiles:entries.length,productionDriveConfiguration:!localProbe,localWriteSaveReload:true,offlineWriteSaveReload:true,ideasLocalOfflineSaveReload:true,storyRoomModels:5,offlineHelp:true,pdfs,stableBlockIdentities:true,palette,errors,realGoogleDeviceSync:'not demonstrated; no authorized real STROMSCRIPT test session',verifiedAt:new Date().toISOString()};
  await writeFile(out+'/evidence.json',JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence));
 }finally{await browser.close();}

@@ -1,9 +1,8 @@
 import {test,expect} from './helpers/platform-test';
 import {storyAnalysisFixture} from './helpers/story-room-fixture';
-import {createHash} from 'node:crypto';
 import {mkdirSync} from 'node:fs';
 
-test('Story Room shows both unchanged named original portraits without adding model controls',async({page},info)=>{
+test('Story Room shows both named transparent original portraits without adding model controls',async({page},info)=>{
   await page.setViewportSize({width:1600,height:1000});
   await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
   await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
@@ -15,8 +14,13 @@ test('Story Room shows both unchanged named original portraits without adding mo
   const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'}),image=portraits.locator('img');
   await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
   await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
-  const bytes=await image.evaluate(async(el:HTMLImageElement)=>Array.from(new Uint8Array(await(await fetch(el.src)).arrayBuffer())));
-  expect(createHash('sha256').update(Buffer.from(bytes)).digest('hex')).toBe('e61f9d217e254146355f16721fd167c0520ee55b30e401167524ce3787fea837');
+  const alpha=await image.evaluate((img:HTMLImageElement)=>{
+    const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d')!;ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    const at=(x:number,y:number)=>data[(Math.floor(y*canvas.height)*canvas.width+Math.floor(x*canvas.width))*4+3];
+    return {background:[at(.01,.01),at(.5,.4),at(.1,.2),at(.9,.2)],faces:[at(.25,.5),at(.75,.5)],partial:data.some((v,i)=>i%4===3&&v>0&&v<255)};
+  });
+  expect(alpha.background).toEqual([0,0,0,0]);expect(Math.min(...alpha.faces)).toBeGreaterThanOrEqual(250);expect(alpha.partial).toBe(true);
   for(const width of [1600,420]){
     await page.setViewportSize({width,height:1000});await page.waitForTimeout(700);
     const actual=await portraits.evaluate(el=>{
@@ -24,7 +28,7 @@ test('Story Room shows both unchanged named original portraits without adding mo
       return {left:r.left-head.left,right:head.right-r.right,width:r.width,ratio:ir.width/ir.height,originalRatio:img.naturalWidth/img.naturalHeight,
         overlap:[...el.parentElement!.children].filter(n=>n!==el).some(n=>{const b=n.getBoundingClientRect();return Math.min(r.right,b.right)>Math.max(r.left,b.left)&&Math.min(r.bottom,b.bottom)>Math.max(r.top,b.top);})};
     });
-    expect(actual.left).toBeGreaterThanOrEqual(0);expect(actual.right).toBeGreaterThanOrEqual(0);expect(actual.width).toBeLessThanOrEqual(105);
+    expect(actual.left).toBeGreaterThanOrEqual(0);expect(actual.right).toBeGreaterThanOrEqual(0);expect(actual.width).toBeGreaterThan(200); expect(actual.width).toBeLessThanOrEqual(420);
     expect(actual.ratio).toBeCloseTo(actual.originalRatio,2);expect(actual.overlap).toBe(false);
     const folder=process.env.STROM_ASSISTANT_SHOTS??info.outputPath('portraits');mkdirSync(folder,{recursive:true});
     await page.screenshot({path:`${folder}/Story-Room-${width}-${info.project.name}.png`});

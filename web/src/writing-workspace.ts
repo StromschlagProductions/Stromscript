@@ -238,6 +238,8 @@ export function initializeWritingWorkspace() {
   document.addEventListener("keydown", e => { if (e.key === "F11") hold(); }, true);
   renderWidth();
   const chrome = () => {
+    const tabsHeight = document.querySelector("#document-tabs")!.getBoundingClientRect().height + "px";
+    property("--document-tabs-height", tabsHeight);
     const menuHeight = document.querySelector("header")!.getBoundingClientRect().height + "px";
     if (root.style.getPropertyValue("--menubar-height") !== menuHeight) root.style.setProperty("--menubar-height", menuHeight);
     const top = [

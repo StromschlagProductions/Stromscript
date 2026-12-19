@@ -17,7 +17,7 @@ test("built offline package first opens figures, category occupancy and scene ju
     await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'});
     await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
-    await expect.poll(()=>portraits.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1344&&img.naturalHeight===756)).toBe(true);
+    await expect.poll(()=>portraits.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1672&&img.naturalHeight===941)).toBe(true);
     await page.screenshot({path:info.outputPath('Story-Room-portraits-offline.png')});
     await page.locator(".timeline-figures > summary").click(); await page.getByRole("checkbox", { name: "LOTTE", exact: true }).check();
     const markers = page.locator(`.timeline-figure-row[data-role-id='${storyRoles.lotte}'] .timeline-figure-marker`); await expect(markers).toHaveCount(2);

@@ -48,6 +48,9 @@ import { isNative } from "./native-bridge";
 import { insertParenthetical, continueParenthetical } from "./dialogue-commands";
 import { initializeDocumentControls } from "./document-controls";
 import { scriptFontsReady } from "./script-fonts";
+import { ideasGuard, initializeIdeas, type Ideas } from "./ideas";
+import { initializeSidePanel } from "./side-plan";
+let ideas: Ideas | undefined;
 let updateRefinement: ReturnType<typeof refine> | undefined;
 let refreshedState: EditorState | undefined;
 /// <reference types="vite/client" />
@@ -276,6 +279,7 @@ export const editor: Editor = new Editor({
     keys,
     derived,
     pagination,
+    ideasGuard(() => ideas?.sync()),
   ],
   content: {
     type: "doc",
@@ -470,8 +474,9 @@ function bind(id: string, fn: () => void) {
       .forEach((d) => (d.open = false));
   };
 }
-bind("undo", () => editor.chain().focus().undo().run());
-bind("redo", () => editor.chain().focus().redo().run());
+// Undo/redo act on the editor used last: script and plan never undo each other.
+bind("undo", () => ideas?.focusedLast() ? ideas.undo() : editor.chain().focus().undo().run());
+bind("redo", () => ideas?.focusedLast() ? ideas.redo() : editor.chain().focus().redo().run());
 bind("bold", () => editor.chain().focus().toggleBold().run());
 bind("italic", () => editor.chain().focus().toggleItalic().run());
 bind("underline", () => editor.chain().focus().toggleUnderline().run());
@@ -593,7 +598,9 @@ initializeFileWorkflow(editor);
 initializePageSettings(editor);
 initializeMenus();
 export const runtime = initializeRuntime(editor);
-initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime);
+ideas = initializeIdeas(editor);
+const sidePanel = initializeSidePanel(ideas);
+initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());

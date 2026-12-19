@@ -159,3 +159,8 @@ Eindeutige einheitliche XML-Formatfarben werden als vorhandene
 Text-/Absatzfarben werden nicht als pauschale Farbe über andere Absätze gelegt;
 sie bleiben mit Warnung in der Originalquelle. Vorhandene explizite Projektfarben
 werden bei der Namenskorrektur nicht ersetzt.
+
+## Story Forge · Ideenliste (I23) vom 18.12.2026
+
+Das Format bleibt Version 2. Optionales `project.ideas` ist eine geordnete Liste von Einträgen `{ "id": UUID, "text": string }`. `text` enthält Zeilenumbrüche innerhalb eines Eintrags als `\n`. Die UUID bleibt beim Bearbeiten und Verschieben erhalten; kopierte Einträge erhalten eine neue. Zusätzliche unbekannte Felder eines Eintrags und unbekannte Projektfelder bleiben erhalten. Eine leere Liste wird nicht gespeichert; ältere Dateien ohne `ideas` öffnen unverändert. Die Ideenliste gehört zum Skriptdokument (eine Liste pro Dokument, auch bei leerem Skript), wird über dieselben lokalen, Datei-, Drive-, Wiederherstellungs- und Konfliktwege gespeichert und ist kein Skripttext: PDF, Fountain, Sprecher-, Szenen- und Produktionsausgaben lesen sie nicht. Doppelte oder ungültige Kennungen werden beim Öffnen abgewiesen.
+
