@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 12
     env:
       STROM_PORTABLE_PATH: '1'
-      STROM_FORGE_SOURCE: 850aa44688f4568629b431a974d2c175468e779f
+      STROM_FORGE_SOURCE: fcf5776b7918cd5ac40960a3cdc1054ff6d7cc00
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -26,12 +26,12 @@ jobs:
         with:
           name: STROMSCRIPT-Windows-Publication-Files
           path: probe-package
-          run-id: 50452655138
+          run-id: 50454509980
           github-token: ${{ github.token }}
       - name: Verify the original archive and extract all portable contents
         shell: pwsh
         run: |
-          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;print(verify('probe-package','portable',source='850aa44688f4568629b431a974d2c175468e779f'))"
+          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;print(verify('probe-package','portable',source='fcf5776b7918cd5ac40960a3cdc1054ff6d7cc00'))"
           "STROM_TAURI_EXE=$((Resolve-Path portable/STROMSCRIPT.exe).Path)" | Add-Content $env:GITHUB_ENV
       - run: npm ci
         working-directory: web
