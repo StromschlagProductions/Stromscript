@@ -1,0 +1,15 @@
+{
+  "second": {
+    "id": "23000000-0000-4000-8000-000000000001",
+    "top": 8.078125,
+    "bottom": 35.078125,
+    "height": 898.609375,
+    "selection": 1,
+    "expected": 1
+  },
+  "lateFontLoaded": true,
+  "lastRealTarget": "60000000-0000-4000-8000-000000000012",
+  "currentTabUnaffected": true,
+  "ctrlWheelAnchor": true,
+  "native": false
+}

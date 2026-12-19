@@ -1,0 +1,4622 @@
+[
+  {
+    "width": 1600,
+    "zoom": 125,
+    "model": "hero",
+    "aligned": true,
+    "fonts": [
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px"
+    ],
+    "heights": [
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5
+    ],
+    "words": [
+      {
+        "text": "Gewohnte",
+        "parts": 1,
+        "left": 19.125,
+        "right": 19.140625,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Welt",
+        "parts": 1,
+        "left": 37.84375,
+        "right": 37.84375,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Ruf",
+        "parts": 1,
+        "left": 28.03125,
+        "right": 55.203125,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "des",
+        "parts": 1,
+        "left": 53.421875,
+        "right": 28.046875,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Abenteuers",
+        "parts": 1,
+        "left": 14.828125,
+        "right": 14.828125,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Weigerung",
+        "parts": 1,
+        "left": 17.234375,
+        "right": 17.234375,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Mentor",
+        "parts": 1,
+        "left": 29.3125,
+        "right": 29.328125,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Erste",
+        "parts": 1,
+        "left": 4.71875,
+        "right": 66.34375,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Schwelle",
+        "parts": 1,
+        "left": 42.265625,
+        "right": 4.71875,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Prüfungen",
+        "parts": 1,
+        "left": 4.4375,
+        "right": 33.3125,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 75.296875,
+        "right": 4.453125,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Verbündete",
+        "parts": 1,
+        "left": 14.59375,
+        "right": 14.59375,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Annäherung",
+        "parts": 1,
+        "left": 12.421875,
+        "right": 12.421875,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Entscheidende",
+        "parts": 1,
+        "left": 4.21875,
+        "right": 4.21875,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Prüfung",
+        "parts": 1,
+        "left": 26.984375,
+        "right": 27,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Belohnung",
+        "parts": 1,
+        "left": 17.390625,
+        "right": 17.40625,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Rückweg",
+        "parts": 1,
+        "left": 23.125,
+        "right": 23.125,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Erneuerung",
+        "parts": 1,
+        "left": 14.296875,
+        "right": 14.3125,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 9.484375,
+        "right": 35,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "mit",
+        "parts": 1,
+        "left": 73.625,
+        "right": 9.5,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "dem",
+        "parts": 1,
+        "left": 15.671875,
+        "right": 59.90625,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Elixier",
+        "parts": 1,
+        "left": 48.703125,
+        "right": 15.6875,
+        "top": 19.25,
+        "bottom": 4.25
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 125,
+    "model": "save-cat",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 70.828125,
+        "right": 190.984375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 98.4375,
+        "right": 182.40625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 107.03125,
+        "right": 173.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Ausgangslage",
+        "parts": 1,
+        "left": 115.921875,
+        "right": 70.828125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 265.59375,
+        "right": 395.21875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 293.203125,
+        "right": 382.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 305.921875,
+        "right": 373.609375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Neue",
+        "parts": 1,
+        "left": 314.8125,
+        "right": 332.59375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Situation",
+        "parts": 1,
+        "left": 355.84375,
+        "right": 265.609375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 90.78125,
+        "right": 171.03125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 118.390625,
+        "right": 154.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 135.234375,
+        "right": 145.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lösung",
+        "parts": 1,
+        "left": 144.140625,
+        "right": 90.796875,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 125,
+    "model": "three-act",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 94.21875,
+        "right": 196.09375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 121.828125,
+        "right": 187.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 130.421875,
+        "right": 178.625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Einrichtung",
+        "parts": 1,
+        "left": 139.3125,
+        "right": 94.21875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 241.5625,
+        "right": 362.25,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 269.171875,
+        "right": 349.546875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 281.890625,
+        "right": 340.640625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Konfrontation",
+        "parts": 1,
+        "left": 290.78125,
+        "right": 241.578125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 95.1875,
+        "right": 195.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 122.796875,
+        "right": 178.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 139.640625,
+        "right": 169.390625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Auflösung",
+        "parts": 1,
+        "left": 148.546875,
+        "right": 95.1875,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 125,
+    "model": "circle",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "You",
+        "parts": 1,
+        "left": 7.625,
+        "right": 124.984375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 36.203125,
+        "right": 116.09375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Vertraute",
+        "parts": 1,
+        "left": 45.09375,
+        "right": 45.984375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lage",
+        "parts": 1,
+        "left": 115.203125,
+        "right": 7.640625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Need",
+        "parts": 1,
+        "left": 20.046875,
+        "right": 100.109375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 61.078125,
+        "right": 91.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Bedürfnis",
+        "parts": 1,
+        "left": 69.96875,
+        "right": 20.046875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Go",
+        "parts": 1,
+        "left": 30.25,
+        "right": 107.078125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 54.109375,
+        "right": 98.171875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Aufbruch",
+        "parts": 1,
+        "left": 63,
+        "right": 30.265625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Search",
+        "parts": 1,
+        "left": 26.171875,
+        "right": 82.46875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 78.71875,
+        "right": 73.578125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Suche",
+        "parts": 1,
+        "left": 87.609375,
+        "right": 26.171875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Find",
+        "parts": 1,
+        "left": 34.265625,
+        "right": 93.796875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 67.390625,
+        "right": 84.890625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Finden",
+        "parts": 1,
+        "left": 76.296875,
+        "right": 34.265625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Take",
+        "parts": 1,
+        "left": 39.453125,
+        "right": 86.25,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 74.9375,
+        "right": 77.359375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Preis",
+        "parts": 1,
+        "left": 83.828125,
+        "right": 39.46875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Return",
+        "parts": 1,
+        "left": 16.15625,
+        "right": 94.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 67.0625,
+        "right": 85.234375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 75.953125,
+        "right": 16.15625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Change",
+        "parts": 1,
+        "left": 47.109375,
+        "right": 56.03125,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 105.15625,
+        "right": 47.125,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "Veränderung",
+        "parts": 1,
+        "left": 33.265625,
+        "right": 33.28125,
+        "top": 24.5,
+        "bottom": 8.5
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 125,
+    "model": "custom",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Offene",
+        "parts": 1,
+        "left": 80.34375,
+        "right": 123.6875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Frage",
+        "parts": 1,
+        "left": 131.546875,
+        "right": 80.359375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Spuren",
+        "parts": 1,
+        "left": 40.828125,
+        "right": 160.375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 94.859375,
+        "right": 129.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Hypothesen",
+        "parts": 1,
+        "left": 125.9375,
+        "right": 40.828125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Deutung",
+        "parts": 1,
+        "left": 70,
+        "right": 120.40625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "prüfen",
+        "parts": 1,
+        "left": 134.828125,
+        "right": 70.015625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Enthüllung",
+        "parts": 1,
+        "left": 87.703125,
+        "right": 87.71875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Folgen",
+        "parts": 1,
+        "left": 102.203125,
+        "right": 102.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 150,
+    "model": "hero",
+    "aligned": true,
+    "fonts": [
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px",
+      "13px"
+    ],
+    "heights": [
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5,
+      38.5
+    ],
+    "words": [
+      {
+        "text": "Gewohnte",
+        "parts": 1,
+        "left": 19.125,
+        "right": 19.140625,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Welt",
+        "parts": 1,
+        "left": 37.84375,
+        "right": 37.84375,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Ruf",
+        "parts": 1,
+        "left": 28.03125,
+        "right": 55.203125,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "des",
+        "parts": 1,
+        "left": 53.421875,
+        "right": 28.046875,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Abenteuers",
+        "parts": 1,
+        "left": 14.828125,
+        "right": 14.828125,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Weigerung",
+        "parts": 1,
+        "left": 17.234375,
+        "right": 17.234375,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Mentor",
+        "parts": 1,
+        "left": 29.3125,
+        "right": 29.328125,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Erste",
+        "parts": 1,
+        "left": 4.71875,
+        "right": 66.34375,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Schwelle",
+        "parts": 1,
+        "left": 42.265625,
+        "right": 4.71875,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Prüfungen",
+        "parts": 1,
+        "left": 4.4375,
+        "right": 33.3125,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 75.296875,
+        "right": 4.453125,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Verbündete",
+        "parts": 1,
+        "left": 14.59375,
+        "right": 14.59375,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Annäherung",
+        "parts": 1,
+        "left": 12.421875,
+        "right": 12.421875,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Entscheidende",
+        "parts": 1,
+        "left": 4.21875,
+        "right": 4.21875,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "Prüfung",
+        "parts": 1,
+        "left": 26.984375,
+        "right": 27,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Belohnung",
+        "parts": 1,
+        "left": 17.390625,
+        "right": 17.40625,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Rückweg",
+        "parts": 1,
+        "left": 23.125,
+        "right": 23.125,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Erneuerung",
+        "parts": 1,
+        "left": 14.296875,
+        "right": 14.3125,
+        "top": 11.125,
+        "bottom": 12.375
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 9.484375,
+        "right": 35,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "mit",
+        "parts": 1,
+        "left": 73.625,
+        "right": 9.5,
+        "top": 3,
+        "bottom": 20.5
+      },
+      {
+        "text": "dem",
+        "parts": 1,
+        "left": 15.671875,
+        "right": 59.90625,
+        "top": 19.25,
+        "bottom": 4.25
+      },
+      {
+        "text": "Elixier",
+        "parts": 1,
+        "left": 48.703125,
+        "right": 15.6875,
+        "top": 19.25,
+        "bottom": 4.25
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 150,
+    "model": "save-cat",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 70.828125,
+        "right": 190.984375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 98.4375,
+        "right": 182.40625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 107.03125,
+        "right": 173.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Ausgangslage",
+        "parts": 1,
+        "left": 115.921875,
+        "right": 70.828125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 265.59375,
+        "right": 395.21875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 293.203125,
+        "right": 382.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 305.921875,
+        "right": 373.609375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Neue",
+        "parts": 1,
+        "left": 314.8125,
+        "right": 332.59375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Situation",
+        "parts": 1,
+        "left": 355.84375,
+        "right": 265.609375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 90.78125,
+        "right": 171.03125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 118.390625,
+        "right": 154.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 135.234375,
+        "right": 145.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lösung",
+        "parts": 1,
+        "left": 144.140625,
+        "right": 90.796875,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 150,
+    "model": "three-act",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 94.21875,
+        "right": 196.09375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 121.828125,
+        "right": 187.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 130.421875,
+        "right": 178.625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Einrichtung",
+        "parts": 1,
+        "left": 139.3125,
+        "right": 94.21875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 241.5625,
+        "right": 362.25,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 269.171875,
+        "right": 349.546875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 281.890625,
+        "right": 340.640625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Konfrontation",
+        "parts": 1,
+        "left": 290.78125,
+        "right": 241.578125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 95.1875,
+        "right": 195.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 122.796875,
+        "right": 178.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 139.640625,
+        "right": 169.390625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Auflösung",
+        "parts": 1,
+        "left": 148.546875,
+        "right": 95.1875,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 150,
+    "model": "circle",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "You",
+        "parts": 1,
+        "left": 7.625,
+        "right": 124.984375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 36.203125,
+        "right": 116.09375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Vertraute",
+        "parts": 1,
+        "left": 45.09375,
+        "right": 45.984375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lage",
+        "parts": 1,
+        "left": 115.203125,
+        "right": 7.640625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Need",
+        "parts": 1,
+        "left": 20.046875,
+        "right": 100.109375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 61.078125,
+        "right": 91.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Bedürfnis",
+        "parts": 1,
+        "left": 69.96875,
+        "right": 20.046875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Go",
+        "parts": 1,
+        "left": 30.25,
+        "right": 107.078125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 54.109375,
+        "right": 98.171875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Aufbruch",
+        "parts": 1,
+        "left": 63,
+        "right": 30.265625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Search",
+        "parts": 1,
+        "left": 26.171875,
+        "right": 82.46875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 78.71875,
+        "right": 73.578125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Suche",
+        "parts": 1,
+        "left": 87.609375,
+        "right": 26.171875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Find",
+        "parts": 1,
+        "left": 34.265625,
+        "right": 93.796875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 67.390625,
+        "right": 84.890625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Finden",
+        "parts": 1,
+        "left": 76.296875,
+        "right": 34.265625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Take",
+        "parts": 1,
+        "left": 39.453125,
+        "right": 86.25,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 74.9375,
+        "right": 77.359375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Preis",
+        "parts": 1,
+        "left": 83.828125,
+        "right": 39.46875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Return",
+        "parts": 1,
+        "left": 16.15625,
+        "right": 94.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 67.0625,
+        "right": 85.234375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 75.953125,
+        "right": 16.15625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Change",
+        "parts": 1,
+        "left": 47.109375,
+        "right": 56.03125,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 105.15625,
+        "right": 47.125,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "Veränderung",
+        "parts": 1,
+        "left": 33.265625,
+        "right": 33.28125,
+        "top": 24.5,
+        "bottom": 8.5
+      }
+    ]
+  },
+  {
+    "width": 1600,
+    "zoom": 150,
+    "model": "custom",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Offene",
+        "parts": 1,
+        "left": 80.34375,
+        "right": 123.6875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Frage",
+        "parts": 1,
+        "left": 131.546875,
+        "right": 80.359375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Spuren",
+        "parts": 1,
+        "left": 40.828125,
+        "right": 160.375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 94.859375,
+        "right": 129.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Hypothesen",
+        "parts": 1,
+        "left": 125.9375,
+        "right": 40.828125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Deutung",
+        "parts": 1,
+        "left": 70,
+        "right": 120.40625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "prüfen",
+        "parts": 1,
+        "left": 134.828125,
+        "right": 70.015625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Enthüllung",
+        "parts": 1,
+        "left": 87.703125,
+        "right": 87.71875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Folgen",
+        "parts": 1,
+        "left": 102.203125,
+        "right": 102.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 125,
+    "model": "hero",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174
+    ],
+    "words": [
+      {
+        "text": "Gewohnte",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 41.21875,
+        "bottom": 71.640625
+      },
+      {
+        "text": "Welt",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 106.15625,
+        "bottom": 41.234375
+      },
+      {
+        "text": "Ruf",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 28.203125,
+        "bottom": 126.15625
+      },
+      {
+        "text": "des",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 51.640625,
+        "bottom": 101.09375
+      },
+      {
+        "text": "Abenteuers",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 76.703125,
+        "bottom": 28.203125
+      },
+      {
+        "text": "Weigerung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 54.671875,
+        "bottom": 54.6875
+      },
+      {
+        "text": "Mentor",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 65.828125,
+        "bottom": 65.84375
+      },
+      {
+        "text": "Erste",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 43.125,
+        "bottom": 100.015625
+      },
+      {
+        "text": "Schwelle",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 77.78125,
+        "bottom": 43.125
+      },
+      {
+        "text": "Prüfungen",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 6.203125,
+        "bottom": 106.1875
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 71.609375,
+        "bottom": 79.546875
+      },
+      {
+        "text": "Verbündete",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 98.265625,
+        "bottom": 6.21875
+      },
+      {
+        "text": "Annäherung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 50.234375,
+        "bottom": 50.234375
+      },
+      {
+        "text": "Entscheidende",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 17.4375,
+        "bottom": 67.890625
+      },
+      {
+        "text": "Prüfung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 109.921875,
+        "bottom": 17.453125
+      },
+      {
+        "text": "Belohnung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 54.828125,
+        "bottom": 54.828125
+      },
+      {
+        "text": "Rückweg",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 60.109375,
+        "bottom": 60.125
+      },
+      {
+        "text": "Erneuerung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 51.96875,
+        "bottom": 51.984375
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 11.859375,
+        "bottom": 106.734375
+      },
+      {
+        "text": "mit",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 71.0625,
+        "bottom": 83.203125
+      },
+      {
+        "text": "dem",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 94.609375,
+        "bottom": 52.6875
+      },
+      {
+        "text": "Elixier",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 125.109375,
+        "bottom": 11.875
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 125,
+    "model": "save-cat",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 44.890625,
+        "right": 62.375,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 72.5,
+        "right": 53.796875,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 81.09375,
+        "right": 44.90625,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "Ausgangslage",
+        "parts": 1,
+        "left": 16.109375,
+        "right": 16.109375,
+        "top": 24.5,
+        "bottom": 8.5
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 80.140625,
+        "right": 209.75,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 107.75,
+        "right": 197.046875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 120.46875,
+        "right": 188.140625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Neue",
+        "parts": 1,
+        "left": 129.359375,
+        "right": 147.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Situation",
+        "parts": 1,
+        "left": 170.390625,
+        "right": 80.140625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 13.515625,
+        "right": 93.75,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 41.125,
+        "right": 76.921875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 57.96875,
+        "right": 68.015625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lösung",
+        "parts": 1,
+        "left": 66.875,
+        "right": 13.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 125,
+    "model": "three-act",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 9.21875,
+        "right": 111.09375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 36.828125,
+        "right": 102.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 45.421875,
+        "right": 93.625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Einrichtung",
+        "parts": 1,
+        "left": 54.3125,
+        "right": 9.21875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 71.5625,
+        "right": 192.25,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 99.171875,
+        "right": 179.546875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 111.890625,
+        "right": 170.640625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Konfrontation",
+        "parts": 1,
+        "left": 120.78125,
+        "right": 71.578125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 10.1875,
+        "right": 110.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 37.796875,
+        "right": 93.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 54.640625,
+        "right": 84.390625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Auflösung",
+        "parts": 1,
+        "left": 63.546875,
+        "right": 10.1875,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 125,
+    "model": "circle",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147
+    ],
+    "words": [
+      {
+        "text": "You",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 12.859375,
+        "bottom": 113.453125
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 37.34375,
+        "bottom": 105.828125
+      },
+      {
+        "text": "Vertraute",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 44.984375,
+        "bottom": 45.734375
+      },
+      {
+        "text": "Lage",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 105.078125,
+        "bottom": 12.875
+      },
+      {
+        "text": "Need",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 23.5,
+        "bottom": 92.140625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 58.671875,
+        "bottom": 84.5
+      },
+      {
+        "text": "Bedürfnis",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 66.296875,
+        "bottom": 23.5
+      },
+      {
+        "text": "Go",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 32.25,
+        "bottom": 98.109375
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 52.703125,
+        "bottom": 90.46875
+      },
+      {
+        "text": "Aufbruch",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 60.328125,
+        "bottom": 32.265625
+      },
+      {
+        "text": "Search",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 28.75,
+        "bottom": 77.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 73.78125,
+        "bottom": 69.390625
+      },
+      {
+        "text": "Suche",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 81.40625,
+        "bottom": 28.765625
+      },
+      {
+        "text": "Find",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 35.6875,
+        "bottom": 86.71875
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 64.078125,
+        "bottom": 79.09375
+      },
+      {
+        "text": "Finden",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 71.703125,
+        "bottom": 35.703125
+      },
+      {
+        "text": "Take",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 40.140625,
+        "bottom": 80.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 70.546875,
+        "bottom": 72.625
+      },
+      {
+        "text": "Preis",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 78.171875,
+        "bottom": 40.140625
+      },
+      {
+        "text": "Return",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 20.15625,
+        "bottom": 87.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 63.78125,
+        "bottom": 79.390625
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 71.40625,
+        "bottom": 20.171875
+      },
+      {
+        "text": "Change",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 6.140625,
+        "bottom": 94.90625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 55.890625,
+        "bottom": 87.28125
+      },
+      {
+        "text": "Veränderung",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 63.515625,
+        "bottom": 6.15625
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 125,
+    "model": "custom",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Offene",
+        "parts": 1,
+        "left": 12.34375,
+        "right": 55.6875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Frage",
+        "parts": 1,
+        "left": 63.546875,
+        "right": 12.359375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Spuren",
+        "parts": 1,
+        "left": 17.0625,
+        "right": 48.140625,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 71.09375,
+        "right": 17.0625,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "Hypothesen",
+        "parts": 1,
+        "left": 15.375,
+        "right": 15.390625,
+        "top": 24.5,
+        "bottom": 8.5
+      },
+      {
+        "text": "Deutung",
+        "parts": 1,
+        "left": 27.203125,
+        "right": 27.203125,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "prüfen",
+        "parts": 1,
+        "left": 34.421875,
+        "right": 34.4375,
+        "top": 24.5,
+        "bottom": 8.5
+      },
+      {
+        "text": "Enthüllung",
+        "parts": 1,
+        "left": 19.703125,
+        "right": 19.71875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Folgen",
+        "parts": 1,
+        "left": 34.203125,
+        "right": 34.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 150,
+    "model": "hero",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174
+    ],
+    "words": [
+      {
+        "text": "Gewohnte",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 41.21875,
+        "bottom": 71.640625
+      },
+      {
+        "text": "Welt",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 106.15625,
+        "bottom": 41.234375
+      },
+      {
+        "text": "Ruf",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 28.203125,
+        "bottom": 126.15625
+      },
+      {
+        "text": "des",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 51.640625,
+        "bottom": 101.09375
+      },
+      {
+        "text": "Abenteuers",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 76.703125,
+        "bottom": 28.203125
+      },
+      {
+        "text": "Weigerung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 54.671875,
+        "bottom": 54.6875
+      },
+      {
+        "text": "Mentor",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 65.828125,
+        "bottom": 65.84375
+      },
+      {
+        "text": "Erste",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 43.125,
+        "bottom": 100.015625
+      },
+      {
+        "text": "Schwelle",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 77.78125,
+        "bottom": 43.125
+      },
+      {
+        "text": "Prüfungen",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 6.203125,
+        "bottom": 106.1875
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 71.609375,
+        "bottom": 79.546875
+      },
+      {
+        "text": "Verbündete",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 98.265625,
+        "bottom": 6.21875
+      },
+      {
+        "text": "Annäherung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 50.234375,
+        "bottom": 50.234375
+      },
+      {
+        "text": "Entscheidende",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 17.4375,
+        "bottom": 67.890625
+      },
+      {
+        "text": "Prüfung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 109.921875,
+        "bottom": 17.453125
+      },
+      {
+        "text": "Belohnung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 54.828125,
+        "bottom": 54.828125
+      },
+      {
+        "text": "Rückweg",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 60.109375,
+        "bottom": 60.125
+      },
+      {
+        "text": "Erneuerung",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 51.96875,
+        "bottom": 51.984375
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 11.859375,
+        "bottom": 106.734375
+      },
+      {
+        "text": "mit",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 71.0625,
+        "bottom": 83.203125
+      },
+      {
+        "text": "dem",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 94.609375,
+        "bottom": 52.6875
+      },
+      {
+        "text": "Elixier",
+        "parts": 1,
+        "left": 17.40625,
+        "right": 16.421875,
+        "top": 125.109375,
+        "bottom": 11.875
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 150,
+    "model": "save-cat",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 44.890625,
+        "right": 62.375,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 72.5,
+        "right": 53.796875,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 81.09375,
+        "right": 44.90625,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "Ausgangslage",
+        "parts": 1,
+        "left": 16.109375,
+        "right": 16.109375,
+        "top": 24.5,
+        "bottom": 8.5
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 80.140625,
+        "right": 209.75,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 107.75,
+        "right": 197.046875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 120.46875,
+        "right": 188.140625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Neue",
+        "parts": 1,
+        "left": 129.359375,
+        "right": 147.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Situation",
+        "parts": 1,
+        "left": 170.390625,
+        "right": 80.140625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 13.515625,
+        "right": 93.75,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 41.125,
+        "right": 76.921875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 57.96875,
+        "right": 68.015625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lösung",
+        "parts": 1,
+        "left": 66.875,
+        "right": 13.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 150,
+    "model": "three-act",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 9.21875,
+        "right": 111.09375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 36.828125,
+        "right": 102.515625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 45.421875,
+        "right": 93.625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Einrichtung",
+        "parts": 1,
+        "left": 54.3125,
+        "right": 9.21875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 71.5625,
+        "right": 192.25,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 99.171875,
+        "right": 179.546875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 111.890625,
+        "right": 170.640625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Konfrontation",
+        "parts": 1,
+        "left": 120.78125,
+        "right": 71.578125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 10.1875,
+        "right": 110.125,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 37.796875,
+        "right": 93.296875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 54.640625,
+        "right": 84.390625,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Auflösung",
+        "parts": 1,
+        "left": 63.546875,
+        "right": 10.1875,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 150,
+    "model": "circle",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147
+    ],
+    "words": [
+      {
+        "text": "You",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 12.859375,
+        "bottom": 113.453125
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 37.34375,
+        "bottom": 105.828125
+      },
+      {
+        "text": "Vertraute",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 44.984375,
+        "bottom": 45.734375
+      },
+      {
+        "text": "Lage",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 105.078125,
+        "bottom": 12.875
+      },
+      {
+        "text": "Need",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 23.5,
+        "bottom": 92.140625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 58.671875,
+        "bottom": 84.5
+      },
+      {
+        "text": "Bedürfnis",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 66.296875,
+        "bottom": 23.5
+      },
+      {
+        "text": "Go",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 32.25,
+        "bottom": 98.109375
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 52.703125,
+        "bottom": 90.46875
+      },
+      {
+        "text": "Aufbruch",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 60.328125,
+        "bottom": 32.265625
+      },
+      {
+        "text": "Search",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 28.75,
+        "bottom": 77.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 73.78125,
+        "bottom": 69.390625
+      },
+      {
+        "text": "Suche",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 81.40625,
+        "bottom": 28.765625
+      },
+      {
+        "text": "Find",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 35.6875,
+        "bottom": 86.71875
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 64.078125,
+        "bottom": 79.09375
+      },
+      {
+        "text": "Finden",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 71.703125,
+        "bottom": 35.703125
+      },
+      {
+        "text": "Take",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 40.140625,
+        "bottom": 80.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 70.546875,
+        "bottom": 72.625
+      },
+      {
+        "text": "Preis",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 78.171875,
+        "bottom": 40.140625
+      },
+      {
+        "text": "Return",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 20.15625,
+        "bottom": 87.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 63.78125,
+        "bottom": 79.390625
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 71.40625,
+        "bottom": 20.171875
+      },
+      {
+        "text": "Change",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 6.140625,
+        "bottom": 94.90625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 55.890625,
+        "bottom": 87.28125
+      },
+      {
+        "text": "Veränderung",
+        "parts": 1,
+        "left": 29.375,
+        "right": 28.375,
+        "top": 63.515625,
+        "bottom": 6.15625
+      }
+    ]
+  },
+  {
+    "width": 900,
+    "zoom": 150,
+    "model": "custom",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      49,
+      49,
+      49,
+      49,
+      49
+    ],
+    "words": [
+      {
+        "text": "Offene",
+        "parts": 1,
+        "left": 12.34375,
+        "right": 55.6875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Frage",
+        "parts": 1,
+        "left": 63.546875,
+        "right": 12.359375,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Spuren",
+        "parts": 1,
+        "left": 17.0625,
+        "right": 48.140625,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 71.09375,
+        "right": 17.0625,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "Hypothesen",
+        "parts": 1,
+        "left": 15.375,
+        "right": 15.390625,
+        "top": 24.5,
+        "bottom": 8.5
+      },
+      {
+        "text": "Deutung",
+        "parts": 1,
+        "left": 27.203125,
+        "right": 27.203125,
+        "top": 7,
+        "bottom": 26
+      },
+      {
+        "text": "prüfen",
+        "parts": 1,
+        "left": 34.421875,
+        "right": 34.4375,
+        "top": 24.5,
+        "bottom": 8.5
+      },
+      {
+        "text": "Enthüllung",
+        "parts": 1,
+        "left": 19.703125,
+        "right": 19.71875,
+        "top": 15.75,
+        "bottom": 17.25
+      },
+      {
+        "text": "Folgen",
+        "parts": 1,
+        "left": 34.203125,
+        "right": 34.203125,
+        "top": 15.75,
+        "bottom": 17.25
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 125,
+    "model": "hero",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174
+    ],
+    "words": [
+      {
+        "text": "Gewohnte",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 41.21875,
+        "bottom": 71.640625
+      },
+      {
+        "text": "Welt",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 106.15625,
+        "bottom": 41.234375
+      },
+      {
+        "text": "Ruf",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 28.203125,
+        "bottom": 126.15625
+      },
+      {
+        "text": "des",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 51.640625,
+        "bottom": 101.09375
+      },
+      {
+        "text": "Abenteuers",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 76.703125,
+        "bottom": 28.203125
+      },
+      {
+        "text": "Weigerung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 54.671875,
+        "bottom": 54.6875
+      },
+      {
+        "text": "Mentor",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 65.828125,
+        "bottom": 65.84375
+      },
+      {
+        "text": "Erste",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 43.125,
+        "bottom": 100.015625
+      },
+      {
+        "text": "Schwelle",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 77.78125,
+        "bottom": 43.125
+      },
+      {
+        "text": "Prüfungen",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 6.203125,
+        "bottom": 106.1875
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 71.609375,
+        "bottom": 79.546875
+      },
+      {
+        "text": "Verbündete",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 98.265625,
+        "bottom": 6.21875
+      },
+      {
+        "text": "Annäherung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 50.234375,
+        "bottom": 50.234375
+      },
+      {
+        "text": "Entscheidende",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 17.4375,
+        "bottom": 67.890625
+      },
+      {
+        "text": "Prüfung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 109.921875,
+        "bottom": 17.453125
+      },
+      {
+        "text": "Belohnung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 54.828125,
+        "bottom": 54.828125
+      },
+      {
+        "text": "Rückweg",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 60.109375,
+        "bottom": 60.125
+      },
+      {
+        "text": "Erneuerung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 51.96875,
+        "bottom": 51.984375
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 11.859375,
+        "bottom": 106.734375
+      },
+      {
+        "text": "mit",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 71.0625,
+        "bottom": 83.203125
+      },
+      {
+        "text": "dem",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 94.609375,
+        "bottom": 52.6875
+      },
+      {
+        "text": "Elixier",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 125.109375,
+        "bottom": 11.875
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 125,
+    "model": "save-cat",
+    "aligned": true,
+    "fonts": [
+      "10.5px",
+      "10.5px",
+      "10.5px"
+    ],
+    "heights": [
+      32.25,
+      32.25,
+      32.25
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 25.875,
+        "right": 39,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 46.578125,
+        "right": 32.5625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 53.015625,
+        "right": 25.890625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Ausgangslage",
+        "parts": 1,
+        "left": 4.28125,
+        "right": 4.296875,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 41.421875,
+        "right": 138.640625,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 62.125,
+        "right": 129.109375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 71.65625,
+        "right": 122.4375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Neue",
+        "parts": 1,
+        "left": 78.34375,
+        "right": 91.671875,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Situation",
+        "parts": 1,
+        "left": 109.109375,
+        "right": 41.4375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 22.78125,
+        "right": 42.09375,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 43.484375,
+        "right": 29.46875,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 56.125,
+        "right": 22.796875,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lösung",
+        "parts": 1,
+        "left": 22.359375,
+        "right": 22.359375,
+        "top": 16.125,
+        "bottom": 4.125
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 125,
+    "model": "three-act",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      41,
+      41,
+      41
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 24.921875,
+        "right": 42.390625,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 52.53125,
+        "right": 33.8125,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 61.125,
+        "right": 24.921875,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "Einrichtung",
+        "parts": 1,
+        "left": 5.265625,
+        "right": 5.28125,
+        "top": 20.5,
+        "bottom": 4.5
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 18.5625,
+        "right": 139.25,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 46.171875,
+        "right": 126.546875,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 58.890625,
+        "right": 117.640625,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "Konfrontation",
+        "parts": 1,
+        "left": 67.78125,
+        "right": 18.578125,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 20.78125,
+        "right": 46.53125,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 48.390625,
+        "right": 29.703125,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 65.234375,
+        "right": 20.796875,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "Auflösung",
+        "parts": 1,
+        "left": 10.359375,
+        "right": 10.375,
+        "top": 20.5,
+        "bottom": 4.5
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 125,
+    "model": "circle",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147
+    ],
+    "words": [
+      {
+        "text": "You",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 12.859375,
+        "bottom": 113.453125
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 37.34375,
+        "bottom": 105.828125
+      },
+      {
+        "text": "Vertraute",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 44.984375,
+        "bottom": 45.734375
+      },
+      {
+        "text": "Lage",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 105.078125,
+        "bottom": 12.875
+      },
+      {
+        "text": "Need",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 23.5,
+        "bottom": 92.140625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 58.671875,
+        "bottom": 84.5
+      },
+      {
+        "text": "Bedürfnis",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 66.296875,
+        "bottom": 23.5
+      },
+      {
+        "text": "Go",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 32.25,
+        "bottom": 98.109375
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 52.703125,
+        "bottom": 90.46875
+      },
+      {
+        "text": "Aufbruch",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 60.328125,
+        "bottom": 32.265625
+      },
+      {
+        "text": "Search",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 28.75,
+        "bottom": 77.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 73.78125,
+        "bottom": 69.390625
+      },
+      {
+        "text": "Suche",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 81.40625,
+        "bottom": 28.765625
+      },
+      {
+        "text": "Find",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 35.6875,
+        "bottom": 86.71875
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 64.078125,
+        "bottom": 79.09375
+      },
+      {
+        "text": "Finden",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 71.703125,
+        "bottom": 35.703125
+      },
+      {
+        "text": "Take",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 40.140625,
+        "bottom": 80.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 70.546875,
+        "bottom": 72.625
+      },
+      {
+        "text": "Preis",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 78.171875,
+        "bottom": 40.140625
+      },
+      {
+        "text": "Return",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 20.15625,
+        "bottom": 87.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 63.78125,
+        "bottom": 79.390625
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 71.40625,
+        "bottom": 20.171875
+      },
+      {
+        "text": "Change",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 6.140625,
+        "bottom": 94.90625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 55.890625,
+        "bottom": 87.28125
+      },
+      {
+        "text": "Veränderung",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 63.515625,
+        "bottom": 6.15625
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 125,
+    "model": "custom",
+    "aligned": true,
+    "fonts": [
+      "10.5px",
+      "10.5px",
+      "10.5px",
+      "10.5px",
+      "10.5px"
+    ],
+    "heights": [
+      32.25,
+      32.25,
+      32.25,
+      32.25,
+      32.25
+    ],
+    "words": [
+      {
+        "text": "Offene",
+        "parts": 1,
+        "left": 18.65625,
+        "right": 18.65625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Frage",
+        "parts": 1,
+        "left": 21.609375,
+        "right": 21.625,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Spuren",
+        "parts": 1,
+        "left": 5.9375,
+        "right": 29.265625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 46.453125,
+        "right": 5.953125,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Hypothesen",
+        "parts": 1,
+        "left": 4.6875,
+        "right": 4.6875,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Deutung",
+        "parts": 1,
+        "left": 13.546875,
+        "right": 13.546875,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "prüfen",
+        "parts": 1,
+        "left": 18.96875,
+        "right": 18.96875,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Enthüllung",
+        "parts": 1,
+        "left": 7.921875,
+        "right": 7.9375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Folgen",
+        "parts": 1,
+        "left": 18.796875,
+        "right": 18.796875,
+        "top": 9.5625,
+        "bottom": 10.6875
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 150,
+    "model": "hero",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174,
+      174
+    ],
+    "words": [
+      {
+        "text": "Gewohnte",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 41.21875,
+        "bottom": 71.640625
+      },
+      {
+        "text": "Welt",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 106.15625,
+        "bottom": 41.234375
+      },
+      {
+        "text": "Ruf",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 28.203125,
+        "bottom": 126.15625
+      },
+      {
+        "text": "des",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 51.640625,
+        "bottom": 101.09375
+      },
+      {
+        "text": "Abenteuers",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 76.703125,
+        "bottom": 28.203125
+      },
+      {
+        "text": "Weigerung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 54.671875,
+        "bottom": 54.6875
+      },
+      {
+        "text": "Mentor",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 65.828125,
+        "bottom": 65.84375
+      },
+      {
+        "text": "Erste",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 43.125,
+        "bottom": 100.015625
+      },
+      {
+        "text": "Schwelle",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 77.78125,
+        "bottom": 43.125
+      },
+      {
+        "text": "Prüfungen",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 6.203125,
+        "bottom": 106.1875
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 71.609375,
+        "bottom": 79.546875
+      },
+      {
+        "text": "Verbündete",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 98.265625,
+        "bottom": 6.21875
+      },
+      {
+        "text": "Annäherung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 50.234375,
+        "bottom": 50.234375
+      },
+      {
+        "text": "Entscheidende",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 17.4375,
+        "bottom": 67.890625
+      },
+      {
+        "text": "Prüfung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 109.921875,
+        "bottom": 17.453125
+      },
+      {
+        "text": "Belohnung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 54.828125,
+        "bottom": 54.828125
+      },
+      {
+        "text": "Rückweg",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 60.109375,
+        "bottom": 60.125
+      },
+      {
+        "text": "Erneuerung",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 51.96875,
+        "bottom": 51.984375
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 11.859375,
+        "bottom": 106.734375
+      },
+      {
+        "text": "mit",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 71.0625,
+        "bottom": 83.203125
+      },
+      {
+        "text": "dem",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 94.609375,
+        "bottom": 52.6875
+      },
+      {
+        "text": "Elixier",
+        "parts": 1,
+        "left": 8.578125,
+        "right": 7.578125,
+        "top": 125.109375,
+        "bottom": 11.875
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 150,
+    "model": "save-cat",
+    "aligned": true,
+    "fonts": [
+      "10.5px",
+      "10.5px",
+      "10.5px"
+    ],
+    "heights": [
+      32.25,
+      32.25,
+      32.25
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 25.875,
+        "right": 39,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 46.578125,
+        "right": 32.5625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 53.015625,
+        "right": 25.890625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Ausgangslage",
+        "parts": 1,
+        "left": 4.28125,
+        "right": 4.296875,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 41.421875,
+        "right": 138.640625,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 62.125,
+        "right": 129.109375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 71.65625,
+        "right": 122.4375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Neue",
+        "parts": 1,
+        "left": 78.34375,
+        "right": 91.671875,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Situation",
+        "parts": 1,
+        "left": 109.109375,
+        "right": 41.4375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 22.78125,
+        "right": 42.09375,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 43.484375,
+        "right": 29.46875,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 56.125,
+        "right": 22.796875,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Lösung",
+        "parts": 1,
+        "left": 22.359375,
+        "right": 22.359375,
+        "top": 16.125,
+        "bottom": 4.125
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 150,
+    "model": "three-act",
+    "aligned": true,
+    "fonts": [
+      "14px",
+      "14px",
+      "14px"
+    ],
+    "heights": [
+      41,
+      41,
+      41
+    ],
+    "words": [
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 24.921875,
+        "right": 42.390625,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "I",
+        "parts": 1,
+        "left": 52.53125,
+        "right": 33.8125,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 61.125,
+        "right": 24.921875,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "Einrichtung",
+        "parts": 1,
+        "left": 5.265625,
+        "right": 5.28125,
+        "top": 20.5,
+        "bottom": 4.5
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 18.5625,
+        "right": 139.25,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "II",
+        "parts": 1,
+        "left": 46.171875,
+        "right": 126.546875,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 58.890625,
+        "right": 117.640625,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "Konfrontation",
+        "parts": 1,
+        "left": 67.78125,
+        "right": 18.578125,
+        "top": 11.75,
+        "bottom": 13.25
+      },
+      {
+        "text": "Akt",
+        "parts": 1,
+        "left": 20.78125,
+        "right": 46.53125,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "III",
+        "parts": 1,
+        "left": 48.390625,
+        "right": 29.703125,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 65.234375,
+        "right": 20.796875,
+        "top": 3,
+        "bottom": 22
+      },
+      {
+        "text": "Auflösung",
+        "parts": 1,
+        "left": 10.359375,
+        "right": 10.375,
+        "top": 20.5,
+        "bottom": 4.5
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 150,
+    "model": "circle",
+    "aligned": true,
+    "fonts": [
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px",
+      "12px"
+    ],
+    "heights": [
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147,
+      147
+    ],
+    "words": [
+      {
+        "text": "You",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 12.859375,
+        "bottom": 113.453125
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 37.34375,
+        "bottom": 105.828125
+      },
+      {
+        "text": "Vertraute",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 44.984375,
+        "bottom": 45.734375
+      },
+      {
+        "text": "Lage",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 105.078125,
+        "bottom": 12.875
+      },
+      {
+        "text": "Need",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 23.5,
+        "bottom": 92.140625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 58.671875,
+        "bottom": 84.5
+      },
+      {
+        "text": "Bedürfnis",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 66.296875,
+        "bottom": 23.5
+      },
+      {
+        "text": "Go",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 32.25,
+        "bottom": 98.109375
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 52.703125,
+        "bottom": 90.46875
+      },
+      {
+        "text": "Aufbruch",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 60.328125,
+        "bottom": 32.265625
+      },
+      {
+        "text": "Search",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 28.75,
+        "bottom": 77.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 73.78125,
+        "bottom": 69.390625
+      },
+      {
+        "text": "Suche",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 81.40625,
+        "bottom": 28.765625
+      },
+      {
+        "text": "Find",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 35.6875,
+        "bottom": 86.71875
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 64.078125,
+        "bottom": 79.09375
+      },
+      {
+        "text": "Finden",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 71.703125,
+        "bottom": 35.703125
+      },
+      {
+        "text": "Take",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 40.140625,
+        "bottom": 80.25
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 70.546875,
+        "bottom": 72.625
+      },
+      {
+        "text": "Preis",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 78.171875,
+        "bottom": 40.140625
+      },
+      {
+        "text": "Return",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 20.15625,
+        "bottom": 87.015625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 63.78125,
+        "bottom": 79.390625
+      },
+      {
+        "text": "Rückkehr",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 71.40625,
+        "bottom": 20.171875
+      },
+      {
+        "text": "Change",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 6.140625,
+        "bottom": 94.90625
+      },
+      {
+        "text": "·",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 55.890625,
+        "bottom": 87.28125
+      },
+      {
+        "text": "Veränderung",
+        "parts": 1,
+        "left": 16.125,
+        "right": 15.125,
+        "top": 63.515625,
+        "bottom": 6.15625
+      }
+    ]
+  },
+  {
+    "width": 420,
+    "zoom": 150,
+    "model": "custom",
+    "aligned": true,
+    "fonts": [
+      "10.5px",
+      "10.5px",
+      "10.5px",
+      "10.5px",
+      "10.5px"
+    ],
+    "heights": [
+      32.25,
+      32.25,
+      32.25,
+      32.25,
+      32.25
+    ],
+    "words": [
+      {
+        "text": "Offene",
+        "parts": 1,
+        "left": 18.65625,
+        "right": 18.65625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Frage",
+        "parts": 1,
+        "left": 21.609375,
+        "right": 21.625,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Spuren",
+        "parts": 1,
+        "left": 5.9375,
+        "right": 29.265625,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "und",
+        "parts": 1,
+        "left": 46.453125,
+        "right": 5.953125,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "Hypothesen",
+        "parts": 1,
+        "left": 4.6875,
+        "right": 4.6875,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Deutung",
+        "parts": 1,
+        "left": 13.546875,
+        "right": 13.546875,
+        "top": 3,
+        "bottom": 17.25
+      },
+      {
+        "text": "prüfen",
+        "parts": 1,
+        "left": 18.96875,
+        "right": 18.96875,
+        "top": 16.125,
+        "bottom": 4.125
+      },
+      {
+        "text": "Enthüllung",
+        "parts": 1,
+        "left": 7.921875,
+        "right": 7.9375,
+        "top": 9.5625,
+        "bottom": 10.6875
+      },
+      {
+        "text": "Folgen",
+        "parts": 1,
+        "left": 18.796875,
+        "right": 18.796875,
+        "top": 9.5625,
+        "bottom": 10.6875
+      }
+    ]
+  }
+]
