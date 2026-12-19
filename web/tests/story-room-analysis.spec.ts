@@ -111,8 +111,9 @@ test("figure tracks use actual speech, shared coordinates and accessible gaps; c
   expect(await marker.evaluate((el: HTMLElement) => el.style.width)).toBe(await bar(page, 10).evaluate((el: HTMLElement) => el.style.width));
   await shot(page, "Figuren", platform);
   await page.locator(".timeline-time-analysis > summary").click(); await page.getByLabel("Bereich der Spielzeitanalyse").selectOption("scene");
-  await expect(page.locator(".timeline-time-body")).toContainText("Geschätzte Gesamtspielzeit: 0 Min. 10 Sek.");
-  for (const id of ["speech", "atmosphere"]) await expect(page.locator(`.timeline-category[data-category='${id}']`)).toContainText("0 Min. 10 Sek.");
+  // Hörspieltempo: 24 spoken words at 122 words per minute; the scene atmosphere follows the scene.
+  await expect(page.locator(".timeline-time-body")).toContainText("Geschätzte Gesamtspielzeit: 0 Min. 12 Sek.");
+  for (const id of ["speech", "atmosphere"]) await expect(page.locator(`.timeline-category[data-category='${id}']`)).toContainText("0 Min. 12 Sek.");
   await expect(page.locator(".timeline-category[data-category='sfx']")).toContainText("0 Min. 00 Sek.");
   await expect(page.locator(".timeline-category[data-category='music']")).toContainText("Nicht ausgewiesen");
   await expect(page.locator(".timeline-time-body")).toContainText("Hier überschneiden sich Zeitspuren");

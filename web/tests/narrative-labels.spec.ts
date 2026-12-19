@@ -42,7 +42,7 @@ async function start(page: Page) {
   await page.locator("#file").setInputFiles({ name: "PHASENBELEG.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
-  await expect(page.locator(".timeline-total")).toHaveText("Geschätzte Spielzeit · 121 Min. 26 Sek.");
+  await expect(page.locator(".timeline-total")).toHaveText("Geschätzte Spielzeit · 121 Min. 24 Sek.");
 }
 async function geometry(page: Page) {
   return page.locator(".timeline-bar").evaluateAll(els => els.map(el => {

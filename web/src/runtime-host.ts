@@ -1,6 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { RuntimeWorkerClient } from "../../shared/runtime-analysis/worker-client.js";
+import { applyTempo, type TempoResult } from "../../shared/runtime-analysis/tempo.js";
 import type { AnalysisDocument, AnalysisResult, Span } from "../../shared/runtime-analysis/index.js";
 import { cursorIndex } from "./runtime-cursor";
 import { activeEntry, workspace, type Entry } from "./workspace";
@@ -62,7 +63,8 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
     try {
       const location = result.locate(position());
       const scene = result.scenes.get(location.sceneId);
-      emit({ runtimeTotal: `Spielzeit ${seconds(result.timeline.total)}`,
+      const after = (result.timeline as unknown as TempoResult).afterStory;
+      emit({ runtimeTotal: `Spielzeit ${seconds(result.timeline.total)}${after ? ` · Nachspann ≈ ${Math.floor(Math.round(after.seconds) / 60)}:${String(Math.round(after.seconds) % 60).padStart(2, "0")}` : ""}`,
         runtimeScene: scene ? `Szenenzeit ${seconds(scene)}` : "Szenenzeit nicht verfügbar",
         runtimeCursor: location.available ? `Dialogposition ${seconds(location.position)}` : "Dialogposition nicht verfügbar" });
     } catch { unavailable("Spielzeitposition nicht verfügbar"); }
@@ -116,7 +118,10 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
       void client.analyze({ documentId: entry.id, contentRevision, document: snapshot }).then(outcome => {
         if (outcome.status !== "ready" || ticket !== epoch || activeEntry() !== entry || workspace.documents[entry.id] !== entry ||
             editor.state.doc.content !== nextContent || !visible()) return;
-        const timeline = outcome.result.timeline;
+        // Normal display: frozen core result re-timed by the Hörspieltempo layer
+        // (hoerspieltempo/1). The optional model comparison keeps the core unchanged.
+        const timeline = applyTempo(snapshot, outcome.result.timeline) as unknown as AnalysisResult;
+        const after = new Set((timeline as unknown as TempoResult).afterStory?.sceneIds ?? []);
         // Freeze once on delivery; all views share the same immutable result, never a second engine.
         const freeze = (value: object) => {
           for (const child of Object.values(value)) if (child && typeof child === "object" && !Object.isFrozen(child)) freeze(child);
@@ -125,10 +130,10 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
         freeze(timeline);
         const headings = new Map(blocks.filter(block => block.kind === 0).map(block => [block.id, block.runs.map(run => run[0]).join("").trim()]));
         const names = Object.freeze(Object.fromEntries(timeline.scenes.map(scene => [scene.id,
-          scene.implicit ? "Vor der ersten Szene" : headings.get(scene.id) || "Szene ohne Titel"])));
+          `${scene.implicit ? "Vor der ersten Szene" : headings.get(scene.id) || "Szene ohne Titel"}${after.has(scene.id) ? " · Nachspann" : ""}`])));
         const roleBlocks = () => Object.fromEntries(blocks.filter(block => block.kind === 2 && block.role).map(block => [block.role!, block.runs.map(run => run[0]).join("").trim()]));
         const result = { content: nextContent, timeline, names, roleBlocks,
-          scenes: new Map(outcome.result.timeline.scenes.map(scene => [scene.id, scene.duration])), locate: cursorIndex(snapshot, outcome.result.timeline) };
+          scenes: new Map(timeline.scenes.map(scene => [scene.id, scene.duration])), locate: cursorIndex(snapshot, timeline) };
         cache.set(entry, result); ready(result);
       }).catch(() => {
         if (ticket === epoch && activeEntry() === entry && visible()) {
