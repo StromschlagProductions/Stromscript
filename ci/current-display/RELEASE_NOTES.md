@@ -74,6 +74,16 @@ gezeigt und nicht mitgezählt. Alle Spielzeiten bleiben Schätzungen, keine
 Messungen. Der optionale Spielzeitvergleich verwendet unverändert das bisherige
 Modell.
 
+Story Forge plant jetzt nach Minuten: Gedanken aus dem Ideenpool lassen sich
+auf der Zeitleiste platzieren – per Ziehen, mit „Auf Zeitleiste platzieren …“
+oder durch Eingabe wie „12:00“ oder „30 %“. Mit einer Planungszielzeit (etwa 45
+oder 60 Minuten) gelten Minuten, ohne Zielzeit eine relative Lage zwischen Anfang
+und Ende. Eine geänderte Zielzeit überträgt die Lage proportional; ein wachsendes
+Skript verschiebt keinen geplanten Punkt. Kategorien und Modellfunktionen sind
+freiwillig. Beide Ansichten teilen einen gemeinsamen Kopf; neben dem Skript zeigt
+der Ideenpool dezent, wo ein Gedanke geplant ist. Planungsdaten erscheinen nicht
+in PDF, Fountain oder Produktionsausgaben.
+
 Die im Katalog separat vorgemerkte A4-/Millimeter-Feinabstimmung bleibt eine
 eigenständige offene Anforderung.
 
