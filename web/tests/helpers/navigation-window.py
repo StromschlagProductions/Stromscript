@@ -20,7 +20,13 @@ if sys.argv[2] == 'resize':
     win32gui.SetWindowPos(hwnd, win32con.HWND_TOP, 0, 0, width + r[2] - r[0] - c[2], height + r[3] - r[1] - c[3], win32con.SWP_SHOWWINDOW)
 else:
     assert sys.argv[2] == 'shot'
+    # A restarted owned host may leave the hosted runner console in front.
+    # Select the actual test window before recording the physical desktop.
+    win32gui.SetForegroundWindow(hwnd)
+    assert win32gui.GetForegroundWindow() == hwnd
+    ctypes.windll.dwmapi.DwmFlush()
     ImageGrab.grab().save(pathlib.Path(sys.argv[3]))
+    assert win32gui.GetForegroundWindow() == hwnd
 c = win32gui.GetClientRect(hwnd); x, y = win32gui.ClientToScreen(hwnd, (0, 0))
 assert x >= 0 and y >= 0 and x+c[2] <= win32api.GetSystemMetrics(0) and y+c[3] <= win32api.GetSystemMetrics(1)
 print(json.dumps({'pid': pid, 'client': c, 'bounds': win32gui.GetWindowRect(hwnd), 'screen': [win32api.GetSystemMetrics(0),win32api.GetSystemMetrics(1)], 'operation': sys.argv[2]}))

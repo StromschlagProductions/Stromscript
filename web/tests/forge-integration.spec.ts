@@ -93,6 +93,14 @@ test('sidebar switch shares the document-tab row, follows width and collapse wit
  })).toEqual({same:true,...before});
  await windowSize(page,420,800);await aligned();
  const narrow=await page.locator('#document-tabs').boundingBox();expect(narrow!.width).toBeGreaterThan(0);
+ await windowSize(page);await aligned();
+ await page.locator('.plan-open-forge').click();
+ await shot(page,'Forge-Kopfbereich-Forge-'+(nativeApp?'Windows':'Chromium'));
+ await expect(page.locator('.side-tabs')).not.toBeVisible();
+ if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();
+ await page.locator('#workshop-section-0').click();
+ await expect(page.locator('#side-tab-plan')).toBeVisible();
+ await expect(page.locator('#side-tab-plan')).toHaveAttribute('aria-pressed','true');await aligned();
 });
 test('real clipboard: multiple ideas copy with new IDs, cut moves IDs, cross-project copies stay copies',async({page,nativeApp},info)=>{
  test.skip(!nativeApp&&info.project.name!=='chromium','Actual system clipboard is qualified in Chromium and the Windows package');
