@@ -379,6 +379,7 @@ jobs:
       STROM_PERF_LOCATIONS: middle,end
       STROM_PERF_RECORD: '0'
       STROM_PERF_RUNTIME: '1'
+      STROM_PERF_IDEAS: '50'
       STROM_PERF_WINDOW: 1920x1080
     steps:
       - uses: actions/checkout@v6
@@ -429,6 +430,7 @@ jobs:
       STROM_PERF_LOCATIONS: middle,end
       STROM_PERF_RECORD: '0'
       STROM_PERF_RUNTIME: '1'
+      STROM_PERF_IDEAS: '50'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
