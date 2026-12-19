@@ -1322,6 +1322,10 @@ summary {
   font-size: calc(16px * var(--ui-scale));
   padding: calc(7px * var(--ui-scale)) calc(10px * var(--ui-scale));
 }
+/* 19.12.2026: text menu titles 85 % of the former 16 px base (13,6 → 14). */
+header nav > details > summary {
+  font-size: calc(14px * var(--ui-scale));
+}
 nav .menu-items {
   min-width: calc(290px * var(--ui-scale));
   max-width: 95vw;
@@ -2047,7 +2051,8 @@ aside h2 {
   min-width: 0;
   color: #20262c;
   background: #f4f5f6;
-  font-size: calc(14px * var(--ui-scale));
+  /* 19.12.2026: 90 % of the former 14 px base (12,6 → 13). */
+  font-size: calc(13px * var(--ui-scale));
 }
 .navigator-status-row {
   display: flex;
@@ -2094,7 +2099,8 @@ aside h2 {
   gap: 7px;
   align-items: center;
   padding: 5px 0;
-  font-size: calc(16px * var(--ui-scale));
+  /* 19.12.2026: 90 % of the former 16 px base (14,4 → 14). */
+  font-size: calc(14px * var(--ui-scale));
 }
 #navigator-statistics {
   padding-top: 2px;

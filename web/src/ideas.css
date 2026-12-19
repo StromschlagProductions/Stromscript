@@ -27,6 +27,9 @@
 .ideas-short-toggle[aria-pressed="true"] .switch::after { left: 13px; }
 
 .ideas { color: var(--shell-text, #eee); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.45; }
+/* 19.12.2026: thoughts beside the script 110 % of the former 14 px base (15,4 → 15);
+   numbers, hints and the large Story Forge view keep their sizes. */
+.ideas[data-view="side"] .idea-text { font-size: calc(15px * var(--ui-scale, 1)); }
 .ideas-doc { outline: none; counter-reset: idea; padding: 0; }
 .ideas-doc:focus, .ideas-doc:focus-visible { outline: none; }
 .ideas .idea { counter-increment: idea; display: flex; align-items: flex-start; gap: 6px; padding: 6px 6px; border-bottom: 1px solid #262d35; border-radius: 4px; }

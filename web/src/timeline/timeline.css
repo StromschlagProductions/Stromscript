@@ -14,7 +14,7 @@
 .scene-timeline .timeline-axis span:last-child { transform: translateX(-100%); }
 .scene-timeline .timeline-axis span::after { content: ''; position: absolute; left: 50%; top: 100%; height: 7px; border-left: 1px solid #8a98a6; }
 .scene-timeline .timeline-bars { position: relative; height: 58px; margin: 10px 0 0; }
-.scene-timeline .timeline-bar { position: absolute; top: 0; height: 48px; box-sizing: border-box; overflow: hidden; white-space: nowrap; color: #101923; font-size: 14px; line-height: 48px; text-indent: 8px; box-shadow: inset -1px 0 #15191e; }
+.scene-timeline .timeline-bar { position: absolute; top: 0; height: 48px; box-sizing: border-box; overflow: hidden; white-space: nowrap; color: #101923; font-size: 13px; line-height: 48px; text-indent: 8px; box-shadow: inset -1px 0 #15191e; }
 .scene-timeline .timeline-detail { color: #c6d9e8; font-size: 14px; line-height: 1.5; }
 .scene-timeline .timeline-detail:empty { display: none; }
 .scene-timeline .timeline-table-scroll { overflow: visible; border: 1px solid #3c4652; }
@@ -46,10 +46,10 @@
  .scene-timeline .timeline-overlay-controls { grid-row: 3; }
 }
 .scene-timeline .timeline-help-toggle { margin-left: auto; font-size: 14px; min-height: 30px; padding: 4px 10px; }
-.scene-timeline .timeline-help { border: 1px solid #3c4652; border-radius: 4px; padding: 12px 18px; margin: 12px 0; max-height: min(50vh, 560px); overflow: auto; color: #d3dae0; font-size: 15px; line-height: 1.55; }
-.scene-timeline .timeline-help h2 { font-size: 17px; margin: 16px 0 8px; }
+.scene-timeline .timeline-help { border: 1px solid #3c4652; border-radius: 4px; padding: 12px 18px; margin: 12px 0; max-height: min(50vh, 560px); overflow: auto; color: #d3dae0; font-size: calc(17px * var(--ui-scale, 1)); line-height: 1.55; }
+.scene-timeline .timeline-help h2 { font-size: calc(19px * var(--ui-scale, 1)); margin: 1em 0 .5em; }
 .scene-timeline .timeline-help h2:first-child { margin-top: 0; }
-.scene-timeline .timeline-help p { margin: 8px 0; }
+.scene-timeline .timeline-help p { margin: .5em 0; }
 .scene-timeline .timeline-help[hidden], .scene-timeline .timeline-calculation[hidden] { display: none; }
 .scene-timeline .timeline-calculation { margin-top: 12px; font-size: 14px; color: #c2cbd3; }
 .scene-timeline .timeline-calculation summary, .scene-timeline .timeline-detail summary { cursor: pointer; }
