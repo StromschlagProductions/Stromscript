@@ -42,6 +42,8 @@ export function sortable(
   selector: string,
   move: (id: string, before?: string) => void,
   handle?: string,
+  /** Optional drop target outside the list (Story Forge timeline). */
+  outside?: { over(x: number, y: number): boolean; drop(id: string, x: number, y: number): boolean },
 ) {
   let active:
     | {
@@ -72,6 +74,10 @@ export function sortable(
   }
   function locate() {
     if (!active?.dragging) return;
+    const away = !!outside?.over(active.x, active.y);
+    container.classList.toggle("dropping-outside", away);
+    if (line) line.hidden = away;
+    if (away) { active.before = undefined; delete container.dataset.dropBefore; return; }
     const rect = container.getBoundingClientRect(),
       list = rows();
     const y = Math.max(rect.top + 1, Math.min(rect.bottom - 1, active.y));
@@ -129,6 +135,7 @@ export function sortable(
     const distance = Math.hypot(e.clientX - active.x, e.clientY - active.startY);
     active.y = e.clientY;
     if (!active.dragging && distance < 5) return;
+    active.x = e.clientX;
     if (!active.dragging) {
       active.dragging = true;
       container.setPointerCapture(e.pointerId);
@@ -147,9 +154,11 @@ export function sortable(
     const { id, before, dragging } = active;
     suppress = dragging;
     cleanup();
+    container.classList.remove("dropping-outside");
     if (dragging) {
       e.preventDefault();
-      move(id, before);
+      if (outside?.over(e.clientX, e.clientY)) outside.drop(id, e.clientX, e.clientY);
+      else move(id, before);
     }
   });
   container.addEventListener("pointercancel", cleanup);

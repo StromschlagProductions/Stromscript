@@ -8,6 +8,7 @@ import { baseKeymap } from "@tiptap/pm/commands";
 import { newId, type Document, type IdeaEntry } from "./model";
 import { sortable } from "./reorder";
 import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace } from "./workspace";
+import { effectiveCategory, categoryLabels, placement, positionText, targetSeconds, type ForgePlan } from "./forge-plan-data";
 import "./ideas.css";
 
 /* Story Forge idea list. One paragraph is one entry with a stable, invisible
@@ -18,8 +19,15 @@ import "./ideas.css";
 
 const ideasMeta = "stromscriptIdeas";
 type Entries = IdeaEntry[] | undefined;
-const nativeIdeas = (doc: PMNode): Entries => (doc.attrs.native as Document | null)?.project?.ideas;
-const sameIdeas = (a: Entries, b: Entries) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** The idea list and its planning settings (project.forgePlan) travel together:
+ * both are owned by this editor and its own undo history. */
+interface Stored { ideas: Entries; plan: ForgePlan | undefined }
+const nativeStored = (doc: PMNode): Stored => {
+  const project = (doc.attrs.native as Document | null)?.project;
+  return { ideas: project?.ideas, plan: project?.forgePlan as ForgePlan | undefined };
+};
+const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const sameStored = (a: Stored, b: Stored) => same(a.ideas, b.ideas) && same(a.plan, b.plan);
 
 const blockTags = ["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "dt", "dd"];
 function clipboardAttributes(dom: HTMLElement) {
@@ -32,7 +40,7 @@ function clipboardAttributes(dom: HTMLElement) {
 }
 export const ideasSchema = new Schema({
   nodes: {
-    doc: { content: "idea+" },
+    doc: { content: "idea+", attrs: { plan: { default: null } } },
     idea: {
       content: "inline*",
       attrs: { id: { default: null }, extra: { default: null }, clipboardCopy: { default: false } },
@@ -61,10 +69,16 @@ export function serializeIdeas(doc: PMNode): Entries {
   doc.forEach(node => entries.push({ ...(node.attrs.extra ?? {}), id: node.attrs.id ?? newId(), text: entryText(node) }));
   return entries.length === 1 && !entries[0].text ? undefined : entries;
 }
-function ideasContent(entries: Entries) {
+/** Planning settings of the editor document (project.forgePlan). */
+export function serializePlan(doc: PMNode): ForgePlan | undefined {
+  const plan = doc.attrs.plan as ForgePlan | null;
+  return plan && Object.keys(plan).length ? plan : undefined;
+}
+function ideasContent(entries: Entries, plan?: ForgePlan) {
   const list = entries?.length ? entries : [{ id: newId(), text: "" }];
   return {
     type: "doc",
+    attrs: { plan: plan ?? null },
     content: list.map(({ id, text, ...extra }) => ({
       type: "idea",
       attrs: { id, extra: Object.keys(extra).length ? extra : null },
@@ -128,6 +142,17 @@ export function moveIdea(view: EditorView, id: string, before?: string) {
   return true;
 }
 
+/** Delete in an emptied thought removes that thought; it never pulls the next
+ * thought's text into it (which would hand over the emptied one's plan data). */
+const deleteEmpty: Command = (state, dispatch) => {
+  const { $head, empty } = state.selection;
+  if (!empty || $head.depth !== 1 || $head.parent.content.size || $head.index(0) >= state.doc.childCount - 1) return false;
+  if (dispatch) {
+    const tr = state.tr.delete($head.before(1), $head.after(1));
+    dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min($head.before(1) + 1, tr.doc.content.size)))).scrollIntoView());
+  }
+  return true;
+};
 const lineBreak: Command = (state, dispatch) => {
   dispatch?.(state.tr.replaceSelectionWith(ideasSchema.nodes.hardBreak.create()).scrollIntoView());
   return true;
@@ -182,11 +207,20 @@ function behaviour() {
       const seen = new Set<string>();
       doc.forEach((node, pos) => {
         let id = node.attrs.id as string | null;
-        if (!id || seen.has(id) || (changed.has(pos) && unchanged.has(id))) id = newId();
+        let extra = node.attrs.extra as Record<string, unknown> | null;
+        if (!id || seen.has(id) || (changed.has(pos) && unchanged.has(id))) {
+          // A split remainder or a second paste of the same cut is a new thought:
+          // it does not inherit the planned position or model function.
+          if (id && extra && ("plan" in extra || "modelRole" in extra)) {
+            const { plan: _plan, modelRole: _role, ...rest } = extra;
+            extra = Object.keys(rest).length ? rest : null;
+          }
+          id = newId();
+        }
         seen.add(id);
-        if (id !== node.attrs.id || node.attrs.clipboardCopy) {
+        if (id !== node.attrs.id || node.attrs.clipboardCopy || extra !== node.attrs.extra) {
           tr ??= state.tr;
-          tr.setNodeMarkup(pos, undefined, { ...node.attrs, id, clipboardCopy: false });
+          tr.setNodeMarkup(pos, undefined, { ...node.attrs, id, extra, clipboardCopy: false });
         }
       });
       return tr ?? null;
@@ -195,9 +229,16 @@ function behaviour() {
       decorations(state) {
         const decorations: Decoration[] = [];
         const index = state.selection.$head.index(0);
+        const target = targetSeconds(state.doc.attrs.plan);
         state.doc.forEach((node, offset, i) => {
           const attrs: Record<string, string> = {};
           if (i === index) attrs.class = "current";
+          // Quiet planning hints: position and optional category, never text.
+          const at = placement(node.attrs.extra), kind = effectiveCategory(node.attrs.extra, entryText(node));
+          const meta = [kind.category ? `${categoryLabels[kind.category]}${kind.suggested ? " (Vorschlag)" : ""}` : "", at === null ? "" : `geplant ${positionText(at, target)}`].filter(Boolean);
+          if (at !== null) attrs["data-placed"] = "true";
+          if (kind.category) attrs["data-category"] = kind.category;
+          if (meta.length) attrs["data-meta"] = meta.join(" · ");
           if (state.doc.childCount === 1 && !node.content.size) attrs["data-placeholder"] = "Ersten Gedanken schreiben …";
           if (Object.keys(attrs).length) decorations.push(Decoration.node(offset, offset + node.nodeSize, attrs));
         });
@@ -262,7 +303,7 @@ const plugins = [
   history(),
   keymap({
     "Mod-z": undo, "Shift-Mod-z": redo, "Mod-y": redo,
-    "Shift-Enter": lineBreak, "Mod-Enter": lineBreak,
+    "Shift-Enter": lineBreak, "Mod-Enter": lineBreak, Delete: deleteEmpty,
     "Alt-ArrowUp": (state, dispatch) => moveSelected(state, dispatch, -1),
     "Alt-ArrowDown": (state, dispatch) => moveSelected(state, dispatch, 1),
     ArrowUp: vertical(-1, false), ArrowDown: vertical(1, false),
@@ -284,12 +325,13 @@ export function ideasGuard(changed: () => void) {
       return [new Plugin({
         appendTransaction(transactions, old, state) {
           if (transactions.some(t => t.getMeta(ideasMeta))) return null;
-          const before = nativeIdeas(old.doc), after = nativeIdeas(state.doc);
-          if (sameIdeas(before, after)) return null;
+          const before = nativeStored(old.doc), after = nativeStored(state.doc);
+          if (sameStored(before, after)) return null;
           const native = state.doc.attrs.native as Document | null;
           if (!native) return null;
           const project = { ...native.project };
-          if (before) project.ideas = before; else delete project.ideas;
+          if (before.ideas) project.ideas = before.ideas; else delete project.ideas;
+          if (before.plan) project.forgePlan = before.plan; else delete project.forgePlan;
           return state.tr.setDocAttribute("native", { ...native, project })
             .setMeta("addToHistory", false).setMeta(ideasMeta, true);
         },
@@ -315,23 +357,26 @@ export function initializeIdeas(script: Editor) {
   empty.className = "ideas-unavailable"; empty.textContent = "Kein Dokument geöffnet.";
   root.append(empty);
   let pending = false, timer: ReturnType<typeof setTimeout> | undefined, enabled = false;
-  let owner: string | undefined, written: Entries;
+  let owner: string | undefined, written: Stored = { ideas: undefined, plan: undefined };
+  const listeners = new Set<() => void>();
+  const notify = () => { for (const listener of listeners) listener(); };
   let lastFocus: "script" | "ideas" = "script";
-  const states = new Map<string, { state: EditorState; written: Entries }>();
-  const fresh = (entries: Entries) => EditorState.create({ schema: ideasSchema, plugins,
-    doc: ideasSchema.nodeFromJSON(ideasContent(entries)) });
+  const states = new Map<string, { state: EditorState; written: Stored }>();
+  const fresh = (stored: Stored) => EditorState.create({ schema: ideasSchema, plugins,
+    doc: ideasSchema.nodeFromJSON(ideasContent(stored.ideas, stored.plan)) });
   const updateNext = () => {
     const last = view.state.doc.lastChild;
     next.hidden = !enabled || !last || !last.content.size;
     empty.hidden = !!activeEntry();
   };
   const view: EditorView = new EditorView(element, {
-    state: fresh(undefined),
+    state: fresh({ ideas: undefined, plan: undefined }),
     editable: () => enabled,
     attributes: { class: "ideas-doc", "aria-label": "Ideenpool", spellcheck: "true", lang: "de" },
     dispatchTransaction(tr) {
       view.updateState(view.state.apply(tr));
       updateNext();
+      notify();
       if (!tr.docChanged || !activeEntry()) return;
       pending = true;
       markWorkspaceChanged();
@@ -346,20 +391,21 @@ export function initializeIdeas(script: Editor) {
     const entry = activeEntry();
     const native = script.state.doc.attrs.native as Document | null;
     if (!entry || entry.id !== owner || !native) return;
-    const entries = serializeIdeas(view.state.doc);
-    if (sameIdeas(entries, native.project?.ideas)) { written = native.project?.ideas; return; }
+    const next: Stored = { ideas: serializeIdeas(view.state.doc), plan: serializePlan(view.state.doc) };
+    if (sameStored(next, nativeStored(script.state.doc))) { written = nativeStored(script.state.doc); return; }
     const project = { ...native.project };
-    if (entries) project.ideas = entries; else delete project.ideas;
-    written = project.ideas;
+    if (next.ideas) project.ideas = next.ideas; else delete project.ideas;
+    if (next.plan) project.forgePlan = next.plan; else delete project.forgePlan;
+    written = next;
     script.view.dispatch(script.state.tr.setDocAttribute("native", { ...native, project })
       .setMeta("addToHistory", false).setMeta(ideasMeta, true));
   }
   /** Follow the active document; keep each document's own idea history. */
   function sync() {
     const entry = activeEntry();
-    const stored = nativeIdeas(script.state.doc);
+    const stored = nativeStored(script.state.doc);
     if (entry?.id === owner) {
-      if (entry && !pending && !sameIdeas(stored, written)) view.updateState(fresh(stored));
+      if (entry && !pending && !sameStored(stored, written)) view.updateState(fresh(stored));
       if (!pending) written = stored;
     } else {
       clearTimeout(timer); timer = undefined; pending = false;
@@ -367,11 +413,12 @@ export function initializeIdeas(script: Editor) {
       for (const id of states.keys()) if (!workspace.documents[id]) states.delete(id);
       owner = entry?.id;
       const cached = entry ? states.get(entry.id) : undefined;
-      view.updateState(cached && sameIdeas(cached.written, stored) ? cached.state : fresh(stored));
+      view.updateState(cached && sameStored(cached.written, stored) ? cached.state : fresh(stored));
       written = stored;
     }
     if (enabled !== !!entry) { enabled = !!entry; view.setProps({}); }
     updateNext();
+    notify();
   }
   // Switching between script and plan always starts a new undo step.
   view.dom.addEventListener("focus", () => { lastFocus = "ideas"; view.dispatch(closeHistory(view.state.tr)); });
@@ -401,9 +448,14 @@ export function initializeIdeas(script: Editor) {
     }
     if (!sorted.has(scroller)) {
       sorted.add(scroller);
-      sortable(scroller, ".idea[data-drag-id]", (id, before) => moveIdea(view, id, before), "[data-idea-handle]");
+      sortable(scroller, ".idea[data-drag-id]", (id, before) => moveIdea(view, id, before), "[data-idea-handle]", {
+        over: (x, y) => !!dropTarget?.over(x, y),
+        drop: (id, x, y) => !!dropTarget?.drop(id, x, y),
+      });
     }
     shown = where;
+    // A list filter belongs to the large planning view only; every mount starts unfiltered.
+    delete root.dataset.placedFilter; delete root.dataset.categoryFilter;
     root.classList.toggle("short", host.short);
     root.dataset.view = where;
     if (root.parentElement !== area) area.append(root);
@@ -423,14 +475,65 @@ export function initializeIdeas(script: Editor) {
     try { localStorage.setItem(`stromscript-ideas-short-${where}`, String(value)); } catch { /* device preference only */ }
     if (shown === where) root.classList.toggle("short", value);
   }
+  let dropTarget: { over(x: number, y: number): boolean; drop(id: string, x: number, y: number): boolean } | undefined;
+  const find = (id: string) => {
+    let found: { node: PMNode; pos: number } | undefined;
+    view.state.doc.forEach((node, pos) => { if (!found && node.attrs.id === id) found = { node, pos }; });
+    return found;
+  };
+  /** One planning change = one undo step in the idea history; never script undo. */
+  function update(id: string, patch: Record<string, unknown>) {
+    const hit = find(id);
+    if (!hit || !enabled) return false;
+    const extra: Record<string, unknown> = { ...(hit.node.attrs.extra ?? {}) };
+    for (const [key, value] of Object.entries(patch)) { if (value === undefined) delete extra[key]; else extra[key] = value; }
+    if (same(extra, hit.node.attrs.extra ?? {})) return false;
+    lastFocus = "ideas";
+    view.dispatch(closeHistory(view.state.tr).setNodeMarkup(hit.pos, undefined, { ...hit.node.attrs, extra: Object.keys(extra).length ? extra : null }));
+    view.dispatch(closeHistory(view.state.tr));
+    return true;
+  }
+  function setPlan(patch: Record<string, unknown>) {
+    if (!enabled) return false;
+    const plan: Record<string, unknown> = { ...(view.state.doc.attrs.plan ?? {}) };
+    for (const [key, value] of Object.entries(patch)) { if (value === undefined) delete plan[key]; else plan[key] = value; }
+    if (same(plan, view.state.doc.attrs.plan ?? {})) return false;
+    lastFocus = "ideas";
+    view.dispatch(closeHistory(view.state.tr).setDocAttribute("plan", Object.keys(plan).length ? plan : null));
+    view.dispatch(closeHistory(view.state.tr));
+    return true;
+  }
+  /** Put the caret into an entry (it opens in the short view) and show it. */
+  function reveal(id: string, focus = true) {
+    const hit = find(id);
+    if (!hit) return false;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, hit.pos + 1 + hit.node.content.size)));
+    if (focus && enabled) view.focus();
+    requestAnimationFrame(() => (view.nodeDOM(hit.pos) as HTMLElement | null)?.scrollIntoView?.({ block: "nearest" }));
+    return true;
+  }
   window.addEventListener("strom-document-changed", sync);
   window.addEventListener("strom-document-replaced", () => { pending = false; clearTimeout(timer); });
   sync();
   return {
-    view, mount, sync, flush, setShort,
+    view, mount, sync, flush, setShort, update, setPlan, reveal,
+    enabled: () => enabled,
+    entries: () => { const list: { id: string; text: string; extra: Record<string, unknown> | null }[] = [];
+      view.state.doc.forEach(node => { if (node.attrs.id) list.push({ id: node.attrs.id, text: entryText(node), extra: node.attrs.extra }); }); return list; },
+    plan: () => (view.state.doc.attrs.plan ?? {}) as ForgePlan,
+    currentId: () => view.state.doc.maybeChild(view.state.selection.$head.index(0))?.attrs.id as string | undefined,
+    onChange(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    setDropTarget(target: typeof dropTarget) { dropTarget = target; return () => { if (dropTarget === target) dropTarget = undefined; }; },
+    /** Device-only list filter of the large view; the current entry always stays visible. */
+    setFilter(filter: { placed?: "all" | "placed" | "open"; category?: string }) {
+      root.dataset.placedFilter = filter.placed ?? "all"; root.dataset.categoryFilter = filter.category ?? "all";
+    },
+    markFocused: () => { lastFocus = "ideas"; view.dispatch(closeHistory(view.state.tr)); },
     shortView: (where: "side" | "forge") => hosts.get(where)?.short ?? where === "side",
     focusedLast: () => lastFocus === "ideas",
     undo: () => { view.focus(); undo(view.state, view.dispatch); },
+    /** Planning controls outside the list: same idea history, focus stays put. */
+    history: (direction: "undo" | "redo") => { lastFocus = "ideas"; return (direction === "undo" ? undo : redo)(view.state, view.dispatch); },
     redo: () => { view.focus(); redo(view.state, view.dispatch); },
   };
 }

@@ -167,6 +167,7 @@ export function validate(data: unknown): Document {
     )
       throw Error("Ungültiges Titelblatt.");
     if (p.ideas !== undefined) validateIdeas(p.ideas);
+    if (p.forgePlan !== undefined && (!p.forgePlan || typeof p.forgePlan !== "object" || Array.isArray(p.forgePlan))) throw Error("Ungültige Story-Forge-Planung.");
   }
   return d;
 }
@@ -248,6 +249,8 @@ export function validateIdeas(value: unknown): asserts value is IdeaEntry[] {
 export interface Project {
   /** Story Forge idea list; planning only, never script text or output. */
   ideas?: IdeaEntry[];
+  /** Story Forge planning settings (target time); owned by the idea editor. */
+  forgePlan?: Record<string, unknown>;
   castingText?: CastingTextData;
   id?: string;
   roleOrder?: string[];
@@ -299,8 +302,9 @@ export function bindMetadata(native: Document | undefined) {
  * native document attribute. A metadata draft never carries an older copy. */
 function withNativeIdeas(draft: Project, native: Document): Project {
   const result = { ...draft };
-  delete result.ideas;
+  delete result.ideas; delete result.forgePlan;
   if (native.project?.ideas) result.ideas = native.project.ideas;
+  if (native.project?.forgePlan) result.forgePlan = native.project.forgePlan;
   return result;
 }
 export function draftMetadata(native: Document): Document {
