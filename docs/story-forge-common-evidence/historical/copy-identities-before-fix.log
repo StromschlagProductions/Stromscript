@@ -1,0 +1,39 @@
+[WebServer] (node:4037) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:4061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 1 test using 1 worker
+
+(node:4089) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests/forge-integration.spec.ts:47:1 › real clipboard: multiple ideas copy with new IDs, cut moves IDs, cross-project copies stay copies
+  1) [chromium] › tests/forge-integration.spec.ts:47:1 › real clipboard: multiple ideas copy with new IDs, cut moves IDs, cross-project copies stay copies 
+
+    Error: expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "44000000-0000-4000-8000-000000000002"
+    Received array:     ["44000000-0000-4000-8000-000000000001", "44000000-0000-4000-8000-000000000002", "44000000-0000-4000-8000-000000000003", "44000000-0000-4000-8000-000000000004"]
+
+      64 |  await expect.poll(()=>texts(page)).toEqual(['']);await page.locator('.ideas-doc').click();await systemClipboard(page,'paste');
+      65 |  await expect.poll(()=>texts(page)).toEqual(['Beta','Gamma']);const crossCopy=await ids(page);
+    > 66 |  for(const value of crossCopy)expect(initial).not.toContain(value);
+         |                                                   ^
+      67 |  await page.getByRole('tab').first().click();expect(await page.locator('.tiptap').innerText()).toBe(script);
+      68 |  expect(await ids(page)).toEqual([initial[0],initial[3],...afterCopy.slice(4),...initial.slice(1,3)]);
+      69 |  writeFileSync(info.outputPath('real-clipboard.json'),JSON.stringify({platform:nativeApp?'Windows OS clipboard':'Chromium system clipboard',initial,afterCopy,crossCopy,copySequence:copied.sequenceAfter,cutSequence:cut.sequenceAfter,originalScriptUnchanged:true},null,2));
+        at /workspace/work/stromscript-forge-current/web/tests/forge-integration.spec.ts:66:51
+
+    Error Context: ../../forge-clipboard-negative/forge-integration-real-cli-5c968--project-copies-stay-copies-chromium/error-context.md
+
+
+  1 failed
+    [chromium] › tests/forge-integration.spec.ts:47:1 › real clipboard: multiple ideas copy with new IDs, cut moves IDs, cross-project copies stay copies 
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
