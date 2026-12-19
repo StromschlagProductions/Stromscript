@@ -107,7 +107,7 @@ jobs:
           STROM_FORGE_BUILT: '1'
           STROM_FIT_SHOTS: ${{ github.workspace }}/web/previews/forge-offline
           STROM_FORGE_SHOTS: ${{ github.workspace }}/web/previews/forge-offline
-        run: npx playwright test -c playwright.fit.config.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts tests/story-forge-ideas.spec.ts --reporter=line,github --output=test-results/forge-offline
+        run: npx playwright test -c playwright.fit.config.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts tests/story-forge-ideas.spec.ts tests/forge-integration.spec.ts --reporter=line,github --output=test-results/forge-offline
       - name: Install recording encoder
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Record actual long-document keyboard and mouse writing

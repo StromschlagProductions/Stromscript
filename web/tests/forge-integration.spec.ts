@@ -9,15 +9,20 @@ const source = JSON.parse(readFileSync('../shared/fixtures/studio-v1.json','utf8
 const id=(n:number)=>'44000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const texts=(page:Page)=>page.locator('.ideas .idea-text').allTextContents();
 const ids=(page:Page)=>page.locator('.ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')));
-async function windowSize(page:Page) {
+async function windowSize(page:Page,width=1600,height=1000) {
  const native=nativeHostFor(page);
- if(!native){await page.setViewportSize({width:1600,height:1000});return;}
- const r=spawnSync('python',['tests/helpers/navigation-window.py',String(native.pid),'resize','1600','1000'],{encoding:'utf8',timeout:15000});
- expect(r.status,r.stdout+r.stderr).toBe(0);await expect.poll(()=>page.evaluate(()=>innerWidth)).toBe(1600);
+ if(!native){await page.setViewportSize({width,height});return;}
+ width=Math.max(900,width);
+ const r=spawnSync('python',['tests/helpers/navigation-window.py',String(native.pid),'resize',String(width),String(height)],{encoding:'utf8',timeout:15000});
+ expect(r.status,r.stdout+r.stderr).toBe(0);await expect.poll(()=>page.evaluate(()=>innerWidth)).toBe(width);
 }
 async function load(page:Page) {
  await page.addInitScript(()=>{localStorage.setItem('stromscript-workshop-open','true');localStorage.setItem('stromscript-status-display','[]');});
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');await windowSize(page);
+ if(process.env.STROM_FORGE_BUILT){
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));});
+  await page.context().setOffline(true);
+ }
  const fixture=structuredClone(source);fixture.project={...fixture.project,ideas:['Alpha','Beta','Gamma','Delta'].map((text,i)=>({id:id(i+1),text,...(i===1?{future:{kept:true}}:{})}))};
  await page.locator('#file').setInputFiles({name:'ZWISCHENABLAGE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.locator('#side-tab-plan').click();
@@ -46,6 +51,46 @@ async function shot(page:Page,name:string,nativeOverride?:{pid?:number}) {
  await page.screenshot({path:join(dir,name+'.png')});const native=nativeOverride??nativeHostFor(page);
  if(native){const r=spawnSync('python',['tests/helpers/navigation-window.py',String(native.pid),'shot',join(dir,name+'-OS.png')],{encoding:'utf8',timeout:15000});expect(r.status,r.stdout+r.stderr).toBe(0);writeFileSync(join(dir,name+'-window.json'),r.stdout);}
 }
+test('sidebar switch shares the document-tab row, follows width and collapse without changing writing state',async({page,nativeApp})=>{
+ await load(page);
+ const geometry=()=>page.evaluate(()=>{
+  const box=(s:string)=>document.querySelector(s)!.getBoundingClientRect();
+  const tabs=box('#document-tabs'),head=box('.side-tabs'),side=box('#scene-navigator'),content=box('#plan-panel'),main=box('main');
+  return {top:Math.abs(head.top-tabs.top),height:Math.abs(head.height-tabs.height),left:Math.abs(head.left-side.left),width:Math.abs(head.width-side.width),overlap:tabs.right-side.left,contentTop:Math.abs(content.top-main.top)};
+ });
+ const aligned=async()=>{await expect.poll(async()=>{const g=await geometry();return Math.max(g.top,g.height,g.left,g.width,g.contentTop,g.overlap);}).toBeLessThanOrEqual(1);};
+ await aligned();await expect(page.locator('#scene-navigator > h2')).toHaveCount(0);
+ const before=await page.locator('.tiptap').evaluate(el=>{
+  const e=(el as any).editor;(window as any).planPlacementDoc=e.state.doc;
+  return {selection:e.state.selection.toJSON(),text:el.textContent,scroll:document.querySelector('main')!.scrollTop};
+ });
+ await page.locator('#workspace-separator').focus();
+ for(let i=0;i<12;i++)await page.keyboard.press('ArrowLeft');
+ await expect.poll(()=>page.locator('#scene-navigator').evaluate(el=>el.getBoundingClientRect().width)).toBe(380);
+ await aligned();await shot(page,'Forge-Kopfbereich-Plan-'+(nativeApp?'Windows':'Chromium'));
+ await page.locator('#side-tab-scenes').focus();await page.keyboard.press('Enter');
+ await expect(page.locator('#scenes')).toBeVisible();await expect(page.locator('#side-tab-scenes')).toHaveAttribute('aria-pressed','true');
+ await page.keyboard.press('Tab');await expect(page.locator('#side-tab-plan')).toBeFocused();await page.keyboard.press('Enter');
+ await expect(page.locator('#plan-panel')).toBeVisible();
+ await page.locator('#navigator-toggle').click();
+ const motion=await page.evaluate(()=>new Promise<number[]>(resolve=>{
+  const overlaps:number[]=[],start=performance.now();
+  const frame=()=>{overlaps.push(document.querySelector('#document-tabs')!.getBoundingClientRect().right-document.querySelector('#scene-navigator')!.getBoundingClientRect().left);
+   if(document.body.classList.contains('navigator-moving')&&performance.now()-start<2000)requestAnimationFrame(frame);else resolve(overlaps);};requestAnimationFrame(frame);
+ }));
+ expect(Math.max(...motion)).toBeLessThanOrEqual(1);
+ await expect(page.locator('#scene-navigator')).toHaveAttribute('aria-hidden','true');
+ await expect(page.locator('.side-tabs')).not.toBeInViewport();
+ await shot(page,'Forge-Kopfbereich-Geschlossen-'+(nativeApp?'Windows':'Chromium'));
+ await page.locator('#navigator-toggle').click();await aligned();
+ await expect(page.locator('#side-tab-plan')).toHaveAttribute('aria-pressed','true');
+ await expect.poll(()=>page.locator('#scene-navigator').evaluate(el=>el.getBoundingClientRect().width)).toBe(380);
+ expect(await page.locator('.tiptap').evaluate(el=>{
+  const e=(el as any).editor;return {same:e.state.doc===(window as any).planPlacementDoc,selection:e.state.selection.toJSON(),text:el.textContent,scroll:document.querySelector('main')!.scrollTop};
+ })).toEqual({same:true,...before});
+ await windowSize(page,420,800);await aligned();
+ const narrow=await page.locator('#document-tabs').boundingBox();expect(narrow!.width).toBeGreaterThan(0);
+});
 test('real clipboard: multiple ideas copy with new IDs, cut moves IDs, cross-project copies stay copies',async({page,nativeApp},info)=>{
  test.skip(!nativeApp&&info.project.name!=='chromium','Actual system clipboard is qualified in Chromium and the Windows package');
  if(!nativeApp)await page.context().grantPermissions(['clipboard-read','clipboard-write']);

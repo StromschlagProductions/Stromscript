@@ -1,9 +1,15 @@
 /* Story Forge idea list and "Mein Plan" in the right sidebar. */
-.side-tabs { flex: none; display: flex; gap: 2px; box-sizing: border-box; margin: 5px 10px 3px; padding: 2px; border: 1px solid var(--shell-line, #39434d); border-radius: 6px; background: var(--shell-well, #090d11); }
-.side-tabs button { flex: 1 1 0; min-width: 0; min-height: calc(24px * var(--ui-scale, 1)); margin: 0; padding: 1px 6px; border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: var(--shell-secondary, #aab4be); font-size: calc(13px * var(--ui-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-tabs { flex: none; display: flex; gap: 2px; box-sizing: border-box; height: var(--document-tabs-height, 26px); margin: 0; padding: 1px 5px; border-bottom: 1px solid var(--shell-line, #39434d); background: linear-gradient(#20262d, #15191e); }
+.side-tabs button { flex: 1 1 0; min-width: 0; min-height: 0; margin: 0; padding: 1px 6px; border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: var(--shell-secondary, #aab4be); font-size: calc(13px * var(--ui-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side-tabs button:hover { background: var(--shell-control, #272d34); }
 .side-tabs button[aria-pressed="true"] { background: var(--shell-selection, #2f3a44); color: var(--shell-text, #eee); }
-#scene-navigator > .side-tabs { width: calc(var(--navigator-panel-width) - 20px); }
+#scene-navigator > .side-tabs { width: var(--navigator-panel-width); }
+@media screen {
+  #scene-navigator { top: calc(var(--workspace-top) - var(--document-tabs-height, 26px)); }
+  body:not(.production-area) #document-tabs { width: max(0px, calc(100% - var(--workshop-space, 0px) - var(--navigator-width) - 6px)); }
+  body.navigator-moving #document-tabs { transition: margin-left var(--workshop-motion, 500ms) cubic-bezier(.4,0,.2,1), width var(--workshop-motion, 500ms) cubic-bezier(.4,0,.2,1); }
+  body.resizing-workspace #document-tabs { transition: none !important; }
+}
 #scenes[hidden], #plan-panel[hidden] { display: none !important; }
 #plan-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .plan-bar, .forge-ideas-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }

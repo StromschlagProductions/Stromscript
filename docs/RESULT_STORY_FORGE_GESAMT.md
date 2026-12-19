@@ -26,6 +26,12 @@ Zusätzlich durch gespeicherte Datei nach einem Clipboard-Rückweg bestätigt: e
 
 Neue Windows-Abnahme verwendet echte Ctrl+C/X/V über die OS-Tastatur und liest die tatsächliche Windows-Zwischenablage (Unicode und CF_HTML). Keine synthetischen ClipboardEvents als Ersatz. Dateifelder, UUIDs und unverändertes Skript werden nach dem Rückweg geprüft. Die bisherige synthetische Abnahme bleibt als zusätzliche gemeinsame Browserprüfung erhalten.
 
+## Nachgereichte Platzierung: Szenen / Mein Plan in der Tabzeile
+
+Ausdrücklichen Folgeauftrag in dieselbe Lieferung aufgenommen: bestehende Schaltflächen bleiben im rechten Navigatorelement, dessen Kopf beginnt nun auf Höhe der Dokumenttabzeile. Die vorhandene gemessene Tabzeilenhöhe wird im bestehenden Chrome-Layout als CSS-Variable weitergegeben; keine zusätzliche Zeile, kein neuer Observer, kein zweiter Breitenzustand. Die Dokumenttabs reservieren rechts genau die vorhandene Navigatorbreite und den bestehenden Trenner. Die Szenenliste beziehungsweise der Plan beginnt direkt unter diesem Kopf; keine zusätzliche Inhaltsüberschrift.
+
+Ein-/Ausfahren verwendet dieselbe vorhandene Breitenanimation auch für den rechten Rand der Dokumenttabzeile; beim direkten Ziehen keine verzögerte Transition. Der ganze Navigator einschließlich Umschalter bleibt durch denselben Overflow-/Inert-/ARIA-Pfad ausblendbar. Auswahlzustand und bestehende Eventhandler bleiben unverändert. Gezielte Abnahme: gleiche Oberkante und Höhe, Breitenänderung auf 380 px, kein Überdecken während der Bewegung, Tastaturwechsel, Einklappen/Wiederherstellen, unveränderter Editorzustand sowie schmales Browser-/echtes Windowsfenster. Neue echte Aufnahmen statt Designattrappe.
+
 ## Lokale Prüfung vor der Paketqualifikation
 
 Produktions-/Offlinebuild und öffentlicher Prüfskript im ausdrücklich lokalen Loopback-Modus bestanden; kein Nachweis einer öffentlichen Bereitstellung. Echter gebauter Offlinepaketlauf: zehn Chromium-Fälle bestanden, der netzabhängige Drive-Fall ausdrücklich separat. Umfasst Ideenbearbeitung, geteilte Ansicht, unabhängigen Undo, Projekttabs, lokale Wiederherstellung, Dateikopie/-wiederöffnung, PDF/Fountain/Szenenberichte ohne Notizen, passende Grafik und Porträts. Zusammenhängende gezielte Prüfung: 23 Fälle bestanden, ein ausdrücklich nur auf Windows ausführbarer Prozessneustart lokal ausgenommen.
