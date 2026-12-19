@@ -143,6 +143,7 @@ jobs:
           set -e
           mkdir -p /tmp/shots
           find downloaded -path '*/evidence/*' -name '*.png' -exec cp {} /tmp/shots/ \;
+          rm -rf downloaded
           git switch --orphan ev-tmp
           git rm -rf --quiet . || true
           mkdir -p shots && cp /tmp/shots/*.png shots/ 2>/dev/null || true

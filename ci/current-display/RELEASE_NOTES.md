@@ -84,6 +84,17 @@ freiwillig. Beide Ansichten teilen einen gemeinsamen Kopf; neben dem Skript zeig
 der Ideenpool dezent, wo ein Gedanke geplant ist. Planungsdaten erscheinen nicht
 in PDF, Fountain oder Produktionsausgaben.
 
+Sprecher- und Rollen-PDFs heben die eigene Rolle jetzt wie mit einem
+Textmarker hervor: Der ganze Take – Take-Nummer, Rollenname, Spielanweisung und
+Dialog – liegt auf einem hellen Gelb, auch über Zeilen- und Seitenwechsel. Die
+Schrift bleibt dabei normal; Seiten, Umbruch und das normale PDF sind
+unverändert. Unter „Unterlagen und Berichte“ → Rollen oder Sprecher erzeugt die
+neue Sammelausgabe mit einem Klick je ausgewählter Rolle oder je Sprecher ein
+eigenes PDF, benannt etwa „KADAITCHA – DARIUS.pdf“. Im Browser kommen alle PDFs
+als eine ZIP-Datei; in der Windows-Anwendung wählt man einmal einen Zielordner,
+vorhandene Dateien werden nie ohne Rückfrage ersetzt. Fortschritt ist sichtbar,
+Abbrechen hinterlässt keine halbfertige ZIP und schreibt nichts in den Ordner.
+
 Die im Katalog separat vorgemerkte A4-/Millimeter-Feinabstimmung bleibt eine
 eigenständige offene Anforderung.
 
