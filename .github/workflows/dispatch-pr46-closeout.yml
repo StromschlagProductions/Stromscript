@@ -16,5 +16,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           strom_ref=$(gh api repos/StromschlagProductions/Stromscript/git/ref/heads/feature/web-workplace-publication --jq .object.sha)
-          test "$strom_ref" = 3a0b9ad4cef072e60637e53dae86e7dd624bf758
+          test "$strom_ref" = ba3d56839a56c74b00248dd05755246763813159
           gh workflow run web-pages.yml --repo StromschlagProductions/Stromscript --ref feature/web-workplace-publication -f qualified_pr46_run=50474920590 -f pr46_writing_run=50480440689
