@@ -1,0 +1,31 @@
+name: Diagnose dark-shell 19.12.2026 (keine Veröffentlichung)
+on:
+  push:
+    branches: [diag/dark-shell-20261219]
+permissions:
+  contents: read
+jobs:
+  repeat:
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [7af744ffa6c6e71c1293b42eb61a71a686d8c1f5, 99ec218]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+      - name: dark-shell 25x, ein Worker
+        run: npx playwright test tests/dark-shell.spec.ts:35 --project=chromium --workers=1 --repeat-each=25 --reporter=line
