@@ -32,7 +32,7 @@ Oben einen kleinen, per Tastatur erreichbaren Button „? Hilfe“ anbieten. Er 
 
 ## Hilfetext für die Oberfläche
 
-### Was zeigt die Timeline im Story Room?
+### Was zeigt die Timeline in Story Forge?
 
 An den farbigen Balken siehst du, wie sich die geschätzte Spielzeit auf deine Szenen verteilt. Ein breiterer Balken bedeutet eine längere Szene. Die Farben helfen dir, benachbarte Szenen zu unterscheiden. Die Zeitachse beginnt am Anfang deines Skripts.
 

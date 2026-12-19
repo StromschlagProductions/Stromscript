@@ -164,9 +164,14 @@ export function entrySignature(entry: Entry) {
   });
   return value;
 }
+/** Secondary editors that commit into the native document attribute (the
+ * Story Forge idea list) flush before every snapshot and keep "saved" honest. */
+let secondary: { flush(): void; pending(id: string): boolean } | undefined;
+export function registerSecondaryEditor(hook: typeof secondary) { secondary = hook; }
 export function capture(force = false) {
   if (force) flushDocumentControls();
   if (!workspace || switching || !activeEntry()) return;
+  secondary?.flush();
   if (force) commitMetadata();
   const entry = activeEntry(),
     old = captures.get(entry);
@@ -278,7 +283,7 @@ function prepareCommit() {
       for (const [id, check] of checks) {
         const entry = workspace.documents[id], saved = records[id];
         if (!entry) continue;
-        if (entry.document === check.document && entry.savedDocument === check.saved && recordStamp(entry) === check.stamp && documentRevision(entry) === check.revision) {
+        if (entry.document === check.document && entry.savedDocument === check.saved && recordStamp(entry) === check.stamp && documentRevision(entry) === check.revision && !secondary?.pending(id)) {
           entry.localPending = false;
           if (saved.target === "local" && !saved.drive && !entry.closing)
             confirmSaved(entry, saved.document, saved.name, saved.savedAt);

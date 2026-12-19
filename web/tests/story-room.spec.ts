@@ -49,11 +49,11 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   const selection = await page.evaluate(() => getSelection()?.toString()), manuscript = await page.locator(".tiptap").innerText();
   const geometry = await page.locator("#paper").evaluate(el => ({ transform: getComputedStyle(el).transform, top: document.querySelector("main")!.scrollTop }));
   const nav = page.locator("#workshop nav button");
-  expect(await nav.allTextContents()).toEqual(["Skript", "Story Room", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte"]);
+  expect(await nav.allTextContents()).toEqual(["Skript", "Story Forge", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte"]);
   expect(await nav.evaluateAll(els => els.map(el => el.id))).toEqual([0, 6, 1, 2, 3, 4, 5].map(n => `workshop-section-${n}`));
   await page.locator("#workshop-section-0").focus(); await page.keyboard.press("ArrowDown"); await expect(page.locator("#workshop-section-6")).toBeFocused(); await page.keyboard.press("Enter");
   await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
-  const help = page.getByRole("button", { name: "? Hilfe", exact: true }), panel = page.getByRole("region", { name: "Hilfe zum Story Room", exact: true });
+  const help = page.getByRole("button", { name: "? Hilfe", exact: true }), panel = page.getByRole("region", { name: "Hilfe zur Timeline in Story Forge", exact: true });
   await expect(help).toHaveAttribute("aria-expanded", "false"); await expect(panel).toBeHidden();
   await expect(page.locator(".timeline-total")).toHaveText(/Geschätzte Spielzeit · \d+ Min\. \d{2} Sek\./);
   await expect(page.locator(".timeline-status")).toBeEmpty();
@@ -100,13 +100,13 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   await page.keyboard.press("Control+Shift+z"); await expect(page.locator(".tiptap")).toContainText("STORYROOMTEST");
   await page.setViewportSize({ width: 1600, height: 1000 });
   if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
-  await page.getByRole("button", { name: "Story Room", exact: true }).click();
+  await page.getByRole("button", { name: "Story Forge", exact: true }).click();
   await expect(help).toHaveAttribute("aria-expanded", "false"); await expect(page.locator(".narrative-settings")).not.toHaveAttribute("open");
   await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("three-act"); await expect(page.getByLabel("Zielspielzeit in Minuten")).toHaveValue("2");
   await expect(page.locator(".narrative-bands")).toBeHidden();
   await page.getByRole("button", { name: "? Hilfe", exact: true }).click();
   await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
-  await page.getByRole("button", { name: "Story Room", exact: true }).click(); await expect(help).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: "Story Forge", exact: true }).click(); await expect(help).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("three-act");
 });
 
@@ -121,7 +121,7 @@ test("preamble has no number and real scene labels match the script navigator th
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     const expected = await page.locator("#scenes button").evaluateAll(els => els.map(el => (el as HTMLElement).dataset.number));
     expect(expected.slice(0, 2)).toEqual(["01", "02"]); expect(expected[99]).toBe("100");
-    await page.getByRole("button", { name: "Story Room", exact: true }).click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await page.getByRole("button", { name: "Story Forge", exact: true }).click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     const rows = page.locator(".timeline-table button"); await expect(rows).toHaveCount(100 + Number(preamble));
     if (preamble) await expect(rows.first()).toHaveText("Vor der ersten Szene");
     for (const i of [0, 8, 9, 99]) {
