@@ -125,6 +125,7 @@ jobs:
           STROM_SHOTS: ${{ github.workspace }}/web/previews
           STROM_MENU_SHOTS: ${{ github.workspace }}/web/previews/menu
           STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/web/previews/assistants
+          STROM_ROLE_SHOTS: ${{ github.workspace }}/web/previews/role-pdfs
       - name: Built offline package in Chromium and WebKit
         run: |
           node ../ci/preview/package.mjs
@@ -381,7 +382,8 @@ jobs:
           STROM_NAV_SHOTS: ${{ github.workspace }}/evidence/navigation
           STROM_FIT_SHOTS: ${{ github.workspace }}/evidence/forge-fit
           STROM_FORGE_SHOTS: ${{ github.workspace }}/evidence/forge
-        run: npx playwright test -c playwright.tauri.config.ts tests/story-forge-ideas.spec.ts tests/forge-planning.spec.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/audit33-native.spec.ts tests/navigation-controls.spec.ts --reporter=line --output=test-results/current-functions
+          STROM_ROLE_SHOTS: ${{ github.workspace }}/evidence/role-pdfs
+        run: npx playwright test -c playwright.tauri.config.ts tests/role-pdfs.spec.ts tests/story-forge-ideas.spec.ts tests/forge-planning.spec.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/audit33-native.spec.ts tests/navigation-controls.spec.ts --reporter=line --output=test-results/current-functions
       - name: Fixed-cadence PDF concurrency and independent sustained deletion
         working-directory: web
         env:

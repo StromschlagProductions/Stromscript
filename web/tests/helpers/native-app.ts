@@ -174,6 +174,7 @@ export async function launchFake(work: string): Promise<NativeApp> {
   let queue: (string | null)[] = [];
   let destroyed = false;
   const next = () => (queue.length ? queue.shift()! : null);
+  const folders = new Map<string, string>();
   const registry = join(work, "fake-file-grants.json");
   const grants = new Map<string, { path: string; project: boolean }>(existsSync(registry) ? Object.entries(JSON.parse(readFileSync(registry, "utf8"))) : []);
   const version = (path: string) => existsSync(path) ? "sha256:" + createHash("sha256").update(readFileSync(path)).digest("hex") : "missing";
@@ -226,6 +227,23 @@ export async function launchFake(work: string): Promise<NativeApp> {
           const bytes = Buffer.from(args);
           if (decodeURIComponent(headers!["x-expected"]) !== version(path) && !(existsSync(path) && readFileSync(path).equals(bytes))) throw Error("Datei wurde außerhalb dieses Dokumentstands geändert.");
           return { ...writeAtomic(path, bytes, project), version: version(path), commit: headers!["x-commit"] };
+        }
+        // I25: Zielordner der Sammelausgabe; nie stilles Überschreiben.
+        case "native_choose_folder": {
+          const folder = next(); if (!folder) return null;
+          const grant = randomUUID(); folders.set(grant, folder); return { grant, path: folder };
+        }
+        case "native_folder_existing": {
+          const folder = folders.get(args.grant); if (!folder) throw Error("Ordnerfreigabe fehlt.");
+          return (args.names as string[]).filter(n => existsSync(join(folder, n)));
+        }
+        case "native_folder_write": {
+          const folder = folders.get(decodeURIComponent(headers!["x-grant"])); if (!folder) throw Error("Ordnerfreigabe fehlt.");
+          const name = decodeURIComponent(headers!["x-name"]);
+          if (/[<>:"/\\|?*]/.test(name) || !/\.pdf$/i.test(name)) throw Error("Ungültiger Dateiname.");
+          const target = join(folder, name);
+          if (headers!["x-replace"] !== "1" && existsSync(target)) throw Error(`Datei besteht bereits: ${name}`);
+          writeFileSync(target + ".tmp", Buffer.from(args)); renameSync(target + ".tmp", target); return target;
         }
         case "native_backups": {
           const target = grants.get(args.grant); if (!target?.project) throw Error("Dateifreigabe fehlt.");

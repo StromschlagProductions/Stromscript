@@ -48,3 +48,17 @@ body.focus #workshop, body.focus #workshop-heading { display: none; }
 @media screen {
   body:not(.native-shell).workshop-moving .page-surface { box-shadow: none; }
 }
+/* I25: Sammelausgabe personalisierter Rollen-/Sprecher-PDFs in „Berichte“. */
+.role-batch { margin: 4px 0 18px; padding: 12px 14px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 6px; }
+.role-batch h3 { margin: 0 0 8px; font-size: 1em; }
+.role-batch-list { display: flex; flex-wrap: wrap; gap: 4px 16px; max-height: 13.5em; overflow: auto; margin-bottom: 10px; }
+.role-batch-list label { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.role-batch-list small { opacity: .65; }
+.role-batch-actions, .role-batch-question > div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.role-batch-start { font-weight: 600; }
+.role-batch progress { display: block; width: min(420px, 100%); margin-top: 10px; }
+.role-batch progress[hidden] { display: none; }
+.role-batch-status { margin: 8px 0 0; }
+.role-batch-status:empty { display: none; }
+.role-batch-question { margin-top: 10px; padding: 10px 12px; border-radius: 5px; background: color-mix(in srgb, #e8b200 16%, transparent); }
+.role-batch-question p { margin: 0 0 8px; }

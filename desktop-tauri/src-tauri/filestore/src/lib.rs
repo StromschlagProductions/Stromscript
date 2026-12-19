@@ -11,6 +11,7 @@
 //!    bleibt die vorhandene Datei unverändert und die temporäre Datei wird entfernt.
 
 use sha2::{Digest, Sha256};
+pub mod folders;
 pub mod grants;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};

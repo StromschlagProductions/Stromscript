@@ -46,6 +46,17 @@ export const nativeBackups = (grant: string): Promise<NativeBackup[]> =>
   call("native_backups", { grant });
 export const nativeReadBackup = (grant: string, id: string): Promise<string> =>
   call("native_read_backup", { grant, id });
+/** I25: Zielordner der Sammelausgabe (nur über den nativen Ordnerdialog). */
+export interface NativeFolder { grant: string; path: string }
+export const nativeChooseFolder = (title: string): Promise<NativeFolder | null> =>
+  call("native_choose_folder", { title });
+export const nativeFolderExisting = (folder: NativeFolder, names: string[]): Promise<string[]> =>
+  call("native_folder_existing", { grant: folder.grant, names });
+/** Schreibt eine vollständige Datei; ohne `replace` nie über eine vorhandene. */
+export const nativeFolderWrite = (folder: NativeFolder, name: string, bytes: Uint8Array, replace: boolean): Promise<string> =>
+  tauri!.core.invoke("native_folder_write", bytes, {
+    headers: { "x-grant": encodeURIComponent(folder.grant), "x-name": encodeURIComponent(name), "x-replace": replace ? "1" : "0" },
+  });
 const exportOwner = {};
 export function nativeExport(data: BlobPart, name: string): Promise<string | null> {
   return operationWork.track(exportOwner, performNativeExport(data, name));

@@ -8,6 +8,7 @@
 mod output_fonts;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
+use store::folders::FolderGrants;
 use store::grants::{FileGrants, Target};
 use stromscript_desktop_services::DesktopServices;
 use stromscript_filestore as store;
@@ -246,6 +247,59 @@ async fn native_write_export(app: tauri::AppHandle, request: Request<'_>) -> Res
     write_granted(app, bytes, grant, expected, commit, false).await
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Folder {
+    grant: String,
+    path: String,
+}
+
+/// I25: Zielordner der Sammelausgabe. Nur der native Dialog gibt einen Ordner frei.
+#[tauri::command]
+async fn native_choose_folder(app: tauri::AppHandle, title: String) -> Result<Option<Folder>, String> {
+    let chosen = match app.state::<ScriptedDialogs>().next() {
+        Some(scripted) => scripted,
+        None => app
+            .dialog()
+            .file()
+            .set_title(if title.trim().is_empty() { "Zielordner wählen" } else { title.as_str() })
+            .blocking_pick_folder()
+            .and_then(|p| p.into_path().ok()),
+    };
+    let Some(folder) = chosen else { return Ok(None) };
+    let (grant, path) = app.state::<FolderGrants>().issue(&folder).map_err(text)?;
+    Ok(Some(Folder { grant, path: path.to_string_lossy().into_owned() }))
+}
+
+/// Welche Dateinamen gibt es im freigegebenen Ordner schon?
+#[tauri::command]
+async fn native_folder_existing(app: tauri::AppHandle, grant: String, names: Vec<String>) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<FolderGrants>().existing(&grant, &names).map_err(text))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+/// Schreibt ein PDF in den Ordner; ohne `x-replace: 1` nie über eine vorhandene Datei.
+#[tauri::command]
+async fn native_folder_write(app: tauri::AppHandle, request: Request<'_>) -> Result<String, String> {
+    let grant = header(&request, "x-grant")?;
+    let name = header(&request, "x-name")?;
+    let replace = header(&request, "x-replace")? == "1";
+    let bytes = body(&request)?;
+    drop(request);
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<FolderGrants>()
+            .write(&grant, &name, &bytes, replace)
+            .map(|path| path.to_string_lossy().into_owned())
+            .map_err(|error| match error.kind() {
+                std::io::ErrorKind::AlreadyExists => format!("Datei besteht bereits: {name}"),
+                _ => text(error),
+            })
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 async fn native_backups(app: tauri::AppHandle, grant: String) -> Result<Vec<Backup>, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -388,6 +442,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
+        .manage(FolderGrants::default())
         .setup(|app| {
             // The portable product has no installer/bundler-created window icon.
             // Supply the approved original pixels to the live Windows window
@@ -434,6 +489,9 @@ pub fn run() {
             native_choose_save,
             native_write,
             native_write_export,
+            native_choose_folder,
+            native_folder_existing,
+            native_folder_write,
             native_backups,
             native_read_backup,
             native_drive_configuration,

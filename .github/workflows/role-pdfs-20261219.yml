@@ -1,0 +1,153 @@
+name: Rollen-PDFs Teil A (B27/I25) · Vorqualifikation
+# Synthetische Daten. Kein Release, kein Deployment, keine Repository-Secrets.
+# Echte Browser- und Windows-Aufnahmen sowie PDF-Seitenbilder werden zur Sichtprüfung auf einen eigenen
+# neuen Nachweisbranch je Lauf geschrieben (nie überschrieben).
+on:
+  push:
+    branches: [feature/role-pdfs]
+    paths: ['web/**', 'shared/**', 'ci/role-pdfs/**', 'ci/audit33/**', 'desktop-tauri/**', '.github/workflows/role-pdfs-20261219.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+jobs:
+  browser:
+    name: Chromium und WebKit · Rollen-PDFs und betroffene Bestandsprüfungen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+      - run: npm run build
+      - run: cd ../shared/runtime-analysis && npm test
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Rollen-PDFs mit echten PDFs und Aufnahmen (Chromium und WebKit)
+        env:
+          PYTHON: python
+          STROM_ROLE_SHOTS: ${{ github.workspace }}/evidence/browser
+        run: npx playwright test tests/role-pdfs.spec.ts --workers=1 --reporter=line --output=test-results/roles
+      - name: Betroffene Bestandsprüfungen (Berichte, Sprecher-PDF, Ausgabe)
+        env:
+          PYTHON: python
+        run: >-
+          npx playwright test tests/audit33-storage-output.spec.ts tests/workflow04.spec.ts tests/workshop.spec.ts tests/output-host.spec.ts
+          tests/fountain062.spec.ts tests/refinement.spec.ts tests/pagination05.spec.ts tests/casting-text.spec.ts
+          --workers=1 --reporter=line --output=test-results/regression
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: role-pdfs-browser-${{ github.sha }}
+          path: |
+            evidence/
+            web/test-results/
+          retention-days: 30
+  windows:
+    name: Windows · Tauri/WebView2 · tatsächliche Anwendung
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6 pillow pyautogui pywin32
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+      - name: Gemeinsamen Offline-Editor und native Hülle bauen
+        shell: bash
+        run: |
+          cd web
+          npm ci
+          npm run build
+          cd ../desktop-tauri
+          node stage.mjs
+          cargo test --manifest-path src-tauri/Cargo.toml --workspace
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: Rollen-PDFs, Sammelausgabe in Zielordner und Sprecherskript in der echten Windows-Anwendung
+        working-directory: web
+        env:
+          PYTHON: python
+          STROM_TAURI_EXE: ${{ github.workspace }}/desktop-tauri/src-tauri/target/release/stromscript-desktop.exe
+          STROM_ROLE_SHOTS: ${{ github.workspace }}/evidence/windows
+        run: npx playwright test -c playwright.tauri.config.ts tests/role-pdfs.spec.ts tests/audit33-native.spec.ts tests/integrated-production.spec.ts --workers=1 --reporter=line --output=test-results/windows
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: role-pdfs-windows-${{ github.sha }}
+          path: |
+            evidence/
+            web/test-results/windows/
+          retention-days: 30
+  full:
+    name: Gesamte Testsuite wie im Veröffentlichungslauf (ein Worker)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+      - run: npm run build
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm test -- --workers=1 --reporter=line
+        env:
+          PYTHON: python
+  evidence:
+    name: Aufnahmen auf Nachweisbranch ablegen
+    needs: [browser, windows]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: role-pdfs-*-${{ github.sha }}
+          path: downloaded
+      - name: Nur PNG-Aufnahmen auf einen neuen Nachweisbranch je Lauf schreiben (kein Überschreiben)
+        run: |
+          set -e
+          mkdir -p /tmp/shots
+          find downloaded -path '*/evidence/*' -name '*.png' -exec cp {} /tmp/shots/ \;
+          git switch --orphan ev-tmp
+          git rm -rf --quiet . || true
+          mkdir -p shots && cp /tmp/shots/*.png shots/ 2>/dev/null || true
+          printf 'Programmstand %s, Lauf %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > SOURCE.txt
+          (cd shots && sha256sum *.png) > SHA256SUMS.txt || true
+          git add -A
+          git -c user.name='github-actions' -c user.email='github-actions@users.noreply.github.com' commit -m "Aufnahmen ${GITHUB_SHA::8} (Lauf ${GITHUB_RUN_ID})"
+          git push origin HEAD:refs/heads/evidence/role-pdfs-${GITHUB_RUN_ID}

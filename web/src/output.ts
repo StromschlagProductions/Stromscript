@@ -22,6 +22,11 @@ export const profiles = {
   compact: "KADAITCHA Compact",
   hybrid: "Hybrid",
 };
+/** B27: dezentes Textmarker-Gelb hinter dem ganzen Take (Sprecher-/Rollen-PDF).
+ * Hell genug, dass schwarze Schrift auch im Ausdruck klar lesbar bleibt. */
+export const markerColor = "#FFF3A6";
+/** Hinterlegte Fläche eines Takes auf einer Seite, in PDF-Punkten von oben. */
+export interface Mark { page: number; x: number; y: number; width: number; height: number }
 export interface Placement {
   page: number;
   x: number;
@@ -114,6 +119,7 @@ export async function output(
   let page = 0,
     y = top,
     active = "",
+    take = 0,
     roleName = "",
     currentColor = "#000000";
   const push = (
@@ -192,10 +198,40 @@ export async function output(
     }
     return result;
   }
+  const marked = new Set(highlight ? highlight.split("\n").filter(Boolean) : []);
+  const marks: Mark[] = [];
+  const takePositions = options.takePosition ?? layout.takePosition;
+  const numberWidth = fonts.regular.widthOfTextAtSize(String(Math.max(1, a.takes.length)), 12);
+  // Ein gleichmäßiger Streifen je Profil: von der linken Take-Nummer (oder dem
+  // Texteinzug) bis zur rechten Take-Nummer (oder dem rechten Texteinzug).
+  const markLeft = (takePositions === "left" || takePositions === "both"
+      ? left - 12 * mm
+      : left + Math.min(layout.role, layout.dialogLeft, layout.directionLeft) * mm) - 2.5,
+    markRight = (takePositions === "right" || takePositions === "both"
+      ? right + 3 * mm + numberWidth
+      : right - Math.min(layout.dialogRight, layout.directionRight) * mm) + 2.5;
+  let markKey = "";
+  /** Verlängert die Markierung des laufenden Takes auf der aktuellen Seite. */
+  const markRow = (id: number, rowTop: number, rowBottom: number) => {
+    const key = `${id}:${page}`, last = marks.at(-1);
+    if (key === markKey && last) {
+      last.height = Math.max(last.height, rowBottom + 1.5 - last.y);
+      return;
+    }
+    markKey = key;
+    marks.push({ page, x: markLeft, y: rowTop - 1.5, width: markRight - markLeft, height: rowBottom - rowTop + 3 });
+  };
+  let takeSerial = 0;
   const prepared = d.blocks.map((b, i) => {
     if (b.kind === 0) active = "";
     if (b.kind === 2) active = b.role ?? "";
-    const boldRole = !!highlight && highlight.split("\n").includes(active);
+    // B27: Ein Take ist die Rolle mit unmittelbar folgendem Dialog und
+    // Spielanweisungen. Jedes andere Element beendet ihn. Die Schrift bleibt
+    // unverändert; markiert wird nur die Fläche hinter dem Take.
+    if (b.kind === 2) take = marked.has(active) ? take + 1 : 0;
+    else if (b.kind !== 3 && b.kind !== 4) take = 0;
+    if (b.kind === 2 && take) takeSerial++;
+    const mark = take ? takeSerial : 0;
     const l =
       b.kind === 2
         ? layout.role
@@ -221,8 +257,7 @@ export async function output(
             ? "heading"
             : (run[1] ||
               (b.kind === 0 && profile !== "compact") ||
-              b.kind === 2 ||
-              boldRole
+              b.kind === 2
                 ? "bold"
                 : "") + (run[2] || b.kind === 4 ? "italic" : "") || "regular",
       }));
@@ -275,6 +310,7 @@ export async function output(
     return {
       b,
       i,
+      mark,
       l,
       r,
       size,
@@ -355,12 +391,14 @@ export async function output(
           const label = heading(roleName), oldColor = currentColor;
           y = label.top; currentColor = continuedRole.color;
           for (const row of label.rows) {
+            if (p.mark) markRow(p.mark, y, y + continuedRole.leading);
             push(continuedRole.left * mm, row, continuedRole.font, continuedRole.size, false, continuedRole.leading);
             y += continuedRole.leading;
           }
           y = label.dialogueTop; currentColor = oldColor;
         }
       }
+      if (p.mark) markRow(p.mark, y, y + p.leading);
       if (first) {
         if (p.b.kind === 0) push(left - 12 * mm, String(a.sceneNumber[p.i]));
         if (a.takeNumber[p.i]) {
@@ -542,6 +580,13 @@ export async function output(
       }
     }
   }
+  // Markierungen liegen unter der Schrift: zuerst Flächen, dann Text.
+  const [mr, mg, mb] = [1, 3, 5].map((i) => parseInt(markerColor.slice(i, i + 2), 16) / 255);
+  for (const m of marks)
+    pdf.getPage(m.page + (includeCover ? 1 : 0)).drawRectangle({
+      x: m.x, y: H - m.y - m.height, width: m.width, height: m.height,
+      color: rgb(mr, mg, mb), borderWidth: 0,
+    });
   for (const p of placements) {
     const sheet = pdf.getPage(p.page + (includeCover ? 1 : 0));
     sheet.drawText(p.text, {
@@ -569,6 +614,7 @@ export async function output(
   return {
     bytes: await pdf.save(),
     placements,
+    marks,
     pageCount: pageCount + (includeCover ? 1 : 0),
     scriptPageCount: pageCount,
   };

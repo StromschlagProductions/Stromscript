@@ -18,6 +18,7 @@ import {
 import { analyze, text } from "./production";
 import { download } from "./refinement";
 import { el, button, input, area, choose, modal, check } from "./dialog";
+import { roleBatchPanel } from "./role-batch-panel";
 export { casting, locations } from "./management";
 function jump(editor: Editor, index: number) {
   let i = 0;
@@ -62,6 +63,7 @@ export function reports(
     ];
   const project = doc.project ?? {}, speakers = doc.speakers ?? {};
   const controls = el("div", d),
+    batch = el("div", d),
     content = el("div", d);
   let rows: string[][] = [],
     indices: number[] = [];
@@ -101,8 +103,12 @@ export function reports(
   });
   function render() {
     content.replaceChildren();
+    batch.replaceChildren();
     indices = [];
     const type = select.value;
+    // I25: Sammelausgabe personalisierter PDFs direkt über der Tabelle.
+    if (projection && (type === "Rollen" || type === "Sprecher"))
+      roleBatchPanel(batch, doc, type === "Rollen" ? "roles" : "speakers", projectName, projection, d);
     const roles = roleNames(doc, project.roleExtensions ?? []);
     for (const [id, r] of Object.entries(project.roles ?? {}))
       if (!roles.has(id)) roles.set(id, r.name);
