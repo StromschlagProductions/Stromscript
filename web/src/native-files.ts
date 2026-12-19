@@ -33,6 +33,7 @@ import {
   nativeOpen,
   nativeReadBackup,
   nativeWrite,
+  shutdownOllama,
   type NativeTarget,
 } from "./native-bridge";
 
@@ -386,7 +387,7 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
         const dialog = modal("Beenden · Wiederherstellung nicht gesichert");
         el("p", dialog, "Die lokale Wiederherstellung konnte nicht bestätigt werden. Bereits bestätigt gespeicherte Dateien bleiben erhalten. Noch ungesicherte Änderungen können beim Beenden verloren gehen.");
         button(dialog, "Zurück", () => dialog.close());
-        button(dialog, "Ohne Wiederherstellung beenden", () => { dialog.close(); void currentWindow().destroy(); });
+        button(dialog, "Ohne Wiederherstellung beenden", () => { dialog.close(); void shutdownOllama().catch(console.error).finally(() => currentWindow().destroy()); });
         return;
       }
       flushDocumentControls();
@@ -398,6 +399,7 @@ export function initializeNativeFiles(editor: Editor, save: (entry: Entry) => Pr
         message("Beenden abgebrochen", "Während der letzten Sicherung wurden weitere Änderungen vorgenommen. Sie bleiben geöffnet; bitte erneut speichern beziehungsweise beenden.");
         return;
       }
+      try { await shutdownOllama(); } catch (error) { console.error("Ollama-Aufräumen fehlgeschlagen", error); }
       await currentWindow().destroy();
     } finally {
       for (const [entry, previous] of paused) if (workspace.documents[entry.id] === entry) entry.closing = previous;

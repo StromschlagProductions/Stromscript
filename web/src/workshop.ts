@@ -1,13 +1,14 @@
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport, restoreZoomViewport } from "./zoom-anchor";
 import { createNarrativeComponent } from "./narrative-timeline/view";
 import type { Editor } from "@tiptap/core";
-import { currentView, saveView, activeEntry } from "./workspace";
+import { currentView, saveView, activeEntry, addDocument } from "./workspace";
 import { casting } from "./management";
 import { castingText } from "./casting-text";
 import { el, button } from "./dialog";
 import { flushDocumentControls } from "./edit-leases";
 import "./workshop.css";
 import { createTimeline } from "./timeline/view";
+import { createGuidedDevelopment } from "./guided-development";
 import type { RuntimeSource, TimelineView } from "./timeline/contracts";
 import { jumpToScene } from "./script-navigation";
 
@@ -66,6 +67,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     });
   }
   function select(index: number, sceneId?: string) {
+    if (index === 6 && !activeEntry()) addDocument();
     const token = ++generation;
     timeline?.dispose(); timeline = undefined;
     flushDocumentControls();
@@ -91,6 +93,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6) {
       const entry = activeEntry();
+      createGuidedDevelopment(content, editor);
       const view = timeline = createTimeline(content, runtime, { openScene(request) {
         flushDocumentControls();
         const current = runtime.getSnapshot();
