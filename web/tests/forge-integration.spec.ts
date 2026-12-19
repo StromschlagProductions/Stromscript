@@ -140,6 +140,11 @@ test('Windows process restarts retain both project plans, file identity and inde
   await page.locator('#quick-new').click();await page.locator('.ideas-doc').click();await page.keyboard.type('B-GEDANKE');
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert');const bIds=await ids(page);
   for(let n=0;n<2;n++) {
+   // A regular restart uses the actual guarded window-close path. The shared
+   // teardown helper deliberately force-kills owned trees and is not a quit UI.
+   await app.closeWindow();
+   await page.locator('[data-action="close-discard"]').click();
+   expect(await app.exited()).toBe(true);
    app=await app.restart();page=app.page;await expect(page.locator('#status')).toHaveText(/Lokal/,{timeout:60000});
    const resized=spawnSync('python',['tests/helpers/navigation-window.py',String(app.pid),'resize','1600','1000'],{encoding:'utf8',timeout:15000});expect(resized.status,resized.stdout+resized.stderr).toBe(0);await expect.poll(()=>page.evaluate(()=>innerWidth)).toBe(1600);
    await expect(page.locator('#plan-panel')).toBeVisible();expect(await texts(page)).toEqual(['B-GEDANKE']);expect(await ids(page)).toEqual(bIds);
@@ -153,6 +158,6 @@ test('Windows process restarts retain both project plans, file identity and inde
   await shot(page,'Forge-Neustart-Ideen-Windows',app);
   await page.locator('#forge-view-timeline').click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
   await shot(page,'Forge-Neustart-Zeitleiste-Windows',app);
-  writeFileSync(info.outputPath('process-restart.json'),JSON.stringify({...origin(),processRestarts:2,projectA:aIds,projectB:bIds,originalScriptBlocksUnchanged:true,fileBytesUnchanged:true},null,2));
+  writeFileSync(info.outputPath('process-restart.json'),JSON.stringify({...origin(),processRestarts:2,shutdown:'actual guarded window close',projectA:aIds,projectB:bIds,originalScriptBlocksUnchanged:true,fileBytesUnchanged:true},null,2));
  }finally{await app.stop();}
 });
