@@ -1,0 +1,45 @@
+{
+  "productSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "toolsCommit": "34c6656f4fc15e91b7fe0c927d1d455fcd8802c1",
+  "trees": [
+    {
+      "path": "web/src",
+      "sourceObject": "9782910b3fc1b98514f2e24826e33b9049e126a1",
+      "toolsObject": "9782910b3fc1b98514f2e24826e33b9049e126a1",
+      "identical": true
+    },
+    {
+      "path": "shared",
+      "sourceObject": "8aa8eaeac14787159869680236eb4a5dc2b07239",
+      "toolsObject": "8aa8eaeac14787159869680236eb4a5dc2b07239",
+      "identical": true
+    },
+    {
+      "path": "fonts",
+      "sourceObject": "dbc7bb6d5647a5128b951d38e16e414dcdae19a8",
+      "toolsObject": "dbc7bb6d5647a5128b951d38e16e414dcdae19a8",
+      "identical": true
+    },
+    {
+      "path": "web/public",
+      "sourceObject": "5a84910a38864f72f3eff3555de204d14260f3cb",
+      "toolsObject": "5a84910a38864f72f3eff3555de204d14260f3cb",
+      "identical": true
+    },
+    {
+      "path": "desktop-tauri",
+      "sourceObject": "f4c5cb6a0569d44b6b5a6f5ee0b34fd74620d03e",
+      "toolsObject": "f4c5cb6a0569d44b6b5a6f5ee0b34fd74620d03e",
+      "identical": true
+    },
+    {
+      "path": "ci/performance",
+      "sourceObject": "44c88f1b236a309f58a6a4ed5ed7eef4c5ffc56b",
+      "toolsObject": "44c88f1b236a309f58a6a4ed5ed7eef4c5ffc56b",
+      "identical": true
+    }
+  ],
+  "darkShellOriginalAssertionsUnchanged": true,
+  "darkShellAssertionLinesSHA256": "3dc9c7c535ec748b1d764a683ce298bcede214737f67e08d487c87ee934683b6",
+  "change": "Only a pre-reference paint fence; no assertion/timeout/threshold/clip removal or relaxation."
+}
