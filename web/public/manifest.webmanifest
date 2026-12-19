@@ -7,7 +7,7 @@
   "scope": "/Stromscript/",
   "display": "standalone",
   "background_color": "#e8eaec",
-  "theme_color": "#f5f6f7",
+  "theme_color": "#2b323a",
   "icons": [
     {
       "src": "branding/stromscript-white/stromscript-192.png",
