@@ -7,7 +7,7 @@ import { ensureDocument } from "./helpers/document";
 import { openFileSubmenu } from "./helpers/menus";
 import type { NativeApp } from "./helpers/native-app";
 
-/* Story Forge idea list and "Mein Plan". Synthetic data only. */
+/* Story Forge idea list and "Ideenpool". Synthetic data only. */
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const studio = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
 const ideas = (page: Page) => page.locator(".ideas .idea");
@@ -254,7 +254,7 @@ test("fifty longer entries: short view shows one line, the current entry opens, 
   expect(file.blocks).toEqual(studio.blocks);
 });
 
-test("Mein Plan and Story Forge show one list: same entries, same entry, one history; timeline stays available", async ({ page }) => {
+test("Ideenpool and Story Forge show one list: same entries, same entry, one history; timeline stays available", async ({ page }) => {
   await start(page, studio, "ANSICHTEN");
   await plan(page);
   await doc(page).click();
@@ -267,6 +267,9 @@ test("Mein Plan and Story Forge show one list: same entries, same entry, one his
   await page.locator(".plan-open-forge").click();
   await expect(page.locator(".forge-ideas")).toBeVisible();
   await expect(page.locator("#forge-view-ideas")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.forge-views button')).toHaveText(['Ideenpool', 'Zeitleiste']);
+  await expect(page.locator('.forge-ideas h1')).toHaveText('Ideenpool');
+  await expect(page.locator('.forge-ideas')).toHaveAttribute('aria-label','Ideenpool');
   await expect(page.locator("#workshop-section-6")).toHaveText("Story Forge");
   expect(await ids(page)).toEqual(side);
   await expect(ideas(page).nth(1)).toHaveClass(/current/);
@@ -280,7 +283,7 @@ test("Mein Plan and Story Forge show one list: same entries, same entry, one his
   await expect(page.locator(".forge-ideas")).toHaveCount(0);
   await page.locator("#forge-view-ideas").click();
   expect((await texts(page))[1]).toBe("Nachts kommt Funk und wiederholt einen Satz");
-  // Back to the script: Mein Plan shows the same state; history continues there.
+  // Back to the script: Ideenpool shows the same state; history continues there.
   await page.locator("#workshop-section-0").click();
   await expect(page.locator("#plan-panel .ideas")).toBeVisible();
   expect((await texts(page))[1]).toBe("Nachts kommt Funk und wiederholt einen Satz");
@@ -379,7 +382,7 @@ test("each document keeps its own list and history across switching, restart and
   expect(untouched.project?.ideas).toBeUndefined();
 });
 
-test("scene navigation, collapsing and writing are unchanged with Mein Plan", async ({ page }) => {
+test("scene navigation, collapsing and writing are unchanged with Ideenpool", async ({ page }) => {
   await start(page, studio, "NAVIGATION");
   await expect(page.locator("#scenes")).toBeVisible();
   await expect(page.locator("#side-tab-scenes")).toHaveAttribute("aria-pressed", "true");

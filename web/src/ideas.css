@@ -1,4 +1,4 @@
-/* Story Forge idea list and "Mein Plan" in the right sidebar. */
+/* Story Forge idea list and "Ideenpool" in the right sidebar. */
 .side-tabs { flex: none; display: flex; gap: 2px; box-sizing: border-box; height: var(--document-tabs-height, 26px); margin: 0; padding: 1px 5px; border-bottom: 1px solid var(--shell-line, #39434d); background: linear-gradient(#20262d, #15191e); }
 .side-tabs button { flex: 1 1 0; min-width: 0; min-height: 0; margin: 0; padding: 1px 6px; border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: var(--shell-secondary, #aab4be); font-size: calc(13px * var(--ui-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side-tabs button:hover { background: var(--shell-control, #272d34); }

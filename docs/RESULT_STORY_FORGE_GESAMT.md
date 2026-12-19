@@ -6,7 +6,7 @@ Ausgangspunkt `765e73d781b172ef22b80979a0a6bcb3e0914e07`, aktueller gemeinsamer 
 
 [Bs Übergabe](RESULT_STORY_ROOM_FIT.md) und [Claudes Übergabe](RESULT_STORY_FORGE_IDEAS.md) sind getrennte Vorarbeiten. Frühere Browser-/Windowsbilder und Teilprüfungen werden nicht als neue gemeinsame Paketqualifikation ausgegeben.
 
-Enthalten: vollständig eingepasste proportionale Zeitgrafik mit exaktem Achsenende, größere freigestellte Porträts; Story Forge mit Ideen/Zeitleiste und dieselbe bearbeitbare Ideenliste rechts im Skript unter Mein Plan. Dokumentgebundene Identitäten, getrennter Undo-Verlauf, gemeinsame vorhandene Speicherwege; keine automatische Ausgabe von Planungsnotizen in Skript-PDF, Fountain oder Produktionsberichten. Das Dateiformat bleibt Version 2 mit optionalem project.ideas.
+Enthalten: vollständig eingepasste proportionale Zeitgrafik mit exaktem Achsenende, größere freigestellte Porträts; Story Forge mit Ideenpool/Zeitleiste und dieselbe bearbeitbare Ideenliste rechts im Skript unter Ideenpool. Dokumentgebundene Identitäten, getrennter Undo-Verlauf, gemeinsame vorhandene Speicherwege; keine automatische Ausgabe von Planungsnotizen in Skript-PDF, Fountain oder Produktionsberichten. Das Dateiformat bleibt Version 2 mit optionalem project.ideas.
 
 ## 420-px-Fall: Ursache und tatsächliche Bedienung
 
@@ -26,7 +26,7 @@ Zusätzlich durch gespeicherte Datei nach einem Clipboard-Rückweg bestätigt: e
 
 Neue Windows-Abnahme verwendet echte Ctrl+C/X/V über die OS-Tastatur und liest die tatsächliche Windows-Zwischenablage (Unicode und CF_HTML). Keine synthetischen ClipboardEvents als Ersatz. Dateifelder, UUIDs und unverändertes Skript werden nach dem Rückweg geprüft. Die bisherige synthetische Abnahme bleibt als zusätzliche gemeinsame Browserprüfung erhalten.
 
-## Nachgereichte Platzierung: Szenen / Mein Plan in der Tabzeile
+## Nachgereichte Platzierung: Szenen / Ideenpool in der Tabzeile
 
 Ausdrücklichen Folgeauftrag in dieselbe Lieferung aufgenommen: bestehende Schaltflächen bleiben im rechten Navigatorelement, dessen Kopf beginnt nun auf Höhe der Dokumenttabzeile. Die vorhandene gemessene Tabzeilenhöhe wird im bestehenden Chrome-Layout als CSS-Variable weitergegeben; keine zusätzliche Zeile, kein neuer Observer, kein zweiter Breitenzustand. Die Dokumenttabs reservieren rechts genau die vorhandene Navigatorbreite und den bestehenden Trenner. Die Szenenliste beziehungsweise der Plan beginnt direkt unter diesem Kopf; keine zusätzliche Inhaltsüberschrift.
 
@@ -46,8 +46,10 @@ Keine frühere Teilabnahme als Paketfreigabe. Gemeinsame Webfassung und portable
 
 ## Erster gemeinsamer Windows-Lauf: veralteter OCR-Name
 
-Erster Kandidat `64977b417d77dc89a53e9a60151725b2442c4a4b`, Lauf 50449746581: Windowsbuild und 48 Rust-Prüfungen erfolgreich, aber normaler OS-Startnachweis endet am 60-Sekunden-Kriterium vor den nachfolgenden Windowsfällen. Die originale Aufnahme tatsächlich angesehen: vollständige sichtbare Oberfläche mit Story Forge, Menüleiste, Szenen/Mein Plan und korrektem leeren Anfangszustand. Kein Nachweis eines blockierten oder leeren WebViews. Ursache im Prüfer: `ready='storyroom' in boot_words` erwartet trotz bereits umbenanntem Menü weiterhin den alten Namen. Der Prüfer wartete auf ein nicht mehr vorhandenes Wort; das ist keine gemessene 60-Sekunden-Startdauer der Anwendung.
+Erster Kandidat `64977b417d77dc89a53e9a60151725b2442c4a4b`, Lauf 50449746581: Windowsbuild und 48 Rust-Prüfungen erfolgreich, aber normaler OS-Startnachweis endet am 60-Sekunden-Kriterium vor den nachfolgenden Windowsfällen. Die originale Aufnahme tatsächlich angesehen: vollständige sichtbare Oberfläche mit Story Forge, Menüleiste, Szenen/Ideenpool und korrektem leeren Anfangszustand. Kein Nachweis eines blockierten oder leeren WebViews. Ursache im Prüfer: `ready='storyroom' in boot_words` erwartet trotz bereits umbenanntem Menü weiterhin den alten Namen. Der Prüfer wartete auf ein nicht mehr vorhandenes Wort; das ist keine gemessene 60-Sekunden-Startdauer der Anwendung.
 
 Ausschließlich das sichtbare erwartete Wort im bestehenden OCR-Prüfer auf storyforge korrigiert. Die unveränderte Menü-Bedingung, tatsächliche OS-Aufnahme/OCR und ursprüngliche 60-Sekunden-Grenze bleiben erhalten. Keine Programm-, Schrift-, Animations- oder Timeoutänderung. Der erste Kandidat wurde nicht veröffentlicht; die ursprüngliche negative Aufnahme und der fehlgeschlagene Lauf bleiben getrennt dokumentiert. Die eigentliche OS-Zwischenablage-/Neustartprüfung ist wegen des vorgeschalteten Fehlers noch nicht ausgeführt und wird erst nach ihrem tatsächlichen Erfolg als bestanden ausgewiesen.
 
-Zusätzliche gemeinsame Schreiblast: Die bestehenden sechs-Zoom-Paketmessungen bleiben beim selben Tastatur-/Undo-/Cursor-/Latenzprotokoll und allen ursprünglichen Einzelgrenzen; sie laden nun zusätzlich 50 längere synthetische Gedanken und zeigen Mein Plan tatsächlich an. Die konkrete Last wird je Messfall als visiblePlanningIdeas=50 mitgesichert. Das unveränderte vollständige 54-Fall-Web-Grundraster sowie feste native Eingabe/Dauerlöschen bleiben zusätzlich erhalten. Kein Ersetzen durch leere Listen und keine neue Leistungsgrenze.
+Zusätzliche gemeinsame Schreiblast: Die bestehenden sechs-Zoom-Paketmessungen bleiben beim selben Tastatur-/Undo-/Cursor-/Latenzprotokoll und allen ursprünglichen Einzelgrenzen; sie laden nun zusätzlich 50 längere synthetische Gedanken und zeigen Ideenpool tatsächlich an. Die konkrete Last wird je Messfall als visiblePlanningIdeas=50 mitgesichert. Das unveränderte vollständige 54-Fall-Web-Grundraster sowie feste native Eingabe/Dauerlöschen bleiben zusätzlich erhalten. Kein Ersetzen durch leere Listen und keine neue Leistungsgrenze.
+
+Abschließende ausdrückliche Benennungsänderung: überall sichtbarer Name **Ideenpool**, einschließlich rechter Auswahl, Story-Forge-Auswahl/-Überschrift, zugänglicher Listen-/Bereichsbezeichnung und Validierungsfehlermeldung. Allgemeine Gedanken-Eingabehinweise erhalten. Interne IDs, CSS-Klassen, `project.ideas`, Dateiversion, Speicherwege und Verhalten unverändert. Historische Übergabeberichte behalten ihre damaligen Namen.

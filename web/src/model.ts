@@ -243,7 +243,7 @@ export function validateIdeas(value: unknown): asserts value is IdeaEntry[] {
         typeof entry.text !== "string" || entry.text.length > 1000000 || seen.has(entry.id)) return true;
     seen.add(entry.id);
     return false;
-  })) throw Error("Ungültige Ideenliste.");
+  })) throw Error("Ungültiger Ideenpool.");
 }
 export interface Project {
   /** Story Forge idea list; planning only, never script text or output. */

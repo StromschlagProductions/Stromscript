@@ -1,6 +1,6 @@
 import { shortToggle, type Ideas } from "./ideas";
 
-/** Right sidebar: switch between the existing scene list and "Mein Plan",
+/** Right sidebar: switch between the existing scene list and "Ideenpool",
  * which shows the one Story Forge idea list (no copy). Device preference only. */
 export function initializeSidePanel(ideas: Ideas) {
   const aside = document.querySelector<HTMLElement>("#scene-navigator") ?? document.querySelector<HTMLElement>("aside")!;
@@ -17,11 +17,11 @@ export function initializeSidePanel(ideas: Ideas) {
     return b;
   };
   const scenesTab = tab("side-tab-scenes", "Szenen", "scenes");
-  const planTab = tab("side-tab-plan", "Mein Plan", "plan-panel");
+  const planTab = tab("side-tab-plan", "Ideenpool", "plan-panel");
   if (heading) heading.replaceWith(tabs); else aside.prepend(tabs);
   
   const panel = document.createElement("section");
-  panel.id = "plan-panel"; panel.setAttribute("aria-label", "Mein Plan");
+  panel.id = "plan-panel"; panel.setAttribute("aria-label", "Ideenpool");
   const bar = document.createElement("div"); bar.className = "plan-bar";
   const list = document.createElement("div"); list.className = "plan-list";
   const hints = document.createElement("p"); hints.className = "ideas-hints";

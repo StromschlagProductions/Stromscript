@@ -328,7 +328,7 @@ export function initializeIdeas(script: Editor) {
   const view: EditorView = new EditorView(element, {
     state: fresh(undefined),
     editable: () => enabled,
-    attributes: { class: "ideas-doc", "aria-label": "Ideenliste", spellcheck: "true", lang: "de" },
+    attributes: { class: "ideas-doc", "aria-label": "Ideenpool", spellcheck: "true", lang: "de" },
     dispatchTransaction(tr) {
       view.updateState(view.state.apply(tr));
       updateNext();

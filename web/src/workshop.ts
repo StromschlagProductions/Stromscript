@@ -77,7 +77,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     timeline?.dispose(); timeline = undefined;
     flushDocumentControls();
     content.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(d => d.close());
-    // The one idea list returns to "Mein Plan" whenever Story Forge does not show it.
+    // The one idea list returns to "Ideenpool" whenever Story Forge does not show it.
     if (forge && !(index === 6 && forgeView() === "ideas")) forge.returnToSide();
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
@@ -102,7 +102,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       // Story Forge: one direct switch between the idea list and the existing timeline.
       const views = el("div", content); views.className = "forge-views"; views.setAttribute("role", "group"); views.setAttribute("aria-label", "Story-Forge-Ansicht");
       const current = forgeView();
-      for (const [value, label] of [["ideas", "Ideen"], ["timeline", "Zeitleiste"]] as const) {
+      for (const [value, label] of [["ideas", "Ideenpool"], ["timeline", "Zeitleiste"]] as const) {
         const b = button(views, label, () => {
           if (forgeView() === value) return;
           try { localStorage.setItem(forgeKey, value); } catch { /* device preference only */ }
@@ -113,9 +113,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       }
     }
     if (index === 6 && forge && forgeView() === "ideas") {
-      const section = el("section", content); section.className = "forge-ideas"; section.setAttribute("aria-label", "Ideen");
+      const section = el("section", content); section.className = "forge-ideas"; section.setAttribute("aria-label", "Ideenpool");
       const bar = el("div", section); bar.className = "forge-ideas-bar";
-      const title = el("h1", bar); title.textContent = "Meine Ideen";
+      const title = el("h1", bar); title.textContent = "Ideenpool";
       const area = el("div", section); area.className = "forge-ideas-list";
       const hints = el("p", section); hints.className = "ideas-hints";
       hints.textContent = "Enter: neuer Gedanke · Umschalt+Enter: neue Zeile · Rückschritt am Anfang: mit vorherigem verbinden · Alt+↑↓: verschieben";

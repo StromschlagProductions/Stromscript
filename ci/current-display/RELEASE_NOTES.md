@@ -33,8 +33,8 @@ wachsende Szenentabelle ohne eigenen vertikalen Scrollbereich. Alle fünf
 Erzählmodelle, Szenenauswahl und direkter Skriptsprung bleiben erhalten.
 
 PR #43/#44 sind vollständig integriert: vollständig eingepasste Zeitgrafik mit
-exaktem Achsenende, größere freigestellte Porträts und die bearbeitbare Ideenliste
-in Story Forge sowie rechts im Skripteditor unter „Mein Plan“. Eine Liste je
+exaktem Achsenende, größere freigestellte Porträts und die bearbeitbare Liste „Ideenpool“
+in Story Forge sowie rechts im Skripteditor unter „Ideenpool“. Eine Liste je
 Dokument, eigener Undo-Verlauf, gemeinsame sichere Ablage. Planungsnotizen
 erscheinen nicht in Skript-PDF, Fountain oder Produktionsausgaben. Die separate
 Ollama-Anbindung und Planungspunkte auf der Zeitleiste gehören nicht zu diesem

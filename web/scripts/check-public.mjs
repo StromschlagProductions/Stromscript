@@ -43,6 +43,7 @@ try{
  const palette=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);expect(palette).toBe('rgb(21, 25, 30)');
  await expect(page.locator('#workshop-brand strong')).toHaveText('STROMSCRIPT');await expect(page.locator('#workshop-brand img')).toBeVisible();
  await page.screenshot({path:out+'/Skript-oeffentlich.png'});
+ await expect(page.locator('#side-tab-plan')).toHaveText('Ideenpool');
  await page.locator('#side-tab-plan').click();await page.locator('.ideas-doc').click();await page.keyboard.type('OEFFENTLICHER PLANUNGSGEDANKE');
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  const ideaIds=await page.locator('.ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')));
@@ -52,6 +53,7 @@ try{
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE ERHALTEN');await page.keyboard.press('Control+s');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await page.reload();await expect(page.locator('.tiptap')).toContainText('OFFLINE ERHALTEN');
  await page.locator('.plan-open-forge').click();await expect(page.locator('.forge-ideas .ideas-doc')).toContainText('OEFFENTLICHER PLANUNGSGEDANKE');
+ await expect(page.locator('#forge-view-ideas')).toHaveText('Ideenpool');await expect(page.locator('.forge-ideas h1')).toHaveText('Ideenpool');
  await page.screenshot({path:out+'/Story-Forge-Ideen-oeffentlich-offline.png'});
  await page.locator('#forge-view-timeline').click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
  if(process.env.STROM_EXPECT_PORTRAITS==='1'){
