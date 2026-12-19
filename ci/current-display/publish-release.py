@@ -1,6 +1,7 @@
 """Existing GitHub DEV route; publish only the jointly qualified immutable ZIP."""
 import hashlib, json, os, pathlib, re, subprocess
 from verify_package import verify
+from release_tag import ensure_release_tag
 
 source=os.environ.get('STROM_QUALIFIED_SOURCE',os.environ['GITHUB_SHA']);repo=os.environ['GITHUB_REPOSITORY']
 assert re.fullmatch('[a-f0-9]{40}',source) and repo=='StromschlagProductions/Stromscript'
@@ -8,10 +9,9 @@ folder=pathlib.Path('release-assets');metadata=verify(folder,source=source)
 archive=folder/metadata['archive'];tag='v0.6.4-DEV-common-display-'+source[:8]
 notes=pathlib.Path('ci/current-display/RELEASE_NOTES.md').read_text()+'\n\nProgrammstand: `'+source+'`\n'
 pathlib.Path('release-notes.md').write_text(notes)
-# An immutable resumed product can predate this workflow's own commit. Verify
-# the existing approved tag first; never ask the job token to retarget it.
-ref=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/git/ref/tags/{tag}']))
-assert ref['object']['sha']==source
+# Runs only in the gated release job, using its existing contents:write token.
+# Bind a missing tag to the verified package source, never the resumed job head.
+ensure_release_tag(repo, source)
 existing=subprocess.run(['gh','release','view',tag,'--repo',repo],capture_output=True)
 if existing.returncode:
     subprocess.run(['gh','release','create',tag,'--repo',repo,'--verify-tag','--prerelease',
