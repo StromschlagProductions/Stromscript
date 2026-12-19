@@ -110,7 +110,7 @@ try:
  while True:
   ImageGrab.grab(all_screens=False).save(out/'boot-observation.png')
   boot_text=asyncio.run(read_text('boot-observation.png'));boot_words=''.join(boot_text.lower().split())
-  ready='storyroom' in boot_words and ('bearbeiten' in boot_words or 'werkzeuge' in boot_words)
+  ready='storyforge' in boot_words and ('bearbeiten' in boot_words or 'werkzeuge' in boot_words)
   report['bootObservations'].append({'elapsedMs':round((time.monotonic()-started)*1000),'actualUiVisible':ready})
   if ready:break
   if time.monotonic()>boot_deadline:raise RuntimeError('Application UI never became visibly ready within the existing 60-second startup boundary')
