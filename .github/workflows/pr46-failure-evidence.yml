@@ -1,0 +1,36 @@
+name: Inspect exact PR46 failure evidence
+on:
+  push:
+    branches: [ci/pr46-publication-dispatch]
+    paths: ['.github/workflows/pr46-failure-evidence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-PR46-Browser-Proof
+          path: original-proof
+          run-id: 50480440689
+          github-token: ${{ github.token }}
+      - name: Preserve only the two actual failure contexts
+        run: |
+          python - <<'PYTHON'
+          import pathlib,shutil,json
+          root=pathlib.Path('original-proof');target=pathlib.Path('selected');target.mkdir()
+          files=[]
+          for p in root.rglob('*'):
+              if p.is_file() and any(s.startswith(('pagination05-Alle-ersten-T','save-pending-input-continu')) for s in p.parts):
+                  q=target/p.relative_to(root);q.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,q);files.append(str(q))
+                  if p.suffix=='.md': print(p.read_text()[:18000])
+          assert files,'No failure contexts found';print(json.dumps(files))
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PR46-Exact-WebKit-Failures
+          path: selected/
+          retention-days: 90
