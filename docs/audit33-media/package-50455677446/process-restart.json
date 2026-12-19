@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "e1b24a137ea317668294bfd3a1659a01e05b9d7e",
+  "executableSHA256": "4b90a6cbf1a0695efa0b1888c03d4b27ba7f3ff9f620b49450451ec6868d4fac",
+  "processRestarts": 2,
+  "shutdown": "actual guarded window close",
+  "projectA": [
+    "44000000-0000-4000-8000-000000000001",
+    "44000000-0000-4000-8000-000000000002",
+    "44000000-0000-4000-8000-000000000003",
+    "44000000-0000-4000-8000-000000000004"
+  ],
+  "projectB": [
+    "b7879dbb-0858-4ebd-8e8c-5f0bffc723b1"
+  ],
+  "originalScriptBlocksUnchanged": true,
+  "fileBytesUnchanged": true
+}
