@@ -5,6 +5,9 @@ import {tmpdir} from 'node:os';
 import {PDFDocument} from 'pdf-lib';
 import {fakeGoogle,connect,ready,type Stored} from './helpers/drive';
 const fixture=JSON.parse(readFileSync('../shared/fixtures/studio-v1.json','utf8'));
+// The immutable recovery reader predates the Story Forge rename. Assert its
+// actual versioned label; current packages must still expose Story Forge.
+const storyLabel=()=>JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8')).sourceCommit==='f5fcef7728d0ed0a8865e614e0cfd236de7f93f1'?'Story Room':'Story Forge';
 async function loaded(page:Page){
   await expect(page.locator('#status')).toHaveText(/Lokal (bereit|gespeichert)/);
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
@@ -46,7 +49,7 @@ test('built package: direct start, profiles, native round trip, PDF and all five
   if(process.env.STROM_WORKPLACE_SHOTS){mkdirSync(process.env.STROM_WORKPLACE_SHOTS,{recursive:true});await page.screenshot({path:`${process.env.STROM_WORKPLACE_SHOTS}/Skript-${info.project.name}.png`});}
   await context.setOffline(true);
   try{
-    await page.reload();await loaded(page);await page.getByRole('button',{name:'Story Forge',exact:true}).click();
+    await page.reload();await loaded(page);await page.getByRole('button',{name:storyLabel(),exact:true}).click();
     await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');const model=page.getByLabel('Erzählmodell',{exact:true});
     for(const id of ['save-cat','hero','three-act','circle','custom']){await model.selectOption(id);await expect(page.locator('.narrative-orientation')).toBeVisible();await expect(page.locator('.narrative-bands')).toBeVisible();}
     await model.selectOption('three-act');
@@ -130,7 +133,7 @@ test('public old program: waiting update preserves open text and queued upload a
     await new Promise(resolve=>setTimeout(resolve,500));await profile.close();
     profile=await browser.browserType().launchPersistentContext(folder,options);
     const p=profile.pages()[0]||await profile.newPage();await fakeGoogle(p,google.files,{workerSafe:true});await p.goto('./');await loaded(p);
-    await expect(p.getByRole('button',{name:'Story Forge',exact:true})).toHaveCount(1);
+    await expect(p.getByRole('button',{name:storyLabel(),exact:true})).toHaveCount(1);
     const expectedBuild=JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8'));
     expect(await p.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(expectedBuild.sourceCommit);
     await expect(p.locator('.tiptap')).toContainText('WARTESCHLANGE ALT');await expect(p.locator('.tiptap')).toContainText('UNGESICHERTE EINGABE');
@@ -145,7 +148,7 @@ test('public old program: compatible rollback preserves distinct role UUIDs with
   const document={format:'stromscript',version:2,documentId:id(90),futureRoot:{keep:17},
     sourceImport:{format:'fadein',xml:'<document><future keep="true"/></document>'},
     project:{roles:{[id(20)]:{name:'GROSS',aliases:['Groß']},[id(21)]:{name:'GROSS',aliases:['Gross']}},
-      people:{[id(30)]:{alias:'Synthetische Stimme'}},final:{[id(20)]:id(30)}},
+      people:{[id(30)]:{alias:'Synthetische Stimme'}},final:{[id(20)]:id(30)},ideas:[{id:id(40),text:'Planungsnotiz bleibt beim Rückweg erhalten.',future:{keep:true}}]},
     blocks:[{id:id(1),kind:0,runs:[['INT. IDENTITÄTSPROBE – NACHT',false,false]]},
       {id:id(2),kind:2,role:id(20),runs:[['GROSS',false,false]]},
       {id:id(3),kind:3,runs:[['Erste unveränderte Rollenidentität.',false,false]]},
@@ -177,6 +180,7 @@ test('public old program: compatible rollback preserves distinct role UUIDs with
     const copied=JSON.parse((await bytes(q,'#download-copy')).data.toString());
     expect(copied.blocks.map((b:any)=>[b.id,b.role])).toEqual(document.blocks.map(b=>[b.id,'role' in b?b.role:undefined]));
     expect(copied.project.roles).toEqual(document.project.roles);expect(copied.project.final).toEqual(document.project.final);
+    expect(copied.project.ideas).toEqual(document.project.ideas);
     expect(copied.futureRoot).toEqual(document.futureRoot);
     // K3 adds exactly one versioned completion receipt on the new reader.
     // The fallback must preserve it alongside every original/unknown field;
