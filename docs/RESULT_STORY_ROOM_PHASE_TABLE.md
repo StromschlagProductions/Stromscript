@@ -1,3 +1,5 @@
+> Historischer Nachweis zu PR #41. Der Folgeauftrag in [RESULT_STORY_ROOM_FIT.md](RESULT_STORY_ROOM_FIT.md) ersetzt die horizontale Scrolllösung und die starre Schriftgröße; die durchgehende Szenentabelle bleibt erhalten.
+
 # Story Room – gemeinsame beschriftete Phasenleiste und wachsende Tabelle
 
 Umsetzung auf `integration/navigation-current`, Basis `29969eaa84658a6a74280fde6611b649c779d34a` (gemeinsam ausgelieferter Navigations-/Logo-/Audit-/Speicherstand). PR #41 gegen denselben gemeinsamen Zweig. B22/I08 wird entsprechend dem neuen Anwenderauftrag präzisiert: keine separate Beschriftungslegende mit Miniaturband mehr.
