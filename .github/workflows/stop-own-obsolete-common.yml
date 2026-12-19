@@ -14,7 +14,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/StromschlagProductions/Stromscript/actions/runs/50454084872 > "$RUNNER_TEMP/own-run.json"
-          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/own-run.json"));if(r.id!==50454084872||r.repository.full_name!=="StromschlagProductions/Stromscript"||r.head_sha!=="b5a16d0ada7be3dc975c48d1512940d08f4de946"||r.head_branch!=="feature/web-workplace-publication"||r.name!=="STROMSCRIPT Web und Windows")throw Error("Not the explicitly identified own obsolete candidate");console.log(JSON.stringify({id:r.id,source:r.head_sha,status:r.status}));'
+          gh api repos/StromschlagProductions/Stromscript/actions/runs/50454509980 > "$RUNNER_TEMP/own-run.json"
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync(process.env.RUNNER_TEMP+"/own-run.json"));if(r.id!==50454509980||r.repository.full_name!=="StromschlagProductions/Stromscript"||r.head_sha!=="fcf5776b7918cd5ac40960a3cdc1054ff6d7cc00"||r.head_branch!=="feature/web-workplace-publication"||r.name!=="STROMSCRIPT Web und Windows")throw Error("Not the explicitly identified own obsolete candidate");console.log(JSON.stringify({id:r.id,source:r.head_sha,status:r.status}));'
           strom_run_status=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/own-run.json")).status)')
-          if [ "$strom_run_status" != completed ]; then gh api -X POST repos/StromschlagProductions/Stromscript/actions/runs/50454084872/cancel; fi
+          if [ "$strom_run_status" != completed ]; then gh api -X POST repos/StromschlagProductions/Stromscript/actions/runs/50454509980/cancel; fi
