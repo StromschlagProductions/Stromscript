@@ -1,0 +1,20 @@
+name: Start bounded immutable Forge completion
+on:
+  push:
+    branches: [ci/stop-own-obsolete-50449746581]
+    paths: ['.github/workflows/finish-own-forge-publication.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch-verified-continuation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify the exact qualification tools commit and dispatch existing publication route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          strom_ref=$(gh api repos/StromschlagProductions/Stromscript/git/ref/heads/feature/web-workplace-publication --jq .object.sha)
+          test "$strom_ref" = 260ed0c72822585812390fb51535472d8155f6bf
+          gh workflow run web-pages.yml --repo StromschlagProductions/Stromscript --ref feature/web-workplace-publication -f qualified_forge_run=50455677446
