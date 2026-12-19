@@ -11,6 +11,7 @@ import {
 import { parseFountain } from "./fountain";
 import { namedKind, explicitKind, textDocument } from "./textflow";
 import { assignRole } from "./roles";
+import { importedDocument, normalizeImportedDocument } from "./import-normalization";
 const tag = (e: Element) => e.localName.toLowerCase();
 const children = (e: Element, n: string) =>
   [...e.children].filter((c) => tag(c) === n);
@@ -19,6 +20,20 @@ const descendants = (e: Element, n: string) =>
 const attr = (e: Element, n: string) =>
   [...e.attributes].find((a) => a.name.toLowerCase() === n.toLowerCase())
     ?.value;
+/** Supported explicit RGB encodings. Ambiguous values stay in the source XML. */
+function importColor(e: Element | undefined): string | undefined {
+  if (!e) return;
+  const font = children(e, "font")[0];
+  let value = (attr(e, "color") ?? attr(e, "text_color") ?? attr(e, "text-color") ??
+    (font && (attr(font, "color") ?? attr(font, "text_color"))))?.trim();
+  if (!value) return;
+  value = value.replace(/^#/, "");
+  if (/^[0-9a-f]{3}$/i.test(value)) value = [...value].map(c => c + c).join("");
+  // Fade In/Qt opaque ARGB and Final Draft's 16-bit RGB components.
+  if (/^ff[0-9a-f]{6}$/i.test(value)) value = value.slice(2);
+  if (/^[0-9a-f]{12}$/i.test(value)) value = value.slice(0, 2) + value.slice(4, 6) + value.slice(8, 10);
+  return /^[0-9a-f]{6}$/i.test(value) ? "#" + value.toUpperCase() : undefined;
+}
 function flag(e: Element, name: string, old = false) {
   const v = attr(e, name);
   if (v !== undefined) return !/^(?:0|false|no)$/i.test(v);
@@ -134,9 +149,10 @@ export function parseScriptXML(
   if (!body) throw Error("Keine Skriptabsätze gefunden.");
   const nodes = children(body, format === "fadein" ? "para" : "paragraph");
   if (!nodes.length) throw Error("Keine Skriptabsätze gefunden.");
-  const ids = new Map<string, string>(),
+  const ids = new Map<string, Set<string>>(),
     blocks: Block[] = [],
     unmapped: { id: string; style: string }[] = [];
+  const importedColors = new Map<number, (string | undefined)[]>();
   // Ausdrücklich definierte Sprechzusätze der Quelle (FDX SmartType,
   // Fade-In-Listen) gelten zusätzlich zu den Standardzusätzen.
   const extensions = [
@@ -182,6 +198,9 @@ export function parseScriptXML(
       if (explicit !== undefined && [5, 6, 7, 10].includes(explicit))
         kind = explicit;
     }
+    const textColors = texts.map(t => importColor(t) ?? importColor(local) ?? importColor(p) ?? importColor(definition));
+    const color = textColors.length && textColors.every(c => c === textColors[0]) ? textColors[0] : undefined;
+    const start = blocks.length;
     const id = newId();
     if (kind === undefined) {
       kind = 1;
@@ -202,6 +221,10 @@ export function parseScriptXML(
         ...(role ? { role } : {}),
         runs,
       });
+    for (const block of blocks.slice(start)) {
+      const colors = importedColors.get(block.kind) ?? [];
+      colors.push(color); importedColors.set(block.kind, colors);
+    }
   }
   const title = [...root.children].find((e) =>
     ["titlepage", "title_page", "title-page"].includes(tag(e)),
@@ -212,6 +235,13 @@ export function parseScriptXML(
       )
     : [];
   const warnings: string[] = [];
+  const colors: Record<number, string> = {};
+  for (const [kind, values] of importedColors) {
+    // A project format color can only represent a uniform source format.
+    // Never paint uncolored paragraphs from one isolated colored fragment.
+    if (kind !== 2 && values.length && values[0] && values.every(value => value === values[0])) colors[kind] = values[0];
+    else if (values.some(Boolean) && kind !== 2) warnings.push("Uneinheitliche Absatz-/Textfarben bleiben in der Importquelle erhalten; keine pauschale Formatfarbe gesetzt.");
+  }
   const items: CoverItem[] = titleRows
     .map((p, i) => {
       const local = children(p, "style")[0] ?? p;
@@ -299,17 +329,18 @@ export function parseScriptXML(
     warnings.push(
       "Titelblatttext übernommen; die ursprüngliche Gestaltung bleibt zusätzlich in den Importquelldaten erhalten.",
     );
-  return {
+  return normalizeImportedDocument({
     format: "stromscript",
     version: 2,
     project: {
       id: newId(),
+      ...(Object.keys(colors).length ? { layout: { colors } } : {}),
       ...(items.length ? { cover: { enabled: true, items } } : {}),
       ...(extensions.length ? { roleExtensions: extensions } : {}),
     },
     sourceImport: { format, xml, unmapped, warnings },
     blocks,
-  };
+  }, "import");
 }
 export async function importFile(file: File): Promise<Document> {
   const extension = file.name.split(".").at(-1)?.toLowerCase();
@@ -319,8 +350,10 @@ export async function importFile(file: File): Promise<Document> {
     );
   if (extension === "stromscript")
     return validate(JSON.parse(await file.text()));
-  if (extension === "fountain") return parseFountain(await file.text());
-  if (extension === "txt") return textDocument(await file.text(), 1).doc;
+  if (extension === "fountain" || extension === "txt") {
+    const text = await file.text();
+    return importedDocument(extension === "fountain" ? parseFountain(text) : textDocument(text, 1).doc, extension, text);
+  }
   if (extension === "fdx") return parseScriptXML(await file.text(), "fdx");
   if (extension === "fadein") {
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -448,10 +481,11 @@ export function htmlDocument(
     }
     if (b.kind === 2) b.role = newId();
   });
-  const ids = new Map<string, string>();
+  const ids = new Map<string, Set<string>>();
   for (const b of result.doc.blocks)
     if (b.kind === 2)
       b.role = assignRole(ids, b.runs.map((r) => r[0]).join(""), newId);
+  if (result.structured) result.doc = importedDocument(result.doc, "html", html);
   return result;
 }
 export function nativeHTML(doc: Document) {

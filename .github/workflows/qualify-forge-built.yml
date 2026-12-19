@@ -1,0 +1,228 @@
+name: Finish immutable Story Forge common qualification
+on:
+  workflow_call:
+    inputs:
+      source_run:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify all unchanged native, offline, PDF and writing qualification
+        run: node ci/forge-final/verify-qualified.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+  browser-all-zooms:
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      STROM_PERF_SOURCE: e1b24a137ea317668294bfd3a1659a01e05b9d7e
+      STROM_PERF_PACKAGED: '1'
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_LOCATIONS: middle,end
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_RUNTIME: '1'
+      STROM_PERF_IDEAS: '50'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Verify identical original built Web package
+        run: node ci/forge-final/verify-qualified.mjs --package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: node ci/preview/package.mjs
+      - name: Actual built browser input at every offered zoom
+        working-directory: web
+        shell: bash
+        run: |
+          status=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-built-$zoom" STROM_PERF_ZOOM="$zoom"
+            export STROM_PERF_DRIVES=off
+            if [ "$zoom" = 125 ] || [ "$zoom" = 150 ]; then export STROM_PERF_DRIVES=off,upload; fi
+            npx playwright test -c playwright.current-perf.config.ts --reporter=line --output=test-results/perf-built-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-built-$zoom/measurements.json" > "perf-built-$zoom/budget.md" || status=1
+            cat "perf-built-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Browser-All-Zooms
+          path: |
+            web/perf-built-*/
+            web/test-results/
+          retention-days: 30
+
+  fallback:
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Configure packaged Google Picker
+        run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+        env:
+          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Verify identical original built Web package
+        run: node ci/forge-final/verify-qualified.mjs --package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_SOURCE_RUN: ${{ inputs.source_run }}
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Prepare and test compatible fallback before switching
+        run: node ci/workplace/prepare-rollback.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-compatible-rollback
+          path: rollback-proof/
+          retention-days: 90
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Fallback-Lifecycle-Proof
+          path: web/test-results/
+          retention-days: 90
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  deploy:
+    needs: [source, fallback, browser-all-zooms]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify-public:
+    needs: deploy
+    if: always() && needs.deploy.result == 'success'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify the publicly served layout
+        run: node scripts/check-public.mjs
+        env:
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: e1b24a137ea317668294bfd3a1659a01e05b9d7e
+      - name: Verify the initial white paper directly at the public HTTPS URL
+        env:
+          STROM_PAPER_EXPECT_COMMIT: e1b24a137ea317668294bfd3a1659a01e05b9d7e
+          STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
+        run: npx playwright test -c playwright.paper-public.config.ts --reporter=line,github --output=public-check/paper-start-results
+      - name: Actual public menu paths and exports in both engines
+        env:
+          STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
+        run: npx playwright test -c playwright.menu-public.config.ts --reporter=line,github --output=public-check/menu-results
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Web-064-public
+          path: web/public-check/*
+
+  release-windows:
+    needs: [source, browser-all-zooms, verify-public]
+    if: always() && !cancelled() && needs.source.result == 'success' && needs.browser-all-zooms.result == 'success' && needs.verify-public.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: release-assets
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Record continuation qualification without changing the original ZIP
+        run: |
+          python - <<'PYTHON'
+          import os,json,pathlib
+          p=pathlib.Path('release-assets/STROMSCRIPT-build.json');m=json.loads(p.read_text(encoding='utf-8-sig'))
+          assert m['sourceCommit']=='e1b24a137ea317668294bfd3a1659a01e05b9d7e'
+          assert m['zipSHA256']=='d883453e97461d8e0b8bdc1c469c0613b11f0f87e4199e96de963e677dbdd3ea'
+          assert m['exeSHA256']=='4b90a6cbf1a0695efa0b1888c03d4b27ba7f3ff9f620b49450451ec6868d4fac'
+          m['qualificationRun']=os.environ['GITHUB_RUN_ID'];m['publicationRun']=os.environ['GITHUB_RUN_ID']
+          m['sourceQualificationRuns']=['50455677446','50455682021',os.environ['GITHUB_RUN_ID']]
+          p.write_text(json.dumps(m,indent=2)+'\n')
+          PYTHON
+      - name: Publish approved DEV release and verify the anonymous public ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_QUALIFIED_SOURCE: e1b24a137ea317668294bfd3a1659a01e05b9d7e
+        run: python ci/current-display/publish-release.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Public-Release-Proof
+          path: release-publication.json
+          retention-days: 90

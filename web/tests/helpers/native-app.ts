@@ -4,7 +4,9 @@
 /// STROM_TAURI=fake ersetzt die Rust-Befehle durch einen kleinen Node-Ersatz
 /// und prüft damit nur die Bedienoberfläche (nicht die Rust-Speicherlogik).
 import { chromium, type Browser, type Page } from "@playwright/test";
+import {registerNativeInput,disposeNativeInput} from './native-input';
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import os from 'node:os';
 import {
   existsSync,
   mkdirSync,
@@ -19,6 +21,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 export interface NativeApp {
   page: Page;
+  readonly pid?: number;
   /// Nächste Dateidialog-Antworten (Pfad oder null für „Abbrechen“).
   dialogs(paths: (string | null)[]): void;
   closeWindow(): Promise<void>;
@@ -60,23 +63,46 @@ export async function launchReal(
   mkdirSync(work, { recursive: true });
   const queue = join(work, "dialogs.json");
   if (!existsSync(queue)) writeFileSync(queue, "[]");
+  const launchEnv={...process.env};
+  if(process.env.STROM_PORTABLE_PATH==='1'){
+    for(const key of Object.keys(launchEnv))if(['PATH','QT_PLUGIN_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QML2_IMPORT_PATH'].includes(key.toUpperCase()))delete launchEnv[key];
+    launchEnv.PATH=[process.env.SystemRoot+'\\System32',process.env.SystemRoot].join(';');
+  }
+  if(process.env.STROM_DIAG_HOST_TRACE)console.log('NATIVE_HOST_PRIORITY_BEFORE_LAUNCH',os.getPriority(0));
   const child: ChildProcess = spawn(process.env.STROM_TAURI_EXE!, [], {
     env: {
-      ...process.env,
+      ...launchEnv,
       STROMSCRIPT_TEST_DIALOGS: queue,
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} ${extraArgs}`.trim(),
       WEBVIEW2_USER_DATA_FOLDER: join(work, "webview-data"),
     },
     stdio: "ignore",
   });
+  const terminateOwned = () => {
+    if (process.platform === 'win32' && child.pid) {
+      // Terminate only this test-owned tree, including its WebView children.
+      // Killing just the host can leave renderer/GPU processes between cases.
+      const stopped = spawnSync('taskkill.exe',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore',timeout:10000});
+      console.log('OWNED_NATIVE_TREE_CLEANUP',JSON.stringify({pid:child.pid,status:stopped.status}));
+      if (stopped.status !== 0) child.kill();
+    } else child.kill();
+  };
   let exitCode: number | null | undefined;
   child.on("exit", (c) => (exitCode = c ?? -1));
-  await until(async () => {
-    const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(
-      () => undefined,
-    );
-    return r?.ok ? true : undefined;
-  }, 60000);
+  try {
+    await until(async () => {
+      const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(
+        () => undefined,
+      );
+      return r?.ok ? true : undefined;
+    }, 60000);
+  } catch (error) {
+    // A failed fixture cannot hand ownership to its teardown. Do not leave an
+    // unconnected owned host alive or hide its exit state behind an empty error.
+    const state = exitCode === undefined ? "noch aktiv" : `beendet (${exitCode})`;
+    if (exitCode === undefined) terminateOwned();
+    throw Error(`WebView-Prüfanschluss an Port ${port} nicht bereit; eigener Prozess ${state}. ${error}`);
+  }
   const browser: Browser = await chromium.connectOverCDP(
     `http://127.0.0.1:${port}`,
   );
@@ -85,8 +111,17 @@ export async function launchReal(
       for (const p of c.pages()) if (p.url().includes("Stromscript")) return p;
   }, 30000);
   await page.waitForSelector("#status", { state: "attached", timeout: 60000 });
+  if(process.env.STROM_DIAG_HOST_TRACE)console.log('NATIVE_APP_PRIORITY',os.getPriority(child.pid!));
+  const targetSession=await page.context().newCDPSession(page);
+  try {
+    const {targetInfo}=await targetSession.send('Target.getTargetInfo');
+    const targets=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+    const target=targets.find((item:any)=>item.id===targetInfo.targetId);
+    if(!target?.webSocketDebuggerUrl)throw Error('Owned native input target is missing');
+    await registerNativeInput(page,target.webSocketDebuggerUrl);
+  } finally {await targetSession.detach();}
   return {
-    page,
+    page,pid:child.pid,
     dialogs: (paths) => writeFileSync(queue, JSON.stringify(paths)),
     // Wie der Schließknopf: Windows schickt WM_CLOSE an das Hauptfenster der App.
     closeWindow: async () => {
@@ -109,8 +144,11 @@ export async function launchReal(
       return false;
     },
     stop: async () => {
-      await browser.close().catch(() => {});
-      if (exitCode === undefined) child.kill();
+      await disposeNativeInput(page);
+      // CDP Browser.close can wait indefinitely for a WebView host to exit.
+      // Stop only this owned process first, then bound protocol shutdown.
+      if (exitCode === undefined) terminateOwned();
+      await Promise.race([browser.close().catch(() => {}),new Promise(resolve=>setTimeout(resolve,3000))]);
       await until(async () => exitCode !== undefined ? true : undefined, 10000);
       await until(async () => {
         const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(600) }).catch(() => undefined);

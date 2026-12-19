@@ -1,0 +1,451 @@
+import { Extension, type Editor } from "@tiptap/core";
+import { EditorState, Plugin, PluginKey, TextSelection, type Transaction, type Command } from "@tiptap/pm/state";
+import { EditorView, Decoration, DecorationSet } from "@tiptap/pm/view";
+import { Fragment, Schema, Slice, type Node as PMNode } from "@tiptap/pm/model";
+import { closeHistory, history, redo, undo } from "@tiptap/pm/history";
+import { keymap } from "@tiptap/pm/keymap";
+import { baseKeymap } from "@tiptap/pm/commands";
+import { newId, type Document, type IdeaEntry } from "./model";
+import { sortable } from "./reorder";
+import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace } from "./workspace";
+import "./ideas.css";
+
+/* Story Forge idea list. One paragraph is one entry with a stable, invisible
+   UUID. The list is project data of the active script document (project.ideas):
+   never script text, never PDF/Fountain/production output. It is a small
+   ProseMirror editor (the script's own editing technology) with its own undo
+   history; both views show this one editor. */
+
+const ideasMeta = "stromscriptIdeas";
+type Entries = IdeaEntry[] | undefined;
+const nativeIdeas = (doc: PMNode): Entries => (doc.attrs.native as Document | null)?.project?.ideas;
+const sameIdeas = (a: Entries, b: Entries) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+const blockTags = ["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "dt", "dd"];
+function clipboardAttributes(dom: HTMLElement) {
+  let extra: Record<string, unknown> | null = null;
+  try {
+    const value = JSON.parse(dom.getAttribute("data-idea-extra") ?? "null");
+    if (value && typeof value === "object" && !Array.isArray(value)) extra = value;
+  } catch { /* Foreign HTML without valid entry metadata remains ordinary text. */ }
+  return { id: dom.getAttribute("data-idea-id"), extra, clipboardCopy: dom.getAttribute("data-idea-copy") === "true" };
+}
+export const ideasSchema = new Schema({
+  nodes: {
+    doc: { content: "idea+" },
+    idea: {
+      content: "inline*",
+      attrs: { id: { default: null }, extra: { default: null }, clipboardCopy: { default: false } },
+      parseDOM: [
+        { tag: "div[data-idea-id]", contentElement: ".idea-text", getAttrs: dom => clipboardAttributes(dom as HTMLElement) },
+        ...blockTags.map(tag => ({ tag })),
+        { tag: "pre", preserveWhitespace: "full" as const },
+      ],
+      toDOM: node => ["div", { class: "idea", ...(node.attrs.extra ? { "data-idea-extra": JSON.stringify(node.attrs.extra) } : {}), ...(node.attrs.clipboardCopy ? { "data-idea-copy": "true" } : {}), ...(node.attrs.id ? { "data-idea-id": node.attrs.id, "data-drag-id": node.attrs.id } : {}) },
+        ["span", { class: "idea-handle", "data-idea-handle": "", contenteditable: "false", "aria-hidden": "true", title: "Ziehen zum Verschieben" }],
+        ["div", { class: "idea-text" }, 0]],
+    },
+    text: { group: "inline" },
+    hardBreak: { inline: true, group: "inline", selectable: false, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
+  },
+});
+
+function entryText(node: PMNode) {
+  let text = "";
+  node.forEach(child => { text += child.type.name === "hardBreak" ? "\n" : child.text ?? ""; });
+  return text;
+}
+/** Editor document → stored entries. A single empty entry is no list at all. */
+export function serializeIdeas(doc: PMNode): Entries {
+  const entries: IdeaEntry[] = [];
+  doc.forEach(node => entries.push({ ...(node.attrs.extra ?? {}), id: node.attrs.id ?? newId(), text: entryText(node) }));
+  return entries.length === 1 && !entries[0].text ? undefined : entries;
+}
+function ideasContent(entries: Entries) {
+  const list = entries?.length ? entries : [{ id: newId(), text: "" }];
+  return {
+    type: "doc",
+    content: list.map(({ id, text, ...extra }) => ({
+      type: "idea",
+      attrs: { id, extra: Object.keys(extra).length ? extra : null },
+      content: text.split("\n").flatMap((part, i) => [
+        ...(i ? [{ type: "hardBreak" }] : []),
+        ...(part ? [{ type: "text", text: part }] : []),
+      ]),
+    })),
+  };
+}
+
+/** Whole entries selected from the start of one to the end of another. */
+function wholeEntries(state: EditorState) {
+  const { $from, $to, empty } = state.selection;
+  if (empty || $from.depth !== 1 || $to.depth !== 1 || $from.parentOffset !== 0 || $to.parentOffset !== $to.parent.content.size) return undefined;
+  return { from: $from.before(1), to: $to.after(1), first: $from.index(0), last: $to.index(0) };
+}
+
+/** Move the entries touched by the selection by one position. */
+function moveSelected(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, direction: -1 | 1) {
+  const { $from, $to, anchor, head } = state.selection;
+  const doc = state.doc;
+  let first = $from.index(0), last = $to.index(0);
+  if (last > first && $to.parentOffset === 0 && !state.selection.empty) last--;
+  const neighbour = direction < 0 ? first - 1 : last + 1;
+  if (neighbour < 0 || neighbour >= doc.childCount) return true;
+  if (!dispatch) return true;
+  let start = 0;
+  for (let i = 0; i < Math.min(first, neighbour); i++) start += doc.child(i).nodeSize;
+  const nodes: PMNode[] = [];
+  for (let i = Math.min(first, neighbour); i <= Math.max(last, neighbour); i++) nodes.push(doc.child(i));
+  const end = start + nodes.reduce((n, node) => n + node.nodeSize, 0);
+  const moving = direction < 0 ? nodes.slice(1) : nodes.slice(0, -1);
+  const other = direction < 0 ? nodes[0] : nodes.at(-1)!;
+  const ordered = direction < 0 ? [...moving, other] : [other, ...moving];
+  const shift = direction < 0 ? -other.nodeSize : other.nodeSize;
+  const tr = closeHistory(state.tr).replaceWith(start, end, Fragment.from(ordered));
+  tr.setSelection(TextSelection.create(tr.doc, anchor + shift, head + shift)).scrollIntoView();
+  tr.setMeta("ideasMove", true);
+  dispatch(tr);
+  return true;
+}
+
+/** Move one entry (pointer drag) before another entry or to the end. */
+export function moveIdea(view: EditorView, id: string, before?: string) {
+  if (!view.editable || id === before) return false;
+  const positions: { id: string; from: number; node: PMNode }[] = [];
+  view.state.doc.forEach((node, from) => positions.push({ id: node.attrs.id, from, node }));
+  const source = positions.find(p => p.id === id), target = before ? positions.find(p => p.id === before) : undefined;
+  if (!source || (before && !target)) return false;
+  const index = positions.indexOf(source);
+  if ((target && positions.indexOf(target) === index + 1) || (!before && index === positions.length - 1)) return false;
+  const { state } = view;
+  const inside = state.selection.from > source.from && state.selection.to < source.from + source.node.nodeSize;
+  const tr = closeHistory(state.tr).delete(source.from, source.from + source.node.nodeSize);
+  const destination = target ? tr.mapping.map(target.from, -1) : tr.doc.content.size;
+  tr.insert(destination, source.node);
+  if (inside) tr.setSelection(TextSelection.create(tr.doc, destination + (state.selection.anchor - source.from), destination + (state.selection.head - source.from)));
+  view.dispatch(tr.scrollIntoView());
+  view.dispatch(closeHistory(view.state.tr));
+  return true;
+}
+
+const lineBreak: Command = (state, dispatch) => {
+  dispatch?.(state.tr.replaceSelectionWith(ideasSchema.nodes.hardBreak.create()).scrollIntoView());
+  return true;
+};
+/** In the short view, collapsed entries must not swallow caret movement: at the
+ * edge of an entry, Up/Down (with Shift: extend) go to the neighbouring entry,
+ * which then opens. The full view keeps the browser's natural line movement. */
+function vertical(dir: -1 | 1, extend: boolean): Command {
+  return (state, dispatch, view) => {
+    if (!view || !view.dom.closest(".ideas.short") || !view.endOfTextblock(dir < 0 ? "up" : "down")) return false;
+    const index = state.selection.$head.index(0) + dir;
+    if (index < 0 || index >= state.doc.childCount) return false;
+    let pos = 0;
+    for (let i = 0; i < index; i++) pos += state.doc.child(i).nodeSize;
+    const target = dir > 0 ? pos + 1 : pos + state.doc.child(index).nodeSize - 1;
+    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, extend ? state.selection.anchor : target, target)).scrollIntoView());
+    return true;
+  };
+}
+function behaviour() {
+  let cutRange: { from: number; to: number } | undefined;
+  let copying = true;
+  return new Plugin({
+    key: new PluginKey("ideasBehaviour"),
+    /** Unique UUID per entry. Existing, untouched entries keep theirs; pasted
+     * copies and split remainders get new ones; moved/cut entries keep theirs. */
+    appendTransaction(transactions, _old, state) {
+      let tr: Transaction | undefined;
+      const cut = transactions.find(t => t.getMeta("uiEvent") === "cut");
+      if (cut && cutRange && state.doc.childCount > 1) {
+        // Cutting whole entries removes the entries, not only their text.
+        const $at = state.doc.resolve(Math.min(cut.mapping.map(cutRange.from, -1) + 1, state.doc.content.size));
+        const index = $at.index(0), node = state.doc.maybeChild(index);
+        if (node && !node.content.size) {
+          let pos = 0;
+          for (let i = 0; i < index; i++) pos += state.doc.child(i).nodeSize;
+          tr = state.tr.delete(pos, pos + node.nodeSize);
+          tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(pos + 1, tr.doc.content.size))));
+        }
+      }
+      cutRange = undefined;
+      if (!transactions.some(t => t.docChanged) && !tr) return null;
+      const doc = tr?.doc ?? state.doc;
+      const changed = new Set<number>();
+      for (const t of [...transactions, ...(tr ? [tr] : [])])
+        for (const map of t.mapping.maps) map.forEach((_a, _b, from, to) => {
+          const size = doc.content.size;
+          doc.nodesBetween(Math.max(0, Math.min(from, size)), Math.max(0, Math.min(to, size)), (_node, pos) => { changed.add(pos); return false; });
+        });
+      const unchanged = new Set<string>();
+      doc.forEach((node, pos) => { if (!changed.has(pos) && node.attrs.id) unchanged.add(node.attrs.id); });
+      const seen = new Set<string>();
+      doc.forEach((node, pos) => {
+        let id = node.attrs.id as string | null;
+        if (!id || seen.has(id) || (changed.has(pos) && unchanged.has(id))) id = newId();
+        seen.add(id);
+        if (id !== node.attrs.id || node.attrs.clipboardCopy) {
+          tr ??= state.tr;
+          tr.setNodeMarkup(pos, undefined, { ...node.attrs, id, clipboardCopy: false });
+        }
+      });
+      return tr ?? null;
+    },
+    props: {
+      decorations(state) {
+        const decorations: Decoration[] = [];
+        const index = state.selection.$head.index(0);
+        state.doc.forEach((node, offset, i) => {
+          const attrs: Record<string, string> = {};
+          if (i === index) attrs.class = "current";
+          if (state.doc.childCount === 1 && !node.content.size) attrs["data-placeholder"] = "Ersten Gedanken schreiben …";
+          if (Object.keys(attrs).length) decorations.push(Decoration.node(offset, offset + node.nodeSize, attrs));
+        });
+        return DecorationSet.create(state.doc, decorations);
+      },
+      handleDOMEvents: {
+        mousedown(_view, event) {
+          if ((event.target as Element).closest?.("[data-idea-handle]")) { event.preventDefault(); return true; }
+          return false;
+        },
+        copy() { copying = true; return false; },
+        cut(view) {
+          copying = false;
+          const whole = wholeEntries(view.state);
+          cutRange = whole ? { from: whole.from, to: whole.to } : undefined;
+          return false;
+        },
+      },
+      /** Whole copied entries are inserted as entries next to the cursor entry,
+       * never merged into its text. Anything else is ordinary text pasting. */
+      handlePaste(view, _event, slice) {
+        const first = slice.content.firstChild;
+        if (slice.openStart || slice.openEnd || !first || first.type !== ideasSchema.nodes.idea) return false;
+        // The clipboard carries copy intent across projects and process restarts.
+        // Every paste of a copy receives fresh IDs, even without a collision in
+        // the destination. Cuts retain their IDs; the duplicate guard still
+        // protects repeated pastes into the same document.
+        const nodes: PMNode[] = [];
+        slice.content.forEach(node => nodes.push(node.type.create({ ...node.attrs,
+          id: node.attrs.clipboardCopy ? newId() : node.attrs.id, clipboardCopy: false }, node.content, node.marks)));
+        const content = Fragment.from(nodes);
+        const tr = view.state.tr;
+        if (!tr.selection.empty) tr.deleteSelection();
+        const $pos = tr.selection.$from, entry = $pos.parent;
+        let at: number;
+        if (!entry.content.size) { at = $pos.before(1); tr.replaceWith(at, $pos.after(1), content); }
+        else {
+          if ($pos.parentOffset === entry.content.size) at = $pos.after(1);
+          else if ($pos.parentOffset === 0) at = $pos.before(1);
+          else { tr.split($pos.pos); at = $pos.pos + 1; }
+          tr.insert(at, content);
+        }
+        const end = at + content.size;
+        tr.setSelection(TextSelection.near(tr.doc.resolve(end - 1), -1)).scrollIntoView().setMeta("uiEvent", "paste");
+        view.dispatch(tr);
+        return true;
+      },
+      /** Copying whole entries copies the entries, not only their text. */
+      transformCopied(slice, view) {
+        const whole = wholeEntries(view.state);
+        if (!whole) { copying = true; return slice; }
+        const nodes: PMNode[] = [];
+        view.state.doc.slice(whole.from, whole.to).content.forEach(node =>
+          nodes.push(node.type.create({ ...node.attrs, clipboardCopy: copying }, node.content, node.marks)));
+        copying = true;
+        return new Slice(Fragment.from(nodes), 0, 0);
+      },
+    },
+  });
+}
+const plugins = [
+  history(),
+  keymap({
+    "Mod-z": undo, "Shift-Mod-z": redo, "Mod-y": redo,
+    "Shift-Enter": lineBreak, "Mod-Enter": lineBreak,
+    "Alt-ArrowUp": (state, dispatch) => moveSelected(state, dispatch, -1),
+    "Alt-ArrowDown": (state, dispatch) => moveSelected(state, dispatch, 1),
+    ArrowUp: vertical(-1, false), ArrowDown: vertical(1, false),
+    "Shift-ArrowUp": vertical(-1, true), "Shift-ArrowDown": vertical(1, true),
+  }),
+  keymap(baseKeymap),
+  behaviour(),
+];
+
+interface Host { area: HTMLElement; scroller: HTMLElement; short: boolean }
+
+/** Script editor extension: ideas are changed only by the idea editor. Script
+ * undo/redo of an older metadata snapshot must not take back idea edits, and
+ * external document replacement (file, Drive, recovery) is followed. */
+export function ideasGuard(changed: () => void) {
+  return Extension.create({
+    name: "ideasGuard",
+    addProseMirrorPlugins() {
+      return [new Plugin({
+        appendTransaction(transactions, old, state) {
+          if (transactions.some(t => t.getMeta(ideasMeta))) return null;
+          const before = nativeIdeas(old.doc), after = nativeIdeas(state.doc);
+          if (sameIdeas(before, after)) return null;
+          const native = state.doc.attrs.native as Document | null;
+          if (!native) return null;
+          const project = { ...native.project };
+          if (before) project.ideas = before; else delete project.ideas;
+          return state.tr.setDocAttribute("native", { ...native, project })
+            .setMeta("addToHistory", false).setMeta(ideasMeta, true);
+        },
+        view() {
+          return { update(view, previous) {
+            if (view.state.doc.attrs.native !== previous.doc.attrs.native) changed();
+          } };
+        },
+      })];
+    },
+  });
+}
+
+export function initializeIdeas(script: Editor) {
+  const root = document.createElement("div");
+  root.className = "ideas";
+  const element = document.createElement("div");
+  root.append(element);
+  const next = document.createElement("button");
+  next.type = "button"; next.className = "ideas-next"; next.textContent = "Nächsten Gedanken schreiben …";
+  root.append(next);
+  const empty = document.createElement("p");
+  empty.className = "ideas-unavailable"; empty.textContent = "Kein Dokument geöffnet.";
+  root.append(empty);
+  let pending = false, timer: ReturnType<typeof setTimeout> | undefined, enabled = false;
+  let owner: string | undefined, written: Entries;
+  let lastFocus: "script" | "ideas" = "script";
+  const states = new Map<string, { state: EditorState; written: Entries }>();
+  const fresh = (entries: Entries) => EditorState.create({ schema: ideasSchema, plugins,
+    doc: ideasSchema.nodeFromJSON(ideasContent(entries)) });
+  const updateNext = () => {
+    const last = view.state.doc.lastChild;
+    next.hidden = !enabled || !last || !last.content.size;
+    empty.hidden = !!activeEntry();
+  };
+  const view: EditorView = new EditorView(element, {
+    state: fresh(undefined),
+    editable: () => enabled,
+    attributes: { class: "ideas-doc", "aria-label": "Ideenpool", spellcheck: "true", lang: "de" },
+    dispatchTransaction(tr) {
+      view.updateState(view.state.apply(tr));
+      updateNext();
+      if (!tr.docChanged || !activeEntry()) return;
+      pending = true;
+      markWorkspaceChanged();
+      clearTimeout(timer);
+      timer = setTimeout(flush, 300);
+    },
+  });
+  function flush() {
+    clearTimeout(timer); timer = undefined;
+    if (!pending) return;
+    pending = false;
+    const entry = activeEntry();
+    const native = script.state.doc.attrs.native as Document | null;
+    if (!entry || entry.id !== owner || !native) return;
+    const entries = serializeIdeas(view.state.doc);
+    if (sameIdeas(entries, native.project?.ideas)) { written = native.project?.ideas; return; }
+    const project = { ...native.project };
+    if (entries) project.ideas = entries; else delete project.ideas;
+    written = project.ideas;
+    script.view.dispatch(script.state.tr.setDocAttribute("native", { ...native, project })
+      .setMeta("addToHistory", false).setMeta(ideasMeta, true));
+  }
+  /** Follow the active document; keep each document's own idea history. */
+  function sync() {
+    const entry = activeEntry();
+    const stored = nativeIdeas(script.state.doc);
+    if (entry?.id === owner) {
+      if (entry && !pending && !sameIdeas(stored, written)) view.updateState(fresh(stored));
+      if (!pending) written = stored;
+    } else {
+      clearTimeout(timer); timer = undefined; pending = false;
+      if (owner) states.set(owner, { state: view.state, written });
+      for (const id of states.keys()) if (!workspace.documents[id]) states.delete(id);
+      owner = entry?.id;
+      const cached = entry ? states.get(entry.id) : undefined;
+      view.updateState(cached && sameIdeas(cached.written, stored) ? cached.state : fresh(stored));
+      written = stored;
+    }
+    if (enabled !== !!entry) { enabled = !!entry; view.setProps({}); }
+    updateNext();
+  }
+  // Switching between script and plan always starts a new undo step.
+  view.dom.addEventListener("focus", () => { lastFocus = "ideas"; view.dispatch(closeHistory(view.state.tr)); });
+  view.dom.addEventListener("blur", () => flush());
+  script.on("focus", () => { lastFocus = "script"; });
+  registerSecondaryEditor({ flush, pending: id => pending && id === owner });
+  next.onclick = () => {
+    const last = view.state.doc.lastChild!;
+    const end = view.state.doc.content.size;
+    if (last.content.size) {
+      const tr = closeHistory(view.state.tr).insert(end, ideasSchema.nodes.idea.create({ id: newId() }));
+      tr.setSelection(TextSelection.create(tr.doc, end + 1)).scrollIntoView();
+      view.dispatch(tr);
+    } else view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, end - 1)));
+    view.focus();
+  };
+  const hosts = new Map<string, Host>();
+  const sorted = new WeakSet<HTMLElement>();
+  let shown: string | undefined;
+  function mount(where: "side" | "forge", area: HTMLElement, scroller: HTMLElement, focus = false) {
+    let host = hosts.get(where);
+    if (!host || host.area !== area) {
+      let short = where === "side";
+      try { const saved = localStorage.getItem(`stromscript-ideas-short-${where}`); if (saved !== null) short = saved === "true"; } catch { /* device preference only */ }
+      host = { area, scroller, short };
+      hosts.set(where, host);
+    }
+    if (!sorted.has(scroller)) {
+      sorted.add(scroller);
+      sortable(scroller, ".idea[data-drag-id]", (id, before) => moveIdea(view, id, before), "[data-idea-handle]");
+    }
+    shown = where;
+    root.classList.toggle("short", host.short);
+    root.dataset.view = where;
+    if (root.parentElement !== area) area.append(root);
+    updateNext();
+    requestAnimationFrame(() => {
+      if (shown !== where || !root.isConnected) return;
+      if (focus && enabled) view.focus();
+      const { node } = view.domAtPos(view.state.selection.head);
+      const target = (node instanceof Element ? node : node.parentElement)?.closest(".idea");
+      target?.scrollIntoView({ block: "nearest" });
+    });
+  }
+  function setShort(where: "side" | "forge", value: boolean) {
+    const host = hosts.get(where);
+    if (!host) return;
+    host.short = value;
+    try { localStorage.setItem(`stromscript-ideas-short-${where}`, String(value)); } catch { /* device preference only */ }
+    if (shown === where) root.classList.toggle("short", value);
+  }
+  window.addEventListener("strom-document-changed", sync);
+  window.addEventListener("strom-document-replaced", () => { pending = false; clearTimeout(timer); });
+  sync();
+  return {
+    view, mount, sync, flush, setShort,
+    shortView: (where: "side" | "forge") => hosts.get(where)?.short ?? where === "side",
+    focusedLast: () => lastFocus === "ideas",
+    undo: () => { view.focus(); undo(view.state, view.dispatch); },
+    redo: () => { view.focus(); redo(view.state, view.dispatch); },
+  };
+}
+
+export type Ideas = ReturnType<typeof initializeIdeas>;
+
+/** Short-view toggle shown above a list host. */
+export function shortToggle(ideas: Ideas, view: "side" | "forge", parent: HTMLElement) {
+  const toggle = document.createElement("button");
+  toggle.type = "button"; toggle.className = "ideas-short-toggle";
+  toggle.innerHTML = '<span class="switch" aria-hidden="true"></span><span>Kurzansicht</span>';
+  const render = () => toggle.setAttribute("aria-pressed", String(ideas.shortView(view)));
+  toggle.onpointerdown = event => { if (event.button === 0) event.preventDefault(); };
+  toggle.onclick = () => { ideas.setShort(view, !ideas.shortView(view)); render(); };
+  parent.append(toggle);
+  render();
+  return { toggle, render };
+}

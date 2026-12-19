@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { analyze } from "../../shared/runtime-analysis/index.js";
+import { applyTempo } from "../../shared/runtime-analysis/tempo.js";
 import { timelineContext } from "../src/timeline/axis";
 import type { RuntimeSnapshot } from "../src/timeline/contracts";
 
@@ -56,7 +57,8 @@ async function start(page: Page, document = fixture(), footer = false) {
 }
 async function ready(page: Page) { await expect(view(page)).toHaveAttribute("data-state", "ready"); }
 
-const result = analyze(fixture());
+// The normal display shows the Hörspieltempo projection of the frozen core.
+const result = applyTempo(fixture(), analyze(fixture()));
 const snapshot: RuntimeSnapshot = { status: "ready", documentId: "synthetic", contentRevision: 1, analysis: result, sceneNames: {} };
 test("shared axis maps actual estimates and targets without clipping or invented empty times", () => {
   const empty = { status: "empty", documentId: null, contentRevision: null } as const;
@@ -210,7 +212,8 @@ test("many scenes and narrow windows keep the table/chart local and every label 
   const last = page.locator(".timeline-table button").last();
   await last.focus(); await page.keyboard.press("Enter");
   await expect(page.locator(".timeline-detail")).toContainText("300");
-  expect(await page.locator(".timeline-chart-scroll").evaluate(e => e.scrollWidth > e.clientWidth)).toBe(true);
+  // PR43 replaces inner horizontal scrolling with a fitted shared axis.
+  expect(await page.locator(".timeline-chart-scroll").evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test("worker failure is contained and reopening can retry without losing author work", async ({ page }) => {

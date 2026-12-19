@@ -7,7 +7,8 @@ import { writingFixture } from "./writing";
 // A persisted workspace is prepared on an inert page, BEFORE the application is
 // first loaded. No import, new-document command, focus or tab warm-up is allowed
 // between reload and the first samples. All text is synthetic.
-export async function prepareActivationWorkspace(page: Page) {
+export async function prepareActivationWorkspace(page: Page, zoom = 150) {
+  const native = !!process.env.STROM_TAURI_EXE;
   const id = (n: number) => `88000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const role = id(80), narrator = id(81);
   const small = {
@@ -24,9 +25,18 @@ export async function prepareActivationWorkspace(page: Page) {
     project: { roles: { [role]: { name: "LOTTE" }, [narrator]: { name: "ERZÄHLER" } },
       layout: { profile: "classic", cast: true } },
   };
-  await page.route("**/activation-seed.html", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Synthetic fixture preparation</title>" }));
-  await page.goto("http://127.0.0.1:5173/Stromscript/activation-seed.html");
-  await page.evaluate(async ({ small, large, first, second }) => {
+  if (native) {
+    // The portable host has its own custom protocol. Seed storage on its empty
+    // landing page, then perform a complete reload before any document action.
+    // Never import/focus/warm up the synthetic document being measured.
+    await page.goto('./');
+    await expect(page.locator('#status')).toHaveText('Lokal bereit');
+    await expect(page.getByRole('tab')).toHaveCount(0);
+  } else {
+    await page.route("**/activation-seed.html", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Synthetic fixture preparation</title>" }));
+    await page.goto("http://127.0.0.1:5173/Stromscript/activation-seed.html");
+  }
+  await page.evaluate(async ({ small, large, first, second, zoom }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const open = indexedDB.open("keyval-store", 1);
       open.onupgradeneeded = () => open.result.createObjectStore("keyval");
@@ -35,15 +45,15 @@ export async function prepareActivationWorkspace(page: Page) {
     });
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction("keyval", "readwrite");
-      const view = { profile: "classic", zoom: 150, mode: "pages", cast: true };
+      const view = { profile: "classic", zoom, mode: "pages", cast: true };
       tx.objectStore("keyval").put({ version: 4, active: first, order: [first, second], documents: {
         [first]: { id: first, name: "Unbenannt", document: small, view },
         [second]: { id: second, name: "CALVARIA · SYNTHETISCH", document: large, view },
       } }, "stromscript-workspace-04");
       tx.oncomplete = () => resolve(); tx.onabort = tx.onerror = () => reject(tx.error);
     });
-    db.close(); localStorage.setItem("strom-script-zoom", "150");
-  }, { small, large: writingFixture(12), first: id(90), second: id(91) });
+    db.close(); localStorage.setItem("strom-script-zoom", String(zoom));
+  }, { small, large: writingFixture(12), first: id(90), second: id(91), zoom });
   await page.addInitScript(() => {
     const w = window as any;
     w.activationProbe = { phase: "first", frames: [] };
@@ -99,7 +109,7 @@ export async function compareInitialActivation(page: Page, folder: string, css =
   }
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  await page.goto("http://127.0.0.1:5173/Stromscript/", { waitUntil: "domcontentloaded" });
+  await page.goto(process.env.STROM_TAURI_EXE ? './' : "http://127.0.0.1:5173/Stromscript/", { waitUntil: "domcontentloaded" });
   const samples: any[] = [];
   async function shot(label: string) {
     const file = `${label}.png`;

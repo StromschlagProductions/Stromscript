@@ -1,7 +1,8 @@
+import { outputFontMetricRounding, lineBaselinePixels, type FontMetricRounding } from "./font-metrics";
 import { keepPlan } from "./pagination-rules";
+import { continuationHeading, roleFormat } from "./role-format";
 import {
   PDFDocument,
-  StandardFonts,
   type PDFFont,
   rgb,
   pushGraphicsState,
@@ -30,6 +31,8 @@ export interface Placement {
   size: number;
   underline?: boolean;
   color?: string;
+  /** Baseline from the top of the physical page, in PDF points. */
+  baseline?: number;
 }
 export async function output(
   d: Document,
@@ -41,6 +44,8 @@ export async function output(
     takePosition?: string;
     colors?: Record<string, string>;
     cover?: boolean;
+    originalFonts?: import("./original-fonts").OriginalFont[];
+    fontMetricRounding?: FontMetricRounding;
   } = {},
 ) {
   if (profile === "compact" && headingFont) {
@@ -51,10 +56,12 @@ export async function output(
     )
       throw Error("Bohemian Typewriter mit deutschen Umlauten erforderlich.");
   }
+  const fontMetricRounding=options.fontMetricRounding??(typeof document==='undefined'?'round':await outputFontMetricRounding());
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   pdf.setTitle("STROMSCRIPT – Hörspiel");
   const fonts: Record<string, PDFFont> = {};
+  const metrics: Record<string,{ascent:number;descent:number;unitsPerEm:number;underlinePosition:number;underlineThickness:number}> = {};
   for (const [key, file] of Object.entries({
     regular: "Regular",
     bold: "Bold",
@@ -65,7 +72,8 @@ export async function output(
       `${import.meta.env.BASE_URL}fonts/CourierPrime-${file}.ttf`,
     );
     if (!r.ok) throw Error("Schrift konnte nicht geladen werden.");
-    fonts[key] = await pdf.embedFont(await r.arrayBuffer(), { subset: true });
+    const bytes=await r.arrayBuffer();fonts[key] = await pdf.embedFont(bytes, { subset: true });
+    metrics[key]=(fontkit as any).create(new Uint8Array(bytes));
   }
   fonts.heading =
     (profile === "hybrid" || profile === "compact") && headingFont
@@ -73,6 +81,18 @@ export async function output(
       : profile === "compact"
         ? fonts.regular
         : fonts.bold;
+  metrics.heading=headingFont?(fontkit as any).create(new Uint8Array(headingFont)):(profile==="compact"?metrics.regular:metrics.bold);
+  // CSS uses the original face's ascent/descent in a fixed line box. Using
+  // point size itself as baseline had shifted all PDF text down by ~3 pt.
+  const baselineOffset=(font:string,size:number,lineHeight?:number)=>{
+    const m=metrics[font]??metrics.regular, px=size/.75;
+    // Use the engine policy captured before worker delivery, not an OS/UA
+    // assumption or a global offset. Windows keeps nearest metrics even with
+    // precise advances; FreeType may ceil signed coordinates instead.
+    const ascent=(fontMetricRounding==='ceil'?Math.floor:Math.round)(m.ascent/m.unitsPerEm*px),
+      descent=(fontMetricRounding==='ceil'?Math.ceil:Math.round)(-m.descent/m.unitsPerEm*px);
+    return .75*lineBaselinePixels(ascent,descent,lineHeight===undefined?undefined:lineHeight/.75);
+  };
   const layout =
     studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];
   const mm = 72 / 25.4,
@@ -84,6 +104,13 @@ export async function output(
     bottom = H - layout.bottom * mm;
   const a = analyze(d),
     placements: Placement[] = [];
+  const continuedRole = roleFormat(profile);
+  const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
+  const heading = (name: string) => {
+    if (!headingCache.has(name)) headingCache.set(name,
+      continuationHeading(profile, name));
+    return headingCache.get(name)!;
+  };
   let page = 0,
     y = top,
     active = "",
@@ -95,6 +122,7 @@ export async function output(
     font = "regular",
     size = 12,
     underline = false,
+    lineHeight=12,
   ) =>
     placements.push({
       page,
@@ -105,6 +133,7 @@ export async function output(
       size,
       underline,
       color: currentColor,
+      baseline:y+baselineOffset(font,size,lineHeight),
     });
   function lines(
     parts: { text: string; font: string; underline?: boolean }[],
@@ -187,8 +216,8 @@ export async function output(
       b.runs.map((run) => ({
         underline: !!run[3],
         text: [0, 2].includes(b.kind) ? run[0].toLocaleUpperCase("de") : run[0],
-        font:
-          (profile === "hybrid" || profile === "compact") && b.kind === 0
+        font: b.kind === 2 ? continuedRole.font :
+          (profile === "hybrid" || profile === "compact") && b.kind === 0 && headingFont
             ? "heading"
             : (run[1] ||
               (b.kind === 0 && profile !== "compact") ||
@@ -223,6 +252,7 @@ export async function output(
           });
       }
     }
+    const leading=b.kind===0&&profile==="compact"?16:12;
     const content = lines(parts, right - left - (l + r) * mm, size);
     if (!content.length) content.push([]);
     const cast =
@@ -248,18 +278,19 @@ export async function output(
       l,
       r,
       size,
+      leading,
       content,
       cast,
       space,
       height:
-        space + content.length * 12 + (cast.length ? cast.length * 12 + 8 : 0),
+        space + content.length * leading + (cast.length ? cast.length * 12 + 8 : 0),
     };
   });
   const flat = prepared.flatMap((p) => [
     ...p.content.map((_, j) => ({
       kind: p.b.kind,
       first: j === 0,
-      height: 12 + (j === 0 ? p.space : 0),
+      height: p.leading + (j === 0 ? p.space : 0),
     })),
     ...p.cast.map((_, j) => ({
       kind: 0,
@@ -306,7 +337,7 @@ export async function output(
     for (const [lineIndex, line] of p.content.entries()) {
       const remaining = keepHeight(starts[k] + lineIndex);
       if (
-        y + 12 > bottom ||
+        y + p.leading > bottom ||
         (lineIndex > 0 &&
           y + remaining > bottom &&
           remaining <= bottom - top &&
@@ -314,15 +345,20 @@ export async function output(
       ) {
         if (p.b.kind === 3 && !first) {
           const old = y;
-          y = bottom + 2;
-          push(right - 60, "(MEHR)", "regular", 10);
+          y = bottom + 9;
+          push(W-30*mm-fonts.regular.widthOfTextAtSize("(MEHR)",10), "(MEHR)", "regular", 10);
           y = old;
         }
         page++;
         y = top;
         if (p.b.kind === 3 && !first) {
-          push(left + p.l * mm, roleName + " (FORTS.)", "regular", 10);
-          y += 12;
+          const label = heading(roleName), oldColor = currentColor;
+          y = label.top; currentColor = continuedRole.color;
+          for (const row of label.rows) {
+            push(continuedRole.left * mm, row, continuedRole.font, continuedRole.size, false, continuedRole.leading);
+            y += continuedRole.leading;
+          }
+          y = label.dialogueTop; currentColor = oldColor;
         }
       }
       if (first) {
@@ -330,7 +366,7 @@ export async function output(
         if (a.takeNumber[p.i]) {
           const position = options.takePosition ?? layout.takePosition;
           if (position === "left" || position === "both")
-            push(left - 12 * mm, String(a.takeNumber[p.i]));
+            push(left - 12 * mm, String(a.takeNumber[p.i]), profile === "compact" ? "bold" : "regular");
           if (position === "right" || position === "both")
             push(right + 3 * mm, String(a.takeNumber[p.i]));
         }
@@ -362,10 +398,11 @@ export async function output(
           span.font,
           p.size,
           p.b.kind === 0 || !!span.underline,
+          p.leading,
         );
         x += span.width + extra * (span.text.match(/ /g)?.length ?? 0);
       }
-      y += 12;
+      y += p.leading;
     }
     if (p.cast.length) {
       const color = currentColor;
@@ -391,11 +428,12 @@ export async function output(
   for (let n = 0; n < pageCount; n++) {
     placements.push({
       page: n,
-      x: right - 20,
+      x: right-fonts.regular.widthOfTextAtSize(`${n+1}.`,12),
       y: 12 * mm,
       text: `${n + 1}.`,
       font: "regular",
       size: 12,
+      baseline:12*mm+baselineOffset("regular",12),
     });
     pdf.addPage([W, H]);
   }
@@ -431,22 +469,16 @@ export async function output(
             ? "italic"
             : "regular";
         const family = item.font ?? "Courier Prime";
-        const standard = ["Arial", "Helvetica", "Sans Serif"].includes(family)
-          ? {
-              regular: StandardFonts.Helvetica,
-              bold: StandardFonts.HelveticaBold,
-              italic: StandardFonts.HelveticaOblique,
-              bolditalic: StandardFonts.HelveticaBoldOblique,
-            }[style]
-          : ["Times New Roman", "Times Roman", "Serif"].includes(family)
-            ? {
-                regular: StandardFonts.TimesRoman,
-                bold: StandardFonts.TimesRomanBold,
-                italic: StandardFonts.TimesRomanItalic,
-                bolditalic: StandardFonts.TimesRomanBoldItalic,
-              }[style]
-            : undefined;
-        const font = standard ? await pdf.embedFont(standard) : fonts[style];
+        const actualFamily=["Helvetica","Sans Serif"].includes(family)?"Arial":["Times Roman","Serif"].includes(family)?"Times New Roman":family;
+        let font=fonts[style],fontMetrics=metrics[style];
+        if(actualFamily!=="Courier Prime"){
+          const original=options.originalFonts?.find(f=>f.family===actualFamily&&f.style===style);
+          if(!original)throw Error(`Originalschrift „${actualFamily}“ für das Titelblatt fehlt; keine Ersatzschrift verwendet.`);
+          fontMetrics=(fontkit as any).create(new Uint8Array(original.bytes));
+          const rights=(fontMetrics as any)['OS/2']?.fsType;
+          if(rights?.noEmbedding||rights?.bitmapOnly)throw Error(`Die Originalschrift „${actualFamily}“ erlaubt keine PDF-Einbettung.`);
+          font=await pdf.embedFont(original.bytes,{subset:!rights?.noSubsetting});
+        }
         const hex = /^#[0-9a-f]{6}$/i.test(item.color ?? "")
           ? item.color!
           : "#000000";
@@ -457,7 +489,8 @@ export async function output(
         );
         const size = item.size ?? 12;
         let lineIndex = 0;
-        fonts.cover = font;
+        fonts.cover = font;metrics.cover=fontMetrics;
+        const coverBaseline=baselineOffset("cover",size,size*1.2);
         const coverLines = lines(
           [{ text: item.text ?? "", font: "cover" }],
           item.width * mm,
@@ -486,7 +519,7 @@ export async function output(
                   : 0;
           sheet.drawText(line, {
             x: item.x * mm + align,
-            y: H - item.y * mm - size - lineIndex++ * size * 1.2,
+            y: H - item.y * mm - coverBaseline - lineIndex++ * size * 1.2,
             font,
             size,
             color: ink,
@@ -495,11 +528,11 @@ export async function output(
             sheet.drawLine({
               start: {
                 x: item.x * mm + align,
-                y: H - item.y * mm - size - (lineIndex - 1) * size * 1.2 - 1,
+                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * size * 1.2 - 1,
               },
               end: {
                 x: item.x * mm + align + width,
-                y: H - item.y * mm - size - (lineIndex - 1) * size * 1.2 - 1,
+                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * size * 1.2 - 1,
               },
               color: ink,
               thickness: 0.5,
@@ -513,7 +546,7 @@ export async function output(
     const sheet = pdf.getPage(p.page + (includeCover ? 1 : 0));
     sheet.drawText(p.text, {
       x: p.x,
-      y: H - p.y - p.size,
+      y: H - (p.baseline??p.y+p.size),
       font: fonts[p.font],
       size: p.size,
       color: rgb(
@@ -524,12 +557,13 @@ export async function output(
     });
     if (p.underline)
       sheet.drawLine({
-        start: { x: p.x, y: H - p.y - p.size - 1 },
+        start: { x: p.x, y: H - (p.baseline??p.y+p.size) - 1 },
         end: {
           x: p.x + fonts[p.font].widthOfTextAtSize(p.text, p.size),
-          y: H - p.y - p.size - 1,
+          y: H - (p.baseline??p.y+p.size) - 1,
         },
         thickness: 0.5,
+        color:rgb(...([1,3,5].map(i=>parseInt((p.color??'#000000').slice(i,i+2),16)/255) as [number,number,number])),
       });
   }
   return {

@@ -32,7 +32,7 @@ Oben einen kleinen, per Tastatur erreichbaren Button „? Hilfe“ anbieten. Er 
 
 ## Hilfetext für die Oberfläche
 
-### Was zeigt die Timeline im Story Room?
+### Was zeigt die Timeline in Story Forge?
 
 An den farbigen Balken siehst du, wie sich die geschätzte Spielzeit auf deine Szenen verteilt. Ein breiterer Balken bedeutet eine längere Szene. Die Farben helfen dir, benachbarte Szenen zu unterscheiden. Die Zeitachse beginnt am Anfang deines Skripts.
 
@@ -40,9 +40,9 @@ Die Tabelle zeigt, wann jede Szene beginnt, wie lange sie dauert und wie viel Ze
 
 ### Wie genau ist die Spielzeit?
 
-STROMSCRIPT schätzt die Dauer des bisher geschriebenen Skripts anhand von Sprechzeit, Pausen und akustischen Ereignissen. Nach Textänderungen aktualisiert sich die Schätzung. Sprechweise und Inszenierung verändern die tatsächliche Dauer. Der Abgleich mit fertigen Produktionen steht noch aus.
+STROMSCRIPT zählt die gesprochenen Wörter und rechnet mit einem Hörspieltempo von 122 Wörtern pro Minute. In diesem Tempo stecken Pausen, Übergangsmusiken, Intro und Atmos bereits mit drin. Der Wert stammt aus zwei fertigen Produktionen, jeweils gemessen bis zum letzten gesprochenen Satz vor „THE END“. Dort traf er beide Laufzeiten auf etwa zwei Prozent genau. Zwei Produktionen sind noch wenig; neue Stoffe, ein anderes Sprechtempo oder lange Klangpassagen können abweichen.
 
-Steht etwa nur „Musik“ im Skript, kann die Musik wenige Sekunden oder deutlich länger dauern. STROMSCRIPT rechnet dann mit einem vorläufigen Wert. Für die längste mögliche Dauer fehlt eine verlässliche Angabe. Auch der Wert für eine kurze Ausführung ist eine Schätzung. Deine fertige Aufnahme kann kürzer ausfallen.
+Eine Zeile „THE END“, „ENDE“, „CREDITS“ oder „ABSPANN“ beendet die Geschichte. Szenen danach, etwa Post-Credit-Szenen, erscheinen als Nachspann und zählen nicht zur Spielzeit. Für eine bekannte lange Passage kannst du die Dauer angeben, zum Beispiel „Atmo: Sturm zieht auf [Dauer: 1 Min.] [solo]“. Szenen ohne gesprochenen Text erhalten einen vorläufigen Klangwert.
 
 ### Was machen die Erzählmodelle?
 
@@ -63,6 +63,16 @@ Beginne mit der reinen Szenenansicht: Wo liegen lange und kurze Abschnitte? Nimm
 Blende bei Bedarf ein Erzählmodell ein und vergleiche seine Orientierungspunkte mit deiner geplanten Geschichte. Bei einer festen Ziellänge wähle die Zielspielzeit; bei einem offenen Entwurf kann die aktuelle Schätzung genügen. Eine lange Szene kann richtig sein, ein ungewöhnlicher Wendepunkt ebenso. Die Timeline hilft beim Überblick – die dramaturgische Entscheidung triffst du.
 
 Alle diese Werkzeuge funktionieren auch ohne GEORGE, STEVEN oder ein Sprachmodell.
+
+### Wie wechsle ich zwischen Übersicht und Schreiben?
+
+Ein Klick auf einen Balken oder eine Tabellenzeile wählt die Szene in beiden Ansichten. Kurzinfos zeigen Sprechrollen und Takes. Doppelklick auf Balken oder Szenenbezeichnung und „Im Skript öffnen“ springen zur Szene. Die normale Rückkehr über „Skript“ erhält dagegen deine Schreibposition. „✎ Schreibszene“ bezeichnet die Szene am aktiven Ende deiner Textauswahl.
+
+### Was zeigen die neuen Auswertungen?
+
+Unter „Figuren“ wählst du eine oder mehrere Rollen. Die Spuren markieren ausschließlich Szenen mit gesprochenen Wörtern; erste und letzte Einsätze sind gekennzeichnet. Die aufklappbaren Rollenangaben nennen auch Lücken und Szenen ohne messbare Dauer. Namensnennungen und leere Takes belegen keinen Sprecheinsatz. Nicht leere Rollenabsätze zählen als Takes; weitere Dialogabsätze desselben Takes zählen nicht erneut. Sprechtext ohne Rollenzuordnung bleibt in den Szenendetails kenntlich.
+
+„Spielzeit aufschlüsseln“ zeigt das ganze Skript oder die ausgewählte Szene. Dialog und Erzähler bleiben gemeinsame Sprechzeit, solange keine eindeutige Erzählerkennzeichnung vorliegt. Zeitgleiche Belegung wird innerhalb jeder Kategorie nur einmal gezählt. Musik, Atmo und Sprache können einander überlagern; ihre Werte lassen sich deshalb nicht zur Gesamtspielzeit addieren. Fehlende Angaben und nicht ausgewiesene Kategorien sind keine null Sekunden.
 
 ## Fertigstellung
 

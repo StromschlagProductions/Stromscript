@@ -10,13 +10,13 @@
   "theme_color": "#f5f6f7",
   "icons": [
     {
-      "src": "icons/stromscript-192.png",
+      "src": "branding/stromscript-white/stromscript-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/stromscript-512.png",
+      "src": "branding/stromscript-white/stromscript-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

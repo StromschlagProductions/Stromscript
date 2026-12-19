@@ -31,3 +31,7 @@
 !shared/fixtures/import043/multiline.fadein
 
 !shared/fixtures/import043/title-image.fadein
+
+# Isolated publication artifacts and developer dependency symlink.
+/rollback-proof/
+/web/node_modules

@@ -1,0 +1,225 @@
+{
+  "productSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "run": 50474920590,
+  "job": 155744068713,
+  "executableSHA256": "8e3d37d1d9f71ea92e6f77936f2e2ad360c0ca9ed0e0e2f34ca7ce9e3e169331",
+  "originalTolerancePt": 0.4,
+  "results": [
+    {
+      "name": "formats",
+      "profile": "classic",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 38,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "formats",
+      "profile": "classic",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 38,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "formats",
+      "profile": "compact",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 29,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "formats",
+      "profile": "compact",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 29,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "classic",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 1197,
+        "screenPages": 19,
+        "pdfPages": 19,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.09804360697762604,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "classic",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 1197,
+        "screenPages": 19,
+        "pdfPages": 19,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.09804360697762604,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "compact",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 858,
+        "screenPages": 14,
+        "pdfPages": 14,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.10294660433100944,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "compact",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 858,
+        "screenPages": 14,
+        "pdfPages": 14,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.10294660433100944,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "classic",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 39,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "classic",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 39,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "compact",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 31,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "compact",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 31,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { zoomRevision, zoomAnchorActive, rememberZoomViewport, restoreZoomViewport } from "./zoom-anchor";
 import { createNarrativeComponent } from "./narrative-timeline/view";
 import type { Editor } from "@tiptap/core";
 import { currentView, saveView, activeEntry } from "./workspace";
@@ -8,18 +9,26 @@ import { flushDocumentControls } from "./edit-leases";
 import "./workshop.css";
 import { createTimeline } from "./timeline/view";
 import type { RuntimeSource, TimelineView } from "./timeline/contracts";
+import { jumpToScene } from "./script-navigation";
+import { shortToggle, type Ideas } from "./ideas";
 
-const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Story Room"];
+const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Story Forge"];
 /** Device navigation owns no document data. Existing entry-bound author forms
  * are presented in the main work area; the live editor and its history survive. */
-export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown, runtime: RuntimeSource) {
+type ForgeView = "ideas" | "timeline";
+const forgeKey = "stromscript-forge-view";
+function forgeView(): ForgeView {
+  try { return localStorage.getItem(forgeKey) === "ideas" ? "ideas" : "timeline"; } catch { return "timeline"; }
+}
+export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown, runtime: RuntimeSource,
+  forge?: { ideas: Ideas; returnToSide: () => void }) {
   const heading = el("div", document.body); heading.id = "workshop-heading";
   const toggle = button(heading, "‹", () => setOpen(!open, true));
   toggle.id = "workshop-toggle"; toggle.setAttribute("aria-controls", "workshop");
   const panel = el("section", document.body); panel.id = "workshop";
   panel.setAttribute("aria-label", "Projektbereiche");
   const brand = el("div", panel); brand.id = "workshop-brand";
-  const logo = el("img", brand); logo.src = "/Stromscript/logo.png"; logo.alt = "Stromschlag Audio";
+  const logo = el("img", brand); logo.src = "/Stromscript/branding/stromscript-white/emblem-256.png"; logo.srcset = "/Stromscript/branding/stromscript-white/emblem-256.png 1x, /Stromscript/branding/stromscript-white/emblem-512.png 2x"; logo.alt = "STROMSCRIPT-Emblem";
   const wordmark = el("strong", brand); wordmark.textContent = "STROMSCRIPT";
   const nav = el("nav", panel); nav.setAttribute("aria-label", "Projektbereich auswählen");
   const content = el("section", document.body); content.id = "workshop-content";
@@ -53,36 +62,77 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (event.key === "Escape") { event.preventDefault(); if (innerWidth <= 700) setOpen(false, true); select(0); }
   });
   function preserveScroll(action: () => void, horizontal = true) {
+    const token = generation, zoom = zoomRevision(editor.view.dom);
     const current = activeEntry(), top = main.scrollTop, left = main.scrollLeft;
     action(); main.scrollTop = top; if (horizontal) main.scrollLeft = left;
     const afterTop = main.scrollTop, afterLeft = main.scrollLeft;
     requestAnimationFrame(() => {
-      if (activeEntry() === current && main.scrollTop === afterTop && main.scrollLeft === afterLeft) {
+      if (!zoomAnchorActive(editor.view.dom) && generation === token && zoomRevision(editor.view.dom) === zoom && activeEntry() === current && main.scrollTop === afterTop && main.scrollLeft === afterLeft) {
         main.scrollTop = top; if (horizontal) main.scrollLeft = left;
       }
     });
   }
-  function select(index: number) {
+  function select(index: number, sceneId?: string, focusIdeas = false) {
     const token = ++generation;
     timeline?.dispose(); timeline = undefined;
     flushDocumentControls();
     content.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(d => d.close());
+    // The one idea list returns to "Ideenpool" whenever Story Forge does not show it.
+    if (forge && !(index === 6 && forgeView() === "ideas")) forge.returnToSide();
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
     const producing = index !== 0 && (!!activeEntry() || index === 6);
-    preserveScroll(() => {
+    if (producing && !main.inert) rememberZoomViewport(editor.view.dom);
+    const transition = () => {
       document.body.classList.toggle("production-area", producing);
       main.inert = producing; main.setAttribute("aria-hidden", String(producing)); content.hidden = !producing;
-    });
-    if (!producing) { preserveScroll(() => editor.view.focus()); return; }
+    };
+    if (sceneId) transition(); else preserveScroll(transition);
+    if (!producing) {
+      if (sceneId) jumpToScene(editor, sceneId);
+      else { preserveScroll(() => editor.view.focus()); restoreZoomViewport(editor.view.dom); }
+      return;
+    }
     content.setAttribute("aria-labelledby", buttons[index].id);
     if (open && innerWidth <= 700) setOpen(false, true);
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
     else if (index === 5) openReports("Sprecher", content);
     else if (index === 4) castingText(editor, persist, content);
-    else if (index === 6) {
+    else if (index === 6 && forge) {
+      // Story Forge: one direct switch between the idea list and the existing timeline.
+      const views = el("div", content); views.className = "forge-views"; views.setAttribute("role", "group"); views.setAttribute("aria-label", "Story-Forge-Ansicht");
+      const current = forgeView();
+      for (const [value, label] of [["ideas", "Ideenpool"], ["timeline", "Zeitleiste"]] as const) {
+        const b = button(views, label, () => {
+          if (forgeView() === value) return;
+          try { localStorage.setItem(forgeKey, value); } catch { /* device preference only */ }
+          select(6);
+          content.querySelector<HTMLButtonElement>(`#forge-view-${value}`)?.focus();
+        });
+        b.id = `forge-view-${value}`; b.setAttribute("aria-pressed", String(value === current));
+      }
+    }
+    if (index === 6 && forge && forgeView() === "ideas") {
+      const section = el("section", content); section.className = "forge-ideas"; section.setAttribute("aria-label", "Ideenpool");
+      const bar = el("div", section); bar.className = "forge-ideas-bar";
+      const title = el("h1", bar); title.textContent = "Ideenpool";
+      const area = el("div", section); area.className = "forge-ideas-list";
+      const hints = el("p", section); hints.className = "ideas-hints";
+      hints.textContent = "Enter: neuer Gedanke · Umschalt+Enter: neue Zeile · Rückschritt am Anfang: mit vorherigem verbinden · Alt+↑↓: verschieben";
+      forge.ideas.mount("forge", area, content, focusIdeas);
+      shortToggle(forge.ideas, "forge", bar);
+      // The view switch sits in the heading row; it adds no row of its own.
+      const views = content.querySelector(".forge-views");
+      if (views) bar.prepend(views);
+    } else if (index === 6) {
       const entry = activeEntry();
-      const view = timeline = createTimeline(content, runtime);
+      const view = timeline = createTimeline(content, runtime, { openScene(request) {
+        flushDocumentControls();
+        const current = runtime.getSnapshot();
+        if (generation !== token || activeEntry() !== entry || current.status !== "ready" || current.documentId !== request.documentId ||
+            current.contentRevision !== request.contentRevision || !current.analysis.scenes.some(scene => scene.id === request.sceneId)) return false;
+        select(0, request.sceneId); return true;
+      } });
       const overlay = createNarrativeComponent({
         controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
         preferences: currentView().narrativeTimeline,
@@ -94,6 +144,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       });
       const unsubscribe = view.subscribe(context => overlay.update(context));
       view.onDispose(() => { unsubscribe(); overlay.dispose(); });
+      const views = content.querySelector(".forge-views");
+      if (views) content.querySelector(".timeline-heading")?.prepend(views);
     }
     const dialog = content.querySelector("dialog");
     dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
@@ -122,6 +174,10 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (next !== owner) { owner = next; select(selected); }
   });
   window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(0); });
+  window.addEventListener("strom-open-forge-ideas", () => {
+    try { localStorage.setItem(forgeKey, "ideas"); } catch { /* device preference only */ }
+    select(6, undefined, true);
+  });
   const narrow = matchMedia("(max-width: 700px)");
   narrow.addEventListener("change", event => { if (event.matches && open) setOpen(false); });
   // Center the fixed-size sheet within a continuously changing viewport, even

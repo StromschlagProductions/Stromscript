@@ -17,7 +17,7 @@ Die Datei enthält ein einzelnes kompaktes UTF-8-JSON-Objekt. Ohne eingebettete 
 - blocks enthält mindestens einen Absatz in Lesereihenfolge. Jede id ist eine eindeutige UUID. Eine Szenenüberschrift identifiziert ihre Szene durch diese UUID.
 - kind ist ein stabiler Index von 0 bis 9 in der Reihenfolge Szene, Handlung, Rolle, Dialog, Sprecher-Regie, Atmosphäre, Geräusch, Musik, Übergang, Notiz. Neue Typen niemals dazwischen einfügen.
 - runs enthält Tripel aus Text, fett und kursiv. Leere Listen sind zulässig. U+2028 steht für einen weichen Zeilenwechsel. Absatztrenner stehen außerhalb des Textes.
-- Jeder nicht leere Rollenabsatz referenziert eine Rollen-UUID. Der Namensvergleich vereinheitlicht Zwischenräume, NFC und Großschreibung. Unterschiedliche Schreibweisen bleiben im Text erhalten. Eine einzelne Namensänderung zu einem unbekannten Namen legt eine andere Rolle an. Dokumentweites Umbenennen erfolgt über die Rollenverwaltung und erhält die Rollen-UUID.
+- Jeder nicht leere Rollenabsatz referenziert eine Rollen-UUID. Der Namensvergleich vereinheitlicht Zwischenräume, NFC und Großschreibung. Unterschiedliche Schreibweisen bleiben im Text erhalten. Eine Änderung zu einem unbekannten anderen Grundnamen legt eine andere Rolle an; bekannte Sprechzusätze und gleiche sichtbare Schreibweisen ändern eine bestehende autoritative UUID nicht. Dokumentweites Umbenennen erfolgt über die Rollenverwaltung und erhält die Rollen-UUID.
 - Vorschläge, Szenenindex, Drucklayout, Schriftpfade und Statistiken sind keine Dateifelder. Ab 0.4.2 bleiben unbekannte Wurzel- und Absatzfelder beim erneuten Speichern erhalten. Frühere Versionen boten diese Zusicherung nicht.
 
 ## Fehler und Wiederherstellung
@@ -109,3 +109,58 @@ Formatversion 2 bleibt unverändert. `documentId` bleibt die gemeinsame Projekti
 Optionales `project.castingText` enthält `intro`, `genre`, `duration`, `production`, `editing`, `conditions`, `contact`, `deadline`, `coverUrl`, ausgewählte `roleIds`/`takeIds` und vollständig bearbeitete `drafts` nach `bbcode`/`html`/`text`. Es verwendet vorhandene Rollen-/Absatz-IDs. Diese Angaben und Entwürfe sind Projektdaten; nur der bewusst erzeugte Aufruf wird kopiert/exportiert. Private Bewerbernotizen und Personenangaben werden nicht automatisch in öffentliche Castingtexte übernommen. Unbekannte Projektdaten bleiben erhalten.
 
 Die lokale native Dateiquittung verwendet einen begrenzten SHA-256-Hash des bestätigten kanonischen Schreibauftrags. Sie enthält keine zweite vollständige Dokumentkopie. Der Hash ersetzt weder die Datei-CAS-Version noch die unveränderlichen Drive-Revisionen. Alte Zwischenstandsquittungen mit vollständiger Signatur werden lokal einmalig auf den Hash umgestellt.
+
+## B21 · Importnormalisierung vom 17.12.2026
+
+Die ausdrückliche neue Importvorgabe ersetzt für nachweislich importierte Rollen
+und Szenen die frühere reine Anzeige-Großschreibung: Textläufe der Typen 0/2 und
+Namen in `project.roles` werden deutsch großgeschrieben. UUIDs und Run-Markierungen,
+Sprechzusätze, Casting, Personen, freie Texte und unbekannte Daten bleiben erhalten.
+Verschiedene bestehende Rollen-UUIDs dürfen denselben sichtbaren Namen besitzen,
+etwa nach `Groß`/`Gross` → `GROSS`. Ein Name ist kein eindeutiger Identitätsschlüssel.
+Der bisherige Dateiversionswert bleibt erhalten; keine neue Pflichtangabe.
+
+Dateiimporte aus Fade In/FDX/Fountain/Text bewahren `sourceImport`. Der einmalige
+Altübergang beim Installieren eines noch unmarkierten Importzustands korrigiert
+Text und Register in einem Undo-Schritt. `sourceImport.stromscriptUppercaseV1`
+bewahrt ursprüngliche betroffene Textläufe/Registerbezeichnungen; ein schon
+vorhandenes unbekanntes Feld dieses Namens wird nicht ersetzt. Eine vollständig
+geprüfte, nicht leere Quittung des früheren Produzenten gilt bereits als erledigt:
+späterer Autorentext in einem solchen fortgeschriebenen Projekt bleibt erhalten.
+Original-XML/-Container bleiben unverändert.
+
+Ab Audit33 A trägt auch ein bereits vollständig großgeschriebener Import automatisch
+`sourceImport.stromscriptImportUppercase` mit `schema: "stromscript/import-uppercase"`,
+`version: 1`, `state: "complete"`, dem passenden `format` und `basis`
+(`import`, `legacy` oder `legacy-receipt`). Nur eine gültige passende Kennung
+beendet den Übergang. Belegte fremde/ungültige gleichnamige Felder bleiben erhalten;
+die eigene Kennung verwendet dann den ersten freien Zusatz `$1`, `$2`, … .
+Bei Altimporten liegt diese Kennung außerhalb des rückgängig machbaren Textschritts:
+Undo ist eine bewusste Textentscheidung und löst beim Wiederöffnen keine neue
+Korrektur aus. Nach Abschluss erfolgt kein neuer Undo-/Änderungsschritt.
+
+Für mehrdeutige Rollenbearbeitung kann ein Absatz automatisch ein optionales
+`stromscriptRoleEditV1` enthalten: `schema: "stromscript/role-edit"`, `version: 1`,
+`paragraph` (genau diese Absatz-UUID), `role` (zuvor beobachtete Rollen-UUID) und
+`key` (damaliger normalisierter Text). Diese begrenzte Bearbeitungsherkunft macht
+Rückkehr zur ursprünglichen sichtbaren Grundrolle auch nach Neustart eindeutig.
+Sie enthält keine aus Labels erratene historische Zuordnung. Rückkehr entfernt
+sie; ausdrückliches globales Umbenennen bereinigt betroffene Herkunft im selben
+Undo-Schritt. Unbekannte belegte Felder bleiben auch hier über freie `$n`-Slots
+erhalten. Native Absatzkopien übernehmen eine im Zieldokument bekannte Rollen-UUID,
+aber erhalten eine neue Absatz-UUID; fremde/unbekannte Rollen-UUIDs werden nicht
+blind angebunden. Ein Namensschlüssel hält sämtliche Kandidaten, nicht einen
+beliebigen Gewinner. Diese optionalen Felder verlangen keine Autorenangaben.
+Ein nativer Autorenbestand ohne nachweisbare Importherkunft wird nicht pauschal
+umgeschrieben. Externe Quelldateien und historische Fassungen werden nicht verändert.
+
+Eindeutige einheitliche XML-Formatfarben werden als vorhandene
+`project.layout.colors` übernommen. Rollen bleiben schwarz/fett. Uneinheitliche
+Text-/Absatzfarben werden nicht als pauschale Farbe über andere Absätze gelegt;
+sie bleiben mit Warnung in der Originalquelle. Vorhandene explizite Projektfarben
+werden bei der Namenskorrektur nicht ersetzt.
+
+## Story Forge · Ideenliste (I23) vom 18.12.2026
+
+Das Format bleibt Version 2. Optionales `project.ideas` ist eine geordnete Liste von Einträgen `{ "id": UUID, "text": string }`. `text` enthält Zeilenumbrüche innerhalb eines Eintrags als `\n`. Die UUID bleibt beim Bearbeiten und Verschieben erhalten; kopierte Einträge erhalten eine neue. Zusätzliche unbekannte Felder eines Eintrags und unbekannte Projektfelder bleiben erhalten. Eine leere Liste wird nicht gespeichert; ältere Dateien ohne `ideas` öffnen unverändert. Die Ideenliste gehört zum Skriptdokument (eine Liste pro Dokument, auch bei leerem Skript), wird über dieselben lokalen, Datei-, Drive-, Wiederherstellungs- und Konfliktwege gespeichert und ist kein Skripttext: PDF, Fountain, Sprecher-, Szenen- und Produktionsausgaben lesen sie nicht. Doppelte oder ungültige Kennungen werden beim Öffnen abgewiesen.
+

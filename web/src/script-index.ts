@@ -1,12 +1,13 @@
 import type { Node as PMNode, Fragment } from "@tiptap/pm/model";
 import { words } from "./production";
+import { splitRole } from "./roles";
 // ProseMirror nodes are immutable. Reuse unchanged paragraphs and whole indexes
 // for cursor/decoration-only transactions; never serialize private project data.
 const paragraphCache = new WeakMap<PMNode, { text: string; words: number }>();
 // Root metadata transactions retain the same paragraph fragment. Casting and
 // project options do not change this text/structure projection.
-const indexes = new WeakMap<Fragment, ReturnType<typeof build>>();
-function build(doc: PMNode) {
+const indexes = new WeakMap<Fragment, { extensionKey: string; value: ReturnType<typeof build> }>();
+function build(doc: PMNode, extensions: string[]) {
   const blocks: { node: PMNode; pos: number; text: string; words: number }[] =
       [],
     scenes: {
@@ -27,6 +28,7 @@ function build(doc: PMNode) {
     head = -1,
     totalWords = 0;
   let activeRole: string | undefined;
+  const castRoles = new Set<string>();
   doc.forEach((node, pos) => {
     let value = paragraphCache.get(node);
     if (!value) {
@@ -42,6 +44,7 @@ function build(doc: PMNode) {
       scene++;
       activeRole = undefined;
       head = i;
+      castRoles.clear();
       scenes.push({
         index: i,
         pos,
@@ -70,7 +73,13 @@ function build(doc: PMNode) {
       }
       takes.push({ block: i, number: takes.length + 1, role });
       takeNumber[i] = takes.length;
-      if (head >= 0 && !cast[head].includes(role)) cast[head].push(role);
+      // Match the existing PDF projection: speaking extensions are not a
+      // second person, while genuinely different UUIDs may share one label.
+      const identity = id ? `role:${id}` : `name:${role}`;
+      if (head >= 0 && !castRoles.has(identity)) {
+        castRoles.add(identity);
+        cast[head].push(splitRole(role, extensions).base);
+      }
     }
     if (node.attrs.kind === 3 && activeRole) roles.get(activeRole)!.words += value.words;
     currentTakeNumber[i] = takes.length;
@@ -91,10 +100,13 @@ function build(doc: PMNode) {
   };
 }
 export function scriptIndex(doc: PMNode) {
-  let value = indexes.get(doc.content);
-  if (!value) {
-    value = build(doc);
-    indexes.set(doc.content, value);
+  const raw = doc.attrs.native?.project?.roleExtensions;
+  const extensions: string[] = Array.isArray(raw) ? raw.filter(value => typeof value === "string") : [];
+  const extensionKey = JSON.stringify(extensions);
+  let cached = indexes.get(doc.content);
+  if (!cached || cached.extensionKey !== extensionKey) {
+    cached = { extensionKey, value: build(doc, extensions) };
+    indexes.set(doc.content, cached);
   }
-  return value;
+  return cached.value;
 }

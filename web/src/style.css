@@ -235,6 +235,15 @@ main {
   padding: 24.8mm 29.9mm 22.6mm;
   min-height: 297mm;
 }
+/* Windows/WebView2 must not retain the paper in a promoted grayscale layer:
+   otherwise only the clicked paragraph can be rerasterized with LCD smoothing.
+   Keep the shared transform, original font metrics and browser acceleration. */
+body.native-shell #paper { will-change: auto; }
+/* Use original fractional font advances, including CSS-zoomed title pages.
+   Chrome 160 otherwise rounds Courier's 1228/2048-em advance to whole pixels;
+   this changes wrapping versus the embedded original font in searchable PDFs.
+   No font-size, tracking, glyph stretch or substitute font is applied. */
+#paper, .editor-cover, .script-measure { text-rendering: geometricPrecision; }
 :is(.tiptap, .script-measure) {
   outline: 0;
   font:
@@ -402,6 +411,10 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="4"] {
   background: transparent;
   box-shadow: none;
 }
+/* The restored text exists before its first complete sheet plan. Cover its
+   full provisional extent, including deep restored scroll positions. Once the
+   real surfaces are committed the paper is transparent again between sheets. */
+#paper[data-paper="preparing"] { background: #fff; }
 #paper > :is(.tiptap, .script-measure) {
   position: relative;
   z-index: 1;
@@ -432,7 +445,11 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="4"] {
   right: 30mm;
 }
 .page-continuation {
-  left: 63mm;
+  white-space: pre;
+}
+.page-continuation .continuation-role-line {
+  display: block;
+  white-space: pre;
 }
 body[data-view="continuous"] #paper {
   background: #fff;
@@ -458,10 +475,21 @@ body[data-view="continuous"] .page-number {
   display: none;
 }
 .editor-cover {
+  /* Like the script, keep original logical font metrics at every view zoom.
+     CSS zoom re-rounds cover baselines (including Arial) at the zoomed size. */
+  zoom: 1;
+  transform: scale(var(--view-zoom));
+  transform-origin: top left;
+  margin: 0;
   height: 297mm;
-  margin-bottom: 18px;
   cursor: pointer;
   overflow: hidden;
+}
+#editor-cover-frame {
+  width: calc(210mm * var(--view-zoom));
+  height: calc(297mm * var(--view-zoom));
+  margin: 0 auto calc(18px * var(--view-zoom));
+  flex-shrink: 0;
 }
 aside {
   position: fixed;
@@ -789,7 +817,9 @@ dialog th {
     width: auto;
     height: auto !important;
   }
+  #editor-cover-frame { width: auto; height: auto; margin: 0; }
   .editor-cover {
+    transform: none;
     break-after: page;
   }
 }
@@ -850,6 +880,15 @@ nav .menu-items button:hover,
 }
 .submenu {
   position: relative;
+}
+.menu-items > .menu-separator {
+  border-top: 1px solid var(--shell-line, #39434d);
+  margin: 5px 8px;
+  pointer-events: none;
+}
+:is(#file-drive-menu, #file-export-menu) > .submenu-items button {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .submenu > summary {
   padding: 5px 10px;
@@ -1283,6 +1322,10 @@ summary {
   font-size: calc(16px * var(--ui-scale));
   padding: calc(7px * var(--ui-scale)) calc(10px * var(--ui-scale));
 }
+/* 19.12.2026: text menu titles 85 % of the former 16 px base (13,6 → 14). */
+header nav > details > summary {
+  font-size: calc(14px * var(--ui-scale));
+}
 nav .menu-items {
   min-width: calc(290px * var(--ui-scale));
   max-width: 95vw;
@@ -1352,7 +1395,7 @@ aside h2 {
   color: #394650;
 }
 #scenes button {
-  font-size: calc(16px * var(--ui-scale));
+  font-size: calc(14.4px * var(--ui-scale));
   line-height: 1.35;
   padding: calc(10px * var(--ui-scale)) calc(10px * var(--ui-scale))
     calc(28px * var(--ui-scale)) calc(38px * var(--ui-scale));
@@ -2008,7 +2051,8 @@ aside h2 {
   min-width: 0;
   color: #20262c;
   background: #f4f5f6;
-  font-size: calc(14px * var(--ui-scale));
+  /* 19.12.2026: 90 % of the former 14 px base (12,6 → 13). */
+  font-size: calc(13px * var(--ui-scale));
 }
 .navigator-status-row {
   display: flex;
@@ -2055,7 +2099,8 @@ aside h2 {
   gap: 7px;
   align-items: center;
   padding: 5px 0;
-  font-size: calc(16px * var(--ui-scale));
+  /* 19.12.2026: 90 % of the former 16 px base (14,4 → 14). */
+  font-size: calc(14px * var(--ui-scale));
 }
 #navigator-statistics {
   padding-top: 2px;
@@ -2075,9 +2120,6 @@ aside h2 {
 .important {
   color: #8e1515 !important;
   font-weight: 600;
-}
-.no-nav main {
-  width: calc(100% - 6px);
 }
 .no-nav aside {
   display: none;
@@ -2303,11 +2345,7 @@ aside {
   box-sizing: border-box;
 }
 #suggestions button { white-space: nowrap; }
-/* B08 (Tauri/WebView2): will-change:transform schaltet auf der skalierten Skriptfläche die
-   ClearType-Glättung ab. Text wäre dann grau-weich und würde nur in Absätzen scharf, die der
-   Cursor neu gezeichnet hat. In WebView2 hält die Messung (224 Seiten) die Eingabegrenzen auch
-   ohne diese Ebene ein; der Browser behält die Ebene aus der Geschwindigkeitskorrektur 0.6.3. */
-body.native-shell #paper { will-change: auto; }
+/* Web and WebView2 share the same paper raster and font path. */
 /* Windows-Prototyp (Tauri): Speicherziel deutlich anzeigen, Drive ausblenden */
 body.native-shell #native-target { font-weight: 600; margin-left: 1em; }
 body.native-shell #native-target[data-state="unsaved"] { color: #b3261e; }
@@ -2331,3 +2369,11 @@ body[data-workspace="empty"] main::before {
   flex: 0 0 32px;
 }
 #view-mode[aria-pressed="true"] { background: #d4e5df; color: #206957; }
+/* B18: original Bold face for the left take label in KADAITCHA Compact. */
+body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before { font-weight:700; }
+
+/* Generated numbering uses the document face/size, independent of a 14-pt heading. */
+:is(.tiptap,.script-measure) p[data-number]::before {font-family:"Courier Prime";font-size:12pt;line-height:12pt;}
+
+/* Generated script ink follows the black document text, not shell text. */
+.page-number { color:#000000; }

@@ -1,0 +1,219 @@
+name: Story Room B · Vergleich und Prüfung
+# Eigener, unveröffentlichender Prüfweg. Bestehende öffentliche Workflows bleiben unberührt.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/story-room-scene-analysis]
+    paths:
+      - 'web/**'
+      - 'ci/story-room-analysis/**'
+      - 'docs/TIMELINE_HILFE.md'
+      - '.github/workflows/story-room-analysis.yml'
+permissions:
+  contents: read
+concurrency:
+  group: story-room-analysis-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FORCE_COLOR: '0'
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/feature/story-room-scene-analysis'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/drive.json"
+      - run: npm ci
+        working-directory: web
+      - name: Unveränderter Kern, Adapter und Renderer-Vertrag
+        working-directory: web
+        run: |
+          node --test ../shared/runtime-analysis/test/*.test.js
+          node_modules/.bin/tsc -p ../shared/runtime-analysis/test/tsconfig.json
+          node --test scripts/pm-view-patch.test.mjs
+      - run: npm run build
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Vollständige Browserprüfungen, echte Aufnahmen und Sprungaufnahme
+        working-directory: web
+        run: npm test -- --workers=1 --reporter=line,junit,html --trace=retain-on-failure --output=test-results/browser
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/analysis-browser.xml
+          PLAYWRIGHT_HTML_OPEN: never
+          STROM_ANALYSIS_MEDIA: ${{ github.workspace }}/analysis-media/browser
+      - name: Erstnutzung der neuen Funktionen im gebauten Offlinepaket, beide Browser
+        if: always() && !cancelled()
+        working-directory: web
+        run: |
+          node ../ci/preview/package.mjs
+          npx playwright test -c playwright.story-room-offline.config.ts --reporter=line --output=test-results/analysis-offline
+        env:
+          STROM_PACKAGED: '1'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Story-Room-Browser-Pruefung
+          path: |
+            analysis-media/browser/
+            web/results/
+            web/playwright-report/
+            web/test-results/
+            dist/STROMSCRIPT-Web-Testversion/
+          retention-days: 30
+          if-no-files-found: warn
+  performance:
+    if: github.ref == 'refs/heads/feature/story-room-scene-analysis'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        zoom: [125, 150]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/drive.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Langdokument, beide Ansichten, gehaltene Übertragung und Undo
+        working-directory: web
+        run: npm test -- --project=chromium --workers=1 tests/writing-performance063.spec.ts --reporter=line --trace=retain-on-failure
+        env:
+          STROM_PERF: ${{ github.workspace }}/web/perf
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_RUNTIME: '1'
+          STROM_PERF_ZOOM: ${{ matrix.zoom }}
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages,continuous
+          STROM_PERF_DRIVES: off,upload
+          STROM_PERF_LOCATIONS: middle,end
+      - name: Unveränderte Grenzen auswerten
+        if: always() && !cancelled()
+        working-directory: web
+        run: |
+          mkdir -p perf
+          status=0
+          node ../ci/performance/budget.mjs web perf/measurements.json > perf/budget.md || status=1
+          cat perf/budget.md
+          exit $status
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Story-Room-Schreiblatenz-${{ matrix.zoom }}
+          path: |
+            web/perf/
+            web/test-results/
+          retention-days: 30
+  windows:
+    if: github.ref == 'refs/heads/feature/story-room-scene-analysis'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      STROM_PERF_RUNTIME: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Dateisystem- und Plattformdienste
+        working-directory: desktop-tauri/src-tauri/filestore
+        run: cargo test -p stromscript-filestore -p stromscript-desktop-services
+      - name: Gemeinsamen Editor bauen
+        shell: bash
+        working-directory: web
+        run: |
+          node ../ci/configure-drive.mjs "$RUNNER_TEMP/drive.json"
+          npm ci
+          npm run build
+      - name: Eigene Tauri-Vergleichsversion bauen
+        working-directory: desktop-tauri
+        run: |
+          node stage.mjs
+          cargo build --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+      - name: B-Paket eindeutig kennzeichnen
+        shell: pwsh
+        run: |
+          $out = 'dist/STROMSCRIPT-B-Story-Room'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item desktop-tauri/src-tauri/target/release/stromscript-desktop.exe "$out/STROMSCRIPT-B-Story-Room.exe"
+          Copy-Item ci/story-room-analysis/START.txt "$out/START.txt"
+          "B-Vergleichsversion. Grundlage PR18 / ef4f9d9, ohne B17-GDI-Zusammenschluss. Build-Commit: $(git rev-parse HEAD)" | Set-Content "$out/VERSION.txt"
+          Get-FileHash "$out/STROMSCRIPT-B-Story-Room.exe" -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  STROMSCRIPT-B-Story-Room.exe" } | Set-Content "$out/SHA256.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-B-Story-Room-Windows
+          path: dist/STROMSCRIPT-B-Story-Room/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Neuer Bedienweg, Modelle, Hilfe und echte Aufnahmen in der gebauten App
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-B-Story-Room/STROMSCRIPT-B-Story-Room.exe
+          STROM_ANALYSIS_MEDIA: ${{ github.workspace }}/analysis-media/Windows
+        run: npx playwright test -c playwright.tauri.config.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts --reporter=list --timeout=120000 --output=test-results/analysis-native
+      - name: Bestehende native Datei-, Anmelde- und PDF-Wege
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-B-Story-Room/STROMSCRIPT-B-Story-Room.exe
+          STROM_TAURI_PDF_OUT: ${{ github.workspace }}/dist/pdf-windows.pdf
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts --reporter=list --timeout=120000 --output=test-results/analysis-files
+      - name: Unveränderte Schreibgrenzen in der echten App bei 125 und 150 Prozent
+        shell: bash
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-B-Story-Room/STROMSCRIPT-B-Story-Room.exe
+          STROM_PERF_RECORD: '0'
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages,continuous
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: middle,end
+        run: |
+          status=0
+          for zoom in 125 150; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-$zoom" STROM_PERF_ZOOM="$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output="test-results/analysis-perf-$zoom" || status=1
+            node ../ci/performance/budget.mjs web "perf-$zoom/measurements.json" > "perf-$zoom/budget.md" || status=1
+            cat "perf-$zoom/budget.md"
+          done
+          exit $status
+      - name: PDF-Ausgabe mit Eingabe und Undo
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/dist/STROMSCRIPT-B-Story-Room/STROMSCRIPT-B-Story-Room.exe
+          STROM_OUTPUT_PERF: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/output-concurrency.spec.ts --reporter=line --output=test-results/analysis-output
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Story-Room-Windows-Nachweis
+          path: |
+            analysis-media/Windows/
+            web/perf-*/
+            web/test-results/
+            dist/pdf-windows.pdf
+          retention-days: 30
+          if-no-files-found: warn

@@ -1,0 +1,46 @@
+{
+  "publicationStatus": "blocked before deployment; no public change",
+  "reviewedAppCommit": "055bb9c84b34908dea32e0c0dccc9b8f1d9e5e1b",
+  "publicationPreparationCommit": "ad4626fcae63b7a29aa3f18b073565ebe7f4029e",
+  "applicationSourceDiff": "web/src, shared, fonts, desktop-tauri unchanged from reviewed app",
+  "compatibleFallbackSource": "78a6167a1bcfd712ce6b6504b34cad7e1f422653",
+  "localChecks": {
+    "packagedChromiumWebKit": {
+      "passed": 6,
+      "includes": "previous public application -> production-mode candidate; persistent profile, held upload, durable text"
+    },
+    "candidateToCompatibleFallback": {
+      "passed": 2,
+      "includes": "persistent profile restart, durable text and held upload"
+    },
+    "restoreValidator": {
+      "acceptsValid": true,
+      "rejectsQaMode": true,
+      "rejectsWrongSource": true,
+      "rejectsCorruptPackage": true
+    }
+  },
+  "publicChecksAfterDeployment": "not run; no deployment permitted by current environment branch rules",
+  "productionDriveConfiguration": "existing productive public clients and Picker configuration; actual deployment must use existing GitHub secret",
+  "realGoogleDeviceSync": "not demonstrated",
+  "blocker": {
+    "service": "GitHub environment github-pages",
+    "operation": "create exact deployment branch policy feature/web-workplace-publication",
+    "status": 403,
+    "message": "Resource not accessible by integration",
+    "existingAllowedBranches": [
+      "main",
+      "dev/web-0.1"
+    ],
+    "changedRules": false
+  },
+  "catalogPoints": [
+    "B15",
+    "B16",
+    "I01",
+    "I08",
+    "I19",
+    "I22"
+  ],
+  "centralMainCatalogChanged": false
+}

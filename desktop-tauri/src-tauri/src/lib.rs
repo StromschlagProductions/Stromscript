@@ -5,6 +5,7 @@
 //! Dateien und feste Systembrowser-Anmeldung/Ordnerauswahl. Es gibt weder ein
 //! Shell- noch ein allgemeines Dateisystem-/Opener-Plugin.
 
+mod output_fonts;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use store::grants::{FileGrants, Target};
@@ -388,6 +389,25 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(ScriptedDialogs::from_env())
         .setup(|app| {
+            // The portable product has no installer/bundler-created window icon.
+            // Supply the approved original pixels to the live Windows window
+            // as well as the separately embedded PE icon resource.
+            #[cfg(target_os = "windows")]
+            app.get_webview_window("main")
+                .ok_or("STROMSCRIPT-Hauptfenster fehlt")?
+                .set_icon(tauri::image::Image::new(
+                    include_bytes!("../icons/stromscript-white.rgba"),
+                    256,
+                    256,
+                ))?;
+            // The same shipping binary is qualified with scripted dialogs.
+            // Make that deliberately selected mode visible without exposing
+            // its queue path or changing normal storage/credential locations.
+            if app.state::<ScriptedDialogs>().active() {
+                app.get_webview_window("main")
+                    .ok_or("STROMSCRIPT-Hauptfenster fehlt")?
+                    .set_title("STROMSCRIPT · TESTMODUS (gesteuerte Dialoge)")?;
+            }
             let registry = match &app.state::<ScriptedDialogs>().0 {
                 Some(queue) => queue
                     .parent()
@@ -408,6 +428,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            output_fonts::native_output_font,
             native_info,
             native_open,
             native_choose_save,

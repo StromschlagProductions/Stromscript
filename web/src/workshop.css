@@ -3,11 +3,10 @@
 :root { --workshop-width: min(calc(252px * var(--ui-scale)), 320px, calc(100vw - 32px)); --workshop-space: 0px; --workshop-motion: 500ms; --workshop-row: calc(46px * var(--ui-scale)); --workshop-head: calc(var(--workspace-top) + var(--workshop-row)); --workshop-wordmark: min(calc(22px * var(--ui-scale)), calc((var(--workshop-width) - 24px) / 7)); }
 body.workshop-open { --workshop-space: var(--workshop-width); }
 #workshop-heading { position: fixed; top: 0; left: var(--workshop-space); z-index: 22; height: var(--menubar-height, 30px); width: 30px; display: flex; align-items: center; }
-#workshop-toggle { flex: none; font-size: 24px; line-height: 1; padding: 0 8px; margin: 0; border-radius: 0; }
-#workshop-toggle[aria-expanded="true"] { color: #77c4a2; }
+#workshop-toggle { flex: none; font-size: 24px; font-weight: 700; line-height: 1; padding: 0 8px; margin: 0; border-radius: 0; color: var(--shell-signal, #77c4a2); }
 #workshop-brand { height: var(--workshop-head); min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; }
-#workshop-brand img { width: auto; height: min(calc(88px * var(--ui-scale)), calc(var(--workshop-head) - var(--workshop-wordmark) * 1.1 - 28px)); max-width: 100%; min-height: 0; object-fit: contain; filter: brightness(0) invert(1); }
-#workshop-brand strong { font: 700 var(--workshop-wordmark)/1.1 "Selawik", sans-serif; text-transform: none; font-variant: normal; color: #eee; }
+#workshop-brand img { width: auto; height: min(calc(88px * var(--ui-scale)), calc(var(--workshop-head) - var(--workshop-wordmark) * 1.1 - 28px)); max-width: 100%; min-height: 0; object-fit: contain; filter: none; }
+#workshop-brand strong { font: 700 var(--workshop-wordmark)/1.1 "Selawik", sans-serif; text-transform: none; font-variant: normal; color: #fff; }
 #workshop { position: fixed; left: 0; top: 0; bottom: 0; width: var(--workshop-width); box-sizing: border-box; overflow: hidden; display: grid; grid-template-rows: var(--workshop-head) minmax(0,1fr); z-index: 21; color: #eee; background: linear-gradient(90deg,#181d23,#15191e); border-right: 1px solid #39434d; transform: translateX(-100%); transition: transform var(--workshop-motion) cubic-bezier(.4,0,.2,1); pointer-events: none; }
 body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
 #workshop nav { display: block; height: auto; min-height: 0; overflow: auto; padding: 0 0 12px; }
@@ -19,12 +18,15 @@ body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
   body header { padding-left: 32px; }
   body.workshop-moving header, body.workshop-moving .refinement, body.workshop-moving #document-tabs { transition: margin-left var(--workshop-motion) cubic-bezier(.4,0,.2,1), width var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
   body.workshop-moving #workshop-heading { transition: left var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
-  body.workshop-moving main { transition: left var(--workshop-motion) cubic-bezier(.4,0,.2,1), width var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
+  body:is(.workshop-moving,.navigator-moving) main { transition: left var(--workshop-motion) cubic-bezier(.4,0,.2,1), width var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
   body main { left: var(--workshop-space); width: max(0px,calc(100% - var(--navigator-width) - 6px - var(--workshop-space))); }
   body.production-area main, body.production-area > aside, body.production-area #workspace-separator { visibility: hidden; }
   body.focus main, body.focus.workshop-open main { left: 0; width: 100%; }
 }
 #workshop-content { position: fixed; top: var(--workspace-top); bottom: 0; left: var(--workshop-space); right: 0; overflow: auto; padding: 24px; color: #eee; background: #15191e; }
+/* Windows scrollbars occupy width. Expanding model details must not resize
+   the existing scene axis; reserve that width only in the Story Room. */
+#workshop-content:has(> .scene-timeline) { scrollbar-gutter: stable; }
 body.workshop-moving #workshop-content { transition: left var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
 #workshop-content[hidden] { display: none; }
 #workshop-content .workspace-dialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; box-sizing: border-box; border: 0; box-shadow: none; padding: 0; }

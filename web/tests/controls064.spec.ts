@@ -140,7 +140,7 @@ test("Menüpfad folgt Maus und Tastatur; Escape, Außenklick, Befehl und abgebro
   await expect(panel).toBeVisible();
   await panel.getByRole("button").first().hover();
   await expect(panel).toBeVisible();
-  await menu.locator("#drive-connect").hover();
+  await menu.locator("#file-drive-menu > summary").hover();
   await expect(panel).not.toBeVisible();
   await summary.focus();
   await page.keyboard.press("ArrowRight");
@@ -243,7 +243,8 @@ test("kompakte Kopfzeile bleibt bei UI 100/150/200 lesbar und ohne Branding-Übe
         font: getComputedStyle(document.querySelector("nav summary")!).fontSize,
       };
     });
-    expect(geometry.font).toBe(`${(16 * scale) / 100}px`);
+    // 19.12.2026: text menu titles use a 14 px base (85 % of 16 px), still scaled.
+    expect(geometry.font).toBe(`${(14 * scale) / 100}px`);
     expect(geometry.boxes[".toolbar-commands"].right).toBeLessThanOrEqual(geometry.boxes[".refinement"].right + 1);
     await expect(page.locator("#toolbar-more,.toolbar-overflow,.toolbar-brand")).toHaveCount(0);
     expect(geometry.boxes["#workshop-brand strong"].right).toBeLessThanOrEqual(geometry.boxes["#workshop"].right);

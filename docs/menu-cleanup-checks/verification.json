@@ -1,0 +1,118 @@
+{
+  "sourceCommit": "3a938c60639bccc39da3f31e46b9105e2ca76f66",
+  "applicationFilesUnchangedFrom": "684c7eda2d72c7460031e1a847fc1a4cac1c0219",
+  "productFileDiff": [],
+  "initialRun": {
+    "id": 50088196777,
+    "browser": {
+      "tests": 688,
+      "failures": 1,
+      "skipped": 161,
+      "errors": 0,
+      "passed": 526,
+      "failure": "Missing PyMuPDF in the verification environment; product source unchanged"
+    },
+    "windows": {
+      "passed": 11,
+      "skipped": 1,
+      "failed": 1,
+      "notRun": 7,
+      "failure": "Native fixture closed only the new child menu, then toggled the still-open file menu closed before the next test"
+    }
+  },
+  "correctedRun": {
+    "id": 50092788971,
+    "conclusion": "success",
+    "browserFocused": {
+      "tests": 6,
+      "failures": 0,
+      "skipped": 1,
+      "errors": 0,
+      "passed": 5,
+      "pdfCases": 12,
+      "pdfErrors": 0
+    },
+    "builtOfflinePassed": 6,
+    "windows": {
+      "tests": 20,
+      "passed": 19,
+      "skipped": 1,
+      "failed": 0,
+      "skipReason": "Browser-only revision injection is separately checked in the browser corpus"
+    }
+  },
+  "local": {
+    "build": "passed",
+    "existingMenuNavigationPassed": 22,
+    "newUiPassed": 2,
+    "storageDrivePassed": 35,
+    "builtOfflinePassed": 3
+  },
+  "artifacts": [
+    {
+      "id": 17135437824,
+      "name": "STROMSCRIPT-Menue-Vergleich-Windows",
+      "digest": "sha256:8429e4a5fa5e2536609889e113856919952f4498801590d48b50a52846ece92f"
+    },
+    {
+      "id": 17134876407,
+      "name": "Menue-Browser-Nachweis",
+      "digest": "sha256:2232b8b9c495cbcad28771facba177b4a4c8bf7a2c2f76c26319f3a7491384bb"
+    },
+    {
+      "id": 17134772820,
+      "name": "Menue-Windows-Nachweis",
+      "digest": "sha256:bce8ca233e9185a8a3f9e7396b24c2377b4897224290ed3c8847939f79bf801f"
+    }
+  ],
+  "media": [
+    {
+      "file": "Datei-Chromium.png",
+      "sourceCommit": "3a938c60639bccc39da3f31e46b9105e2ca76f66",
+      "artifact": 17134876407,
+      "sha256": "39cac5eb78b9eb14e149e5b4f280696afd7309cb3196f6ce842e2fb6a7ea7623",
+      "bytes": 295290,
+      "unmodifiedScreenshot": true
+    },
+    {
+      "file": "Datei-WebKit.png",
+      "sourceCommit": "3a938c60639bccc39da3f31e46b9105e2ca76f66",
+      "artifact": 17134876407,
+      "sha256": "456745b7e06086644b48190688eb6593d89ee4deb14ab9501d8e5b0013ecc828",
+      "bytes": 208719,
+      "unmodifiedScreenshot": true
+    },
+    {
+      "file": "Datei-Windows.png",
+      "sourceCommit": "3a938c60639bccc39da3f31e46b9105e2ca76f66",
+      "artifact": 17134772820,
+      "sha256": "8bce9a7090476ccc2c6f7baddcd6d3af3fc69fbb6492728c0cefcd479b5e50f2",
+      "bytes": 233632,
+      "unmodifiedScreenshot": true
+    },
+    {
+      "file": "Datei-schmal-Windows.png",
+      "sourceCommit": "3a938c60639bccc39da3f31e46b9105e2ca76f66",
+      "artifact": 17134772820,
+      "sha256": "fea3c52c43a291ef06485d06ab21c604a5edd5d4c567ce1d717b4ff8c684e824",
+      "bytes": 48019,
+      "unmodifiedScreenshot": true
+    },
+    {
+      "file": "Exportieren-Windows.png",
+      "sourceCommit": "3a938c60639bccc39da3f31e46b9105e2ca76f66",
+      "artifact": 17134772820,
+      "sha256": "eefb6647cf3b4f8124aac81f10bb7c1b24cc0b7e936eaa24bb9ba6254d52d155",
+      "bytes": 236210,
+      "unmodifiedScreenshot": true
+    },
+    {
+      "file": "Google-Drive-Windows.png",
+      "sourceCommit": "3a938c60639bccc39da3f31e46b9105e2ca76f66",
+      "artifact": 17134772820,
+      "sha256": "20d76d1d672c3f68da405d6148b607c00116b15751052af40a0763a58d0bf8c7",
+      "bytes": 238264,
+      "unmodifiedScreenshot": true
+    }
+  ]
+}

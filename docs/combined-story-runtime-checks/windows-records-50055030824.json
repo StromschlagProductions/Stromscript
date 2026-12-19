@@ -1,0 +1,250 @@
+{
+  "program": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+  "run": 50055030824,
+  "job": 154310942636,
+  "status": "Fixed-cadence PDF input still exceeds 120ms; long-repeat measurement controller invalid",
+  "records": [
+    {
+      "kind": "OUTPUT_CONCURRENCY",
+      "value": {
+        "sourceCommit": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+        "platform": "WebView2",
+        "protocol": "trusted-cdp-fixed-80ms",
+        "cadence": {
+          "intervalMs": 80,
+          "keys": 8,
+          "sent": [
+            {
+              "key": " ",
+              "planned": 1797511275313,
+              "sent": 1797511275314
+            },
+            {
+              "key": "m",
+              "planned": 1797511275393,
+              "sent": 1797511275394
+            },
+            {
+              "key": "e",
+              "planned": 1797511275473,
+              "sent": 1797511275474
+            },
+            {
+              "key": "s",
+              "planned": 1797511275553,
+              "sent": 1797511275553
+            },
+            {
+              "key": "s",
+              "planned": 1797511275633,
+              "sent": 1797511275632
+            },
+            {
+              "key": "b",
+              "planned": 1797511275713,
+              "sent": 1797511275722
+            },
+            {
+              "key": "a",
+              "planned": 1797511275793,
+              "sent": 1797511275795
+            },
+            {
+              "key": "r",
+              "planned": 1797511275873,
+              "sent": 1797511275872
+            }
+          ],
+          "maxDispatchJitterMs": 9,
+          "mode": "trusted-cdp-fixed-deadlines"
+        },
+        "pages": 224,
+        "nativeSnapshot": {
+          "hasLateInput": false,
+          "containsOriginalTail": true,
+          "pages": 224
+        },
+        "stall": 18,
+        "functionalVerified": true,
+        "complete": false,
+        "commands": [
+          {
+            "name": "Undo",
+            "duration": 95
+          },
+          {
+            "name": "Redo",
+            "duration": 76
+          }
+        ],
+        "keys": [
+          {
+            "key": " ",
+            "trusted": true,
+            "at": 1144.7000000001863,
+            "paint": 127.29999999981374,
+            "version": 1,
+            "scheduled": true,
+            "delay": 11.400000000139698,
+            "alignedScheduled": true,
+            "alignedPaint": 127.29999999981374
+          },
+          {
+            "key": "m",
+            "trusted": true,
+            "at": 1221.6000000000931,
+            "paint": 114.10000000009313,
+            "version": 2,
+            "scheduled": true,
+            "delay": 8.300000000046566,
+            "alignedScheduled": true,
+            "alignedPaint": 114.10000000009313
+          },
+          {
+            "key": "e",
+            "trusted": true,
+            "at": 1306.7000000001863,
+            "paint": 64.39999999990687,
+            "version": 3,
+            "scheduled": true,
+            "delay": 13.400000000139698,
+            "alignedScheduled": true,
+            "alignedPaint": 64.39999999990687
+          },
+          {
+            "key": "s",
+            "trusted": true,
+            "at": 1386.7000000001863,
+            "paint": 124.39999999990687,
+            "version": 4,
+            "scheduled": true,
+            "delay": 13.400000000139698,
+            "alignedScheduled": true,
+            "alignedPaint": 124.39999999990687
+          },
+          {
+            "key": "s",
+            "trusted": true,
+            "at": 1461.8000000000466,
+            "paint": 130.69999999995343,
+            "version": 5,
+            "scheduled": true,
+            "delay": 8.5,
+            "alignedScheduled": true,
+            "alignedPaint": 130.69999999995343
+          },
+          {
+            "key": "b",
+            "trusted": true,
+            "at": 1554.2000000001863,
+            "paint": 52,
+            "version": 6,
+            "scheduled": true,
+            "delay": 20.9000000001397,
+            "alignedScheduled": true,
+            "alignedPaint": 52
+          },
+          {
+            "key": "a",
+            "trusted": true,
+            "at": 1627.2000000001863,
+            "paint": 99.39999999990687,
+            "version": 7,
+            "scheduled": true,
+            "delay": 13.900000000139698,
+            "alignedScheduled": true,
+            "alignedPaint": 99.39999999990687
+          },
+          {
+            "key": "r",
+            "trusted": true,
+            "at": 1700.7000000001863,
+            "paint": 59,
+            "version": 8,
+            "scheduled": true,
+            "delay": 7.400000000139698,
+            "alignedScheduled": true,
+            "alignedPaint": 59
+          }
+        ],
+        "tasks": [
+          124
+        ],
+        "nativeFrames": [
+          {
+            "at": 1211.2000000001863,
+            "version": 1,
+            "current": true
+          },
+          {
+            "at": 1272.7000000001863,
+            "version": 2,
+            "current": true
+          },
+          {
+            "at": 1352.5,
+            "version": 3,
+            "current": true
+          },
+          {
+            "at": 1461.8000000000466,
+            "version": 4,
+            "current": true
+          },
+          {
+            "at": 1554.1000000000931,
+            "version": 5,
+            "current": true
+          },
+          {
+            "at": 1590.8000000000466,
+            "version": 6,
+            "current": true
+          },
+          {
+            "at": 1672.2000000001863,
+            "version": 7,
+            "current": true
+          },
+          {
+            "at": 1741.7000000001863,
+            "version": 8,
+            "current": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "EXTENDED_NATIVE_REPEAT",
+      "value": {
+        "zoom": 125,
+        "complete": false,
+        "keys": 320,
+        "maxPaint": 354.19999999995343,
+        "maxEventPendingAcks": 0,
+        "shared": {
+          "transport": "shared-buffer-white-runs",
+          "sharedBytes": 34603008,
+          "replies": 18,
+          "retries": 0,
+          "pendingAcks": 1,
+          "maxPendingAcks": 1,
+          "lastPublishAgeMs": 7,
+          "maxPublishAgeMs": 82,
+          "notifications": 1,
+          "inputPolls": 0
+        },
+        "http": {
+          "active": 1,
+          "peak": 1,
+          "publication": 16,
+          "response": 2,
+          "aborted": 16
+        },
+        "native": "rendering",
+        "error": "",
+        "cadenceJitter": 42
+      }
+    }
+  ]
+}

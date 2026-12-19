@@ -1,0 +1,336 @@
+{
+  "productSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "run": 50474920590,
+  "conclusion": "failure",
+  "note": "Original native qualification succeeded; one obsolete pre-centering baseline in Chromium failed. Web writing was skipped and is not qualified here.",
+  "jobs": [
+    {
+      "id": 155744067938,
+      "name": "build",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Configure packaged Google Picker",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Save and integrity-check the currently public program before switching",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node --input-type=module -e 'import {readFileSync} from \"node:fs\";console.log(\"entry=\"+readFileSync(\"dist/index.html\",\"utf8\").match(/<script[^>]+src=\"([^\"]+)\"/)[1]);' >> \"$GITHUB_OUTPUT\"",
+          "conclusion": "success"
+        },
+        {
+          "name": "Use official Ubuntu package mirror",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium webkit",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install PyMuPDF==1.26.6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual built first-reload paper, both engines, 125 and 150 percent",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm test -- --workers=1 --reporter=line,github",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Built offline package in Chromium and WebKit",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Integrated PR38 navigation in the actual built offline Web package",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Integrated PR41 phase band and growing table in the actual built offline Web package",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Integrated PR43/44 fitted timeline, transparent portraits and editable ideas in the built offline package",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install recording encoder",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Record actual long-document keyboard and mouse writing",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Evaluate complete measurements against shared budgets",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Encode available recordings after measurement and evaluation",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Prepare and test compatible fallback before switching",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-pages-artifact@v3",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155744068713,
+      "name": "windows-publication",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Swatinem/rust-cache@v2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install PyMuPDF==1.26.6 pillow pyautogui pywin32 winrt-runtime winrt-Windows.Storage winrt-Windows.Graphics.Imaging winrt-Windows.Media.Ocr",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build current common editor and bounded desktop services",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package current product without Qt or drawing service",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual extracted portable start without developer tools",
+          "conclusion": "success"
+        },
+        {
+          "name": "Required new Story Forge actual Windows clipboard and process restart",
+          "conclusion": "success"
+        },
+        {
+          "name": "Required K1 Windows glyph smoothing before clicks and after project tabs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Original visible DOM, fonts and same-snapshot independent PDFs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Current Story Room, model comparison, files and OAuth configuration",
+          "conclusion": "success"
+        },
+        {
+          "name": "Fixed-cadence PDF concurrency and independent sustained deletion",
+          "conclusion": "success"
+        },
+        {
+          "name": "Repeated large-project sessions release resources",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run Swatinem/rust-cache@v2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155749060592,
+      "name": "audit33-visual-evidence",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/download-artifact@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve selected original package frames for visual review",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 155749060610,
+      "name": "windows-all-zooms",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/download-artifact@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Independently verify and extract the qualified portable archive",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "All six offered zooms, original shared budgets",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

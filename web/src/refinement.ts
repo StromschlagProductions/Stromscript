@@ -1,3 +1,5 @@
+import { ZoomAnchor } from "./zoom-anchor";
+import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
 import { distributeToolbarCommands } from "./toolbar-menus";
 import { outputFilename } from "./output-filename";
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
@@ -9,6 +11,7 @@ import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
 import { isNative, nativeExport } from "./native-bridge";
 import { coverTextStyle } from "./cover";
+import {alignCoverBaseline} from './cover-baseline';
 import { initializeUiScale } from "./ui-scale";
 import { Extension, type Editor } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
@@ -18,7 +21,7 @@ import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
-import { activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
+import { operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { casting, coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
 
@@ -166,6 +169,7 @@ export function download(data: BlobPart, name: string, type: string) {
 }
 export function refine(editor: Editor, persist: () => unknown) {
   editor.on("destroy", disposeOutput);
+  let zoomAnchor: ZoomAnchor | undefined;
   initializeUiScale();
   let zoom = 150,
     profile: Profile = "classic",
@@ -175,6 +179,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     fontBytes: ArrayBuffer | undefined;
   let legacyFonts: { name: string; bytes: ArrayBuffer }[] = [];
   let hybridFontBytes: ArrayBuffer | undefined;
+  let nativeLegacyAlias:string|undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
   tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
@@ -323,6 +328,11 @@ export function refine(editor: Editor, persist: () => unknown) {
         if ((event.target as Element).closest("button")) details.open = false;
       });
     });
+  const runtimeComparison = document.createElement("button");
+  runtimeComparison.id = "runtime-model-comparison";
+  runtimeComparison.textContent = "Spielzeitmodelle vergleichen …";
+  runtimeComparison.onclick = () => { void import("./runtime-comparison").then(module => module.openRuntimeComparison(editor)); };
+  extra.querySelector(".menu-items")!.append(runtimeComparison);
   value("locations").onclick = () => locations(editor);
   value("format-colors").onclick = () => {
     const dialog = document.createElement("dialog");
@@ -476,6 +486,10 @@ export function refine(editor: Editor, persist: () => unknown) {
         ? legacyFonts[Number(v.font)]
         : undefined;
     hybridFontBytes = legacy?.bytes;
+    const alias=legacy?`LegacyHeading${Number(v.font)}`:undefined;
+    if(nativeLegacyAlias&&nativeLegacyAlias!==alias)removeOriginalFont(nativeLegacyAlias);
+    nativeLegacyAlias=alias;
+    if(legacy)registerOriginalFont(alias!,legacy.bytes);
     document.documentElement.style.setProperty(
       "--hybrid-font",
       legacy ? `LegacyHeading${Number(v.font)}` : "Courier Prime",
@@ -490,8 +504,9 @@ export function refine(editor: Editor, persist: () => unknown) {
           studio.elementColors[id],
       );
     apply(false);
+    zoomAnchor?.finish();
   }
-  window.addEventListener("strom-document-changed", loadView);
+  window.addEventListener("strom-document-changed", () => { loadView(); zoomAnchor?.activate(); });
   value<HTMLSelectElement>("profile").onchange = (e) => {
     const selected = (e.target as HTMLSelectElement).value as Profile;
     updateAuthorLayout({ profile: selected, takePosition: selected === "compact" ? "left" : "both" });
@@ -501,14 +516,24 @@ export function refine(editor: Editor, persist: () => unknown) {
     apply();
     editor.view.focus();
   };
+  zoomAnchor = new ZoomAnchor(editor.view, document.querySelector("main")!, () => {
+    const intent = operationIntent();
+    return intent ? () => acceptsIntent(intent) : undefined;
+  }, () => zoom);
+  editor.on("destroy", () => zoomAnchor?.dispose());
   function changeZoom(n: number) {
-    zoom = nearestZoom(n);
+    const next = nearestZoom(n);
+    if (next === zoom) return;
+    zoomAnchor!.begin();
+    zoom = next;
     try {
       localStorage.setItem("strom-script-zoom", String(zoom));
     } catch {
       /* view still usable */
     }
-    apply();
+    apply(false);
+    zoomAnchor!.finish();
+    settings();
   }
   value<HTMLSelectElement>("zoom").onchange = (e) =>
     changeZoom(Number((e.target as HTMLSelectElement).value));
@@ -614,7 +639,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   ) {
     // Capture text AND all output options before the first asynchronous boundary.
     return {
-      document: d, ...settings, highlight,
+      document: d, ...settings, options:{...settings.options,originalFonts:captureOutputFonts(d)},highlight,
     };
   }
   const produce = (d: Document, highlight: string | undefined, settings: ReturnType<typeof outputSettings>) =>
@@ -701,6 +726,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let renderedCover: unknown;
   function renderCover() {
     renderedCover = editor.state.doc.attrs.native?.project?.cover;
+    document.querySelector("#editor-cover-frame")?.remove();
     document.querySelector("#editor-cover")?.remove();
     const cover = project.cover;
     if (!cover?.enabled || document.body.classList.contains("hide-cover"))
@@ -719,12 +745,20 @@ export function refine(editor: Editor, persist: () => unknown) {
         img.style.cssText = "width:100%;height:100%;object-fit:contain";
         n.append(img);
       } else {
-        n.textContent = item.text ?? "";
+        n.dataset.coverText="text";n.style.overflow="hidden";
+        const ink = document.createElement('span');
+        ink.className='cover-ink';ink.style.position='relative';
+        ink.textContent = item.text ?? "";n.append(ink);
         Object.assign(n.style, coverTextStyle(item));
       }
       page.append(n);
     }
-    document.querySelector("#script-frame")!.before(page);
+    const frame = document.createElement("div");
+    frame.id = "editor-cover-frame";
+    frame.append(page);
+    document.querySelector("#script-frame")!.before(frame);
+    for(const item of page.querySelectorAll<HTMLElement>('[data-cover-text]'))
+      alignCoverBaseline(item,item.querySelector<HTMLElement>('.cover-ink')!);
   }
   window.addEventListener("strom-document-changed", () => {
     document.body.classList.toggle(

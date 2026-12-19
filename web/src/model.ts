@@ -43,8 +43,7 @@ export function validate(data: unknown): Document {
   )
     throw Error("Unbekanntes Dokumentformat.");
 
-  const ids = new Set<string>(),
-    roles = new Map<string, string>();
+  const ids = new Set<string>();
   for (const b of d.blocks) {
     if (
       !b ||
@@ -68,10 +67,10 @@ export function validate(data: unknown): Document {
       throw Error("Ungültige Absätze oder Textläufe.");
     ids.add(b.id);
     if (b.kind === 2 && normalize(b.runs.map((r) => r[0]).join(""))) {
-      const name = normalize(b.runs.map((r) => r[0]).join(""));
-      if (!uuid(b.role) || (roles.has(name) && roles.get(name) !== b.role))
+      // Different existing UUIDs may intentionally share a visible label,
+      // including after German uppercase expands ß to SS. Never merge by name.
+      if (!uuid(b.role))
         throw Error("Ungültige Rollenreferenz.");
-      roles.set(name, b.role!);
     }
   }
   if (
@@ -167,6 +166,7 @@ export function validate(data: unknown): Document {
         ))
     )
       throw Error("Ungültiges Titelblatt.");
+    if (p.ideas !== undefined) validateIdeas(p.ideas);
   }
   return d;
 }
@@ -229,7 +229,25 @@ export interface CastingTextData {
   conditions?: string; contact?: string; deadline?: string; coverUrl?: string;
   roleIds?: string[]; takeIds?: string[]; drafts?: Partial<Record<"bbcode" | "html" | "text", string>>;
 }
+/** One Story Forge idea. `text` uses \n for line breaks inside the entry.
+ * The UUID is stable across editing and moving; copies receive a new UUID. */
+export interface IdeaEntry {
+  [field: string]: unknown;
+  id: string;
+  text: string;
+}
+export function validateIdeas(value: unknown): asserts value is IdeaEntry[] {
+  const seen = new Set<string>();
+  if (!Array.isArray(value) || value.length > 100000 || value.some(entry => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) || !uuid(entry.id) ||
+        typeof entry.text !== "string" || entry.text.length > 1000000 || seen.has(entry.id)) return true;
+    seen.add(entry.id);
+    return false;
+  })) throw Error("Ungültiger Ideenpool.");
+}
 export interface Project {
+  /** Story Forge idea list; planning only, never script text or output. */
+  ideas?: IdeaEntry[];
   castingText?: CastingTextData;
   id?: string;
   roleOrder?: string[];
@@ -277,9 +295,17 @@ export function bindMetadata(native: Document | undefined) {
   project = structuredClone(native.project ?? {});
   speakers = { ...native.speakers };
 }
+/** The idea list is owned by its own editor and committed directly to the
+ * native document attribute. A metadata draft never carries an older copy. */
+function withNativeIdeas(draft: Project, native: Document): Project {
+  const result = { ...draft };
+  delete result.ideas;
+  if (native.project?.ideas) result.ideas = native.project.ideas;
+  return result;
+}
 export function draftMetadata(native: Document): Document {
   return { ...native,
-    ...(native.project || Object.keys(project).length ? { project: structuredClone(project) } : {}),
+    ...(native.project || Object.keys(project).length ? { project: withNativeIdeas(structuredClone(project), native) } : {}),
     ...(native.speakers || Object.keys(speakers).length ? { speakers: { ...speakers } } : {}),
     blocks: [] };
 }

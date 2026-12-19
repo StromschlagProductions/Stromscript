@@ -1,0 +1,605 @@
+{
+  "programSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "toolsSource": "ba3d56839a56c74b00248dd05755246763813159",
+  "run": 50485041009,
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 155775135643,
+      "name": "finish-pr46 / source",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify all unchanged native, offline, PDF and writing qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        }
+      ]
+    },
+    {
+      "id": 155775137019,
+      "name": "restore",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775137030,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775137302,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775137395,
+      "name": "windows-publication",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775137450,
+      "name": "finish-forge",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775137547,
+      "name": "browser-all-zooms",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775137728,
+      "name": "audit33-visual-evidence",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775137810,
+      "name": "windows-all-zooms",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775138529,
+      "name": "verify-public",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775138565,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775139685,
+      "name": "release-windows",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155775239364,
+      "name": "finish-pr46 / browser",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Configure packaged Google Picker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/download-artifact@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify identical original built Web package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run bash ../ci/prepare-ubuntu.sh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium webkit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Run python -m pip install PyMuPDF==1.26.6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Actual built first-reload paper, both engines, 125 and 150 percent",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Run npm test -- --workers=1 --reporter=line,github",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Built offline package in Chromium and WebKit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Integrated PR38 navigation in the actual built offline Web package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Integrated PR41 phase band and growing table in the actual built offline Web package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Integrated PR43/44 fitted timeline, transparent portraits and editable ideas in the built offline package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Prepare and test compatible fallback before switching",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Run actions/upload-pages-artifact@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 40
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43
+        }
+      ]
+    },
+    {
+      "id": 155775241403,
+      "name": "finish-pr46 / browser-all-zooms",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 155784562650,
+      "name": "finish-pr46 / deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/deploy-pages@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        }
+      ]
+    },
+    {
+      "id": 155784629062,
+      "name": "finish-pr46 / verify-public",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run bash ../ci/prepare-ubuntu.sh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium webkit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify the publicly served layout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify the initial white paper directly at the public HTTPS URL",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Actual public menu paths and exports in both engines",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ]
+    },
+    {
+      "id": 155785187186,
+      "name": "finish-pr46 / release-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 50485041009,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/download-artifact@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Record continuation qualification without changing the original ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Bind the release tag to the exact qualified original commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Publish approved DEV release and verify the anonymous public ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 17310141142,
+      "name": "STROMSCRIPT-PR46-Browser-Proof",
+      "size_in_bytes": 26371194,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310141142",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310141142/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:35:50Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:35:50Z",
+      "digest": "sha256:d948aa48a1e71bca51ea08bdde273cea9c4f846d01955c81a1359c646a7b706b",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17310060616,
+      "name": "STROMSCRIPT-compatible-rollback",
+      "size_in_bytes": 1745641,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310060616",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310060616/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:35:48Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:35:48Z",
+      "digest": "sha256:5b1aa0f25b8cd76e4556072c57271a08d3fc2be612b9d91d4ac8eb706d853b25",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17309617106,
+      "name": "STROMSCRIPT-Public-Release-Proof",
+      "size_in_bytes": 668,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309617106",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309617106/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:38:26Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:38:26Z",
+      "digest": "sha256:3e156aee7ef077b3805b47909afa4704ca08dee9884bc5ce143b27c2963a4c83",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17309429408,
+      "name": "github-pages",
+      "size_in_bytes": 3606042,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309429408",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309429408/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:35:51Z",
+      "expires_at": "2026-12-20T12:35:50Z",
+      "updated_at": "2026-12-19T12:35:51Z",
+      "digest": "sha256:8b07ce79d33984b55c12dd9976c664459c4c0213778ba1a3ee4058d5415acae9",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17309414755,
+      "name": "Web-064-public",
+      "size_in_bytes": 3153957,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309414755",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309414755/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:38:00Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:38:00Z",
+      "digest": "sha256:1947dd39c109af15f3bc857c8b0e3f7496dd1e84c4bf19cd6d322b88527ab02e",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    }
+  ]
+}

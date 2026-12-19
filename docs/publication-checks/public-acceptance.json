@@ -1,0 +1,32 @@
+{
+  "requestedURL": "https://larseickstaedt.de/Stromscript/",
+  "finalURL": "https://larseickstaedt.de/Stromscript/",
+  "status": 200,
+  "schemaVersion": 1,
+  "sourceCommit": "3b1950a57a0a9a23580d8cd290ed2f10381116fc",
+  "mode": "production",
+  "entry": "/Stromscript/assets/main-D_4zREOo.js",
+  "verifiedFiles": 33,
+  "productionDriveConfiguration": true,
+  "localWriteSaveReload": true,
+  "offlineWriteSaveReload": true,
+  "storyRoomModels": 5,
+  "offlineHelp": true,
+  "pdfs": [
+    {
+      "profile": "classic",
+      "pages": 1,
+      "embeddedFonts": true
+    },
+    {
+      "profile": "compact",
+      "pages": 1,
+      "embeddedFonts": true
+    }
+  ],
+  "stableBlockIdentities": true,
+  "palette": "rgb(21, 25, 30)",
+  "errors": [],
+  "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+  "verifiedAt": "2026-12-17T10:19:47.683Z"
+}

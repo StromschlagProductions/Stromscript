@@ -295,7 +295,10 @@ async function synchronizeEntry(job: EntryOperation) {
 }
 /** A durable sharing intent belongs to one project and one chosen account.
  * Account connection alone never opts any older local project into upload. */
-export const sharedSaveDeferred = (entry: Entry) => entry.sharing === "shared" && !entry.localPending &&
+// New author input can still await its own local recovery acknowledgement when
+// an earlier manual save finishes. That pending work is not a storage error;
+// actual failures/conflicts below still block deferral. No save receipt changes.
+export const sharedSaveDeferred = (entry: Entry) => entry.sharing === "shared" &&
   !entry.drive?.conflict?.length && !messages.has(entry.id) && (!entry.drive || entry.drive.accountId === account?.permissionId);
 function adoptSharedIntent(entry: Entry) {
   if (workspace.documents[entry.id] !== entry || !workspace.order.includes(entry.id)) return;
@@ -1260,10 +1263,10 @@ export async function initializeDrive(editor: Editor) {
     });
     b.id = id;
   };
-  add("drive-connect", "Mit Google Drive verbinden …", connectDrive);
+  add("drive-connect", "Verbinden …", connectDrive);
   add(
     "drive-documents",
-    "Google Drive – Dokumente und Einstellungen …",
+    "Dokumente und Einstellungen …",
     driveManager,
   );
   add("drive-sync", "Jetzt synchronisieren", () => syncAll(true));
@@ -1284,10 +1287,10 @@ export async function initializeDrive(editor: Editor) {
     accountIndicator.classList.toggle("connected", !!session.token());
     accountIndicator.classList.toggle("warning", !!session.warning);
     document.querySelector("#drive-connect")!.textContent = session.token()
-      ? "Google Drive – Konto verwalten …"
+      ? "Konto verwalten …"
       : hadSession
-        ? "Google Drive erneut verbinden …"
-        : "Mit Google Drive verbinden …";
+        ? "Erneut verbinden …"
+        : "Verbinden …";
     locationIndicator.textContent = projectLocation();
     indicator.hidden = !indicator.textContent;
     indicator.classList.toggle(

@@ -1,0 +1,538 @@
+{
+  "program": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+  "run": 50052341810,
+  "job": 154301701772,
+  "status": "Retained first full run including failures",
+  "records": [
+    {
+      "kind": "B17_STARTUP",
+      "value": {
+        "startupUiMs": 7574,
+        "startupGdiReadyMs": 7970,
+        "includesCdpConnection": true,
+        "freshProfile": true,
+        "diagnosticReload": false
+      }
+    },
+    {
+      "kind": "B17_RESTART_READY",
+      "value": {
+        "usableMs": 4097,
+        "includesCdpConnection": true,
+        "restoredLongDocument": true,
+        "pages": "224",
+        "functionalInputAndUndo": true,
+        "osFontCacheCold": false,
+        "diagnosticReload": false
+      }
+    },
+    {
+      "kind": "COMBINED_WORKER_LIFETIME",
+      "value": {
+        "candidate": 2,
+        "regular": 1,
+        "posts": 2
+      }
+    },
+    {
+      "kind": "INTEGRATED_FUNCTIONAL",
+      "value": {
+        "workers": {
+          "live": 0,
+          "max": 1,
+          "created": 3
+        },
+        "serviceRegistrations": 0,
+        "serviceController": false,
+        "gdi": "class QWindowsFontEngine"
+      }
+    },
+    {
+      "kind": "B17_PACED_INPUT",
+      "value": {
+        "zoom": 125,
+        "deleteMax": 408.3999999999651,
+        "coldDeleteMax": 794.2999999999884,
+        "warmReuse": {
+          "restored": true,
+          "selection": true,
+          "start": {
+            "cacheHits": 73,
+            "requests": 106
+          },
+          "end": {
+            "cacheHits": 150,
+            "requests": 112
+          }
+        },
+        "coldStart": {
+          "at": 15041.200000000012,
+          "visible": "visible",
+          "focused": true,
+          "cacheHits": 157,
+          "requests": 124
+        },
+        "coldEnd": {
+          "cacheHits": 162,
+          "requests": 200
+        },
+        "maxEightKeyStall": 20.300000000046566,
+        "p95": 77.09999999997672,
+        "max": 121.40000000002328,
+        "keys": 240,
+        "repeatKeys": 158,
+        "typeMs": 6430,
+        "deleteMs": 1727,
+        "restored": true,
+        "selection": true
+      }
+    },
+    {
+      "kind": "B17_PACED_INPUT",
+      "value": {
+        "zoom": 150,
+        "deleteMax": 361.9000000000233,
+        "coldDeleteMax": 788.7000000000116,
+        "warmReuse": {
+          "restored": true,
+          "selection": true,
+          "start": {
+            "cacheHits": 217,
+            "requests": 284
+          },
+          "end": {
+            "cacheHits": 295,
+            "requests": 291
+          }
+        },
+        "coldStart": {
+          "at": 26402,
+          "visible": "visible",
+          "focused": true,
+          "cacheHits": 313,
+          "requests": 315
+        },
+        "coldEnd": {
+          "cacheHits": 318,
+          "requests": 390
+        },
+        "maxEightKeyStall": 27.5,
+        "p95": 68.69999999995343,
+        "max": 173.59999999997672,
+        "keys": 240,
+        "repeatKeys": 158,
+        "typeMs": 6417,
+        "deleteMs": 1753,
+        "restored": true,
+        "selection": true
+      }
+    },
+    {
+      "kind": "OUTPUT_CONCURRENCY",
+      "value": {
+        "sourceCommit": "0363e40df71c28ddf5b7551b4586b2df3a63d53d",
+        "platform": "WebView2",
+        "pages": 224,
+        "nativeSnapshot": {
+          "hasLateInput": false,
+          "containsOriginalTail": true,
+          "pages": 224
+        },
+        "stall": 731,
+        "functionalVerified": true,
+        "complete": false,
+        "commands": [
+          {
+            "name": "Undo",
+            "duration": 92
+          },
+          {
+            "name": "Redo",
+            "duration": 87
+          }
+        ],
+        "keys": [
+          {
+            "key": " ",
+            "trusted": true,
+            "at": 4868.299999999988,
+            "paint": 106,
+            "version": 1,
+            "scheduled": true,
+            "delay": 1.6999999999534339,
+            "alignedScheduled": true,
+            "alignedPaint": 105.90000000002328
+          },
+          {
+            "key": "m",
+            "trusted": true,
+            "at": 5133.499999999942,
+            "paint": 134.20000000006985,
+            "version": 2,
+            "scheduled": true,
+            "delay": 0.39999999990686774,
+            "alignedScheduled": true,
+            "alignedPaint": 134.20000000006985
+          },
+          {
+            "key": "e",
+            "trusted": true,
+            "at": 5282.499999999942,
+            "paint": 124,
+            "version": 3,
+            "scheduled": true,
+            "delay": 0.2999999999301508,
+            "alignedScheduled": true,
+            "alignedPaint": 124
+          },
+          {
+            "key": "s",
+            "trusted": true,
+            "at": 5481.999999999942,
+            "paint": 112.30000000004657,
+            "version": 4,
+            "scheduled": true,
+            "delay": 0.2999999999301508,
+            "alignedScheduled": true,
+            "alignedPaint": 112.30000000004657
+          },
+          {
+            "key": "s",
+            "trusted": true,
+            "at": 5660.899999999965,
+            "paint": 75.09999999997672,
+            "version": 5,
+            "scheduled": true,
+            "delay": 0.19999999995343387,
+            "alignedScheduled": true,
+            "alignedPaint": 75.09999999997672
+          },
+          {
+            "key": "b",
+            "trusted": true,
+            "at": 5798.700000000012,
+            "paint": 124.69999999995343,
+            "version": 6,
+            "scheduled": true,
+            "delay": 0.40000000002328306,
+            "alignedScheduled": true,
+            "alignedPaint": 124.69999999995343
+          },
+          {
+            "key": "a",
+            "trusted": true,
+            "at": 5935.799999999988,
+            "paint": 82.90000000002328,
+            "version": 7,
+            "scheduled": true,
+            "delay": 0.30000000004656613,
+            "alignedScheduled": true,
+            "alignedPaint": 82.90000000002328
+          },
+          {
+            "key": "r",
+            "trusted": true,
+            "at": 6109.299999999988,
+            "paint": 79.09999999997672,
+            "version": 8,
+            "scheduled": true,
+            "delay": 0.40000000002328306,
+            "alignedScheduled": true,
+            "alignedPaint": 79.09999999997672
+          }
+        ],
+        "tasks": [],
+        "nativeFrames": [
+          {
+            "at": 4961.899999999965,
+            "version": 1,
+            "current": true
+          },
+          {
+            "at": 5238.600000000035,
+            "version": 2,
+            "current": true
+          },
+          {
+            "at": 5382.700000000012,
+            "version": 3,
+            "current": true
+          },
+          {
+            "at": 5573.899999999965,
+            "version": 4,
+            "current": true
+          },
+          {
+            "at": 5724.399999999965,
+            "version": 5,
+            "current": true
+          },
+          {
+            "at": 5894.399999999965,
+            "version": 6,
+            "current": true
+          },
+          {
+            "at": 6009.100000000035,
+            "version": 7,
+            "current": true
+          },
+          {
+            "at": 6171.700000000012,
+            "version": 8,
+            "current": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "EXTENDED_NATIVE_REPEAT",
+      "value": {
+        "zoom": 125,
+        "complete": false,
+        "keys": 320,
+        "maxPaint": 816.8000000000466,
+        "maxEventPendingAcks": 0,
+        "shared": {
+          "transport": "shared-buffer-white-runs",
+          "sharedBytes": 34603008,
+          "replies": 21,
+          "retries": 0,
+          "pendingAcks": 0,
+          "maxPendingAcks": 1,
+          "lastPublishAgeMs": 22,
+          "maxPublishAgeMs": 99,
+          "notifications": 1,
+          "inputPolls": 0
+        },
+        "http": {
+          "active": 0,
+          "peak": 1,
+          "publication": 19,
+          "response": 3,
+          "aborted": 19
+        },
+        "native": "rendering",
+        "error": "",
+        "cadenceJitter": 42
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "formats",
+        "profile": "classic",
+        "zoom": 125,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 38, \"screenPages\": 1, \"pdfPages\": 1, \"maxStartXPt\": 0.011627197265625, \"maxBaselinePt\": 0.084381103515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "formats",
+        "profile": "classic",
+        "zoom": 150,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 38, \"screenPages\": 1, \"pdfPages\": 1, \"maxStartXPt\": 0.011627197265625, \"maxBaselinePt\": 0.084381103515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "formats",
+        "profile": "compact",
+        "zoom": 125,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 29, \"screenPages\": 1, \"pdfPages\": 1, \"maxStartXPt\": 0.015228271484375, \"maxBaselinePt\": 0.092193603515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "formats",
+        "profile": "compact",
+        "zoom": 150,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 29, \"screenPages\": 1, \"pdfPages\": 1, \"maxStartXPt\": 0.015228271484375, \"maxBaselinePt\": 0.092193603515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "pages",
+        "profile": "classic",
+        "zoom": 125,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 1197, \"screenPages\": 19, \"pdfPages\": 19, \"maxStartXPt\": 0.011627197265625, \"maxBaselinePt\": 0.09804360697762604, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "pages",
+        "profile": "classic",
+        "zoom": 150,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 1197, \"screenPages\": 19, \"pdfPages\": 19, \"maxStartXPt\": 0.011627197265625, \"maxBaselinePt\": 0.09804360697762604, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "pages",
+        "profile": "compact",
+        "zoom": 125,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 858, \"screenPages\": 14, \"pdfPages\": 14, \"maxStartXPt\": 0.015228271484375, \"maxBaselinePt\": 0.10294660433100944, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "pages",
+        "profile": "compact",
+        "zoom": 150,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 858, \"screenPages\": 14, \"pdfPages\": 14, \"maxStartXPt\": 0.015228271484375, \"maxBaselinePt\": 0.10294660433100944, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "cover",
+        "profile": "classic",
+        "zoom": 125,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 39, \"screenPages\": 2, \"pdfPages\": 2, \"maxStartXPt\": 0.01845550537109375, \"maxBaselinePt\": 0.084381103515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "cover",
+        "profile": "classic",
+        "zoom": 150,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 39, \"screenPages\": 2, \"pdfPages\": 2, \"maxStartXPt\": 0.01279449462892046, \"maxBaselinePt\": 0.084381103515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "cover",
+        "profile": "compact",
+        "zoom": 125,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 31, \"screenPages\": 2, \"pdfPages\": 2, \"maxStartXPt\": 0.01845550537109375, \"maxBaselinePt\": 0.092193603515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    },
+    {
+      "kind": "B17_SCREEN_PDF",
+      "value": {
+        "name": "cover",
+        "profile": "compact",
+        "zoom": 150,
+        "native": true,
+        "status": 0,
+        "result": "{\"checkedRuns\": 31, \"screenPages\": 2, \"pdfPages\": 2, \"maxStartXPt\": 0.015228271484375, \"maxBaselinePt\": 0.092193603515625, \"geometryTolerancePt\": 0.4, \"errorCount\": 0, \"errors\": []}\r\n",
+        "error": "",
+        "nativeState": {
+          "engine": "class QWindowsFontEngine",
+          "status": "ready",
+          "edgeInkTiles": 0,
+          "maxAdvanceOverflow": 0
+        }
+      }
+    }
+  ]
+}

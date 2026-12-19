@@ -1,0 +1,446 @@
+name: Audit33 · qualify and publish the unchanged built product
+on:
+  push:
+    branches: [integration/audit33-repairs]
+    paths: ['.github/workflows/qualify-audit33.yml', 'ci/audit33/resume-source.mjs', 'web/tests/file-menu.spec.ts', 'web/playwright.audit33-close.config.ts']
+  workflow_dispatch:
+    inputs:
+      native_run:
+        description: Reuse only the completed recorded Audit33 Windows qualifier
+        type: string
+        required: false
+        default: ''
+      browser_run:
+        description: Reuse the completed unchanged functional browser contracts
+        type: string
+        required: false
+        default: ''
+      core_run:
+        description: Reuse only the completed core gates of the exact immutable product
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: audit33-immutable-publication-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  STROM_PERF_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
+  STROM_OUTPUT_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
+jobs:
+  windows:
+    if: inputs.native_run == ''
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STROM_PORTABLE_PATH: '1'
+      STROM_REPEAT_FOREGROUND: original
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_DRIVES: off
+      STROM_PERF_LOCATIONS: middle,end
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_RUNTIME: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/audit33/resume-source.mjs
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Windows-Publication-Files
+          path: qualified-package
+          run-id: 50270050751
+          github-token: ${{ github.token }}
+      - name: Verify the original archive and extract afresh
+        shell: pwsh
+        run: |
+          python -c "import sys;sys.path.insert(0,'ci/current-display');from verify_package import verify;print(verify('qualified-package','portable',source='b7886dc8c9629599e87e52db0806e1102c84ad76'))"
+          "STROM_TAURI_EXE=$((Resolve-Path portable/STROMSCRIPT.exe).Path)" | Add-Content $env:GITHUB_ENV
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6 pillow pyautogui pywin32 winrt-runtime winrt-Windows.Storage winrt-Windows.Graphics.Imaging winrt-Windows.Media.Ocr
+      - run: npm ci
+        working-directory: web
+      - name: Actual extracted portable start without developer tools
+        if: inputs.core_run == ''
+        shell: pwsh
+        run: |
+          node ci/current-display/fixture.mjs "$env:RUNNER_TEMP/PORTABELTEST.stromscript"
+          python ci/current-display/desktop-proof.py --exe '${{ github.workspace }}/portable/STROMSCRIPT.exe' --fixture "$env:RUNNER_TEMP/PORTABELTEST.stromscript" --out evidence/portable --expect visible
+      - name: Required K1 Windows glyph smoothing before clicks and after project tabs
+        if: inputs.core_run == ''
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/portable/STROMSCRIPT.exe
+          STROM_SHARP_ASSERT: '1'
+          STROM_SHARP_VARIANTS: basis
+          STROM_SHARP_EXPECT_WC: auto
+          STROM_SHARP_SCALES: '1,1.25,1.5'
+          STROM_SHARP_ZOOMS: '125,150'
+          STROM_SHARP_TABS: '1'
+          STROM_SHARP_MAXIMIZE: '1'
+          STROM_SHARP_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
+          STROM_SHARP_OUT: audit33-sharpness
+        run: npx playwright test -c playwright.tauri.config.ts tests/tauri-sharpness.spec.ts tests/native-test-mode.spec.ts --workers=1 --reporter=line --output=test-results/audit33-sharpness
+      - name: Original visible DOM, fonts and same-snapshot independent PDFs
+        if: inputs.core_run == ''
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/portable/STROMSCRIPT.exe
+        run: npx playwright test -c playwright.tauri.config.ts tests/common-renderer.spec.ts tests/activation-sharpness.spec.ts tests/b17-screen-pdf.spec.ts --reporter=line --output=test-results/common-display
+      - name: Current Story Room, model comparison, files and OAuth configuration
+        if: inputs.core_run == ''
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/portable/STROMSCRIPT.exe
+          STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/evidence/assistants
+          STROM_UI_SHOTS: ${{ github.workspace }}/evidence/current-ui
+          STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/evidence/current-ui
+          STROM_UI_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
+          STROM_ZOOM_MEDIA: ${{ github.workspace }}/evidence/zoom
+          STROM_NARRATIVE_SHOTS: ${{ github.workspace }}/evidence/narrative
+        run: npx playwright test -c playwright.tauri.config.ts tests/story-portraits.spec.ts tests/zoom-anchor.spec.ts tests/narrative-labels.spec.ts tests/integrated-import-native.spec.ts tests/role-continuation.spec.ts tests/combined-runtime.spec.ts tests/runtime-probabilistic.spec.ts tests/story-room-analysis.spec.ts tests/story-room.spec.ts tests/narrative-platform.spec.ts tests/integrated-production.spec.ts tests/tauri-ui-comparison.spec.ts tests/file-menu.spec.ts tests/paper-reload.spec.ts tests/tauri-files.spec.ts tests/tauri-oauth-config.spec.ts tests/audit33-native.spec.ts --reporter=line --output=test-results/current-functions
+      - uses: actions/download-artifact@v7
+        if: inputs.core_run == '50261905248'
+        with:
+          name: Audit33-Final-Windows-Proof
+          path: reused-core-proof
+          run-id: 50261905248
+          github-token: ${{ github.token }}
+      - name: Verify the exact successful portable, glyph, PDF and 55 functional gates
+        if: inputs.core_run == '50261905248'
+        run: node ci/audit33/reuse-core.mjs
+      - name: Match the real normal-proof desktop before independent timing
+        if: inputs.core_run == '50261905248'
+        run: python -c "import win32api,win32con; m=win32api.EnumDisplaySettings(None,win32con.ENUM_CURRENT_SETTINGS);m.PelsWidth=1920;m.PelsHeight=1080;m.Fields=win32con.DM_PELSWIDTH|win32con.DM_PELSHEIGHT; assert win32api.ChangeDisplaySettings(m,0)==0"
+      - name: Fixed-cadence PDF concurrency and independent sustained deletion
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/portable/STROMSCRIPT.exe
+          STROM_OUTPUT_PERF: '1'
+          STROM_OUTPUT_FIXED_CADENCE: '1'
+          STROM_LONG_REPEAT: '1'
+        shell: bash
+        run: |
+          status=0
+          for file in b17-paced-input native-long-repeat output-concurrency; do
+            npx playwright test -c playwright.tauri.config.ts "tests/$file.spec.ts" --workers=1 --reporter=line --output="test-results/paced-$file" || status=1
+          done
+          exit "$status"
+      - name: Same strict sustained deletion in the real maximized foreground window
+        working-directory: web
+        env:
+          STROM_LONG_REPEAT: '1'
+          STROM_REPEAT_FOREGROUND: large
+        run: npx playwright test -c playwright.tauri.config.ts tests/native-long-repeat.spec.ts --reporter=line --output=test-results/large-repeat
+      - name: Repeated large-project sessions release resources
+        working-directory: web
+        env:
+          STROM_TAURI_EXE: ${{ github.workspace }}/portable/STROMSCRIPT.exe
+          STROM_SOAK: '1'
+        run: npx playwright test -c playwright.tauri.config.ts tests/resource-lifetime.spec.ts --reporter=line --output=test-results/resources
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-Final-Windows-Proof
+          path: |
+            evidence/
+            reused-core-proof/
+            web/audit33-sharpness/
+            web/test-results/
+            web/perf-current-*/
+          retention-days: 30
+      - name: All six offered zooms, original shared budgets
+        working-directory: web
+        env:
+          STROM_PERF_WINDOW: 1920x1080
+        shell: bash
+        run: |
+          status=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-current-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_PROFILE="qualified-common-$zoom"
+            npx playwright test -c playwright.tauri.config.ts tests/writing-performance063.spec.ts --reporter=line --output=test-results/perf-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-current-$zoom/measurements.json" > "perf-current-$zoom/budget.md" || status=1
+            cat "perf-current-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-Final-Windows-Zooms
+          path: |
+            web/perf-current-*/
+            web/test-results/
+          retention-days: 30
+      - name: Record actual final qualification without changing the ZIP
+        shell: pwsh
+        run: |
+          python -c "import json,os,pathlib; p=pathlib.Path('qualified-package/STROMSCRIPT-build.json'); j=json.loads(p.read_text(encoding='utf-8-sig')); assert j['sourceCommit']=='b7886dc8c9629599e87e52db0806e1102c84ad76'; j.update(qualificationRun=os.environ['GITHUB_RUN_ID'],publicationRun=os.environ['GITHUB_RUN_ID'],nativeQualificationRun=os.environ['GITHUB_RUN_ID']); p.write_text(json.dumps(j,indent=2))"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Audit33-Qualified-Windows-Package
+          path: qualified-package/
+  windows-reuse:
+    if: inputs.native_run == '50264654851'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node ci/audit33/resume-source.mjs
+      - run: node ci/audit33/reuse-native.mjs
+      - uses: actions/download-artifact@v7
+        with:
+          name: Audit33-Qualified-Windows-Package
+          path: qualified-package
+          run-id: 50264654851
+          github-token: ${{ github.token }}
+      - name: Verify the exact archive and record the joint publication qualifier
+        run: |
+          python - <<'PYTHON'
+          import sys,json,os,pathlib
+          sys.path.insert(0,'ci/current-display');from verify_package import verify
+          data=verify('qualified-package',source='b7886dc8c9629599e87e52db0806e1102c84ad76')
+          data['nativeQualificationRun']='50264654851'
+          data.update(qualificationRun=os.environ['GITHUB_RUN_ID'],publicationRun=os.environ['GITHUB_RUN_ID'])
+          pathlib.Path('qualified-package/STROMSCRIPT-build.json').write_text(json.dumps(data,indent=2))
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Audit33-Qualified-Windows-Package
+          path: qualified-package/
+  windows-result:
+    needs: [windows,windows-reuse]
+    if: always() && !cancelled() && (needs.windows.result == 'success' || needs.windows-reuse.result == 'success')
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'The exact immutable Windows product has completed all mandatory gates.'
+  browser:
+    if: inputs.browser_run != '50270050751'
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+      STROM_PERF_PACKAGED: '1'
+      STROM_PERF_SIZES: '12'
+      STROM_PERF_LOCATIONS: middle,end
+      STROM_PERF_RECORD: '0'
+      STROM_PERF_RUNTIME: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/audit33/resume-source.mjs
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist
+          run-id: 50270050751
+          github-token: ${{ github.token }}
+      - name: Verify original Web identity
+        run: node --input-type=module -e "import fs from 'node:fs';let j=JSON.parse(fs.readFileSync('web/dist/build-info.json'));if(j.sourceCommit!=='b7886dc8c9629599e87e52db0806e1102c84ad76'||j.mode!=='production')throw Error('Wrong product');"
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/qualification-drive.json"
+        if: inputs.browser_run == ''
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        if: inputs.browser_run == ''
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        if: inputs.browser_run == '50257046737'
+        working-directory: web
+      - run: node ci/audit33/reuse-browser.mjs
+        if: inputs.browser_run == '50257046737'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Atomic B25 samples and current K2/K3 contracts, both engines
+        if: inputs.browser_run == ''
+        working-directory: web
+        run: npx playwright test -c playwright.audit33-close.config.ts --reporter=line --output=test-results/atomic-tabs
+      - name: Repeat actual WebKit focus and tab colors without relaxing an assertion
+        if: inputs.browser_run == ''
+        working-directory: web
+        run: npx playwright test -c playwright.audit33-close.config.ts --project=webkit tests/file-menu.spec.ts --grep B25 --repeat-each=5 --reporter=line --output=test-results/repeated-tabs
+      - name: Actual immutable current package to compatible fallback
+        if: inputs.browser_run == ''
+        run: node ci/workplace/prepare-rollback.mjs
+      - run: node ci/preview/package.mjs
+      - name: All six offered browser zooms against original budgets
+        working-directory: web
+        shell: bash
+        run: |
+          status=0
+          for zoom in 125 150 100 200 50 75; do
+            export STROM_PERF="$GITHUB_WORKSPACE/web/perf-built-$zoom" STROM_PERF_ZOOM="$zoom" STROM_PERF_DRIVES=off
+            if [ "$zoom" = 125 ] || [ "$zoom" = 150 ]; then export STROM_PERF_DRIVES=off,upload; fi
+            npx playwright test -c playwright.current-perf.config.ts --reporter=line --output=test-results/perf-built-$zoom || status=1
+            node ../ci/performance/budget.mjs web "perf-built-$zoom/measurements.json" > "perf-built-$zoom/budget.md" || status=1
+            cat "perf-built-$zoom/budget.md"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-Final-Browser-Proof
+          path: |
+            web/test-results/
+            web/perf-built-*/
+            rollback-proof/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+  browser-reuse:
+    if: inputs.browser_run == '50270050751'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node ci/audit33/resume-source.mjs
+      - run: node ci/branding/wait-browser.mjs
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Browser-All-Zooms
+          path: previous-browser-proof
+          run-id: 50270050751
+          github-token: ${{ github.token }}
+      - run: node ci/audit33/reuse-built-browser.mjs
+      - uses: actions/download-artifact@v7
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: qualified-web
+          run-id: 50270050751
+          github-token: ${{ github.token }}
+      - name: Verify frozen production Web source
+        run: node -e "let j=require('./qualified-web/build-info.json');if(j.sourceCommit!=='b7886dc8c9629599e87e52db0806e1102c84ad76'||j.mode!=='production')throw Error('Wrong Web package');"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: qualified-web
+  browser-result:
+    needs: [browser,browser-reuse]
+    if: always() && !cancelled() && (needs.browser.result == 'success' || needs.browser-reuse.result == 'success')
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'The exact immutable Web product has completed all mandatory gates.'
+  deploy:
+    needs: [windows-result,browser-result]
+    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.browser-result.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  verify-and-release:
+    needs: [windows-result,browser-result,deploy]
+    if: always() && !cancelled() && needs.windows-result.result == 'success' && needs.browser-result.result == 'success' && needs.deploy.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Actual public source, assets, writing, offline, models and PDFs
+        working-directory: web
+        env:
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: b7886dc8c9629599e87e52db0806e1102c84ad76
+          STROM_EXPECT_PORTRAITS: '1'
+        run: node scripts/check-public.mjs
+      - name: Export unchanged actual public offline portrait screenshot for delivery
+        run: python -c "import pathlib,base64; p=pathlib.Path('web/public-check/Story-Room-oeffentlich-offline.png'); print('PUBLIC_PORTRAITS_SCREEN '+base64.b64encode(p.read_bytes()).decode())"
+      - name: Actual public initial paper and complete menu paths, both engines
+        working-directory: web
+        env:
+          STROM_PAPER_EXPECT_COMMIT: b7886dc8c9629599e87e52db0806e1102c84ad76
+          STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
+          STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
+        run: |
+          npx playwright test -c playwright.paper-public.config.ts --reporter=line --output=public-check/paper-results
+          npx playwright test -c playwright.menu-public.config.ts --reporter=line --output=public-check/menu-results
+      - uses: actions/download-artifact@v7
+        with:
+          name: Audit33-Qualified-Windows-Package
+          path: release-assets
+          github-token: ${{ github.token }}
+      - name: Publish the same qualified original ZIP and verify anonymous redownload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STROM_QUALIFIED_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
+        run: python ci/current-display/publish-release.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Audit33-Final-Publication-Proof
+          path: |
+            web/public-check/
+            release-publication.json
+          retention-days: 90
+
+  audit33-visual-evidence:
+    needs: windows
+    if: always() && needs.windows.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v7
+        with:
+          name: Audit33-Final-Windows-Proof
+          path: ${{ runner.temp }}/synthetic-frames
+      - name: Preserve selected original package frames for visual review
+        env:
+          STROM_PROOF_PRODUCT_SOURCE: b7886dc8c9629599e87e52db0806e1102c84ad76
+          STROM_PROOF_CAPTURE_RUN: ${{ inputs.core_run || github.run_id }}
+          STROM_PROOF_CAPTURE_TOOLS: ${{ inputs.core_run == '50261905248' && '2af6aee84f2c909cf1c841d56a47370262126db1' || github.sha }}
+        run: node ci/audit33/publish-evidence.mjs "$RUNNER_TEMP/synthetic-frames" package

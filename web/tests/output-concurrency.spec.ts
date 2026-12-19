@@ -1,7 +1,9 @@
+import {pacedKeys} from "./helpers/paced-keys";
 import { test, expect } from "./helpers/platform-test";
 import { readFileSync, mkdirSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {spawnSync} from "node:child_process";
 import { PDFDocument } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { writingFixture } from "./helpers/writing";
@@ -24,14 +26,22 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   const before = await authorText();
   await page.evaluate(() => {
     const state = window as any;
-    state.outputProbe = { keys: [], tasks: [] };
+    state.outputProbe = { keys: [], tasks: [], nativeFrames: [] };
+    // Publish latency only when native ink belongs to this or a later author
+    // revision. An arbitrary earlier paint event is not a completed key.
+    if(state.__STROM_GDI){
+      const editor=state.__strom.editor,versions=new WeakMap();let revision=0;
+      editor.on('transaction',({transaction}:any)=>{if(!transaction.docChanged)return;versions.set(editor.state.doc,++revision);const key=state.outputProbe.keys.at(-1);if(key)key.version=revision;});
+      window.addEventListener('strom-gdi-painted',(event:any)=>{const version=versions.get(event.detail.doc);state.outputProbe.nativeFrames.push({at:performance.now(),version,current:event.detail.doc===editor.state.doc});if(!version)return;for(const key of state.outputProbe.keys)if(key.version&&key.version<=version&&!key.alignedPaint&&!key.alignedScheduled){key.alignedScheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.alignedPaint=performance.now()-key.at));}if(event.detail.doc!==editor.state.doc)return;for(const key of state.outputProbe.keys)if(key.version&&key.version<=version&&!key.paint&&!key.scheduled){key.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.paint=performance.now()-key.at));}});
+    }
     state.outputObserver = new PerformanceObserver(list => state.outputProbe.tasks.push(...list.getEntries().map(item => item.duration)));
     state.outputObserver.observe({ type: "longtask" });
     document.addEventListener("keydown", event => {
       if (event.ctrlKey || event.metaKey || event.key.length !== 1) return;
-      const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, paint: 0, delay: Math.max(0, start - event.timeStamp) };
+      const start = performance.now(), record = { key: event.key, trusted: event.isTrusted, at:start,paint: 0, version:0,scheduled:false, delay: Math.max(0, start - event.timeStamp) };
       state.outputProbe.keys.push(record);
-      requestAnimationFrame(() => requestAnimationFrame(() => record.paint = performance.now() - start));
+      const painted=()=>requestAnimationFrame(() => requestAnimationFrame(() => record.paint = performance.now() - start));
+      if(!state.__STROM_GDI)painted();
     }, true);
   });
   page.on("pageerror", error => console.log("OUTPUT_PAGE_ERROR " + error.message));
@@ -46,7 +56,9 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
   const downloaded = nativeApp ? undefined : page.waitForEvent("download", { timeout: 30000 });
   await page.evaluate(() => document.querySelector<HTMLButtonElement>("#pdf")!.click());
   const start = Date.now();
-  await page.keyboard.type(" messbar", { delay: 80 });
+  const fixedCadence=process.env.STROM_OUTPUT_FIXED_CADENCE==='1';
+  const cadence=fixedCadence?await pacedKeys(page," messbar",80):undefined;
+  if(!fixedCadence)await page.keyboard.type(" messbar", { delay: 80 });
   const stall = Date.now() - start - 640;
   const bytes = await Promise.race([error, (async () => {
     if (nativeApp) { await expect.poll(() => existsSync(pdfPath), { timeout: 30000 }).toBe(true); return readFileSync(pdfPath); }
@@ -54,24 +66,36 @@ test("PDF generation of a large document leaves real keyboard input, author Undo
     for await (const chunk of stream!) chunks.push(chunk);
     return Buffer.concat(chunks);
   })()]);
+  let nativeSnapshot:unknown;
+  if(nativeApp&&new URL(page.url()).searchParams.get('b17gdi')==='1'){
+    const proof=spawnSync(process.env.PYTHON??'python',['-c',"import fitz,json,sys; d=fitz.open(sys.argv[1]); text=' '.join(' '.join(p.get_text() for p in d).split()); print(json.dumps({'hasLateInput':'messbar' in text,'containsOriginalTail':' '.join(sys.argv[2].split()) in text,'pages':len(d)}))",pdfPath,before.slice(-90)],{encoding:'utf8'});
+    expect(proof.status,'Independent PDF snapshot read: '+proof.stderr).toBe(0);
+    nativeSnapshot=JSON.parse(proof.stdout);expect(nativeSnapshot).toMatchObject({hasLateInput:false,containsOriginalTail:true});
+  }
   const pdf = await PDFDocument.load(bytes);
   expect(pdf.getPageCount()).toBeGreaterThan(100);
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.waitForFunction(()=>(window as any).outputProbe.keys.length===8&&(window as any).outputProbe.keys.every((k:any)=>k.paint>0));
   const result = await page.evaluate(() => { const state = window as any; state.outputObserver.disconnect(); return state.outputProbe; });
   const record = { sourceCommit: process.env.STROM_OUTPUT_SOURCE ?? process.env.GITHUB_SHA ?? "local-candidate", platform: nativeApp ? "WebView2" : browserName,
-    pages: pdf.getPageCount(), stall, functionalVerified: false, complete: false,
+    protocol:fixedCadence?'trusted-cdp-fixed-80ms':'playwright-serial-delay-80ms',cadence,pages: pdf.getPageCount(),nativeSnapshot, stall, functionalVerified: false, complete: false,
     commands: [] as { name: string; duration: number }[], ...result };
   const path = info.outputPath("output-concurrency.json"); mkdirSync(info.outputDir, { recursive: true });
   try {
     expect(digest(await authorText())).toBe(digest(before + " messbar"));
     for (const [name, key, expected] of [["Undo", "Control+z", before], ["Redo", "Control+Shift+z", before + " messbar"]]) {
+      await page.evaluate(()=>{const w=window as any;w.commandPaint=w.__STROM_GDI?new Promise<void>(resolve=>window.addEventListener('strom-gdi-painted',()=>resolve(),{once:true})):Promise.resolve();});
       const start = Date.now(); await page.keyboard.press(key);
+      await page.evaluate(()=>(window as any).commandPaint);
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       record.commands.push({ name, duration: Date.now() - start });
-      expect(digest(await authorText())).toBe(digest(expected));
+      const actual=await authorText();
+      if(actual!==expected)(record as any).undoDiagnostic={name,actualLength:actual.length,expectedLength:expected.length,remainingTypedCharacters:actual.length-before.length,keyIntervalsMs:result.keys.slice(1).map((k:any,i:number)=>k.at-result.keys[i].at)};
+      expect(digest(actual)).toBe(digest(expected));
     }
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     record.functionalVerified = true;
+    if(cadence)expect(cadence.maxDispatchJitterMs,'Controller must keep independent 80 ms deadlines').toBeLessThan(30);
     expect(result.keys).toHaveLength(8);
     expect(result.keys.every((key: any) => key.trusted)).toBe(true);
     const paints = result.keys.map((key: any) => key.paint).sort((a: number, b: number) => a - b);

@@ -1,5 +1,10 @@
 # STROMSCRIPT am Arbeitsplatz · Webstand
 
+**Nachfolgende freigegebene Veröffentlichung:** Der Webstand wurde am 17.12.2026
+als `3b1950a` öffentlich bereitgestellt und geprüft.
+[Veröffentlichungsnachweis und echte öffentliche Aufnahmen](WEB_PUBLICATION_RESULT.md).
+Der folgende Bericht dokumentiert die vorherige Modul-/Paketlieferung aus PR #18.
+
 **Neuer extern geprüfter Browserlink: noch nicht verfügbar. Echter Google-Abgleich
 Windows ↔ Browser: noch nicht nachgewiesen.** Die vorhandene öffentliche Adresse
 liefert weiterhin den bisherigen Stand. Der vorhandene Cloud-Vorschauweg verlangt

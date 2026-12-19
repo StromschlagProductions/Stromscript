@@ -1,0 +1,134 @@
+{
+  "application": {
+    "requestedURL": "https://larseickstaedt.de/Stromscript/",
+    "finalURL": "https://larseickstaedt.de/Stromscript/",
+    "status": 200,
+    "schemaVersion": 1,
+    "sourceCommit": "7afb39951ec8c1aa0e560aab7e7bf19d88b7180d",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-rHNa-4mE.js",
+    "verifiedFiles": 33,
+    "productionDriveConfiguration": true,
+    "localWriteSaveReload": true,
+    "offlineWriteSaveReload": true,
+    "storyRoomModels": 5,
+    "offlineHelp": true,
+    "pdfs": [
+      {
+        "profile": "classic",
+        "pages": 1,
+        "embeddedFonts": true
+      },
+      {
+        "profile": "compact",
+        "pages": 1,
+        "embeddedFonts": true
+      }
+    ],
+    "stableBlockIdentities": true,
+    "palette": "rgb(21, 25, 30)",
+    "errors": [],
+    "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+    "verifiedAt": "2026-12-17T14:54:23.158Z"
+  },
+  "paperReload": [
+    {
+      "kind": "PAPER_PIXEL_CAPTURE",
+      "value": {
+        "zoom": 125,
+        "before": {
+          "pending": "pending",
+          "paperLeft": 170.9375,
+          "mainLeft": 0,
+          "mainTop": 122,
+          "frame": {
+            "at": 284.8000000000029,
+            "x": 178.9375,
+            "y": 222,
+            "pending": "pending",
+            "pages": 1,
+            "scroll": 259363,
+            "opaqueWhite": true,
+            "paperHeight": 260205.484375
+          },
+          "dpr": 1
+        },
+        "after": {
+          "pending": "pending",
+          "paperLeft": 296.9375,
+          "mainLeft": 252,
+          "mainTop": 101.390625
+        },
+        "x": 304.9375,
+        "y": 222,
+        "pixel": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "kind": "PAPER_RELOAD_FRAMES",
+      "value": {
+        "platform": "chromium",
+        "zoom": 125,
+        "frames": 60,
+        "pending": 59,
+        "bad": []
+      }
+    },
+    {
+      "kind": "PAPER_PIXEL_CAPTURE",
+      "value": {
+        "zoom": 150,
+        "before": {
+          "pending": "pending",
+          "paperLeft": 71.71875,
+          "mainLeft": 0,
+          "mainTop": 122,
+          "frame": {
+            "at": 328.8000000000029,
+            "x": 79.71875,
+            "y": 222,
+            "pending": "pending",
+            "pages": 1,
+            "scroll": 311404,
+            "opaqueWhite": true,
+            "paperHeight": 312246.59375
+          },
+          "dpr": 1
+        },
+        "after": {
+          "pending": "pending",
+          "paperLeft": 197,
+          "mainLeft": 252,
+          "mainTop": 101.390625
+        },
+        "x": 260,
+        "y": 222,
+        "pixel": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "kind": "PAPER_RELOAD_FRAMES",
+      "value": {
+        "platform": "chromium",
+        "zoom": 150,
+        "frames": 62,
+        "pending": 61,
+        "bad": []
+      }
+    }
+  ],
+  "publicVerificationRun": 50081130597,
+  "publicVerificationJob": 154401876776,
+  "publicationRun": 50076758579,
+  "previousProgramArtifact": 17127766550,
+  "compatibleFallbackArtifact": 17128124063,
+  "publicEvidenceArtifact": 17129316645
+}

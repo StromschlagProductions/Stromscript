@@ -66,11 +66,11 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
     await page.locator("#workshop-section-6").click();
     await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     await expect(page.locator(".timeline-table tbody tr")).not.toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Story Room", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Story Forge", exact: true })).toBeVisible();
     const help = page.getByRole("button", { name: "? Hilfe", exact: true });
     await expect(help).toHaveAttribute("aria-expanded", "false");
     await help.click();
-    await expect(page.getByRole("region", { name: "Hilfe zum Story Room" })).toContainText("Wie hilft mir das beim Schreiben?");
+    await expect(page.getByRole("region", { name: "Hilfe zur Timeline in Story Forge" })).toContainText("Wie hilft mir das beim Schreiben?");
     await help.click();
     // First use of every model occurs after network disconnection.
     for (const id of ["save-cat", "hero", "three-act", "circle", "custom"]) {

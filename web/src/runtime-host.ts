@@ -1,10 +1,12 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { RuntimeWorkerClient } from "../../shared/runtime-analysis/worker-client.js";
+import { applyTempo, type TempoResult } from "../../shared/runtime-analysis/tempo.js";
 import type { AnalysisDocument, AnalysisResult, Span } from "../../shared/runtime-analysis/index.js";
 import { cursorIndex } from "./runtime-cursor";
 import { activeEntry, workspace, type Entry } from "./workspace";
 import type { RuntimeSnapshot, RuntimeSource } from "./timeline/contracts";
+import type { Project } from "./model";
 
 const runtimeKeys = ["runtimeTotal", "runtimeScene", "runtimeCursor"];
 function enabled() {
@@ -18,7 +20,8 @@ function seconds(span: Span) {
 /** Local, optional projection. Never dispatches an author transaction or save.
  * One worker, one newest analysis request, one result per open document. */
 export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): void } {
-  type Cache = { content: PMNode["content"]; timeline: AnalysisResult; names: Readonly<Record<string, string>>; scenes: Map<string, Span>; locate: ReturnType<typeof cursorIndex> };
+  type Cache = { content: PMNode["content"]; timeline: AnalysisResult; names: Readonly<Record<string, string>>; scenes: Map<string, Span>; locate: ReturnType<typeof cursorIndex>;
+    rolesReference?: Project["roles"]; roleNames?: Readonly<Record<string, string>>; blockRoles?: Record<string, string>; roleBlocks(): Record<string, string> };
   const cache = new Map<Entry, Cache>();
   const paragraphs = new WeakMap<PMNode, AnalysisDocument["blocks"][number]>();
   let client: RuntimeWorkerClient | undefined, timer: ReturnType<typeof setTimeout> | undefined;
@@ -32,8 +35,17 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
     for (const listener of listeners) listener(state);
   };
   const ready = (result: Cache) => {
-    if (owner && (state.status !== "ready" || state.analysis !== result.timeline || state.documentId !== owner.id))
-      publish({ status: "ready", documentId: owner.id, contentRevision: revision, analysis: result.timeline, sceneNames: result.names });
+    const roles: Project["roles"] = editor.state.doc.attrs.native?.project?.roles;
+    if (consumers.size && (!result.roleNames || result.rolesReference !== roles)) {
+      result.rolesReference = roles;
+      result.blockRoles ??= result.roleBlocks();
+      result.roleNames = Object.freeze({ ...result.blockRoles, ...Object.fromEntries(Object.entries(roles ?? {}).map(([id, role]) => [id, role.name])) });
+    }
+    let cursorSceneId: string | undefined;
+    if (consumers.size) { try { cursorSceneId = result.locate(position()).sceneId; } catch { /* No matching paragraph. */ } }
+    if (owner && (state.status !== "ready" || state.analysis !== result.timeline || state.documentId !== owner.id ||
+        state.roleNames !== result.roleNames || state.cursorSceneId !== cursorSceneId))
+      publish({ status: "ready", documentId: owner.id, contentRevision: revision, analysis: result.timeline, sceneNames: result.names, roleNames: result.roleNames, cursorSceneId });
     if (footerVisible) render(result);
   };
   const emit = (values: Record<string, string>) => {
@@ -44,14 +56,15 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
   };
   const unavailable = (message: string) => emit(Object.fromEntries(runtimeKeys.map(key => [key, message])));
   const position = () => {
-    const from = editor.state.selection.$from;
+    const from = editor.state.selection.$head;
     return { blockId: from.parent.attrs.id as string, offset: from.parentOffset };
   };
   const render = (result: Cache) => {
     try {
       const location = result.locate(position());
       const scene = result.scenes.get(location.sceneId);
-      emit({ runtimeTotal: `Spielzeit ${seconds(result.timeline.total)}`,
+      const after = (result.timeline as unknown as TempoResult).afterStory;
+      emit({ runtimeTotal: `Spielzeit ${seconds(result.timeline.total)}${after ? ` · Nachspann ≈ ${Math.floor(Math.round(after.seconds) / 60)}:${String(Math.round(after.seconds) % 60).padStart(2, "0")}` : ""}`,
         runtimeScene: scene ? `Szenenzeit ${seconds(scene)}` : "Szenenzeit nicht verfügbar",
         runtimeCursor: location.available ? `Dialogposition ${seconds(location.position)}` : "Dialogposition nicht verfügbar" });
     } catch { unavailable("Spielzeitposition nicht verfügbar"); }
@@ -105,7 +118,10 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
       void client.analyze({ documentId: entry.id, contentRevision, document: snapshot }).then(outcome => {
         if (outcome.status !== "ready" || ticket !== epoch || activeEntry() !== entry || workspace.documents[entry.id] !== entry ||
             editor.state.doc.content !== nextContent || !visible()) return;
-        const timeline = outcome.result.timeline;
+        // Normal display: frozen core result re-timed by the Hörspieltempo layer
+        // (hoerspieltempo/1). The optional model comparison keeps the core unchanged.
+        const timeline = applyTempo(snapshot, outcome.result.timeline) as unknown as AnalysisResult;
+        const after = new Set((timeline as unknown as TempoResult).afterStory?.sceneIds ?? []);
         // Freeze once on delivery; all views share the same immutable result, never a second engine.
         const freeze = (value: object) => {
           for (const child of Object.values(value)) if (child && typeof child === "object" && !Object.isFrozen(child)) freeze(child);
@@ -114,9 +130,10 @@ export function initializeRuntime(editor: Editor): RuntimeSource & { dispose(): 
         freeze(timeline);
         const headings = new Map(blocks.filter(block => block.kind === 0).map(block => [block.id, block.runs.map(run => run[0]).join("").trim()]));
         const names = Object.freeze(Object.fromEntries(timeline.scenes.map(scene => [scene.id,
-          scene.implicit ? "Vor der ersten Szene" : headings.get(scene.id) || "Szene ohne Titel"])));
-        const result = { content: nextContent, timeline, names,
-          scenes: new Map(outcome.result.timeline.scenes.map(scene => [scene.id, scene.duration])), locate: cursorIndex(snapshot, outcome.result.timeline) };
+          `${scene.implicit ? "Vor der ersten Szene" : headings.get(scene.id) || "Szene ohne Titel"}${after.has(scene.id) ? " · Nachspann" : ""}`])));
+        const roleBlocks = () => Object.fromEntries(blocks.filter(block => block.kind === 2 && block.role).map(block => [block.role!, block.runs.map(run => run[0]).join("").trim()]));
+        const result = { content: nextContent, timeline, names, roleBlocks,
+          scenes: new Map(timeline.scenes.map(scene => [scene.id, scene.duration])), locate: cursorIndex(snapshot, timeline) };
         cache.set(entry, result); ready(result);
       }).catch(() => {
         if (ticket === epoch && activeEntry() === entry && visible()) {

@@ -64,21 +64,23 @@ export function nativeSave(
   editor: Editor,
   entry: Entry = activeEntry(),
   as = false,
+  preserveActive = false,
 ): Promise<boolean> {
   if (saving || !entry) return Promise.resolve(false);
-  return operationWork.track(entry, performNativeSave(editor, entry, as));
+  return operationWork.track(entry, performNativeSave(editor, entry, as, preserveActive));
 }
 async function performNativeSave(
   editor: Editor,
   entry: Entry,
   as: boolean,
+  preserveActive: boolean,
 ): Promise<boolean> {
   if (saving || !entry) return false;
   saving = true;
   const saveButton = document.querySelector<HTMLButtonElement>("#save");
   if (saveButton) { saveButton.disabled = true; saveButton.dataset.busy = "true"; }
   try {
-    if (entry.id !== workspace.active) activate(entry.id);
+    if (!preserveActive && entry.id !== workspace.active) activate(entry.id);
     capture(true);
     const writtenDocument = structuredClone(entry.document);
     let target: NativeTarget | undefined = !as && entry.file?.grant && entry.file.version ? { ...entry.file, grant: entry.file.grant, version: entry.file.version } : undefined;
@@ -179,7 +181,9 @@ function openText(
   const entry = activeEntry();
   entry.file = { path: target.path, grant: target.grant, version: target.version };
   entry.target = "file";
-  confirmSaved(entry, entry.document, entry.name);
+  // Loading may have applied the undoable import correction. Only the bytes
+  // actually read from disk are confirmed; that correction is still unsaved.
+  confirmSaved(entry, document, entry.name);
   if (unsaved) {
     entry.changed = true;
     entry.savedSignature = undefined;

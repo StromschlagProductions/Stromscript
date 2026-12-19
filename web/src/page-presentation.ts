@@ -1,7 +1,9 @@
+import { roleFormat } from "./role-format";
+
 export interface PagePresentation {
   count: number;
   breaks: number[];
-  continuations: { page: number; role: string }[];
+  continuations: { page: number; role: string; rows: string[]; top: number }[];
   continuous: boolean;
   height: number;
   gap: number;
@@ -21,12 +23,19 @@ export class PagePresenter {
     const height = this.page.offsetHeight * scale + "px";
     if (this.frame.style.height !== height) this.frame.style.height = height;
   }
+  /** A restored document can already be visible far below its first sheet.
+   * Keep its whole provisional text area opaque until a complete plan replaces
+   * it atomically; the single bootstrap sheet cannot cover that scroll position. */
+  prepare() {
+    if (!this.last || this.last.geometry === "bootstrap") this.page.dataset.paper = "preparing";
+  }
   clear() {
     this.last = undefined;
     this.surfaceGeometry = undefined;
     this.page.querySelectorAll(".page-surface,.page-number,.page-more,.page-continuation").forEach(node => node.remove());
     this.page.dataset.pages = "0"; this.page.dataset.breaks = "[]";
     delete this.page.dataset.continuations;
+    delete this.page.dataset.paper;
     this.page.style.minHeight = ""; this.frame.style.height = "0px";
   }
   bootstrap() {
@@ -37,6 +46,8 @@ export class PagePresenter {
       height: 297 * mm, gap: 22, top: 0, bottom: 0, geometry: "bootstrap" });
   }
   apply(plan: PagePresentation) {
+    if (plan.geometry === "bootstrap") this.page.dataset.paper = "preparing";
+    else delete this.page.dataset.paper;
     if (this.last === plan) { this.extent(); return; }
     this.last = plan;
     const { count, breaks, continuations, continuous, height, gap, top, bottom } = plan;
@@ -72,7 +83,8 @@ export class PagePresenter {
       }
       this.surfaceGeometry = surfaceGeometry;
     }
-    const labelKey = continuous ? "" : JSON.stringify([continuations, height, gap, top, bottom]);
+    const role = roleFormat(document.body.dataset.profile);
+    const labelKey = continuous ? "" : JSON.stringify([continuations, height, gap, top, bottom, role]);
     if (this.page.dataset.continuations !== labelKey) {
       this.page.querySelectorAll(".page-more,.page-continuation").forEach(node => node.remove());
       if (!continuous) for (const continuation of continuations) {
@@ -80,8 +92,14 @@ export class PagePresenter {
         more.textContent = "(MEHR)";
         more.style.top = continuation.page * height + (continuation.page - 1) * gap - bottom + 12 + "px";
         const label = document.createElement("span"); label.className = "page-continuation";
-        label.textContent = continuation.role + " (FORTS.)";
-        label.style.top = continuation.page * (height + gap) + top - 20 + "px";
+        for (const text of continuation.rows) {
+          const row = document.createElement("span"); row.className = "continuation-role-line";
+          row.textContent = text || "\u00a0"; label.append(row);
+        }
+        label.style.top = continuation.page * (height + gap) + continuation.top / .75 + "px";
+        label.style.left = role.left + "mm"; label.style.right = role.right + "mm";
+        label.style.font = `${role.weight} ${role.size}pt/${role.leading}pt "${role.family}"`;
+        label.style.color = role.color;
         more.setAttribute("aria-hidden", "true"); label.setAttribute("aria-hidden", "true");
         this.page.append(more, label);
       }

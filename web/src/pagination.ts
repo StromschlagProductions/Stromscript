@@ -1,5 +1,7 @@
+import { zoomAnchorActive } from "./zoom-anchor";
 import { PagePresenter, type PagePresentation } from "./page-presentation";
 import { keepPlan } from "./pagination-rules";
+import { continuationHeading } from "./role-format";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
 import studio from "../../shared/studio.json" with { type: "json" };
@@ -72,8 +74,8 @@ export const pagination = Extension.create({
           mirror.style.cssText =
             "position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;contain:layout style paint;z-index:-1";
           document.body.append(mirror);
-          const writing = () => {
-            followCaret = true;
+          const writing = (event: KeyboardEvent) => {
+            if (!["Control", "Shift", "Alt", "Meta"].includes(event.key)) followCaret = true;
           };
           const browsing = () => {
             followCaret = false;
@@ -114,6 +116,7 @@ export const pagination = Extension.create({
               page.dataset.pagination = "ready";
               return;
             }
+            presenter.prepare();
             page.dataset.pagination = "pending";
             frame = requestAnimationFrame(() =>
               setTimeout(() => void measure(current).catch(error => {
@@ -205,9 +208,14 @@ export const pagination = Extension.create({
               if (!value.length) continue;
               const range = document.createRange();
               range.selectNodeContents(child);
+              const cssLine=parseFloat(getComputedStyle((child as Node).parentElement!).lineHeight);
               for (const r of range.getClientRects()) {
                 if (!r.width || !r.height) continue;
-                const y = Math.round(r.top - bounds.top);
+                // Pagination consumes CSS line boxes, not the font's larger ink
+                // rectangle. Courier's 18px range sits in a 16px line box.
+                // Rounding absolute rows accumulated baseline drift at breaks.
+                const leading=Number.isFinite(cssLine)?(r.height-cssLine)/2:0;
+                const y = Math.round((r.top - bounds.top+leading)*64)/64;
                 if (lines.has(y)) continue;
                 let low = 0,
                   high = value.length - 1;
@@ -220,8 +228,8 @@ export const pagination = Extension.create({
                   else high = mid;
                 }
                 lines.set(y, {
-                  y: r.top - bounds.top,
-                  bottom: r.bottom - bounds.top,
+                  y: r.top - bounds.top+leading,
+                  bottom: r.bottom - bounds.top-leading,
                   offset: offset + low,
                 });
                 if (performance.now() - slice >= 8) await checkpoint();
@@ -322,7 +330,7 @@ export const pagination = Extension.create({
               m.lines.forEach((line, n) =>
                 rows.push({
                   pos: pos + 1 + line.offset,
-                  y: Math.round(y + line.y),
+                  y: y + line.y,
                   bottom: y + line.bottom,
                   kind,
                   role,
@@ -345,7 +353,14 @@ export const pagination = Extension.create({
               return;
             const decorations: Decoration[] = [],
               breaks: number[] = [],
-              continuations: { page: number; role: string }[] = [];
+              continuations: PagePresentation["continuations"] = [];
+            const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
+            const heading = (name: string) => {
+              if (!headingCache.has(name)) {
+                headingCache.set(name, continuationHeading(document.body.dataset.profile, name));
+              }
+              return headingCache.get(name)!;
+            };
             let count = 1,
               shift = 0,
               lastPos = -1;
@@ -361,7 +376,8 @@ export const pagination = Extension.create({
               )
                 continue;
               if (row.pos === lastPos) continue;
-              const amount = count * (height + gap) + top - (row.y + shift),
+              const continued = row.kind === 3 && !row.first ? heading(row.role) : undefined;
+              const amount = count * (height + gap) + top + (continued?.reserve ?? 0) / .75 - (row.y + shift),
                 widgetPos = row.first ? row.pos - 1 : row.pos;
               decorations.push(
                 Decoration.widget(
@@ -380,8 +396,8 @@ export const pagination = Extension.create({
                   },
                 ),
               );
-              if (row.kind === 3 && !row.first)
-                continuations.push({ page: count, role: row.role });
+              if (continued)
+                continuations.push({ page: count, role: row.role, rows: continued.rows, top: continued.top });
               breaks.push(row.pos);
               shift += amount;
               count++;
@@ -408,7 +424,7 @@ export const pagination = Extension.create({
               presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config } satisfies PagePresentation,
             }));
             // Use the CURRENT logical selection at commit, never a saved pixel offset.
-            if ((visible || followCaret) && view.hasFocus()) {
+            if (!zoomAnchorActive(view.dom) && (visible || followCaret) && view.hasFocus()) {
               const caret = view.coordsAtPos(view.state.selection.head),
                 bounds = main.getBoundingClientRect();
               if (caret.top < bounds.top + 8)

@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "bf260c745f0762bebf6791301a000552c85f787e",
+  "workflowRun": 50144458704,
+  "artifactId": 17158890769,
+  "artifactZIP_SHA256": "2b52ac0e6bdd4a67c6b655ed15167a202098f74d6a25bc60cbebfaa94c0f2068",
+  "originalBold_SHA256": "ff1f38786c849d1c41fa8e447960abdb2bd75fdfb0cfcdeb524fad65a5af3638",
+  "originalCore_SHA256": "32ce971af4bb104b3c80b61306824f56d0cea659de904db1ec555307d33c1cd0",
+  "dataKind": "synthetic",
+  "visualReview": [
+    "built Chromium long Classic continuation",
+    "built WebKit long Compact continuation (identical bytes to reviewed predecessor)",
+    "built Chromium explicit import color and UUID-deduplicated scene cast",
+    "actual Classic PDF page 2 rendered by Poppler at 120 dpi"
+  ],
+  "filesSHA256": {
+    "ci-result.json": "587df92104f7158e77e91ee30af0b50a5e75739aa11e1aff082f9f80659e216f",
+    "continued-classic-chromium.png": "1009950592ff1171f49b4bfc04a7ffca3c094a0bc8ad007871015c2921467fe8",
+    "continued-classic-pdf-page2.png": "8ec4a80dc6b9e96e3f21537a91e20b31d6bfd5f0ccc40c9eb1372f4a3185c9d2",
+    "continued-classic-screen.json": "9316dfc85b4b5f6307684e08b22adf8233eb61e5dae2982b3c85ace6814b98d4",
+    "continued-classic.pdf": "140c40a1d39142b3c6941c2af5e1e59ac2b9aa95435051f7d2853ce3d3903c92",
+    "continued-compact-webkit.png": "b0d74d591d91028922a8ce550e78b38f279d72d44b8941f321dafe3232b2c832",
+    "continued-compact.pdf": "638882b20799659e6b961f0a376e5b1de231bd351d4a3b8d5cb39ea22630b91e",
+    "import-colors-chromium.png": "09fa92043f9c901a314e6fd98f18d9245ef4172e78e640b8eb42448540a1e35f",
+    "import-colors.pdf": "bf92c4b311da34ee77d8b308c0f410ec817029ee4654f406ceaec238ed688ba7"
+  }
+}

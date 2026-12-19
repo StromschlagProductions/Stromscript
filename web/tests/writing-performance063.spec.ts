@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { test, expect } from "./helpers/perf-test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,7 +7,7 @@ import { writingFixture } from "./helpers/writing";
 import { cpuSummary, mainThreadSummary } from "../../ci/performance/profile-summary.mjs";
 // The full matrix can be long; an individual hidden/blocked UI action must
 // still fail promptly and retain the current stage instead of hanging 30 min.
-test.use({ actionTimeout: 15000 });
+test.use({ actionTimeout: 15000, screenshot: 'only-on-failure' });
 test("063 real keyboard and mouse long-writing measurement", async ({
   page,
   browserName,
@@ -15,7 +16,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   test.setTimeout(1800000);
   const folder = process.env.STROM_PERF!;
   mkdirSync(folder, { recursive: true });
-  const google = await fakeGoogle(page);
+  // Even a Google-only Playwright route enables CDP interception for the
+  // native IPC fetches. The real desktop/offline case needs no fake provider.
+  const nativeOffline=!!process.env.STROM_TAURI_EXE&&(process.env.STROM_PERF_DRIVES??"").split(",").every(x=>x==="off");
+  const google = await fakeGoogle(page,undefined,!nativeOffline);
   if (process.env.STROM_PERF_RUNTIME) await page.addInitScript(() => {
     localStorage.setItem("stromscript-status-display", JSON.stringify(["runtimeTotal", "runtimeScene", "runtimeCursor"]));
   });
@@ -23,11 +27,20 @@ test("063 real keyboard and mouse long-writing measurement", async ({
     localStorage.setItem("stromscript-workshop-open", open);
   }, process.env.STROM_PERF_WORKSHOP_OPEN);
   await ready(page);
+  if (new URL(page.url()).searchParams.get("b17gdi") === "1") {
+    await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
+    console.log("PERF_GDI_ACTIVE", JSON.stringify(await page.evaluate(() => (window as any).__STROM_GDI)));
+    if(process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'){
+      const cpu=await page.locator('#b17-gdi-surface canvas[data-gdi-plane=display]').evaluate((c:HTMLCanvasElement)=>{const value=c.getContext('2d')!.getContextAttributes().willReadFrequently as unknown;return{raw:value,cpu:value===true||value==='true'};});
+      expect(cpu.cpu).toBe(process.env.STROM_GDI_DISPLAY_CPU==='1');console.log('B17_DISPLAY_CONTEXT',JSON.stringify({cpu,diagnosticReload:true}));
+    }
+  }
   const cdp =
     browserName === "chromium"
       ? await page.context().newCDPSession(page)
       : undefined;
   const results: any[] = [];
+  const planningIdeas = Number(process.env.STROM_PERF_IDEAS ?? 0);
   const typedWord = " messbar",
     keyIntervalMs = 80;
   const expectedCases =
@@ -48,6 +61,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       JSON.stringify(
         {
           schema: 1,
+
+          displayDiagnostic:process.env.STROM_GDI_DISPLAY_DIAGNOSTIC==='1'?{cpu:process.env.STROM_GDI_DISPLAY_CPU==='1',reload:true}:null,
           sourceCommit: process.env.STROM_PERF_SOURCE ?? process.env.GITHUB_SHA,
           protocol: { typedKeys: typedWord.length, keyIntervalMs },
           expectedCases,
@@ -81,10 +96,15 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   for (const copies of (process.env.STROM_PERF_SIZES ?? "0,7,12")
     .split(",")
     .map(Number)) {
+    const fixture = writingFixture(copies);
+    if (planningIdeas) fixture.project = { ...fixture.project, ideas: Array.from({length:planningIdeas},(_,i)=>({
+      id: "06400000-0000-4000-8000-"+String(i+1).padStart(12,"0"),
+      text: "Synthetischer Planungsgedanke "+i+". "+"Notiz außerhalb des Skripts. ".repeat(12),
+    })) };
     await page.locator("#file").setInputFiles({
       name: `SYNTHETISCH-${copies}.stromscript`,
       mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(writingFixture(copies))),
+      buffer: Buffer.from(JSON.stringify(fixture)),
     });
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert", {
       timeout: 120000,
@@ -97,6 +117,12 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       {},
       { timeout: 120000 },
     );
+    if (planningIdeas) {
+      if(await page.locator("#navigator-toggle").getAttribute("aria-expanded")==="false")await page.locator("#navigator-toggle").click();
+      await page.locator("#side-tab-plan").click();
+      await expect(page.locator("#plan-panel")).toBeVisible();
+      await expect(page.locator(".ideas .idea")).toHaveCount(planningIdeas);
+    }
     if (process.env.STROM_PERF_RUNTIME)
       await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈", { timeout: 30000 });
     if (process.env.STROM_PERF_ZOOM) {
@@ -130,7 +156,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           )
         ) {
           await page.getByText("Datei", { exact: true }).click();
-          await page.locator("#drive-connect").click();
+          await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
           const d = page.getByRole("dialog", {
             name: "Google Drive verbinden",
             exact: true,
@@ -151,21 +177,26 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           )
             await connect(page);
           stage = "drive-save"; save();
-          await test.step("Confirm Drive before typing", () => page.evaluate(async () => {
-            const { saveToDrive } = await import(
-              "/Stromscript/src/drive-workspace.ts" as string
-            );
-            await saveToDrive();
-          }), { timeout: 120000 });
+          await test.step("Confirm Drive through the actual built Save As command before typing", async () => {
+            // The preceding manual save may still be completing a newer
+            // snapshot. A real user cannot invoke a disabled Save As command.
+            // Only command setup waits here; typing still overlaps saving.
+            await expect(page.locator("#save-as")).toBeEnabled({timeout:15000});
+            await page.locator("#save-as").evaluate((button:HTMLButtonElement)=>button.click());
+            const choice=page.getByRole("dialog",{name:"Speichern unter",exact:true});
+            await expect(choice).toBeVisible();
+            await choice.getByLabel("Speicherziel",{exact:true}).selectOption("drive");
+            await choice.getByRole("button",{name:"Speichern",exact:true}).click();
+            await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert",{timeout:120000});
+            await expect(page.locator("#sync-status")).toHaveClass(/confirmed/);
+          }, { timeout: 120000 });
           if (drive === "upload") {
             google.holdNextUpload();
             await page.locator(".tiptap").click();
             await page.keyboard.type("X");
-            await page.evaluate(() => {
-              void import("/Stromscript/src/drive-workspace.ts" as string).then(
-                (m) => m.saveToDrive(),
-              );
-            });
+            // Exercise the ordinary shared save command. Built products have
+            // no Vite source module URL or private debug API.
+            await page.locator("#save").evaluate((button:HTMLButtonElement)=>button.click());
             await expect.poll(() => google.held, { timeout: 15000 }).toBe(true);
           }
         }
@@ -211,6 +242,13 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             });
           }
           if (video && cdp) await page.waitForTimeout(100);
+          // Deliberate user browsing ends the semantic zoom lease before the
+          // instrument positions its middle/end writing sample. Otherwise a
+          // queued zoom restore can race the synthetic scroll and mouse click.
+          const viewport=await page.locator('main').boundingBox();
+          if(!viewport)throw Error('Writing viewport is not visible');
+          await page.mouse.move(viewport.x+viewport.width/2,viewport.y+Math.min(120,viewport.height/2));
+          await page.mouse.wheel(0,1);
           await paragraph.scrollIntoViewIfNeeded();
           const box = await paragraph.evaluate((el) => {
             const r = document.createRange();
@@ -218,16 +256,20 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             const main = document
               .querySelector("main")!
               .getBoundingClientRect();
+            const editor=el.closest('.tiptap')!;
             const rect = [...r.getClientRects()].find(
-              (r) =>
-                r.width > 8 &&
+              (r) => {
+                const left=Math.max(r.left,main.left+2),right=Math.min(r.right,main.right-2);
+                const x=left+Math.min(70,(right-left)/2),y=r.top+r.height/2;
+                return r.width > 8 &&
                 r.height > 0 &&
                 r.height < 45 &&
                 r.top > main.top + 5 &&
-                r.bottom < main.bottom - 5,
+                r.bottom < main.bottom - 5 && right-left>8 && editor.contains(document.elementFromPoint(x,y));
+              },
             );
             return rect
-              ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+              ? { x: Math.max(rect.left,main.left+2), y: rect.y, width: Math.min(rect.right,main.right-2)-Math.max(rect.left,main.left+2), height: rect.height }
               : null;
           });
           if (!box) throw Error("Missing visible text line");
@@ -235,11 +277,16 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             box.x + Math.min(70, box.width / 2),
             box.y + box.height / 2,
           );
+          if(!await editor.evaluate(el=>document.activeElement===el))console.log('PERF_MOUSE_FOCUS',JSON.stringify(await page.evaluate(({x,y})=>({
+            point:{x,y},hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,250),active:document.activeElement?.outerHTML.slice(0,250),
+            documentFocused:document.hasFocus(),mainInert:document.querySelector('main')?.inert,bodyClasses:document.body.className,
+          }),{x:box.x+Math.min(70,box.width/2),y:box.y+box.height/2})));
           await expect(editor).toBeFocused();
           if (video && cdp) await page.waitForTimeout(100);
           await page.evaluate(() => {
             const w = window as any;
             w.perf063 = { keys: [], long: [] };
+            if(w.__STROM_GDI)w.__STROM_GDI.samples=[];
             w.observer063?.disconnect();
             w.observer063 = new PerformanceObserver((list) =>
               w.perf063.long.push(
@@ -251,6 +298,11 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             w.observer063.observe({ type: "longtask", buffered: false });
             if (!w.key063) {
               w.key063 = true;
+              let revision=0;const versions=new WeakMap();
+              if(w.__STROM_GDI){const editor=w.__strom.editor;
+                editor.on('transaction',({transaction}:any)=>{if(!transaction.docChanged)return;versions.set(editor.state.doc,++revision);const key=w.perf063?.keys.at(-1);if(key)key.version=revision;});
+                window.addEventListener('strom-gdi-painted',(event:any)=>{if(event.detail.doc!==editor.state.doc)return;const version=versions.get(event.detail.doc);if(!version)return;for(const key of w.perf063.keys)if(key.version&&key.version<=version&&!key.paint&&!key.scheduled){key.scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>key.paint=performance.now()-key.at));}});
+              }
               document.addEventListener(
                 "keydown",
                 (e) => {
@@ -260,20 +312,19 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                       trusted: e.isTrusted,
                       at,
                       delay: Math.max(0, at - e.timeStamp),
-                      paint: 0,
+                      paint: 0,version:0,scheduled:false,
                     };
                   w.perf063.keys.push(rec);
-                  requestAnimationFrame(() =>
-                    requestAnimationFrame(
-                      () => (rec.paint = performance.now() - at),
-                    ),
-                  );
+                  // Every document-changing key, including Undo/Enter/Tab,
+                  // waits for valid native ink. Cursor-only commands still use
+                  // the unchanged two-frame caret measurement.
+                  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!w.__STROM_GDI||!rec.version)rec.paint=performance.now()-at;}));
                 },
                 true,
               );
             }
           });
-          if (video && cdp) {
+          if ((video || process.env.STROM_PERF_TRACE) && cdp) {
             await cdp.send("Profiler.enable");
             await cdp.send("Profiler.start");
             if (process.env.STROM_PERF_TRACE)
@@ -396,6 +447,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               viewport = main.getBoundingClientRect();
             return {
               metrics: (window as any).perf063,
+              gdi: (window as any).__STROM_GDI,
               text: editor.state.doc.textContent,
               from: pos,
               scroll: main.scrollTop,
@@ -408,7 +460,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               blocks: editor.state.doc.childCount,
             };
           });
-          if (video && cdp) {
+          if ((video || process.env.STROM_PERF_TRACE) && cdp) {
             const profile = (await cdp.send("Profiler.stop")).profile;
             writeFileSync(join(folder, `cpu-${copies}-${drive}.json`), JSON.stringify(profile));
             console.log("CPU_PROFILE_SUMMARY", JSON.stringify(cpuSummary(profile)));
@@ -431,7 +483,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
                 json,
               );
             }
-            await cdp.send("Page.stopScreencast");
+            if(video)await cdp.send("Page.stopScreencast");
             recording = false;
           }
           Object.assign(record, {
@@ -442,10 +494,12 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             typeMs,
             navigationSliding: !!process.env.STROM_PERF_NAV_SLIDE,
             nativeFile: !!process.env.STROM_PERF_FILE,
+            visiblePlanningIdeas: planningIdeas,
             environment: before.environment,
             zoom: process.env.STROM_PERF_ZOOM ?? "150",
             typed,
             frameSamples: after.metrics.keys,
+            gdi: after.gdi,
             blocking: after.metrics.long,
             pages: after.pages,
             blocks: after.blocks,
@@ -456,6 +510,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             textAdded: after.text.length - before.text.length,
           });
           save();
+          if(after.gdi)console.log("GDI_CASE_PHASES",JSON.stringify({copies,mode,drive,location,samples:after.gdi.samples}));
           console.log(
             JSON.stringify({
               copies,
@@ -464,6 +519,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
               location,
               pages: after.pages,
               typeMs,
+              gdi:after.gdi?{...after.gdi,samples:undefined}:undefined,
               paintMax: Math.max(
                 ...after.metrics.keys.map((x: any) => x.paint),
               ),

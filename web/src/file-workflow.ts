@@ -1,4 +1,5 @@
 import { openProjectPicker } from "./project-picker";
+import { DriveError } from "./drive-client";
 import { type Editor } from "@tiptap/core";
 import {
   activeEntry,
@@ -32,6 +33,7 @@ import { initializeNativeFiles, nativeSave } from "./native-files";
 import { flushDocumentControls } from "./edit-leases";
 import { bindDocumentDialog } from "./document-dialog";
 import { refreshFloatingMenus } from "./menus";
+import { organizeFileMenu } from "./file-menu";
 function modal(title: string) {
   const d = document.createElement("dialog");
   d.setAttribute("aria-label", title);
@@ -42,16 +44,18 @@ function modal(title: string) {
 }
 export function initializeFileWorkflow(editor: Editor) {
   let saving = false;
-  async function save(entry = activeEntry(), as = false): Promise<boolean> {
+  async function save(entry = activeEntry(), as = false, preserveActive = false): Promise<boolean> {
     if (saving || !entry) return false;
     flushDocumentControls();
     const offerSharing = !as && !entry.drive && !entry.sharing && !!entry.target && localStorage.getItem("stromscript-shared-projects") === "true";
-    if (isNative && !offerSharing && entry.sharing !== "shared" && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as);
+    if (isNative && !offerSharing && entry.sharing !== "shared" && !entry.drive && entry.target !== "drive" && (entry.file || entry.target)) return nativeSave(editor, entry, as, preserveActive);
     saving = true;
-    document.querySelector<HTMLButtonElement>("#save")!.disabled = true;
-    document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "true";
+    document.querySelectorAll<HTMLButtonElement>("#save,#save-as,#quick-save,#quick-save-as").forEach(control => {
+      control.disabled = true;
+      control.dataset.busy = "true";
+    });
     try {
-      if (entry.id !== workspace.active) activate(entry.id);
+      if (!preserveActive && entry.id !== workspace.active) activate(entry.id);
       capture();
       if (as || offerSharing || (!entry.target && !entry.drive)) {
         const choice = await new Promise<
@@ -113,10 +117,10 @@ export function initializeFileWorkflow(editor: Editor) {
       let ok = false;
       if (entry.drive || entry.sharing === "shared" || entry.target === "drive") {
         prepareSharedProject(entry);
-        if (isNative && entry.file && !(await nativeSave(editor, entry))) return false;
+        if (isNative && entry.file && !(await nativeSave(editor, entry, false, preserveActive))) return false;
         ok = await saveSharedProject(entry);
       }
-      else if (isNative) ok = await nativeSave(editor, entry, as);
+      else if (isNative) ok = await nativeSave(editor, entry, as, preserveActive);
       else {
         capture();
         await persistWorkspace(false);
@@ -137,6 +141,9 @@ export function initializeFileWorkflow(editor: Editor) {
       }
       return ok;
     } catch (e) {
+      // Disconnecting/cancelling invalidates the old request deliberately.
+      // Its stale completion must not put an error modal over the new action.
+      if (e instanceof DriveError && e.kind === "superseded") return false;
       const d = modal("Speichern fehlgeschlagen");
       el("p", d, e instanceof Error ? e.message : String(e));
       button(d, "Schließen", () => d.close());
@@ -144,12 +151,13 @@ export function initializeFileWorkflow(editor: Editor) {
       return false;
     } finally {
       saving = false;
-      document.querySelector<HTMLButtonElement>("#save")!.dataset.busy = "false";
+      document.querySelectorAll<HTMLButtonElement>("#save,#save-as,#quick-save,#quick-save-as").forEach(control => { control.dataset.busy = "false"; });
       refreshDocumentAvailability();
       editor.view.focus();
     }
   }
-  registerSaveHandler((entry) => save(entry));
+  // Closing a background tab saves its own Entry without selecting it first.
+  registerSaveHandler((entry) => save(entry, false, true));
   const menu = document.querySelector("nav > details .menu-items")!;
   const add = (id: string, label: string, fn: () => unknown) => {
     const b = button(menu, label, () => void fn());
@@ -223,17 +231,7 @@ export function initializeFileWorkflow(editor: Editor) {
   const open = document.querySelector<HTMLButtonElement>("#open")!;
   open.after(recent);
   open.onclick = () => openProjectPicker(() => document.querySelector<HTMLInputElement>("#file")!.click());
-  const exports = document.createElement("details");
-  exports.className = "submenu";
-  exports.innerHTML =
-    '<summary>Exportieren …</summary><div class="submenu-items"></div>';
-  button(exports.lastElementChild!, "PDF exportieren", () =>
-    document.querySelector<HTMLButtonElement>("#pdf")!.click(),
-  );
-  button(exports.lastElementChild!, "Fountain exportieren", () =>
-    document.querySelector<HTMLButtonElement>("#fountain-export")!.click(),
-  );
-  menu.append(exports);
+  organizeFileMenu(menu);
   window.addEventListener(
     "keydown",
     (e) => {

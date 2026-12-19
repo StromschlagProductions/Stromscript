@@ -1,3 +1,4 @@
+import { registerOriginalFont, removeOriginalFont } from "./original-fonts";
 /** One replaceable device font. Loading/validation may finish out of order;
  * only the newest reserved intent may replace the still usable current face. */
 export class FontSlot {
@@ -16,11 +17,13 @@ export class FontSlot {
     document.fonts.add(face);
     if (this.face) document.fonts.delete(this.face);
     this.face = face;
+    registerOriginalFont(this.family,bytes);
     return face;
   }
   dispose() {
     ++this.version;
     if (this.face) document.fonts.delete(this.face);
     this.face = undefined;
+    removeOriginalFont(this.family);
   }
 }

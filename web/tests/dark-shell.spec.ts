@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const studio = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
@@ -37,6 +38,10 @@ test("the real script pixels, all format colors, metrics, document and print sty
     await page.locator("#zoom").selectOption(String(zoom));
     await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
     await page.locator("#document-tabs [aria-selected=true]").focus();
+    // Pagination readiness precedes the ResizeObserver that centers an
+    // overflowing sheet. Fence the baseline at the same paint boundary as
+    // theme()/print below; never compare pre-centering geometry to painted UI.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const paper = await page.locator(".page-surface").first().boundingBox();
     const clip = { x: paper!.x + 3, y: paper!.y + 3, width: Math.min(paper!.width - 6, 1320 - paper!.x), height: Math.min(paper!.height - 6, 990 - paper!.y) };
     const actual = await snapshot(page), actualPixels = await page.screenshot({ clip, caret: "hide" });
@@ -88,7 +93,7 @@ test("UI text and focus contrast remain readable across raised, selected, dialog
   await check("dialog input"); await check("dialog label", "dialog");
   await page.getByRole("button", { name: "Abbrechen", exact: true }).click();
   await page.route("https://accounts.google.com/gsi/client", route => route.abort());
-  await page.getByText("Datei", { exact: true }).click(); await page.locator("#drive-connect").click();
+  await page.getByText("Datei", { exact: true }).click(); await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
   await expect(page.locator(".drive-error")).toBeVisible(); await check(".drive-error");
   await page.getByRole("dialog").getByRole("button", { name: "Schließen", exact: true }).click();
   await page.locator("#casting").click();

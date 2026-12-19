@@ -1,0 +1,37 @@
+{
+  "programCommit": "3c5bbea303a190186c56ea1408861083ff1d023c",
+  "exeSha256": "3A001D614D487BD129AD5706FA51EC026638EBF5825F9B464B6EB187742A1843",
+  "run": 50035997721,
+  "actualWindowsApplication": true,
+  "viewport": "1600x1000",
+  "scriptZoom": 150,
+  "synthetic": true,
+  "imagesUnmodified": true,
+  "files": [
+    {
+      "file": "01-expanded.png",
+      "sha256": "55be9f9706febeac7c5d020e8bf0aff4ea8109b39b63ab7cd39aad7084461df7",
+      "bytes": 222382
+    },
+    {
+      "file": "02-collapsed.png",
+      "sha256": "ad353f5b424543a147f98272a46723da7ac08774861db76649d7264daf623a22",
+      "bytes": 97964
+    },
+    {
+      "file": "03-roles.png",
+      "sha256": "310c36eee07dfb91f196a44ed58f76a06c983c83d435dfe751cebfeddccbb8b3",
+      "bytes": 177472
+    },
+    {
+      "file": "05-casting-text.png",
+      "sha256": "36391b7d20de17356dc67eb234684b452af641929f84b44196c39691f3a9d4e3",
+      "bytes": 204127
+    },
+    {
+      "file": "06-story-room.png",
+      "sha256": "da9f2ba766dd20e1e5cccfd3e84c6381017d66f528855a6d20438349aa95a359",
+      "bytes": 196210
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "productSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "writingBudgetTreeUnchanged": true,
+  "saveRaceTimeoutMs": 120000,
+  "records": [
+    {
+      "file": "web/tests/dark-shell.spec.ts",
+      "originalAssertionLines": 14,
+      "currentAssertionLines": 14,
+      "allOriginalAssertionLinesPreservedInOrder": true,
+      "originalAssertionTextSHA256": "3dc9c7c535ec748b1d764a683ce298bcede214737f67e08d487c87ee934683b6"
+    },
+    {
+      "file": "web/tests/save-pending-input.spec.ts",
+      "originalAssertionLines": 12,
+      "currentAssertionLines": 15,
+      "allOriginalAssertionLinesPreservedInOrder": true,
+      "originalAssertionTextSHA256": "a684db6bbab0722d70d2cea9b9874abbb7a7dffbb24d525e5be92a6efa903065"
+    },
+    {
+      "file": "web/tests/pagination05.spec.ts",
+      "wholeFileByteIdentical": true,
+      "sha256": "1d2bae885798439a0ce27f1c087764c7059ccefbe589ec34fbbabbebc158cff7",
+      "originalDefaultTimeoutMs": 30000
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { outputFontMetricRounding } from "./font-metrics";
+import { outputOriginalFonts, captureOutputFonts } from "./original-fonts";
 import type { Document } from "./model";
 import type { output, Profile } from "./output";
 import { operationWork } from "./operation-work";
@@ -42,7 +44,17 @@ function start() {
     current.onerror = event => { event.preventDefault(); finish(job, Error("Die PDF-Erzeugung ist fehlgeschlagen. Das Dokument bleibt erhalten.")); };
     current.onmessageerror = () => finish(job, Error("Das PDF-Ergebnis konnte nicht übertragen werden."));
     timer = setTimeout(() => finish(job, Error("Die PDF-Erzeugung hat zu lange gedauert. Bitte erneut versuchen.")), 120000);
-    current.postMessage({ id: job.id, request: job.request });
+    const deliver=()=>{if(active===job&&worker===current)current.postMessage({id:job.id,request:job.request});};
+    // The document/options/font bytes are already frozen. Resolve only the
+    // device engine policy and frozen original resources before delivery.
+    void Promise.all([
+      outputFontMetricRounding(),
+      job.request.document.project?.cover?.enabled&&job.request.document.project.cover.items.some(i=>i.type==='text'&&i.font&&i.font!=='Courier Prime')
+        ?outputOriginalFonts(job.request.document,job.request.options?.originalFonts):Promise.resolve(job.request.options?.originalFonts),
+    ]).then(([fontMetricRounding,originalFonts])=>{
+      if(active!==job||worker!==current)return;
+      job.request.options={...job.request.options,fontMetricRounding,originalFonts};deliver();
+    }).catch(error=>finish(job,error));
   } catch (error) { finish(job, error instanceof Error ? error : Error("PDF-Worker nicht verfügbar.")); }
 }
 /** Freeze the explicit output intent before queuing. Import sources and unrelated
@@ -53,7 +65,7 @@ export function generateOutput(request: OutputRequest): Promise<OutputResult> {
   let frozen: OutputRequest;
   try {
     const doc = request.document;
-    frozen = structuredClone({ ...request, document: { format: doc.format, version: doc.version,
+    frozen = structuredClone({ ...request,options:{...request.options,originalFonts:request.options?.originalFonts??captureOutputFonts(doc)}, document: { format: doc.format, version: doc.version,
       blocks: doc.blocks, speakers: doc.speakers,
       project: doc.project ? { cover: doc.project.cover, roleExtensions: doc.project.roleExtensions,
         layout: { sceneStartNewPage: doc.project.layout?.sceneStartNewPage } } : undefined } });

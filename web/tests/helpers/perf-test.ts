@@ -48,9 +48,11 @@ export const test = process.env.STROM_TAURI_EXE
             });
           }, process.env.STROM_PERF_CSS);
         const goto = page.goto.bind(page);
+        const nativeUrl = new URL(page.url());
+        const nativeGdi = nativeUrl.searchParams.get("b17gdi");
         const home = page.url().replace(/[^/]*$/, "");
         page.goto = ((url: string, options?: any) =>
-          goto(new URL(url, home).toString(), options)) as typeof page.goto;
+          { const target = new URL(url, home); if (nativeGdi === "1") target.searchParams.set("b17gdi", "1"); return goto(target.toString(), options); }) as typeof page.goto;
         try { await use(page); } finally { await app.stop(); }
       },
     })

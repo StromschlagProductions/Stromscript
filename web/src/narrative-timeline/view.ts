@@ -1,3 +1,4 @@
+import { phaseLabels } from "./phase-labels";
 import type { TimelineContext, TimeBasis } from "../timeline/contracts";
 import type { NarrativeComponent, NarrativeOptions, NarrativePreferences, NarrativeModel } from "./contracts";
 import { models, getModel, mystery } from "./models";
@@ -78,6 +79,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   const bands = node("section", options.bandsHost); bands.className = "narrative-bands"; bands.setAttribute("aria-label", "Relative Modellbereiche auf der Szenenachse");
   const orientation = node("span", bands); orientation.className = "narrative-orientation";
   const phases = node("div", bands); phases.className = "narrative-phases";
+  const labels = phaseLabels(phases);
   const markers = node("div", bands); markers.className = "narrative-markers";
   const detail = node("p", root); detail.className = "narrative-detail"; detail.setAttribute("aria-live", "polite");
   let referenceKey = "", graphicKey = "";
@@ -89,7 +91,7 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     target.disabled = basis.value !== "target"; target.parentElement!.hidden = target.disabled;
     info.hidden = explanation.hidden = !model;
     orientation.textContent = model ? "Orientierung" : "";
-    if (!model) { bands.hidden = true; detail.textContent = ""; return; }
+    if (!model) { phases.replaceChildren(); labels.update(); bands.hidden = true; detail.textContent = ""; return; }
     heading.textContent = `${model.name} · ${model.variant}`; description.textContent = model.description; timing.textContent = model.timingNote;
     const seconds = context?.timeBasis.seconds ?? null;
     const basisKind = context?.timeBasis.kind ?? preferences.basis.kind;
@@ -110,13 +112,16 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     const nextGraphic = JSON.stringify([model, context?.axis.endSeconds, seconds, preferences.visible]);
     if (graphicKey === nextGraphic) return;
     graphicKey = nextGraphic; phases.replaceChildren(); markers.replaceChildren(); detail.textContent = "";
-    if (bands.hidden || !context) return;
+    if (bands.hidden || !context) { labels.update(); return; }
     const projected = projectModel(model, context);
     projected.phases.forEach(({ phase, start, width, startSeconds, endSeconds }, i) => {
-      const p = button(phases, phase.name, () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${durationText(startSeconds)}–${durationText(endSeconds)}.`; });
+      const p = button(phases, "", () => { if (!disposed) detail.textContent = `${phase.name}: ${phase.explanation} Referenz: ${durationText(startSeconds)}–${durationText(endSeconds)}.`; });
+      const title = node("span", p, phase.name); title.className = "narrative-phase-label";
       p.className = "narrative-phase"; p.dataset.phase = phase.id; p.style.left = `${start}%`; p.style.width = `${width}%`; p.style.setProperty("--phase-color", ["#516471", "#5a6873", "#526963", "#646b6d"][i % 4]);
       p.title = `${phase.name}: ${durationText(startSeconds)}–${durationText(endSeconds)}. ${phase.explanation}`; p.setAttribute("aria-label", p.title);
+
     });
+    labels.update();
     projected.landmarks.forEach(({ landmark, at, seconds }, i) => {
       const p = button(markers, String(i + 1), () => { if (!disposed) detail.textContent = `${landmark.name}: ${landmark.explanation} Referenz: ${durationText(seconds)}.`; });
       p.className = "narrative-marker"; p.dataset.landmark = landmark.id; p.style.left = `${at}%`;
@@ -155,5 +160,5 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
       context = next; root.dataset.documentId = next.runtime.documentId ?? ""; root.dataset.revision = String(next.runtime.contentRevision ?? "");
       if (!same) render();
     },
-    dispose() { if (disposed) return; disposed = true; root.remove(); bands.remove(); } };
+    dispose() { if (disposed) return; disposed = true; labels.dispose(); root.remove(); bands.remove(); } };
 }

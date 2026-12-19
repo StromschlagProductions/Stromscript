@@ -1,0 +1,16 @@
+[
+  {
+    "file": "Papier-Start-public-125.png",
+    "sha256": "ee9cd28c8dbd5ea92d9594c98689e985d7bd491c9d682fe48809eefe17c09c74",
+    "source": "Actual public HTTPS browser capture; synthetic 224-page document",
+    "run": 50081130597,
+    "programCommit": "7afb39951ec8c1aa0e560aab7e7bf19d88b7180d"
+  },
+  {
+    "file": "Papier-Seiten-public-150.png",
+    "sha256": "e59f9b1abb3397bb7b0213df0facb4b8738b9585c30bf6d61afe1a639d86861d",
+    "source": "Actual public HTTPS browser capture; synthetic 224-page document",
+    "run": 50081130597,
+    "programCommit": "7afb39951ec8c1aa0e560aab7e7bf19d88b7180d"
+  }
+]

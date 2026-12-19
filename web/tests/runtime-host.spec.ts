@@ -58,8 +58,9 @@ async function prepare(page: Page) {
   });
   await ready(page);
   await page.locator("#file").setInputFiles({ name: "SYNTHETISCHE-SPIELZEIT.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
-  await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈ 0:50");
-  await expect(page.locator("#navigator-statistics")).toContainText("offen");
+  await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈ 0:42");
+  // Hörspieltempo: a finite ±3 % band; open upper limits remain only for scenes without spoken words.
+  await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈ 0:42 (0:41–0:44)");
   await page.evaluate(async () => {
     (window as any).runtimeFixtureId = (await import("/Stromscript/src/workspace.ts" as string)).activeEntry().id;
   });
@@ -112,7 +113,7 @@ test("late runtime result after tab switch cannot replace current summary and cl
     await w.closeDocument(w.activeEntry().id);
     w.activate((window as any).runtimeFixtureId);
   });
-  await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈ 0:50");
+  await expect(page.locator("#navigator-statistics")).toContainText("Spielzeit ≈ 0:42");
   const count = await page.evaluate(() => (window as any).runtimeMessages.length);
   // The held A response was obsolete; the new A calculation must settle once.
   await page.waitForTimeout(300);
@@ -130,7 +131,7 @@ test("unchanged reactivation uses cached timeline and closing all documents rele
     const immediate = document.querySelector("#navigator-statistics")!.textContent;
     return { before, after: state.runtimeMessages.length, immediate };
   });
-  expect(result.immediate).toContain("Spielzeit ≈ 0:50");
+  expect(result.immediate).toContain("Spielzeit ≈ 0:42");
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => (window as any).runtimeMessages.length)).toBe(result.before);
   await page.evaluate(async () => {

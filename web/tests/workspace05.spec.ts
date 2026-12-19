@@ -1,3 +1,4 @@
+import { openFileSubmenu } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -134,7 +135,7 @@ test("Schmale Fenster behalten alle Werkzeuge; Navigator folgt echten Mausbewegu
   await expect(page.locator("#zoom")).toHaveValue("125");
   await page.getByText("Datei", { exact: true }).click();
   const downloaded = page.waitForEvent("download");
-  await page.locator("#menu-pdf").click();
+  await openFileSubmenu(page, "Exportieren"); await page.locator("#menu-pdf").click();
   expect((await downloaded).suggestedFilename()).toMatch(/\.pdf$/);
   await page.getByText("Werkzeuge", { exact: true }).click();
   await page.locator("#menu-casting").click();

@@ -1,0 +1,8 @@
+.runtime-comparison { width: min(1120px, calc(100vw - 48px)); max-height: calc(100vh - 80px); top: 40px; margin: auto; overflow: auto; z-index: 80; }
+.runtime-comparison h2 { margin-top: 0; }
+.runtime-comparison-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.runtime-comparison-controls label { display: flex; flex-direction: column; gap: 4px; }
+.runtime-comparison-result { overflow: auto; }
+.runtime-comparison table { width: 100%; border-collapse: collapse; }
+.runtime-comparison th, .runtime-comparison td { padding: 8px; text-align: left; border-bottom: 1px solid #39434d; }
+.runtime-comparison td:not(:first-child) { white-space: nowrap; }

@@ -1,0 +1,73 @@
+{
+  "catalog": "B25/I22",
+  "productCommit": "af26a305fb216d23485cb7ed186ce1970f84e85c",
+  "testCommits": [
+    "d5ea85e504207637fc65562dd64c74da0ce7540c",
+    "6293d2cc889c3816db8e691be875bdd8703d1b7a"
+  ],
+  "syntheticDataOnly": true,
+  "artifacts": {
+    "Windows": {
+      "id": 17203386577,
+      "run": 50244154392,
+      "proofCommit": "d07038ef535df22b734dd0c62ced4d5dcb70e617",
+      "zipSha256": "8b06613224e1fc00757fe74bf1e5ef4faa74e5014517497784719dd8d07344e7"
+    },
+    "Browser": {
+      "id": 17203762688,
+      "run": 50245294064,
+      "proofCommit": "886c76c2d73663bcfbbc6e1565d1ccf1df89b2f9",
+      "zipSha256": "4e37d99166c3174fb18426e2cd9d4d9cc5443361bf4e255f6b237e5b6f702cd3"
+    }
+  },
+  "results": {
+    "browserContracts": 18,
+    "nativeWindowsContracts": 13,
+    "localShellAndDialogContracts": 10,
+    "settledBrowserPhotos": 4
+  },
+  "screenshots": [
+    {
+      "path": "01-drei-Tabs-Windows.png",
+      "bytes": 208827,
+      "sha256": "5e29032ba7b1468f465c270b78141765a379bc1a5ca5a06acf1b7de3a7c9b891",
+      "artifact": 17203386577,
+      "proofCommit": "d07038ef535df22b734dd0c62ced4d5dcb70e617"
+    },
+    {
+      "path": "01-drei-Tabs-chromium.png",
+      "bytes": 178421,
+      "sha256": "e05a231dbe19f4b180cec7841121c01166b52e423b15258f46e2184cadec907a",
+      "artifact": 17203762688,
+      "proofCommit": "886c76c2d73663bcfbbc6e1565d1ccf1df89b2f9"
+    },
+    {
+      "path": "01-drei-Tabs-webkit.png",
+      "bytes": 191197,
+      "sha256": "3cc721587885712dbae14c21e5b6b2edb5632853088f84f9a887b1bbbdb08f8b",
+      "artifact": 17203762688,
+      "proofCommit": "886c76c2d73663bcfbbc6e1565d1ccf1df89b2f9"
+    },
+    {
+      "path": "02-schmal-Fokus-X-Windows.png",
+      "bytes": 75282,
+      "sha256": "65b148a509729e16ebfa227e0355db5457716af2311225cc31de8ccbbb844ecc",
+      "artifact": 17203386577,
+      "proofCommit": "d07038ef535df22b734dd0c62ced4d5dcb70e617"
+    },
+    {
+      "path": "02-schmal-Fokus-X-chromium.png",
+      "bytes": 76170,
+      "sha256": "77f7110709c9679381ec5e51793fe58dd0b8b5765a1ccc7cacd3c8fff475aaa5",
+      "artifact": 17203762688,
+      "proofCommit": "886c76c2d73663bcfbbc6e1565d1ccf1df89b2f9"
+    },
+    {
+      "path": "02-schmal-Fokus-X-webkit.png",
+      "bytes": 79009,
+      "sha256": "eb2ce8598195b1c35a86434e27d3123ab5cbf2cfdcfc64e6eb3dc772fa80d446",
+      "artifact": 17203762688,
+      "proofCommit": "886c76c2d73663bcfbbc6e1565d1ccf1df89b2f9"
+    }
+  ]
+}

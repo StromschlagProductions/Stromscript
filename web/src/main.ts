@@ -1,3 +1,4 @@
+import { jumpToScene } from "./script-navigation";
 import { identityPlugin } from "./session";
 import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
@@ -46,6 +47,10 @@ import { refine, derived } from "./refinement";
 import { isNative } from "./native-bridge";
 import { insertParenthetical, continueParenthetical } from "./dialogue-commands";
 import { initializeDocumentControls } from "./document-controls";
+import { scriptFontsReady } from "./script-fonts";
+import { ideasGuard, initializeIdeas, type Ideas } from "./ideas";
+import { initializeSidePanel } from "./side-plan";
+let ideas: Ideas | undefined;
 let updateRefinement: ReturnType<typeof refine> | undefined;
 let refreshedState: EditorState | undefined;
 /// <reference types="vite/client" />
@@ -57,6 +62,13 @@ root.innerHTML = `<header><strong>STROMSCRIPT <small>WEB · 0.6.4 DEV</small></s
     "",
   )}</select></label></header><main><div id="script-frame"><section id="paper" aria-label="Drehbuch"></section></div><aside><h2>Szenen</h2><div id="scenes"></div></aside></main><footer><span id="status" role="status">Lokale Sicherung wird geladen …</span><span id="hint"></span></footer><p class="notice">Nur in diesem Browser gespeichert · Kein Geräteabgleich · Browserdaten können verloren gehen. Regelmäßig als Datei exportieren.</p><input type="file" id="file" accept=".stromscript,.fadein,.fountain,.fdx,.txt,application/json,text/plain" hidden>`;
 const status = document.querySelector("#status")!;
+try {
+  await scriptFontsReady();
+} catch {
+  status.textContent = "Originalschrift Courier Prime konnte nicht geladen werden. Schreiben ist gesperrt. Bitte Verbindung beziehungsweise vollständiges Programmpaket prüfen und erneut öffnen.";
+  status.setAttribute("role", "alert");
+  throw Error("Originale Courier Prime nicht verfügbar; Editor wurde nicht aktiviert.");
+}
 const select = document.querySelector<HTMLSelectElement>("#kind")!;
 let maximumSaveTimer: ReturnType<typeof setTimeout> | undefined;
 let dirty = false,
@@ -267,6 +279,7 @@ export const editor: Editor = new Editor({
     keys,
     derived,
     pagination,
+    ideasGuard(() => ideas?.sync()),
   ],
   content: {
     type: "doc",
@@ -348,18 +361,7 @@ function refresh() {
       b.dataset.dragId = scene.id;
       b.dataset.dragHandle = "";
       b.dataset.number = String(scene.number).padStart(2, "0");
-      b.onclick = () => {
-        const current = scriptIndex(editor.state.doc).scenes.find(
-          (s) => s.id === scene.id,
-        );
-        if (current)
-          editor
-            .chain()
-            .focus()
-            .setTextSelection(current.pos + 1)
-            .scrollIntoView()
-            .run();
-      };
+      b.onclick = () => { jumpToScene(editor, scene.id); };
       scenes.append(b);
     }
     scenes.dataset.content = sceneKey;
@@ -472,13 +474,14 @@ function bind(id: string, fn: () => void) {
       .forEach((d) => (d.open = false));
   };
 }
-bind("undo", () => editor.chain().focus().undo().run());
-bind("redo", () => editor.chain().focus().redo().run());
+// Undo/redo act on the editor used last: script and plan never undo each other.
+bind("undo", () => ideas?.focusedLast() ? ideas.undo() : editor.chain().focus().undo().run());
+bind("redo", () => ideas?.focusedLast() ? ideas.redo() : editor.chain().focus().redo().run());
 bind("bold", () => editor.chain().focus().toggleBold().run());
 bind("italic", () => editor.chain().focus().toggleItalic().run());
 bind("underline", () => editor.chain().focus().toggleUnderline().run());
 bind("focus", () => document.body.classList.toggle("focus"));
-bind("nav", () => document.body.classList.toggle("no-nav"));
+bind("nav", () => document.getElementById("navigator-toggle")?.click());
 bind("print", () => window.print());
 bind("new", () => {
   clearTimeout(timer);
@@ -530,7 +533,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.key === "F6") {
     e.preventDefault();
-    document.body.classList.toggle("no-nav");
+    document.getElementById("nav")!.click();
   }
   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
     e.preventDefault();
@@ -595,7 +598,9 @@ initializeFileWorkflow(editor);
 initializePageSettings(editor);
 initializeMenus();
 export const runtime = initializeRuntime(editor);
-initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime);
+ideas = initializeIdeas(editor);
+const sidePanel = initializeSidePanel(ideas);
+initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
