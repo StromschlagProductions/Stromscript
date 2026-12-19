@@ -994,3 +994,39 @@ Ein echter automatischer Release ist damit noch nicht vorweggenommen.
 
 Web: https://larseickstaedt.de/Stromscript/ · [Portable Windows-ZIP](https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-7af744ff/STROMSCRIPT-DEV-Windows-x64-7af744ff.zip). Bericht/Nachweise: [RESULT_PR46_TECHNICAL_CLOSEOUT.md](RESULT_PR46_TECHNICAL_CLOSEOUT.md). Echte Google-Konto-/Geräteprüfungen und persönliche Gestaltungsgenehmigung getrennt offen. PR#46 ungemergt; Main unverändert.
 
+## I08 / I23 / I24 – Straffes, bewusst verdichtetes Hörspielerzählen
+
+**Ausdrückliche Präzisierung des Anwenders vom 19.12.2026:** Straffen und
+dramaturgische Verdichtung als übergreifenden Grundsatz in den optionalen
+Tipps, Denkanstößen, Führungshilfen und Erzählmodellen berücksichtigen – bereits
+beim Entwickeln und Planen, nicht erst beim abschließenden Kürzen. Der Anwender
+nennt H. G. Francis und dessen Hörspielbearbeitungen als persönliches Vorbild
+für das gezielte Auslassen, Zusammenfassen und Ersetzen ausführlicher Passagen
+durch kurze Erzähler- oder Figurenhinweise. Diese Referenz ist eine
+Anwenderbeschreibung, keine hier unabhängig geprüfte historische Analyse.
+
+- Handlung, Dialoge und Übergänge auf den Punkt bringen; redundante
+  Erklärungen, Wiederholungen und nebensächliche Abläufe nicht aus Gewohnheit
+  ausspielen. Die angestrebte kompakte Gesamtdauer bereits beim Planen beachten.
+- Bei Bedarf prüfen: Muss der Hörer diesen Vorgang miterleben, genügt eine
+  kurze glaubwürdige Erwähnung oder ein Übergang, oder kann er ganz entfallen?
+  Erzähler und Zusammenfassungen sind legitime Mittel; „Show, don't tell“ ist
+  kein absolutes Verbot hörspielgerechter Verdichtung.
+- Straffen darf Verständlichkeit, notwendige Ursachen, Figurenmotivation,
+  Vorbereitung wichtiger Enthüllungen und emotionale Wirkung nicht beschädigen.
+  Weniger Minuten allein sind kein Qualitätsnachweis.
+- Bewusst lange, ruhige oder atmosphärische Momente bleiben möglich, wenn sie
+  Spannung, Erwartung, Orientierung oder Gefühl tragen. Keine pauschale
+  Kürzung von Musik, Atmo oder Pausen und keine starre Maximaldauer pro Szene.
+- Mögliche eigene Denkanstöße: „Was erfährt oder erlebt der Hörer hier neu?“,
+  „Erklären wir etwas erneut, das schon verständlich ist?“,
+  „Welche Passage lässt sich verdichten, ohne ihre Wirkung zu verlieren?“,
+  „Trägt die Dauer gerade zur beabsichtigten Wirkung bei?“
+- Diese Hilfen sind optional, ohne Pflichtfelder, automatische Textkürzung
+  oder starre Szenenbewertungen. Ohne semantische Analyse darf das Programm
+  keine angeblich erkannten überflüssigen Inhalte behaupten.
+
+**Status:** Als fachliche Vorgabe im Katalog festgehalten. Noch keine neuen
+Programmfunktionen oder veröffentlichten Denkhilfen daraus abgeleitet;
+bestehende Laufzeitberechnung, Produktdateien und laufende Veröffentlichung
+bleiben unverändert.
