@@ -89,14 +89,16 @@ async function shot(page: Page, name: string) {
 }
 async function noOverflow(page: Page) {
   expect(await page.locator("#workshop-content").evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
-  const plot = await page.locator(".forge .timeline-plot").first().boundingBox();
-  const boxes = await page.locator(".plan-point, .plan-more").evaluateAll(items => items.map(item => {
-    const r = item.getBoundingClientRect();
-    return { left: r.left, right: r.right, width: r.width, text: item.textContent, className: item.className, connected: item.isConnected,
-      display: getComputedStyle(item).display, parent: item.parentElement?.className ?? "", lane: item.closest(".plan-lane")?.parentElement?.className ?? "" };
-  }));
-  for (const box of boxes)
-    expect(box.left >= plot!.x - 2 && box.right <= plot!.x + plot!.width + 2, `point inside plot ${plot!.x}–${plot!.x + plot!.width}: ${JSON.stringify(box)}`).toBe(true);
+  // Settled state: every drawn point lies inside the plot (a redraw may be in flight).
+  await expect.poll(async () => {
+    const plot = await page.locator(".forge .timeline-plot").first().boundingBox();
+    const boxes = await page.locator(".plan-point, .plan-more").evaluateAll(items => items.map(item => {
+      const r = item.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width, text: item.textContent, className: item.className, connected: item.isConnected,
+        display: getComputedStyle(item).display, lane: item.closest(".plan-lane")?.parentElement?.className ?? "" };
+    }));
+    return boxes.filter(box => !(box.left >= plot!.x - 2 && box.right <= plot!.x + plot!.width + 2)).map(box => ({ ...box, plot: [plot!.x, plot!.x + plot!.width] }));
+  }, { timeout: 5000 }).toEqual([]);
 }
 
 test("empty project: collect different kinds of thoughts, write without planning, then place, move, remove and undo", async ({ page, nativeApp }, info) => {
