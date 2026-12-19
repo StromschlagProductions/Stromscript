@@ -16,3 +16,16 @@ Die ehemalige fehlgeschlagene Aufnahme wurde nicht hochgeladen; eine neu erzeugt
 - `browser-built-writing/`: zusätzliche sechs tatsächliche gebaute Browserzooms,32Fälle/256Zeichen,224Seiten/50sichtbare Gedanken, Spielzeit aktiv; bei125/150 auch simulierter laufender Upload. Alle Originalmessdateien und Budgetberichte samt unabhängiger erneuter Auswertung erhalten.
 - `unchanged-product-and-assertions.json`: Git-Objektgleichheit für Anwendung, gesamte gemeinsame Fachmodule einschließlich bestätigter Kalibrierung, Fonts, Webressourcen, Desktop und Leistungsinstrumente; Assertionstext des Shelltests vor/nach der reinen Synchronisierungskorrektur identisch.
 - `native-k1-origin-summary.json`, `native-pdf-summary.json`: geprüfte ursprüngliche harte K1-Herkünfte und zwölf erfolgreiche unabhängige PDF-Vergleiche mit ursprünglicher0,4-pt-Grenze. Keine neuen Modell-/Kalibrierungsnachweise daraus abgeleitet.
+
+
+## Positiver Abschluss
+
+- `qualification-final.json`: erfolgreicher Gesamtlauf50485041009, alle tatsächlichen Job-/Schrittzustände und Artefaktdigests. Werkzeugeba3d568, unverändertes Programm7af744ff.
+- `qualification-browser-final.json`: vollständigeMatrix657bestanden/139bedingt ausgenommen/0Fehler und alle zusätzlichen positiven Offline-/Rückfallgruppen.
+- `original-assertions-and-timeouts.json`: sämtliche ursprünglichen Expect-Zeilen weiterhin in ursprünglicher Reihenfolge, Speicherrennen weiterhin120s, gesamtePagination-Testdatei bytegleich.
+- `secondary-failures/` und `secondary-controlled/`: originale negativeWebKit-Kontexte getrennt von tatsächlichem kontrolliertem Import-/Ownerwechsel. Der einzelne30-s-Timeout ist in seiner Ursache ungeklärt; keine nachträgliche grüne Ursachenbehauptung.
+- `public-web/`: tatsächlich nach Veröffentlichung abgerufeneHTTPS-Fassung7af744ff, JSON, synthetischeScreenshots/PDFs, öffentlichePapierstart-/Menübelege.
+- `public-release/release-publication.json`: tatsächlicher anonymerZIP-Rückdownload, CRC, vollständigesManifest und frischeExtraktion, unveränderteZIP-/EXE-Hashes, tatsächlicheDownloadlinks.
+- `provenance.json`: SHA-256-Ledger aller hier dauerhaft abgelegtenBelege außer demLedger selbst; getrennteQuell-/Werkzeugkennung und originaleArtefaktmetadaten.
+
+Die ursprünglichen rotenLäufe50474920590/50480440689/50484847989 bleiben rot. Keine neueAnwendung gebaut, keine fachlicheGrundlage geändert, kein Main-Merge. Die Bytegleichheit erlaubt die explizit beauftragte Wiederverwendung des originalen tatsächlichWindows-geprüften Pakets.

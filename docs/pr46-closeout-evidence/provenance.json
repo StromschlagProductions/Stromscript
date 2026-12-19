@@ -1,0 +1,473 @@
+{
+  "programSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "toolsSource": "ba3d56839a56c74b00248dd05755246763813159",
+  "qualificationRun": 50485041009,
+  "authorConfirmedCalibration": "unchanged; no reassessment",
+  "finalArtifacts": [
+    {
+      "id": 17310141142,
+      "name": "STROMSCRIPT-PR46-Browser-Proof",
+      "size_in_bytes": 26371194,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310141142",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310141142/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:35:50Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:35:50Z",
+      "digest": "sha256:d948aa48a1e71bca51ea08bdde273cea9c4f846d01955c81a1359c646a7b706b",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17310060616,
+      "name": "STROMSCRIPT-compatible-rollback",
+      "size_in_bytes": 1745641,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310060616",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17310060616/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:35:48Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:35:48Z",
+      "digest": "sha256:5b1aa0f25b8cd76e4556072c57271a08d3fc2be612b9d91d4ac8eb706d853b25",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17309617106,
+      "name": "STROMSCRIPT-Public-Release-Proof",
+      "size_in_bytes": 668,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309617106",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309617106/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:38:26Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:38:26Z",
+      "digest": "sha256:3e156aee7ef077b3805b47909afa4704ca08dee9884bc5ce143b27c2963a4c83",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17309429408,
+      "name": "github-pages",
+      "size_in_bytes": 3606042,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309429408",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309429408/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:35:51Z",
+      "expires_at": "2026-12-20T12:35:50Z",
+      "updated_at": "2026-12-19T12:35:51Z",
+      "digest": "sha256:8b07ce79d33984b55c12dd9976c664459c4c0213778ba1a3ee4058d5415acae9",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    },
+    {
+      "id": 17309414755,
+      "name": "Web-064-public",
+      "size_in_bytes": 3153957,
+      "url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309414755",
+      "archive_download_url": "https://api.github.com/repos/StromschlagProductions/Stromscript/actions/artifacts/17309414755/zip",
+      "expired": false,
+      "created_at": "2026-12-19T12:38:00Z",
+      "expires_at": "2027-03-19T12:03:53Z",
+      "updated_at": "2026-12-19T12:38:00Z",
+      "digest": "sha256:1947dd39c109af15f3bc857c8b0e3f7496dd1e84c4bf19cd6d322b88527ab02e",
+      "workflow_run": {
+        "id": 50485041009,
+        "repository_id": 1495462695,
+        "head_repository_id": 1495462695,
+        "head_branch": "feature/web-workplace-publication",
+        "head_sha": "ba3d56839a56c74b00248dd05755246763813159"
+      }
+    }
+  ],
+  "files": {
+    "README.md": {
+      "bytes": 5369,
+      "sha256": "09f7adb872db037217e42669802af58c310489d6c84caadfb14c7819013cad7f"
+    },
+    "browser-built-writing/perf-built-100/budget-rechecked.md": {
+      "bytes": 878,
+      "sha256": "3f065483885641a244dc2b540ca9a52798bb3bb1805d7a79deee9c738dd1a00f"
+    },
+    "browser-built-writing/perf-built-100/budget.md": {
+      "bytes": 878,
+      "sha256": "3f065483885641a244dc2b540ca9a52798bb3bb1805d7a79deee9c738dd1a00f"
+    },
+    "browser-built-writing/perf-built-100/measurements.json": {
+      "bytes": 19213,
+      "sha256": "5268b41711d76a2007cc3e12cde51de3ff22d27cf844d3330219815fb57d557a"
+    },
+    "browser-built-writing/perf-built-125/budget-rechecked.md": {
+      "bytes": 1208,
+      "sha256": "e2ffeb4c97bf5e4ca846259b1eefa5bd79f72db9ce14768abb5860aa1f456f93"
+    },
+    "browser-built-writing/perf-built-125/budget.md": {
+      "bytes": 1208,
+      "sha256": "e2ffeb4c97bf5e4ca846259b1eefa5bd79f72db9ce14768abb5860aa1f456f93"
+    },
+    "browser-built-writing/perf-built-125/measurements.json": {
+      "bytes": 38338,
+      "sha256": "e43091894de30bcba559629f86c2786c013a3bd186355ca7b9be51639fda6172"
+    },
+    "browser-built-writing/perf-built-150/budget-rechecked.md": {
+      "bytes": 1208,
+      "sha256": "40307e7190124eef2c9ac2cc59b43858760800e8c7e5facc71210edd276469af"
+    },
+    "browser-built-writing/perf-built-150/budget.md": {
+      "bytes": 1208,
+      "sha256": "40307e7190124eef2c9ac2cc59b43858760800e8c7e5facc71210edd276469af"
+    },
+    "browser-built-writing/perf-built-150/measurements.json": {
+      "bytes": 38165,
+      "sha256": "3b42aeb4521c538017399d55f9dc7fe9c3719e23040cb2069b8606bdc6c63863"
+    },
+    "browser-built-writing/perf-built-200/budget-rechecked.md": {
+      "bytes": 879,
+      "sha256": "4180c306bddf215a0a18f17bbb4b3966b2c72425a6172980b7b4f54fc536883b"
+    },
+    "browser-built-writing/perf-built-200/budget.md": {
+      "bytes": 879,
+      "sha256": "4180c306bddf215a0a18f17bbb4b3966b2c72425a6172980b7b4f54fc536883b"
+    },
+    "browser-built-writing/perf-built-200/measurements.json": {
+      "bytes": 19180,
+      "sha256": "30d3241dd0fe1742c8b62540219b94f06fec9814c94f2b59d77ea094128b49be"
+    },
+    "browser-built-writing/perf-built-50/budget-rechecked.md": {
+      "bytes": 879,
+      "sha256": "8d0cb27b9b91752a9f7e652dcf45d14908eb6091df4449af9938acf617f5c190"
+    },
+    "browser-built-writing/perf-built-50/budget.md": {
+      "bytes": 879,
+      "sha256": "8d0cb27b9b91752a9f7e652dcf45d14908eb6091df4449af9938acf617f5c190"
+    },
+    "browser-built-writing/perf-built-50/measurements.json": {
+      "bytes": 19260,
+      "sha256": "b8885dc9a2a42b73088f5cf3e877c4ebf2b95f2b92a778052b044f0144f3358a"
+    },
+    "browser-built-writing/perf-built-75/budget-rechecked.md": {
+      "bytes": 878,
+      "sha256": "1c443e1bb26f442c11798dcd1d1604f8c87407791ce7898f490903ee999b8f79"
+    },
+    "browser-built-writing/perf-built-75/budget.md": {
+      "bytes": 878,
+      "sha256": "1c443e1bb26f442c11798dcd1d1604f8c87407791ce7898f490903ee999b8f79"
+    },
+    "browser-built-writing/perf-built-75/measurements.json": {
+      "bytes": 19027,
+      "sha256": "47688bf7dbcc327f1b3fbcaace9ccc2bece3ac25bbcc49a33b1b88b3f44db5f6"
+    },
+    "browser-built-writing/summary.json": {
+      "bytes": 859,
+      "sha256": "c6ee050c77e6e378650f591b2ffbd6f87cb6909d94eee160676db9ef44a39e09"
+    },
+    "browser-original-writing/budget-rechecked.md": {
+      "bytes": 4969,
+      "sha256": "6b5a83a31f7a67af1821ce905cd0c01cb4a9ca391899061adf5c1339683fd623"
+    },
+    "browser-original-writing/budget.md": {
+      "bytes": 4969,
+      "sha256": "6b5a83a31f7a67af1821ce905cd0c01cb4a9ca391899061adf5c1339683fd623"
+    },
+    "browser-original-writing/measurements.json": {
+      "bytes": 254649,
+      "sha256": "40bc3be5bc166de9c4010b3662202813c46a4cabc8a6d599bda095d634244755"
+    },
+    "budget-reuse-source-context.json": {
+      "bytes": 263,
+      "sha256": "9638cfb5d95be7ebfb276fd55d7b96a7132ca5e2e8b9f07ed8e651fd70dfe5bd"
+    },
+    "centered-150.png": {
+      "bytes": 239862,
+      "sha256": "3bf75fbde1a2b124b114bcb67271b06d581b18f67dc09327e6e5c74bdbfa740b"
+    },
+    "centering-probe.mjs": {
+      "bytes": 3910,
+      "sha256": "3d00ce3c01f55f99ad15d13eb96664d4457cbac104bf107edfa884dd0d79c07f"
+    },
+    "centering.json": {
+      "bytes": 1741,
+      "sha256": "3e071896a1b675a898c75c7237323f264670bc692bb153f3caeca58a170bca36"
+    },
+    "native-k1-origin-summary.json": {
+      "bytes": 2287,
+      "sha256": "a9d76f41d55e10012193c02f49bebf1220850b6f0719335433eb4e65df171abb"
+    },
+    "native-pdf-summary.json": {
+      "bytes": 5236,
+      "sha256": "2768c7be01fbd49ddf0b190be40a0ac808d743e15fc97a6ebc4e8c1098ae993e"
+    },
+    "native-provenance.json": {
+      "bytes": 18065,
+      "sha256": "772db4afbc1f34fcb0bc259a6eb496320af2d0d0cfc65f05bbe69294243e1308"
+    },
+    "original-assertions-and-timeouts.json": {
+      "bytes": 967,
+      "sha256": "dfcf7223d2298e613fbb31e7b55536aac9b23668f1760438fbafc7a2f2f47983"
+    },
+    "original-failure.json": {
+      "bytes": 2775,
+      "sha256": "639ff94cae3c1662b840126c7d9baf1cddcfea3da86227e8a4e720518f62505d"
+    },
+    "original-writing-artifact.json": {
+      "bytes": 317,
+      "sha256": "b78d9a7a90561d14fdbcf01387b2ef927baaf1bedf0d9ba6b9f1e64e8315939d"
+    },
+    "process-restart.json": {
+      "bytes": 554,
+      "sha256": "7109f404b0ba6df8f9ed72a950ede2f4e8d0dfaaf0cd1c4e4afed2feecf82d8f"
+    },
+    "public-release/release-publication.json": {
+      "bytes": 1062,
+      "sha256": "7d2950c0346f121d818b1cfca0f75ce46fb2e7d271e382bd259daee32cb1ce66"
+    },
+    "public-web/Skript-oeffentlich.png": {
+      "bytes": 152630,
+      "sha256": "a55db247cbbcb72e22047928ae5a3cafda1a0045160780fbef70feb5c5fa3a2c"
+    },
+    "public-web/Story-Forge-Ideen-oeffentlich-offline.png": {
+      "bytes": 60640,
+      "sha256": "338a1ab3d35d7e29ebb69da513981dbba9ba1c81d6487e989d3fff3da5f2b344"
+    },
+    "public-web/Story-Room-oeffentlich-offline.png": {
+      "bytes": 287621,
+      "sha256": "8fbd661f34e583d1145107969d46242c93a58c8660ce4bf57f4a5cde5ee0afa0"
+    },
+    "public-web/classic-offline.pdf": {
+      "bytes": 28988,
+      "sha256": "35171d63eee6f85bb7331c07faf45fe52d2f64ab3a3601589932ac9d18b90ea9"
+    },
+    "public-web/compact-offline.pdf": {
+      "bytes": 28579,
+      "sha256": "5c68bab623c4fe214ee9bbead7741bb363fb6124ae14f57fe42492045262d663"
+    },
+    "public-web/evidence.json": {
+      "bytes": 916,
+      "sha256": "69f290d3f07b1b895b16f33687b727a4d6813a20dae56ab03a190e49d5fa9bf3"
+    },
+    "public-web/menu/Datei-chromium.png": {
+      "bytes": 289466,
+      "sha256": "f75024383f788834de12f60035049be6047c40efd8849512eab561e4745b3306"
+    },
+    "public-web/menu/Datei-schmal-chromium.png": {
+      "bytes": 58523,
+      "sha256": "a6574711bc9d93ce3b9ec0d93c20815c625376c3dea8602768f9135c1ee9b0d0"
+    },
+    "public-web/menu/Datei-schmal-webkit.png": {
+      "bytes": 62234,
+      "sha256": "aa892d56f59568a0778d8009d9bee9871df2181d11b52cfaff6cacc1c8f69192"
+    },
+    "public-web/menu/Datei-webkit.png": {
+      "bytes": 202067,
+      "sha256": "28a294048c3119c4eef2ab029f0baa9538e34877e72866607cb3f87df3f97e56"
+    },
+    "public-web/menu/Exportieren-chromium.png": {
+      "bytes": 295390,
+      "sha256": "887b2a4db9097ea484cc581fedcd84d08c8e77e0aa8f830d34e343d2c1336f59"
+    },
+    "public-web/menu/Exportieren-webkit.png": {
+      "bytes": 207902,
+      "sha256": "c065ae89cbffe63960cd13f96afeb07340ab25368d2514ca3c88899fbc3e3415"
+    },
+    "public-web/menu/Google Drive-chromium.png": {
+      "bytes": 292422,
+      "sha256": "a0f991c0fd25b449523c58cf8e7ca1849fc4c9fc54e6a9bb7c63ade96a35ba0f"
+    },
+    "public-web/menu/Google Drive-webkit.png": {
+      "bytes": 204916,
+      "sha256": "b1d5f1ab9aa47e630f80783df907cf698d5f26770289d0051a30da2e71bbd652"
+    },
+    "public-web/paper-start/initial-chromium-125.png": {
+      "bytes": 235352,
+      "sha256": "9d2b8435e3c6731d1372a24d7dd9c6936627ff03ad452e7f026f31a1c147c2c6"
+    },
+    "public-web/paper-start/initial-chromium-150.png": {
+      "bytes": 254178,
+      "sha256": "14e5b3ceecf78cab5e3b830cfd6e756fdd658fb45cdb17d84af70d9969bc5b2d"
+    },
+    "public-web/paper-start/reload-chromium-125.png": {
+      "bytes": 356718,
+      "sha256": "9e097d358b22939e1fe29b291491afa39c242dbf60b991056be30195d39393d5"
+    },
+    "public-web/paper-start/reload-chromium-150.png": {
+      "bytes": 362548,
+      "sha256": "3ec0d0ef56e3748515c2916597ea2802e9c5ea40328e3e57f16d5dd3b4b37248"
+    },
+    "public-web/paper-start-results/paper-reload-reload-keeps--d2faa-l-pagination-at-125-percent-chromium/initial-capture.json": {
+      "bytes": 525,
+      "sha256": "4f88f6cfcf9963ab84be1b9a69749eaa3c9d606d87f3eed38f7df961e25141af"
+    },
+    "public-web/paper-start-results/paper-reload-reload-keeps--d2faa-l-pagination-at-125-percent-chromium/startup-frames.json": {
+      "bytes": 7192,
+      "sha256": "407f4045710e692ae5e49545783f4b1c8006b2fdf08d1b968f1536e71c4f1a2e"
+    },
+    "public-web/paper-start-results/paper-reload-reload-keeps--fc3c8-l-pagination-at-150-percent-chromium/initial-capture.json": {
+      "bytes": 529,
+      "sha256": "d56741c4604cc1e9deec96bf354c865fbfcbc7929edbb2c316458756dc21e89f"
+    },
+    "public-web/paper-start-results/paper-reload-reload-keeps--fc3c8-l-pagination-at-150-percent-chromium/startup-frames.json": {
+      "bytes": 6985,
+      "sha256": "816346144ed1f354c3c70c51d9e43dc240825902d6f4d236a0efd71a21fe7423"
+    },
+    "qualification-browser-final.json": {
+      "bytes": 3169,
+      "sha256": "ae9e9191616656a2e4511f6c83b846b6a695eb5c19a37509e9eb6c96051eb4b1"
+    },
+    "qualification-final.json": {
+      "bytes": 17623,
+      "sha256": "c3f14153c44d93113b1ea9b919f6ea2d2837d4318c810a408f520ff9e65d5605"
+    },
+    "qualification-original.json": {
+      "bytes": 9689,
+      "sha256": "697e4fe1f5e38824dc90f55f6e91160bdf82ef4d4e911da88949f4c02225de8a"
+    },
+    "real-clipboard.json": {
+      "bytes": 859,
+      "sha256": "9e378193b1ac48937c11187485b6fb273d0d05c4725b1b13b2f3c8764dcfa5a7"
+    },
+    "secondary-controlled/pr46-secondary-probe-contr-83881-arly-Save-is-document-bound-chromium/controlled-import.json": {
+      "bytes": 381,
+      "sha256": "2fc9db46c4c7dde32baaa48ad9dfc6cec2ce11e3ee44bcae7150a26ea7ed13a5"
+    },
+    "secondary-controlled/pr46-secondary-probe-contr-83881-arly-Save-is-document-bound-chromium/correct-import-save.png": {
+      "bytes": 184518,
+      "sha256": "86b9930d384e2b3d9518c6290ebe50f294001bed6bf176f65b28810028c47fe2"
+    },
+    "secondary-controlled/pr46-secondary-probe-contr-83881-arly-Save-is-document-bound-webkit/controlled-import.json": {
+      "bytes": 381,
+      "sha256": "a0db1a6122750b872d2381d257d24217ab8a78b4ab954334b1f5edc079a254d0"
+    },
+    "secondary-controlled/pr46-secondary-probe-contr-83881-arly-Save-is-document-bound-webkit/correct-import-save.png": {
+      "bytes": 176842,
+      "sha256": "5598484636baa1624ae680cdfad02d9c907d9e451724a14794b59e25f8cb163c"
+    },
+    "secondary-controlled/pr46-secondary-probe-read--8bfcb-ntify-duplicate-measurement-chromium/geometry-duplicate.json": {
+      "bytes": 180,
+      "sha256": "e73d3b3cd8f25db151896405d38d82b3d010f0a0577c0a29d477145a9ca90165"
+    },
+    "secondary-controlled/pr46-secondary-probe-read--8bfcb-ntify-duplicate-measurement-webkit/geometry-duplicate.json": {
+      "bytes": 180,
+      "sha256": "4d3caff7be4790751d93c2f1d840f90af0ef0c2a0b0bd71886ee33e8d6298f43"
+    },
+    "secondary-failures/origin.json": {
+      "bytes": 1043,
+      "sha256": "13476d3d015aebeb96d05282dfafe84ee1ffc7662f84468d12c0969d49f1fa98"
+    },
+    "secondary-failures/pagination.md": {
+      "bytes": 926,
+      "sha256": "21c788291ffbabe5596085bdc55c367ac5523e3903ea5a159a2a5a27373dd4fd"
+    },
+    "secondary-failures/save-pending-input.md": {
+      "bytes": 1069,
+      "sha256": "dff5cd72927395fdf0bfb299348fd53185f32a5f22ad04c8e2bd36c1567576ee"
+    },
+    "source-guard.json": {
+      "bytes": 374,
+      "sha256": "65a48629250c5de83d96845c3e40216e30d4e23b76f3cdfa52947a0f023046d0"
+    },
+    "ui-prequalification-identity.json": {
+      "bytes": 497,
+      "sha256": "7c70596271c4e2d66db4efbf4cf1a20ed49536cace6f323de027f478ee6c7230"
+    },
+    "ui-prequalification-jobs.json": {
+      "bytes": 4698,
+      "sha256": "adc00859d8dc58e4f972d722eb37ce8164a329a26c0f98c886a3b6f247a5cb75"
+    },
+    "unchanged-product-and-assertions.json": {
+      "bytes": 1574,
+      "sha256": "43e9bd65c4b6e36caed8fc5cf798ac227f21ba054c888b464425215387cf35e3"
+    },
+    "windows-writing/perf-current-100/budget-rechecked.md": {
+      "bytes": 883,
+      "sha256": "d96214cae327aa1eade98b7f807f77803d3632ec0aba99ad2f8b582794ce60d0"
+    },
+    "windows-writing/perf-current-100/budget.md": {
+      "bytes": 883,
+      "sha256": "d96214cae327aa1eade98b7f807f77803d3632ec0aba99ad2f8b582794ce60d0"
+    },
+    "windows-writing/perf-current-100/measurements.json": {
+      "bytes": 19174,
+      "sha256": "3dee28e07404c8297e5430661a45b17c19cf1e4c4f885d4de24f30d9edb6827f"
+    },
+    "windows-writing/perf-current-125/budget-rechecked.md": {
+      "bytes": 882,
+      "sha256": "cd4fa91f5c30bea880403f4e9938034493aeb8b2de4b15c013e07b92fe2c0c7d"
+    },
+    "windows-writing/perf-current-125/budget.md": {
+      "bytes": 882,
+      "sha256": "cd4fa91f5c30bea880403f4e9938034493aeb8b2de4b15c013e07b92fe2c0c7d"
+    },
+    "windows-writing/perf-current-125/measurements.json": {
+      "bytes": 19157,
+      "sha256": "bd658d43200722bd84ee570a268bb4b58a80fed237ffeac878b1aee49fb00ce1"
+    },
+    "windows-writing/perf-current-150/budget-rechecked.md": {
+      "bytes": 882,
+      "sha256": "01642f8fc3bfdd35cc1feed8be58875e19d35c4949f0e989d970173f898e7677"
+    },
+    "windows-writing/perf-current-150/budget.md": {
+      "bytes": 882,
+      "sha256": "01642f8fc3bfdd35cc1feed8be58875e19d35c4949f0e989d970173f898e7677"
+    },
+    "windows-writing/perf-current-150/measurements.json": {
+      "bytes": 19078,
+      "sha256": "b407e662bf0a4fb2193076ea6b7a460ef461db4c96014a0168b70f43fddb8cf5"
+    },
+    "windows-writing/perf-current-200/budget-rechecked.md": {
+      "bytes": 883,
+      "sha256": "e02261e41b22ed3922771f1dad3d57565653171e374ebba0e9a49586f3150daf"
+    },
+    "windows-writing/perf-current-200/budget.md": {
+      "bytes": 883,
+      "sha256": "e02261e41b22ed3922771f1dad3d57565653171e374ebba0e9a49586f3150daf"
+    },
+    "windows-writing/perf-current-200/measurements.json": {
+      "bytes": 19196,
+      "sha256": "ac41973a4e0145c01e567e7158eea5325d02a5eb2f40e2a67acceebe1a062549"
+    },
+    "windows-writing/perf-current-50/budget-rechecked.md": {
+      "bytes": 881,
+      "sha256": "d3bb68b535d8f1347fe4f1199bfbd294cfcb80f86fbf399e8c812c64b77c0d20"
+    },
+    "windows-writing/perf-current-50/budget.md": {
+      "bytes": 881,
+      "sha256": "d3bb68b535d8f1347fe4f1199bfbd294cfcb80f86fbf399e8c812c64b77c0d20"
+    },
+    "windows-writing/perf-current-50/measurements.json": {
+      "bytes": 19159,
+      "sha256": "03e231b1cb97a28869a10bcb6cafc48b3aadc14a996825460022c94516b06a44"
+    },
+    "windows-writing/perf-current-75/budget-rechecked.md": {
+      "bytes": 881,
+      "sha256": "195cd60d4b16500a24de4d0f0899ef26547e7036f3d6acbc1bef4e8a84433ce9"
+    },
+    "windows-writing/perf-current-75/budget.md": {
+      "bytes": 881,
+      "sha256": "195cd60d4b16500a24de4d0f0899ef26547e7036f3d6acbc1bef4e8a84433ce9"
+    },
+    "windows-writing/perf-current-75/measurements.json": {
+      "bytes": 19230,
+      "sha256": "b9cb65709d98b9bc9e618ad0f2e8871bf08421eb0633bad2e013425ef9cd15df"
+    }
+  }
+}
