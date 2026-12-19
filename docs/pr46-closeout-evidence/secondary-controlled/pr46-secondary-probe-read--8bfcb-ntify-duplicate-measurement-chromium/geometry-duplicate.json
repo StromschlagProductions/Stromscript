@@ -1,0 +1,9 @@
+{
+  "paragraphs": 800,
+  "pageStarts": 50,
+  "firstReadMs": 63,
+  "duplicateReadMs": 36,
+  "duplicateOutputIdentical": true,
+  "originalPassReads": 1600,
+  "cachedPassReads": 800
+}

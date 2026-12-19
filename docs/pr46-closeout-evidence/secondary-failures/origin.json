@@ -1,0 +1,28 @@
+{
+  "productSource": "7af744ffa6c6e71c1293b42eb61a71a686d8c1f5",
+  "tools": "34c6656f4fc15e91b7fe0c927d1d455fcd8802c1",
+  "run": 50480440689,
+  "browserJob": 155761177862,
+  "originalArtifact": 17307539264,
+  "selectedExactArtifact": 17308266363,
+  "selectedArchiveSHA256": "5f01a65db03d0bafeae415191c1643cc8991dc25bd29cdab4d3adf29985e29c9",
+  "files": [
+    {
+      "file": "test-results/pagination05-Alle-ersten-T-fb906-upagination-und-Verschieben-webkit/error-context.md",
+      "sha256": "2233a25c936e0b7b946e579cd716702470728e97b1279dda881133fcc7797db9",
+      "excerpt": "pagination.md"
+    },
+    {
+      "file": "test-results/save-pending-input-continu-b1993--acknowledgement-is-delayed-webkit/error-context.md",
+      "sha256": "3543c39dce1c32579d4f3e8e80cfdf13b5f4e7d73f098d2b2cfc88c4ae092736",
+      "excerpt": "save-pending-input.md"
+    }
+  ],
+  "originalDarkShell": "passed in both engines",
+  "matrix": {
+    "passed": 655,
+    "skippedConditional": 139,
+    "failed": 2
+  },
+  "publication": "blocked; no deploy/tag/release"
+}
