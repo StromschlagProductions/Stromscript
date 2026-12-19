@@ -1,0 +1,24 @@
+{
+  "publicationRun": "50459791253",
+  "zipSHA256": "d883453e97461d8e0b8bdc1c469c0613b11f0f87e4199e96de963e677dbdd3ea",
+  "webURL": "https://larseickstaedt.de/Stromscript/",
+  "renderer": "shared-browser-dom",
+  "executable": "STROMSCRIPT.exe",
+  "qualificationRun": "50459791253",
+  "archive": "STROMSCRIPT-DEV-Windows-x64-e1b24a13.zip",
+  "exeSHA256": "4b90a6cbf1a0695efa0b1888c03d4b27ba7f3ff9f620b49450451ec6868d4fac",
+  "sourceCommit": "e1b24a137ea317668294bfd3a1659a01e05b9d7e",
+  "producerRun": "50455677446",
+  "sourceQualificationRuns": [
+    "50455677446",
+    "50455682021",
+    "50459791253"
+  ],
+  "tag": "v0.6.4-DEV-common-display-e1b24a13",
+  "releaseURL": "https://github.com/StromschlagProductions/Stromscript/releases/tag/v0.6.4-DEV-common-display-e1b24a13",
+  "windowsURL": "https://github.com/StromschlagProductions/Stromscript/releases/download/v0.6.4-DEV-common-display-e1b24a13/STROMSCRIPT-DEV-Windows-x64-e1b24a13.zip",
+  "anonymousDownload": true,
+  "zipCRC": true,
+  "allManifestFilesVerified": true,
+  "freshExtractionVerified": true
+}

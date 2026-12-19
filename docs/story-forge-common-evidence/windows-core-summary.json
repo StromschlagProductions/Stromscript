@@ -1,0 +1,315 @@
+{
+  "sourceCommit": "e1b24a137ea317668294bfd3a1659a01e05b9d7e",
+  "run": 50455677446,
+  "executableSHA256": "4b90a6cbf1a0695efa0b1888c03d4b27ba7f3ff9f620b49450451ec6868d4fac",
+  "pdf": [
+    {
+      "name": "formats",
+      "profile": "classic",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 38,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "formats",
+      "profile": "classic",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 38,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "formats",
+      "profile": "compact",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 29,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "formats",
+      "profile": "compact",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 29,
+        "screenPages": 1,
+        "pdfPages": 1,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "classic",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 1197,
+        "screenPages": 19,
+        "pdfPages": 19,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.09804360697762604,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "classic",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 1197,
+        "screenPages": 19,
+        "pdfPages": 19,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.09804360697762604,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "compact",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 858,
+        "screenPages": 14,
+        "pdfPages": 14,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.10294660433100944,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "pages",
+      "profile": "compact",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 858,
+        "screenPages": 14,
+        "pdfPages": 14,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.10294660433100944,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "classic",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 39,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "classic",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 39,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.011627197265625,
+        "maxBaselinePt": 0.084381103515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "compact",
+      "zoom": 125,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 31,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    },
+    {
+      "name": "cover",
+      "profile": "compact",
+      "zoom": 150,
+      "native": true,
+      "status": 0,
+      "result": {
+        "checkedRuns": 31,
+        "screenPages": 2,
+        "pdfPages": 2,
+        "maxStartXPt": 0.015228271484375,
+        "maxBaselinePt": 0.092193603515625,
+        "geometryTolerancePt": 0.4,
+        "errorCount": 0,
+        "errors": []
+      },
+      "error": ""
+    }
+  ],
+  "paced": [
+    {
+      "zoom": 125,
+      "deleteMax": 101.5,
+      "coldDeleteMax": 92.19999999995343,
+      "warmReuse": {
+        "restored": true,
+        "selection": true,
+        "start": {
+          "cacheHits": 0,
+          "requests": 0
+        },
+        "end": {
+          "cacheHits": 0,
+          "requests": 0
+        }
+      },
+      "coldStart": {
+        "at": 11117.5,
+        "visible": "visible",
+        "focused": true,
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "coldEnd": {
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "maxEightKeyStall": 21.400000000023283,
+      "p95": 31.300000000046566,
+      "max": 49.5,
+      "keys": 240,
+      "repeatKeys": 158,
+      "typeMs": 6440,
+      "deleteMs": 1689,
+      "restored": true,
+      "selection": true
+    },
+    {
+      "zoom": 150,
+      "deleteMax": 78.80000000004657,
+      "coldDeleteMax": 100.89999999990687,
+      "warmReuse": {
+        "restored": true,
+        "selection": true,
+        "start": {
+          "cacheHits": 0,
+          "requests": 0
+        },
+        "end": {
+          "cacheHits": 0,
+          "requests": 0
+        }
+      },
+      "coldStart": {
+        "at": 21757.79999999993,
+        "visible": "visible",
+        "focused": true,
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "coldEnd": {
+        "cacheHits": 0,
+        "requests": 0
+      },
+      "maxEightKeyStall": 21,
+      "p95": 30.79999999993015,
+      "max": 33.10000000009313,
+      "keys": 240,
+      "repeatKeys": 158,
+      "typeMs": 6434,
+      "deleteMs": 1683,
+      "restored": true,
+      "selection": true
+    }
+  ],
+  "repeat": [
+    {
+      "zoom": 125,
+      "complete": true,
+      "keys": 320,
+      "maxPaint": 97.10000000009313,
+      "cadenceJitter": 10.758900000000722
+    },
+    {
+      "zoom": 150,
+      "complete": true,
+      "keys": 320,
+      "maxPaint": 85.10000000009313,
+      "cadenceJitter": 1.4474000000045635
+    }
+  ]
+}

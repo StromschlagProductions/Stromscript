@@ -1,0 +1,66 @@
+{
+  "finalProductSource": "e1b24a137ea317668294bfd3a1659a01e05b9d7e",
+  "kind": "Selected historical diagnostic evidence; not the final product qualification",
+  "files": [
+    {
+      "name": "64977b41-actual-ready-ui-before-OCR-correction.png",
+      "sha256": "b7b196801044774e230b974ec600bfeb9b2eff2236e391119df2ee43b310876a",
+      "applicationSource": "64977b417d77dc89a53e9a60151725b2442c4a4b",
+      "note": "Windows actual ready screen, legacy OCR expected Story Room"
+    },
+    {
+      "name": "b5a16d0a-raised-header-in-production-negative.png",
+      "sha256": "02c9bb4374e582e59977abd193f78197ad6c68ad63af2126ec4ce73bf39028c2",
+      "applicationSource": "b5a16d0ada7be3dc975c48d1512940d08f4de946",
+      "note": "Negative UI view before one-line production visibility fix; not a delivery screenshot"
+    },
+    {
+      "name": "copy-identities-before-fix.log",
+      "sha256": "4e1dc1086a7bc2e2beee685c8415b68442c4a85e8d65459e7a3317a391e85771",
+      "applicationSource": null,
+      "note": "Dirty diagnostic worktree before clipboard correction; synthetic IDs only"
+    },
+    {
+      "name": "copy-extra-fields-before-fix.log",
+      "sha256": "f95574b1e8871f87acf8f53b3661c83fc572f2407b297c8c2171b66466b59c1d",
+      "applicationSource": null,
+      "note": "Dirty diagnostic worktree; unknown synthetic entry field lost before serializer correction"
+    },
+    {
+      "name": "fcf5776b-exact-package-real-clipboard.json",
+      "sha256": "607703b130ecfb953d947d34811e257e3e543ad6f2b14ef6aa970bc420eb4c43",
+      "applicationSource": "fcf5776b7918cd5ac40960a3cdc1054ff6d7cc00",
+      "note": "Exact independently extracted predecessor package; not final E1 qualification"
+    },
+    {
+      "name": "fcf5776b-exact-package-normal-restarts.json",
+      "sha256": "6d9999b36dc9df33bb4151692f95feb7e98da99b0571fd312d5d3289dac3a1e1",
+      "applicationSource": "fcf5776b7918cd5ac40960a3cdc1054ff6d7cc00",
+      "note": "Exact independent predecessor normal-restart proof; not final E1 qualification"
+    },
+    {
+      "name": "PR43-baseline-Story-Room-Mit-Modell-Schmal-Anfang-chromium.png",
+      "sha256": "d1f71d95ff693949394e2924b095ffc8d9fa8e10d31745a70b70e5ec7c02647a",
+      "applicationSource": "e9401eb1f7d4a642dafcdebb0825f3e3b72d437c",
+      "note": "Synthetic 420-px reproduction/counterexample, current final package proof is separate"
+    },
+    {
+      "name": "common-real-outer-scroll-Story-Room-Mit-Modell-Schmal-Anfang-chromium.png",
+      "sha256": "9d745c8e8967a25f9e35dcd5af9a16274876ddecd1bc6f1037598e142192d9ba",
+      "applicationSource": null,
+      "note": "Synthetic 420-px reproduction/counterexample, current final package proof is separate"
+    },
+    {
+      "name": "common-real-outer-scroll-Story-Room-Ohne-Modell-Schmal-chromium.png",
+      "sha256": "3d3d4d4ffefa7cc4c534a1821ac1b264dbaebe8f94480c273b78b6152817997b",
+      "applicationSource": null,
+      "note": "Synthetic 420-px reproduction/counterexample, current final package proof is separate"
+    },
+    {
+      "name": "common-real-outer-scroll-Story-Room-Mit-Modell-Schmal-chromium.png",
+      "sha256": "f0ac74916c4473e620cc1ed29fcbfcfcc6cbcd81b049f53e0cd241f182602ece",
+      "applicationSource": null,
+      "note": "Synthetic 420-px reproduction/counterexample, current final package proof is separate"
+    }
+  ]
+}
