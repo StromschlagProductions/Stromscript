@@ -10,7 +10,7 @@
 
 - Die Schrift der gewählten Rolle bleibt in Stärke, Größe und Art unverändert. Die bisherige Fett-Hervorhebung (`boldRole`) ist entfernt; sie hatte zudem Handlungszeilen nach dem Take mit fett gesetzt.
 - Ein Take ist die Rollenzeile mit unmittelbar folgendem Dialog und Spielanweisungen. Jedes andere Element (Handlung, Atmo, SFX, Musik, Szene) beendet ihn und bleibt weiß.
-- Hinter dem ganzen Take liegt ein gleichmäßiger hellgelber Streifen (`#FFF3A6`, relative Helligkeit 0,94): Take-Nummer, Rollenname, Spielanweisung und alle Dialogzeilen.
+- Hinter dem ganzen Take liegt ein gleichmäßiger Streifen in Neon-Textmarker-Gelb (`#FFF700`, relative Helligkeit 0,91; schwarze Schrift bleibt kontrastreich): Take-Nummer, Rollenname, Spielanweisung und alle Dialogzeilen. Zunächst war ein sanftes `#FFF3A6` umgesetzt; der Hauptanwender wünschte um 21:58 „etwas neon gelber – textmarker mäßig“. Der darauf schon gestartete Veröffentlichungslauf 50538577472 wurde vor jeder Bereitstellung abgebrochen.
   - CALVARIA Classic: von der linken bis zur rechten Take-Nummer.
   - KADAITCHA Compact: von der linken Take-Nummer bis zum rechten Satzspiegel.
 - Über Zeilenumbrüche läuft der Streifen ohne Lücke. Bei einem Seitenwechsel mitten im Take endet er auf der ersten Seite mit der letzten Zeile und beginnt auf der Folgeseite mit der Zeile „DARIUS (FORTS.)“.

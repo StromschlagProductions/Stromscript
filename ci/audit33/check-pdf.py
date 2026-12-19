@@ -19,7 +19,7 @@ else:
     # B27 (19.12.2026): Hervorhebung als gelber Textmarker hinter dem Take,
     # die Schrift bleibt unverändert (kein Fett mehr).
     assert 'Bold' not in fonts['Erster Dialog.'] and 'Bold' not in fonts['Zweiter Dialog.'], fonts
-    marker=(1.0,0xF3/255,0xA6/255)
+    marker=(1.0,0xF7/255,0.0)
     def marked(phrase):
         for page in pdf:
             fills=[d['rect'] for d in page.get_drawings() if d.get('fill') and all(abs(a-b)<0.01 for a,b in zip(d['fill'],marker))]

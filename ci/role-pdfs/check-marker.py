@@ -11,7 +11,7 @@ Ohne PLAIN (\"-\") wird nur das markierte PDF geprüft.
 """
 import json, sys, fitz
 
-MARKER = (0xFF / 255, 0xF3 / 255, 0xA6 / 255)
+MARKER = (0xFF / 255, 0xF7 / 255, 0x00 / 255)
 
 
 def yellow(page):

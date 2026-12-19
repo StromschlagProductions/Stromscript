@@ -86,7 +86,7 @@ in PDF, Fountain oder Produktionsausgaben.
 
 Sprecher- und Rollen-PDFs heben die eigene Rolle jetzt wie mit einem
 Textmarker hervor: Der ganze Take – Take-Nummer, Rollenname, Spielanweisung und
-Dialog – liegt auf einem hellen Gelb, auch über Zeilen- und Seitenwechsel. Die
+Dialog – liegt auf kräftigem Textmarker-Gelb, auch über Zeilen- und Seitenwechsel. Die
 Schrift bleibt dabei normal; Seiten, Umbruch und das normale PDF sind
 unverändert. Unter „Unterlagen und Berichte“ → Rollen oder Sprecher erzeugt die
 neue Sammelausgabe mit einem Klick je ausgewählter Rolle oder je Sprecher ein

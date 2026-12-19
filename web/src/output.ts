@@ -22,9 +22,9 @@ export const profiles = {
   compact: "KADAITCHA Compact",
   hybrid: "Hybrid",
 };
-/** B27: dezentes Textmarker-Gelb hinter dem ganzen Take (Sprecher-/Rollen-PDF).
+/** B27: kräftiges Neon-Textmarker-Gelb hinter dem ganzen Take (Sprecher-/Rollen-PDF).
  * Hell genug, dass schwarze Schrift auch im Ausdruck klar lesbar bleibt. */
-export const markerColor = "#FFF3A6";
+export const markerColor = "#FFF700";
 /** Hinterlegte Fläche eines Takes auf einer Seite, in PDF-Punkten von oben. */
 export interface Mark { page: number; x: number; y: number; width: number; height: number }
 export interface Placement {
