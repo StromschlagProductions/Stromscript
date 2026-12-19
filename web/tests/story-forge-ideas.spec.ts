@@ -105,7 +105,7 @@ async function delivered(page: Page, nativeApp: NativeApp | undefined, info: Tes
   return path;
 }
 const pdfText = (path: string) => {
-  const result = spawnSync(process.env.PYTHON ?? "python3", ["-c", "import sys,fitz;print(' '.join(p.get_text() for p in fitz.open(sys.argv[1])))", path], { encoding: "utf8" });
+  const result = spawnSync(process.env.PYTHON ?? "python", ["-c", "import sys,fitz;print(' '.join(p.get_text() for p in fitz.open(sys.argv[1])))", path], { encoding: "utf8" });
   expect(result.status, result.stderr).toBe(0);
   return result.stdout;
 };
