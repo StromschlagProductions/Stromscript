@@ -326,10 +326,12 @@ body.native-shell #paper { will-change: auto; }
 }
 :is(.tiptap, .script-measure) p[data-kind="8"] {
   text-align: right;
+  color: var(--kind-8, #000);
 }
 :is(.tiptap, .script-measure) p[data-kind="9"] {
-  color: #666;
+  color: var(--kind-9, #666);
 }
+:is(.tiptap, .script-measure) p[data-kind="1"] { color: var(--kind-1, #000); }
 :is(.tiptap, .script-measure) p[data-kind="0"]::before {
   content: attr(data-number);
   position: absolute;

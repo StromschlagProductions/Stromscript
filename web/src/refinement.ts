@@ -475,7 +475,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     mode = v.mode === "continuous" ? "continuous" : "pages";
     cast = v.cast !== false;
     takePosition = ["both", "left", "right", "hidden"].includes(String(v.takePosition)) ? String(v.takePosition) : "both";
-    for (const id of studio.uiKinds)
+    for (const id of studio.elementColors.keys())
       document.documentElement.style.setProperty(
         `--kind-${id}`,
         project.layout?.colors?.[id] ??

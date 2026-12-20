@@ -93,7 +93,9 @@ test("four project presets migrate old colors without loss, keep independent cus
 });
 
 test("preset colors follow the existing PDF and print path and preserve independent role highlights", async ({ page }, info) => {
-  await open(page, planningFixture());
+  const fixture = planningFixture();
+  for (const kind of [1, 8, 9]) fixture.blocks.push({ id: planId(900 + kind), kind, runs: [[`SYNTHETISCHES ALTFORMAT ${kind}`, false, false]] });
+  await open(page, fixture);
   for (const [preset, expected] of [["Monochrom", 0], ["Custom 1", 0x123456]] as const) {
     await colors(page); await radio(page, preset).check();
     if (preset === "Custom 1") { await page.getByLabel("Atmo", { exact: true }).fill("#123456"); await page.getByLabel("Atmo", { exact: true }).dispatchEvent("change"); }
@@ -104,10 +106,13 @@ test("preset colors follow the existing PDF and print path and preserve independ
     expect(result.status, result.stderr).toBe(0); expect(JSON.parse(result.stdout)).toEqual([expected, expected]);
     if (preset === "Monochrom") {
       await expect(page.locator(".scene-cast").first()).toHaveCSS("color", "rgb(0, 0, 0)");
+      for (const kind of [1, 8, 9]) await expect(page.locator(`.tiptap p[data-kind='${kind}']`)).toHaveCSS("color", "rgb(0, 0, 0)");
       const all = spawnSync(process.env.PYTHON ?? "python", ["-c", "import fitz,json,sys; print(json.dumps(sorted(set(s['color'] for p in fitz.open(sys.argv[1]) for b in p.get_text('dict')['blocks'] if 'lines' in b for l in b['lines'] for s in l['spans'] if s['text'].strip()))))", path], { encoding: "utf8" });
       expect(all.status, all.stderr).toBe(0); expect(JSON.parse(all.stdout)).toEqual([0]);
     }
   }
+  await colors(page); await radio(page, "Standard").check(); await page.getByRole("button", { name: "Schließen", exact: true }).click();
+  await expect(page.locator(".tiptap p[data-kind='9']")).toHaveCSS("color", "rgb(102, 102, 102)");
   await colors(page); await radio(page, "Monochrom").check(); await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await page.locator("#casting").click(); await page.locator("#page-overview-toggle").click();
   await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true"); await page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true }).check();
