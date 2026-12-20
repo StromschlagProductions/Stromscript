@@ -13,7 +13,7 @@ export function ideaSelection(){
    if(mode)widgets.push(Decoration.widget(pos+1,()=>{const label=document.createElement('label');label.className='idea-choice';label.contentEditable='false';
     const input=document.createElement('input');input.type='checkbox';input.dataset.ideaChoice=id;input.checked=selected.has(id);input.setAttribute('aria-label',`Idee ${number} auswählen`);
     input.onpointerdown=e=>e.stopPropagation();input.onclick=e=>{e.stopPropagation();toggle(id,input.checked,e.shiftKey);};label.append(input);return label;
-   },{key:`consultation-choice-${id}-${selected.has(id)}`,side:-1,stopEvent:()=>true}));
+   },{key:`consultation-choice-${id}-${number}-${selected.has(id)}`,side:-1,stopEvent:()=>true}));
    const notes=origins({...node.attrs.extra,id,text:node.textContent});
    if(notes.length)widgets.push(Decoration.widget(pos+1+node.content.size,()=>{const b=document.createElement('button');b.type='button';b.contentEditable='false';b.className='idea-origin';b.textContent=`Anmerkungen & Herkunft (${notes.length})`;b.onclick=e=>{e.stopPropagation();ask('notes',id);};return b;},{key:`consultation-origin-${id}-${notes.length}`,side:1,stopEvent:()=>true}));
   });return DecorationSet.create(state.doc,widgets);}}});

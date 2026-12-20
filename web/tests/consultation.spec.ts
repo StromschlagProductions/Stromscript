@@ -46,6 +46,13 @@ test('consultation selection: individual, shift range, all/clear, keyboard and p
  await root.getByRole('button',{name:'Auswählen',exact:true}).click();await root.getByLabel('Idee 1 auswählen',{exact:true}).click();await root.getByLabel('Idee 4 auswählen',{exact:true}).click({modifiers:['Shift']});
  await expect(root.locator('.idea-choice input:checked')).toHaveCount(4);await root.getByRole('button',{name:'Auswahl aufheben',exact:true}).click();await expect(root.locator('.idea-choice input:checked')).toHaveCount(0);
  await root.getByLabel('Idee 2 auswählen',{exact:true}).focus();await page.keyboard.press('Space');await expect(root.locator('.idea-choice input:checked')).toHaveCount(1);
+ // Keep mode active while moving: stable IDs keep the selection, ordinal
+ // accessible names must follow the actual new pool order in both directions.
+ await root.locator(`.idea[data-idea-id="${id(2)}"] .idea-text`).click();await page.keyboard.press('End');await page.keyboard.press('Alt+ArrowUp');
+ await expect.poll(async()=>(await project(page)).ideas[0].id).toBe(id(2));
+ const names=()=>root.locator('.idea-choice input').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label')));
+ await expect.poll(names).toEqual([1,2,3,4].map(n=>`Idee ${n} auswählen`));expect(await root.locator('.idea-choice input:checked').getAttribute('data-idea-choice')).toBe(id(2));
+ await page.keyboard.press('Alt+ArrowDown');await expect.poll(async()=>(await project(page)).ideas.map((e:any)=>e.id)).toEqual(fixture().project.ideas.map(e=>e.id));await expect.poll(names).toEqual([1,2,3,4].map(n=>`Idee ${n} auswählen`));
  await root.getByRole('button',{name:'Alle auswählen',exact:true}).click();await expect(root.locator('.idea-choice input:checked')).toHaveCount(4);
  await root.getByRole('button',{name:'Fertig',exact:true}).click();await expect(root.locator('.idea-choice')).toHaveCount(0);
  const second=root.locator(`.idea[data-idea-id="${id(2)}"] .idea-text`);await second.click();await page.keyboard.press('End');await page.keyboard.type(' BEARBEITET');await page.keyboard.press('Alt+ArrowUp');
