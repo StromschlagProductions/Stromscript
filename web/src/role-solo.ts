@@ -1,3 +1,4 @@
+import { acousticJoin, acousticKind } from "./acoustic-role-names";
 import { Extension } from "@tiptap/core";
 import type { Node as PMNode, Fragment } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState, type Transaction } from "@tiptap/pm/state";
@@ -147,10 +148,14 @@ function decorate(doc: PMNode) {
   // Der erste sichtbare Absatz beginnt wie sonst der erste ohne Abstand oben;
   // die Seitenberechnung misst ihn ebenso (pagination.ts).
   const first = m.findIndex(mode => mode !== "hide");
-  let i = 0;
+  let i = 0, previousKind: number | undefined;
   doc.forEach((node, pos) => {
     const index = i, mode = m[i++];
     const classes = [mode === "show" ? "" : `solo-${mode === "hide" ? "hidden" : mode}`, index === first ? "solo-first" : ""].filter(Boolean);
+    if (mode !== "hide") {
+      if (acousticKind(node.attrs.kind)) classes.push(acousticJoin(previousKind, node.attrs.kind) ? "solo-sound-joined" : "solo-sound-separated");
+      previousKind = node.attrs.kind;
+    }
     if (classes.length) decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: classes.join(" ") }));
   });
   return DecorationSet.create(doc, decorations);

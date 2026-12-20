@@ -26,7 +26,10 @@ jobs:
   web:
     name: Web · Build und Browserprüfungen
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Full traced browser coverage now exceeds 41 minutes before the existing
+    # resource/output checks. This is the runner allowance, not a test budget.
+    # Per-test deadlines and every measured performance limit remain unchanged.
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: web

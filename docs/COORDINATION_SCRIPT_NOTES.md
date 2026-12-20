@@ -9,3 +9,5 @@ Die parallele Arbeit I30/I32/B31 liegt zu Beginn in PR #54 (`feature/role-names-
 Geplante Trennung: `web/src/script-notes/` hält private Positionsdaten, differenzierte Dokumenthistorie und Darstellungswidgets. Der reguläre Skriptbaum enthält weiterhin ausschließlich Skriptabsätze; Analyse und Ausgabe erhalten keinen Notiztext. Sichtbare Kästen werden nur für das Editorlayout zusätzlich gemessen; ausgeblendete Notizen nehmen keinerlei Platz ein. Unbekannte erlaubte Metadaten und zukünftige Formate werden erhalten.
 
 Status: Umsetzung begonnen; noch keine neue Qualifikation, Integration oder Veröffentlichung behauptet.
+
+Am 20.12.2026 nach Integration des fremden PR #54 Produkt `b1d41af67a75007fa9968db20311fd6eeb376bd6` regulär übernommen. Einzige Konfliktstelle: Positionsliste der Editorpagination; Notizzeilen und die neue Behandlung benachbarter Klangtypen gemeinsam erhalten. Rollen-/Klangmodule, differenzielle Rollenanlage, Ausgabe und zusätzliche Prüfungen vollständig übernommen, nicht neu implementiert. Dessen Web-Lauf 50691139152 bleibt unangetastet.

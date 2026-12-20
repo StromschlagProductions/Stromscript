@@ -1,3 +1,5 @@
+import { acousticJoin } from "./acoustic-role-names";
+import { acousticLayoutKey, acousticDisplayChanged } from "./acoustic-role-display";
 import { zoomAnchorActive } from "./zoom-anchor";
 import { PagePresenter, type PagePresentation } from "./page-presentation";
 import { keepPlan } from "./pagination-rules";
@@ -136,15 +138,17 @@ export const pagination = Extension.create({
             cast: string,
             ticket: number,
             mode = "show",
+            joined = false,
           ): Promise<Metrics> {
             // I26: eine blasse Trennzeile bzw. Stichwortzeile hat eigene Maße.
-            const signature = (first ? "first:" : "") + (mode === "show" ? "" : mode + ":") + cast;
+            const signature = (first ? "first:" : "") + (mode === "show" ? "" : mode + ":") + cast + "|joined:" + joined + "|names:" + acousticLayoutKey(view.state.doc, node, pos);
             let saved = measurements.metrics.get(node);
             const existing = saved?.get(signature);
             if (existing) return existing;
             const live = view.nodeDOM(pos) as HTMLElement;
             const copy = live.cloneNode(true) as HTMLElement;
             copy.removeAttribute("id");
+            copy.setAttribute("data-acoustic-joined", String(joined));
             copy
               .querySelectorAll("[id]")
               .forEach((n) => n.removeAttribute("id"));
@@ -326,7 +330,7 @@ export const pagination = Extension.create({
             // I26: Ausgeblendete Absätze belegen keinen Platz; die Seiten der
             // gefilterten Ansicht folgen nur dem sichtbaren Inhalt.
             const filtered = soloModes(doc);
-            let firstVisible = true;
+            let firstVisible = true, previousVisibleKind: number | undefined;
             const notes=scriptNoteLayout(view).sort((a,b)=>a.position-b.position);let noteIndex=0;
             const appendNotes=(boundary:number)=>{
               while(noteIndex<notes.length&&notes[noteIndex].position<=boundary){const note=notes[noteIndex++];
@@ -343,7 +347,8 @@ export const pagination = Extension.create({
               if (kind === 2) role = block.text.toLocaleUpperCase("de");
               const mode = filtered?.[i] ?? "show";
               if (mode === "hide") continue;
-              const m = await metrics(node, pos, firstVisible, mode === "divider" ? "" : index.cast[i].join(", "), ticket, mode);
+              const m = await metrics(node, pos, firstVisible, mode === "divider" ? "" : index.cast[i].join(", "), ticket, mode, acousticJoin(previousVisibleKind, kind));
+              previousVisibleKind = kind;
               firstVisible = false;
               y += m.margin;
               m.lines.forEach((line, n) =>
@@ -495,7 +500,7 @@ export const pagination = Extension.create({
                 return;
               }
               if (current.presentation && current.presentation !== previous.presentation) presenter.apply(current.presentation);
-              if (v.state.doc !== prev.doc) schedule();
+              if (v.state.doc !== prev.doc || acousticDisplayChanged(prev, v.state)) schedule();
             },
             destroy() {
               destroyed = true;

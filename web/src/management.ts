@@ -1,3 +1,5 @@
+import { roleListDialog } from "./role-list-dialog";
+import { undoRoleList, type RoleListReceipt } from "./role-list";
 import { scriptIndex } from "./script-index";
 import { renameRole } from "./session";
 import { documentModal } from "./document-dialog";
@@ -143,6 +145,8 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
   });
   content.id = "management-panel";
   content.role = "tabpanel";
+  let lastList: RoleListReceipt | undefined;
+  let listResult = "";
   let disposeSort: (() => void) | undefined;
   d.addEventListener("close", () => disposeSort?.());
   function render() {
@@ -184,6 +188,18 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
         save();
         render();
       });
+      button(toolbar, "Rollenliste einfügen …", () => roleListDialog(editor, receipt => {
+        if (!scope.valid()) return;
+        lastList = receipt; listResult = `${receipt.entries.length} ${receipt.entries.length === 1 ? "Rolle" : "Rollen"} aus der Liste angelegt.`;
+        save(); render();
+      }, d));
+      if (lastList) button(toolbar, "Listenübernahme rückgängig", () => {
+        const result = undoRoleList(editor, lastList!);
+        listResult = `${result.removed} ${result.removed === 1 ? "Rolle" : "Rollen"} entfernt.` + (result.protected ? ` ${result.protected} inzwischen bearbeitete oder verwendete Rollen bleiben geschützt.` : "");
+        if (!result.protected) lastList = undefined;
+        save(); render();
+      });
+      if (listResult) { const result = el("p", content, listResult); result.setAttribute("role", "status"); }
       button(toolbar, "Alphabetisch sortieren", () => {
         project.roleOrder = [...order].sort((a, b) =>
           roles[a].name.localeCompare(roles[b].name, "de"),

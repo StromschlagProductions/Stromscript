@@ -1,3 +1,4 @@
+import { acousticJoin } from "./acoustic-role-names";
 import { openFormatColors } from "./format-colors";
 import { initializePageOverview } from "./page-overview";
 import { ZoomAnchor } from "./zoom-anchor";
@@ -72,10 +73,12 @@ export const derived = Extension.create({
     function build(doc: import("@tiptap/pm/model").Node) {
       const a = scriptIndex(doc);
       const dec: Decoration[] = [];
-      let i = 0;
+      let i = 0, previousKind: number | undefined;
       doc.forEach((node, pos) => {
         const index = i++;
         const attrs: Record<string, string> = {};
+        if (acousticJoin(previousKind, node.attrs.kind)) attrs["data-acoustic-joined"] = "true";
+        previousKind = node.attrs.kind;
         if (
           [5, 6, 7].includes(node.attrs.kind) &&
           /^(Atmo|SFX|Musik):/i.test(node.textContent)

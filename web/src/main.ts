@@ -1,3 +1,4 @@
+import { acousticRoleDisplay } from "./acoustic-role-display";
 import { spellingDecorations, initializeSpelling } from "./spelling";
 import { jumpToScene } from "./script-navigation";
 import { identityPlugin } from "./session";
@@ -283,6 +284,7 @@ export const editor: Editor = new Editor({
     attrs,
     keys,
     derived,
+    acousticRoleDisplay,
     roleSolo,
     pagination,
     spellingDecorations,
