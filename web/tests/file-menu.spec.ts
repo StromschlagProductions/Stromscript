@@ -4,6 +4,18 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 
+test.beforeEach(async ({page})=>{
+ page.on('requestfailed',r=>{if(r.url().includes('/fonts/'))console.log('PUBLIC_FONT_REQUEST_FAILED',new URL(r.url()).pathname,r.failure());});
+ page.on('response',r=>{if(r.url().includes('/fonts/'))console.log('PUBLIC_FONT_HTTP',r.status(),new URL(r.url()).pathname);});
+ page.on('pageerror',e=>console.log('PUBLIC_FONT_PAGE_ERROR',e.message));
+ page.on('console',m=>{if(m.text().startsWith('PUBLIC_FONT_'))console.log(m.text());});
+ await page.addInitScript(()=>{
+  const load=FontFace.prototype.load;
+  FontFace.prototype.load=function(){console.log('PUBLIC_FONT_LOAD',this.family,this.style,this.weight,this.status);return load.call(this).catch(e=>{console.log('PUBLIC_FONT_LOAD_FAILED',this.family,this.style,this.weight,String(e));throw e;});};
+  document.addEventListener('DOMContentLoaded',()=>console.log('PUBLIC_FONT_DOM',JSON.stringify([...document.fonts].map(f=>({family:f.family,style:f.style,weight:f.weight,status:f.status})))));
+ });
+});
+
 async function start(page: Page) {
   await page.addInitScript(() => localStorage.setItem("stromscript-workshop-open", "true"));
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
