@@ -67,7 +67,7 @@ body.production-area #solo-bar, body.focus #solo-bar { display: none; }
 #roles-panel .solo-foot { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; border-top: 1px solid var(--shell-line, #39434d); font-size: calc(13px * var(--ui-scale, 1)); }
 #roles-panel .solo-foot label { display: flex; align-items: center; gap: 6px; color: var(--shell-text, #eee); }
 #roles-panel .solo-foot .solo-foot-buttons { display: flex; gap: 6px; }
-#roles-panel .solo-foot button { flex: 1; margin: 0; min-height: 0; padding: 4px 8px; border: 1px solid var(--shell-line, #4a5560); border-radius: 4px; background: var(--shell-control, #272d34); color: var(--shell-text, #eee); box-shadow: none; font: inherit; cursor: pointer; }
+#roles-panel .solo-foot button { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; min-height: 0; padding: 4px 6px; border: 1px solid var(--shell-line, #4a5560); border-radius: 4px; background: var(--shell-control, #272d34); color: var(--shell-text, #eee); box-shadow: none; font: inherit; cursor: pointer; }
 #roles-panel .solo-foot button:disabled { opacity: .45; cursor: default; }
 #roles-panel .solo-hint { color: var(--shell-secondary, #aab4be); font-size: calc(12px * var(--ui-scale, 1)); }
 
