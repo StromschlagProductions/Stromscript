@@ -1,0 +1,32 @@
+name: Public original-font diagnosis
+on:
+  push:
+    branches: [diagnostic/ideas-public-fonts]
+permissions:
+  contents: read
+jobs:
+  fonts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps webkit
+      - name: Five original public export cases with network and font observations
+        run: npx playwright test -c playwright.menu-public.config.ts --project=webkit --grep 'one export path' --repeat-each=5 --reporter=line --trace=retain-on-failure --output=public-check/font-probe
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Public-Font-Diagnosis-Synthetic-Only
+          path: web/public-check/font-probe/

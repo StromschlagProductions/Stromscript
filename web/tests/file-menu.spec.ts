@@ -170,3 +170,14 @@ for (const action of ["discard", "save"] as const) test(`B25 ${action}: tab titl
   await page.getByRole("dialog", { name: "Änderungen speichern", exact: true }).getByRole("button", { name: "Verwerfen", exact: true }).click();
   await expect(tab("ALPHA")).toHaveCount(0); await colors("BETA");
 });
+
+// Isolated public diagnosis; no production app or original assertions changed.
+test.beforeEach(async({page})=>{
+ page.on('console',message=>{if(message.type()==='error')console.log('PUBLIC_FONT_CONSOLE',message.text());});
+ page.on('pageerror',error=>console.log('PUBLIC_FONT_PAGE_ERROR',String(error)));
+ page.on('requestfailed',request=>console.log('PUBLIC_FONT_REQUEST_FAILED',JSON.stringify({url:request.url(),failure:request.failure()})));
+ page.on('response',response=>{if(response.status()>=400)console.log('PUBLIC_FONT_HTTP_ERROR',JSON.stringify({url:response.url(),status:response.status()}));});
+});
+test.afterEach(async({page},info)=>{
+ console.log('PUBLIC_FONT_RESULT',JSON.stringify({title:info.title,status:info.status,state:await page.evaluate(()=>({status:document.querySelector('#status')?.textContent,fonts:[...document.fonts].map(face=>({family:face.family,weight:face.weight,style:face.style,status:face.status})),source:document.querySelector('script[type=module]')?.getAttribute('src')})).catch(error=>({error:String(error)}))}));
+});
