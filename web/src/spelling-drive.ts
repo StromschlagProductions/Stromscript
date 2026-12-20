@@ -64,7 +64,7 @@ export async function syncPersonalDictionary(manual = false) {
     }
     throw Error('Gleichzeitige Wörterbuchänderungen · erneuter Abgleich folgt.');
   } catch(error) {
-    retry = Date.now()+30000;
+    retry = Date.now()+Math.max(30000,error instanceof DriveError ? error.retryAfter*1000 : 0);
     status('Wörterbuchabgleich ausstehend · '+(error instanceof Error ? error.message : 'Drive nicht erreichbar'));
   } finally { working = false; }
 }

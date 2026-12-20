@@ -49,6 +49,10 @@ jobs:
         working-directory: web
         env:
           STROM_PACKAGED: '1'
+      - name: Gebaute Ausgaben und Eingabe mit 6.000 Fundstellen
+        run: node ci/spelling/output-check.mjs
+        env:
+          STROM_SPELL_STRESS: '1'
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -56,4 +60,5 @@ jobs:
           path: |
             web/test-results/spelling/
             web/test-results/spelling-offline/
+            web/test-results/spelling-outputs/
           if-no-files-found: warn

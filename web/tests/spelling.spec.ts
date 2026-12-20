@@ -148,3 +148,13 @@ test('touch word actions never turn an explicit role into another role; spelling
   await expect(page.locator('.spelling-error')).toHaveCount(0);
   expect(await snapshot()).toEqual(before);
 });
+test('typing invalidates only the edited paragraph decorations while unchanged errors stay visible',async({page})=>{
+  await start(page);await expect(errors(page)).toHaveCount(2);
+  await page.locator('#file').setInputFiles({name:'ABSATZ-CACHE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'stromscript',version:2,blocks:[{id:uuid(20),kind:3,runs:[['Ein Feler hier.',false,false]]},{id:uuid(21),kind:3,runs:[['Noch ein Feler.',false,false]]}]}))});
+  await expect(errors(page)).toHaveCount(2);
+  await wordCursor(page,'Ein');await page.keyboard.press('x');
+  // Check before the 450-ms worker debounce, without changing its timer.
+  expect(await page.locator(`p[id="${uuid(21)}"] .spelling-error`).count()).toBe(1);
+  expect(await page.locator(`p[id="${uuid(20)}"] .spelling-error`).count()).toBe(0);
+  await expect(page.locator(`p[id="${uuid(20)}"] .spelling-error[data-spelling-word="Feler"]`)).toHaveCount(1);
+});

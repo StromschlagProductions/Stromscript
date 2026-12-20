@@ -16,7 +16,24 @@ export const spellingDecorations = Extension.create({
     state:{init:()=>DecorationSet.empty,apply(tr,old) {
       const decorations = tr.getMeta(key);
       if (decorations) return DecorationSet.create(tr.doc,decorations);
-      return tr.docChanged ? DecorationSet.empty : old;
+      if (!tr.docChanged || old === DecorationSet.empty) return old;
+      // Preserve untouched paragraphs. Dropping thousands of inline spans on
+      // each keystroke would turn a local edit into a document-wide DOM update.
+      const invalid = new Set<string>();
+      tr.mapping.maps.forEach((map,index) => map.forEach((_oldFrom,_oldTo,newFrom,newTo) => {
+        const rest = tr.mapping.slice(index+1), size = tr.doc.content.size;
+        const from = Math.max(0,Math.min(size,rest.map(newFrom,-1)));
+        const to = Math.max(from,Math.min(size,rest.map(newTo,1)));
+        for (const pos of [from,to]) {
+          const parent = tr.doc.resolve(pos).parent;
+          if (parent.isTextblock) invalid.add(parent.attrs.id);
+        }
+        tr.doc.nodesBetween(from,to,node => {
+          if (node.isTextblock) { invalid.add(node.attrs.id); return false; }
+        });
+      }));
+      const mapped = old.map(tr.mapping,tr.doc);
+      return mapped.remove(mapped.find().filter(decoration => invalid.has(decoration.spec.blockId)));
     }},props:{decorations:state=>key.getState(state)}
   })]; }
 });
@@ -70,7 +87,7 @@ export function initializeSpelling(editor:Editor) {
     editor.state.doc.forEach((node,pos)=>positions.set(node.attrs.id,pos+1));
     return issues.flatMap(issue=>{
       const pos=positions.get(issue.blockId);
-      return pos===undefined?[]:[Decoration.inline(pos+issue.from,pos+issue.to,{class:'spelling-error','data-spelling-word':issue.word})];
+      return pos===undefined?[]:[Decoration.inline(pos+issue.from,pos+issue.to,{class:'spelling-error','data-spelling-word':issue.word},{blockId:issue.blockId})];
     });
   }
   function clear() { issues=[];checkedRevision=-1;editor.view.dispatch(editor.state.tr.setMeta(key,[]).setMeta('addToHistory',false)); }
@@ -105,18 +122,20 @@ export function initializeSpelling(editor:Editor) {
       if (enabled && token===revision) {clear();state('Rechtschreibung fehlgeschlagen · Einstellungen öffnen');notice('Rechtschreibung konnte nicht geladen oder ausgeführt werden. Schreiben bleibt möglich. Unter Bearbeiten → Rechtschreibung und Wörterbuch erneut einschalten; fehlende Markierungen bedeuten derzeit keine fehlerfreie Prüfung.',true);}
     } finally { running=false;if (again && enabled) schedule(); }
   }
-  const changed=()=>{
+  const changed=(clearAll = true)=>{
     revision++;
     const owner=activeEntry();
     if(owner) editor.state.doc.forEach(node=>{
       const id=`${owner.id}:${node.attrs.id}`, previous=ignored.get(id);
       if(previous && previous.text!==textOf(node)) ignored.delete(id);
     });
-    clear();schedule();
+    checkedRevision=-1;
+    if (clearAll) clear();
+    schedule();
   };
-  editor.on('update',changed);
+  editor.on('update',()=>changed(false));
   window.addEventListener('strom-document-changed',()=>{for(const id of ignored.keys())if(!workspace.order.some(owner=>id.startsWith(owner+':')))ignored.delete(id);changed();});
-  window.addEventListener('strom-dictionary-changed',changed);
+  window.addEventListener('strom-dictionary-changed',()=>changed());
   window.addEventListener('strom-dictionary-error',(event)=>notice((event as CustomEvent).detail,true));
   function target(pos=editor.state.selection.head):Target | undefined {
     if (!enabled || !activeEntry() || !editor.isEditable) return;
