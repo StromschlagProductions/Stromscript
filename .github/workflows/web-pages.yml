@@ -327,29 +327,27 @@ jobs:
   diagnose:
     if: github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != ''
     runs-on: ubuntu-24.04
-    permissions:
-      actions: read
-      contents: read
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: web
     steps:
-      - name: Read browser failure details
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+      - name: Diagnostic only, checkpoint the stalled public acceptance without deploying
+        run: node scripts/check-public.mjs
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RUN_ID: ${{ inputs.diagnostic_run }}
-        run: |
-          status=$(gh run view "$RUN_ID" --json status --jq .status 2>diagnostic-error.txt) || status=unknown
-          cat diagnostic-error.txt > failure.txt
-          if [ "$status" = "completed" ]; then
-            gh run view "$RUN_ID" --log >> failure.txt 2>&1 || true
-          else
-            gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" > jobs.json 2>>failure.txt || true
-            for job in $(node -e 'const fs=require("fs");try{for(const j of JSON.parse(fs.readFileSync("jobs.json")).jobs ?? [])if(j.status==="in_progress")console.log(j.id)}catch{}'); do
-              gh api "repos/$GH_REPO/actions/jobs/$job/logs" >> failure.txt 2>&1 || true
-            done
-          fi
-          node --input-type=module <<'JS'
-          import {readFileSync} from 'node:fs';
-          const lines=readFileSync('failure.txt','utf8').replace(/https:\/\/\S*sig=\S+/g,'[temporary log URL omitted]').replace(/\x1b\[[0-9;]*m/g,'').split('\n').slice(-160);
-          for(let i=0;i<lines.length;i+=25){const message=lines.slice(i,i+25).join('\n').replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');console.log('::notice title=Browser failure details::'+message);}
-          JS
-
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: fea880db488b8765cc1636f812eef8e2084c7bb7
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: I02-public-diagnostic
+          path: web/public-check/
