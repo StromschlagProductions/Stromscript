@@ -77,7 +77,7 @@ jobs:
           STROM_SPELL_STRESS: '1'
       - name: Native Chrome and actually installed PWA shortcut acceptance
         run: |
-          sudo apt-get install -y --no-remove xvfb xdotool
+          sudo apt-get install -y --no-remove xvfb xdotool x11-xserver-utils
           xvfb-run -a -s '-screen 0 1600x1000x24' node ci/spelling/native-shortcuts.mjs
         env:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}

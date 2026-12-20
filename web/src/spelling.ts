@@ -278,14 +278,16 @@ export function initializeSpelling(editor:Editor) {
   button(edit,'Rechtschreibung und Wörterbuch …',settings).id='spelling-settings-open';
   button(edit,'Hilfe zur Rechtschreibung …',()=>{const d=modal('Hilfe zur Rechtschreibung');el('p',d,'Rechtsklick auf ein rot unterstrichenes Wort: Vorschläge stehen zuerst, danach Wort lernen und Einmal ignorieren. Auf iPad/Touch: Cursor in das Wort setzen und Bearbeiten → Wortaktionen öffnen.');el('p',d,'Wort lernen: Alt+L (L wie Lernen). Nächste Fundstelle: Strg+M (auf dem Mac ebenfalls Control), zusätzlich im Menü Bearbeiten. Beide Kürzel gelten nur im fokussierten, bearbeitbaren Skripteditor. AltGr, zusätzliche Modifikatoren, IME-Eingabe und gehaltene Tasten lösen keine Wortaktion aus. Strg+L bleibt der Browseradresszeile vorbehalten. Am Dokumentende wird nicht automatisch umgesprungen.');el('p',d,'Das persönliche Wörterbuch gilt für alle Projekte. Verwaltung, Import/Export und optionaler Geräteabgleich stehen unter Bearbeiten → Rechtschreibung und Wörterbuch. Prüfung und gelernte Wörter funktionieren nach vollständigem Laden auch offline.');}).id='spelling-help';
   document.addEventListener('keydown',event=>{
-    if (event.defaultPrevented || event.isComposing || editor.view.composing || event.keyCode===229 || event.repeat || event.getModifierState('AltGraph') || !editor.view.hasFocus() || !editor.isEditable || !(event.target instanceof Node) || !editor.view.dom.contains(event.target)) return;
+    if (event.defaultPrevented || event.isComposing || editor.view.composing || event.keyCode===229 || event.getModifierState('AltGraph') || !editor.view.hasFocus() || !editor.isEditable || !(event.target instanceof Node) || !editor.view.dom.contains(event.target)) return;
     if(event.shiftKey || event.metaKey || (event.target instanceof Element && event.target.closest('input,textarea,select,dialog,[contenteditable="false"]')))return;
-    if (event.altKey&&!event.ctrlKey&&event.code==='KeyL') {
-      const t=issueTarget();if(!t)return;
-      event.preventDefault();event.stopImmediatePropagation();void learn(t);
-    } else if (event.ctrlKey&&!event.altKey&&event.code==='KeyM') {
-      event.preventDefault();event.stopImmediatePropagation();void next();
-    }
+    const learnKey=event.altKey&&!event.ctrlKey&&event.code==='KeyL';
+    const nextKey=event.ctrlKey&&!event.altKey&&event.code==='KeyM';
+    if(!learnKey&&!nextKey)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    // Consume a held shortcut, including after the first learning operation
+    // removed its finding. Repeats must not fall through to native text input.
+    if(event.repeat)return;
+    if(learnKey){const t=issueTarget();if(t)void learn(t);}else void next();
   },true);
   editor.view.dom.setAttribute('spellcheck',String(!enabled));
   void readPersonalDictionary().then(schedule).catch(()=>{dictionaryStorageError();state('Wörterbuch laden fehlgeschlagen');});

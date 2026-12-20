@@ -13,6 +13,7 @@ await mkdir(output,{recursive:true});await mkdir(resolve(root,'.cache'),{recursi
 const profile=await mkdtemp(resolve(root,'.cache/spelling-native-'));
 const xdo=(...args)=>execFileSync('xdotool',args,{encoding:'utf8',timeout:10000}).trim();
 const windows=()=>xdo('search','--onlyvisible','--maxdepth','1','--name','STROMSCRIPT').split(/\s+/).filter(Boolean);
+const hold=async(modifier,key)=>{xdo('keydown',modifier,'keydown',key);await new Promise(r=>setTimeout(r,650));xdo('keyup',key,'keyup',modifier);};
 let server,context,cdp,installed=false;
 try{
  if(['localhost','127.0.0.1'].includes(new URL(url).hostname)){
@@ -20,6 +21,7 @@ try{
   await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',()=>no(Error('Built server exited')));});
  }
  const chromeVersion=execFileSync('google-chrome',['--version'],{encoding:'utf8'}).trim();assert.match(chromeVersion,/Google Chrome/);
+ execFileSync('xset',['r','on']);execFileSync('xset',['r','rate','250','20']);
  context=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:false,viewport:null,args:['--window-size=1600,1000']});
  await context.addInitScript(()=>{
   window.nativeSpellingKeys=[];window.learnNoticeCount=0;
@@ -49,9 +51,18 @@ try{
   console.log(`SPELLING_NATIVE_MENU ${mode} ${menuPixels.toString('base64')}`);
   await target.keyboard.press('Escape');
   const before=await target.locator('.tiptap').evaluate(el=>el.editor.getJSON());
+  // The actual browser's unbound editable path must leave Ctrl+M free; the
+  // app shortcut deliberately does not own this separate focused input.
+  const probeBefore=await target.evaluate(()=>{const probe=document.createElement('div');probe.id='native-shortcut-probe';probe.contentEditable='true';probe.textContent='SYNTHETISCHER KÜRZELVERGLEICH';document.body.append(probe);probe.focus();return probe.innerHTML;});
+  xdo('key','--clearmodifiers','ctrl+m');await target.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.equal(await target.locator('#native-shortcut-probe').innerHTML(),probeBefore,'Ctrl+M has an existing native writing action');
+  assert.equal(await target.evaluate(()=>document.activeElement?.id),'native-shortcut-probe','Ctrl+M took browser focus');
+  await target.locator('#native-shortcut-probe').evaluate(el=>el.remove());
   await target.locator('.tiptap').evaluate(el=>{el.editor.commands.focus('start');});
-  xdo('key','--clearmodifiers','ctrl+m');
+  await expect.poll(()=>target.evaluate(()=>document.querySelector('.tiptap').editor.view.hasFocus())).toBe(true);
+  await hold('Control_L','m');
   await expect.poll(()=>target.evaluate(()=>getSelection()?.toString())).toBe(word);
+  assert.equal(await target.locator('.tiptap').evaluate(el=>el.editor.state.selection.from),1+text.indexOf(word),'Held next shortcut advanced more than once');
   assert.equal(await target.evaluate(()=>document.querySelector('.tiptap').editor.view.hasFocus()),true);
   assert.deepEqual(await target.locator('.tiptap').evaluate(el=>el.editor.getJSON()),before,'Next issue altered the script');
   xdo('key','--clearmodifiers','ctrl+alt+l');await expect(target.locator('#spelling-notice')).toHaveCount(0);
@@ -62,17 +73,19 @@ try{
   },word);
   await expect(target.locator('#spelling-status')).toContainText('Fundstelle');
   const beforeLearning=await target.locator('.tiptap').evaluate(el=>el.editor.getJSON());
-  xdo('keydown','Alt_L','keydown','l','keydown','l','keyup','l','keyup','Alt_L');
+  await hold('Alt_L','l');
   await expect(target.locator('#spelling-notice')).toContainText('gespeichert');await expect(errors).toHaveCount(0);
   assert.equal(await target.evaluate(()=>window.learnNoticeCount),1,'A held key learned more than once');
   assert.deepEqual(await target.locator('.tiptap').evaluate(el=>el.editor.getJSON()),beforeLearning,'Word shortcut altered script text, UUID or formatting');
   const standalone=await target.evaluate(()=>matchMedia('(display-mode: standalone)').matches);assert.equal(standalone,mode==='pwa');
   const nativeKeys=await target.evaluate(()=>window.nativeSpellingKeys);assert(nativeKeys.some(e=>e.code==='KeyL'&&e.alt&&!e.ctrl&&!e.shift&&!e.meta));assert(nativeKeys.some(e=>e.code==='KeyM'&&e.ctrl&&!e.alt&&!e.shift&&!e.meta));
+  assert(nativeKeys.some(e=>e.code==='KeyL'&&e.alt&&!e.ctrl&&e.repeat),'Native Alt+L auto-repeat was not exercised');
+  assert(nativeKeys.some(e=>e.code==='KeyM'&&e.ctrl&&!e.alt&&e.repeat),'Native Ctrl+M auto-repeat was not exercised');
   // Render the actual menu in the native window as a reviewable image.
   await target.locator('#file').setInputFiles({name:`SYNTHETISCH-MENUE-${mode}.stromscript`,mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...fixture,blocks:[{...fixture.blocks[0],runs:[['Ein Xqzwvtrpbnmlkjhgfdsa.',false,false]]}]}))});
   const unknown=target.locator('.spelling-error');await expect(unknown).toHaveCount(1);await unknown.click({button:'right'});await expect(target.locator('.context-menu .spelling-actions')).not.toHaveAttribute('aria-busy','true');
   await target.screenshot({path:resolve(output,`${mode}-context-menu.png`)});
-  return{mode,standalone,nativeKeys,learnedOnce:true,nextIssueSelected:true,scriptUnchanged:true,windowId};
+  return{mode,standalone,nativeKeys,learnedOnce:true,nextIssueSelected:true,scriptUnchanged:true,unboundCtrlMComparison:true,nativeAutoRepeat:true,windowId};
  }
  const browserProof=await check(page,'Feler',windows()[0],'browser');
  await cdp.send('PWA.install',{manifestId:url});installed=true;
