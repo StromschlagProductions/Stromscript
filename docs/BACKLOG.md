@@ -188,7 +188,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Fünf Modelle im Story Room von PR #17 integriert. Weiterführende Stoffarbeit und Assistenten offen. |
 | I09 | Sicherung und Austausch | Verständliche Wiederherstellung älterer Fassungen, optionale private Sicherung und verlässlicher Rückweg in andere Schreibprogramme; FDX-Export als Prüfidee aus Claudes Audit, noch keine bestätigte Produktentscheidung. | Drive/Export/Wiederherstellung vorhanden; zusätzliche Sicherungs-/Austauschwünsche getrennt offen. |
 | I10 | Seitenumbrüche | Saubere Gruppen aus Rolle, Spielanweisung und Dialog; optionale neue Seite bei Szenenbeginn. Aktuellen Funktionsstand vor Änderungen prüfen. | Grundregeln und Szenenoptionen seit 0.6 dokumentiert; erhalten und persönlich prüfen. |
-| I11 | Dual Dialog | Zwei Sprecherblöcke wahlweise nebeneinander auf gleicher Ausgangshöhe oder wieder untereinander darstellen. Konkrete Anforderungen siehe unten. | Neu gesammelt; Umsetzung nicht beauftragt. |
+| I11 | Dual Dialog | Zwei vollständige Takes nebeneinander: Cursor in erster Rolle oder Auswahl beider Takes; ein Paar pro Aufruf; Bearbeiten → Dual Dialog, Rückweg und Ausgabe erhalten. Konkrete Anforderungen vom 20.12.2026 siehe unten. | Bedienablauf konkretisiert; Umsetzung noch nicht gestartet. |
 | I12 | Anbindung an das andere Produktionstool | Zusammenarbeit/Datenaustausch mit dem eigenen Produktionstool erhalten und konkretisieren; im bisherigen Kontext Control Room genannt. Welches Tool und welche aktuelle Schnittstelle maßgeblich sind, vor einem Entwicklungsauftrag bestätigen. Keine erfundene vorhandene Integration. | Erhaltenes Integrationsziel; Schnittstelle und tatsächliche Abnahme offen. |
 | I13 | Layout und Titelblatt | CALVARIA Classic, KADAITCHA Compact und optionale Mischgestaltung; individuelle Schriften und Titelblätter mit frei angeordneten Grafiken, Logos und Textfeldern/Vorlagen. Vorhandene Funktionen erhalten und nach Bedarf verbessern. | Profile und Titelblattgestaltung vorhanden; Erweiterungen/Hybrid gesondert prüfen. |
 | I14 | Produktionsfortschritt und Musikplanung | Optional Fortschritt für Schnitt, Atmo, SFX, Musik und Mix; Score-/Musikplanung; Warnung bei Änderungen an bereits geschnittenen Takes. Aus früherer Gesprächsrecherche rekonstruiert, noch kein neuer Auftrag. | Erhaltener Wunsch; keine fertige Integration nachgewiesen. |
@@ -346,6 +346,29 @@ Für die spätere Ausgestaltung: Ein einfacher Befehl für zwei zusammengehörig
 - Bei späterer Umsetzung Bearbeitung, Undo/Redo, Seitengrenzen, Speichern/Wiederöffnen, PDF und Sprecherunterlagen mitprüfen. Erhalt vorhandener Dual-Dialog-Informationen beim Import sowie Darstellung in Austauschformaten prüfen; aktueller Implementierungsstand nicht untersucht.
 - Status: **gesammelt, noch nicht zur Implementierung beauftragt.**
 
+### Konkretisierung vom 20.12.2026 – verbindlicher Bedienablauf
+
+Diese aktuelle Präzisierung ersetzt die älteren offenen Angaben zu Auswahl und Menüplatzierung oben. Ausschließlich Web-App/PWA; die historische Desktop-Anforderung ist durch WEB_ONLY.md ersetzt.
+
+**Ziel:** Zwei unmittelbar aufeinanderfolgende vollständige Takes stehen als bearbeitbarer Text nebeneinander, mit getrennten Take-Nummern und Rollennamen auf derselben Ausgangshöhe. Jeder Take umfasst Rolle, zugehörige Spielanweisungen und gesprochenen Text. Links steht der erste, rechts der zweite Take. Schriftgröße und Schnitte bleiben regulär; schmalere Spalten führen zu entsprechendem Textumbruch, nicht zu verkleinerter Schrift. Der anschließende normale Absatz beginnt unterhalb des längeren Takes.
+
+**Zwei gleichwertige Bedienwege:**
+- Ohne Auswahl: Cursor in der ersten Rollenzeile; „Dual Dialog“ verbindet diesen Take mit dem unmittelbar folgenden.
+- Mit Auswahl: Zwei vollständige Takes einschließlich Rollen, Spielanweisungen und Dialog markieren; „Dual Dialog“ verbindet genau diese beiden.
+- Ein Paar pro Aufruf. Bei mehr als zwei vollständig ausgewählten Takes nur die ersten beiden verbinden, die übrigen unverändert lassen. Keine geradzahlige Mehrfachauswahl oder automatische Serienpaarung verlangen.
+- Unvollständige beziehungsweise ungeeignete Auswahl erzeugt keine unerwartete Paarung; kurzer verständlicher Hinweis. Keine Paarung über eine dazwischenliegende Szene, Regie, Musik-/Atmo-/SFX-Passage hinweg.
+
+**Befehl und Rückweg:** „Bearbeiten → Dual Dialog“ als vereinbarte Menüplatzierung; derselbe Befehl löst ein vorhandenes Paar aus einer seiner Rollenzeilen wieder in die ursprüngliche Reihenfolge untereinander auf. Ein zusätzliches Vorkommen im vorhandenen Kontext-Untermenü „Skriptformat“ ist nur ein Vorschlag. Noch kein endgültiges Tastenkürzel; Strg+D wegen des Browserbefehls nicht ungeprüft übernehmen. Die inzwischen veröffentlichten Alt+L / Strg+M aus I02 erhalten.
+
+**Wiederholte Einsätze:** Zwei Takes bilden ein Paar; danach kann eine normale Regieanweisung über die reguläre Textbreite folgen und anschließend ein weiteres eigenständiges Paar. Damit bleibt zweimaliges gleichzeitiges Ansetzen mit Pause dazwischen möglich. Keine privaten Referenztexte oder Screenshots ins öffentliche Repository übernehmen; synthetische Beispiele reichen.
+
+**Erhalt und Abnahme:** Paarzuordnung dauerhaft im Dokument speichern, getrennte Rollenidentitäten und Take-Zuordnung erhalten. Bearbeitung, Auswahl, Undo/Redo, Seitenwechsel einschließlich langer Paare, Speichern/Wiederöffnen, PDF, Seitenübersicht, Solo/Mute und Sprecher-/Produktionsunterlagen zusammen prüfen. Bildschirm und PDF sollen dieselbe Paarung und passende Take-Nummern zeigen. Import vorhandener Fade-In-/Austauschinformationen gezielt untersuchen; keine bereits fertige Importunterstützung behaupten.
+
+**Spielzeit:** Die mit Anwender und Claude abgestimmte Berechnung einschließlich `hoerspieltempo/1` bleibt durch diesen Auftrag unverändert. Eine gesonderte künftige zeitliche Bewertung gleichzeitiger Takes erfordert eine ausdrückliche fachliche Beauftragung; die ältere allgemeine Überlagerungsidee oben ist dafür keine Freigabe.
+
+**Stand:** Fachlich für einen eigenen Umsetzungsauftrag konkretisiert und vom Anwender gewünscht; hier nur auf ausdrücklichen Auftrag im Katalog dokumentiert. Keine Implementierung oder Veröffentlichung durch diese Katalogpflege gestartet. Im am 20.12.2026 geprüften Produktstand keine fertige Unterstützung in Modell, Seitenplanung oder PDF nachgewiesen. Ein späterer Implementierungsauftrag umfasst gemäß AUFTRAGSSTANDARD.md die vollständige Web-Lieferung.
+
+
 ## B07 – Web-Kontextmenü: Untermenüs abgeschnitten, Scrollbalken statt Überlagerung
 
 Am 15.12.2026 durch Anwender mit Screenshot konkretisiert: Rechtsklick im Web-Editor öffnet das Kontextmenü. Beim Öffnen eines Untermenüs (unter anderem Fountain-/Format-Einträge; Beschriftungen im Screenshot teilweise verdeckt) wird dieses abgeschnitten. Horizontale und vertikale Scrollbalken erscheinen im Menübereich. Das Untermenü soll außerhalb der Fläche des Elternmenüs über dem Editor sichtbar und bedienbar sein.
@@ -496,6 +519,19 @@ Intern dürfen und müssen lokale Dauerhaftigkeit, ausstehende Übertragung und 
 **Abnahme:** Neues/importiertes Projekt → normales Speichern → anderes Gerät öffnen → dort ändern/speichern → am ersten Gerät wieder aufnehmen, ohne „Übernehmen“, „Hochladen“ oder „Jetzt synchronisieren“. Zusätzlich Offlineeingabe, Neustart, Wiederverbindung, offene lokale Änderungen beim Empfang, zwei Geräte und unterbrochene Übertragungen prüfen. Der vorhandene Datei-/Revisions-/Konfliktkern soll wiederverwendet werden.
 
 **Status:** Produktanforderung präzisiert, Umsetzung offen; ersetzt die vorgeschlagene bloße Zielauswahl als vollständige Lösung. Screenshotreferenzen bleiben privat. Bereits dokumentierte Regel „Drive bevorzugt, direkt speichern ohne Verwaltungsübernahme“ wird hier konkretisiert.
+
+### Ergänzung vom 20.12.2026 – Speichern, Offline-Arbeit und Wiederherstellung abnehmen
+
+Im Fachchat „02 – Funktionen & Workflow“ als nächster Schwerpunkt besprochen. Vorhandene Implementierung und Nachweise zuerst prüfen; dieser Katalogeintrag ist kein Nachweis vollständiger Abnahme und startet keine parallelen Speicheränderungen.
+
+**Konkreter Praxisfall:** Dasselbe Projekt im Studio, am Arbeitsplatz, auf Laptop und gegebenenfalls iPad bearbeiten. Zu Hause App und Projekt auf dem iPad vollständig laden und Offline-Neustart prüfen; unterwegs ohne Netz schreiben; zu Hause die App mit Internet öffnen, gegebenenfalls erneut anmelden und Übertragung bestätigen lassen; danach am Studiorechner den aktuellen Drive-Stand beziehen und den zuletzt unterwegs geschriebenen Text wiederfinden. Das bloße Einschalten eines Geräts oder „Drive verbunden“ beweist keine Übertragung beziehungsweise Aktualität. Ein noch offline befindliches Gerät kann seine neueren Änderungen anderen Geräten nicht mitteilen.
+
+**Prüfumfang:** Lokale Autosicherung und tatsächlicher Wiederladeweg; Schließen unmittelbar nach Eingabe; Browserabbruch; Offline-Neustart; abgelaufene Anmeldung; Wiederverbindung und dauerhafte Uploadwarteschlange; PC-/iPad-Änderungen und Konflikte; voller Browserspeicher; beschädigter Einzeldatensatz ohne Verlust des Zugangs zu anderen Projekten; Programmupdate/Rückweg; Wiederherstellung älterer Fassungen; unabhängiger Skriptexport und erneuter Import. Vorhandene Tests weiterverwenden, konkrete Lücken reproduzieren und erst dann gezielt beheben. Echte Google-Konto-/Zweitgeräteprüfung und persönliche iPad-Abnahme von Simulationen unterscheiden. Während Wörterbuch-/Drive- oder anderer paralleler Arbeit Überschneidungen abstimmen.
+
+**Besprochene Oberflächenvorschläge, noch keine einzeln freigegebene Endgestaltung:** Konto-Verbindung von Dokumentabgleich trennen; nach Öffnen „Stand wird geprüft …“, eindeutiger bestätigter Abgleichzustand, lokale Sicherung mit ausstehendem Upload und gegebenenfalls Zeitangabe, verständliche Konfliktmeldung mit Erhalt beider Fassungen. Kein Text darf Aktualität gegenüber unbekannten Offlineänderungen versprechen. Wiederherstellung leicht erreichbar und zunächst als Kopie; vollständige unabhängige .stromscript-Sicherung weiterhin einfach zugänglich. Dauerhaften Browserspeicher und Grenzen lokaler Backups prüfen, keine absolute Verlustfreiheit zusagen.
+
+**Bezeichnung:** „Gemeinsames Projekt · Google Drive“ bezeichnet im aktuellen Code den Geräteabgleich desselben Projekts, keine Mehrpersonen-Zusammenarbeit. Vereinfachung als Vorschlag festhalten: Dateiname sowie getrennte Konto-/Speicherzustände reichen bei Drive-Projekten; „Nur auf diesem Gerät“ bleibt bei rein lokaler Ablage wesentlich. Nicht allein die Desktop-Stilllegung als Grund zum Entfernen der eigentlichen Abgleichfunktion verwenden.
+
 
 ## B16 – Exportname aus Projektname; ausschließlich bewusst gespeicherte Dateien im Zielordner
 
