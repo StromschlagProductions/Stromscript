@@ -1,0 +1,88 @@
+{
+  "syntheticOnly": true,
+  "productBranch": "feature/web-workplace-publication",
+  "programCommit": "d61c3bea427767d937893edc9bc31b8d3d59cbbb",
+  "runtimeUnchangedFrom": "c4d6b8361cd68ee1734ecfaa634bf502af62a037",
+  "prQualification": {
+    "run": 50672182173,
+    "matrixPassed": 795,
+    "conditionalSkipped": 147,
+    "status": "success"
+  },
+  "consultationQualification": {
+    "run": 50672182223,
+    "contractPassed": 8,
+    "builtBrowserPassed": 18,
+    "waitingUpdatesPassed": 2,
+    "installedPwaClipboardOffline": true,
+    "status": "success"
+  },
+  "paperImportPrecondition": {
+    "controlledProof": "import-ready-causal-proof.json",
+    "localChromiumPassed": 10,
+    "webkitRun": 50682609267,
+    "webkitStartupPassed": 20,
+    "additionalUnchangedPaginationPassed": 5,
+    "originalAssertionsAndTimeoutsPreserved": true,
+    "status": "success"
+  },
+  "publication": {
+    "run": 50683300584,
+    "status": "success",
+    "publicProof": "public-pwa-proof.json",
+    "buildStatus": "success",
+    "buildJob": 156393567566,
+    "writingP95Ms": 32,
+    "writingCharacters": 432,
+    "updatePreviousCommit": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+    "waitingUpdateEnginesPassed": 2,
+    "matrixPassed": 795,
+    "conditionalSkipped": 147,
+    "builtConsultationPassed": 18,
+    "allZoomsStatus": "success",
+    "allZoomsJob": 156408581372,
+    "zoomWritingP95Ms": {
+      "125": 39,
+      "150": 37,
+      "100": 39,
+      "200": 33,
+      "50": 44,
+      "75": 39
+    },
+    "deployJob": 156409470897,
+    "deployStatus": "success",
+    "deployedAtUtc": "2026-12-20T22:25:36Z",
+    "publicVerificationJob": 156411055504,
+    "publicVerificationStatus": "success",
+    "publicBrowserCasesPassed": 66,
+    "publicConsultationCasesPassed": 18,
+    "publicScreenshotsVisuallyReviewed": true,
+    "publicMenuFirstAttempt": {
+      "job": 156409540822,
+      "passed": 7,
+      "failed": 1,
+      "observed": "One WebKit startup reported unavailable original font; source and 83 assets were verified; root unproved",
+      "targetedUnchangedProbeRun": 50688770961,
+      "targetedProbePassed": 5,
+      "fourOriginalFontsLoadedEachTime": true,
+      "reportedNetworkOrConsoleFailures": 0,
+      "onlyFailedPublicJobRerun": true,
+      "buildOrDeployRepeated": false
+    }
+  },
+  "previousFailedPublication": {
+    "run": 50676755835,
+    "attempt1": "one existing WebKit pagination whole-test timeout; no deployment; targeted unchanged runs passed, original root unproved",
+    "attempt2": "existing paper startup zoom check accepted empty-workspace ready before async import; additional import preconditions added without changing limits; no deployment"
+  },
+  "excluded": [
+    "Windows builds",
+    "AI API or automatic AI transmission",
+    "Ollama PR40",
+    "I33 script authors notes"
+  ],
+  "practicalLimits": [
+    "External AI response semantics and completeness cannot be guaranteed",
+    "Physical iPad/Safari and private accounts not personally accepted; synthetic Chromium/WebKit tests only"
+  ]
+}

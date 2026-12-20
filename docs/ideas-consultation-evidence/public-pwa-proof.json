@@ -1,0 +1,31 @@
+{
+  "synthetic": true,
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "source": {
+    "schemaVersion": 1,
+    "sourceCommit": "d61c3bea427767d937893edc9bc31b8d3d59cbbb",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-Dw3gd53T.js"
+  },
+  "chromeVersion": "Google Chrome 158.0.8127.88",
+  "installedVia": "Chrome PWA.install; PWA.launch",
+  "standalone": true,
+  "actualClipboardReadback": true,
+  "requestAndSnapshotSaved": true,
+  "fullResponseAndSourceSaved": true,
+  "reviewedAcceptance": true,
+  "existingIdeaIdsAndUnknownFieldsPreserved": true,
+  "offlineReloadPreserved": true,
+  "images": [
+    {
+      "name": "notebook",
+      "bytes": 105411,
+      "sha256": "90d56fb6e1f759d365ea304c9cac6c902a45952f40b21f8592404771a7729af9"
+    },
+    {
+      "name": "suggestions",
+      "bytes": 98990,
+      "sha256": "512ad1cb03beb1b7e90fb962d97f9ddea97d8709f4b3d40c7998608a1be0175d"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "controlledFileReadGate": true,
+  "originalReadyAssertAcceptedEmptyWorkspace": {
+    "status": "Datei wird geöffnet …",
+    "workspace": "empty",
+    "blocks": 1,
+    "pagination": "ready"
+  },
+  "confirmedImportThenZoom": {
+    "status": "Lokal gespeichert",
+    "workspace": "document",
+    "blocks": 2052,
+    "pagination": "ready",
+    "pages": 224
+  },
+  "zoomMilliseconds": 144
+}
