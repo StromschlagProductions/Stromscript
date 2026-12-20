@@ -6,6 +6,23 @@ import {join,resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import ts from 'typescript';
 
+test('screen reader distinguishes spelling waves from author underlines',async({page})=>{
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const source=ts.transpileModule(readFileSync('tests/helpers/screen-geometry.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText.replace('export class ScreenGeometry','window.B17Geometry = class ScreenGeometry');
+ await page.evaluate(source);
+ const result=await page.evaluate(()=>{
+  const fixture=document.createElement('div');
+  fixture.innerHTML='<p><span class="spelling-error" style="text-decoration:underline wavy red">wave</span></p><p><u><span class="spelling-error" style="text-decoration:underline wavy red">outer author</span></u></p><p><span class="spelling-error" style="text-decoration:underline wavy red"><u>inner author</u></span></p><p style="text-decoration:underline"><span class="spelling-error" style="text-decoration:underline wavy red">paragraph author</span></p>';
+  document.body.append(fixture);
+  try{return [...fixture.children].map(element=>{
+   const texts:Text[]=[];const walk=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);let node;while(node=walk.nextNode())texts.push(node as Text);
+   const reader=new (window as any).B17Geometry({rangeReads:0,layoutHits:0,layoutMisses:0,styleReads:0});
+   return reader.read(element,texts,element.getBoundingClientRect(),1,-Infinity,Infinity,true,true).flatMap((line:any)=>line.runs.map((run:any)=>run.underline));
+  });}finally{fixture.remove();}
+ });
+ expect(result).toEqual([[false],[true],[true],[true]]);
+});
+
 test('current screen geometry matches searchable embedded-font PDF of the same snapshot',async({page,nativeApp,browserName},info)=>{
  test.setTimeout(180000);await page.setViewportSize({width:1600,height:1000});await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  const native=!!nativeApp;const failures:any[]=[];

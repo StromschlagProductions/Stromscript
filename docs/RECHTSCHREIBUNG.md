@@ -9,6 +9,7 @@ Die eigene Prüfung arbeitet mit Hunspell/WASM 0.3.0 und dictionary-de 3.0.0 (ig
 - **Strg+Umschalt+F8** wählt die nächste Fundstelle ab der aktuellen Auswahl. Am Ende erscheint eine Meldung; für einen neuen Durchgang den Cursor an den Anfang setzen. Beide Befehle stehen unter **Bearbeiten**.
 - **iPad/Touch:** Cursor in das Wort setzen → **Bearbeiten → Wortaktionen …**. Dort stehen dieselben Vorschläge, Ignorieren und Lernen bereit. Es gibt keine zusätzliche dauerhafte Werkzeugleiste.
 - **Bearbeiten → Rechtschreibung und Wörterbuch …** schaltet die Prüfung aus und verwaltet das eine persönliche Wörterbuch. **Hilfe zur Rechtschreibung …** erklärt dieselben Abläufe offline in der App.
+- **Infos** im Navigator zeigt den aktuellen Prüfstatus, ohne den kompakten Schreibbereich um eine dauerhafte Zeile zu vergrößern. Initialisierungsfehler erscheinen zusätzlich als sichtbare Meldung.
 
 Strg+L bleibt der Browseradresszeile vorbehalten. Die App belegt bereits F6/F11, Strg+Leertaste, Strg+Enter, Strg+1–8 und diverse Zwischenablage-/Formatbefehle. Die neuen Control+Shift+F7/F8-Kombinationen vermeiden diese sowie bekannte Browserbelegungen von Strg+L beziehungsweise Strg/Cmd+Umschalt+L (unter anderem Edge/Safari). Individuelle Betriebssystem-/Erweiterungsbelegungen können Vorrang haben; Menü und Touchweg bleiben erreichbar.
 
