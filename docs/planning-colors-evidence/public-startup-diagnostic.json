@@ -1,0 +1,629 @@
+{
+  "run": 50674158714,
+  "job": 156364771833,
+  "diagnosticSource": "c0752bfaadbc0b3e5b83bcf7b32942e2fbd1009d",
+  "publicSource": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+  "unchangedAcceptanceWithReadOnlyTelemetry": true,
+  "applicationChanged": false,
+  "diagnosticArtifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50674158714/artifacts/17385840343",
+  "evidence": {
+    "requestedURL": "https://larseickstaedt.de/Stromscript/",
+    "finalURL": "https://larseickstaedt.de/Stromscript/",
+    "status": 200,
+    "schemaVersion": 1,
+    "sourceCommit": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-BJhG9jTU.js",
+    "verifiedFiles": 83,
+    "productionDriveConfiguration": true,
+    "localWriteSaveReload": true,
+    "offlineWriteSaveReload": true,
+    "ideasLocalOfflineSaveReload": true,
+    "storyRoomModels": 5,
+    "offlineHelp": true,
+    "pdfs": [
+      {
+        "profile": "classic",
+        "pages": 1,
+        "embeddedFonts": true
+      },
+      {
+        "profile": "compact",
+        "pages": 1,
+        "embeddedFonts": true
+      }
+    ],
+    "stableBlockIdentities": true,
+    "palette": "rgb(21, 25, 30)",
+    "errors": [],
+    "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+    "verifiedAt": "2026-12-20T20:12:43.593Z"
+  },
+  "snapshots": [
+    {
+      "label": "after existing readiness",
+      "url": "https://larseickstaedt.de/Stromscript/",
+      "controller": "https://larseickstaedt.de/Stromscript/sw.js",
+      "registrations": [
+        {
+          "scope": "https://larseickstaedt.de/Stromscript/",
+          "active": "activated"
+        }
+      ],
+      "caches": [
+        {
+          "name": "stromscript-v2-aaf9a3925d979871",
+          "count": 83,
+          "htmlStatus": 200,
+          "htmlURL": "https://larseickstaedt.de/Stromscript/",
+          "htmlHeaders": [
+            [
+              "accept-ranges",
+              "bytes"
+            ],
+            [
+              "access-control-allow-origin",
+              "*"
+            ],
+            [
+              "age",
+              "3"
+            ],
+            [
+              "cache-control",
+              "max-age=600"
+            ],
+            [
+              "content-encoding",
+              "gzip"
+            ],
+            [
+              "content-length",
+              "588"
+            ],
+            [
+              "content-type",
+              "text/html; charset=utf-8"
+            ],
+            [
+              "date",
+              "Sun, 20 Dec 2026 20:12:41 GMT"
+            ],
+            [
+              "etag",
+              "W/\"6b283315-773\""
+            ],
+            [
+              "expires",
+              "Sun, 20 Dec 2026 20:22:37 GMT"
+            ],
+            [
+              "last-modified",
+              "Sun, 20 Dec 2026 19:57:09 GMT"
+            ],
+            [
+              "server",
+              "GitHub.com"
+            ],
+            [
+              "vary",
+              "Accept-Encoding"
+            ],
+            [
+              "via",
+              "1.1 varnish"
+            ],
+            [
+              "x-cache",
+              "HIT"
+            ],
+            [
+              "x-cache-hits",
+              "1"
+            ],
+            [
+              "x-fastly-request-id",
+              "8327db8c34109443459dec349d5b3f97c529b648"
+            ],
+            [
+              "x-github-edge-region",
+              "westus2"
+            ],
+            [
+              "x-github-request-id",
+              "520A:1A7782:E2553:15C71B:6B2836B5"
+            ],
+            [
+              "x-proxy-cache",
+              "MISS"
+            ],
+            [
+              "x-served-by",
+              "cache-bfi-kbfi7400117-BFI"
+            ],
+            [
+              "x-timer",
+              "S1797797561.011646,VS0,VE5"
+            ]
+          ],
+          "htmlPresent": true,
+          "paths": [
+            "/Stromscript/assets/runtime-comparison-Bx7w8vP_.css",
+            "/Stromscript/assets/worker-client-DcYOXvDz.css",
+            "/Stromscript/assets/workspace-BL36gjGw.css",
+            "/Stromscript/branding/stromscript-white/emblem-256.png",
+            "/Stromscript/branding/stromscript-white/emblem-512.png",
+            "/Stromscript/branding/stromscript-white/favicon.ico",
+            "/Stromscript/branding/stromscript-white/stromscript-128.png",
+            "/Stromscript/branding/stromscript-white/stromscript-16.png",
+            "/Stromscript/branding/stromscript-white/stromscript-180.png",
+            "/Stromscript/branding/stromscript-white/stromscript-192.png",
+            "/Stromscript/branding/stromscript-white/stromscript-24.png",
+            "/Stromscript/branding/stromscript-white/stromscript-256.png",
+            "/Stromscript/branding/stromscript-white/stromscript-32.png",
+            "/Stromscript/branding/stromscript-white/stromscript-48.png",
+            "/Stromscript/branding/stromscript-white/stromscript-512.png",
+            "/Stromscript/branding/stromscript-white/stromscript-64.png",
+            "/Stromscript/build-info.json",
+            "/Stromscript/fonts/OFL.txt",
+            "/Stromscript/fonts/Selawik-Bold.woff2",
+            "/Stromscript/fonts/Selawik-OFL.txt",
+            "/Stromscript/icons/stromscript-16.png",
+            "/Stromscript/icons/stromscript-180.png",
+            "/Stromscript/icons/stromscript-192.png",
+            "/Stromscript/icons/stromscript-32.png",
+            "/Stromscript/icons/stromscript-48.png",
+            "/Stromscript/index.html",
+            "/Stromscript/licenses/fflate.txt",
+            "/Stromscript/licenses/pdfjs-dist.txt",
+            "/Stromscript/logo.png",
+            "/Stromscript/manifest.webmanifest",
+            "/Stromscript/picker.html",
+            "/Stromscript/spelling/LICENSES.txt",
+            "/Stromscript/spelling/capital-sharp-s.aff.txt",
+            "/Stromscript/spelling/de.aff",
+            "/Stromscript/spelling/licenses/GPL-3.txt",
+            "/Stromscript/spelling/licenses/dictionary-de-notice.txt",
+            "/Stromscript/spelling/licenses/hunspell-COPYING",
+            "/Stromscript/spelling/licenses/hunspell-COPYING.LESSER",
+            "/Stromscript/spelling/licenses/hunspell-COPYING.MPL",
+            "/Stromscript/spelling/licenses/hunspell-notice.txt",
+            "/Stromscript/spelling/manifest.json",
+            "/Stromscript/",
+            "/Stromscript/assets/drive-picker-KTRD1n4Z.js",
+            "/Stromscript/assets/main-McdxsZ82.css",
+            "/Stromscript/assets/native-bridge-BlnnmVJa.js",
+            "/Stromscript/assets/picker-DBEAcjtM.js",
+            "/Stromscript/assets/runtime-comparison-o-7e1Bti.js",
+            "/Stromscript/assets/runtime-comparison-worker-CjXMMmga.js",
+            "/Stromscript/assets/runtime-worker-Bcj32NqW.js",
+            "/Stromscript/branding/stromscript-white/stromscript-1024.png",
+            "/Stromscript/assets/sync-protocol-C6WgqpJ1.js",
+            "/Stromscript/assets/web-update-Chc8-_BN.js",
+            "/Stromscript/assets/worker-Bcj32NqW.js",
+            "/Stromscript/assets/worker-CjXMMmga.js",
+            "/Stromscript/assets/workspace-store-worker-xUQ4HLQa.js",
+            "/Stromscript/favicon.ico",
+            "/Stromscript/fonts/CourierPrime-Bold.ttf",
+            "/Stromscript/fonts/CourierPrime-BoldItalic.ttf",
+            "/Stromscript/fonts/CourierPrime-Italic.ttf",
+            "/Stromscript/fonts/CourierPrime-Regular.ttf",
+            "/Stromscript/spelling/dictionaries.js",
+            "/Stromscript/spelling/document.js",
+            "/Stromscript/spelling/hunspell.js",
+            "/Stromscript/spelling/spelling.js",
+            "/Stromscript/spelling/vendor/dist/Hunspell.js",
+            "/Stromscript/spelling/vendor/dist/TypedArray.js",
+            "/Stromscript/spelling/vendor/dist/Utf8.js",
+            "/Stromscript/spelling/vendor/dist/Utilities.js",
+            "/Stromscript/spelling/vendor/dist/WasmMemoryManager.js",
+            "/Stromscript/spelling/worker.js",
+            "/Stromscript/icons/stromscript-512.png",
+            "/Stromscript/spelling/vendor/wasm/hunspell.js",
+            "/Stromscript/spelling/hunspell-source.tar.gz",
+            "/Stromscript/assets/workspace-DTr8Nz9s.js",
+            "/Stromscript/spelling/vendor/wasm/hunspell.wasm",
+            "/Stromscript/assets/worker-client-CTk8UWiB.js",
+            "/Stromscript/assets/main-BJhG9jTU.js",
+            "/Stromscript/assets/pdf-CEWM7r6c.js",
+            "/Stromscript/assets/fontkit.es-Bem24-Lb.js",
+            "/Stromscript/spelling/de.dic",
+            "/Stromscript/assets/pdf.worker.min-CXgfMxHN.mjs",
+            "/Stromscript/assets/output-worker-CIvoGPDD.js",
+            "/Stromscript/assets/george-steven-transparent-BfPGxsNc.png"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "before first offline reload",
+      "url": "https://larseickstaedt.de/Stromscript/",
+      "controller": "https://larseickstaedt.de/Stromscript/sw.js",
+      "registrations": [
+        {
+          "scope": "https://larseickstaedt.de/Stromscript/",
+          "active": "activated"
+        }
+      ],
+      "caches": [
+        {
+          "name": "stromscript-v2-aaf9a3925d979871",
+          "count": 83,
+          "htmlStatus": 200,
+          "htmlURL": "https://larseickstaedt.de/Stromscript/",
+          "htmlHeaders": [
+            [
+              "accept-ranges",
+              "bytes"
+            ],
+            [
+              "access-control-allow-origin",
+              "*"
+            ],
+            [
+              "age",
+              "3"
+            ],
+            [
+              "cache-control",
+              "max-age=600"
+            ],
+            [
+              "content-encoding",
+              "gzip"
+            ],
+            [
+              "content-length",
+              "588"
+            ],
+            [
+              "content-type",
+              "text/html; charset=utf-8"
+            ],
+            [
+              "date",
+              "Sun, 20 Dec 2026 20:12:41 GMT"
+            ],
+            [
+              "etag",
+              "W/\"6b283315-773\""
+            ],
+            [
+              "expires",
+              "Sun, 20 Dec 2026 20:22:37 GMT"
+            ],
+            [
+              "last-modified",
+              "Sun, 20 Dec 2026 19:57:09 GMT"
+            ],
+            [
+              "server",
+              "GitHub.com"
+            ],
+            [
+              "vary",
+              "Accept-Encoding"
+            ],
+            [
+              "via",
+              "1.1 varnish"
+            ],
+            [
+              "x-cache",
+              "HIT"
+            ],
+            [
+              "x-cache-hits",
+              "1"
+            ],
+            [
+              "x-fastly-request-id",
+              "8327db8c34109443459dec349d5b3f97c529b648"
+            ],
+            [
+              "x-github-edge-region",
+              "westus2"
+            ],
+            [
+              "x-github-request-id",
+              "520A:1A7782:E2553:15C71B:6B2836B5"
+            ],
+            [
+              "x-proxy-cache",
+              "MISS"
+            ],
+            [
+              "x-served-by",
+              "cache-bfi-kbfi7400117-BFI"
+            ],
+            [
+              "x-timer",
+              "S1797797561.011646,VS0,VE5"
+            ]
+          ],
+          "htmlPresent": true,
+          "paths": [
+            "/Stromscript/assets/runtime-comparison-Bx7w8vP_.css",
+            "/Stromscript/assets/worker-client-DcYOXvDz.css",
+            "/Stromscript/assets/workspace-BL36gjGw.css",
+            "/Stromscript/branding/stromscript-white/emblem-256.png",
+            "/Stromscript/branding/stromscript-white/emblem-512.png",
+            "/Stromscript/branding/stromscript-white/favicon.ico",
+            "/Stromscript/branding/stromscript-white/stromscript-128.png",
+            "/Stromscript/branding/stromscript-white/stromscript-16.png",
+            "/Stromscript/branding/stromscript-white/stromscript-180.png",
+            "/Stromscript/branding/stromscript-white/stromscript-192.png",
+            "/Stromscript/branding/stromscript-white/stromscript-24.png",
+            "/Stromscript/branding/stromscript-white/stromscript-256.png",
+            "/Stromscript/branding/stromscript-white/stromscript-32.png",
+            "/Stromscript/branding/stromscript-white/stromscript-48.png",
+            "/Stromscript/branding/stromscript-white/stromscript-512.png",
+            "/Stromscript/branding/stromscript-white/stromscript-64.png",
+            "/Stromscript/build-info.json",
+            "/Stromscript/fonts/OFL.txt",
+            "/Stromscript/fonts/Selawik-Bold.woff2",
+            "/Stromscript/fonts/Selawik-OFL.txt",
+            "/Stromscript/icons/stromscript-16.png",
+            "/Stromscript/icons/stromscript-180.png",
+            "/Stromscript/icons/stromscript-192.png",
+            "/Stromscript/icons/stromscript-32.png",
+            "/Stromscript/icons/stromscript-48.png",
+            "/Stromscript/index.html",
+            "/Stromscript/licenses/fflate.txt",
+            "/Stromscript/licenses/pdfjs-dist.txt",
+            "/Stromscript/logo.png",
+            "/Stromscript/manifest.webmanifest",
+            "/Stromscript/picker.html",
+            "/Stromscript/spelling/LICENSES.txt",
+            "/Stromscript/spelling/capital-sharp-s.aff.txt",
+            "/Stromscript/spelling/de.aff",
+            "/Stromscript/spelling/licenses/GPL-3.txt",
+            "/Stromscript/spelling/licenses/dictionary-de-notice.txt",
+            "/Stromscript/spelling/licenses/hunspell-COPYING",
+            "/Stromscript/spelling/licenses/hunspell-COPYING.LESSER",
+            "/Stromscript/spelling/licenses/hunspell-COPYING.MPL",
+            "/Stromscript/spelling/licenses/hunspell-notice.txt",
+            "/Stromscript/spelling/manifest.json",
+            "/Stromscript/",
+            "/Stromscript/assets/drive-picker-KTRD1n4Z.js",
+            "/Stromscript/assets/main-McdxsZ82.css",
+            "/Stromscript/assets/native-bridge-BlnnmVJa.js",
+            "/Stromscript/assets/picker-DBEAcjtM.js",
+            "/Stromscript/assets/runtime-comparison-o-7e1Bti.js",
+            "/Stromscript/assets/runtime-comparison-worker-CjXMMmga.js",
+            "/Stromscript/assets/runtime-worker-Bcj32NqW.js",
+            "/Stromscript/branding/stromscript-white/stromscript-1024.png",
+            "/Stromscript/assets/sync-protocol-C6WgqpJ1.js",
+            "/Stromscript/assets/web-update-Chc8-_BN.js",
+            "/Stromscript/assets/worker-Bcj32NqW.js",
+            "/Stromscript/assets/worker-CjXMMmga.js",
+            "/Stromscript/assets/workspace-store-worker-xUQ4HLQa.js",
+            "/Stromscript/favicon.ico",
+            "/Stromscript/fonts/CourierPrime-Bold.ttf",
+            "/Stromscript/fonts/CourierPrime-BoldItalic.ttf",
+            "/Stromscript/fonts/CourierPrime-Italic.ttf",
+            "/Stromscript/fonts/CourierPrime-Regular.ttf",
+            "/Stromscript/spelling/dictionaries.js",
+            "/Stromscript/spelling/document.js",
+            "/Stromscript/spelling/hunspell.js",
+            "/Stromscript/spelling/spelling.js",
+            "/Stromscript/spelling/vendor/dist/Hunspell.js",
+            "/Stromscript/spelling/vendor/dist/TypedArray.js",
+            "/Stromscript/spelling/vendor/dist/Utf8.js",
+            "/Stromscript/spelling/vendor/dist/Utilities.js",
+            "/Stromscript/spelling/vendor/dist/WasmMemoryManager.js",
+            "/Stromscript/spelling/worker.js",
+            "/Stromscript/icons/stromscript-512.png",
+            "/Stromscript/spelling/vendor/wasm/hunspell.js",
+            "/Stromscript/spelling/hunspell-source.tar.gz",
+            "/Stromscript/assets/workspace-DTr8Nz9s.js",
+            "/Stromscript/spelling/vendor/wasm/hunspell.wasm",
+            "/Stromscript/assets/worker-client-CTk8UWiB.js",
+            "/Stromscript/assets/main-BJhG9jTU.js",
+            "/Stromscript/assets/pdf-CEWM7r6c.js",
+            "/Stromscript/assets/fontkit.es-Bem24-Lb.js",
+            "/Stromscript/spelling/de.dic",
+            "/Stromscript/assets/pdf.worker.min-CXgfMxHN.mjs",
+            "/Stromscript/assets/output-worker-CIvoGPDD.js",
+            "/Stromscript/assets/george-steven-transparent-BfPGxsNc.png"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "after complete offline acceptance",
+      "url": "https://larseickstaedt.de/Stromscript/",
+      "controller": "https://larseickstaedt.de/Stromscript/sw.js",
+      "registrations": [
+        {
+          "scope": "https://larseickstaedt.de/Stromscript/",
+          "active": "activated"
+        }
+      ],
+      "caches": [
+        {
+          "name": "stromscript-v2-aaf9a3925d979871",
+          "count": 83,
+          "htmlStatus": 200,
+          "htmlURL": "https://larseickstaedt.de/Stromscript/",
+          "htmlHeaders": [
+            [
+              "accept-ranges",
+              "bytes"
+            ],
+            [
+              "access-control-allow-origin",
+              "*"
+            ],
+            [
+              "age",
+              "3"
+            ],
+            [
+              "cache-control",
+              "max-age=600"
+            ],
+            [
+              "content-encoding",
+              "gzip"
+            ],
+            [
+              "content-length",
+              "588"
+            ],
+            [
+              "content-type",
+              "text/html; charset=utf-8"
+            ],
+            [
+              "date",
+              "Sun, 20 Dec 2026 20:12:41 GMT"
+            ],
+            [
+              "etag",
+              "W/\"6b283315-773\""
+            ],
+            [
+              "expires",
+              "Sun, 20 Dec 2026 20:22:37 GMT"
+            ],
+            [
+              "last-modified",
+              "Sun, 20 Dec 2026 19:57:09 GMT"
+            ],
+            [
+              "server",
+              "GitHub.com"
+            ],
+            [
+              "vary",
+              "Accept-Encoding"
+            ],
+            [
+              "via",
+              "1.1 varnish"
+            ],
+            [
+              "x-cache",
+              "HIT"
+            ],
+            [
+              "x-cache-hits",
+              "1"
+            ],
+            [
+              "x-fastly-request-id",
+              "8327db8c34109443459dec349d5b3f97c529b648"
+            ],
+            [
+              "x-github-edge-region",
+              "westus2"
+            ],
+            [
+              "x-github-request-id",
+              "520A:1A7782:E2553:15C71B:6B2836B5"
+            ],
+            [
+              "x-proxy-cache",
+              "MISS"
+            ],
+            [
+              "x-served-by",
+              "cache-bfi-kbfi7400117-BFI"
+            ],
+            [
+              "x-timer",
+              "S1797797561.011646,VS0,VE5"
+            ]
+          ],
+          "htmlPresent": true,
+          "paths": [
+            "/Stromscript/assets/runtime-comparison-Bx7w8vP_.css",
+            "/Stromscript/assets/worker-client-DcYOXvDz.css",
+            "/Stromscript/assets/workspace-BL36gjGw.css",
+            "/Stromscript/branding/stromscript-white/emblem-256.png",
+            "/Stromscript/branding/stromscript-white/emblem-512.png",
+            "/Stromscript/branding/stromscript-white/favicon.ico",
+            "/Stromscript/branding/stromscript-white/stromscript-128.png",
+            "/Stromscript/branding/stromscript-white/stromscript-16.png",
+            "/Stromscript/branding/stromscript-white/stromscript-180.png",
+            "/Stromscript/branding/stromscript-white/stromscript-192.png",
+            "/Stromscript/branding/stromscript-white/stromscript-24.png",
+            "/Stromscript/branding/stromscript-white/stromscript-256.png",
+            "/Stromscript/branding/stromscript-white/stromscript-32.png",
+            "/Stromscript/branding/stromscript-white/stromscript-48.png",
+            "/Stromscript/branding/stromscript-white/stromscript-512.png",
+            "/Stromscript/branding/stromscript-white/stromscript-64.png",
+            "/Stromscript/build-info.json",
+            "/Stromscript/fonts/OFL.txt",
+            "/Stromscript/fonts/Selawik-Bold.woff2",
+            "/Stromscript/fonts/Selawik-OFL.txt",
+            "/Stromscript/icons/stromscript-16.png",
+            "/Stromscript/icons/stromscript-180.png",
+            "/Stromscript/icons/stromscript-192.png",
+            "/Stromscript/icons/stromscript-32.png",
+            "/Stromscript/icons/stromscript-48.png",
+            "/Stromscript/index.html",
+            "/Stromscript/licenses/fflate.txt",
+            "/Stromscript/licenses/pdfjs-dist.txt",
+            "/Stromscript/logo.png",
+            "/Stromscript/manifest.webmanifest",
+            "/Stromscript/picker.html",
+            "/Stromscript/spelling/LICENSES.txt",
+            "/Stromscript/spelling/capital-sharp-s.aff.txt",
+            "/Stromscript/spelling/de.aff",
+            "/Stromscript/spelling/licenses/GPL-3.txt",
+            "/Stromscript/spelling/licenses/dictionary-de-notice.txt",
+            "/Stromscript/spelling/licenses/hunspell-COPYING",
+            "/Stromscript/spelling/licenses/hunspell-COPYING.LESSER",
+            "/Stromscript/spelling/licenses/hunspell-COPYING.MPL",
+            "/Stromscript/spelling/licenses/hunspell-notice.txt",
+            "/Stromscript/spelling/manifest.json",
+            "/Stromscript/",
+            "/Stromscript/assets/drive-picker-KTRD1n4Z.js",
+            "/Stromscript/assets/main-McdxsZ82.css",
+            "/Stromscript/assets/native-bridge-BlnnmVJa.js",
+            "/Stromscript/assets/picker-DBEAcjtM.js",
+            "/Stromscript/assets/runtime-comparison-o-7e1Bti.js",
+            "/Stromscript/assets/runtime-comparison-worker-CjXMMmga.js",
+            "/Stromscript/assets/runtime-worker-Bcj32NqW.js",
+            "/Stromscript/branding/stromscript-white/stromscript-1024.png",
+            "/Stromscript/assets/sync-protocol-C6WgqpJ1.js",
+            "/Stromscript/assets/web-update-Chc8-_BN.js",
+            "/Stromscript/assets/worker-Bcj32NqW.js",
+            "/Stromscript/assets/worker-CjXMMmga.js",
+            "/Stromscript/assets/workspace-store-worker-xUQ4HLQa.js",
+            "/Stromscript/favicon.ico",
+            "/Stromscript/fonts/CourierPrime-Bold.ttf",
+            "/Stromscript/fonts/CourierPrime-BoldItalic.ttf",
+            "/Stromscript/fonts/CourierPrime-Italic.ttf",
+            "/Stromscript/fonts/CourierPrime-Regular.ttf",
+            "/Stromscript/spelling/dictionaries.js",
+            "/Stromscript/spelling/document.js",
+            "/Stromscript/spelling/hunspell.js",
+            "/Stromscript/spelling/spelling.js",
+            "/Stromscript/spelling/vendor/dist/Hunspell.js",
+            "/Stromscript/spelling/vendor/dist/TypedArray.js",
+            "/Stromscript/spelling/vendor/dist/Utf8.js",
+            "/Stromscript/spelling/vendor/dist/Utilities.js",
+            "/Stromscript/spelling/vendor/dist/WasmMemoryManager.js",
+            "/Stromscript/spelling/worker.js",
+            "/Stromscript/icons/stromscript-512.png",
+            "/Stromscript/spelling/vendor/wasm/hunspell.js",
+            "/Stromscript/spelling/hunspell-source.tar.gz",
+            "/Stromscript/assets/workspace-DTr8Nz9s.js",
+            "/Stromscript/spelling/vendor/wasm/hunspell.wasm",
+            "/Stromscript/assets/worker-client-CTk8UWiB.js",
+            "/Stromscript/assets/main-BJhG9jTU.js",
+            "/Stromscript/assets/pdf-CEWM7r6c.js",
+            "/Stromscript/assets/fontkit.es-Bem24-Lb.js",
+            "/Stromscript/spelling/de.dic",
+            "/Stromscript/assets/pdf.worker.min-CXgfMxHN.mjs",
+            "/Stromscript/assets/output-worker-CIvoGPDD.js",
+            "/Stromscript/assets/george-steven-transparent-BfPGxsNc.png"
+          ]
+        }
+      ]
+    }
+  ]
+}

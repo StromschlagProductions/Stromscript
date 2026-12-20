@@ -1,0 +1,349 @@
+{
+  "synthetic": true,
+  "sourceCoreUnchanged": true,
+  "endSceneGranularity": {
+    "before": {
+      "core": 324.85,
+      "normal": 140,
+      "scenes": [
+        {
+          "id": "99000000-0000-4000-8000-000000000001",
+          "seconds": 85,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000008",
+          "seconds": 55,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000016",
+          "seconds": 145,
+          "afterStory": true
+        }
+      ],
+      "end": "99000000-0000-4000-8000-000000000015",
+      "afterStory": {
+        "seconds": 145,
+        "sceneIds": [
+          "99000000-0000-4000-8000-000000000016"
+        ]
+      }
+    },
+    "spokenMaterialAfterMarkerInSameScene": {
+      "core": 349,
+      "normal": 200,
+      "scenes": [
+        {
+          "id": "99000000-0000-4000-8000-000000000001",
+          "seconds": 85,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000008",
+          "seconds": 115,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000016",
+          "seconds": 145,
+          "afterStory": true
+        }
+      ],
+      "end": "99000000-0000-4000-8000-000000000015",
+      "afterStory": {
+        "seconds": 145,
+        "sceneIds": [
+          "99000000-0000-4000-8000-000000000016"
+        ]
+      }
+    }
+  },
+  "soundOnlyInferredTransitions": [
+    {
+      "core": 186.9,
+      "normal": 150,
+      "scenes": [
+        {
+          "id": "99000000-0000-4000-8000-000000000800",
+          "seconds": 10,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000001",
+          "seconds": 85,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000008",
+          "seconds": 55,
+          "afterStory": false
+        }
+      ],
+      "end": null,
+      "afterStory": null
+    },
+    {
+      "core": 186.9,
+      "normal": 151.5,
+      "scenes": [
+        {
+          "id": "99000000-0000-4000-8000-000000000001",
+          "seconds": 85,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000800",
+          "seconds": 11.5,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000008",
+          "seconds": 55,
+          "afterStory": false
+        }
+      ],
+      "end": null,
+      "afterStory": null
+    },
+    {
+      "core": 186.9,
+      "normal": 151.5,
+      "scenes": [
+        {
+          "id": "99000000-0000-4000-8000-000000000001",
+          "seconds": 85,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000008",
+          "seconds": 55,
+          "afterStory": false
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000800",
+          "seconds": 11.5,
+          "afterStory": false
+        }
+      ],
+      "end": null,
+      "afterStory": null
+    }
+  ],
+  "reproduction": {
+    "fixtureModule": "shared/runtime-analysis/fixtures/reorder-synthetic.js",
+    "endFixture": "reorderDocument(true)",
+    "insertAfterFirstEndMarker": {
+      "id": "99000000-0000-4000-8000-000000000777",
+      "kind": 3,
+      "runs": [
+        [
+          "Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe.",
+          false,
+          false
+        ]
+      ]
+    },
+    "soundOnlyBaseDocument": {
+      "format": "stromscript",
+      "version": 2,
+      "blocks": [
+        {
+          "id": "99000000-0000-4000-8000-000000000800",
+          "kind": 0,
+          "runs": [
+            [
+              "SYNTHETISCHE KLANGSZENE",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000801",
+          "kind": 5,
+          "runs": [
+            [
+              "Atmo: Wind ohne ausdrückliche Dauer",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000001",
+          "kind": 0,
+          "runs": [
+            [
+              "SYNTHETISCHE SZENE 1",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000002",
+          "kind": 5,
+          "runs": [
+            [
+              "Atmo: Wind",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000003",
+          "kind": 2,
+          "runs": [
+            [
+              "MARA",
+              false,
+              false
+            ]
+          ],
+          "role": "99000000-0000-4000-8000-000000000900"
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000004",
+          "kind": 3,
+          "runs": [
+            [
+              "Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe.",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000005",
+          "kind": 6,
+          "runs": [
+            [
+              "SFX: Tür [Dauer: 20 Sek.] [solo]",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000006",
+          "kind": 7,
+          "runs": [
+            [
+              "Musik: Fläche [Dauer: 30 Sek.] [parallel]",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000007",
+          "kind": 4,
+          "runs": [
+            [
+              "(Pause: 5 Sek.)",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000008",
+          "kind": 0,
+          "runs": [
+            [
+              "SYNTHETISCHE SZENE 2",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000009",
+          "kind": 5,
+          "runs": [
+            [
+              "Atmo: Wind",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000010",
+          "kind": 2,
+          "runs": [
+            [
+              "MARA",
+              false,
+              false
+            ]
+          ],
+          "role": "99000000-0000-4000-8000-000000000900"
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000011",
+          "kind": 3,
+          "runs": [
+            [
+              "Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe Probe.",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000012",
+          "kind": 6,
+          "runs": [
+            [
+              "SFX: Tür [Dauer: 20 Sek.] [solo]",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000013",
+          "kind": 7,
+          "runs": [
+            [
+              "Musik: Fläche [Dauer: 30 Sek.] [parallel]",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "id": "99000000-0000-4000-8000-000000000014",
+          "kind": 4,
+          "runs": [
+            [
+              "(Pause: 5 Sek.)",
+              false,
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    "soundOnlySceneOrders": [
+      [
+        "99000000-0000-4000-8000-000000000800",
+        "99000000-0000-4000-8000-000000000001",
+        "99000000-0000-4000-8000-000000000008"
+      ],
+      [
+        "99000000-0000-4000-8000-000000000001",
+        "99000000-0000-4000-8000-000000000800",
+        "99000000-0000-4000-8000-000000000008"
+      ],
+      [
+        "99000000-0000-4000-8000-000000000001",
+        "99000000-0000-4000-8000-000000000008",
+        "99000000-0000-4000-8000-000000000800"
+      ]
+    ]
+  }
+}

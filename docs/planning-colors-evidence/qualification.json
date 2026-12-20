@@ -1,0 +1,394 @@
+{
+  "status": "delivered_publicly_verified",
+  "pr": 52,
+  "featureCommit": "8e80ab816cb37e56266af0a83f8de0de1fa7d23f",
+  "qualifiedPRMerge": "82173bfee900e1cbd6214573738776ba5970a0b9",
+  "productCommit": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+  "focused": {
+    "run": 50665023331,
+    "status": "success",
+    "coreCases": 9,
+    "browserCases": 48,
+    "builtOfflineCases": 2,
+    "browsers": [
+      "Chromium",
+      "WebKit"
+    ],
+    "artifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50665023331/artifacts/17382251189"
+  },
+  "preservedOverview": {
+    "run": 50665023225,
+    "status": "success",
+    "cases": 28
+  },
+  "preservedSpelling": {
+    "run": 50665023239,
+    "status": "success",
+    "regressions": 8,
+    "functionalAndProtocol": 40,
+    "builtOffline": 2,
+    "builtAcceptance": 34,
+    "nativeChromeAndInstalledPWA": true,
+    "nativeKeys": [
+      "Alt+L",
+      "Ctrl+M"
+    ],
+    "heldKeyAndAltGrBoundaries": true
+  },
+  "writing224Pages": {
+    "run": 50665023228,
+    "status": "success",
+    "p95ms": {
+      "125": 40,
+      "150": 38
+    },
+    "charactersEach": 64,
+    "p95LimitMs": 120,
+    "allOriginalBudgetsUnchanged": true
+  },
+  "presetsScope": "project layout, not device; full original effective colors backed up into Custom 1 on first deliberate change",
+  "b29": {
+    "scope": "bounded synthetic investigation",
+    "coreUnchanged": true,
+    "tempoModel": "hoerspieltempo/1",
+    "originalUserCauseKnown": false,
+    "permutations": 6,
+    "normalTotalSeconds": 285,
+    "coreTotalSeconds": 324.85,
+    "sceneSeconds": [
+      85,
+      55,
+      145
+    ],
+    "originalEndBoundarySeconds": 140,
+    "endSceneFirstSeconds": 55,
+    "endSceneLastSeconds": 285,
+    "smallSoundOnlyOrderDependencySeconds": 1.5,
+    "soundOnlyNormalTotals": [
+      150,
+      151.5,
+      151.5
+    ],
+    "soundOnlyCoreTotal": 186.9,
+    "endBoundaryGranularity": "whole scene; extra 122 spoken words after marker in same scene change story140to200s",
+    "furtherDomainReview": "sound-only inferred scene-gap fallback and any block-level end cutoff; no unilateral parameter/rule change",
+    "unexplainedLargeGrandTotalJumpReproduced": false,
+    "conclusion": "Explicit-time spoken-scene permutations stable; existing 1.5s sound-only inferred-transition order dependency and whole-scene END cutoff separately documented for domain review. Original large jump not established; no model/parameter change."
+  },
+  "limits": [
+    "physical iPad/Safari not exercised",
+    "real Google account/second-device pairing not exercised",
+    "physical print colors not accepted"
+  ],
+  "publicationRun": 50667476504,
+  "publicationBuildJob": 156343754791,
+  "initialProductCommit": "cf1f3b3cb1bde78cee0d8bae09b77edd27084b2b",
+  "initialQualifiedSourceTree": "9e5d3a29dc2d747368120dab4fdcad37e1e925cd",
+  "currentProductTree": "494260485d8ef05a8e646d428649ad0b830fb385",
+  "cancelledPredeploymentRun": {
+    "run": 50665893210,
+    "source": "cf1f3b3cb1bde78cee0d8bae09b77edd27084b2b",
+    "status": "cancelled before deployment by this agent to include a confirmed legacy-color correction",
+    "publicVersionChanged": false
+  },
+  "currentFocusedRun": 50667478733,
+  "postInitialQualificationDelta": [
+    "apply active colors to retained legacy types1/8/9 as well as current UI kinds",
+    "legacy note CSS uses existing active palette instead of fixed gray; restore Standard gray verified",
+    "new legacy CSS/PDF/print assertions; original thresholds unchanged",
+    "document bounded END granularity and 1.5s inferred sound-only transition finding"
+  ],
+  "finalFocused": {
+    "run": 50667478733,
+    "source": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+    "status": "success",
+    "coreCases": 9,
+    "browserCases": 48,
+    "builtOfflineCases": 2,
+    "browsers": [
+      "Chromium",
+      "WebKit"
+    ],
+    "verifiedFiles": 83,
+    "waitingUpdates": true,
+    "publicDeployment": false,
+    "artifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50667478733/artifacts/17383286592",
+    "log": "/workspace/b30-i28-final-focused-ci-excerpt.log",
+    "logKind": "Relevant lines from GitHub connector job log; signed CLI log download denied by environment"
+  },
+  "initialFullPR": {
+    "run": 50665023228,
+    "source": "82173bfee900e1cbd6214573738776ba5970a0b9",
+    "status": "failure",
+    "browserPassed": 760,
+    "browserSkipped": 145,
+    "browserFailed": 1,
+    "failedCase": "WebKit point-drag preview blank; root cause not proved",
+    "artifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50665023228/artifacts/17383652264",
+    "localInstrumentedCountercheck": {
+      "source": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+      "browser": "Chromium",
+      "cases": 10,
+      "passed": 10,
+      "trustedPointerCapture": true,
+      "geometryStable": true,
+      "log": "/workspace/b30-drag-coordinate-diagnostic.log",
+      "doesNotProveOriginalWebKitCause": true
+    }
+  },
+  "finalBuild": {
+    "run": 50667476504,
+    "job": 156343754791,
+    "source": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+    "status": "success",
+    "nodeCases": 21,
+    "builtPaperCases": 4,
+    "repeatedSelectionCases": 20,
+    "browserPassed": 761,
+    "browserSkipped": 145,
+    "browserFailed": 0,
+    "builtOfflineGroups": {
+      "base": 6,
+      "overview": 2,
+      "navigation": 14,
+      "planningColors": 2,
+      "phaseAndTable": 6,
+      "fittedTimelinePortraitsIdeas": 37
+    },
+    "builtConditionalSkips": 5,
+    "writing": {
+      "passed": true,
+      "pooledP95ms": 38,
+      "characters": 432,
+      "p95LimitMs": 120,
+      "allOriginalBudgetsUnchanged": true
+    },
+    "compatibleFallbackCases": 3,
+    "log": "/workspace/b30-i28-final-build-ci-excerpt.log"
+  },
+  "zoomJob": 156358995162,
+  "finalZooms": {
+    "job": 156358995162,
+    "status": "success",
+    "browserCases": 6,
+    "allOfferedZooms": true,
+    "log": "/workspace/b30-i28-final-zooms-ci-excerpt.log"
+  },
+  "deployment": {
+    "job": 156359926400,
+    "status": "success"
+  },
+  "firstPublicAttempt": {
+    "job": 156359986820,
+    "status": "failure",
+    "causeObserved": "HTTP503 for /Stromscript/spelling/spelling.js during integrity verification; subsequent public UI tests skipped",
+    "rootCauseKnown": false
+  },
+  "secondPublicAttempt": {
+    "job": 156360583754,
+    "status": "failure",
+    "causeObserved": "ERR_INTERNET_DISCONNECTED on first offline page.reload after asset verification and controlling-worker readiness",
+    "rootCauseKnown": false
+  },
+  "publicDiagnostic": {
+    "run": 50674158714,
+    "job": 156364771833,
+    "status": "success",
+    "publicSource": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+    "sameAcceptanceWithReadOnlyTelemetry": true,
+    "workerActiveAndControlling": true,
+    "cachedFiles": 83,
+    "cachedHTMLstatus": 200,
+    "completeOfflineAcceptance": true,
+    "applicationChanged": false,
+    "evidence": "/workspace/b30-i28-public-diagnostic-evidence.json"
+  },
+  "publicURL": "https://larseickstaedt.de/Stromscript/",
+  "publicDelivery": {
+    "status": "success",
+    "run": 50667476504,
+    "attempt": 3,
+    "job": 156365455741,
+    "sourceCommit": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+    "publicArtifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50667476504/artifacts/17385910902",
+    "evidence": {
+      "requestedURL": "https://larseickstaedt.de/Stromscript/",
+      "finalURL": "https://larseickstaedt.de/Stromscript/",
+      "status": 200,
+      "schemaVersion": 1,
+      "sourceCommit": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+      "mode": "production",
+      "entry": "/Stromscript/assets/main-BJhG9jTU.js",
+      "verifiedFiles": 83,
+      "productionDriveConfiguration": true,
+      "localWriteSaveReload": true,
+      "offlineWriteSaveReload": true,
+      "ideasLocalOfflineSaveReload": true,
+      "storyRoomModels": 5,
+      "offlineHelp": true,
+      "pdfs": [
+        {
+          "profile": "classic",
+          "pages": 1,
+          "embeddedFonts": true
+        },
+        {
+          "profile": "compact",
+          "pages": 1,
+          "embeddedFonts": true
+        }
+      ],
+      "stableBlockIdentities": true,
+      "palette": "rgb(21, 25, 30)",
+      "errors": [],
+      "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+      "verifiedAt": "2026-12-20T20:15:06.889Z"
+    },
+    "publicUI": {
+      "browsers": [
+        "Chromium",
+        "WebKit"
+      ],
+      "paper": 2,
+      "menusAndExports": 8,
+      "overviewAndProductionNavigation": 2,
+      "spellingAndOffline": 34,
+      "planningColorsAndOffline": 2
+    },
+    "native": {
+      "synthetic": true,
+      "url": "https://larseickstaedt.de/Stromscript/",
+      "source": {
+        "schemaVersion": 1,
+        "sourceCommit": "6d1907bd90feb3c86b669b8148b24b474160bedd",
+        "mode": "production",
+        "entry": "/Stromscript/assets/main-BJhG9jTU.js"
+      },
+      "chromeVersion": "Google Chrome 158.0.8127.88",
+      "installedVia": "Chrome PWA.install; PWA.launch",
+      "keyboardInput": "native X11 XTest through xdotool",
+      "browser": {
+        "mode": "browser",
+        "standalone": false,
+        "nativeKeys": [
+          {
+            "code": "KeyM",
+            "alt": false,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyM",
+            "alt": false,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyM",
+            "alt": false,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": true
+          },
+          {
+            "code": "KeyL",
+            "alt": true,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyL",
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyL",
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "meta": false,
+            "repeat": true
+          }
+        ],
+        "learnedOnce": true,
+        "nextIssueSelected": true,
+        "scriptUnchanged": true,
+        "unboundCtrlMComparison": true,
+        "nativeAutoRepeat": true,
+        "windowId": "2097154"
+      },
+      "pwa": {
+        "mode": "pwa",
+        "standalone": true,
+        "nativeKeys": [
+          {
+            "code": "KeyM",
+            "alt": false,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyM",
+            "alt": false,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyM",
+            "alt": false,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": true
+          },
+          {
+            "code": "KeyL",
+            "alt": true,
+            "ctrl": true,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyL",
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "meta": false,
+            "repeat": false
+          },
+          {
+            "code": "KeyL",
+            "alt": true,
+            "ctrl": false,
+            "shift": false,
+            "meta": false,
+            "repeat": true
+          }
+        ],
+        "learnedOnce": true,
+        "nextIssueSelected": true,
+        "scriptUnchanged": true,
+        "unboundCtrlMComparison": true,
+        "nativeAutoRepeat": true,
+        "windowId": "2097178"
+      }
+    },
+    "log": "/workspace/b30-i28-final-public-ci-excerpt.log"
+  },
+  "publicationConclusion": "success"
+}
