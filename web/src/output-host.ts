@@ -64,15 +64,21 @@ export function generateOutput(request: OutputRequest): Promise<OutputResult> {
   if (pending.length + (active ? 1 : 0) >= 2) return Promise.reject(busy());
   let frozen: OutputRequest;
   try {
-    const doc = request.document;
-    frozen = structuredClone({ ...request,options:{...request.options,originalFonts:request.options?.originalFonts??captureOutputFonts(doc)}, document: { format: doc.format, version: doc.version,
-      blocks: doc.blocks, speakers: doc.speakers,
-      project: doc.project ? { cover: doc.project.cover, roleExtensions: doc.project.roleExtensions,
-        layout: { sceneStartNewPage: doc.project.layout?.sceneStartNewPage } } : undefined } });
+    frozen = captureOutputRequest(request);
   } catch (error) { return Promise.reject(error); }
   return new Promise((resolve, reject) => {
     pending.push({ id: ++sequence, request: frozen, resolve, reject }); start();
   });
+}
+/** Both explicit exports and read-only previews transfer only output data.
+ * Large retained import sources and private management records stay out. */
+export function captureOutputRequest(request: OutputRequest): OutputRequest {
+  const doc = request.document;
+  return structuredClone({ ...request, options: { ...request.options,
+    originalFonts: request.options?.originalFonts ?? captureOutputFonts(doc) },
+    document: { format: doc.format, version: doc.version, blocks: doc.blocks, speakers: doc.speakers,
+      project: doc.project ? { cover: doc.project.cover, roleExtensions: doc.project.roleExtensions,
+        layout: { sceneStartNewPage: doc.project.layout?.sceneStartNewPage } } : undefined } });
 }
 /** Covers generation AND delivery (including the native file chooser/write).
  * Window close waits for the entire accepted command, with no gap between phases.

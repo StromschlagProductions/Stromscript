@@ -178,7 +178,7 @@ export function initializeSpelling(editor:Editor) {
     const finish=()=>{parent.closest('dialog')?.close();};
     button(group,'Einmal ignorieren',()=>{ignore(t);finish();});
     button(group,'Wort lernen',()=>{void learn(t);finish();});
-    if (t.kind===2) { title.textContent='Rollennamen über Rollen und Besetzung ändern';return; }
+    if (t.kind===2) { title.textContent='Rollennamen über Rollen & Besetzung ändern';return; }
     try {
       await connection();
       if (!fresh(t) || !group.isConnected) return;

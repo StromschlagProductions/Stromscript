@@ -61,8 +61,12 @@ test("complete PDF pages, simultaneous independent colors, view sizes and stable
     const { editor } = await import("/Stromscript/src/main.ts" as string); const { modes } = await import("/Stromscript/src/role-solo.ts" as string);
     return modes(editor.state.doc)?.[editor.state.selection.$head.index(0)];
   })).not.toBe("hide");
-  await overview(page); await load(page, "ANDERES DOKUMENT", fixture(2));
+  await overview(page);
+  await page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true }).evaluate(el => (window as any).oldOverviewCheck = el);
+  await load(page, "ANDERES DOKUMENT", fixture(2));
   await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true", { timeout: 60000 });
+  await expect(page.locator("#roles-panel .solo-row input:checked")).toHaveCount(0);
+  await page.evaluate(() => (window as any).oldOverviewCheck.dispatchEvent(new Event("change")));
   await expect(page.locator("#roles-panel .solo-row input:checked")).toHaveCount(0);
   await page.locator("#document-tabs button[role=tab]").first().click();
   await expect(page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true })).toBeChecked();
@@ -98,9 +102,18 @@ for (const profile of ["classic", "compact"]) test(`exact ${profile} output with
     await page.screenshot({ path: info.outputPath(`${profile}-${scale}-${size}.png`) });
     if (process.env.STROM_OVERVIEW_SHOTS) { mkdirSync(process.env.STROM_OVERVIEW_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.STROM_OVERVIEW_SHOTS, `${info.project.name}-${profile}-${scale}-${size}.png`) }); }
   }
-  await page.setViewportSize({ width: 768, height: 1024 }); await page.locator("#workshop-toggle").click();
-  const geometry = await page.locator(".overview-page").evaluateAll(nodes => nodes.slice(0, 4).map(n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
-  expect(geometry[1].y).toBeGreaterThanOrEqual(geometry[0].y);
+  for (const width of [1024, 768, 420]) {
+    await page.setViewportSize({ width, height: 1024 });
+    if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") === "true") await page.locator("#workshop-toggle").click();
+    for (const size of ["Klein", "Groß"]) {
+      await page.getByRole("button", { name: size, exact: true }).click();
+      await expect.poll(() => page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      await expect(page.locator(".overview-sheet").first()).toBeInViewport();
+    }
+    await page.screenshot({ path: info.outputPath(`${profile}-schmal-${width}.png`) });
+  }
+  await page.locator(".overview-page").nth(2).focus(); await page.keyboard.press("Enter");
+  await expect(page.locator(".tiptap")).toBeFocused();
 });
 
 test("five navigation entries and all management/report accesses share document-bound work areas", async ({ page }, info) => {

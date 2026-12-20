@@ -139,7 +139,7 @@ test('touch word actions never turn an explicit role into another role; spelling
   await start(page);await expect(errors(page)).toHaveCount(2);
   await wordCursor(page,'ZYTHRALA');
   const d=await actions(page);
-  await expect(d).toContainText('Rollennamen über Rollen und Besetzung ändern');
+  await expect(d).toContainText('Rollennamen über Rollen & Besetzung ändern');
   await expect(d.getByRole('button',{name:'Wort lernen',exact:true})).toBeVisible();
   await d.getByRole('button',{name:'Schließen',exact:true}).click();
   const snapshot=()=>page.locator('#paper .tiptap').evaluate(el=>({document:(el as any).editor.getJSON(),paragraphs:[...el.querySelectorAll('p')].map(p=>({id:p.id,width:p.offsetWidth,height:p.offsetHeight}))}));

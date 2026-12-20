@@ -67,7 +67,7 @@ export function castingText(editor: Editor, persist: () => unknown, host?: HTMLE
       }; draw();
     });
   }
-  if (!roles.length) el("p", roleArea, "Noch keine Rollen vorhanden. Rollen im Skript oder in der bestehenden Castingverwaltung anlegen.");
+  if (!roles.length) el("p", roleArea, "Noch keine Rollen vorhanden. Rollen im Skript oder unter Rollen & Besetzung anlegen.");
   const controls = el("div", d); controls.className = "casting-call-controls";
   const format = choose(controls, "Ausgabeformat", [["bbcode", "BBCode · Forum"], ["html", "HTML"], ["text", "Klartext"]], "bbcode", () => load());
   let shownFormat: CastingFormat = "bbcode", loaded = false;

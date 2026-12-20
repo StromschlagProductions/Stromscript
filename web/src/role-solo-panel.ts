@@ -83,6 +83,7 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
   let key = "";
   function render() {
     const { roles, sounds } = collect(editor);
+    const rowOwner = activeEntry();
     const state = soloState(), overview = overviewActive(), highlights = overviewState().selected;
     const silent = (channel: Channel) => state.solo.size ? !state.solo.has(channel) : state.mute.has(channel);
     const nextKey = JSON.stringify([roles.map(r => [r.channel, r.name, r.color, r.takes, r.words, r.scenes.size]),
@@ -111,7 +112,7 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
       if (overview) {
         const check = document.createElement("input"); check.type = "checkbox";
         check.setAttribute("aria-label", `Hervorheben ${name}`); check.checked = highlights.has(channel);
-        check.onchange = () => toggleHighlight(channel);
+        check.onchange = () => { if (activeEntry() === rowOwner && overviewActive()) toggleHighlight(channel); };
         r.append(dot, label, check, info);
       } else r.append(dot, label, s, m, info);
       return r;
@@ -248,7 +249,8 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
   window.addEventListener("strom-document-changed", () => {
     // Solo/Mute gehört zur laufenden Sitzung des jeweiligen Dokuments.
     if (activeEntry()?.id !== owner) { owner = activeEntry()?.id; clearFilter(); }
-    key = ""; refreshRows();
+    key = "";
+    if (overviewActive()) { update(); renderState(); } else refreshRows();
   });
   window.addEventListener("strom-overview", renderState);
   window.addEventListener("strom-overview-highlights", renderState);

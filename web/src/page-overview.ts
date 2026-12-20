@@ -6,7 +6,7 @@ import { overviewActive, overviewState, setOverview } from "./page-overview-stat
 import { outputFontMetricRounding } from "./font-metrics";
 import { outputOriginalFonts } from "./original-fonts";
 import { alignSceneViewport, releaseZoomViewport } from "./zoom-anchor";
-import type { OutputRequest, OutputResult } from "./output-host";
+import { captureOutputRequest, type OutputRequest, type OutputResult } from "./output-host";
 import type { OverviewPlan } from "./output";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import "./page-overview.css";
@@ -65,7 +65,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
   }
   function cancel() {
     generation++; cancelOutput?.(); cancelOutput = undefined; worker?.terminate(); worker = undefined;
-    observer?.disconnect(); visible.clear();
+    observer?.disconnect(); observer = undefined; visible.clear();
     for (const task of tasks) task.cancel(); tasks.clear();
     void loading?.destroy().catch(() => {}); loading = undefined; pdf = undefined;
   }
@@ -121,7 +121,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
     stale = false;
     plannedDoc = editor.state.doc; plannedLayout = layoutStamp();
     try {
-      const intent = request(); intent.options = { ...intent.options, overviewChannels: [...channels(editor.state.doc)] };
+      const intent = captureOutputRequest(request()); intent.options = { ...intent.options, overviewChannels: [...channels(editor.state.doc)] };
       const [rounding, originals, renderer] = await Promise.all([
         outputFontMetricRounding(), outputOriginalFonts(intent.document, intent.options.originalFonts), import("pdfjs-dist"),
       ]);
@@ -174,7 +174,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
     setOverview(false); grid.hidden = true; zoom.hidden = false; sizes.hidden = true; frame.inert = false;
     toggle.setAttribute("aria-pressed", "false");
     // Cancel work; retain the selected channels and size, not canvases/PDF buffers.
-    cancel(); stale = true; pages.replaceChildren();
+    cancel(); output = undefined; plan = undefined; stale = true; pages.replaceChildren();
     if (restore) { main.scrollTop = scroll.top; main.scrollLeft = scroll.left; editor.view.focus(); main.scrollTop = scroll.top; main.scrollLeft = scroll.left; }
   }
   toggle.onclick = () => {
