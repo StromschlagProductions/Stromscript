@@ -4,6 +4,26 @@ import { readFileSync } from "node:fs";
 const fixture = JSON.parse(
   readFileSync("../shared/fixtures/studio-042.json", "utf8"),
 );
+async function stateProbe(page: Page) {
+  return page.evaluate(() => {
+    const select = document.querySelector<HTMLElement>("#take-position"), box = select?.getBoundingClientRect();
+    return { at: performance.now(), paper: document.querySelector("#paper")?.getAttribute("data-pagination"),
+      status: document.querySelector("#status")?.textContent, paragraphs: document.querySelectorAll(".tiptap p").length,
+      selection: select && { value: (select as HTMLSelectElement).value, display: getComputedStyle(select).display,
+        visibility: getComputedStyle(select).visibility, disabled: (select as HTMLSelectElement).disabled,
+        rect: box && { x: box.x, y: box.y, width: box.width, height: box.height } },
+      menus: [...document.querySelectorAll("nav details")].map(menu => ({ title: menu.querySelector("summary")?.textContent, open: (menu as HTMLDetailsElement).open })),
+      popovers: [...document.querySelectorAll(":popover-open")].map(panel => ({ text: panel.textContent?.slice(0, 100), rect: panel.getBoundingClientRect().toJSON() })),
+      active: document.activeElement?.outerHTML.slice(0, 250) };
+  });
+}
+test.afterEach(async ({ page }, info) => {
+  if (info.status !== info.expectedStatus) {
+    const evidence = await stateProbe(page).catch(error => ({ unavailable: String(error) }));
+    console.log("PAGINATION05_FAILURE_STATE", JSON.stringify(evidence));
+    await info.attach("pagination-failure-state", { body: JSON.stringify(evidence), contentType: "application/json" });
+  }
+});
 async function takeGeometry(page: Page) {
   return page.locator(".tiptap p[data-take]").evaluateAll((paragraphs) =>
     paragraphs.map((p) => {
@@ -83,7 +103,9 @@ test("Alle ersten Takes nach Seitenumbruch behalten linke und rechte Nummer; lin
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.evaluate(() => document.fonts.ready);
   await check(page);
+  console.log("PAGINATION05_BEFORE_MENU", JSON.stringify(await stateProbe(page)));
   await page.getByText("Ansicht", { exact: true }).click();
+  console.log("PAGINATION05_AFTER_MENU", JSON.stringify(await stateProbe(page)));
   await page.locator("#take-position").selectOption("left");
   await page.keyboard.press("Escape");
   const left = await check(page);
