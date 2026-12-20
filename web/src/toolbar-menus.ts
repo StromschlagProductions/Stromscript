@@ -6,10 +6,10 @@ export function distributeToolbarCommands() {
   const contents = (name: string) => menu(name).querySelector<HTMLElement>(".menu-items")!;
   const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const refresh: (() => void)[] = [];
-  function command(parent: HTMLElement, id: string, label: string) {
+  function command(parent: HTMLElement, id: string, label: string, action?: () => void) {
     const original = element<HTMLButtonElement>(id), button = document.createElement("button");
     button.id = "menu-" + id; button.textContent = label;
-    button.onclick = () => original.click(); parent.append(button);
+    button.onclick = action ?? (() => original.click()); parent.append(button);
     refresh.push(() => { button.disabled = original.disabled; button.setAttribute("aria-pressed", original.getAttribute("aria-pressed") ?? "false"); });
   }
   function select(parent: HTMLElement, id: string, title: string) {
@@ -32,7 +32,9 @@ export function distributeToolbarCommands() {
   select(view, "profile", "Layoutprofil"); select(view, "zoom", "Skriptzoom");
   command(view, "view-mode", "Seiten / fortlaufende Ansicht");
   view.append(element("cast-toggle"), element("cover-toggle"), element("take-position").closest("label")!);
-  command(tools, "casting", "Rollen und Casting …"); command(tools, "reports", "Unterlagen und Berichte …");
+  // I26: Das Figur-Symbol öffnet den Reiter „Rollen“; der Menüeintrag öffnet
+  // weiterhin die unveränderte Besetzung.
+  command(tools, "casting", "Rollen und Casting …", () => window.dispatchEvent(new Event("strom-open-casting"))); command(tools, "reports", "Unterlagen und Berichte …");
   for (const owner of menus) owner.addEventListener("toggle", () => { if (owner.open) refresh.forEach(update => update()); });
   refresh.forEach(update => update());
 }
