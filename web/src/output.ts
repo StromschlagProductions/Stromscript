@@ -1,3 +1,4 @@
+import { AcousticNames, acousticKind, acousticJoin, acousticRuns, documentVocabulary } from "./acoustic-role-names";
 import { outputFontMetricRounding, lineBaselinePixels, type FontMetricRounding } from "./font-metrics";
 import { keepPlan } from "./pagination-rules";
 import { continuationHeading, roleFormat } from "./role-format";
@@ -50,6 +51,8 @@ export async function output(
   headingFont?: ArrayBuffer,
   highlight?: string,
   options: {
+    /** Read-only display vocabulary, without private role/casting records. */
+    acousticRoleNames?: string[];
     cast?: boolean;
     takePosition?: string;
     colors?: Record<string, string>;
@@ -244,6 +247,7 @@ export async function output(
     markKey = key;
     marks.push({ page, x: markLeft, y: rowTop - 1.5, width: markRight - markLeft, height: rowBottom - rowTop + 3 });
   };
+  const acousticNames = new AcousticNames(options.acousticRoleNames ?? documentVocabulary(d));
   let takeSerial = 0;
   const prepared = d.blocks.map((b, i) => {
     if (b.kind === 0) active = "";
@@ -272,7 +276,7 @@ export async function output(
     const size =
       b.kind === 0 && (profile === "compact" || profile === "hybrid") ? 14 : 12;
     const parts: { text: string; font: string; underline?: boolean }[] =
-      b.runs.map((run) => ({
+      (acousticKind(b.kind) ? acousticRuns(b.runs, acousticNames) : b.runs).map((run) => ({
         underline: !!run[3],
         text: [0, 2].includes(b.kind) ? run[0].toLocaleUpperCase("de") : run[0],
         font: b.kind === 2 ? continuedRole.font :
@@ -349,6 +353,11 @@ export async function output(
   // beginnt ohne Abstand wie sonst der erste Absatz.
   const excerptHidden = new Set(options.excerpt?.hidden ?? []), excerptCue = new Set(options.excerpt?.cue ?? []);
   const kept = options.excerpt ? prepared.filter((p) => !excerptHidden.has(p.i)) : prepared;
+  // B31 follows the actual visible paragraph sequence, including excerpts.
+  // Empty paragraphs retain their own line; scenes and other types break groups.
+  for (let i = 1; i < kept.length; i++) if (acousticJoin(kept[i - 1].b.kind, kept[i].b.kind)) {
+    kept[i].height -= kept[i].space; kept[i].space = 0;
+  }
   if (options.excerpt && kept.length && kept[0].space) { kept[0].height -= kept[0].space; kept[0].space = 0; }
   const flat = kept.flatMap((p) => [
     ...p.content.map((_, j) => ({
