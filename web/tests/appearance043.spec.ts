@@ -111,7 +111,7 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
     mkdirSync(shots, { recursive: true });
     await page.screenshot({ path: shots + "/Rollen-UI100-Web.png" });
   }
-  for (const name of ["Casting", "Koordination"]) {
+  for (const name of ["Casting & Besetzung", "Aufnahmestand"]) {
     await page.getByRole("tab", { name, exact: true }).click();
     if (shots && info.project.name === "chromium")
       await page.screenshot({ path: shots + `/${name}-UI100-Web.png` });

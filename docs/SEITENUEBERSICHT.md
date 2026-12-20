@@ -31,3 +31,6 @@ Die spätere ausdrückliche Anwenderkorrektur ersetzt die ursprüngliche Platzie
 
 
 Ein zusätzlicher tatsächlicher Übergangstest bestätigte einen unnötigen Hintergrundauftrag: Nach dem Wechsel zur Story Forge startete eine Ideenänderung eine neue, unsichtbare PDF-Vorschau (Ausgabeworker-Zähler 1 → 2). Die Übersicht pausiert jetzt, wenn der Skript-Hauptbereich inert ist, und erneuert sich bei Rückkehr genau einmal. Die gezielte Gegenprobe für Ideeninhalt, null verdeckte Vorschauworker und einmaligen Wiederaufbau sowie die gemeinsamen Verwaltungszugänge bestand.
+
+
+Der erste eigene vollständige Veröffentlichungslauf `50620218269` stoppte vor dem Deployment: 733 Browserfälle bestanden, 143 unverändert bedingte Fälle ausgelassen, zwei Fehler im Darstellungstest `appearance043.spec.ts`. Beide Engines suchten dort noch die früheren Reiternamen „Casting“ und „Koordination“. Ausschließlich diese Selektornamen wurden auf „Casting & Besetzung“ und „Aufnahmestand“ aktualisiert; sämtliche Lesbarkeits-/Skalierungsassertionen und Zeitgrenzen sind erhalten. Alle vier lokalen Chromium-Darstellungsfälle bestanden danach. Der folgende fehlende Schreibmessungsdatensatz war eine Folge des vorher gestoppten Ablaufs, kein bestandener Schreibnachweis. Ein neuer vollständiger Veröffentlichungslauf ist erforderlich; dieser Vorlauf hat keine öffentliche Version umgestellt.
