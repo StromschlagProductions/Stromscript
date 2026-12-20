@@ -211,3 +211,12 @@ Externe Antworten werden als begrenzte Daten geprüft und als vollständiges, he
 Geplante Gedanken zeigen bei geeigneter Zeitbasis Minuten zuerst, mit Hinweis auf Planungszielzeit oder aktuelle Skriptschätzung. Ohne Zeitbasis bleibt die relative Planung. Ziehvorschau, Ablegen, Punktdetail und Ideenhinweise nutzen dieselbe Darstellung; gespeichert bleibt der relative Anteil, ohne Skriptänderung oder neuen Undo-Schritt durch eine reine Analyseantwort.
 
 Ansicht → Formatfarben enthält Standard, Monochrom, Custom 1, Custom 2. Die eigene Palette wird projektbezogen mitgespeichert, Änderungen erfolgen über den bestehenden Layout-/Undo-/Speicherweg. Standard und Monochrom erhalten die beiden eigenen Sätze. Monochrom zeigt auch die abgeleitete Szenenbesetzung schwarz, ohne deren Geometrie zu ändern. Ein Dokumentwechsel beendet den Farbdialog; seine alten Bedienelemente können kein anderes Dokument ändern. [Bedienung und Speichervertrag](PLANMINUTEN_FORMATFARBEN.md).
+
+
+## I30 / I32 / B31 · Rollennamen und akustische Gruppen
+
+Bekannte Namen des aktuellen Projektrollenbestands und gesprochener Rollen werden ausschließlich innerhalb Atmo/SFX/Musik als Großschrift projiziert. Originaltext und vorhandene Auszeichnungen bleiben erhalten; native Datei, Fountain und normale Zwischenablage enthalten weiterhin die Autorenschreibweise. PDF/Druck verwenden denselben Namensabgleich. Eine Nennung erzeugt weder Rolle, Take noch Besetzung/Kanal. IME-Kompositionen werden nach Abschluss nachgeführt; normale Eingaben aktualisieren nur betroffene Klangabsätze.
+
+Rollen & Besetzung bietet „Rollenliste einfügen …“: eine Zeile pro Name, Vorschau, fallunabhängiger Dubletten-/Mehrdeutigkeitsabgleich, einmalige Sammelaktion im vorhandenen Register. Abbrechen und veraltete Dokumentformulare schreiben nichts. Undo und gezielte Listenrücknahme ändern nur betroffene neue UUIDs und schützen inzwischen veränderte/verwendete Rollen sowie fremde Metadaten.
+
+Zwischen unmittelbar benachbarten Atmo/SFX/Musikabsätzen entfällt der zusätzliche innere Absatzabstand. Außenabstände, einzelne Absätze und innerer Zeilenabstand bleiben erhalten. Manuelle Leerabsätze werden nicht gelöscht. In Solo/Mute/Auszügen zählt die sichtbare Folge; Szenentrenner und sichtbare Stichwortabsätze unterbrechen die Gruppe. Daraus folgende andere Seitenumbrüche sind ausdrücklich beauftragt. [Vollständiger Vertrag](ROLLENNAMEN_ROLLENLISTE_KLANGABSTAENDE.md).

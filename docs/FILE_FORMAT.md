@@ -185,3 +185,10 @@ Erkannte Version 1 wird vollständig und größenbegrenzt validiert. Ein unbekan
 Version 2 bleibt unverändert. Die aktive Farbpalette bleibt `project.layout.colors`; optionales `cast` darin überschreibt ausschließlich die Textfarbe der abgeleiteten Szenenbesetzung, sonst gilt der bisherige Standardblauton. Optionales `project.layout.formatColorPreset` nennt `standard`, `monochrome`, `custom1` oder `custom2`; `project.layout.formatColorPresets` enthält `{version: 1, custom1: Farben, custom2: Farben}`. Die zwei Sätze gehören zum Projekt, nicht zu Geräteeinstellungen. Die erste bewusste Presetänderung bewahrt bestehende individuelle Farben einschließlich unbekannter Schlüssel in Custom 1. Unbekannte Layout-/Presetfelder bleiben erhalten. Ältere Leser verwenden weiter die aktive Palette und können die zusätzlichen Verwaltungsfelder ignorieren. Rollenfarben und Hintergrundmarkierungen bleiben getrennt.
 
 B30 ändert weder `project.ideas[].plan.at` noch `project.forgePlan`: Minuten sind eine abgeleitete Anzeige aus dem bestehenden Anteil und gültiger Zeitbasis. Analyse-/Anzeigezustand wird nicht als neuer Minutenwert gespeichert.
+
+
+## I30 / I32 / B31 · kein neuer Speichervertrag
+
+Formatversion, Absatz-/Rollen-UUIDs und gespeicherte Runs bleiben erhalten. Großschrift bekannter Namen in Atmo/SFX/Musik und bedingte Klangabstände sind Projektionen; sie erzeugen keine gespeicherten Marken oder Migrationsfelder. Native Datei, Fountain und normale Text-/HTML-Zwischenablage enthalten die ursprünglichen Zeichen. PDF/Druck verwenden die sichtbare Großschrift.
+
+Eine bewusst übernommene Rollenliste ergänzt vorhandenes `project.roles` um neue UUIDs mit `name` und die vorhandene Rollenreihenfolge. Bestehende UUIDs und sämtliche Rollen-/Besetzungs-/Projektfelder bleiben erhalten. Der differenzielle Rückweg gehört zum normalen Sitzungsverlauf, nicht zu einem neuen exportierten Verlaufsschema. Namen aus dieser Liste benötigen weder Skript-Takes noch eine zweite Figurenliste. [Vertrag und praktische Grenzen](ROLLENNAMEN_ROLLENLISTE_KLANGABSTAENDE.md).

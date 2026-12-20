@@ -2390,3 +2390,17 @@ body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before {
 .format-colors-dialog fieldset label { display: inline-flex; align-items: center; gap: 6px; width: auto; }
 .format-colors-dialog fieldset input { width: auto; }
 .format-colors-dialog > p { max-width: 46ch; line-height: 1.5; }
+
+/* I30: visual projection only; inherited marks and format colors are retained. */
+:is(.tiptap, .script-measure) .acoustic-role-name { text-transform: uppercase; }
+
+.role-list-dialog { width: min(760px, calc(100vw - 32px)); box-sizing: border-box; }
+.role-list-dialog > label { display: block; }
+.role-list-dialog textarea { display: block; width: 100%; box-sizing: border-box; resize: vertical; }
+.role-list-preview { max-height: 32vh; overflow: auto; }
+.role-list-preview td { white-space: normal; overflow-wrap: anywhere; }
+
+/* B31: only the inner margins of adjacent sound instructions disappear. */
+:is(.tiptap, .script-measure) p[data-acoustic-joined="true"] { margin-top: 0; }
+body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-joined { margin-top: 0; }
+body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { margin-top: 13.8pt; }

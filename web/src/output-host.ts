@@ -1,3 +1,4 @@
+import { documentVocabulary } from "./acoustic-role-names";
 import { outputFontMetricRounding } from "./font-metrics";
 import { outputOriginalFonts, captureOutputFonts } from "./original-fonts";
 import type { Document } from "./model";
@@ -75,7 +76,8 @@ export function generateOutput(request: OutputRequest): Promise<OutputResult> {
 export function captureOutputRequest(request: OutputRequest): OutputRequest {
   const doc = request.document;
   return structuredClone({ ...request, options: { ...request.options,
-    originalFonts: request.options?.originalFonts ?? captureOutputFonts(doc) },
+    originalFonts: request.options?.originalFonts ?? captureOutputFonts(doc),
+    acousticRoleNames: documentVocabulary(doc) },
     document: { format: doc.format, version: doc.version, blocks: doc.blocks, speakers: doc.speakers,
       project: doc.project ? { cover: doc.project.cover, roleExtensions: doc.project.roleExtensions,
         layout: { sceneStartNewPage: doc.project.layout?.sceneStartNewPage } } : undefined } });
