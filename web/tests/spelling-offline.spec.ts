@@ -8,7 +8,7 @@ test('built package cold-starts Hunspell and personal words offline; decorations
   await page.locator('#file').setInputFiles({name:'OFFLINE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await expect(page.locator('.spelling-error[data-spelling-word="Feler"]')).toHaveCount(1);
   await page.locator('.spelling-error[data-spelling-word="Zythralax"]').click({button:'right'});
-  await page.locator('.context-menu').getByRole('button',{name:'Wort lernen',exact:true}).click();
+  await page.locator('.context-menu').getByRole('menuitem',{name:'Wort lernen · Alt+L',exact:true}).click();
   await expect(page.locator('#spelling-notice')).toContainText('gespeichert');
   await context.setOffline(true);
   try {

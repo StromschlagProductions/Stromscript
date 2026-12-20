@@ -1115,6 +1115,8 @@ Umsetzung/Prüfstatus und echte Gesamtaufnahmen: [SEITENUEBERSICHT.md](SEITENUEB
 
 ## I02 – konkreter Web-Rechtschreibauftrag vom 20.12.2026
 
+**Folgekorrektur beauftragt:** Kontextmenü mit Vorschlägen ganz oben, sichtbaren Trennlinien und Lernen vor Ignorieren; verbindlich Alt+L zum Lernen, alte Funktionstastenbelegungen entfernen. Aktuelle Umsetzung und vollständiger Liefernachweis: [Menü-/Tastenkürzel-Bericht](RESULT_20261220_RECHTSCHREIBUNG_MENUE.md). Speicher-/Synchronisierungslogik und übriger Produktstand bleiben erhalten.
+
 **Lieferabschluss:** Programm `7b2781f61a489164976dea8f18dee1ecb37c5ca9` über PR #49 in `feature/web-workplace-publication` integriert, unter https://larseickstaedt.de/Stromscript/ veröffentlicht und öffentlich nachgeprüft. Vollständige Produktmatrix, gebaute Offline-/Schreib-/Zoom-/Rückwegprüfungen und 20 tatsächliche öffentliche Rechtschreib-/Wörterbuchfälle erfolgreich; keine Windows-Lieferung. [Abschlussbericht einschließlich getrennter PR-Nebenbefunde und manueller Grenzen](RESULT_20261220_RECHTSCHREIBUNG_WEB.md).
 
 Der Auftrag ersetzt alte Wünsche nach Projekt-/Serienwörterbüchern für diesen Umfang durch **ein einziges persönliches, projektübergreifendes Wörterbuch**. Sprachvorarbeit gezielt vom Branch `feature/language-tools` übernommen, aktuelle Webgrundlage `9fc9989`; keine alte Anwendungsversion und kein nativer Build. Prüfung, Vorschläge, einmaliges Ignorieren, Lernen, nächste Fundstelle, Tastatur-/Touchzugang, lokale atomare Ablage/Tababgleich, Verwaltung/Import/Export, gebundenes Drive-Sidecar mit Löschständen sowie Offline-/Updatepaket sind auf eigenem Prüfbranch integriert. [Vertrag und Bedienung](RECHTSCHREIBUNG.md), [Prüfstand und Grenzen](RESULT_20261220_RECHTSCHREIBUNG.md).

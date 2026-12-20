@@ -7,7 +7,8 @@
   text-decoration-skip-ink: none;
 }
 #paper u .spelling-error, #paper .spelling-error u { text-decoration-line: underline; }
-.spelling-actions { border-bottom: 1px solid #646464; padding: 4px; }
+.spelling-actions { padding: 0; }
+.spelling-separator { border: 0; border-top: 1px solid #929ca5; margin: 4px 0; }
 .spelling-actions p { margin: 4px 8px; font-size: .9em; }
 .spelling-actions button { display: block; width: 100%; text-align: left; min-height: 32px; }
 #spelling-settings .personal-words { max-height: 30vh; overflow-y: auto; }

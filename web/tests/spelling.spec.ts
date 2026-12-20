@@ -36,7 +36,7 @@ test('Hunspell marks, corrections preserve UUID/styles and ordinary undo/redo; c
   await expect(page.locator('#paper .tiptap')).toHaveAttribute('spellcheck','false');
   await errors(page).first().click({button:'right'});
   await expect(page.locator('.context-menu').getByRole('menuitem',{name:'Kopieren',exact:true})).toBeVisible();
-  await page.locator('.context-menu').getByRole('button',{name:'Fehler',exact:true}).click();
+  await page.locator('.context-menu').getByRole('menuitem',{name:'Fehler',exact:true}).click();
   await expect(page.locator('#paper .tiptap')).toContainText('Das ist ein Fehler. Feler bleibt hier.');
   await expect(page.locator('#paper .tiptap p').last()).toHaveAttribute('id',uuid(4));
   await expect(page.locator('#paper .tiptap p strong')).toContainText('Fehler');
@@ -49,18 +49,18 @@ test('Hunspell marks, corrections preserve UUID/styles and ordinary undo/redo; c
 test('ignore one occurrence only; paragraph edits invalidate it, next issue and touch actions',async({page})=>{
   await start(page);await expect(errors(page)).toHaveCount(2);
   await errors(page).first().click({button:'right'});
-  await page.locator('.context-menu').getByRole('button',{name:'Einmal ignorieren',exact:true}).click();
+  await page.locator('.context-menu').getByRole('menuitem',{name:'Einmal ignorieren',exact:true}).click();
   await expect(errors(page)).toHaveCount(1);
   await wordCursor(page,'Das',0);
-  await page.keyboard.press('Control+Shift+F8');
+  await page.keyboard.press('Control+m');
   await expect.poll(()=>page.evaluate(()=>getSelection()?.toString())).toBe('Feler');
-  const d=await actions(page);await expect(d.getByRole('button',{name:'Wort lernen',exact:true})).toBeVisible();await d.getByRole('button',{name:'Schließen',exact:true}).click();
+  const d=await actions(page);await expect(d.getByRole('button',{name:'Wort lernen · Alt+L',exact:true})).toBeVisible();await d.getByRole('button',{name:'Schließen',exact:true}).click();
   await wordCursor(page,'Feler');await page.keyboard.type('x');
   await expect(page.locator('.spelling-error[data-spelling-word="Feler"]')).toHaveCount(1);
   await page.keyboard.press('Control+z');await expect(errors(page)).toHaveCount(2);
 });
 test('learn shortcut persists across reload/projects; remove, import/export, invalid import and disable',async({page})=>{
-  await start(page);await wordCursor(page,'Feler');await page.keyboard.press('Control+Shift+F7');
+  await start(page);await wordCursor(page,'Feler');await page.keyboard.press('Alt+l');
   await expect(page.locator('#spelling-notice')).toContainText('gespeichert');await expect(errors(page)).toHaveCount(0);
   await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(errors(page)).toHaveCount(0);
   await start(page);await expect(errors(page)).toHaveCount(0);
@@ -91,7 +91,7 @@ test('two real tabs serialize dictionary additions and removal without overwriti
   await start(page);
   const second=await context.newPage();await start(second,'Feler Zythralax.');
   await Promise.all([wordCursor(page,'Feler'),wordCursor(second,'Zythralax')]);
-  await Promise.all([page.keyboard.press('Control+Shift+F7'),second.keyboard.press('Control+Shift+F7')]);
+  await Promise.all([page.keyboard.press('Alt+l'),second.keyboard.press('Alt+l')]);
   const d=await settings(page);await expect(d.locator('.personal-words')).toContainText('Zythralax');await expect(d.locator('.personal-words')).toContainText('Feler');
   await d.getByRole('button',{name:'Feler entfernen',exact:true}).click();await expect(errors(second)).toHaveCount(1);
   await expect(second.locator('.spelling-error[data-spelling-word="Zythralax"]')).toHaveCount(0);
@@ -140,7 +140,7 @@ test('touch word actions never turn an explicit role into another role; spelling
   await wordCursor(page,'ZYTHRALA');
   const d=await actions(page);
   await expect(d).toContainText('Rollennamen über Rollen & Besetzung ändern');
-  await expect(d.getByRole('button',{name:'Wort lernen',exact:true})).toBeVisible();
+  await expect(d.getByRole('button',{name:'Wort lernen · Alt+L',exact:true})).toBeVisible();
   await d.getByRole('button',{name:'Schließen',exact:true}).click();
   const snapshot=()=>page.locator('#paper .tiptap').evaluate(el=>({document:(el as any).editor.getJSON(),paragraphs:[...el.querySelectorAll('p')].map(p=>({id:p.id,width:p.offsetWidth,height:p.offsetHeight}))}));
   const before=await snapshot(), prefs=await settings(page);
@@ -161,7 +161,7 @@ test('typing invalidates only the edited paragraph decorations while unchanged e
 test('word shortcuts only operate in the focused script editor',async({page})=>{
   await start(page);await wordCursor(page,'Feler');
   await page.evaluate(()=>{const other=document.createElement('div');other.contentEditable='true';other.id='synthetic-other-editor';other.textContent='Anderswo';document.body.append(other);other.focus();});
-  await page.keyboard.press('Control+Shift+F7');
+  await page.keyboard.press('Alt+l');
   expect(await page.evaluate(async()=>(await import('/Stromscript/src/personal-dictionary.ts')).personalWords())).toEqual([]);
   await expect(page.locator('#spelling-notice')).toHaveCount(0);
 });
