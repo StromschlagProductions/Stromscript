@@ -245,6 +245,14 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
           STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/public-check/page-overview
         run: npx playwright test -c playwright.overview.config.ts --reporter=line,github --output=public-check/overview-results
+
+      - name: Public spelling, personal dictionary and offline restart in both engines
+        if: needs.build.result == 'success'
+        env:
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_PACKAGED: '1'
+        run: npx playwright test -c playwright.spelling-public.config.ts --reporter=line,github --output=public-check/spelling-results
       - uses: actions/upload-artifact@v6
         if: always()
         with:

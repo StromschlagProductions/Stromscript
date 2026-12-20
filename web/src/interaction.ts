@@ -1,3 +1,4 @@
+import { attachSpellingContext } from "./spelling";
 import { insertParenthetical } from "./dialogue-commands";
 import { refreshFloatingMenus } from "./menus";
 import { operationIntent, acceptsIntent } from "./workspace";
@@ -295,10 +296,13 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     fountainMenu(),
   );
   let context: HTMLElement | undefined;
+  let contextResize: ResizeObserver | undefined;
   const close = () => {
     document
       .querySelectorAll<HTMLDetailsElement>("nav details")
       .forEach((d) => (d.open = false));
+    contextResize?.disconnect();
+    contextResize = undefined;
     context?.remove();
     context = undefined;
     refreshFloatingMenus();
@@ -328,6 +332,8 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       formats.lastElementChild!.append(button(kinds[k], () => change(k)));
     formats.onpointerenter = () => showSubmenu(formats);
     context.append(formats);
+    const spellingPos = editor.view.posAtCoords({ left:e.clientX, top:e.clientY });
+    if (spellingPos) attachSpellingContext(context,spellingPos.pos);
     document.body.append(context);
     refreshFloatingMenus();
     context.addEventListener("keydown", event => {
@@ -347,6 +353,12 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     context.style.top =
       Math.max(0, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) +
       "px";
+    contextResize = new ResizeObserver(() => {
+      if (!context) return;
+      context.style.left = Math.max(0, Math.min(e.clientX, innerWidth - context.offsetWidth - 8)) + 'px';
+      context.style.top = Math.max(0, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) + 'px';
+    });
+    contextResize.observe(context);
     context.querySelector<HTMLElement>("button:not([disabled])")?.focus();
     context.addEventListener("click", (ev) => {
       if ((ev.target as Element).closest("button")) close();

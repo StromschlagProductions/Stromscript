@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "sourceCommit": "bb77468007c2d79782624e917acfcaeab0ecb9f2",
+  "nativeIdentityAndRuns": true,
+  "nativePersonalDictionaryAbsent": true,
+  "fountainPersonalDictionaryAbsent": true,
+  "pdf": {
+    "pages": 1,
+    "redDrawings": 0
+  },
+  "manyUnknown": {
+    "occurrences": 6000,
+    "inputToTwoFramesMs": [
+      772.8999999999069,
+      78.79999999981374,
+      40.800000000046566,
+      41.4000000001397,
+      33.5,
+      55.800000000046566,
+      65,
+      42
+    ]
+  }
+}

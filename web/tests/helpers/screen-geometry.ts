@@ -22,9 +22,11 @@ export class ScreenGeometry {
     if (!dirty && !pseudo && this.styles.has(el)) return this.styles.get(el)!;
     this.counters.styleReads++;
     const css = getComputedStyle(el, pseudo), pixels = parseFloat(css.fontSize);
-    let underlined = css.textDecorationLine.includes("underline");
+    // Spelling waves are transient diagnostics, never an author's underline
+    // in the PDF. Still inspect every ancestor for actual document formatting.
+    let underlined = (pseudo || !el.matches("span.spelling-error")) && css.textDecorationLine.includes("underline");
     if (!pseudo) for (let parent = el.parentElement; parent && !parent.matches(".tiptap,#paper"); parent = parent.parentElement)
-      if (getComputedStyle(parent).textDecorationLine.includes("underline")) { underlined = true; break; }
+      if (!parent.matches("span.spelling-error") && getComputedStyle(parent).textDecorationLine.includes("underline")) { underlined = true; break; }
     const run = { points: Math.round(pixels * .75 * 1000)/1000, family: css.fontFamily.split(/,(?![^\"]*\")/)[0].replace(/["']/g, "").trim(), color: hex(css.color), bold: +css.fontWeight >= 600, italic: css.fontStyle === "italic", underline: underlined };
     this.metric.font = `${css.fontStyle} ${css.fontWeight} ${pixels}px ${css.fontFamily}`;
     this.metric.textRendering = canvasRendering(css.textRendering);

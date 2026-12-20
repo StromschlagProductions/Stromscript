@@ -680,6 +680,48 @@ export class DriveApi {
     );
   }
 
+  private async checkDictionaryFolder(root:string) {
+    await this.checkFolder(root);
+    const privacy = await (await this.request(api + `files/${root}?supportsAllDrives=true&fields=id,shared,driveId`)).json();
+    if (privacy.id !== root || privacy.shared !== false || privacy.driveId)
+      throw new DriveError('permission','Persönliches Wörterbuch benötigt einen privaten, nicht geteilten Drive-Speicherort. Lokale Wörter bleiben erhalten.');
+  }
+  /** Personal sidecar, isolated from project revision queries and formats. */
+  async readPersonalDictionary(root: string): Promise<{id:string; etag:string; data:unknown}[]> {
+    await this.checkDictionaryFolder(root);
+    const files = await this.list(rootQuery + ` and '${root}' in parents and appProperties has { key='ssRole' and value='personal-dictionary-v1' }`);
+    const values = [];
+    for (const file of files.sort((a,b) => String(a.id).localeCompare(String(b.id)))) {
+      if (Number(file.size) > 16000000) throw new DriveError('invalid','Wörterbuchdatei ist zu groß.');
+      const guard = await (await this.request(`https://www.googleapis.com/drive/v2/files/${file.id}?supportsAllDrives=true&fields=id,etag`)).json();
+      if (guard.id !== file.id || typeof guard.etag !== 'string' || !/^"[\x21\x23-\x7e]+"$/.test(guard.etag))
+        throw new DriveError('invalid','Drive hat keinen sicheren Wörterbuchstand bestätigt.');
+      const privacy = await (await this.request(api + `files/${file.id}?supportsAllDrives=true&fields=id,shared,driveId`)).json();
+      if (privacy.shared !== false || privacy.driveId) throw new DriveError('permission','Wörterbuchdatei ist nicht privat. Abgleich angehalten.');
+      const fresh = await this.file(file.id);
+      if (!fresh || fresh.trashed || fresh.appProperties?.ssRole !== 'personal-dictionary-v1' || fresh.appProperties?.ssApp !== 'stromscript' || !fresh.parents?.includes(root))
+        throw new DriveError('invalid','Wörterbuchdatei wurde verschoben oder verändert.');
+      const response = await this.request(api + `files/${file.id}?alt=media&supportsAllDrives=true`);
+      const text = await response.text();
+      if (text.length > 16000000) throw new DriveError('invalid','Wörterbuchdatei ist zu groß.');
+      values.push({id:file.id,etag:guard.etag,data:JSON.parse(text)});
+    }
+    return values;
+  }
+  async writePersonalDictionary(root:string, data:unknown, previous?:{id:string;etag:string}) {
+    await this.checkDictionaryFolder(root);
+    const boundary = 'stromscript_' + crypto.randomUUID();
+    const meta = previous ? {} : {name:'Persönliches Wörterbuch.stromscript-dictionary.json',mimeType:'application/json',parents:[root],appProperties:{ssApp:'stromscript',ssRole:'personal-dictionary-v1'}};
+    const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(data)}\r\n--${boundary}--\r\n`;
+    if (previous && !/^"[\x21\x23-\x7e]+"$/.test(previous.etag)) throw new DriveError('invalid','Sicherer Wörterbuchstand fehlt.');
+    await this.request(previous
+      ? `https://www.googleapis.com/upload/drive/v2/files/${previous.id}?uploadType=multipart&supportsAllDrives=true&fields=id,etag`
+      : upload + '?uploadType=multipart&supportsAllDrives=true&ignoreDefaultVisibility=true&fields=id', {
+      method: previous ? 'PUT' : 'POST',
+      headers:{'Content-Type':`multipart/related; boundary=${boundary}`,...(previous ? {'If-Match':previous.etag} : {})},body,
+    });
+  }
+
   async generateId(): Promise<string> {
     const r = await (
       await this.request(
