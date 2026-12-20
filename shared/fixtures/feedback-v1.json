@@ -1,0 +1,15 @@
+{
+  "format": "stromscript.feedback",
+  "version": 1,
+  "request_id": "03000000-0000-4000-8000-000000000001",
+  "consultation": {
+    "George": "SYNTHETISCHE BERATUNG: Die offene Frage nach dem verlassenen Leuchtturm trägt den Ansatz. Unklar ist, wer den Lichtwechsel beobachtet. <img src=x onerror=alert(1)> bleibt hier gewöhnlicher Text.",
+    "Steven": "SYNTHETISCHE BERATUNG: Der wechselnde Klang könnte die Unsicherheit hörbar machen. Ein Vergleich der beiden Signale wäre eine Alternative, keine bereits beschlossene Szene."
+  },
+  "suggestions": [
+    {"id":"S_add","advisor":"George","type":"add","target_ids":["I1"],"text":"Mara findet zwei widersprüchliche Aufzeichnungen desselben Signals.","reason":"Das eröffnet eine überprüfbare Frage. Vorbehalt: Motivation noch offen. Recherche: historische Signaltechnik prüfen."},
+    {"id":"S_revise","advisor":"Steven","type":"revise","target_ids":["I1"],"text":"Mara hört am verlassenen Leuchtturm zwei unterschiedlich verzögerte Signale.","reason":"Die Abweichung wird hörbar. Dies ist eine Alternative; technische Plausibilität recherchieren."},
+    {"id":"S_comment","advisor":"Gemeinsam","type":"comment","target_ids":["I2"],"text":"Ist die Tonaufnahme eine Beobachtung oder schon eine bestätigte Erklärung?","reason":"Eine offene Notiz sollte nicht als beschlossene Handlung gelten. Quellenlage ungesichert."}
+  ],
+  "questions": ["Welche Beobachtung kennt Mara bereits?"]
+}

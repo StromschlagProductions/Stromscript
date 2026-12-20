@@ -1,5 +1,6 @@
 import studio from "../../shared/studio.json" with { type: "json" };
 import { registryName } from "./roles";
+import { validateStore as validateIdeaConsultation } from './consultation/contracts';
 export const kinds = studio.labels;
 export const uiKinds = studio.uiKinds;
 export const next = studio.enter;
@@ -167,6 +168,10 @@ export function validate(data: unknown): Document {
     )
       throw Error("Ungültiges Titelblatt.");
     if (p.ideas !== undefined) validateIdeas(p.ideas);
+    const consultation=p.ideaConsultation;
+    if(consultation&&typeof consultation==='object'&&!Array.isArray(consultation)&&
+      (consultation as Record<string,unknown>).format==='stromscript.idea-consultation'&&
+      (consultation as Record<string,unknown>).version===1)validateIdeaConsultation(consultation);
     if (p.forgePlan !== undefined && (!p.forgePlan || typeof p.forgePlan !== "object" || Array.isArray(p.forgePlan))) throw Error("Ungültige Story-Forge-Planung.");
   }
   return d;
@@ -251,6 +256,8 @@ export interface Project {
   ideas?: IdeaEntry[];
   /** Story Forge planning settings (target time); owned by the idea editor. */
   forgePlan?: Record<string, unknown>;
+  /** Manual external advice; versioned, private, owned by idea history. */
+  ideaConsultation?: unknown;
   castingText?: CastingTextData;
   id?: string;
   roleOrder?: string[];
@@ -302,9 +309,10 @@ export function bindMetadata(native: Document | undefined) {
  * native document attribute. A metadata draft never carries an older copy. */
 function withNativeIdeas(draft: Project, native: Document): Project {
   const result = { ...draft };
-  delete result.ideas; delete result.forgePlan;
+  delete result.ideas; delete result.forgePlan; delete result.ideaConsultation;
   if (native.project?.ideas) result.ideas = native.project.ideas;
   if (native.project?.forgePlan) result.forgePlan = native.project.forgePlan;
+  if(native.project&&Object.hasOwn(native.project,'ideaConsultation'))result.ideaConsultation=native.project.ideaConsultation;
   return result;
 }
 export function draftMetadata(native: Document): Document {

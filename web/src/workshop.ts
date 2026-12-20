@@ -12,6 +12,7 @@ import type { RuntimeSource, TimelineView } from "./timeline/contracts";
 import { jumpToScene } from "./script-navigation";
 import { shortToggle, type Ideas } from "./ideas";
 import { showStoryPortraits } from "./story-assistants";
+import { mountConsultationAccess } from './consultation/ui';
 import { attachIdeaActions, attachPlanLane, placeForm } from "./forge-plan";
 import { getModel } from "./narrative-timeline/models";
 import { readPreferences } from "./narrative-timeline/preferences";
@@ -135,6 +136,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       b.id = `forge-view-${value}`; b.setAttribute("aria-pressed", String(value === current));
     }
     showStoryPortraits(head);
+    mountConsultationAccess(head,ideas);
     const entry = activeEntry();
     let model: NarrativeModel | undefined;
     try { const preferences = readPreferences(currentView().narrativeTimeline); model = getModel(preferences.modelId, preferences.custom); } catch { model = undefined; }

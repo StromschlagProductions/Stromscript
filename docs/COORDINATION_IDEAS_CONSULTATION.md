@@ -1,0 +1,9 @@
+# I03 / I23 / I24 · manuelle externe Beratung
+
+Arbeitszweig `feature/ideas-external-consultation`, eigener Worktree `/workspace/Stromscript-consultation`, Ausgangsprodukt `bad67174b34affb989bb83f9fd7321f613365065` vom 20.12.2026.
+
+Dieser Auftrag besitzt Mehrfachauswahl des Ideenpools, manuell kopierte Beratungsaufträge, `stromscript.feedback` Version 1, Antwortnotizbuch und geprüfte Übernahme. Keine API-/Ollama-Anbindung und keine Wiederaufnahme von PR #40.
+
+Die parallele Sitzung behält Menübereinigung und Spielzeit-/Minutenplanung. Dieser Zweig ändert diese Fachlogik nicht. Neue Beratungslogik, Vorlagen und Oberfläche liegen unter `web/src/consultation/`. Notwendige Anschlüsse: `ideas.ts` (eigene Metadaten/Historie und flüchtige Auswahl), `model.ts` (verlustfreier privater Projektwert), `main.ts` (einmalige Initialisierung), `workshop.ts` (Zugang neben vorhandenen Porträts). Allgemeine Menüs und globale Stile bleiben außerhalb dieses Auftrags.
+
+Vor Integration Remote-Produkt und offene Arbeiten erneut einlesen; fremde Änderungen regulär übernehmen. Keine erzwungenen Pushes und keine konkurrierende Veröffentlichung. Anfangsprüfung: keine neue öffentliche Veröffentlichung aktiv; bestehende offene ältere PRs sind nicht die aktuelle Produktgrundlage. Diese Datei und der zugehörige PR sind nachvollziehbare Koordinationshinweise, keine behauptete automatische Benachrichtigung anderer Sitzungen.
