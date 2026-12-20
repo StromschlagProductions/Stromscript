@@ -256,16 +256,27 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
   });
 
   let owner = activeEntry()?.id;
-  let frame = 0;
-  const refreshRows = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const doc = editor.state.doc, existing = new Set<Channel>(soundChannels.map(s => s.key));
-      doc.forEach(node => { if (node.attrs.kind === 2 && node.textContent.trim()) existing.add(roleChannel(node.attrs.role, node.textContent)); });
+  // Schreiben hat Vorrang: Die Liste wird erst nach einer kurzen Schreibpause
+  // erneuert und nur, solange der Reiter sichtbar ist oder ein Filter wirkt.
+  let timer: ReturnType<typeof setTimeout> | undefined, stale = false;
+  const visible = () => !panel.hidden && !panel.closest("[inert]");
+  const update = () => {
+    clearTimeout(timer); stale = false;
+    if (filterActive()) {
+      const existing = new Set<Channel>(soundChannels.map(s => s.key));
+      editor.state.doc.forEach(node => { if (node.attrs.kind === 2 && node.textContent.trim()) existing.add(roleChannel(node.attrs.role, node.textContent)); });
       retain(existing);
-      render();
-    });
+    }
+    render();
   };
+  const refreshRows = () => {
+    clearTimeout(timer);
+    if (!visible() && !filterActive()) { stale = true; return; }
+    timer = setTimeout(update, 400);
+  };
+  const reveal = () => { if (stale && visible()) update(); };
+  new MutationObserver(reveal).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+  if (panel.parentElement) new MutationObserver(reveal).observe(panel.parentElement, { attributes: true, attributeFilter: ["inert"] });
   editor.on("update", refreshRows);
   window.addEventListener("strom-document-changed", () => {
     // Solo/Mute gehört zur laufenden Sitzung des jeweiligen Dokuments.
