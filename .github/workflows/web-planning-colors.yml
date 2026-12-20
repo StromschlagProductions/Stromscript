@@ -1,6 +1,11 @@
 name: Web · B30 minutes, I28 colors and B29 bounded checks
 on:
   workflow_dispatch:
+    inputs:
+      public_diagnostic:
+        description: Read-only public startup and offline diagnostics; never deploy
+        type: boolean
+        default: false
   pull_request:
     branches: [feature/web-workplace-publication]
     paths: ['web/**', 'shared/runtime-analysis/fixtures/reorder-synthetic.js', 'shared/runtime-analysis/test/scene-reorder.test.js', '.github/workflows/web-planning-colors.yml']
@@ -11,6 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   planning-colors:
+    if: github.event_name != 'workflow_dispatch' || !inputs.public_diagnostic
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -60,3 +66,34 @@ jobs:
             web/test-results/planning-colors-offline/
             web/dist/build-info.json
           if-no-files-found: warn
+
+  public-diagnostic:
+    if: github.event_name == 'workflow_dispatch' && inputs.public_diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Observe public worker, cache and exact existing offline acceptance
+        working-directory: web
+        env:
+          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: 6d1907bd90feb3c86b669b8148b24b474160bedd
+          STROM_EXPECTED_ENTRY: /Stromscript/assets/main-BJhG9jTU.js
+        run: node ../ci/planning-public-diagnostic.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: B30-I28-public-startup-diagnostic
+          path: web/public-check/*
