@@ -1,5 +1,20 @@
 # Arbeitsregeln für STROMSCRIPT
 
+## Verbindlicher Lieferstandard – 20.12.2026
+
+**Ein konkreter Implementierungs- oder Fehlerbehebungsauftrag umfasst standardmäßig die vollständige Lieferung bis zur veröffentlichten und öffentlich nachgeprüften Web-App.** Der Anwender hat diese Freigabe dauerhaft erteilt und am 20.12.2026 ausdrücklich erneut bestätigt. Für den letzten Schritt ist keine erneute Bestätigung einzuholen.
+
+- Auftragsformulierende Chats/Agenten übernehmen diesen Lieferumfang in jeden konkreten Codex-/Claude-Implementierungsauftrag: umsetzen, angemessen prüfen, relevante Fehler beheben, in den aktuellen Produktbranch integrieren, über den bestehenden Web-Ablauf veröffentlichen und das öffentliche Ergebnis nachprüfen.
+- Keine selbst erfundenen Einschränkungen wie „kein Produktmerge“, „kein Deployment“, „nur Prüfbranch“, „Veröffentlichung später auf Wunsch“ oder erneute Schlussfreigaben einfügen. Ältere entsprechende Einschränkungen sind durch diese aktuelle Anwenderfreigabe überholt, sofern der Anwender sie nicht für eine konkrete neue Aufgabe ausdrücklich wieder vorgibt.
+- Ein PR, Entwurfs-PR, lokaler Build oder Vorschauangebot ist ein Zwischenstand, kein Abschluss einer Implementierung. Den Auftrag bis zur tatsächlichen Lieferung fortsetzen; notwendige technische Integrations-/Veröffentlichungsschritte übernimmt der ausführende Agent.
+- Eine ausdrücklich als reine Diskussion, Planung, Analyse, Review oder Probe beauftragte Aufgabe bleibt auf diesen Umfang begrenzt. Aus einer bloßen Idee folgt keine Implementierung. Wenn ein Implementierungsauftrag erteilt ist, gehört die Lieferung jedoch ohne zusätzliche Nachfrage dazu.
+- Bestehende Prüfgrenzen, Datensicherheit und der aktuelle Programmstand bleiben verbindlich. Fehler nicht durch Überspringen von Prüfungen oder Behaupten eines Erfolgs umgehen. Nur bei einem tatsächlichen, nicht selbst behebbaren Blocker unterbrechen, diesen konkret belegen und die minimal benötigte Mitwirkung nennen. Persönliche spätere Gestaltungs-/Geräteabnahme nicht eigenmächtig in einen zusätzlichen allgemeinen Veröffentlichungsstopp umdeuten.
+- Ausschließlich Web/PWA; keine Windows-Builds oder -Releases. In den tatsächlichen aktuellen Produktbranch integrieren, nicht ungeprüft nach dem älteren `main`. Keine parallelen Veröffentlichungen derselben Änderung starten, wenn eine ausführende Sitzung die Lieferung bereits betreibt.
+- Abschlussmeldung nennt die nutzbare öffentliche URL, den tatsächlichen Programmcommit, bestandene Prüfungen und verbleibende praktische Grenzen. „Implementiert“ und „öffentlich verfügbar“ wahrheitsgemäß unterscheiden.
+- Diese Regel steht im Repository für neue und fortgesetzte Aufträge. Auftragsformulierende Agenten lesen sie vor dem Erstellen eines Auftrags und prüfen dessen Wortlaut auf widersprechende Lieferverbote. Die Übertragung in andere Chats ist nicht automatisch; keine garantierte Benachrichtigung oder Kenntnis anderer Sitzungen behaupten und die technische Koordination nicht dem Anwender aufbürden.
+
+**Bereits laufender Rechtschreibauftrag I02 / PR #49:** Die dort dokumentierte Beschränkung auf einen Prüfbranch ohne Produktmerge/Deployment ist hiermit aufgehoben. Bestehende Prüfungen auswerten, erforderliche Korrekturen und die vollständige Web-Lieferung fortsetzen. Diese Klarstellung ist noch kein Nachweis eines erfolgten Merges oder Deployments.
+
 ## Verbindliche Plattformentscheidung – 20.12.2026
 
 **Ab sofort wird ausschließlich die Web-App weiterentwickelt und veröffentlicht.**

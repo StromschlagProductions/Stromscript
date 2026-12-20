@@ -1,5 +1,13 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## Aktueller Lieferstandard – 20.12.2026
+
+**Konkrete Implementierungsaufträge vollständig bis zur veröffentlichten und öffentlich geprüften Web-App ausführen: Umsetzung → Prüfungen/Korrekturen → Integration in den aktuellen Produktbranch → Web-Veröffentlichung → öffentliche Nachprüfung. Die Freigabe dafür ist bereits erteilt; keine erneute Schlussbestätigung verlangen.** Ein Entwurfs-PR oder Vorschauangebot beendet den Auftrag nicht. Keine eigenmächtigen Verbote für Produktmerge/Deployment in Fachaufträge schreiben. Ausnahmen nur bei ausdrücklich begrenzten Analyse-/Probeaufträgen oder konkret belegten echten Blockern. Windows bleibt eingefroren.
+
+[Verbindliche Arbeitsregeln](../AGENTS.md) · [Standard für Entwicklungsaufträge](AUFTRAGSSTANDARD.md). Dies ersetzt widersprechende ältere Lieferstopps für beauftragte Implementierungen. Keine automatische Benachrichtigung anderer Chats behaupten.
+
+**I02 / PR #49:** Das dokumentierte Verbot von Produktmerge und Web-Veröffentlichung ist aufgehoben; der Auftrag umfasst die vollständige Web-Lieferung. Noch kein Nachweis eines erfolgten Deployments.
+
 Stand: **15.12.2026**, auf Veröffentlichungsstand **0.6.4 DEV / 80c3bfb** abgeglichen. Der Abgleich betrifft Anforderungen und dokumentierte Statusangaben; er ist keine erneute vollständige Code- oder persönliche Funktionsabnahme.
 
 ## Aktuelle Entscheidung vom 20.12.2026 – ausschließlich Web
