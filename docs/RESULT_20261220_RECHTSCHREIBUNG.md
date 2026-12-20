@@ -1,3 +1,9 @@
+# Aktuelle Lieferfreigabe – 20.12.2026
+
+Der Anwender hat die vollständige Lieferung ausdrücklich bestätigt. Die im folgenden historischen Prüfbericht dokumentierte Einschränkung gegen Produktmerge/Web-Deployment ist aufgehoben. I02 / PR #49 bis zur qualifizierten Web-Veröffentlichung und öffentlichen Nachprüfung fortführen. Diese Klarstellung dokumentiert den Auftrag, nicht einen bereits abgeschlossenen Merge oder ein Deployment. Keine erneute Schlussfreigabe erforderlich. Siehe AGENTS.md und docs/AUFTRAGSSTANDARD.md.
+
+---
+
 # I02 – Rechtschreibung · Prüfstand 20.12.2026
 
 Ausgang: aktueller Produktbranch `feature/web-workplace-publication`, vollständiger Commit `9fc9989342594480d19d755385adf409d61da8ec`. Remote-Heads, offene PRs, aktuelle Actions-Läufe und unveränderte lokale Ausgangskopie vor Beginn geprüft. Separater Worktree `/workspace/Stromscript-spellcheck`, Branch `feature/web-spellcheck`. Sprachvorarbeit gezielt aus `8be131f62fc5169bfb9e9092c5907c9b0505c4e9` übernommen. Keine pauschalen Merges, keine fremden Änderungen ersetzt.

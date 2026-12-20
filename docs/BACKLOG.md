@@ -1,5 +1,13 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## Aktueller Lieferstandard – 20.12.2026
+
+**Konkrete Implementierungsaufträge vollständig bis zur veröffentlichten und öffentlich geprüften Web-App ausführen: Umsetzung → Prüfungen/Korrekturen → Integration in den aktuellen Produktbranch → Web-Veröffentlichung → öffentliche Nachprüfung. Die Freigabe dafür ist bereits erteilt; keine erneute Schlussbestätigung verlangen.** Ein Entwurfs-PR oder Vorschauangebot beendet den Auftrag nicht. Keine eigenmächtigen Verbote für Produktmerge/Deployment in Fachaufträge schreiben. Ausnahmen nur bei ausdrücklich begrenzten Analyse-/Probeaufträgen oder konkret belegten echten Blockern. Windows bleibt eingefroren.
+
+[Verbindliche Arbeitsregeln](../AGENTS.md) · [Standard für Entwicklungsaufträge](AUFTRAGSSTANDARD.md). Dies ersetzt widersprechende ältere Lieferstopps für beauftragte Implementierungen. Keine automatische Benachrichtigung anderer Chats behaupten.
+
+**I02 / PR #49:** Das dokumentierte Verbot von Produktmerge und Web-Veröffentlichung ist aufgehoben; der Auftrag umfasst die vollständige Web-Lieferung. Noch kein Nachweis eines erfolgten Deployments.
+
 Stand: **15.12.2026**, auf Veröffentlichungsstand **0.6.4 DEV / 80c3bfb** abgeglichen. Der Abgleich betrifft Anforderungen und dokumentierte Statusangaben; er ist keine erneute vollständige Code- oder persönliche Funktionsabnahme.
 
 ## Aktuelle Entscheidung vom 20.12.2026 – ausschließlich Web
@@ -1099,4 +1107,4 @@ bleiben unverändert.
 
 Der Auftrag ersetzt alte Wünsche nach Projekt-/Serienwörterbüchern für diesen Umfang durch **ein einziges persönliches, projektübergreifendes Wörterbuch**. Sprachvorarbeit gezielt vom Branch `feature/language-tools` übernommen, aktuelle Webgrundlage `9fc9989`; keine alte Anwendungsversion und kein nativer Build. Prüfung, Vorschläge, einmaliges Ignorieren, Lernen, nächste Fundstelle, Tastatur-/Touchzugang, lokale atomare Ablage/Tababgleich, Verwaltung/Import/Export, gebundenes Drive-Sidecar mit Löschständen sowie Offline-/Updatepaket sind auf eigenem Prüfbranch integriert. [Vertrag und Bedienung](RECHTSCHREIBUNG.md), [Prüfstand und Grenzen](RESULT_20261220_RECHTSCHREIBUNG.md).
 
-Synonyme, allgemeines Suchen/Ersetzen und spätere Grammatik-/Stilwünsche bleiben im Katalog; sie sind nicht Teil dieser Lieferung. Keine Projektwörterbuchauswahl, keine KI, keine automatische Umformulierung. Die Spielzeitgrundlage `hoerspieltempo/1`, Schriften/Layout/PDF, Solo/Mute und Produktionsausgaben bleiben fachlich unverändert. Kein Main-/Produktmerge, keine öffentliche Web-Veröffentlichung und keine Windows-Lieferung autorisiert.
+Synonyme, allgemeines Suchen/Ersetzen und spätere Grammatik-/Stilwünsche bleiben im Katalog; sie sind nicht Teil dieser Lieferung. Keine Projektwörterbuchauswahl, keine KI, keine automatische Umformulierung. Die Spielzeitgrundlage `hoerspieltempo/1`, Schriften/Layout/PDF, Solo/Mute und Produktionsausgaben bleiben fachlich unverändert. Aktuelle Lieferfreigabe vom 20.12.2026: Die Einschränkung auf einen Prüfbranch ohne Produktmerge und Web-Veröffentlichung ist aufgehoben. Vollständige Integration in den aktuellen Produktbranch, Web-Veröffentlichung und öffentliche Nachprüfung sind beauftragt. Keine Windows-Lieferung; der ältere main bleibt außerhalb der Produktintegration.
