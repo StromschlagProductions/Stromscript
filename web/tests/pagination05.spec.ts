@@ -5,9 +5,13 @@ const fixture = JSON.parse(
   readFileSync("../shared/fixtures/studio-042.json", "utf8"),
 );
 async function stateProbe(page: Page) {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    const state = editor.state.plugins.find((plugin: any) => plugin.key.startsWith("editablePages$"))?.getState(editor.state);
     const select = document.querySelector<HTMLElement>("#take-position"), box = select?.getBoundingClientRect();
-    return { at: performance.now(), paper: document.querySelector("#paper")?.getAttribute("data-pagination"),
+    return { at: performance.now(), visibility: document.visibilityState, geometry: state?.owner.geometry,
+      events: (window as any).paginationProbeEvents, fonts: [...document.fonts].map(face => [face.family, face.weight, face.style, face.status]),
+      paper: document.querySelector("#paper")?.getAttribute("data-pagination"),
       status: document.querySelector("#status")?.textContent, paragraphs: document.querySelectorAll(".tiptap p").length,
       selection: select && { value: (select as HTMLSelectElement).value, display: getComputedStyle(select).display,
         visibility: getComputedStyle(select).visibility, disabled: (select as HTMLSelectElement).disabled,
@@ -91,6 +95,12 @@ async function check(page: Page) {
 test("Alle ersten Takes nach Seitenumbruch behalten linke und rechte Nummer; links allein, Neupagination und Verschieben", async ({
   page,
 }) => {
+  page.on("pageerror", error => console.log("PAGINATION05_BROWSER_ERROR", error.stack ?? error.message));
+  await page.addInitScript(() => {
+    const events: any[] = (window as any).paginationProbeEvents = [];
+    for (const type of ["strom-layout", "strom-pagination", "strom-layout-failed", "error", "unhandledrejection"])
+      window.addEventListener(type, event => { events.push({ type, at: performance.now(), detail: String((event as any).detail ?? (event as any).message ?? (event as any).reason ?? "") }); if (events.length > 50) events.shift(); });
+  });
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
@@ -103,6 +113,14 @@ test("Alle ersten Takes nach Seitenumbruch behalten linke und rechte Nummer; lin
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.evaluate(() => document.fonts.ready);
   await check(page);
+  await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string), view = editor.view, dispatch = view.dispatch.bind(view);
+    view.dispatch = tr => {
+      const event: any = { type: "dispatch", at: performance.now(), docChanged: tr.docChanged, steps: tr.steps.map(step => step.constructor.name), meta: Object.keys((tr as any).meta) };
+      const events = (window as any).paginationProbeEvents; events.push(event); if (events.length > 50) events.shift();
+      try { dispatch(tr); } catch (error) { event.error = String(error); throw error; } finally { event.duration = performance.now() - event.at; }
+    };
+  });
   console.log("PAGINATION05_BEFORE_MENU", JSON.stringify(await stateProbe(page)));
   await page.getByText("Ansicht", { exact: true }).click();
   console.log("PAGINATION05_AFTER_MENU", JSON.stringify(await stateProbe(page)));
