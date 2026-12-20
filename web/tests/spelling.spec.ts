@@ -158,3 +158,10 @@ test('typing invalidates only the edited paragraph decorations while unchanged e
   expect(await page.locator(`p[id="${uuid(20)}"] .spelling-error`).count()).toBe(0);
   await expect(page.locator(`p[id="${uuid(20)}"] .spelling-error[data-spelling-word="Feler"]`)).toHaveCount(1);
 });
+test('word shortcuts only operate in the focused script editor',async({page})=>{
+  await start(page);await wordCursor(page,'Feler');
+  await page.evaluate(()=>{const other=document.createElement('div');other.contentEditable='true';other.id='synthetic-other-editor';other.textContent='Anderswo';document.body.append(other);other.focus();});
+  await page.keyboard.press('Control+Shift+F7');
+  expect(await page.evaluate(async()=>(await import('/Stromscript/src/personal-dictionary.ts')).personalWords())).toEqual([]);
+  await expect(page.locator('#spelling-notice')).toHaveCount(0);
+});

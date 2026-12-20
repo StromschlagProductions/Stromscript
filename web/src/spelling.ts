@@ -261,7 +261,7 @@ export function initializeSpelling(editor:Editor) {
   button(edit,'Rechtschreibung und Wörterbuch …',settings).id='spelling-settings-open';
   button(edit,'Hilfe zur Rechtschreibung …',()=>{const d=modal('Hilfe zur Rechtschreibung');el('p',d,'Rechtsklick auf ein rot unterstrichenes Wort: Vorschlag, Einmal ignorieren oder Wort lernen. Auf iPad/Touch: Cursor in das Wort setzen und Bearbeiten → Wortaktionen öffnen.');el('p',d,'Wort lernen: Strg+Umschalt+F7 (Mac: Control+Umschalt+F7, ggf. Fn). Nächste Fundstelle: Strg+Umschalt+F8, zusätzlich im Menü Bearbeiten. Strg+L bleibt der Browseradresszeile vorbehalten. Am Dokumentende wird nicht automatisch umgesprungen.');el('p',d,'Das persönliche Wörterbuch gilt für alle Projekte. Verwaltung, Import/Export und optionaler Geräteabgleich stehen unter Bearbeiten → Rechtschreibung und Wörterbuch. Prüfung und gelernte Wörter funktionieren nach vollständigem Laden auch offline.');}).id='spelling-help';
   document.addEventListener('keydown',event=>{
-    if (event.isComposing || (event.target as Element).closest('input,textarea,dialog') || !editor.isEditable) return;
+    if (event.isComposing || !editor.view.hasFocus() || !editor.isEditable) return;
     if (event.ctrlKey&&event.shiftKey&&!event.metaKey&&!event.altKey&&event.key==='F7') {event.preventDefault();void learn();}
     else if (event.ctrlKey&&event.shiftKey&&!event.metaKey&&!event.altKey&&event.key==='F8') {event.preventDefault();void next();}
   },true);
