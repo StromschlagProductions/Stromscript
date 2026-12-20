@@ -44,7 +44,7 @@ jobs:
         run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
         env:
           GOOGLE_PICKER_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.qa_only && 'AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS' || secrets.GOOGLE_PICKER_API_KEY }}
-      - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs
+      - run: node --test ../ci/configure-drive.test.mjs ../ci/performance/budget.test.mjs ../shared/runtime-analysis/test/scene-reorder.test.js ../shared/runtime-analysis/test/tempo.test.js
       - run: npm ci
       - run: npm run build
       - uses: actions/upload-artifact@v6
@@ -105,6 +105,12 @@ jobs:
           STROM_NAV_BUILT: '1'
           STROM_NAV_SHOTS: ${{ github.workspace }}/web/previews/navigation-offline
         run: npx playwright test -c playwright.navigation.config.ts tests/navigation-controls.spec.ts --reporter=line,github --output=test-results/navigation-offline
+      - name: Planned minutes and project color presets first used after offline restart in both engines
+        env:
+          STROM_PLANNING_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_PLANNING_SHOTS: ${{ github.workspace }}/web/previews/planning-colors-offline
+        run: npx playwright test -c playwright.planning-delivery.config.ts --reporter=line,github --output=test-results/planning-colors-offline
       - name: Integrated PR41 phase band and growing table in the actual built offline Web package
         env:
           STROM_ZOOM_BUILT: '1'
@@ -258,6 +264,13 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
           STROM_PACKAGED: '1'
         run: npx playwright test -c playwright.spelling-public.config.ts --reporter=line,github --output=public-check/spelling-results
+      - name: Actual public minute labels, project color presets, PDF and offline reopen in both engines
+        if: needs.build.result == 'success'
+        env:
+          STROM_PLANNING_PUBLIC: '1'
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_PLANNING_SHOTS: ${{ github.workspace }}/web/public-check/planning-colors
+        run: npx playwright test -c playwright.planning-delivery.config.ts --reporter=line,github --output=public-check/planning-colors-results
       - name: Actual public Chrome and installed PWA with native keyboard input
         if: needs.build.result == 'success'
         env:

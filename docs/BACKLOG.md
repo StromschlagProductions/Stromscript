@@ -1188,9 +1188,9 @@ Verbindliche Bezeichnungen und Wirkung:
 - Vorgesehene Menübereinigung: **Formatfarben unter „Ansicht“** statt des vom Anwender beobachteten bisherigen Zugangs unter „Werkzeuge“. Keine zusätzliche doppelte Menüführung daraus ableiten.
 - Nur Formatfarben betreffen. Skriptschrift, Größen, Schnitte, Abstände, Pagination/PDF-Geometrie und Spielzeitberechnung bleiben unverändert. Formatfarben nicht mit Rollenfarben oder der farbigen Take-Hervorhebung in der Seitenübersicht/Sprecher-PDFs verwechseln.
 - Vor einem konkreten Entwicklungsauftrag den dann aktuellen Formatfarben- und Speicherweg prüfen. Bestehende individuelle Farben dürfen durch die Einführung der Presets nicht verloren gehen.
-- **Noch offen / vor technischer Umsetzung konkret abzugleichen:** Übernahme bereits individueller Farben in die neuen Custom-Sätze, aktuelle Reichweite der Farbspeicherung sowie die Wirkung der Presetwahl auf PDF/Druck und andere Ausgaben. Für diese Punkte keine im Gespräch nicht getroffene Entscheidung als bestätigt ausgeben.
+- **Speicherentscheidung im aktuellen Umsetzungsauftrag:** Die bestehende Projekt-Reichweite bleibt erhalten. Bei der ersten bewussten Änderung werden vorhandene individuelle Farben in Custom 1 gesichert; beide Custom-Sätze liegen im Projekt. Die aktive Palette verwendet weiter den bisherigen PDF-/Druckweg. Diese technische Lösung ist im [Fachbericht](PLANMINUTEN_FORMATFARBEN.md) erläutert, keine globale Gerätepalette.
 
-**Status:** Vollständig als Gestaltungswunsch gesichert; dies ist ein Katalogeintrag, kein gestarteter Implementierungsauftrag. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst nach AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
+**Aktueller Auftrag:** I28 wird zusammen mit B30 und der begrenzten Untersuchung B29 umgesetzt. Projektbezogene Custom-Sätze übernehmen den vorhandenen Speicher-/PDF-/Druckweg; vorhandene individuelle Farben werden vor der ersten Umstellung in Custom 1 gesichert. Implementiert und gezielt lokal geprüft; vollständige Web-Qualifikation und Veröffentlichung noch ausstehend. [Speicherentscheidung und Nachweise](PLANMINUTEN_FORMATFARBEN.md).
 
 ## I29 – Hauptmenüs Bearbeiten, Werkzeuge und Ansicht verständlich aufräumen
 
@@ -1228,7 +1228,7 @@ Ziel und Grenzen:
 - Aussage „reines Umordnen ohne Änderung des berücksichtigten Materials oder der zeitlichen Beziehungen erhält die Gesamtdauer“ bei einer späteren Korrektur gezielt absichern, einschließlich Undo/Redo und erneutem Öffnen. Keine privaten Hörspieltexte ungefragt ins öffentliche Repository oder öffentliche Prüfarbelege übernehmen.
 - **Die abgestimmte Spielzeitberechnung, hoerspieltempo/1 und bestehende Modell-/Kalibrierungsparameter nicht nebenbei ändern.** Dieser Eintrag beauftragt keine neue Wahrscheinlichkeitsforschung, Kalibrierung oder Änderung der Ende-Regel.
 
-**Status: Fehlerverdacht vorgemerkt.** Noch nicht reproduziert, keine Ursache oder Korrektur nachgewiesen; noch kein Implementierungsauftrag gestartet. Bezug I01, I18 und I24.
+**Begrenzter Untersuchungsauftrag:** Die synthetische Kern-/Editorprüfung bestätigt bisher stabile Gesamtzeit bei gleicher berücksichtigter Szenenmenge und erhaltenen expliziten Zeitbeziehungen. Verschieben der Ende-Szene verändert nachvollziehbar die einbezogene Menge; keine Ursache des ursprünglichen Falls bewiesen, kein Gesamtzeitfehler reproduziert oder Berechnungsparameter geändert. [Fälle, Grenzen und getrennte Einzelspannenbeobachtung](PLANMINUTEN_FORMATFARBEN.md). Bezug I01, I18 und I24.
 
 ## B30 – Geplante Ideen auf der Story-Forge-Zeitleiste in Minuten anzeigen
 
@@ -1238,8 +1238,8 @@ Ziel und Grenzen:
 
 - Vor Umsetzung den aktuellen relativen/absoluten Planungsmodus und die tatsächlich verwendete Bezugsdauer prüfen. Bewusst gesetzte Planungszielzeit und bisher geschätzte Skriptlänge auseinanderhalten; die maßgebliche Basis verständlich kenntlich machen. Eine Idee ist ein Plan, keine schon geschriebene Szene.
 - Fehlt eine geeignete Bezugsdauer, keine erfundenen Minuten erzeugen oder eine Zielspielzeit zur Pflicht machen. Die Darstellung dieses Falls ist vor Umsetzung zu konkretisieren; relative Planung muss weiterhin möglich bleiben.
-- **Noch offen:** Ob eine bislang relative Position nach späterer Änderung der Gesamtlänge relativ mitwandert oder als feste Minutenposition stehen bleibt. Der reine Wunsch nach einer Minutenanzeige ist keine automatische Freigabe zur Änderung gespeicherter Planungssemantik oder bestehender Positionen.
+- **Für den aktuellen Umsetzungsauftrag ausdrücklich festgelegt:** Die bislang relative Position bleibt relativ und wandert bei geänderter Zeitbasis weiter proportional. Die Minutenanzeige wandelt vorhandene Punkte nicht in feste Zeitpositionen um.
 - B29 getrennt berücksichtigen: Eine möglicherweise fehlerhafte Laufzeitschätzung darf nicht durch bloßes Umrechnen von Prozenten verdeckt werden. Umgekehrt ist für eine verständliche Anzeige keine neue Spielzeitformel erforderlich.
 - Gedankeninhalte/IDs, gespeicherte Zuordnungen, Rückgängig-Verhalten, Skript/PDF und die abgestimmte Laufzeitberechnung erhalten.
 
-**Status: Änderungswunsch vorgemerkt.** Noch keine Implementierung oder Veröffentlichung; Bezug I23/I24. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst nach AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
+**Aktueller Umsetzungsauftrag:** B30 zeigt Minuten bei Planungszielzeit oder gültiger positiver Skriptschätzung vorrangig, jeweils mit Basis-Hinweis; ohne Zeitbasis bleiben Prozentwerte. Die ausdrücklich erhaltene gespeicherte relative Position wandert weiter proportional, ohne feste Zeitumwandlung. Implementiert und gezielt lokal geprüft; vollständige Web-Qualifikation/Veröffentlichung noch ausstehend. Bezug I23/I24. [Bedienung und Nachweise](PLANMINUTEN_FORMATFARBEN.md).

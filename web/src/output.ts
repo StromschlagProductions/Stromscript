@@ -480,7 +480,7 @@ export async function output(
     }
     if (p.cast.length) {
       const color = currentColor;
-      currentColor = studio.castStyle.color;
+      currentColor = options.colors?.cast ?? studio.castStyle.color;
       y += 3;
       for (const line of p.cast) {
         if (y + 12 > bottom) {

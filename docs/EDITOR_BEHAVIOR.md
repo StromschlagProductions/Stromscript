@@ -199,3 +199,10 @@ Die eigene lokale Hunspell-Prüfung markiert unbekannte Wörter ausschließlich 
 Rechtsklick auf ein markiertes Wort bietet Vorschläge, Einmal ignorieren und Wort lernen, neben den bisherigen Kontextbefehlen. Touch: Cursor setzen, Bearbeiten → Wortaktionen. Korrektur ist genau ein normaler Undo-/Redo-Schritt und erhält übrige Textläufe/Absatz-IDs/Rollenbindung. Explizite Rollennamen werden über die Rollenverwaltung geändert. Einmal ignorieren ist an Dokument, Absatz, vollständigen Absatztext und Position gebunden.
 
 Strg+Umschalt+F7 lernt ohne Dialog, Strg+Umschalt+F8 wählt die nächste Fundstelle. Mac: Control, gegebenenfalls Fn. Am Ende verständliche Meldung ohne automatischen Umlauf. Menü und Hilfe nennen dieselben Belegungen. Ein persönliches Wörterbuch gilt projektübergreifend, wird sofort atomar lokal gespeichert und ist getrennt von Autoren-/Ausgabedaten. Verwaltung und optionaler bewusst gebundener Drive-Abgleich: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md). Browserprüfung bei aktiver eigener Prüfung deaktiviert; Abschalten beendet Worker/Markierungen.
+
+
+## B30 / I28 · Minutenanzeige und Formatfarben
+
+Geplante Gedanken zeigen bei geeigneter Zeitbasis Minuten zuerst, mit Hinweis auf Planungszielzeit oder aktuelle Skriptschätzung. Ohne Zeitbasis bleibt die relative Planung. Ziehvorschau, Ablegen, Punktdetail und Ideenhinweise nutzen dieselbe Darstellung; gespeichert bleibt der relative Anteil, ohne Skriptänderung oder neuen Undo-Schritt durch eine reine Analyseantwort.
+
+Ansicht → Formatfarben enthält Standard, Monochrom, Custom 1, Custom 2. Die eigene Palette wird projektbezogen mitgespeichert, Änderungen erfolgen über den bestehenden Layout-/Undo-/Speicherweg. Standard und Monochrom erhalten die beiden eigenen Sätze. Monochrom zeigt auch die abgeleitete Szenenbesetzung schwarz, ohne deren Geometrie zu ändern. Ein Dokumentwechsel beendet den Farbdialog; seine alten Bedienelemente können kein anderes Dokument ändern. [Bedienung und Speichervertrag](PLANMINUTEN_FORMATFARBEN.md).

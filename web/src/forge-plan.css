@@ -85,6 +85,7 @@
 .forge-idea-actions { margin: 0 0 8px; }
 .idea-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; font-size: calc(13px * var(--ui-scale, 1)); }
 .idea-actions:empty { min-height: 0; }
+.idea-planned-position { flex: 1 0 100%; font-weight: 600; }
 .idea-actions button { margin: 0; padding: 3px 10px; font-size: inherit; }
 .idea-actions label { display: inline-flex; align-items: center; gap: 6px; color: var(--shell-secondary, #aab4be); }
 .place-form { padding: 8px 10px; border: 1px solid #3c4652; border-radius: 6px; background: #181d23; font-size: calc(14px * var(--ui-scale, 1)); }

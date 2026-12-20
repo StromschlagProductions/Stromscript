@@ -602,7 +602,7 @@ initializeFileWorkflow(editor);
 initializePageSettings(editor);
 initializeMenus();
 export const runtime = initializeRuntime(editor);
-ideas = initializeIdeas(editor);
+ideas = initializeIdeas(editor, runtime);
 const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();

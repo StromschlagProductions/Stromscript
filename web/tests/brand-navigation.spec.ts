@@ -122,8 +122,8 @@ test("all former overflow commands remain reachable in ordinary menus on a narro
   for (const [menu, selectors] of [
     ["Datei", ["#new", "#open", "#save", "#menu-pdf", "#fountain-export", "#preview", "#print", "#menu-cover"]],
     ["Bearbeiten", ["#undo", "#redo", "#bold", "#italic", "#underline", "#menu-quick-search", "#menu-kind", "#menu-quick-align-left", "#menu-quick-align-center", "#menu-quick-align-right", "#menu-quick-align-justify", "#menu-quick-align-default"]],
-    ["Ansicht", ["#menu-profile", "#menu-view-mode", "#menu-zoom", "#focus", "#cast-toggle", "#cover-toggle", "#take-position"]],
-    ["Werkzeuge", ["#menu-casting", "#menu-reports", "#locations", "#format-colors", "#archive"]],
+    ["Ansicht", ["#menu-profile", "#menu-view-mode", "#menu-zoom", "#focus", "#cast-toggle", "#cover-toggle", "#take-position", "#format-colors"]],
+    ["Werkzeuge", ["#menu-casting", "#menu-reports", "#locations", "#archive"]],
   ] as const) {
     await page.getByText(menu, { exact: true }).click();
     for (const selector of selectors) {
