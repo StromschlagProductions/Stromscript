@@ -204,3 +204,20 @@ test.describe("touch overview size", () => {
     await expect(page.locator("#page-overview")).toBeHidden(); await expect(page.locator(".tiptap")).toBeFocused();
   });
 });
+
+test("Story Forge authoring pauses the hidden overview and returning rebuilds it once", async ({ page }) => {
+  test.setTimeout(120000); await start(page); await overview(page);
+  let plans = 0;
+  page.on("worker", worker => { if (worker.url().includes("output-worker")) plans++; });
+  await page.locator("#workshop-section-6").click(); await page.locator("#forge-view-ideas").click();
+  await page.locator(".forge-ideas .ideas-doc").click(); await page.keyboard.type("SYNTHETISCHER GEDANKE BEI PAUSIERTER VORSCHAU");
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  await page.waitForTimeout(500); // Longer than the overview's idle debounce.
+  expect(plans).toBe(0);
+  expect(page.workers().filter(worker => /output-worker|pdf\.worker/.test(worker.url()))).toHaveLength(0);
+  await page.locator("#workshop-section-0").click();
+  await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true", { timeout: 60000 });
+  await expect(page.locator('.overview-sheet[data-rendered="true"]').first()).toBeVisible();
+  expect(plans).toBe(1);
+  expect((await snapshot(page)).doc.project.ideas[0].text).toBe("SYNTHETISCHER GEDANKE BEI PAUSIERTER VORSCHAU");
+});

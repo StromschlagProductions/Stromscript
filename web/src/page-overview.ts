@@ -124,7 +124,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
   async function render() {
     clearTimeout(timer); cancel(); const ticket = generation, entry = activeEntry();
     output = undefined; plan = undefined; pages.replaceChildren(); applySize();
-    if (!entry || !overviewActive()) return;
+    if (!entry || !overviewActive() || main.inert) { stale = true; return; }
     status.textContent = "Vollständige Seiten werden vorbereitet …"; grid.dataset.ready = "pending";
     stale = false;
     plannedDoc = editor.state.doc; plannedLayout = layoutStamp();
@@ -200,7 +200,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
   const invalidate = () => {
     if (!stale && plannedDoc === editor.state.doc && plannedLayout === layoutStamp()) return;
     stale = true;
-    if (!overviewActive()) return;
+    if (!overviewActive() || main.inert) return;
     clearTimeout(timer); timer = setTimeout(() => { if (stale) void render(); }, 120);
   };
   editor.on("update", invalidate);
@@ -212,5 +212,13 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
       if (!owner) leave(false); else if (overviewActive()) void render();
     }
   });
-  editor.on("destroy", cancel);
+  // Authoring in another main area must not keep rebuilding an invisible PDF.
+  // Retain the view choices and rebuild once, with the current document, on return.
+  const areaObserver = new MutationObserver(() => {
+    if (!overviewActive()) return;
+    if (main.inert) { clearTimeout(timer); cancel(); stale = true; }
+    else if (stale) void render();
+  });
+  areaObserver.observe(main, { attributes: true, attributeFilter: ["inert"] });
+  editor.on("destroy", () => { areaObserver.disconnect(); cancel(); });
 }
