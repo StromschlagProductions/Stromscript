@@ -344,8 +344,16 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             const beginHistoryProbe = (window as any).beginHistoryProbe ??
               (await import("/Stromscript/tests/helpers/history063.ts" as string)).beginHistoryProbe;
             (window as any).before063 = editor.state.doc;
-            (window as any).expectedTyped063 =
-              editor.state.tr.insertText(" messbar").doc;
+            const expected = editor.state.tr.insertText(" messbar");
+            // Independent oracle for this collapsed-caret insertion: every
+            // pre-existing boundary at/after the caret moves by eight UTF-16
+            // units. Keep the FULL document/metadata equality assertion.
+            const native = expected.doc.attrs.native, notes = native?.project?.scriptNotes;
+            if(notes?.format==='stromscript.script-notes'&&notes.version===1){
+              const from=editor.state.selection.from;
+              expected.setDocAttribute('native',{...native,project:{...native.project,scriptNotes:{...notes,items:notes.items.map((n:any)=>({...n,position:typeof n.position==='number'&&n.position>=from?n.position+8:n.position}))}}});
+            }
+            (window as any).expectedTyped063 = expected.doc;
             (window as any).historyProbe063 = beginHistoryProbe(editor);
             return {
               text: editor.state.doc.textContent,
