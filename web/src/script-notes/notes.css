@@ -1,0 +1,15 @@
+.script-note {display:block;position:relative;box-sizing:border-box;flex:none;width:100%;margin:8px 0;padding:10px 12px;border:1px solid #d5d9dc;border-radius:3px;background:#eceeef;color:#28323a;font:normal 12pt/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;}
+.script-note-text {display:block;box-sizing:border-box;width:100%;min-height:1.35em;margin:0;padding:0;border:0;border-radius:0;outline-offset:3px;background:transparent;color:inherit;font:inherit;line-height:inherit;letter-spacing:normal;resize:none;overflow:hidden;white-space:pre-wrap;}
+.script-note-tools {display:none;gap:4px;flex-wrap:wrap;margin-bottom:6px;}
+.script-note:focus-within>.script-note-tools {display:flex;}
+.script-note-tools button {margin:0;padding:3px 6px;min-height:26px;font:normal 9pt/1.25 system-ui,sans-serif;background:#f8f9fa;color:#28323a;border:1px solid #b8c0c5;box-shadow:none;}
+.script-note-time {display:block;margin-top:5px;font:normal 10pt/1.35 system-ui,sans-serif;color:#54616a;}
+.script-note-time[hidden] {display:none;}
+.script-note.is-done {border-left:3px solid #637d69;}
+.tiptap:has(>.script-note)>p:first-of-type {margin-top:0;}
+#script-notes-toggle {white-space:nowrap;}
+#script-notes-toggle[aria-pressed=true] {background:#49616d;color:#fff;}
+.script-note-drop-line {position:fixed;z-index:11000;height:3px;background:#67899a;pointer-events:none;}
+.script-note-drop-line[hidden] {display:none;}
+.script-note-message {position:fixed;z-index:11001;bottom:15px;left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 15px;border:1px solid #aeb8bf;border-radius:4px;background:#f3f5f6;color:#28323a;font:16px/1.4 system-ui,sans-serif;}
+.script-note-message:empty,.script-note-message[hidden] {display:none;}

@@ -1,6 +1,7 @@
 import studio from "../../shared/studio.json" with { type: "json" };
 import { registryName } from "./roles";
 import { validateStore as validateIdeaConsultation } from './consultation/contracts';
+import {validateNotes} from './script-notes/data';
 export const kinds = studio.labels;
 export const uiKinds = studio.uiKinds;
 export const next = studio.enter;
@@ -168,6 +169,7 @@ export function validate(data: unknown): Document {
     )
       throw Error("Ungültiges Titelblatt.");
     if (p.ideas !== undefined) validateIdeas(p.ideas);
+    if(p.scriptNotes!==undefined)validateNotes(p.scriptNotes);
     const consultation=p.ideaConsultation;
     if(consultation&&typeof consultation==='object'&&!Array.isArray(consultation)&&
       (consultation as Record<string,unknown>).format==='stromscript.idea-consultation'&&
@@ -258,6 +260,8 @@ export interface Project {
   forgePlan?: Record<string, unknown>;
   /** Manual external advice; versioned, private, owned by idea history. */
   ideaConsultation?: unknown;
+  /** Independent script positions; content stays in the idea pool. */
+  scriptNotes?: unknown;
   castingText?: CastingTextData;
   id?: string;
   roleOrder?: string[];
@@ -310,9 +314,11 @@ export function bindMetadata(native: Document | undefined) {
 function withNativeIdeas(draft: Project, native: Document): Project {
   const result = { ...draft };
   delete result.ideas; delete result.forgePlan; delete result.ideaConsultation;
+  delete result.scriptNotes;
   if (native.project?.ideas) result.ideas = native.project.ideas;
   if (native.project?.forgePlan) result.forgePlan = native.project.forgePlan;
   if(native.project&&Object.hasOwn(native.project,'ideaConsultation'))result.ideaConsultation=native.project.ideaConsultation;
+  if(native.project&&Object.hasOwn(native.project,'scriptNotes'))result.scriptNotes=native.project.scriptNotes;
   return result;
 }
 export function draftMetadata(native: Document): Document {

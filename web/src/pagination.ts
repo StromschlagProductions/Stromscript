@@ -4,6 +4,7 @@ import { keepPlan } from "./pagination-rules";
 import { continuationHeading } from "./role-format";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
+import {scriptNoteLayout,scriptNoteLayoutKey} from './script-notes/view';
 import { modes as soloModes, filterKey } from "./role-solo";
 import studio from "../../shared/studio.json" with { type: "json" };
 import { Extension } from "@tiptap/core";
@@ -108,7 +109,7 @@ export const pagination = Extension.create({
               presenter.clear(); page.dataset.pagination = "ready"; return;
             }
             const state = key.getState(view.state)!;
-            if (reuse && state.presentation && state.presentation.geometry === configuration().value + "|" + filterKey()) {
+            if (reuse && state.presentation && state.presentation.geometry === configuration().value + "|" + filterKey()+'|'+scriptNoteLayoutKey(view)) {
               const continuous = document.body.dataset.view === "continuous";
               if (state.presentation.continuous !== continuous)
                 view.dispatch(view.state.tr.setMeta(key, { pages: state.pages,
@@ -317,6 +318,7 @@ export const pagination = Extension.create({
               forced: boolean;
               id: string;
               offset: number;
+              note?:boolean;
             }[] = [];
             let y = parseFloat(style.paddingTop),
               role = "",
@@ -325,11 +327,18 @@ export const pagination = Extension.create({
             // gefilterten Ansicht folgen nur dem sichtbaren Inhalt.
             const filtered = soloModes(doc);
             let firstVisible = true;
+            const notes=scriptNoteLayout(view).sort((a,b)=>a.position-b.position);let noteIndex=0;
+            const appendNotes=(boundary:number)=>{
+              while(noteIndex<notes.length&&notes[noteIndex].position<=boundary){const note=notes[noteIndex++];
+                rows.push({pos:note.position+1,y,bottom:y+note.height,kind:-1,role:'',first:true,forced:false,id:note.id,offset:0,note:true});y+=note.height;
+              }
+            };
             for (const [i, block] of index.blocks.entries()) {
               if (destroyed || ticket !== generation || view.state.doc !== doc)
                 return;
               const { node, pos } = block,
                 kind = node.attrs.kind;
+              appendNotes(pos);
               if (kind === 0) role = "";
               if (kind === 2) role = block.text.toLocaleUpperCase("de");
               const mode = filtered?.[i] ?? "show";
@@ -359,6 +368,7 @@ export const pagination = Extension.create({
                 slice = performance.now();
               }
             }
+            appendNotes(doc.content.size);
             if (destroyed || ticket !== generation || view.state.doc !== doc)
               return;
             const decorations: Decoration[] = [],
@@ -375,7 +385,20 @@ export const pagination = Extension.create({
               shift = 0,
               lastPos = -1;
             const groups = keepPlan(rows);
+            let afterNote=false;
             for (const [i, row] of rows.entries()) {
+              if(row.note){
+                // A long editable note is one continuous, growing box. It may
+                // cross editor sheets without clipping or internal scrollbars.
+                // Empty script page positions are still represented for navigation.
+                while(row.bottom+shift>count*height+(count-1)*gap-bottom){breaks.push(Math.min(row.pos-1,doc.content.size));count++;}
+                afterNote=true;continue;
+              }
+              if(afterNote){
+                const floor=(count-1)*(height+gap)+top,amount=Math.max(0,floor-row.y-shift);
+                if(amount>0)decorations.push(Decoration.widget(row.pos-1,()=>{const el=document.createElement('span');el.className='page-break';el.contentEditable='false';el.style.height=amount+'px';el.setAttribute('aria-hidden','true');return el;},{side:-1,key:`note-end-${row.id}-${amount.toFixed(3)}`}));
+                shift+=amount;afterNote=false;
+              }
               const limit = count * height + (count - 1) * gap - bottom,
                 keepBottom = rows[groups[i]].bottom;
               if (
@@ -431,7 +454,7 @@ export const pagination = Extension.create({
             // view update; history does not accumulate a separate global cache.
             view.dispatch(view.state.tr.setMeta(key, {
               pages: DecorationSet.create(doc, decorations),
-              presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config + "|" + filterKey() } satisfies PagePresentation,
+              presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config + "|" + filterKey()+'|'+scriptNoteLayoutKey(view) } satisfies PagePresentation,
             }));
             // Use the CURRENT logical selection at commit, never a saved pixel offset.
             if (!zoomAnchorActive(view.dom) && (visible || followCaret) && view.hasFocus()) {

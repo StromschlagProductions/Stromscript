@@ -459,8 +459,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     if (!sorted.has(scroller)) {
       sorted.add(scroller);
       sortable(scroller, ".idea[data-drag-id]", (id, before) => moveIdea(view, id, before), "[data-idea-handle]", {
-        over: (x, y) => !!dropTarget?.over(x, y),
-        drop: (id, x, y) => !!dropTarget?.drop(id, x, y),
+        over: (x, y) => { hoveredDrop=undefined;for(const target of dropTargets)if(target.over(x,y)&&!hoveredDrop)hoveredDrop=target;return !!hoveredDrop; },
+        drop: (id, x, y) => !!hoveredDrop?.drop(id, x, y),
       });
     }
     shown = where;
@@ -485,7 +485,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     try { localStorage.setItem(`stromscript-ideas-short-${where}`, String(value)); } catch { /* device preference only */ }
     if (shown === where) root.classList.toggle("short", value);
   }
-  let dropTarget: { over(x: number, y: number): boolean; drop(id: string, x: number, y: number): boolean } | undefined;
+  type DropTarget={over(x:number,y:number):boolean;drop(id:string,x:number,y:number):boolean};
+  const dropTargets=new Set<DropTarget>();let hoveredDrop:DropTarget|undefined;
   const find = (id: string) => {
     let found: { node: PMNode; pos: number } | undefined;
     view.state.doc.forEach((node, pos) => { if (!found && node.attrs.id === id) found = { node, pos }; });
@@ -556,6 +557,24 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   script.on("destroy", () => { visibility.disconnect(); listeners.delete(useRuntime); unsubscribeRuntime?.(); releaseRuntime?.(); });
   return {
     view, mount, sync, flush, setShort, update, setPlan, reveal, selection,
+    /** The script-note editor writes the SAME idea, never a text copy. */
+    editText(id:string,text:string){
+      const hit=find(id);if(!enabled||!hit||entryText(hit.node)===text)return false;
+      if(text.length>1000000)throw Error('Die Skriptnotiz ist zu lang.');
+      const content=text.replace(/\r\n?/g,'\n').split('\n').flatMap((line,index)=>[
+        ...(index?[ideasSchema.nodes.hardBreak.create()]:[]),...(line?[ideasSchema.text(line)]:[]),
+      ]);
+      lastFocus='ideas';view.dispatch(view.state.tr.replaceWith(hit.pos+1,hit.pos+hit.node.nodeSize-1,content));return true;
+    },
+    createIdea(text='',extra:Record<string,unknown>={}){
+      if(!enabled)return undefined;
+      const id=newId(),doc=ideasSchema.nodeFromJSON(ideasContent([{...extra,id,text}]));
+      let tr=closeHistory(view.state.tr);
+      if(view.state.doc.childCount===1&&!view.state.doc.firstChild!.content.size&&!serializeIdeas(view.state.doc)?.length)
+        tr=tr.replaceWith(0,view.state.doc.content.size,doc.content);
+      else tr=tr.insert(view.state.doc.content.size,doc.content);
+      lastFocus='ideas';view.dispatch(tr);view.dispatch(closeHistory(view.state.tr));flush();return id;
+    },
     consultationData:()=>view.state.doc.attrs.consultation as unknown,
     projectId:()=>{const id=(script.state.doc.attrs.native as Document|undefined)?.documentId;return typeof id==='string'?id:activeEntry()?.id??'';},
     /** One idea-history transaction changes text/metadata and receipts together. */
@@ -577,7 +596,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     estimateSeconds: () => estimateKey.getState(view.state) ?? null,
     currentId: () => view.state.doc.maybeChild(view.state.selection.$head.index(0))?.attrs.id as string | undefined,
     onChange(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    setDropTarget(target: typeof dropTarget) { dropTarget = target; return () => { if (dropTarget === target) dropTarget = undefined; }; },
+    setDropTarget(target:DropTarget){dropTargets.add(target);return()=>{dropTargets.delete(target);if(hoveredDrop===target)hoveredDrop=undefined;};},
     /** Device-only list filter of the large view; the current entry always stays visible. */
     setFilter(filter: { placed?: "all" | "placed" | "open"; category?: string }) {
       root.dataset.placedFilter = filter.placed ?? "all"; root.dataset.categoryFilter = filter.category ?? "all";
