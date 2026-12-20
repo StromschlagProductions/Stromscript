@@ -125,10 +125,14 @@ test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeile
   const zoom = await page.locator("#zoom").inputValue();
   // Cursor in einen Satz von DARIUS (Szene 3) setzen und dessen Bildschirmlage merken.
   const darius3 = paragraph(page, "Darius antwortet in Szene 3");
+  await darius3.click();
+  await page.waitForTimeout(300);
   // Eine Lage wählen, die auch der kürzere gefilterte Inhalt erreichen kann.
   await darius3.evaluate(e => { const m = document.querySelector("main")!; m.scrollTop += e.getBoundingClientRect().top - m.getBoundingClientRect().top - 250; });
-  await darius3.click();
+  await page.waitForTimeout(300);
   const topBefore = (await darius3.boundingBox())!.y;
+  const mainTop = (await page.locator("main").boundingBox())!.y;
+  expect(Math.abs(topBefore - mainTop - 250), "Ausgangslage").toBeLessThan(3);
 
   await row(page, channel(DARIUS)).getByRole("button", { name: "Solo DARIUS" }).click();
   await row(page, channel(MARA)).getByRole("button", { name: "Solo MARA" }).click();
