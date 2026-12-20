@@ -9,12 +9,19 @@ const out=process.env.STROM_PUBLIC_OUTPUT||'public-check';await mkdir(out,{recur
 const localProbe=process.env.STROM_PUBLIC_LOCAL_PROBE==='1';
 if(localProbe&&!['127.0.0.1','localhost'].includes(new URL(url).hostname))throw Error('Local probe flag is loopback-only');
 const trace=message=>console.log('PUBLIC_DIAGNOSTIC',new Date().toISOString(),message);
-setTimeout(()=>{trace('TIMEOUT');process.exit(2);},150000).unref();
+setTimeout(()=>{trace('TIMEOUT');process.exit(2);},45000).unref();
 trace('launch');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try{
  const context=await browser.newContext({viewport:{width:1600,height:1000},baseURL:url});
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);trace('PAGE_ERROR '+e.message);});
+ context.on('console',m=>{if(['error','warning'].includes(m.type()))trace('BROWSER_CONSOLE '+m.text().replace(/\?[^ \n]+/g,'?[omitted]').slice(0,1000));});
+ context.on('response',r=>{if(!r.ok())trace('HTTP '+r.status()+' '+new URL(r.url()).pathname);});
+ context.on('requestfailed',r=>trace('REQUEST_FAILED '+new URL(r.url()).pathname+' '+JSON.stringify(r.failure())));
+ context.on('serviceworker',w=>{trace('SERVICE_WORKER '+w.url());w.evaluate(()=>({key:typeof KEY==='undefined'?null:KEY,entries:typeof ENTRIES==='undefined'?null:ENTRIES.filter(([p])=>p.endsWith('build-info.json')||p==='/Stromscript/'||p.endsWith('index.html'))})).then(x=>trace('WORKER_PROGRAM '+JSON.stringify(x))).catch(e=>trace('WORKER_EVAL '+e.message));});
+ const state=()=>page.evaluate(async()=>({status:document.querySelector('#status')?.textContent,controller:navigator.serviceWorker.controller?.scriptURL,registrations:await Promise.all((await navigator.serviceWorker.getRegistrations()).map(async r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state,script:r.active?.scriptURL||r.installing?.scriptURL}))),caches:await caches.keys()})).then(x=>trace('STATE '+JSON.stringify(x))).catch(e=>trace('STATE_ERROR '+e.message));
+ setInterval(state,5000).unref();
+
  await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
  trace('navigate');
  const response=await page.goto(url,{waitUntil:'networkidle',timeout:60000});expect(response.status()).toBe(200);
