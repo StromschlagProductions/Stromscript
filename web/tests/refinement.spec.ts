@@ -74,7 +74,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await page.locator("#zoom").selectOption("100");
   await page.locator("main").evaluate((el) => (el.scrollTop = 0));
   await page.screenshot({ path: info.outputPath("classic-02.png") });
-  await page.locator("#casting").click();
+  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: "Casting", exact: true }).click();
   await page.locator("#casting-overview tbody tr").first().click();
   await page
@@ -85,7 +85,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
     .click();
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await page.reload();
-  await page.locator("#casting").click();
+  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: "Casting", exact: true }).click();
   await page.locator("#casting-overview tbody tr").first().click();
   await expect(

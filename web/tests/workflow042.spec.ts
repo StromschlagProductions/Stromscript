@@ -35,7 +35,7 @@ async function save(page: Page) {
   return JSON.parse(Buffer.concat(chunks).toString());
 }
 async function management(page: Page, tab = "Rollen") {
-  await page.locator("#casting").click();
+  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: tab, exact: true }).click();
 }
 async function close(page: Page) {

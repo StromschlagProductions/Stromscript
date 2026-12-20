@@ -4,6 +4,7 @@ import { keepPlan } from "./pagination-rules";
 import { continuationHeading } from "./role-format";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
+import { modes as soloModes, filterKey } from "./role-solo";
 import studio from "../../shared/studio.json" with { type: "json" };
 import { Extension } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
@@ -107,7 +108,7 @@ export const pagination = Extension.create({
               presenter.clear(); page.dataset.pagination = "ready"; return;
             }
             const state = key.getState(view.state)!;
-            if (reuse && state.presentation && state.presentation.geometry === configuration().value) {
+            if (reuse && state.presentation && state.presentation.geometry === configuration().value + "|" + filterKey()) {
               const continuous = document.body.dataset.view === "continuous";
               if (state.presentation.continuous !== continuous)
                 view.dispatch(view.state.tr.setMeta(key, { pages: state.pages,
@@ -133,8 +134,10 @@ export const pagination = Extension.create({
             first: boolean,
             cast: string,
             ticket: number,
+            mode = "show",
           ): Promise<Metrics> {
-            const signature = (first ? "first:" : "") + cast;
+            // I26: eine blasse Trennzeile bzw. Stichwortzeile hat eigene Maße.
+            const signature = (first ? "first:" : "") + (mode === "show" ? "" : mode + ":") + cast;
             let saved = measurements.metrics.get(node);
             const existing = saved?.get(signature);
             if (existing) return existing;
@@ -318,6 +321,10 @@ export const pagination = Extension.create({
             let y = parseFloat(style.paddingTop),
               role = "",
               slice = performance.now();
+            // I26: Ausgeblendete Absätze belegen keinen Platz; die Seiten der
+            // gefilterten Ansicht folgen nur dem sichtbaren Inhalt.
+            const filtered = soloModes(doc);
+            let firstVisible = true;
             for (const [i, block] of index.blocks.entries()) {
               if (destroyed || ticket !== generation || view.state.doc !== doc)
                 return;
@@ -325,7 +332,10 @@ export const pagination = Extension.create({
                 kind = node.attrs.kind;
               if (kind === 0) role = "";
               if (kind === 2) role = block.text.toLocaleUpperCase("de");
-              const m = await metrics(node, pos, i === 0, index.cast[i].join(", "), ticket);
+              const mode = filtered?.[i] ?? "show";
+              if (mode === "hide") continue;
+              const m = await metrics(node, pos, firstVisible, mode === "divider" ? "" : index.cast[i].join(", "), ticket, mode);
+              firstVisible = false;
               y += m.margin;
               m.lines.forEach((line, n) =>
                 rows.push({
@@ -336,7 +346,7 @@ export const pagination = Extension.create({
                   role,
                   first: n === 0,
                   forced:
-                    kind === 0 &&
+                    kind === 0 && mode === "show" &&
                     (project.layout?.sceneStartNewPage === true ||
                       node.attrs.extra?.pageBreakBefore === true),
                   id: node.attrs.id,
@@ -421,7 +431,7 @@ export const pagination = Extension.create({
             // view update; history does not accumulate a separate global cache.
             view.dispatch(view.state.tr.setMeta(key, {
               pages: DecorationSet.create(doc, decorations),
-              presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config } satisfies PagePresentation,
+              presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config + "|" + filterKey() } satisfies PagePresentation,
             }));
             // Use the CURRENT logical selection at commit, never a saved pixel offset.
             if (!zoomAnchorActive(view.dom) && (visible || followCaret) && view.hasFocus()) {

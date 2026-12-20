@@ -1,8 +1,11 @@
+import type { Editor } from "@tiptap/core";
 import { shortToggle, type Ideas } from "./ideas";
+import { mountRolePanel } from "./role-solo-panel";
 
-/** Right sidebar: switch between the existing scene list and "Ideenpool",
- * which shows the one Story Forge idea list (no copy). Device preference only. */
-export function initializeSidePanel(ideas: Ideas) {
+/** Right sidebar: switch between the existing scene list, "Ideenpool",
+ * which shows the one Story Forge idea list (no copy), and "Rollen" with
+ * Solo/Mute per channel (I26). Device preference only. */
+export function initializeSidePanel(ideas: Ideas, editor: Editor) {
   const aside = document.querySelector<HTMLElement>("#scene-navigator") ?? document.querySelector<HTMLElement>("aside")!;
   const scenes = aside.querySelector<HTMLElement>("#scenes")!;
   const heading = aside.querySelector<HTMLElement>(":scope > h2");
@@ -18,6 +21,7 @@ export function initializeSidePanel(ideas: Ideas) {
   };
   const scenesTab = tab("side-tab-scenes", "Szenen", "scenes");
   const planTab = tab("side-tab-plan", "Ideenpool", "plan-panel");
+  const rolesTab = tab("side-tab-roles", "Rollen", "roles-panel");
   if (heading) heading.replaceWith(tabs); else aside.prepend(tabs);
   
   const panel = document.createElement("section");
@@ -40,20 +44,38 @@ export function initializeSidePanel(ideas: Ideas) {
   plan.onclick = () => window.dispatchEvent(new CustomEvent("strom-open-forge-plan", { detail: ideas.currentId() }));
   bar.append(plan, forge);
 
-  let view: "scenes" | "plan" = "scenes";
-  try { if (localStorage.getItem("stromscript-side-view") === "plan") view = "plan"; } catch { /* device preference only */ }
+  const roles = document.createElement("section");
+  panel.after(roles);
+  mountRolePanel(editor, roles);
+
+  type View = "scenes" | "plan" | "roles";
+  let view: View = "scenes";
+  try {
+    const saved = localStorage.getItem("stromscript-side-view");
+    if (saved === "plan" || saved === "roles") view = saved;
+  } catch { /* device preference only */ }
   const returnToSide = () => { ideas.mount("side", list, list); toggle.render(); };
-  function show(next: "scenes" | "plan", save = true) {
+  function show(next: View, save = true) {
     view = next;
     scenesTab.setAttribute("aria-pressed", String(view === "scenes"));
     planTab.setAttribute("aria-pressed", String(view === "plan"));
+    rolesTab.setAttribute("aria-pressed", String(view === "roles"));
     scenes.hidden = view !== "scenes";
     panel.hidden = view !== "plan";
+    roles.hidden = view !== "roles";
     if (view === "plan") returnToSide();
     if (save) try { localStorage.setItem("stromscript-side-view", view); } catch { /* device preference only */ }
   }
   scenesTab.onclick = () => show("scenes");
   planTab.onclick = () => show("plan");
+  rolesTab.onclick = () => show("roles");
+  // Das Figur-Symbol der Werkzeugleiste öffnet diesen Reiter (I26).
+  window.addEventListener("strom-open-roles", () => {
+    if (document.body.classList.contains("production-area")) document.getElementById("workshop-section-0")?.click();
+    const toggle = document.getElementById("navigator-toggle");
+    if (toggle?.getAttribute("aria-expanded") === "false") toggle.click();
+    show("roles");
+  });
   returnToSide();
   show(view, false);
   return { returnToSide };

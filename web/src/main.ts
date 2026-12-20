@@ -50,6 +50,7 @@ import { initializeDocumentControls } from "./document-controls";
 import { scriptFontsReady } from "./script-fonts";
 import { ideasGuard, initializeIdeas, type Ideas } from "./ideas";
 import { initializeSidePanel } from "./side-plan";
+import { roleSolo } from "./role-solo";
 let ideas: Ideas | undefined;
 let updateRefinement: ReturnType<typeof refine> | undefined;
 let refreshedState: EditorState | undefined;
@@ -278,6 +279,7 @@ export const editor: Editor = new Editor({
     attrs,
     keys,
     derived,
+    roleSolo,
     pagination,
     ideasGuard(() => ideas?.sync()),
   ],
@@ -599,7 +601,7 @@ initializePageSettings(editor);
 initializeMenus();
 export const runtime = initializeRuntime(editor);
 ideas = initializeIdeas(editor);
-const sidePanel = initializeSidePanel(ideas);
+const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();
 updateRefinement?.();

@@ -244,7 +244,7 @@ test("062: Altbestände behalten getrennte Rollen-IDs; neue Zusätze, Umbenennen
   expect(roleOf(d, "IDA (FUNK)")).toBe(legacy.pasteRole);
   expect(d.speakers).toEqual(legacy.document.speakers);
   // Globales Umbenennen erhält den Sprechzusatz am Auftritt.
-  await page.locator("#casting").click();
+  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: "Rollen", exact: true }).click();
   await page
     .getByRole("button", { name: "Umbenennen: IDA", exact: true })

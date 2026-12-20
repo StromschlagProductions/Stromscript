@@ -40,7 +40,7 @@ export async function captureComparison(page: Page, native?: { root: string; dia
   await page.screenshot({ path: join(folder, "02-recent-projects.png"), caret: "hide" });
   await page.locator(".recent-projects-list button").first().focus();
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await page.locator("#casting").click();
+  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
   await expect(page.locator(".management-dialog")).toBeVisible();
   await page.screenshot({ path: join(folder, "03-dialog.png"), caret: "hide" });
   writeFileSync(join(folder, "capture.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE ?? "working-tree-candidate", actualApplication: true, syntheticFixture: "shared/fixtures/studio-v1.json", viewport: { width: 1600, height: 1000 }, profile: "classic", scriptZoom: 150, platform: native ? "Windows WebView2" : page.context().browser()?.browserType().name() }, null, 2));

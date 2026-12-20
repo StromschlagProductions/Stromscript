@@ -1,0 +1,79 @@
+/* I26 – Rollen-Solo und -Mute. Gefiltert wird auf der normalen Skriptseite in
+   Originalschrift und Zoomstufe; nur die Sichtbarkeit einzelner Absätze ändert sich. */
+body :is(.tiptap, .script-measure) p.solo-hidden { display: none !important; }
+body :is(.tiptap, .script-measure) p.solo-first { margin-top: 0 !important; }
+/* Szenenüberschrift als schmale, blasse Trennzeile. */
+body :is(.tiptap, .script-measure) p.solo-divider {
+  opacity: .42;
+  font-weight: normal !important;
+  text-decoration: none !important;
+  margin-top: 18pt !important;
+}
+body :is(.tiptap, .script-measure) p.solo-divider .scene-heading-text { text-decoration: none !important; font-weight: normal !important; }
+/* Optionales Stichwort: die Zeile, auf die der Take antwortet, blass. */
+body :is(.tiptap, .script-measure) p.solo-cue { opacity: .38; }
+body[data-solo="active"] #paper .scene-cast { display: none !important; }
+
+/* Hinweis direkt über der Seite, rechts in der Leiste der Dokumenttabs. Er
+   liegt nie über dem Skripttext und verschiebt die Seiten nicht. */
+#solo-bar {
+  position: fixed; z-index: 40; box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px; max-width: 70vw;
+  padding: 0 3px 0 12px; border-radius: 5px;
+  background: #3a4450; color: #f2f4f6; border: 1px solid #56626e;
+  font-size: calc(13px * var(--ui-scale, 1)); font-weight: 600; line-height: 1.2;
+}
+#solo-bar[hidden] { display: none; }
+body.production-area #solo-bar, body.focus #solo-bar { display: none; }
+#solo-bar .solo-bar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#solo-bar .solo-bar-text strong { color: #ffd54a; font-weight: 700; }
+#solo-bar button {
+  flex: none; margin: 0; padding: 1px 10px; border: 0; border-radius: 4px; min-height: 0;
+  background: #4f9d5a; color: #fff; font: inherit; box-shadow: none; cursor: pointer;
+}
+#solo-bar button:hover { background: #5cb167; }
+#solo-bar .solo-bar-note { font-weight: 400; color: #c9d1d9; white-space: nowrap; }
+#solo-bar .solo-bar-note[hidden] { display: none; }
+
+/* Reiter „Rollen“: schlichte Kanalliste, kein nachgebautes Mischpult. */
+#roles-panel[hidden] { display: none !important; }
+#roles-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--shell-text, #eee); }
+#roles-panel .solo-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; }
+#roles-panel .solo-group { margin: 10px 12px 4px; font-size: calc(12px * var(--ui-scale, 1)); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--shell-secondary, #aab4be); }
+#roles-panel .solo-row {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+  padding: 5px 10px 5px 12px; border-bottom: 1px solid var(--shell-line, #39434d);
+}
+#roles-panel .solo-row[data-state="silent"] .solo-name,
+#roles-panel .solo-row[data-state="silent"] .solo-metrics { opacity: .45; }
+#roles-panel .solo-dot { width: 10px; height: 10px; border-radius: 50%; }
+#roles-panel .solo-name { text-align: left; min-width: 0; font-size: calc(14px * var(--ui-scale, 1)); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#roles-panel .solo-metrics { text-align: left; min-width: 0; font-size: calc(12px * var(--ui-scale, 1)); color: var(--shell-secondary, #aab4be); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#roles-panel .solo-row button {
+  width: 28px; height: 24px; min-height: 0; margin: 0; padding: 0;
+  border: 1px solid var(--shell-line, #4a5560); border-radius: 4px; box-shadow: none;
+  background: var(--shell-control, #272d34); color: var(--shell-secondary, #aab4be);
+  font-size: calc(13px * var(--ui-scale, 1)); font-weight: 700; cursor: pointer;
+}
+#roles-panel .solo-row button:hover { color: var(--shell-text, #eee); }
+#roles-panel .solo-row button.solo-s[aria-pressed="true"] { background: #e2b714; border-color: #e2b714; color: #1b1f24; }
+#roles-panel .solo-row button.solo-m[aria-pressed="true"] { background: #c8473d; border-color: #c8473d; color: #fff; }
+#roles-panel .solo-row > .solo-dot { grid-column: 1; grid-row: 1 / span 2; }
+#roles-panel .solo-row > .solo-name { grid-column: 2; grid-row: 1; }
+#roles-panel .solo-row > .solo-metrics { grid-column: 2 / span 3; grid-row: 2; }
+#roles-panel .solo-row > .solo-s { grid-column: 3; grid-row: 1; }
+#roles-panel .solo-row > .solo-m { grid-column: 4; grid-row: 1; }
+#roles-panel .solo-empty { margin: 14px 12px; color: var(--shell-secondary, #aab4be); font-size: calc(13px * var(--ui-scale, 1)); }
+#roles-panel .solo-foot { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; border-top: 1px solid var(--shell-line, #39434d); font-size: calc(13px * var(--ui-scale, 1)); }
+#roles-panel .solo-foot label { display: flex; align-items: center; gap: 6px; color: var(--shell-text, #eee); }
+#roles-panel .solo-foot .solo-foot-buttons { display: flex; gap: 6px; }
+#roles-panel .solo-foot button { flex: 1; margin: 0; min-height: 0; padding: 4px 8px; border: 1px solid var(--shell-line, #4a5560); border-radius: 4px; background: var(--shell-control, #272d34); color: var(--shell-text, #eee); box-shadow: none; font: inherit; cursor: pointer; }
+#roles-panel .solo-foot button:disabled { opacity: .45; cursor: default; }
+#roles-panel .solo-hint { color: var(--shell-secondary, #aab4be); font-size: calc(12px * var(--ui-scale, 1)); }
+
+/* Rückfrage beim PDF-Export mit aktivem Filter. */
+#solo-pdf-dialog { max-width: 30rem; }
+#solo-pdf-dialog p { margin: .4rem 0 1rem; }
+#solo-pdf-dialog .solo-pdf-buttons { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+
+@media print { #solo-bar, #roles-panel { display: none !important; } }

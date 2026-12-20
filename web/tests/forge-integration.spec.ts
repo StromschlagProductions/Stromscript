@@ -53,7 +53,7 @@ async function shot(page:Page,name:string,nativeOverride?:{pid?:number}) {
 }
 test('sidebar switch shares the document-tab row, follows width and collapse without changing writing state',async({page,nativeApp})=>{
  await load(page);
- await expect(page.locator('.side-tabs button')).toHaveText(['Szenen','Ideenpool']);
+ await expect(page.locator('.side-tabs button')).toHaveText(['Szenen','Ideenpool','Rollen']);
  await expect(page.locator('#plan-panel')).toHaveAttribute('aria-label','Ideenpool');
  await expect(page.locator('.ideas-doc')).toHaveAttribute('aria-label','Ideenpool');
  const geometry=()=>page.evaluate(()=>{

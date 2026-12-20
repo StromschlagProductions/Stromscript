@@ -22,9 +22,10 @@ export const profiles = {
   compact: "KADAITCHA Compact",
   hybrid: "Hybrid",
 };
-/** B27: kräftiges Neon-Textmarker-Gelb hinter dem ganzen Take (Sprecher-/Rollen-PDF).
+/** B27: Neon-Textmarker-Gelb hinter dem ganzen Take (Sprecher-/Rollen-PDF); auf Wunsch
+ * des Hauptanwenders vom 20.12.2026 ein kleines bisschen heller als #FFF700.
  * Hell genug, dass schwarze Schrift auch im Ausdruck klar lesbar bleibt. */
-export const markerColor = "#FFF700";
+export const markerColor = "#FFF933";
 /** Hinterlegte Fläche eines Takes auf einer Seite, in PDF-Punkten von oben. */
 export interface Mark { page: number; x: number; y: number; width: number; height: number }
 export interface Placement {
@@ -51,6 +52,9 @@ export async function output(
     cover?: boolean;
     originalFonts?: import("./original-fonts").OriginalFont[];
     fontMetricRounding?: FontMetricRounding;
+    /** I26: gefilterte Ansicht als Auszug. Block-Indizes beziehen sich auf das
+     * vollständige Dokument, daher bleiben Szenen- und Take-Nummern original. */
+    excerpt?: { hidden: number[]; cue?: number[]; label: string };
   } = {},
 ) {
   if (profile === "compact" && headingFont) {
@@ -291,7 +295,7 @@ export async function output(
     const content = lines(parts, right - left - (l + r) * mm, size);
     if (!content.length) content.push([]);
     const cast =
-      b.kind === 0 && a.cast[i].length && options.cast !== false
+      b.kind === 0 && a.cast[i].length && options.cast !== false && !options.excerpt
         ? lines(
             [
               { text: "BESETZUNG: ", font: "bold" },
@@ -322,7 +326,12 @@ export async function output(
         space + content.length * leading + (cast.length ? cast.length * 12 + 8 : 0),
     };
   });
-  const flat = prepared.flatMap((p) => [
+  // I26: Im Auszug fallen ausgeblendete Absätze weg; der erste verbleibende
+  // beginnt ohne Abstand wie sonst der erste Absatz.
+  const excerptHidden = new Set(options.excerpt?.hidden ?? []), excerptCue = new Set(options.excerpt?.cue ?? []);
+  const kept = options.excerpt ? prepared.filter((p) => !excerptHidden.has(p.i)) : prepared;
+  if (options.excerpt && kept.length && kept[0].space) { kept[0].height -= kept[0].space; kept[0].space = 0; }
+  const flat = kept.flatMap((p) => [
     ...p.content.map((_, j) => ({
       kind: p.b.kind,
       first: j === 0,
@@ -336,16 +345,16 @@ export async function output(
   ]);
   const starts: number[] = [];
   let offset = 0;
-  for (const p of prepared) {
+  for (const p of kept) {
     starts.push(offset);
     offset += p.content.length + p.cast.length;
   }
   const groups = keepPlan(flat), heights = [0];
   for (const row of flat) heights.push(heights.at(-1)! + row.height);
   const keepHeight = (index: number) => heights[groups[index] + 1] - heights[index];
-  for (let k = 0; k < prepared.length; k++) {
-    const p = prepared[k];
-    currentColor =
+  for (let k = 0; k < kept.length; k++) {
+    const p = kept[k];
+    currentColor = excerptCue.has(p.i) ? "#9A9A9A" :
       p.b.kind === 2
         ? "#000000"
         : (options.colors?.[p.b.kind] ??
@@ -354,7 +363,7 @@ export async function output(
     if (p.b.kind === 0) roleName = "";
     if (p.b.kind === 2) roleName = text(p.b).toLocaleUpperCase("de");
     if (
-      p.b.kind === 0 &&
+      p.b.kind === 0 && !options.excerpt &&
       (d.project?.layout?.sceneStartNewPage === true ||
         p.b.pageBreakBefore === true) &&
       k > 0 &&
@@ -463,6 +472,15 @@ export async function output(
     }
   }
   const pageCount = page + 1;
+  // I26: deutlicher Vermerk auf jeder Seite eines gefilterten Auszugs.
+  if (options.excerpt) {
+    const room = right - left - fonts.regular.widthOfTextAtSize(`${pageCount}.`, 12) - 18;
+    let label = options.excerpt.label;
+    while (label.length > 12 && fonts.bold.widthOfTextAtSize(label, 12) > room) label = label.slice(0, -2).trimEnd() + "…";
+    for (let n = 0; n < pageCount; n++)
+      placements.push({ page: n, x: left, y: 12 * mm, text: label, font: "bold", size: 12, color: "#000000",
+        baseline: 12 * mm + baselineOffset("bold", 12) });
+  }
   for (let n = 0; n < pageCount; n++) {
     placements.push({
       page: n,

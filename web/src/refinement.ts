@@ -24,6 +24,7 @@ import type { Profile } from "./output";
 import { operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { casting, coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
+import { filterActive, excerptPlan, describe as describeFilter } from "./role-solo";
 
 const profiles = {
   classic: "CALVARIA Classic",
@@ -227,7 +228,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   ])
     tool("quick-" + id, title, () => value(id).click());
   tool("pdf", "PDF exportieren", () => void pdf());
-  tool("casting", "Rollen & Casting", () => casting(editor, persist));
+  // I26: Das Figur-Symbol öffnet den Reiter „Rollen“ (Solo/Mute); die Besetzung
+  // selbst bleibt unverändert und ist dort sowie über die linke Navigation erreichbar.
+  tool("casting", "Rollen – Solo und Mute", () => window.dispatchEvent(new Event("strom-open-roles")));
+  window.addEventListener("strom-open-casting", () => casting(editor, persist));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
   const openReports = (initialReport = "Szenen", host?: HTMLElement) => {
     const settings = outputSettings();
@@ -645,9 +649,42 @@ export function refine(editor: Editor, persist: () => unknown) {
   const produce = (d: Document, highlight: string | undefined, settings: ReturnType<typeof outputSettings>) =>
     generateOutput(outputRequest(d, highlight, settings));
 
+  /** I26: Mit aktivem Solo/Mute fragt der Export, was ins PDF soll.
+   * Voreingestellt ist das komplette Skript. */
+  function askExcerpt(): Promise<"full" | "excerpt" | undefined> {
+    return new Promise(resolve => {
+      const dialog = document.createElement("dialog");
+      dialog.id = "solo-pdf-dialog"; dialog.className = "project-dialog";
+      const title = document.createElement("h2"); title.textContent = "PDF exportieren";
+      const text = document.createElement("p");
+      text.textContent = `Im Skript ist ein Filter aktiv (${describeFilter()?.text ?? ""}). Was soll ins PDF?`;
+      const row = document.createElement("div"); row.className = "solo-pdf-buttons";
+      let result: "full" | "excerpt" | undefined;
+      const add = (label: string, value: "full" | "excerpt" | undefined) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+        b.onclick = () => { result = value; dialog.close(); };
+        row.append(b); return b;
+      };
+      const full = add("Komplettes Skript", "full");
+      add("Nur die gefilterte Ansicht", "excerpt");
+      add("Abbrechen", undefined);
+      dialog.append(title, text, row);
+      dialog.onclose = () => { dialog.remove(); resolve(result); };
+      document.body.append(dialog);
+      dialog.showModal();
+      full.focus();
+    });
+  }
   async function pdf() {
     try {
-      const request = outputRequest(), filename = outputFilename(activeEntry()?.name, "pdf");
+      let excerpt: ReturnType<typeof excerptPlan>;
+      if (filterActive()) {
+        const choice = await askExcerpt();
+        if (!choice) return;
+        if (choice === "excerpt") excerpt = excerptPlan(editor.state.doc);
+      }
+      const request: import("./output-host").OutputRequest = outputRequest(), filename = outputFilename(activeEntry()?.name, "pdf", excerpt ? "Auszug" : undefined);
+      if (excerpt) request.options = { ...request.options, excerpt };
       await outputTask(async () => {
         const r = await generateOutput(request);
         await download(r.bytes as unknown as BlobPart, filename, "application/pdf");

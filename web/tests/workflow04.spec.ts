@@ -233,7 +233,7 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
   page,
 }) => {
   await ready(page);
-  await page.locator("#casting").click();
+  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
   await page.getByLabel("Neue Rolle", { exact: true }).fill("LOKALE TESTROLLE");
   await page
     .getByRole("button", { name: "Rolle hinzufügen", exact: true })
