@@ -1,0 +1,43 @@
+{
+  "run": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50614182092",
+  "featureCommit": "10eed6994ef7184709b0a4b98569843c85ba82d6",
+  "testedSyntheticMerge": "13cfc7cc993d8fc3865dcd7830d26dfa92dd3c3a",
+  "testedTree": "95adbaa56e30127013f38acd0a0c53c65e076976",
+  "productMerge": "7b2781f61a489164976dea8f18dee1ecb37c5ca9",
+  "engines": [
+    "chromium",
+    "webkit"
+  ],
+  "passed": {
+    "integrationRegressions": 8,
+    "spellingAndDictionaryProtocol": 26,
+    "builtOfflineRestarts": 2,
+    "builtPublicAcceptanceHarness": 20
+  },
+  "output": {
+    "synthetic": true,
+    "sourceCommit": "13cfc7cc993d8fc3865dcd7830d26dfa92dd3c3a",
+    "nativeIdentityAndRuns": true,
+    "nativePersonalDictionaryAbsent": true,
+    "fountainPersonalDictionaryAbsent": true,
+    "pdf": {
+      "pages": 1,
+      "redDrawings": 0
+    },
+    "manyUnknown": {
+      "occurrences": 6000,
+      "inputPreserved": true,
+      "inputToTwoFramesMs": [
+        51.5,
+        36.800000000046566,
+        31.800000000046566,
+        30.9000000001397,
+        45,
+        32.699999999953434,
+        29.700000000186265,
+        29.300000000046566
+      ],
+      "maxLimitMs": 200
+    }
+  }
+}

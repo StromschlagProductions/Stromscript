@@ -1,0 +1,108 @@
+{
+  "run": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50614654551",
+  "workflowConclusion": "success",
+  "public": {
+    "requestedURL": "https://larseickstaedt.de/Stromscript/",
+    "finalURL": "https://larseickstaedt.de/Stromscript/",
+    "status": 200,
+    "schemaVersion": 1,
+    "sourceCommit": "7b2781f61a489164976dea8f18dee1ecb37c5ca9",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-CNmTltf1.js",
+    "verifiedFiles": 79,
+    "productionDriveConfiguration": true,
+    "localWriteSaveReload": true,
+    "offlineWriteSaveReload": true,
+    "ideasLocalOfflineSaveReload": true,
+    "storyRoomModels": 5,
+    "offlineHelp": true,
+    "pdfs": [
+      {
+        "profile": "classic",
+        "pages": 1,
+        "embeddedFonts": true
+      },
+      {
+        "profile": "compact",
+        "pages": 1,
+        "embeddedFonts": true
+      }
+    ],
+    "stableBlockIdentities": true,
+    "palette": "rgb(21, 25, 30)",
+    "errors": [],
+    "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+    "verifiedAt": "2026-12-20T11:24:37.102Z"
+  },
+  "spelling": {
+    "spellingAcceptance": "https://larseickstaedt.de/Stromscript/",
+    "sourceCommit": "7b2781f61a489164976dea8f18dee1ecb37c5ca9",
+    "mode": "production"
+  },
+  "passedPublicCases": {
+    "initialPaper": 2,
+    "menusAndExports": 8,
+    "spellingAndDictionaryIncludingOffline": 20
+  },
+  "product": {
+    "fullBrowserMatrix": {
+      "passed": 719,
+      "conditionalSkips": 141,
+      "failed": 0
+    },
+    "initialPaperCases": 4,
+    "offlinePackageCases": 6,
+    "navigationCases": 14,
+    "phaseBandCases": 6,
+    "storyForgeCases": {
+      "passed": 37,
+      "conditionalSkips": 5
+    },
+    "writing": {
+      "characters": 432,
+      "p95Ms": 32,
+      "p95LimitMs": 120
+    },
+    "allZooms": [
+      {
+        "percent": 125,
+        "characters": 64,
+        "p95Ms": 36
+      },
+      {
+        "percent": 150,
+        "characters": 64,
+        "p95Ms": 38
+      },
+      {
+        "percent": 100,
+        "characters": 32,
+        "p95Ms": 40
+      },
+      {
+        "percent": 200,
+        "characters": 32,
+        "p95Ms": 34
+      },
+      {
+        "percent": 50,
+        "characters": 32,
+        "p95Ms": 41
+      },
+      {
+        "percent": 75,
+        "characters": 32,
+        "p95Ms": 38
+      }
+    ],
+    "compatibleRollback": {
+      "integrity": true,
+      "sourceCommit": "f5fcef7728d0ed0a8865e614e0cfd236de7f93f1",
+      "lifecycleCases": 3
+    }
+  },
+  "remainingManualVerification": [
+    "Real authorized Google account and second device",
+    "Personal iPad/Safari acceptance"
+  ]
+}

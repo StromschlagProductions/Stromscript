@@ -10,6 +10,9 @@ async function open(page: Page) {
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+  // Compare the same completed diagnostic state on both sides of the theme
+  // switch. A worker reply arriving between screenshots adds transient waves.
+  await expect(page.locator("#spelling-status")).toContainText("Fundstelle");
 }
 async function snapshot(page: Page) {
   return page.evaluate(async () => {
