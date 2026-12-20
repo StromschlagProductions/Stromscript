@@ -1,3 +1,9 @@
+# Aktuelle Plattformvorgabe – 20.12.2026
+
+**Ausschließlich Web/PWA weiterentwickeln und veröffentlichen. Windows/Qt/Tauri sind eingefroren.** [Verbindliche Regeln und Archivstand](WEB_ONLY.md). Ältere Desktop-, gemeinsame Liefer- und Windows-Abnahmeanweisungen im folgenden historischen Text sind damit überholt. Die abgestimmte Spielzeitberechnung bleibt unverändert; Ollama ist pausiert.
+
+---
+
 # Automatische DEV-Tags – 19.12.2026
 
 Ausdrücklicher Auftrag des Anwenders: Veröffentlichungen vollständig ausführen,

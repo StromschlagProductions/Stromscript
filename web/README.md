@@ -1,8 +1,8 @@
-# Web-Implementierung von STROMSCRIPT
+# STROMSCRIPT – aktive Web-App
 
-Seit 0.3 auf main gemeinsam mit Desktop entwickelt. Die Historie von dev/web-0.1 ist vollständig zusammengeführt. Gemeinsame Anforderungen, Roadmap und Verträge liegen unter ../docs und ../shared. Große neue Module sind derzeit eingefroren.
+Seit 20.12.2026 einziges Entwicklungs- und Veröffentlichungsziel, einschließlich der über Chrome installierten PWA. Aktueller Produktbranch: `feature/web-workplace-publication`; `main` ist noch älter. Vor neuen Aufgaben [Arbeitsregeln](../AGENTS.md) und [Produktkatalog](../docs/BACKLOG.md) lesen.
 
-Node 24. Im Verzeichnis web ausführen
+Node 24, im Verzeichnis `web/`:
 
 ```sh
 npm ci
@@ -12,18 +12,10 @@ npx playwright install --with-deps chromium webkit
 npm test
 ```
 
-Die Route bleibt /Stromscript/. Der Pages-Workflow veröffentlicht ausschließlich web/dist im bestehenden Projekt. Homepage, Domain und andere Repositorys werden nicht verändert.
+Die Route bleibt `/Stromscript/`. Der bestehende Pages-Ablauf veröffentlicht `web/dist`, sichert den vorherigen Stand und prüft das öffentliche Ergebnis. Hosting und Domain bleiben erhalten. Kein Windows-/Qt-/Tauri-Build ist beteiligt.
 
-Die normale Schreibfläche ist fortlaufend. Seitenansicht und PDF nutzen denselben expliziten A4-Umbruchplan. Desktop nutzt Qt-Paginierung. Die Geometrie und die Regeln sind gemeinsam, identische Seitenumbrüche über beide Textengines werden nicht pauschal versprochen.
+Seitenansicht und PDF verwenden den vorhandenen A4-Umbruchplan. Schrift, Geometrie, Spielzeitberechnung und Dokumentformat werden durch die Plattformumstellung nicht verändert.
 
-Dokumente lokal als .stromscript exportieren. IndexedDB-Sicherungen hängen am Browser und Ursprung. Browserdaten löschen entfernt lokale Sicherungen, Ansichtseinstellungen und Schriften. Nur einen Tab pro Skript verwenden. Es gibt keinen Geräteabgleich. Offline-Neustart per Service Worker benötigt HTTPS oder localhost.
+Lokale IndexedDB-Daten hängen an Browser und Ursprung. Browserdaten löschen entfernt lokale Sicherungen, Einstellungen und Schriften. Unabhängige `.stromscript`-Sicherungen behalten. Offline-Neustart per Service Worker benötigt HTTPS oder localhost. Vorhandene optionale Drive-Funktionen bleiben erhalten.
 
-Lokale TTF/OTF bleiben im Browser. Vor PDF-Weitergabe Schriftrechte und Glyphen prüfen. Keine privaten Schriften oder Skripte in öffentliche Tests aufnehmen. Das Spielzeitmodell ist vorläufig und unkalibriert.
-
-Cloud-Prüfung mit vorhandenem Chromium
-
-```sh
-CHROMIUM_PATH=/usr/bin/chromium npm test -- --project chromium
-```
-
-STROM_SHOTS setzt das Zielverzeichnis für Web.png aus dem gemeinsamen Vergleichstest. Den Produktions-Offlinecheck beschreibt ../docs/TESTING.md.
+Nur synthetische Daten für Tests; keine privaten Skripte oder Schriften in öffentliche Artefakte. Details: [Web-Prüfablauf](../docs/TESTING.md), [Windows-Archiv](../docs/WEB_ONLY.md).

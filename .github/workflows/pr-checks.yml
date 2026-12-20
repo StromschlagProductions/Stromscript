@@ -1,5 +1,5 @@
 name: PR-Prüfungen
-# Prüft jeden Pull Request gegen main, bevor er zusammengeführt wird.
+# Prüft Web-Änderungen gegen den aktuellen Produktbranch; main ist noch historisch.
 # Kein Deployment, kein Release, keine Repository-Secrets, kein pull_request_target:
 # Der PR-Code läuft nur mit Leserechten und synthetischer Google-Konfiguration.
 on:
@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
   pull_request:
-    branches: [feature/web-workplace, main, feature/architecture-consolidation, feature/dark-shell-recent-projects, feature/workshop-sidebar, feature/navigation-workflow, feature/brand-navigation]
+    branches: [feature/web-workplace-publication]
 permissions:
   contents: read
 concurrency:
@@ -250,73 +250,3 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  windows:
-    if: github.event_name != 'workflow_dispatch' || !inputs.workplace_only
-    name: Windows · Qt 6.8.3 Build, Tests und Schreiblatenz
-    runs-on: windows-2022
-    timeout-minutes: 60
-    env:
-      STROM_EXPECT_CONFIGURED_PICKER: "1"
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: jurplel/install-qt-action@v4
-        with:
-          version: '6.8.3'
-          arch: win64_msvc2022_64
-          cache: true
-      - name: Synthetische Drive-Konfiguration
-        run: node ci/configure-drive.mjs "$env:RUNNER_TEMP/stromscript-drive-v1.json"
-      - name: Configure
-        run: cmake -S . -B build -A x64 "-DSTROMSCRIPT_DRIVE_CONFIG=$env:STROMSCRIPT_DRIVE_CONFIG"
-      - name: Build
-        run: |
-          cmake --build build --config Release --parallel 3 2>&1 | Tee-Object compiler.log
-          if ($LASTEXITCODE) {
-            Select-String -Path compiler.log -Pattern 'error' | Select-Object -First 8 | ForEach-Object { Write-Host "::error::$($_.Line)" }
-            exit 1
-          }
-      - name: Qt-Tests
-        run: |
-          ctest --test-dir build -C Release --output-on-failure 2>&1 | Tee-Object tests.log
-          $code = $LASTEXITCODE
-          if (Test-Path build/writing-results.txt) {
-            Get-Content build/writing-results.txt | Select-String -Pattern '^(FAIL!|Totals)' | ForEach-Object { if ($code) { Write-Host "::error::$($_.Line.Replace('%','%25'))" } }
-          }
-          exit $code
-      - name: Ergebnis im Pull Request
-        if: always() && (github.event_name != 'workflow_dispatch' || !inputs.workplace_only)
-        run: node ci/pr/qt-summary.mjs build/writing-results.txt
-      - name: Native Schreiblatenz (vorhandene Messung)
-        run: |
-          node ci/performance/fixture.mjs "$env:RUNNER_TEMP/long063.json"
-          cmake --build build --target writing_performance --config Release --parallel 3
-          if ($LASTEXITCODE) { exit 1 }
-          New-Item -ItemType Directory -Force perf | Out-Null
-          build/Release/writing_performance.exe "$env:RUNNER_TEMP/long063.json" "$pwd/perf/writing-native.json" -platform windows:fontengine=freetype
-          if ($LASTEXITCODE) { Write-Host "::error::Nativer Schreibablauf fehlerhaft (Exit $LASTEXITCODE)"; exit 1 }
-      - name: Grenzwerte prüfen
-        if: always() && !cancelled()
-        run: |
-          node ci/performance/budget.mjs native perf/writing-native.json | Tee-Object perf/budget.md
-          exit $LASTEXITCODE
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: PR-Windows-Schreiblatenz
-          path: perf/*
-          retention-days: 14
-          if-no-files-found: ignore
-      - name: Diagnose bei Fehlern
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: PR-Windows-Diagnose
-          path: |
-            compiler.log
-            tests.log
-            build/writing-results.txt
-            build/Testing/Temporary/LastTest.log
-          retention-days: 14
-          if-no-files-found: ignore

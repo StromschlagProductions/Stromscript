@@ -1,3 +1,9 @@
+HISTORISCHE WINDOWS-ANLEITUNG – eingefroren am 20.12.2026
+Keine weiteren Windows-Builds oder Windows-Releases.
+Aktive Anwendung: https://larseickstaedt.de/Stromscript/ (auch über Chrome installierbar).
+Verbindlicher Stand: docs/WEB_ONLY.md und AGENTS.md.
+Die folgenden Angaben gelten ausschließlich für archivierte Windows-Downloads.
+
 STROMSCRIPT 0.6.4 DEV
 Audio Drama Writing Studio · Stromschlag Productions
 

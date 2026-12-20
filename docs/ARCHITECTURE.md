@@ -1,3 +1,9 @@
+# Aktuelle Plattformvorgabe – 20.12.2026
+
+**Ausschließlich Web/PWA weiterentwickeln und veröffentlichen. Windows/Qt/Tauri sind eingefroren.** [Verbindliche Regeln und Archivstand](WEB_ONLY.md). Ältere Desktop-, gemeinsame Liefer- und Windows-Abnahmeanweisungen im folgenden historischen Text sind damit überholt. Die abgestimmte Spielzeitberechnung bleibt unverändert; Ollama ist pausiert.
+
+---
+
 # Architekturentscheidung
 
 Ein eigener Zeichenbereich würde auch Eingabemethoden, Cursor, Auswahl, Zwischenablage und Undo erfordern. QPlainTextEdit optimiert fortlaufenden Klartext. Seine vereinfachte Layout-Engine reicht für A4-Paginierung und unterschiedliche Absatzeinzüge nicht aus. QTextEdit mit QTextDocument stellt diese Funktionen in Qt Widgets bereit. Das lässt sich ohne Server und ohne Weblaufzeit testen.
