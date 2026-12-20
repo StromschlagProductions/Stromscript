@@ -6,6 +6,8 @@ Der Anwender hat die vollständige Lieferung ausdrücklich bestätigt. Die im fo
 
 # I02 – Rechtschreibung · Prüfstand 20.12.2026
 
+**Historischer Reviewstand.** Der Folgeauftrag des Anwenders vom 20.12.2026 autorisiert jetzt ausdrücklich die Produktintegration, Web-Veröffentlichung und öffentliche Nachprüfung. Frühere Einschränkungen dieses Berichts gelten dafür nicht mehr. Der tatsächliche Lieferabschluss steht im [fortgeführten Web-Lieferbericht](RESULT_20261220_RECHTSCHREIBUNG_WEB.md). Windows-Builds bleiben ausgeschlossen.
+
 Ausgang: aktueller Produktbranch `feature/web-workplace-publication`, vollständiger Commit `9fc9989342594480d19d755385adf409d61da8ec`. Remote-Heads, offene PRs, aktuelle Actions-Läufe und unveränderte lokale Ausgangskopie vor Beginn geprüft. Separater Worktree `/workspace/Stromscript-spellcheck`, Branch `feature/web-spellcheck`. Sprachvorarbeit gezielt aus `8be131f62fc5169bfb9e9092c5907c9b0505c4e9` übernommen. Keine pauschalen Merges, keine fremden Änderungen ersetzt.
 
 Die vollständige Bedien-/Speicher-/Synchronisationsbeschreibung steht in [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md). I02 im Katalog konkretisiert, spätere Sprachwünsche erhalten. Keine allgemeinen Projektlizenzentscheidungen. Nur synthetische Daten in Prüfungen und Bildern.

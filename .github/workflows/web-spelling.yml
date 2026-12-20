@@ -49,6 +49,13 @@ jobs:
         working-directory: web
         env:
           STROM_PACKAGED: '1'
+      - name: Public acceptance harness against the actual built production bundle
+        working-directory: web
+        env:
+          STROM_PUBLIC_URL: http://127.0.0.1:4179/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_PACKAGED: '1'
+        run: npx playwright test -c playwright.spelling-public.config.ts --reporter=line --output=test-results/spelling-public-harness
       - name: Gebaute Ausgaben und Eingabe mit 6.000 Fundstellen
         run: node ci/spelling/output-check.mjs
         env:
@@ -61,4 +68,5 @@ jobs:
             web/test-results/spelling/
             web/test-results/spelling-offline/
             web/test-results/spelling-outputs/
+            web/test-results/spelling-public-harness/
           if-no-files-found: warn
