@@ -240,7 +240,7 @@ test("Castingübersicht, ausgewählte Details und Bewerber aktualisieren Koordin
   page,
 }) => {
   await open(page);
-  await management(page, "Casting");
+  await management(page, "Casting & Besetzung");
   await expect(page.locator("#casting-overview tbody tr")).toHaveCount(30);
   await expect(page.locator(".management-summary")).toHaveText(
     "30 Rollen · 16 besetzt · 14 offen",
@@ -268,7 +268,7 @@ test("Castingübersicht, ausgewählte Details und Bewerber aktualisieren Koordin
     has: page.getByRole("button", { name: "NeuerTestAlias", exact: true }),
   });
   await appRow.getByRole("button", { name: "Besetzen", exact: true }).click();
-  await page.getByRole("tab", { name: "Koordination", exact: true }).click();
+  await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   const row = page.locator(`#coordination-table tr[data-role-id="${id}"]`);
   await expect(row).toContainText("NeuerTestAlias");
   await row
@@ -303,7 +303,7 @@ test("Direkte Mehrfachbesetzung und Credits verwenden eine gemeinsame Person ohn
   await open(page);
   const beforeCount = big.project.applications.length,
     ids = [big.project.roleOrder[20], big.project.roleOrder[21]];
-  await management(page, "Casting");
+  await management(page, "Casting & Besetzung");
   for (const id of ids) {
     await role(page, id);
     await page
@@ -313,7 +313,7 @@ test("Direkte Mehrfachbesetzung und Credits verwenden eine gemeinsame Person ohn
       .getByRole("button", { name: "Direkt zuweisen", exact: true })
       .click();
   }
-  await page.getByRole("tab", { name: "Koordination", exact: true }).click();
+  await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await page
     .getByRole("button", { name: "Sprechaufgabe hinzufügen", exact: true })
     .click();
@@ -419,7 +419,7 @@ test("Tatsächliche Verwaltungsansichten und alternative Schauplatzansicht", asy
   await shot(page, "Editor-Grossprojekt-Web", info.project.name);
   await management(page);
   await shot(page, "Rollen-Web", info.project.name);
-  await page.getByRole("tab", { name: "Casting", exact: true }).click();
+  await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await shot(page, "Casting-Uebersicht-Web", info.project.name);
   await role(page, big.project.roleOrder[12]);
   await page
@@ -429,7 +429,7 @@ test("Tatsächliche Verwaltungsansichten und alternative Schauplatzansicht", asy
     .first()
     .click();
   await shot(page, "Casting-Details-Web", info.project.name);
-  await page.getByRole("tab", { name: "Koordination", exact: true }).click();
+  await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await shot(page, "Koordination-Web", info.project.name);
   await close(page);
   await page.getByText("Werkzeuge", { exact: true }).click();

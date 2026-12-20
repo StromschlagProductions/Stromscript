@@ -28,6 +28,10 @@ export const profiles = {
 export const markerColor = "#FFF933";
 /** Hinterlegte Fläche eines Takes auf einer Seite, in PDF-Punkten von oben. */
 export interface Mark { page: number; x: number; y: number; width: number; height: number }
+export interface OverviewPlan {
+  marks: (Mark & { channel: string })[];
+  anchors: { page: number; blockId: string; offset: number }[];
+}
 export interface Placement {
   page: number;
   x: number;
@@ -55,6 +59,8 @@ export async function output(
     /** I26: gefilterte Ansicht als Auszug. Block-Indizes beziehen sich auf das
      * vollständige Dokument, daher bleiben Szenen- und Take-Nummern original. */
     excerpt?: { hidden: number[]; cue?: number[]; label: string };
+    /** Read-only coordinates from this exact output pass; never painted into PDF. */
+    overviewChannels?: (string | null)[];
   } = {},
 ) {
   if (profile === "compact" && headingFont) {
@@ -113,6 +119,19 @@ export async function output(
     bottom = H - layout.bottom * mm;
   const a = analyze(d),
     placements: Placement[] = [];
+  const overview: OverviewPlan = { marks: [], anchors: [] };
+  const overviewRow = (block: number, offset: number, top: number, height: number) => {
+    if (!options.overviewChannels) return;
+    if (!overview.anchors.some(anchor => anchor.page === page))
+      overview.anchors.push({ page, blockId: d.blocks[block].id, offset });
+    const channel = options.overviewChannels[block];
+    if (!channel) return;
+    const last = overview.marks.at(-1);
+    if (last?.page === page && last.channel === channel && top <= last.y + last.height + 16) {
+      last.height = Math.max(last.height, top + height + 1.5 - last.y);
+    } else overview.marks.push({ page, channel, x: markLeft, y: top - 1.5,
+      width: markRight - markLeft, height: height + 3 });
+  };
   const continuedRole = roleFormat(profile);
   const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
   const heading = (name: string) => {
@@ -379,7 +398,12 @@ export async function output(
     }
     if (y > top) y += p.space;
     let first = true;
+    let textOffset = 0;
     for (const [lineIndex, line] of p.content.entries()) {
+      const lineText = line.map(span => span.text).join("").trim();
+      const source = text(p.b);
+      const found = source.indexOf(lineText, textOffset);
+      const anchorOffset = found < 0 ? Math.min(textOffset, source.length) : found;
       const remaining = keepHeight(starts[k] + lineIndex);
       if (
         y + p.leading > bottom ||
@@ -401,6 +425,7 @@ export async function output(
           y = label.top; currentColor = continuedRole.color;
           for (const row of label.rows) {
             if (p.mark) markRow(p.mark, y, y + continuedRole.leading);
+            overviewRow(p.i, anchorOffset, y, continuedRole.leading);
             push(continuedRole.left * mm, row, continuedRole.font, continuedRole.size, false, continuedRole.leading);
             y += continuedRole.leading;
           }
@@ -408,6 +433,8 @@ export async function output(
         }
       }
       if (p.mark) markRow(p.mark, y, y + p.leading);
+      overviewRow(p.i, anchorOffset, y, p.leading);
+      textOffset = anchorOffset + lineText.length;
       if (first) {
         if (p.b.kind === 0) push(left - 12 * mm, String(a.sceneNumber[p.i]));
         if (a.takeNumber[p.i]) {
@@ -635,5 +662,6 @@ export async function output(
     marks,
     pageCount: pageCount + (includeCover ? 1 : 0),
     scriptPageCount: pageCount,
+    overview: options.overviewChannels ? overview : undefined,
   };
 }

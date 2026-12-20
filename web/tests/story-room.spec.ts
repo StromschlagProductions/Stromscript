@@ -59,7 +59,7 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   const selection = await page.evaluate(() => getSelection()?.toString()), manuscript = await page.locator(".tiptap").innerText();
   const geometry = await page.locator("#paper").evaluate(el => ({ transform: getComputedStyle(el).transform, top: document.querySelector("main")!.scrollTop }));
   const nav = page.locator("#workshop nav button");
-  expect(await nav.allTextContents()).toEqual(["Skript", "Story Forge", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte"]);
+  expect(await nav.allTextContents()).toEqual(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
   expect(await nav.evaluateAll(els => els.map(el => el.id))).toEqual([0, 6, 1, 2, 3, 4, 5].map(n => `workshop-section-${n}`));
   await page.locator("#workshop-section-0").focus(); await page.keyboard.press("ArrowDown"); await expect(page.locator("#workshop-section-6")).toBeFocused(); await page.keyboard.press("Enter");
   await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");

@@ -184,3 +184,10 @@ abgespeicherte Zuordnungen werden nicht anhand von Namensähnlichkeit repariert.
 Abgeleitete Fortsetzungsrollen verwenden reguläre Courier Prime Bold 12 pt,
 Schwarz und den Profileinzug. Bildschirm und PDF planen zusätzliche Höhe langer
 Namen gemeinsam ein. Die Labels erzeugen keine Rollenabsätze, Takes oder Undo-Schritte.
+
+
+## Seitenübersicht (I27)
+
+Das Rasterwerkzeug neben Skriptzoom/Fokus zeigt die vollständige Ausgabe des aktiven Profils, einschließlich des vorhandenen Titelblatts. Klein/Groß ersetzt in dieser Ansicht den Skriptzoom; beide Ansichtswerte bleiben getrennt. Thumbnails sind reine Ansichten. Der Rollenreiter bietet hier Mehrfachauswahl „Hervorheben“, beim Schreiben weiterhin Solo/Mute. Auswahl und Größe gehören zur laufenden Dokumentinstanz, nicht zur Datei, Zwischenablage oder Ausgabe. Der geöffnete rechte Reiter bleibt erhalten.
+
+Ein erneuter Werkzeugklick stellt die Schreibansicht mit bisherigem Zoom, Auswahl und Filter wieder her. Ein Seitenklick löst eine Block-ID samt Textoffset gegen das aktuelle Dokument auf. Liegt diese Stelle hinter Solo/Mute, wird die nächste sichtbare Skriptstelle nach (sonst vor) dem Ziel gewählt und der Ersatz im Hinweis benannt. Es wird keine vollständige Seitennummer als Auszugsseitennummer interpretiert. Ein Dokumentwechsel schließt alte Verwaltungsformulare; deren Ereignisse dürfen kein neues Dokument bearbeiten.

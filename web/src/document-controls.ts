@@ -10,7 +10,7 @@ export function initializeDocumentControls() {
     const ids = ["kind", "save", "save-as", "download-copy", "pdf", "preview", "print",
       "bold", "italic", "underline", "undo", "redo", "casting", "reports", "search",
       "cut", "copy", "paste", "paste-current", "insert-direction", "cover", "cover-toggle", "fountain-export",
-      "page-settings", "profile", "view-mode", "zoom", "take-position", "cast-toggle",
+      "page-overview-toggle", "page-settings", "profile", "view-mode", "zoom", "take-position", "cast-toggle",
       "locations", "format-colors"];
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(
       ids.map(id => `#${id},#quick-${id}`).join(",") + ',[id^="quick-align-"]',

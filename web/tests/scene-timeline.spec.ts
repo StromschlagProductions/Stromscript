@@ -206,7 +206,7 @@ test("repeated view changes preserve manuscript, selection, vertical scroll, pap
 test("many scenes and narrow windows keep the table/chart local and every label reachable", async ({ page }) => {
   await start(page, fixture(300)); await select(page, 6); await ready(page);
   await expect(page.locator(".timeline-table tbody tr")).toHaveCount(300);
-  await expect(page.locator("#workshop nav button")).toHaveCount(7);
+  await expect(page.locator("#workshop nav button")).toHaveCount(5);
   await page.setViewportSize({ width: 420, height: 750 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const last = page.locator(".timeline-table button").last();

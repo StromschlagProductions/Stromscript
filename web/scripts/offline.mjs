@@ -7,7 +7,7 @@ const sourceCommit = process.env.GITHUB_SHA || execFileSync("git", ["rev-parse",
 await writeFile("dist/build-info.json", JSON.stringify({schemaVersion:1, sourceCommit,
   mode: process.env.VITE_WORKPLACE_PREVIEW === "1" ? "qa" : "production",
   entry: html.match(/<script[^>]+src="([^"]+)"/)[1]}, null, 2) + "\n");
-const files = (await readdir("dist", { recursive: true })).filter(p => /\.(html|js|css|ttf|woff2|txt|png|webp|ico|webmanifest|json|svg|wasm)$/.test(p) && p !== "sw.js").sort();
+const files = (await readdir("dist", { recursive: true })).filter(p => /\.(html|js|mjs|css|ttf|woff2|txt|png|webp|ico|webmanifest|json|svg|wasm)$/.test(p) && p !== "sw.js").sort();
 const entries = await Promise.all(files.map(async p => ["/Stromscript/" + p, digest(await readFile("dist/" + p))]));
 entries.push(["/Stromscript/", entries.find(([url]) => url === "/Stromscript/index.html")[1]]);
 const key = "stromscript-v2-" + digest("integrity-waiting/1" + JSON.stringify(entries)).slice(0, 16);

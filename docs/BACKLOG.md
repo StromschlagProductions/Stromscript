@@ -198,6 +198,8 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I24 | Story Forge – Minutenplanung der Gedanken | Gedanken frei sammeln, ausgewählte auf einer Minuten-Zeitleiste anordnen (Ziehen, Tastatur, Direkteingabe), beim Schreiben dieselben Gedanken weiterverwenden. Planungszielzeit oder relative Planung; keine Seitenzahl, keine Pflichtfelder, keine Kartenwand. Optionale Kategorie und Modellfunktion. Gespeichert an den Ideeneinträgen und als `project.forgePlan`. | Am 19.12.2026 umgesetzt und gemeinsam veröffentlicht: Web und Windows auf `d90c1603` (PR #47, Bericht `docs/RESULT_20261219_FORGE_PLANUNG.md`). Gestalterische Freigabe durch den Hauptanwender offen. |
 | I25 | Sammelausgabe personalisierter Sprecher-PDFs | Ausgewählte Rollen (oder Sprecher) mit einem Befehl als je eigenes PDF des vollständigen Skripts mit gelb markierten Takes, gesammelt als ZIP bzw. in einen gewählten Ordner, mit automatischen Dateinamen. Siehe Teil A unten; Bezug I06. | Am 19.12.2026 bestätigt; am 19.12.2026 umgesetzt (Berichte → Rollen/Sprecher, `web/src/role-batch*.ts`, Windows-Ordnerdienst `desktop-tauri/src-tauri/filestore/src/folders.rs`), siehe `docs/RESULT_20261219_ROLLEN_PDF.md`. |
 | I26 | Rollen-Solo und -Mute in der Skriptansicht | Rechter Reiter „Rollen“ als Kanalliste mit S/M je Rolle und für Atmo/SFX/Musik, Kennzahlen je Rolle, optional „mit Stichwort“, Filterwirkung direkt auf der Skriptseite, gefiltertes PDF nur nach Rückfrage. Siehe Teil B unten. | Am 19.12.2026 bestätigt; am 20.12.2026 umgesetzt (rechter Reiter „Rollen“, `web/src/role-solo*.ts`, Seitenplan in `pagination.ts`, Auszug in `output.ts`), Prüfung `web/tests/role-solo.spec.ts` in Chromium, WebKit und der Windows-Anwendung; gemeinsam veröffentlicht als Web und Windows `v0.6.4-DEV-common-display-b5377f31` (Lauf 50591786702), Bericht in `docs/RESULT_20261220_ROLLEN_SOLO.md`. Persönliche gestalterische Abnahme offen. |
+| I27 | Seitenübersicht mit farbigen Takes | Vollständiges Skript als seitentreue PDF-Miniaturen, Klein/Groß, mehrere Rollen und Soundkategorien unabhängig von Solo/Mute hervorheben, stabile Blocksprünge. | Am 20.12.2026 beauftragt; Umsetzung und qualifizierte Web-Lieferung auf `feature/web-page-overview-navigation`. [Bedienung und Nachweise](SEITENUEBERSICHT.md). |
+
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
 
@@ -1100,3 +1102,12 @@ Anwenderbeschreibung, keine hier unabhängig geprüfte historische Analyse.
 Programmfunktionen oder veröffentlichten Denkhilfen daraus abgeleitet;
 bestehende Laufzeitberechnung, Produktdateien und laufende Veröffentlichung
 bleiben unverändert.
+
+
+## I27 / I19 / I26 – Seitenübersicht und einheitliche Produktionsbereiche, 20.12.2026
+
+Konkreter Auftrag nach PR #49: Skriptwerkzeug „Seitenübersicht“ mit genau zwei unabhängigen Größen und reiner Ansicht des vollständigen PDFs. Mehrere Rollen/Atmo/SFX/Musik über die vorhandenen rechten Farbkanäle markieren. Solo/Mute, Schrift, Profile, Fortsetzungen, Titelblatt, PDF-Textmarker und Exporte erhalten. Auswahl nur je laufender Dokumentinstanz, keine Projektformatänderung. Verlassen/Sprung/Dokumentwechsel gegen veraltete Vorschauantworten geschützt.
+
+Die linke Reihenfolge lautet jetzt **Skript · Story Forge · Rollen & Besetzung · Castingtexte · Unterlagen & Berichte**. Rollenpflege, Casting/Besetzung und Aufnahmestand sind sichtbare Reiter derselben vorhandenen Verwaltung; rechter Fußbutton und Werkzeuge öffnen denselben Hauptbereich. Berichte ebenfalls einheitlich im Hauptbereich, dokumentbezogen zuletzt gewählte Art, zuerst Szenen. Zusätzlicher Toolbar-Berichtebutton entfällt. I05/I06/I25-Fachfunktionen bleiben erhalten.
+
+Umsetzung/Prüfstatus und echte Gesamtaufnahmen: [SEITENUEBERSICHT.md](SEITENUEBERSICHT.md). Keine allgemeine Neugestaltung, KI- oder Windows-Arbeit. Technische Integration wartet auf den Abschluss der laufenden Rechtschreibveröffentlichung; deren Branch, Läufe und Deployment werden nicht verändert. Beobachtung außerhalb des Auftrags: weitere große Bereichsdialoge (z. B. Schauplätze) bleiben für eine spätere gezielte Entscheidung erhalten.

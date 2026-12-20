@@ -6,7 +6,7 @@ const candidate = resolve(process.env.STROM_WEB_ROOT || 'web/dist');
 const previous = process.env.STROM_UPDATE_FROM ? resolve(process.env.STROM_UPDATE_FROM) : undefined;
 let root = candidate;
 const host = previous ? '127.0.0.1' : process.env.HOST || '127.0.0.1';
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css', '.json':'application/json', '.ttf':'font/ttf','.woff2':'font/woff2','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
+const types = {'.mjs':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css', '.json':'application/json', '.ttf':'font/ttf','.woff2':'font/woff2','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 const server = createServer(async (req,res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname;

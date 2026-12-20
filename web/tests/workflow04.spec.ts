@@ -238,7 +238,7 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
   await page
     .getByRole("button", { name: "Rolle hinzufügen", exact: true })
     .click();
-  await page.getByRole("tab", { name: "Casting", exact: true }).click();
+  await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await page.locator("#casting-overview tbody tr").first().click();
   await page.getByLabel("Forum-Alias", { exact: true }).fill("TestAlias");
   await page.getByRole("button", { name: "Bewerbung hinzufügen" }).click();
@@ -247,7 +247,7 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
     .fill("SYNTHETISCH PRIVAT");
   await page.getByLabel("Persönliche Castingnotizen").press("Tab");
   await page.getByRole("button", { name: "Besetzen", exact: true }).click();
-  await page.getByRole("tab", { name: "Koordination", exact: true }).click();
+  await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await page
     .getByLabel("Angeschrieben: LOKALE TESTROLLE", { exact: true })
     .check();
@@ -442,7 +442,7 @@ test("Rollenskript und einzelnes Szenenprojekt bleiben exportierbar", async ({
     version: 2,
     project: { privateNote: "SYNTHETISCH PRIVAT" },
   });
-  await page.locator("#reports").click();
+  await page.locator("#workshop-section-5").click();
   await page.getByLabel("Bericht", { exact: true }).selectOption("Rollen");
   let pending = page.waitForEvent("download");
   await page

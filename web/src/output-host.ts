@@ -11,7 +11,7 @@ export interface OutputRequest {
   highlight?: string;
   options?: Parameters<typeof output>[4];
 }
-export interface OutputResult { bytes: Uint8Array; pageCount: number; scriptPageCount: number }
+export interface OutputResult { bytes: Uint8Array; pageCount: number; scriptPageCount: number; overview?: import("./output").OverviewPlan }
 export class OutputCancelled extends Error {
   constructor() { super("Ausgabe abgebrochen."); }
 }
@@ -36,9 +36,9 @@ function start() {
     const current = worker = new Worker(new URL("./output-worker.ts", import.meta.url), { type: "module" });
     current.onmessage = event => {
       if (active !== job || event.data?.id !== job.id) return;
-      const { ok, bytes, pageCount, scriptPageCount, message } = event.data;
+      const { ok, bytes, pageCount, scriptPageCount, overview, message } = event.data;
       if (ok && bytes instanceof Uint8Array && Number.isInteger(pageCount) && Number.isInteger(scriptPageCount))
-        finish(job, undefined, { bytes, pageCount, scriptPageCount });
+        finish(job, undefined, { bytes, pageCount, scriptPageCount, overview });
       else finish(job, Error(typeof message === "string" ? message : "Ungültiges PDF-Ergebnis."));
     };
     current.onerror = event => { event.preventDefault(); finish(job, Error("Die PDF-Erzeugung ist fehlgeschlagen. Das Dokument bleibt erhalten.")); };

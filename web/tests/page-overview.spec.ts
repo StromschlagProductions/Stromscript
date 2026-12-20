@@ -1,0 +1,142 @@
+import { test, expect, type Page } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { fixture, id } from "./helpers/overview-fixture";
+async function load(page: Page, name = "SEITENPROBE", doc = fixture()) {
+  await page.locator("#file").setInputFiles({ name: name + ".stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(doc)) });
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert", { timeout: 20000 });
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+}
+async function start(page: Page) {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.addInitScript(() => { localStorage.setItem("stromscript-workshop-open", "true"); });
+  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await load(page);
+}
+async function overview(page: Page) {
+  await page.locator("#page-overview-toggle").click();
+  await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true", { timeout: 60000 });
+  await expect(page.locator('.overview-sheet[data-rendered="true"]').first()).toBeVisible({ timeout: 30000 });
+}
+async function snapshot(page: Page) {
+  return page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    const { soloState } = await import("/Stromscript/src/role-solo.ts" as string);
+    const { fromEditor } = await import("/Stromscript/src/model.ts" as string);
+    const s = soloState();
+    return { doc: fromEditor(editor.getJSON()), selection: editor.state.selection.toJSON(), solo: [...s.solo], mute: [...s.mute] };
+  });
+}
+test("complete PDF pages, simultaneous independent colors, view sizes and stable filtered block navigation", async ({ page }) => {
+  test.setTimeout(120000); await start(page);
+  await page.locator('#paper p[data-kind="3"]').last().click(); await page.keyboard.press("End"); await page.keyboard.type(" PRÜF-UNDO");
+  await page.locator("#casting").click(); await page.getByRole("button", { name: "Solo JONAS", exact: true }).click();
+  await page.locator("#view-mode").click();
+  await expect(page.locator("body")).toHaveAttribute("data-view", "continuous");
+  const before = await snapshot(page), zoom = await page.locator("#zoom").inputValue();
+  await overview(page);
+  await expect(page.locator("#side-tab-roles")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#zoom")).toBeHidden(); await expect(page.locator("#roles-panel .solo-row button")).toHaveCount(0);
+  const count = await page.locator(".overview-page").count(); expect(count).toBeGreaterThan(7);
+  await expect(page.locator(".overview-number").first()).toHaveText("Titelblatt");
+  for (const name of ["MARA", "JONAS", "ATMO", "SFX", "MUSIK"]) await page.getByRole("checkbox", { name: `Hervorheben ${name}`, exact: true }).check();
+  const marked = await page.locator(".overview-sheet svg rect").evaluateAll(nodes => [...new Set(nodes.map(n => (n as SVGElement).dataset.channel))]);
+  expect(marked.sort()).toEqual([`role:${id(1)}`, `role:${id(2)}`, "atmo", "sfx", "musik"].sort());
+  expect(await page.locator(`rect[data-channel="role:${id(1)}"]`).count()).toBeGreaterThan(9);
+  await expect(page.locator(`rect[data-channel="role:${id(1)}"]`).first()).toHaveAttribute("fill", "#d97a9e");
+  await page.getByRole("button", { name: "Groß", exact: true }).click();
+  await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "large");
+  expect(await page.locator(".overview-page").count()).toBe(count);
+  expect(await snapshot(page)).toEqual(before);
+  await page.keyboard.type("NICHT EINFÜGEN"); expect((await snapshot(page)).doc).toEqual(before.doc);
+  await page.locator("#page-overview-toggle").click();
+  await expect(page.locator("body")).toHaveAttribute("data-view", "continuous");
+  await expect(page.locator("#zoom")).toHaveValue(zoom); expect(await snapshot(page)).toEqual(before);
+  await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap")).not.toContainText("PRÜF-UNDO");
+  await overview(page);
+  await expect(page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true })).toBeChecked();
+  // This full-script page starts in MARA's continued take, hidden by JONAS Solo.
+  await page.getByRole("button", { name: "Seite 2 im Skript öffnen", exact: true }).click();
+  expect((await snapshot(page)).solo).toEqual(before.solo);
+  expect(await page.evaluate(async () => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string); const { modes } = await import("/Stromscript/src/role-solo.ts" as string);
+    return modes(editor.state.doc)?.[editor.state.selection.$head.index(0)];
+  })).not.toBe("hide");
+  await overview(page); await load(page, "ANDERES DOKUMENT", fixture(2));
+  await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true", { timeout: 60000 });
+  await expect(page.locator("#roles-panel .solo-row input:checked")).toHaveCount(0);
+  await page.locator("#document-tabs button[role=tab]").first().click();
+  await expect(page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true })).toBeChecked();
+  await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "large");
+});
+
+for (const profile of ["classic", "compact"]) test(`exact ${profile} output with cover and continuations; responsive sizes at 125/150 UI percent`, async ({ page }, info) => {
+  test.setTimeout(120000); await start(page); await page.locator("#profile").selectOption(profile);
+  const result = await page.evaluate(async (profile) => {
+    const { editor } = await import("/Stromscript/src/main.ts" as string);
+    const { fromEditor } = await import("/Stromscript/src/model.ts" as string);
+    const { output } = await import("/Stromscript/src/output.ts" as string);
+    const { channels } = await import("/Stromscript/src/role-solo.ts" as string);
+    const doc = fromEditor(editor.getJSON());
+    const plain = await output(doc, profile), view = await output(doc, profile, undefined, undefined, { overviewChannels: channels(editor.state.doc) });
+    return { pages: plain.pageCount, identical: JSON.stringify(plain.placements) === JSON.stringify(view.placements), plainMarks: plain.marks.length,
+      viewMarks: view.marks.length, anchors: view.overview.anchors, continued: plain.placements.filter((p: any) => p.text.includes("FORTS")).length };
+  }, profile);
+  expect(result.identical).toBe(true); expect(result.plainMarks).toBe(0); expect(result.viewMarks).toBe(0);
+  expect(result.anchors).toHaveLength(result.pages - 1); expect(result.continued).toBeGreaterThan(0);
+  await page.locator("#casting").click(); await overview(page);
+  await expect(page.locator(".overview-page")).toHaveCount(result.pages);
+  await page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Hervorheben JONAS", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Hervorheben SFX", exact: true }).check();
+  for (const scale of [125, 150]) for (const size of ["Klein", "Groß"]) {
+    await page.locator("header summary").filter({ hasText: /^Ansicht$/ }).click();
+    await page.locator("#ui-scale-settings").click(); await page.locator("#ui-scale-presets").selectOption(String(scale)); await page.locator("#ui-scale-close").click();
+    await page.getByRole("button", { name: size, exact: true }).click();
+    await expect(page.locator(".overview-sheet").first()).toHaveCSS("width", size === "Klein" ? "174px" : "270px");
+    await expect(page.locator(".overview-sheet").first()).toBeInViewport();
+    await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true");
+    await page.screenshot({ path: info.outputPath(`${profile}-${scale}-${size}.png`) });
+    if (process.env.STROM_OVERVIEW_SHOTS) { mkdirSync(process.env.STROM_OVERVIEW_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.STROM_OVERVIEW_SHOTS, `${info.project.name}-${profile}-${scale}-${size}.png`) }); }
+  }
+  await page.setViewportSize({ width: 768, height: 1024 }); await page.locator("#workshop-toggle").click();
+  const geometry = await page.locator(".overview-page").evaluateAll(nodes => nodes.slice(0, 4).map(n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
+  expect(geometry[1].y).toBeGreaterThanOrEqual(geometry[0].y);
+});
+
+test("five navigation entries and all management/report accesses share document-bound work areas", async ({ page }, info) => {
+  test.setTimeout(120000); await start(page);
+  await expect(page.locator("#workshop nav button")).toHaveText(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
+  await expect(page.locator("#reports")).toHaveCount(0);
+  for (const source of ["left", "right", "menu"]) {
+    if (source === "left") await page.locator("#workshop-section-1").click();
+    if (source === "right") { await page.locator("#casting").click(); await page.locator("#solo-open-casting").click(); }
+    if (source === "menu") { await page.locator("header summary").filter({ hasText: /^Werkzeuge$/ }).click(); await page.locator("#menu-casting").click(); }
+    await expect(page.locator("#workshop-content .management-dialog")).toBeVisible(); await expect(page.locator("dialog:modal")).toHaveCount(0);
+    await expect(page.locator(".management-dialog .dialog-tabs button")).toHaveText(["Rollen", "Casting & Besetzung", "Aufnahmestand"]);
+    await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
+    await page.screenshot({ path: info.outputPath(`gemeinsame-verwaltung-${source}.png`) });
+    if (process.env.STROM_OVERVIEW_SHOTS) { mkdirSync(process.env.STROM_OVERVIEW_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.STROM_OVERVIEW_SHOTS, `${info.project.name}-verwaltung-${source}.png`) }); }
+    await page.locator("#workshop-section-0").click();
+  }
+  await page.locator("#workshop-section-5").click(); await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Szenen");
+  await page.getByLabel("Bericht", { exact: true }).selectOption("Rollen"); await page.locator("#workshop-section-0").click();
+  await page.locator("header summary").filter({ hasText: /^Werkzeuge$/ }).click(); await page.locator("#menu-reports").click();
+  await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Rollen"); await expect(page.locator("dialog:modal")).toHaveCount(0);
+  await load(page, "NEUE BERICHTSART", fixture(1)); await page.locator("#workshop-section-5").click();
+  await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Szenen");
+});
+
+
+test("long scripts rasterise progressively and an abandoned generation cannot replace the next view", async ({ page }) => {
+  test.setTimeout(120000); await start(page); await load(page, "LANGES SYNTHETISCHES SKRIPT", fixture(160));
+  await page.locator("#page-overview-toggle").click();
+  await page.locator("#page-overview-toggle").click();
+  await expect(page.locator("#page-overview")).toBeHidden();
+  await overview(page);
+  const count = await page.locator(".overview-page").count(); expect(count).toBeGreaterThan(80);
+  expect(await page.locator('.overview-sheet[data-rendered="true"]').count()).toBeLessThan(count);
+  await page.locator(".overview-page").last().scrollIntoViewIfNeeded();
+  await expect(page.locator(".overview-sheet").last()).toHaveAttribute("data-rendered", "true", { timeout: 30000 });
+  await page.locator("#page-overview-toggle").click();
+  await expect(page.locator(".tiptap")).toBeFocused();
+});

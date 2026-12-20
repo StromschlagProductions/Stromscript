@@ -83,12 +83,18 @@ jobs:
           STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/web/previews/assistants
           STROM_ROLE_SHOTS: ${{ github.workspace }}/web/previews/role-pdfs
           STROM_SOLO_SHOTS: ${{ github.workspace }}/web/previews/role-solo
+          STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/previews/page-overview
       - name: Built offline package in Chromium and WebKit
         run: |
           node ../ci/preview/package.mjs
           npx playwright test -c playwright.story-room-offline.config.ts --reporter=line --output=test-results/current-offline
         env:
           STROM_PACKAGED: '1'
+      - name: Complete page overview cold-starts offline in both engines
+        env:
+          STROM_OVERVIEW_BUILT: '1'
+          STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/previews/page-overview-offline
+        run: npx playwright test -c playwright.overview.config.ts --reporter=line,github --output=test-results/overview-offline
       - name: Integrated PR38 navigation in the actual built offline Web package
         env:
           STROM_NAV_BUILT: '1'
@@ -232,6 +238,13 @@ jobs:
         env:
           STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
         run: npx playwright test -c playwright.menu-public.config.ts --reporter=line,github --output=public-check/menu-results
+      - name: Actual public overview and unified production navigation in both engines
+        if: needs.build.result == 'success'
+        env:
+          STROM_OVERVIEW_PUBLIC: '1'
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/public-check/page-overview
+        run: npx playwright test -c playwright.overview.config.ts --reporter=line,github --output=public-check/overview-results
       - uses: actions/upload-artifact@v6
         if: always()
         with:

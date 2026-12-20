@@ -101,7 +101,7 @@ function orderMove(ids: string[], id: string, before?: string) {
   return list;
 }
 export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0, host?: HTMLElement) {
-  const { dialog: d, scope } = documentModal("Rollen, Casting & Koordination", true, host);
+  const { dialog: d, scope } = documentModal("Rollen & Besetzung", true, host);
   d.classList.add("management-dialog");
   const header = el("div", d);
   header.className = "management-header";
@@ -130,7 +130,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
     void persist();
     window.dispatchEvent(new Event("strom-project-changed"));
   };
-  const tabs = ["Rollen", "Casting", "Koordination"].map((name, i) => {
+  const tabs = ["Rollen", "Casting & Besetzung", "Aufnahmestand"].map((name, i) => {
     const b = button(nav, name, () => {
       tab = i;
       search = "";

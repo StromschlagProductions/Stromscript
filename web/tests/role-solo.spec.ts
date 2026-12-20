@@ -107,7 +107,7 @@ test("I26: Reiter Rollen als Kanalliste mit Kennzahlen; Figur-Symbol öffnet ihn
   // Die Besetzung selbst bleibt unverändert erreichbar.
   await page.locator("#solo-open-casting").click();
   await expect(page.locator(".management-dialog")).toBeVisible();
-  await expect(page.locator(".management-dialog h2")).toHaveText("Rollen, Casting & Koordination");
+  await expect(page.locator(".management-dialog h2")).toHaveText("Rollen & Besetzung");
 });
 
 /** Die Stelle bleibt, soweit der kürzere gefilterte Inhalt das Scrollen zulässt

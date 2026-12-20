@@ -34,7 +34,10 @@ export function distributeToolbarCommands() {
   view.append(element("cast-toggle"), element("cover-toggle"), element("take-position").closest("label")!);
   // I26: Das Figur-Symbol öffnet den Reiter „Rollen“; der Menüeintrag öffnet
   // weiterhin die unveränderte Besetzung.
-  command(tools, "casting", "Rollen und Casting …", () => window.dispatchEvent(new Event("strom-open-casting"))); command(tools, "reports", "Unterlagen und Berichte …");
+  command(tools, "casting", "Rollen & Besetzung", () => window.dispatchEvent(new Event("strom-open-casting"))); const reports = document.createElement("button");
+  reports.id = "menu-reports"; reports.textContent = "Unterlagen & Berichte";
+  reports.onclick = () => window.dispatchEvent(new Event("strom-open-reports")); tools.append(reports);
+  refresh.push(() => { reports.disabled = element<HTMLButtonElement>("casting").disabled; });
   for (const owner of menus) owner.addEventListener("toggle", () => { if (owner.open) refresh.forEach(update => update()); });
   refresh.forEach(update => update());
 }
