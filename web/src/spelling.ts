@@ -8,7 +8,7 @@ import { readPersonalDictionary, personalWords, learnWords, importWords, exportW
 import { dictionarySyncStatus, enableDictionarySync, disableDictionarySync, syncPersonalDictionary } from './spelling-drive';
 import './spelling.css';
 type Issue = {blockId:string;from:number;to:number;word:string;occurrenceId:string};
-type Target = {from:number;to:number;word:string;blockId:string;text:string;revision:number;owner:unknown};
+type Target = {from:number;to:number;word:string;blockId:string;kind:number;text:string;revision:number;owner:unknown};
 const key = new PluginKey<DecorationSet>('stromscript-spelling');
 export const spellingDecorations = Extension.create({
   name:'spellingDecorations',
@@ -123,7 +123,7 @@ export function initializeSpelling(editor:Editor) {
     const resolved=editor.state.doc.resolve(pos), text=textOf(resolved.parent), offset=resolved.parentOffset;
     const matches=text.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’\-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu);
     for (const m of matches) if (offset>=m.index && offset<=m.index+m[0].length)
-      return {from:resolved.start()+m.index,to:resolved.start()+m.index+m[0].length,word:m[0],text,blockId:resolved.parent.attrs.id,revision,owner:activeEntry()};
+      return {from:resolved.start()+m.index,to:resolved.start()+m.index+m[0].length,word:m[0],text,kind:resolved.parent.attrs.kind,blockId:resolved.parent.attrs.id,revision,owner:activeEntry()};
   }
   function fresh(t:Target) {
     return enabled && revision===t.revision && activeEntry()===t.owner && editor.isEditable && editor.state.doc.textBetween(t.from,t.to,undefined,'\u2028')===t.word;
@@ -159,6 +159,7 @@ export function initializeSpelling(editor:Editor) {
     const finish=()=>{parent.closest('dialog')?.close();};
     button(group,'Einmal ignorieren',()=>{ignore(t);finish();});
     button(group,'Wort lernen',()=>{void learn(t);finish();});
+    if (t.kind===2) { title.textContent='Rollennamen über Rollen und Besetzung ändern';return; }
     try {
       await connection();
       if (!fresh(t) || !group.isConnected) return;
@@ -186,7 +187,7 @@ export function initializeSpelling(editor:Editor) {
     editor.state.doc.forEach((node,pos)=>{
       if (selected) return;
       const issue=issues.find(i=>i.blockId===node.attrs.id && pos+1+i.from>=cursor);
-      if (issue) selected={from:pos+1+issue.from,to:pos+1+issue.to,word:issue.word,blockId:issue.blockId,text:textOf(node),revision,owner:activeEntry()};
+      if (issue) selected={from:pos+1+issue.from,to:pos+1+issue.to,word:issue.word,kind:node.attrs.kind,blockId:issue.blockId,text:textOf(node),revision,owner:activeEntry()};
     });
     if (!selected) {notice(issues.length?'Dokumentende erreicht. Für einen neuen Durchgang den Cursor an den Anfang setzen.':'Keine Fundstellen im Skript.');return;}
     editor.chain().focus().setTextSelection({from:selected.from,to:selected.to}).scrollIntoView().run();
@@ -205,7 +206,7 @@ export function initializeSpelling(editor:Editor) {
     const driveSettings=el('details',d);el('summary',driveSettings,'Optionaler Geräteabgleich über Drive');
     button(driveSettings,'Mit diesem Konto und Speicherort abgleichen',()=>void enableDictionarySync().catch(e=>notice(e.message,true)));
     button(driveSettings,'Nur lokal verwenden',()=>void disableDictionarySync().catch(dictionaryStorageError));
-    button(driveSettings,'Jetzt abgleichen',()=>void syncPersonalDictionary());
+    button(driveSettings,'Jetzt abgleichen',()=>void syncPersonalDictionary(true));
     el('p',driveSettings,'Die Drive-Zuordnung gilt ausschließlich für das bewusst gewählte Konto und den aktuellen Speicherort. Erneutes Zuordnen überträgt diese persönliche Liste ausdrücklich dorthin. Lokales Schreiben braucht keine Anmeldung.');
     const search=el('input',d);search.type='search';search.placeholder='Wörter suchen';search.setAttribute('aria-label','Gelernte Wörter suchen');
     const list=el('div',d);list.className='personal-words';

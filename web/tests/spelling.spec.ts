@@ -135,3 +135,16 @@ test('deliberately delayed actual worker replies never decorate a newer document
   });
   await expect(errors(page)).toHaveCount(1);
 });
+test('touch word actions never turn an explicit role into another role; spelling toggle changes no author content or geometry',async({page})=>{
+  await start(page);await expect(errors(page)).toHaveCount(2);
+  await wordCursor(page,'ZYTHRALA');
+  const d=await actions(page);
+  await expect(d).toContainText('Rollennamen über Rollen und Besetzung ändern');
+  await expect(d.getByRole('button',{name:'Wort lernen',exact:true})).toBeVisible();
+  await d.getByRole('button',{name:'Schließen',exact:true}).click();
+  const snapshot=()=>page.locator('#paper .tiptap').evaluate(el=>({document:(el as any).editor.getJSON(),paragraphs:[...el.querySelectorAll('p')].map(p=>({id:p.id,width:p.offsetWidth,height:p.offsetHeight}))}));
+  const before=await snapshot(), prefs=await settings(page);
+  await prefs.getByText('Deutsche Rechtschreibung aktiv',{exact:true}).click();
+  await expect(page.locator('.spelling-error')).toHaveCount(0);
+  expect(await snapshot()).toEqual(before);
+});

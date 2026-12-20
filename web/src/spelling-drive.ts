@@ -22,7 +22,8 @@ export async function enableDictionarySync() {
   retry = 0; await syncPersonalDictionary();
 }
 export async function disableDictionarySync() { await bindDictionary(); status('Nur lokal · Geräteabgleich nicht eingerichtet'); }
-export async function syncPersonalDictionary() {
+export async function syncPersonalDictionary(manual = false) {
+  if (manual) retry = 0;
   if (working) return;
   const local = personalSnapshot(), c = provider(), binding = local.binding;
   if (!binding) { status('Nur lokal · Geräteabgleich nicht eingerichtet'); return; }

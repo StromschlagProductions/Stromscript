@@ -58,22 +58,28 @@ export const personalSnapshot = () => structuredClone(current);
 function changed() { window.dispatchEvent(new Event('strom-dictionary-changed')); }
 export async function readPersonalDictionary() {
   const value = await get<Local>(dictionaryKey);
-  current = value ? {...value,data:validateDictionary(value.data)} : {data:emptyDictionary()};
-  changed();
+  const next = value ? {...value,data:validateDictionary(value.data)} : {data:emptyDictionary()};
+  const differs = JSON.stringify(next) !== JSON.stringify(current);
+  current = next;
+  if (differs) changed();
 }
 channel?.addEventListener('message', () => void readPersonalDictionary().catch(dictionaryStorageError));
 export function dictionaryStorageError() {
   window.dispatchEvent(new CustomEvent('strom-dictionary-error', {detail:'Persönliches Wörterbuch konnte nicht dauerhaft gespeichert oder gelesen werden. Bitte erneut versuchen; Datei sichern und Browserspeicher prüfen.'}));
 }
 async function mutate(fn:(value:Local)=>Local) {
-  let committed!:Local;
+  let committed!:Local, differs = false;
+  const before = JSON.stringify(current);
   // idb-keyval update uses ONE readwrite transaction, serial across tabs.
   await update<Local>(dictionaryKey, old => {
     const base = old ? {...old,data:validateDictionary(old.data)} : {data:emptyDictionary()};
-    return committed = fn(base);
+    committed = fn(base);
+    differs = JSON.stringify(committed) !== JSON.stringify(base);
+    return committed;
   });
   current = committed;
-  changed(); channel?.postMessage('changed');
+  if (before !== JSON.stringify(committed)) changed();
+  if (differs) channel?.postMessage('changed');
 }
 export async function learnWords(words:string[], deleted = false) {
   const validated = words.map(validWord);
