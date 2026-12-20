@@ -110,9 +110,9 @@ export function conflicts(request:Request,suggestion:Suggestion,entries:IdeaEntr
 }
 /** Preserve occupied foreign fields, including future versions of our metadata. */
 export function withOrigin(entry:IdeaEntry,origin:Record<string,unknown>):IdeaEntry {
- let field='stromscriptFeedback',index=0,prior:unknown[]=[];
- while(entry[field]!==undefined){const value=entry[field];if(record(value)&&value.format==='stromscript.idea-feedback'&&value.version===1&&Array.isArray(value.items)){prior=value.items;break;}field=`stromscriptFeedback$${++index}`;}
- return {...entry,[field]:{format:'stromscript.idea-feedback',version:1,items:[...prior,origin]}};
+ let field='stromscriptFeedback',index=0,prior:unknown[]=[],envelope:Record<string,unknown>={};
+ while(entry[field]!==undefined){const value=entry[field];if(record(value)&&value.format==='stromscript.idea-feedback'&&value.version===1&&Array.isArray(value.items)){prior=value.items;envelope=value;break;}field=`stromscriptFeedback$${++index}`;}
+ return {...entry,[field]:{...envelope,format:'stromscript.idea-feedback',version:1,items:[...prior,origin]}};
 }
 export function origins(entry:IdeaEntry):Record<string,unknown>[] {return Object.entries(entry).filter(([k,v])=>/^stromscriptFeedback(?:\$\d+)?$/.test(k)&&record(v)&&v.format==='stromscript.idea-feedback'&&v.version===1&&Array.isArray(v.items)).flatMap(([,v])=>(v as any).items.filter(record));}
 /** Validate the entire batch before making any change. One caller transaction

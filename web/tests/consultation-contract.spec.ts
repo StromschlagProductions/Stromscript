@@ -45,6 +45,7 @@ test('consultation contract: changed or deleted targets block the complete batch
 test('consultation contract: competing revisions are never merged, foreign provenance slots survive',()=>{
  const first=addReply(store(),id(1),JSON.stringify(feedback),'A',id(21));const second=addReply(first.store,id(1),JSON.stringify(feedback),'B',id(22),true);
  expect(()=>applySuggestions(second.store,id(1),entries,[{replyId:id(21),suggestionId:'S_revise',mode:'normal'},{replyId:id(22),suggestionId:'S_revise',mode:'normal'}])).toThrow(/Mehrere Fassungen/);
+ const known={...entries[0],stromscriptFeedback:{format:'stromscript.idea-feedback',version:1,items:[{reason:'Alt'}],futureEnvelope:{keep:23}}};expect(withOrigin(known,{reason:'Neu'})).toMatchObject({stromscriptFeedback:{futureEnvelope:{keep:23},items:[{reason:'Alt'},{reason:'Neu'}]}});
  const unknown={...entries[0],stromscriptFeedback:{format:'future',keep:17}};expect(withOrigin(unknown,{reason:'Recherchebedarf'})).toMatchObject({stromscriptFeedback:unknown.stromscriptFeedback,'stromscriptFeedback$1':{items:[{reason:'Recherchebedarf'}]}});
 });
 test('consultation contract: native format preserves opaque future data and rejects corrupt known consultation atomically',()=>{
