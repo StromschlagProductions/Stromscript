@@ -1,0 +1,203 @@
+{
+  "status": "publicly_delivered_and_verified",
+  "productCommit": "8843a8a957565479a8ff1e8e25b84046cef831de",
+  "sourceHead": "35e2caf3a15acd07a84bc53cc0e02821a29d9c7a",
+  "qualifiedPRMerge": "805a977020a17d5c73574d68eae495b92f6860e4",
+  "previousPublication": {
+    "run": 50614654551,
+    "commit": "7b2781f61a489164976dea8f18dee1ecb37c5ca9",
+    "status": "success"
+  },
+  "publicationRun": 50623581934,
+  "focused": {
+    "run": 50619677559,
+    "total": 28,
+    "overviewAndOutput": 22,
+    "navigation": 4,
+    "offline": 2,
+    "browsers": [
+      "Chromium",
+      "WebKit"
+    ],
+    "status": "success",
+    "artifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50619677559/artifacts/17363870112"
+  },
+  "spelling": {
+    "run": 50619677553,
+    "regressions": 8,
+    "functionalAndProtocol": 26,
+    "builtOffline": 2,
+    "builtPublicHarness": 20,
+    "status": "success"
+  },
+  "writing224Pages": {
+    "run": 50619677563,
+    "p95ms": {
+      "125": 43,
+      "150": 29
+    },
+    "charactersEach": 64,
+    "p95LimitMs": 120,
+    "status": "success"
+  },
+  "pr": 50,
+  "realGoogleAccountOrSecondDevice": "not exercised; protocol tests are simulated",
+  "physicalIPadSafari": "not exercised",
+  "initialIntegratedCommit": "59c4f57afbdddd1fc848b089e27c14387038fbb1",
+  "preFollowupIdenticalGitTree": "555ae94ca58c53ceb0f630adeb11f1104036e2dd",
+  "postQualificationDelta": [
+    "web/tests/appearance043.spec.ts: two renamed management tab labels only",
+    "docs/SEITENUEBERSICHT.md: failed-run evidence"
+  ],
+  "applicationCodeUnchangedSinceFocusedQualification": true,
+  "failedPublication": {
+    "run": 50620218269,
+    "status": "failure before deploy",
+    "browserPassed": 733,
+    "conditionalSkipped": 143,
+    "failed": 2,
+    "reason": "old Casting/Koordination tab selectors in appearance test in both engines",
+    "localCountercheck": "all 4 Chromium appearance cases passed; assertions and thresholds unchanged"
+  },
+  "secondPublicationAttempt": {
+    "run": 50623581934,
+    "buildJob": 156206455687,
+    "sourceCommit": "8843a8a957565479a8ff1e8e25b84046cef831de",
+    "status": "failure before deploy",
+    "passed": 734,
+    "conditionalSkipped": 143,
+    "failed": 1,
+    "failure": "WebKit pagination05.spec.ts:87 take-position select not visible within original 30s test deadline",
+    "appearanceInBothEngines": "passed after label-only fix",
+    "localCountercheck": "6 pagination/PDF cases passed across 3 repetitions in Chromium; bounds unchanged"
+  },
+  "paginationDiagnostic": {
+    "run": 50627650740,
+    "source": "10754bb51843ce67089112a68f6436f5485e9d1a",
+    "applicationCodeChange": false,
+    "passed": 18,
+    "repeatsPerEngine": 3,
+    "browsers": [
+      "Chromium",
+      "WebKit"
+    ],
+    "webkitGeometryDurationMs": [
+      5026,
+      5060,
+      4980
+    ],
+    "timeoutsAndAssertions": "unchanged",
+    "originalOneOffTimeoutCause": "not established; not reproduced",
+    "productDeployment": false
+  },
+  "publicationAttempt": 2,
+  "releaseBuild": {
+    "run": 50623581934,
+    "attempt": 2,
+    "job": 156220477455,
+    "status": "success",
+    "browserPassed": 735,
+    "conditionalSkipped": 143,
+    "conditionalSkipExplanation": "141 existing conditional cases plus 2 separately executed built/public overview delivery cases",
+    "paperFirstReload": 4,
+    "builtOffline": 6,
+    "overviewColdOffline": 2,
+    "builtNavigation": 14,
+    "builtPhaseBand": 6,
+    "builtForge": 37,
+    "builtForgeConditionalSkips": 5,
+    "recordedWriting": {
+      "passed": 1,
+      "p95ms": 38,
+      "characters": 432,
+      "p95LimitMs": 120,
+      "allOriginalBudgetsPassed": true
+    },
+    "compatibleFallbackCases": 3
+  },
+  "allZooms": {
+    "job": 156236514767,
+    "status": "success",
+    "zoomPercent": [
+      50,
+      75,
+      100,
+      125,
+      150,
+      200
+    ],
+    "fixturePages": 12,
+    "p95ms": {
+      "125": 40,
+      "150": 34,
+      "100": 37,
+      "200": 33,
+      "50": 42,
+      "75": 34
+    },
+    "originalBudgetLimitsUnchanged": true,
+    "artifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50623581934/artifacts/17368638404"
+  },
+  "deployment": {
+    "job": 156237318179,
+    "status": "success"
+  },
+  "publicVerification": {
+    "job": 156237388618,
+    "status": "success",
+    "paperCases": 2,
+    "menuAndExportCases": 8,
+    "overviewAndUnifiedNavigationCases": 2,
+    "spellingDictionaryOfflineCases": 20,
+    "evidenceFile": "overview-public-proof.json",
+    "artifact": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50623581934/artifacts/17368244827"
+  },
+  "publicationStatus": "success",
+  "publicEvidence": {
+    "requestedURL": "https://larseickstaedt.de/Stromscript/",
+    "finalURL": "https://larseickstaedt.de/Stromscript/",
+    "status": 200,
+    "schemaVersion": 1,
+    "sourceCommit": "8843a8a957565479a8ff1e8e25b84046cef831de",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-rr3Smeji.js",
+    "verifiedFiles": 83,
+    "productionDriveConfiguration": true,
+    "localWriteSaveReload": true,
+    "offlineWriteSaveReload": true,
+    "ideasLocalOfflineSaveReload": true,
+    "storyRoomModels": 5,
+    "offlineHelp": true,
+    "pdfs": [
+      {
+        "profile": "classic",
+        "pages": 1,
+        "embeddedFonts": true
+      },
+      {
+        "profile": "compact",
+        "pages": 1,
+        "embeddedFonts": true
+      }
+    ],
+    "stableBlockIdentities": true,
+    "palette": "rgb(21, 25, 30)",
+    "errors": [],
+    "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+    "verifiedAt": "2026-12-20T13:52:01.250Z"
+  },
+  "subsequentParallelWork": {
+    "productHeadAtDocumentationCloseout": "b252dafe2bdb8195050bdc623b0210c0a48281f1",
+    "containsOurProgramCommit": true,
+    "workflow": 50628313478,
+    "publicationStatusAtCloseout": "in progress; separate spelling menu follow-up, not claimed delivered by this report",
+    "overlapReview": "context-menu and spelling changes; overview files and all overview release gates retained; no modification or restart of that run"
+  },
+  "artifacts": {
+    "public": 17368244827,
+    "comparison": 17369390423,
+    "writing": 17368807818,
+    "allZooms": 17368638404,
+    "focusedOverview": 17363870112
+  }
+}
