@@ -10,7 +10,7 @@ async function start(page:Page,text?:string) {
   await page.setViewportSize({width:1600,height:1000});
   await page.locator('#file').setInputFiles({name:'SYNTHETISCH.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture(text)))});
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
-  await expect(page.locator('#spelling-status')).toContainText('Fundstellen');
+  await expect(page.locator('#spelling-status')).toContainText('Fundstelle');
 }
 const errors=(page:Page)=>page.locator('.spelling-error[data-spelling-word="Feler"]');
 async function actions(page:Page) {
@@ -19,7 +19,8 @@ async function actions(page:Page) {
   return page.getByRole('dialog',{name:'Wortaktionen',exact:true});
 }
 async function settings(page:Page) {
-  await page.locator('#spelling-status').click();return page.locator('#spelling-settings');
+  await page.locator('nav > details').nth(1).locator('summary').first().click();
+  await page.locator('#spelling-settings-open').click();return page.locator('#spelling-settings');
 }
 async function wordCursor(page:Page,word:string,offset=1) {
   await page.evaluate(({word,offset})=>{

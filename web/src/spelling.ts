@@ -33,7 +33,7 @@ export function initializeSpelling(editor:Editor) {
   let timer:ReturnType<typeof setTimeout> | undefined, running=false, again=false, issues:Issue[]=[], checkedRevision=-1;
   const ignored = new Map<string,{text:string;keys:Set<string>}>();
   const pending = new Map<number,{resolve:(value:any)=>void;reject:()=>void;timer:ReturnType<typeof setTimeout>}>();
-  const indicator=el('button',document.querySelector('#navigator-status')!); indicator.id='spelling-status'; indicator.onclick=()=>settings();
+  const indicator=el('span',document.querySelector('#navigator-status')!); indicator.id='spelling-status'; indicator.role='status';
   function state(text:string) { indicator.textContent=text; indicator.title=text; indicator.classList.toggle('critical',text.includes('fehlgeschlagen')); }
   function stop() {
     worker?.terminate(); worker=undefined; ready=undefined;

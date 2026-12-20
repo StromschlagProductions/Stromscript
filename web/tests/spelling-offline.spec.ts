@@ -18,7 +18,7 @@ test('built package cold-starts Hunspell and personal words offline; decorations
     const download=page.waitForEvent('download');await page.locator('#pdf').click();
     const chunks=[];for await(const chunk of (await (await download).createReadStream())!)chunks.push(chunk);
     const pdf=await PDFDocument.load(Buffer.concat(chunks));expect(pdf.getPageCount()).toBe(1);
-    await page.locator('#spelling-status').click();await page.getByRole('button',{name:'Zythralax entfernen',exact:true}).click();
+    await page.locator('nav > details').nth(1).locator('summary').first().click();await page.locator('#spelling-settings-open').click();await page.getByRole('button',{name:'Zythralax entfernen',exact:true}).click();
     await page.getByRole('button',{name:'Schließen',exact:true}).click();
     await expect(page.locator('.spelling-error[data-spelling-word="Zythralax"]')).toHaveCount(1);
     await page.reload();await expect(page.locator('.spelling-error[data-spelling-word="Zythralax"]')).toHaveCount(1);
