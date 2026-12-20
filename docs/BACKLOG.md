@@ -207,6 +207,9 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I27 | Seitenübersicht mit farbigen Takes | Vollständiges Skript als seitentreue PDF-Miniaturen, Klein/Groß, mehrere Rollen und Soundkategorien unabhängig von Solo/Mute hervorheben, stabile Blocksprünge. | Am 20.12.2026 über PR #50 öffentlich geliefert und nachgeprüft, Programm `8843a8a`. [Bedienung und Nachweise](SEITENUEBERSICHT.md). |
 | I28 | Formatfarben-Presets | Vier fest benannte Presets **Standard**, **Monochrom**, **Custom 1**, **Custom 2**; zwei dauerhaft automatisch gespeicherte eigene Farbsätze, schneller Wechsel ohne manuelles Umfärben. Menüzuordnung und Einzelheiten im Abschnitt I28 unten. | Am 20.12.2026 mit Quelle `6d1907b` vollständig Web/PWA geliefert und öffentlich nachgeprüft. Projektbezogene Custom-Sätze, bestehende Farben in Custom 1 gesichert, gemeinsamer Editor-/PDF-/Druckweg; Details unten. |
 | I29 | Hauptmenüs verständlich ordnen | Bearbeiten und Werkzeuge auf lange ungruppierte Listen, unklare Begriffe, unnötige Untermenüs und doppelte Zugänge prüfen; vorhandene Funktionen verständlich bündeln und mit der linken Bereichsnavigation abstimmen. Konkrete Beobachtungen und Grenzen im Abschnitt I29 unten. | Vom Anwender als Aufräumbedarf bestätigt und vorgemerkt. Noch kein Implementierungsauftrag; Menüvorschlag vor Umsetzung abstimmen. |
+| I30 | Rollennamen in akustischen Anweisungen großschreiben | Bereits bekannte Rollen in SFX-/Atmo- und gegebenenfalls Musiktexten erkennen und nur den Namen in Großbuchstaben darstellen/schreiben; keine zusätzliche Fettung oder Farbe. | Anwenderwunsch vorgemerkt; Abgleich von Erkennung, Text-/Darstellungswirkung und Reichweite vor Umsetzung. Details unten. |
+| I31 | Rolle aus Story-Forge-Idee übernehmen | Namen im Ideenpool über ein passendes App-Kontextmenü direkt als Rolle im selben Projekt anlegen beziehungsweise auf vorhandene Rolle beziehen; keine erneute manuelle Namenseingabe. | Anwenderwunsch vorgemerkt, Bezug I23/I05. Beschriftung und genaue Bedienung noch abzustimmen. |
+| I32 | Rollenliste mehrzeilig einfügen | Eine kopierte Namensliste mit einer Rolle pro Zeile gesammelt in Rollen & Besetzung übernehmen, statt jede Rolle einzeln anzulegen. | Anwenderwunsch vorgemerkt; keine Implementierung gestartet. Details unten. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
@@ -1243,3 +1246,45 @@ Ziel und Grenzen:
 - Gedankeninhalte/IDs, gespeicherte Zuordnungen, Rückgängig-Verhalten, Skript/PDF und die abgestimmte Laufzeitberechnung erhalten.
 
 **Aktueller Umsetzungsauftrag:** B30 zeigt Minuten bei Planungszielzeit oder gültiger positiver Skriptschätzung vorrangig, jeweils mit Basis-Hinweis; ohne Zeitbasis bleiben Prozentwerte. Die ausdrücklich erhaltene gespeicherte relative Position wandert weiter proportional, ohne feste Zeitumwandlung. Vollständig Web/PWA geliefert und öffentlich nachgeprüft am 20.12.2026, Programmcommit `6d1907bd90feb3c86b669b8148b24b474160bedd`, [erfolgreicher Web-Lauf 50667476504](https://github.com/StromschlagProductions/Stromscript/actions/runs/50667476504). [Liefernachweis](RESULT_20261220_B30_I28_B29_WEB.md). Bezug I23/I24. [Bedienung und Nachweise](PLANMINUTEN_FORMATFARBEN.md).
+
+## I30 – Bekannte Rollennamen in SFX-, Atmo- und ähnlichen Anweisungen großschreiben
+
+**Anwenderwunsch:** In der Skriptansicht sollen bereits bekannte Rollennamen auch innerhalb akustischer Anweisungen erkannt und automatisch großgeschrieben werden. Beispiele: „Barlo bellt“ → „BARLO bellt“, „Darius schaltet das Funkgerät ein“ → „DARIUS schaltet das Funkgerät ein“, „Schritte von Irmgard“ → „Schritte von IRMGARD“. Die Beispiele betreffen Rollennamen, nicht die Großschreibung des ganzen Absatzes.
+
+- Schwerpunkt **SFX**, ebenfalls **Atmo** und bei tatsächlichem Vorkommen **Musik**, etwa „Theme Darius“. Weitere Elementtypen sind damit nicht pauschal beauftragt. Normalen gesprochenen Dialog nicht ungefragt verändern.
+- Nur den erkannten Rollennamen großschreiben; **keine zusätzliche Fettung, Sonderfarbe oder sonstige Hervorhebung**. Vorhandene Elementfarben und sonstige Auszeichnungen erhalten. Auch Tierrollen wie BARLO berücksichtigen; eine Rolle muss kein Mensch sein.
+- Projektweit bereits bekannte Rollen als Grundlage nutzen, nicht Namen beliebig semantisch erraten oder automatisch neue Rollen aus beliebigen Anweisungen erzeugen. Das Lernen eines Wortes im persönlichen Rechtschreibwörterbuch ist nicht dasselbe wie das Anlegen einer Rolle; die tatsächlich vorhandene Rollenbasis vor Umsetzung prüfen.
+- Wortgrenzen, mehrteilige Namen, Satzzeichen und vorhandene Rollenidentitäten beachten; keine bloßen Teilzeichenfolgen anderer Wörter ersetzen. Mehrdeutigkeiten und Varianten nicht durch stilles Zusammenlegen vorhandener Rollen lösen.
+- **Noch abzugleichen:** reine Großschrift-Darstellung oder Änderung der gespeicherten Zeichen, Auslösemoment beim Schreiben/Einfügen, Umgang mit Alttexten, bewusster Abweichung und Undo sowie Wirkung auf PDF/Austausch. Keine dieser noch offenen technischen Ausprägungen als bereits beschlossene Nutzeranforderung ausgeben. Keine pauschale irreversible Großschreibung importierter Skripte.
+- Bestehende automatische Szenenbesetzung nicht verfälschen: Die bloße Nennung in SFX/Atmo/Musik ist kein gesprochener Take dieser Rolle. Kennzahlen, Solo/Mute-Kanalzuordnung, Laufzeit und Rollen-UUIDs nicht nebenbei ändern.
+
+**Status: Vorgemerkt, noch kein Implementierungsauftrag.** Bezug I02, I05/I06 und bestehende Großschriftregeln. Vor einem späteren Auftrag den aktuellen Rollen-/Formatierungsweg prüfen.
+
+## I31 – Namen aus Story-Forge-Ideen direkt als Rolle übernehmen
+
+**Konkreter Ausgangspunkt:** Der Anwender hat bestehende MEATWORKS-Planungsnotizen in den Ideenpool eingefügt und möchte darin Namen wie Leanne, Clem oder Maureen direkt in die Rollenverwaltung übernehmen. Bisher erscheint beim Rechtsklick dort nach seiner Beobachtung das normale Browser-Kontextmenü. Die bereits funktionierende Aufteilung eines mehrsätzigen Ideeneintrags per Enter in weitere Einträge soll erhalten bleiben; sie ist ausdrücklich keine neue offene Funktion.
+
+- Im **Ideenpool** über eine passende App-Kontextaktion einen Namen aus dem Text direkt als Rolle **desselben Projekts** anlegen. Derselbe Ideenpool im Story-Forge-Arbeitsbereich und rechts neben dem Skript soll konsistent behandelt werden.
+- Ein markierter Name soll als Bezug dienen können; ohne Auswahl ist der Name unter dem Rechtsklick beziehungsweise am relevanten Textcursor als gewünschter Bedienweg zu prüfen. Ausdrücklich ausgewählte mehrteilige Namen ermöglichen, statt auf ein einzelnes Wort festzulegen.
+- Der Nutzer nennt „Rolle übernehmen“ beziehungsweise „Rolle anlegen“ als mögliche Beschriftungen; **die endgültige Bezeichnung ist noch nicht entschieden**.
+- Die neue Rolle steht anschließend in **Rollen & Besetzung** zur Verfügung und kann beim späteren Schreiben wiederverwendet werden. Keine zusätzliche manuelle Namenseingabe oder zweite getrennte Figurenliste.
+- Vorhandene passende Rollen erkennen; keine versehentlichen Dubletten oder stillschweigende Zusammenführung unterschiedlicher bestehender Rollen. Den Umgang mit einer schon vorhandenen Rolle verständlich gestalten.
+- Nur eine bewusst ausgelöste Übernahme; keine automatische Figurenextraktion, KI-Auswertung, Massenerzeugung beim Einfügen von Prosa oder verpflichtende Rollenpflege.
+- Das App-Kontextmenü für den Ideenpool mit den benötigten normalen Textaktionen sinnvoll ausgestalten; vorhandene Kopier-/Einfüge-, Auswahl-, Eingabe- und Fokusfunktionen erhalten. Das Skript-Kontextmenü nicht ungeprüft vollständig übernehmen, wenn dessen Befehle im Ideenpool keinen Sinn ergeben.
+- Ideeninhalt, Reihenfolge, unsichtbare IDs, Planungspunkte und bisherige Enter-/Umschalt+Enter-/Undo-Funktionen erhalten. Das Anlegen einer Rolle erzeugt keinen Skript-Take und verändert keine Minutenplanung oder Spielzeit.
+- Vor einem konkreten Auftrag genaue Fokus-/Auswahl-/Kontextmenübedienung und die vorhandene Projekt-/Rollenanlage prüfen. Keine endgültige Menüposition oder Tastenkombination behaupten.
+
+**Status: Vorgemerkt, noch kein Implementierungsauftrag.** Bezug I23, I05/I06 und I29. Private MEATWORKS-Texte nicht zur öffentlichen Testgrundlage machen; synthetische Beispiele verwenden.
+
+## I32 – Mehrere Rollennamen aus einer mehrzeiligen Liste gesammelt einfügen
+
+**Anwenderwunsch:** Eine beispielsweise in einer externen KI vorbereitete Liste mit je einem Rollennamen pro Zeile in **Rollen & Besetzung** einfügen und damit mehrere Rollen auf einmal anlegen. Beispiel: Darius, Mara und Irmgard stehen jeweils auf einer eigenen Zeile. Der bisherige Ablauf „Neue Rolle → Name eingeben“ soll dafür nicht für jeden Namen wiederholt werden müssen.
+
+- Ein einfacher verständlicher Zugang in der Rollenverwaltung, etwa eine Einfüge-/Listenübernahmefunktion; endgültiger Zugang und Beschriftung sind noch offen. Keine Serie zusätzlicher Pflichtformulare oder Einzelbestätigungen pro Rolle.
+- Eine Zeile entspricht grundsätzlich einem Namen. Leere Zeilen und versehentliche Rand-Leerzeichen berücksichtigen; mehrteilige Namen innerhalb einer Zeile erhalten.
+- Dubletten innerhalb der Liste und bereits vorhandene Rollen sicher behandeln, ohne vorhandene Besetzungen, Beschreibungen oder Rollenidentitäten zu überschreiben oder gleichnamige getrennte Altrollen ungeprüft zusammenzuführen. Ergebnis verständlich rückmelden.
+- Das einfache Namenslistenformat ist der bestätigte Umfang. Umgang mit Aufzählungszeichen, Überschriften, zusätzlichen Beschreibungen oder nummerierten KI-Ausgaben vor Umsetzung prüfen, nicht beliebigen Text stillschweigend in Rollennamen umdeuten. Keine KI-Verbindung oder automatische Anfrage erforderlich.
+- Vorhandenen Rollenbestand desselben Projekts erweitern; keine gesonderte Import-Rollenliste und keine künstlichen Skript-Takes erzeugen. Vorhandene Daten, Dateiformatkompatibilität und Wiederöffnen erhalten.
+- Vor Auftrag genaue Einfügeoberfläche, Verhalten bei unklaren Zeilen und Möglichkeiten zum Rückgängigmachen der Sammelübernahme konkretisieren.
+
+**Status: Vorgemerkt, noch kein Implementierungsauftrag.** Bezug I05/I06, ergänzend I31. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
