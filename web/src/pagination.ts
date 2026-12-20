@@ -10,6 +10,12 @@ import { Extension } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+// Temporary isolated diagnostic; never integrated into the product.
+function probe(event: string, values: object = {}) {
+  const w = window as any, entries = w.paginationProbe ??= [];
+  entries.push({at:performance.now(),event,...values});
+  if(entries.length>120)entries.shift();
+}
 const fontIds = new WeakMap<FontFace, number>();
 let fontSequence = 0;
 // Keep ONLY the current set strongly referenced. WebKit may otherwise collect
@@ -97,12 +103,15 @@ export const pagination = Extension.create({
             // it must not invalidate an unchanged paragraph layout.
             const logicalWidth = parseFloat(getComputedStyle(view.dom).width);
             const width = Number.isFinite(logicalWidth) ? logicalWidth : view.dom.getBoundingClientRect().width / scale;
-            return { width, value: [width, document.body.dataset.profile, document.body.dataset.cast,
-              root.getPropertyValue("--heading-font"), root.getPropertyValue("--hybrid-font"), fontSignature()].join("|") };
+            const value = [width, document.body.dataset.profile, document.body.dataset.cast,
+              root.getPropertyValue("--heading-font"), root.getPropertyValue("--hybrid-font"), fontSignature()].join("|");
+            probe("configuration",{width,value});
+            return {width,value};
           }
           function schedule(reuse = false) {
             if (destroyed) return;
             const current = ++generation;
+            probe("schedule",{current,reuse,workspace:document.body.dataset.workspace});
             cancelAnimationFrame(frame);
             if (document.body.dataset.workspace === "empty") {
               presenter.clear(); page.dataset.pagination = "ready"; return;
@@ -270,6 +279,7 @@ export const pagination = Extension.create({
             return result;
           }
           async function measure(ticket: number) {
+            const started=performance.now();probe("measure-start",{ticket,generation});
             if (destroyed || ticket !== generation) return;
             if (document.body.dataset.workspace === "empty") {
               presenter.clear();
@@ -290,6 +300,7 @@ export const pagination = Extension.create({
               if (mirror.style[property] !== editorStyle[property]) mirror.style[property] = editorStyle[property];
             const { width, value: config } = configuration();
             if (config !== measurements.geometry) {
+              probe("invalidate",{ticket,old:measurements.geometry,next:config});
               measurements.geometry = config;
               measurements.metrics = new WeakMap();
             }
@@ -326,6 +337,7 @@ export const pagination = Extension.create({
             const filtered = soloModes(doc);
             let firstVisible = true;
             for (const [i, block] of index.blocks.entries()) {
+              if(i%200===0)probe("progress",{ticket,generation,i,total:index.blocks.length,elapsed:performance.now()-started});
               if (destroyed || ticket !== generation || view.state.doc !== doc)
                 return;
               const { node, pos } = block,
@@ -448,6 +460,7 @@ export const pagination = Extension.create({
               document.activeElement !== focused
             )
               focused.focus({ preventScroll: true });
+            probe("measure-complete",{ticket,generation,pages:count,elapsed:performance.now()-started});
             page.dataset.pagination = "ready";
             main.dispatchEvent(new Event("strom-pagination"));
           }

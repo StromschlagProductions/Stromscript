@@ -59,3 +59,11 @@ for(const zoom of [125,150])test(`reload keeps visible restored script on opaque
  await page.evaluate(()=>{const w=window as any;w.paperMarkerChanges=[];new MutationObserver(records=>w.paperMarkerChanges.push(...records.map(r=>r.attributeName))).observe(document.querySelector('#paper')!,{attributes:true,attributeFilter:['data-paper']});});
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' WEITER');await page.keyboard.press('Control+z');expect(await page.locator('.tiptap').innerText()).toBe(before);expect(await page.evaluate(()=>(window as any).paperMarkerChanges)).toEqual([]);
 });
+
+// Isolated diagnosis; all original acceptance checks and timeouts above unchanged.
+test.afterEach(async({page},info)=>{
+ const observed=await page.evaluate(()=>({state:document.querySelector<HTMLElement>('#paper')?.dataset,fonts:document.fonts.status,trace:(window as any).paginationProbe??[]})).catch(e=>({error:String(e)}));
+ console.log('PAPER_PAGINATION_DIAG',JSON.stringify({title:info.title,status:info.status,observed}));
+ if(info.status==='passed')return;
+ const png=await page.screenshot({path:info.outputPath('paper-timeout.png')});const data=png.toString('base64'),total=Math.ceil(data.length/16000);for(let n=0;n<total;n++)console.log('PAPER_DIAG_IMAGE '+(n+1)+'/'+total+' '+data.slice(n*16000,(n+1)*16000));
+});
