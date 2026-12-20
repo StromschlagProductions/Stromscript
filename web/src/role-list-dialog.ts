@@ -16,6 +16,7 @@ export function roleListDialog(editor: Editor, accepted: (receipt: RoleListRecei
   field.rows = 5; field.spellcheck = false;
   const summary = el("p", dialog); summary.setAttribute("role", "status");
   const wrap = el("div", dialog); wrap.className = "table-scroll role-list-preview";
+  wrap.tabIndex = 0; wrap.setAttribute("role", "region");
   wrap.setAttribute("aria-label", "Vorschau der Rollenliste");
   const table = el("table", wrap), head = el("tr", el("thead", table));
   for (const text of ["Eingabe", "Rollenname", "Ergebnis"]) el("th", head, text);

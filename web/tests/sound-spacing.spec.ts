@@ -18,7 +18,14 @@ async function open(page: Page, doc: any) {
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert"); await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
 }
 async function margin(page: Page, id: string, expected: number) {
-  await expect.poll(() => paragraph(page, id).evaluate(e => parseFloat(getComputedStyle(e).marginTop))).toBeCloseTo(expected, 2);
+  // Resolve the independent CSS-pixel ruler through this engine's own layout
+  // grid (WebKit: 18.4px -> 18.390625px). Compare exactly, including exact zero.
+  const resolved = await page.evaluate(px => {
+    const ruler = document.createElement("div"); ruler.style.cssText = "position:fixed;visibility:hidden";
+    ruler.style.marginTop = `${px}px`; document.body.append(ruler);
+    const value = parseFloat(getComputedStyle(ruler).marginTop); ruler.remove(); return value;
+  }, expected);
+  await expect.poll(() => paragraph(page, id).evaluate(e => parseFloat(getComputedStyle(e).marginTop))).toBe(resolved);
 }
 async function pdf(page: Page, info: TestInfo, name: string, excerpt = false) {
   const pending = page.waitForEvent("download"); await page.locator("#pdf").click();

@@ -140,7 +140,8 @@ test("cancel and retired forms never change a project; narrow keyboard preview s
     await page.setViewportSize({ width: 1600, height: 1000 });
     await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click(); await page.locator("#ui-scale").fill(String(scale)); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
     d = await list(page, "Zoe"); await page.setViewportSize({ width, height: 850 });
-    await d.getByLabel("Rollenliste", { exact: true }).focus(); await page.keyboard.press("Tab"); await expect(d.getByRole("button", { name: "Abbrechen", exact: true })).toBeFocused(); await page.keyboard.press("Tab"); await expect(d.getByRole("button", { name: "1 Rolle übernehmen", exact: true })).toBeFocused();
+    await d.getByLabel("Rollenliste", { exact: true }).focus(); await page.keyboard.press("Tab"); await expect(d.getByRole("region", { name: "Vorschau der Rollenliste", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab"); await expect(d.getByRole("button", { name: "Abbrechen", exact: true })).toBeFocused(); await page.keyboard.press("Tab"); await expect(d.getByRole("button", { name: "1 Rolle übernehmen", exact: true })).toBeFocused();
     await expect(d.getByRole("button", { name: "1 Rolle übernehmen", exact: true })).toBeVisible(); await shot(page, `${info.project.name}-bulk-preview-${width}-${scale}.png`);
     if (width !== 420) await d.getByRole("button", { name: "Abbrechen", exact: true }).click();
   }
