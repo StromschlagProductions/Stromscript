@@ -9,6 +9,10 @@ for(const zoom of [125,150])test(`reload keeps visible restored script on opaque
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  if(process.env.STROM_PAPER_EXPECT_COMMIT){const identity=await page.evaluate(()=>fetch('build-info.json',{cache:'no-store'}).then(r=>r.json()));expect(identity.sourceCommit).toBe(process.env.STROM_PAPER_EXPECT_COMMIT);await expect(page.locator('script[type=module][src]')).toHaveAttribute('src',identity.entry);}
  await page.locator('#file').setInputFiles({name:'SYNTH-PAPIERSTART.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(writingFixture(12)))});
+ // The empty workspace also reports pagination=ready. Finish this actual
+ // asynchronous file import before testing its layout or changing its zoom.
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ await expect(page.locator('.tiptap p')).toHaveCount(writingFixture(12).blocks.length);
  await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});
  await page.locator('#zoom').selectOption(String(zoom));await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' STARTPROBE');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
@@ -58,12 +62,4 @@ for(const zoom of [125,150])test(`reload keeps visible restored script on opaque
  if(process.env.STROM_PAPER_SHOTS){mkdirSync(process.env.STROM_PAPER_SHOTS,{recursive:true});await page.screenshot({path:process.env.STROM_PAPER_SHOTS+`/reload-${nativeApp?'Windows':info.project.name}-${zoom}.png`});}
  await page.evaluate(()=>{const w=window as any;w.paperMarkerChanges=[];new MutationObserver(records=>w.paperMarkerChanges.push(...records.map(r=>r.attributeName))).observe(document.querySelector('#paper')!,{attributes:true,attributeFilter:['data-paper']});});
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' WEITER');await page.keyboard.press('Control+z');expect(await page.locator('.tiptap').innerText()).toBe(before);expect(await page.evaluate(()=>(window as any).paperMarkerChanges)).toEqual([]);
-});
-
-// Isolated diagnosis; all original acceptance checks and timeouts above unchanged.
-test.afterEach(async({page},info)=>{
- const observed=await page.evaluate(()=>({state:document.querySelector<HTMLElement>('#paper')?.dataset,fonts:document.fonts.status,trace:(window as any).paginationProbe??[]})).catch(e=>({error:String(e)}));
- console.log('PAPER_PAGINATION_DIAG',JSON.stringify({title:info.title,status:info.status,observed}));
- if(info.status==='passed')return;
- const png=await page.screenshot({path:info.outputPath('paper-timeout.png')});const data=png.toString('base64'),total=Math.ceil(data.length/16000);for(let n=0;n<total;n++)console.log('PAPER_DIAG_IMAGE '+(n+1)+'/'+total+' '+data.slice(n*16000,(n+1)*16000));
 });

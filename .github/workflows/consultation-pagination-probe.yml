@@ -27,7 +27,7 @@ jobs:
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps webkit
       - run: npm run build
-      - name: Unchanged built paper startup acceptance with layout observations
+      - name: Original bounded paper acceptance after confirmed file import
         env:
           STROM_PAPER_BUILT: '1'
           STROM_PAPER_SHOTS: ${{ github.workspace }}/web/previews/paper-start
