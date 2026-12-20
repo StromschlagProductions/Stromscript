@@ -210,6 +210,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I30 | Rollennamen in akustischen Anweisungen großschreiben | Bereits bekannte Rollen in SFX-/Atmo- und gegebenenfalls Musiktexten erkennen und nur den Namen in Großbuchstaben darstellen/schreiben; keine zusätzliche Fettung oder Farbe. | Anwenderwunsch vorgemerkt; Abgleich von Erkennung, Text-/Darstellungswirkung und Reichweite vor Umsetzung. Details unten. |
 | I31 | Rolle aus Story-Forge-Idee übernehmen | Namen im Ideenpool über ein passendes App-Kontextmenü direkt als Rolle im selben Projekt anlegen beziehungsweise auf vorhandene Rolle beziehen; keine erneute manuelle Namenseingabe. | Anwenderwunsch vorgemerkt, Bezug I23/I05. Beschriftung und genaue Bedienung noch abzustimmen. |
 | I32 | Rollenliste mehrzeilig einfügen | Eine kopierte Namensliste mit einer Rolle pro Zeile gesammelt in Rollen & Besetzung übernehmen, statt jede Rolle einzeln anzulegen. | Anwenderwunsch vorgemerkt; keine Implementierung gestartet. Details unten. |
+| I33 | Ideen als Autorenhinweise im Skript | Ideen aus dem Pool an konkrete Skriptstellen ziehen, dort als hellgraue direkt bearbeitbare Hinweise anzeigen; derselbe Eintrag bleibt im Pool und optional auf der Zeitleiste verknüpft. Gemeinsam ein-/ausblendbar, ohne Einfluss auf Spielzeit oder Produktionsausgaben. | Am 20.12.2026 fachlich besprochen und auf Anwenderwunsch vorgemerkt. Eigenes Folgepaket, nicht Teil des laufenden George-/Steven-Auftrags. Details unten. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
@@ -1288,3 +1289,42 @@ Ziel und Grenzen:
 - Vor Auftrag genaue Einfügeoberfläche, Verhalten bei unklaren Zeilen und Möglichkeiten zum Rückgängigmachen der Sammelübernahme konkretisieren.
 
 **Status: Vorgemerkt, noch kein Implementierungsauftrag.** Bezug I05/I06, ergänzend I31. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
+
+
+## I33 – Ideen aus dem Ideenpool als Autorenhinweise im Skript platzieren
+
+**Bestätigtes Konzept vom 20.12.2026, Chat „04 – KI-Kommunikation“.** Der Anwender sammelt zunächst frei kurze oder mehrzeilige Gedanken im Ideenpool von Story Forge. Beim Schreiben sollen ausgewählte Gedanken aus dem rechten Ideenpool an eine konkrete Stelle im Skript gezogen und dort direkt lesbar angezeigt werden. Das führt den bestehenden Ideenpool I23 und die Zeitplanung I24 weiter; keine zweite unabhängige Notizensammlung.
+
+### Platzieren und gemeinsamer Inhalt
+
+- Eine Idee aus dem Pool an eine bewusst gewählte Stelle zwischen Skriptabsätzen ziehen. Der Hinweis erhält dort einen beständigen Bezug zur konkreten Skriptstelle. Spätere Änderungen und Szenenverschiebungen dürfen ihn nicht still an eine aus der Zeit berechnete andere Stelle versetzen.
+- Beliebige vorhandene Ideenarten unterstützen: Handlung, Dialog, Klang, Notiz, Frage sowie beispielsweise Musik- oder Castinggedanken. Ein Hinweis muss kein Plot Point und keine dramaturgische Modellfunktion sein.
+- Den vollständigen Text direkt an der Stelle lesen können; keine bloßen Post-it-/Randmarker, deren Inhalt erst durch Hover oder Anklicken sichtbar wird.
+- Im Hinweis direkt schreiben und ergänzen können. Änderungen erscheinen auch im Ideenpool und umgekehrt: **derselbe Eintrag mit bestehender Ideenkennung**, keine auseinanderlaufenden Textkopien. Mehrere Sätze und Zeilen zulassen; keine künstliche Einzeilenbegrenzung.
+- Einen neuen Autorenhinweis auch unmittelbar im Skript anlegen können; dieser erscheint anschließend im selben Ideenpool.
+- Hinweise bewusst umplatzieren und als umgesetzt markieren können. „Umgesetzt“ erhält den Gedanken; ausgeführte Hinweise bei Bedarf ausblenden, statt ihn zum Aufräumen löschen zu müssen. Genaue Bedienung und vorhandene Statusmöglichkeiten vor Umsetzung abgleichen.
+- Zuordnungsentfernung und Löschen des eigentlichen Ideeneintrags klar unterscheiden. Die genaue Bedienung sowie das Verhalten beim Löschen einer Ankerstelle und bei mehrfacher Platzierung sind noch zu konkretisieren; keine ungefragte Datenlöschung oder Kopienerzeugung daraus ableiten.
+
+### Gestaltung und Sichtbarkeit
+
+- **Hellgrauer Kasten mit dunkler, gut lesbarer serifenloser Schrift**, bevorzugt passend zur vorhandenen Oberfläche. Dunkles Grau oder zurückhaltendes Dunkelblau als noch abzustimmende Textfarbe. Keine Courier-Schrift für den Hinweis, keine kräftig pinken/violetten Planungstexte ungerahmt zwischen Skriptzeilen, kein dominanter dunkelgrauer Kasten mit weißer Schrift.
+- Der Kasten wächst mit dem Text. Die Gestaltung macht unmittelbar erkennbar: Dies ist ein Autorenhinweis, kein geschriebener Skriptabsatz. Bedienaktionen zurückhaltend beim Anwählen zugänglich machen.
+- Alle Autorenhinweise gemeinsam ein- und ausblenden können. Ausgeblendet steht wieder die bisherige reine Skriptansicht mit unveränderter Schrift und Seitengeometrie zur Verfügung. Beim Schreiben keine Pflichtpflege und keine dauerhafte zusätzliche Werkzeugleiste.
+- Vor der Programmierung genaue Platzierung und Darstellung anschaulich abstimmen. Tastatur-/Touchalternative zum Ziehen für iPad und barrierefreie Bedienung berücksichtigen; konkrete Aktion oder Tastenkombination noch nicht festgelegt.
+
+### Skriptanker und Zeitplanung getrennt halten
+
+- Die konkrete Skriptzuordnung hat Vorrang als bewusst gesetzter Ort. Eine zusätzliche Zeitplanung bleibt eine unabhängige Information am selben Eintrag.
+- „Geplant bei … Minuten“ bei vorhandener Zeitbasis klein ergänzend anzeigen und den aktuellen B30-Weg samt Basiskennzeichnung wiederverwenden. Vorhandenes Verhalten ohne Zeitbasis und gespeicherte Planungssemantik nicht nebenbei ändern.
+- Eine auf der Zeitleiste geplante Idee ohne Skriptanker wird **nicht automatisch** in das Skript eingesetzt, sobald die geschätzte Spielzeit ihre Planminute erreicht. Auch keine selbsttätige Umplatzierung aufgrund veränderter Laufzeit.
+- Spätere optionale Hilfe „Für diesen Zeitbereich geplant“ im seitlichen Pool ist als Möglichkeit besprochen, noch keine beschlossene erste Teilfunktion. Sie dürfte nur Zeitpositionen vergleichen und keine inhaltliche Passung vortäuschen.
+
+### Speicherung, Ausgabe und optionale Assistenz
+
+- Autorenhinweise und Zuordnungen gehören ins eigene Projektformat; stabile Ideen-/Skriptidentitäten, Speichern, Wiederöffnen und Rückgängig-Verhalten erhalten.
+- Kein Einfluss auf die abgestimmte Spielzeitberechnung, Wörter-/Takezählung oder gesprochene Rollen. Planungshinweise sind keine regulären Musik-/SFX-/Dialogelemente.
+- Standardmäßig keine Hinweise in Produktions-PDF, Druck, Sprecherunterlagen, Fountain und sonstigen reinen Skriptausgaben. Die Ausgabewege einzeln prüfen; nicht unterstützte Metadaten dürfen nicht als Skripttext durchsickern. Bei einem gewünschten gesonderten Notizenexport den Umfang ausdrücklich festlegen.
+- Bei ausgeblendeten Hinweisen und in regulären Ausgaben die bewährte Skriptschrift und PDF-Geometrie erhalten. Darstellung eingeblendeter Kästen und Seitenwechsel vor Umsetzung konkretisieren.
+- Später können zugehörige Hinweise bei der Assistenz als bewusst auswählbarer Kontext einer Szene mitgegeben werden. Im Prompt klar von bereits geschriebenem Skripttext trennen. Die Schreibhilfe selbst funktioniert vollständig ohne KI.
+
+**Status: Im Aufgabenkatalog gesichert, noch kein Implementierungsauftrag und kein Implementierungsnachweis.** Eigenständiger nächster Baustein nach beziehungsweise unabhängig von der laufenden George-/Steven-Übergabe; deren Auftrag wird durch diese Katalogpflege nicht erweitert. Bezug I23/I24, ergänzend I03/I04 und B30. Nur Web/PWA. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst nach AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Lieferung einschließlich Veröffentlichung und öffentlicher Nachprüfung.
