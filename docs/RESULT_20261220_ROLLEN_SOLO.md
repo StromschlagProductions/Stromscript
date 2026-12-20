@@ -63,7 +63,7 @@ Unverändert aus `feature/web-theme-color` (`2981351`) übernommen: `theme-color
 
 ## Grenzen
 - Die Sprechzeit je Rolle ist eine Schätzung: `hoerspieltempo/1` ist ein Gesamttempo einschließlich Pausen und Atmo, hier nur auf die Dialogwörter der Rolle angewandt.
-- Liegt eine Stelle so weit unten, dass der kürzere gefilterte Inhalt nicht weit genug scrollen kann, steht sie nach dem Umschalten tiefer (Ende der Seite erreicht).
+- Kann der kürzere gefilterte Inhalt nicht weit genug scrollen (Stelle nahe Anfang oder Ende), steht sie nach dem Umschalten so nah wie möglich an der alten Lage.
 - Rückgängig kann im gefilterten Zustand auch eine frühere Änderung an einem gerade ausgeblendeten Absatz zurücknehmen; das ist sichtbar, sobald „Alle zeigen“ gewählt wird.
 - Der Gelbton ist auf Seitenbildern geprüft, nicht auf einem echten Drucker; persönliche Abnahme offen.
 - Eine erfolgreiche CI ersetzt keine gestalterische Freigabe durch den Hauptanwender.

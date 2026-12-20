@@ -208,14 +208,7 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
     const { target, desired } = anchor;
     anchor = undefined; clearTimeout(anchorTimer);
     const el = nodeAt(target);
-    const before = main.scrollTop, top = el ? el.getBoundingClientRect().top - main.getBoundingClientRect().top : NaN;
     if (shown(el)) main.scrollTop += el!.getBoundingClientRect().top - main.getBoundingClientRect().top - desired;
-    debug({ event: "place", target, desired, top, before, after: main.scrollTop, height: main.scrollHeight, client: main.clientHeight, shown: shown(el) });
-  }
-  // Vorübergehende Diagnose (nur mit gesetztem Gerätewert), Entfernung nach Klärung.
-  function debug(entry: object) {
-    try { if (localStorage.getItem("stromscript-solo-debug") !== "1") return; } catch { return; }
-    ((window as unknown as { __soloDebug?: object[] }).__soloDebug ??= []).push({ ...entry, t: Math.round(performance.now()) });
   }
   main.addEventListener("strom-pagination", place);
   function transition(change: () => void) {
@@ -239,7 +232,6 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
     }
     view.dispatch(tr);
     anchor = { target, desired: anchor ? anchor.desired : target === caret && oldTop !== undefined ? oldTop : 80 };
-    debug({ event: "transition", caret, target, oldTop, desired: anchor.desired, scroll: main.scrollTop, text: view.state.doc.child(caret).textContent.slice(0, 30), pagination: paper?.dataset.pagination });
     clearTimeout(anchorTimer);
     anchorTimer = setTimeout(place, 3000);
     window.dispatchEvent(new Event("strom-layout"));

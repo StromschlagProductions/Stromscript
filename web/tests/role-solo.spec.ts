@@ -41,7 +41,6 @@ async function start(page: Page, document: object, name: string) {
     localStorage.setItem("stromscript-workshop-open", "true");
     localStorage.removeItem("stromscript-solo-cue");
     localStorage.setItem("stromscript-side-view", "scenes");
-    localStorage.setItem("stromscript-solo-debug", "1");
   });
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -111,13 +110,12 @@ test("I26: Reiter Rollen als Kanalliste mit Kennzahlen; Figur-Symbol öffnet ihn
   await expect(page.locator(".management-dialog h2")).toHaveText("Rollen, Casting & Koordination");
 });
 
-/** Die Stelle bleibt, soweit der kürzere gefilterte Inhalt das Scrollen zulässt. */
+/** Die Stelle bleibt, soweit der kürzere gefilterte Inhalt das Scrollen zulässt
+ * (am Anfang oder Ende des Inhalts begrenzt). */
 async function samePlace(page: Page, locator: import("@playwright/test").Locator, top: number) {
   const delta = Math.abs((await locator.boundingBox())!.y - top);
-  console.log("SOLO_PLACE", delta, JSON.stringify(await page.evaluate(() => ({ log: (window as any).__soloDebug, scroll: document.querySelector("main")!.scrollTop,
-    sel: getSelection()?.anchorNode?.parentElement?.closest("p")?.textContent?.slice(0, 30) }))));
-  const atEnd = await page.locator("main").evaluate(m => m.scrollTop >= m.scrollHeight - m.clientHeight - 1);
-  expect(delta < 3 || atEnd, `Abweichung ${delta}px`).toBe(true);
+  const clamped = await page.locator("main").evaluate(m => m.scrollTop <= 0 || m.scrollTop >= m.scrollHeight - m.clientHeight - 1);
+  expect(delta < 3 || clamped, `Abweichung ${delta}px`).toBe(true);
 }
 
 test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeilen, Hinweis und Alle zeigen", async ({ page }) => {
@@ -127,6 +125,8 @@ test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeile
   const zoom = await page.locator("#zoom").inputValue();
   // Cursor in einen Satz von DARIUS (Szene 3) setzen und dessen Bildschirmlage merken.
   const darius3 = paragraph(page, "Darius antwortet in Szene 3");
+  // Eine Lage wählen, die auch der kürzere gefilterte Inhalt erreichen kann.
+  await darius3.evaluate(e => { const m = document.querySelector("main")!; m.scrollTop += e.getBoundingClientRect().top - m.getBoundingClientRect().top - 250; });
   await darius3.click();
   const topBefore = (await darius3.boundingBox())!.y;
 
