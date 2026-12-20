@@ -24,22 +24,23 @@ test("real early I19 screenshots: expanded, collapsed and existing role manageme
 test("pure navigation opens existing main work areas and returns to script", async ({ page }) => {
   await start(page);
   await expect(page.locator("#workshop-content")).toBeHidden();
-  await expect(page.locator("#workshop nav button")).toHaveCount(7);
+  await expect(page.locator("#workshop nav button")).toHaveCount(5);
   await expect(page.locator("#workshop")).not.toContainText("Stimme Nord");
   expect(await page.locator("#workshop").evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
   await section(page, 1).click();
   await expect(page.locator("#role-table tbody tr")).toHaveCount(2);
   await expect(page.locator("#workshop-content .workspace-dialog")).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("inert", "");
-  await section(page, 2).click();
+  await section(page, 1).click(); await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await expect(page.locator("#workshop-content")).toContainText("Stimme Nord");
-  await section(page, 3).click();
+  await section(page, 1).click(); await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await page.getByRole("checkbox", { name: "Takes eingereicht: MARA", exact: true }).check();
-  await section(page, 0).click(); await section(page, 3).click();
+  await section(page, 0).click(); await section(page, 1).click(); await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await expect(page.getByRole("checkbox", { name: "Takes eingereicht: MARA", exact: true })).toBeChecked();
   await section(page, 4).click(); await expect(page.getByRole("button", { name: "Castingtext erzeugen", exact: true })).toBeVisible();
   await section(page, 5).click();
-  await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Sprecher");
+  await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Szenen");
+  await page.getByLabel("Bericht", { exact: true }).selectOption("Sprecher");
   await expect(page.getByRole("button", { name: "Sprecherskript PDF", exact: true })).toHaveCount(1);
   await section(page, 0).click(); await expect(page.locator(".tiptap")).toBeFocused();
   await expect(page.locator("#workshop-content")).toBeHidden();
@@ -56,7 +57,10 @@ test("navigation exploration and collapse do not analyze, change text, selection
     const forEach = editor.state.doc.forEach.bind(editor.state.doc); editor.state.doc.forEach = (...args: any[]) => { w.workshopScans++; return forEach(...args); };
     const getJSON = editor.getJSON.bind(editor); editor.getJSON = () => { w.workshopJSON++; return getJSON(); };
   });
-  for (const i of [1, 2, 3, 4, 0]) await section(page, i).click();
+  for (const i of [1, 2, 3, 4, 0]) {
+    if (i === 2 || i === 3) await page.getByRole("tab", { name: i === 2 ? "Casting & Besetzung" : "Aufnahmestand", exact: true }).click();
+    else await section(page, i).click();
+  }
   await section(page, 0).focus(); await page.keyboard.press("End"); await page.keyboard.press("Home");
   await page.locator("#workshop-toggle").click(); await page.locator("#workshop-toggle").click();
   await page.waitForTimeout(700);
@@ -72,14 +76,14 @@ test("navigation exploration and collapse do not analyze, change text, selection
 });
 
 test("work area follows project switches and stale forms cannot write to another project", async ({ page }) => {
-  await start(page); await section(page, 2).click();
+  await start(page); await section(page, 1).click(); await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await expect(page.locator("#workshop-content")).toContainText("Stimme Nord");
   await section(page, 1).click();
   await page.locator("#role-table").getByRole("button", { name: /umbenennen/i }).first().evaluate(el => (window as any).oldRoleAction = el);
   const other = workshopFixture(); other.project.people[Object.keys(other.project.people)[0]].alias = "Stimme Süd"; other.speakers = {};
   await load(page, "Zweites Projekt", other);
   await expect(page.getByRole("tab", {selected: true})).toContainText("Zweites Projekt");
-  await section(page, 2).click();
+  await section(page, 1).click(); await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await expect(page.locator("#workshop-content")).toContainText("Stimme Süd");
   await expect(page.locator("#workshop-content")).not.toContainText("Stimme Nord");
   await page.evaluate(() => (window as any).oldRoleAction.click());

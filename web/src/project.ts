@@ -33,17 +33,20 @@ function jump(editor: Editor, index: number) {
   });
 }
 export { coverDesigner } from "./cover";
+const reportSelection = new WeakMap<object, string>();
 export function reports(
   editor: Editor,
   projection?: (
     doc: ScriptDocument,
     highlight?: string,
   ) => Promise<{ bytes: Uint8Array }>,
-  initialReport = "Szenen",
+  initialReport?: string,
   host?: HTMLElement,
 ) {
-  const projectName = activeEntry()?.name;
-  const { dialog: d } = documentModal("Berichte", false, host);
+  const owner = activeEntry();
+  const projectName = owner?.name;
+  initialReport ??= owner ? reportSelection.get(owner) ?? "Szenen" : "Szenen";
+  const { dialog: d } = documentModal("Unterlagen & Berichte", false, host);
   const
     doc = fromEditor(editor.getJSON()),
     a = analyze(doc),
@@ -106,6 +109,7 @@ export function reports(
     batch.replaceChildren();
     indices = [];
     const type = select.value;
+    if (owner) reportSelection.set(owner, type);
     // I25: Sammelausgabe personalisierter PDFs direkt über der Tabelle.
     if (projection && (type === "Rollen" || type === "Sprecher"))
       roleBatchPanel(batch, doc, type === "Rollen" ? "roles" : "speakers", projectName, projection, d);

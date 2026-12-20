@@ -186,6 +186,12 @@ Schwarz und den Profileinzug. Bildschirm und PDF planen zusätzliche Höhe lange
 Namen gemeinsam ein. Die Labels erzeugen keine Rollenabsätze, Takes oder Undo-Schritte.
 
 
+## Seitenübersicht (I27)
+
+Das Rasterwerkzeug neben Skriptzoom/Fokus zeigt die vollständige Ausgabe des aktiven Profils, einschließlich des vorhandenen Titelblatts. Ansicht → Seitenübersicht → Klein/Groß wählt mit Häkchen eine dauerhafte Gerätepräferenz. In der Werkzeugleiste bleibt der Vierseiten-Schalter; während der Übersicht ist der normale Skriptzoom dort ausgeblendet. Skriptzoom und Vorschaugröße bleiben getrennt. Thumbnails sind reine Ansichten. Der Rollenreiter bietet hier Mehrfachauswahl „Hervorheben“, beim Schreiben weiterhin Solo/Mute. Die Hervorhebungsauswahl gehört zur laufenden Dokumentinstanz, die Größe zur Geräteeinstellung; beide gehören nicht zur Datei, Zwischenablage oder Ausgabe. Der geöffnete rechte Reiter bleibt erhalten.
+
+Ein erneuter Werkzeugklick stellt die Schreibansicht mit bisherigem Zoom, Auswahl und Filter wieder her. Ein Seitenklick löst eine Block-ID samt Textoffset gegen das aktuelle Dokument auf. Liegt diese Stelle hinter Solo/Mute, wird die nächste sichtbare Skriptstelle nach (sonst vor) dem Ziel gewählt und der Ersatz im Hinweis benannt. Es wird keine vollständige Seitennummer als Auszugsseitennummer interpretiert. Ein Dokumentwechsel schließt alte Verwaltungsformulare; deren Ereignisse dürfen kein neues Dokument bearbeiten.
+
 ## I02 · deutsche Rechtschreibung (Prüfbranch 20.12.2026)
 
 Die eigene lokale Hunspell-Prüfung markiert unbekannte Wörter ausschließlich als flüchtige Inline-Dekorationen. Nach 450 ms Schreibpause prüft ein Worker den aktuellen Stand; veraltete Antworten und IME-Zwischenstände werden nicht eingespielt. Beim Tippen nur Dekorationen geänderter Absätze verwerfen; unveränderte Markierungen und ihre Positionen erhalten. Keine automatische Korrektur oder Skriptänderung durch Prüfbefunde.

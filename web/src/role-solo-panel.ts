@@ -1,12 +1,11 @@
 import type { Editor } from "@tiptap/core";
-import type { Fragment } from "@tiptap/pm/model";
+import { collectRoleRows as collect } from "./role-channel-rows";
+import { overviewActive, overviewState, toggleHighlight } from "./page-overview-state";
 import { TextSelection } from "@tiptap/pm/state";
 import { DEFAULT_TEMPO } from "../../shared/runtime-analysis/tempo.js";
-import studio from "../../shared/studio.json" with { type: "json" };
-import { scriptIndex } from "./script-index";
 import { activeEntry } from "./workspace";
 import {
-  channels, clearFilter, describe, filterActive, modes, onRefusedEdit, onSoloChange, retain,
+  clearFilter, describe, filterActive, modes, onRefusedEdit, onSoloChange, retain,
   roleChannel, setCue, setLabel, soloKey, soloState, soundChannels, toggle, type Channel,
 } from "./role-solo";
 import "./role-solo.css";
@@ -15,47 +14,6 @@ import "./role-solo.css";
    Rückkehr an dieselbe Stelle. Keine Regler, keine Farbwahl, keine gespeicherten
    Mischungen; der Zustand gilt nur für die laufende Sitzung. */
 
-const palette = ["#e0a33a", "#5fa8d3", "#7cc47c", "#d97a9e", "#a98bd8", "#e07b53", "#4fb7a8", "#c9b458", "#8fa3b8", "#d1665a"];
-interface RoleRow { channel: Channel; name: string; takes: number; words: number; scenes: Set<number>; color: string }
-interface SoundRow { channel: Channel; name: string; count: number; scenes: Set<number>; color: string }
-
-const rowCache = new WeakMap<Fragment, { roles: RoleRow[]; sounds: SoundRow[] }>();
-function collect(editor: Editor) {
-  const doc = editor.state.doc;
-  const cached = rowCache.get(doc.content);
-  if (cached) return cached;
-  const index = scriptIndex(doc), ch = channels(doc);
-  const info = (doc.attrs.native?.project?.roles ?? {}) as Record<string, { color?: string }>;
-  const layoutColors = (doc.attrs.native?.project?.layout?.colors ?? {}) as Record<number, string>;
-  const roles = new Map<Channel, RoleRow>();
-  const sounds = new Map<Channel, SoundRow>(soundChannels.map(s => [s.key, {
-    channel: s.key, name: s.label, count: 0, scenes: new Set<number>(),
-    color: layoutColors[s.kind] ?? (studio.elementColors as unknown as Record<number, string>)[s.kind] ?? "#888",
-  }]));
-  let current: RoleRow | undefined;
-  index.blocks.forEach((block, i) => {
-    const kind = block.node.attrs.kind as number, channel = ch[i];
-    if (kind === 2) {
-      current = undefined;
-      if (!channel) return;
-      let row = roles.get(channel);
-      if (!row) {
-        const id = block.node.attrs.role as string | null;
-        const own = id && /^#[0-9a-f]{6}$/i.test(info[id]?.color ?? "") ? info[id]!.color! : palette[roles.size % palette.length];
-        row = { channel, name: block.text.trim().replace(/\s+/g, " ").toLocaleUpperCase("de"), takes: 0, words: 0, scenes: new Set(), color: own };
-        roles.set(channel, row);
-      }
-      row.takes++; row.scenes.add(index.sceneNumber[i]); current = row;
-    } else if (kind === 3 && current && channel === current.channel) current.words += block.words;
-    else if (kind !== 4) current = undefined;
-    const sound = channel ? sounds.get(channel) : undefined;
-    if (sound && block.text.trim()) { sound.count++; sound.scenes.add(index.sceneNumber[i]); }
-  });
-  const result = { roles: [...roles.values()], sounds: [...sounds.values()] };
-  for (const row of [...result.roles, ...result.sounds]) setLabel(row.channel, row.name);
-  rowCache.set(doc.content, result);
-  return result;
-}
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 /** Geschätzte Sprechzeit nach dem Hörspieltempo (hoerspieltempo/1). */
 export function speechEstimate(words: number) {
@@ -80,7 +38,7 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
   const all = document.createElement("button");
   all.type = "button"; all.id = "solo-show-all"; all.textContent = "Alle zeigen";
   const castingButton = document.createElement("button");
-  castingButton.type = "button"; castingButton.id = "solo-open-casting"; castingButton.textContent = "Rollen & Casting …";
+  castingButton.type = "button"; castingButton.id = "solo-open-casting"; castingButton.textContent = "Rollen & Besetzung";
   castingButton.onclick = () => window.dispatchEvent(new Event("strom-open-casting"));
   buttons.append(all, castingButton);
   const hint = document.createElement("p");
@@ -125,16 +83,17 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
   let key = "";
   function render() {
     const { roles, sounds } = collect(editor);
-    const state = soloState();
+    const rowOwner = activeEntry();
+    const state = soloState(), overview = overviewActive(), highlights = overviewState().selected;
     const silent = (channel: Channel) => state.solo.size ? !state.solo.has(channel) : state.mute.has(channel);
     const nextKey = JSON.stringify([roles.map(r => [r.channel, r.name, r.color, r.takes, r.words, r.scenes.size]),
-      sounds.map(s => [s.count, s.scenes.size, s.color]), [...state.solo], [...state.mute]]);
+      sounds.map(s => [s.count, s.scenes.size, s.color]), [...state.solo], [...state.mute], overview, [...highlights]]);
     if (nextKey === key) return;
     key = nextKey;
     const row = (channel: Channel, name: string, color: string, metrics: string, title: string) => {
       const r = document.createElement("div");
       r.className = "solo-row"; r.dataset.channel = channel;
-      r.dataset.state = silent(channel) ? "silent" : "audible";
+      r.dataset.state = !overview && silent(channel) ? "silent" : "audible";
       const dot = document.createElement("span");
       dot.className = "solo-dot"; dot.style.background = color;
       const label = document.createElement("span");
@@ -150,12 +109,17 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
       m.onclick = () => transition(() => toggle("mute", channel));
       const info = document.createElement("span");
       info.className = "solo-metrics"; info.textContent = metrics; info.title = title;
-      r.append(dot, label, s, m, info);
+      if (overview) {
+        const check = document.createElement("input"); check.type = "checkbox";
+        check.setAttribute("aria-label", `Hervorheben ${name}`); check.checked = highlights.has(channel);
+        check.onchange = () => { if (activeEntry() === rowOwner && overviewActive()) toggleHighlight(channel); };
+        r.append(dot, label, check, info);
+      } else r.append(dot, label, s, m, info);
       return r;
     };
     const nodes: HTMLElement[] = [];
     const group = (text: string) => { const h = document.createElement("div"); h.className = "solo-group"; h.textContent = text; return h; };
-    nodes.push(group("Rollen"));
+    nodes.push(group(overview ? "Hervorheben" : "Rollen"));
     if (!roles.length) {
       const empty = document.createElement("p");
       empty.className = "solo-empty"; empty.textContent = "Noch keine Rollen im Skript.";
@@ -170,16 +134,20 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
       nodes.push(row(s.channel, s.name, s.color,
         s.count ? `${plural(s.count, "Eintrag", "Einträge")} · ${plural(s.scenes.size, "Szene", "Szenen")}` : "keine Einträge",
         "Einträge und Szenen"));
+    const focusChannel = list.contains(document.activeElement) ? (document.activeElement?.closest<HTMLElement>("[data-channel]")?.dataset.channel) : undefined;
     const scroll = list.scrollTop;
     list.replaceChildren(...nodes);
     list.scrollTop = scroll;
+    if (focusChannel) [...list.querySelectorAll<HTMLElement>("[data-channel]")].find(row => row.dataset.channel === focusChannel)?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
   }
   function renderState() {
     const active = filterActive(), text = describe();
     document.body.dataset.solo = active ? "active" : "";
     all.disabled = !active;
     cue.checked = soloState().cue;
-    bar.hidden = !active;
+    bar.hidden = !active || overviewActive();
+    cueLabel.hidden = all.hidden = hint.hidden = overviewActive();
+    panel.setAttribute("aria-label", overviewActive() ? "Rollen – Hervorheben" : "Rollen – Solo und Mute");
     placeBar();
     if (text) {
       const [label, names] = text.text.split(": ");
@@ -281,8 +249,11 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
   window.addEventListener("strom-document-changed", () => {
     // Solo/Mute gehört zur laufenden Sitzung des jeweiligen Dokuments.
     if (activeEntry()?.id !== owner) { owner = activeEntry()?.id; clearFilter(); }
-    key = ""; refreshRows();
+    key = "";
+    if (overviewActive()) { update(); renderState(); } else refreshRows();
   });
+  window.addEventListener("strom-overview", renderState);
+  window.addEventListener("strom-overview-highlights", renderState);
   renderState();
   return { render };
 }

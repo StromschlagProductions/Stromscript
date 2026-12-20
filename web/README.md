@@ -19,3 +19,6 @@ Seitenansicht und PDF verwenden den vorhandenen A4-Umbruchplan. Schrift, Geometr
 Lokale IndexedDB-Daten hängen an Browser und Ursprung. Browserdaten löschen entfernt lokale Sicherungen, Einstellungen und Schriften. Unabhängige `.stromscript`-Sicherungen behalten. Offline-Neustart per Service Worker benötigt HTTPS oder localhost. Vorhandene optionale Drive-Funktionen bleiben erhalten.
 
 Nur synthetische Daten für Tests; keine privaten Skripte oder Schriften in öffentliche Artefakte. Details: [Web-Prüfablauf](../docs/TESTING.md), [Windows-Archiv](../docs/WEB_ONLY.md).
+
+
+Seitenübersicht: Vierseiten-Raster neben dem Skriptzoom. Ansicht → Seitenübersicht → Klein/Groß hält die gewünschte Größe als Geräteeinstellung; die Werkzeugleiste enthält dafür nur das Raster-Symbol. Die Checkboxen im rechten Rollenreiter steuern nur die Hervorhebung im vollständigen Skript. Seiten anklicken führt über stabile Blockanker zum Schreiben zurück. Rollen & Besetzung und Unterlagen & Berichte sind einheitliche Hauptarbeitsbereiche; die bestehenden Daten-/Ausgabefunktionen bleiben erhalten. [Bedienung und Nachweise](../docs/SEITENUEBERSICHT.md).

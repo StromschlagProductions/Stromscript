@@ -1,3 +1,4 @@
+import { initializePageOverview } from "./page-overview";
 import { ZoomAnchor } from "./zoom-anchor";
 import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
 import { distributeToolbarCommands } from "./toolbar-menus";
@@ -22,7 +23,7 @@ import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
 import { operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
-import { casting, coverDesigner, reports, locations } from "./project";
+import { coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
 import { filterActive, excerptPlan, describe as describeFilter } from "./role-solo";
 
@@ -230,14 +231,16 @@ export function refine(editor: Editor, persist: () => unknown) {
   tool("pdf", "PDF exportieren", () => void pdf());
   // I26: Das Figur-Symbol öffnet den Reiter „Rollen“ (Solo/Mute); die Besetzung
   // selbst bleibt unverändert und ist dort sowie über die linke Navigation erreichbar.
-  tool("casting", "Rollen – Solo und Mute", () => window.dispatchEvent(new Event("strom-open-roles")));
-  window.addEventListener("strom-open-casting", () => casting(editor, persist));
+  tool("casting", "Rollenreiter – Solo/Mute oder Hervorheben", () => window.dispatchEvent(new Event("strom-open-roles")));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
-  const openReports = (initialReport = "Szenen", host?: HTMLElement) => {
+  const openReports = (initialReport?: string, host?: HTMLElement) => {
+    if (!host) { window.dispatchEvent(new Event("strom-open-reports")); return; }
     const settings = outputSettings();
     reports(editor, (doc, highlight) => produce(doc, highlight, settings), initialReport, host);
   };
-  tool("reports", "Berichte", () => openReports());
+  const overviewButton = tool("page-overview-toggle", "Seitenübersicht", () => {});
+  overviewButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2h7v8H3z M14 2h7v8h-7z M3 14h7v8H3z M14 14h7v8h-7z"/></svg>';
+  overviewButton.setAttribute("aria-pressed", "false");
   tool("quick-focus", "Fokusmodus · F11", () => value("focus").click());
   const alignmentIcons = {
     left: "M3 5h18 M3 10h11 M3 15h18 M3 20h11",
@@ -388,7 +391,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   ]);
   const groups = toolbar.groups.map((group) =>
     group
-      .filter((id) => !toolbar.webOmissions.includes(id))
+      .filter((id) => id !== "reports" && !toolbar.webOmissions.includes(id))
       .map((id) => (direct.has(id) ? id : "quick-" + id)),
   );
   for (const [i, ids] of groups.entries()) {
@@ -401,6 +404,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     }
     commands.append(group);
   }
+  zoomControl.after(overviewButton);
   tools.prepend(commands);
   quick.remove();
   distributeToolbarCommands();
@@ -868,6 +872,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   document.querySelector("main")!.addEventListener("strom-pagination", refresh);
   window.addEventListener("strom-statistics-request", () => { lastStatistics = ""; refresh(); });
+  initializePageOverview(editor, overviewButton, zoomControl, () => outputRequest());
   loadView();
   return Object.assign(refresh, { openReports });
 }

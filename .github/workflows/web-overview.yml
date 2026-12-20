@@ -1,0 +1,59 @@
+name: Web-Seitenübersicht · I27
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [feature/web-workplace-publication]
+    paths: ['web/**', 'ci/preview/serve.mjs', '.github/workflows/web-overview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: web-overview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  overview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/previews/page-overview
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Complete pages, independent highlights, menu size, keyboard, touch and output lifetime in both engines
+        run: npx playwright test tests/page-overview.spec.ts tests/output-host.spec.ts --workers=1 --reporter=line,github --output=test-results/overview
+        working-directory: web
+      - name: Existing menu and Story Forge navigation in both engines
+        run: npx playwright test tests/story-room.spec.ts tests/refinement041.spec.ts --grep 'Story Room opens|Ein Hauptmenü' --workers=1 --reporter=line,github --output=test-results/overview-navigation
+        working-directory: web
+      - run: node ci/preview/package.mjs
+      - name: First use after offline restart, both engines
+        run: npx playwright test -c playwright.overview.config.ts --reporter=line,github --output=test-results/overview-offline
+        working-directory: web
+        env:
+          STROM_OVERVIEW_BUILT: '1'
+      - run: node ci/workplace/audit.mjs web/dist
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Web-Seitenuebersicht
+          path: |
+            web/test-results/overview/
+            web/test-results/overview-navigation/
+            web/test-results/overview-offline/
+            web/previews/page-overview/
+            web/dist/build-info.json
+          if-no-files-found: warn

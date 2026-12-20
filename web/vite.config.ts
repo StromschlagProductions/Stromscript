@@ -7,7 +7,7 @@ export default defineConfig({
   // These are reached through the lazy PDF worker, outside the initial HTML
   // dependency scan. Discovering them on first export otherwise reloads a
   // dirty development editor while its explicit output request is pending.
-  optimizeDeps: { include: ["pdf-lib", "@pdf-lib/fontkit"] },
+  optimizeDeps: { include: ["pdf-lib", "@pdf-lib/fontkit", "pdfjs-dist"] },
   resolve: {
     alias: process.env.STROMSCRIPT_DRIVE_CONFIG
       ? [

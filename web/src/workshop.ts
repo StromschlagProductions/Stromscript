@@ -18,7 +18,7 @@ import { readPreferences } from "./narrative-timeline/preferences";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
 import { placement } from "./forge-plan-data";
 
-const sections = ["Skript", "Rollen und Besetzung", "Casting und Bewerber", "Sprecherkoordination", "Castingtexte", "Unterlagen und Berichte", "Story Forge"];
+const sections = ["Skript", "Rollen & Besetzung", "Casting & Besetzung", "Aufnahmestand", "Castingtexte", "Unterlagen & Berichte", "Story Forge"];
 /** Device navigation owns no document data. Existing entry-bound author forms
  * are presented in the main work area; the live editor and its history survive. */
 type ForgeView = "ideas" | "timeline";
@@ -29,7 +29,7 @@ function forgeView(): ForgeView {
 const compactKey = "stromscript-forge-compact-timeline";
 const compactShown = () => { try { return localStorage.getItem(compactKey) === "true"; } catch { return false; } };
 const filterKey = "stromscript-forge-plan-filter";
-export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type: string, host?: HTMLElement) => unknown, runtime: RuntimeSource,
+export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type?: string, host?: HTMLElement) => unknown, runtime: RuntimeSource,
   forge?: { ideas: Ideas; returnToSide: () => void }) {
   const heading = el("div", document.body); heading.id = "workshop-heading";
   const toggle = button(heading, "‹", () => setOpen(!open, true));
@@ -52,7 +52,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     ? innerWidth >= 1200 : localStorage.getItem("stromscript-workshop-open") === "true";
   const main = document.querySelector<HTMLElement>("main")!;
   // Presentation order is independent of the existing stable section IDs.
-  const order = [0, 6, 1, 2, 3, 4, 5];
+  const order = [0, 6, 1, 4, 5];
   const buttons = sections.map((label, index) => {
     const b = button(nav, label, () => select(index));
     b.id = `workshop-section-${index}`; b.setAttribute("aria-controls", index ? content.id : main.id || "script-frame");
@@ -108,7 +108,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     content.setAttribute("aria-labelledby", buttons[index].id);
     if (open && innerWidth <= 700) setOpen(false, true);
     if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
-    else if (index === 5) openReports("Sprecher", content);
+    else if (index === 5) openReports(undefined, content);
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6 && forge) storyForge(token, focusIdeas);
     const dialog = content.querySelector("dialog");
@@ -255,7 +255,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   window.addEventListener("strom-document-changed", () => {
     const next = activeEntry();
-    if (next !== owner) { owner = next; select(selected); }
+    if (next !== owner) { owner = next; select(selected >= 1 && selected <= 3 ? 0 : selected); }
   });
   window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(0); });
   window.addEventListener("strom-open-forge-ideas", () => {
@@ -269,6 +269,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     select(6);
     if (id) requestAnimationFrame(() => lane?.select(id));
   });
+  window.addEventListener("strom-open-script", () => { if (selected !== 0) select(0); });
+  window.addEventListener("strom-open-casting", () => { if (activeEntry()) select(1); });
+  window.addEventListener("strom-open-reports", () => { if (activeEntry()) select(5); });
   const narrow = matchMedia("(max-width: 700px)");
   narrow.addEventListener("change", event => { if (event.matches && open) setOpen(false); });
   // Center the fixed-size sheet within a continuously changing viewport, even
