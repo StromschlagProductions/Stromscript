@@ -42,13 +42,15 @@ async function takeGeometry(page: Page) {
     }),
   );
 }
+let checkSequence=0;
 async function check(page: Page) {
+  const phase=++checkSequence;console.log("PAGINATION_CHECK_START",JSON.stringify({phase,at:Date.now()}));
   // A large import may still own the asynchronous pagination job. Assert its
   // published geometry, rather than inspecting the empty pending decoration set.
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready", {timeout:60000});
   await expect
     .poll(
-      async () => (await takeGeometry(page)).filter((r) => r.pageBreak).length,
+      async () => {const started=Date.now();const rows=await takeGeometry(page);const count=rows.filter(r=>r.pageBreak).length;console.log("PAGINATION_POLL",JSON.stringify({phase,rows:rows.length,breaks:count,elapsed:Date.now()-started}));return count;},
     )
     .toBeGreaterThan(10);
   const rows = await takeGeometry(page);
@@ -163,4 +165,11 @@ test("PDF behält auf sämtlichen Seiten alle 800 Take-Paare und bei linksseitig
     expect(r.missingLeft).toBe(0);
     expect(r.unexpectedRight).toBe(0);
   }
+});
+
+// Isolated diagnosis only; original acceptance, fixture and timeouts unchanged.
+test.afterEach(async ({page},info)=>{
+ if(info.status==='passed')return;
+ console.log('PAGINATION_FAILURE_STATE',JSON.stringify(await page.evaluate(()=>({url:location.href,paper:document.querySelector('#paper')?.getAttribute('data-pagination'),body:{...document.body.dataset},takeSelect:(document.querySelector('#take-position') as HTMLSelectElement)?.value,takes:document.querySelectorAll('.tiptap p[data-take]').length,breaks:document.querySelectorAll('.tiptap .page-break').length,pages:document.querySelectorAll('.page-surface').length,fonts:document.fonts.status})).catch(e=>({error:String(e)}))));
+ const png=await page.screenshot({path:info.outputPath('pagination-failure.png')});const data=png.toString('base64'),total=Math.ceil(data.length/16000);for(let n=0;n<total;n++)console.log('PAGINATION_IMAGE '+(n+1)+'/'+total+' '+data.slice(n*16000,(n+1)*16000));
 });
