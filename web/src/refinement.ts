@@ -1,3 +1,4 @@
+import { openFormatColors } from "./format-colors";
 import { initializePageOverview } from "./page-overview";
 import { ZoomAnchor } from "./zoom-anchor";
 import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
@@ -341,38 +342,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   runtimeComparison.onclick = () => { void import("./runtime-comparison").then(module => module.openRuntimeComparison(editor)); };
   extra.querySelector(".menu-items")!.append(runtimeComparison);
   value("locations").onclick = () => locations(editor);
-  value("format-colors").onclick = () => {
-    const dialog = document.createElement("dialog");
-    const scope = bindDocumentDialog(dialog);
-    dialog.className = "project-dialog";
-    dialog.innerHTML = "<h2>Formatfarben</h2>";
-    for (const id of studio.uiKinds.filter((id) => id !== 2)) {
-      const label = document.createElement("label");
-      label.textContent = studio.labels[id];
-      const color = document.createElement("input");
-      color.type = "color";
-      color.value =
-        project.layout?.colors?.[id] ??
-        studio.elementColors[id];
-      color.onchange = () => {
-        if (!scope.valid()) return;
-        const colors = {
-          ...project.layout?.colors,
-          [id]: color.value,
-        };
-        updateAuthorLayout({ colors });
-      };
-      label.append(color);
-      dialog.append(label);
-    }
-    const close = document.createElement("button");
-    close.textContent = "Schließen";
-    close.onclick = () => dialog.close();
-    dialog.append(close);
-    dialog.onclose = () => dialog.remove();
-    document.body.append(dialog);
-    dialog.showModal();
-  };
+  value("format-colors").onclick = openFormatColors;
   const zoomControl = document.createElement("label");
   zoomControl.className = "zoom";
   zoomControl.innerHTML = `<select id="zoom" aria-label="Skriptzoom" title="Skriptzoom">${zoomValues.map((n) => `<option value="${n}">${n} %</option>`).join("")}</select>`;
@@ -505,12 +475,13 @@ export function refine(editor: Editor, persist: () => unknown) {
     mode = v.mode === "continuous" ? "continuous" : "pages";
     cast = v.cast !== false;
     takePosition = ["both", "left", "right", "hidden"].includes(String(v.takePosition)) ? String(v.takePosition) : "both";
-    for (const id of studio.uiKinds)
+    for (const id of studio.elementColors.keys())
       document.documentElement.style.setProperty(
         `--kind-${id}`,
         project.layout?.colors?.[id] ??
           studio.elementColors[id],
       );
+    document.documentElement.style.setProperty("--cast-color", (project.layout?.colors as Record<string, string> | undefined)?.cast ?? studio.castStyle.color);
     apply(false);
     zoomAnchor?.finish();
   }

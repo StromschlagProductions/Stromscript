@@ -326,10 +326,12 @@ body.native-shell #paper { will-change: auto; }
 }
 :is(.tiptap, .script-measure) p[data-kind="8"] {
   text-align: right;
+  color: var(--kind-8, #000);
 }
 :is(.tiptap, .script-measure) p[data-kind="9"] {
-  color: #666;
+  color: var(--kind-9, #666);
 }
+:is(.tiptap, .script-measure) p[data-kind="1"] { color: var(--kind-1, #000); }
 :is(.tiptap, .script-measure) p[data-kind="0"]::before {
   content: attr(data-number);
   position: absolute;
@@ -361,7 +363,7 @@ body[data-take-position="hidden"] :is(.tiptap, .script-measure) p[data-take]::be
   padding: 0;
   border: 0;
   background: transparent;
-  color: #0000cc;
+  color: var(--cast-color, #0000cc);
   font: 12pt/12pt "Courier Prime";
   font-weight: normal;
   text-align: left;
@@ -2382,3 +2384,9 @@ body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before {
 
 /* Generated script ink follows the black document text, not shell text. */
 .page-number { color:#000000; }
+
+/* I28: the existing color dialog contains the four project-owned presets. */
+.format-colors-dialog fieldset { display: flex; flex-wrap: wrap; gap: 8px 18px; border: 1px solid var(--shell-border, #52606e); border-radius: 4px; padding: 10px; }
+.format-colors-dialog fieldset label { display: inline-flex; align-items: center; gap: 6px; width: auto; }
+.format-colors-dialog fieldset input { width: auto; }
+.format-colors-dialog > p { max-width: 46ch; line-height: 1.5; }

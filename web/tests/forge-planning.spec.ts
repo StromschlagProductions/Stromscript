@@ -130,7 +130,7 @@ test("empty project: collect different kinds of thoughts, write without planning
   await expect(entry(page, ids[3])).not.toHaveAttribute("data-meta", /.+/);
   // Relative planning: no target, no script time needed.
   await placeByKeyboard(page, ids[0], "2 %");
-  await expect(entry(page, ids[0])).toHaveAttribute("data-meta", "Handlung · geplant bei 2 %");
+  await expect(entry(page, ids[0])).toHaveAttribute("data-meta", "Handlung · Geplant bei 2 %");
   await placeByKeyboard(page, ids[2], "50 %");
   await caretEnd(page, ids[4]);
   await page.locator(".idea-actions").getByRole("button", { name: "Auf Zeitleiste platzieren …" }).click();
@@ -148,7 +148,7 @@ test("empty project: collect different kinds of thoughts, write without planning
   // Minute planning by direct input; the relative arrangement is kept.
   await target(page).fill("45"); await target(page).press("Enter");
   await expect(page.locator(".plan-message")).toContainText("in Minuten bezogen auf 45:00 Min.");
-  await expect(point(page, ids[2])).toHaveAttribute("title", /bei ca\. 22:30 Min\./);
+  await expect(point(page, ids[2])).toHaveAttribute("title", /bei ca\. 22:30 min \(Planungszielzeit\)/);
   // Drag a list entry onto the graphic.
   const plot = (await page.locator(".forge .timeline-plot").boundingBox())!;
   const handle = (await entry(page, ids[1]).locator(".idea-handle").boundingBox())!;
@@ -157,25 +157,25 @@ test("empty project: collect different kinds of thoughts, write without planning
   await page.mouse.move(plot.x + plot.width * .3, plot.y + plot.height / 2, { steps: 12 });
   await page.mouse.up();
   await expect(point(page, ids[1])).toBeVisible();
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:\d\d Min\./);
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:\d\d min \(Planungszielzeit\)/);
   // Move by pointer and by keyboard; select and edit the position directly.
   const dragged = (await point(page, ids[1]).boundingBox())!;
   await page.mouse.move(dragged.x + 6, dragged.y + dragged.height / 2); await page.mouse.down();
   await page.mouse.move(plot.x + plot.width * .4, dragged.y + dragged.height / 2, { steps: 10 }); await page.mouse.up();
   // Pointer position to minutes: allow sub-pixel rounding (±30 s at 40 % of 45 min).
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. (17:[3-5]\d|18:[0-2]\d) Min\./);
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. (17:[3-5]\d|18:[0-2]\d) min \(Planungszielzeit\)/);
   await point(page, ids[1]).click();
   await expect(page.locator(".plan-detail")).toContainText("Musik: tiefes Cello-Motiv");
   await page.locator(".plan-position input").fill("12:00"); await page.locator(".plan-position input").press("Enter");
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 12:00 Min\./);
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 12:00 min \(Planungszielzeit\)/);
   await point(page, ids[1]).focus(); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Shift+ArrowRight");
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:10 Min\./);
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:10 min \(Planungszielzeit\)/);
   // Undo/redo of planning stays in the idea history and never touches the script.
   const script = await page.locator(".tiptap").innerText();
   await page.keyboard.press("ControlOrMeta+z");
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 12:10 Min\./);
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 12:10 min \(Planungszielzeit\)/);
   await page.keyboard.press("ControlOrMeta+y");
-  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:10 Min\./);
+  await expect(point(page, ids[1])).toHaveAttribute("title", /bei ca\. 13:10 min \(Planungszielzeit\)/);
   expect(await page.locator(".tiptap").innerText()).toBe(script);
   await shot(page, "02-zeitleiste-platziert");
   // Removing the assignment keeps the thought; deleting a thought is a different act.
@@ -205,16 +205,16 @@ test("target time: 45 and 60 minutes transfer proportionally, relative planning 
   await start(page, placed, "ZIELZEIT");
   await forge(page, "timeline");
   await expect(target(page)).toHaveValue("45");
-  await expect(point(page, uuid(1))).toHaveAttribute("title", /bei ca\. 22:30 Min\./);
+  await expect(point(page, uuid(1))).toHaveAttribute("title", /bei ca\. 22:30 min \(Planungszielzeit\)/);
   await page.locator(".plan-controls").getByRole("button", { name: "60 Min." }).click();
   await expect(page.locator(".plan-message")).toContainText("proportional von 45:00 auf 60:00 Min. übertragen");
-  await expect(point(page, uuid(1))).toHaveAttribute("title", /bei ca\. 30:00 Min\./);
+  await expect(point(page, uuid(1))).toHaveAttribute("title", /bei ca\. 30:00 min \(Planungszielzeit\)/);
   await expect(page.locator(".forge .timeline-ends")).toContainText("Planungsziel 60:00");
   await page.locator(".plan-controls").getByRole("button", { name: "Relativ planen" }).click();
-  await expect(point(page, uuid(1))).toHaveAttribute("title", /bei 50 % der Gesamtlänge/);
+  await expect(point(page, uuid(1))).toHaveAttribute("title", /Geplant bei ca\. \d+:\d\d min \(nach aktueller Skriptschätzung\)/);
   await expect(target(page)).toHaveValue("");
   await page.locator(".plan-controls").getByRole("button", { name: "45 Min." }).click();
-  await expect(point(page, uuid(2))).toHaveAttribute("title", /bei ca\. 40:30 Min\./);
+  await expect(point(page, uuid(2))).toHaveAttribute("title", /bei ca\. 40:30 min \(Planungszielzeit\)/);
   // A changed script estimate does not move a planned point at an unchanged target.
   const before = await point(page, uuid(1)).getAttribute("title");
   await page.locator("#workshop-section-0").click();
@@ -255,7 +255,7 @@ test("narrative models are optional orientation on the planning target; a though
   await page.getByLabel("Erzählmodell", { exact: true }).selectOption("hero");
   await point(page, uuid(1)).click();
   await expect(page.getByLabel("Modellfunktion")).toHaveValue("__other");
-  await expect(point(page, uuid(1))).toHaveAttribute("title", /bei ca\. 6:36 Min\./);
+  await expect(point(page, uuid(1))).toHaveAttribute("title", /bei ca\. 6:36 min \(Planungszielzeit\)/);
   await expect(point(page, uuid(2))).toBeVisible();
   await page.getByLabel("Erzählmodell", { exact: true }).selectOption("save-cat");
   await point(page, uuid(1)).click();
@@ -311,7 +311,7 @@ test("same thought everywhere: hide the graphic and keep writing, add a thought 
   // Beside the script: the same entry with a quiet position hint.
   await page.locator("#workshop-section-0").click();
   await page.locator("#side-tab-plan").click();
-  await expect(entry(page, uuid(1))).toHaveAttribute("data-meta", "geplant bei ca. 9:00 Min.");
+  await expect(entry(page, uuid(1))).toHaveAttribute("data-meta", "Geplant bei ca. 9:00 min (Planungszielzeit)");
   await caretEnd(page, uuid(2)); await page.keyboard.press("Enter"); await page.keyboard.type("Neu neben dem Skript");
   await caretEnd(page, uuid(1));
   await page.locator("#plan-panel").getByRole("button", { name: "In Planung zeigen" }).click();
@@ -378,7 +378,7 @@ test("cut, paste, split and delete keep placements consistent; restart, reopenin
   await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await forge(page, "timeline");
   await expect(target(page)).toHaveValue("45");
-  await expect(point(page, uuid(2))).toHaveAttribute("title", /bei ca\. 27:00 Min\./);
+  await expect(point(page, uuid(2))).toHaveAttribute("title", /bei ca\. 27:00 min \(Planungszielzeit\)/);
   // Reopening the saved copy brings the same planning back.
   await page.locator("#workshop-section-0").click();
   await page.locator("#file").setInputFiles({ name: "WIEDER.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(file)) });
@@ -392,6 +392,6 @@ test("cut, paste, split and delete keep placements consistent; restart, reopenin
     const path = await delivered(page, nativeApp, info, `planung.${extension}`, () => page.locator("#" + command).click());
     const text = extension === "pdf" ? pdfText(path) : readFileSync(path, "utf8");
     expect(text.replace(/\s+/g, " ")).toContain("LEUCHTTURM");
-    for (const word of ["PLANUNGSIDEE", "Planungsziel", "geplant bei", "forgePlan"]) expect(text).not.toContain(word);
+    for (const word of ["PLANUNGSIDEE", "Planungsziel", "geplant bei", "Geplant bei", "forgePlan"]) expect(text).not.toContain(word);
   }
 });

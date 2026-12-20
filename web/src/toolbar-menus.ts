@@ -31,7 +31,7 @@ export function distributeToolbarCommands() {
     command(edit, "quick-align-" + id, label);
   select(view, "profile", "Layoutprofil"); select(view, "zoom", "Skriptzoom");
   command(view, "view-mode", "Seiten / fortlaufende Ansicht");
-  view.append(element("cast-toggle"), element("cover-toggle"), element("take-position").closest("label")!);
+  view.append(element("cast-toggle"), element("cover-toggle"), element("take-position").closest("label")!, element("format-colors"));
   // I26: Das Figur-Symbol öffnet den Reiter „Rollen“; der Menüeintrag öffnet
   // weiterhin die unveränderte Besetzung.
   command(tools, "casting", "Rollen & Besetzung", () => window.dispatchEvent(new Event("strom-open-casting"))); const reports = document.createElement("button");

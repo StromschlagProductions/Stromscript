@@ -46,9 +46,8 @@ export function fractionFor(percent: number, context: TimelineContext | undefine
 }
 /** Human description of a planned position, honest about its basis. */
 export function describePosition(at: number, context: TimelineContext | undefined, target: number | null) {
-  if (target !== null) return `Geplant ${positionText(at, target)}`;
-  const seconds = span(context);
-  return `Geplant bei ${percentText(at)} der Gesamtlänge${seconds === null ? "" : ` (nach aktueller Skriptschätzung ca. ${clockText(at * seconds)} Min.)`}`;
+  const estimate = context?.runtime.status === "ready" ? context.runtime.analysis.total.estimate : null;
+  return `Geplant ${positionText(at, target, estimate)}`;
 }
 
 export interface PlanOptions {
@@ -107,6 +106,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     // Keep the drawn data current at once, so repeated keys build on it.
     const known = latest.get(id); if (known) known.at = Math.round(at * 100000) / 100000;
     select(id);
+    message.textContent = describePosition(at, context, targetSeconds(ideas.plan()));
   }
 
   // List entries dropped onto the graphic are placed at the pointer position.
@@ -115,6 +115,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
       const rect = view.plotElement.getBoundingClientRect();
       const inside = !view.plotElement.closest("[hidden]") && rect.width > 0 && x >= rect.left && x <= rect.right && y >= rect.top - 24 && y <= rect.bottom;
       view.plotElement.classList.toggle("plan-drop", inside);
+      if (inside) message.textContent = `${describePosition(fractionFor((x - rect.left) / rect.width * 100, context), context, targetSeconds(ideas.plan()))} (Vorschau)`;
       return inside;
     },
     drop(id, x) {
@@ -197,6 +198,10 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
       drag.moved = true; point.classList.add("dragging");
       const rect = view.plotElement.getBoundingClientRect();
       point.style.left = `${Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100))}%`;
+      const where = describePosition(fractionFor((event.clientX - rect.left) / rect.width * 100, context), context, targetSeconds(ideas.plan()));
+      message.textContent = `${where} (Vorschau)`;
+      point.title = `${firstLine(latest.get(id)?.text ?? "")} · ${where}`;
+      point.setAttribute("aria-label", point.title);
     };
     const finish = (event: PointerEvent, commit: boolean) => {
       if (!drag || drag.pointer !== event.pointerId) return;
@@ -205,7 +210,8 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
       if (!moved) { if (deferred) schedule(); return; }
       point.dataset.dragged = "true";
       const rect = view.plotElement.getBoundingClientRect();
-      if (commit) place(id, fractionFor((event.clientX - rect.left) / rect.width * 100, context)); else schedule();
+      if (commit) place(id, fractionFor((event.clientX - rect.left) / rect.width * 100, context));
+      else { message.textContent = describePosition(at(), context, targetSeconds(ideas.plan())); schedule(); }
     };
     point.onpointerup = event => finish(event, true);
     point.onpointercancel = event => finish(event, false);
@@ -342,6 +348,7 @@ export function attachIdeaActions(host: HTMLElement, ideas: Ideas, options: { pl
     bar.replaceChildren();
     if (!entry || !ideas.enabled() || (!entry.text && ideas.entries().length === 1)) return;
     const at = placement(entry.extra);
+    if (at !== null) node("span", bar, `Geplant ${positionText(at, targetSeconds(ideas.plan()), ideas.estimateSeconds())}`).className = "idea-planned-position";
     const place = button(bar, at === null ? "Auf Zeitleiste platzieren …" : "Position ändern …", () => options.place(entry.id));
     place.className = "idea-action-place";
     if (at !== null && options.show) button(bar, "In Zeitleiste zeigen", () => options.show!(entry.id));
@@ -365,6 +372,7 @@ export function placeForm(host: HTMLElement, ideas: Ideas, id: string, done: () 
   const target = targetSeconds(ideas.plan()), at = placement(entry.extra);
   const form = node("form", host); form.className = "place-form"; form.setAttribute("aria-label", "Auf Zeitleiste platzieren");
   node("strong", form, firstLine(entry.text, 60));
+  if (at !== null) node("p", form, `Geplant ${positionText(at, target, ideas.estimateSeconds())}`);
   const label = node("label", form, target === null ? "Position (Anteil) " : "Position (Minuten oder Anteil) "), field = node("input", label);
   field.placeholder = target === null ? "z. B. 30 %" : `z. B. 12:00 (Ziel ${clockText(target)} Min.)`;
   field.value = at === null ? "" : target === null ? percentText(at) : clockText(at * target);
