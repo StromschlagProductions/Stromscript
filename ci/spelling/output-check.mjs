@@ -56,7 +56,8 @@ p=fitz.open(sys.argv[1]);text=''.join(page.get_text() for page in p);drawings=[d
    const samples=await page.evaluate(()=>window.spellingStress);
    const budget=JSON.parse(await readFile(resolve(root,'ci/performance/budgets.json'),'utf8')).web;
    assert(Math.max(...samples)<=budget.typingMaxMs,'Many-unknown typing exceeds existing per-character limit');
-   result.manyUnknown={occurrences:size,inputToTwoFramesMs:samples,maxLimitMs:budget.typingMaxMs};
+   assert((await page.locator('p[id="40000000-0000-4000-8000-000000003001"]').textContent()).includes('messbarx'),'Typed stress input was lost');
+   result.manyUnknown={occurrences:size,inputPreserved:true,inputToTwoFramesMs:samples,maxLimitMs:budget.typingMaxMs};
  }
  await writeFile(resolve(output,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 } finally {await browser?.close();server.kill();}

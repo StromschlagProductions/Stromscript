@@ -184,3 +184,12 @@ abgespeicherte Zuordnungen werden nicht anhand von Namensähnlichkeit repariert.
 Abgeleitete Fortsetzungsrollen verwenden reguläre Courier Prime Bold 12 pt,
 Schwarz und den Profileinzug. Bildschirm und PDF planen zusätzliche Höhe langer
 Namen gemeinsam ein. Die Labels erzeugen keine Rollenabsätze, Takes oder Undo-Schritte.
+
+
+## I02 · deutsche Rechtschreibung (Prüfbranch 20.12.2026)
+
+Die eigene lokale Hunspell-Prüfung markiert unbekannte Wörter ausschließlich als flüchtige Inline-Dekorationen. Nach 450 ms Schreibpause prüft ein Worker den aktuellen Stand; veraltete Antworten und IME-Zwischenstände werden nicht eingespielt. Beim Tippen nur Dekorationen geänderter Absätze verwerfen; unveränderte Markierungen und ihre Positionen erhalten. Keine automatische Korrektur oder Skriptänderung durch Prüfbefunde.
+
+Rechtsklick auf ein markiertes Wort bietet Vorschläge, Einmal ignorieren und Wort lernen, neben den bisherigen Kontextbefehlen. Touch: Cursor setzen, Bearbeiten → Wortaktionen. Korrektur ist genau ein normaler Undo-/Redo-Schritt und erhält übrige Textläufe/Absatz-IDs/Rollenbindung. Explizite Rollennamen werden über die Rollenverwaltung geändert. Einmal ignorieren ist an Dokument, Absatz, vollständigen Absatztext und Position gebunden.
+
+Strg+Umschalt+F7 lernt ohne Dialog, Strg+Umschalt+F8 wählt die nächste Fundstelle. Mac: Control, gegebenenfalls Fn. Am Ende verständliche Meldung ohne automatischen Umlauf. Menü und Hilfe nennen dieselben Belegungen. Ein persönliches Wörterbuch gilt projektübergreifend, wird sofort atomar lokal gespeichert und ist getrennt von Autoren-/Ausgabedaten. Verwaltung und optionaler bewusst gebundener Drive-Abgleich: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md). Browserprüfung bei aktiver eigener Prüfung deaktiviert; Abschalten beendet Worker/Markierungen.

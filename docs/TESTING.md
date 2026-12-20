@@ -24,3 +24,15 @@ Die PR-Prüfung enthält nur die bestehenden Web- und Web-Schreiblatenzjobs. Sie
 `python ci/check-web-only.py` prüft aktive Workflow-YAMLs und Abhängigkeiten, verbietet native Build-/Releasewege und kontrolliert die Trennung von älterem `main` und aktivem Produktbranch. PyYAML 6.0.3 ist dafür eine reine Prüfabhängigkeit. GitHub Actions führt diesen kurzen Schutz separat aus.
 
 Die PWA am Windows-PC ist ein Browserziel. Ein echter iPad-/Safari-Test und die gestalterische Abnahme des Anwenders werden durch Playwright/WebKit nicht vollständig ersetzt. Druckfarben müssen auf einem echten Drucker beurteilt werden. Bekannte vorbestehende Unzuverlässigkeiten (insbesondere Story-Forge-Drag in WebKit, siehe Rollen-Solo-Bericht) getrennt ausweisen, nicht durch Windows-Wegfall als behoben darstellen.
+
+
+## I02 · gezielte Rechtschreibprüfung
+
+Nach `npm ci` / `npm run build` in `web/`:
+
+- `npx playwright test tests/spelling.spec.ts tests/dictionary-protocol.spec.ts --workers=1` prüft echte Wortaktionen, Undo/Redo, Ignore-Zuordnung, persönliche Ablage/Import/Export, zwei Tabs, Touch, Rollen und Stale-Grenzen und simulierten Drive-Transport.
+- `node ../ci/spelling/core-check.mjs` prüft echte deutsche Hunspell-Vektoren und Absatzcache an 12.001 synthetischen Absätzen.
+- `node ../ci/preview/package.mjs`, danach `STROM_PACKAGED=1 npx playwright test -c playwright.spelling-packaged.config.ts` prüft gebaute Offline-Neustarts in Chromium und WebKit.
+- `STROM_SPELL_STRESS=1 node ../ci/spelling/output-check.mjs` prüft tatsächliche Projekt-/Fountain-/PDF-Downloads und Eingabe mit 6.000 Fundstellen. PyMuPDF liest die PDF unabhängig; für Eingabe wird die bestehende 200-ms-Einzelzeichengrenze übernommen. Die zusätzliche Acht-Zeichen-Messung ersetzt nicht die vollständige bestehende 64-Zeichen-/224-Seiten-Matrix und deren 120-ms-P95-Grenze. Nicht gleichzeitig mit anderen Lasttests messen.
+
+`.github/workflows/web-spelling.yml` führt diese fokussierten Prüfungen ohne Deployment/Windows aus. Der bestehende vollständige Web-Prüfworkflow und alle ursprünglichen Budgets bleiben erhalten. Simulierter Drive-Transport, echte Konto-/Zweitgeräteprüfung und persönliche iPad-Abnahme bleiben getrennte Nachweise.

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "blocks": 12001,
+  "issues": 12001,
+  "firstMs": 296.950225,
+  "cachedMs": 20.51346000000001,
+  "incrementalMs": 19.291756000000078,
+  "stats": {
+    "checkedBlocks": 1,
+    "reusedBlocks": 12000,
+    "checkedTokens": 12,
+    "engineCalls": 3
+  }
+}

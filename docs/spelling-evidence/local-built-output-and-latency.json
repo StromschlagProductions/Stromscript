@@ -1,0 +1,26 @@
+{
+  "synthetic": true,
+  "sourceCommit": "2b6e7c991c56820ce2a91d54389121cffb187953",
+  "nativeIdentityAndRuns": true,
+  "nativePersonalDictionaryAbsent": true,
+  "fountainPersonalDictionaryAbsent": true,
+  "pdf": {
+    "pages": 1,
+    "redDrawings": 0
+  },
+  "manyUnknown": {
+    "occurrences": 6000,
+    "inputPreserved": true,
+    "inputToTwoFramesMs": [
+      89.89999999990687,
+      79.60000000009313,
+      58.8000000002794,
+      45.8000000002794,
+      49.700000000186265,
+      52.200000000186265,
+      46.700000000186265,
+      47.8000000002794
+    ],
+    "maxLimitMs": 200
+  }
+}

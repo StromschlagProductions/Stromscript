@@ -1,0 +1,47 @@
+{
+  "productCommit": "2b6e7c991c56820ce2a91d54389121cffb187953",
+  "testedPullRequestMerge": "e310af52548b09a12fc6c325549e1011ae157a42",
+  "baseCommit": "9fc9989342594480d19d755385adf409d61da8ec",
+  "pullRequest": 49,
+  "focused": {
+    "run": 50609225637,
+    "functionalPassed": 26,
+    "builtOfflinePassed": 2,
+    "engines": [
+      "chromium",
+      "webkit"
+    ],
+    "driveTests": "simulated",
+    "manyUnknown": {
+      "occurrences": 6000,
+      "inputToTwoFramesMs": [
+        58.4,
+        39.6,
+        34.8,
+        34.5,
+        35.2,
+        36.7,
+        42.9,
+        43.4
+      ],
+      "typingMaxLimitMs": 200
+    }
+  },
+  "performance": {
+    "run": 50609225586,
+    "pages": 224,
+    "zoom125": {
+      "job": 156161625753,
+      "characters": 64,
+      "p95Ms": 33
+    },
+    "zoom150": {
+      "job": 156161625848,
+      "characters": 64,
+      "p95Ms": 39
+    },
+    "p95LimitMs": 120,
+    "allExistingBudgetsPassed": true
+  },
+  "source": "Decoded completed GitHub job logs; original logs and artifacts remain linked on the runs. This file is a summary, not a replacement raw trace."
+}

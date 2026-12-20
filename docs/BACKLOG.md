@@ -90,6 +90,7 @@ Diese Ergänzung dokumentiert die Richtung und den nächsten Auftrag. Sie enthä
 
 | Thema | Aktuell maßgeblich | Überholter Stand |
 | --- | --- | --- |
+| I02 Wörterbücher | Ein persönliches projektübergreifendes Wörterbuch, separat vom Skript; Web-Auftrag 20.12.2026. | Projekt-/Serienwörterbuchauswahl für diesen Umfang; Browserprüfung als vollständige eigene Prüfung ausgeben. |
 | Story-Room-Zeitgrafik | Ein beschriftetes proportionales Band in verfügbarer Breite; einheitliche lesbare Schrift, senkrechte Titel nur bei Platzmangel. Exakter Endwert, bei überschrittenem Ziel ganzes Material mit Zielmarke. | Inneres horizontales Scrollen, starre 14 px und aufgerundetes Achsenende. |
 | Skriptzoom | Dropdown 50/75/100/125/150/200 %, Standard 150 %, pro Gerät; UI-Skalierung getrennt. | Freies Skript-Prozentfeld, Plus/Minus, Spin-Pfeile und beliebige Zwischenwerte. |
 | Szenenbesetzung | Optional, linksbündig, blau, ohne Rahmen unter dem Szenenkopf. | Rechtsbündige Besetzung, verkleinerte Schrift oder gerahmter „Besetzungskasten“. |
