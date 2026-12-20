@@ -9,6 +9,10 @@ for(const zoom of [125,150])test(`reload keeps visible restored script on opaque
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  if(process.env.STROM_PAPER_EXPECT_COMMIT){const identity=await page.evaluate(()=>fetch('build-info.json',{cache:'no-store'}).then(r=>r.json()));expect(identity.sourceCommit).toBe(process.env.STROM_PAPER_EXPECT_COMMIT);await expect(page.locator('script[type=module][src]')).toHaveAttribute('src',identity.entry);}
  await page.locator('#file').setInputFiles({name:'SYNTH-PAPIERSTART.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(writingFixture(12)))});
+ // The empty workspace also reports pagination=ready. Finish this actual
+ // asynchronous file import before testing its layout or changing its zoom.
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ await expect(page.locator('.tiptap p')).toHaveCount(writingFixture(12).blocks.length);
  await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready',{timeout:60000});
  await page.locator('#zoom').selectOption(String(zoom));await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' STARTPROBE');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
