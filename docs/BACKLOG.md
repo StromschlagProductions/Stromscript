@@ -31,6 +31,7 @@ Diese Datei ist die maßgebliche, versionierte Sammlung der erhaltenen Funktions
 ## Pflege
 
 - Neue bestätigte Wünsche und Beobachtungen mit stabiler Kennung hier ergänzen, sobald sie übernommen werden. Bestehende Kennungen nicht neu vergeben.
+- **Präzisierung des Anwenders vom 20.12.2026 (Design-Chat):** Sobald eine Änderung im Fachchat inhaltlich fertig abgestimmt ist, trägt der betreffende Chat sie ohne zusätzliche Erinnerung hier ein, einschließlich exakter Bezeichnungen, bestätigtem Verhalten, offenen Entscheidungen und Status. Nicht nur im Chat „vorgemerkt“ lassen und nicht bis zum späteren Codex-Auftrag warten. Der Eintrag selbst startet keine Implementierung.
 - Erledigungen mit Version, Commit oder Prüfnachweis kennzeichnen; Details und Quellen nicht stillschweigend entfernen.
 - Bei Übergaben die relevanten Kennungen und offenen Entscheidungen nennen.
 - Dieser begleitende Planungs-/Abnahmechat pflegt Anforderungen und formuliert Aufträge. Programmänderungen führt der ausdrücklich beauftragte Entwickler aus. Keine eigene parallele Implementierung aus einer hier geäußerten Dringlichkeit ableiten; bei einer ausdrücklich gewünschten Änderung dieser Zuständigkeit neu abstimmen.
@@ -202,6 +203,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I25 | Sammelausgabe personalisierter Sprecher-PDFs | Ausgewählte Rollen (oder Sprecher) mit einem Befehl als je eigenes PDF des vollständigen Skripts mit gelb markierten Takes, gesammelt als ZIP bzw. in einen gewählten Ordner, mit automatischen Dateinamen. Siehe Teil A unten; Bezug I06. | Am 19.12.2026 bestätigt; am 19.12.2026 umgesetzt (Berichte → Rollen/Sprecher, `web/src/role-batch*.ts`, Windows-Ordnerdienst `desktop-tauri/src-tauri/filestore/src/folders.rs`), siehe `docs/RESULT_20261219_ROLLEN_PDF.md`. |
 | I26 | Rollen-Solo und -Mute in der Skriptansicht | Rechter Reiter „Rollen“ als Kanalliste mit S/M je Rolle und für Atmo/SFX/Musik, Kennzahlen je Rolle, optional „mit Stichwort“, Filterwirkung direkt auf der Skriptseite, gefiltertes PDF nur nach Rückfrage. Siehe Teil B unten. | Am 19.12.2026 bestätigt; am 20.12.2026 umgesetzt (rechter Reiter „Rollen“, `web/src/role-solo*.ts`, Seitenplan in `pagination.ts`, Auszug in `output.ts`), Prüfung `web/tests/role-solo.spec.ts` in Chromium, WebKit und der Windows-Anwendung; gemeinsam veröffentlicht als Web und Windows `v0.6.4-DEV-common-display-b5377f31` (Lauf 50591786702), Bericht in `docs/RESULT_20261220_ROLLEN_SOLO.md`. Persönliche gestalterische Abnahme offen. |
 | I27 | Seitenübersicht mit farbigen Takes | Vollständiges Skript als seitentreue PDF-Miniaturen, Klein/Groß, mehrere Rollen und Soundkategorien unabhängig von Solo/Mute hervorheben, stabile Blocksprünge. | Am 20.12.2026 über PR #50 öffentlich geliefert und nachgeprüft, Programm `8843a8a`. [Bedienung und Nachweise](SEITENUEBERSICHT.md). |
+| I28 | Formatfarben-Presets | Vier fest benannte Presets **Standard**, **Monochrom**, **Custom 1**, **Custom 2**; zwei dauerhaft automatisch gespeicherte eigene Farbsätze, schneller Wechsel ohne manuelles Umfärben. Menüzuordnung und Einzelheiten im Abschnitt I28 unten. | Am 20.12.2026 im Design-Chat abgestimmt; auf ausdrücklichen Wunsch im Katalog gesichert. Umsetzung noch nicht beauftragt; keine Lieferung behauptet. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
@@ -1127,3 +1129,26 @@ Synonyme, allgemeines Suchen/Ersetzen und spätere Grammatik-/Stilwünsche bleib
 
 
 I27 – spätere ausdrückliche Gestaltungskorrektur im laufenden Auftrag: Die Wörter/Buttons Klein und Groß entfallen aus der oberen Werkzeugleiste. Das Vierseiten-Symbol bleibt Zugang. Die Größe wird unter **Ansicht → Seitenübersicht → Klein/Groß** mit einem Häkchen gewählt und als Geräteeinstellung bis zur nächsten bewussten Änderung erhalten. Diese Präzisierung ersetzt die anfängliche Platzierung am Skriptzoom; die unabhängige dokumentbezogene Hervorhebungsauswahl bleibt erhalten.
+
+## I28 – Formatfarben: Standard, Monochrom, Custom 1 und Custom 2
+
+**Abgestimmt im Chat „03 – Design & Benutzeroberfläche“ am 20.12.2026.** Der Anwender möchte zwischen den jetzigen Formatfarben, einer vollständig schwarzen Darstellung und zwei eigenen Farbsätzen wechseln können, ohne jedes Skriptelement einzeln umzustellen.
+
+Verbindliche Bezeichnungen und Wirkung:
+
+| Preset | Gewünschtes Verhalten |
+| --- | --- |
+| **Standard** | Die bisher vereinbarten Standard-Formatfarben verwenden: Szene/Rolle/Dialog schwarz, Atmo grün, SFX rot, Musik pink, Regiehinweis grau, Spielanweisung blau. Die vorhandenen konkreten Standard-Farbwerte wiederverwenden, keine neuen Farbtöne erfinden. |
+| **Monochrom** | Alle Skriptelemente schwarz darstellen. Tooltip exakt: **„Alle Skriptelemente schwarz darstellen.“** Schriftformatierung und Layout bleiben erhalten. |
+| **Custom 1** | Erster eigener Farbsatz; Änderungen automatisch und dauerhaft programmmäßig merken. |
+| **Custom 2** | Zweiter eigener Farbsatz; unabhängig von Custom 1 automatisch und dauerhaft merken. |
+
+- Exakt diese vier Namen verwenden; „Eigene Farben 1/2“, „Alles schwarz“, „Black“ oder „Oldschool“ sind nicht die vereinbarten Beschriftungen.
+- Kein zusätzlicher Laden-/Speichern-Dialog und kein Preset-Dateiverwaltungs-/Import-/Exportsystem erforderlich.
+- Beim Wechsel zwischen den Presets die beiden Custom-Farbsätze erhalten. „Standard“ und „Monochrom“ dürfen diese nicht überschreiben.
+- Vorgesehene Menübereinigung: **Formatfarben unter „Ansicht“** statt des vom Anwender beobachteten bisherigen Zugangs unter „Werkzeuge“. Keine zusätzliche doppelte Menüführung daraus ableiten.
+- Nur Formatfarben betreffen. Skriptschrift, Größen, Schnitte, Abstände, Pagination/PDF-Geometrie und Spielzeitberechnung bleiben unverändert. Formatfarben nicht mit Rollenfarben oder der farbigen Take-Hervorhebung in der Seitenübersicht/Sprecher-PDFs verwechseln.
+- Vor einem konkreten Entwicklungsauftrag den dann aktuellen Formatfarben- und Speicherweg prüfen. Bestehende individuelle Farben dürfen durch die Einführung der Presets nicht verloren gehen.
+- **Noch offen / vor technischer Umsetzung konkret abzugleichen:** Übernahme bereits individueller Farben in die neuen Custom-Sätze, aktuelle Reichweite der Farbspeicherung sowie die Wirkung der Presetwahl auf PDF/Druck und andere Ausgaben. Für diese Punkte keine im Gespräch nicht getroffene Entscheidung als bestätigt ausgeben.
+
+**Status:** Vollständig als Gestaltungswunsch gesichert; dies ist ein Katalogeintrag, kein gestarteter Implementierungsauftrag. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst nach AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
