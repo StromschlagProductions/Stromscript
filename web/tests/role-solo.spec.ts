@@ -41,6 +41,7 @@ async function start(page: Page, document: object, name: string) {
     localStorage.setItem("stromscript-workshop-open", "true");
     localStorage.removeItem("stromscript-solo-cue");
     localStorage.setItem("stromscript-side-view", "scenes");
+    localStorage.setItem("stromscript-solo-debug", "1");
   });
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -113,6 +114,8 @@ test("I26: Reiter Rollen als Kanalliste mit Kennzahlen; Figur-Symbol öffnet ihn
 /** Die Stelle bleibt, soweit der kürzere gefilterte Inhalt das Scrollen zulässt. */
 async function samePlace(page: Page, locator: import("@playwright/test").Locator, top: number) {
   const delta = Math.abs((await locator.boundingBox())!.y - top);
+  console.log("SOLO_PLACE", delta, JSON.stringify(await page.evaluate(() => ({ log: (window as any).__soloDebug, scroll: document.querySelector("main")!.scrollTop,
+    sel: getSelection()?.anchorNode?.parentElement?.closest("p")?.textContent?.slice(0, 30) }))));
   const atEnd = await page.locator("main").evaluate(m => m.scrollTop >= m.scrollHeight - m.clientHeight - 1);
   expect(delta < 3 || atEnd, `Abweichung ${delta}px`).toBe(true);
 }
