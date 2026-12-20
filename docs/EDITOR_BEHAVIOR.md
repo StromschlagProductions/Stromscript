@@ -200,6 +200,11 @@ Rechtsklick auf ein markiertes Wort bietet Vorschläge, Einmal ignorieren und Wo
 
 Strg+Umschalt+F7 lernt ohne Dialog, Strg+Umschalt+F8 wählt die nächste Fundstelle. Mac: Control, gegebenenfalls Fn. Am Ende verständliche Meldung ohne automatischen Umlauf. Menü und Hilfe nennen dieselben Belegungen. Ein persönliches Wörterbuch gilt projektübergreifend, wird sofort atomar lokal gespeichert und ist getrennt von Autoren-/Ausgabedaten. Verwaltung und optionaler bewusst gebundener Drive-Abgleich: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md). Browserprüfung bei aktiver eigener Prüfung deaktiviert; Abschalten beendet Worker/Markierungen.
 
+## I03 / I23 / I24 · manuelle externe Ideenberatung
+
+Die gemeinsame Ideenliste erhält einen flüchtigen Auswahlmodus (Kästchen, Bereich, alle/keine, Anzahl/Fertig), unabhängig von Strg und von Bearbeiten/Griffen. Zugang bei George/Steven öffnet einen gemeinsamen Auftragsdialog; standardmäßig keine Auswahl, kein Modell, lose Notizen in Poolreihenfolge und normaler Antwortumfang. Die vollständige Vorschau ist prüfbar/bearbeitbar. Ein gespeicherter Auftrag hält den tatsächlich kopierten Prompt und damalige Ideen-Snapshots fest.
+
+Externe Antworten werden als begrenzte Daten geprüft und als vollständiges, helles Notizbuch mit einer Lesefläche angezeigt. Keine automatische KI-Abfrage oder automatische Ideenübernahme. Vorschläge sind anfangs abgewählt; jede bewusste Auswahl wird nach erneuter Zielprüfung als ein Ideen-Undo-Schritt inklusive Übernahmeständen angewendet. Konflikte blockieren unverändert; eine ausdrücklich neue Alternative erhält aktuellen Autorentext. Originalantwort, Herkunft, Gründe/Vorbehalte und Recherche bleiben erhalten. Projektwechsel sperrt auch verspätete Dialogaktionen. Vollständiges Verhalten: [IDEAS_CONSULTATION.md](IDEAS_CONSULTATION.md). Pausierter Ollama-Versuch und spätere Autorenhinweise sind unabhängiger Folgeumfang.
 
 ## B30 / I28 · Minutenanzeige und Formatfarben
 

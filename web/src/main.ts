@@ -50,6 +50,7 @@ import { insertParenthetical, continueParenthetical } from "./dialogue-commands"
 import { initializeDocumentControls } from "./document-controls";
 import { scriptFontsReady } from "./script-fonts";
 import { ideasGuard, initializeIdeas, type Ideas } from "./ideas";
+import { initializeIdeaConsultation } from './consultation/ui';
 import { initializeSidePanel } from "./side-plan";
 import { roleSolo } from "./role-solo";
 let ideas: Ideas | undefined;
@@ -603,6 +604,7 @@ initializePageSettings(editor);
 initializeMenus();
 export const runtime = initializeRuntime(editor);
 ideas = initializeIdeas(editor, runtime);
+initializeIdeaConsultation(ideas);
 const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();

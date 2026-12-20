@@ -10,6 +10,8 @@ import { sortable } from "./reorder";
 import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace } from "./workspace";
 import { effectiveCategory, categoryLabels, placement, positionText, targetSeconds, type ForgePlan } from "./forge-plan-data";
 import "./ideas.css";
+import { ideaSelection } from './consultation/selection';
+import { validateStore as validateConsultation } from './consultation/contracts';
 import type { RuntimeSource, RuntimeSnapshot } from "./timeline/contracts";
 
 /* Story Forge idea list. One paragraph is one entry with a stable, invisible
@@ -23,13 +25,13 @@ const estimateKey = new PluginKey<number | null>("ideasPlanningEstimate");
 type Entries = IdeaEntry[] | undefined;
 /** The idea list and its planning settings (project.forgePlan) travel together:
  * both are owned by this editor and its own undo history. */
-interface Stored { ideas: Entries; plan: ForgePlan | undefined }
+interface Stored { ideas: Entries; plan: ForgePlan | undefined; consultation?: unknown }
 const nativeStored = (doc: PMNode): Stored => {
   const project = (doc.attrs.native as Document | null)?.project;
-  return { ideas: project?.ideas, plan: project?.forgePlan as ForgePlan | undefined };
+  return { ideas: project?.ideas, plan: project?.forgePlan as ForgePlan | undefined, consultation: project?.ideaConsultation };
 };
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-const sameStored = (a: Stored, b: Stored) => same(a.ideas, b.ideas) && same(a.plan, b.plan);
+const sameStored = (a: Stored, b: Stored) => same(a.ideas, b.ideas) && same(a.plan, b.plan) && (a.consultation===b.consultation||JSON.stringify(a.consultation)===JSON.stringify(b.consultation));
 
 const blockTags = ["p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "dt", "dd"];
 function clipboardAttributes(dom: HTMLElement) {
@@ -42,7 +44,7 @@ function clipboardAttributes(dom: HTMLElement) {
 }
 export const ideasSchema = new Schema({
   nodes: {
-    doc: { content: "idea+", attrs: { plan: { default: null } } },
+    doc: { content: "idea+", attrs: { plan: { default: null }, consultation: { default: undefined } } },
     idea: {
       content: "inline*",
       attrs: { id: { default: null }, extra: { default: null }, clipboardCopy: { default: false } },
@@ -76,11 +78,11 @@ export function serializePlan(doc: PMNode): ForgePlan | undefined {
   const plan = doc.attrs.plan as ForgePlan | null;
   return plan && Object.keys(plan).length ? plan : undefined;
 }
-function ideasContent(entries: Entries, plan?: ForgePlan) {
+function ideasContent(entries: Entries, plan?: ForgePlan, consultation?: unknown) {
   const list = entries?.length ? entries : [{ id: newId(), text: "" }];
   return {
     type: "doc",
-    attrs: { plan: plan ?? null },
+    attrs: { plan: plan ?? null, consultation },
     content: list.map(({ id, text, ...extra }) => ({
       type: "idea",
       attrs: { id, extra: Object.keys(extra).length ? extra : null },
@@ -335,6 +337,7 @@ export function ideasGuard(changed: () => void) {
           const project = { ...native.project };
           if (before.ideas) project.ideas = before.ideas; else delete project.ideas;
           if (before.plan) project.forgePlan = before.plan; else delete project.forgePlan;
+          if (before.consultation !== undefined) project.ideaConsultation = before.consultation; else delete project.ideaConsultation;
           return state.tr.setDocAttribute("native", { ...native, project })
             .setMeta("addToHistory", false).setMeta(ideasMeta, true);
         },
@@ -349,6 +352,7 @@ export function ideasGuard(changed: () => void) {
 }
 
 export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
+  const selection=ideaSelection();
   const root = document.createElement("div");
   root.className = "ideas";
   const element = document.createElement("div");
@@ -365,8 +369,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   const notify = () => { for (const listener of listeners) listener(); };
   let lastFocus: "script" | "ideas" = "script";
   const states = new Map<string, { state: EditorState; written: Stored }>();
-  const fresh = (stored: Stored) => EditorState.create({ schema: ideasSchema, plugins,
-    doc: ideasSchema.nodeFromJSON(ideasContent(stored.ideas, stored.plan)) });
+  const fresh = (stored: Stored) => EditorState.create({ schema: ideasSchema, plugins:[...plugins,selection.plugin],
+    doc: ideasSchema.nodeFromJSON(ideasContent(stored.ideas, stored.plan,stored.consultation)) });
   const updateNext = () => {
     const last = view.state.doc.lastChild;
     next.hidden = !enabled || !last || !last.content.size;
@@ -379,6 +383,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     dispatchTransaction(tr) {
       view.updateState(view.state.apply(tr));
       updateNext();
+      selection.changed();
       notify();
       if (!tr.docChanged || !activeEntry()) return;
       pending = true;
@@ -394,11 +399,12 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     const entry = activeEntry();
     const native = script.state.doc.attrs.native as Document | null;
     if (!entry || entry.id !== owner || !native) return;
-    const next: Stored = { ideas: serializeIdeas(view.state.doc), plan: serializePlan(view.state.doc) };
+    const next: Stored = { ideas: serializeIdeas(view.state.doc), plan: serializePlan(view.state.doc), consultation:view.state.doc.attrs.consultation };
     if (sameStored(next, nativeStored(script.state.doc))) { written = nativeStored(script.state.doc); return; }
     const project = { ...native.project };
     if (next.ideas) project.ideas = next.ideas; else delete project.ideas;
     if (next.plan) project.forgePlan = next.plan; else delete project.forgePlan;
+    if (next.consultation !== undefined) project.ideaConsultation = next.consultation; else delete project.ideaConsultation;
     written = next;
     script.view.dispatch(script.state.tr.setDocAttribute("native", { ...native, project })
       .setMeta("addToHistory", false).setMeta(ideasMeta, true));
@@ -421,6 +427,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     }
     if (enabled !== !!entry) { enabled = !!entry; view.setProps({}); }
     updateNext();
+    selection.sync(owner);
     notify();
   }
   // Switching between script and plan always starts a new undo step.
@@ -518,6 +525,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   window.addEventListener("strom-document-changed", sync);
   window.addEventListener("strom-document-replaced", () => { pending = false; clearTimeout(timer); });
   sync();
+  selection.mount(root,view,(action,ideaId)=>window.dispatchEvent(new CustomEvent('strom-idea-consultation',{detail:{owner:activeEntry()?.id,action,ideaId}})));
+  selection.sync(owner);
   // Share the existing revision-bound result. This projection never changes
   // thought data/history or starts a second timing engine. A hidden list does
   // not keep the optional runtime worker alive just for its planning labels.
@@ -546,7 +555,21 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   visibility.observe(root);
   script.on("destroy", () => { visibility.disconnect(); listeners.delete(useRuntime); unsubscribeRuntime?.(); releaseRuntime?.(); });
   return {
-    view, mount, sync, flush, setShort, update, setPlan, reveal,
+    view, mount, sync, flush, setShort, update, setPlan, reveal, selection,
+    consultationData:()=>view.state.doc.attrs.consultation as unknown,
+    projectId:()=>{const id=(script.state.doc.attrs.native as Document|undefined)?.documentId;return typeof id==='string'?id:activeEntry()?.id??'';},
+    /** One idea-history transaction changes text/metadata and receipts together. */
+    commitConsultation(data:unknown,entries?:IdeaEntry[]){
+      if(!enabled||activeEntry()?.id!==owner)throw Error('Das Dokument wurde inzwischen gewechselt.');
+      validateConsultation(data);
+      const state=view.state,tr=closeHistory(state.tr);
+      if(entries){
+        const doc=ideasSchema.nodeFromJSON(ideasContent(entries,serializePlan(state.doc),data));
+        const locate=(pos:number)=>{const at=state.doc.resolve(pos),id=at.depth?at.parent.attrs.id:undefined;let result=1;doc.forEach((node,start)=>{if(node.attrs.id===id)result=start+1+Math.min(at.parentOffset,node.content.size);});return result;};
+        tr.replaceWith(0,state.doc.content.size,doc.content).setSelection(TextSelection.create(tr.doc,locate(state.selection.anchor),locate(state.selection.head)));
+      }
+      tr.setDocAttribute('consultation',data);lastFocus='ideas';view.dispatch(tr);view.dispatch(closeHistory(view.state.tr));
+    },
     enabled: () => enabled,
     entries: () => { const list: { id: string; text: string; extra: Record<string, unknown> | null }[] = [];
       view.state.doc.forEach(node => { if (node.attrs.id) list.push({ id: node.attrs.id, text: entryText(node), extra: node.attrs.extra }); }); return list; },

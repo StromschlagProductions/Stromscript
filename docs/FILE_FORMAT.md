@@ -172,6 +172,13 @@ Das Skriptformat, seine Versionen, Dokument-/Absatz-/Rollen-IDs und vorhandenen 
 
 Der explizite Wörterbuchexport verwendet `stromscript/personal-words`, Version 1; der private projektunabhängige Drive-Sidecar `stromscript/personal-dictionary`, Version 1, mit versionierten Änderungen einschließlich Tombstones. Beide sind **keine Skriptformaterweiterung**. Vollständiger Speicher-/Merge-/Fehlervertrag: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md).
 
+## I03 / I23 / I24 · manuelle Ideenberatung
+
+Das native Skriptformat bleibt Version 2. Optionales `project.ideaConsultation` enthält `format: "stromscript.idea-consultation"`, `version: 1`, `projectId` und `requests`. Jeder Auftrag hat stabile `id`, `version`, `templateVersion`, `feedbackVersion` (je 1), `projectId`, `createdAt`, geordnete `snapshot`-Einträge (`alias`, ursprüngliche `id`, `text`, vollständige `extra`-Metadaten), `task`, `question`, `extent`, `sequence`, `planning`, ausdrücklich gewähltes `model` oder null, tatsächlichen `prompt` und `replies`. Eine Antwort speichert eigene `id`, `receivedAt`, editierbare `source`, vollständige `raw`, `outside`, geprüftes `feedback` und `applied`-Belege je Vorschlags-ID; ausdrücklich gespeicherte identische Rückgaben haben `duplicateOf`.
+
+Ideen behalten IDs und unbekannte zulässige Felder. Herkunft/Anmerkungen liegen in `stromscriptFeedback` mit `format: "stromscript.idea-feedback"`, `version: 1`, `items`; bei fremd belegtem Feld wird ein freier `$n`-Slot benutzt. Belege enthalten Auftrags-/Antwort-/Vorschlagskennung, Quelle, Berater, Art, Text, Begründung und Zeitpunkt/Übernahmeart. Beratung und Übernahmestände sind Teil der Ideenhistorie und desselben Projekt-Speicherwegs. Die autoritativen Ideen-/Beratungsdaten werden bei allgemeinen Metadatenänderungen nicht mit veralteten Dialogentwürfen ersetzt. PDF/Fountain/Produktionsausgaben lesen sie nicht.
+
+Erkannte Version 1 wird vollständig und größenbegrenzt validiert. Ein unbekanntes zukünftiges oder fremdes Beratungsformat bleibt unverändert erhalten; die Beratungsoberfläche überschreibt es nicht. Fremde erlaubte Zusatzfelder in bekannten Projekt-/Beratungsobjekten bleiben erhalten. Der externe Antwortvertrag `stromscript.feedback` Version 1 ist streng und enthält ausschließlich die dokumentierten Felder. Vollständiger Vertrag, gültiges Beispiel und Grenzen: [IDEAS_CONSULTATION.md](IDEAS_CONSULTATION.md).
 
 ## I28 · projektbezogene Formatfarben-Presets
 

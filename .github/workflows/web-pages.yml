@@ -123,6 +123,24 @@ jobs:
           STROM_FIT_SHOTS: ${{ github.workspace }}/web/previews/forge-offline
           STROM_FORGE_SHOTS: ${{ github.workspace }}/web/previews/forge-offline
         run: npx playwright test -c playwright.fit.config.ts tests/story-room-fit.spec.ts tests/story-portraits.spec.ts tests/story-forge-ideas.spec.ts tests/forge-integration.spec.ts tests/forge-planning.spec.ts --reporter=line,github --output=test-results/forge-offline
+      - name: Manual idea consultation in the built offline package, both engines
+        env:
+          STROM_CONSULTATION_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.consultation.config.ts --reporter=line,github
+      - name: Existing public projects through a real waiting PWA update and offline restart
+        if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
+        env:
+          STROM_UPDATE_FROM: ${{ runner.temp }}/paper-previous-web
+        run: npx playwright test -c playwright.consultation-update.config.ts --reporter=line,github
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Ideas-Consultation-Built
+          path: |
+            web/test-results/consultation/
+            web/test-results/consultation-update/
+          if-no-files-found: warn
       - name: Install recording encoder
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Record actual long-document keyboard and mouse writing
@@ -232,6 +250,11 @@ jobs:
       - run: npm ci
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Independent PDF comparison for public consultation acceptance
+        run: python -m pip install PyMuPDF==1.26.6
       - name: Verify the publicly served layout
         run: node scripts/check-public.mjs
         env:
@@ -280,6 +303,19 @@ jobs:
         run: |
           sudo apt-get install -y --no-remove xvfb xdotool x11-xserver-utils
           xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/spelling/native-shortcuts.mjs
+      - name: Manual idea consultation directly at the public HTTPS program, both engines
+        if: needs.build.result == 'success'
+        env:
+          STROM_CONSULTATION_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+        run: npx playwright test -c playwright.consultation.config.ts --reporter=line,github --output=public-check/consultation
+      - name: Public installed Chrome PWA, actual clipboard and offline consultation
+        if: needs.build.result == 'success'
+        env:
+          STROM_CONSULTATION_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_CONSULTATION_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/consultation-native
+        run: xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/consultation/native-pwa.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:
