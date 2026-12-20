@@ -37,6 +37,15 @@ try{
   const fixture={format:'stromscript',version:2,blocks:[{id:'02000000-0000-4000-8000-000000000001',kind:3,runs:[[text,true,true,true]]}]};
   await target.locator('#file').setInputFiles({name:`SYNTHETISCH-${mode}.stromscript`,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   const errors=target.locator(`.spelling-error[data-spelling-word="${word}"]`);await expect(errors).toHaveCount(2);
+  await errors.first().click({button:'right'});
+  const menu=target.locator('.context-menu');await expect(menu.locator('.spelling-suggestions button').first()).toBeVisible();
+  assert.equal(await menu.getByRole('separator').count(),2);
+  await target.screenshot({path:resolve(output,`${mode}-proposals.png`)});
+  const menuPixels=await menu.screenshot({path:resolve(output,`${mode}-proposals-menu.png`)});
+  // Synthetic, cropped UI only: this lets reviewers inspect the actual public
+  // rendering from job logs even when artifact ZIP redirects are unavailable.
+  console.log(`SPELLING_NATIVE_MENU ${mode} ${menuPixels.toString('base64')}`);
+  await target.keyboard.press('Escape');
   const before=await target.locator('.tiptap').evaluate(el=>el.editor.getJSON());
   await target.locator('.tiptap').evaluate(el=>{el.editor.commands.focus('start');});
   xdo('key','--clearmodifiers','ctrl+m');
@@ -76,7 +85,7 @@ try{
  }
  assert(app,'Installed PWA target did not appear');await expect(app.locator('#status')).toHaveText('Lokal bereit');
  const appWindows=windows();const appWindow=appWindows.find(id=>!previous.includes(id))??appWindows.at(-1);
- const pwaProof=await check(app,'Tathse',appWindow,'pwa');
+ const pwaProof=await check(app,'Strasse',appWindow,'pwa');
  const proof={synthetic:true,url,source,chromeVersion,installedVia:'Chrome PWA.install; PWA.launch',keyboardInput:'native X11 XTest through xdotool',browser:browserProof,pwa:pwaProof};
  await writeFile(resolve(output,'proof.json'),JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));
 }finally{
