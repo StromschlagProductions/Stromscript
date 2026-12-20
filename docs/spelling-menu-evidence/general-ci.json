@@ -1,0 +1,15 @@
+{
+  "run": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50626781101",
+  "featureCommit": "d31ef0b4cd9da4b40c42ede263b743cf59e4506c",
+  "testedSyntheticMerge": "39df41298c3a15242c89eb902308fe86ff9c609f",
+  "conclusion": "success",
+  "browserMatrix": {"passed": 749, "conditionalSkipped": 143, "failed": 0},
+  "additionalPassed": ["resource lifetime", "performance profiling", "three large documents and runtime worker", "PDF concurrency with writing and undo/redo"],
+  "writing224Pages": {
+    "zoom125": {"p95Ms": 36, "characters": 64},
+    "zoom150": {"p95Ms": 40, "characters": 64},
+    "unchangedLimitsMs": {"p95": 120, "maximumCharacter": 200, "inputStall": 600, "waiting": 100, "blocking": 250, "command": 300}
+  },
+  "localPaginationRegression": {"engine": "chromium", "testsPassed": 2, "takes": 800, "durationSeconds": 24.5},
+  "doesNotClaimPublicDelivery": true
+}

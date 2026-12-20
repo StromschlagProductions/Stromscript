@@ -1,0 +1,46 @@
+{
+  "publicURL": "https://larseickstaedt.de/Stromscript/",
+  "sourceCommit": "fea880db488b8765cc1636f812eef8e2084c7bb7",
+  "readiness": {
+    "originalJob": 156269364030,
+    "originalRun": 50637788496,
+    "originalAttempt": 1,
+    "conclusion": "cancelled after an unbounded service-worker readiness wait",
+    "diagnosticTimeoutRun": 50644666386,
+    "verifiedAssetCountBeforeTimeout": 83,
+    "successfulIsolatedDiagnosticRun": 50645363225,
+    "activeWorkerObserved": true,
+    "controllerObserved": true,
+    "rootCauseOfTransientReadinessStall": "not established; do not claim a repaired application/storage defect",
+    "acceptanceOnlyCorrection": {
+      "file": "web/scripts/check-public.mjs",
+      "gitBlob": "5de0434d7553b480c4008c34498067d0aba69ce2",
+      "maximumReadinessWaitMs": 60000,
+      "requiresActiveRegistrationAndController": true,
+      "diagnosticErrorState": true,
+      "verifiedAgainstActualPublicProgramByRun": 50645784472,
+      "conclusion": "success",
+      "applicationServiceWorkerOrStorageCodeChanged": false
+    }
+  },
+  "fontColdStart": {
+    "failedPublicJob": 156275301886,
+    "failedPublicAttempt": 2,
+    "menuCasesPassed": 7,
+    "menuCasesFailed": 1,
+    "engine": "webkit",
+    "observation": "One startup stopped at the existing original Courier Prime guard before entering the menu scenario.",
+    "originalFontBytesOrGuardChanged": false,
+    "diagnosticRun": 50646214267,
+    "conclusion": "success",
+    "samePublicMenuCaseFreshContextsPassed": 5,
+    "fontLoadsObserved": 20,
+    "fontHTTPStatuses": [
+      200
+    ],
+    "fontLoadOrNetworkErrorsObserved": 0,
+    "reproduction": "not reproduced in five instrumented fresh WebKit starts; initial cause not established"
+  },
+  "diagnosticBranchesPublishTheApplication": false,
+  "qualification": "These diagnostic results do not replace the complete final canonical public UI/native acceptance."
+}

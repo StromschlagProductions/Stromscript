@@ -32,7 +32,17 @@ try{
  const drive=JSON.parse(await readFile('../shared/drive-v1.json','utf8'));
  const scripts=[];for(const [path]of entries)if(path.endsWith('.js')&&!path.endsWith('/sw.js'))scripts.push(await(await page.request.get(new URL(path,url).href)).text());const main=scripts.join('\n');
  if(!localProbe){expect(main.includes(drive.webClientId),'Productive web OAuth client').toBe(true);expect(main.includes(drive.desktopClientId),'Productive desktop OAuth client').toBe(true);expect(main.includes('000000000000-workplace-qa')).toBe(false);expect(main.match(/AIza[A-Za-z0-9_-]{35}/)?.[0]).not.toBe('AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS');expect(/AIza[A-Za-z0-9_-]{35}/.test(main),'Productive Picker key packaged').toBe(true);}
- await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
+ try {
+  await page.waitForFunction(async()=>{
+   const registration=await navigator.serviceWorker.getRegistration();
+   return !!registration?.active&&!!navigator.serviceWorker.controller;
+  },null,{timeout:60000});
+ }catch(cause){
+  const readiness=await page.evaluate(async()=>({status:document.querySelector('#status')?.textContent,
+   controller:navigator.serviceWorker.controller?.scriptURL,
+   registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state}))}));
+  throw Error('Öffentliche Offline-Fassung nicht bereit: '+JSON.stringify({readiness,errors}),{cause});
+ }
  const fixture=JSON.parse(await readFile('../shared/fixtures/studio-v1.json','utf8'));
  await page.locator('#file').setInputFiles({name:'OEFFENTLICHE PRUEFUNG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
