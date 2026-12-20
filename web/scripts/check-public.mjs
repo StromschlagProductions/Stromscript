@@ -12,6 +12,20 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try{
  const context=await browser.newContext({viewport:{width:1600,height:1000},baseURL:url});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const inspector=await context.newCDPSession(page);
+ await inspector.send('ServiceWorker.enable');await inspector.send('Network.enable');
+ inspector.on('ServiceWorker.workerVersionUpdated',({versions})=>console.log('PUBLIC_WORKER_STATE',JSON.stringify(versions.map(({versionId,status,runningStatus,scriptURL,controlledClients})=>({versionId,status,runningStatus,scriptURL,clients:controlledClients?.length})))));
+ inspector.on('Network.loadingFailed',({type,errorText,canceled})=>{if(type==='Document')console.log('PUBLIC_NAVIGATION_FAILURE',JSON.stringify({errorText,canceled}));});
+ async function offlineState(phase){
+  try{return await page.evaluate(async phase=>{
+   const registrations=(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state}));
+   const cacheInfo=[];for(const key of await caches.keys()){
+    const cache=await caches.open(key),keys=await cache.keys(),root=await cache.match('/Stromscript/'),index=await cache.match('/Stromscript/index.html'),info=await cache.match('/Stromscript/build-info.json');
+    cacheInfo.push({key,count:keys.length,root:root?{status:root.status,url:root.url,type:root.type,redirected:root.redirected}:null,index:!!index,info:info?await info.json():null});
+   }
+   return {phase,url:location.href,controller:navigator.serviceWorker.controller?{url:navigator.serviceWorker.controller.scriptURL,state:navigator.serviceWorker.controller.state}:null,entry:document.querySelector('script[type=module][src]')?.getAttribute('src'),registrations,caches:cacheInfo};
+  },phase);}catch(e){return {phase,url:page.url(),diagnosticError:String(e)};}
+ }
  await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
  const response=await page.goto(url,{waitUntil:'networkidle',timeout:60000});expect(response.status()).toBe(200);
  await expect(page).toHaveTitle('STROMSCRIPT');await expect(page.locator('#status')).toHaveText('Lokal bereit');
@@ -48,7 +62,7 @@ try{
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OEFFENTLICH GESCHRIEBEN');await page.keyboard.press('Control+s');
  const dialog=page.getByRole('dialog',{name:'Speichern unter',exact:true});await dialog.getByLabel('Geräteabgleich',{exact:true}).uncheck();await dialog.getByRole('button',{name:'Speichern',exact:true}).click();
- await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();await expect(page.locator('.tiptap')).toContainText('OEFFENTLICH GESCHRIEBEN');
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');console.log('PUBLIC_OFFLINE_DIAG',JSON.stringify(await offlineState('before-online-reload')));await page.reload();await expect(page.locator('.tiptap')).toContainText('OEFFENTLICH GESCHRIEBEN');console.log('PUBLIC_OFFLINE_DIAG',JSON.stringify(await offlineState('after-online-reload')));
  await page.locator('#profile').selectOption('classic');await page.locator('#zoom').selectOption('150');await page.evaluate(()=>document.fonts.ready);
  const palette=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);expect(palette).toBe('rgb(21, 25, 30)');
  await expect(page.locator('#workshop-brand strong')).toHaveText('STROMSCRIPT');await expect(page.locator('#workshop-brand img')).toBeVisible();
@@ -57,7 +71,7 @@ try{
  await page.locator('#side-tab-plan').click();await page.locator('.ideas-doc').click();await page.keyboard.type('OEFFENTLICHER PLANUNGSGEDANKE');
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  const ideaIds=await page.locator('.ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')));
- await context.setOffline(true);await page.reload();await expect(page.locator('.tiptap')).toContainText('OEFFENTLICH GESCHRIEBEN');
+ console.log('PUBLIC_OFFLINE_DIAG',JSON.stringify(await offlineState('before-offline')));await context.setOffline(true);try{await page.reload();}catch(e){console.log('PUBLIC_OFFLINE_DIAG',JSON.stringify(await offlineState('failed-offline')));throw e;}await expect(page.locator('.tiptap')).toContainText('OEFFENTLICH GESCHRIEBEN');console.log('PUBLIC_OFFLINE_DIAG',JSON.stringify(await offlineState('after-offline')));
  await expect(page.locator('.ideas-doc')).toContainText('OEFFENTLICHER PLANUNGSGEDANKE');
  expect(await page.locator('.ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')))).toEqual(ideaIds);
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE ERHALTEN');await page.keyboard.press('Control+s');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
