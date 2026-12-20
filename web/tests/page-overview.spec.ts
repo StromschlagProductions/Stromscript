@@ -75,6 +75,12 @@ test("complete PDF pages, simultaneous independent colors, view sizes and stable
 
 for (const profile of ["classic", "compact"]) test(`exact ${profile} output with cover and continuations; responsive sizes at 125/150 UI percent`, async ({ page }, info) => {
   test.setTimeout(120000); await start(page); await page.locator("#profile").selectOption(profile);
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
+  const printGeometry = async () => page.evaluate(() => ["#script-frame", "#editor-cover-frame", "#paper", ".tiptap"].map(selector => {
+    const el = document.querySelector(selector)!, style = getComputedStyle(el);
+    return { selector, width: style.width, height: style.height, transform: style.transform, visibility: style.visibility, position: style.position };
+  }));
+  await page.emulateMedia({ media: "print" }); const printed = await printGeometry(); await page.emulateMedia({ media: "screen" });
   const result = await page.evaluate(async (profile) => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);
     const { fromEditor } = await import("/Stromscript/src/model.ts" as string);
@@ -89,6 +95,9 @@ for (const profile of ["classic", "compact"]) test(`exact ${profile} output with
   expect(result.anchors).toHaveLength(result.pages - 1); expect(result.continued).toBeGreaterThan(0);
   await page.locator("#casting").click(); await overview(page);
   await expect(page.locator(".overview-page")).toHaveCount(result.pages);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("#page-overview")).toBeHidden(); expect(await printGeometry()).toEqual(printed);
+  await page.emulateMedia({ media: "screen" });
   await page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true }).check();
   await page.getByRole("checkbox", { name: "Hervorheben JONAS", exact: true }).check();
   await page.getByRole("checkbox", { name: "Hervorheben SFX", exact: true }).check();

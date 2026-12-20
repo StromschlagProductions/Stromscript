@@ -195,6 +195,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
   };
   editor.on("update", invalidate);
   window.addEventListener("strom-layout", invalidate);
+  window.addEventListener("strom-font-resources", () => { stale = true; invalidate(); });
   window.addEventListener("strom-document-changed", () => {
     if (activeEntry() !== owner) {
       owner = activeEntry(); cancel(); pages.replaceChildren(); applySize();
