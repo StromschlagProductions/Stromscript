@@ -51,11 +51,16 @@ test("point dragging announces minutes before and after drop and target changes 
   await open(page, planningFixture());
   await page.locator("#workshop-section-6").click();
   if (await page.locator("#forge-view-timeline").getAttribute("aria-pressed") !== "true") await page.locator("#forge-view-timeline").click();
+  // A planned point exists before the async script analysis is ready. Its
+  // loading status still changes chart geometry; begin this drag on ready UI.
+  await expect(page.locator(".forge .scene-timeline")).toHaveAttribute("data-state", "ready");
   const point = page.locator(`.plan-point[data-idea-id="${planId(2)}"]`);
   await expect(point).toHaveAttribute("title", /17:00 min/);
-  const box = await point.boundingBox(), plot = await page.locator(".forge .timeline-plot").first().boundingBox();
-  await page.mouse.move(box!.x + 5, box!.y + 5); await page.mouse.down();
-  await page.mouse.move(plot!.x + plot!.width * .5, box!.y + 5, { steps: 8 });
+  // Native hover waits for the actual point's stable, hittable geometry.
+  // Separate early bounding boxes can straddle cold-load runtime/layout changes.
+  await point.hover({ position: { x: 5, y: 5 } }); await page.mouse.down();
+  const plot = await page.locator(".forge .timeline-plot").first().boundingBox();
+  await page.mouse.move(plot!.x + plot!.width * .5, plot!.y + 5, { steps: 8 });
   await expect(page.locator(".plan-message")).toHaveText(/Geplant bei ca\. 25:\d\d min.*Vorschau/);
   await page.mouse.up();
   await expect(page.locator(".plan-message")).toHaveText(/Geplant bei ca\. 25:\d\d min \(Planungszielzeit\)$/);
