@@ -76,6 +76,11 @@ jobs:
           STROM_PAPER_BUILT: '1'
           STROM_PAPER_SHOTS: ${{ github.workspace }}/web/previews/paper-start
         run: npx playwright test -c playwright.paper.config.ts --reporter=line,github --output=previews/paper-start-results
+      # The release exposed an asynchronously captured native-selection baseline.
+      # Exercise it before the complete unchanged browser matrix, without retries
+      # or weaker selection/document/scroll assertions.
+      - name: Native selection baseline and Story Forge return, repeated in both engines
+        run: npx playwright test tests/narrative-timeline.spec.ts --grep 'model views preserve manuscript' --repeat-each=10 --workers=1 --reporter=line,github --output=test-results/selection-preflight
       - run: npm test -- --workers=1 --reporter=line,github
         env:
           STROM_SHOTS: ${{ github.workspace }}/web/previews

@@ -90,6 +90,14 @@ test("real model choice, visibility, target overflow and qualitative reference w
 test("model views preserve manuscript, actual selection, scroll, undo and project preferences", async ({ page }) => {
   await start(page); await page.locator(".tiptap p[data-kind='3']").first().click(); await page.keyboard.press("End"); await page.keyboard.type(" MODELLTEST");
   await page.keyboard.press("Shift+ArrowLeft"); await page.keyboard.press("Shift+ArrowLeft");
+  // WebKit reports native selectionchange after the arrow's default action.
+  // The baseline must contain the actual two selected characters, not the
+  // previous PM state (the same contract as combined-runtime/writing-flow).
+  await expect.poll(() => page.evaluate(() => {
+    const e = (document.querySelector(".tiptap") as any).editor, s = getSelection();
+    const { anchor, head, from, to } = e.state.selection;
+    return { model: e.state.doc.textBetween(from, to), native: s?.toString(), synced: !!s?.anchorNode && !!s?.focusNode && anchor === e.view.posAtDOM(s.anchorNode, s.anchorOffset) && head === e.view.posAtDOM(s.focusNode, s.focusOffset) };
+  })).toEqual({ model: "ST", native: "ST", synced: true });
   await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);
     (window as any).narrativeBefore = { doc: editor.state.doc.toJSON(), selection: editor.state.selection.toJSON(), top: document.querySelector("main")!.scrollTop };
@@ -101,6 +109,7 @@ test("model views preserve manuscript, actual selection, scroll, undo and projec
     const { editor } = await import("/Stromscript/src/main.ts" as string); const b = (window as any).narrativeBefore;
     return { doc: JSON.stringify(editor.state.doc.toJSON()) === JSON.stringify(b.doc), selection: JSON.stringify(editor.state.selection.toJSON()) === JSON.stringify(b.selection), scroll: document.querySelector("main")!.scrollTop === b.top };
   })).toEqual({ doc: true, selection: true, scroll: true });
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("ST");
   await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap")).not.toContainText("MODELLTEST");
   await page.keyboard.press("Control+y"); await expect(page.locator(".tiptap")).toContainText("MODELLTEST");
   await load(page, "ZWEITES-MODELL", fixture("ANDERES")); await open(page); await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("none");
