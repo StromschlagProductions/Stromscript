@@ -171,3 +171,10 @@ Das Format bleibt Version 2. Optionales `project.ideas` ist eine geordnete Liste
 Das Skriptformat, seine Versionen, Dokument-/Absatz-/Rollen-IDs und vorhandenen Speicher-/Importverträge ändern sich nicht. Prüfbefunde sind Editor-Dekorationen und werden weder als Runs/Marks noch als Autorenfelder gespeichert. Persönliche Wörter, Löschstände, lokale Tabbenachrichtigungen und Konto-/Ordnerbindung liegen in einem eigenen IndexedDB-Anwendungseintrag. Keine automatische Ausgabe in Projektdatei, Fountain, PDF oder Produktionsunterlagen.
 
 Der explizite Wörterbuchexport verwendet `stromscript/personal-words`, Version 1; der private projektunabhängige Drive-Sidecar `stromscript/personal-dictionary`, Version 1, mit versionierten Änderungen einschließlich Tombstones. Beide sind **keine Skriptformaterweiterung**. Vollständiger Speicher-/Merge-/Fehlervertrag: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md).
+
+
+## I28 · projektbezogene Formatfarben-Presets
+
+Version 2 bleibt unverändert. Die aktive Farbpalette bleibt `project.layout.colors`; optionales `cast` darin überschreibt ausschließlich die Textfarbe der abgeleiteten Szenenbesetzung, sonst gilt der bisherige Standardblauton. Optionales `project.layout.formatColorPreset` nennt `standard`, `monochrome`, `custom1` oder `custom2`; `project.layout.formatColorPresets` enthält `{version: 1, custom1: Farben, custom2: Farben}`. Die zwei Sätze gehören zum Projekt, nicht zu Geräteeinstellungen. Die erste bewusste Presetänderung bewahrt bestehende individuelle Farben einschließlich unbekannter Schlüssel in Custom 1. Unbekannte Layout-/Presetfelder bleiben erhalten. Ältere Leser verwenden weiter die aktive Palette und können die zusätzlichen Verwaltungsfelder ignorieren. Rollenfarben und Hintergrundmarkierungen bleiben getrennt.
+
+B30 ändert weder `project.ideas[].plan.at` noch `project.forgePlan`: Minuten sind eine abgeleitete Anzeige aus dem bestehenden Anteil und gültiger Zeitbasis. Analyse-/Anzeigezustand wird nicht als neuer Minutenwert gespeichert.

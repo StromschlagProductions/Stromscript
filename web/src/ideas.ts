@@ -10,6 +10,7 @@ import { sortable } from "./reorder";
 import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace } from "./workspace";
 import { effectiveCategory, categoryLabels, placement, positionText, targetSeconds, type ForgePlan } from "./forge-plan-data";
 import "./ideas.css";
+import type { RuntimeSource, RuntimeSnapshot } from "./timeline/contracts";
 
 /* Story Forge idea list. One paragraph is one entry with a stable, invisible
    UUID. The list is project data of the active script document (project.ideas):
@@ -18,6 +19,7 @@ import "./ideas.css";
    history; both views show this one editor. */
 
 const ideasMeta = "stromscriptIdeas";
+const estimateKey = new PluginKey<number | null>("ideasPlanningEstimate");
 type Entries = IdeaEntry[] | undefined;
 /** The idea list and its planning settings (project.forgePlan) travel together:
  * both are owned by this editor and its own undo history. */
@@ -235,7 +237,7 @@ function behaviour() {
           if (i === index) attrs.class = "current";
           // Quiet planning hints: position and optional category, never text.
           const at = placement(node.attrs.extra), kind = effectiveCategory(node.attrs.extra, entryText(node));
-          const meta = [kind.category ? `${categoryLabels[kind.category]}${kind.suggested ? " (Vorschlag)" : ""}` : "", at === null ? "" : `geplant ${positionText(at, target)}`].filter(Boolean);
+          const meta = [kind.category ? `${categoryLabels[kind.category]}${kind.suggested ? " (Vorschlag)" : ""}` : "", at === null ? "" : `Geplant ${positionText(at, target, estimateKey.getState(state) ?? null)}`].filter(Boolean);
           if (at !== null) attrs["data-placed"] = "true";
           if (kind.category) attrs["data-category"] = kind.category;
           if (meta.length) attrs["data-meta"] = meta.join(" · ");
@@ -300,6 +302,7 @@ function behaviour() {
   });
 }
 const plugins = [
+  new Plugin({ key: estimateKey, state: { init: () => null, apply: (tr, before) => tr.getMeta(estimateKey) === undefined ? before : tr.getMeta(estimateKey) } }),
   history(),
   keymap({
     "Mod-z": undo, "Shift-Mod-z": redo, "Mod-y": redo,
@@ -345,7 +348,7 @@ export function ideasGuard(changed: () => void) {
   });
 }
 
-export function initializeIdeas(script: Editor) {
+export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   const root = document.createElement("div");
   root.className = "ideas";
   const element = document.createElement("div");
@@ -515,12 +518,40 @@ export function initializeIdeas(script: Editor) {
   window.addEventListener("strom-document-changed", sync);
   window.addEventListener("strom-document-replaced", () => { pending = false; clearTimeout(timer); });
   sync();
+  // Share the existing revision-bound result. This projection never changes
+  // thought data/history or starts a second timing engine. A hidden list does
+  // not keep the optional runtime worker alive just for its planning labels.
+  let visible = false, releaseRuntime: (() => void) | undefined;
+  const refreshEstimate = (snapshot: RuntimeSnapshot | undefined) => {
+    const estimate = snapshot?.status === "ready" && snapshot.documentId === owner && owner === activeEntry()?.id &&
+      Number.isFinite(snapshot.analysis.total.estimate) && snapshot.analysis.total.estimate > 0 ? snapshot.analysis.total.estimate : null;
+    if ((estimateKey.getState(view.state) ?? null) !== estimate)
+      view.dispatch(view.state.tr.setMeta(estimateKey, estimate).setMeta("addToHistory", false));
+  };
+  const useRuntime = () => {
+    let placed = false;
+    view.state.doc.forEach(node => { if (placement(node.attrs.extra) !== null) placed = true; });
+    const needed = visible && enabled && targetSeconds(view.state.doc.attrs.plan) === null && placed;
+    if (needed && !releaseRuntime && runtime) {
+      releaseRuntime = () => {}; // acquire may synchronously publish a cached result
+      releaseRuntime = runtime.acquire();
+    } else if (!needed && releaseRuntime) {
+      const release = releaseRuntime; releaseRuntime = undefined; release();
+    }
+    refreshEstimate(runtime?.getSnapshot());
+  };
+  const unsubscribeRuntime = runtime?.subscribe(refreshEstimate);
+  listeners.add(useRuntime);
+  const visibility = new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting) && !root.closest("[hidden],[inert]"); useRuntime(); });
+  visibility.observe(root);
+  script.on("destroy", () => { visibility.disconnect(); listeners.delete(useRuntime); unsubscribeRuntime?.(); releaseRuntime?.(); });
   return {
     view, mount, sync, flush, setShort, update, setPlan, reveal,
     enabled: () => enabled,
     entries: () => { const list: { id: string; text: string; extra: Record<string, unknown> | null }[] = [];
       view.state.doc.forEach(node => { if (node.attrs.id) list.push({ id: node.attrs.id, text: entryText(node), extra: node.attrs.extra }); }); return list; },
     plan: () => (view.state.doc.attrs.plan ?? {}) as ForgePlan,
+    estimateSeconds: () => estimateKey.getState(view.state) ?? null,
     currentId: () => view.state.doc.maybeChild(view.state.selection.$head.index(0))?.attrs.id as string | undefined,
     onChange(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     setDropTarget(target: typeof dropTarget) { dropTarget = target; return () => { if (dropTarget === target) dropTarget = undefined; }; },

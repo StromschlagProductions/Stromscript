@@ -1,0 +1,62 @@
+name: Web · B30 minutes, I28 colors and B29 bounded checks
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [feature/web-workplace-publication]
+    paths: ['web/**', 'shared/runtime-analysis/fixtures/reorder-synthetic.js', 'shared/runtime-analysis/test/scene-reorder.test.js', '.github/workflows/web-planning-colors.yml']
+permissions:
+  contents: read
+concurrency:
+  group: web-planning-colors-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  planning-colors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      STROM_PLANNING_SHOTS: ${{ github.workspace }}/web/previews/planning-colors
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Bounded scene reorder investigation and unchanged tempo rules
+        run: node --test shared/runtime-analysis/test/scene-reorder.test.js shared/runtime-analysis/test/tempo.test.js
+      - run: npm run build
+        working-directory: web
+      - name: Minutes, project presets, actual PDF colors, print, document ownership and existing Forge/menu/overview transitions in both engines
+        working-directory: web
+        run: npx playwright test -c playwright.planning.config.ts tests/planning-colors.spec.ts tests/runtime-reorder.spec.ts tests/forge-planning.spec.ts tests/brand-navigation.spec.ts tests/page-overview.spec.ts --workers=1 --reporter=line,github --output=test-results/planning-colors
+      - run: node ci/preview/package.mjs
+      - name: First use after offline restart, both engines
+        working-directory: web
+        env:
+          STROM_PLANNING_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.planning-delivery.config.ts --reporter=line,github --output=test-results/planning-colors-offline
+      - run: node ci/workplace/audit.mjs web/dist
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-B30-I28-B29
+          path: |
+            web/previews/planning-colors/
+            web/test-results/planning-colors/
+            web/test-results/planning-colors-offline/
+            web/dist/build-info.json
+          if-no-files-found: warn
