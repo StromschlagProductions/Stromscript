@@ -191,17 +191,30 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
     render();
   }
 
-  /** Wechsel der Filterwirkung mit derselben Stelle auf dem Bildschirm. */
+  /** Wechsel der Filterwirkung mit derselben Stelle auf dem Bildschirm.
+   * Folgen mehrere Wechsel schneller aufeinander, als die Seiten neu geplant
+   * werden, bleibt die zuerst gemessene, ruhige Lage maßgeblich. */
+  let anchor: { target: number; desired: number } | undefined;
+  let anchorTimer: ReturnType<typeof setTimeout> | undefined;
+  const paper = document.querySelector<HTMLElement>("#paper");
+  const nodeAt = (i: number) => {
+    let pos = -1;
+    editor.view.state.doc.forEach((_n, p, n) => { if (n === i) pos = p; });
+    return pos < 0 ? null : editor.view.nodeDOM(pos) as HTMLElement | null;
+  };
+  const shown = (el: HTMLElement | null) => !!el && el.getClientRects().length > 0;
+  function place() {
+    if (!anchor) return;
+    const { target, desired } = anchor;
+    anchor = undefined; clearTimeout(anchorTimer);
+    const el = nodeAt(target);
+    if (shown(el)) main.scrollTop += el!.getBoundingClientRect().top - main.getBoundingClientRect().top - desired;
+  }
+  main.addEventListener("strom-pagination", place);
   function transition(change: () => void) {
-    const view = editor.view, before = main.getBoundingClientRect().top;
+    const view = editor.view;
     const caret = view.state.selection.$head.index(0);
-    const dom = (i: number) => {
-      let pos = 0;
-      view.state.doc.forEach((_n, p, n) => { if (n === i) pos = p; });
-      return view.nodeDOM(pos) as HTMLElement | null;
-    };
-    const shown = (el: HTMLElement | null) => !!el && el.getClientRects().length > 0;
-    const old = dom(caret), oldTop = shown(old) ? old!.getBoundingClientRect().top - before : undefined;
+    const old = nodeAt(caret), oldTop = !anchor && shown(old) ? old!.getBoundingClientRect().top - main.getBoundingClientRect().top : undefined;
     inTransition = true;
     try { change(); } finally { inTransition = false; }
     const m = modes(view.state.doc);
@@ -218,19 +231,15 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
       tr.setSelection(TextSelection.near(tr.doc.resolve(pos + 1)));
     }
     view.dispatch(tr);
-    const desired = target === caret && oldTop !== undefined ? oldTop : 80;
-    let done = false;
-    const place = () => {
-      if (done) return; done = true;
-      main.removeEventListener("strom-pagination", place);
-      const el = dom(target);
-      if (shown(el)) main.scrollTop += el!.getBoundingClientRect().top - main.getBoundingClientRect().top - desired;
-    };
-    main.addEventListener("strom-pagination", place);
+    anchor = { target, desired: anchor ? anchor.desired : target === caret && oldTop !== undefined ? oldTop : 80 };
+    clearTimeout(anchorTimer);
+    anchorTimer = setTimeout(place, 3000);
     window.dispatchEvent(new Event("strom-layout"));
-    // Fortlaufende Ansicht ohne Seitenplanung: nach dem nächsten Bild ausrichten.
-    requestAnimationFrame(() => { if (document.body.dataset.view === "continuous") place(); });
-    setTimeout(place, 3000);
+    // Ohne neue Seitenplanung (fortlaufende Ansicht oder unveränderter Plan)
+    // nach dem nächsten Bild ausrichten.
+    requestAnimationFrame(() => {
+      if (document.body.dataset.view === "continuous" || paper?.dataset.pagination === "ready") place();
+    });
     renderState();
     view.focus();
   }
