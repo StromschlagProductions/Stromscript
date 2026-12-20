@@ -1,9 +1,10 @@
 import type { Ideas } from "./ideas";
 import type { TimelineContext, TimelineView } from "./timeline/contracts";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
+import {activeEntry} from './workspace';
 import {
   categories, categoryLabels, clockText, effectiveCategory, explicitCategory, firstLine, maxTargetSeconds, modelRole,
-  parsePosition, percentText, placement, positionText, targetSeconds,
+  placement, positionText, targetSeconds,
 } from "./forge-plan-data";
 import "./forge-plan.css";
 
@@ -64,6 +65,7 @@ export interface PlanOptions {
 /** Planning lane inside one timeline view (large or compact). */
 export function attachPlanLane(view: TimelineView, options: PlanOptions) {
   const { ideas } = options;
+  const owner=activeEntry()?.id;
   let context = view.getContext(), selected: string | undefined, frame = 0, disposed = false;
   // While a point is held, the lane is not rebuilt (the held element must stay).
   let holding = false, deferred = false;
@@ -82,6 +84,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
   if (detail) { detail.className = "plan-detail"; detail.setAttribute("aria-label", "Ausgewählter Planungspunkt"); }
 
   function setTarget(seconds: number | null) {
+    if(activeEntry()?.id!==owner||!ideas.enabled())return;
     const before = targetSeconds(ideas.plan()), count = ideas.entries().filter(entry => placement(entry.extra) !== null).length;
     if (seconds !== null && (!Number.isFinite(seconds) || seconds <= 0 || seconds > maxTargetSeconds)) {
       message.textContent = "Bitte eine positive Minutenzahl bis 10080 eingeben."; return;
@@ -102,12 +105,32 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
   };
 
   function place(id: string, at: number) {
+    if(activeEntry()?.id!==owner||!ideas.enabled())return;
     ideas.update(id, { plan: { at: Math.round(at * 100000) / 100000 } });
     // Keep the drawn data current at once, so repeated keys build on it.
     const known = latest.get(id); if (known) known.at = Math.round(at * 100000) / 100000;
     select(id);
     message.textContent = describePosition(at, context, targetSeconds(ideas.plan()));
   }
+  let placing:{id:string;at:number}|undefined,suppressClick=false;
+  const preview=node('div',view.plotElement);preview.className='plan-direct-preview';preview.hidden=true;
+  function drawPlacement(){if(!placing)return;preview.hidden=false;preview.style.left=percentFor(placing.at,context)+'%';message.textContent=`${describePosition(placing.at,context,targetSeconds(ideas.plan()))} (Vorschau). Stelle wählen oder mit Pfeiltasten verschieben; Enter bestätigt, Escape bricht ab.`;}
+  function cancelPlacement(){placing=undefined;preview.hidden=true;view.plotElement.classList.remove('plan-placing');}
+  function beginPlacement(id:string){const entry=ideas.entries().find(e=>e.id===id);if(!entry||!ideas.enabled()||activeEntry()?.id!==owner)return;
+    placing={id,at:placement(entry.extra)??.5};view.plotElement.classList.add('plan-placing');view.plotElement.tabIndex=0;drawPlacement();view.plotElement.focus({preventScroll:true});view.plotElement.scrollIntoView({block:'nearest'});
+  }
+  const directDown=(event:PointerEvent)=>{if(!placing){suppressClick=false;return;}if(event.button!==0)return;event.preventDefault();event.stopImmediatePropagation();};
+  const directMove=(event:PointerEvent)=>{if(!placing)return;const rect=view.plotElement.getBoundingClientRect();placing.at=fractionFor((event.clientX-rect.left)/rect.width*100,context);drawPlacement();};
+  const directUp=(event:PointerEvent)=>{if(!placing||event.button!==0)return;event.preventDefault();event.stopImmediatePropagation();const rect=view.plotElement.getBoundingClientRect(),id=placing.id,at=fractionFor((event.clientX-rect.left)/rect.width*100,context);cancelPlacement();suppressClick=true;place(id,at);requestAnimationFrame(()=>points.get(id)?.point.focus());};
+  const directClick=(event:MouseEvent)=>{if(suppressClick){suppressClick=false;event.preventDefault();event.stopImmediatePropagation();}};
+  const directKey=(event:KeyboardEvent)=>{if(!placing||!['Escape','Enter','ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(event.key==='Escape'){cancelPlacement();message.textContent='Platzierung abgebrochen.';return;}
+    if(event.key==='Enter'){const{id,at}=placing;cancelPlacement();place(id,at);requestAnimationFrame(()=>points.get(id)?.point.focus());return;}
+    const target=targetSeconds(ideas.plan()),step=target!==null?(event.shiftKey?60:10)/target:event.shiftKey?.05:.01;
+    placing.at=event.key==='Home'?0:event.key==='End'?1:Math.max(0,Math.min(1,placing.at+(event.key==='ArrowLeft'?-step:step)));drawPlacement();
+  };
+  view.plotElement.addEventListener('pointerdown',directDown,true);view.plotElement.addEventListener('pointermove',directMove,true);view.plotElement.addEventListener('pointerup',directUp,true);view.plotElement.addEventListener('click',directClick,true);view.plotElement.addEventListener('keydown',directKey,true);
 
   // List entries dropped onto the graphic are placed at the pointer position.
   const releaseDrop = ideas.setDropTarget({
@@ -252,21 +275,9 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     node("h2", detail, at === null ? "Gedanke (nicht platziert)" : "Planungspunkt");
     const text = node("p", detail, entry.text || "(leerer Gedanke)"); text.className = "plan-detail-text";
     node("p", detail, at === null ? "Noch nicht auf der Zeitleiste platziert." : describePosition(at, context, target)).className = "plan-detail-where";
-    const form = node("form", detail); form.className = "plan-position";
-    const label = node("label", form, "Position "), field = node("input", label);
-    field.value = at === null ? "" : target === null ? percentText(at) : clockText(at * target);
-    field.placeholder = target === null ? "z. B. 30 %" : "z. B. 12:00 oder 30 %";
-    field.setAttribute("aria-describedby", "plan-position-error");
-    node("button", form, at === null ? "Platzieren" : "Verschieben").type = "submit";
-    const error = node("span", form); error.id = "plan-position-error"; error.className = "plan-error"; error.setAttribute("role", "alert");
-    form.onsubmit = event => {
-      event.preventDefault();
-      const value = parsePosition(field.value, target);
-      if (value instanceof Error) { error.textContent = value.message; return; }
-      place(entry.id, value);
-    };
     const actions = node("div", detail); actions.className = "plan-detail-actions";
     button(actions, "Im Ideenpool bearbeiten", () => options.revealInList(entry.id));
+    button(actions,at===null?'Auf Zeitleiste platzieren …':'Direkt verschieben …',()=>beginPlacement(entry.id));
     if (at !== null) {
       // Removing the assignment never deletes the thought.
       const remove = button(actions, "Zuordnung entfernen", () => { ideas.update(entry.id, { plan: undefined, modelRole: undefined }); message.textContent = "Zuordnung entfernt. Der Gedanke bleibt im Ideenpool."; });
@@ -298,12 +309,13 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     // Never overwrite the field while the author types into it.
     if (!targetField.dataset.editing) targetField.value = target === null ? "" : String(Math.round(target / 60 * 100) / 100);
     relative.disabled = target === null;
-    help.textContent = target === null ? "Ohne Zielzeit: Planung zwischen Anfang und Ende." : "Positionen beziehen sich auf diese Zielzeit, nicht auf die Skriptschätzung.";
+    help.textContent = target === null ? 'Planung zwischen Anfang und Ende.' : '';
     controls.toggleAttribute("inert", !ideas.enabled());
     view.setPlanTarget(target);
     layout(placed);
     empty.textContent = placed.length ? "" : "Gedanken aus der Liste hierher ziehen oder „Auf Zeitleiste platzieren …“ verwenden.";
     renderDetail(entries);
+    if(placing)drawPlacement();
   }
   function schedule() { if (!frame && !disposed) frame = requestAnimationFrame(render); }
   const unsubscribeIdeas = ideas.onChange(schedule);
@@ -316,10 +328,12 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     /** Re-read outside state (for example the shown narrative model). */
     refresh: () => schedule(),
     select(id: string) { select(id); requestAnimationFrame(() => lane.querySelector<HTMLElement>(`.plan-point[data-idea-id="${id}"]`)?.scrollIntoView({ block: "nearest" })); },
+    beginPlacement,
     dispose() {
       if (disposed) return;
       disposed = true; cancelAnimationFrame(frame); unsubscribeIdeas(); unsubscribeView(); resize.disconnect(); releaseDrop();
       points.clear(); lane.remove(); empty.remove(); controls.remove(); message.remove(); detail?.remove();
+      preview.remove();view.plotElement.removeEventListener('pointerdown',directDown,true);view.plotElement.removeEventListener('pointermove',directMove,true);view.plotElement.removeEventListener('pointerup',directUp,true);view.plotElement.removeEventListener('click',directClick,true);view.plotElement.removeEventListener('keydown',directKey,true);
     },
   };
   view.onDispose(handle.dispose);
@@ -345,15 +359,17 @@ export function attachIdeaActions(host: HTMLElement, ideas: Ideas, options: { pl
   const render = () => {
     frame = 0;
     const id = ideas.currentId(), entry = ideas.entries().find(item => item.id === id);
+    const actionOwner=activeEntry()?.id;
     bar.replaceChildren();
     if (!entry || !ideas.enabled() || (!entry.text && ideas.entries().length === 1)) return;
     const at = placement(entry.extra);
     if (at !== null) node("span", bar, `Geplant ${positionText(at, targetSeconds(ideas.plan()), ideas.estimateSeconds())}`).className = "idea-planned-position";
-    const place = button(bar, at === null ? "Auf Zeitleiste platzieren …" : "Position ändern …", () => options.place(entry.id));
+    const place = button(bar, at === null ? "Auf Zeitleiste platzieren …" : "Auf Zeitleiste verschieben …", () => {if(actionOwner===activeEntry()?.id)options.place(entry.id);});
     place.className = "idea-action-place";
     if (at !== null && options.show) button(bar, "In Zeitleiste zeigen", () => options.show!(entry.id));
     if (at !== null) button(bar, "Zuordnung entfernen", () => ideas.update(entry.id, { plan: undefined, modelRole: undefined })).title = "Nur die Zeitposition entfernen; der Gedanke bleibt erhalten.";
     categorySelect(bar, ideas, entry);
+    button(bar,'Im Skript platzieren …',()=>window.dispatchEvent(new CustomEvent('strom-place-script-note',{detail:{owner:actionOwner,id:entry.id}})));
   };
   // Pointer use keeps the caret in the list.
   bar.addEventListener("pointerdown", event => { if ((event.target as Element).closest("button")) event.preventDefault(); });
@@ -364,29 +380,5 @@ export function attachIdeaActions(host: HTMLElement, ideas: Ideas, options: { pl
   return { dispose() { cancelAnimationFrame(frame); unsubscribe(); bar.remove(); }, element: bar };
 }
 
-/** Inline "Auf Zeitleiste platzieren …" form; no drag over several screen heights. */
-export function placeForm(host: HTMLElement, ideas: Ideas, id: string, done: () => void) {
-  host.querySelector(".place-form")?.remove();
-  const entry = ideas.entries().find(item => item.id === id);
-  if (!entry) return;
-  const target = targetSeconds(ideas.plan()), at = placement(entry.extra);
-  const form = node("form", host); form.className = "place-form"; form.setAttribute("aria-label", "Auf Zeitleiste platzieren");
-  node("strong", form, firstLine(entry.text, 60));
-  if (at !== null) node("p", form, `Geplant ${positionText(at, target, ideas.estimateSeconds())}`);
-  const label = node("label", form, target === null ? "Position (Anteil) " : "Position (Minuten oder Anteil) "), field = node("input", label);
-  field.placeholder = target === null ? "z. B. 30 %" : `z. B. 12:00 (Ziel ${clockText(target)} Min.)`;
-  field.value = at === null ? "" : target === null ? percentText(at) : clockText(at * target);
-  node("button", form, "Platzieren").type = "submit";
-  button(form, "Abbrechen", () => { form.remove(); done(); });
-  const error = node("span", form); error.className = "plan-error"; error.setAttribute("role", "alert");
-  form.onsubmit = event => {
-    event.preventDefault();
-    const value = parsePosition(field.value, target);
-    if (value instanceof Error) { error.textContent = value.message; field.focus(); return; }
-    ideas.update(id, { plan: { at: Math.round(value * 100000) / 100000 } });
-    form.remove(); done();
-  };
-  form.onkeydown = event => { if (event.key === "Escape") { event.preventDefault(); form.remove(); done(); } };
-  field.focus();
-  return form;
-}
+/** Open the existing full timeline for direct placement, never a percentage form. */
+export function requestPlanPlacement(ideas:Ideas,id:string){ideas.flush();window.dispatchEvent(new CustomEvent('strom-open-forge-plan',{detail:{id,place:true,owner:activeEntry()?.id}}));}

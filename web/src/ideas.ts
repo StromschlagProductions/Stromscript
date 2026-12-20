@@ -9,6 +9,7 @@ import { newId, type Document, type IdeaEntry } from "./model";
 import { sortable } from "./reorder";
 import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace } from "./workspace";
 import { effectiveCategory, categoryLabels, placement, positionText, targetSeconds, type ForgePlan } from "./forge-plan-data";
+import {knownNotes} from './script-notes/data';
 import "./ideas.css";
 import { ideaSelection } from './consultation/selection';
 import { validateStore as validateConsultation } from './consultation/contracts';
@@ -68,10 +69,10 @@ function entryText(node: PMNode) {
   return text;
 }
 /** Editor document → stored entries. A single empty entry is no list at all. */
-export function serializeIdeas(doc: PMNode): Entries {
+export function serializeIdeas(doc: PMNode,keepEmpty=false): Entries {
   const entries: IdeaEntry[] = [];
   doc.forEach(node => entries.push({ ...(node.attrs.extra ?? {}), id: node.attrs.id ?? newId(), text: entryText(node) }));
-  return entries.length === 1 && !entries[0].text ? undefined : entries;
+  return entries.length===1&&!entries[0].text&&!keepEmpty&&Object.keys(entries[0]).every(k=>k==='id'||k==='text')?undefined:entries;
 }
 /** Planning settings of the editor document (project.forgePlan). */
 export function serializePlan(doc: PMNode): ForgePlan | undefined {
@@ -365,6 +366,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   root.append(empty);
   let pending = false, timer: ReturnType<typeof setTimeout> | undefined, enabled = false;
   let owner: string | undefined, written: Stored = { ideas: undefined, plan: undefined };
+  let dragOwner:string|undefined;
+  root.addEventListener('pointerdown',event=>{if((event.target as Element).closest('[data-idea-handle]'))dragOwner=owner;},true);
   const listeners = new Set<() => void>();
   const notify = () => { for (const listener of listeners) listener(); };
   let lastFocus: "script" | "ideas" = "script";
@@ -392,14 +395,15 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
       timer = setTimeout(flush, 300);
     },
   });
-  function flush() {
+  function flush(force=false) {
     clearTimeout(timer); timer = undefined;
-    if (!pending) return;
+    if (!pending&&!force) return;
     pending = false;
     const entry = activeEntry();
     const native = script.state.doc.attrs.native as Document | null;
     if (!entry || entry.id !== owner || !native) return;
-    const next: Stored = { ideas: serializeIdeas(view.state.doc), plan: serializePlan(view.state.doc), consultation:view.state.doc.attrs.consultation };
+    const keepEmpty=knownNotes(native.project?.scriptNotes)?.items.some(note=>note.ideaId===view.state.doc.firstChild?.attrs.id)??false;
+    const next: Stored = { ideas: serializeIdeas(view.state.doc,keepEmpty), plan: serializePlan(view.state.doc), consultation:view.state.doc.attrs.consultation };
     if (sameStored(next, nativeStored(script.state.doc))) { written = nativeStored(script.state.doc); return; }
     const project = { ...native.project };
     if (next.ideas) project.ideas = next.ideas; else delete project.ideas;
@@ -458,9 +462,9 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     }
     if (!sorted.has(scroller)) {
       sorted.add(scroller);
-      sortable(scroller, ".idea[data-drag-id]", (id, before) => moveIdea(view, id, before), "[data-idea-handle]", {
-        over: (x, y) => { hoveredDrop=undefined;for(const target of dropTargets)if(target.over(x,y)&&!hoveredDrop)hoveredDrop=target;return !!hoveredDrop; },
-        drop: (id, x, y) => !!hoveredDrop?.drop(id, x, y),
+      sortable(scroller, ".idea[data-drag-id]", (id, before) => {if(owner&&dragOwner===owner)moveIdea(view,id,before);}, "[data-idea-handle]", {
+        over: (x, y) => { hoveredDrop=undefined;if(!owner||dragOwner!==owner)return false;for(const target of dropTargets)if(target.over(x,y)&&!hoveredDrop)hoveredDrop=target;return !!hoveredDrop; },
+        drop: (id, x, y) => !!owner&&dragOwner===owner&&!!hoveredDrop?.drop(id, x, y),
       });
     }
     shown = where;
@@ -601,7 +605,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     setFilter(filter: { placed?: "all" | "placed" | "open"; category?: string }) {
       root.dataset.placedFilter = filter.placed ?? "all"; root.dataset.categoryFilter = filter.category ?? "all";
     },
-    markFocused: () => { lastFocus = "ideas"; view.dispatch(closeHistory(view.state.tr)); },
+    markFocused: (target: "ideas"|"script"="ideas") => { lastFocus = target; view.dispatch(closeHistory(view.state.tr)); },
     shortView: (where: "side" | "forge") => hosts.get(where)?.short ?? where === "side",
     focusedLast: () => lastFocus === "ideas",
     undo: () => { view.focus(); undo(view.state, view.dispatch); },

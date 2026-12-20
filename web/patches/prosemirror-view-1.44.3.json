@@ -1,12 +1,12 @@
 {
   "package": "prosemirror-view",
   "version": "1.44.3",
-  "reason": "Skip the local inline-decoration scan when an immutable set contains no local inline decorations. Keep tree, mapping, node attributes and widgets unchanged.",
+  "reason": "Skip the local inline-decoration scan when an immutable set contains no local inline decorations. Keep tree, mapping, node attributes and widgets unchanged. Update the root document in place when only opaque native metadata changes; rendered node attributes, marks and structure retain their normal checks.",
   "files": [
     {
       "file": "dist/index.js",
       "originalSha256": "f635ddab81d9e6193f5eeeaa303270eee7db4f32a28f9874ac321b48e68a3aba",
-      "patchedSha256": "5d51fc8326109464dd2fc03eecee5972a264987afacdf5fce4a04c381d85eeaf",
+      "patchedSha256": "9247d6e8bf4848cdb3137b13bfab563ca2b99e69005a656257abdc453bb2f7c8",
       "changes": [
         {
           "before": "        this.children = children.length ? children : none;",
@@ -15,13 +15,17 @@
         {
           "before": "for (let i = 0; i < this.local.length; i++) {\n            let dec = this.local[i];\n            if (dec.from < end",
           "after": "if (this._strom_hasInlineLocal) for (let i = 0; i < this.local.length; i++) {\n            let dec = this.local[i];\n            if (dec.from < end"
+        },
+        {
+          "before": "if ((this.damage & 4 /* Damage.Structure */) || !node.sameMarkup(this.node))",
+          "after": "if ((this.damage & 4 /* Damage.Structure */) || (!node.sameMarkup(this.node) && !(pos === -1 && node.type === this.node.type && Object.prototype.hasOwnProperty.call(node.attrs, \"native\") && node.sameMarkup(this.node.type.create(Object.assign({}, this.node.attrs, {native: node.attrs.native}), null, this.node.marks)))))"
         }
       ]
     },
     {
       "file": "dist/index.cjs",
       "originalSha256": "a2944682bb382fe0cf4e1fb4d7a6aefde555e8b89967d96a278006e9377f279b",
-      "patchedSha256": "0a734677a4c4aeeca21722e1f0fdff33de7f952ebb67988840de77d647055de9",
+      "patchedSha256": "2bde3f3ace17972fd111b99995de99223df23bf3e3201f53ebff8aec5aabc578",
       "changes": [
         {
           "before": "    this.children = children.length ? children : none;",
@@ -30,6 +34,10 @@
         {
           "before": "for (var i = 0; i < this.local.length; i++) {\n        var dec = this.local[i];\n        if (dec.from < end",
           "after": "if (this._strom_hasInlineLocal) for (var i = 0; i < this.local.length; i++) {\n        var dec = this.local[i];\n        if (dec.from < end"
+        },
+        {
+          "before": "if (this.damage & 4 || !node.sameMarkup(this.node))",
+          "after": "if (this.damage & 4 || (!node.sameMarkup(this.node) && !(pos === -1 && node.type === this.node.type && Object.prototype.hasOwnProperty.call(node.attrs, \"native\") && node.sameMarkup(this.node.type.create(Object.assign({}, this.node.attrs, {native: node.attrs.native}), null, this.node.marks)))))"
         }
       ]
     }

@@ -45,6 +45,15 @@ jobs:
         env:
           STROM_CONSULTATION_BUILT: '1'
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
+      - name: Shared script notes in both production browser engines
+        run: npx playwright test -c playwright.script-notes.config.ts --reporter=line,github
+        working-directory: web
+        env:
+          STROM_NOTES_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+      - name: Independent positions and exact deletion history
+        run: npx playwright test -c playwright.script-notes-contract.config.ts --reporter=line,github
+        working-directory: web
       - name: Capture the currently public program read-only
         run: node ci/workplace/capture-public.mjs "$RUNNER_TEMP/consultation-previous-web"
       - name: Waiting PWA update, old project and offline process restart
@@ -67,4 +76,6 @@ jobs:
             web/test-results/consultation/
             web/test-results/consultation-update/
             web/test-results/consultation-native/
+            web/test-results/script-notes/
+            web/test-results/script-notes-contract/
           if-no-files-found: warn

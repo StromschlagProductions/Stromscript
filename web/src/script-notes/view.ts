@@ -12,7 +12,7 @@ import './notes.css';
 const renderKey=new PluginKey<{token:number;decos:DecorationSet;ids?:Set<string>}>('scriptNotesView');
 let token=0;
 interface Box {root:HTMLElement;field:HTMLTextAreaElement;time:HTMLElement;done:HTMLButtonElement;lastText?:string;lastTime?:string;lastDone?:boolean;owner?:string;token:number;composing:boolean}
-interface Controller {ideas:Ideas;refresh():void;place(id:string):void;focus(id:string):void;estimate():number|null}
+interface Controller {ideas:Ideas;refresh():void;place(id:string):void;focus(id:string):void;scriptAction():void;estimate():number|null}
 interface Context {boxes:Map<string,Box>;controller?:Controller;controllerEditor?:Editor;observer?:ResizeObserver;heights:Map<string,number>;entries:Map<string,{id:string;text:string;extra:Record<string,unknown>|null}>;notesSource?:unknown;notes:Map<string,NotePosition>;pendingResize:Set<Box>;resizeFrame?:number}
 const contexts=new WeakMap<EditorView,Context>();
 function context(view:EditorView){let c=contexts.get(view);if(!c){c={boxes:new Map(),heights:new Map(),entries:new Map(),notes:new Map(),pendingResize:new Set()};contexts.set(view,c);}return c;}
@@ -41,11 +41,11 @@ function createBox(view:EditorView,id:string,instance:number){
   const time=document.createElement('span');time.className='script-note-time';time.hidden=true;
   const box:Box={root,field,time,done:button('',()=>{}),owner:activeEntry()?.id,token:instance,composing:false};
   const guarded=(action:()=>void)=>()=>{if(isCurrent(view,box))action();};
-  const remove=button('Aus Skript entfernen',guarded(()=>{c.controller?.ideas.flush();unplaceNote(c.controllerEditor!,id);}));
+  const remove=button('Aus Skript entfernen',guarded(()=>{c.controller?.ideas.flush();unplaceNote(c.controllerEditor!,id);c.controller?.scriptAction();}));
   // The host editor is kept outside serialized project data.
-  box.done=button('Umgesetzt',guarded(()=>changeNotes(c.controllerEditor!,store=>({...store,items:store.items.map(n=>n.ideaId===id?{...n,done:!n.done}:n)}))));
+  box.done=button('Umgesetzt',guarded(()=>{changeNotes(c.controllerEditor!,store=>({...store,items:store.items.map(n=>n.ideaId===id?{...n,done:!n.done}:n)}));c.controller?.focus(id);}));
   tools.append(box.done,button('Umplatzieren …',guarded(()=>c.controller?.place(id))),remove,
-    button('Umgesetzte ausblenden',guarded(()=>changeNotes(c.controllerEditor!,store=>({...store,showDone:false})))));
+    button('Umgesetzte ausblenden',guarded(()=>{changeNotes(c.controllerEditor!,store=>({...store,showDone:false}));c.controller?.scriptAction();})));
   root.append(tools,field,time);c.boxes.set(id,box);c.heights.delete(id);domContexts.set(root,c);
   if(!c.controller&&!c.entries.size)for(const e of view.state.doc.attrs.native?.project?.ideas??[]){const{id:ideaId,text,...extra}=e;c.entries.set(ideaId,{id:ideaId,text,extra});}
   field.addEventListener('focus',()=>c.controller?.ideas.markFocused());
@@ -55,7 +55,7 @@ function createBox(view:EditorView,id:string,instance:number){
   field.addEventListener('blur',()=>{save();c.controller?.ideas.flush();});
   field.addEventListener('keydown',event=>{
     if((event.ctrlKey||event.metaKey)&&!event.altKey&&['z','y'].includes(event.key.toLowerCase())){
-      event.preventDefault();event.stopImmediatePropagation();if(isCurrent(view,box))c.controller?.ideas.history(event.key.toLowerCase()==='y'||event.shiftKey?'redo':'undo');
+      event.preventDefault();event.stopImmediatePropagation();if(isCurrent(view,box)){const direction=event.key.toLowerCase()==='y'||event.shiftKey?'redo':'undo';if(c.controller?.ideas.focusedLast())c.controller.ideas.history(direction);else {c.controllerEditor!.commands[direction]();c.controller?.focus(id);}}
     }else if(event.key==='Escape'){
       event.preventDefault();event.stopPropagation();const at=currentNotes(view.state.doc)?.items.find(n=>n.ideaId===id)?.position;
       if(at!==null&&at!==undefined){view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(at))));view.focus();}
@@ -106,17 +106,19 @@ export const scriptNoteLayoutKey=(view:EditorView)=>JSON.stringify(scriptNoteLay
 
 export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeSource){
   const view=editor.view,c=context(view);c.controllerEditor=editor;
-  let estimate:number|null=null,releaseRuntime:(()=>void)|undefined,lastIdeaDoc:unknown,refreshing=false,pending:{id:string;owner:string}|undefined;
-  const toggle=button('Skriptnotizen',()=>changeNotes(editor,s=>({...s,visible:s.visible===false})));
+  let estimate:number|null=null,releaseRuntime:(()=>void)|undefined,lastIdeaDoc:unknown,refreshing=false,focusEpoch=0,pending:{id:string;owner:string}|undefined;
+  const toggle=button('Skriptnotizen',()=>{changeNotes(editor,s=>({...s,visible:s.visible===false}));ideas.markFocused('script');});
+  const showDone=button('Umgesetzte anzeigen',()=>{changeNotes(editor,s=>({...s,showDone:true}));ideas.markFocused('script');});showDone.id='script-notes-show-done';showDone.hidden=true;
   toggle.id='script-notes-toggle';toggle.title='Alle Skriptnotizen ein- oder ausblenden';
-  document.querySelector('#zoom')?.closest('label')?.after(toggle);
+  document.querySelector('#zoom')?.closest('label')?.after(toggle,showDone);
   const message=document.createElement('span');message.className='script-note-message';message.setAttribute('role','status');document.body.append(message);
   const line=document.createElement('div');line.className='script-note-drop-line';line.hidden=true;document.body.append(line);
-  function focus(id:string){requestAnimationFrame(()=>{const box=c.boxes.get(id);box?.root.scrollIntoView({block:'nearest'});box?.field.focus();});}
+  function focus(id:string){const epoch=++focusEpoch,owner=activeEntry()?.id;requestAnimationFrame(()=>{if(epoch!==focusEpoch||pending||owner!==activeEntry()?.id)return;const box=c.boxes.get(id);box?.root.scrollIntoView({block:'nearest'});box?.field.focus();ideas.markFocused('script');});}
   function refresh(){
     if(refreshing)return;refreshing=true;
     try{
       const raw=rawNotes(view.state.doc),store=currentNotes(view.state.doc);
+      showDone.hidden=store?.showDone!==false;showDone.disabled=!ideas.enabled();
       toggle.disabled=!ideas.enabled()||(raw!==undefined&&!store);toggle.setAttribute('aria-pressed',String(store?.visible!==false));
       const changed=lastIdeaDoc!==ideas.view.state.doc;
       if(changed)c.entries=new Map(ideas.entries().map(e=>[e.id,e]));
@@ -126,24 +128,25 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
       for(const[id,box]of c.boxes)updateBox(view,id,box);
     }finally{refreshing=false;}
   }
-  function arm(id:string){ideas.flush();const owner=activeEntry()?.id;if(!owner||!ideas.entries().some(e=>e.id===id))return;
-    pending={id,owner};window.dispatchEvent(new Event('strom-open-script'));message.textContent='Stelle zwischen Skriptabsätzen wählen oder Enter an der aktuellen Stelle. Escape bricht ab.';message.hidden=false;view.focus();}
-  c.controller={ideas,refresh,place:arm,focus,estimate:()=>estimate};
-  const valid=()=>ideas.enabled()&&!view.dom.closest('[hidden],[inert]')&&!!view.dom.getBoundingClientRect().width;
+  function editableNotes(){const raw=rawNotes(view.state.doc);return raw===undefined||!!currentNotes(view.state.doc);}
+  function arm(id:string){if(!editableNotes()){message.textContent='Dieses neuere Skriptnotizformat bleibt unverändert erhalten.';message.hidden=false;return;}ideas.flush();const owner=activeEntry()?.id;if(!owner||!ideas.entries().some(e=>e.id===id))return;
+    focusEpoch++;pending={id,owner};window.dispatchEvent(new Event('strom-open-script'));message.textContent='Stelle zwischen Skriptabsätzen wählen oder Enter an der aktuellen Stelle. Escape bricht ab.';message.hidden=false;view.focus();}
+  c.controller={ideas,refresh,place:arm,focus,scriptAction:()=>ideas.markFocused('script'),estimate:()=>estimate};
+  const valid=()=>editableNotes()&&ideas.enabled()&&!view.dom.closest('[hidden],[inert]')&&!!view.dom.getBoundingClientRect().width;
   function target(x:number,y:number){if(!valid())return undefined;const rect=view.dom.getBoundingClientRect();if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return undefined;
     const pos=view.posAtCoords({left:x,top:y});return pos?noteBoundary(view.state.doc,pos.pos):undefined;}
   function preview(x:number,y:number){const at=target(x,y);line.hidden=at===undefined;if(at!==undefined){const rect=view.dom.getBoundingClientRect(),coords=view.coordsAtPos(at);line.style.cssText=`left:${rect.left}px;top:${coords.top}px;width:${rect.width}px`; }return at;}
-  function finish(id:string,at:number){ideas.flush();placeNote(editor,id,at);pending=undefined;line.hidden=true;message.hidden=true;focus(id);}
+  function finish(id:string,at:number){ideas.flush();placeNote(editor,id,at);ideas.flush(true);pending=undefined;line.hidden=true;message.hidden=true;focus(id);}
   const releaseDrop=ideas.setDropTarget({over(x,y){return preview(x,y)!==undefined;},drop(id,x,y){const at=target(x,y);if(at===undefined)return false;finish(id,at);return true;}});
   view.dom.addEventListener('pointermove',event=>{if(pending)preview(event.clientX,event.clientY);});
   view.dom.addEventListener('pointerdown',event=>{if(!pending||event.button!==0||(event.target as Element).closest('.script-note'))return;
     if(pending.owner!==activeEntry()?.id){pending=undefined;return;}const at=target(event.clientX,event.clientY);if(at!==undefined){event.preventDefault();event.stopImmediatePropagation();finish(pending.id,at);}},true);
-  view.dom.addEventListener('keydown',event=>{if(!pending)return;if(event.key==='Escape'){event.preventDefault();pending=undefined;line.hidden=true;message.hidden=true;}else if(event.key==='Enter'){event.preventDefault();event.stopImmediatePropagation();if(pending.owner===activeEntry()?.id)finish(pending.id,noteBoundary(view.state.doc,view.state.selection.head));}},true);
+  view.dom.addEventListener('keydown',event=>{if(!pending)return;if((event.ctrlKey||event.metaKey)&&['Home','End'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();view.dispatch(view.state.tr.setSelection(event.key==='Home'?TextSelection.atStart(view.state.doc):TextSelection.atEnd(view.state.doc)).scrollIntoView());return;}if(event.key==='Escape'){event.preventDefault();pending=undefined;line.hidden=true;message.hidden=true;}else if(event.key==='Enter'){event.preventDefault();event.stopImmediatePropagation();if(pending.owner===activeEntry()?.id){let at=view.state.selection.head;const selection=view.dom.ownerDocument.getSelection();if(selection?.focusNode&&view.dom.contains(selection.focusNode))try{at=view.posAtDOM(selection.focusNode,selection.focusOffset);}catch{/* Detached browser selection: keep the current editor caret. */}finish(pending.id,noteBoundary(view.state.doc,at));}}},true);
   const offIdeas=ideas.onChange(refresh),offRuntime=runtime.subscribe(snapshot=>{const next=snapshot?.status==='ready'&&snapshot.documentId===activeEntry()?.id?snapshot.analysis.total.estimate:null;
     if(estimate!==next){estimate=next;for(const[id,box]of c.boxes)updateBox(view,id,box);}});
-  const documentChanged=()=>{pending=undefined;line.hidden=true;message.hidden=true;estimate=null;lastIdeaDoc=undefined;refresh();};
+  const documentChanged=()=>{focusEpoch++;pending=undefined;line.hidden=true;message.hidden=true;estimate=null;lastIdeaDoc=undefined;refresh();};
   const addEvent=(event:Event)=>{const request=(event as CustomEvent<{owner:string;position:number}>).detail;
-    if(request.owner!==activeEntry()?.id||!ideas.enabled())return;
+    if(request.owner!==activeEntry()?.id||!ideas.enabled()||!editableNotes())return;
     const id=ideas.createIdea('',{category:'notiz'});if(id)finish(id,request.position);
   };
   const placeEvent=(event:Event)=>{const request=(event as CustomEvent<{owner:string;id:string}>).detail;if(request.owner===activeEntry()?.id)arm(request.id);};
@@ -151,6 +154,6 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
   const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){pending=undefined;line.hidden=true;message.hidden=true;}};
   window.addEventListener('strom-document-changed',documentChanged);window.addEventListener('strom-add-script-note',addEvent);window.addEventListener('strom-place-script-note',placeEvent);
   window.addEventListener('pointerup',endPreview);window.addEventListener('pointercancel',endPreview);window.addEventListener('keydown',escape);
-  editor.on('destroy',()=>{offIdeas();offRuntime();releaseRuntime?.();releaseDrop();toggle.remove();message.remove();line.remove();window.removeEventListener('strom-document-changed',documentChanged);window.removeEventListener('strom-add-script-note',addEvent);window.removeEventListener('strom-place-script-note',placeEvent);window.removeEventListener('pointerup',endPreview);window.removeEventListener('pointercancel',endPreview);window.removeEventListener('keydown',escape);c.observer?.disconnect();if(c.resizeFrame)cancelAnimationFrame(c.resizeFrame);c.boxes.clear();c.heights.clear();c.pendingResize.clear();contexts.delete(view);});
-  refresh();return {place:arm,focus,add(position:number){if(!ideas.enabled())return;const id=ideas.createIdea('',{category:'notiz'});if(id)finish(id,position);}};
+  editor.on('destroy',()=>{offIdeas();offRuntime();releaseRuntime?.();releaseDrop();toggle.remove();showDone.remove();message.remove();line.remove();window.removeEventListener('strom-document-changed',documentChanged);window.removeEventListener('strom-add-script-note',addEvent);window.removeEventListener('strom-place-script-note',placeEvent);window.removeEventListener('pointerup',endPreview);window.removeEventListener('pointercancel',endPreview);window.removeEventListener('keydown',escape);c.observer?.disconnect();if(c.resizeFrame)cancelAnimationFrame(c.resizeFrame);c.boxes.clear();c.heights.clear();c.pendingResize.clear();contexts.delete(view);});
+  refresh();return {place:arm,focus,add(position:number){if(!ideas.enabled()||!editableNotes())return;const id=ideas.createIdea('',{category:'notiz'});if(id)finish(id,position);}};
 }
