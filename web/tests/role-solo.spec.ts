@@ -110,8 +110,15 @@ test("I26: Reiter Rollen als Kanalliste mit Kennzahlen; Figur-Symbol öffnet ihn
   await expect(page.locator(".management-dialog h2")).toHaveText("Rollen, Casting & Koordination");
 });
 
+/** Die Stelle bleibt, soweit der kürzere gefilterte Inhalt das Scrollen zulässt. */
+async function samePlace(page: Page, locator: import("@playwright/test").Locator, top: number) {
+  const delta = Math.abs((await locator.boundingBox())!.y - top);
+  const atEnd = await page.locator("main").evaluate(m => m.scrollTop >= m.scrollHeight - m.clientHeight - 1);
+  expect(delta < 3 || atEnd, `Abweichung ${delta}px`).toBe(true);
+}
+
 test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeilen, Hinweis und Alle zeigen", async ({ page }) => {
-  await start(page, soloDocument(), "SOLOPROBE");
+  await start(page, soloDocument(8), "SOLOPROBE");
   await page.locator("#casting").click();
   const breaksBefore = await page.locator("#paper .page-break").count();
   const zoom = await page.locator("#zoom").inputValue();
@@ -144,7 +151,7 @@ test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeile
   // Die Seiten folgen dem sichtbaren Inhalt.
   expect(await page.locator("#paper .page-break").count()).toBeLessThanOrEqual(breaksBefore);
   // Der Cursor-Satz bleibt an derselben Bildschirmstelle.
-  expect(Math.abs((await darius3.boundingBox())!.y - topBefore)).toBeLessThan(3);
+  await samePlace(page, darius3, topBefore);
   await shot(page, "solo-darius-mara");
 
   // Szene ohne sichtbaren Inhalt fällt weg: Solo nur DARIUS → Szene 2 (ohne Darius) verschwindet.
@@ -180,7 +187,7 @@ test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeile
   await expect(paragraph(page, "Der Erzähler eröffnet Szene 1.")).toBeVisible();
   await expect(heading).not.toHaveClass(/solo-divider/);
   await expect(page.locator("#paper .scene-cast").first()).toBeVisible();
-  expect(Math.abs((await edited.boundingBox())!.y - topFiltered)).toBeLessThan(3);
+  await samePlace(page, edited, topFiltered);
   expect(await page.evaluate(() => {
     const s = getSelection(); return s?.anchorNode?.parentElement?.closest("p")?.textContent ?? "";
   })).toContain("Nachtrag");
