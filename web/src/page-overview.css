@@ -1,4 +1,4 @@
-#page-overview[hidden], #overview-sizes[hidden], .refinement .zoom[hidden] { display: none !important; }
+#page-overview[hidden], .refinement .zoom[hidden] { display: none !important; }
 #page-overview { width: 100%; box-sizing: border-box; padding: 18px; color: var(--shell-text, #eee); }
 #page-overview > p:empty { display: none; }
 .overview-pages { display: grid; grid-template-columns: repeat(auto-fit, min(100%, 174px)); gap: 20px; justify-content: center; align-items: start; }
@@ -9,9 +9,9 @@
 .overview-sheet svg { mix-blend-mode: multiply; pointer-events: none; }
 .overview-number { font-size: calc(13px * var(--ui-scale, 1)); line-height: 1.4; }
 .overview-page:hover .overview-sheet, .overview-page:focus-visible .overview-sheet { outline: 2px solid var(--shell-signal, #77c4a2); outline-offset: 3px; }
-#overview-sizes { display: flex; gap: 2px; }
-#overview-sizes button { width: auto; min-width: 3.2em; flex: none; font-size: calc(13px * var(--ui-scale, 1)); margin: 0; padding: 4px 7px; }
-#overview-sizes button[aria-pressed="true"], #page-overview-toggle[aria-pressed="true"] { background: #485560; box-shadow: inset 0 -2px var(--shell-signal, #77c4a2); }
+#overview-size-menu button::before { content: "✓"; display: inline-block; width: 1.4em; visibility: hidden; }
+#overview-size-menu button[aria-checked="true"]::before { visibility: visible; }
+#page-overview-toggle[aria-pressed="true"] { background: #485560; box-shadow: inset 0 -2px var(--shell-signal, #77c4a2); }
 @media screen {
 body.page-overview main { display: block; overflow: auto; min-width: 0; padding: 0; }
 body.page-overview .script-scroll-reserve { display: none; }
@@ -21,4 +21,4 @@ body.page-overview #script-frame, body.page-overview #editor-cover-frame { posit
 body.page-overview #roles-panel .solo-row > input { grid-column: 3 / span 2; grid-row: 1; justify-self: end; }
 body.page-overview #roles-panel .solo-foot [hidden] { display: none; }
 }
-@media print { #page-overview, #overview-sizes { display: none !important; } }
+@media print { #page-overview { display: none !important; } }

@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/core";
 import { activeEntry } from "./workspace";
 import { channels, modes } from "./role-solo";
 import { collectRoleRows } from "./role-channel-rows";
-import { overviewActive, overviewState, setOverview } from "./page-overview-state";
+import { overviewActive, overviewState, overviewSize, setOverviewSize, setOverview } from "./page-overview-state";
 import { outputFontMetricRounding } from "./font-metrics";
 import { outputOriginalFonts } from "./original-fonts";
 import { alignSceneViewport, releaseZoomViewport } from "./zoom-anchor";
@@ -23,11 +23,19 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
   const status = document.createElement("p"); status.role = "status";
   const pages = document.createElement("div"); pages.className = "overview-pages";
   grid.append(status, pages); main.append(grid);
-  const sizes = document.createElement("div"); sizes.id = "overview-sizes"; sizes.hidden = true;
-  sizes.role = "group"; sizes.setAttribute("aria-label", "Vorschaugröße"); zoom.after(sizes);
+  const viewMenu = [...document.querySelectorAll("header nav > details")].find(menu => menu.querySelector("summary")?.textContent === "Ansicht")!;
+  const sizes = document.createElement("details"); sizes.className = "submenu"; sizes.id = "overview-size-menu";
+  const summary = document.createElement("summary"); summary.textContent = "Seitenübersicht"; summary.setAttribute("aria-haspopup", "menu");
+  // Hover already opens a submenu; clicking/tapping its heading must keep it
+  // open instead of immediately reversing that pointer-over transition.
+  summary.onclick = event => { event.preventDefault(); sizes.open = true; };
+  const sizeMenu = document.createElement("div"); sizeMenu.className = "submenu-items";
+  sizeMenu.role = "menu"; sizeMenu.setAttribute("aria-label", "Vorschaugröße der Seitenübersicht");
+  sizes.append(summary, sizeMenu); viewMenu.querySelector(".menu-items")!.append(sizes);
   const sizeButtons = ([['small', 'Klein'], ['large', 'Groß']] as const).map(([size, label]) => {
     const b = document.createElement("button"); b.type = "button"; b.textContent = label;
-    b.onclick = () => { overviewState().size = size; applySize(); }; sizes.append(b); return b;
+    b.id = `overview-size-${size}`; b.role = "menuitemradio"; b.setAttribute("aria-label", label);
+    b.onclick = () => setOverviewSize(size); sizeMenu.append(b); return b;
   });
   let generation = 0, worker: Worker | undefined, cancelOutput: (() => void) | undefined;
   let pdf: import("pdfjs-dist").PDFDocumentProxy | undefined;
@@ -44,8 +52,8 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
   const visible = new Set<HTMLElement>(), painted = new WeakSet<HTMLElement>();
   let painting = false;
   function applySize() {
-    grid.dataset.size = overviewState().size;
-    sizeButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(overviewState().size === (i ? "large" : "small"))));
+    grid.dataset.size = overviewSize();
+    sizeButtons.forEach((b, i) => b.setAttribute("aria-checked", String(overviewSize() === (i ? "large" : "small"))));
   }
   function markers() {
     if (!plan) return;
@@ -171,7 +179,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
     }
   }
   function leave(restore = true) {
-    setOverview(false); grid.hidden = true; zoom.hidden = false; sizes.hidden = true; frame.inert = false;
+    setOverview(false); grid.hidden = true; zoom.hidden = false; frame.inert = false;
     toggle.setAttribute("aria-pressed", "false");
     // Cancel work; retain the selected channels and size, not canvases/PDF buffers.
     cancel(); output = undefined; plan = undefined; stale = true; pages.replaceChildren();
@@ -183,10 +191,12 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
     window.dispatchEvent(new Event("strom-open-script"));
     scroll = { top: main.scrollTop, left: main.scrollLeft };
     releaseZoomViewport(editor.view.dom);
-    setOverview(true); grid.hidden = false; zoom.hidden = true; sizes.hidden = false; frame.inert = true;
+    setOverview(true); grid.hidden = false; zoom.hidden = true; frame.inert = true;
     toggle.setAttribute("aria-pressed", "true"); main.scrollTop = main.scrollLeft = 0; applySize(); void render();
   };
   window.addEventListener("strom-overview-highlights", markers);
+  window.addEventListener("strom-overview-size", applySize);
+  applySize();
   const invalidate = () => {
     if (!stale && plannedDoc === editor.state.doc && plannedLayout === layoutStamp()) return;
     stale = true;

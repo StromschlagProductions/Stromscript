@@ -1,3 +1,4 @@
+import { chooseOverviewSize } from "./helpers/overview-controls";
 import { test, expect } from "@playwright/test";
 import { fixture } from "./helpers/overview-fixture";
 import { mkdirSync } from "node:fs";
@@ -30,7 +31,7 @@ test("delivered overview cold-starts offline, reopens and shares the public mana
     await page.getByRole("checkbox", { name: "Hervorheben SFX", exact: true }).check();
     await expect(page.locator(".overview-sheet svg rect").first()).toBeVisible();
     for (const size of ["Klein", "Groß"]) {
-      await page.getByRole("button", { name: size, exact: true }).click();
+      await chooseOverviewSize(page, size);
       await expect(page.locator(".overview-sheet").first()).toBeInViewport();
       await page.screenshot({ path: info.outputPath(`gelieferte-seiten-${size}.png`) });
       if (process.env.STROM_OVERVIEW_SHOTS) { mkdirSync(process.env.STROM_OVERVIEW_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.STROM_OVERVIEW_SHOTS, `${info.project.name}-geliefert-${size}.png`) }); }
@@ -47,6 +48,9 @@ test("delivered overview cold-starts offline, reopens and shares the public mana
     await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Rollen");
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
     await expect(page.locator("#document-tabs")).toContainText("SYNTHETISCHE-LIEFERPROBE");
+    await page.locator("#page-overview-toggle").click();
+    await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "large");
+    await expect(page.locator(".refinement #overview-sizes")).toHaveCount(0);
     await info.attach("actual-delivered-build", { body: JSON.stringify({ ...build, offlineOverview: true, source: process.env.STROM_OVERVIEW_PUBLIC ? "public HTTPS" : "built package" }), contentType: "application/json" });
   } finally { await context.setOffline(false); }
 });

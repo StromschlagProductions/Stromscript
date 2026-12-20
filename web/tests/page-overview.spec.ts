@@ -1,3 +1,4 @@
+import { chooseOverviewSize } from "./helpers/overview-controls";
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -43,7 +44,7 @@ test("complete PDF pages, simultaneous independent colors, view sizes and stable
   expect(marked.sort()).toEqual([`role:${id(1)}`, `role:${id(2)}`, "atmo", "sfx", "musik"].sort());
   expect(await page.locator(`rect[data-channel="role:${id(1)}"]`).count()).toBeGreaterThan(9);
   await expect(page.locator(`rect[data-channel="role:${id(1)}"]`).first()).toHaveAttribute("fill", "#d97a9e");
-  await page.getByRole("button", { name: "Groß", exact: true }).click();
+  await chooseOverviewSize(page, "Groß");
   await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "large");
   expect(await page.locator(".overview-page").count()).toBe(count);
   expect(await snapshot(page)).toEqual(before);
@@ -71,6 +72,30 @@ test("complete PDF pages, simultaneous independent colors, view sizes and stable
   await page.locator("#document-tabs button[role=tab]").first().click();
   await expect(page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true })).toBeChecked();
   await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "large");
+});
+
+test("size lives in the checked View submenu and persists before opening documents and after restart", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./");
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await chooseOverviewSize(page, "Groß");
+  await expect(page.locator("#overview-size-large")).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#overview-size-small")).toHaveAttribute("aria-checked", "false");
+  await expect(page.locator("#page-overview")).toBeHidden(); await expect(page.locator("#overview-sizes")).toHaveCount(0);
+  await expect(page.locator(".refinement")).not.toContainText("Groß"); await expect(page.locator(".refinement")).not.toContainText("Klein");
+  await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await load(page, "MENÜPROBE", fixture(2)); await overview(page);
+  await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "large");
+  await page.locator("header nav > details > summary").filter({ hasText: /^Ansicht$/ }).click();
+  await page.locator("#overview-size-menu > summary").click();
+  await expect(page.getByRole("menuitemradio", { name: "Groß", exact: true })).toHaveAttribute("aria-checked", "true");
+  await page.screenshot({ path: info.outputPath("groessenauswahl-im-ansichtmenue.png") });
+  if (process.env.STROM_OVERVIEW_SHOTS) { mkdirSync(process.env.STROM_OVERVIEW_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.STROM_OVERVIEW_SHOTS, `${info.project.name}-groessenauswahl-im-ansichtmenue.png`) }); }
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  await page.locator("header nav > details > summary").filter({ hasText: /^Ansicht$/ }).click();
+  await page.locator("#overview-size-menu > summary").focus(); await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitemradio", { name: "Klein", exact: true })).toBeFocused(); await page.keyboard.press("Enter");
+  await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "small");
+  await load(page, "WEITERES DOKUMENT", fixture(1)); await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "small");
 });
 
 for (const profile of ["classic", "compact"]) test(`exact ${profile} output with cover and continuations; responsive sizes at 125/150 UI percent`, async ({ page }, info) => {
@@ -104,7 +129,7 @@ for (const profile of ["classic", "compact"]) test(`exact ${profile} output with
   for (const scale of [125, 150]) for (const size of ["Klein", "Groß"]) {
     await page.locator("header summary").filter({ hasText: /^Ansicht$/ }).click();
     await page.locator("#ui-scale-settings").click(); await page.locator("#ui-scale-presets").selectOption(String(scale)); await page.locator("#ui-scale-close").click();
-    await page.getByRole("button", { name: size, exact: true }).click();
+    await chooseOverviewSize(page, size);
     await expect(page.locator(".overview-sheet").first()).toHaveCSS("width", size === "Klein" ? "174px" : "270px");
     await expect(page.locator(".overview-sheet").first()).toBeInViewport();
     await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true");
@@ -115,7 +140,7 @@ for (const profile of ["classic", "compact"]) test(`exact ${profile} output with
     await page.setViewportSize({ width, height: 1024 });
     if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") === "true") await page.locator("#workshop-toggle").click();
     for (const size of ["Klein", "Groß"]) {
-      await page.getByRole("button", { name: size, exact: true }).click();
+      await chooseOverviewSize(page, size);
       await expect.poll(() => page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       await expect(page.locator(".overview-sheet").first()).toBeInViewport();
     }
@@ -161,4 +186,21 @@ test("long scripts rasterise progressively and an abandoned generation cannot re
   await expect(page.locator(".overview-sheet").last()).toHaveAttribute("data-rendered", "true", { timeout: 30000 });
   await page.locator("#page-overview-toggle").click();
   await expect(page.locator(".tiptap")).toBeFocused();
+});
+
+
+test.describe("touch overview size", () => {
+  test.use({ hasTouch: true, viewport: { width: 768, height: 1024 } });
+  test("tablet taps choose a persistent size and open a read-only page", async ({ page }) => {
+    await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+    await page.locator("header nav > details > summary").filter({ hasText: /^Ansicht$/ }).tap();
+    await page.locator("#overview-size-menu > summary").tap();
+    await page.getByRole("menuitemradio", { name: "Groß", exact: true }).tap();
+    await expect(page.locator("#overview-size-large")).toHaveAttribute("aria-checked", "true");
+    await load(page, "TOUCH-MENÜPROBE", fixture(1)); await page.locator("#page-overview-toggle").tap();
+    await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true", { timeout: 60000 });
+    await expect(page.locator("#page-overview")).toHaveAttribute("data-size", "large");
+    await page.getByRole("button", { name: "Seite 1 im Skript öffnen", exact: true }).tap();
+    await expect(page.locator("#page-overview")).toBeHidden(); await expect(page.locator(".tiptap")).toBeFocused();
+  });
 });
