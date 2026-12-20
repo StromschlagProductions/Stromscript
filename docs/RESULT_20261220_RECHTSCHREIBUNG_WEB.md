@@ -1,5 +1,7 @@
 # I02 – Abschluss der Web-Integration und Veröffentlichung
 
+**Historischer Liefernachweis für Programm `7b2781f`.** Die aktuellen Menü-/Tastenkürzelkorrekturen und ihre eigene Veröffentlichung sind im [Folgebericht](RESULT_20261220_RECHTSCHREIBUNG_MENUE.md) dokumentiert; aktuelle Bedienung: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md).
+
 **Geliefert am 20.12.2026:** [Öffentliche Web-App](https://larseickstaedt.de/Stromscript/), tatsächlicher Programmcommit **`7b2781f61a489164976dea8f18dee1ecb37c5ca9`**. Produktintegration, Web-Veröffentlichung und öffentliche Abnahme sind abgeschlossen. [Maschinenlesbarer öffentlicher Nachweis](spelling-evidence/public-delivery.json).
 
 Der Anwender hat nach dem ursprünglichen Reviewstand ausdrücklich beauftragt: laufende Prüfungen auswerten, relevante Fehler beheben, in den aktuellen Produktzweig integrieren, die Web-App veröffentlichen und öffentlich nachprüfen. Die frühere Einschränkung „kein Produktmerge/Deployment“ ist aufgehoben. Windows-Builds, `main` als alte Produktgrundlage und Ollama/PR #40 bleiben ausgeschlossen.

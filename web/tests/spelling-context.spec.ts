@@ -90,6 +90,10 @@ test('spelling context: bounded menu, keyboard traversal, nested commands and fo
  await page.keyboard.press('End');await expect(context.getByText('Skriptformat',{exact:true})).toBeFocused();await page.keyboard.press('ArrowRight');
  await expect(context.locator('details[open] .submenu-items')).toBeVisible();await page.keyboard.press('Escape');await page.keyboard.press('Escape');await expect(page.locator('.context-menu')).toHaveCount(0);
  await expect(page.locator('#paper .tiptap')).toBeFocused();await menu(page);await page.screenshot({path:info.outputPath('kontextmenue-kleines-fenster.png')});
+  await page.setViewportSize({width:500,height:450});
+  // A native-style dismissal or a repositioned menu is valid after resize;
+  // retaining an off-screen popup is not.
+  await expect.poll(async()=>{const r=await page.locator('.context-menu').boundingBox();return !r||(r.x>=0&&r.y>=0&&r.x+r.width<=500&&r.y+r.height<=450);}).toBe(true);
 });
 
 test('spelling shortcuts: Alt+L and Ctrl+M act once only in the editable script, not AltGr/modifiers/composition/old keys',async({page})=>{
