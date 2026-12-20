@@ -164,3 +164,10 @@ werden bei der Namenskorrektur nicht ersetzt.
 
 Das Format bleibt Version 2. Optionales `project.ideas` ist eine geordnete Liste von Einträgen `{ "id": UUID, "text": string }`. `text` enthält Zeilenumbrüche innerhalb eines Eintrags als `\n`. Die UUID bleibt beim Bearbeiten und Verschieben erhalten; kopierte Einträge erhalten eine neue. Zusätzliche unbekannte Felder eines Eintrags und unbekannte Projektfelder bleiben erhalten. Eine leere Liste wird nicht gespeichert; ältere Dateien ohne `ideas` öffnen unverändert. Die Ideenliste gehört zum Skriptdokument (eine Liste pro Dokument, auch bei leerem Skript), wird über dieselben lokalen, Datei-, Drive-, Wiederherstellungs- und Konfliktwege gespeichert und ist kein Skripttext: PDF, Fountain, Sprecher-, Szenen- und Produktionsausgaben lesen sie nicht. Doppelte oder ungültige Kennungen werden beim Öffnen abgewiesen.
 
+
+
+## I02 · persönliches Wörterbuch (Web-Prüfbranch 20.12.2026)
+
+Das Skriptformat, seine Versionen, Dokument-/Absatz-/Rollen-IDs und vorhandenen Speicher-/Importverträge ändern sich nicht. Prüfbefunde sind Editor-Dekorationen und werden weder als Runs/Marks noch als Autorenfelder gespeichert. Persönliche Wörter, Löschstände, lokale Tabbenachrichtigungen und Konto-/Ordnerbindung liegen in einem eigenen IndexedDB-Anwendungseintrag. Keine automatische Ausgabe in Projektdatei, Fountain, PDF oder Produktionsunterlagen.
+
+Der explizite Wörterbuchexport verwendet `stromscript/personal-words`, Version 1; der private projektunabhängige Drive-Sidecar `stromscript/personal-dictionary`, Version 1, mit versionierten Änderungen einschließlich Tombstones. Beide sind **keine Skriptformaterweiterung**. Vollständiger Speicher-/Merge-/Fehlervertrag: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md).

@@ -35,3 +35,6 @@
 # Isolated publication artifacts and developer dependency symlink.
 /rollback-proof/
 /web/node_modules
+
+# Generated public spelling package (built from pinned public dependencies).
+/web/public/spelling/

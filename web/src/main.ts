@@ -1,3 +1,4 @@
+import { spellingDecorations, initializeSpelling } from "./spelling";
 import { jumpToScene } from "./script-navigation";
 import { identityPlugin } from "./session";
 import { scriptIndex } from "./script-index";
@@ -281,6 +282,7 @@ export const editor: Editor = new Editor({
     derived,
     roleSolo,
     pagination,
+    spellingDecorations,
     ideasGuard(() => ideas?.sync()),
   ],
   content: {
@@ -290,7 +292,7 @@ export const editor: Editor = new Editor({
   editorProps: {
     attributes: {
       "aria-label": "Skript schreiben",
-      spellcheck: "true",
+      spellcheck: "false",
       lang: "de",
     },
   },
@@ -604,6 +606,7 @@ ideas = initializeIdeas(editor);
 const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();
+initializeSpelling(editor);
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
 refreshDocumentAvailability();

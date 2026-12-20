@@ -1,0 +1,76 @@
+name: Web-Rechtschreibung · I02
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [feature/web-workplace-publication]
+    paths:
+      - 'web/**'
+      - 'shared/language-tools/**'
+      - '.github/workflows/web-spelling.yml'
+permissions:
+  contents: read
+concurrency:
+  group: web-spelling-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  spelling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: node ci/spelling/core-check.mjs
+      - name: Screen/PDF, main-menu hover and compact navigator regressions in both engines
+        run: npx playwright test tests/b17-screen-pdf.spec.ts tests/refinement041.spec.ts tests/workflow042.spec.ts --grep 'current screen geometry matches|screen reader distinguishes|Ein Hauptmenü, Hoverwechsel|Rollentyp ist fett' --workers=1 --reporter=line --output=test-results/spelling-regressions
+        working-directory: web
+      - name: Echte Editorabläufe und simuliertes Drive-Protokoll in beiden Engines
+        run: npx playwright test tests/spelling.spec.ts tests/dictionary-protocol.spec.ts --workers=1 --reporter=line --output=test-results/spelling
+        working-directory: web
+      - run: node ci/preview/package.mjs
+      - name: Echter Offline-Neustart des gebauten Pakets in beiden Engines
+        run: npx playwright test -c playwright.spelling-packaged.config.ts --reporter=line --output=test-results/spelling-offline
+        working-directory: web
+        env:
+          STROM_PACKAGED: '1'
+      - name: Public acceptance harness against the actual built production bundle
+        working-directory: web
+        env:
+          STROM_PUBLIC_URL: http://127.0.0.1:4179/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_PACKAGED: '1'
+        run: npx playwright test -c playwright.spelling-public.config.ts --reporter=line --output=test-results/spelling-public-harness
+      - name: Gebaute Ausgaben und Eingabe mit 6.000 Fundstellen
+        run: node ci/spelling/output-check.mjs
+        env:
+          STROM_SPELL_STRESS: '1'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Web-Rechtschreibung
+          path: |
+            web/test-results/spelling/
+            web/test-results/spelling-offline/
+            web/test-results/spelling-outputs/
+            web/test-results/spelling-public-harness/
+            web/test-results/spelling-regressions/
+          if-no-files-found: warn

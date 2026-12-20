@@ -11,7 +11,7 @@ export function initializeDocumentControls() {
       "bold", "italic", "underline", "undo", "redo", "casting", "reports", "search",
       "cut", "copy", "paste", "paste-current", "insert-direction", "cover", "cover-toggle", "fountain-export",
       "page-settings", "profile", "view-mode", "zoom", "take-position", "cast-toggle",
-      "locations", "format-colors"];
+      "locations", "format-colors", "spelling-learn", "spelling-next", "spelling-actions"];
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(
       ids.map(id => `#${id},#quick-${id}`).join(",") + ',[id^="quick-align-"]',
     ).forEach(control => { control.disabled = !available || control.dataset.busy === "true"; });

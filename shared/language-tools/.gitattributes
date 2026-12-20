@@ -1,0 +1,3 @@
+# Stable bytes for hashed data and cross-platform offline packages.
+* text=auto eol=lf
+data/*.gz -text

@@ -9,7 +9,9 @@ export function initializeMenus() {
     const anchor = owner.querySelector("summary")!.getBoundingClientRect();
     const nested = owner.classList.contains("submenu");
     panel.style.maxWidth = Math.max(1, innerWidth - 16) + "px";
-    panel.style.maxHeight = Math.max(1, innerHeight - 16) + "px";
+    // A tall main menu must scroll below its summary, leaving the other
+    // menu headings available for pointer and keyboard navigation.
+    panel.style.maxHeight = Math.max(1, nested ? innerHeight - 16 : innerHeight - 8 - anchor.bottom) + "px";
     const box = panel.getBoundingClientRect();
     let x = nested ? anchor.right : anchor.left,
       y = nested ? anchor.top : anchor.bottom;

@@ -1,3 +1,4 @@
+import { initializeDictionaryDrive } from "./spelling-drive";
 import { markEntryDirty, recentEntries, loadEntry } from "./workspace";
 import { entrySignature } from "./workspace";
 import { configureDriveStorage, type StorageLocation } from "./drive-storage";
@@ -1247,6 +1248,14 @@ export function projectLocation(entry: { name: string; target?: string; sharing?
 }
 export async function initializeDrive(editor: Editor) {
   instance = editor;
+  initializeDictionaryDrive(() => {
+    if (!session.token() || !account || !storage) return;
+    const generation = session.generation, root = storage.id, accountId = account.permissionId;
+    return {api:frozenApi(),root,accountId,check:() => {
+      requireGeneration(generation);
+      if (storage?.id !== root || account?.permissionId !== accountId) throw superseded();
+    }};
+  });
   account = await get("stromscript-drive-account-05");
   const file = document.querySelector("nav > details .menu-items")!;
   const add = (id: string, label: string, fn: () => unknown) => {
