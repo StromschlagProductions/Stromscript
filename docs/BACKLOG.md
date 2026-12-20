@@ -2,11 +2,19 @@
 
 Stand: **15.12.2026**, auf Veröffentlichungsstand **0.6.4 DEV / 80c3bfb** abgeglichen. Der Abgleich betrifft Anforderungen und dokumentierte Statusangaben; er ist keine erneute vollständige Code- oder persönliche Funktionsabnahme.
 
+## Aktuelle Entscheidung vom 20.12.2026 – ausschließlich Web
+
+**Windows-App abgeschlossen und eingefroren; keine weiteren Windows-Builds oder -Releases.** Maßgeblich sind [WEB_ONLY.md](WEB_ONLY.md) und die aktualisierte [AGENTS.md](../AGENTS.md). Die über Chrome installierte App gehört zur Web-App. Ältere gemeinsame Lieferaufträge unten bleiben historische Nachweise und sind hinsichtlich Windows überholt.
+
+Ausgangsstand für neue Fachaufträge: `feature/web-workplace-publication`, nach Teil B / I26 mit B27 und B28 (Programm `b5377f31`, Abschlussbericht `RESULT_20261220_ROLLEN_SOLO.md`). `main` ist noch kein aktueller Produktstand. Der Anwender hat am 20.12.2026 Rollen-Solo/-Mute positiv erprobt und die dunkle Titelleiste der über Chrome installierten App bestätigt. Ein neuer persönlicher Test der nativen Windows-App ist weder erfolgt noch erforderlich. Die Druckabnahme des Gelbtons bleibt offen.
+
+Die abgestimmte Spielzeitberechnung bleibt ohne ausdrücklichen Auftrag unverändert; die lokale Ollama-Versuchsreihe bleibt pausiert. Neue Funktionen werden weiterhin einzeln beauftragt. Diese Plattformumstellung ist keine Freigabe zur Umsetzung der übrigen Katalogideen.
+
 ## Verbindlicher Einstieg für die weitere Arbeit
 
 Diese Datei ist die maßgebliche, versionierte Sammlung der erhaltenen Funktionsideen, Beobachtungen und offenen Entscheidungen. Sie gehört zum Repository und ist auch in einem lokalen Checkout vorhanden. [Issue #6](https://github.com/StromschlagProductions/Stromscript/issues/6) ist die zugehörige Eingangsstelle und verweist auf diesen Katalog.
 
-**Vor einer neuen Aufgabe lesen:** diesen Katalog, `AGENTS.md`, den konkreten Auftrag und die für die Aufgabe relevanten Verhaltens-/Dateiformatverträge. Bei älteren Arbeitsbranches den aktuellen Katalog auf main nachlesen, ohne lokale Arbeit zurückzusetzen oder fremde Änderungen ungeprüft zu übernehmen.
+**Vor einer neuen Aufgabe lesen:** diesen Katalog, `AGENTS.md`, den konkreten Auftrag und die für die Aufgabe relevanten Verhaltens-/Dateiformatverträge. Bei älteren Arbeitsbranches den aktuellen Katalog auf `feature/web-workplace-publication` nachlesen, ohne lokale Arbeit zurückzusetzen oder fremde Änderungen ungeprüft zu übernehmen.
 
 **Sammeln ist keine Implementierungsfreigabe.** Die aktuelle ausdrückliche Anweisung des Anwenders bestimmt den Arbeitsumfang. Bestehende Wünsche bei Änderungen erhalten; Widersprüche oder nicht erfüllbare Anforderungen offen benennen. Vor einer Integration prüfen, ob eine Funktion vorhanden, nur vorbereitet, ungeprüft oder noch fehlend ist. Eine bestandene technische Prüfung ersetzt keine persönliche Abnahme.
 
@@ -90,7 +98,7 @@ Diese Ergänzung dokumentiert die Richtung und den nächsten Auftrag. Sie enthä
 | Speichern | Direktes Speichern am gewählten Hauptziel; Drive bevorzugt, lokale Alternative; Öffnen und letzte Projekte mit Ziel. | Erst in einem Verwaltungsdialog „nach Drive übernehmen“ müssen. |
 | Sichtbare Drive-Ablage | Lesbare aktuelle Projektdateien im gewählten Projekte-Ordner, interne Identitäten nicht im Dateinamen; ältere Fassungen getrennt zugänglich. | UUID-Projektordner und kryptische Pflicht-Unterordner als normaler Arbeitsablauf. |
 | Rendering und Geschwindigkeit | Aktuelle, gemessene Lösung und gemeinsame unveränderte Leistungsgrenzen erhalten. | Verworfenes Rendering allein aufgrund alter Architekturtexte wiederherstellen. |
-| Architektur | Entwicklungsrichtung bestätigt: gemeinsamer Web-Editor für Browser und Tauri; PR #7 noch zu integrieren, Qt bleibt Rückfallversion. | Parallel neue Produktfunktionen in zwei unabhängigen Editoren entwickeln oder Tauri schon als vollständig fertig ausgelieferten Ersatz behandeln. |
+| Architektur | Seit 20.12.2026 ausschließlich Web/PWA; Windows/Qt/Tauri am letzten Release eingefroren. Siehe WEB_ONLY.md. | Gemeinsame Web-/Windows-Lieferpflicht, Qt-Rückfallversion weiterpflegen, Tauri weiterentwickeln oder Windows als Web-Freigabeschritt bauen. |
 | Roadmap-Reihenfolge | Nächsten Auftrag ausdrücklich wählen. | Historische Versionsnummern als verbindliche Lieferreihenfolge ausführen. |
 
 Quellen für diese Ersetzungen: aktuelle Ergänzungen in [EDITOR_BEHAVIOR.md](EDITOR_BEHAVIOR.md), [DESIGN.md](DESIGN.md), [AUFTRAG_06.md](AUFTRAG_06.md) sowie Berichte [0.6](ERGEBNIS_06.md), [0.6.3](ERGEBNIS_063.md) und [0.6.4](ERGEBNIS_064.md). Alte Abschnitte dieser Dokumente bleiben Entwicklungshistorie.

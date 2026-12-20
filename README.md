@@ -1,3 +1,13 @@
+# Verbindlicher Stand ab 20.12.2026 – ausschließlich Web
+
+**Windows-App eingefroren: keine weiteren Windows-Builds oder -Releases.** Aktuelle Web-/PWA-Entwicklung ausschließlich auf [`feature/web-workplace-publication`](https://github.com/StromschlagProductions/Stromscript/tree/feature/web-workplace-publication). Dieser `main` enthält einen älteren Programmstand und darf nicht veröffentlicht werden. Vor neuer Arbeit dort den aktuellen Katalog und `AGENTS.md` lesen. [Plattformentscheidung und Archivstand](docs/WEB_ONLY.md).
+
+Die alten vier Actions-Workflows auf diesem Branch sind unverändert außerhalb des Actions-Verzeichnisses archiviert; aktiv ist hier nur der kurze Plattformschutz. Es werden von `main` weder alte Windows-Pakete noch ein veralteter Webstand veröffentlicht. Der aktuelle Produktbranch behält die Web-Prüf- und Veröffentlichungskette. Keine pauschale Zusammenführung der auseinanderlaufenden Programmstände.
+
+Die folgenden Angaben sind historische Dokumentation; abweichende Windows-Lieferpflichten gelten nicht mehr.
+
+---
+
 # STROMSCRIPT · 0.6.4 DEV
 
 **Entwicklung und neue Aufgaben:** [Produktkatalog / gesammelte Ideen](docs/BACKLOG.md) · [Arbeitsregeln](AGENTS.md) · [Neue Beobachtungen / Issue #6](https://github.com/StromschlagProductions/Stromscript/issues/6). Vor einer neuen Aufgabe den Katalog lesen; enthaltene Ideen sind keine pauschale Implementierungsfreigabe.
