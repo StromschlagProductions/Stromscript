@@ -69,4 +69,16 @@ Unverändert aus `feature/web-theme-color` (`2981351`) übernommen: `theme-color
 - Eine erfolgreiche CI ersetzt keine gestalterische Freigabe durch den Hauptanwender.
 
 ## Qualifikation und Veröffentlichung
-Wird nach der Vorqualifikation und dem gemeinsamen Lauf auf `feature/web-workplace-publication` ergänzt.
+
+### Vorqualifikation, Lauf 50586732619 (Programm `18bca5ac`, Branch `feature/role-solo`)
+- **Chromium und WebKit:** `role-solo.spec.ts`, `role-pdfs.spec.ts`, `web-theme-color.spec.ts` (20 bestanden) und 167 betroffene Bestandsprüfungen bestanden.
+- **Echte Windows-Anwendung (Tauri/WebView2):** `role-solo.spec.ts` (alle fünf Fälle), `role-pdfs.spec.ts`, `integrated-production.spec.ts` bestanden.
+- **Gesamtsuite (ein Worker):** 691 bestanden, 0 Ausfälle.
+- **Aufnahmen:** Branch `evidence/role-solo-50586732619`, selbst angesehen (Rollen-Reiter, Solo, Mute, Stichwort, PDF-Auszug, Geräuschliste, Dialogskript, Textmarker im neuen Gelb).
+- Vorher in WebKit gefunden und behoben: Bei schnell aufeinanderfolgenden Wechseln galt die zuerst gemessene Bildschirmlage nicht durchgehend; die Prüfung wählt außerdem eine Ausgangslage, die auch der kürzere gefilterte Inhalt erreichen kann. Der Menüeintrag „Werkzeuge → Rollen und Casting …“ öffnet wieder direkt die Besetzung (nur das Figur-Symbol öffnet den Reiter).
+
+### Veröffentlichung, Lauf 50591786702 (Programm `b5377f31`)
+- Der erste Veröffentlichungslauf 50589825624 (`c66803b5`) scheiterte im Windows-Schritt an der Taktprüfung der Eingabesteuerung von `b17-paced-input` (Takt-Abweichung 32 ms statt unter 30 ms); nichts wurde bereitgestellt, der Lauf wurde danach abgebrochen. Als Vorsorge erneuert die Rollenliste sich seitdem nur bei sichtbarem Reiter oder aktivem Filter und erst nach einer Schreibpause, damit sie beim Schreiben keine Rechenzeit kostet.
+- **Lauf 50591786702, alle Jobs grün:** Windows-Paket mit `cargo test --workspace`, gepackte Anwendung mit `role-solo.spec.ts`, `role-pdfs.spec.ts` und den übrigen Funktionsprüfungen, Taktprüfung, Ressourcenprüfung, alle Zoomstufen in Windows und im Browser, vollständige Browser-Suite in Chromium und WebKit, Offline-Paket, Web-Bereitstellung und öffentliche Abnahme unter https://larseickstaedt.de/Stromscript/ (Programm `b5377f31beeb38cada3d0b2e85f36f325e242d92`).
+- **Windows-Release:** `v0.6.4-DEV-common-display-b5377f31`, Tag automatisch gesetzt (PR #48), ZIP `STROMSCRIPT-DEV-Windows-x64-b5377f31.zip`, ZIP-SHA256 `250fb9a79cdd2f9ad32f33cd85e31b92397541a0350e2234d749266b67cc959a`, EXE-SHA256 `fa8d03c1679a941cc686f6c129c8fc0b5412cfcfcdbebc88cbf74698a4f96944`; anonymer Download, frische Entpackung und alle Manifestdateien geprüft.
+- Kein Merge nach `main`, kein Installer, PR #40 nicht enthalten.
