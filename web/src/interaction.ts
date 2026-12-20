@@ -307,9 +307,12 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     context = undefined;
     refreshFloatingMenus();
   };
-  editor.on('update',close);
-  window.addEventListener('strom-document-changed',close);
-  window.addEventListener('strom-dictionary-changed',close);
+  // Only an open context menu owns a stale word target. Keep unrelated main
+  // menus intact, and avoid scanning/updating them on every ordinary keystroke.
+  const invalidateContext=()=>{if(context)close();};
+  editor.on('update',invalidateContext);
+  window.addEventListener('strom-document-changed',invalidateContext);
+  window.addEventListener('strom-dictionary-changed',invalidateContext);
   dom.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     close();

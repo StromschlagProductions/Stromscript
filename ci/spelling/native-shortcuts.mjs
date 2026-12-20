@@ -11,7 +11,7 @@ const url=process.env.STROM_PUBLIC_URL??'http://127.0.0.1:4196/Stromscript/';
 const output=resolve(process.env.STROM_NATIVE_OUTPUT??resolve(root,'web/test-results/spelling-native'));
 await mkdir(output,{recursive:true});await mkdir(resolve(root,'.cache'),{recursive:true});
 const profile=await mkdtemp(resolve(root,'.cache/spelling-native-'));
-const xdo=(...args)=>execFileSync('xdotool',args,{encoding:'utf8'}).trim();
+const xdo=(...args)=>execFileSync('xdotool',args,{encoding:'utf8',timeout:10000}).trim();
 const windows=()=>xdo('search','--onlyvisible','--maxdepth','1','--name','STROMSCRIPT').split(/\s+/).filter(Boolean);
 let server,context,cdp,installed=false;
 try{
@@ -78,13 +78,17 @@ try{
  await cdp.send('PWA.install',{manifestId:url});installed=true;
  await cdp.send('PWA.changeAppUserSettings',{manifestId:url,displayMode:'standalone'});
  const previous=windows();const {targetId}=await cdp.send('PWA.launch',{manifestId:url});
+ console.log(JSON.stringify({pwaLaunch:targetId,targets:(await cdp.send('Target.getTargets')).targetInfos.filter(t=>t.url.startsWith(new URL(url).origin)).map(t=>({id:t.targetId,type:t.type,url:t.url,attached:t.attached}))}));
  let app;const deadline=Date.now()+15000;
  while(!app&&Date.now()<deadline){
   for(const candidate of context.pages()){
-   const session=await context.newCDPSession(candidate);const info=await session.send('Target.getTargetInfo');await session.detach();if(info.targetInfo.targetId===targetId){app=candidate;break;}
+   const session=await context.newCDPSession(candidate);const info=await session.send('Target.getTargetInfo');await session.detach();
+   const standalone=await candidate.evaluate(origin=>location.origin===origin&&matchMedia('(display-mode: standalone)').matches,new URL(url).origin).catch(()=>false);
+   if(info.targetInfo.targetId===targetId||standalone){app=candidate;break;}
   }
   if(!app)await new Promise(r=>setTimeout(r,100));
  }
+ if(!app)console.log(JSON.stringify({playwrightPages:await Promise.all(context.pages().map(async page=>({url:page.url(),standalone:await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches).catch(()=>false)})))}));
  assert(app,'Installed PWA target did not appear');await expect(app.locator('#status')).toHaveText('Lokal bereit');
  const appWindows=windows();const appWindow=appWindows.find(id=>!previous.includes(id))??appWindows.at(-1);
  const pwaProof=await check(app,'Strasse',appWindow,'pwa');
