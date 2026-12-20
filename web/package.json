@@ -8,8 +8,8 @@
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "test": "playwright test",
     "postinstall": "node scripts/patch-pm-view.mjs",
-    "predev": "node scripts/patch-pm-view.mjs",
-    "prebuild": "node scripts/patch-pm-view.mjs",
+    "predev": "node scripts/patch-pm-view.mjs && node scripts/prepare-spelling.mjs",
+    "prebuild": "node scripts/patch-pm-view.mjs && node scripts/prepare-spelling.mjs",
     "pretest": "node scripts/patch-pm-view.mjs"
   },
   "dependencies": {
@@ -17,11 +17,13 @@
     "@tiptap/core": "^3.0.0",
     "@tiptap/starter-kit": "^3.0.0",
     "fflate": "0.8.2",
+    "hunspell-wasm": "0.3.0",
     "idb-keyval": "^6.2.2",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
+    "dictionary-de": "3.0.0",
     "typescript": "^5.9.0",
     "vite": "^7.2.0"
   },

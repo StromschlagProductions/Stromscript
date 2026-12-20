@@ -1,0 +1,6 @@
+
+# STROMSCRIPT compatibility addition; derivative affix data under GPL-3.0.
+# Accept official all-capital sharp S through Hunspell's own ICONV mechanism.
+# This changes checking only; original script text is never rewritten.
+ICONV 1
+ICONV ẞ SS

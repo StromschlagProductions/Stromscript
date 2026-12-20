@@ -1,0 +1,34 @@
+STROMSCRIPT – tatsächlich verwendete Rechtschreibkomponenten
+Keine allgemeine Lizenzfestlegung für das übrige STROMSCRIPT-Projekt.
+
+Hunspell/WASM 0.3.0
+Quelle: https://github.com/rotemdan/hunspell-wasm
+Quellcommit: 8f755ef64e8b047b77b676f9698b3dfa5cb1887d
+Gewählte angebotene Lizenz: LGPL 2.1 oder später.
+Copyright-/MySpell-Hinweise und vollständige Lizenztexte: licenses/hunspell-*
+Korrespondierende öffentliche Library-/Wrapper-/Buildquellen: hunspell-source.tar.gz
+Der separat ladbare unveränderte ES-Modul-/WASM-Baum liegt unter vendor/.
+Eigene kompatible Neubauten können an diesen relativen Modulpfaden ausgetauscht
+werden; das lokale Testpaket kann danach mit web/scripts/offline.mjs neu gehasht
+werden. Änderungen an dieser Bibliothek dürfen für Eigengebrauch vorgenommen
+und zum Debuggen solcher Änderungen untersucht werden. Keine Einschränkung
+der von der LGPL gewährten Austausch-/Relink-/Untersuchungsrechte durch die App.
+Die Upstream-Toolchain ist nicht vollständig gepinnt; kein bitidentischer
+WASM-Neubau zugesichert. Originaldateien sind durch manifest.json geprüft.
+
+Deutsches Wörterbuch: dictionary-de 3.0.0 / igerman98 von Björn Jacke
+Quelle: https://github.com/wooorm/dictionaries/tree/main/dictionaries/de
+Originaldaten wahlweise GPL 2 oder GPL 3; hier GPL 3 gewählt.
+Vollständiger Text: licenses/GPL-3.txt
+Originaler Copyright-/Lizenzhinweis: licenses/dictionary-de-notice.txt
+Originale Rohdaten reproduzierbar aus dem gepinnten npm-Paket dictionary-de@3.0.0.
+Dokumentierte Änderung an de.aff: Hunspell-ICONV-Regel ẞ -> SS ergänzt,
+um amtliche Versalschreibung STRAẞE zu akzeptieren. Keine Skriptänderung.
+Abgeleitete Affixdatei: GPL-3.0. Anpassungsquelle: capital-sharp-s.aff.txt.
+Originalhash, Anpassungshash und abgeleiteter Hash: manifest.json.
+Wortbestand laut Originalhinweis 1999–2016; keine vollständige Abdeckung aller
+aktuellen Wörter oder der gesamten Regelwerksrevision 2024 zugesichert.
+
+Keine Synonymdaten, Such-/Ersetzungs- oder Grammatikmodule in diesem Paket.
+Persönliche Wörter sind private Anwendungsdaten und kein Bestandteil dieses
+Programmpakets oder seiner öffentlichen Quellen.

@@ -165,7 +165,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | Kennung | Bereich | Erhaltenes Ziel | Status beim Abgleich |
 | --- | --- | --- | --- |
 | I01 | Laufzeit / Live-Timeline | Gesamtdauer, aktuelle Szene und Zeitposition am Cursor; optionale Zielspielzeit. Dialogtempo, Pausen und parallele akustische Ereignisse berücksichtigen, anhand realer Produktionen kalibrieren. | Standardmodell im Editor. Vergleichskandidat und lokale Anpassung in PR #22. Am 19.12.2026 Ebene `hoerspieltempo/1` (122 Wörter/min, Ende bei THE END, Nachspann getrennt) auf zwei realen Produktionen kalibriert, siehe `docs/RESULT_20261219_UI_SPIELZEIT.md`; Vergleichswerkzeug unverändert. Breitere Basis mit weiteren fertigen Produktionen offen. |
-| I02 | Sprache | Deutsche Offline-Rechtschreibung, eigene/Projekt-/Serienwörterbücher, Synonyme und formatbewahrendes Suchen/Ersetzen. | Vorbereitet auf separatem Branch; Integration offen. |
+| I02 | Sprache | Deutsche Offline-Rechtschreibung mit genau einem persönlichen projektübergreifenden Wörterbuch. Spätere Synonyme, Grammatik/Stil sowie formatbewahrendes Suchen/Ersetzen bleiben getrennt erhalten. | Web-Integration auf Prüfbranch `feature/web-spellcheck`; Umfang/Bedienung: [RECHTSCHREIBUNG.md](RECHTSCHREIBUNG.md). Konto-/Zweitgeräte- und persönliche iPad-Abnahme offen; kein Produktmerge/Deployment. |
 | I03 | GEORGE / STEVEN | Optionale lokale Stoff-/Figuren-/Kontinuitätshilfe und akustische Inszenierung; getrenntes Projektgedächtnis, Vorschläge erst nach bewusster Übernahme. Storyforge wiederverwenden, lokale Ollama-Anbindung. | Separates Modul vorbereitet; Editorintegration und echte kreative Abnahme offen. |
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
 | I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Castingverwaltung vorhanden; Aufruf-/Anschreibengenerator weiterhin offen. |
@@ -1092,3 +1092,10 @@ Anwenderbeschreibung, keine hier unabhängig geprüfte historische Analyse.
 Programmfunktionen oder veröffentlichten Denkhilfen daraus abgeleitet;
 bestehende Laufzeitberechnung, Produktdateien und laufende Veröffentlichung
 bleiben unverändert.
+
+
+## I02 – konkreter Web-Rechtschreibauftrag vom 20.12.2026
+
+Der Auftrag ersetzt alte Wünsche nach Projekt-/Serienwörterbüchern für diesen Umfang durch **ein einziges persönliches, projektübergreifendes Wörterbuch**. Sprachvorarbeit gezielt vom Branch `feature/language-tools` übernommen, aktuelle Webgrundlage `9fc9989`; keine alte Anwendungsversion und kein nativer Build. Prüfung, Vorschläge, einmaliges Ignorieren, Lernen, nächste Fundstelle, Tastatur-/Touchzugang, lokale atomare Ablage/Tababgleich, Verwaltung/Import/Export, gebundenes Drive-Sidecar mit Löschständen sowie Offline-/Updatepaket sind auf eigenem Prüfbranch integriert. [Vertrag und Bedienung](RECHTSCHREIBUNG.md), [Prüfstand und Grenzen](RESULT_20261220_RECHTSCHREIBUNG.md).
+
+Synonyme, allgemeines Suchen/Ersetzen und spätere Grammatik-/Stilwünsche bleiben im Katalog; sie sind nicht Teil dieser Lieferung. Keine Projektwörterbuchauswahl, keine KI, keine automatische Umformulierung. Die Spielzeitgrundlage `hoerspieltempo/1`, Schriften/Layout/PDF, Solo/Mute und Produktionsausgaben bleiben fachlich unverändert. Kein Main-/Produktmerge, keine öffentliche Web-Veröffentlichung und keine Windows-Lieferung autorisiert.

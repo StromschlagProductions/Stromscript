@@ -1,0 +1,19 @@
+#paper .spelling-error {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #bd4444;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+#paper u .spelling-error, #paper .spelling-error u { text-decoration-line: underline; }
+.spelling-actions { border-bottom: 1px solid #646464; padding: 4px; }
+.spelling-actions p { margin: 4px 8px; font-size: .9em; }
+.spelling-actions button { display: block; width: 100%; text-align: left; min-height: 32px; }
+#spelling-settings .personal-words { max-height: 30vh; overflow-y: auto; }
+#spelling-settings .personal-words > div { display: flex; justify-content: space-between; gap: 16px; }
+#spelling-settings input[type=search] { width: 100%; box-sizing: border-box; }
+#spelling-status { cursor: pointer; width: 100%; font-size: .85rem; padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#spelling-settings { width: min(680px, calc(100vw - 48px)); max-width: calc(100vw - 48px); box-sizing: border-box; }
+#spelling-settings button { max-width: 100%; white-space: normal; }
+@media print { #paper .spelling-error { text-decoration: none !important; } #spelling-notice {display:none;} }
