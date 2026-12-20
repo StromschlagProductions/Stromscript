@@ -204,6 +204,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I26 | Rollen-Solo und -Mute in der Skriptansicht | Rechter Reiter „Rollen“ als Kanalliste mit S/M je Rolle und für Atmo/SFX/Musik, Kennzahlen je Rolle, optional „mit Stichwort“, Filterwirkung direkt auf der Skriptseite, gefiltertes PDF nur nach Rückfrage. Siehe Teil B unten. | Am 19.12.2026 bestätigt; am 20.12.2026 umgesetzt (rechter Reiter „Rollen“, `web/src/role-solo*.ts`, Seitenplan in `pagination.ts`, Auszug in `output.ts`), Prüfung `web/tests/role-solo.spec.ts` in Chromium, WebKit und der Windows-Anwendung; gemeinsam veröffentlicht als Web und Windows `v0.6.4-DEV-common-display-b5377f31` (Lauf 50591786702), Bericht in `docs/RESULT_20261220_ROLLEN_SOLO.md`. Persönliche gestalterische Abnahme offen. |
 | I27 | Seitenübersicht mit farbigen Takes | Vollständiges Skript als seitentreue PDF-Miniaturen, Klein/Groß, mehrere Rollen und Soundkategorien unabhängig von Solo/Mute hervorheben, stabile Blocksprünge. | Am 20.12.2026 über PR #50 öffentlich geliefert und nachgeprüft, Programm `8843a8a`. [Bedienung und Nachweise](SEITENUEBERSICHT.md). |
 | I28 | Formatfarben-Presets | Vier fest benannte Presets **Standard**, **Monochrom**, **Custom 1**, **Custom 2**; zwei dauerhaft automatisch gespeicherte eigene Farbsätze, schneller Wechsel ohne manuelles Umfärben. Menüzuordnung und Einzelheiten im Abschnitt I28 unten. | Am 20.12.2026 im Design-Chat abgestimmt; auf ausdrücklichen Wunsch im Katalog gesichert. Umsetzung noch nicht beauftragt; keine Lieferung behauptet. |
+| I29 | Hauptmenüs verständlich ordnen | Bearbeiten und Werkzeuge auf lange ungruppierte Listen, unklare Begriffe, unnötige Untermenüs und doppelte Zugänge prüfen; vorhandene Funktionen verständlich bündeln und mit der linken Bereichsnavigation abstimmen. Konkrete Beobachtungen und Grenzen im Abschnitt I29 unten. | Vom Anwender als Aufräumbedarf bestätigt und vorgemerkt. Noch kein Implementierungsauftrag; Menüvorschlag vor Umsetzung abstimmen. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
@@ -1152,3 +1153,27 @@ Verbindliche Bezeichnungen und Wirkung:
 - **Noch offen / vor technischer Umsetzung konkret abzugleichen:** Übernahme bereits individueller Farben in die neuen Custom-Sätze, aktuelle Reichweite der Farbspeicherung sowie die Wirkung der Presetwahl auf PDF/Druck und andere Ausgaben. Für diese Punkte keine im Gespräch nicht getroffene Entscheidung als bestätigt ausgeben.
 
 **Status:** Vollständig als Gestaltungswunsch gesichert; dies ist ein Katalogeintrag, kein gestarteter Implementierungsauftrag. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst nach AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
+
+## I29 – Hauptmenüs Bearbeiten, Werkzeuge und Ansicht verständlich aufräumen
+
+**Anwenderbeobachtung und bestätigter Aufräumbedarf:** Beim praktischen Ausprobieren sind insbesondere Bearbeiten und Werkzeuge unübersichtlich geworden. Neue Funktionen werden als einzelne Einträge angehängt; Zuordnung, Begriffe und doppelte Zugänge sind teilweise nicht nachvollziehbar. Die Menüs sollen auch bei späteren Erweiterungen übersichtlich bleiben.
+
+Konkrete vom Anwender genannte Beispiele:
+
+- **Bearbeiten:** Die üblichen Standardbefehle sind erwartbar. Daneben wirkt das Untermenü **Skriptformat** unklar eingeordnet; Zweck und sinnvolle Gruppierung der Formatierungsbefehle prüfen.
+- **„Profilausrichtung wiederherstellen“:** Bedeutung und Auswirkung sind für den Anwender nicht verständlich. Vor einer Neubenennung oder Entfernung die tatsächliche Funktion prüfen und verständlich erklären; nicht ungeprüft als überflüssig behandeln.
+- **Rechtschreibkontrolle:** Die hinzugekommenen einzelnen Einträge verlängern Bearbeiten stark. Wortaktionen, Prüfung und Wörterbuchverwaltung in eine verständliche, kompakte Ordnung bringen. Keine konkrete neue Untermenüstruktur ist bereits beschlossen.
+- **Werkzeuge:** Die Mischung aus **Schauplätze**, **Lokale Ablage öffnen**, **Rollen und Besetzung** und **Unterlagen und Berichte** erscheint zusammenhanglos. Jeden vorhandenen Befehl nach Zweck prüfen und passend zuordnen.
+- **Doppelte Bereichszugänge:** Rollen/Besetzung und Unterlagen/Berichte sind bereits über die linke Bereichsnavigation erreichbar. Prüfen, ob zusätzliche Zugänge unter Werkzeuge hilfreich sind oder entfallen/zusammengefasst werden sollten. Die bestehende einheitliche Verwaltung nicht wieder in getrennte Dialoge aufspalten.
+- **Ansicht:** Wird vom Anwender derzeit überwiegend als passend beurteilt. Die Zuordnung von Formatfarben zu Ansicht findet er sinnvoll (Bezug I28). Daraus keine bestätigte aktuelle Implementierung der I28-Presets ableiten.
+
+Ziel und Grenzen:
+
+- Erst den tatsächlichen aktuellen Menübestand, Funktionen und vorhandene alternative Zugänge erfassen. Beobachtung, bestehende Umsetzung und geplanter Umbau auseinanderhalten.
+- Einfache, erwartbare Zuordnung, verständliche Beschriftungen, sinnvolle Gruppen/Trennlinien und möglichst wenige unnötige Verschachtelungen. Nicht jedes neue Werkzeug ungeordnet als zusätzlichen Haupteintrag anfügen.
+- Doppelungen bewusst prüfen, nicht pauschal alle zusätzlichen Zugänge entfernen. Sinnvolle Tastaturwege, Touchbedienung und Erreichbarkeit auch ohne sichtbare Seitenleiste erhalten.
+- Vor einer Umsetzung eine konkrete leicht nachvollziehbare Menüanordnung mit dem Anwender abstimmen. Es ist noch nicht entschieden, welche einzelnen Befehle wohin wandern, wie sie heißen oder ob ein Hauptmenü entfallen kann.
+- Keine fachliche Funktion oder gespeicherte Daten beim Aufräumen verlieren. Rechtschreibprüfung/Wörterbuch, Rollen-Solo/-Mute, Seitenübersicht und die einheitlichen Produktionsbereiche erhalten. Skriptschrift, PDF-Geometrie und die abgestimmte Spielzeitberechnung bleiben unverändert.
+- Abgrenzung: I28 bewahrt die konkreten Formatfarben-Presets; I29 behandelt die übergreifende Menüordnung. Keine konkurrierenden Detailanforderungen anlegen oder bereits abgeschlossene Navigationsarbeiten erneut als vollständig offen ausgeben.
+
+**Status: Vorgemerkt.** Dieser Eintrag hält den Aufräumbedarf fest und startet weder eine Implementierung noch einen neuen Build oder eine Veröffentlichung. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
