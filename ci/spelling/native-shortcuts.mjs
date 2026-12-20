@@ -29,7 +29,9 @@ try{
  const page=context.pages()[0]??await context.newPage();await page.goto(url);await expect(page.locator('#status')).toHaveText('Lokal bereit');
  const response=await context.request.get(new URL('build-info.json',url).href,{headers:{'Cache-Control':'no-cache'}});assert(response.ok());const source=await response.json();
  assert.equal(source.sourceCommit,process.env.STROM_EXPECTED_COMMIT);assert.equal(source.mode,'production');
- cdp=await context.browser().newBrowserCDPSession();
+ // Installation requires the app page as its DevTools owner, not the
+ // browser-global target (which has no associated web page).
+ cdp=await context.newCDPSession(page);
  async function check(target,word,windowId,mode){
   await target.waitForLoadState('domcontentloaded');await expect(target.locator('#status')).toHaveText('Lokal bereit');
   xdo('windowfocus','--sync',windowId);
