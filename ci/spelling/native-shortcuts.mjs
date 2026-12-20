@@ -1,0 +1,85 @@
+// Actual headed Google Chrome and installed PWA, native X11 key events.
+// Every browser profile, script and learned word is isolated synthetic data.
+import {chromium} from '../../web/node_modules/playwright/index.mjs';
+import {expect} from '../../web/node_modules/@playwright/test/index.mjs';
+import {spawn,execFileSync} from 'node:child_process';
+import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {strict as assert} from 'node:assert';
+const root=resolve(import.meta.dirname,'../..');
+const url=process.env.STROM_PUBLIC_URL??'http://127.0.0.1:4196/Stromscript/';
+const output=resolve(process.env.STROM_NATIVE_OUTPUT??resolve(root,'web/test-results/spelling-native'));
+await mkdir(output,{recursive:true});await mkdir(resolve(root,'.cache'),{recursive:true});
+const profile=await mkdtemp(resolve(root,'.cache/spelling-native-'));
+const xdo=(...args)=>execFileSync('xdotool',args,{encoding:'utf8'}).trim();
+const windows=()=>xdo('search','--onlyvisible','--maxdepth','1','--name','STROMSCRIPT').split(/\s+/).filter(Boolean);
+let server,context,cdp,installed=false;
+try{
+ if(['localhost','127.0.0.1'].includes(new URL(url).hostname)){
+  server=spawn(process.execPath,[resolve(root,'dist/STROMSCRIPT-Web-Testversion/serve.mjs')],{env:{...process.env,PORT:new URL(url).port},stdio:['ignore','pipe','inherit']});
+  await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('error',no);server.once('exit',()=>no(Error('Built server exited')));});
+ }
+ const chromeVersion=execFileSync('google-chrome',['--version'],{encoding:'utf8'}).trim();assert.match(chromeVersion,/Google Chrome/);
+ context=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:false,viewport:null,args:['--window-size=1600,1000']});
+ await context.addInitScript(()=>{
+  window.nativeSpellingKeys=[];window.learnNoticeCount=0;
+  window.addEventListener('keydown',e=>{if(['KeyL','KeyM'].includes(e.code))window.nativeSpellingKeys.push({code:e.code,alt:e.altKey,ctrl:e.ctrlKey,shift:e.shiftKey,meta:e.metaKey,repeat:e.repeat});},true);
+  new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n instanceof Element&&n.id==='spelling-notice')window.learnNoticeCount++;}).observe(document,{subtree:true,childList:true});
+ });
+ const page=context.pages()[0]??await context.newPage();await page.goto(url);await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const response=await context.request.get(new URL('build-info.json',url).href,{headers:{'Cache-Control':'no-cache'}});assert(response.ok());const source=await response.json();
+ assert.equal(source.sourceCommit,process.env.STROM_EXPECTED_COMMIT);assert.equal(source.mode,'production');
+ cdp=await context.browser().newBrowserCDPSession();
+ async function check(target,word,windowId,mode){
+  await target.waitForLoadState('domcontentloaded');await expect(target.locator('#status')).toHaveText('Lokal bereit');
+  xdo('windowfocus','--sync',windowId);
+  const text=`Das ist ein ${word}. ${word} bleibt hier.`;
+  const fixture={format:'stromscript',version:2,blocks:[{id:'02000000-0000-4000-8000-000000000001',kind:3,runs:[[text,true,true,true]]}]};
+  await target.locator('#file').setInputFiles({name:`SYNTHETISCH-${mode}.stromscript`,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  const errors=target.locator(`.spelling-error[data-spelling-word="${word}"]`);await expect(errors).toHaveCount(2);
+  const before=await target.locator('.tiptap').evaluate(el=>el.editor.getJSON());
+  await target.locator('.tiptap').evaluate(el=>{el.editor.commands.focus('start');});
+  xdo('key','--clearmodifiers','ctrl+m');
+  await expect.poll(()=>target.evaluate(()=>getSelection()?.toString())).toBe(word);
+  assert.equal(await target.evaluate(()=>document.querySelector('.tiptap').editor.view.hasFocus()),true);
+  assert.deepEqual(await target.locator('.tiptap').evaluate(el=>el.editor.getJSON()),before,'Next issue altered the script');
+  xdo('key','--clearmodifiers','ctrl+alt+l');await expect(target.locator('#spelling-notice')).toHaveCount(0);
+  // Restore a precise current selection before learning, including layouts
+  // that legitimately insert a character for Ctrl+Alt (AltGr).
+  await target.locator('.tiptap').evaluate((el,word)=>{
+   const editor=el.editor;let at;editor.state.doc.forEach((node,pos)=>{if(at===undefined&&node.textContent.includes(word))at=pos+1+node.textContent.indexOf(word);});editor.commands.focus();editor.commands.setTextSelection(at+1);
+  },word);
+  await expect(target.locator('#spelling-status')).toContainText('Fundstelle');
+  const beforeLearning=await target.locator('.tiptap').evaluate(el=>el.editor.getJSON());
+  xdo('keydown','Alt_L','keydown','l','keydown','l','keyup','l','keyup','Alt_L');
+  await expect(target.locator('#spelling-notice')).toContainText('gespeichert');await expect(errors).toHaveCount(0);
+  assert.equal(await target.evaluate(()=>window.learnNoticeCount),1,'A held key learned more than once');
+  assert.deepEqual(await target.locator('.tiptap').evaluate(el=>el.editor.getJSON()),beforeLearning,'Word shortcut altered script text, UUID or formatting');
+  const standalone=await target.evaluate(()=>matchMedia('(display-mode: standalone)').matches);assert.equal(standalone,mode==='pwa');
+  const nativeKeys=await target.evaluate(()=>window.nativeSpellingKeys);assert(nativeKeys.some(e=>e.code==='KeyL'&&e.alt&&!e.ctrl&&!e.shift&&!e.meta));assert(nativeKeys.some(e=>e.code==='KeyM'&&e.ctrl&&!e.alt&&!e.shift&&!e.meta));
+  // Render the actual menu in the native window as a reviewable image.
+  await target.locator('#file').setInputFiles({name:`SYNTHETISCH-MENUE-${mode}.stromscript`,mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...fixture,blocks:[{...fixture.blocks[0],runs:[['Ein Xqzwvtrpbnmlkjhgfdsa.',false,false]]}]}))});
+  const unknown=target.locator('.spelling-error');await expect(unknown).toHaveCount(1);await unknown.click({button:'right'});await expect(target.locator('.context-menu .spelling-actions')).not.toHaveAttribute('aria-busy','true');
+  await target.screenshot({path:resolve(output,`${mode}-context-menu.png`)});
+  return{mode,standalone,nativeKeys,learnedOnce:true,nextIssueSelected:true,scriptUnchanged:true,windowId};
+ }
+ const browserProof=await check(page,'Feler',windows()[0],'browser');
+ await cdp.send('PWA.install',{manifestId:url});installed=true;
+ await cdp.send('PWA.changeAppUserSettings',{manifestId:url,displayMode:'standalone'});
+ const previous=windows();const {targetId}=await cdp.send('PWA.launch',{manifestId:url});
+ let app;const deadline=Date.now()+15000;
+ while(!app&&Date.now()<deadline){
+  for(const candidate of context.pages()){
+   const session=await context.newCDPSession(candidate);const info=await session.send('Target.getTargetInfo');await session.detach();if(info.targetInfo.targetId===targetId){app=candidate;break;}
+  }
+  if(!app)await new Promise(r=>setTimeout(r,100));
+ }
+ assert(app,'Installed PWA target did not appear');await expect(app.locator('#status')).toHaveText('Lokal bereit');
+ const appWindows=windows();const appWindow=appWindows.find(id=>!previous.includes(id))??appWindows.at(-1);
+ const pwaProof=await check(app,'Tathse',appWindow,'pwa');
+ const proof={synthetic:true,url,source,chromeVersion,installedVia:'Chrome PWA.install; PWA.launch',keyboardInput:'native X11 XTest through xdotool',browser:browserProof,pwa:pwaProof};
+ await writeFile(resolve(output,'proof.json'),JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));
+}finally{
+ if(installed&&cdp)await cdp.send('PWA.uninstall',{manifestId:url}).catch(()=>{});
+ await context?.close();server?.kill();await rm(profile,{recursive:true,force:true});
+}

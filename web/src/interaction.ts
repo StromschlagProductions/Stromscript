@@ -307,6 +307,9 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     context = undefined;
     refreshFloatingMenus();
   };
+  editor.on('update',close);
+  window.addEventListener('strom-document-changed',close);
+  window.addEventListener('strom-dictionary-changed',close);
   dom.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     close();
@@ -348,15 +351,15 @@ export function interaction(editor: Editor, change: (k: number) => void) {
         (at + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length].focus();
     });
     context.style.left =
-      Math.max(0, Math.min(e.clientX, innerWidth - context.offsetWidth - 8)) +
+      Math.max(8, Math.min(e.clientX, innerWidth - context.offsetWidth - 8)) +
       "px";
     context.style.top =
-      Math.max(0, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) +
+      Math.max(8, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) +
       "px";
     contextResize = new ResizeObserver(() => {
       if (!context) return;
-      context.style.left = Math.max(0, Math.min(e.clientX, innerWidth - context.offsetWidth - 8)) + 'px';
-      context.style.top = Math.max(0, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) + 'px';
+      context.style.left = Math.max(8, Math.min(e.clientX, innerWidth - context.offsetWidth - 8)) + 'px';
+      context.style.top = Math.max(8, Math.min(e.clientY, innerHeight - context.offsetHeight - 8)) + 'px';
     });
     contextResize.observe(context);
     context.querySelector<HTMLElement>("button:not([disabled])")?.focus();

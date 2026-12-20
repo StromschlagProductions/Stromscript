@@ -147,6 +147,11 @@ export function initializeSpelling(editor:Editor) {
   function fresh(t:Target) {
     return enabled && revision===t.revision && activeEntry()===t.owner && editor.isEditable && editor.state.doc.textBetween(t.from,t.to,undefined,'\u2028')===t.word;
   }
+  function issueTarget(pos=editor.state.selection.head) {
+    const t=target(pos);if (!t || checkedRevision!==revision) return;
+    const offset=editor.state.doc.resolve(t.from).parentOffset;
+    return issues.some(i=>i.blockId===t.blockId && i.from===offset && i.word===t.word) ? t : undefined;
+  }
   async function learn(t=target()) {
     if (!t) {notice('Cursor bitte in ein Wort setzen.');return;}
     if (!fresh(t)) {notice('Text wurde inzwischen geändert. Wort erneut wählen.');return;}
@@ -173,25 +178,37 @@ export function initializeSpelling(editor:Editor) {
   }
   async function actions(parent:HTMLElement,t:Target) {
     const group=el('section',parent);group.className='spelling-actions';
-    const title=el('p',group,'Rechtschreibung'); title.setAttribute('aria-live','polite');
-    const suggestions=el('div',group);
+    const context=parent.matches('.context-menu');
+    if (context) parent.prepend(group);
+    group.setAttribute('role','group');group.setAttribute('aria-label','Rechtschreibaktionen');
+    group.setAttribute('aria-busy','true');
+    const status=context?undefined:el('p',group,'Vorschläge werden geladen …');
+    status?.setAttribute('aria-live','polite');
+    const separator=()=>{const line=document.createElement('hr');line.className='spelling-separator';line.role='separator';return line;};
+    const action=(host:HTMLElement,label:string,callback:()=>void)=>{
+      const b=button(host,label,callback);b.type='button';if(context)b.role='menuitem';return b;
+    };
     const finish=()=>{parent.closest('dialog')?.close();};
-    button(group,'Einmal ignorieren',()=>{ignore(t);finish();});
-    button(group,'Wort lernen',()=>{void learn(t);finish();});
-    if (t.kind===2) { title.textContent='Rollennamen über Rollen & Besetzung ändern';return; }
+    action(group,'Wort lernen · Alt+L',()=>{void learn(t);finish();}).setAttribute('aria-keyshortcuts','Alt+L');
+    action(group,'Einmal ignorieren',()=>{ignore(t);finish();});
+    if(context)group.append(separator());
+    if (t.kind===2) { if(status)status.textContent='Rollennamen über Rollen & Besetzung ändern';group.removeAttribute('aria-busy');return; }
     try {
       await connection();
       if (!fresh(t) || !group.isConnected) return;
       const words:string[]=await call('suggest',{word:t.word});
       if (!fresh(t) || !group.isConnected) return;
-      for (const word of words) button(suggestions,word,()=>{replace(t,word);finish();});
-      title.textContent=words.length?'Korrekturvorschläge':'Keine Korrekturvorschläge';
-    } catch {title.textContent='Korrekturvorschläge momentan nicht verfügbar';}
+      if(words.length){
+        const suggestions=document.createElement('div');suggestions.className='spelling-suggestions';
+        for (const word of words) action(suggestions,word,()=>{replace(t,word);finish();});
+        group.prepend(suggestions,separator());
+      }
+      if(status){status.textContent=words.length?'':'Keine Korrekturvorschläge verfügbar.';status.hidden=!!words.length;}
+    } catch {if(status)status.textContent='Vorschläge momentan nicht verfügbar.';}
+    finally {group.removeAttribute('aria-busy');}
   }
   attachContext=(parent,pos)=>{
-    const t=target(pos);if (!t || checkedRevision!==revision) return;
-    const offset=editor.state.doc.resolve(t.from).parentOffset;
-    if (issues.some(i=>i.blockId===t.blockId && i.from===offset)) void actions(parent,t);
+    const t=issueTarget(pos);if(t)void actions(parent,t);
   };
   function wordActions() {
     const t=target();
@@ -255,15 +272,20 @@ export function initializeSpelling(editor:Editor) {
     const licenses=el('a',d,'Hunspell, Wörterbuch: Quellen und Lizenzen');licenses.href=import.meta.env.BASE_URL+'spelling/LICENSES.txt';licenses.target='_blank';licenses.rel='noopener';
   }
   const edit=document.querySelectorAll('nav > details')[1].querySelector('.menu-items')!;
-  button(edit,'Wort lernen · Strg+Umschalt+F7',()=>void learn()).id='spelling-learn';
-  button(edit,'Nächste Fundstelle · Strg+Umschalt+F8',()=>void next()).id='spelling-next';
+  const learnCommand=button(edit,'Wort lernen · Alt+L',()=>void learn());learnCommand.id='spelling-learn';learnCommand.setAttribute('aria-keyshortcuts','Alt+L');
+  const nextCommand=button(edit,'Nächste Fundstelle · Strg+M',()=>void next());nextCommand.id='spelling-next';nextCommand.setAttribute('aria-keyshortcuts','Control+M');
   button(edit,'Wortaktionen …',wordActions).id='spelling-actions';
   button(edit,'Rechtschreibung und Wörterbuch …',settings).id='spelling-settings-open';
-  button(edit,'Hilfe zur Rechtschreibung …',()=>{const d=modal('Hilfe zur Rechtschreibung');el('p',d,'Rechtsklick auf ein rot unterstrichenes Wort: Vorschlag, Einmal ignorieren oder Wort lernen. Auf iPad/Touch: Cursor in das Wort setzen und Bearbeiten → Wortaktionen öffnen.');el('p',d,'Wort lernen: Strg+Umschalt+F7 (Mac: Control+Umschalt+F7, ggf. Fn). Nächste Fundstelle: Strg+Umschalt+F8, zusätzlich im Menü Bearbeiten. Strg+L bleibt der Browseradresszeile vorbehalten. Am Dokumentende wird nicht automatisch umgesprungen.');el('p',d,'Das persönliche Wörterbuch gilt für alle Projekte. Verwaltung, Import/Export und optionaler Geräteabgleich stehen unter Bearbeiten → Rechtschreibung und Wörterbuch. Prüfung und gelernte Wörter funktionieren nach vollständigem Laden auch offline.');}).id='spelling-help';
+  button(edit,'Hilfe zur Rechtschreibung …',()=>{const d=modal('Hilfe zur Rechtschreibung');el('p',d,'Rechtsklick auf ein rot unterstrichenes Wort: Vorschläge stehen zuerst, danach Wort lernen und Einmal ignorieren. Auf iPad/Touch: Cursor in das Wort setzen und Bearbeiten → Wortaktionen öffnen.');el('p',d,'Wort lernen: Alt+L (L wie Lernen). Nächste Fundstelle: Strg+M (auf dem Mac ebenfalls Control), zusätzlich im Menü Bearbeiten. Beide Kürzel gelten nur im fokussierten, bearbeitbaren Skripteditor. AltGr, zusätzliche Modifikatoren, IME-Eingabe und gehaltene Tasten lösen keine Wortaktion aus. Strg+L bleibt der Browseradresszeile vorbehalten. Am Dokumentende wird nicht automatisch umgesprungen.');el('p',d,'Das persönliche Wörterbuch gilt für alle Projekte. Verwaltung, Import/Export und optionaler Geräteabgleich stehen unter Bearbeiten → Rechtschreibung und Wörterbuch. Prüfung und gelernte Wörter funktionieren nach vollständigem Laden auch offline.');}).id='spelling-help';
   document.addEventListener('keydown',event=>{
-    if (event.isComposing || !editor.view.hasFocus() || !editor.isEditable) return;
-    if (event.ctrlKey&&event.shiftKey&&!event.metaKey&&!event.altKey&&event.key==='F7') {event.preventDefault();void learn();}
-    else if (event.ctrlKey&&event.shiftKey&&!event.metaKey&&!event.altKey&&event.key==='F8') {event.preventDefault();void next();}
+    if (event.defaultPrevented || event.isComposing || editor.view.composing || event.keyCode===229 || event.repeat || event.getModifierState('AltGraph') || !editor.view.hasFocus() || !editor.isEditable || !(event.target instanceof Node) || !editor.view.dom.contains(event.target)) return;
+    if(event.shiftKey || event.metaKey || (event.target instanceof Element && event.target.closest('input,textarea,select,dialog,[contenteditable="false"]')))return;
+    if (event.altKey&&!event.ctrlKey&&event.code==='KeyL') {
+      const t=issueTarget();if(!t)return;
+      event.preventDefault();event.stopImmediatePropagation();void learn(t);
+    } else if (event.ctrlKey&&!event.altKey&&event.code==='KeyM') {
+      event.preventDefault();event.stopImmediatePropagation();void next();
+    }
   },true);
   editor.view.dom.setAttribute('spellcheck',String(!enabled));
   void readPersonalDictionary().then(schedule).catch(()=>{dictionaryStorageError();state('Wörterbuch laden fehlgeschlagen');});

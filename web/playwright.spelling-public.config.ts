@@ -3,7 +3,7 @@ const baseURL = process.env.STROM_PUBLIC_URL ?? 'https://larseickstaedt.de/Strom
 const target = new URL(baseURL);
 const local = ['127.0.0.1','localhost'].includes(target.hostname);
 export default defineConfig({
-  testDir:'./tests', testMatch:['spelling.spec.ts','spelling-offline.spec.ts'],
+  testDir:'./tests', testMatch:['spelling.spec.ts','spelling-context.spec.ts','spelling-offline.spec.ts'],
   // This one case inspects a development-only module. All UI actions run
   // against the same production bundle that the public HTTPS origin serves.
   grepInvert:/word shortcuts only operate in the focused script editor/,
