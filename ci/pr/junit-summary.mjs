@@ -1,7 +1,7 @@
 // Fasst einen Playwright-JUnit-Bericht für die Pull-Request-Zusammenfassung zusammen.
-// Aufruf: node ci/pr/junit-summary.mjs <Titel> <junit.xml>
+// Aufruf: node ci/pr/junit-summary.mjs <Titel> <junit.xml> [Engine] [Diagnoseartefakt]
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
-const [title, file] = process.argv.slice(2);
+const [title, file, engines = "Chromium und WebKit zusammen", diagnostic = "PR-Web-Diagnose"] = process.argv.slice(2);
 const out = (text) => {
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
@@ -32,9 +32,9 @@ out(
   [
     `### ${title}`,
     "",
-    `${failures ? "❌" : "✅"} ${tests - failures - skipped} bestanden · ${failures} fehlgeschlagen · ${skipped} übersprungen (Chromium und WebKit zusammen)`,
+    `${failures ? "❌" : "✅"} ${tests - failures - skipped} bestanden · ${failures} fehlgeschlagen · ${skipped} übersprungen (${engines})`,
     ...(failed.length ? ["", "Fehlgeschlagen:", ...failed.slice(0, 40)] : []),
-    ...(failures ? ["", "Traces, Bildschirmfotos und HTML-Bericht stehen im Artefakt **PR-Web-Diagnose**."] : []),
+    ...(failures ? ["", `Traces, Bildschirmfotos und HTML-Bericht stehen im Artefakt **${diagnostic}**.`] : []),
     "",
   ].join("\n"),
 );
