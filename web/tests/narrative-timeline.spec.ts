@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { analyze } from "../../shared/runtime-analysis/index.js";
@@ -25,7 +26,7 @@ async function start(page: Page) {
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await load(page);
 }
 const section = (page: Page, i: number) => page.locator(`#workshop-section-${i}`).click();
-async function open(page: Page) { await section(page, 6); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); }
+async function open(page: Page) { await showForge(page,true); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); }
 
 test("catalog and shared coordinates distinguish target, estimate, no basis and open bounds", () => {
   const analysis = analyze(fixture()); analysis.total.high = null;

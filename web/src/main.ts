@@ -399,7 +399,7 @@ function refresh() {
     }
   }
   const prefix = normalize($from.parent.textContent);
-  candidates =
+  candidates = editor.view.dom.dataset.notePlacement ? [] :
     kind === 2 &&
     !editor.view.composing &&
     editor.state.selection.empty &&
@@ -600,6 +600,7 @@ window.addEventListener("strom-document-changed", () => {
   window.dispatchEvent(new Event("strom-layout"));
 });
 window.addEventListener("strom-project-changed", refresh);
+window.addEventListener("strom-placement-changed", refresh);
 window.addEventListener("strom-unsaved", () => {
   dirty = true;
 });
@@ -618,7 +619,7 @@ initializeIdeaConsultation(ideas);
 const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();
-initializeSpelling(editor);
+initializeSpelling(editor,ideas);
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
 refreshDocumentAvailability();

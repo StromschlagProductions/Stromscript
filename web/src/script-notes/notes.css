@@ -1,20 +1,16 @@
-.script-note {display:block;position:relative;box-sizing:border-box;flex:none;width:100%;margin:8px 0;padding:10px 12px;border:1px solid #d5d9dc;border-radius:3px;background:#eceeef;color:#28323a;font:normal 12pt/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;}
-.script-note-text {display:block;box-sizing:border-box;width:100%;min-height:1.35em;margin:0;padding:0;border:0;border-radius:0;outline-offset:3px;box-shadow:none;appearance:none;background:transparent;color:inherit;font:inherit;line-height:inherit;letter-spacing:normal;resize:none;overflow:hidden;white-space:pre-wrap;}
-.script-note-tools {display:none;gap:4px;flex-wrap:wrap;margin-bottom:6px;}
-.script-note:focus-within>.script-note-tools {display:flex;}
-.script-note-tools button {margin:0;padding:3px 6px;min-height:26px;font:normal 9pt/1.25 system-ui,sans-serif;background:#f8f9fa;color:#28323a;border:1px solid #b8c0c5;box-shadow:none;}
-.script-note-time {display:block;margin-top:5px;font:normal 10pt/1.35 system-ui,sans-serif;color:#54616a;}
+.script-note {display:block;position:relative;box-sizing:border-box;flex:none;width:100%;margin:8px 0;padding:10px 12px;border:1px solid #aeb6bc;border-radius:3px;background:#eceeef;color:#28323a;font:normal 12pt/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;}
+.script-note-text {display:block;box-sizing:border-box;width:100%;min-height:1.35em;margin:0;padding:0;border:0;border-radius:0;outline:0;box-shadow:none;appearance:none;background:transparent;color:inherit;font:inherit;line-height:inherit;letter-spacing:normal;resize:none;overflow:hidden;white-space:pre-wrap;}
+
+.script-note-time {display:block;margin-top:5px;font:normal 9pt/1.35 system-ui,sans-serif;color:var(--shell-signal, #77c4a2);}
 .script-note-time[hidden] {display:none;}
-.script-note.is-done {border-left:3px solid #637d69;}
+.script-note.is-done {border-left:4px solid #21834f;background:#e4eee7;}
 .tiptap:has(>.script-note)>p:first-of-type {margin-top:0;}
-#script-notes-toggle,#script-notes-show-done {white-space:nowrap;width:auto;min-width:120px;flex:0 0 auto;padding:4px 8px;}
-#script-notes-toggle[aria-pressed=true] {background:#49616d;color:#fff;}
+#script-notes-toggle {white-space:nowrap;width:auto;min-width:120px;flex:0 0 auto;padding:4px 8px;}
 .script-note-drop-line {position:fixed;z-index:11000;height:3px;background:#67899a;pointer-events:none;}
 .script-note-drop-line[hidden] {display:none;}
 .script-note-message {position:fixed;z-index:11001;bottom:15px;left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 15px;border:1px solid #aeb8bf;border-radius:4px;background:#f3f5f6;color:#28323a;font:16px/1.4 system-ui,sans-serif;}
 .script-note-message:empty,.script-note-message[hidden] {display:none;}
 
-#script-notes-show-done[hidden] {display:none;}
 /* Screen page furniture must not overprint a continuous note crossing a
    sheet header/footer. The opaque gray box masks it; ordinary text keeps the
    unchanged transparent writing surface and its existing page labels. */
@@ -22,3 +18,15 @@
 /* The application uses the regular production PDF for its print command.
    Also protect direct browser/system printing of the HTML writing surface. */
 @media print { .script-note,.script-note-drop-line,.script-note-message {display:none!important;} }
+
+.script-note:focus-within {outline:1px solid #8e9ba4;outline-offset:1px;}
+.script-note-text:focus,.script-note-text:focus-visible {outline:none!important;box-shadow:none!important;border:0!important;}
+.script-note-menu {position:absolute;z-index:2;top:2px;right:2px;width:24px;min-height:24px;margin:0;padding:0;border:0;background:transparent;color:#4d606b;box-shadow:none;font:20px/1 system-ui,sans-serif;}
+.script-note-text {padding-right:16px;}
+.script-note-done {display:block;margin-top:3px;color:#17633b;font:bold 9pt/1.3 system-ui,sans-serif;}
+.script-note-done[hidden] {display:none;}
+.script-notes-only {box-sizing:border-box;max-width:720px;width:calc(100% - 32px);margin:24px auto;color:#d0d5da;}
+.script-notes-only[hidden] {display:none;}
+.script-notes-only h2 {margin:20px 0 8px;font:600 16px/1.4 system-ui,sans-serif;}
+@media screen{#script-frame.notes-only > #paper {display:none;}#script-frame.notes-only{min-width:0!important;width:100%!important;}}
+@media print{.script-notes-only{display:none!important;}}

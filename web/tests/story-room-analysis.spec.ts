@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { recordSceneJump } from "./helpers/scene-jump-recording";
 import { test, expect } from "./helpers/platform-test";
 import type { Page } from "@playwright/test";
@@ -16,7 +17,7 @@ async function load(page: Page, fixture: any, name = "SZENENANALYSE") {
   await page.locator("#file").setInputFiles({ name: name + ".stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
 }
-async function room(page: Page) { await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); }
+async function room(page: Page) { await showForge(page,true); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); }
 async function script(page: Page) {
   if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
   await page.locator("#workshop-section-0").click();
@@ -127,7 +128,7 @@ test("figure tracks use actual speech, shared coordinates and accessible gaps; c
   await expect(page.locator(".timeline-figures")).not.toHaveAttribute("open");
   await page.locator(".timeline-figures > summary").click(); await expect(page.getByRole("checkbox", { name: "LOTTE", exact: true })).not.toBeChecked();
   await expect(page.locator(".timeline-figure-marker")).toHaveCount(0);
-  await page.locator(".timeline-table button").first().click(); await expect(page.locator(".timeline-detail strong")).toHaveText("Vor der ersten Szene");
+  await page.locator(".forge-scene-times > summary").click();await page.locator(".timeline-table button").first().click(); await expect(page.locator(".timeline-detail strong")).toHaveText("Vor der ersten Szene");
   await page.getByRole("button", { name: "Im Skript öffnen", exact: true }).click(); await settled(page); expect(await selectionId(page)).toBe(storyId(1));
 });
 
@@ -138,7 +139,7 @@ test("one hundred scenes remain reachable through table, graphic and explicit to
     { id: storyId(101 + i * 3), kind: 2, role: storyRoles.lotte, runs: [["LOTTE", false, false]] },
     { id: storyId(102 + i * 3), kind: 3, runs: [["Kurz.", false, false]] },
   );
-  await start(page, fixture); await room(page); await expect(page.locator(".timeline-table tbody tr")).toHaveCount(101);
+  await start(page, fixture); await room(page);await page.locator(".forge-scene-times > summary").click(); await expect(page.locator(".timeline-table tbody tr")).toHaveCount(101);
   await bar(page, 397).click(); await expect(row(page, 397)).toHaveAttribute("data-selected", "true");
   const visible = await row(page, 397).evaluate((row: Element) => {
     const area = row.closest(".timeline-table-scroll")!.getBoundingClientRect(), box = row.getBoundingClientRect();

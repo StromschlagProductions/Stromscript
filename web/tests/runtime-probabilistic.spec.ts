@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import {test,expect} from './helpers/platform-test';
 import {readFileSync,mkdirSync,existsSync} from 'node:fs';
 import {ready} from './helpers/drive';
@@ -7,7 +8,7 @@ async function open(page:any){await page.getByText('Werkzeuge',{exact:true}).cli
 async function load(page:any,document=fixture){await page.locator('#file').setInputFiles({name:'MODELLPROBE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}
 test('three actual worker models compare without replacing Story Room, changing source or invoking AI',async({page,nativeApp},info)=>{
  const workers:string[]=[];page.on('worker',w=>workers.push(w.url()));await page.addInitScript(()=>{localStorage.setItem('stromscript-workshop-open','true');localStorage.setItem('stromscript-status-display',JSON.stringify(['runtimeTotal','runtimeScene','runtimeCursor']));});await ready(page);await load(page);await page.setViewportSize({width:1600,height:1000});
- await page.getByRole('button',{name:'Story Forge',exact:true}).click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');const oldTime=await page.locator('.scene-timeline').innerText();await page.locator('#workshop-section-0').click();expect(workers.some(w=>w.includes('comparison'))).toBe(false);
+ await showForge(page,true);await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');const oldTime=await page.locator('.scene-timeline').innerText();await page.locator('#workshop-section-0').click();expect(workers.some(w=>w.includes('comparison'))).toBe(false);
  await expect(page.locator('#navigator-statistics')).toContainText('Dialogposition');await expect(page.locator('#navigator-statistics')).not.toContainText('wird berechnet');const footer=await page.locator('#navigator-statistics').innerText();
  const panel=await open(page);await expect(panel.getByRole('status')).toContainText('Vergleich fertig');await expect(panel).toContainText('Keine empirisch validierte Trefferwahrscheinlichkeit');await expect(panel.locator('tbody tr')).toHaveCount(2);
  let report:any;
@@ -16,7 +17,7 @@ test('three actual worker models compare without replacing Story Room, changing 
  expect(report.comparison.activeModel).toBe('runtime-analysis/1');expect(report.comparison.existing).toEqual(report.timeline);expect(report.comparison.candidate.calibrated).toBe(false);expect(report.comparison.candidate.total.high).toBeNull();expect(report.parameters).toEqual(report.comparison.candidate.parameters);
  await panel.getByLabel('Parameterprofil laden',{exact:false}).setInputFiles({name:'exported-profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});await panel.getByRole('button',{name:'Neu vergleichen',exact:true}).click();await expect(panel.getByRole('status')).toContainText('Vergleich fertig');
  if(process.env.STROM_CANDIDATE_SHOTS){mkdirSync(process.env.STROM_CANDIDATE_SHOTS,{recursive:true});await page.screenshot({path:process.env.STROM_CANDIDATE_SHOTS+'/comparison-'+info.project.name+'.png'});}
- await panel.getByRole('button',{name:'Schließen',exact:true}).click();await expect(page.locator('#navigator-statistics')).toHaveText(footer);await page.getByRole('button',{name:'Story Forge',exact:true}).click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');expect(await page.locator('.scene-timeline').innerText()).toBe(oldTime);
+ await panel.getByRole('button',{name:'Schließen',exact:true}).click();await expect(page.locator('#navigator-statistics')).toHaveText(footer);await showForge(page,true);await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');expect(await page.locator('.scene-timeline').innerText()).toBe(oldTime);
 });
 test('writing cancels an outstanding comparison; late answers cannot replace results, source or undo',async({page})=>{
  await page.addInitScript(()=>{

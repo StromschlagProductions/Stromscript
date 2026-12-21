@@ -3,7 +3,8 @@ import {TextSelection} from '@tiptap/pm/state';
 import {closeHistory} from '@tiptap/pm/history';
 import type {Ideas} from '../ideas';
 import {activeEntry} from '../workspace';
-import {addRoleList,roleListPreview,undoRoleList} from '../role-list';
+import {addRoleList,roleListPreview} from '../role-list';
+import {attachIdeaSpellingContext} from '../spelling';
 import {refreshFloatingMenus} from '../menus';
 
 /** One handler follows the existing idea editor between BOTH list hosts. */
@@ -12,7 +13,7 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
   const status=document.createElement('div');status.className='idea-context-status';status.setAttribute('role','status');root.prepend(status);
   let menu:HTMLElement|undefined,menuDoc:unknown,menuOwner:string|undefined;
   const close=()=>{menu?.remove();menu=undefined;};
-  function say(text:string){status.replaceChildren(document.createTextNode(text));}
+  function say(text:string){status.replaceChildren(document.createTextNode(text));status.role='alert';setTimeout(()=>status.replaceChildren(),7000);}
   const button=(label:string,action:()=>void,enabled=true)=>{const b=document.createElement('button');b.type='button';b.role='menuitem';b.textContent=label;b.disabled=!enabled;b.onclick=()=>{close();action();};return b;};
   const intact=(owner:string|undefined,doc:unknown)=>owner===activeEntry()?.id&&doc===view.state.doc&&ideas.enabled();
   function syncSelection(){
@@ -90,23 +91,23 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
       if(row.state==='mehrdeutig'){say(`Mehrere getrennte Rollen passen zu „${name}“. Keine Rolle wurde verändert.`);return;}
       if(row.state==='vorhanden'){say(`Die Rolle „${name}“ ist bereits vorhanden.`);return;}
       const receipt=addRoleList(editor,name);if(!receipt.entries.length){say('Keine neue Rolle erforderlich.');return;}
-      say(`Rolle „${name}“ angelegt.`);
-      const undo=document.createElement('button');undo.type='button';undo.textContent='Rollenübernahme rückgängig';undo.onclick=()=>{if(activeEntry()?.id!==owner)return;const result=undoRoleList(editor,receipt);say(result.protected?'Die inzwischen verwendete oder bearbeitete Rolle bleibt erhalten.':'Rollenübernahme rückgängig gemacht.');};status.append(undo);
     },!!name));
-    menu.append(button('Im Skript platzieren …',()=>{if(ideaId&&intact(owner,doc))window.dispatchEvent(new CustomEvent('strom-place-script-note',{detail:{owner,id:ideaId}}));},!!ideaId));
+    attachIdeaSpellingContext(menu,hit.pos);
+    if(root.getAttribute('data-view')==='side')menu.append(button('Im Skript platzieren …',()=>{if(ideaId&&intact(owner,doc))window.dispatchEvent(new CustomEvent('strom-place-script-note',{detail:{owner,id:ideaId}}));},!!ideaId));
     document.body.append(menu);refreshFloatingMenus();menu.style.left=Math.max(8,Math.min(event.clientX,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(event.clientY,innerHeight-menu.offsetHeight-8))+'px';
     menu.addEventListener('keydown',key=>{if(key.key==='Escape'){key.preventDefault();close();view.focus();return;}if(!['ArrowDown','ArrowUp','Home','End'].includes(key.key))return;
       key.preventDefault();const items=[...menu!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')],at=items.indexOf(document.activeElement as HTMLButtonElement);items[key.key==='Home'?0:key.key==='End'?items.length-1:(at+(key.key==='ArrowUp'?-1:1)+items.length)%items.length]?.focus();});
     menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
   }
   const contextMenu=(event:MouseEvent)=>show(event);view.dom.addEventListener('contextmenu',contextMenu);
-  const actions=document.createElement('button');actions.type='button';actions.className='ideas-context-toggle';actions.textContent='Ideenaktionen …';actions.setAttribute('aria-haspopup','menu');
-  actions.onpointerdown=event=>{if(event.button===0){syncSelection();event.preventDefault();}};
-  actions.onclick=()=>{if(!ideas.enabled())return;view.focus();const caret=view.coordsAtPos(view.state.selection.head);show(new MouseEvent('contextmenu',{clientX:caret.left,clientY:caret.bottom-1}),true);};root.prepend(actions);
+  let grip:{x:number;y:number;id:string;owner:string|undefined}|undefined;
+  const gripStart=(event:PointerEvent)=>{const handle=(event.target as Element).closest<HTMLElement>('.idea-handle'),id=handle?.closest<HTMLElement>('.idea')?.dataset.ideaId;if(id)grip={x:event.clientX,y:event.clientY,id,owner:activeEntry()?.id};};
+  const gripEnd=(event:PointerEvent)=>{const start=grip;grip=undefined;if(!start||start.owner!==activeEntry()?.id||Math.hypot(event.clientX-start.x,event.clientY-start.y)>6)return;let pos:number|undefined;view.state.doc.forEach((node,at)=>{if(node.attrs.id===start.id)pos=at+1;});if(pos===undefined)return;view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,pos)));show(new MouseEvent('contextmenu',{clientX:event.clientX,clientY:event.clientY}),true);};
+  view.dom.addEventListener('pointerdown',gripStart,true);view.dom.addEventListener('pointerup',gripEnd);
   const keyboard=(event:KeyboardEvent)=>{if(event.key!=='ContextMenu'&&!(event.shiftKey&&event.key==='F10'))return;event.preventDefault();const at=view.coordsAtPos(view.state.selection.head);view.dom.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:at.left,clientY:at.bottom-1}));};
   view.dom.addEventListener('keydown',keyboard);
   const pointer=(event:PointerEvent)=>{if(menu&&!menu.contains(event.target as Node))close();};document.addEventListener('pointerdown',pointer);
   const unsubscribe=ideas.onChange(()=>{if(menu&&!intact(menuOwner,menuDoc))close();});
   const changed=()=>{close();status.replaceChildren();};window.addEventListener('strom-document-changed',changed);
-  editor.on('destroy',()=>{unsubscribe();close();status.remove();actions.remove();view.dom.removeEventListener('contextmenu',contextMenu);view.dom.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',pointer);window.removeEventListener('strom-document-changed',changed);});
+  editor.on('destroy',()=>{unsubscribe();close();status.remove();view.dom.removeEventListener('pointerdown',gripStart,true);view.dom.removeEventListener('pointerup',gripEnd);view.dom.removeEventListener('contextmenu',contextMenu);view.dom.removeEventListener('keydown',keyboard);document.removeEventListener('pointerdown',pointer);window.removeEventListener('strom-document-changed',changed);});
 }

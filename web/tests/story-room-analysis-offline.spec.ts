@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect } from "@playwright/test";
 import { storyAnalysisFixture, storyId, storyRoles } from "./helpers/story-room-fixture";
 
@@ -14,7 +15,7 @@ test("built offline package first opens figures, category occupancy and scene ju
   await context.setOffline(true);
   try {
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
-    await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await showForge(page,true); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'});
     await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
     await expect.poll(()=>portraits.locator('img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1672&&img.naturalHeight===941)).toBe(true);

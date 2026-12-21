@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { analyze } from "../../shared/runtime-analysis/index.js";
@@ -19,7 +20,7 @@ function fixture(count = 6, prefix = "SYNTHETISCH") {
   }
   return { format: "stromscript", version: 2, blocks };
 }
-const select = (page: Page, n: number) => page.locator(`#workshop-section-${n}`).click();
+const select = (page: Page, n: number) => n===6?showForge(page,true):page.locator(`#workshop-section-${n}`).click();
 const view = (page: Page) => page.locator(".scene-timeline");
 async function load(page: Page, document: any, name = "TIMELINE-PROBE") {
   await page.locator("#file").setInputFiles({ name: name + ".stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(document)) });
@@ -289,7 +290,7 @@ test("a zero-length scene next to timed material has zero graphic width and a fu
   ]} as any);
   await select(page, 6); await ready(page);
   expect(await page.locator(".timeline-bar").first().evaluate(e => e.getBoundingClientRect().width)).toBe(0);
-  const name = page.locator(".timeline-table button").first(); await name.focus(); await page.keyboard.press("Enter");
+  await page.locator(".forge-scene-times > summary").click();const name = page.locator(".timeline-table button").first(); await name.focus(); await page.keyboard.press("Enter");
   await expect(page.locator(".timeline-detail")).toContainText("Geschätzte Dauer: 0 Min. 00 Sek.");
   expect(await name.evaluate(e => e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(28);
 });
@@ -305,7 +306,7 @@ test("returning from Timeline restores an actual selected text range, not just a
   });
   expect(before.text?.length).toBeGreaterThan(0);
   await select(page, 6); await ready(page);
-  await page.locator(".timeline-table button").first().focus(); await page.keyboard.press("Enter");
+  await page.locator(".forge-scene-times > summary").click();await page.locator(".timeline-table button").first().focus(); await page.keyboard.press("Enter");
   await select(page, 0);
   const after = await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);

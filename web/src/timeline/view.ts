@@ -27,7 +27,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
   if (options.planning) root.classList.add("planning");
   const top = node("div", root); top.className = "timeline-top";
   const heading = node("div", options.headHost ?? top); heading.className = "timeline-heading";
-  node("h1", heading, "Timeline");
+  if(!options.headHost)node("h1", heading, "Timeline");
   const summary = node("p", heading); summary.className = "timeline-total";
   if (!options.headHost) showStoryPortraits(top);
   const controls = node("div", top); controls.className = "timeline-overlay-controls";

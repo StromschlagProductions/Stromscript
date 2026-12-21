@@ -21,8 +21,6 @@ export function initializeIdeaConsultation(ideas:Ideas){
 export function mountConsultationAccess(parent:HTMLElement,ideas:Ideas){
  const host=el('div',parent);host.className='consultation-access';
  button(host,'George & Steven fragen …',()=>askIdeas(ideas));
- const shortcuts=el('div',host);shortcuts.className='consultation-shortcuts';
- for(const task of ['discuss','develop','structure'] as Task[])button(shortcuts,taskLabels[task],()=>askIdeas(ideas,task));
 }
 function controller(ideas:Ideas){
  let current:HTMLDialogElement|undefined,generation=0;

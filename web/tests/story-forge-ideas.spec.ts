@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect } from "./helpers/platform-test";
 import type { Page, TestInfo } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
@@ -264,11 +265,11 @@ test("Ideenpool and Story Forge show one list: same entries, same entry, one his
   await caretIn(page, 1);
   const side = await ids(page);
   await shot(page, "mein-plan-neben-skript");
-  await page.locator(".plan-open-forge").click();
+  await showForge(page,false);await doc(page).focus();
   await expect(page.locator(".forge-ideas")).toBeVisible();
-  await expect(page.locator("#forge-view-ideas")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator('.forge-views button')).toHaveText(['Ideenpool', 'Zeitleiste']);
-  await expect(page.locator('.forge-head h1')).toHaveText('Ideenpool'); // common Story Forge head (19.12.2026)
+  await expect(page.locator(".forge")).toHaveAttribute("data-view", "common");
+  await expect(page.locator('.forge-views')).toHaveCount(0);
+  await expect(page.locator('.forge-head h1')).toHaveText('Story Forge'); // common Story Forge head (19.12.2026)
   await expect(page.locator('.forge-ideas')).toHaveAttribute('aria-label','Ideenpool');
   await expect(page.locator("#workshop-section-6")).toHaveText("Story Forge");
   expect(await ids(page)).toEqual(side);
@@ -278,10 +279,10 @@ test("Ideenpool and Story Forge show one list: same entries, same entry, one his
   await page.keyboard.type(" und wiederholt einen Satz");
   await shot(page, "story-forge-ideen");
   // Direct switch to the existing timeline and back.
-  await page.locator("#forge-view-timeline").click();
+  await showForge(page,true);
   await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
-  await expect(page.locator(".forge-ideas")).toHaveCount(0);
-  await page.locator("#forge-view-ideas").click();
+  await expect(page.locator(".forge-ideas")).toBeVisible();
+
   expect((await texts(page))[1]).toBe("Nachts kommt Funk und wiederholt einen Satz");
   // Back to the script: Ideenpool shows the same state; history continues there.
   await page.locator("#workshop-section-0").click();

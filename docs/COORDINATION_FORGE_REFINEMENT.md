@@ -23,7 +23,7 @@ AGENTS, Auftragsstandard, aktuelle Katalogdeltas, Notiz-/Beratungs-/Dateiformat-
 
 `role-list.ts` speichert bereinigte Namen noch gemischt, `management.ts` speichert manuelle Namen unverändert, `session.ts` schützt Identität über roleKey/Provenienz, schreibt aber Großschrift nur als Vergleichsprojektion. `import-normalization.ts` ist eine separate einmalige Importkorrektur mit Abschluss-/Originalbelegen und darf nicht als wiederkehrender Normalisierer missbraucht werden. `project.ts` bietet Sounddesign tatsächlich als Mischung von 5/6/7 an; der bestehende initialReport-Fallback kann nach Entfernung für alte Werte wiederverwendet werden.
 
-Status: Umsetzung vorbereitet; noch kein neuer Programmcode, keine Qualifikation oder Lieferung behauptet. Gezielte synthetische Fachprüfungen, tatsächliche Browseraufnahmen und unveränderte vollständige Webkette folgen vor Abschluss. Der Lieferbericht benennt tatsächliche Quelle/URL, Ergebnisse und Grenzen.
+Historischer Anfangsstatus: Umsetzung vorbereitet; damals noch kein neuer Programmcode. Gezielte synthetische Fachprüfungen, tatsächliche Browseraufnahmen und unveränderte vollständige Webkette folgen vor Abschluss. Der Lieferbericht benennt tatsächliche Quelle/URL, Ergebnisse und Grenzen.
 
 
 ## B33 · erster Implementierungsstand
@@ -34,3 +34,14 @@ Gemeinsame Großschreibung für manuelle Anlage, Rollenliste/Ideenübernahme und
 ## B34 · zweiter Implementierungsstand
 
 Sounddesign aus der Auswahl und dem Mischfilter entfernt. Der vorhandene gültige Initialauswahl-Fallback führt auch den alten Namen auf Szenen zurück. Atmo, SFX, Musik und Dialoge behalten ihre getrennten Inhalte/CSV-Ausgaben; die übrigen Berichtstypen bleiben erhalten. Zwei gezielte Chromium-Fälle einschließlich tatsächlichem Altwerteinstieg und unverändertem Skriptdokument bestanden. Keine öffentliche Lieferung behauptet; als Nächstes folgen die beauftragten Notiz-/Ideen-/Forge-/Rechtschreibflächen.
+
+
+## Gemeinsame Oberfläche · Implementierungsstand
+
+B33 und direkt danach B34 sind in eigenen Commits implementiert. Die übrigen beauftragten Oberflächen sind im selben Arbeitszweig eingebaut. Die gezielte Gegenprobe des Platzierungsfehlers ergab bei leerem Rollenabsatz und bekanntem Namen tatsächlich ein geöffnetes MARA-Auswahlfenster; eine temporäre Platzierungsmarkierung begrenzt die Unterdrückung auf diese Aktion. Die neue Notizfläche hat keinen Fokus-Aktionsstreifen; drei Ansichten, gemeinsame Filter, eigenes Kontextmenü und echte atomare Textübernahme verwenden bestehende IDs/Historien. Forge verwendet einen einzigen bestehenden Editor und dieselbe Timeline/Modell-/Laufzeitinstanz. Der eine vorhandene Rechtschreibworker prüft zusätzlich Ideen mit getrenntem Feldschlüssel; Notiz- und Poolkorrekturen schreiben denselben Text.
+
+Gezielte lokale Chromium-Prüfungen haben bereits Geometrie/Projektionen, alle vier Übernahmearten mit Undo/Redo, Dialogabbruch, Platzierung und beide Rechtschreibhosts bestanden. Eine breitere Regression und anschließend beide Browser-/Produktions-/PWA-/öffentliche Prüfketten stehen noch aus; keine öffentliche Lieferung dieser Überarbeitung behauptet.
+
+Breitere lokale Regression: 53 Fälle bestanden und der bestehende Produktions-/Public-Offline-Fall im Entwicklungsmodus wie vorgesehen übersprungen; ein historischer Tabellenzugang musste ausdrücklich die neue Szenenzeiten-Faltung öffnen. Die neuen Fachfälle decken inzwischen auch alte ausgeblendete Einstellungen/leere Notizansichten sowie den tatsächlichen zweiten Worttreffer unter dem Mauszeiger und verspätete Workerantworten ab. Die einzige neue Zwischenprüfung betraf einen zu frühen Testlesezugriff vor dem vorhandenen 300-ms-Ideenflush; mit zustandsbezogenem Warten bestanden alle drei zusätzlichen Fälle. Kombinierte/reine Notizansicht, gemeinsamer Forge und schmale Touchansicht wurden auf tatsächlichen Aufnahmen angesehen. Vollständige Qualifikation und öffentliche Lieferung stehen weiterhin aus.
+
+Der inzwischen hinzugekommene Produktcommit `dd753f45264a88190626888ace8fb4bf8342273e` ändert ausschließlich den Katalog (vorhandenes Produktionstool, zurückgestellte Nummernsperre, vorgemerkter Schreibmaschinensound). Diese fremden Präzisierungen sind vollständig integriert; sie erzeugen keinen Zusatzauftrag dieses Pakets.

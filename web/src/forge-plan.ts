@@ -366,10 +366,8 @@ export function attachIdeaActions(host: HTMLElement, ideas: Ideas, options: { pl
     if (at !== null) node("span", bar, `Geplant ${positionText(at, targetSeconds(ideas.plan()), ideas.estimateSeconds())}`).className = "idea-planned-position";
     const place = button(bar, at === null ? "Auf Zeitleiste platzieren …" : "Auf Zeitleiste verschieben …", () => {if(actionOwner===activeEntry()?.id)options.place(entry.id);});
     place.className = "idea-action-place";
-    if (at !== null && options.show) button(bar, "In Zeitleiste zeigen", () => options.show!(entry.id));
     if (at !== null) button(bar, "Zuordnung entfernen", () => ideas.update(entry.id, { plan: undefined, modelRole: undefined })).title = "Nur die Zeitposition entfernen; der Gedanke bleibt erhalten.";
     categorySelect(bar, ideas, entry);
-    button(bar,'Im Skript platzieren …',()=>window.dispatchEvent(new CustomEvent('strom-place-script-note',{detail:{owner:actionOwner,id:entry.id}})));
   };
   // Pointer use keeps the caret in the list.
   bar.addEventListener("pointerdown", event => { if ((event.target as Element).closest("button")) event.preventDefault(); });

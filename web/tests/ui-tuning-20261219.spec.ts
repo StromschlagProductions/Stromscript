@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import type { Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -68,7 +69,7 @@ for (const scale of [90, 100, 125]) test(`base sizes follow the shared UI scale 
   await expect(page.locator("#plan-panel .ideas .idea").nth(1)).toHaveClass(/current/);
   await shot(page, `ideenpool-${scale}`);
   await page.locator("#workshop-section-6").click();
-  await page.locator("#forge-view-timeline").click();
+  await showForge(page,true);
   await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
   expect(await px(page, ".timeline-bar")).toBe(13);
   expect(await px(page, ".timeline-table")).toBe(14);

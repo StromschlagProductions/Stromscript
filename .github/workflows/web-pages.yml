@@ -139,6 +139,11 @@ jobs:
           STROM_CONSULTATION_BUILT: '1'
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
         run: npx playwright test -c playwright.consultation.config.ts --reporter=line,github
+      - name: Stored uppercase, remaining reports, common Forge, notes and shared spelling in both built engines
+        env:
+          STROM_REFINE_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github --output=test-results/forge-refinement-built
       - name: Existing public projects through a real waiting PWA update and offline restart
         if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
         env:
@@ -334,6 +339,12 @@ jobs:
           STROM_NOTES_PUBLIC: https://larseickstaedt.de/Stromscript/
           STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
         run: npx playwright test -c playwright.script-notes.config.ts --reporter=line,github --output=public-check/script-notes
+      - name: New Forge and note workflows against the actual public program in both engines
+        if: needs.build.result == 'success'
+        env:
+          STROM_REFINE_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+        run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github --output=public-check/forge-refinement
       - name: Public installed Chrome PWA, actual clipboard and offline consultation
         if: needs.build.result == 'success'
         env:

@@ -104,7 +104,7 @@ test("bulk preview skips existing and ambiguous identities, shows cleanup and pe
   expect(after.blocks).toEqual(before.blocks); expect(after.speakers).toEqual(before.speakers); expect(after.project.ideas).toEqual(before.project.ideas); expect(after.project.ideaConsultation).toEqual(before.project.ideaConsultation);
   for (const [id, role] of Object.entries(before.project.roles)) expect(after.project.roles[id]).toEqual(role);
   expect(await timing(page)).toEqual(beforeTiming); await page.evaluate(() => (window as any).roleTimingRelease());
-  const added = Object.entries(after.project.roles).filter(([, value]: any) => ["Neue Tierrolle", "Zoe", "Karl von Berg"].includes(value.name)); expect(added).toHaveLength(3);
+  const added = Object.entries(after.project.roles).filter(([, value]: any) => ["NEUE TIERROLLE", "ZOE", "KARL VON BERG"].includes(value.name)); expect(added).toHaveLength(3);
   await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit"); expect((await saved(page)).project.roles).toEqual(after.project.roles);
   await end(page, 104); await page.keyboard.type(" Zoe und Karl von Berg");
   await expect.poll(() => block(page, 104).evaluate(e => (e as HTMLElement).innerText)).toContain(" ZOE und KARL VON BERG");
@@ -112,14 +112,14 @@ test("bulk preview skips existing and ambiguous identities, shows cleanup and pe
 
 test("one bulk Undo/Redo preserves later foreign metadata and the explicit return protects edited or used new roles", async ({ page }) => {
   await open(page); const d = await list(page, "Zoe\nKarl\nNora"); await d.getByRole("button", { name: "3 Rollen übernehmen", exact: true }).click();
-  const added = Object.entries((await saved(page)).project.roles).filter(([, value]: any) => ["Zoe", "Karl", "Nora"].includes(value.name)) as [string, any][];
+  const added = Object.entries((await saved(page)).project.roles).filter(([, value]: any) => ["ZOE", "KARL", "NORA"].includes(value.name)) as [string, any][];
   await page.evaluate(async id => { const { editor } = await import("/Stromscript/src/main.ts" as string), n = editor.state.doc.attrs.native; editor.view.dispatch(editor.state.tr.setDocAttribute("native", { ...n, project: { ...n.project, foreignProbe: "ERHALTEN", roles: { ...n.project.roles, [id]: { ...n.project.roles[id], description: "SPÄTER GEÄNDERT" } } } }).setMeta("addToHistory", false)); }, roleId(1));
   await end(page, 104); await page.keyboard.press("Control+z"); let current = await saved(page);
   for (const [id] of added) expect(current.project.roles[id]).toBeUndefined(); expect(current.project.foreignProbe).toBe("ERHALTEN"); expect(current.project.roles[roleId(1)].description).toBe("SPÄTER GEÄNDERT");
   await page.keyboard.press("Control+Shift+z"); current = await saved(page); for (const [id, role] of added) expect(current.project.roles[id]).toEqual(role);
   const second = await list(page, "Uma\nViktor\nWilma"); await second.getByRole("button", { name: "3 Rollen übernehmen", exact: true }).click();
-  const secondRoles = Object.entries((await saved(page)).project.roles).filter(([, value]: any) => ["Uma", "Viktor", "Wilma"].includes(value.name)) as [string, any][];
-  const id = (name: string) => secondRoles.find(([, role]) => role.name === name)![0];
+  const secondRoles = Object.entries((await saved(page)).project.roles).filter(([, value]: any) => ["UMA", "VIKTOR", "WILMA"].includes(value.name)) as [string, any][];
+  const id = (name: string) => secondRoles.find(([, role]) => role.name === name.toLocaleUpperCase("de"))![0];
   await page.evaluate(async ({ edited, used, person }) => {
     const { editor } = await import("/Stromscript/src/main.ts" as string), n = editor.state.doc.attrs.native;
     editor.view.dispatch(editor.state.tr.setDocAttribute("native", { ...n, project: { ...n.project,
@@ -130,7 +130,7 @@ test("one bulk Undo/Redo preserves later foreign metadata and the explicit retur
   await expect(page.getByRole("tabpanel").getByRole("status")).toContainText("1 Rolle entfernt. 2 inzwischen bearbeitete oder verwendete Rollen bleiben geschützt.");
   current = await saved(page); expect(current.project.roles[id("Wilma")]).toBeUndefined(); expect(current.project.roles[id("Uma")].description).toBe("Nachträglich bearbeitet"); expect(current.project.final[id("Viktor")]).toBe(roleId(20));
   for (const [id, role] of added) expect(current.project.roles[id]).toEqual(role);
-  await end(page, 104); await page.keyboard.press("Control+z"); current = await saved(page); expect(current.project.roles[id("Wilma")]).toEqual({ name: "Wilma" }); expect(current.project.roles[id("Uma")].description).toBe("Nachträglich bearbeitet"); expect(current.project.foreignProbe).toBe("ERHALTEN");
+  await end(page, 104); await page.keyboard.press("Control+z"); current = await saved(page); expect(current.project.roles[id("Wilma")]).toEqual({ name: "WILMA" }); expect(current.project.roles[id("Uma")].description).toBe("Nachträglich bearbeitet"); expect(current.project.foreignProbe).toBe("ERHALTEN");
 });
 
 test("cancel and retired forms never change a project; narrow keyboard preview stays usable", async ({ page }, info) => {

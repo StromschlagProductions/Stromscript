@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect } from "./helpers/platform-test";
 import type { Page, TestInfo } from "@playwright/test";
 import { readFileSync, mkdirSync, existsSync } from "node:fs";
@@ -35,9 +36,7 @@ async function start(page: Page, document?: object, name = "PLANPROBE") {
 }
 async function forge(page: Page, view: "ideas" | "timeline") {
   await page.locator("#workshop-section-6").click();
-  const switcher = page.locator(`#forge-view-${view}`);
-  if (await switcher.getAttribute("aria-pressed") !== "true") await switcher.click();
-  await expect(switcher).toHaveAttribute("aria-pressed", "true");
+  const toggle=page.locator('.forge-compact-toggle');const graphic=view==='timeline';if((await toggle.getAttribute('aria-pressed')==='true')!==graphic)await toggle.click();await expect(toggle).toHaveAttribute('aria-pressed',String(graphic));
 }
 async function settled(page: Page) { await expect(page.locator("#status")).toHaveText("Lokal gespeichert", { timeout: 15000 }); }
 async function saved(page: Page, nativeApp: NativeApp | undefined, info: TestInfo, label: string) {
@@ -146,7 +145,7 @@ test("empty project: collect different kinds of thoughts, write without planning
   await expect(page.locator(".forge .timeline-plot")).toHaveAttribute("data-relative", "true");
   await expect(page.locator(".forge .timeline-axis span")).toHaveText(["Anfang", "Mitte", "Ende"]);
   await expect(point(page, ids[0])).toBeVisible(); await expect(point(page, ids[2])).toBeVisible();
-  await expect(page.locator(".forge-plan-ideas .idea:not(.current)").filter({ hasNot: page.locator("[data-placed]") })).not.toHaveCount(0);
+  await expect(page.locator(".forge-ideas .idea:not(.current)").filter({ hasNot: page.locator("[data-placed]") })).not.toHaveCount(0);
   for (const id of [ids[1], ids[3], ids[4]]) await expect(entry(page, id)).toBeVisible();
   // Minute planning by direct input; the relative arrangement is kept.
   await target(page).fill("45"); await target(page).press("Enter");
@@ -287,8 +286,8 @@ test("fifty longer thoughts with crowded points stay reachable, list and time or
   }
   await noOverflow(page);
   // The list keeps its own order; time order differs.
-  await page.locator(".forge-plan-ideas-head select").first().selectOption("all");
-  const listOrder = await page.locator(".forge-plan-ideas .idea").evaluateAll(items => items.map(item => item.getAttribute("data-idea-id")));
+  await expect(page.locator(".forge-ideas .ideas-doc")).toBeVisible();
+  const listOrder = await page.locator(".forge-ideas .idea").evaluateAll(items => items.map(item => item.getAttribute("data-idea-id")));
   expect(listOrder).toEqual(many.map(item => item.id));
   expect(await page.locator(".forge .timeline-chart-scroll").evaluate(element => getComputedStyle(element).overflow)).toBe("visible");
   await shot(page, "05-fuenfzig");
@@ -305,11 +304,11 @@ test("same thought everywhere: hide the graphic and keep writing, add a thought 
   await forge(page, "ideas");
   const compact = page.locator(".forge-compact-toggle");
   if (await compact.getAttribute("aria-pressed") !== "true") await compact.click();
-  await expect(page.locator(".forge-compact .plan-point")).toHaveCount(1);
+  await expect(page.locator(".forge .plan-point")).toHaveCount(1);
   // Hiding the graphic keeps the caret and the text in the list.
   await caretEnd(page, uuid(1)); await page.keyboard.type(" mit Echo");
   await compact.click();
-  await expect(page.locator(".forge-compact")).toBeEmpty();
+  await expect(page.locator(".forge .timeline-plot")).toBeHidden();
   await expect(doc(page)).toBeFocused();
   await page.keyboard.type(" und Rauschen");
   await expect(entry(page, uuid(1)).locator(".idea-text")).toHaveText("Funk in der Sturmnacht mit Echo und Rauschen");
@@ -319,12 +318,12 @@ test("same thought everywhere: hide the graphic and keep writing, add a thought 
   await expect(entry(page, uuid(1))).toHaveAttribute("data-meta", "Geplant bei ca. 9:00 min");
   await caretEnd(page, uuid(2)); await page.keyboard.press("Enter"); await page.keyboard.type("Neu neben dem Skript");
   await caretEnd(page, uuid(1));
-  await page.locator("#plan-panel").getByRole("button", { name: "In Planung zeigen" }).click();
-  await expect(page.locator("#forge-view-timeline")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#plan-panel .plan-show-timeline")).toHaveCount(0);await showForge(page,true);await point(page,uuid(1)).click();
+  await expect(page.locator(".forge-compact-toggle")).toHaveAttribute("aria-pressed", "true");
   await expect(point(page, uuid(1))).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".plan-detail-text")).toHaveText("Funk in der Sturmnacht mit Echo und Rauschen");
   await expect(point(page, uuid(1)).locator(".plan-point-label")).toHaveText("Funk in der Sturmnacht mit Echo und Rauschen".slice(0, 39) + "…");
-  await expect(page.locator(".forge-plan-ideas .idea-text").filter({ hasText: "Neu neben dem Skript" })).toBeVisible();
+  await expect(page.locator(".forge-ideas .idea-text").filter({ hasText: "Neu neben dem Skript" })).toBeVisible();
   await shot(page, "07-ueberall");
   // The large view's filter never hides thoughts beside the script.
   await page.locator("#workshop-section-0").click();

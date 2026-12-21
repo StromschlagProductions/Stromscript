@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { spawnSync } from "node:child_process";
 import type {Page} from '@playwright/test';
@@ -41,7 +42,7 @@ async function start(page: Page) {
   }
   await page.locator("#file").setInputFiles({ name: "PHASENBELEG.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+  await showForge(page,true); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
   await expect(page.locator(".timeline-total")).toHaveText("Geschätzte Spielzeit · 121 Min. 24 Sek.");
 }
 async function geometry(page: Page) {
@@ -135,9 +136,9 @@ test("shared axis, growing table and scene jumps", async ({ page }) => {
  for(const count of [2,80]) {
   const fixture=storyAnalysisFixture();fixture.blocks=[];
   for(let i=0;i<count;i++)fixture.blocks.push({id:storyId(1000+i*2),kind:0,runs:[['INT. PROBE '+i+' – TAG',false,false]]},{id:storyId(1001+i*2),kind:7,runs:[['Musik [Dauer: 10 s] [solo]',false,false]]});
-  await page.locator('#file').setInputFiles({name:'LANG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();await expect(page.locator('.timeline-table tbody tr')).toHaveCount(count);
+  await page.locator('#file').setInputFiles({name:'LANG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await showForge(page,true);await expect(page.locator('.timeline-table tbody tr')).toHaveCount(count);
   expect(await page.locator('.timeline-table-scroll').evaluate(el=>({overflow:getComputedStyle(el).overflowY,max:getComputedStyle(el).maxHeight,inner:el.scrollHeight-el.clientHeight}))).toEqual({overflow:'visible',max:'none',inner:0});
   await shot(page, `Tabelle-${count}-Anfang`);
-  const last=page.locator('.timeline-table tbody button').last();await last.click();await expect(last).toHaveAttribute('aria-pressed','true');await shot(page, `Tabelle-${count}-Ende`);await last.dblclick();await expect(page.locator('body')).not.toHaveClass(/production-area/);if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await page.locator('#workshop-section-6').click();
+  await page.locator('.forge-scene-times > summary').click();const last=page.locator('.timeline-table tbody button').last();await last.click();await expect(last).toHaveAttribute('aria-pressed','true');await shot(page, `Tabelle-${count}-Ende`);await last.dblclick();await expect(page.locator('body')).not.toHaveClass(/production-area/);if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();await showForge(page,true);
  }
 });
