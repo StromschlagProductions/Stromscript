@@ -19,7 +19,7 @@ export const test = base.extend<{ nativeApp: NativeApp | undefined }>({
       const Original=window.Error;
       function Observed(this:any,...args:any[]){
         const e=Reflect.construct(Original,args,new.target||Original);
-        if(typeof args[0]==='string'&&/Courier|Originalschrift/.test(args[0]))p.errors.push({message:args[0],faces:faces(),at:performance.now()});
+        if(typeof args[0]==='string'&&/Courier|Originalschrift/.test(args[0])){const before=faces();getComputedStyle(document.body).fontFamily;p.errors.push({message:args[0],faces:before,afterStyleFlush:faces(),at:performance.now()});}
         return e;
       }
       Object.setPrototypeOf(Observed,Original);Observed.prototype=Original.prototype;window.Error=Observed as any;
