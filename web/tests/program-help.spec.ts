@@ -234,9 +234,11 @@ test("help text is larger by default, adjustable, and the window can be maximize
     const h = (await heading.boundingBox())!, a = (await panel.locator(".help-article").boundingBox())!;
     return h.y >= a.y - 8 && h.y < a.y + a.height;
   };
+  // The full suite and the dedicated help suite use different real viewports.
+  const viewport = await page.evaluate(() => [innerWidth, innerHeight]);
   await panel.getByRole("button", { name: "Maximieren", exact: true }).click();
   const full = (await panel.boundingBox())!;
-  expect([full.x, full.y, full.width, full.height]).toEqual([0, 0, 1440, 1000]);
+  expect([full.x, full.y, full.width, full.height]).toEqual([0, 0, ...viewport]);
   expect(await visibleInArticle()).toBe(true);
   await shot(page, "maximized");
   await panel.getByRole("button", { name: "Minimieren", exact: true }).click();
