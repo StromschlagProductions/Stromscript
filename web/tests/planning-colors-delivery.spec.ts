@@ -30,14 +30,14 @@ test("delivered minute labels and project presets work on their first offline us
     await page.getByRole("radio", { name: "Custom 1", exact: true }).check(); await expect(page.getByLabel("Atmo", { exact: true })).toHaveValue("#224466");
     await page.getByRole("radio", { name: "Custom 2", exact: true }).check(); await expect(page.getByLabel("Atmo", { exact: true })).toHaveValue("#112233"); await closeColors();
     await page.locator("#side-tab-plan").click();
-    await expect(page.locator(`.idea[data-idea-id="${planId(2)}"]`)).toHaveAttribute("data-meta", "Geplant bei ca. 1:00 min (nach aktueller Skriptschätzung)");
+    await expect(page.locator(`.idea[data-idea-id="${planId(2)}"]`)).toHaveAttribute("data-meta", "Geplant bei ca. 1:00 min");
     const pdf = page.waitForEvent("download"); await page.locator("#pdf").click(); const deliveredPdf = await pdf; await deliveredPdf.saveAs(info.outputPath("offline-preset.pdf"));
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
     await openColors(); await expect(page.getByRole("radio", { name: "Custom 2", exact: true })).toBeChecked(); await expect(page.getByLabel("Atmo", { exact: true })).toHaveValue("#112233");
     if (process.env.STROM_PLANNING_SHOTS) { mkdirSync(process.env.STROM_PLANNING_SHOTS, { recursive: true }); await page.screenshot({ path: join(process.env.STROM_PLANNING_SHOTS, `${info.project.name}-delivered-presets.png`) }); }
     await closeColors(); await page.locator("#side-tab-plan").click();
-    await expect(page.locator(`.idea[data-idea-id="${planId(2)}"]`)).toHaveAttribute("data-meta", "Geplant bei ca. 1:00 min (nach aktueller Skriptschätzung)");
+    await expect(page.locator(`.idea[data-idea-id="${planId(2)}"]`)).toHaveAttribute("data-meta", "Geplant bei ca. 1:00 min");
     await page.getByText("Datei", { exact: true }).click(); const pending = page.waitForEvent("download"); await page.locator("#download-copy").click();
     const stream = await (await pending).createReadStream(), parts: Buffer[] = []; for await (const part of stream!) parts.push(part as Buffer); const saved = JSON.parse(Buffer.concat(parts).toString());
     expect(saved.project.ideas).toEqual(fixture.project.ideas); expect(saved.project.forgePlan).toBeUndefined();

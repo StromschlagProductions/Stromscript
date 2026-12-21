@@ -62,9 +62,9 @@ export function clockText(seconds: number) {
 export const percentText = (fraction: number) => `${(fraction * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %`;
 /** Position as the author planned it: minutes with a target, otherwise relative. */
 export function positionText(at: number, target: number | null, estimate: number | null = null) {
-  if (target !== null) return `bei ca. ${clockText(at * target)} min (Planungszielzeit)`;
+  if (target !== null) return `bei ca. ${clockText(at * target)} min`;
   return estimate !== null && Number.isFinite(estimate) && estimate > 0
-    ? `bei ca. ${clockText(at * estimate)} min (nach aktueller Skriptschätzung)`
+    ? `bei ca. ${clockText(at * estimate)} min`
     : `bei ${percentText(at)}`;
 }
 /** First text line, shortened for labels. No invented summary. */

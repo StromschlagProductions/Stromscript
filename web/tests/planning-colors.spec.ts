@@ -32,12 +32,12 @@ test("target and estimate minute labels keep saved fractions and thought text; n
   const original = await document(page);
   await page.locator("#side-tab-plan").click();
   const idea = page.locator(`.idea[data-idea-id="${planId(2)}"]`);
-  await expect(idea).toHaveAttribute("data-meta", /Geplant bei ca\. 17:00 min \(Planungszielzeit\)/);
+  await expect(idea).toHaveAttribute("data-meta", /Geplant bei ca\. 17:00 min/);
   if (process.env.STROM_PLANNING_SHOTS) { mkdirSync(process.env.STROM_PLANNING_SHOTS, { recursive: true }); await capture(page, join(process.env.STROM_PLANNING_SHOTS, `${info.project.name}-minutes-target.png`)); }
   expect(await document(page)).toEqual(original);
   const estimated = planningFixture(null, .5);
   await page.locator("#file").setInputFiles({ name: "SKRIPTSCHAETZUNG.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(estimated)) });
-  await expect(idea).toHaveAttribute("data-meta", /Geplant bei ca\. 1:00 min \(nach aktueller Skriptschätzung\)/);
+  await expect(idea).toHaveAttribute("data-meta", /Geplant bei ca\. 1:00 min/);
   if (process.env.STROM_PLANNING_SHOTS) await capture(page, join(process.env.STROM_PLANNING_SHOTS, `${info.project.name}-minutes-estimate.png`));
   expect((await document(page)).project.ideas).toEqual(estimated.project.ideas);
   const empty = { ...estimated, blocks: [estimated.blocks[0]], project: { ...estimated.project, ideas: [{ ...estimated.project.ideas[0], plan: { at: .34 } }] } };
@@ -63,13 +63,13 @@ test("point dragging announces minutes before and after drop and target changes 
   await page.mouse.move(plot!.x + plot!.width * .5, plot!.y + 5, { steps: 8 });
   await expect(page.locator(".plan-message")).toHaveText(/Geplant bei ca\. 25:\d\d min.*Vorschau/);
   await page.mouse.up();
-  await expect(page.locator(".plan-message")).toHaveText(/Geplant bei ca\. 25:\d\d min \(Planungszielzeit\)$/);
+  await expect(page.locator(".plan-message")).toHaveText(/Geplant bei ca\. 25:\d\d min$/);
   await expect.poll(async () => (await document(page)).project.ideas[0].plan.at).toBeCloseTo(.5, 2);
   const before = (await document(page)).project.ideas;
   const target = page.locator(".plan-controls input"); await target.fill("60"); await target.press("Tab");
   await expect(point).toHaveAttribute("title", /30:\d\d min/);
   expect((await document(page)).project.ideas).toEqual(before);
-  await point.click(); await expect(page.locator(".plan-detail-where")).toContainText("Planungszielzeit");
+  await point.click(); await expect(page.locator(".plan-detail-where")).toHaveText(/Geplant bei ca\. 30:\d\d min/);
   if (process.env.STROM_PLANNING_SHOTS) { mkdirSync(process.env.STROM_PLANNING_SHOTS, { recursive: true }); await capture(page, join(process.env.STROM_PLANNING_SHOTS, `${info.project.name}-minutes-drag-and-detail.png`)); }
 });
 

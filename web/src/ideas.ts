@@ -9,6 +9,7 @@ import { newId, type Document, type IdeaEntry } from "./model";
 import { sortable } from "./reorder";
 import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace } from "./workspace";
 import { effectiveCategory, categoryLabels, placement, positionText, targetSeconds, type ForgePlan } from "./forge-plan-data";
+import {knownNotes} from './script-notes/data';
 import "./ideas.css";
 import { ideaSelection } from './consultation/selection';
 import { validateStore as validateConsultation } from './consultation/contracts';
@@ -68,10 +69,10 @@ function entryText(node: PMNode) {
   return text;
 }
 /** Editor document → stored entries. A single empty entry is no list at all. */
-export function serializeIdeas(doc: PMNode): Entries {
+export function serializeIdeas(doc: PMNode,keepEmpty=false): Entries {
   const entries: IdeaEntry[] = [];
   doc.forEach(node => entries.push({ ...(node.attrs.extra ?? {}), id: node.attrs.id ?? newId(), text: entryText(node) }));
-  return entries.length === 1 && !entries[0].text ? undefined : entries;
+  return entries.length===1&&!entries[0].text&&!keepEmpty&&Object.keys(entries[0]).every(k=>k==='id'||k==='text')?undefined:entries;
 }
 /** Planning settings of the editor document (project.forgePlan). */
 export function serializePlan(doc: PMNode): ForgePlan | undefined {
@@ -365,6 +366,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   root.append(empty);
   let pending = false, timer: ReturnType<typeof setTimeout> | undefined, enabled = false;
   let owner: string | undefined, written: Stored = { ideas: undefined, plan: undefined };
+  let dragOwner:string|undefined;
+  root.addEventListener('pointerdown',event=>{if((event.target as Element).closest('[data-idea-handle]'))dragOwner=owner;},true);
   const listeners = new Set<() => void>();
   const notify = () => { for (const listener of listeners) listener(); };
   let lastFocus: "script" | "ideas" = "script";
@@ -392,14 +395,15 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
       timer = setTimeout(flush, 300);
     },
   });
-  function flush() {
+  function flush(force=false) {
     clearTimeout(timer); timer = undefined;
-    if (!pending) return;
+    if (!pending&&!force) return;
     pending = false;
     const entry = activeEntry();
     const native = script.state.doc.attrs.native as Document | null;
     if (!entry || entry.id !== owner || !native) return;
-    const next: Stored = { ideas: serializeIdeas(view.state.doc), plan: serializePlan(view.state.doc), consultation:view.state.doc.attrs.consultation };
+    const keepEmpty=knownNotes(native.project?.scriptNotes)?.items.some(note=>note.ideaId===view.state.doc.firstChild?.attrs.id)??false;
+    const next: Stored = { ideas: serializeIdeas(view.state.doc,keepEmpty), plan: serializePlan(view.state.doc), consultation:view.state.doc.attrs.consultation };
     if (sameStored(next, nativeStored(script.state.doc))) { written = nativeStored(script.state.doc); return; }
     const project = { ...native.project };
     if (next.ideas) project.ideas = next.ideas; else delete project.ideas;
@@ -458,9 +462,9 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     }
     if (!sorted.has(scroller)) {
       sorted.add(scroller);
-      sortable(scroller, ".idea[data-drag-id]", (id, before) => moveIdea(view, id, before), "[data-idea-handle]", {
-        over: (x, y) => !!dropTarget?.over(x, y),
-        drop: (id, x, y) => !!dropTarget?.drop(id, x, y),
+      sortable(scroller, ".idea[data-drag-id]", (id, before) => {if(owner&&dragOwner===owner)moveIdea(view,id,before);}, "[data-idea-handle]", {
+        over: (x, y) => { hoveredDrop=undefined;if(!owner||dragOwner!==owner)return false;for(const target of dropTargets)if(target.over(x,y)&&!hoveredDrop)hoveredDrop=target;return !!hoveredDrop; },
+        drop: (id, x, y) => !!owner&&dragOwner===owner&&!!hoveredDrop?.drop(id, x, y),
       });
     }
     shown = where;
@@ -485,7 +489,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     try { localStorage.setItem(`stromscript-ideas-short-${where}`, String(value)); } catch { /* device preference only */ }
     if (shown === where) root.classList.toggle("short", value);
   }
-  let dropTarget: { over(x: number, y: number): boolean; drop(id: string, x: number, y: number): boolean } | undefined;
+  type DropTarget={over(x:number,y:number):boolean;drop(id:string,x:number,y:number):boolean};
+  const dropTargets=new Set<DropTarget>();let hoveredDrop:DropTarget|undefined;
   const find = (id: string) => {
     let found: { node: PMNode; pos: number } | undefined;
     view.state.doc.forEach((node, pos) => { if (!found && node.attrs.id === id) found = { node, pos }; });
@@ -556,6 +561,24 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   script.on("destroy", () => { visibility.disconnect(); listeners.delete(useRuntime); unsubscribeRuntime?.(); releaseRuntime?.(); });
   return {
     view, mount, sync, flush, setShort, update, setPlan, reveal, selection,
+    /** The script-note editor writes the SAME idea, never a text copy. */
+    editText(id:string,text:string){
+      const hit=find(id);if(!enabled||!hit||entryText(hit.node)===text)return false;
+      if(text.length>1000000)throw Error('Die Skriptnotiz ist zu lang.');
+      const content=text.replace(/\r\n?/g,'\n').split('\n').flatMap((line,index)=>[
+        ...(index?[ideasSchema.nodes.hardBreak.create()]:[]),...(line?[ideasSchema.text(line)]:[]),
+      ]);
+      lastFocus='ideas';view.dispatch(view.state.tr.replaceWith(hit.pos+1,hit.pos+hit.node.nodeSize-1,content));return true;
+    },
+    createIdea(text='',extra:Record<string,unknown>={}){
+      if(!enabled)return undefined;
+      const id=newId(),doc=ideasSchema.nodeFromJSON(ideasContent([{...extra,id,text}]));
+      let tr=closeHistory(view.state.tr);
+      if(view.state.doc.childCount===1&&!view.state.doc.firstChild!.content.size&&!serializeIdeas(view.state.doc)?.length)
+        tr=tr.replaceWith(0,view.state.doc.content.size,doc.content);
+      else tr=tr.insert(view.state.doc.content.size,doc.content);
+      lastFocus='ideas';view.dispatch(tr);view.dispatch(closeHistory(view.state.tr));flush();return id;
+    },
     consultationData:()=>view.state.doc.attrs.consultation as unknown,
     projectId:()=>{const id=(script.state.doc.attrs.native as Document|undefined)?.documentId;return typeof id==='string'?id:activeEntry()?.id??'';},
     /** One idea-history transaction changes text/metadata and receipts together. */
@@ -577,12 +600,12 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     estimateSeconds: () => estimateKey.getState(view.state) ?? null,
     currentId: () => view.state.doc.maybeChild(view.state.selection.$head.index(0))?.attrs.id as string | undefined,
     onChange(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    setDropTarget(target: typeof dropTarget) { dropTarget = target; return () => { if (dropTarget === target) dropTarget = undefined; }; },
+    setDropTarget(target:DropTarget){dropTargets.add(target);return()=>{dropTargets.delete(target);if(hoveredDrop===target)hoveredDrop=undefined;};},
     /** Device-only list filter of the large view; the current entry always stays visible. */
     setFilter(filter: { placed?: "all" | "placed" | "open"; category?: string }) {
       root.dataset.placedFilter = filter.placed ?? "all"; root.dataset.categoryFilter = filter.category ?? "all";
     },
-    markFocused: () => { lastFocus = "ideas"; view.dispatch(closeHistory(view.state.tr)); },
+    markFocused: (target: "ideas"|"script"="ideas") => { lastFocus = target; view.dispatch(closeHistory(view.state.tr)); },
     shortView: (where: "side" | "forge") => hosts.get(where)?.short ?? where === "side",
     focusedLast: () => lastFocus === "ideas",
     undo: () => { view.focus(); undo(view.state, view.dispatch); },

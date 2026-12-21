@@ -1,7 +1,7 @@
 import { attachSpellingContext } from "./spelling";
 import { insertParenthetical } from "./dialogue-commands";
 import { refreshFloatingMenus } from "./menus";
-import { operationIntent, acceptsIntent } from "./workspace";
+import { operationIntent, acceptsIntent, activeEntry } from "./workspace";
 import type { Editor } from "@tiptap/core";
 import { Fragment, Slice } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
@@ -127,6 +127,7 @@ export function pasteData(
 export function interaction(editor: Editor, change: (k: number) => void) {
   const dom = editor.view.dom;
   const copy = (e: ClipboardEvent, cut = false) => {
+    if((e.target as Element).closest?.('.script-note'))return;
     if (editor.state.selection.empty) return;
     const d = selectedDocument(editor);
     e.clipboardData?.setData(mime, JSON.stringify(d));
@@ -144,6 +145,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
   dom.addEventListener(
     "paste",
     (e) => {
+      if((e.target as Element).closest?.('.script-note'))return;
       if (!e.clipboardData) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -314,6 +316,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
   window.addEventListener('strom-document-changed',invalidateContext);
   window.addEventListener('strom-dictionary-changed',invalidateContext);
   dom.addEventListener("contextmenu", (e) => {
+    if((e.target as Element).closest('.script-note'))return;
     e.preventDefault();
     close();
     if (editor.state.selection.empty) {
@@ -338,6 +341,12 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       formats.lastElementChild!.append(button(kinds[k], () => change(k)));
     formats.onpointerenter = () => showSubmenu(formats);
     context.append(formats);
+    const notePos=editor.view.posAtCoords({left:e.clientX,top:e.clientY})?.pos;
+    const noteDocument=editor.state.doc,noteOwner=activeEntry()?.id;
+    if(notePos!==undefined&&noteOwner)context.append(button('Skriptnotiz hinzufügen …',()=>{
+      if(editor.state.doc===noteDocument&&activeEntry()?.id===noteOwner)
+        window.dispatchEvent(new CustomEvent('strom-add-script-note',{detail:{position:notePos,owner:noteOwner}}));
+    }));
     const spellingPos = editor.view.posAtCoords({ left:e.clientX, top:e.clientY });
     if (spellingPos) attachSpellingContext(context,spellingPos.pos);
     document.body.append(context);
@@ -371,6 +380,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     });
   });
   dom.addEventListener("keydown", e => {
+    if((e.target as Element).closest('.script-note'))return;
     if (e.key !== "ContextMenu" && !(e.shiftKey && e.key === "F10")) return;
     e.preventDefault();
     const caret = editor.view.coordsAtPos(editor.state.selection.head);

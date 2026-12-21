@@ -40,7 +40,8 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       ? await page.context().newCDPSession(page)
       : undefined;
   const results: any[] = [];
-  const planningIdeas = Number(process.env.STROM_PERF_IDEAS ?? 0);
+  const scriptNotes=Number(process.env.STROM_PERF_SCRIPT_NOTES??0);
+  const planningIdeas = Math.max(scriptNotes,Number(process.env.STROM_PERF_IDEAS ?? 0));
   const typedWord = " messbar",
     keyIntervalMs = 80;
   const expectedCases =
@@ -71,6 +72,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           stage,
           browser: browserName,
           runtimeEnabled: !!process.env.STROM_PERF_RUNTIME,
+          scriptNotes,
           recordedAt: new Date().toISOString(),
           results,
         },
@@ -101,6 +103,10 @@ test("063 real keyboard and mouse long-writing measurement", async ({
       id: "06400000-0000-4000-8000-"+String(i+1).padStart(12,"0"),
       text: "Synthetischer Planungsgedanke "+i+". "+"Notiz außerhalb des Skripts. ".repeat(12),
     })) };
+    if(scriptNotes){
+      const boundaries:number[]=[];let offset=0;for(const block of fixture.blocks){boundaries.push(offset);offset+=2+block.runs.reduce((n:number,r:any)=>n+(typeof r[0]==='string'?r[0].length:1),0);}
+      (fixture.project as any).scriptNotes={format:'stromscript.script-notes',version:1,items:(fixture.project as any).ideas.slice(0,scriptNotes).map((e:any,i:number)=>({ideaId:e.id,position:boundaries[Math.floor(i*boundaries.length/scriptNotes)]}))};
+    }
     await page.locator("#file").setInputFiles({
       name: `SYNTHETISCH-${copies}.stromscript`,
       mimeType: "application/json",
@@ -338,8 +344,16 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             const beginHistoryProbe = (window as any).beginHistoryProbe ??
               (await import("/Stromscript/tests/helpers/history063.ts" as string)).beginHistoryProbe;
             (window as any).before063 = editor.state.doc;
-            (window as any).expectedTyped063 =
-              editor.state.tr.insertText(" messbar").doc;
+            const expected = editor.state.tr.insertText(" messbar");
+            // Independent oracle for this collapsed-caret insertion: every
+            // pre-existing boundary at/after the caret moves by eight UTF-16
+            // units. Keep the FULL document/metadata equality assertion.
+            const native = expected.doc.attrs.native, notes = native?.project?.scriptNotes;
+            if(notes?.format==='stromscript.script-notes'&&notes.version===1){
+              const from=editor.state.selection.from;
+              expected.setDocAttribute('native',{...native,project:{...native.project,scriptNotes:{...notes,items:notes.items.map((n:any)=>({...n,position:typeof n.position==='number'&&n.position>=from?n.position+8:n.position}))}}});
+            }
+            (window as any).expectedTyped063 = expected.doc;
             (window as any).historyProbe063 = beginHistoryProbe(editor);
             return {
               text: editor.state.doc.textContent,

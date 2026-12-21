@@ -51,6 +51,9 @@ import { insertParenthetical, continueParenthetical } from "./dialogue-commands"
 import { initializeDocumentControls } from "./document-controls";
 import { scriptFontsReady } from "./script-fonts";
 import { ideasGuard, initializeIdeas, type Ideas } from "./ideas";
+import {scriptNotePositions} from './script-notes/positions';
+import {scriptNoteDecorations,initializeScriptNotes} from './script-notes/view';
+import {initializeIdeaContext} from './script-notes/idea-context';
 import { initializeIdeaConsultation } from './consultation/ui';
 import { initializeSidePanel } from "./side-plan";
 import { roleSolo } from "./role-solo";
@@ -287,6 +290,8 @@ export const editor: Editor = new Editor({
     pagination,
     spellingDecorations,
     ideasGuard(() => ideas?.sync()),
+    scriptNotePositions,
+    scriptNoteDecorations,
   ],
   content: {
     type: "doc",
@@ -606,6 +611,8 @@ initializePageSettings(editor);
 initializeMenus();
 export const runtime = initializeRuntime(editor);
 ideas = initializeIdeas(editor, runtime);
+initializeScriptNotes(editor,ideas,runtime);
+initializeIdeaContext(editor,ideas);
 initializeIdeaConsultation(ideas);
 const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });

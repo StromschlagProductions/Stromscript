@@ -96,3 +96,10 @@
 .scene-timeline.compact .timeline-table-scroll, .scene-timeline.compact .timeline-calculation, .scene-timeline.compact .timeline-help { display: none !important; }
 .scene-timeline.compact .timeline-chart-scroll { margin-top: 0; }
 @media print { .forge, .plan-lane, .forge-compact { display: none !important; } }
+
+.plan-direct-preview {position:absolute;top:0;bottom:0;width:2px;z-index:6;background:#8eb3c9;pointer-events:none;}
+.plan-direct-preview[hidden] {display:none;}
+.plan-placing {cursor:crosshair;outline:2px solid #8eb3c9;outline-offset:3px;}
+.idea-context-status {position:sticky;top:0;z-index:4;padding:8px;background:#26353e;color:#eef2f4;font:14px/1.4 system-ui,sans-serif;}
+.idea-context-status:empty {display:none;}
+.idea-context-status button {margin:4px;padding:4px 8px;}

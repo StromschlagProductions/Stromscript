@@ -13,7 +13,7 @@ import { jumpToScene } from "./script-navigation";
 import { shortToggle, type Ideas } from "./ideas";
 import { showStoryPortraits } from "./story-assistants";
 import { mountConsultationAccess } from './consultation/ui';
-import { attachIdeaActions, attachPlanLane, placeForm } from "./forge-plan";
+import { attachIdeaActions, attachPlanLane, requestPlanPlacement } from "./forge-plan";
 import { getModel } from "./narrative-timeline/models";
 import { readPreferences } from "./narrative-timeline/preferences";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
@@ -166,8 +166,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       compactToggle.innerHTML = '<span class="switch" aria-hidden="true"></span><span>Zeitleiste darunter</span>';
       compactToggle.onpointerdown = event => { if (event.button === 0) event.preventDefault(); };
       const compactHost = el("div", root); compactHost.className = "forge-compact";
-      const placeHost = actions;
-      const ideaActions = attachIdeaActions(actions, ideas, { place: id => placeForm(placeHost, ideas, id, () => ideas.reveal(id)) });
+      const ideaActions = attachIdeaActions(actions, ideas, { place: id => requestPlanPlacement(ideas,id) });
       cleanup.push(() => ideaActions.dispose());
       // Showing or hiding the graphic never re-mounts the list: text and caret stay.
       function showCompact(on: boolean) {
@@ -220,7 +219,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       ideas.reveal(id);
     };
     const ideaActions = attachIdeaActions(actions, ideas, {
-      place: id => placeForm(actions, ideas, id, () => { lane?.select(id); }),
+      place: id => lane?.beginPlacement(id),
       show: id => lane?.select(id),
     });
     cleanup.push(() => ideaActions.dispose());
@@ -266,10 +265,14 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   });
   // "In Planung zeigen" from the script sidebar: the large timeline with that thought.
   window.addEventListener("strom-open-forge-plan", event => {
-    const id = (event as CustomEvent<string>).detail;
+    const request=(event as CustomEvent<string|{id:string;place?:boolean;owner?:string}>).detail;
+    if(request&&typeof request!=='string'&&request.owner!==activeEntry()?.id)return;
+    const id=typeof request==='string'?request:request?.id;
+    const requestOwner=activeEntry();
     try { localStorage.setItem(forgeKey, "timeline"); } catch { /* device preference only */ }
     select(6);
-    if (id) requestAnimationFrame(() => lane?.select(id));
+    const requestedLane=lane;
+    if(id)requestAnimationFrame(()=>{if(activeEntry()!==requestOwner||lane!==requestedLane)return;if(typeof request!=='string'&&request.place)lane?.beginPlacement(id);else lane?.select(id);});
   });
   window.addEventListener("strom-open-script", () => { if (selected !== 0) select(0); });
   window.addEventListener("strom-open-casting", () => { if (activeEntry()) select(1); });
