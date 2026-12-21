@@ -223,6 +223,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I33 | Ideen als Autorenhinweise im Skript | Ideen aus dem Pool als eigenständig platzierte Hinweise zwischen Skriptabsätzen einfügen, ohne Bindung an Nachbarabsätze; dort als hellgraue direkt bearbeitbare Hinweise anzeigen; derselbe Eintrag bleibt im Pool und optional auf der Zeitleiste verknüpft. Gemeinsam ein-/ausblendbar, ohne Einfluss auf Spielzeit oder Produktionsausgaben. | Als „Skriptnotizen“ mit unabhängigen Positionen und gemeinsamem Ideeninhalt. Am 21.12.2026 als Programm `9955f29183857d93fce5cccf82db8b183441eef5` vollständig Web/PWA veröffentlicht und öffentlich nachgeprüft; [Liefernachweis](RESULT_20261221_SKRIPTNOTIZEN_WEB.md), [Vertrag](SKRIPTNOTIZEN.md). |
 | I34 | Optionaler Schreibmaschinensound | Zuschaltbares akustisches Feedback beim Schreiben mit abwechslungsreichen Tastenklängen, Schlittenrücklauf bei Enter und eigener Lautstärke. Unabhängig vom visuellen Typewriter-Modus. | Am 21.12.2026 als inspirierender Komfortwunsch vorgemerkt; noch kein Implementierungsauftrag. Details unten. |
 | I35 | Optionaler Startbildschirm und „Über STROMSCRIPT“ | Vorhandenes Logo als gestaltete ein-/abschaltbare Starteinblendung; jederzeit erneut aufrufbare Programminfos mit Version, Urheberangaben und optionalen Credits. Ergänzende Idee: mit letztem Dokument, neuem Dokument oder leer starten. | Am 21.12.2026 als ausdrücklich nachrangige Gestaltungsidee aufgenommen. Gestaltung, Versionsdarstellung und Startoptionen noch gemeinsam auszuarbeiten; kein Implementierungsauftrag. |
+| I36 | Manuelle Skript-/Formatprüfung: Fehler finden | Schwerpunkt echte leere Absätze; schwebendes nicht sperrendes Prüffenster, Vor/Zurück und direkte Korrektur im Skript. Hörspielregeln statt strenger US-Filmvorgaben; nachgestellte Spielanweisungen sind zulässig. | Am 21.12.2026 ausdrücklich als gewünschte Funktion bestätigt; für nächsten passenden Codex-Auftrag erfasst, noch nicht implementiert. Details unten. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
@@ -1508,3 +1509,39 @@ Der Abschnitt mit der Frage „Can I include graphic files ... in my game or app
 Ein echtes eingebundenes Segoe-Webfont bleibt eine alternative technische Lösung, falls dafür passende Rechte vorliegen. Eine bei Microsoft erreichbare Fontdatei oder deren Einbettungsflags allein nicht als allgemeine Weiterverteilungslizenz behandeln.
 
 **Status:** Schriftwahl und kompakter Markenlook bestätigt und im Katalog gesichert. Bereitstellung als fertige Wortmarkengrafik ist der hieraus entwickelte Umsetzungsvorschlag; noch keine eingebaute Logo-/Startbildschirmänderung behaupten.
+
+## I36 – „Fehler finden“: manuelle Skript- und Formatprüfung für Hörspiele
+
+**Ausdrücklicher Anwenderwunsch vom 21.12.2026, anhand des bisherigen Fade-In-Arbeitsablaufs:** Der Anwender startet eine Prüfung während des Schreibens oder vor der Skriptauslieferung. Besonders wichtig sind echte leere Absätze, die beim normalen Lesen unsichtbar bleiben. Die Prüfung soll sinnvolle strukturelle Auffälligkeiten finden, ohne Hörspieltexte nach strengen US-Filmdrehbuch-Konventionen zu beanstanden.
+
+### Start, Fenster und direkte Korrektur
+
+- Ein bewusst aufrufbarer Menüpunkt, gewünschte Bezeichnung **„Fehler finden …“**; genaue Zuordnung zu Bearbeiten/Werkzeuge beziehungsweise anderer bestehender Menügruppe bei I29 sinnvoll abstimmen. Kein zusätzlicher Navigationshauptbereich erforderlich.
+- Ein schwebendes **nicht modales** Prüffenster wie im geschilderten Beispiel: aktueller Befund verständlich beschrieben, **Vor/Zurück** zwischen Fundstellen und Schließen. Während das Fenster offen ist, bleibt der Skripteditor vollständig zur Korrektur bedienbar.
+- Die aktuelle Fundstelle im Skript sichtbar anspringen und eindeutig kenntlich machen. Von dort aus kann der Anwender unmittelbar löschen, ändern oder umformatieren und anschließend weiterprüfen. Die Navigation darf keine Änderungen allein durch den Besuch ausführen.
+- Nach Korrektur den Befund gegen den aktuellen Dokumentstand neu prüfen. Eine beseitigte Auffälligkeit verschwindet aus den Fundstellen; nicht mit einer veralteten Liste weiterarbeiten. Verbleibende Positionen und Vor/Zurück nach Änderungen, Undo/Redo und Dokumentwechsel korrekt behandeln. Hintergrundaktualisierung ohne dauernden Fokus-/Cursorsprung.
+- Bei keinen verbleibenden Befunden verständlich melden, nicht endlos zwischen alten Fundstellen springen. Keine automatische pauschale Bereinigung, keine ungefragte Entfernung absichtlicher Inhalte.
+
+### Wichtigster Prüffall: echte Leerabsätze
+
+- Leere Skriptabsätze und nur aus Leerraum bestehende Skriptabsätze erkennen, etwa einen leeren Handlung-/Action-Absatz mitten im Dialogablauf. Formatierungsabstand, automatisch erzeugter Seitenraum, weicher Zeilenumbruch und tatsächlicher leerer Absatz sind unterschiedliche Dinge.
+- Gewünschte automatische Abstände, insbesondere kompakte Atmo-/SFX-/Musikgruppen aus B31 und die regulären Außenabstände, nicht als Leerzeilenfehler behandeln oder entfernen.
+- Der Anwender nennt selbst zwei/drei absichtliche Leerabsätze vor „Ende“/„THE END“. Diese können als Fundstellen sichtbar werden, müssen aber manuell entschieden werden können. Keine automatische Löschung, kein neuer inhaltlicher Fehler und keine Änderung der Ende-/Nachspannregel allein wegen dieser Beobachtung.
+- Notizkästen, ausgeblendete Skriptnotizen, nicht vorhandene Skriptanteile, technisch notwendige leere Editor-Start-/Endzustände und Titelblattabstände nicht ungeprüft als leere Textabsätze des Hörspiels melden.
+- Ungewollte Leerzeichen und weitere tatsächlich sinnvolle Format-/Strukturprüfungen sind ergänzende mögliche Kategorien. Den endgültigen ersten Regelumfang fachlich eingrenzen und nachvollziehbar benennen; nicht alle Fade-In-Kategorien oder strenge Standardformat-Vorgaben pauschal übernehmen. Schwerpunkt bleibt die Leerabsatzsuche.
+
+### Ausdrücklich zulässige Hörspielstruktur
+
+- Eine **Spielanweisung/Sprechanweisung darf am Ende eines Takes stehen**, ohne dass danach erneut Dialog derselben Rolle folgen muss.
+- Beispiel: Rolle A spricht „Was ich noch sagen wollte …“, danach steht **„(wird unterbrochen)“**, anschließend beginnt Rolle B. Das ist gültig und **darf nicht als Fehler oder Warnung behandelt werden**.
+- Spielanweisungen zwischen mehreren Dialogteilen desselben Takes bleiben ebenfalls zulässig. Keine Umwandlung solcher Anweisungen in Handlung/Action verlangen.
+- Keine unerwünschte Standardprüfung „auf jede Spielanweisung muss Dialog folgen“. Auch keine pauschalen Layout-, Schrift- oder Ausdruckswarnungen allein aus US-Filmskriptregeln ableiten.
+- Prüfregeln richten sich nach den tatsächlich vereinbarten STROMSCRIPT-Hörspielverträgen. Ungewöhnliche, aber erlaubte Autorengestaltung von tatsächlich kaputter Struktur unterscheiden. Keine grammatische, dramaturgische oder KI-basierte Textkritik aus diesem Auftrag ableiten.
+
+### Erhalt und spätere Abnahme
+
+- Bestehendes Schreiben, Auswahl, Undo/Redo, echte Rollenidentitäten, Skriptnotizen und deren unabhängige Positionen erhalten. Die Prüfung verändert weder Text noch Projekt allein durch ihren Start; normale explizite Korrekturen laufen über die vorhandene Bearbeitung.
+- Keine Änderung von Schrift/PDF-Geometrie, Spielzeitformeln, Ende-Abgrenzung, persönlichen Wörterbüchern oder Produktionsdaten. Keine Pflichtprüfung vor Schreiben/Speichern/Export.
+- Synthetische Abnahmen: echter leerer Action-Absatz, mehrere/weißraumgefüllte Absätze, reguläre Formatabstände, absichtliche Leerabsätze vor Ende, nachgestellte „wird unterbrochen“-Anweisung, laufende Korrektur mit verschwundener Fundstelle, Undo/Redo, Vor/Zurück, keine Befunde, Dokumentwechsel und lange Skripte. Private Aufnahme und reale Hörspieltexte nicht veröffentlichen.
+
+**Status:** Als Funktion zur Umsetzung gewünscht und im gemeinsamen Katalog erfasst; noch keinem neuen ausführenden Codex-Auftrag zugeteilt, keine Programmänderung oder Veröffentlichung durch diese Katalogpflege. Bei der nächsten passenden Auftragsformulierung berücksichtigen; bestehende ausdrücklich vorrangige Korrekturen B33/B34 erhalten. Bezug I10/I15/I29 und Editorverträge. Ein konkreter Implementierungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
