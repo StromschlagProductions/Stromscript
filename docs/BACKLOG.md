@@ -1567,3 +1567,14 @@ Nach der gold-beigen Vorschau meldet der Anwender: Der Slogan hebt sich zu wenig
 - Eine neue exakte Satzvorschau auf dem unveränderten Originalfoto wurde erstellt: weißer zweizeiliger Slogan, Original-TTF als Textebene, dezenter dunkler Schatten. Originalfont-Einbettung im internen Satzdokument geprüft; keine generativ angenäherte Schrift als Original ausgegeben.
 - **Abgrenzung:** Diese Typewriter-Schrift betrifft den **Slogan**, nicht die bestätigte Segoe-UI-Bold-Wortmarke STROMSCRIPT. Der konkrete Weißentwurf ist noch nicht persönlich abgenommen.
 - Die Originalschrift ist privat vorhanden; ihre öffentliche Webfont-/Repository-Verteilung ist dadurch nicht freigegeben. Bei späterer Umsetzung private Fontdatei und feste Textgrafik unterscheiden. Die ältere I13-Notiz zur unbestätigten Originalverfügbarkeit ist für die hier wiedergefundene Library-Datei präzisiert; ein Drive-Ablageort/Drive-Fontabgleich bleibt weiterhin unbestätigt.
+
+### I35 – vom Anwender gesetzte Großbuchstabenfassung als maßgebliches Bild
+
+**Ausdrücklich vom Anwender am 21.12.2026 zur Verwendung bestimmt:** die neue Anlage **George&Steven_Info(1).webp**, Library-ID `libfile_fde3_f-640950de15fc8191af05d0dcf5e4ed13_71c74d5df65c81919718fae4f52f8507`.
+
+- Diese vom Anwender selbst bearbeitete Fassung ist ab jetzt die maßgebliche Bildvorlage. Ihr bereits gesetzter weißer Bohemian-Typewriter-Slogan in **Großbuchstaben**, größerer Schrift und mit dunklem Schatten wird **unverändert übernommen**. Sie ersetzt die vorherige gold-beige sowie die kleinere weiß gemischt geschriebene Assistentenvorschau.
+- Sichtbarer Wortlaut der gelieferten Bildvorlage: **„LET THEM HEAR IT,“ / „DON'T TELL THEM.“**. Dies ist die bestätigte Großbuchstaben-Darstellung des bereits vereinbarten Slogans, kein neuer Slogan.
+- Originalbild nicht generativ neu zeichnen, Texte nicht erneut ungefähr nachsetzen, keine andere Version aufgrund eines älteren Library-IDs/Dateinamens benutzen. Bei späterer Ressourcenbereitstellung genau diese neue Anlage für den ausführenden Entwickler tatsächlich zugänglich machen. Der Katalogeintrag allein ist kein Dateizugriff und veröffentlicht das Bild nicht.
+- Neue Animations-/Kompositionsfrage des Anwenders: im oberen Bildbereich bei den Köpfen zeitweise das STROMSCRIPT-Logo einblenden, darunter den Produktionsnamen **Stromschlag Productions**. Die genehmigte Bildfassung dient dabei als Grundlage.
+- Als noch abzustimmender Gestaltungsvorschlag: oberer Bildbereich mit weichem Verlauf abdunkeln; dort weißes Doppelring-Emblem, darunter STROMSCRIPT in kompakter Segoe-UI-Bold-Wortmarke und kleiner der Produktionsname. Der bereits im Bild vorhandene Slogan bleibt unverändert sichtbar. Danach wieder sanft zur vollständigen Figurenansicht zurückblenden.
+- Genaue Positionen, Größen, Schreibweise der zusätzlichen Produktionszeile und Ablauf/Zeiten sind noch nicht visuell abgenommen. Keine bereits fertig umgesetzte Animation behaupten.
