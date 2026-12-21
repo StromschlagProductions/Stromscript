@@ -4,7 +4,7 @@ Audio Drama Writing Studio von Stromschlag Productions.
 
 **Seit dem 20.12.2026 wird ausschließlich die Web-App weiterentwickelt und veröffentlicht.** Die über Chrome installierte App ist dieselbe Web-App. Die native Windows-App ist eingefroren; es gibt keine neuen Windows-Builds oder -Releases.
 
-[Web-App öffnen](https://larseickstaedt.de/Stromscript/) · [Arbeitsregeln](AGENTS.md) · [Produktkatalog](docs/BACKLOG.md) · [Web-/Archiventscheidung](docs/WEB_ONLY.md) · [Prüfablauf](docs/TESTING.md)
+[Web-App öffnen](https://larseickstaedt.de/Stromscript/) · [Programmhilfe (Quelltexte)](docs/hilfe/) · [Arbeitsregeln](AGENTS.md) · [Produktkatalog](docs/BACKLOG.md) · [Web-/Archiventscheidung](docs/WEB_ONLY.md) · [Prüfablauf](docs/TESTING.md)
 
 ## Aktuelle Entwicklungsgrundlage
 

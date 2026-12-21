@@ -1,0 +1,159 @@
+---
+id: schreiben
+titel: Skript schreiben
+kurz: Elemente, Tab und Enter, Rollen, Spielanweisungen, Klang, Szenen und Rückgängig.
+suchbegriffe: schreiben, tippen, Format, Absatzformat, Element, Drehbuch, Hörspielskript
+---
+
+## Die Skriptelemente {#schreiben-elemente}
+
+Jede Zeile im Skript hat ein Format. Welches gerade gilt, siehst du in der Auswahl „Skriptformat“ in der Werkzeugleiste (dort steht zum Beispiel „Szene“). Du kannst das Format dort, im Kontextmenü unter **Skriptformat** oder mit `Strg+1` bis `Strg+8` wechseln.
+
+| Taste | Element | Wofür |
+| --- | --- | --- |
+| `Strg+1` | **Szene** | Szenenüberschrift, etwa `INT. KÜCHE - NACHT`. Wird groß gespeichert und nummeriert. |
+| `Strg+2` | **Atmo** | Grundgeräusch eines Ortes (grün), etwa Wind, Verkehr, Regen. |
+| `Strg+3` | **SFX** | Einzelnes Geräusch (rot), etwa eine Tür, ein Schuss, ein Telefon. |
+| `Strg+4` | **Musik** | Musik und Übergänge (magenta). |
+| `Strg+5` | **Regiehinweis** | Hinweis für Regie oder Produktion (grau). |
+| `Strg+6` | **Rolle** | Name der sprechenden Figur. Beginnt einen neuen **Take**. |
+| `Strg+7` | **Spielanweisung** | Wie etwas gesprochen wird, in blauen Klammern, etwa (flüsternd). |
+| `Strg+8` | **Dialog** | Der gesprochene Text. |
+
+Vor Atmo, SFX und Musik setzt STROMSCRIPT „Atmo:“, „SFX:“ beziehungsweise „Musik:“ automatisch. Schreibst du den Vorsatz selbst, erscheint er nicht doppelt.
+
+Ältere Skripte können außerdem die Formate Handlung, Übergang und Notiz enthalten. Sie bleiben bearbeitbar und erscheinen in der Auswahl mit dem Zusatz „(Altbestand)“.
+
+> Im normalen Browserfenster kann der Browser einzelne Kürzel wie `Strg+1` bis `Strg+8` selbst belegen. Die Formatauswahl in der Werkzeugleiste und das Kontextmenü funktionieren immer.
+
+<!-- suchbegriffe: Absatzformat, Elementtyp, Szenenüberschrift, Geräusch, Soundeffekt, Sound, Effekt, Atmosphäre, Regieanweisung, Klammer, Parenthetical, Figur, Sprecherzeile -->
+
+## Tab und Enter {#schreiben-tab-enter}
+
+`Enter` am Ende einer Zeile führt zum naheliegenden nächsten Element. `Enter` mitten im Text teilt die Zeile und behält das Format. `Umschalt+Enter` macht nur einen Zeilenumbruch innerhalb derselben Zeile.
+
+| Du bist in … | `Enter` am Zeilenende | `Tab` |
+| --- | --- | --- |
+| Szene | Atmo | Format dieser Zeile wechseln |
+| Atmo, SFX, Musik, Regiehinweis | Rolle | Format dieser Zeile wechseln |
+| Rolle (Name geschrieben) | Dialog | neue Spielanweisung (mit Klammern) |
+| Spielanweisung | Dialog | neuer Dialog |
+| Dialog (Text geschrieben) | nächste Rolle | neues SFX |
+
+Weitere Regeln:
+
+- In einer **leeren** Zeile wechselt `Enter` das Format derselben Zeile, statt eine neue Zeile anzulegen. So entsteht keine leere Zeile.
+- In Szene-, Atmo-, SFX-, Musik- und Regiehinweis-Zeilen sowie in leeren Zeilen wechselt `Tab` das Format der **aktuellen** Zeile; der Text bleibt erhalten. Nach einem Dialog gilt die Reihe SFX → Atmo → Musik → Regiehinweis → Szene → Rolle, nach einer Szene Atmo → SFX → Musik → Regiehinweis → Rolle. `Umschalt+Tab` geht die Reihe rückwärts. Ein Beispiel: Du hast „Tür knarrt“ als Atmo geschrieben, meintest aber ein Geräusch – ein `Tab` macht daraus SFX.
+- `Umschalt+Tab` in einem geschriebenen Dialog legt eine neue Rolle an.
+- Ist Text markiert, verändert `Tab` nichts.
+- Eine leere Spielanweisung zeigt blaue Klammern; der Cursor steht dazwischen. Die Klammern sind nur Anzeige; deine Klammern werden nicht verdoppelt. Bleibt die Spielanweisung leer und du drückst `Enter`, wird daraus der Dialog – es bleiben keine leeren Klammern stehen.
+
+<!-- suchbegriffe: Tabulator, Eingabetaste, Return, nächste Zeile, Zeilenumbruch, weicher Umbruch, Format wechseln, Reihenfolge -->
+
+## Rollen schreiben und auswählen {#schreiben-rollen}
+
+Eine Rolle ist eine Figur, die spricht. Du legst sie einfach an, indem du ihren Namen in eine Rollenzeile schreibst. Der Name wird automatisch in Großbuchstaben gespeichert und steht ab sofort als Vorschlag bereit.
+
+**Vorschläge:** In einer Rollenzeile zeigt STROMSCRIPT eine Liste bekannter Rollen direkt am Cursor. Zuerst steht meist der Gesprächspartner, der als Nächstes an der Reihe sein dürfte.
+
+- `↑`/`↓` wählen einen Vorschlag aus, ohne ihn schon einzutragen.
+- `Tab` übernimmt den gewählten Namen. Danach führt ein weiteres `Tab` zur Spielanweisung.
+- In einer **leeren** Rollenzeile übernimmt `Enter` den angezeigten Vorschlag und beginnt den Dialog.
+- Hast du selbst Buchstaben getippt, bleibt bei `Enter` dein Text als Name erhalten – auch wenn ein ähnlicher Name vorgeschlagen wurde.
+- `Escape` schließt die Liste, `Strg+Leertaste` öffnet sie wieder.
+
+**Sprechzusätze:** `MARA (TELEFON)`, `MARA (V.O.)` oder `MARA (OFF)` gehören weiterhin zu MARA. Es entsteht keine neue Rolle.
+
+**Rollen auf anderen Wegen anlegen und umbenennen:** In **Rollen & Besetzung** (linke Navigation) legst du Rollen mit „Rolle hinzufügen“ an, fügst mit „Rollenliste einfügen …“ ganze Namenslisten ein oder benennst eine Rolle mit „Umbenennen“ um. Eine Umbenennung ändert den Namen in allen Rollenzeilen des Skripts. Einzelheiten: [Rollenverwaltung](#rollen-verwaltung).
+
+**Namen in Klangzeilen:** Nennst du eine bekannte Rolle in einer Atmo-, SFX- oder Musikzeile („Barlo bellt“), zeigt STROMSCRIPT den Namen groß („BARLO bellt“). Dein gespeicherter Text bleibt dabei unverändert; es entsteht weder eine Rolle noch ein Take.
+
+<!-- suchbegriffe: Figur, Figuren, Charakter, Sprecherrolle, Name, Namensvorschlag, Autovervollständigung, Großbuchstaben, Großschreibung, V.O., OFF, Telefon, Funk -->
+
+## Beispiel: Zwei Figuren sprechen abwechselnd {#schreiben-beispiel-dialog}
+
+**Ziel:** Ein schneller Wortwechsel zwischen MARA und JONAS.
+
+1. Schreibe in der Rollenzeile `Mara`, `Enter`, dann den Satz `Hörst du das?`.
+2. `Enter` – eine neue Rollenzeile entsteht. Schreibe `Jonas`, `Enter`, `Was denn?`.
+3. `Enter` – in der leeren Rollenzeile wird jetzt MARA vorgeschlagen, weil sie als Nächste an der Reihe ist. Drücke einfach `Enter` und schreibe `Das Klopfen.`
+4. Weiter im Wechsel: In jeder leeren Rollenzeile genügt `Enter`, solange der richtige Name vorgeschlagen ist. Sonst tippe die ersten Buchstaben.
+
+**Erfolgreich, wenn:** jede Rolle ihre eigene Take-Nummer hat und die Nummern lückenlos aufsteigen.
+
+## Beispiel: Eine Figur wird unterbrochen {#schreiben-beispiel-unterbrechung}
+
+**Unterbrechung durch eine andere Figur:** Beende den Satz mit einem Gedankenstrich, etwa `Ich wollte doch nur –`, und drücke `Enter`. Die nächste Rolle spricht in einem neuen Take.
+
+**Unterbrechung durch ein Geräusch:** Am Ende von Maras Satz `Tab` drücken – es entsteht ein SFX, etwa `Ein Schuss.` Mit `Enter` kommt wieder eine Rolle.
+
+**Pause oder Handlung mitten im Satz:** Setze den Cursor an die Stelle im Dialog und drücke `Strg+Enter` (auf dem Mac `Cmd+Enter`) oder das Symbol **Spielanweisung im Dialog** in der Werkzeugleiste. Es erscheinen Klammern mitten im Text, etwa für `(hustet)`. Mit `Enter` geht der Dialog in derselben Zeile danach weiter. Es entsteht kein neuer Take, die Figur spricht weiter.
+
+<!-- suchbegriffe: unterbrechen, Unterbrechung, ins Wort fallen, Pause, zögert, Gedankenstrich, Spielanweisung im Dialog -->
+
+## Spielanweisungen {#schreiben-spielanweisungen}
+
+Eine Spielanweisung sagt, **wie** gesprochen wird: (flüsternd), (lacht), (am Telefon). Sie steht in blauen Klammern.
+
+- **Vor dem Satz:** Nach dem Rollennamen `Tab` drücken.
+- **Mitten im Satz oder danach:** Im Dialog `Strg+Enter` drücken. Die Spielanweisung entsteht am Cursor; der Text davor und danach bleibt, wie er war.
+- **Am Ende eines Dialogs:** Cursor ans Satzende, `Strg+Enter`, Anweisung schreiben. Mit `Enter` geht es danach in einer weiteren Dialogzeile derselben Figur weiter.
+
+Eine Spielanweisung gehört immer zum Take der Rolle davor.
+
+<!-- suchbegriffe: Regieanweisung, Klammer, Parenthetical, Sprechanweisung, flüstert, lacht -->
+
+## Atmo, SFX und Musik {#schreiben-klang}
+
+- **Atmo** ist das Grundgeräusch eines Ortes und steht meist direkt nach der Szenenüberschrift.
+- **SFX** sind einzelne Geräusche. Am schnellsten: nach einem Dialog `Tab`.
+- **Musik** beschreibt Musik, Übergänge und Stimmungen.
+
+Stehen mehrere Klangzeilen direkt hintereinander (zum Beispiel Atmo, SFX, SFX), rückt STROMSCRIPT sie ohne zusätzlichen Leerraum zusammen, damit sie als Block erkennbar sind. Leere Zeilen, die du selbst eingefügt hast, bleiben erhalten. Diese Verdichtung kann Seitenumbrüche verschieben.
+
+Für eine bekannte lange Klangpassage kannst du eine Dauer angeben, etwa `Sturm zieht auf [Dauer: 1 Min.] [solo]`. Wie das in die Spielzeit eingeht, steht unter [Story Forge: Zeitleiste und Spielzeit](#ideen-zeitleiste).
+
+<!-- suchbegriffe: Geräusch, Geräusche, Soundeffekt, Sound, Effekt, Atmosphäre, Hintergrund, Klang, Klangabsatz, Musikeinsatz, Übergangsmusik -->
+
+## Szenen anlegen, anspringen und verschieben {#schreiben-szenen}
+
+**Anlegen:** In einer leeren Zeile `Strg+1` oder in der Formatauswahl „Szene“ wählen. Nach einer Szene folgt mit `Enter` die Atmo. Beim Tippen schlägt STROMSCRIPT INT., EXT., INT./EXT., bereits verwendete Orte und Tageszeiten (TAG, NACHT, MORGEN, KURZ DARAUF …) vor.
+
+**Anspringen:** Rechts in der Seitenleiste zeigt der Reiter **Szenen** alle Szenen mit Nummer und Seitenangabe. Ein Klick springt zur Szene.
+
+**Verschieben:** Ziehe eine Szene im Reiter „Szenen“ mit der Maus an eine andere Stelle. Eine Linie zeigt, wo sie landet. Die ganze Szene wandert mit allen Zeilen; Nummern, Seiten und Takes werden neu berechnet. `Escape` bricht das Ziehen ab; `Strg+Z` macht eine Verschiebung rückgängig.
+
+Die Seitenleiste blendest du mit `F6` oder **Ansicht → Rechte Seitenleiste ein-/ausblenden** aus und wieder ein.
+
+<!-- suchbegriffe: Szenenliste, Szenennavigator, Navigator, Szene springen, Szene verschieben, umstellen, Reihenfolge ändern, Szenennummer -->
+
+## Rückgängig und Wiederholen {#schreiben-rueckgaengig}
+
+- `Strg+Z` oder **Bearbeiten → Rückgängig** nimmt den letzten Schritt zurück.
+- `Strg+Umschalt+Z`, `Strg+Y` oder **Bearbeiten → Wiederholen** stellt ihn wieder her.
+
+Skript und Ideenpool haben getrennte Verläufe: `Strg+Z` im Skript betrifft das Skript, `Strg+Z` im Ideenpool den Ideenpool. Der Verlauf gilt für die laufende Sitzung; nach dem Schließen des Browsers beginnt er neu. Dein gespeicherter Text bleibt davon unberührt.
+
+<!-- suchbegriffe: Undo, Redo, zurücknehmen, wiederherstellen, versehentlich gelöscht, Fehler rückgängig -->
+
+## Kopieren, Einfügen und Fountain {#schreiben-zwischenablage}
+
+- `Strg+C` / `Strg+X` / `Strg+V` kopieren, schneiden und fügen ein. Beim Einfügen erkennt STROMSCRIPT Skriptzeilen, zum Beispiel Rollennamen oder „SFX:“-Zeilen, und setzt passende Formate.
+- `Strg+Alt+V` oder **Bearbeiten → Im aktuellen Format einfügen** fügt reinen Text ohne Erkennung im aktuellen Format ein.
+- Im Kontextmenü (Rechtsklick ins Skript) unter **Fountain**: „Als Fountain kopieren“ (`Strg+Umschalt+C`) und „Als Fountain einfügen“ (`Strg+Umschalt+V`).
+
+Verweigert der Browser den Zugriff auf die Zwischenablage, öffnet STROMSCRIPT ein Textfeld zum manuellen Kopieren.
+
+<!-- suchbegriffe: Zwischenablage, Copy, Paste, Kopieren, Einfügen, Ausschneiden, Fountain, Klartext einfügen -->
+
+## Fett, kursiv, unterstrichen und Ausrichtung {#schreiben-auszeichnung}
+
+`Strg+B`, `Strg+I` und `Strg+U` (oder die Symbole B, I, U) zeichnen markierten Text aus. Die vier Ausrichtungssymbole (links, zentriert, rechts, Blocksatz) gelten für den aktuellen oder die markierten Absätze innerhalb der Ränder des Layoutprofils. Zurück zur Profilausrichtung: Rechtsklick → **Skriptformat** → „Profilausrichtung wiederherstellen“.
+
+## Suchen {#schreiben-suchen}
+
+Das Symbol **Suchen** (Lupe) in der Werkzeugleiste fragt nach einem Suchwort und markiert den nächsten Treffer nach dem Cursor; Groß- und Kleinschreibung spielen keine Rolle. Erneut klicken sucht weiter. Am Ende meldet STROMSCRIPT „Kein weiterer Treffer.“ Setze den Cursor an den Anfang, um von vorn zu suchen.
+
+STROMSCRIPT hat derzeit keine Funktion „Suchen und Ersetzen“. `Strg+F` öffnet im Browser dessen eigene Seitensuche; sie durchsucht nur das, was gerade auf dem Bildschirm aufgebaut ist.
+
+<!-- suchbegriffe: finden, Suche, suchen und ersetzen, ersetzen, Fundstelle, Textstelle -->

@@ -1,0 +1,159 @@
+---
+id: ansicht
+titel: Ansicht und Orientierung
+kurz: Layoutprofil, Farben, Zoom und Skalierung, Seiten, Übersichten, Solo/Mute und Fokusmodus.
+suchbegriffe: Ansicht, Darstellung, anzeigen, Bildschirm, Überblick, Orientierung
+---
+
+## Layoutprofil {#ansicht-layout}
+
+Ein **Layoutprofil** legt fest, wie Skriptseiten aussehen: Schrift, Ränder, Einrückungen und Position der Take-Nummern. Es gilt für Bildschirm, PDF und Druck gleichermaßen. Den Text selbst verändert es nicht.
+
+Wechseln: **Ansicht → Layoutprofil**. Zur Wahl stehen:
+
+- **CALVARIA Classic** – Rollennamen zentriert, Take-Nummern an beiden Seiten.
+- **KADAITCHA Compact** – Rollennamen links, Dialog eingerückt, Take-Nummern links; passt mehr auf eine Seite.
+
+Das Profil wird mit dem Projekt gespeichert. Unter **Ansicht → Layoutprofil** findest du außerdem „Bohemian Typewriter lokal laden …“: Damit kannst du eine eigene, auf deinem Rechner vorhandene Schriftdatei für das Profil verwenden. Sie wird nicht mit STROMSCRIPT verteilt und nicht ins Projekt übernommen.
+
+Wo die Take-Nummern stehen, stellst du unabhängig vom Profil unter **Ansicht → Take-Nummern** ein: Beidseitig, Links, Rechts oder Ausgeblendet.
+
+<!-- suchbegriffe: Layout, Profil, Seitenlayout, Seitenformat, Schrift, Schriftart, Courier, Ränder, Einrückung, Classic, Compact, Take-Nummer, Nummerierung -->
+
+## Formatfarben {#ansicht-formatfarben}
+
+Atmo, SFX, Musik, Spielanweisungen und Regiehinweise erscheinen farbig, damit du sie beim Lesen sofort unterscheidest. **Ansicht → Formatfarben …** bietet vier Farbsätze:
+
+- **Standard** – die gewohnten Farben (Atmo grün, SFX rot, Musik magenta, Spielanweisung blau, Regiehinweis grau).
+- **Monochrom** – alles schwarz, etwa für Ausdrucke ohne Farbe.
+- **Custom 1** und **Custom 2** – zwei eigene Farbsätze, die du im selben Dialog anpasst.
+
+Die Auswahl gehört zum Projekt und gilt auch im PDF.
+
+<!-- suchbegriffe: Farbe, Farben, farbig, schwarzweiß, Schwarz-Weiß, einfarbig, Farbschema, eigene Farben -->
+
+## Schrift größer: Skriptzoom oder Oberflächenskalierung {#ansicht-zoom-skalierung}
+
+Es gibt zwei getrennte Einstellungen:
+
+- **Skriptzoom** vergrößert oder verkleinert nur die Skriptseite. Wähle in der Werkzeugleiste oder unter **Ansicht → Skriptzoom** 50, 75, 100, 125, 150 oder 200 %. Mit gedrückter `Strg`-Taste und dem Mausrad springst du stufenweise. Seitenaufteilung und PDF ändern sich dadurch nicht.
+- **Oberflächenskalierung** vergrößert alles andere: Menüs, Knöpfe, Seitenleisten, Dialoge. Unter **Ansicht → Oberflächenskalierung …** stellst du sie mit − und + oder einer Vorgabe zwischen 100 und 200 % ein.
+
+Beide Werte gelten auf diesem Gerät und unabhängig voneinander. So kannst du etwa auf einem großen Bildschirm die Seite bei 100 % lassen und nur die Bedienelemente vergrößern.
+
+> Die Browser-Vergrößerung (`Strg` und `+`) wirkt zusätzlich auf alles. Für die Arbeit mit STROMSCRIPT sind Skriptzoom und Oberflächenskalierung die besseren Werkzeuge.
+
+<!-- suchbegriffe: Schrift größer, größer, kleiner, vergrößern, verkleinern, Zoom, zoomen, Skalierung, Lupe, lesbar, Schriftgröße, Mausrad -->
+
+## Seitenansicht, fortlaufende Ansicht und Seitenumbrüche {#ansicht-seiten}
+
+- **Seitenansicht** zeigt das Skript als einzelne Seiten mit Seitenzahlen, so wie es im PDF erscheint.
+- **Fortlaufende Ansicht** zeigt das Skript ohne Seitengrenzen, als ein langes Blatt.
+
+Umschalten: Symbol **Seitenansicht** in der Werkzeugleiste, `Strg+Alt+A` oder **Ansicht → Seiten / fortlaufende Ansicht**.
+
+**Seitenumbrüche festlegen:** Unter **Ansicht → Seitenumbrüche …** kannst du einstellen, dass jede Szene auf einer neuen Seite beginnt, oder für die Szene am Cursor einen Seitenumbruch davor setzen. Mit „Übernehmen“ wird das wirksam. STROMSCRIPT hält beim Seitenumbruch zusammen, was zusammengehört: Eine Szenenüberschrift bleibt beim Anfang der Szene, ein Rollenname mit kurzer Spielanweisung und den ersten Dialogzeilen. Beide Einstellungen gelten für Ansicht, PDF und Druck; der Skriptzoom beeinflusst sie nicht.
+
+**Titelblatt:** **Ansicht → Titelblatt im Editor** zeigt oder verbirgt das Titelblatt vor der ersten Seite. Gestaltet wird es über das Symbol **Titelblatt** in der Werkzeugleiste, siehe [Titelblatt](#export-titelblatt).
+
+<!-- suchbegriffe: Seite, Seiten, Seitenumbruch, Umbruch, neue Seite, Seitenzahl, Endlosansicht, fortlaufend, durchgehend, Titelseite -->
+
+## Szenen und Szenenbesetzung {#ansicht-szenen}
+
+Der Reiter **Szenen** in der rechten Seitenleiste listet alle Szenen mit Nummer und Seite; ein Klick springt hin. Siehe auch [Szenen verschieben](#schreiben-szenen).
+
+**Ansicht → Szenenbesetzung anzeigen** blendet unter jeder Szenenüberschrift eine blaue Zeile mit den Rollen ein, die in dieser Szene sprechen. Die Zeile entsteht automatisch und lässt sich nicht von Hand bearbeiten. Die Einstellung gehört zum Projekt und gilt auch für PDF und Druck.
+
+<!-- suchbegriffe: Besetzungszeile, Rollen der Szene, wer spielt mit, Szenenliste, Navigator -->
+
+## Seitenübersicht {#ansicht-seitenuebersicht}
+
+Die **Seitenübersicht** zeigt alle Seiten als kleine Bilder nebeneinander. So siehst du auf einen Blick, wie das Skript verteilt ist.
+
+1. Klicke in der Werkzeugleiste auf das Vierseiten-Symbol **Seitenübersicht**.
+2. Die Größe wählst du unter **Ansicht → Seitenübersicht → Klein** oder **Groß**. Die Wahl bleibt auf diesem Gerät erhalten.
+3. Ein Klick auf eine Seite bringt dich zurück ins Skript, genau an diese Stelle.
+4. Ein erneuter Klick auf das Symbol kehrt ohne Sprung zu deiner letzten Schreibstelle zurück.
+
+**Hervorheben:** Ist die Übersicht offen, kannst du im Reiter **Rollen** rechts mehrere Rollen sowie ATMO, SFX und MUSIK ankreuzen. Ihre Stellen werden in der Übersicht farbig wie mit einem Textmarker markiert. Die Markierung erscheint nur in der Übersicht – nicht im PDF und nicht in der Datei. Die Seiten zeigen immer das vollständige Skript, auch wenn im Skript gerade Solo oder Mute aktiv ist.
+
+<!-- suchbegriffe: Übersicht, Miniaturen, Seitenvorschau, Thumbnails, alle Seiten, markieren, hervorheben, Textmarker, wo spricht -->
+
+## Solo und Mute: nur bestimmte Rollen zeigen {#ansicht-solo-mute}
+
+Mit **Solo** und **Mute** blendest du Teile des Skripts vorübergehend aus – wie an einem Mischpult. Der Text wird dabei nicht verändert und nicht gelöscht.
+
+So geht es:
+
+1. Öffne rechts den Reiter **Rollen** (bei eingeklappter Leiste `F6`).
+2. Jede Rolle und darunter ATMO, SFX und MUSIK haben zwei Knöpfe: **S** (Solo) und **M** (Mute).
+3. **S** drücken: Das Skript zeigt nur noch diese Rolle. Weitere **S** fügen Rollen hinzu.
+4. **M** drücken (ohne Solo): Diese Rolle wird ausgeblendet, alles andere bleibt.
+
+Regeln:
+
+- Sobald ein Solo aktiv ist, zählt nur Solo; Mute wirkt dann nicht.
+- Ein Take mit Rolle, Spielanweisung und Dialog gehört zu seiner Rolle. Regiehinweise sind bei Solo ausgeblendet, sonst sichtbar.
+- Szenenüberschriften bleiben als schmale blasse Trennzeile stehen, wenn die Szene noch sichtbaren Inhalt hat.
+- Take- und Szenennummern bleiben die Originalnummern.
+- Neben jeder Rolle siehst du eine Schätzung der Sprechzeit, die Zahl der Takes und der Szenen.
+
+**Erkennbar an:** Über der Seite steht „Solo: …“ oder „Ausgeblendet: …“ mit dem Knopf „Alle zeigen“.
+
+**Bearbeiten im gefilterten Zustand:** Vorhandene Sätze kannst du ändern. Neue Zeilen anlegen, Zeilen zusammenführen oder Formate wechseln geht erst wieder im vollständigen Skript; STROMSCRIPT weist darauf hin.
+
+**mit Stichwort:** Ist diese Option unten im Reiter angehakt, steht vor jedem sichtbaren Take blass die letzte Zeile der vorherigen Figur – das Stichwort, auf das die Sprecherin oder der Sprecher reagiert.
+
+Solo und Mute gelten nur, solange das Dokument offen ist. Sie werden nicht gespeichert; nach dem Neuladen ist wieder alles sichtbar. Wie du einen gefilterten Auszug als PDF bekommst, steht unter [Rollen-PDFs und Auszüge](#rollen-pdfs).
+
+<!-- suchbegriffe: Solo, Mute, stumm, ausblenden, einblenden, filtern, Filter, nur eine Rolle, nur eine Figur, Rolle ausblenden, Stichwort, Cue, Sprechzeit -->
+
+## Beispiele für Solo und Mute {#ansicht-solo-beispiele}
+
+**Wo spricht eine bestimmte Rolle?** Im Reiter **Rollen** bei der Rolle **S** drücken. Das Skript zeigt nur ihre Takes. Für den Überblick über alle Seiten: Seitenübersicht öffnen und die Rolle dort ankreuzen.
+
+**Wie verteilen sich die Soundeffekte?** Seitenübersicht öffnen und **SFX** ankreuzen – die markierten Stellen zeigen die Verteilung. Oder im Skript bei SFX **S** drücken, um alle SFX-Zeilen untereinander zu lesen.
+
+**Nur die Dialoge, ohne Klang:** Bei ATMO, SFX und MUSIK jeweils **M** drücken.
+
+**Sprecherin mit Stichworten vorbereiten:** Rolle auf **S**, unten „mit Stichwort“ anhaken.
+
+## Das vollständige Skript wieder anzeigen {#ansicht-alle-zeigen}
+
+Klicke über der Seite oder unten im Reiter **Rollen** auf **Alle zeigen**. Alle Solo- und Mute-Knöpfe werden gelöst. STROMSCRIPT bleibt an derselben Stelle im Text; der Cursor bleibt im zuletzt bearbeiteten Satz.
+
+Fehlt trotzdem etwas, prüfe außerdem:
+
+- die Auswahl **Skriptnotizen ▾** in der Werkzeugleiste (steht sie auf „Nur Notizen“ oder ist „Erledigte ausblenden“ angehakt?),
+- ob der **Fokusmodus** aktiv ist (`F11`),
+- ob die rechte Seitenleiste nur eingeklappt ist (`F6`).
+
+<!-- suchbegriffe: alles anzeigen, alles zeigen, Filter aufheben, zurücksetzen, verschwunden, fehlt, weg, ausgeblendet, vollständiges Skript -->
+
+## Fokusmodus {#ansicht-fokus}
+
+Der **Fokusmodus** blendet Menüs, Werkzeugleiste, Dokumenttabs und Seitenleisten aus. Es bleibt nur die Skriptseite – zum ungestörten Schreiben. Ein- und ausschalten mit `F11`, dem Symbol **Fokusmodus** oder **Ansicht → Fokusmodus**. Die Statuszeile bleibt unten sichtbar.
+
+<!-- suchbegriffe: Vollbild, ablenkungsfrei, ungestört, alles ausblenden, Schreibmodus, Konzentration -->
+
+## Seitenleisten und Bereiche {#ansicht-leisten}
+
+- **Links** wählst du den Arbeitsbereich: **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Mit „‹“ klappst du die linke Leiste ein.
+- **Rechts** neben dem Skript liegen die Reiter **Szenen**, **Ideenpool** und **Rollen**. `F6` oder „›“ klappt die Leiste ein und wieder aus.
+- **Oben** zeigen Dokumenttabs alle geöffneten Dokumente. Wechseln mit Klick oder `Strg+Alt+→` (zurück: `Strg+Umschalt+Alt+→`). In der als App installierten Fassung geht auch `Strg+Tab`; im normalen Browserfenster wechselt `Strg+Tab` dagegen die Browsertabs.
+- **Infos** in der Statuszeile: Hier wählst du, was unten angezeigt wird – Seite, Szene, Take, Wortanzahl, Spielzeit (als experimentelle Schätzung), Spielzeit der Szene und die Zeitposition im Dialog.
+
+<!-- suchbegriffe: Seitenleiste, Leiste, Panel, Bereich, Navigation, Tabs, Reiter, Statuszeile, Wortzahl, Wörter zählen, Seitenzahl -->
+
+## Skriptnotizen anzeigen und ausblenden {#ansicht-skriptnotizen}
+
+**Skriptnotizen** sind deine Arbeitsnotizen direkt im Skript (siehe [Ideen als Skriptnotizen](#ideen-skriptnotizen)). Was du siehst, wählst du über **Skriptnotizen ▾** in der Werkzeugleiste:
+
+- **Skript und Notizen** – beides.
+- **Nur Skript** – Notizen verborgen.
+- **Nur Notizen** – nur die Stellen mit Notizen.
+- **Erledigte ausblenden** – als erledigt markierte Notizen verschwinden aus der Ansicht.
+
+Das ändert nur die Ansicht. Notizen erscheinen nie im PDF, im Druck, im Fountain-Export oder in der Spielzeit.
+
+<!-- suchbegriffe: Notiz, Notizen, Hinweis, Kommentar, Anmerkung, Skriptnotiz, ausblenden, verbergen -->

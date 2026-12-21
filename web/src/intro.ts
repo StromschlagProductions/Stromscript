@@ -71,7 +71,16 @@ export function initializeIntro() {
   help.innerHTML = '<summary>Hilfe</summary><div class="menu-items"></div>';
   const about = document.createElement('button'); about.id = 'about-stromscript'; about.textContent = 'Über STROMSCRIPT';
   about.onclick = () => { help.open = false; open(); };
-  help.lastElementChild!.append(about); document.querySelector('header nav')!.append(help);
+  // The help texts are a separate, lazily loaded part of the offline package.
+  const manual = document.createElement('button'); manual.id = 'program-help-open'; manual.textContent = 'STROMSCRIPT-Hilfe';
+  // Remember the writing position outside menus, so closing the help returns there.
+  let writingFocus: Element | null = null;
+  document.addEventListener('focusin', event => {
+    const target = event.target as Element;
+    if (!target.closest('header, nav, .floating-menu, .context-menu, #program-help, dialog')) writingFocus = target;
+  });
+  manual.onclick = () => { help.open = false; void import('./help/viewer').then(viewer => viewer.openProgramHelp(undefined, writingFocus)); };
+  help.lastElementChild!.append(manual, about); document.querySelector('header nav')!.append(help);
   let show = true;
   try { show = localStorage.getItem(startupKey) !== 'false'; } catch { /* Still closable without storage. */ }
   return () => { if (show) open(true); };

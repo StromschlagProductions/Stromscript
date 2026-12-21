@@ -1,0 +1,72 @@
+/* STROMSCRIPT-Hilfe: non-modal reading window above the right part of the app. */
+.program-help {
+  --help-scale: var(--ui-scale, 1);
+  position: fixed; inset: 8px 8px 8px auto; z-index: 1000;
+  width: min(calc(720px * var(--help-scale)), calc(100vw - 16px));
+  height: auto; max-height: none; max-width: none; margin: 0; padding: 0;
+  display: none; flex-direction: column; box-sizing: border-box;
+  border: 1px solid #49515a; border-radius: 10px; overflow: hidden;
+  background: #171b20; color: #eef0f2; box-shadow: 0 18px 60px #000a;
+  font: calc(14px * var(--help-scale)) / 1.5 system-ui, sans-serif;
+}
+.program-help[open] { display: flex; }
+.program-help button { min-height: calc(34px * var(--help-scale)); font: inherit; cursor: pointer; }
+.program-help .help-head { display: flex; align-items: center; gap: 12px; padding: 8px 10px 6px 16px; border-bottom: 1px solid #2c333b; }
+.program-help .help-head h2 { margin: 0; flex: 1; font-size: 1.15em; font-weight: 600; letter-spacing: .02em; }
+.program-help .help-tools { display: flex; gap: 6px; }
+.program-help .help-tools button { padding: 2px 12px; border-radius: 6px; border: 1px solid #49515a; background: #272d34; color: inherit; }
+.program-help .help-tools button:disabled { opacity: .45; cursor: default; }
+.program-help .help-close { width: calc(36px * var(--help-scale)); padding: 0 !important; font-size: 1.4em; line-height: 1; }
+.program-help .help-contents-toggle { display: none; }
+.program-help .help-search { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 16px; border-bottom: 1px solid #2c333b; }
+.program-help .help-search input { flex: 1 1 260px; min-height: calc(34px * var(--help-scale)); padding: 4px 10px; font: inherit; border-radius: 6px; border: 1px solid #5a636d; background: #0d1014; color: inherit; }
+.program-help .help-count { margin: 0; font-size: .9em; color: #b9c1ca; }
+.program-help .help-count:empty { display: none; }
+.program-help .help-results { max-height: 38%; overflow: auto; border-bottom: 1px solid #2c333b; background: #12161a; }
+.program-help .help-results ol { list-style: none; margin: 0; padding: 4px 8px; }
+.program-help .help-result { display: grid; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; }
+.program-help .help-result:hover, .program-help .help-result:focus-visible { background: #272d34; outline: 2px solid #e0aa5a; outline-offset: -2px; }
+.program-help .help-result-title { font-weight: 600; }
+.program-help .help-result-chapter { font-size: .85em; color: #e0aa5a; }
+.program-help .help-result-snippet { font-size: .9em; color: #c5ccd3; }
+.program-help .help-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(150px, 28%) 1fr; }
+.program-help .help-toc { overflow: auto; padding: 8px 6px; border-right: 1px solid #2c333b; background: #12161a; }
+.program-help .help-toc ol { list-style: none; margin: 0; padding: 0; }
+.program-help .help-toc ol ol { margin: 2px 0 6px 10px; border-left: 1px solid #39434d; }
+.program-help .help-toc button { display: block; width: 100%; text-align: left; padding: 3px 8px; border: 0; border-radius: 5px; background: transparent; color: #d6dbe0; }
+.program-help .help-toc .help-toc-chapter { font-weight: 600; }
+.program-help .help-toc .help-toc-section { min-height: calc(28px * var(--help-scale)); font-size: .9em; color: #b9c1ca; }
+.program-help .help-toc button:hover, .program-help .help-toc button:focus-visible { background: #272d34; }
+.program-help .help-toc button[aria-current] { color: #fff; background: #2b323a; box-shadow: inset 3px 0 #e0aa5a; }
+.program-help .help-article { overflow: auto; padding: 4px 24px 40px; background: #f7f6f2; color: #1d2228; scroll-padding-top: 8px; }
+.program-help .help-article:focus { outline: none; }
+.program-help .help-chapter-title { margin: 16px 0 4px; font-size: 1.45em; }
+.program-help .help-article section { padding-top: 6px; }
+.program-help .help-article h4 { margin: 18px 0 6px; font-size: 1.15em; color: #12161a; }
+.program-help .help-article h4:focus { outline: 2px solid #c58a2e; outline-offset: 2px; border-radius: 2px; }
+.program-help .help-article h5 { margin: 14px 0 4px; font-size: 1em; }
+.program-help .help-article p, .program-help .help-article li { max-width: 62em; }
+.program-help .help-article p { margin: 6px 0; }
+.program-help .help-article ul, .program-help .help-article ol { margin: 6px 0; padding-left: 1.4em; }
+.program-help .help-article li { margin: 2px 0; }
+.program-help .help-article a { color: #1f5f99; text-decoration: underline; }
+.program-help .help-article a[data-broken] { color: #b00020; }
+.program-help .help-article kbd { display: inline-block; padding: 0 5px; border: 1px solid #b5bac0; border-bottom-width: 2px; border-radius: 4px; background: #fff; font: .92em ui-monospace, Consolas, monospace; white-space: nowrap; }
+.program-help .help-article code { padding: 0 3px; border-radius: 3px; background: #e9e7e0; font: .92em ui-monospace, Consolas, monospace; }
+.program-help .help-article .help-hint { padding: 8px 12px; border-left: 4px solid #c58a2e; background: #fbf0dc; border-radius: 4px; }
+.program-help .help-article mark { background: #ffe680; color: inherit; border-radius: 2px; }
+.program-help .help-table { overflow-x: auto; margin: 8px 0; }
+.program-help .help-article table { border-collapse: collapse; font-size: .95em; }
+.program-help .help-article th, .program-help .help-article td { padding: 4px 8px; border: 1px solid #d3d1ca; text-align: left; vertical-align: top; }
+.program-help .help-article th { background: #ebe9e2; }
+
+/* Narrow windows and phones/iPad portrait: full window, contents on demand. */
+@media (max-width: 760px) {
+  .program-help { inset: 0; width: 100vw; border-radius: 0; border: 0; }
+  .program-help .help-contents-toggle { display: inline-block; }
+  .program-help .help-body { grid-template-columns: 1fr; position: relative; }
+  .program-help .help-toc { display: none; position: absolute; inset: 0; z-index: 2; border-right: 0; }
+  .program-help .help-body.toc-open .help-toc { display: block; }
+  .program-help .help-article { padding: 4px 14px 40px; }
+}
+@media print { .program-help { display: none !important; } }

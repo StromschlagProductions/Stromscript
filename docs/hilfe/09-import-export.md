@@ -1,0 +1,91 @@
+---
+id: export
+titel: Import, Export und PDF
+kurz: Skripte aus anderen Programmen holen, PDF erzeugen, drucken und Fountain ausgeben.
+suchbegriffe: Import, Export, PDF, drucken, Ausdruck, Datei, Format, Austausch, Fade In, Fountain, Final Draft
+---
+
+## PDF erzeugen {#export-pdf}
+
+**Ziel:** Ein PDF des Skripts, wie es Sprecher, Regie oder Druckerei erhalten.
+
+1. **Datei → Exportieren → PDF exportieren …** oder das PDF-Symbol in der Werkzeugleiste.
+2. Das PDF wird erzeugt und als Datei heruntergeladen.
+
+**Vorher ansehen:** **Datei → PDF-Vorschau** zeigt dasselbe PDF in einem Fenster, ohne es herunterzuladen. „Schließen“ beendet die Vorschau.
+
+**Drucken:** **Datei → Drucken / PDF** öffnet den Druckdialog des Browsers. Dort kannst du auch „Als PDF speichern“ wählen, falls dein Browser das anbietet.
+
+Das PDF verwendet das Layoutprofil und die Formatfarben des Projekts und enthält die Schriften. Seitenaufteilung und Seitenzahlen stimmen mit der Seitenansicht überein. Nicht im PDF erscheinen: Skriptnotizen, Ideen, Planung, Markierungen der Seitenübersicht und Sprecher- und Castingangaben. Die blaue Szenenbesetzungszeile erscheint im PDF, wenn sie unter **Ansicht → Szenenbesetzung anzeigen** eingeschaltet ist.
+
+Ist Solo oder Mute aktiv, fragt STROMSCRIPT, ob du das komplette Skript oder nur die gefilterte Ansicht willst, siehe [Rollen-PDFs und Auszüge](#rollen-pdfs).
+
+<!-- suchbegriffe: PDF, PDF erstellen, PDF speichern, exportieren, drucken, Druck, Ausdruck, Vorschau, Druckvorschau, ausdrucken -->
+
+## Titelblatt {#export-titelblatt}
+
+Das Symbol **Titelblatt** in der Werkzeugleiste öffnet „Titelblatt gestalten“:
+
+- **Titelblatt im PDF** – ob das Titelblatt im PDF und im Druck erscheint.
+- **Textfeld hinzufügen**, **Grafik hinzufügen**, **Baustein hinzufügen** – Titel, Autor, Kontakt oder ein Bild (PNG oder JPEG) platzieren.
+- **Vorlagen …** – fertige Anordnungen als Ausgangspunkt.
+- **Titelblattzoom** – nur die Ansicht im Dialog.
+
+Das Titelblatt trägt keine Seitenzahl. **Ansicht → Titelblatt im Editor** blendet es vor der ersten Skriptseite ein oder aus.
+
+<!-- suchbegriffe: Titelblatt, Titelseite, Deckblatt, Cover, Titel, Autor, Logo, Bild -->
+
+## Skripte importieren {#export-import}
+
+**Datei → Importieren** liest Skripte aus anderen Programmen ein:
+
+- **Fade In (.fadein) …**
+- **Fountain (.fountain) …**
+- **Final Draft (.fdx) …**
+- **Klartext (.txt) …**
+
+Alternativ: **Datei → Öffnen …** → **Lokale Datei öffnen / importieren**.
+
+Was passiert:
+
+- Das importierte Skript öffnet sich als neues Dokument in einem eigenen Tab. Ein bereits geöffnetes Dokument wird nicht ersetzt.
+- Szenen, Rollen, Dialoge, Spielanweisungen sowie Atmo-, SFX- und Musikzeilen werden erkannt. Zeilen, die eindeutig mit „Atmo:“, „SFX:“ oder „Musik:“ beginnen, erhalten das passende Format.
+- Rollennamen und Szenenüberschriften werden in Großbuchstaben übernommen.
+- Die Originaldatei wird nur gelesen, nie verändert.
+- Gibt es Auffälligkeiten beim Lesen, zeigt STROMSCRIPT nach dem Import einen Hinweis.
+
+Grenzen:
+
+- Eine Importdatei darf höchstens 20 MB groß sein. Verschlüsselte oder beschädigte Dateien werden abgewiesen.
+- Bei Klartext hängt die Erkennung davon ab, wie eindeutig die Zeilen aussehen; nicht Erkanntes behält das aktuelle Format.
+- Prüfe nach dem Import stichprobenartig Formate und Rollen.
+
+<!-- suchbegriffe: importieren, Import, einlesen, übernehmen, Fade In, FadeIn, Final Draft, FDX, Fountain, Textdatei, TXT, Word, umziehen -->
+
+## Fountain exportieren {#export-fountain}
+
+**Datei → Exportieren → Fountain exportieren …** speichert das Skript als Fountain-Datei. Fountain ist ein offenes Textformat, das viele Drehbuchprogramme lesen. So kannst du ein Skript zum Beispiel in Fade In weiterbearbeiten, indem du dort die Fountain-Datei importierst.
+
+Fountain enthält nur den Skripttext mit seinen Formaten. Nicht enthalten sind: Ideen, Skriptnotizen, Planung, Besetzung, Koordination, Titelblattgestaltung, Layoutprofil und Farben.
+
+Für einzelne Stellen: Rechtsklick → **Fountain** → „Als Fountain kopieren“ (`Strg+Umschalt+C`).
+
+STROMSCRIPT exportiert nicht direkt im Fade-In- oder Final-Draft-Format.
+
+<!-- suchbegriffe: Fountain, Export, Austausch, Fade In, weitergeben, anderes Programm, Klartext -->
+
+## Projektdatei, Austauschdatei, PDF: was ist was? {#export-formate}
+
+| | Projektdatei (.stromscript) | Fountain (.fountain) | PDF |
+| --- | --- | --- | --- |
+| Erzeugen | **Datei → Kopie herunterladen …** | **Datei → Exportieren → Fountain exportieren …** | **Datei → Exportieren → PDF exportieren …** |
+| Wieder in STROMSCRIPT öffnen | ja, vollständig | ja, als Import | nein |
+| Skripttext und Formate | ja | ja | ja (als Seiten) |
+| Ideen, Skriptnotizen, Planung | ja | nein | nein |
+| Rollen, Besetzung, Koordination | ja | nur Rollennamen im Text | nein |
+| Layoutprofil, Farben, Titelblatt | ja | nein | ja (sichtbar) |
+| Gedacht für | Sicherung und Weiterarbeit | andere Programme | Lesen, Drucken, Verschicken |
+
+Für eine vollständige Sicherung ist immer die **Projektdatei** richtig, siehe [Zusätzliche unabhängige Sicherung](#speichern-unabhaengig).
+
+<!-- suchbegriffe: Dateiformat, Format, Dateiendung, .stromscript, .fountain, .pdf, Unterschied, welches Format, was geht verloren -->

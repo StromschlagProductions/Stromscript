@@ -1,5 +1,13 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I38 – Praktische Programmhilfe (STROMSCRIPT-Hilfe)
+
+**Auftrag vom 21.12.2026 (18:35):** vollständige, verständliche deutsche Hilfe zum tatsächlich vorhandenen Funktionsumfang unter **Hilfe → STROMSCRIPT-Hilfe**, mit den Einstiegen „Was möchte ich gerade machen?“ und „Was bedeutet diese Funktion?“, Inhaltsverzeichnis, Volltextsuche mit Alltagsbegriffen (Figur/Rolle, Notiz/Hinweis/Skriptnotiz, Soundeffekt/SFX, Schrift größer/Zoom/Skalierung, Sicherung/Backup/Wiederherstellen), direkten Kapitelsprüngen, offline, ohne externe Plattform, Anmeldung oder KI. „Über STROMSCRIPT“, Einführung und Rechtschreibhilfe bleiben unverändert. Pflegeregel in `AGENTS.md`.
+
+**Umfang der Lieferung:** Quelltexte `docs/hilfe/*.md` (14 Kapitel, eine Quelle für Anzeige und Suche; die autorisierte Story-Forge-Hilfe aus `docs/TIMELINE_HILFE.md` wird unverändert eingebunden), nicht-modales Hilfefenster `web/src/help/` (lazy geladen, Teil des Offlinepakets), Prüfung `web/tests/program-help.spec.ts`. Geplante Wünsche wie Suchen/Ersetzen, „Fehler finden“ (I36) oder nativer Fade-In-Export (I37) sind ausdrücklich nicht als vorhanden beschrieben. Bestandsaufnahme: [HILFE_BESTAND_20261221.md](HILFE_BESTAND_20261221.md).
+
+**Status:** in Umsetzung auf `feature/program-help`; Lieferstand folgt nach Veröffentlichung.
+
 ## Priorisierte Korrekturen B33 und B34 – vollständig geliefert
 
 Überarbeitung am 21.12.2026 als Programm `facb6abb134fee0463d95d17b604fc3d31b03e20` vollständig Web/PWA geliefert und öffentlich nachgeprüft; [aktueller Liefernachweis](RESULT_20261221_FORGE_NOTIZEN_B33_B34_WEB.md). Die nachfolgenden ursprünglichen Prioritäten bleiben als Anforderungsnachweis erhalten.
@@ -231,6 +239,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I35 | Start-/Über-Fenster und einheitliche Segoe-Wortmarke | Zuerst Logo/Titel mit Version und © 2026 Stromschlag Productions, danach Nutzerbild mit großem weißem Bohemian-Slogan und ruhiger Logo-Überblendung; optional beim Start, jederzeit erneut aufrufbar. Segoe UI Bold mit enger Laufweite auch in der linken Wortmarke. | Vollständig Web/PWA geliefert und öffentlich nachgeprüft am 21.12.2026, Programm `c0ded29b4918a1f6847991e91d065b67b17dcda4`. Einschließlich ausdrücklich ergänzter kompakter Erledigt-Darstellung der Skriptnotizen. [Zuordnung](MENUES_STARTFENSTER.md), [Liefernachweis](RESULT_20261221_I29_I35_WEB.md). |
 | I36 | Manuelle Skript-/Formatprüfung: Fehler finden | Schwerpunkt echte leere Absätze; schwebendes nicht sperrendes Prüffenster, Vor/Zurück und direkte Korrektur im Skript. Hörspielregeln statt strenger US-Filmvorgaben; nachgestellte Spielanweisungen sind zulässig. | Am 21.12.2026 ausdrücklich als gewünschte Funktion bestätigt; für nächsten passenden Codex-Auftrag erfasst, noch nicht implementiert. Details unten. |
 | I37 | Export für Fade In prüfen | Gewünschter nativer Fade-In-Export, um STROMSCRIPT-Skripte im vorhandenen Fade In weiterbearbeiten zu können. Aktuelles Format und tatsächlich erhaltene Hörspielstruktur untersuchen; Quellprogramme/-dateien nicht verändern. | Am 21.12.2026 als neuer Austausch-/Prüfwunsch erfasst, Bezug I09/I17; keine fertige Unterstützung behaupten. |
+| I38 | Praktische Programmhilfe | Deutsche Hilfe zum tatsächlich vorhandenen Funktionsumfang unter Hilfe → STROMSCRIPT-Hilfe: Aufgaben- und Funktionseinstieg, Inhaltsverzeichnis, Suche mit Alltagsbegriffen, offline, Desktop und iPad. Pflege bei jeder Bedienänderung (AGENTS.md). | Auftrag vom 21.12.2026; Details und Lieferstand im Abschnitt I38 oben. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion

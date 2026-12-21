@@ -1,0 +1,166 @@
+---
+id: speichern
+titel: Speichern, Sicherungen und Gerätewechsel
+kurz: Wo deine Projekte liegen, wie gespeichert und gesichert wird und wie du auf einem anderen Gerät weiterarbeitest.
+suchbegriffe: speichern, sichern, Speicherort, Datei, Projekt, Ablage, Cloud, Synchronisation
+---
+
+## Wo deine Projekte liegen {#speichern-orte}
+
+STROMSCRIPT läuft im Browser. Deine Projekte können an drei Stellen liegen:
+
+- **Auf diesem Gerät (Browserablage):** Der Browser bewahrt deine Projekte auf. Das ist der normale Speicherort und funktioniert ohne Anmeldung und ohne Internet. Er gilt nur für diesen Browser und dieses Browserprofil.
+- **Google Drive (Gemeinsames Projekt):** Optional. Das Projekt wird zusätzlich in deinem Google Drive abgelegt, damit du es auf anderen Geräten öffnen kannst.
+- **Datei auf deinem Rechner:** Mit **Datei → Kopie herunterladen …** erhältst du eine Projektdatei (Endung `.stromscript`), die du selbst aufbewahrst, verschickst oder später wieder öffnest.
+
+Eine heruntergeladene Datei ist eine **Kopie** zum Zeitpunkt des Herunterladens. Arbeitest du danach weiter, ändert sich die Datei auf deinem Rechner nicht. Öffnest du eine solche Datei mit **Datei → Öffnen …** → **Lokale Datei öffnen / importieren**, arbeitest du in der Browserablage weiter; die Datei selbst bleibt unverändert.
+
+<!-- suchbegriffe: Speicherort, Ablage, Browserablage, lokal, auf diesem Gerät, Festplatte, Datei, Projektdatei, .stromscript, Cloud, Google Drive -->
+
+## Speichern und automatisches Sichern {#speichern-status}
+
+**Während du schreibst,** hält STROMSCRIPT jede Änderung laufend im Browser fest – auch bei einem neuen, noch unbenannten Dokument. Schließt du versehentlich den Tab, ist der Text beim nächsten Öffnen wieder da. Ein Dokument mit ungespeicherten Änderungen trägt im Tab einen Punkt, etwa „Unbenannt •“.
+
+**Speichern (`Strg+S` oder Datei → Speichern)** macht daraus ein benanntes Projekt:
+
+1. Beim ersten Speichern fragt STROMSCRIPT nach dem **Projektnamen**.
+2. Das Kästchen **Auf meinen Geräten abgleichen (Google Drive)** entscheidet, ob das Projekt zusätzlich zu Drive geht. Ohne Haken bleibt es nur auf diesem Gerät.
+3. Danach werden weitere Änderungen automatisch in diesem Projekt gesichert. Du musst nicht ständig erneut speichern.
+
+**Speichern unter …** legt eine weitere Fassung unter neuem Namen an. Unter „Speicherziel“ wählst du **Gemeinsames Projekt (Google Drive)** oder **Nur auf diesem Gerät**.
+
+**Woran du den Stand erkennst** – unten in der Statuszeile:
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| ○ Noch nicht gespeichert | Neues Dokument, noch kein Projektname. Der Text ist trotzdem im Browser festgehalten. |
+| ✓ Lokal gesichert | Auf diesem Gerät gespeichert. |
+| ◷ Lokal gesichert · Geräteabgleich ausstehend | Auf diesem Gerät gespeichert. Der Drive-Abgleich ist gewünscht, aber noch nicht erfolgt, etwa weil keine Verbindung besteht. |
+| ◷ Lokal gesichert · Drive ausstehend | Auf diesem Gerät gespeichert, die Übertragung nach Drive steht noch aus. |
+| ↑ Wird auf Drive gespeichert … | Übertragung läuft. |
+| ✓ Auf Drive gespeichert · 14:32 | Dieser Stand ist zu der Uhrzeit in Drive angekommen. |
+| ⚠ Konflikt | Auf einem anderen Gerät wurde dasselbe Projekt geändert. Siehe [Konflikt](#speichern-konflikt). |
+
+Erst „✓ Auf Drive gespeichert“ bestätigt, dass ein Stand in Drive liegt. Eine bloße Anmeldung bei Google bedeutet das noch nicht.
+
+<!-- suchbegriffe: speichern, sichern, Strg+S, automatisch speichern, Autosave, ungespeichert, Speichern unter, Statuszeile, gespeichert, Status, Häkchen -->
+
+## Letzte Projekte und Öffnen {#speichern-oeffnen}
+
+- **Datei → Letzte Projekte** zeigt die zuletzt verwendeten Projekte mit Ablageort, zum Beispiel „Browserablage“.
+- **Datei → Öffnen …** zeigt alle Projekte auf diesem Gerät und – mit Google-Verbindung – die gemeinsame Drive-Liste. Oben kannst du **Projekte suchen** und unter **Sortierung** nach „Name A–Z“ oder „Zuletzt gespeichert“ ordnen.
+- **Neu** (`Strg+N` in der installierten App) öffnet ein neues Dokument in einem weiteren Tab.
+
+Geöffnete Dokumente stehen oben als Tabs nebeneinander.
+
+<!-- suchbegriffe: öffnen, laden, letzte Projekte, zuletzt, Projektliste, Projekt suchen, neues Projekt, neues Dokument -->
+
+## Google Drive verbinden und abgleichen {#speichern-drive}
+
+Google Drive ist freiwillig. Lokales Schreiben funktioniert ohne Anmeldung.
+
+1. **Datei → Google Drive → Verbinden …** und mit deinem Google-Konto anmelden.
+2. Unter **Datei → Google Drive → Dokumente und Einstellungen …** bei Bedarf **Speicherort einrichten / ändern …**.
+3. Ist **Automatisch nach lokalem Speichern synchronisieren** angehakt, wird jeder lokal gesicherte Stand anschließend zu Drive übertragen.
+4. **Jetzt synchronisieren** (dort oder direkt unter **Datei → Google Drive**) gleicht sofort ab.
+
+Weitere Möglichkeiten im selben Dialog:
+
+- **Aktuelles lokales Dokument nach Drive übernehmen** – ein bisher nur lokales Projekt in Drive ablegen.
+- **Neues Drive-Dokument** – ein neues gemeinsames Projekt anlegen.
+- **Verbindung auf diesem Gerät trennen** – die Anmeldung auf diesem Gerät beenden. Deine lokalen Projekte bleiben.
+
+<!-- suchbegriffe: Google, Google Drive, Drive, Cloud, Konto, anmelden, verbinden, synchronisieren, Sync, abgleichen, Geräteabgleich, trennen, abmelden -->
+
+## Situation: Morgen am selben Gerät weiterarbeiten {#speichern-morgen}
+
+Nichts Besonderes nötig. Öffne STROMSCRIPT im selben Browser (oder die installierte App). Deine zuletzt offenen Dokumente erscheinen wieder; sonst über **Datei → Letzte Projekte**.
+
+**Vorausgesetzt:** Du benutzt denselben Browser und dasselbe Browserprofil, kein privates oder Inkognito-Fenster, und die Browserdaten für diese Seite wurden nicht gelöscht.
+
+## Situation: Auf einem anderen Gerät weiterarbeiten {#speichern-anderes-geraet}
+
+**Mit Google Drive:**
+
+1. Auf dem ersten Gerät speichern und warten, bis unten „✓ Auf Drive gespeichert“ steht. Bei Bedarf **Datei → Google Drive → Jetzt synchronisieren**.
+2. Auf dem zweiten Gerät STROMSCRIPT öffnen, **Datei → Google Drive → Verbinden …** mit demselben Konto.
+3. **Datei → Öffnen …** und das Projekt aus der Drive-Liste wählen.
+
+**Ohne Google Drive:**
+
+1. Auf dem ersten Gerät **Datei → Kopie herunterladen …**.
+2. Die Datei auf das andere Gerät bringen (USB-Stick, E-Mail, Netzlaufwerk).
+3. Dort **Datei → Öffnen …** → **Lokale Datei öffnen / importieren** und die Datei wählen.
+
+Achte bei diesem Weg darauf, immer mit der neuesten Kopie weiterzuarbeiten. Zwei Kopien werden nicht automatisch zusammengeführt.
+
+<!-- suchbegriffe: anderes Gerät, Gerätewechsel, Laptop, iPad, zweiter Rechner, mitnehmen, übertragen, weiterarbeiten -->
+
+## Situation: Offline gearbeitet {#speichern-offline}
+
+STROMSCRIPT funktioniert ohne Internet, sobald es einmal vollständig geladen wurde. Lokales Speichern, Rechtschreibung, PDF und alle Ansichten arbeiten offline.
+
+Ist Drive-Abgleich gewünscht, zeigt die Statuszeile während der Offline-Zeit „Drive ausstehend“ oder „Geräteabgleich ausstehend“. Dein Text ist dabei auf dem Gerät gesichert. Sobald wieder Internet da ist, gleicht STROMSCRIPT ab – bei Bedarf mit **Datei → Google Drive → Jetzt synchronisieren** anstoßen. Wechsle erst dann das Gerät, wenn „✓ Auf Drive gespeichert“ erscheint.
+
+<!-- suchbegriffe: offline, ohne Internet, kein Netz, Zug, Flugzeug, Verbindung weg, ausstehend -->
+
+## Konflikt: dasselbe Projekt auf zwei Geräten geändert {#speichern-konflikt}
+
+Hast du dasselbe Projekt auf zwei Geräten geändert, bevor sie abgeglichen waren, zeigt STROMSCRIPT „⚠ Konflikt“. Es überschreibt dann nichts stillschweigend:
+
+- Vor einem Abgleich legt STROMSCRIPT automatisch eine lokale Sicherung an.
+- Unter **Datei → Google Drive → Dokumente und Einstellungen …** findest du dann **Konfliktfassungen prüfen**. In **Datei → Öffnen …** steht beim Projekt „Drive · Konflikt prüfen“.
+- Jede Fassung lässt sich als lokale Kopie öffnen und vergleichen.
+
+Übernimm die gewünschten Teile bewusst in die Fassung, mit der du weiterarbeiten willst.
+
+<!-- suchbegriffe: Konflikt, zwei Fassungen, Versionen, überschrieben, unterschiedlich, gleichzeitig -->
+
+## Lokale Sicherungen und Wiederherstellen {#speichern-sicherungen}
+
+Vor riskanten Schritten legt STROMSCRIPT automatisch eine unabhängige Sicherung an – zum Beispiel vor einer Drive-Synchronisation, vor dem Übernehmen einer Drive-Fassung, vor bewusstem Verwerfen oder bei einem Konflikt.
+
+**Wiederherstellen:**
+
+1. **Datei → Lokale Sicherungen …** öffnen.
+2. Die Sicherung mit passendem Datum und Anlass wählen.
+3. Sie öffnet sich in einem eigenen Tab „… – lokale Sicherung“. Dein aktuelles Projekt bleibt unverändert.
+4. Prüfen, Gewünschtes übernehmen oder die Sicherung unter neuem Namen speichern.
+
+Steht dort „Noch keine unabhängigen Sicherungsstände vorhanden.“, gab es noch keinen solchen riskanten Schritt. Für normale Schreibschritte nutze `Strg+Z`.
+
+<!-- suchbegriffe: Sicherung, Sicherungen, Backup, wiederherstellen, Wiederherstellung, alte Version, frühere Fassung, verloren, zurückholen -->
+
+## Situation: Ich finde mein Projekt nicht wieder {#speichern-projekt-finden}
+
+Der Reihe nach prüfen:
+
+1. **Datei → Letzte Projekte** ansehen.
+2. **Datei → Öffnen …**, oben den Namen bei **Projekte suchen** eingeben, Sortierung auf „Zuletzt gespeichert“ stellen.
+3. Bist du im selben Browser und im selben Browserprofil wie beim Speichern? Die Browserablage gilt nur dort. Auch die installierte App und ein normales Browserfenster desselben Browsers teilen sich die Ablage.
+4. War das Projekt in Drive? Dann **Datei → Google Drive → Verbinden …** mit dem richtigen Konto und erneut **Datei → Öffnen …**.
+5. **Datei → Lokale Sicherungen …** – vielleicht gibt es eine Sicherung.
+6. Hast du irgendwann eine Kopie heruntergeladen? Suche auf deinem Rechner nach Dateien mit der Endung `.stromscript`.
+
+> Lösche Browserdaten oder Websitedaten für STROMSCRIPT nicht, um ein Problem zu beheben. Dabei gehen nur auf diesem Gerät gespeicherte Projekte unwiderruflich verloren.
+
+<!-- suchbegriffe: Projekt weg, verschwunden, nicht gefunden, verloren, wo ist mein Skript, finden, suchen -->
+
+## Situation: Zusätzliche unabhängige Sicherung anlegen {#speichern-unabhaengig}
+
+Die Browserablage kann verloren gehen, etwa wenn Browserdaten gelöscht werden oder ein Gerät ausfällt. Lege bei wichtigen Ständen eine eigene Kopie an:
+
+1. **Datei → Kopie herunterladen …**
+2. Die `.stromscript`-Datei an einem sicheren Ort ablegen, zum Beispiel auf einem externen Laufwerk oder in einem Cloud-Ordner.
+
+Diese Datei enthält das vollständige Projekt mit Skript, Ideen, Notizen, Planung und Besetzung. Zusätzlich empfiehlt sich gelegentlich ein Export des persönlichen Wörterbuchs, siehe [Persönliches Wörterbuch](#pruefen-woerterbuch).
+
+<!-- suchbegriffe: Backup, Sicherungskopie, externe Sicherung, Kopie herunterladen, herunterladen, Download, absichern, Datensicherung -->
+
+## Neue STROMSCRIPT-Version {#speichern-update}
+
+Ist eine neue Version verfügbar, erscheint der Hinweis: „Eine neue STROMSCRIPT-Version ist bereit.“ Du kannst einfach weiterarbeiten. Die neue Version wird verwendet, sobald du alle STROMSCRIPT-Tabs und -Fenster geschlossen und neu geöffnet hast. „Später“ blendet den Hinweis aus.
+
+Deine lokal gesicherten Projekte bleiben bei einem Update erhalten.
+
+<!-- suchbegriffe: Update, Aktualisierung, neue Version, aktualisieren, Version, PWA, installierte App, neu laden -->
