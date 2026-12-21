@@ -52,3 +52,8 @@ Skript und Ideenpool verwenden ProseMirror-Inline-Dekorationen; die direkt bearb
 Der Build prüft öffentliche Datenhashes und kopiert nur die benötigten Rechtschreibmodule, Engine/WASM, deutsches Wörterbuch, Hinweise, vollständige Lizenzen und korrespondierende Bibliotheksquellen. Synonyme/OpenThesaurus, Suche/Ersetzung, Grammatik und native Prüfpfade werden nicht initialisiert oder ins Offlinepaket übernommen. Der vorhandene atomare, gehashte Service-Worker-Updateweg enthält auch `.aff`, `.dic`, `.wasm`, Quellarchiv und Lizenztexte. Ein Paket wird nur vollständig aktiviert. Initialisierungsfehler erscheinen sichtbar und werden nicht als fehlerfreier Text ausgegeben.
 
 Drittkomponenten: [WEB_LICENSES.txt](../shared/language-tools/WEB_LICENSES.txt); ausgetauschte Engine-/Wörterbuchversionen und Anpassungen sind im Manifest reproduzierbar. Keine allgemeine Projektlizenz wird festgelegt.
+
+
+## Aktuelle Forge-/Notizüberarbeitung
+
+Überarbeitung am 21.12.2026 als Programm `facb6abb134fee0463d95d17b604fc3d31b03e20` vollständig Web/PWA geliefert und öffentlich nachgeprüft; [aktueller Liefernachweis](RESULT_20261221_FORGE_NOTIZEN_B33_B34_WEB.md). Frühere Liefernachweise bleiben historische Belege ihrer jeweiligen Programmstände.

@@ -23,6 +23,9 @@ Notizen existieren nicht im semantischen Skriptbaum. Spielzeitkern einschließli
 Datenvertrag: [FILE_FORMAT.md](FILE_FORMAT.md). Bedienvertrag: [EDITOR_BEHAVIOR.md](EDITOR_BEHAVIOR.md). Konkrete Prüfungen: [TESTING.md](TESTING.md). Der Liefernachweis ergänzt tatsächlichen Programmcommit und öffentliche Prüfung nach erfolgreichem Abschluss.
 
 
-## Öffentlicher Liefernachweis
+## Historischer Erstnachweis und aktuelle Überarbeitung
 
 I31/I33/B32 am 21.12.2026 vollständig auf `9955f29183857d93fce5cccf82db8b183441eef5` veröffentlicht und öffentlich nachgeprüft; [Lieferbericht mit tatsächlichem Lauf, Aufnahmen und Grenzen](RESULT_20261221_SKRIPTNOTIZEN_WEB.md). Öffentlich unter https://larseickstaedt.de/Stromscript/.
+
+
+Überarbeitung am 21.12.2026 als Programm `facb6abb134fee0463d95d17b604fc3d31b03e20` vollständig Web/PWA geliefert und öffentlich nachgeprüft; [aktueller Liefernachweis](RESULT_20261221_FORGE_NOTIZEN_B33_B34_WEB.md). Die oben beschriebenen drei Ansichten, echte Textübernahme, gemeinsame Forge und eigene Rechtschreibung gehören zu dieser aktuellen Überarbeitung; `9955f291` belegt die frühere erste Version.

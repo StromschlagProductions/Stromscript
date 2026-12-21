@@ -1,0 +1,25 @@
+// Read-only continuation of the already deployed, fully qualified Web program.
+import {execFileSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+const source='facb6abb134fee0463d95d17b604fc3d31b03e20',run='50799587678';
+const repo=process.env.GITHUB_REPOSITORY;
+if(repo!=='StromschlagProductions/Stromscript')throw Error('Wrong repository');
+const api=path=>JSON.parse(execFileSync('gh',['api',`repos/${repo}/${path}`],{encoding:'utf8'}));
+const prior=api(`actions/runs/${run}/attempts/1`);
+if(prior.head_sha!==source||prior.head_branch!=='feature/web-workplace-publication'||prior.path!=='.github/workflows/web-pages.yml'||prior.status!=='completed'||prior.conclusion!=='failure')throw Error('Wrong immutable publication attempt');
+const jobs=api(`actions/runs/${run}/attempts/1/jobs?per_page=100`).jobs;
+for(const name of ['build','browser-all-zooms','deploy'])if(jobs.find(j=>j.name===name)?.conclusion!=='success')throw Error('Required original proof failed: '+name);
+const build=jobs.find(j=>j.name==='build');
+const required=['Actual built first-reload paper, both engines, 125 and 150 percent','Native selection baseline and Story Forge return, repeated in both engines','Run npm test -- --workers=1 --reporter=line,github','Independent script notes, roles from ideas and compact planning in the built package, both engines','Manual idea consultation in the built offline package, both engines','Stored uppercase, remaining reports, common Forge, notes and shared spelling in both built engines','Existing public projects through a real waiting PWA update and offline restart','Record actual long-document keyboard and mouse writing','Evaluate complete measurements against shared budgets','Prepare and test compatible fallback before switching'];
+for(const name of required)if(!build.steps.some(s=>s.name===name&&s.conclusion==='success'))throw Error('Missing original gate: '+name);
+const failures=jobs.filter(j=>j.conclusion==='failure');
+if(failures.length!==1||failures[0].name!=='verify-public'||failures[0].steps.filter(s=>s.conclusion==='failure').some(s=>s.name!=='Verify the publicly served layout'))throw Error('Unexpected original failure');
+execFileSync('git',['merge-base','--is-ancestor',source,'HEAD']);
+const allowed=new Set(['web/scripts/check-public.mjs','ci/forge-public/verify-source.mjs','.github/workflows/web-forge-public-completion.yml']);
+const changed=execFileSync('git',['diff','--name-only',source,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+if(changed.some(p=>!allowed.has(p)))throw Error('Qualified app, assets, tests or budgets changed: '+changed.join(', '));
+const response=await fetch('https://larseickstaedt.de/Stromscript/build-info.json',{cache:'no-store'});
+if(!response.ok)throw Error('Public program unavailable');const info=await response.json();
+if(info.sourceCommit!==source||info.mode!=='production'||info.entry!=='/Stromscript/assets/main-DmPhdMUc.js')throw Error('Public program changed');
+const proof={programSource:source,sourceRun:run,sourceAttempt:1,qualificationTools:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),changedFiles:changed,originalBuild:true,originalEveryZoom:true,originalDeployment:true,unchangedProgramAndBudgets:true,requiredOriginalGates:required,publicIdentity:info};
+writeFileSync('continuation-proof.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));

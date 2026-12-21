@@ -19,7 +19,10 @@ async function selectProfile(page,profile){
 }
 try{
  const context=await browser.newContext({viewport:{width:1600,height:1000},baseURL:url});
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage(),errors=[],offlineDiagnostics=[];page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')offlineDiagnostics.push({console:m.text()});});
+ page.on('requestfailed',r=>{if(r.url().startsWith(url))offlineDiagnostics.push({url:r.url(),failure:r.failure()?.errorText});});
+ page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)offlineDiagnostics.push({url:r.url(),status:r.status()});});
  await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
  const response=await page.goto(url,{waitUntil:'networkidle',timeout:60000});expect(response.status()).toBe(200);
  await expect(page).toHaveTitle('STROMSCRIPT');await expect(page.locator('#status')).toHaveText('Lokal bereit');await dismissStartup(page);
@@ -49,7 +52,7 @@ try{
   const readiness=await page.evaluate(async()=>({status:document.querySelector('#status')?.textContent,
    controller:navigator.serviceWorker.controller?.scriptURL,
    registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state}))}));
-  throw Error('Öffentliche Offline-Fassung nicht bereit: '+JSON.stringify({readiness,errors}),{cause});
+  throw Error('Öffentliche Offline-Fassung nicht bereit: '+JSON.stringify({readiness,errors,offlineDiagnostics}),{cause});
  }
  const fixture=JSON.parse(await readFile('../shared/fixtures/studio-v1.json','utf8'));
  await page.locator('#file').setInputFiles({name:'OEFFENTLICHE PRUEFUNG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
