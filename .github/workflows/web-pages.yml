@@ -2,7 +2,7 @@ name: STROMSCRIPT Web
 on:
   push:
     branches: [feature/web-workplace-publication]
-    paths: ['web/**', 'shared/**', 'ci/**', 'fonts/**', 'docs/TIMELINE_HILFE.md', '.github/workflows/*.yml']
+    paths: ['web/**', 'shared/**', 'ci/**', 'fonts/**', 'docs/TIMELINE_HILFE.md', 'docs/help/**', '.github/workflows/*.yml']
   workflow_dispatch:
     inputs:
       qa_only:
@@ -127,6 +127,17 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
           STROM_INTRO_SHOTS: ${{ github.workspace }}/web/previews/menu-intro
         run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=test-results/menu-intro-built
+      - name: Search, finite replace, live format hints and first offline use in both production engines
+        env:
+          STROM_TOOLS_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.script-tools.config.ts --reporter=line,github --output=test-results/script-tools-built
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Script-Tools-Built
+          path: web/test-results/script-tools-built/
+          if-no-files-found: warn
       - name: Actual public acceptance client against the built production bundle before deployment
         env:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
@@ -425,6 +436,12 @@ jobs:
           STROM_INTRO_SHOTS: ${{ github.workspace }}/web/public-check/menu-intro
           STROM_INTRO_LOG_IMAGES: '1'
         run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=public-check/menu-intro-results
+      - name: Search, replace, format hints, file and PDF invariants and offline first use at the actual public URL
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
+        env:
+          STROM_TOOLS_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
+        run: npx playwright test -c playwright.script-tools.config.ts --reporter=line,github --output=public-check/script-tools
       - name: Actual public Chrome and installed PWA with native keyboard input
         if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
