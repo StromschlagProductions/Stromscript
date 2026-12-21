@@ -85,7 +85,8 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
     }
     return ready!;
   }
-  const textOf=(node:typeof editor.state.doc)=>node.textBetween(0,node.content.size,undefined,'\u2028');
+  const textCache=new WeakMap<object,string>();
+  const textOf=(node:typeof editor.state.doc)=>{let text=textCache.get(node.content);if(text===undefined){text=node.textBetween(0,node.content.size,undefined,'\u2028');textCache.set(node.content,text);}return text;};
   function snapshot() {
     const blocks:object[]=[];
     editor.state.doc.forEach(node=>blocks.push({id:node.attrs.id,kind:node.attrs.kind,...(node.attrs.role?{role:node.attrs.role}:{}),runs:[[textOf(node),false,false]]}));
@@ -103,8 +104,9 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
   const allTexts=()=>{const texts=new Map<string,string>();editor.state.doc.forEach(n=>texts.set(n.attrs.id,textOf(n)));for(const e of ideas.entries())texts.set('idea:'+e.id,e.text.replace(/\n/g,'\u2028'));return texts;};
   let checkedTexts=new Map<string,string>();
   const ideaDecorations=()=>{const decos:Decoration[]=[];ideas.view.state.doc.forEach((node,pos)=>{for(const issue of issues)if(issue.blockId==='idea:'+node.attrs.id)decos.push(Decoration.inline(pos+1+issue.from,pos+1+issue.to,{class:'spelling-error','data-spelling-word':issue.word}));});return DecorationSet.create(ideas.view.state.doc,decos);};
-  function paint(){ideas.view.setProps({decorations:ideaDecorations});for(const field of document.querySelectorAll<HTMLTextAreaElement>('.script-note-text'))paintNote(field.closest<HTMLElement>('.script-note')!.dataset.ideaId!,field);}
-  paintNote=(id,field)=>{const mirror=field.parentElement?.querySelector<HTMLElement>('.script-note-spelling');if(!mirror)return;const text=field.value;mirror.replaceChildren();let at=0;for(const issue of issues.filter(i=>i.blockId==='idea:'+id)){if(text.slice(issue.from,issue.to)!==issue.word)continue;mirror.append(document.createTextNode(text.slice(at,issue.from)));const span=document.createElement('span');span.className='spelling-error';span.textContent=text.slice(issue.from,issue.to);mirror.append(span);at=issue.to;}mirror.append(document.createTextNode(text.slice(at)+'\u200b'));};
+  let paintedIdeaContent:unknown,paintedIssues:string|undefined;const mirrorKeys=new WeakMap<HTMLTextAreaElement,string>();
+  function paint(){const content=ideas.view.state.doc.content,fingerprint=JSON.stringify(issues.filter(i=>i.blockId.startsWith('idea:')).map(i=>[i.blockId,i.from,i.to,i.word]));if(content===paintedIdeaContent&&fingerprint===paintedIssues)return;paintedIdeaContent=content;paintedIssues=fingerprint;ideas.view.setProps({decorations:ideaDecorations});for(const field of document.querySelectorAll<HTMLTextAreaElement>('.script-note-text'))paintNote(field.closest<HTMLElement>('.script-note')!.dataset.ideaId!,field);}
+  paintNote=(id,field)=>{const mirror=field.parentElement?.querySelector<HTMLElement>('.script-note-spelling');if(!mirror)return;const text=field.value,findings=issues.filter(i=>i.blockId==='idea:'+id),fingerprint=JSON.stringify([text,findings.map(i=>[i.from,i.to,i.word])]);if(mirrorKeys.get(field)===fingerprint)return;mirrorKeys.set(field,fingerprint);mirror.replaceChildren();let at=0;for(const issue of findings){if(text.slice(issue.from,issue.to)!==issue.word)continue;mirror.append(document.createTextNode(text.slice(at,issue.from)));const span=document.createElement('span');span.className='spelling-error';span.textContent=text.slice(issue.from,issue.to);mirror.append(span);at=issue.to;}mirror.append(document.createTextNode(text.slice(at)+'\u200b'));};
   function clear() { issues=[];checkedRevision=-1;paint();editor.view.dispatch(editor.state.tr.setMeta(key,[]).setMeta('addToHistory',false)); }
   function schedule() {
     clearTimeout(timer);
@@ -145,7 +147,7 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
       if(previous && previous.text!==textOf(node)) ignored.delete(id);
     });
     checkedRevision=-1;
-    const texts=allTexts();issues=issues.filter(i=>texts.get(i.blockId)===checkedTexts.get(i.blockId));paint();
+    if(issues.length){const texts=allTexts();issues=issues.filter(i=>texts.get(i.blockId)===checkedTexts.get(i.blockId));}paint();
     if (clearAll) clear();
     schedule();
   };

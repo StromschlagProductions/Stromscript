@@ -72,6 +72,7 @@ test('B33 idea adoption stores the selected full uppercase role without changing
  await field.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);getSelection()!.removeAllRanges();getSelection()!.addRange(range);});
  expect(await page.evaluate(()=>getSelection()?.toString())).toBe('Mara Winter');await field.click({button:'right'});await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();
  const result=await saved(page);expect(Object.values(result.project.roles).map((r:any)=>r.name)).toContain('MARA WINTER');expect(result.project.ideas).toEqual(fixture().project.ideas);expect(result.speakers).toEqual(fixture().speakers);
+ const adopted=Object.entries(result.project.roles).find(([,r]:any)=>r.name==='MARA WINTER')!;await page.locator('#quick-undo').click();expect((await saved(page)).project.roles[adopted[0]]).toBeUndefined();expect((await saved(page)).project.ideas).toEqual(fixture().project.ideas);await page.locator('#quick-redo').click();expect((await saved(page)).project.roles[adopted[0]]).toEqual(adopted[1]);
 });
 
 test('B33 foreign import keeps original source evidence and stores full Unicode role and scene text uppercase',async({page})=>{

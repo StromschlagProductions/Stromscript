@@ -42,7 +42,7 @@ test("delivered role-list import, literal names, safe batch return and sound spa
     await dialog.getByLabel("Rollenliste", { exact: true }).fill("Zoe\nKarl von Berg\nDarius\nZOE\nMARA");
     await expect(dialog.getByRole("status")).toContainText("2 neu · 1 vorhanden · 1 wiederholt · 1 mehrdeutig");
     await dialog.getByRole("button", { name: "2 Rollen übernehmen", exact: true }).click(); await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-    const first = await exported(page), added = Object.entries(first.project.roles).filter(([, value]: any) => ["Zoe", "Karl von Berg"].includes(value.name)); expect(added).toHaveLength(2);
+    const first = await exported(page), added = Object.entries(first.project.roles).filter(([, value]: any) => ["ZOE", "KARL VON BERG"].includes(value.name)); expect(added).toHaveLength(2);
     await page.getByRole("button", { name: "Listenübernahme rückgängig", exact: true }).click();
     const returned = await exported(page); for (const [id] of added) expect(returned.project.roles[id]).toBeUndefined();
     await page.locator("#workshop-section-0").click(); await music.click(); await page.keyboard.press("Control+z");
@@ -54,8 +54,8 @@ test("delivered role-list import, literal names, safe batch return and sound spa
     await page.locator("#page-overview-toggle").click();
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert"); await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
     await expect.poll(() => music.evaluate(e => (e as HTMLElement).innerText)).toContain("ZOE und KARL VON BERG."); await expect(sfx).toHaveCSS("margin-top", "0px");
-    const saved = await exported(page); for (const [id, role] of added) expect(saved.project.roles[id]).toEqual(role);
-    for (const [id, role] of Object.entries(fixture.project.roles)) expect(saved.project.roles[id]).toEqual(role);
+    const saved = await exported(page); for (const [id, role] of added) expect(saved.project.roles[id]).toEqual({...role,name:role.name.toLocaleUpperCase("de")});
+    for (const [id, role] of Object.entries(fixture.project.roles)) expect(saved.project.roles[id]).toEqual({...role,name:role.name.toLocaleUpperCase("de")});
     expect(saved.blocks.map((block: any) => block.id)).toEqual(fixture.blocks.map(block => block.id));
     expect(saved.blocks[5].runs.map((run: any) => run[0]).join("")).toContain("Zoe und Karl von Berg.");
     expect(saved.blocks[3]).toEqual(fixture.blocks[3]); expect(saved.project.ideaConsultation).toEqual(fixture.project.ideaConsultation); expect(saved.project.ideas).toEqual(fixture.project.ideas); expect(saved.speakers).toEqual(fixture.speakers);

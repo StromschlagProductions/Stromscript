@@ -14,7 +14,7 @@ import {refreshFloatingMenus} from '../menus';
 
 const renderKey=new PluginKey<{token:number;decos:DecorationSet;ids?:Set<string>}>('scriptNotesView');
 let token=0;
-interface Box {root:HTMLElement;field:HTMLTextAreaElement;time:HTMLElement;done:HTMLElement;lastText?:string;lastTime?:string;lastDone?:boolean;owner?:string;token:number;composing:boolean}
+interface Box {root:HTMLElement;field:HTMLTextAreaElement;time:HTMLElement;done:HTMLElement;lastText?:string;lastTime?:string;lastDone?:boolean;owner?:string;token:number;composing:boolean;lastWidth?:number}
 interface Controller {ideas:Ideas;refresh():void;place(id:string):void;focus(id:string):void;scriptAction():void;estimate():number|null}
 interface Context {boxes:Map<string,Box>;controller?:Controller;controllerEditor?:Editor;observer?:ResizeObserver;heights:Map<string,number>;entries:Map<string,{id:string;text:string;extra:Record<string,unknown>|null}>;notesSource?:unknown;notes:Map<string,NotePosition>;pendingResize:Set<Box>;resizeFrame?:number}
 const contexts=new WeakMap<EditorView,Context>();
@@ -23,16 +23,16 @@ function noteMap(view:EditorView){const c=context(view),source=currentNotes(view
 const button=(text:string,action:()=>void)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=action;return b;};
 function isCurrent(view:EditorView,box:Box){return activeEntry()?.id===box.owner&&renderKey.getState(view.state)?.token===box.token&&box.root.isConnected;}
 function resizeField(box:Box){box.field.style.height='0px';box.field.style.height=Math.max(box.field.scrollHeight,22)+'px';}
+function queueResize(c:Context,box:Box){c.pendingResize.add(box);c.resizeFrame??=requestAnimationFrame(()=>{c.resizeFrame=undefined;const list=[...c.pendingResize].filter(b=>b.root.isConnected);c.pendingResize.clear();for(const b of list)b.field.style.height='0px';const heights=list.map(b=>Math.max(b.field.scrollHeight,22));list.forEach((b,i)=>{b.field.style.height=heights[i]+'px';});});}
 function updateBox(view:EditorView,id:string,box:Box){
   const c=context(view),entry=c.entries.get(id);
   const note=noteMap(view).get(id);
   if(!entry||!note)return;
   if(!box.composing&&box.lastText!==entry.text){
     const start=box.field.selectionStart,end=box.field.selectionEnd,focused=document.activeElement===box.field;
-    box.field.value=entry.text;box.lastText=entry.text;resizeField(box);
+    box.field.value=entry.text;box.lastText=entry.text;resizeField(box);paintNoteSpelling(id,box.field);
     if(focused)box.field.setSelectionRange(Math.min(start,entry.text.length),Math.min(end,entry.text.length));
   }
-  paintNoteSpelling(id,box.field);
   const extra='extra' in entry?entry.extra:entry,at=placement(extra),ideas=c.controller?.ideas;
   const label=at===null?'':`Geplant ${positionText(at,ideas?targetSeconds(ideas.plan()):targetSeconds(view.state.doc.attrs.native?.project?.forgePlan),c.controller?.estimate()??null)}`;
   if(box.lastTime!==label){box.time.textContent=label;box.time.hidden=!label;box.lastTime=label;}
@@ -77,11 +77,12 @@ function createBox(view:EditorView,id:string,instance:number){
   c.observer??=new ResizeObserver(entries=>{
     let changed=false;
     for(const entry of entries){const el=entry.target as HTMLElement,key=el.dataset.ideaId!,height=el.getBoundingClientRect().height/(Number(getComputedStyle(document.documentElement).getPropertyValue('--view-zoom'))||1);
+      const box=c.boxes.get(key);if(box&&box.root===el&&Math.abs((box.lastWidth??-1)-entry.contentRect.width)>.1){box.lastWidth=entry.contentRect.width;queueResize(c,box);}
       if(Math.abs((c.heights.get(key)??-1)-height)>.1){c.heights.set(key,height);changed=true;}}
     if(changed)window.dispatchEvent(new Event('strom-layout'));
   });
   c.observer.observe(root);updateBox(view,id,box);
-  c.pendingResize.add(box);c.resizeFrame??=requestAnimationFrame(()=>{c.resizeFrame=undefined;const list=[...c.pendingResize].filter(b=>b.root.isConnected);c.pendingResize.clear();for(const b of list)b.field.style.height='0px';const heights=list.map(b=>Math.max(b.field.scrollHeight,22));list.forEach((b,i)=>{b.field.style.height=heights[i]+'px';});});
+  queueResize(c,box);
   return root;
 }
 function decorations(state:EditorState,instance:number,ids?:Set<string>){
@@ -174,7 +175,7 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
   view.dom.addEventListener('pointerdown',event=>{if(!pending||event.button!==0||(event.target as Element).closest('.script-note'))return;
     if(pending.owner!==activeEntry()?.id){pending=undefined;return;}const at=target(event.clientX,event.clientY);if(at!==undefined){event.preventDefault();event.stopImmediatePropagation();finish(pending.id,at);}},true);
   view.dom.addEventListener('keydown',event=>{if(!pending)return;if((event.ctrlKey||event.metaKey)&&['Home','End'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();view.dispatch(view.state.tr.setSelection(event.key==='Home'?TextSelection.atStart(view.state.doc):TextSelection.atEnd(view.state.doc)).scrollIntoView());return;}if(event.key==='Escape'){event.preventDefault();pending=undefined;delete view.dom.dataset.notePlacement;window.dispatchEvent(new Event('strom-placement-changed'));line.hidden=true;message.hidden=true;}else if(event.key==='Enter'){event.preventDefault();event.stopImmediatePropagation();if(pending.owner===activeEntry()?.id){let at=view.state.selection.head;const selection=view.dom.ownerDocument.getSelection();if(selection?.focusNode&&view.dom.contains(selection.focusNode))try{at=view.posAtDOM(selection.focusNode,selection.focusOffset);}catch{/* Detached browser selection: keep the current editor caret. */}finish(pending.id,noteBoundary(view.state.doc,at));}}},true);
-  editor.on('update',refresh);
+  const scriptUpdated=()=>{if(noteView(currentNotes(view.state.doc))==='notes')refresh();};editor.on('update',scriptUpdated);
   const offIdeas=ideas.onChange(refresh),offRuntime=runtime.subscribe(snapshot=>{const next=snapshot?.status==='ready'&&snapshot.documentId===activeEntry()?.id?snapshot.analysis.total.estimate:null;
     if(estimate!==next){estimate=next;for(const[id,box]of c.boxes)updateBox(view,id,box);}});
   const documentChanged=()=>{viewMenu?.remove();onlyKey='';focusEpoch++;pending=undefined;delete view.dom.dataset.notePlacement;window.dispatchEvent(new Event('strom-placement-changed'));line.hidden=true;message.hidden=true;estimate=null;lastIdeaDoc=undefined;refresh();};
@@ -187,6 +188,6 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
   const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){pending=undefined;delete view.dom.dataset.notePlacement;window.dispatchEvent(new Event('strom-placement-changed'));line.hidden=true;message.hidden=true;}};
   window.addEventListener('strom-document-changed',documentChanged);window.addEventListener('strom-add-script-note',addEvent);window.addEventListener('strom-place-script-note',placeEvent);
   window.addEventListener('pointerup',endPreview);window.addEventListener('pointercancel',endPreview);window.addEventListener('keydown',escape);
-  editor.on('destroy',()=>{offIdeas();offRuntime();releaseRuntime?.();releaseDrop();toggle.remove();only.remove();viewMenu?.remove();closeNoteMenu();document.removeEventListener('pointerdown',outsideViews);editor.off('update',refresh);message.remove();line.remove();window.removeEventListener('strom-document-changed',documentChanged);window.removeEventListener('strom-add-script-note',addEvent);window.removeEventListener('strom-place-script-note',placeEvent);window.removeEventListener('pointerup',endPreview);window.removeEventListener('pointercancel',endPreview);window.removeEventListener('keydown',escape);c.observer?.disconnect();if(c.resizeFrame)cancelAnimationFrame(c.resizeFrame);c.boxes.clear();c.heights.clear();c.pendingResize.clear();contexts.delete(view);});
+  editor.on('destroy',()=>{offIdeas();offRuntime();releaseRuntime?.();releaseDrop();toggle.remove();only.remove();viewMenu?.remove();closeNoteMenu();document.removeEventListener('pointerdown',outsideViews);editor.off('update',scriptUpdated);message.remove();line.remove();window.removeEventListener('strom-document-changed',documentChanged);window.removeEventListener('strom-add-script-note',addEvent);window.removeEventListener('strom-place-script-note',placeEvent);window.removeEventListener('pointerup',endPreview);window.removeEventListener('pointercancel',endPreview);window.removeEventListener('keydown',escape);c.observer?.disconnect();if(c.resizeFrame)cancelAnimationFrame(c.resizeFrame);c.boxes.clear();c.heights.clear();c.pendingResize.clear();contexts.delete(view);});
   refresh();return {place:arm,focus,add(position:number){if(!ideas.enabled()||!editableNotes())return;const id=ideas.createIdea('',{category:'notiz'});if(id)finish(id,position);}};
 }

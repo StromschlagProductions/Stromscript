@@ -91,6 +91,9 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
       if(row.state==='mehrdeutig'){say(`Mehrere getrennte Rollen passen zu „${name}“. Keine Rolle wurde verändert.`);return;}
       if(row.state==='vorhanden'){say(`Die Rolle „${name}“ ist bereits vorhanden.`);return;}
       const receipt=addRoleList(editor,name);if(!receipt.entries.length){say('Keine neue Rolle erforderlich.');return;}
+      // Role creation belongs to script history. With the former receipt row
+      // removed, the ordinary global Undo must follow this semantic action.
+      ideas.markFocused('script');
     },!!name));
     attachIdeaSpellingContext(menu,hit.pos);
     if(root.getAttribute('data-view')==='side')menu.append(button('Im Skript platzieren …',()=>{if(ideaId&&intact(owner,doc))window.dispatchEvent(new CustomEvent('strom-place-script-note',{detail:{owner,id:ideaId}}));},!!ideaId));

@@ -80,7 +80,7 @@ test("shared axis maps actual estimates and targets without clipping or invented
 
 test("actual work area has proportional scenes, minutes and keyboard-readable names/times", async ({ page }) => {
   await start(page); await select(page, 6); await ready(page);
-  await expect(page.getByRole("heading", { name: "Timeline", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Story Forge", exact: true })).toBeVisible();
   await expect(page.locator(".timeline-table tbody tr")).toHaveCount(6);
   await expect(page.locator(".timeline-status")).toBeEmpty();
   const values = await page.locator(".timeline-bar").evaluateAll(bars => bars.map(b => ({
@@ -93,7 +93,7 @@ test("actual work area has proportional scenes, minutes and keyboard-readable na
     expect(values[i].width / values[i].plotWidth).toBeCloseTo(s.duration.estimate / end, 3);
     if (i) expect(values[i].left).toBeCloseTo(values[i - 1].left + values[i - 1].width, 1);
   }
-  const b = page.locator(".timeline-table button").nth(2);
+  await page.locator(".forge-scene-times > summary").click();const b = page.locator(".timeline-table button").nth(2);
   await b.focus(); await page.keyboard.press("Enter");
   await expect(b).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".timeline-detail")).toContainText("DIE ENTSCHEIDUNG");
@@ -210,7 +210,7 @@ test("many scenes and narrow windows keep the table/chart local and every label 
   await expect(page.locator("#workshop nav button")).toHaveCount(5);
   await page.setViewportSize({ width: 420, height: 750 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const last = page.locator(".timeline-table button").last();
+  await page.locator(".forge-scene-times > summary").click();const last = page.locator(".timeline-table button").last();
   await last.focus(); await page.keyboard.press("Enter");
   await expect(page.locator(".timeline-detail")).toContainText("300");
   // PR43 replaces inner horizontal scrolling with a fitted shared axis.
