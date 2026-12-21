@@ -2,7 +2,7 @@ name: STROMSCRIPT Web
 on:
   push:
     branches: [feature/web-workplace-publication]
-    paths: ['web/**', 'shared/**', 'ci/**', 'fonts/**', '.github/workflows/*.yml']
+    paths: ['web/**', 'shared/**', 'ci/**', 'fonts/**', 'docs/TIMELINE_HILFE.md', '.github/workflows/*.yml']
   workflow_dispatch:
     inputs:
       qa_only:
