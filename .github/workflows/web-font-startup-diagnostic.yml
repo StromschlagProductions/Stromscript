@@ -2,7 +2,7 @@ name: WebKit public font startup diagnosis
 on:
   push:
     branches: [feature/script-notes-ideas]
-    paths: ['web/scripts/public-font-probe.mjs', '.github/workflows/web-font-startup-diagnostic.yml']
+    paths: ['web/scripts/public-font-probe.mjs', 'web/tests/helpers/platform-test.ts', '.github/workflows/web-font-startup-diagnostic.yml']
 permissions:
   contents: read
 jobs:
@@ -25,4 +25,4 @@ jobs:
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps webkit
       - name: Observe actual public CSS faces and font loads without publishing
-        run: node scripts/public-font-probe.mjs
+        run: STROM_FONT_DIAG=1 npx playwright test -c playwright.menu-public.config.ts --project=webkit --repeat-each=5 --reporter=line,github

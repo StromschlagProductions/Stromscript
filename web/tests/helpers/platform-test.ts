@@ -9,6 +9,26 @@ export const nativeHostFor=(page:Page)=>hosts.get(page);
 
 /** Same UI scenario against Chromium or a fresh packaged Windows process. */
 export const test = base.extend<{ nativeApp: NativeApp | undefined }>({
+  ...(process.env.STROM_FONT_DIAG === '1' ? { page: async ({page}: {page:Page}, use: (page:Page)=>Promise<void>) => {
+    const network:unknown[]=[];
+    page.on('requestfailed', r=>network.push({url:r.url(),error:r.failure()}));
+    page.on('response', r=>{if(/\.ttf|\.css/.test(r.url()))network.push({url:r.url(),status:r.status()});});
+    await page.addInitScript(()=>{
+      const p=(window as any).__fontRoot={errors:[],events:[]};
+      const faces=()=>[...document.fonts].map(f=>({family:f.family,style:f.style,weight:f.weight,status:f.status}));
+      const Original=window.Error;
+      function Observed(this:any,...args:any[]){
+        const e=Reflect.construct(Original,args,new.target||Original);
+        if(typeof args[0]==='string'&&/Courier|Originalschrift/.test(args[0]))p.errors.push({message:args[0],faces:faces(),at:performance.now()});
+        return e;
+      }
+      Object.setPrototypeOf(Observed,Original);Observed.prototype=Original.prototype;window.Error=Observed as any;
+      document.fonts.addEventListener('loadingerror',e=>p.events.push({name:'loadingerror',faces:faces()}));
+    });
+    try{await use(page);}finally{
+      if(!page.isClosed())console.log('FONT_REAL_TEST',JSON.stringify({network,data:await page.evaluate(()=>({status:document.querySelector('#status')?.textContent,probe:(window as any).__fontRoot})).catch(String)}));
+    }
+  }} : {}),
   nativeApp: async ({}, use) => {
     if (!process.env.STROM_TAURI_EXE) { await use(undefined); return; }
     const app = await launchReal(mkdtempSync(join(tmpdir(), "strom-platform-app-")), 9336);
