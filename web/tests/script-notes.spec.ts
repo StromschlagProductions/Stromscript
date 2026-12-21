@@ -136,9 +136,9 @@ test('long notes grow without clipping across pages, use full profile width and 
  }
 });
 test('done notes can be hidden and restored, global hidden state survives reopening and new placement forces visibility',async({page})=>{
- await start(page,placed());const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await field.focus();await noteAction(page,'Umgesetzt');await expect(page.locator('.script-note')).toHaveClass(/is-done/);
- await noteAction(page,'Umgesetzte ausblenden');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).ideas[0].text).toBe(fixture().project.ideas[0].text);
- await page.locator('#script-notes-toggle').click();await page.getByRole('menuitemcheckbox',{name:'Umgesetzte anzeigen',exact:true}).click();await expect(field).toBeVisible();await notesView(page,'Nur Skript');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).scriptNotes.items[0].done).toBe(true);
+ await start(page,placed());const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await field.focus();await noteAction(page,'Erledigt');await expect(page.locator('.script-note')).toHaveClass(/is-done/);
+ await noteAction(page,'Erledigte ausblenden');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).ideas[0].text).toBe(fixture().project.ideas[0].text);
+ await page.locator('#script-notes-toggle').click();await page.getByRole('menuitemcheckbox',{name:'Erledigte ausblenden',exact:true}).click();await expect(field).toBeVisible();await notesView(page,'Nur Skript');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).scriptNotes.items[0].done).toBe(true);
  await direct(page);expect((await project(page)).scriptNotes.visible).toBe(true);await expect(page.locator('.script-note')).toHaveCount(2);
 });
 test('real pool grip drag places and moves one existing idea without changing planning or script',async({page})=>{

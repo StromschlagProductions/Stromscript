@@ -41,6 +41,8 @@ Das Fenster erscheint erst nach der bestehenden Initialisierung/Wiederherstellun
 
 ## Nachweis und Grenzen
 
+Ausdrückliche Auftragsergänzung vom 21.12.2026: Erledigte Skriptnotizen zeigen keine zusätzliche Statuszeile und keinen dafür reservierten Abstand. Grüner Seitenbalken und grünlicher Hintergrund bleiben unverändert. „Erledigt“ und „Erledigte ausblenden“ ersetzen die bisherigen Umgesetzt-Beschriftungen; beim Filter bedeutet das Häkchen ausgeblendet. Die vorhandenen gespeicherten `done`-/`showDone`-Werte und alle Statusaktionen bleiben erhalten. Diese begrenzte Ergänzung verändert keine Notizpositionen oder Inhalte.
+
 [Lieferbericht](RESULT_20261221_I29_I35_WEB.md) nennt tatsächlichen Programmstand, Veröffentlichung, Screenshots und Prüfungen. Die Bestandsprüfungen wählen ausdrücklich den normalen Gerätewert „Beim Start anzeigen: aus“; neue Start-/öffentliche/PWA-Prüfungen beginnen mit leerer Geräteablage und prüfen den aktivierten Standard samt späterer Änderung. Keine produktive Testausnahme und keine gelockerten Prüfgrenzen.
 
 Die separate Homepage, I13-Automatik, Suchen/Ersetzen, Fade-In-Export, I36, Dual Dialog und Schreibmaschinensound sind nicht umgesetzt. B33/B34 und parallele Ideen-/Notizkorrekturen bleiben eigener Auftrag und werden bei Integration erhalten. WebKit/iPad-Größen sind automatisierte Browsernachweise, keine persönliche Abnahme auf einem physischen iPad.

@@ -13,9 +13,9 @@ async function load(page: Page, name: string, doc: any) {
 }
 const section = (page: Page, i: number) => page.locator(`#workshop-section-${i}`);
 
-test("real early I19 screenshots: expanded, collapsed and existing role management", async ({ browser }) => {
+test("real early I19 screenshots: expanded, collapsed and existing role management", async ({ browser, baseURL }) => {
   test.skip(!process.env.STROM_WORKSHOP_SHOTS, "Explicit synthetic screenshot delivery only");
-  const context = await browser.newContext({storageState:writingDevice, baseURL: "http://127.0.0.1:5173/Stromscript/", recordVideo: { dir: process.env.STROM_WORKSHOP_SHOTS!, size: { width: 1600, height: 1000 } } });
+  const context = await browser.newContext({storageState:writingDevice, baseURL, recordVideo: { dir: process.env.STROM_WORKSHOP_SHOTS!, size: { width: 1600, height: 1000 } } });
   const page = await context.newPage();
   await captureWorkshop(page);
   await context.close();

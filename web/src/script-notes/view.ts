@@ -14,7 +14,7 @@ import {refreshFloatingMenus} from '../menus';
 
 const renderKey=new PluginKey<{token:number;decos:DecorationSet;ids?:Set<string>}>('scriptNotesView');
 let token=0;
-interface Box {root:HTMLElement;field:HTMLTextAreaElement;time:HTMLElement;done:HTMLElement;lastText?:string;lastTime?:string;lastDone?:boolean;owner?:string;token:number;composing:boolean;lastWidth?:number}
+interface Box {root:HTMLElement;field:HTMLTextAreaElement;time:HTMLElement;lastText?:string;lastTime?:string;lastDone?:boolean;owner?:string;token:number;composing:boolean;lastWidth?:number}
 interface Controller {ideas:Ideas;refresh():void;place(id:string):void;focus(id:string):void;scriptAction():void;estimate():number|null}
 interface Context {boxes:Map<string,Box>;controller?:Controller;controllerEditor?:Editor;observer?:ResizeObserver;heights:Map<string,number>;entries:Map<string,{id:string;text:string;extra:Record<string,unknown>|null}>;notesSource?:unknown;notes:Map<string,NotePosition>;pendingResize:Set<Box>;resizeFrame?:number}
 const contexts=new WeakMap<EditorView,Context>();
@@ -36,13 +36,13 @@ function updateBox(view:EditorView,id:string,box:Box){
   const extra='extra' in entry?entry.extra:entry,at=placement(extra),ideas=c.controller?.ideas;
   const label=at===null?'':`Geplant ${positionText(at,ideas?targetSeconds(ideas.plan()):targetSeconds(view.state.doc.attrs.native?.project?.forgePlan),c.controller?.estimate()??null)}`;
   if(box.lastTime!==label){box.time.textContent=label;box.time.hidden=!label;box.lastTime=label;}
-  if(box.lastDone!==!!note.done){box.done.textContent='✓ Umgesetzt';box.done.hidden=!note.done;box.root.setAttribute('aria-label',note.done?'Skriptnotiz · Umgesetzt':'Skriptnotiz · Offen');box.root.classList.toggle('is-done',!!note.done);box.lastDone=!!note.done;}
+  if(box.lastDone!==!!note.done){box.root.setAttribute('aria-label',note.done?'Skriptnotiz · Erledigt':'Skriptnotiz · Offen');box.root.classList.toggle('is-done',!!note.done);box.lastDone=!!note.done;}
 }
 function createBox(view:EditorView,id:string,instance:number){
   const c=context(view),root=document.createElement('span');root.className='script-note';root.contentEditable='false';root.dataset.ideaId=id;root.setAttribute('role','group');root.setAttribute('aria-label','Skriptnotiz');
   const field=document.createElement('textarea');field.className='script-note-text';field.setAttribute('aria-label','Text der Skriptnotiz');field.rows=1;field.spellcheck=false;
   const time=document.createElement('span');time.className='script-note-time';time.hidden=true;
-  const box:Box={root,field,time,done:document.createElement('span'),owner:activeEntry()?.id,token:instance,composing:false};
+  const box:Box={root,field,time,owner:activeEntry()?.id,token:instance,composing:false};
   const guarded=(action:()=>void)=>()=>{if(isCurrent(view,box))action();};
   const open=(x:number,y:number)=>{if(!isCurrent(view,box)||!c.controller)return;field.focus({preventScroll:true});showNoteMenu(c.controllerEditor!,c.controller.ideas,id,field,x,y,{
     done:()=>{changeNotes(c.controllerEditor!,store=>({...store,items:store.items.map(n=>n.ideaId===id?{...n,done:!n.done}:n)}));c.controller?.focus(id);},
@@ -58,8 +58,7 @@ function createBox(view:EditorView,id:string,instance:number){
     if(event.target===field){const mirror=root.querySelector('.script-note-spelling');if(mirror){const walker=document.createTreeWalker(mirror,NodeFilter.SHOW_TEXT);let offset=0,node:Node|null;while(node=walker.nextNode()){const value=node.textContent??'';for(const m of value.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’\-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu)){const range=document.createRange();range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length);if([...range.getClientRects()].some(r=>event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom)){const at=offset+m.index;if(at<field.selectionStart||at>=field.selectionEnd)field.setSelectionRange(at,at);break;}}offset+=value.length;}}}
     open(event.clientX,event.clientY);});
   root.addEventListener('keydown',event=>{if(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')){event.preventDefault();event.stopPropagation();const r=field.getBoundingClientRect();open(r.left,r.top);}});
-  box.done.className='script-note-done';box.done.hidden=true;
-  const writing=document.createElement('span');writing.className='script-note-writing';const mirror=document.createElement('span');mirror.className='script-note-spelling';mirror.setAttribute('aria-hidden','true');writing.append(mirror,field);root.append(writing,time,box.done,access);c.boxes.set(id,box);c.heights.delete(id);domContexts.set(root,c);
+  const writing=document.createElement('span');writing.className='script-note-writing';const mirror=document.createElement('span');mirror.className='script-note-spelling';mirror.setAttribute('aria-hidden','true');writing.append(mirror,field);root.append(writing,time,access);c.boxes.set(id,box);c.heights.delete(id);domContexts.set(root,c);
   if(!c.controller&&!c.entries.size)for(const e of view.state.doc.attrs.native?.project?.ideas??[]){const{id:ideaId,text,...extra}=e;c.entries.set(ideaId,{id:ideaId,text,extra});}
   field.addEventListener('focus',()=>c.controller?.ideas.markFocused());
   field.addEventListener('compositionstart',()=>{box.composing=true;field.dataset.composing='true';});
@@ -130,7 +129,7 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
     viewMenu?.remove();viewMenu=document.createElement('div');viewMenu.className='context-menu floating-menu';viewMenu.role='menu';viewMenu.setAttribute('aria-label','Notizansicht');
     const store=currentNotes(view.state.doc),mode=noteView(store);
     for(const [value,label] of [['combined','Skript und Notizen'],['script','Nur Skript'],['notes','Nur Notizen']] as const){const b=button(label,()=>{viewMenu?.remove();changeNotes(editor,s=>({...s,view:value,visible:value!=='script'}));ideas.markFocused('script');toggle.focus();});b.role='menuitemradio';b.setAttribute('aria-checked',String(mode===value));viewMenu.append(b);}
-    viewMenu.append(document.createElement('hr'));const done=button('Umgesetzte anzeigen',()=>{viewMenu?.remove();changeNotes(editor,s=>({...s,showDone:s.showDone===false}));ideas.markFocused('script');toggle.focus();});done.role='menuitemcheckbox';done.setAttribute('aria-checked',String(store?.showDone!==false));viewMenu.append(done);document.body.append(viewMenu);const r=toggle.getBoundingClientRect();viewMenu.style.left=Math.max(8,Math.min(r.left,innerWidth-viewMenu.offsetWidth-8))+'px';viewMenu.style.top=r.bottom+'px';
+    viewMenu.append(document.createElement('hr'));const done=button('Erledigte ausblenden',()=>{viewMenu?.remove();changeNotes(editor,s=>({...s,showDone:s.showDone===false}));ideas.markFocused('script');toggle.focus();});done.role='menuitemcheckbox';done.setAttribute('aria-checked',String(store?.showDone===false));viewMenu.append(done);document.body.append(viewMenu);const r=toggle.getBoundingClientRect();viewMenu.style.left=Math.max(8,Math.min(r.left,innerWidth-viewMenu.offsetWidth-8))+'px';viewMenu.style.top=r.bottom+'px';
     viewMenu.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();viewMenu?.remove();toggle.focus();}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const bs=[...viewMenu!.querySelectorAll('button')],at=bs.indexOf(document.activeElement as HTMLButtonElement);bs[e.key==='Home'?0:e.key==='End'?bs.length-1:(at+(e.key==='ArrowUp'?-1:1)+bs.length)%bs.length]?.focus();}};viewMenu.querySelector('button')?.focus();
   }
   const outsideViews=(e:PointerEvent)=>{if(viewMenu&&!viewMenu.contains(e.target as Node)&&e.target!==toggle){viewMenu.remove();viewMenu=undefined;}};document.addEventListener('pointerdown',outsideViews);
