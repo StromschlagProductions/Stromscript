@@ -9,3 +9,5 @@ Bewusste gemeinsame Anschlüsse: `main.ts` erhält nur Intro-/Menüinitialisieru
 Bestandsprüfungen verwenden neue sichtbare Profil-/Reiter-/Bereichszugänge und die bewusste Gerätewahl „Beim Start anzeigen: aus“. Fachliche Assertions und Zeit-/Leistungsgrenzen bleiben erhalten. Neue Intro-/PWA-Prüfungen starten ausdrücklich ohne diese Wahl.
 
 Vor Integration Remote-Produkt und PR #58 erneut lesen, nötige neue Änderungen regulär übernehmen, gemeinsamen Stand prüfen. Fremde Veröffentlichungen weder abbrechen noch neu starten; nur ein bestehender serieller Web-Veröffentlichungsablauf. Erst nach tatsächlicher öffentlicher Nachprüfung Erfolg im Katalog und Lieferbericht eintragen.
+
+PR #58 ist als aktueller Produktcommit `6872b7c9471b0efb613aa55550beee29382a28ae` regulär im eigenen Zweig übernommen (`b88af94`). Dessen Veröffentlichung `50784293625` bleibt unangetastet. Alle eigenen Datenmodell-Diffs gegenüber diesem Produktstand sind leer; die Mehrflächen-/Fokus-/Projektprüfungen der Rechtschreibung bleiben erhalten.

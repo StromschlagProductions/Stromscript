@@ -340,8 +340,8 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     for (const k of uiKinds)
       formats.lastElementChild!.append(button(kinds[k], () => change(k)));
     formats.onpointerenter = () => showSubmenu(formats);
+    formats.lastElementChild!.append(button("Profilausrichtung wiederherstellen", () => document.getElementById("quick-align-default")?.click()));
     context.append(formats);
-    context.append(button("Profilausrichtung wiederherstellen", () => document.getElementById("quick-align-default")?.click()));
     const notePos=editor.view.posAtCoords({left:e.clientX,top:e.clientY})?.pos;
     const noteDocument=editor.state.doc,noteOwner=activeEntry()?.id;
     if(notePos!==undefined&&noteOwner)context.append(button('Skriptnotiz hinzufügen …',()=>{

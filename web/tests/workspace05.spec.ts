@@ -102,7 +102,7 @@ test("Absatzausrichtung verändert nur Ausrichtung innerhalb Profilrändern, ble
     };
   });
   expect(positions.center).toBeGreaterThan(positions.left!);
-  await page.locator(".tiptap p").first().click({button:"right"});await page.locator(".context-menu").getByRole("menuitem",{name:"Profilausrichtung wiederherstellen",exact:true}).click();
+  await page.locator(".tiptap p").first().click({button:"right"});await page.locator(".context-menu").getByText("Skriptformat",{exact:true}).focus();await page.keyboard.press("ArrowRight");await page.locator(".context-menu").getByRole("menuitem",{name:"Profilausrichtung wiederherstellen",exact:true}).click();
   expect((await state()).blocks[0].alignment).toBeUndefined();
 });
 

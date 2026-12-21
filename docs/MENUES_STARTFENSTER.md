@@ -6,7 +6,7 @@ Verbindlicher Umfang: Anwenderauftrag vom 21.12.2026. Nur Web/PWA. Keine Änderu
 
 | Bisheriger Zugang | Neuer Hauptort / erhaltener Zugang |
 | --- | --- |
-| Werkzeugleiste: Profilausrichtung wiederherstellen | Aus der Werkzeugleiste und Bearbeiten entfernt. Vorhandener Rücksetzhandler bleibt über das Skript-Kontextmenü erreichbar; gespeicherte Ausrichtungen bleiben erhalten. |
+| Werkzeugleiste: Profilausrichtung wiederherstellen | Aus der Werkzeugleiste und Bearbeiten entfernt. Vorhandener Rücksetzhandler bleibt über Skript-Kontextmenü → Skriptformat erreichbar; gespeicherte Ausrichtungen bleiben erhalten. |
 | Werkzeugleiste: Figuren-Symbol | Entfernt. Rechter Reiter Rollen und linke Navigation Rollen & Besetzung bleiben erhalten. |
 | Werkzeugleiste: Layoutprofil | Ansicht → Layoutprofil; dieselbe Auswahl mit unveränderten Profilnamen und Speicherhandlern. |
 | Werkzeugleiste: vier normale Ausrichtungen | Unverändert erhalten. |
