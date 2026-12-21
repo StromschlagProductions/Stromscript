@@ -1,0 +1,36 @@
+name: Web delivery trace diagnosis
+on:
+  push:
+    branches: [feature/script-notes-ideas]
+    paths: ['.github/workflows/web-delivery-trace-diagnostic.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: PR-Web-Diagnose
+          run-id: 50720798870
+          github-token: ${{ github.token }}
+          path: proof
+      - name: Read the actual failing synthetic Drive scenario
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,zipfile
+          for p in Path('proof').rglob('error-context.md'):
+            if 'corrections061-061-Aktive' in str(p) and 'webkit' in str(p):
+              print('ERROR_CONTEXT',p);print(p.read_text()[:24000])
+          for p in Path('proof').rglob('trace.zip'):
+            if 'corrections061-061-Aktive' not in str(p) or 'webkit' not in str(p):continue
+            with zipfile.ZipFile(p) as z:
+              for n in z.namelist():
+                if not n.endswith('.trace'):continue
+                events=[json.loads(l) for l in z.read(n).decode().splitlines()]
+                for e in events:
+                  if e.get('type')=='before':print('BEFORE',json.dumps({k:e.get(k) for k in ['callId','apiName','method','params','wallTime']}))
+                  elif e.get('type')=='after' and e.get('error'):print('AFTER_ERROR',json.dumps(e))
+          PY
