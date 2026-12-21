@@ -1555,7 +1555,7 @@ Diese Vorgabe konkretisiert/ersetzt für Rollen- und Szenennamensfelder die bisl
 
 - Doppelring-Master aus dem vorhandenen Repository-Paket verwenden, nicht das vereinfachte Einzelring-App-Icon als großes Hauptlogo.
 - Ausschließlich die **neueste Nutzerfassung** `George&Steven_Info(1).webp` verwenden. Library-ID: `libfile_fde3_f-640950de15fc8191af05d0dcf5e4ed13_71c74d5df65c81919718fae4f52f8507`. Sie ersetzt das frühere `George&Steven_Info.webp` und beide Assistentenvorschauen.
-- Vor der technischen Übergabe das exakte Original für den ausführenden Entwickler tatsächlich zugänglich bereitstellen und Dateipfad/Revision nennen; ein Library-ID in dieser Datei allein beweist keinen Zugriff. Keine private Fontdatei ungeprüft öffentlich verteilen.
+- **Ressourcen jetzt im Repository bereitgestellt:** [assets/branding/startscreen/README.md](../assets/branding/startscreen/README.md) nennt alle Dateien, Maße und Prüfsummen. Das unveränderte Nutzerbild liegt als `assets/branding/startscreen/george-steven-slogan-approved.webp` vor (2048 × 1536 px, 248.458 Bytes, SHA-256 `0972f51720ab81e0ee2290b4a6fbf98fe4c49bbd2941fd0f7b76e69e710d12c7`). Die fertigen Segoe-UI-Bold-Wortgrafiken `stromscript-wordmark-segoe-white.png` und `stromschlag-productions-wordmark-segoe-white.png` liegen im selben Ordner; transparente PNGs, Laufweite −0,05 em. Diese Ressourcen verwenden statt erneut Anhänge oder Schriftdateien beim Anwender anzufordern. Keine Segoe-/Bohemian-Fontdatei wird dadurch öffentlich verteilt.
 - Der Slogan ist im freigegebenen Bild bereits enthalten; für diesen Einbau wird deshalb keine Bohemian-Webfont-Verteilung benötigt.
 - Passende Web-Prüfungen inklusive Offline-/Updateweg und sichtbarer Bild-/Schriftabnahme mit den tatsächlich verwendeten Ressourcen; vollständige Integration, Web/PWA-Veröffentlichung und öffentliche Nachprüfung gemäß AGENTS.md/AUFTRAGSSTANDARD.md, ohne erneute Schlussfreigabe. Keine Windows-Builds.
 
@@ -1705,3 +1705,13 @@ Vor Umsetzung aktuelle Originaldatei, Nutzungs-/Bereitstellungsgrundlage, vorhan
 - Eine tatsächliche Öffnungs-/Weiterbearbeitungsprobe in Fade In ist für später behauptete Interoperabilität nötig. Kein bloß selbst eingelesener Export als unabhängige Fremdprogrammabnahme ausgeben.
 
 **Status:** Wunsch und notwendige Untersuchung erfasst, noch kein Entwicklungsauftrag und keine Zusage vollständiger Formatkompatibilität. Bezug I09/I17. Nicht stillschweigend mit der allgemeinen Menübereinigung implementieren.
+
+### I35 – tatsächlich übergabefähige Projektressourcen, 21.12.2026
+
+Auf die ausdrückliche Nachfrage des Anwenders, ob der nächste Fachchat/Codex bereits auf die Bilder zugreifen kann, sind die Ressourcen jetzt im aktuellen Produktbranch `feature/web-workplace-publication` bereitgestellt:
+
+- **Unveränderte aktuelle Nutzerdatei:** [george-steven-slogan-approved.webp](../assets/branding/startscreen/george-steven-slogan-approved.webp). Bytegleich zu `George&Steven_Info(1).webp`, 2048 × 1536 px, SHA-256 `0972f51720ab81e0ee2290b4a6fbf98fe4c49bbd2941fd0f7b76e69e710d12c7`. Kein nachgeneriertes Bild, keine ältere Sloganversion.
+- **Feste Wortmarke:** [stromscript-wordmark-segoe-white.png](../assets/branding/startscreen/stromscript-wordmark-segoe-white.png), Segoe UI Bold, Großbuchstaben, −0,05 em, transparent weiß.
+- **Produktionsname als gleiche Wortgestaltung:** [stromschlag-productions-wordmark-segoe-white.png](../assets/branding/startscreen/stromschlag-productions-wordmark-segoe-white.png), gleiche Schrift/Laufweite. Die gemischt geschriebene Copyrightzeile bleibt separater Text wie vereinbart.
+- [Ressourcenbeleg und genaue Übergabehinweise](../assets/branding/startscreen/README.md). Doppelring-Originalpaket ist bereits im Repository vorhanden und dort verlinkt.
+- Dies ist eine Ressourcen-/Dokumentationsbereitstellung für den nächsten Entwicklungsauftrag. Die nächste ausführende Sitzung liest diese konsolidierte I35-Fassung und den aktuellen Produktstand; kein automatischer Sitzungsstart oder bereits eingebautes Startfenster wird behauptet.
