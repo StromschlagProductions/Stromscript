@@ -1222,7 +1222,7 @@ Verbindliche Bezeichnungen und Wirkung:
 Konkrete vom Anwender genannte Beispiele:
 
 - **Bearbeiten:** Die üblichen Standardbefehle sind erwartbar. Daneben wirkt das Untermenü **Skriptformat** unklar eingeordnet; Zweck und sinnvolle Gruppierung der Formatierungsbefehle prüfen.
-- **„Profilausrichtung wiederherstellen“:** Bedeutung und Auswirkung sind für den Anwender nicht verständlich. Vor einer Neubenennung oder Entfernung die tatsächliche Funktion prüfen und verständlich erklären; nicht ungeprüft als überflüssig behandeln.
+- **Aktuell ausdrücklich entschieden:** „Profilausrichtung wiederherstellen“ aus der sichtbaren oberen Werkzeugleiste entfernen. Der Anwender benötigt diesen unverständlichen Rücksetzbefehl dort nicht; die frühere bloße Prüf-/Umbenennungsoption ist durch die aktuelle Entfernungsentscheidung überholt. Bereits gespeicherte Absatzausrichtungen und Profilvorgaben dabei nicht löschen oder zurücksetzen.
 - **Rechtschreibkontrolle:** Die hinzugekommenen einzelnen Einträge verlängern Bearbeiten stark. Wortaktionen, Prüfung und Wörterbuchverwaltung in eine verständliche, kompakte Ordnung bringen. Keine konkrete neue Untermenüstruktur ist bereits beschlossen.
 - **Werkzeuge:** Die Mischung aus **Schauplätze**, **Lokale Ablage öffnen**, **Rollen und Besetzung** und **Unterlagen und Berichte** erscheint zusammenhanglos. Jeden vorhandenen Befehl nach Zweck prüfen und passend zuordnen.
 - **Doppelte Bereichszugänge:** Rollen/Besetzung und Unterlagen/Berichte sind bereits über die linke Bereichsnavigation erreichbar. Prüfen, ob zusätzliche Zugänge unter Werkzeuge hilfreich sind oder entfallen/zusammengefasst werden sollten. Die bestehende einheitliche Verwaltung nicht wieder in getrennte Dialoge aufspalten.
@@ -1244,6 +1244,30 @@ Ziel und Grenzen:
 Der Anwender hat am 21.12.2026 bestätigt: Die vorgesehenen Korrekturen B33/B34 und die gewünschten Funktionen I35/I36 bleiben erhalten. **Vor Dual Dialog und Schreibmaschinensound soll die obere Menüstruktur gemeinsam sinnvoll festgelegt werden.** Die aktuelle Menüstruktur ist organisch gewachsen; neue Funktionen sollen künftig nicht einfach an beliebiger Stelle angehängt werden. Eine konkrete neue Menüfassung ist noch nicht freigegeben. Vor Umsetzung einen verständlichen Vorschlag mit vollständiger Zuordnung der tatsächlich vorhandenen Befehle besprechen. Keine neue Gesamtprüfung oder Änderung aller Fachfunktionen allein aus diesem Aufräumziel ableiten.
 
 Dauerhaftes Prinzip: Jeder Befehl erhält einen nachvollziehbaren Hauptort nach Zweck. Inhalt bearbeiten, Absatzformatierung, reine Ansicht, Datei-/Projektverwaltung und Prüfwerkzeuge auseinanderhalten. Zusammengehörige Befehle gruppieren, Namen verständlich machen und weitere Untermenüs sparsam verwenden. Alternative Zugänge über Werkzeugleiste/Kontextmenü dürfen gezielt bleiben, ohne mehrere widersprüchliche Verwaltungen aufzubauen. Bereichswechsel zu Rollen/Besetzung und Berichten gegen die vorhandene linke Navigation prüfen; auch bei eingeklappter Navigation und per Tastatur erreichbar bleiben. Fehlende Funktionen nicht versehentlich als bereits vorhandene Menüeinträge ausgeben.
+
+### Konkrete Rückmeldung zur oberen Werkzeugleiste, 21.12.2026
+
+Der Anwender prüft gerade die Oberfläche. Diese Rückmeldung betrifft die **direkte Werkzeug-/Symbolleiste** und die darüber erreichbaren Menüs; beide Ebenen in der Planung auseinanderhalten. Die übrigen Menüinhalte werden vom Anwender noch durchgesehen, deshalb keine komplette neue Struktur als freigegeben behandeln.
+
+**Entschieden zu entfernen:**
+- Den direkten Befehl **„Profilausrichtung wiederherstellen“** aus der oberen Leiste entfernen, siehe aktuelle Entscheidung oben.
+- Das **Figuren-/Rollen-Symbol** mit seiner aktuellen Funktion „rechten Reiter Rollen öffnen“ aus der oberen Werkzeugleiste entfernen. Der Anwender sieht keinen Grund, nur diesen einen der rechten Reiter per zusätzlichem Symbol hervorzuheben. Die Reiter Szenen/Ideenpool/Rollen selbst und Rollenverwaltung/Solo/Mute bleiben vollständig erhalten. Keine ungefragte Ersatzfunktion oder zusätzliche Szenen-/Ideenpool-Symbolreihe einführen. Das Symbol könnte später bei echtem Bedarf anders verwendet werden, ist jetzt aber nicht zu reservieren.
+
+**Als sinnvoll benannt / beibehalten:**
+- Neu, Öffnen und Speichern, Rückgängig/Wiederholen, Suchen.
+- Schnellzugang für Spielanweisung sowie die besprochenen Fett-/Kursivbefehle; vorhandene Tastenkürzel erhalten. Keine weitere Textformatfunktion allein aus fehlender Erwähnung entfernen.
+- Titelblattzugang.
+- Seiten-/fortlaufende Ansicht, Skriptzoom (z. B. 150 %), Skriptnotizschalter, Seitenübersicht und Fokusmodus.
+
+**Noch zu entscheiden:**
+- Direkte Buttons für Links/Zentriert/Rechts/Blocksatz werden vom Anwender hinsichtlich ihres Nutzens in der knappen Skriptwerkzeugleiste ausdrücklich infrage gestellt. Ihre vollständige Entfernung ist noch nicht eindeutig beschlossen; nicht aus dieser Frage eigenmächtig alle gespeicherten Ausrichtungen oder Formatierungsfunktionen streichen.
+- Der direkte Profilwähler CALVARIA Classic / KADAITCHA Compact wird hinsichtlich Häufigkeit, Platzbedarf, Benennung und möglicher Verlagerung ausschließlich in ein Menü hinterfragt. Noch keine neuen Profilnamen oder endgültige Entfernung freigegeben; bestehende Profile und Dokumentdaten erhalten.
+- Grundsätzlich keine unübersichtliche Verdopplung von Formatierungsbefehlen in Bearbeiten. Der Vorschlag eines eigenen Format-Menüs ist eine mögliche Zuordnung, noch keine freigegebene Endfassung. Nicht pauschal jede bewährte Alternative aus Menüs entfernen, nur weil ein Toolbarbutton existiert; die konkrete Zuordnung und Erreichbarkeit gemeinsam festlegen.
+
+**Separater Funktionswunsch I02 – Suchen und Ersetzen erneut bekräftigt:**
+Der Anwender ersetzt beim Schreiben wiederkehrende Wörter/Bezeichnungen und vermisst dafür Ersetzen zusätzlich zum vorhandenen Suchen. Den bereits erhaltenen Wunsch nach formatbewahrendem Suchen/Ersetzen konkret weiterführen; kein neuer doppelter Katalogpunkt. Dieses Gespräch beauftragt noch keine Such-/Ersetzungsimplementierung und erweitert den Menüumbau nicht stillschweigend. Spätere Ausgestaltung (einzeln/alle, Suchoptionen, Umfang, sichere Rücknahme) separat festlegen. Textformatierung und Rollenidentitäten erhalten; die bestehende Rollen-Umbenennung nicht mit blindem globalem Textaustausch verwechseln.
+
+**Status:** Präzisierungen im Katalog gesichert. Der Anwender sieht sich anschließend die Menüs weiter an. Keine Programmänderung, neue Toolbar oder neue Veröffentlichung durch diese Katalogpflege.
 
 ## B29 – Gesamtspielzeit verändert sich unerwartet nach dem Verschieben von Szenen
 
