@@ -1465,3 +1465,15 @@ Diese Vorgabe konkretisiert/ersetzt für Rollen- und Szenennamensfelder die bisl
 - Bezug: I19/I22 (vorhandene Marke und Oberfläche), I18/I09 (Dokumentzustände/Wiederherstellung), I29 (verständliche Menüs).
 
 **Status:** Planungsidee im Katalog gesichert, noch nicht fertig gestaltet und nicht zur Implementierung beauftragt. Sie verdrängt keine bereits priorisierten Korrekturen.
+
+### I35 – geprüfte Logoressourcen, 21.12.2026
+
+Repository-Dateien, Originalpaket-Inhaltsverzeichnis, Vergleichsvorschau und aktuelle Web-Verweise geprüft:
+
+- Originalpaket: [assets/branding/stromscript-white/STROMSCRIPT-Emblem-Paket.zip](../assets/branding/stromscript-white/STROMSCRIPT-Emblem-Paket.zip). Enthält die transparenten weißen Varianten **Doppelring-Emblem** und **vereinfachtes Einzelring-App-Symbol**, jeweils 16 bis 1024 px sowie einen Master mit 1254 × 1254 px. PNG-Raster, keine SVG-Vektorquellen in diesem Paket.
+- Detailreichste geeignete Quelle für eine größere Start-/Über-Darstellung: im ZIP `STROMSCRIPT-Emblem-Paket/emblem/stromscript-emblem-master-1254.png`; ebenfalls vorhanden `emblem/stromscript-emblem-1024.png`. Diese Quellen beim späteren Einbau aus dem Paket übernehmen statt eine kleine Seitennavigationsgrafik hochzuskalieren.
+- Aktueller linker Markenkopf: `web/public/branding/stromscript-white/emblem-256.png` mit `emblem-512.png` als 2x-Quelle, aus `web/src/workshop.ts`.
+- App-/PWA-Symbol ist eine andere, vereinfachte Variante: `web/public/branding/stromscript-white/stromscript-1024.png` ist **1024 × 1024 px**, aber das **Einzelring-App-Symbol**, nicht das Doppelring-Emblem. Das Manifest verwendet davon die 192-/512-px-Fassungen.
+- Der Schriftzug **STROMSCRIPT** ist im Markenkopf echter Text in **Selawik Bold**, separat vom Bildzeichen: `fonts/Selawik-Bold.ttf`, Webfont `web/public/fonts/Selawik-Bold.woff2`; bestätigt in `web/src/workshop.css`. Für den späteren Entwurf diese tatsächliche Markenschrift verwenden; keinen Schriftzug aus einem Vorschau-/Vergleichsbild ausschneiden.
+- [Vorhandene Vergleichsvorschau](../assets/branding/stromscript-white/STROMSCRIPT-Emblem-Vorschau.png), 1100 × 650 px, zeigt links das Doppelring-Emblem und rechts das App-Symbol. Sie ist eine Übersichtsgrafik, nicht der transparente Logo-Master.
+- Gestalterische Empfehlung, noch keine neue Layoutfreigabe: **Doppelring-Master plus separater Selawik-Schriftzug auf dunklem Hintergrund** für Startbildschirm/Über-Fenster. Bewährte vereinfachte Iconvariante für kleine App-/Browser-Symbole erhalten.
