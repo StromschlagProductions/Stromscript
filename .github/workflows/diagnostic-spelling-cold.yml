@@ -1,0 +1,34 @@
+name: Diagnostic only · cold spelling target, unchanged assertion
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cold-spelling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: node ci/preview/package.mjs
+      - name: Same cold offline learning assertion, real clicks, ten independent cases per engine, no retries
+        working-directory: web
+        run: npx playwright test -c playwright.spelling-public.config.ts tests/spelling-offline.spec.ts --repeat-each=10 --reporter=line,github
+        env:
+          STROM_PACKAGED: '1'
+          STROM_PUBLIC_URL: http://127.0.0.1:4179/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
