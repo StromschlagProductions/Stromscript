@@ -19,3 +19,6 @@
    sheet header/footer. The opaque gray box masks it; ordinary text keeps the
    unchanged transparent writing surface and its existing page labels. */
 .tiptap:has(>.script-note)~:is(.page-number,.page-more,.page-continuation) {z-index:0;}
+/* The application uses the regular production PDF for its print command.
+   Also protect direct browser/system printing of the HTML writing surface. */
+@media print { .script-note,.script-note-drop-line,.script-note-message {display:none!important;} }
