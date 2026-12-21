@@ -27,7 +27,8 @@ test('role format stays quiet until a matching typed prefix, clears after deleti
  try{
   for(const profile of ['classic','compact']){
    await page.locator('#file').setInputFiles({name:'ROLLENANFANG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
-   await selectLayoutProfile(page,profile);await page.locator('.tiptap').press('Control+End');await page.locator('#kind').selectOption('2');
+   await selectLayoutProfile(page,profile);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+   await page.locator(`.tiptap p[id="${id(4)}"]`).click();await expect.poll(()=>page.locator('.tiptap').evaluate((el:any)=>el.editor.state.selection.$from.parent.attrs.id)).toBe(id(4));await page.locator('#kind').selectOption('2');
    const editor=page.locator('.tiptap'),popup=page.locator('#suggestions');await expect(editor.locator('p').last()).toHaveAttribute('data-kind','2');await expect(popup).toBeHidden();const blank=await state(page);
    await editor.press('Control+Space');await expect(popup).toBeHidden();expect(await state(page)).toEqual(blank);
    if(profile==='classic')await shot(page,'role-empty',info.outputPath('role-empty.png'));
