@@ -152,8 +152,6 @@ Verweigert der Browser den Zugriff auf die Zwischenablage, öffnet STROMSCRIPT e
 
 ## Suchen {#schreiben-suchen}
 
-Das Symbol **Suchen** (Lupe) in der Werkzeugleiste fragt nach einem Suchwort und markiert den nächsten Treffer nach dem Cursor; Groß- und Kleinschreibung spielen keine Rolle. Erneut klicken sucht weiter. Am Ende meldet STROMSCRIPT „Kein weiterer Treffer.“ Setze den Cursor an den Anfang, um von vorn zu suchen.
-
-STROMSCRIPT hat derzeit keine Funktion „Suchen und Ersetzen“. `Strg+F` öffnet im Browser dessen eigene Seitensuche; sie durchsucht nur das, was gerade auf dem Bildschirm aufgebaut ist.
+Lupe und `Strg+F` öffnen dieselbe nicht modale Skriptsuche. **Bearbeiten → Suchen und Ersetzen …** und `Strg+H` zeigen auch Ersetzen. Das Skript bleibt bearbeitbar; gesicherte Auswahl, Elementfilter und Suchoptionen stehen im Fenster. [Vollständige Anleitung](#werkzeuge-suchen-ersetzen).
 
 <!-- suchbegriffe: finden, Suche, suchen und ersetzen, ersetzen, Fundstelle, Textstelle -->

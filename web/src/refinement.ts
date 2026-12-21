@@ -273,27 +273,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       editor.view.focus();
     });
   }
-  tool("quick-search", "Suchen · Strg+F", () => {
-    const query = prompt("Suchen");
-    if (!query) return;
-    const start = editor.state.selection.to;
-    let found = -1;
-    editor.state.doc.descendants((node, pos) => {
-      if (!node.isText || found >= 0) return;
-      const at = node
-        .text!.toLocaleLowerCase("de")
-        .indexOf(query.toLocaleLowerCase("de"), Math.max(0, start - pos));
-      if (at >= 0) found = pos + at;
-    });
-    if (found >= 0)
-      editor
-        .chain()
-        .focus()
-        .setTextSelection({ from: found, to: found + query.length })
-        .scrollIntoView()
-        .run();
-    else alert("Kein weiterer Treffer.");
-  });
+  tool("quick-search", "Suchen · Strg+F", () => {});
   const imports = document.createElement("details");
   imports.className = "submenu";
   imports.innerHTML =

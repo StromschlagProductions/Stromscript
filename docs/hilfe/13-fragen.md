@@ -17,7 +17,7 @@ suchbegriffe: FAQ, Frage, Fragen, Problem, Probleme, geht nicht, funktioniert ni
 
 **Ich habe die falsche Zeilenart erwischt.** Ein `Tab` in der Zeile wechselt das Format, oder wähle es in der Auswahl „Skriptformat“. → [Tab und Enter](#schreiben-tab-enter)
 
-**Kann ich Text suchen und ersetzen?** Suchen ja (Lupe), Ersetzen derzeit nicht. Rollennamen änderst du über die Umbenennung. → [Suchen](#schreiben-suchen), [Umbenennen](#pruefen-umbenennen)
+**Kann ich Text suchen und ersetzen?** Ja: Lupe/Strg+F sucht, Strg+H zeigt Ersetzen. Ganze Skripte, Elementarten und gesicherte Auswahl sind möglich. Rollenidentitäten änderst du weiterhin über Umbenennen. → [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen), [Umbenennen](#pruefen-umbenennen)
 
 ### Ansicht
 

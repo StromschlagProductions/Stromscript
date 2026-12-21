@@ -7,7 +7,7 @@ suchbegriffe: Tastenkürzel, Kürzel, Shortcut, Shortcuts, Tastatur, Tastenkombi
 
 ## Schreiben {#tasten-schreiben}
 
-Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) funktionieren dort: `Strg+Leertaste`, `Strg+M`, `Strg+Alt+A`, `Strg+Alt+→` und `Strg+Tab`.
+Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) funktionieren dort: `Strg+Leertaste`, `Strg+M`, `Strg+H`, `Strg+Alt+A`, `Strg+Alt+→` und `Strg+Tab`.
 
 | Kürzel | Wirkung |
 | --- | --- |
@@ -43,6 +43,15 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 | `Alt+L` | Wort unter dem Cursor lernen |
 | `Strg+M` | Nächste angestrichene Stelle (auch auf dem Mac mit Control) |
 
+## Suchen und Ersetzen {#tasten-suchen}
+
+| Kürzel | Wirkung |
+| --- | --- |
+| `Strg+F` / `Cmd+F` | Skriptsuche öffnen |
+| `Strg+H` | Suche mit Ersetzen öffnen (auf dem Mac ebenfalls Control) |
+| `Enter` / `Umschalt+Enter` im Suchfeld | Nächste / vorige Fundstelle, ohne automatischen Umlauf |
+| `Escape` | Such-/Prüffenster schließen |
+
 ## Ansicht und Dokumente {#tasten-ansicht}
 
 | Kürzel | Wirkung |
@@ -77,6 +86,6 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 
 Im normalen Browserfenster behält der Browser manche Kürzel für sich, zum Beispiel `Strg+N` (neues Fenster), `Strg+Tab` (nächster Browsertab) und je nach Browser `Strg+1` bis `Strg+8` (Tab wechseln). In der als App installierten Fassung stehen sie STROMSCRIPT meist zur Verfügung. Unabhängig davon erreichst du jede Funktion über Menüs, Werkzeugleiste oder Kontextmenü.
 
-`Strg+F` öffnet die Seitensuche des Browsers, nicht die Suche von STROMSCRIPT (Symbol **Suchen** in der Werkzeugleiste).
+`Strg+F` wird bei aktivem Skript für die STROMSCRIPT-Suche verwendet; die Lupe und **Bearbeiten → Suchen und Ersetzen …** sind gleichwertige Zugänge.
 
 <!-- suchbegriffe: Browser, reserviert, funktioniert nicht, Kürzel geht nicht, Mac, Cmd, Control, Windows -->

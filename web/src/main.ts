@@ -1,3 +1,5 @@
+import {scriptToolsDecorations} from './script-tools/decorations';
+import {initializeScriptTools} from './script-tools/tools';
 import { initializeIntro } from "./intro";
 import { finalizeMenuLayout } from "./toolbar-menus";
 import { acousticRoleDisplay } from "./acoustic-role-display";
@@ -290,6 +292,7 @@ export const editor: Editor = new Editor({
     derived,
     acousticRoleDisplay,
     roleSolo,
+    scriptToolsDecorations,
     pagination,
     spellingDecorations,
     ideasGuard(() => ideas?.sync()),
@@ -630,6 +633,7 @@ initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReport
 initializeWritingWorkspace();
 initializeSpelling(editor,ideas);
 finalizeMenuLayout();
+initializeScriptTools(editor,ideas);
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
 refreshDocumentAvailability();

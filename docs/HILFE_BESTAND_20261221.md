@@ -54,3 +54,8 @@ Zusätzlich prüft `web/tests/program-help.spec.ts` automatisch, dass jeder in d
 - Projektregel im parallel ergänzten Abschnitt „Verbindliche Pflege der Programmhilfe“ in `AGENTS.md` um den Pflegesatz, Ablageort und die automatische Menüpfadprüfung ergänzt (die parallelen Dokumentcommits `97096d5` und `4e9a74d` wurden übernommen).
 - Katalogeintrag I38 in `docs/BACKLOG.md`.
 - Pflegehinweise für Autoren der Hilfe in `docs/hilfe/README.md`.
+
+
+## Abgleich I02/I36 im gemeinsamen Lieferbranch
+
+Die bisherige Bestandsbeschreibung der alten Suche ist durch I02/I36 ersetzt: Kapitel 02/06/10/11/13 und Synonyme nennen die tatsächlich vorhandene nicht modale Suche, Strg+F/Strg+H und manuelle Formatprüfung. `14-suchen-fehler-finden.md` ist die gemeinsame Quelle für beide Werkzeughilfen und die allgemeine Hilfe. Die oben dokumentierte alte Plattformprüfungsabweichung wurde an die bereits vorhandene exakte Web-Topologie einschließlich `finish` angeglichen; Pflichtabhängigkeiten bleiben erhalten. [Laufender Liefernachweis](COORDINATION_FIND_REPLACE.md).

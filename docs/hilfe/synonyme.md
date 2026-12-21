@@ -28,3 +28,7 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Szene, Szenen, Szenenüberschrift
 - Seitenübersicht, Übersicht, Miniaturen
 - Fokusmodus, Vollbild, ablenkungsfrei
+
+- Suchen, Finden, Suche, Wortsuche, Textsuche
+- Ersetzen, Textersatz, Suchen und Ersetzen, Alle ersetzen
+- Fehler finden, Formatprüfung, Leerabsatz, Leerzeile, doppelte Leerzeichen, Mehrfachleerzeichen
