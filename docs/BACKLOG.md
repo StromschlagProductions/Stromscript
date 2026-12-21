@@ -6,7 +6,7 @@
 
 **Umfang der Lieferung:** Quelltexte `docs/hilfe/*.md` (14 Kapitel, eine Quelle für Anzeige und Suche; die autorisierte Story-Forge-Hilfe aus `docs/TIMELINE_HILFE.md` wird unverändert eingebunden), nicht-modales Hilfefenster `web/src/help/` (lazy geladen, Teil des Offlinepakets), Prüfung `web/tests/program-help.spec.ts`. Geplante Wünsche wie Suchen/Ersetzen, „Fehler finden“ (I36) oder nativer Fade-In-Export (I37) sind ausdrücklich nicht als vorhanden beschrieben. Bestandsaufnahme: [HILFE_BESTAND_20261221.md](HILFE_BESTAND_20261221.md).
 
-**Status:** in Umsetzung auf `feature/program-help`; Lieferstand folgt nach Veröffentlichung.
+**Status:** Am 21.12.2026 vollständig Web/PWA geliefert und öffentlich nachgeprüft. Hilfe-Commit `3262c7a`, öffentlich im gemeinsamen Programm `1a8927b99f399848a8f209f5727914c648806c96` (mit I02/I36 und deren Hilfekapitel 14), Lauf `50887465700`. [Liefernachweis](RESULT_20261221_PROGRAMMHILFE_WEB.md). Persönliche Abnahme von Texten und Darstellung offen.
 
 ## Priorisierte Korrekturen B33 und B34 – vollständig geliefert
 
@@ -239,7 +239,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I35 | Start-/Über-Fenster und einheitliche Segoe-Wortmarke | Zuerst Logo/Titel mit Version und © 2026 Stromschlag Productions, danach Nutzerbild mit großem weißem Bohemian-Slogan und ruhiger Logo-Überblendung; optional beim Start, jederzeit erneut aufrufbar. Segoe UI Bold mit enger Laufweite auch in der linken Wortmarke. | Vollständig Web/PWA geliefert und öffentlich nachgeprüft am 21.12.2026, Programm `c0ded29b4918a1f6847991e91d065b67b17dcda4`. Einschließlich ausdrücklich ergänzter kompakter Erledigt-Darstellung der Skriptnotizen. [Zuordnung](MENUES_STARTFENSTER.md), [Liefernachweis](RESULT_20261221_I29_I35_WEB.md). |
 | I36 | Manuelle Skript-/Formatprüfung: Fehler finden | Schwerpunkt echte leere Absätze; schwebendes nicht sperrendes Prüffenster, Vor/Zurück und direkte Korrektur im Skript. Hörspielregeln statt strenger US-Filmvorgaben; nachgestellte Spielanweisungen sind zulässig. | Im ausdrücklichen Folgeauftrag zusammen mit I02 umgesetzt: nicht modale manuelle Leerabsatz-/U+0020-Prüfung mit direkter Korrektur. Noch keine öffentliche Lieferung dieser Änderung behauptet; [aktueller Prüf-/Lieferstand](COORDINATION_FIND_REPLACE.md). Details unten. |
 | I37 | Export für Fade In prüfen | Gewünschter nativer Fade-In-Export, um STROMSCRIPT-Skripte im vorhandenen Fade In weiterbearbeiten zu können. Aktuelles Format und tatsächlich erhaltene Hörspielstruktur untersuchen; Quellprogramme/-dateien nicht verändern. | Am 21.12.2026 als neuer Austausch-/Prüfwunsch erfasst, Bezug I09/I17; keine fertige Unterstützung behaupten. |
-| I38 | Praktische Programmhilfe | Deutsche Hilfe zum tatsächlich vorhandenen Funktionsumfang unter Hilfe → STROMSCRIPT-Hilfe: Aufgaben- und Funktionseinstieg, Inhaltsverzeichnis, Suche mit Alltagsbegriffen, offline, Desktop und iPad. Pflege bei jeder Bedienänderung (AGENTS.md). | Auftrag vom 21.12.2026; Details und Lieferstand im Abschnitt I38 oben. |
+| I38 | Praktische Programmhilfe | Deutsche Hilfe zum tatsächlich vorhandenen Funktionsumfang unter Hilfe → STROMSCRIPT-Hilfe: Aufgaben- und Funktionseinstieg, Inhaltsverzeichnis, Suche mit Alltagsbegriffen, offline, Desktop und iPad. Pflege bei jeder Bedienänderung (AGENTS.md). | Am 21.12.2026 vollständig Web/PWA geliefert und öffentlich nachgeprüft (`1a8927b`, Lauf `50887465700`); Abschnitt I38 oben. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
