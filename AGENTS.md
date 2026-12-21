@@ -43,6 +43,14 @@ Der Katalog ist keine pauschale Entwicklungsfreigabe: Nur den ausdrücklich beau
 - Änderungen klein halten. Semantik, Darstellung und Projektionen trennen. Keine fremden proprietären Implementierungen übernehmen. Keine allgemeine Projektlizenz ohne Entscheidung des Inhabers festlegen.
 - Vor Änderungen docs/EDITOR_BEHAVIOR.md und docs/FILE_FORMAT.md berücksichtigen. Neue Übergänge, Speicheränderungen und Fehlerfälle mit passenden Web-Prüfungen absichern. Layoutänderungen an echten Fensteraufnahmen prüfen. Den Ablauf aus docs/TESTING.md ausführen und Grenzen offenlegen.
 
+## Verbindliche Pflege der Programmhilfe
+
+- Jede Änderung an sichtbaren Funktionen, Bedienabläufen, Menüpfaden, Bezeichnungen, Tastenkürzeln oder Speicher-/Ausgabeverhalten umfasst im selben Auftrag die Aktualisierung der betroffenen Nutzerhilfe. Dies gilt für Codex, Claude und andere ausführende Agenten; kein gesonderter Nutzerauftrag erforderlich.
+- Praktische Anleitungen, Funktionsreferenz, Suchbegriffe/Synonyme und Tastenkürzelübersicht gegen den tatsächlich gelieferten Produktstand abgleichen. Veraltete Angaben korrigieren oder entfernen; geplante Funktionen nicht als verfügbar beschreiben.
+- Eine gemeinsame versionierte Inhaltsquelle für Hilfeanzeige und Suche erhalten. Änderungen zusammen mit dem Produkt über den bestehenden Web/PWA- und Offline-Updateweg ausliefern; keine konkurrierende zweite Anleitung anlegen.
+- Vor Abschluss prüfen, ob die Änderung Hilfe betrifft. Betroffene Kapitel und nötige Verweise aktualisieren und angemessen prüfen. Der Lieferbericht nennt die aktualisierten Kapitel oder begründet kurz, warum keine Hilfeänderung erforderlich ist.
+- Solange die Programmhilfe erstmals aufgebaut wird, Änderungen anhand der aktuellen Hilfe-Arbeit koordinieren und deren Integration erhalten. Laufende externe Sitzungen werden durch diese Datei nicht automatisch benachrichtigt; vor Integration die aktuellen Regeln und den Produktstand erneut einlesen.
+
 ## Entwicklung der Web-App
 
 `shared/studio.json` bleibt die Quelle für Elementnamen, Enter-/Tab-Regeln, Profilgeometrie, Farben und Symbole; `shared/fixtures` enthält synthetische Testdokumente. Dokumentformat und bestehende IDs erhalten. Fachfunktionen im Web-Editor entwickeln. Schreiben und reguläre Werkzeuge funktionieren ohne KI; George und Steven bleiben optionale gestalterische Begleiter. Optionale spätere Modellanbindungen erfordern einen konkreten Auftrag und berechtigen nicht zur Übertragung privater Skripte.
