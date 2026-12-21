@@ -29,3 +29,8 @@ Status: Umsetzung vorbereitet; noch kein neuer Programmcode, keine Qualifikation
 ## B33 · erster Implementierungsstand
 
 Gemeinsame Großschreibung für manuelle Anlage, Rollenliste/Ideenübernahme und Umbenennen; geänderte Skript-Namensfelder werden in ihrer Autorenhistorie nachgeführt, IME nach Abschluss. Eigene einmalige B33-Bestandskorrektur mit kollisionssicherem Abschlussbeleg, getrennt von unveränderten Import-Originalbelegen. Sechs gezielte Chromium-Fälle bestanden (einschließlich tatsächlicher Downloads, UUID-Kollisionen, Undo/Wiederöffnen und IME). Die erste Eingabegegenprobe fand eine native Cursorverfälschung durch die zusätzliche CSS-Großschrift nach Unicode-Erweiterung; ohne zweiten Texttransform bestanden identische Eingaben. WebKit und vollständige Gesamtlieferung stehen noch aus; keine öffentliche Lieferung dieser Überarbeitung behauptet.
+
+
+## B34 · zweiter Implementierungsstand
+
+Sounddesign aus der Auswahl und dem Mischfilter entfernt. Der vorhandene gültige Initialauswahl-Fallback führt auch den alten Namen auf Szenen zurück. Atmo, SFX, Musik und Dialoge behalten ihre getrennten Inhalte/CSV-Ausgaben; die übrigen Berichtstypen bleiben erhalten. Zwei gezielte Chromium-Fälle einschließlich tatsächlichem Altwerteinstieg und unverändertem Skriptdokument bestanden. Keine öffentliche Lieferung behauptet; als Nächstes folgen die beauftragten Notiz-/Ideen-/Forge-/Rechtschreibflächen.
