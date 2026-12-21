@@ -34,6 +34,9 @@ jobs:
       - run: bash ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
         working-directory: web
+      - name: Cold original-font activation and missing-font refusal in both engines
+        run: npm test -- --workers=1 --repeat-each=5 tests/common-renderer.spec.ts --reporter=line,github
+        working-directory: web
       - name: Versioned feedback, validation and atomic changes
         run: npx playwright test -c playwright.consultation-contract.config.ts --reporter=line,github
         working-directory: web

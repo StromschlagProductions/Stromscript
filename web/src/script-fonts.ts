@@ -9,6 +9,10 @@ export function scriptFontsReady(): Promise<void> {
   return ready ??= (async () => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
+      // WebKit can expose an empty FontFaceSet before the initial style pass,
+      // even with the stylesheet downloaded. Resolve the cascade before
+      // validating its four original faces; never substitute a fallback.
+      getComputedStyle(document.body).getPropertyValue('font-family');
       const variants = [
         {style:'normal',weight:'400'}, {style:'normal',weight:'700'},
         {style:'italic',weight:'400'}, {style:'italic',weight:'700'},
