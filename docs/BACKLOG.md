@@ -6,6 +6,10 @@
 
 **Direkt danach B34 mitnehmen:** In „Unterlagen & Berichte“ den Eintrag „Sounddesign“ entfernen. SFX, Atmo, Musik und Dialoge erhalten. Der Anwender hat diese Bereinigung ausdrücklich für den nächsten Auftrag priorisiert. Die weitergehende Prüfung aller Berichtsnamen/-inhalte bleibt eigener Aufräumbedarf, kein pauschaler Auftrag zur Entfernung weiterer Berichte.
 
+## Zusätzlich in die nächste Änderungsrunde aufnehmen – I35
+
+**Am 21.12.2026 ausdrücklich bestätigt:** Start-/Über-Fenster mit Logo, Nutzerbild George/Steven, weißem Bohemian-Slogan, Segoe-Wortmarke, Version und © 2026 Stromschlag Productions. Die konsolidierte maßgebliche Fassung steht im Abschnitt I35. Frühere Hinweise auf lediglich unverbindliche Planung sind für diesen Umfang ersetzt; B33/B34 behalten ihren Vorrang.
+
 ## Aktueller Lieferstandard – 20.12.2026
 
 **Konkrete Implementierungsaufträge vollständig bis zur veröffentlichten und öffentlich geprüften Web-App ausführen: Umsetzung → Prüfungen/Korrekturen → Integration in den aktuellen Produktbranch → Web-Veröffentlichung → öffentliche Nachprüfung. Die Freigabe dafür ist bereits erteilt; keine erneute Schlussbestätigung verlangen.** Ein Entwurfs-PR oder Vorschauangebot beendet den Auftrag nicht. Keine eigenmächtigen Verbote für Produktmerge/Deployment in Fachaufträge schreiben. Ausnahmen nur bei ausdrücklich begrenzten Analyse-/Probeaufträgen oder konkret belegten echten Blockern. Windows bleibt eingefroren.
@@ -222,7 +226,9 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I32 | Rollenliste mehrzeilig einfügen | Eine kopierte Namensliste mit einer Rolle pro Zeile gesammelt in Rollen & Besetzung übernehmen, statt jede Rolle einzeln anzulegen. | Am 20.12.2026 gemeinsam mit I30/B31 als Programm `b1d41af` vollständig veröffentlicht und öffentlich nachgeprüft; Vorschau, sichere UUID-Sammelaktion, Rückweg und Wiederöffnen bestanden. [Nachweis](RESULT_20261220_I30_I32_B31_WEB.md). |
 | I33 | Ideen als Autorenhinweise im Skript | Ideen aus dem Pool als eigenständig platzierte Hinweise zwischen Skriptabsätzen einfügen, ohne Bindung an Nachbarabsätze; dort als hellgraue direkt bearbeitbare Hinweise anzeigen; derselbe Eintrag bleibt im Pool und optional auf der Zeitleiste verknüpft. Gemeinsam ein-/ausblendbar, ohne Einfluss auf Spielzeit oder Produktionsausgaben. | Als „Skriptnotizen“ mit unabhängigen Positionen und gemeinsamem Ideeninhalt. Am 21.12.2026 als Programm `9955f29183857d93fce5cccf82db8b183441eef5` vollständig Web/PWA veröffentlicht und öffentlich nachgeprüft; [Liefernachweis](RESULT_20261221_SKRIPTNOTIZEN_WEB.md), [Vertrag](SKRIPTNOTIZEN.md). |
 | I34 | Optionaler Schreibmaschinensound | Zuschaltbares akustisches Feedback beim Schreiben mit abwechslungsreichen Tastenklängen, Schlittenrücklauf bei Enter und eigener Lautstärke. Unabhängig vom visuellen Typewriter-Modus. | Am 21.12.2026 als inspirierender Komfortwunsch vorgemerkt; noch kein Implementierungsauftrag. Details unten. |
-| I35 | Optionaler Startbildschirm und „Über STROMSCRIPT“ | Vorhandenes Logo als gestaltete ein-/abschaltbare Starteinblendung; jederzeit erneut aufrufbare Programminfos mit Version, Urheberangaben und optionalen Credits. Ergänzende Idee: mit letztem Dokument, neuem Dokument oder leer starten. | Am 21.12.2026 als ausdrücklich nachrangige Gestaltungsidee aufgenommen. Gestaltung, Versionsdarstellung und Startoptionen noch gemeinsam auszuarbeiten; kein Implementierungsauftrag. |
+| I35 | Start-/Über-Fenster und einheitliche Segoe-Wortmarke | Zuerst Logo/Titel mit Version und © 2026 Stromschlag Productions, danach Nutzerbild mit großem weißem Bohemian-Slogan und ruhiger Logo-Überblendung; optional beim Start, jederzeit erneut aufrufbar. Segoe UI Bold mit enger Laufweite auch in der linken Wortmarke. | **Am 21.12.2026 ausdrücklich zur Aufnahme in die nächste Änderungsrunde freigegeben.** Maßgeblich ist die konsolidierte Fassung im Abschnitt I35; frühere abweichende Entwürfe sind überholt. Umsetzung und Web-Lieferung noch offen. |
+| I36 | Manuelle Skript-/Formatprüfung: Fehler finden | Schwerpunkt echte leere Absätze; schwebendes nicht sperrendes Prüffenster, Vor/Zurück und direkte Korrektur im Skript. Hörspielregeln statt strenger US-Filmvorgaben; nachgestellte Spielanweisungen sind zulässig. | Am 21.12.2026 ausdrücklich als gewünschte Funktion bestätigt; für nächsten passenden Codex-Auftrag erfasst, noch nicht implementiert. Details unten. |
+| I37 | Export für Fade In prüfen | Gewünschter nativer Fade-In-Export, um STROMSCRIPT-Skripte im vorhandenen Fade In weiterbearbeiten zu können. Aktuelles Format und tatsächlich erhaltene Hörspielstruktur untersuchen; Quellprogramme/-dateien nicht verändern. | Am 21.12.2026 als neuer Austausch-/Prüfwunsch erfasst, Bezug I09/I17; keine fertige Unterstützung behaupten. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
@@ -1217,7 +1223,7 @@ Verbindliche Bezeichnungen und Wirkung:
 Konkrete vom Anwender genannte Beispiele:
 
 - **Bearbeiten:** Die üblichen Standardbefehle sind erwartbar. Daneben wirkt das Untermenü **Skriptformat** unklar eingeordnet; Zweck und sinnvolle Gruppierung der Formatierungsbefehle prüfen.
-- **„Profilausrichtung wiederherstellen“:** Bedeutung und Auswirkung sind für den Anwender nicht verständlich. Vor einer Neubenennung oder Entfernung die tatsächliche Funktion prüfen und verständlich erklären; nicht ungeprüft als überflüssig behandeln.
+- **Aktuell ausdrücklich entschieden:** „Profilausrichtung wiederherstellen“ aus der sichtbaren oberen Werkzeugleiste entfernen. Der Anwender benötigt diesen unverständlichen Rücksetzbefehl dort nicht; die frühere bloße Prüf-/Umbenennungsoption ist durch die aktuelle Entfernungsentscheidung überholt. Bereits gespeicherte Absatzausrichtungen und Profilvorgaben dabei nicht löschen oder zurücksetzen.
 - **Rechtschreibkontrolle:** Die hinzugekommenen einzelnen Einträge verlängern Bearbeiten stark. Wortaktionen, Prüfung und Wörterbuchverwaltung in eine verständliche, kompakte Ordnung bringen. Keine konkrete neue Untermenüstruktur ist bereits beschlossen.
 - **Werkzeuge:** Die Mischung aus **Schauplätze**, **Lokale Ablage öffnen**, **Rollen und Besetzung** und **Unterlagen und Berichte** erscheint zusammenhanglos. Jeden vorhandenen Befehl nach Zweck prüfen und passend zuordnen.
 - **Doppelte Bereichszugänge:** Rollen/Besetzung und Unterlagen/Berichte sind bereits über die linke Bereichsnavigation erreichbar. Prüfen, ob zusätzliche Zugänge unter Werkzeuge hilfreich sind oder entfallen/zusammengefasst werden sollten. Die bestehende einheitliche Verwaltung nicht wieder in getrennte Dialoge aufspalten.
@@ -1233,6 +1239,71 @@ Ziel und Grenzen:
 - Abgrenzung: I28 bewahrt die konkreten Formatfarben-Presets; I29 behandelt die übergreifende Menüordnung. Keine konkurrierenden Detailanforderungen anlegen oder bereits abgeschlossene Navigationsarbeiten erneut als vollständig offen ausgeben.
 
 **Status: Vorgemerkt.** Dieser Eintrag hält den Aufräumbedarf fest und startet weder eine Implementierung noch einen neuen Build oder eine Veröffentlichung. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
+
+### Aktuelle Priorisierung und Ordnungsprinzip
+
+Der Anwender hat am 21.12.2026 bestätigt: Die vorgesehenen Korrekturen B33/B34 und die gewünschten Funktionen I35/I36 bleiben erhalten. **Vor Dual Dialog und Schreibmaschinensound soll die obere Menüstruktur gemeinsam sinnvoll festgelegt werden.** Die aktuelle Menüstruktur ist organisch gewachsen; neue Funktionen sollen künftig nicht einfach an beliebiger Stelle angehängt werden. Eine konkrete neue Menüfassung ist noch nicht freigegeben. Vor Umsetzung einen verständlichen Vorschlag mit vollständiger Zuordnung der tatsächlich vorhandenen Befehle besprechen. Keine neue Gesamtprüfung oder Änderung aller Fachfunktionen allein aus diesem Aufräumziel ableiten.
+
+Dauerhaftes Prinzip: Jeder Befehl erhält einen nachvollziehbaren Hauptort nach Zweck. Inhalt bearbeiten, Absatzformatierung, reine Ansicht, Datei-/Projektverwaltung und Prüfwerkzeuge auseinanderhalten. Zusammengehörige Befehle gruppieren, Namen verständlich machen und weitere Untermenüs sparsam verwenden. Alternative Zugänge über Werkzeugleiste/Kontextmenü dürfen gezielt bleiben, ohne mehrere widersprüchliche Verwaltungen aufzubauen. Bereichswechsel zu Rollen/Besetzung und Berichten gegen die vorhandene linke Navigation prüfen; auch bei eingeklappter Navigation und per Tastatur erreichbar bleiben. Fehlende Funktionen nicht versehentlich als bereits vorhandene Menüeinträge ausgeben.
+
+### Konkrete Rückmeldung zur oberen Werkzeugleiste, 21.12.2026
+
+Der Anwender prüft gerade die Oberfläche. Diese Rückmeldung betrifft die **direkte Werkzeug-/Symbolleiste** und die darüber erreichbaren Menüs; beide Ebenen in der Planung auseinanderhalten. Die übrigen Menüinhalte werden vom Anwender noch durchgesehen, deshalb keine komplette neue Struktur als freigegeben behandeln.
+
+**Entschieden zu entfernen:**
+- Den direkten Befehl **„Profilausrichtung wiederherstellen“** aus der oberen Leiste entfernen, siehe aktuelle Entscheidung oben.
+- Das **Figuren-/Rollen-Symbol** mit seiner aktuellen Funktion „rechten Reiter Rollen öffnen“ aus der oberen Werkzeugleiste entfernen. Der Anwender sieht keinen Grund, nur diesen einen der rechten Reiter per zusätzlichem Symbol hervorzuheben. Die Reiter Szenen/Ideenpool/Rollen selbst und Rollenverwaltung/Solo/Mute bleiben vollständig erhalten. Keine ungefragte Ersatzfunktion oder zusätzliche Szenen-/Ideenpool-Symbolreihe einführen. Das Symbol könnte später bei echtem Bedarf anders verwendet werden, ist jetzt aber nicht zu reservieren.
+
+**Als sinnvoll benannt / beibehalten:**
+- Neu, Öffnen und Speichern, Rückgängig/Wiederholen, Suchen.
+- Schnellzugang für Spielanweisung sowie die besprochenen Fett-/Kursivbefehle; vorhandene Tastenkürzel erhalten. Keine weitere Textformatfunktion allein aus fehlender Erwähnung entfernen.
+- Titelblattzugang.
+- Seiten-/fortlaufende Ansicht, Skriptzoom (z. B. 150 %), Skriptnotizschalter, Seitenübersicht und Fokusmodus.
+
+**Noch zu entscheiden:**
+- Direkte Buttons für Links/Zentriert/Rechts/Blocksatz werden vom Anwender hinsichtlich ihres Nutzens in der knappen Skriptwerkzeugleiste ausdrücklich infrage gestellt. Ihre vollständige Entfernung ist noch nicht eindeutig beschlossen; nicht aus dieser Frage eigenmächtig alle gespeicherten Ausrichtungen oder Formatierungsfunktionen streichen.
+- Der direkte Profilwähler CALVARIA Classic / KADAITCHA Compact wird hinsichtlich Häufigkeit, Platzbedarf, Benennung und möglicher Verlagerung ausschließlich in ein Menü hinterfragt. Noch keine neuen Profilnamen oder endgültige Entfernung freigegeben; bestehende Profile und Dokumentdaten erhalten.
+- Grundsätzlich keine unübersichtliche Verdopplung von Formatierungsbefehlen in Bearbeiten. Der Vorschlag eines eigenen Format-Menüs ist eine mögliche Zuordnung, noch keine freigegebene Endfassung. Nicht pauschal jede bewährte Alternative aus Menüs entfernen, nur weil ein Toolbarbutton existiert; die konkrete Zuordnung und Erreichbarkeit gemeinsam festlegen.
+
+**Separater Funktionswunsch I02 – Suchen und Ersetzen erneut bekräftigt:**
+Der Anwender ersetzt beim Schreiben wiederkehrende Wörter/Bezeichnungen und vermisst dafür Ersetzen zusätzlich zum vorhandenen Suchen. Den bereits erhaltenen Wunsch nach formatbewahrendem Suchen/Ersetzen konkret weiterführen; kein neuer doppelter Katalogpunkt. Dieses Gespräch beauftragt noch keine Such-/Ersetzungsimplementierung und erweitert den Menüumbau nicht stillschweigend. Spätere Ausgestaltung (einzeln/alle, Suchoptionen, Umfang, sichere Rücknahme) separat festlegen. Textformatierung und Rollenidentitäten erhalten; die bestehende Rollen-Umbenennung nicht mit blindem globalem Textaustausch verwechseln.
+
+**Status:** Präzisierungen im Katalog gesichert. Der Anwender sieht sich anschließend die Menüs weiter an. Keine Programmänderung, neue Toolbar oder neue Veröffentlichung durch diese Katalogpflege.
+
+### Weitere ausdrückliche Menüentscheidungen, 21.12.2026
+
+Diese aktuelle Präzisierung ersetzt widersprechende ältere Vorschläge innerhalb I29. Der Anwender hat die aktuellen Hauptmenüs konkret durchgesehen.
+
+**Werkzeuge:**
+- **„Lokale Ablage öffnen …“ aus Werkzeuge entfernen.** Geprüfter Istzustand in `refinement.ts`: Der Dialog listet lediglich geschlossene Einträge aus `recentEntries()` und öffnet sie über `reopenEntry`. „Datei → Letzte Projekte“ verwendet ebenfalls `recentEntries()`, umfasst aber die letzten Projekte allgemein und berücksichtigt die vorhandenen Datei-/Drive-Wege. Kein separater vom Anwender gewählter Ablageordner. Die Auswahl „Unbenannt/Wiederhergestellt …“ ist deshalb nicht als nachgewiesene Dateisystemablage erklären. Menüzugang entfernen, **keine Browserprojekte oder Sicherungen löschen**.
+- **Rollen & Besetzung** und **Unterlagen & Berichte** als zusätzliche Werkzeuge-Einträge entfernen; dieselben Bereiche bleiben über die vorhandene linke Navigation verfügbar.
+- **Spielzeitmodelle vergleichen …** kann unter Werkzeuge bleiben. Das ist der vorhandene Methodenvergleich, nicht bloß die normale Zeitgrafik in Story Forge. Keine neue Analyse oder Änderung der Berechnung daraus ableiten.
+- **Fehler finden … (I36)** hier als bewusst gestartete Prüfung einordnen.
+- **Schauplätze …** wird hinsichtlich Zweck und Zuordnung unter Werkzeuge hinterfragt; einen passenden Ort im Zusammenhang mit Projekt-/Schauplatzverwaltung beziehungsweise Berichten festlegen. Keine stille Löschung dieser Daten oder Funktion.
+
+**Ansicht:**
+- **Layoutprofil ausschließlich im Ansicht-Menü anbieten; den direkten Wähler aus der oberen Werkzeugleiste entfernen.** Das ersetzt den vorherigen offenen Prüfstatus. Profile und gespeicherte Wahl erhalten, keine Profilumbenennung beschlossen.
+- Layoutprofil, Formatfarben und Take-Nummern thematisch direkt zusammen gruppieren.
+- Oberflächenskalierung und Skriptzoom nebeneinander gruppieren; weiterhin getrennte Einstellungen, kein gemeinsamer Skalierungsfaktor.
+- Fokusmodus, rechte Seitenleiste, Titelblatt im Editor ein-/ausblenden, Seitenübersicht Klein/Groß und Seitenumbruchoptionen bleiben hier sinnvoll.
+- F6 schaltet inzwischen die gesamte rechte Leiste mit Szenen/Ideenpool/Rollen; entsprechend verständlich benennen, nicht irreführend nur als Szenenliste ausgeben.
+- **„Szenenbesetzung umschalten“** ist dem Anwender unklar. Geprüft: schaltet die Besetzungszeile unter der Szenenüberschrift, nicht die Rollenverwaltung oder rechte Seitenleiste. Besserer Beschriftungsvorschlag **„Szenenbesetzung anzeigen“** mit erkennbarem Zustand; Funktion vor der Benennungsentscheidung erklären. Noch keine Entfernung gewünscht.
+
+**Bearbeiten deutlich reduzieren:**
+- Als vertraute Standardgruppe können **Rückgängig/Wiederholen, Ausschneiden, Kopieren und Einfügen** verbleiben; vorhandene Tastenkürzel erhalten. Der Anwender nutzt überwiegend Tastatur/Kontextmenü.
+- Die zusätzlichen Einträge für Spielanweisung im Dialog, spezielles Fountain-Einfügen, Fett/Kursiv/Unterstrichen, Suchen, Skriptformat, Links/Zentriert/Rechts/Blocksatz und Profilausrichtung aus diesem Hauptmenü entfernen. Die vereinbarten verbleibenden Toolbar-/Kontextzugänge und Tastaturwege erhalten. Kein Auftrag, sämtliche Fachfunktionen zu löschen.
+- **„Profilausrichtung wiederherstellen“** sowohl aus der direkten oberen Leiste als auch dem bisherigen Bearbeiten-Menü entfernen; keinen gleichartigen neuen redundanten Eintrag ohne Bedarf anlegen. Bestehende gespeicherte Absatz-/Profilvorgaben erhalten.
+- **Wort lernen** und **Nächste Fundstelle** nicht mehr als einzelne Einträge auf oberster Bearbeiten-Ebene. Alt+L/Strg+M und die sinnvollen Kontextwege bleiben erhalten.
+- **„Wortaktionen …“** wird vom Anwender als unverständlich angesehen und soll nicht als weiterer Hauptmenüeintrag stehen bleiben. Geprüft: Das ist ein Aktionsdialog zum **aktuellen Wort** (Vorschläge/Korrektur/Lernen/Ignorieren), keine Historie gelernter Wörter. Sinnvollen Touch-/Tastaturzugang zu diesen Aktionen innerhalb der kompakten Rechtschreibbedienung erhalten und verständlich benennen.
+- **„Rechtschreibung und Wörterbuch …“ bleibt.** Die **Hilfe zur Rechtschreibung** in diesem Bereich als Hilfezugang anbieten, etwa bei der vorhandenen Wörterbuchinformation; separaten Hauptmenüeintrag entfernen. Kein Verlust vorhandener Anleitung oder Funktionen.
+- Der vorherige Vorschlag eines zusätzlichen Format-Hauptmenüs ist **nicht** allein durch diese Bereinigung freigegeben. Keine bloße Verschiebung aller vom Anwender als redundant gestrichenen Einträge in ein neues ebenso langes Menü.
+
+**Datei:**
+- Die bestehende Gliederung und Trennlinien werden positiv beurteilt; Neu/Öffnen/Letzte Projekte, Speichern/Speichern unter/Kopie/lokale Sicherungen, Import/Export und Druckwege erhalten.
+- **„Titelblatt gestalten …“ aus Datei entfernen**, weil der direkte Titelblattzugang bereits vorhanden und gewünscht ist. Die Gestaltung selbst bleibt erhalten.
+- Eigenen optionalen **Fade-In-Export** prüfen, siehe I37. Das ist eine neue Austauschfunktion, kein bereits vorhandener Befehl und kein automatischer Zusatzumfang des Menüumbaus.
+
+**Offene Einzelheiten:** Konkreter Ersatzort für Schauplätze und für die verständlich zusammengefassten Wortaktionen, endgültige Beschriftung der Szenenbesetzungsanzeige sowie die komplette Zuordnung im schmalen/Touchlayout. Restliche Menüs nicht aufgrund bloßer Nicht-Erwähnung entfallen lassen. Zuerst eine konsolidierte Menüfassung vorlegen; noch kein neuer Implementierungs-/Veröffentlichungslauf durch diese Planung.
 
 ## B29 – Gesamtspielzeit verändert sich unerwartet nach dem Verschieben von Szenen
 
@@ -1461,18 +1532,44 @@ Am 21.12.2026 vollständig zur Umsetzung und Web/PWA-Lieferung beauftragt: B33 g
 B33 und direkt anschließend B34 sind im eigenen Arbeitszweig implementiert und gezielt gegen tatsächliche gespeicherte Dateien geprüft. Die gemeinsame Forge-Fläche, schlichte rechte Liste, drei Notizansichten, eigenes Kontextmenü, bewusste Übernahme in Dialog/SFX/Musik/Atmo sowie derselbe Rechtschreibworker in allen Ideen-/Notizflächen sind eingebaut. Bisherige lokale Prüfungen bestätigen insbesondere gemeinsame Historie/IDs, Dialogabbruch, Fokusgeometrie, unabhängige Positionen, mehrzeilige Texte, Wörterbuch und Ausgabeausschluss. Vollständige Browser-/Produktions-/PWA-Qualifikation, Integration und öffentliche Lieferung sind noch nicht abgeschlossen. Historische Nachweise oben bleiben erhalten; [aktueller Vertrag](SKRIPTNOTIZEN.md), [Arbeitsstand](COORDINATION_FORGE_REFINEMENT.md).
 ## I35 – Optionaler Startbildschirm und „Über STROMSCRIPT“
 
-**Quelle: Design-Chat „03 – Design & Benutzeroberfläche“, Anwenderidee vom 21.12.2026. Priorität ausdrücklich niedrig; zunächst gemeinsam gestalterisch ausarbeiten.**
+### Maßgebliche Gesamtfassung – für die nächste Änderungsrunde freigegeben, 21.12.2026
 
-- Gewünscht ist eine Logo-/Programmeinblendung beim Start (Startbildschirm/Splashscreen) mit dem bereits vorhandenen STROMSCRIPT-Logo. Kein neues Logo erfinden.
-- Mögliche Form laut Anwender: ein mittig über dem Arbeitsbereich liegendes Fenster in angemessener Größe, das sich wegklicken lässt. Die Anzeige beim Start soll optional ein-/abschaltbar und später erneut aufrufbar sein. Exakte Größe, Verhalten und Menüplatzierung sind noch nicht entschieden.
-- Dazu eine jederzeit erreichbare Funktion „Über STROMSCRIPT“ mit Produktname/Logo, tatsächlicher Version und Urheber-/Copyrightangaben. Mögliche persönliche Namenszeile für den Anwender; keine echte Registrierung, Lizenzierung oder Kontopflicht als daraus abgeleitete Anforderung.
-- Als visuelle Anregung beschreibt der Anwender Fade In: langsames Einblenden des Schriftzugs, Unterzeile und laufender Credittext. Dies ist seine Beobachtung/Referenz und noch keine beschlossene Animation oder nachgeprüfte Aussage über die Fremdsoftware.
-- Einblendung, Unterzeile, Credits, persönliche Namenszeile und verlässliche Versionsdarstellung später gemeinsam konkretisieren. Keine neue Versionsnummer, Copyrightinhaberschaft, Mitwirkendenliste oder Registrierung erfinden; vorhandenen Versions-/Buildstand vor einem technischen Auftrag prüfen.
-- Ergänzend genannt: wählbares Startverhalten **letztes Dokument öffnen / neues Dokument anlegen / leer starten**. Als eigener funktionaler Teil der Idee behandeln; bisherige Wiederherstellung und gespeicherte Dokumente berücksichtigen. Noch keine konkrete Speicherspezifikation oder Änderung des aktuellen Startverhaltens beschlossen.
-- Startbildschirm, erneut aufrufbare Programminfos und Dokument-Startverhalten sollen gestalterisch zusammenpassen; Startbildschirm darf optional bleiben. Zunächst Vorschlag/Visualisierung besprechen, bevor eine Umsetzung beauftragt wird.
-- Bezug: I19/I22 (vorhandene Marke und Oberfläche), I18/I09 (Dokumentzustände/Wiederherstellung), I29 (verständliche Menüs).
+**Ausdrücklicher aktueller Anwenderauftrag:** Alles nachstehend Vereinbarte in den nächsten passenden Entwicklungsauftrag aufnehmen und mit dieser Änderungsrunde einbauen. I35 ist damit keine nur nachrangige unverbindliche Idee mehr. Bereits vorrangig eingeordnete Korrekturen B33/B34 bleiben erhalten. Dies ist die konsolidierte aktuelle Fassung; die weiter unten erhaltenen Einzelnotizen dokumentieren die Herleitung und werden bei Widerspruch durch diese Fassung ersetzt.
 
-**Status:** Planungsidee im Katalog gesichert, noch nicht fertig gestaltet und nicht zur Implementierung beauftragt. Sie verdrängt keine bereits priorisierten Korrekturen.
+**Fenster und Zugänge**
+
+- Ein gestaltetes, mittiges Start-/Über-Fenster über dem Arbeitsbereich, im dunklen Grau-/Schwarz-Look der Homepage. Geeignete responsive Größe für Desktop und iPad; das 4:3-Nutzermotiv mit Gesichtern, Händen und fertigem Slogan vollständig erhalten. Frühere ca. 680 × 500 px waren eine erste Größenidee, kein Auftrag zum Abschneiden des Motivs.
+- Beim Start optional anzeigen; **„Beim Start anzeigen“** als dauerhaft gemerkte Auswahl. Dasselbe Fenster jederzeit unter **Hilfe → Über STROMSCRIPT** erneut öffnen können.
+- Über Schaltfläche **„Weiter“** beim Start beziehungsweise **„Schließen“** beim erneuten Aufruf sowie ×/Escape jederzeit sofort schließen. Die Animation erzwingt keine Wartezeit und legt kein neues Dokument an. Vorhandenes Dokument-/Wiederherstellungsverhalten erhalten.
+- Ruhige weiche Überblendung; bei aktivierter Systempräferenz zur Bewegungsreduktion eine statische Ansicht. Genaue Zeiten vernünftig im ruhigen Charakter umsetzen; die diskutierten ca. eine Sekunde Überblendung/fünf bis sechs Sekunden Standzeit sind Entwurfsrichtwerte. Kein eigener allgemeiner Freigabestopp wegen noch nicht numerisch festgelegter Sekundenwerte.
+
+**Abfolge**
+
+1. **Zuerst reine Titelansicht:** weißes Doppelring-Emblem, darunter **STROMSCRIPT** als kompakte Wortmarke, dazu tatsächliche Programmversion und **© 2026 Stromschlag Productions** auf dunklem Hintergrund. Diese Ansicht zunächst einige Sekunden stehen lassen.
+2. **Danach George und Steven:** in die vom Anwender selbst gesetzte Fassung **George&Steven_Info(1).webp** überblenden. Die darin bereits enthaltenen großen weißen Bohemian-Typewriter-Großbuchstaben samt dunklem Schatten **unverändert übernehmen**: **LET THEM HEAR IT, / DON'T TELL THEM.** Kein erneutes ungefähres Nachsetzen und keine zusätzliche doppelte Sloganzeile über dieses Bild legen.
+3. **Logo im Figurenmotiv:** im oberen Bereich bei den Köpfen mit weicher Abdunklung zeitweise das weiße Doppelring-Emblem und die STROMSCRIPT-Wortmarke einblenden; darunter kleiner **Stromschlag Productions**. Der fertige Slogan bleibt sichtbar. Keine harte Trennkante zwischen abgedunkeltem und unverändertem Bildbereich.
+4. Wieder sanft zur vollständigen Figurenansicht zurückblenden; ruhige wiederkehrende Folge, solange geöffnet. Die anfängliche reine Titelansicht darf dabei nicht wegfallen. Logos und Produktionsname als getrennte Ebenen umsetzen, das Nutzerbild selbst erhalten.
+
+**Schriften, Texte und Daten**
+
+- Produktwortmarke **STROMSCRIPT in Segoe UI Bold, Großbuchstaben, enger Laufweite**; Homepage-Referenz **−0,05 em / Photoshop-Laufweite −50**. Einheitlich im Start-/Über-Fenster und in der linken Seitenleiste. Kleinere Darstellung auf Lesbarkeit prüfen.
+- Der **Slogan** bleibt die fertige weiße **Bohemian-Typewriter**-Gestaltung im Nutzerbild; nicht auf Segoe umstellen. Gold-Beige und die kleinere gemischt geschriebene Assistentenvorschau sind verworfen.
+- Verbindliche Copyrightzeile: **© 2026 Stromschlag Productions**. **Keine** Zeile „Ein Programm von Lars Eickstädt“ und keine persönliche Registrierungszeile.
+- Version aus dem tatsächlich laufenden Web-Produktstand ableiten, keine Beispielnummer fest einbauen. Keine laufenden Credits oder erfundene Mitwirkendenliste ergänzen.
+- Segoe-Wortmarke auf allen Geräten gleich darstellen; nur ein CSS-Fontstack mit lokalen Systemschriften genügt nicht. Für feste Produktnamen hochwertige transparente **Wortmarkengrafiken** verwenden oder einen tatsächlich passend lizenzierten Einbettungsweg nachweisen. Die bloße Verfügbarkeit einer Segoe-Datei erlaubt keine öffentliche Webfont-Verteilung. Die geprüfte Microsoft-Unterscheidung zwischen fertiger Wortgrafik und Fontdatei steht unten.
+- Kein pauschaler Austausch der UI-/Skriptschrift, keine Änderung an PDF-Geometrie, Spielzeitberechnung, Schreibfluss oder Datenwegen. Die separate Homepage wird mit diesem STROMSCRIPT-Auftrag nicht umgebaut.
+
+**Maßgebliche Ressourcen und Übergabe**
+
+- Doppelring-Master aus dem vorhandenen Repository-Paket verwenden, nicht das vereinfachte Einzelring-App-Icon als großes Hauptlogo.
+- Ausschließlich die **neueste Nutzerfassung** `George&Steven_Info(1).webp` verwenden. Library-ID: `libfile_fde3_f-640950de15fc8191af05d0dcf5e4ed13_71c74d5df65c81919718fae4f52f8507`. Sie ersetzt das frühere `George&Steven_Info.webp` und beide Assistentenvorschauen.
+- **Ressourcen jetzt im Repository bereitgestellt:** [assets/branding/startscreen/README.md](../assets/branding/startscreen/README.md) nennt alle Dateien, Maße und Prüfsummen. Das unveränderte Nutzerbild liegt als `assets/branding/startscreen/george-steven-slogan-approved.webp` vor (2048 × 1536 px, 248.458 Bytes, SHA-256 `0972f51720ab81e0ee2290b4a6fbf98fe4c49bbd2941fd0f7b76e69e710d12c7`). Die fertigen Segoe-UI-Bold-Wortgrafiken `stromscript-wordmark-segoe-white.png` und `stromschlag-productions-wordmark-segoe-white.png` liegen im selben Ordner; transparente PNGs, Laufweite −0,05 em. Diese Ressourcen verwenden statt erneut Anhänge oder Schriftdateien beim Anwender anzufordern. Keine Segoe-/Bohemian-Fontdatei wird dadurch öffentlich verteilt.
+- Der Slogan ist im freigegebenen Bild bereits enthalten; für diesen Einbau wird deshalb keine Bohemian-Webfont-Verteilung benötigt.
+- Passende Web-Prüfungen inklusive Offline-/Updateweg und sichtbarer Bild-/Schriftabnahme mit den tatsächlich verwendeten Ressourcen; vollständige Integration, Web/PWA-Veröffentlichung und öffentliche Nachprüfung gemäß AGENTS.md/AUFTRAGSSTANDARD.md, ohne erneute Schlussfreigabe. Keine Windows-Builds.
+
+**Getrennt erhaltene Zusatzidee:** „Letztes Dokument / Neues Dokument / Leer starten“ bleibt eine ergänzende Startverhaltensidee und wird nicht stillschweigend mit diesem reinen Start-/Über-Fenster eingeführt. Der vorliegende abgestimmte Umfang kann unabhängig davon geliefert werden.
+
+**Status:** Für den nächsten Entwicklungsauftrag zur Umsetzung vorgemerkt und ausdrücklich freigegeben; noch nicht als implementiert oder veröffentlicht gemeldet. Die folgenden Einzelnotizen sind Entwicklungshistorie und Ressourcenbelege.
 
 ### I35 – geprüfte Logoressourcen, 21.12.2026
 
@@ -1516,3 +1613,113 @@ Der Abschnitt mit der Frage „Can I include graphic files ... in my game or app
 Ein echtes eingebundenes Segoe-Webfont bleibt eine alternative technische Lösung, falls dafür passende Rechte vorliegen. Eine bei Microsoft erreichbare Fontdatei oder deren Einbettungsflags allein nicht als allgemeine Weiterverteilungslizenz behandeln.
 
 **Status:** Schriftwahl und kompakter Markenlook bestätigt und im Katalog gesichert. Bereitstellung als fertige Wortmarkengrafik ist der hieraus entwickelte Umsetzungsvorschlag; noch keine eingebaute Logo-/Startbildschirmänderung behaupten.
+
+## I36 – „Fehler finden“: manuelle Skript- und Formatprüfung für Hörspiele
+
+**Ausdrücklicher Anwenderwunsch vom 21.12.2026, anhand des bisherigen Fade-In-Arbeitsablaufs:** Der Anwender startet eine Prüfung während des Schreibens oder vor der Skriptauslieferung. Besonders wichtig sind echte leere Absätze, die beim normalen Lesen unsichtbar bleiben. Die Prüfung soll sinnvolle strukturelle Auffälligkeiten finden, ohne Hörspieltexte nach strengen US-Filmdrehbuch-Konventionen zu beanstanden.
+
+### Start, Fenster und direkte Korrektur
+
+- Ein bewusst aufrufbarer Menüpunkt, gewünschte Bezeichnung **„Fehler finden …“**; genaue Zuordnung zu Bearbeiten/Werkzeuge beziehungsweise anderer bestehender Menügruppe bei I29 sinnvoll abstimmen. Kein zusätzlicher Navigationshauptbereich erforderlich.
+- Ein schwebendes **nicht modales** Prüffenster wie im geschilderten Beispiel: aktueller Befund verständlich beschrieben, **Vor/Zurück** zwischen Fundstellen und Schließen. Während das Fenster offen ist, bleibt der Skripteditor vollständig zur Korrektur bedienbar.
+- Die aktuelle Fundstelle im Skript sichtbar anspringen und eindeutig kenntlich machen. Von dort aus kann der Anwender unmittelbar löschen, ändern oder umformatieren und anschließend weiterprüfen. Die Navigation darf keine Änderungen allein durch den Besuch ausführen.
+- Nach Korrektur den Befund gegen den aktuellen Dokumentstand neu prüfen. Eine beseitigte Auffälligkeit verschwindet aus den Fundstellen; nicht mit einer veralteten Liste weiterarbeiten. Verbleibende Positionen und Vor/Zurück nach Änderungen, Undo/Redo und Dokumentwechsel korrekt behandeln. Hintergrundaktualisierung ohne dauernden Fokus-/Cursorsprung.
+- Bei keinen verbleibenden Befunden verständlich melden, nicht endlos zwischen alten Fundstellen springen. Keine automatische pauschale Bereinigung, keine ungefragte Entfernung absichtlicher Inhalte.
+
+### Wichtigster Prüffall: echte Leerabsätze
+
+- Leere Skriptabsätze und nur aus Leerraum bestehende Skriptabsätze erkennen, etwa einen leeren Handlung-/Action-Absatz mitten im Dialogablauf. Formatierungsabstand, automatisch erzeugter Seitenraum, weicher Zeilenumbruch und tatsächlicher leerer Absatz sind unterschiedliche Dinge.
+- Gewünschte automatische Abstände, insbesondere kompakte Atmo-/SFX-/Musikgruppen aus B31 und die regulären Außenabstände, nicht als Leerzeilenfehler behandeln oder entfernen.
+- Der Anwender nennt selbst zwei/drei absichtliche Leerabsätze vor „Ende“/„THE END“. Diese können als Fundstellen sichtbar werden, müssen aber manuell entschieden werden können. Keine automatische Löschung, kein neuer inhaltlicher Fehler und keine Änderung der Ende-/Nachspannregel allein wegen dieser Beobachtung.
+- Notizkästen, ausgeblendete Skriptnotizen, nicht vorhandene Skriptanteile, technisch notwendige leere Editor-Start-/Endzustände und Titelblattabstände nicht ungeprüft als leere Textabsätze des Hörspiels melden.
+- Ungewollte Leerzeichen und weitere tatsächlich sinnvolle Format-/Strukturprüfungen sind ergänzende mögliche Kategorien. Den endgültigen ersten Regelumfang fachlich eingrenzen und nachvollziehbar benennen; nicht alle Fade-In-Kategorien oder strenge Standardformat-Vorgaben pauschal übernehmen. Schwerpunkt bleibt die Leerabsatzsuche.
+
+### Ausdrücklich zulässige Hörspielstruktur
+
+- Eine **Spielanweisung/Sprechanweisung darf am Ende eines Takes stehen**, ohne dass danach erneut Dialog derselben Rolle folgen muss.
+- Beispiel: Rolle A spricht „Was ich noch sagen wollte …“, danach steht **„(wird unterbrochen)“**, anschließend beginnt Rolle B. Das ist gültig und **darf nicht als Fehler oder Warnung behandelt werden**.
+- Spielanweisungen zwischen mehreren Dialogteilen desselben Takes bleiben ebenfalls zulässig. Keine Umwandlung solcher Anweisungen in Handlung/Action verlangen.
+- Keine unerwünschte Standardprüfung „auf jede Spielanweisung muss Dialog folgen“. Auch keine pauschalen Layout-, Schrift- oder Ausdruckswarnungen allein aus US-Filmskriptregeln ableiten.
+- Prüfregeln richten sich nach den tatsächlich vereinbarten STROMSCRIPT-Hörspielverträgen. Ungewöhnliche, aber erlaubte Autorengestaltung von tatsächlich kaputter Struktur unterscheiden. Keine grammatische, dramaturgische oder KI-basierte Textkritik aus diesem Auftrag ableiten.
+
+### Erhalt und spätere Abnahme
+
+- Bestehendes Schreiben, Auswahl, Undo/Redo, echte Rollenidentitäten, Skriptnotizen und deren unabhängige Positionen erhalten. Die Prüfung verändert weder Text noch Projekt allein durch ihren Start; normale explizite Korrekturen laufen über die vorhandene Bearbeitung.
+- Keine Änderung von Schrift/PDF-Geometrie, Spielzeitformeln, Ende-Abgrenzung, persönlichen Wörterbüchern oder Produktionsdaten. Keine Pflichtprüfung vor Schreiben/Speichern/Export.
+- Synthetische Abnahmen: echter leerer Action-Absatz, mehrere/weißraumgefüllte Absätze, reguläre Formatabstände, absichtliche Leerabsätze vor Ende, nachgestellte „wird unterbrochen“-Anweisung, laufende Korrektur mit verschwundener Fundstelle, Undo/Redo, Vor/Zurück, keine Befunde, Dokumentwechsel und lange Skripte. Private Aufnahme und reale Hörspieltexte nicht veröffentlichen.
+
+**Status:** Als Funktion zur Umsetzung gewünscht und im gemeinsamen Katalog erfasst; noch keinem neuen ausführenden Codex-Auftrag zugeteilt, keine Programmänderung oder Veröffentlichung durch diese Katalogpflege. Bei der nächsten passenden Auftragsformulierung berücksichtigen; bestehende ausdrücklich vorrangige Korrekturen B33/B34 erhalten. Bezug I10/I15/I29 und Editorverträge. Ein konkreter Implementierungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
+
+### I35 – George und Steven als Bildmotiv mit Slogan, 21.12.2026
+
+**Bestätigte Bild-/Textanordnung aus dem Design-Chat:**
+
+- Der Anwender hat **George&Steven_Info.webp** als Bild für den Start-/Über-Entwurf bereitgestellt. Beide Figuren stehen im Werkstattmotiv mit sichtbaren Gesichtern und ausgestreckten Händen; das Bild nicht mit den bisherigen kleinen Porträt-/Transparentassets verwechseln.
+- Slogan exakt **„Let them hear it, don't tell them.“**, mittig über den Händen auf Brusthöhe, unterhalb der Gesichter. Gesichter und Hände erkennbar lassen. Ursprünglich Gold-Beige; nach der ersten Vorschau wünscht der Anwender wegen der geringen Hervorhebung eine neue Prüffassung in **Weiß mit der echten Bohemian Typewriter** (siehe unten). Logo und STROMSCRIPT bleiben weiß.
+- Als erste **noch nicht abgenommene Platzierungsvorschau** wurde der Slogan zweizeilig angeordnet: „Let them hear it,“ / „don't tell them.“. Der Umbruch und die konkrete Größe sind Entwurfsentscheidungen; die finale präzise Schrift-/Farbsetzung folgt nach gestalterischer Abstimmung.
+- Animationsidee des Anwenders: dunkle Titelansicht und George-/Steven-Motiv sanft abwechselnd ein-/ausblenden. Der Vorschlag, Logo und Programminformationen dabei stehen zu lassen, sowie genaue Zeiten/Schließverhalten sind noch nicht endgültig abgestimmt. Keine bereits implementierte Animation behaupten.
+- Quelldatei derzeit als private Chat-/Library-Anlage vorhanden: Library-ID `libfile_fde3_f-dae9e8062cf48191bb65b6afd4ae68b2_71c74d5df65c81919718fae4f52f8507`. Kein Repository-Dateipfad und kein automatischer Zugriff anderer Codex-Sitzungen nachgewiesen. Vor einem Entwicklungsauftrag das Original über einen autorisierten, für den ausführenden Entwickler tatsächlich erreichbaren Ressourcenweg bereitstellen. Dieser Katalogeintrag veröffentlicht keine Bilddatei.
+- Die erzeugte Bildvorschau ist eine Gestaltungshilfe. Beim späteren Einbau Originalbild plus präzise gesetzte Sloganebene verwenden; kein aus einer KI-Vorschau entnommener Schriftzug als verifizierte Segoe-Wortmarke.
+
+### I35 – Sloganvorschau in Weiß mit echter Bohemian Typewriter, 21.12.2026
+
+Nach der gold-beigen Vorschau meldet der Anwender: Der Slogan hebt sich zu wenig ab. Als nächste Prüffassung wünscht er **Weiß** und ausdrücklich die **echte Bohemian Typewriter**.
+
+- Originaldatei in den gespeicherten Dateien wiedergefunden und lokal anhand des Fontnamens validiert: **Bohemian typewriter / Regular**, `Bohemian Typewriter.ttf`, 170.444 Bytes, Library-ID `libfile_fde3_f-7ab10a0f4eb08191b7cda7de74a334e1_71c74d5df65c81919718fae4f52f8507`, Version 0.
+- Eine neue exakte Satzvorschau auf dem unveränderten Originalfoto wurde erstellt: weißer zweizeiliger Slogan, Original-TTF als Textebene, dezenter dunkler Schatten. Originalfont-Einbettung im internen Satzdokument geprüft; keine generativ angenäherte Schrift als Original ausgegeben.
+- **Abgrenzung:** Diese Typewriter-Schrift betrifft den **Slogan**, nicht die bestätigte Segoe-UI-Bold-Wortmarke STROMSCRIPT. Der konkrete Weißentwurf ist noch nicht persönlich abgenommen.
+- Die Originalschrift ist privat vorhanden; ihre öffentliche Webfont-/Repository-Verteilung ist dadurch nicht freigegeben. Bei späterer Umsetzung private Fontdatei und feste Textgrafik unterscheiden. Die ältere I13-Notiz zur unbestätigten Originalverfügbarkeit ist für die hier wiedergefundene Library-Datei präzisiert; ein Drive-Ablageort/Drive-Fontabgleich bleibt weiterhin unbestätigt.
+
+### I35 – vom Anwender gesetzte Großbuchstabenfassung als maßgebliches Bild
+
+**Ausdrücklich vom Anwender am 21.12.2026 zur Verwendung bestimmt:** die neue Anlage **George&Steven_Info(1).webp**, Library-ID `libfile_fde3_f-640950de15fc8191af05d0dcf5e4ed13_71c74d5df65c81919718fae4f52f8507`.
+
+- Diese vom Anwender selbst bearbeitete Fassung ist ab jetzt die maßgebliche Bildvorlage. Ihr bereits gesetzter weißer Bohemian-Typewriter-Slogan in **Großbuchstaben**, größerer Schrift und mit dunklem Schatten wird **unverändert übernommen**. Sie ersetzt die vorherige gold-beige sowie die kleinere weiß gemischt geschriebene Assistentenvorschau.
+- Sichtbarer Wortlaut der gelieferten Bildvorlage: **„LET THEM HEAR IT,“ / „DON'T TELL THEM.“**. Dies ist die bestätigte Großbuchstaben-Darstellung des bereits vereinbarten Slogans, kein neuer Slogan.
+- Originalbild nicht generativ neu zeichnen, Texte nicht erneut ungefähr nachsetzen, keine andere Version aufgrund eines älteren Library-IDs/Dateinamens benutzen. Bei späterer Ressourcenbereitstellung genau diese neue Anlage für den ausführenden Entwickler tatsächlich zugänglich machen. Der Katalogeintrag allein ist kein Dateizugriff und veröffentlicht das Bild nicht.
+- Neue Animations-/Kompositionsfrage des Anwenders: im oberen Bildbereich bei den Köpfen zeitweise das STROMSCRIPT-Logo einblenden, darunter den Produktionsnamen **Stromschlag Productions**. Die genehmigte Bildfassung dient dabei als Grundlage.
+- Als noch abzustimmender Gestaltungsvorschlag: oberer Bildbereich mit weichem Verlauf abdunkeln; dort weißes Doppelring-Emblem, darunter STROMSCRIPT in kompakter Segoe-UI-Bold-Wortmarke und kleiner der Produktionsname. Der bereits im Bild vorhandene Slogan bleibt unverändert sichtbar. Danach wieder sanft zur vollständigen Figurenansicht zurückblenden.
+- Genaue Positionen, Größen, Schreibweise der zusätzlichen Produktionszeile und Ablauf/Zeiten sind noch nicht visuell abgenommen. Keine bereits fertig umgesetzte Animation behaupten.
+
+### I35 – bestätigte Startreihenfolge und Copyrightzeile, 21.12.2026
+
+**Aktuelle Präzisierung des Anwenders:**
+
+1. Beim Öffnen erscheint **zunächst die reine Logo-/Titelansicht** im vorgesehenen Fenster: weißes STROMSCRIPT-Doppelring-Emblem in angemessener Größe, darunter die STROMSCRIPT-Wortmarke in kompakter Segoe UI Bold auf dunklem Hintergrund. Tatsächliche Version und Copyright gehören zu dieser Programminformation.
+2. **Erst nach einer gewissen Standzeit** folgt die bereits besprochene George-und-Steven-Sequenz. Die vom Anwender gesetzte Anlage `George&Steven_Info(1).webp` bleibt dafür maßgeblich; der große weiße Bohemian-Slogan ist darin fertig enthalten.
+3. Die zuvor besprochene spätere Logo-/Produktionsnamen-Einblendung im oberen Bildbereich bleibt Teil des Entwurfs; diese Figuren-/Logo-Sequenz ersetzt nicht die anfängliche reine Titelansicht.
+
+- Copyrightzeile: **© 2026 Stromschlag Productions**.
+- **Keine Zeile „Ein Programm von Lars Eickstädt“** und keine andere persönliche Autoren-/Registrierungszeile. Dieser ausdrückliche Wunsch ersetzt den entsprechenden früheren Assistentenvorschlag.
+- Tatsächliche Programmversion verwenden; Versionsnummer und Buildbezug beim späteren Auftrag aus dem aktuellen Produkt ableiten.
+- Konkrete Sekundenwerte für anfängliche Standzeit, Überblendung, folgende Standzeiten und Wiederholung sind noch nicht endgültig abgestimmt. Das Fenster darf durch die Animation keinen erzwungenen Warteablauf zum Weiterschreiben erhalten.
+- Status: Ablauf und Textangaben als Gestaltungsvorgabe gesichert; noch kein implementiertes Start-/Über-Fenster.
+
+## I13 – Bohemian Typewriter ohne manuelles Nachladen verfügbar machen, 21.12.2026
+
+Der Anwender bekräftigt: Die bisherige Aktion „Bohemian Typewriter lokal laden …“ ist keine akzeptable Dauerlösung. Die originale Überschriftenschrift ist im KADAITCHA-Profil gewünscht, soll aber automatisch verfügbar sein, etwa über die bewusst genutzte private Drive-Ablage oder eine tatsächlich geeignete andere bestehende Bereitstellung. Keine erneute manuelle Dateisuche auf jedem Gerät als Erfüllung ausgeben.
+
+Vor Umsetzung aktuelle Originaldatei, Nutzungs-/Bereitstellungsgrundlage, vorhandenen Font-Speicherweg und private Drive-Anbindung prüfen. Keine private Fontdatei ungeprüft öffentlich verteilen. Automatisches Laden/Caching und Editor/PDF/Neustart/Offlinefall konkret klären. Der Anwender nennt als Alternative, die manuelle Sonderlösung entfallen zu lassen, wenn kein vernünftiger automatischer Weg entsteht. Das ist keine bereits beschlossene Ersetzung der originalen Schrift durch einen beliebigen Font. Kein zusätzlicher Account-/Cloudzwang und keine neue Fontverwaltung beauftragt. Eigener bestehender Layoutpunkt I13, kein doppelter neuer Auftrag.
+
+**Status:** Erneut als notwendige Überarbeitung vorgemerkt. Der Menüumbau darf diesen noch ungelösten Schriftweg nicht allein durch Umbenennung als erledigt ausgeben.
+
+## I37 – Nativen Export für Fade In untersuchen
+
+**Anwenderwunsch:** STROMSCRIPT-Skripte bei Bedarf wieder im vorhandenen Fade In weiterbearbeiten können. Dafür einen geeigneten **Export als Fade-In-Datei** prüfen. Das ergänzt die vorhandenen Import-/Fountain-/PDF-Wege; es ist keine schon umgesetzte Exportfunktion.
+
+- Vor einem Implementierungsauftrag das tatsächlich verwendete aktuelle Fade-In-Dokumentformat und die konkrete Interoperabilität recherchieren/prüfen. Nicht allein aus der Dateiendung oder einem alten Importadapter auf verlustfreien Export schließen.
+- Die Hörspieltypen Atmo/SFX/Musik und normale Rollen/Dialoge/Spielanweisungen sowie Formatierung und Nummern nachvollziehbar abbilden. Nicht unterstützte Elemente transparent behandeln; keine stillen Textverluste.
+- Skriptnotizen, Beratungsdaten und private Bewerber-/Produktionsmetadaten nicht ungefragt in reine Skriptausgaben aufnehmen. Quelldateien und STROMSCRIPT-Projekt erhalten.
+- Eine tatsächliche Öffnungs-/Weiterbearbeitungsprobe in Fade In ist für später behauptete Interoperabilität nötig. Kein bloß selbst eingelesener Export als unabhängige Fremdprogrammabnahme ausgeben.
+
+**Status:** Wunsch und notwendige Untersuchung erfasst, noch kein Entwicklungsauftrag und keine Zusage vollständiger Formatkompatibilität. Bezug I09/I17. Nicht stillschweigend mit der allgemeinen Menübereinigung implementieren.
+
+### I35 – tatsächlich übergabefähige Projektressourcen, 21.12.2026
+
+Auf die ausdrückliche Nachfrage des Anwenders, ob der nächste Fachchat/Codex bereits auf die Bilder zugreifen kann, sind die Ressourcen jetzt im aktuellen Produktbranch `feature/web-workplace-publication` bereitgestellt:
+
+- **Unveränderte aktuelle Nutzerdatei:** [george-steven-slogan-approved.webp](../assets/branding/startscreen/george-steven-slogan-approved.webp). Bytegleich zu `George&Steven_Info(1).webp`, 2048 × 1536 px, SHA-256 `0972f51720ab81e0ee2290b4a6fbf98fe4c49bbd2941fd0f7b76e69e710d12c7`. Kein nachgeneriertes Bild, keine ältere Sloganversion.
+- **Feste Wortmarke:** [stromscript-wordmark-segoe-white.png](../assets/branding/startscreen/stromscript-wordmark-segoe-white.png), Segoe UI Bold, Großbuchstaben, −0,05 em, transparent weiß.
+- **Produktionsname als gleiche Wortgestaltung:** [stromschlag-productions-wordmark-segoe-white.png](../assets/branding/startscreen/stromschlag-productions-wordmark-segoe-white.png), gleiche Schrift/Laufweite. Die gemischt geschriebene Copyrightzeile bleibt separater Text wie vereinbart.
+- [Ressourcenbeleg und genaue Übergabehinweise](../assets/branding/startscreen/README.md). Doppelring-Originalpaket ist bereits im Repository vorhanden und dort verlinkt.
+- Dies ist eine Ressourcen-/Dokumentationsbereitstellung für den nächsten Entwicklungsauftrag. Die nächste ausführende Sitzung liest diese konsolidierte I35-Fassung und den aktuellen Produktstand; kein automatischer Sitzungsstart oder bereits eingebautes Startfenster wird behauptet.
