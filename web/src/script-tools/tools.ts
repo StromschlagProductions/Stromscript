@@ -41,7 +41,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   // View changes cannot change the text or the logical finding positions.
   editor.view.dispatch(editor.state.tr.setMeta(soloKey,true).setSelection(TextSelection.create(editor.state.doc,hit.from,hit.to)).setMeta('addToHistory',false).scrollIntoView());if(focus)editor.view.focus();position=hit.from;paint();
  }
- function navigate(direction:number,focus=true){if(!fresh()||!hits.length)return;const target=visited?(index<0?(direction<0?hits.length-1:hits.length):index+direction):direction>0?0:hits.length-1;
+ function navigate(direction:number,focus=true){if(!fresh()||!hits.length)return;const target=visited?(index<0?(direction<0?hits.length-1:hits.length):index+direction):direction>0?Math.max(index,0):index-1;
   if(target<0||target>=hits.length){notice.textContent=direction>0?'Suchende erreicht. Kein automatischer Umlauf.':'Suchanfang erreicht. Kein automatischer Umlauf.';return;}
   index=target;visited=true;notice.textContent='';controls();reveal(hits[index],focus);
  }
