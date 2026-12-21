@@ -6,6 +6,10 @@
 
 **Direkt danach B34 mitnehmen:** In „Unterlagen & Berichte“ den Eintrag „Sounddesign“ entfernen. SFX, Atmo, Musik und Dialoge erhalten. Der Anwender hat diese Bereinigung ausdrücklich für den nächsten Auftrag priorisiert. Die weitergehende Prüfung aller Berichtsnamen/-inhalte bleibt eigener Aufräumbedarf, kein pauschaler Auftrag zur Entfernung weiterer Berichte.
 
+## Zusätzlich in die nächste Änderungsrunde aufnehmen – I35
+
+**Am 21.12.2026 ausdrücklich bestätigt:** Start-/Über-Fenster mit Logo, Nutzerbild George/Steven, weißem Bohemian-Slogan, Segoe-Wortmarke, Version und © 2026 Stromschlag Productions. Die konsolidierte maßgebliche Fassung steht im Abschnitt I35. Frühere Hinweise auf lediglich unverbindliche Planung sind für diesen Umfang ersetzt; B33/B34 behalten ihren Vorrang.
+
 ## Aktueller Lieferstandard – 20.12.2026
 
 **Konkrete Implementierungsaufträge vollständig bis zur veröffentlichten und öffentlich geprüften Web-App ausführen: Umsetzung → Prüfungen/Korrekturen → Integration in den aktuellen Produktbranch → Web-Veröffentlichung → öffentliche Nachprüfung. Die Freigabe dafür ist bereits erteilt; keine erneute Schlussbestätigung verlangen.** Ein Entwurfs-PR oder Vorschauangebot beendet den Auftrag nicht. Keine eigenmächtigen Verbote für Produktmerge/Deployment in Fachaufträge schreiben. Ausnahmen nur bei ausdrücklich begrenzten Analyse-/Probeaufträgen oder konkret belegten echten Blockern. Windows bleibt eingefroren.
@@ -222,7 +226,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I32 | Rollenliste mehrzeilig einfügen | Eine kopierte Namensliste mit einer Rolle pro Zeile gesammelt in Rollen & Besetzung übernehmen, statt jede Rolle einzeln anzulegen. | Am 20.12.2026 gemeinsam mit I30/B31 als Programm `b1d41af` vollständig veröffentlicht und öffentlich nachgeprüft; Vorschau, sichere UUID-Sammelaktion, Rückweg und Wiederöffnen bestanden. [Nachweis](RESULT_20261220_I30_I32_B31_WEB.md). |
 | I33 | Ideen als Autorenhinweise im Skript | Ideen aus dem Pool als eigenständig platzierte Hinweise zwischen Skriptabsätzen einfügen, ohne Bindung an Nachbarabsätze; dort als hellgraue direkt bearbeitbare Hinweise anzeigen; derselbe Eintrag bleibt im Pool und optional auf der Zeitleiste verknüpft. Gemeinsam ein-/ausblendbar, ohne Einfluss auf Spielzeit oder Produktionsausgaben. | Als „Skriptnotizen“ mit unabhängigen Positionen und gemeinsamem Ideeninhalt. Am 21.12.2026 als Programm `9955f29183857d93fce5cccf82db8b183441eef5` vollständig Web/PWA veröffentlicht und öffentlich nachgeprüft; [Liefernachweis](RESULT_20261221_SKRIPTNOTIZEN_WEB.md), [Vertrag](SKRIPTNOTIZEN.md). |
 | I34 | Optionaler Schreibmaschinensound | Zuschaltbares akustisches Feedback beim Schreiben mit abwechslungsreichen Tastenklängen, Schlittenrücklauf bei Enter und eigener Lautstärke. Unabhängig vom visuellen Typewriter-Modus. | Am 21.12.2026 als inspirierender Komfortwunsch vorgemerkt; noch kein Implementierungsauftrag. Details unten. |
-| I35 | Optionaler Startbildschirm und „Über STROMSCRIPT“ | Vorhandenes Logo als gestaltete ein-/abschaltbare Starteinblendung; jederzeit erneut aufrufbare Programminfos mit Version, Urheberangaben und optionalen Credits. Ergänzende Idee: mit letztem Dokument, neuem Dokument oder leer starten. | Am 21.12.2026 als ausdrücklich nachrangige Gestaltungsidee aufgenommen. Gestaltung, Versionsdarstellung und Startoptionen noch gemeinsam auszuarbeiten; kein Implementierungsauftrag. |
+| I35 | Start-/Über-Fenster und einheitliche Segoe-Wortmarke | Zuerst Logo/Titel mit Version und © 2026 Stromschlag Productions, danach Nutzerbild mit großem weißem Bohemian-Slogan und ruhiger Logo-Überblendung; optional beim Start, jederzeit erneut aufrufbar. Segoe UI Bold mit enger Laufweite auch in der linken Wortmarke. | **Am 21.12.2026 ausdrücklich zur Aufnahme in die nächste Änderungsrunde freigegeben.** Maßgeblich ist die konsolidierte Fassung im Abschnitt I35; frühere abweichende Entwürfe sind überholt. Umsetzung und Web-Lieferung noch offen. |
 | I36 | Manuelle Skript-/Formatprüfung: Fehler finden | Schwerpunkt echte leere Absätze; schwebendes nicht sperrendes Prüffenster, Vor/Zurück und direkte Korrektur im Skript. Hörspielregeln statt strenger US-Filmvorgaben; nachgestellte Spielanweisungen sind zulässig. | Am 21.12.2026 ausdrücklich als gewünschte Funktion bestätigt; für nächsten passenden Codex-Auftrag erfasst, noch nicht implementiert. Details unten. |
 
 
@@ -1454,20 +1458,44 @@ Diese Vorgabe konkretisiert/ersetzt für Rollen- und Szenennamensfelder die bisl
 
 ## I35 – Optionaler Startbildschirm und „Über STROMSCRIPT“
 
-**Wiedergefundener verbindlicher Programmslogan:** **„Let them hear it, don't tell them.“** Der Wortlaut wurde im ursprünglichen STROMSCRIPT-Gespräch am **14.12.2026** vorgeschlagen und vom Anwender ausdrücklich als Programmslogan angenommen; am 21.12.2026 im Design-Chat wiedergefunden. Für die Unterzeile des Start-/Über-Bildschirms diesen exakten Wortlaut verwenden. Die spätere Assistenten-Unterzeile „Hörspiele schreiben. Geschichten entwickeln.“ war ein neuer Vorschlag und wird dadurch ersetzt. Nicht zu „Make them hear it“ oder „Don't tell them ...“ umformulieren. Wiederfindung anhand verfügbarer früherer Gesprächsbeiträge, nicht aus einer bereits vorhandenen Programmimplementierung abgeleitet.
+### Maßgebliche Gesamtfassung – für die nächste Änderungsrunde freigegeben, 21.12.2026
 
-**Quelle: Design-Chat „03 – Design & Benutzeroberfläche“, Anwenderidee vom 21.12.2026. Priorität ausdrücklich niedrig; zunächst gemeinsam gestalterisch ausarbeiten.**
+**Ausdrücklicher aktueller Anwenderauftrag:** Alles nachstehend Vereinbarte in den nächsten passenden Entwicklungsauftrag aufnehmen und mit dieser Änderungsrunde einbauen. I35 ist damit keine nur nachrangige unverbindliche Idee mehr. Bereits vorrangig eingeordnete Korrekturen B33/B34 bleiben erhalten. Dies ist die konsolidierte aktuelle Fassung; die weiter unten erhaltenen Einzelnotizen dokumentieren die Herleitung und werden bei Widerspruch durch diese Fassung ersetzt.
 
-- Gewünscht ist eine Logo-/Programmeinblendung beim Start (Startbildschirm/Splashscreen) mit dem bereits vorhandenen STROMSCRIPT-Logo. Kein neues Logo erfinden.
-- Mögliche Form laut Anwender: ein mittig über dem Arbeitsbereich liegendes Fenster in angemessener Größe, das sich wegklicken lässt. Die Anzeige beim Start soll optional ein-/abschaltbar und später erneut aufrufbar sein. Exakte Größe, Verhalten und Menüplatzierung sind noch nicht entschieden.
-- Dazu eine jederzeit erreichbare Funktion „Über STROMSCRIPT“ mit Produktname/Logo und tatsächlicher Version. **Aktuelle Anwenderpräzisierung: Copyrightzeile „© 2026 Stromschlag Productions“, keine persönliche Namenszeile („Ein Programm von Lars Eickstädt“ o. Ä.).** Keine echte Registrierung, Lizenzierung oder Kontopflicht daraus ableiten.
-- Als visuelle Anregung beschreibt der Anwender Fade In: langsames Einblenden des Schriftzugs, Unterzeile und laufender Credittext. Dies ist seine Beobachtung/Referenz und noch keine beschlossene Animation oder nachgeprüfte Aussage über die Fremdsoftware.
-- Einblendung, Credits und verlässliche Versionsdarstellung später gemeinsam konkretisieren. Slogan und Copyrightzeile sind inzwischen ausdrücklich festgelegt (siehe Präzisierungen unten); die persönliche Namenszeile ist verworfen. Keine neue Versionsnummer, Mitwirkendenliste oder Registrierung erfinden; vorhandenen Versions-/Buildstand vor einem technischen Auftrag prüfen.
-- Ergänzend genannt: wählbares Startverhalten **letztes Dokument öffnen / neues Dokument anlegen / leer starten**. Als eigener funktionaler Teil der Idee behandeln; bisherige Wiederherstellung und gespeicherte Dokumente berücksichtigen. Noch keine konkrete Speicherspezifikation oder Änderung des aktuellen Startverhaltens beschlossen.
-- Startbildschirm, erneut aufrufbare Programminfos und Dokument-Startverhalten sollen gestalterisch zusammenpassen; Startbildschirm darf optional bleiben. Zunächst Vorschlag/Visualisierung besprechen, bevor eine Umsetzung beauftragt wird.
-- Bezug: I19/I22 (vorhandene Marke und Oberfläche), I18/I09 (Dokumentzustände/Wiederherstellung), I29 (verständliche Menüs).
+**Fenster und Zugänge**
 
-**Status:** Planungsidee im Katalog gesichert, noch nicht fertig gestaltet und nicht zur Implementierung beauftragt. Sie verdrängt keine bereits priorisierten Korrekturen.
+- Ein gestaltetes, mittiges Start-/Über-Fenster über dem Arbeitsbereich, im dunklen Grau-/Schwarz-Look der Homepage. Geeignete responsive Größe für Desktop und iPad; das 4:3-Nutzermotiv mit Gesichtern, Händen und fertigem Slogan vollständig erhalten. Frühere ca. 680 × 500 px waren eine erste Größenidee, kein Auftrag zum Abschneiden des Motivs.
+- Beim Start optional anzeigen; **„Beim Start anzeigen“** als dauerhaft gemerkte Auswahl. Dasselbe Fenster jederzeit unter **Hilfe → Über STROMSCRIPT** erneut öffnen können.
+- Über Schaltfläche **„Weiter“** beim Start beziehungsweise **„Schließen“** beim erneuten Aufruf sowie ×/Escape jederzeit sofort schließen. Die Animation erzwingt keine Wartezeit und legt kein neues Dokument an. Vorhandenes Dokument-/Wiederherstellungsverhalten erhalten.
+- Ruhige weiche Überblendung; bei aktivierter Systempräferenz zur Bewegungsreduktion eine statische Ansicht. Genaue Zeiten vernünftig im ruhigen Charakter umsetzen; die diskutierten ca. eine Sekunde Überblendung/fünf bis sechs Sekunden Standzeit sind Entwurfsrichtwerte. Kein eigener allgemeiner Freigabestopp wegen noch nicht numerisch festgelegter Sekundenwerte.
+
+**Abfolge**
+
+1. **Zuerst reine Titelansicht:** weißes Doppelring-Emblem, darunter **STROMSCRIPT** als kompakte Wortmarke, dazu tatsächliche Programmversion und **© 2026 Stromschlag Productions** auf dunklem Hintergrund. Diese Ansicht zunächst einige Sekunden stehen lassen.
+2. **Danach George und Steven:** in die vom Anwender selbst gesetzte Fassung **George&Steven_Info(1).webp** überblenden. Die darin bereits enthaltenen großen weißen Bohemian-Typewriter-Großbuchstaben samt dunklem Schatten **unverändert übernehmen**: **LET THEM HEAR IT, / DON'T TELL THEM.** Kein erneutes ungefähres Nachsetzen und keine zusätzliche doppelte Sloganzeile über dieses Bild legen.
+3. **Logo im Figurenmotiv:** im oberen Bereich bei den Köpfen mit weicher Abdunklung zeitweise das weiße Doppelring-Emblem und die STROMSCRIPT-Wortmarke einblenden; darunter kleiner **Stromschlag Productions**. Der fertige Slogan bleibt sichtbar. Keine harte Trennkante zwischen abgedunkeltem und unverändertem Bildbereich.
+4. Wieder sanft zur vollständigen Figurenansicht zurückblenden; ruhige wiederkehrende Folge, solange geöffnet. Die anfängliche reine Titelansicht darf dabei nicht wegfallen. Logos und Produktionsname als getrennte Ebenen umsetzen, das Nutzerbild selbst erhalten.
+
+**Schriften, Texte und Daten**
+
+- Produktwortmarke **STROMSCRIPT in Segoe UI Bold, Großbuchstaben, enger Laufweite**; Homepage-Referenz **−0,05 em / Photoshop-Laufweite −50**. Einheitlich im Start-/Über-Fenster und in der linken Seitenleiste. Kleinere Darstellung auf Lesbarkeit prüfen.
+- Der **Slogan** bleibt die fertige weiße **Bohemian-Typewriter**-Gestaltung im Nutzerbild; nicht auf Segoe umstellen. Gold-Beige und die kleinere gemischt geschriebene Assistentenvorschau sind verworfen.
+- Verbindliche Copyrightzeile: **© 2026 Stromschlag Productions**. **Keine** Zeile „Ein Programm von Lars Eickstädt“ und keine persönliche Registrierungszeile.
+- Version aus dem tatsächlich laufenden Web-Produktstand ableiten, keine Beispielnummer fest einbauen. Keine laufenden Credits oder erfundene Mitwirkendenliste ergänzen.
+- Segoe-Wortmarke auf allen Geräten gleich darstellen; nur ein CSS-Fontstack mit lokalen Systemschriften genügt nicht. Für feste Produktnamen hochwertige transparente **Wortmarkengrafiken** verwenden oder einen tatsächlich passend lizenzierten Einbettungsweg nachweisen. Die bloße Verfügbarkeit einer Segoe-Datei erlaubt keine öffentliche Webfont-Verteilung. Die geprüfte Microsoft-Unterscheidung zwischen fertiger Wortgrafik und Fontdatei steht unten.
+- Kein pauschaler Austausch der UI-/Skriptschrift, keine Änderung an PDF-Geometrie, Spielzeitberechnung, Schreibfluss oder Datenwegen. Die separate Homepage wird mit diesem STROMSCRIPT-Auftrag nicht umgebaut.
+
+**Maßgebliche Ressourcen und Übergabe**
+
+- Doppelring-Master aus dem vorhandenen Repository-Paket verwenden, nicht das vereinfachte Einzelring-App-Icon als großes Hauptlogo.
+- Ausschließlich die **neueste Nutzerfassung** `George&Steven_Info(1).webp` verwenden. Library-ID: `libfile_fde3_f-640950de15fc8191af05d0dcf5e4ed13_71c74d5df65c81919718fae4f52f8507`. Sie ersetzt das frühere `George&Steven_Info.webp` und beide Assistentenvorschauen.
+- Vor der technischen Übergabe das exakte Original für den ausführenden Entwickler tatsächlich zugänglich bereitstellen und Dateipfad/Revision nennen; ein Library-ID in dieser Datei allein beweist keinen Zugriff. Keine private Fontdatei ungeprüft öffentlich verteilen.
+- Der Slogan ist im freigegebenen Bild bereits enthalten; für diesen Einbau wird deshalb keine Bohemian-Webfont-Verteilung benötigt.
+- Passende Web-Prüfungen inklusive Offline-/Updateweg und sichtbarer Bild-/Schriftabnahme mit den tatsächlich verwendeten Ressourcen; vollständige Integration, Web/PWA-Veröffentlichung und öffentliche Nachprüfung gemäß AGENTS.md/AUFTRAGSSTANDARD.md, ohne erneute Schlussfreigabe. Keine Windows-Builds.
+
+**Getrennt erhaltene Zusatzidee:** „Letztes Dokument / Neues Dokument / Leer starten“ bleibt eine ergänzende Startverhaltensidee und wird nicht stillschweigend mit diesem reinen Start-/Über-Fenster eingeführt. Der vorliegende abgestimmte Umfang kann unabhängig davon geliefert werden.
+
+**Status:** Für den nächsten Entwicklungsauftrag zur Umsetzung vorgemerkt und ausdrücklich freigegeben; noch nicht als implementiert oder veröffentlicht gemeldet. Die folgenden Einzelnotizen sind Entwicklungshistorie und Ressourcenbelege.
 
 ### I35 – geprüfte Logoressourcen, 21.12.2026
 
