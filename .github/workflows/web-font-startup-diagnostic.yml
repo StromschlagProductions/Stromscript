@@ -1,0 +1,28 @@
+name: WebKit public font startup diagnosis
+on:
+  push:
+    branches: [feature/script-notes-ideas]
+    paths: ['web/scripts/public-font-probe.mjs', '.github/workflows/web-font-startup-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps webkit
+      - name: Observe actual public CSS faces and font loads without publishing
+        run: node scripts/public-font-probe.mjs
