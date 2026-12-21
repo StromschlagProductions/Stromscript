@@ -71,6 +71,8 @@ Der Bereitschaftscheck darf keine asynchrone Predicate an `waitForFunction` gebe
 
 ## B33 · Folgeüberarbeitung Story Forge / Skriptnotizen
 
+Die bestehende Abnahme `audit33-import-once.spec.ts` prüft zusätzlich Undo des älteren Import-Textschritts nach der B33-Bestandskorrektur: gemischte Originaltexte werden tatsächlich wiederhergestellt, der neue Abschlussbeleg bleibt erhalten, und Speichern, Tabwechsel sowie zwei Neustarts führen die Korrektur nicht erneut aus. Anschließend wirklich als Szene und Rolle angelegte neue Absätze werden groß gespeichert; Original-XML, fremde Felder, alte Absatz- und Rollen-IDs bleiben erhalten.
+
 `npx playwright test -c playwright.forge-refinement.config.ts --grep B33 --workers=1` prüft tatsächliche native Downloads nach Bestandskorrektur, getrennte gleichnamige UUIDs, Unicode-/Run-/Besetzungs-/Originalbelege, fremd belegte Metadatenfelder, Undo/Redo ohne erneute Migration, reale Skripteingabe mit nativer und Modell-Cursorgleichheit, manuelle Anlage/Umbenennung/Liste, Ideenübernahme, Fremdimport und IME-Abschluss. Der Server auf 5193 gehört ausschließlich dieser Arbeitskopie. `STROM_REFINE_BUILT=1` verwendet das vorher gebaute Paket, `STROM_REFINE_PUBLIC=<URL>` die tatsächliche öffentliche Fassung mit `STROM_EXPECTED_COMMIT`. Diese gezielten Fälle ersetzen weder die bestehende Gesamtmatrix noch Leistungs-/Ausgabe-/Offline-/Updateprüfungen. Ältere Namens-Sollwerte müssen ausschließlich entsprechend der ausdrücklich neuen gespeicherten Großschrift angepasst werden; Identitäts-/Geometrie-/Historienprüfungen bleiben erhalten.
 
 

@@ -141,11 +141,11 @@ test('K2: native ß/ss labels retain text and UUID when the author types the sam
   const raw=legacy();delete (raw as any).sourceImport;
   await ready(page);await load(page,'NATIV.stromscript',JSON.stringify(raw));
   const p=page.locator('.tiptap>p[data-kind="2"]').first();await p.click();await page.keyboard.press('Home');await page.keyboard.press('Shift+End');await page.keyboard.type('Gross');await page.keyboard.press('Escape');
-  expect((await roles(page))[0]).toEqual(['Gross',id(20)]);
+  expect((await roles(page))[0]).toEqual(['GROSS',id(20)]);
   await page.keyboard.type('X');await page.keyboard.press('Backspace');await page.keyboard.press('Escape');
-  expect((await roles(page))[0]).toEqual(['Gross',id(20)]);
+  expect((await roles(page))[0]).toEqual(['GROSS',id(20)]);
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();
-  await expect(page.locator('.tiptap>p[data-kind="2"]').first()).toHaveText('Gross');
+  await expect(page.locator('.tiptap>p[data-kind="2"]').first()).toHaveText('GROSS');
   expect((await roles(page))[0][1]).toBe(id(20));expect((await snapshot(page)).speakers).toEqual(raw.speakers);
 });
 

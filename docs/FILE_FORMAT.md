@@ -209,6 +209,8 @@ Die deutsche Unicode-Großschreibung gilt für Textläufe der Elementtypen 0/2 u
 
 Ein optionaler Wurzelbeleg `stromscriptNameCase` mit `{schema:"stromscript/name-case",version:1,state:"complete"}` beendet die ausdrückliche einmalige B33-Bestandskorrektur. Fremd belegte gleichnamige Felder bleiben erhalten; verwendet wird der erste freie `$n`-Slot. Der Beleg liegt außerhalb des einmaligen rückgängig machbaren Text-/Registerschritts. Undo stellt den vorherigen Namensbestand wieder her, ohne beim Wiederöffnen eine neue Korrektur auszulösen. Normale neue Eingaben und Anlage-/Änderungsaktionen speichern ihre Namensfelder weiterhin groß. Bereits vorhandene Import-Abschlussbelege, Original-XML/-Container und ursprüngliche Importquittungen werden durch B33 nicht geändert oder erneut ausgeführt.
 
+Auch ältere Import-Historienschritte, die das gesamte native Wurzelobjekt vor diesem Beleg gespeichert haben, dürfen den B33-Abschluss bei Undo/Redo nicht entfernen. Der Historienübergang erhält ausschließlich den gültigen eigenen Abschlussbeleg in einem freien Slot; wiederhergestellte Texte, Rollen-UUIDs, fremde Felder und Originalbelege bleiben dabei unverändert. Ein Dokumentwechsel übernimmt keinen Abschluss aus dem vorherigen Projekt.
+
 Die Formatversion bleibt unverändert. Validierung und Serialisierung schreiben keine Namen als Nebenwirkung um; die Korrektur geschieht beim ausdrücklich vorgesehenen Dokumentübergang beziehungsweise in der tatsächlichen Autorenaktion.
 
 ### Folgeüberarbeitung: Notizprojektion und bewusste Skriptübernahme

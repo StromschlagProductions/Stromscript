@@ -34,7 +34,7 @@ export async function prepareActivationWorkspace(page: Page, zoom = 150) {
     await expect(page.getByRole('tab')).toHaveCount(0);
   } else {
     await page.route("**/activation-seed.html", route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Synthetic fixture preparation</title>" }));
-    await page.goto("http://127.0.0.1:5173/Stromscript/activation-seed.html");
+    await page.goto("./activation-seed.html");
   }
   await page.evaluate(async ({ small, large, first, second, zoom }) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -109,7 +109,7 @@ export async function compareInitialActivation(page: Page, folder: string, css =
   }
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  await page.goto(process.env.STROM_TAURI_EXE ? './' : "http://127.0.0.1:5173/Stromscript/", { waitUntil: "domcontentloaded" });
+  await page.goto('./', { waitUntil: "domcontentloaded" });
   const samples: any[] = [];
   async function shot(label: string) {
     const file = `${label}.png`;
@@ -174,23 +174,23 @@ export async function compareInitialActivation(page: Page, folder: string, css =
   await cursors("02-first");
   phase = "long";
   await page.evaluate(() => (window as any).activationProbe.phase = "long");
-  await page.getByRole("tab", { name: "CALVARIA · SYNTHETISCH", exact: true }).click();
+  await page.getByRole("tab", { name: /^CALVARIA · SYNTHETISCH(?: •)?$/, exact: true }).click();
   order.push("CALVARIA · SYNTHETISCH");
   await shot("03-long-immediate");
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready", { timeout: 60000 });
   await shot("04-long-ready");
   phase = "reactivated";
   await page.evaluate(() => (window as any).activationProbe.phase = "reactivated");
-  await page.getByRole("tab", { name: "Unbenannt", exact: true }).click();
+  await page.getByRole("tab", { name: /^Unbenannt(?: •)?$/, exact: true }).click();
   order.push("Unbenannt");
   await shot("05-reactivated-immediate");
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await shot("06-reactivated-ready");
   await cursors("07-reactivated");
   expect(await page.locator(".tiptap").textContent()).toBe(firstText);
-  expect(samples.filter(s => /first/.test(s.label)).every(s => s.active === "Unbenannt")).toBe(true);
+  expect(samples.filter(s => /first/.test(s.label)).every(s => /^Unbenannt(?: •)?$/.test(s.active))).toBe(true);
   const frames = await page.evaluate(() => (window as any).activationProbe.frames);
-  expect(frames.find((f: any) => f.active)?.active).toBe("Unbenannt");
+  expect(frames.find((f: any) => f.active)?.active).toMatch(/^Unbenannt(?: •)?$/);
   writeFileSync(join(folder, "activation.json"), JSON.stringify({ schema: 1,
     sourceCommit: process.env.GITHUB_SHA ?? process.env.STROM_PERF_SOURCE ?? execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     workingTreeDirty: !!execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim(),

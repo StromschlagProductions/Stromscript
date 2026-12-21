@@ -10,6 +10,14 @@ type Receipt={schema:'stromscript/name-case';version:1;state:'complete'};
 const valid=(value:unknown):value is Receipt=>recordObject(value)&&value.schema==='stromscript/name-case'&&value.version===1&&value.state==='complete';
 export const nameCaseCorrection='stromscript-name-case-correction';
 
+/** Older whole-native history steps predate this independent completion.
+ * Restore only our own record after such an Undo; never replay name changes. */
+export function retainNameCaseReceipt(before:unknown,after:unknown){
+  if(!recordObject(before)||!recordObject(after)||recordEntry(after,key,valid))return;
+  const receipt=recordEntry(before,key,valid)?.[1];
+  return receipt?{...after,[recordSlot(after,key)]:receipt}:undefined;
+}
+
 /** A new explicit B33 correction, independent of historical import receipts.
  * Completion survives Undo. Opening that author's state never re-runs it. */
 export function normalizeInstalledNameCase(editor:Editor):boolean {

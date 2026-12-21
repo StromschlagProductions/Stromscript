@@ -82,10 +82,10 @@ test("continuous real typing produces recovery before the writer pauses", async 
   expect(during.length).toBeGreaterThan(0);
   expect(during[0].at - start).toBeLessThan(6000);
   expect(during[0].text.length).toBeGreaterThan(10);
-  expect(during[0].text).not.toContain("eine Pause");
+  expect(during[0].text).not.toContain("EINE PAUSE");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
-  await expect(page.locator(".tiptap")).toContainText("SYNTHETISCH fortlaufend schreiben ohne eine Pause");
+  await expect(page.locator(".tiptap")).toContainText("SYNTHETISCH FORTLAUFEND SCHREIBEN OHNE EINE PAUSE");
 });
 
 test("held recovery coalesces typing and cannot be overwritten by an older queued command", async ({ page }) => {

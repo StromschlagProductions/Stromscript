@@ -3,7 +3,7 @@ import {Fragment} from '@tiptap/pm/model';
 import {isHistoryTransaction} from '@tiptap/pm/history';
 import type {EditorView} from '@tiptap/pm/view';
 import {uppercaseName} from './name-case';
-import {nameCaseCorrection} from './name-case-installed';
+import {nameCaseCorrection,retainNameCaseReceipt} from './name-case-installed';
 
 const flush='stromscript-name-case-composition';
 /** Casing belongs to the actual edit, with its marks, selection and Undo. */
@@ -11,7 +11,11 @@ export function nameCasePlugin(){
   let view:EditorView|undefined;
   return new Plugin({
     appendTransaction(transactions,_old,state){
-      if(transactions.some(isHistoryTransaction)||transactions.some(t=>t.getMeta(nameCaseCorrection))||view?.composing)return null;
+      if(transactions.some(isHistoryTransaction)){
+        const native=retainNameCaseReceipt(_old.doc.attrs.native,state.doc.attrs.native);
+        return native?state.tr.setDocAttribute('native',native).setMeta('addToHistory',false).setMeta(nameCaseCorrection,true):null;
+      }
+      if(transactions.some(t=>t.getMeta(nameCaseCorrection))||view?.composing)return null;
       if(!transactions.some(t=>t.docChanged||t.getMeta(flush)))return null;
       const positions=new Set<number>();
       const collect=(from:number,to:number)=>{
