@@ -1460,9 +1460,9 @@ Diese Vorgabe konkretisiert/ersetzt für Rollen- und Szenennamensfelder die bisl
 
 - Gewünscht ist eine Logo-/Programmeinblendung beim Start (Startbildschirm/Splashscreen) mit dem bereits vorhandenen STROMSCRIPT-Logo. Kein neues Logo erfinden.
 - Mögliche Form laut Anwender: ein mittig über dem Arbeitsbereich liegendes Fenster in angemessener Größe, das sich wegklicken lässt. Die Anzeige beim Start soll optional ein-/abschaltbar und später erneut aufrufbar sein. Exakte Größe, Verhalten und Menüplatzierung sind noch nicht entschieden.
-- Dazu eine jederzeit erreichbare Funktion „Über STROMSCRIPT“ mit Produktname/Logo, tatsächlicher Version und Urheber-/Copyrightangaben. Mögliche persönliche Namenszeile für den Anwender; keine echte Registrierung, Lizenzierung oder Kontopflicht als daraus abgeleitete Anforderung.
+- Dazu eine jederzeit erreichbare Funktion „Über STROMSCRIPT“ mit Produktname/Logo und tatsächlicher Version. **Aktuelle Anwenderpräzisierung: Copyrightzeile „© 2026 Stromschlag Productions“, keine persönliche Namenszeile („Ein Programm von Lars Eickstädt“ o. Ä.).** Keine echte Registrierung, Lizenzierung oder Kontopflicht daraus ableiten.
 - Als visuelle Anregung beschreibt der Anwender Fade In: langsames Einblenden des Schriftzugs, Unterzeile und laufender Credittext. Dies ist seine Beobachtung/Referenz und noch keine beschlossene Animation oder nachgeprüfte Aussage über die Fremdsoftware.
-- Einblendung, Unterzeile, Credits, persönliche Namenszeile und verlässliche Versionsdarstellung später gemeinsam konkretisieren. Keine neue Versionsnummer, Copyrightinhaberschaft, Mitwirkendenliste oder Registrierung erfinden; vorhandenen Versions-/Buildstand vor einem technischen Auftrag prüfen.
+- Einblendung, Credits und verlässliche Versionsdarstellung später gemeinsam konkretisieren. Slogan und Copyrightzeile sind inzwischen ausdrücklich festgelegt (siehe Präzisierungen unten); die persönliche Namenszeile ist verworfen. Keine neue Versionsnummer, Mitwirkendenliste oder Registrierung erfinden; vorhandenen Versions-/Buildstand vor einem technischen Auftrag prüfen.
 - Ergänzend genannt: wählbares Startverhalten **letztes Dokument öffnen / neues Dokument anlegen / leer starten**. Als eigener funktionaler Teil der Idee behandeln; bisherige Wiederherstellung und gespeicherte Dokumente berücksichtigen. Noch keine konkrete Speicherspezifikation oder Änderung des aktuellen Startverhaltens beschlossen.
 - Startbildschirm, erneut aufrufbare Programminfos und Dokument-Startverhalten sollen gestalterisch zusammenpassen; Startbildschirm darf optional bleiben. Zunächst Vorschlag/Visualisierung besprechen, bevor eine Umsetzung beauftragt wird.
 - Bezug: I19/I22 (vorhandene Marke und Oberfläche), I18/I09 (Dokumentzustände/Wiederherstellung), I29 (verständliche Menüs).
@@ -1578,3 +1578,17 @@ Nach der gold-beigen Vorschau meldet der Anwender: Der Slogan hebt sich zu wenig
 - Neue Animations-/Kompositionsfrage des Anwenders: im oberen Bildbereich bei den Köpfen zeitweise das STROMSCRIPT-Logo einblenden, darunter den Produktionsnamen **Stromschlag Productions**. Die genehmigte Bildfassung dient dabei als Grundlage.
 - Als noch abzustimmender Gestaltungsvorschlag: oberer Bildbereich mit weichem Verlauf abdunkeln; dort weißes Doppelring-Emblem, darunter STROMSCRIPT in kompakter Segoe-UI-Bold-Wortmarke und kleiner der Produktionsname. Der bereits im Bild vorhandene Slogan bleibt unverändert sichtbar. Danach wieder sanft zur vollständigen Figurenansicht zurückblenden.
 - Genaue Positionen, Größen, Schreibweise der zusätzlichen Produktionszeile und Ablauf/Zeiten sind noch nicht visuell abgenommen. Keine bereits fertig umgesetzte Animation behaupten.
+
+### I35 – bestätigte Startreihenfolge und Copyrightzeile, 21.12.2026
+
+**Aktuelle Präzisierung des Anwenders:**
+
+1. Beim Öffnen erscheint **zunächst die reine Logo-/Titelansicht** im vorgesehenen Fenster: weißes STROMSCRIPT-Doppelring-Emblem in angemessener Größe, darunter die STROMSCRIPT-Wortmarke in kompakter Segoe UI Bold auf dunklem Hintergrund. Tatsächliche Version und Copyright gehören zu dieser Programminformation.
+2. **Erst nach einer gewissen Standzeit** folgt die bereits besprochene George-und-Steven-Sequenz. Die vom Anwender gesetzte Anlage `George&Steven_Info(1).webp` bleibt dafür maßgeblich; der große weiße Bohemian-Slogan ist darin fertig enthalten.
+3. Die zuvor besprochene spätere Logo-/Produktionsnamen-Einblendung im oberen Bildbereich bleibt Teil des Entwurfs; diese Figuren-/Logo-Sequenz ersetzt nicht die anfängliche reine Titelansicht.
+
+- Copyrightzeile: **© 2026 Stromschlag Productions**.
+- **Keine Zeile „Ein Programm von Lars Eickstädt“** und keine andere persönliche Autoren-/Registrierungszeile. Dieser ausdrückliche Wunsch ersetzt den entsprechenden früheren Assistentenvorschlag.
+- Tatsächliche Programmversion verwenden; Versionsnummer und Buildbezug beim späteren Auftrag aus dem aktuellen Produkt ableiten.
+- Konkrete Sekundenwerte für anfängliche Standzeit, Überblendung, folgende Standzeiten und Wiederholung sind noch nicht endgültig abgestimmt. Das Fenster darf durch die Animation keinen erzwungenen Warteablauf zum Weiterschreiben erhalten.
+- Status: Ablauf und Textangaben als Gestaltungsvorgabe gesichert; noch kein implementiertes Start-/Über-Fenster.
