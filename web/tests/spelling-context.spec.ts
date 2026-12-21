@@ -24,7 +24,7 @@ test('spelling context: proposals first, exact order, real visible separators; c
  await start(page);const context=await menu(page);
  await expect(context.getByRole('menuitem',{name:'Fehler',exact:true})).toBeVisible();
  const words=await context.locator('.spelling-suggestions button').allTextContents();expect(words.length).toBeGreaterThan(0);
- expect(await sequence(page)).toEqual([...words,'—','Wort lernen · Alt+L','Einmal ignorieren','—','Ausschneiden','Kopieren','Einfügen','Im aktuellen Format einfügen','Fountain','Skriptformat']);
+ expect(await sequence(page)).toEqual([...words,'—','Wort lernen · Alt+L','Einmal ignorieren','—','Ausschneiden','Kopieren','Einfügen','Im aktuellen Format einfügen','Fountain','Skriptformat','Skriptnotiz hinzufügen …']);
  await expect(context.getByText('Korrekturvorschläge',{exact:true})).toHaveCount(0);
  for(const hr of await context.getByRole('separator').all()){
   await expect(hr).toBeVisible();expect(await hr.evaluate(el=>({width:el.getBoundingClientRect().width,border:parseFloat(getComputedStyle(el).borderTopWidth),color:getComputedStyle(el).borderTopColor}))).toMatchObject({border:1,color:'rgb(146, 156, 165)'});
@@ -58,7 +58,7 @@ for(const mode of ['empty','failure'] as const)test(`spelling context: ${mode} s
  const word=mode==='empty'?'Xqzwvtrpbnmlkjhgfdsa':'Feler';await start(page,word);const context=await menu(page,word);
  await expect(context.locator('.spelling-actions')).not.toHaveAttribute('aria-busy','true');
  await expect(context.locator('.spelling-suggestions')).toHaveCount(0);
- expect(await sequence(page)).toEqual(['Wort lernen · Alt+L','Einmal ignorieren','—','Ausschneiden','Kopieren','Einfügen','Im aktuellen Format einfügen','Fountain','Skriptformat']);
+ expect(await sequence(page)).toEqual(['Wort lernen · Alt+L','Einmal ignorieren','—','Ausschneiden','Kopieren','Einfügen','Im aktuellen Format einfügen','Fountain','Skriptformat','Skriptnotiz hinzufügen …']);
  await context.getByRole('menuitem',{name:'Einmal ignorieren',exact:true}).click();await expect(errors(page,word)).toHaveCount(0);
 });
 
@@ -87,7 +87,7 @@ test('spelling context: bounded menu, keyboard traversal, nested commands and fo
  const box=(await context.boundingBox())!;expect(box.x).toBeGreaterThanOrEqual(7);expect(box.y).toBeGreaterThanOrEqual(7);expect(box.x+box.width).toBeLessThanOrEqual(813);expect(box.y+box.height).toBeLessThanOrEqual(443);
  expect(await context.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
  await page.keyboard.press('Home');await expect(context.getByRole('menuitem',{name:'Fehler',exact:true})).toBeFocused();
- await page.keyboard.press('End');await expect(context.getByText('Skriptformat',{exact:true})).toBeFocused();await page.keyboard.press('ArrowRight');
+ await page.keyboard.press('End');await expect(context.getByRole('menuitem',{name:'Skriptnotiz hinzufügen …',exact:true})).toBeFocused();await page.keyboard.press('ArrowUp');await expect(context.getByText('Skriptformat',{exact:true})).toBeFocused();await page.keyboard.press('ArrowRight');
  await expect(context.locator('details[open] .submenu-items')).toBeVisible();await page.keyboard.press('Escape');await page.keyboard.press('Escape');await expect(page.locator('.context-menu')).toHaveCount(0);
  await expect(page.locator('#paper .tiptap')).toBeFocused();await menu(page);await page.screenshot({path:info.outputPath('kontextmenue-kleines-fenster.png')});
   await page.setViewportSize({width:500,height:450});
