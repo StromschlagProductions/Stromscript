@@ -228,6 +228,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I34 | Optionaler Schreibmaschinensound | Zuschaltbares akustisches Feedback beim Schreiben mit abwechslungsreichen Tastenklängen, Schlittenrücklauf bei Enter und eigener Lautstärke. Unabhängig vom visuellen Typewriter-Modus. | Am 21.12.2026 als inspirierender Komfortwunsch vorgemerkt; noch kein Implementierungsauftrag. Details unten. |
 | I35 | Start-/Über-Fenster und einheitliche Segoe-Wortmarke | Zuerst Logo/Titel mit Version und © 2026 Stromschlag Productions, danach Nutzerbild mit großem weißem Bohemian-Slogan und ruhiger Logo-Überblendung; optional beim Start, jederzeit erneut aufrufbar. Segoe UI Bold mit enger Laufweite auch in der linken Wortmarke. | **Am 21.12.2026 ausdrücklich zur Aufnahme in die nächste Änderungsrunde freigegeben.** Maßgeblich ist die konsolidierte Fassung im Abschnitt I35; frühere abweichende Entwürfe sind überholt. Umsetzung und Web-Lieferung noch offen. |
 | I36 | Manuelle Skript-/Formatprüfung: Fehler finden | Schwerpunkt echte leere Absätze; schwebendes nicht sperrendes Prüffenster, Vor/Zurück und direkte Korrektur im Skript. Hörspielregeln statt strenger US-Filmvorgaben; nachgestellte Spielanweisungen sind zulässig. | Am 21.12.2026 ausdrücklich als gewünschte Funktion bestätigt; für nächsten passenden Codex-Auftrag erfasst, noch nicht implementiert. Details unten. |
+| I37 | Export für Fade In prüfen | Gewünschter nativer Fade-In-Export, um STROMSCRIPT-Skripte im vorhandenen Fade In weiterbearbeiten zu können. Aktuelles Format und tatsächlich erhaltene Hörspielstruktur untersuchen; Quellprogramme/-dateien nicht verändern. | Am 21.12.2026 als neuer Austausch-/Prüfwunsch erfasst, Bezug I09/I17; keine fertige Unterstützung behaupten. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion
@@ -1269,6 +1270,41 @@ Der Anwender ersetzt beim Schreiben wiederkehrende Wörter/Bezeichnungen und ver
 
 **Status:** Präzisierungen im Katalog gesichert. Der Anwender sieht sich anschließend die Menüs weiter an. Keine Programmänderung, neue Toolbar oder neue Veröffentlichung durch diese Katalogpflege.
 
+### Weitere ausdrückliche Menüentscheidungen, 21.12.2026
+
+Diese aktuelle Präzisierung ersetzt widersprechende ältere Vorschläge innerhalb I29. Der Anwender hat die aktuellen Hauptmenüs konkret durchgesehen.
+
+**Werkzeuge:**
+- **„Lokale Ablage öffnen …“ aus Werkzeuge entfernen.** Geprüfter Istzustand in `refinement.ts`: Der Dialog listet lediglich geschlossene Einträge aus `recentEntries()` und öffnet sie über `reopenEntry`. „Datei → Letzte Projekte“ verwendet ebenfalls `recentEntries()`, umfasst aber die letzten Projekte allgemein und berücksichtigt die vorhandenen Datei-/Drive-Wege. Kein separater vom Anwender gewählter Ablageordner. Die Auswahl „Unbenannt/Wiederhergestellt …“ ist deshalb nicht als nachgewiesene Dateisystemablage erklären. Menüzugang entfernen, **keine Browserprojekte oder Sicherungen löschen**.
+- **Rollen & Besetzung** und **Unterlagen & Berichte** als zusätzliche Werkzeuge-Einträge entfernen; dieselben Bereiche bleiben über die vorhandene linke Navigation verfügbar.
+- **Spielzeitmodelle vergleichen …** kann unter Werkzeuge bleiben. Das ist der vorhandene Methodenvergleich, nicht bloß die normale Zeitgrafik in Story Forge. Keine neue Analyse oder Änderung der Berechnung daraus ableiten.
+- **Fehler finden … (I36)** hier als bewusst gestartete Prüfung einordnen.
+- **Schauplätze …** wird hinsichtlich Zweck und Zuordnung unter Werkzeuge hinterfragt; einen passenden Ort im Zusammenhang mit Projekt-/Schauplatzverwaltung beziehungsweise Berichten festlegen. Keine stille Löschung dieser Daten oder Funktion.
+
+**Ansicht:**
+- **Layoutprofil ausschließlich im Ansicht-Menü anbieten; den direkten Wähler aus der oberen Werkzeugleiste entfernen.** Das ersetzt den vorherigen offenen Prüfstatus. Profile und gespeicherte Wahl erhalten, keine Profilumbenennung beschlossen.
+- Layoutprofil, Formatfarben und Take-Nummern thematisch direkt zusammen gruppieren.
+- Oberflächenskalierung und Skriptzoom nebeneinander gruppieren; weiterhin getrennte Einstellungen, kein gemeinsamer Skalierungsfaktor.
+- Fokusmodus, rechte Seitenleiste, Titelblatt im Editor ein-/ausblenden, Seitenübersicht Klein/Groß und Seitenumbruchoptionen bleiben hier sinnvoll.
+- F6 schaltet inzwischen die gesamte rechte Leiste mit Szenen/Ideenpool/Rollen; entsprechend verständlich benennen, nicht irreführend nur als Szenenliste ausgeben.
+- **„Szenenbesetzung umschalten“** ist dem Anwender unklar. Geprüft: schaltet die Besetzungszeile unter der Szenenüberschrift, nicht die Rollenverwaltung oder rechte Seitenleiste. Besserer Beschriftungsvorschlag **„Szenenbesetzung anzeigen“** mit erkennbarem Zustand; Funktion vor der Benennungsentscheidung erklären. Noch keine Entfernung gewünscht.
+
+**Bearbeiten deutlich reduzieren:**
+- Als vertraute Standardgruppe können **Rückgängig/Wiederholen, Ausschneiden, Kopieren und Einfügen** verbleiben; vorhandene Tastenkürzel erhalten. Der Anwender nutzt überwiegend Tastatur/Kontextmenü.
+- Die zusätzlichen Einträge für Spielanweisung im Dialog, spezielles Fountain-Einfügen, Fett/Kursiv/Unterstrichen, Suchen, Skriptformat, Links/Zentriert/Rechts/Blocksatz und Profilausrichtung aus diesem Hauptmenü entfernen. Die vereinbarten verbleibenden Toolbar-/Kontextzugänge und Tastaturwege erhalten. Kein Auftrag, sämtliche Fachfunktionen zu löschen.
+- **„Profilausrichtung wiederherstellen“** sowohl aus der direkten oberen Leiste als auch dem bisherigen Bearbeiten-Menü entfernen; keinen gleichartigen neuen redundanten Eintrag ohne Bedarf anlegen. Bestehende gespeicherte Absatz-/Profilvorgaben erhalten.
+- **Wort lernen** und **Nächste Fundstelle** nicht mehr als einzelne Einträge auf oberster Bearbeiten-Ebene. Alt+L/Strg+M und die sinnvollen Kontextwege bleiben erhalten.
+- **„Wortaktionen …“** wird vom Anwender als unverständlich angesehen und soll nicht als weiterer Hauptmenüeintrag stehen bleiben. Geprüft: Das ist ein Aktionsdialog zum **aktuellen Wort** (Vorschläge/Korrektur/Lernen/Ignorieren), keine Historie gelernter Wörter. Sinnvollen Touch-/Tastaturzugang zu diesen Aktionen innerhalb der kompakten Rechtschreibbedienung erhalten und verständlich benennen.
+- **„Rechtschreibung und Wörterbuch …“ bleibt.** Die **Hilfe zur Rechtschreibung** in diesem Bereich als Hilfezugang anbieten, etwa bei der vorhandenen Wörterbuchinformation; separaten Hauptmenüeintrag entfernen. Kein Verlust vorhandener Anleitung oder Funktionen.
+- Der vorherige Vorschlag eines zusätzlichen Format-Hauptmenüs ist **nicht** allein durch diese Bereinigung freigegeben. Keine bloße Verschiebung aller vom Anwender als redundant gestrichenen Einträge in ein neues ebenso langes Menü.
+
+**Datei:**
+- Die bestehende Gliederung und Trennlinien werden positiv beurteilt; Neu/Öffnen/Letzte Projekte, Speichern/Speichern unter/Kopie/lokale Sicherungen, Import/Export und Druckwege erhalten.
+- **„Titelblatt gestalten …“ aus Datei entfernen**, weil der direkte Titelblattzugang bereits vorhanden und gewünscht ist. Die Gestaltung selbst bleibt erhalten.
+- Eigenen optionalen **Fade-In-Export** prüfen, siehe I37. Das ist eine neue Austauschfunktion, kein bereits vorhandener Befehl und kein automatischer Zusatzumfang des Menüumbaus.
+
+**Offene Einzelheiten:** Konkreter Ersatzort für Schauplätze und für die verständlich zusammengefassten Wortaktionen, endgültige Beschriftung der Szenenbesetzungsanzeige sowie die komplette Zuordnung im schmalen/Touchlayout. Restliche Menüs nicht aufgrund bloßer Nicht-Erwähnung entfallen lassen. Zuerst eine konsolidierte Menüfassung vorlegen; noch kein neuer Implementierungs-/Veröffentlichungslauf durch diese Planung.
+
 ## B29 – Gesamtspielzeit verändert sich unerwartet nach dem Verschieben von Szenen
 
 **Anwenderbeobachtung:** Beim Ausprobieren der Szenenverschiebung fiel eine starke Verlängerung der zuvor plausiblen geschätzten Gesamtspielzeit auf, obwohl nach seiner Erinnerung nur Szenen umgeordnet wurden. Die genaue ursprüngliche Datei, Ausgangsreihenfolge und Vorher-/Nachherdauer sind noch nicht gesichert. Im weiteren Versuch wurde CALVARIA mit ungefähr 114 Minuten gesehen; der Anwender war sich ausdrücklich nicht sicher, ob dieser Wert überhaupt vom vorherigen abweicht. **114 Minuten ist deshalb kein bestätigter Fehlerwert oder Sollwert.**
@@ -1650,3 +1686,22 @@ Nach der gold-beigen Vorschau meldet der Anwender: Der Slogan hebt sich zu wenig
 - Tatsächliche Programmversion verwenden; Versionsnummer und Buildbezug beim späteren Auftrag aus dem aktuellen Produkt ableiten.
 - Konkrete Sekundenwerte für anfängliche Standzeit, Überblendung, folgende Standzeiten und Wiederholung sind noch nicht endgültig abgestimmt. Das Fenster darf durch die Animation keinen erzwungenen Warteablauf zum Weiterschreiben erhalten.
 - Status: Ablauf und Textangaben als Gestaltungsvorgabe gesichert; noch kein implementiertes Start-/Über-Fenster.
+
+## I13 – Bohemian Typewriter ohne manuelles Nachladen verfügbar machen, 21.12.2026
+
+Der Anwender bekräftigt: Die bisherige Aktion „Bohemian Typewriter lokal laden …“ ist keine akzeptable Dauerlösung. Die originale Überschriftenschrift ist im KADAITCHA-Profil gewünscht, soll aber automatisch verfügbar sein, etwa über die bewusst genutzte private Drive-Ablage oder eine tatsächlich geeignete andere bestehende Bereitstellung. Keine erneute manuelle Dateisuche auf jedem Gerät als Erfüllung ausgeben.
+
+Vor Umsetzung aktuelle Originaldatei, Nutzungs-/Bereitstellungsgrundlage, vorhandenen Font-Speicherweg und private Drive-Anbindung prüfen. Keine private Fontdatei ungeprüft öffentlich verteilen. Automatisches Laden/Caching und Editor/PDF/Neustart/Offlinefall konkret klären. Der Anwender nennt als Alternative, die manuelle Sonderlösung entfallen zu lassen, wenn kein vernünftiger automatischer Weg entsteht. Das ist keine bereits beschlossene Ersetzung der originalen Schrift durch einen beliebigen Font. Kein zusätzlicher Account-/Cloudzwang und keine neue Fontverwaltung beauftragt. Eigener bestehender Layoutpunkt I13, kein doppelter neuer Auftrag.
+
+**Status:** Erneut als notwendige Überarbeitung vorgemerkt. Der Menüumbau darf diesen noch ungelösten Schriftweg nicht allein durch Umbenennung als erledigt ausgeben.
+
+## I37 – Nativen Export für Fade In untersuchen
+
+**Anwenderwunsch:** STROMSCRIPT-Skripte bei Bedarf wieder im vorhandenen Fade In weiterbearbeiten können. Dafür einen geeigneten **Export als Fade-In-Datei** prüfen. Das ergänzt die vorhandenen Import-/Fountain-/PDF-Wege; es ist keine schon umgesetzte Exportfunktion.
+
+- Vor einem Implementierungsauftrag das tatsächlich verwendete aktuelle Fade-In-Dokumentformat und die konkrete Interoperabilität recherchieren/prüfen. Nicht allein aus der Dateiendung oder einem alten Importadapter auf verlustfreien Export schließen.
+- Die Hörspieltypen Atmo/SFX/Musik und normale Rollen/Dialoge/Spielanweisungen sowie Formatierung und Nummern nachvollziehbar abbilden. Nicht unterstützte Elemente transparent behandeln; keine stillen Textverluste.
+- Skriptnotizen, Beratungsdaten und private Bewerber-/Produktionsmetadaten nicht ungefragt in reine Skriptausgaben aufnehmen. Quelldateien und STROMSCRIPT-Projekt erhalten.
+- Eine tatsächliche Öffnungs-/Weiterbearbeitungsprobe in Fade In ist für später behauptete Interoperabilität nötig. Kein bloß selbst eingelesener Export als unabhängige Fremdprogrammabnahme ausgeben.
+
+**Status:** Wunsch und notwendige Untersuchung erfasst, noch kein Entwicklungsauftrag und keine Zusage vollständiger Formatkompatibilität. Bezug I09/I17. Nicht stillschweigend mit der allgemeinen Menübereinigung implementieren.
