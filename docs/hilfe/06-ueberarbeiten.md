@@ -1,0 +1,75 @@
+---
+id: pruefen
+titel: Überarbeiten und prüfen
+kurz: Rechtschreibung, persönliches Wörterbuch, Suchen und Rollen umbenennen.
+suchbegriffe: überarbeiten, prüfen, korrigieren, Korrektur, Fehler, Tippfehler, Rechtschreibfehler
+---
+
+## Rechtschreibung prüfen {#pruefen-rechtschreibung}
+
+STROMSCRIPT prüft deutsche Rechtschreibung direkt auf deinem Gerät. Unbekannte Schreibweisen erhalten eine dezente rote Wellenlinie. Es wird nichts ins Internet geschickt, nichts automatisch korrigiert, und Grammatik oder Stil werden nicht geprüft.
+
+Geprüft werden Skript, Ideenpool und Skriptnotizen. Namen angelegter Rollen gelten als bekannt.
+
+**Ein Wort korrigieren:**
+
+1. Rechtsklick auf das rot unterstrichene Wort.
+2. Ganz oben stehen die Vorschläge. Einen anklicken – nur dieses Wort wird ersetzt.
+
+Darunter stehen:
+
+- **Wort lernen · Alt+L** – das Wort ins persönliche Wörterbuch aufnehmen. Es gilt danach in allen Projekten als richtig.
+- **Einmal ignorieren** – nur diese eine Stelle nicht mehr anstreichen, solange das Dokument offen ist. Andere Stellen mit demselben Wort bleiben angestrichen.
+
+`Strg+Z` nimmt eine Korrektur zurück.
+
+**Fehler der Reihe nach durchgehen:** `Strg+M` springt zur nächsten angestrichenen Stelle (auf dem Mac ebenfalls mit der Control-Taste). Am Ende erscheint eine Meldung. Für einen neuen Durchgang den Cursor an den Anfang setzen.
+
+**Auf dem iPad oder mit Touch:** Cursor in das Wort setzen, dann **Bearbeiten → Rechtschreibung und Wörterbuch …** → **Aktuelles Wort prüfen …**. Dort stehen dieselben Vorschläge, Lernen und Ignorieren.
+
+> `Alt+L` und `Strg+M` wirken nur, wenn der Cursor im Skript, im Ideenpool oder in einer Skriptnotiz steht. Belegt dein System oder eine Browsererweiterung diese Tasten selbst, nutze das Kontextmenü oder den Dialog.
+
+<!-- suchbegriffe: Rechtschreibung, Rechtschreibprüfung, Rechtschreibfehler, Tippfehler, rot unterstrichen, Wellenlinie, Korrektur, Vorschlag, lernen, ignorieren, Spellcheck, Duden -->
+
+## Persönliches Wörterbuch {#pruefen-woerterbuch}
+
+Gelernte Wörter landen im **persönlichen Wörterbuch**. Es gibt eines für alle Projekte auf diesem Gerät, und es gehört nicht zur Projektdatei.
+
+Verwalten unter **Bearbeiten → Rechtschreibung und Wörterbuch …**:
+
+- **Deutsche Rechtschreibung aktiv** – Prüfung ein- oder ausschalten.
+- Liste der gelernten Wörter mit Suche und **Entfernen**. Ein entferntes Wort wird wieder geprüft.
+- **Persönliches Wörterbuch exportieren** – als Datei sichern oder auf ein anderes Gerät mitnehmen.
+- **Persönliches Wörterbuch importieren (zusammenführen)** – Wörter aus einer Exportdatei hinzufügen. Vorhandene Wörter bleiben erhalten.
+- **Optionaler Geräteabgleich über Drive** – das Wörterbuch über Google Drive mit deinen anderen Geräten abgleichen. **Nur lokal verwenden** beendet das.
+- **Hilfe und Tastenkürzel** – die Kurzfassung dieser Erklärung.
+
+Das Wörterbuch liegt im Speicher des Browsers. Ein Export ist deshalb eine gute unabhängige Sicherung.
+
+<!-- suchbegriffe: Wörterbuch, eigene Wörter, gelernte Wörter, Wortliste, Fachbegriffe, Namen, exportieren, importieren, Wörterbuch sichern -->
+
+## Suchen {#pruefen-suchen}
+
+Das Symbol **Suchen** (Lupe) fragt nach einem Wort und markiert den nächsten Treffer nach dem Cursor. Erneut klicken sucht weiter. Einzelheiten unter [Suchen](#schreiben-suchen).
+
+Eine Funktion „Suchen und Ersetzen“ gibt es derzeit nicht. Einen Rollennamen im ganzen Skript ändern kannst du aber über die Umbenennung, siehe unten.
+
+<!-- suchbegriffe: Suchen und Ersetzen, ersetzen, alle ersetzen, Fehler finden -->
+
+## Eine Rolle im ganzen Skript umbenennen {#pruefen-umbenennen}
+
+1. Links **Rollen & Besetzung** öffnen, Reiter **Rollen**.
+2. Bei der Rolle **Umbenennen** klicken.
+3. Neuen Namen eintragen und **Übernehmen** klicken.
+
+**Erkennbar an:** Alle Rollenzeilen dieser Figur im Skript tragen den neuen Namen. Besetzung und Takes bleiben bei der Rolle. Erwähnungen des Namens im Dialogtext werden nicht verändert – die musst du bei Bedarf selbst anpassen.
+
+<!-- suchbegriffe: umbenennen, Name ändern, Rolle umbenennen, Figur umbenennen, Namen ersetzen -->
+
+## Spielzeit prüfen {#pruefen-spielzeit}
+
+Unten in der Statuszeile kannst du über **Infos** die geschätzte Spielzeit und die Spielzeit der aktuellen Szene einblenden. Eine Aufschlüsselung findest du in **Story Forge** unter „Spielzeit aufschlüsseln“, siehe [Planung und geschätzte Spielzeit](#ideen-zeitleiste).
+
+**Werkzeuge → Spielzeitmodelle vergleichen …** zeigt experimentelle, nicht kalibrierte Rechenmodelle zum Vergleich. Die Standardschätzung ändert sich dadurch nicht.
+
+<!-- suchbegriffe: Spielzeit, Laufzeit, Dauer, Länge, wie lang, Minuten, Wörter pro Minute -->

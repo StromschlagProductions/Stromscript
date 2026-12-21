@@ -2,7 +2,7 @@ name: STROMSCRIPT Web
 on:
   push:
     branches: [feature/web-workplace-publication]
-    paths: ['web/**', 'shared/**', 'ci/**', 'fonts/**', 'docs/TIMELINE_HILFE.md', 'docs/help/**', '.github/workflows/*.yml']
+    paths: ['web/**', 'shared/**', 'ci/**', 'fonts/**', 'docs/TIMELINE_HILFE.md', 'docs/hilfe/**', '.github/workflows/*.yml']
   workflow_dispatch:
     inputs:
       qa_only:
@@ -175,6 +175,12 @@ jobs:
           STROM_REFINE_BUILT: '1'
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
         run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github --output=test-results/forge-refinement-built
+      - name: STROMSCRIPT-Hilfe in the built offline package, both engines
+        env:
+          STROM_HELP_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_HELP_SHOTS: ${{ github.workspace }}/web/previews/program-help
+        run: npx playwright test -c playwright.help.config.ts --reporter=line,github --output=test-results/program-help-built
       - name: Existing public projects through a real waiting PWA update and offline restart
         if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
         env:
@@ -469,6 +475,13 @@ jobs:
           STROM_REFINE_PUBLIC: https://larseickstaedt.de/Stromscript/
           STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
         run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github --output=public-check/forge-refinement
+      - name: STROMSCRIPT-Hilfe directly at the public HTTPS program, both engines
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
+        env:
+          STROM_HELP_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
+          STROM_HELP_SHOTS: ${{ github.workspace }}/web/public-check/program-help
+        run: npx playwright test -c playwright.help.config.ts --reporter=line,github --output=public-check/program-help
       - name: Public installed Chrome PWA, actual clipboard and offline consultation
         if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:

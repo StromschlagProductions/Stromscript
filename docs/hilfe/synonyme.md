@@ -1,0 +1,30 @@
+---
+id: synonyme
+titel: Gleichbedeutende Suchwörter
+kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wort findet auch die anderen.
+---
+
+- Rolle, Figur, Figuren, Rollen, Charakter, Sprecherrolle
+- Notiz, Notizen, Hinweis, Skriptnotiz, Skriptnotizen, Kommentar, Anmerkung
+- SFX, Soundeffekt, Soundeffekte, Geräusch, Geräusche, Sound, Effekt
+- Atmo, Atmosphäre, Hintergrundgeräusch
+- Zoom, Skriptzoom, Skalierung, Oberflächenskalierung, vergrößern, größer, Schriftgröße, Lupe
+- Sicherung, Sicherungen, Backup, Sicherungskopie, Wiederherstellen, Wiederherstellung
+- Speichern, sichern, Autosave
+- Spielanweisung, Regieanweisung, Klammer, Parenthetical
+- Spielzeit, Laufzeit, Dauer, Länge
+- Rückgängig, Undo, zurücknehmen
+- Wiederholen, Redo
+- Tastenkürzel, Kürzel, Shortcut, Tastenkombination, Hotkey
+- Rechtschreibung, Rechtschreibprüfung, Tippfehler, Rechtschreibfehler
+- PDF, Ausdruck, drucken
+- Import, importieren, einlesen
+- Export, exportieren, ausgeben
+- Drive, Google, Cloud, synchronisieren, abgleichen
+- Ideenpool, Ideen, Idee, Gedanke, Gedanken, Einfall
+- Solo, Mute, stumm, ausblenden, filtern
+- Take, Takes, Takenummer
+- Besetzung, Sprecher, Sprecherin, Casting
+- Szene, Szenen, Szenenüberschrift
+- Seitenübersicht, Übersicht, Miniaturen
+- Fokusmodus, Vollbild, ablenkungsfrei

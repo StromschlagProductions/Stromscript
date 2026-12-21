@@ -1,0 +1,65 @@
+---
+id: start
+titel: Willkommen
+kurz: Zwei Wege in die Hilfe: nach Aufgabe oder nach Funktion.
+suchbegriffe: Hilfe, Übersicht, Inhaltsverzeichnis, Anleitung, Handbuch
+---
+
+## Wie diese Hilfe funktioniert {#start-ueberblick}
+
+STROMSCRIPT ist ein Schreibprogramm für Hörspielskripte. Diese Hilfe beschreibt, was das Programm heute tatsächlich kann. Oben im Hilfefenster suchst du nach Wörtern, links stehen alle Kapitel. Die Hilfe ändert nichts an deinem geöffneten Skript; du kannst sie jederzeit schließen und später an derselben Stelle weiterlesen.
+
+Wenn du neu bist: Beginne mit dem [Schnellstart](#schnellstart-erstes-projekt).
+
+## Was möchte ich gerade machen? {#start-aufgaben}
+
+### Schreiben
+
+- [Ein neues Hörspiel beginnen](#schnellstart-erstes-projekt)
+- [Zwei Figuren sprechen abwechselnd](#schreiben-beispiel-dialog)
+- [Eine Figur wird unterbrochen oder macht eine Pause](#schreiben-beispiel-unterbrechung)
+- [Geräusche, Atmo und Musik schreiben](#schreiben-klang)
+- [Eine Szene verschieben](#schreiben-szenen)
+- [Etwas rückgängig machen](#schreiben-rueckgaengig)
+
+### Überblick behalten
+
+- [Wo spricht eine bestimmte Rolle?](#ansicht-solo-mute)
+- [Wie verteilen sich die Soundeffekte im Skript?](#ansicht-solo-beispiele)
+- [Wieder das ganze Skript anzeigen](#ansicht-alle-zeigen)
+- [Die Schrift größer machen](#ansicht-zoom-skalierung)
+- [Alle Seiten auf einen Blick sehen](#ansicht-seitenuebersicht)
+
+### Ideen entwickeln
+
+- [Ideen sammeln, ohne gleich zu planen](#ideen-sammeln)
+- [Eine Idee als Notiz ins Skript legen](#ideen-skriptnotizen)
+- [Ideen mit George und Steven besprechen](#george-ablauf)
+
+### Sichern und weitergeben
+
+- [Morgen am selben Gerät weiterschreiben](#speichern-morgen)
+- [Auf einem anderen Gerät weiterarbeiten](#speichern-anderes-geraet)
+- [Ich finde mein Projekt nicht wieder](#speichern-projekt-finden)
+- [Eine zusätzliche, unabhängige Sicherung anlegen](#speichern-unabhaengig)
+- [Ein PDF erzeugen](#export-pdf)
+- [Für jede Rolle ein eigenes PDF ausgeben](#rollen-pdfs)
+- [Ein Skript aus Fade In oder Final Draft holen](#export-import)
+
+## Was bedeutet diese Funktion? {#start-funktionen}
+
+- [Skriptelemente: Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung, Dialog](#schreiben-elemente)
+- [Tab und Enter](#schreiben-tab-enter)
+- [Layoutprofile, Formatfarben, Take-Nummern](#ansicht-layout)
+- [Skriptzoom und Oberflächenskalierung](#ansicht-zoom-skalierung)
+- [Solo, Mute und „mit Stichwort“](#ansicht-solo-mute)
+- [Ideenpool und Story Forge](#ideen-zusammenhang)
+- [Skriptnotizen](#ideen-skriptnotizen)
+- [Rechtschreibung und persönliches Wörterbuch](#pruefen-rechtschreibung)
+- [Rollen & Besetzung, Castingtexte, Unterlagen & Berichte](#rollen-bereiche)
+- [Speicherstatus in der Statuszeile](#speichern-status)
+- [Import, Export und PDF](#export-formate)
+- [Alle Menüs auf einen Blick](#funktionen-menues)
+- [Alle Tastenkürzel](#tasten-schreiben)
+- [Glossar](#glossar-begriffe)
+- [Häufige Fragen](#fragen-liste)

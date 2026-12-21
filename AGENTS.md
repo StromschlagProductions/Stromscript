@@ -49,6 +49,7 @@ Der Katalog ist keine pauschale Entwicklungsfreigabe: Nur den ausdrücklich beau
 - Praktische Anleitungen, Funktionsreferenz, Suchbegriffe/Synonyme und Tastenkürzelübersicht gegen den tatsächlich gelieferten Produktstand abgleichen. Veraltete Angaben korrigieren oder entfernen; geplante Funktionen nicht als verfügbar beschreiben.
 - Eine gemeinsame versionierte Inhaltsquelle für Hilfeanzeige und Suche erhalten. Änderungen zusammen mit dem Produkt über den bestehenden Web/PWA- und Offline-Updateweg ausliefern; keine konkurrierende zweite Anleitung anlegen.
 - Vor Abschluss prüfen, ob die Änderung Hilfe betrifft. Betroffene Kapitel und nötige Verweise aktualisieren und angemessen prüfen. Der Lieferbericht nennt die aktualisierten Kapitel oder begründet kurz, warum keine Hilfeänderung erforderlich ist.
+- Bei Änderungen an sichtbarer Bedienung, Menüpfaden oder Tastenkürzeln müssen die betroffenen Hilfekapitel und Suchbegriffe mit aktualisiert werden. Die Hilfe liegt in `docs/hilfe/` (Aufbau: `docs/hilfe/README.md`, gleichbedeutende Suchwörter: `docs/hilfe/synonyme.md`) und erscheint unter Hilfe → STROMSCRIPT-Hilfe. `web/tests/program-help.spec.ts` gleicht alle dort genannten Menüpfade mit der Oberfläche ab.
 - Solange die Programmhilfe erstmals aufgebaut wird, Änderungen anhand der aktuellen Hilfe-Arbeit koordinieren und deren Integration erhalten. Laufende externe Sitzungen werden durch diese Datei nicht automatisch benachrichtigt; vor Integration die aktuellen Regeln und den Produktstand erneut einlesen.
 
 ## Entwicklung der Web-App
