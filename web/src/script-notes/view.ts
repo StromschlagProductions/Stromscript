@@ -37,6 +37,9 @@ function updateBox(view:EditorView,id:string,box:Box){
 function createBox(view:EditorView,id:string,instance:number){
   const c=context(view),root=document.createElement('span');root.className='script-note';root.contentEditable='false';root.dataset.ideaId=id;root.setAttribute('role','group');root.setAttribute('aria-label','Skriptnotiz');
   const tools=document.createElement('span');tools.className='script-note-tools';
+  // WebKit does not focus buttons on pointerdown. Keep the chosen field
+  // focused so focus-within controls remain present until their click fires.
+  tools.addEventListener('pointerdown',event=>{if(event.button===0&&(event.target as Element).closest('button'))event.preventDefault();});
   const field=document.createElement('textarea');field.className='script-note-text';field.setAttribute('aria-label','Text der Skriptnotiz');field.rows=1;field.spellcheck=true;
   const time=document.createElement('span');time.className='script-note-time';time.hidden=true;
   const box:Box={root,field,time,done:button('',()=>{}),owner:activeEntry()?.id,token:instance,composing:false};

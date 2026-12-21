@@ -15,3 +15,7 @@
 .script-note-message:empty,.script-note-message[hidden] {display:none;}
 
 #script-notes-show-done[hidden] {display:none;}
+/* Screen page furniture must not overprint a continuous note crossing a
+   sheet header/footer. The opaque gray box masks it; ordinary text keeps the
+   unchanged transparent writing surface and its existing page labels. */
+.tiptap:has(>.script-note)~:is(.page-number,.page-more,.page-continuation) {z-index:0;}
