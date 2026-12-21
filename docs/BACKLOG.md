@@ -1454,6 +1454,8 @@ Diese Vorgabe konkretisiert/ersetzt für Rollen- und Szenennamensfelder die bisl
 
 ## I35 – Optionaler Startbildschirm und „Über STROMSCRIPT“
 
+**Wiedergefundener verbindlicher Programmslogan:** **„Let them hear it, don't tell them.“** Der Wortlaut wurde im ursprünglichen STROMSCRIPT-Gespräch am **14.12.2026** vorgeschlagen und vom Anwender ausdrücklich als Programmslogan angenommen; am 21.12.2026 im Design-Chat wiedergefunden. Für die Unterzeile des Start-/Über-Bildschirms diesen exakten Wortlaut verwenden. Die spätere Assistenten-Unterzeile „Hörspiele schreiben. Geschichten entwickeln.“ war ein neuer Vorschlag und wird dadurch ersetzt. Nicht zu „Make them hear it“ oder „Don't tell them ...“ umformulieren. Wiederfindung anhand verfügbarer früherer Gesprächsbeiträge, nicht aus einer bereits vorhandenen Programmimplementierung abgeleitet.
+
 **Quelle: Design-Chat „03 – Design & Benutzeroberfläche“, Anwenderidee vom 21.12.2026. Priorität ausdrücklich niedrig; zunächst gemeinsam gestalterisch ausarbeiten.**
 
 - Gewünscht ist eine Logo-/Programmeinblendung beim Start (Startbildschirm/Splashscreen) mit dem bereits vorhandenen STROMSCRIPT-Logo. Kein neues Logo erfinden.
