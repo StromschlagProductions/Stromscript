@@ -1239,6 +1239,12 @@ Ziel und Grenzen:
 
 **Status: Vorgemerkt.** Dieser Eintrag hält den Aufräumbedarf fest und startet weder eine Implementierung noch einen neuen Build oder eine Veröffentlichung. Ein später ausdrücklich erteilter Umsetzungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
 
+### Aktuelle Priorisierung und Ordnungsprinzip
+
+Der Anwender hat am 21.12.2026 bestätigt: Die vorgesehenen Korrekturen B33/B34 und die gewünschten Funktionen I35/I36 bleiben erhalten. **Vor Dual Dialog und Schreibmaschinensound soll die obere Menüstruktur gemeinsam sinnvoll festgelegt werden.** Die aktuelle Menüstruktur ist organisch gewachsen; neue Funktionen sollen künftig nicht einfach an beliebiger Stelle angehängt werden. Eine konkrete neue Menüfassung ist noch nicht freigegeben. Vor Umsetzung einen verständlichen Vorschlag mit vollständiger Zuordnung der tatsächlich vorhandenen Befehle besprechen. Keine neue Gesamtprüfung oder Änderung aller Fachfunktionen allein aus diesem Aufräumziel ableiten.
+
+Dauerhaftes Prinzip: Jeder Befehl erhält einen nachvollziehbaren Hauptort nach Zweck. Inhalt bearbeiten, Absatzformatierung, reine Ansicht, Datei-/Projektverwaltung und Prüfwerkzeuge auseinanderhalten. Zusammengehörige Befehle gruppieren, Namen verständlich machen und weitere Untermenüs sparsam verwenden. Alternative Zugänge über Werkzeugleiste/Kontextmenü dürfen gezielt bleiben, ohne mehrere widersprüchliche Verwaltungen aufzubauen. Bereichswechsel zu Rollen/Besetzung und Berichten gegen die vorhandene linke Navigation prüfen; auch bei eingeklappter Navigation und per Tastatur erreichbar bleiben. Fehlende Funktionen nicht versehentlich als bereits vorhandene Menüeinträge ausgeben.
+
 ## B29 – Gesamtspielzeit verändert sich unerwartet nach dem Verschieben von Szenen
 
 **Anwenderbeobachtung:** Beim Ausprobieren der Szenenverschiebung fiel eine starke Verlängerung der zuvor plausiblen geschätzten Gesamtspielzeit auf, obwohl nach seiner Erinnerung nur Szenen umgeordnet wurden. Die genaue ursprüngliche Datei, Ausgangsreihenfolge und Vorher-/Nachherdauer sind noch nicht gesichert. Im weiteren Versuch wurde CALVARIA mit ungefähr 114 Minuten gesehen; der Anwender war sich ausdrücklich nicht sicher, ob dieser Wert überhaupt vom vorherigen abweicht. **114 Minuten ist deshalb kein bestätigter Fehlerwert oder Sollwert.**

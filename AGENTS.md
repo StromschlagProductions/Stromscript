@@ -51,6 +51,8 @@ Vor Änderungen Remote-Branches und offene Arbeiten prüfen. Eigene Branches/Arb
 
 ## Verlässliche Aufträge und überprüfbare Übergaben
 
+- Bei neuen Menübefehlen zuerst die aktuelle Zuordnung und den Katalogpunkt I29 prüfen. Jeden Befehl bewusst nach Zweck einordnen; zusammengehörige Funktionen bündeln, Benennungen verständlich halten und Menüs nicht durch bloßes Anhängen neuer Einzelbefehle verlängern. Gezielte Alternativzugänge dürfen keine widersprüchlichen parallelen Verwaltungsbereiche erzeugen.
+
 Der Anwender beschreibt das gewünschte Verhalten; die vollständige technische Übersetzung und der Abgleich liegen beim formulierenden Agenten. Der Anwender muss technische Aufträge nicht als zweite Qualitätssicherung Wort für Wort prüfen.
 
 - Bestätigte Namen, Schreibweisen, Farben, Positionen, Tastaturabläufe und Ausschlüsse gegen den aktuellen konkreten Auftrag und den aktuellen Katalog abgleichen. Markenschreibweise exakt **STROMSCRIPT**. Bestätigte Angaben bei Folgeaufträgen nicht beiläufig umformulieren oder normalisieren.
