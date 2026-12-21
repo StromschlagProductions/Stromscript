@@ -7,6 +7,12 @@ const fixture=()=>({format:'stromscript',version:2,documentId:id(90),futureRoot:
  project:{ideas:[{id:id(10),text:'SYNTHETISCHE NOTIZ\nZweite Zeile.',futureIdea:{keep:17},plan:{at:.2}}],forgePlan:{targetSeconds:3600},futureProject:{keep:11}}});
 async function project(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().attrs.native.project);}
 async function body(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().content);}
+// The document geometry is measured from the paper origin. Focusing a field
+// may legitimately pan a wide sheet horizontally in a small viewport; that
+// translation must not masquerade as changed margins or line geometry.
+async function geometry(page:Page){return page.locator('#paper').evaluate(root=>{const origin=root.getBoundingClientRect();return [...root.querySelectorAll('.tiptap>p')].map(el=>{const r=el.getBoundingClientRect();return{x:r.x-origin.x,y:r.y-origin.y,width:r.width,height:r.height};});});}
+async function pagePlan(page:Page){return page.locator('#paper').evaluate((el:HTMLElement)=>({pages:el.dataset.pages,breaks:el.dataset.breaks}));}
+
 async function start(page:Page,data:any=fixture()){
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  if(process.env.STROM_EXPECTED_COMMIT)expect(await page.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(process.env.STROM_EXPECTED_COMMIT);
@@ -40,12 +46,13 @@ test('normal Select All/Delete leaves note placement in otherwise empty script; 
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true})).toHaveValue('NOTIZ ÜBERLEBT ALLE SKRIPTABSÄTZE.');
 });
 test('global visibility restores pure script geometry; removing placement retains idea and Undo restores it',async({page})=>{
- await start(page);const geometry=()=>page.locator('.tiptap>p').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));
- const before=await geometry(),field=await direct(page);await field.fill('SYNTHETISCHER HINWEIS');await field.press('Tab');const note=(await project(page)).scriptNotes.items[0];
- await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');expect(await geometry()).toEqual(before);
+ for(const width of [1280,1600]){await page.setViewportSize({width,height:1000});await start(page);
+ const before=await geometry(page),beforePlan=await pagePlan(page),field=await direct(page);await field.fill('SYNTHETISCHER HINWEIS');await field.press('Tab');const note=(await project(page)).scriptNotes.items[0];
+ await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');expect(await geometry(page)).toEqual(before);expect(await pagePlan(page)).toEqual(beforePlan);
  await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(field).toHaveValue('SYNTHETISCHER HINWEIS');await field.focus();
  await page.getByRole('button',{name:'Aus Skript entfernen',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).ideas.find((e:any)=>e.id===note.ideaId).text).toBe('SYNTHETISCHER HINWEIS');
  await page.locator('.tiptap>p').first().click();await page.keyboard.press('Control+z');await expect(field).toHaveValue('SYNTHETISCHER HINWEIS');
+ }
 });
 test('direct creation in an empty idea pool immediately owns one empty shared note and supports typing',async({page})=>{
  const data=fixture();data.project.ideas=[];await start(page,data);const field=await direct(page);
@@ -103,8 +110,8 @@ test('long notes grow without clipping across pages, use full profile width and 
   await field.focus();await field.press('Control+End');await field.evaluate(el=>el.scrollIntoView({block:'end'}));await page.screenshot({path:info.outputPath(`long-note-${profile}-end.png`)});
   const last=await page.locator('.tiptap>p').last().boundingBox(),box=await page.locator('.script-note').boundingBox();expect(last!.y).toBeGreaterThanOrEqual(box!.y+box!.height);
   await page.locator('#zoom').selectOption('100');await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
-  await page.locator('main').evaluate(el=>el.scrollTop=0);const hidden=await page.locator('.tiptap>p').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];}));
-  const pure=placed(true,profile);delete pure.project.scriptNotes;await start(page,pure);expect(await page.locator('.tiptap>p').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];}))).toEqual(hidden);
+  await page.locator('main').evaluate(el=>el.scrollTop=0);const hidden=await geometry(page),hiddenPlan=await pagePlan(page);
+  const pure=placed(true,profile);delete pure.project.scriptNotes;await start(page,pure);expect(await geometry(page)).toEqual(hidden);expect(await pagePlan(page)).toEqual(hiddenPlan);
  }
 });
 test('done notes can be hidden and restored, global hidden state survives reopening and new placement forces visibility',async({page})=>{
