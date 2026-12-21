@@ -22,6 +22,13 @@ jobs:
           path: diagnostics
           persist-credentials: false
       - run: cp ../diagnostics/web/tests/helpers/platform-test.ts tests/helpers/platform-test.ts
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tests/corrections061.spec.ts')
+          s=p.read_text().replace('import { test, expect, type Page } from "@playwright/test";', 'import { test, expect } from "./helpers/platform-test";\nimport type { Page } from "@playwright/test";')
+          p.write_text(s)
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
