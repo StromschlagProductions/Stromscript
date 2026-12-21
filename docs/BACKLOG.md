@@ -1,8 +1,10 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
-## Vorrangige Korrektur für den nächsten Entwicklungsauftrag – B33
+## Vorrangige Korrekturen für den nächsten Entwicklungsauftrag – B33 und B34
 
 **Rollennamen und vollständige Szenenüberschriften müssen als Großbuchstaben gespeichert werden, nicht nur in einzelnen Ansichten groß aussehen.** Der Anwender hat diese Korrektur am 21.12.2026 ausdrücklich vor weiteren neuen Funktionen priorisiert. B33 unten beschreibt alle betroffenen Anlage-/Import-/Vorschlagswege und den sicheren Umgang mit bestehenden Rollenidentitäten. Die frühere Erhaltung gemischter Autorenschreibweise wird für diese Namens-/Überschriftsfelder durch die aktuelle Vorgabe ersetzt. Keine pauschale Großschreibung anderer Texte.
+
+**Direkt danach B34 mitnehmen:** In „Unterlagen & Berichte“ den Eintrag „Sounddesign“ entfernen. SFX, Atmo, Musik und Dialoge erhalten. Der Anwender hat diese Bereinigung ausdrücklich für den nächsten Auftrag priorisiert. Die weitergehende Prüfung aller Berichtsnamen/-inhalte bleibt eigener Aufräumbedarf, kein pauschaler Auftrag zur Entfernung weiterer Berichte.
 
 ## Aktueller Lieferstandard – 20.12.2026
 
@@ -176,6 +178,7 @@ Der Anwender hat sich nach praktischer Sichtprüfung für die gemeinsame Web-Gru
 | B31 | Bedingte Absatzabstände für akustische Anweisungen: Direkt aufeinanderfolgende Atmo-, SFX- und Musikabsätze ohne zusätzliche Leerzeile; Außenabstände zu anderen Skriptelementen erhalten. | Am 20.12.2026 gemeinsam mit I30/I32 als Programm `b1d41af` vollständig veröffentlicht und öffentlich in Chromium/WebKit samt PDF/Übersicht/Offline geprüft; Web-Lauf `50691139152` erfolgreich. Beispiele und [Nachweis](RESULT_20261220_I30_I32_B31_WEB.md) unten. |
 | B32 | Planungsanzeige kürzen und Prozent-Positionsdialog entfernen | Nur „Geplant bei ca. 54:08 min“ ohne „(nach aktueller Skriptschätzung)“; in Story Forge, Ideenpool und künftigen Skriptnotizen konsistent. „Position ändern“ mit Anteil-/Prozenteingabe soll entfallen. | Am 21.12.2026 als Programm `9955f29183857d93fce5cccf82db8b183441eef5` vollständig Web/PWA veröffentlicht und öffentlich nachgeprüft; [Liefernachweis](RESULT_20261221_SKRIPTNOTIZEN_WEB.md), [Vertrag](SKRIPTNOTIZEN.md). |
 | B33 | Vorrangige Korrektur: Rollennamen und vollständige Szenenüberschriften bereits in Großbuchstaben speichern | Alle Anlage-/Eingabe-/Umbenennungs-/Importwege einschließlich Rollenliste und Ideenübernahme vereinheitlichen; Vorschlagslisten und bestehende gemischte Namen konsistent berichtigen, UUIDs/Besetzung erhalten. | Am 21.12.2026 ausdrücklich als zuerst mitzunehmende Korrektur bestätigt. Noch keine Umsetzung; konkrete Vorgabe unten, Bezug B21/I30/I31/I32. |
+| B34 | Berichtsauswahl: „Sounddesign“ entfernen, SFX/Atmo/Musik erhalten | Den vom Anwender als überflüssig bewerteten Sammelbericht aus Unterlagen & Berichte entfernen; übrige Berichte und Ausgaben erhalten. | Am 21.12.2026 ausdrücklich als nächsten festen Korrekturpunkt nach B33 priorisiert; noch nicht umgesetzt. Details unten. |
 
 Neue Beobachtungen fortlaufend ergänzen: kurze Beschreibung, Web/Desktop, Version, tatsächliches und gewünschtes Verhalten, gegebenenfalls Reproduktion. Bereits behobene Punkte mit Nachweis kennzeichnen statt stillschweigend entfernen.
 
@@ -1404,3 +1407,17 @@ I23/I24 behalten vorhandene Planung, Spielzeitsemantik und unbekannte Metadaten.
 **Priorität und Status:** Auf ausdrücklichen Wunsch **als ersten Korrekturpunkt in den nächsten Entwicklungsauftrag aufnehmen**, unabhängig vom sonstigen beauftragten Featureumfang. In der Aufgabenliste gesichert, noch keine Programmänderung oder Veröffentlichung durch diese Katalogpflege. Eine kleine oder kurze Implementierung ist nicht zugesichert. Der spätere Ausführungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung. Private Aufnahmen und reale Skripttexte nicht öffentlich übernehmen; synthetische Namens-/Szenenbeispiele verwenden.
 
 Diese Vorgabe konkretisiert/ersetzt für Rollen- und Szenennamensfelder die bislang teilweise nur als Projektion umgesetzte Großschrift. Historische Liefernachweise für I30/I32 bleiben erhalten; sie belegen nicht, dass die jetzt verlangte gespeicherte Großschreibung schon umgesetzt ist.
+
+## B34 – „Sounddesign“ aus Unterlagen & Berichte entfernen
+
+**Ausdrücklicher Anwenderwunsch vom 21.12.2026:** Die umfangreiche Berichtsauswahl ist später auf Nutzen, Benennung und mögliche Doppelungen durchzugehen. Als bereits entschiedene erste Korrektur soll **„Sounddesign“** (vom Anwender „Sound Design“ genannt) aus der Auswahl verschwinden. **SFX** soll erhalten bleiben; Musik und Dialoge werden ebenfalls nicht zur Entfernung beauftragt.
+
+**Geprüfter aktueller Codebefund:** In `web/src/project.ts` ist „Sounddesign“ technisch nicht identisch mit „SFX“: „SFX“ wählt Elementtyp 6, der Sammelbericht „Sounddesign“ die Typen 5, 6 und 7 (Atmo, SFX, Musik). Die Nutzerbeobachtung einer Doppelung ist deshalb nicht als nachgewiesene Gleichheit der Filter zu dokumentieren. Der ausdrückliche Entfernungswunsch bleibt bestehen.
+
+- Den Sammelbericht „Sounddesign“ aus dem Berichtswähler und dazugehörigen tatsächlich vorhandenen UI-Zugängen entfernen. Keine bloße Umbenennung oder neue gleichartige Auswahl an anderer Stelle als Ersatz einführen.
+- Einzelberichte **Atmo, SFX, Musik und Dialoge** sowie andere vorhandene Berichte und deren Ausgabewege erhalten. Keine Skriptabsätze, gespeicherten Projekte, Geräusche oder Musikdaten löschen.
+- Einen gegebenenfalls gemerkten alten Auswahlwert „Sounddesign“ beim Wiederöffnen sicher auf einen gültigen vorhandenen Bericht zurückführen, statt einen leeren/kaputten Bereich oder irrtümlich Dialoge als alten Sammelbericht anzuzeigen. Vorhandene Auswahl-/Dokumentbindung berücksichtigen.
+- Abhängige Menü-/Berichtstests präzise auf die ausdrücklich geänderte Auswahl abstimmen, fachliche Prüfungen der erhaltenen Berichte nicht pauschal entfernen. Keine Änderung an Schrift, Layout, Spielzeit oder Datenformat durch diese Auswahlbereinigung.
+- **Weitere Planung:** Namen, Zweck, Ausgabequalität und Doppelungen der übrigen „Unterlagen & Berichte“ später gemeinsam durchgehen, Bezug I06/I29. Aktuell keine pauschale Neuordnung oder Entfernung weiterer Berichtstypen vorwegnehmen.
+
+**Priorität und Status:** Als festen nächsten Korrekturpunkt **gemeinsam mit B33 in den nächsten Entwicklungsauftrag aufnehmen**, vor weiteren neuen Funktionen. In der Aufgabenliste gesichert, noch keine Programmänderung oder Veröffentlichung durch diese Katalogpflege. Der spätere Ausführungsauftrag umfasst gemäß AGENTS.md/AUFTRAGSSTANDARD.md die vollständige Web/PWA-Lieferung.
