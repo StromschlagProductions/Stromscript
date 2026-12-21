@@ -1,42 +1,24 @@
-# Story Room · Bedienung und Hilfe für Codex B
+# Story Forge · Bedienung und lokale Hilfe
 
-Aktuelle Fassung vom 17.12.2026 zu I01, I08 und I19 für den gemeinsamen Stand aus PR #17. Sie ersetzt die frühere Menübezeichnung „Timeline“ aus den bisherigen Aufträgen. Die Änderung ist hier dokumentiert. Die Umsetzung im Programm liegt bei Codex B.
+Aktuelle Fassung vom 21.12.2026 zur gemeinsamen Forge-/Notizüberarbeitung (I23/I24, I33, B33/B34). Der Hilfetext zwischen den folgenden Markierungen wird vollständig offline in der Web-App und der installierten PWA angezeigt.
 
-## Einstieg und Szenen
+## Bedienvertrag
 
-- Direkt unter „Skript“ steht **Story Room**. Der Bereich öffnet unmittelbar die bisherige **Timeline** mit Spielzeit und Erzählmodellen. Ein Klick genügt. Die übrigen Einträge behalten ihre Reihenfolge. Tastaturreihenfolge und sichtbare Reihenfolge stimmen überein. Interne Bereichs-IDs, gespeicherte Zuordnungen und die bisherige Gestaltung erhalten.
-- In der Timeline dieselben Szenennummern wie in der Skriptübersicht verwenden. Balken, Tabelle, Details, Kurzinfos und zugängliche Beschriftungen zeigen 01, 02, …, 09, 10, …, 100. Vor der ersten Szene stehendes Material erhält keine eigene Nummer. Die erste echte Szene bleibt 01. Bestehende Szenen-IDs und Nummern im Manuskript bleiben erhalten.
+Story Forge verbindet dieselbe Ideenliste mit der bei Bedarf über „Zeitleiste darunter“ eingeblendeten Grafik. Es gibt keinen Wechsel zwischen getrennten Ideenpool- und Timeline-Ansichten. Geschätzte Gesamtspielzeit, Originalporträts und der gemeinsame Zugang „George & Steven fragen …“ stehen im Kopf. Szenenzeiten und Spielzeitaufschlüsselung bleiben aufklappbar. Die bestehende Modellwahl, Zeitbasis, Rollenfilter und direkte Planung bleiben erhalten.
 
-## Übersicht auf den ersten Blick
+Die Szenennummern entsprechen der Skriptübersicht: 01, 02, …, 09, 10, …, 100. Material vor der ersten Szene erhält keine eigene Nummer. Fehlende Zeitwerte sind keine null Sekunden; vorhandene Spannen und offene Obergrenzen werden in den Details erklärt. Berechnung, Projektformat, Schrift und Profilgeometrie bleiben unverändert.
 
-Für den gesamten Story Room gilt eine ruhige, übersichtliche Darstellung. Die Szenen und ihre zeitliche Verteilung stehen im Mittelpunkt. Die Grafik soll auch bei geöffnetem Erzählmodell gut sichtbar bleiben.
-
-- Im Normalfall reichen eine knappe Überschrift mit geschätzter Spielzeit, die Modellwahl und „? Hilfe“, darunter die Zeitachse mit Szenenbalken und die kompakte Tabelle. Doppelte Angaben wie eine zweite Szenenzählung oder eine Erklärung der bereits beschrifteten Achse entfallen.
-- Nur passende Bedienelemente zeigen. Bei „Ohne Modell“ entfallen die Modelloptionen. Nach Wahl eines Modells die verwendete Zeitbasis knapp kenntlich machen. Das Eingabefeld für die Zielzeit erscheint bei „Zielspielzeit“. Weitere Einstellungen und die Bearbeitung eigener Schemata erst auf Wunsch öffnen. Gespeicherte Auswahlen erhalten.
-- Erläuterungen, Quellen, Modellannahmen und Grenzen der Berechnung sind über die Hilfe oder aufklappbare Details zugänglich. Der dauerhafte Statistikhinweis und der Absatz „Schema-Referenz, kein Befund zum Skript …“ entfallen aus der Hauptansicht. Ein kurzes Label wie „Orientierung“ an der Modellspur genügt.
-- Statt wiederholter Hinweise in jeder Tabellenzelle die Information einmal in den Details anbieten. Bei fehlenden Daten oder einem tatsächlichen Fehler genügt eine kurze Meldung an der betroffenen Stelle.
-
-## Verständliche Spielzeit
-
-Der Anwender findet die bisherige Kombination aus Gesamtspielzeit, Modellspanne und offener Obergrenze verwirrend. Vorgeschlagene Darstellung für den aktuellen Beispielwert:
-
-**Geschätzte Spielzeit · 3 Min. 07 Sek.**
-
-Die Zeit kommt dynamisch aus der vorhandenen Schätzung. Das Beispiel ist kein Festwert. Bei offener Obergrenze bleibt die geschätzte Zeit allein in der Kopfzeile. Die Erklärung steht in den Details und der Hilfe. Auch in Szenendetails und Kurzinfos verständliche Formulierungen verwenden. In der kompakten Tabelle bleibt die Einheit Minuten und Sekunden erkennbar.
-
-Die vorhandenen Spannen bleiben in den Details abrufbar. Wenn beide Grenzen vorliegen, einen Bereich in normaler Zeitangabe anzeigen. Ist nur der untere Rechenwert bekannt, beide Angaben in eigenen Sätzen erklären, etwa „Bei kurzer Ausführung rechnet STROMSCRIPT mit 2 Min. 09 Sek. Wie lang die Aufnahme höchstens dauert, lässt sich noch nicht abschätzen.“ Fehlende Daten von tatsächlich null Sekunden unterscheiden. Berechnung, Projektformat und Zielspielzeit bleiben unverändert.
-
-## Hilfe in der Ansicht
-
-Oben einen kleinen, per Tastatur erreichbaren Button „? Hilfe“ anbieten. Er öffnet und schließt die Hilfe innerhalb der Ansicht. Den Zustand zugänglich benennen. Hilfe nur auf Wunsch öffnen und vollständig offline in Web und Tauri anbieten. Projekt, Auswahl, Undo und Ansichtseinstellungen erhalten.
+„? Hilfe“ öffnet und schließt die Hilfe innerhalb der Ansicht und meldet den Zustand zugänglich. Projekt, Schreibposition, Auswahl, Undo und Ansichtseinstellungen bleiben erhalten.
 
 ## Hilfetext für die Oberfläche
 
 ### Was zeigt die Timeline in Story Forge?
 
+Story Forge zeigt deine Ideen in einer gemeinsamen Liste. Mit „Zeitleiste darunter“ blendest du die Grafik bei Bedarf ein. Die geschätzte Gesamtspielzeit steht im Kopf.
+
 An den farbigen Balken siehst du, wie sich die geschätzte Spielzeit auf deine Szenen verteilt. Ein breiterer Balken bedeutet eine längere Szene. Die Farben helfen dir, benachbarte Szenen zu unterscheiden. Die Zeitachse beginnt am Anfang deines Skripts.
 
-Die Tabelle zeigt, wann jede Szene beginnt, wie lange sie dauert und wie viel Zeit bis zu ihrem Ende insgesamt vergangen ist. Dauert Szene 01 acht Minuten und Szene 02 sechs Minuten, beginnt Szene 02 bei 8:00 und endet bei 14:00.
+Unter „Szenenzeiten“ öffnest du die Tabelle. Sie zeigt, wann jede Szene beginnt, wie lange sie dauert und wie viel Zeit bis zu ihrem Ende insgesamt vergangen ist. Dauert Szene 01 acht Minuten und Szene 02 sechs Minuten, beginnt Szene 02 bei 8:00 und endet bei 14:00.
 
 ### Wie genau ist die Spielzeit?
 
@@ -59,7 +41,7 @@ Die Markierungen sind eine freiwillige Strukturreferenz. Sie erkennen keine tats
 
 ### Wie plane ich mit meinen Gedanken?
 
-Jeder Gedanke aus dem Ideenpool kann einen Platz auf der Zeitleiste bekommen, er muss aber nicht. Zieh ihn am Griff ⋮⋮ auf die Grafik oder nimm „Auf Zeitleiste platzieren …“ und gib eine Zeit wie „12:00“ oder einen Anteil wie „30 %“ ein. Der Gedanke bleibt derselbe: Was du im Ideenpool oder rechts neben dem Skript änderst, siehst du überall.
+Jeder Gedanke aus dem Ideenpool kann einen Platz auf der Zeitleiste bekommen, er muss aber nicht. Zieh ihn am Griff ⋮⋮ auf die eingeblendete Grafik. Oder wähle „Auf Zeitleiste platzieren …“ und klicke oder tippe direkt auf die gewünschte Stelle. Mit den Pfeiltasten links/rechts verschiebst du die Vorschau, Pos1 und Ende setzen sie an Anfang und Ende; Enter bestätigt, Escape bricht ab. Mit gedrückter Umschalttaste bewegen die Pfeiltasten die Vorschau in größeren Schritten. „Auf Zeitleiste verschieben …“ verwendet denselben direkten Weg für bereits geplante Gedanken. Der Gedanke bleibt derselbe: Was du im Ideenpool oder rechts neben dem Skript änderst, siehst du überall.
 
 Mit einer Planungszielzeit planst du in Minuten. Ohne Zielzeit planst du zwischen Anfang und Ende. Änderst du die Zielzeit, wandern die Punkte im gleichen Verhältnis mit. Wenn dein Skript wächst, verschiebt das keinen geplanten Punkt. Eine Position heißt nur „ungefähr hier“, sie gibt dem Gedanken keine Dauer.
 
@@ -67,7 +49,7 @@ Mit einer Planungszielzeit planst du in Minuten. Ohne Zielzeit planst du zwische
 
 ### Wie hilft mir das beim Schreiben?
 
-Beginne mit der reinen Szenenansicht: Wo liegen lange und kurze Abschnitte? Nimmt eine einzelne Szene viel von der bisherigen Gesamtdauer ein? Passt diese Gewichtung zu deiner Absicht?
+Sammle und bearbeite deine Gedanken direkt in der Ideenliste. Blende die Zeitleiste ein, wenn du ihre Verteilung oder deine Szenen betrachten möchtest: Wo liegen lange und kurze Abschnitte? Nimmt eine einzelne Szene viel von der bisherigen Gesamtdauer ein? Passt diese Gewichtung zu deiner Absicht?
 
 Blende bei Bedarf ein Erzählmodell ein und vergleiche seine Orientierungspunkte mit deiner geplanten Geschichte. Bei einer festen Ziellänge wähle die Zielspielzeit; bei einem offenen Entwurf kann die aktuelle Schätzung genügen. Eine lange Szene kann richtig sein, ein ungewöhnlicher Wendepunkt ebenso. Die Timeline hilft beim Überblick – die dramaturgische Entscheidung triffst du.
 
@@ -85,4 +67,4 @@ Unter „Figuren“ wählst du eine oder mehrere Rollen. Die Spuren markieren au
 
 ## Fertigstellung
 
-Die Beschriftungen mit der tatsächlichen Bedienung abgleichen. Echte Ansichten ohne Modell und mit aktivem Modell in breitem und schmalem Fenster prüfen. Die Hilfe bleibt beim Öffnen des Story Room zugeklappt. Hilfe, Reihenfolge und Tastaturbedienung sowie Nummerierung mit und ohne Vorspann prüfen. Für die Zeitdarstellung sowohl vollständig begrenzte als auch offene und fehlende Zeitwerte prüfen. Offline-Funktion und Skriptzustand erhalten. Keine Änderung an Schrift/GDI, Speicherwegen oder Animation. Keine zusätzlichen Handtests vom Anwender verlangen. Den tatsächlich umgesetzten Programmstand benennen.
+Die mitgelieferte Hilfe mit der tatsächlichen gemeinsamen Forge-Ansicht und der direkten Maus-, Touch- und Tastaturplatzierung abgleichen. Hilfe, Modellwahl und Szenenzeiten in breitem und schmalem Fenster prüfen. Die Hilfe bleibt beim Öffnen von Story Forge zugeklappt. Offline-Funktion, Szenennummern, Skriptzustand und vorhandene Spielzeitberechnung erhalten. Der Lieferbericht benennt den tatsächlich veröffentlichten Programmstand und die öffentlichen Prüfungen.

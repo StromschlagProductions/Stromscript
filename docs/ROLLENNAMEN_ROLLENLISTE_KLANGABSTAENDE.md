@@ -2,6 +2,10 @@
 
 Lieferstatus: [Prüf- und Lieferbericht](RESULT_20261220_I30_I32_B31_WEB.md). Diese Beschreibung allein behauptet noch keine veröffentlichte Fassung.
 
+## Ergänzung B33 vom 21.12.2026
+
+Vollständige Rollennamen im Register und in Rollenabsätzen sowie vollständige Szenenüberschriften werden nun tatsächlich groß gespeichert. Das gilt auch für Rollenliste, Ideenübernahme und Umbenennen. UUIDs, Besetzungen und Originalbelege bleiben erhalten. Die nachfolgende reine Darstellungsregel betrifft weiterhin ausschließlich Rollenbezüge innerhalb von Atmo-, SFX- und Musiktexten; deren übriger Autorentext wird nicht großgeschrieben.
+
 ## Bekannte Namen in Atmo, SFX und Musik
 
 Namen bereits registrierter oder im selben Skript gesprochener Rollen erscheinen innerhalb von Atmo-, SFX- und Musikabsätzen groß: „Barlo bellt“ wird als „BARLO bellt“ dargestellt. Tierrollen sind ebenfalls Rollen. Vollständige Namen, mehrteilige Namen, Satzzeichen, Unicode-Zeichen und Namen über unterschiedlich ausgezeichnete Textläufe werden berücksichtigt. Teilwörter bleiben unverändert. Die längste passende vollständige Namensfolge hat Vorrang. Namen werden anhand des tatsächlichen Rollenbestands abgeglichen; es gibt keine semantische Vermutung, neue automatische Rolle oder Zusammenlegung gleichnamiger UUIDs. Bekannte Sprechzusätze bleiben beim bestehenden Abgleich von Grundrollen getrennt.
