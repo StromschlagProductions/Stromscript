@@ -30,6 +30,18 @@ async function caretEnd(page:Page,n:number){
  expect(actual).toEqual({from:expected,to:expected,anchor:expected,head:expected});
 }
 
+test('B33 fresh empty projects start clean with completion already installed and no migration Undo step',async({page})=>{
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await page.locator('#quick-new').click();await expect(page.getByRole('tab')).toHaveText('Unbenannt');
+ const first=await saved(page);expect(first.stromscriptNameCase).toEqual({schema:'stromscript/name-case',version:1,state:'complete'});expect(first.blocks.map(text)).toEqual(['']);
+ await page.locator('.tiptap').focus();await page.keyboard.press('Control+z');expect(await saved(page)).toEqual(first);await expect(page.getByRole('tab')).toHaveText('Unbenannt');
+ await page.locator('.tiptap').pressSequentially('Ext. Straße – Nacht');await expect(page.locator('.tiptap>p')).toHaveText('EXT. STRASSE – NACHT');
+ await page.locator('#quick-new').click();await expect(page.getByRole('tab').nth(1)).toHaveText('Unbenannt');
+ await page.getByRole('tab').first().click();await expect(page.locator('.tiptap>p')).toHaveText('EXT. STRASSE – NACHT');
+ await page.getByRole('tab').nth(1).click();await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(page.getByRole('tab').nth(1)).toHaveText('Unbenannt');
+ expect((await saved(page)).blocks.map(text)).toEqual(['']);
+});
+
 test('B33 stored native correction preserves distinct Unicode-colliding identities and original evidence; Undo is never remigrated',async({page})=>{
  const original:any=fixture();original.stromscriptNameCase={producer:'FOREIGN',keep:'Mixed'};original['stromscriptNameCase$1']={keep:23};await open(page,original);const after=await saved(page);
  expect(after.stromscriptNameCase).toEqual(original.stromscriptNameCase);expect(after['stromscriptNameCase$1']).toEqual(original['stromscriptNameCase$1']);expect(after['stromscriptNameCase$2']).toMatchObject({schema:'stromscript/name-case',version:1,state:'complete'});

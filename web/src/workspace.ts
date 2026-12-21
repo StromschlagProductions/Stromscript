@@ -1,7 +1,7 @@
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport } from "./zoom-anchor";
 import { fileUnconfirmed } from "./file-receipt";
 import { normalizeInstalledImport } from "./import-normalization";
-import { normalizeInstalledNameCase } from "./name-case-installed";
+import { completeNameCase, normalizeInstalledNameCase } from "./name-case-installed";
 import type { BackupHeader } from "./backup-records";
 import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
@@ -432,6 +432,7 @@ export function addDocument(doc?: Document, name = "Unbenannt") {
     document: doc ?? {
       format: "stromscript",
       version: 1,
+      stromscriptNameCase: completeNameCase(),
       blocks: [{ id: newId(), kind: 0, runs: [] }],
     },
     view: {},
@@ -773,6 +774,7 @@ export async function recoveryWorkspace() {
         document: {
           format: "stromscript",
           version: 1,
+          stromscriptNameCase: completeNameCase(),
           blocks: [{ id: newId(), kind: 0, runs: [] }],
         },
         view: {},

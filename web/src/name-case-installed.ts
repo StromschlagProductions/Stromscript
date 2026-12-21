@@ -7,6 +7,7 @@ import {recordEntry,recordObject,recordSlot} from './provenance';
 
 const key='stromscriptNameCase';
 type Receipt={schema:'stromscript/name-case';version:1;state:'complete'};
+export const completeNameCase=():Receipt=>({schema:'stromscript/name-case',version:1,state:'complete'});
 const valid=(value:unknown):value is Receipt=>recordObject(value)&&value.schema==='stromscript/name-case'&&value.version===1&&value.state==='complete';
 export const nameCaseCorrection='stromscript-name-case-correction';
 
@@ -24,7 +25,7 @@ export function normalizeInstalledNameCase(editor:Editor):boolean {
   const native=editor.state.doc.attrs.native;
   if(!native||recordEntry(native,key,valid))return false;
   const before=fromEditor(editor.getJSON()),after=uppercaseNameFields(before);
-  const receipt:Receipt={schema:'stromscript/name-case',version:1,state:'complete'};
+  const receipt=completeNameCase();
   const slot=recordSlot(before,key);
   editor.view.dispatch(closeHistory(editor.state.tr));
   editor.view.dispatch(editor.state.tr.setDocAttribute('native',{...before,[slot]:receipt,blocks:[]}).setMeta('addToHistory',false).setMeta(nameCaseCorrection,true));

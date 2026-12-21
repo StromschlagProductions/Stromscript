@@ -57,9 +57,11 @@ test("B12 unconfirmed role proposal never becomes direction text; explicit text 
   expect((await snapshot(page)).blocks.at(-1).runs).toEqual([]);
   await page.locator('.tiptap p[data-kind="4"]').click();
   await page.keyboard.type("Bewusst eingegeben");
-  await page.locator("#kind").selectOption("2");
-  await page.locator("#kind").selectOption("4");
   expect((await snapshot(page)).blocks.at(-1).runs[0][0]).toBe("Bewusst eingegeben");
+  await page.locator("#kind").selectOption("2");
+  expect((await snapshot(page)).blocks.at(-1).runs[0][0]).toBe("BEWUSST EINGEGEBEN");
+  await page.locator("#kind").selectOption("4");
+  expect((await snapshot(page)).blocks.at(-1).runs[0][0]).toBe("BEWUSST EINGEGEBEN");
 });
 
 for (const location of ["empty", "start", "end", "selected"] as const)

@@ -211,6 +211,8 @@ Ein optionaler Wurzelbeleg `stromscriptNameCase` mit `{schema:"stromscript/name-
 
 Auch ältere Import-Historienschritte, die das gesamte native Wurzelobjekt vor diesem Beleg gespeichert haben, dürfen den B33-Abschluss bei Undo/Redo nicht entfernen. Der Historienübergang erhält ausschließlich den gültigen eigenen Abschlussbeleg in einem freien Slot; wiederhergestellte Texte, Rollen-UUIDs, fremde Felder und Originalbelege bleiben dabei unverändert. Ein Dokumentwechsel übernimmt keinen Abschluss aus dem vorherigen Projekt.
 
+Neu erzeugte leere Projekte enthalten ihren Abschlussbeleg bereits im Ausgangsdokument. Sie benötigen keine Bestandskorrektur, keinen zusätzlichen Undo-Schritt und keine Änderungsmarkierung allein aufgrund dieses Belegs.
+
 Die Formatversion bleibt unverändert. Validierung und Serialisierung schreiben keine Namen als Nebenwirkung um; die Korrektur geschieht beim ausdrücklich vorgesehenen Dokumentübergang beziehungsweise in der tatsächlichen Autorenaktion.
 
 ### Folgeüberarbeitung: Notizprojektion und bewusste Skriptübernahme
