@@ -10,6 +10,12 @@ Der Anwender beauftragt konkrete Implementierungen grundsätzlich **einschließl
 
 Dazu gehören die konkreten Anforderungen, Ausschlüsse, betroffenen Katalogkennungen und Abnahmepunkte des jeweiligen Fachthemas. Diese Vorlage erweitert nicht den fachlichen Umfang. Schrift, PDF-Geometrie und die abgestimmte Spielzeitberechnung bleiben ohne eigenen Auftrag unverändert.
 
+## Programmhilfe gehört zur Änderung
+
+In jeden konkreten Auftrag aufnehmen: Betroffene Hilfekapitel, praktische Anleitungen, Funktionsbeschreibungen, Menüpfade, Tastenkürzel und Suchbegriffe im selben Arbeitsgang an den tatsächlich gelieferten Funktionsstand anpassen. Die gemeinsame Hilfequelle und ihre Offline-/PWA-Auslieferung erhalten. Keine noch geplanten Funktionen als verfügbar beschreiben.
+
+Vor Abschluss die Hilfeauswirkung prüfen. Im Lieferbericht die aktualisierten Kapitel nennen oder kurz begründen, warum keine Hilfeänderung erforderlich ist. Dafür ist kein weiterer Auftrag und keine zusätzliche Freigabe des Anwenders nötig. Maßgeblich ist der Abschnitt „Verbindliche Pflege der Programmhilfe“ in AGENTS.md.
+
 ## Gegenprüfen vor Übergabe
 
 Der formulierende Agent kontrolliert den fertigen Auftrag selbst: Enthält er die vollständige Lieferung? Widersprechen Absätze wie „kein Produktmerge“, „nur Prüfbranch“ oder „Deployment auf Wunsch“ dem Standard? Ist eine Beschränkung ausdrücklich vom Anwender für genau diese Aufgabe vorgegeben oder nur aus alten Aufträgen kopiert? Nicht vorgegebene Einschränkungen entfernen. Der Anwender muss diese technische Kontrolle nicht übernehmen.
