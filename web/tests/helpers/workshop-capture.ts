@@ -22,7 +22,11 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await page.locator("#workshop-section-0").click();
   await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
-  await expect(page.locator("#workshop-brand")).toContainText("STROMSCRIPT");
+  const wordmark=page.locator("#workshop-brand strong img");
+  await expect(wordmark).toHaveAttribute("alt","STROMSCRIPT");
+  await expect(wordmark).toHaveAttribute("src",/branding\/startscreen\/stromscript-wordmark-segoe-white\.png$/);
+  await expect(wordmark).toBeVisible();
+  await expect.poll(()=>wordmark.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1585&&img.naturalHeight===330)).toBe(true);
   await page.waitForTimeout(700);
   await expect(page.locator("#workshop-content")).toBeHidden();
   const cdp = await page.context().newCDPSession(page);
