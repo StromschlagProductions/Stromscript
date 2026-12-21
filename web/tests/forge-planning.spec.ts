@@ -275,8 +275,11 @@ test("fifty longer thoughts with crowded points stay reachable, list and time or
   await forge(page, "timeline");
   const placedIds = many.filter(item => item.plan).map(item => item.id);
   // Every placed thought is either a visible point or listed behind "+n".
-  const visible = await page.locator(".plan-point").evaluateAll(items => items.map(item => item.getAttribute("data-idea-id")));
-  const more = await page.locator(".plan-more").evaluateAll(items => items.reduce((sum, item) => sum + Number(item.textContent!.slice(1)), 0));
+  // One browser snapshot: resize/runtime updates may regroup the same points
+  // between two separate reads. Never combine counts from different layouts.
+  const representation=()=>page.locator('.plan-lane').evaluate(lane=>({visible:[...lane.querySelectorAll('.plan-point')].map(item=>item.getAttribute('data-idea-id')),more:[...lane.querySelectorAll('.plan-more')].reduce((sum,item)=>sum+Number(item.textContent!.slice(1)),0)}));
+  await expect.poll(async()=>{const {visible,more}=await representation();return visible.length+more;}).toBe(placedIds.length);
+  const {visible,more}=await representation();
   expect(visible.length + more).toBe(placedIds.length);
   if (more) {
     await page.locator(".plan-more").first().click();

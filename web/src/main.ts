@@ -488,8 +488,14 @@ function bind(id: string, fn: () => void) {
   };
 }
 // Undo/redo act on the editor used last: script and plan never undo each other.
-bind("undo", () => ideas?.focusedLast() ? ideas.undo() : editor.chain().focus().undo().run());
-bind("redo", () => ideas?.focusedLast() ? ideas.redo() : editor.chain().focus().redo().run());
+function globalHistory(direction:'undo'|'redo'){
+  if(ideas?.focusedLast()){ideas[direction]();return;}
+  // This plain EditorView has no React render to wait for. A deferred Tiptap
+  // focus could steal the next note/idea keystroke after the author moved on.
+  editor.commands[direction]();editor.view.focus();editor.commands.scrollIntoView();
+}
+bind("undo", () => globalHistory('undo'));
+bind("redo", () => globalHistory('redo'));
 bind("bold", () => editor.chain().focus().toggleBold().run());
 bind("italic", () => editor.chain().focus().toggleItalic().run());
 bind("underline", () => editor.chain().focus().toggleUnderline().run());

@@ -267,7 +267,7 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
       if (issue) selected={from:pos+1+issue.from,to:pos+1+issue.to,word:issue.word,kind:node.attrs.kind,blockId:issue.blockId,text:textOf(node),revision,owner:activeEntry()};
     });
     if (!selected) {notice(issues.length?'Dokumentende erreicht. Für einen neuen Durchgang den Cursor an den Anfang setzen.':'Keine Fundstellen im Skript.');return;}
-    editor.chain().focus().setTextSelection({from:selected.from,to:selected.to}).scrollIntoView().run();
+    editor.commands.setTextSelection({from:selected.from,to:selected.to});editor.view.focus();editor.commands.scrollIntoView();
   }
   function settings() {
     const d=modal('Rechtschreibung und persönliches Wörterbuch');d.id='spelling-settings';

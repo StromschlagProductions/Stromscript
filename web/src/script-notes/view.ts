@@ -146,7 +146,7 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
   }
   const message=document.createElement('span');message.className='script-note-message';message.setAttribute('role','status');document.body.append(message);
   const line=document.createElement('div');line.className='script-note-drop-line';line.hidden=true;document.body.append(line);
-  function focus(id:string){const epoch=++focusEpoch,owner=activeEntry()?.id;requestAnimationFrame(()=>{if(epoch!==focusEpoch||pending||owner!==activeEntry()?.id)return;const box=c.boxes.get(id);box?.root.scrollIntoView({block:'nearest'});box?.field.focus();ideas.markFocused('script');});}
+  function focus(id:string){const epoch=++focusEpoch,owner=activeEntry()?.id,before=document.activeElement;requestAnimationFrame(()=>{if(epoch!==focusEpoch||pending||owner!==activeEntry()?.id||(document.activeElement!==before&&document.activeElement!==document.body))return;const box=c.boxes.get(id);box?.root.scrollIntoView({block:'nearest'});box?.field.focus();ideas.markFocused('script');});}
   function refresh(){
     if(refreshing)return;refreshing=true;
     try{
