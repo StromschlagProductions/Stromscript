@@ -1553,8 +1553,17 @@ Ein echtes eingebundenes Segoe-Webfont bleibt eine alternative technische Lösun
 **Bestätigte Bild-/Textanordnung aus dem Design-Chat:**
 
 - Der Anwender hat **George&Steven_Info.webp** als Bild für den Start-/Über-Entwurf bereitgestellt. Beide Figuren stehen im Werkstattmotiv mit sichtbaren Gesichtern und ausgestreckten Händen; das Bild nicht mit den bisherigen kleinen Porträt-/Transparentassets verwechseln.
-- Slogan exakt **„Let them hear it, don't tell them.“**, **im vorhandenen Gold-Beige**, mittig über den Händen auf Brusthöhe, unterhalb der Gesichter. Gesichter und Hände erkennbar lassen. Logo und STROMSCRIPT bleiben weiß.
+- Slogan exakt **„Let them hear it, don't tell them.“**, mittig über den Händen auf Brusthöhe, unterhalb der Gesichter. Gesichter und Hände erkennbar lassen. Ursprünglich Gold-Beige; nach der ersten Vorschau wünscht der Anwender wegen der geringen Hervorhebung eine neue Prüffassung in **Weiß mit der echten Bohemian Typewriter** (siehe unten). Logo und STROMSCRIPT bleiben weiß.
 - Als erste **noch nicht abgenommene Platzierungsvorschau** wurde der Slogan zweizeilig angeordnet: „Let them hear it,“ / „don't tell them.“. Der Umbruch und die konkrete Größe sind Entwurfsentscheidungen; die finale präzise Schrift-/Farbsetzung folgt nach gestalterischer Abstimmung.
 - Animationsidee des Anwenders: dunkle Titelansicht und George-/Steven-Motiv sanft abwechselnd ein-/ausblenden. Der Vorschlag, Logo und Programminformationen dabei stehen zu lassen, sowie genaue Zeiten/Schließverhalten sind noch nicht endgültig abgestimmt. Keine bereits implementierte Animation behaupten.
 - Quelldatei derzeit als private Chat-/Library-Anlage vorhanden: Library-ID `libfile_fde3_f-dae9e8062cf48191bb65b6afd4ae68b2_71c74d5df65c81919718fae4f52f8507`. Kein Repository-Dateipfad und kein automatischer Zugriff anderer Codex-Sitzungen nachgewiesen. Vor einem Entwicklungsauftrag das Original über einen autorisierten, für den ausführenden Entwickler tatsächlich erreichbaren Ressourcenweg bereitstellen. Dieser Katalogeintrag veröffentlicht keine Bilddatei.
 - Die erzeugte Bildvorschau ist eine Gestaltungshilfe. Beim späteren Einbau Originalbild plus präzise gesetzte Sloganebene verwenden; kein aus einer KI-Vorschau entnommener Schriftzug als verifizierte Segoe-Wortmarke.
+
+### I35 – Sloganvorschau in Weiß mit echter Bohemian Typewriter, 21.12.2026
+
+Nach der gold-beigen Vorschau meldet der Anwender: Der Slogan hebt sich zu wenig ab. Als nächste Prüffassung wünscht er **Weiß** und ausdrücklich die **echte Bohemian Typewriter**.
+
+- Originaldatei in den gespeicherten Dateien wiedergefunden und lokal anhand des Fontnamens validiert: **Bohemian typewriter / Regular**, `Bohemian Typewriter.ttf`, 170.444 Bytes, Library-ID `libfile_fde3_f-7ab10a0f4eb08191b7cda7de74a334e1_71c74d5df65c81919718fae4f52f8507`, Version 0.
+- Eine neue exakte Satzvorschau auf dem unveränderten Originalfoto wurde erstellt: weißer zweizeiliger Slogan, Original-TTF als Textebene, dezenter dunkler Schatten. Originalfont-Einbettung im internen Satzdokument geprüft; keine generativ angenäherte Schrift als Original ausgegeben.
+- **Abgrenzung:** Diese Typewriter-Schrift betrifft den **Slogan**, nicht die bestätigte Segoe-UI-Bold-Wortmarke STROMSCRIPT. Der konkrete Weißentwurf ist noch nicht persönlich abgenommen.
+- Die Originalschrift ist privat vorhanden; ihre öffentliche Webfont-/Repository-Verteilung ist dadurch nicht freigegeben. Bei späterer Umsetzung private Fontdatei und feste Textgrafik unterscheiden. Die ältere I13-Notiz zur unbestätigten Originalverfügbarkeit ist für die hier wiedergefundene Library-Datei präzisiert; ein Drive-Ablageort/Drive-Fontabgleich bleibt weiterhin unbestätigt.
