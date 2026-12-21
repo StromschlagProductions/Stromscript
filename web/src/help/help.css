@@ -1,19 +1,21 @@
 /* STROMSCRIPT-Hilfe: non-modal reading window above the right part of the app. */
 .program-help {
   --help-scale: var(--ui-scale, 1);
+  --help-text: 1;
   position: fixed; inset: 8px 8px 8px auto; z-index: 1000;
-  width: min(calc(720px * var(--help-scale)), calc(100vw - 16px));
+  width: min(calc(864px * var(--help-scale)), calc(100vw - 16px));
   height: auto; max-height: none; max-width: none; margin: 0; padding: 0;
   display: none; flex-direction: column; box-sizing: border-box;
   border: 1px solid #49515a; border-radius: 10px; overflow: hidden;
   background: #171b20; color: #eef0f2; box-shadow: 0 18px 60px #000a;
-  font: calc(14px * var(--help-scale)) / 1.5 system-ui, sans-serif;
+  font: calc(16.8px * var(--help-scale) * var(--help-text)) / 1.5 system-ui, sans-serif;
 }
 .program-help[open] { display: flex; }
+.program-help.help-max { inset: 0; width: 100vw; border: 0; border-radius: 0; }
 .program-help button { min-height: calc(34px * var(--help-scale)); font: inherit; cursor: pointer; }
-.program-help .help-head { display: flex; align-items: center; gap: 12px; padding: 8px 10px 6px 16px; border-bottom: 1px solid #2c333b; }
+.program-help .help-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px 6px 16px; border-bottom: 1px solid #2c333b; }
 .program-help .help-head h2 { margin: 0; flex: 1; font-size: 1.15em; font-weight: 600; letter-spacing: .02em; }
-.program-help .help-tools { display: flex; gap: 6px; }
+.program-help .help-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .program-help .help-tools button { padding: 2px 12px; border-radius: 6px; border: 1px solid #49515a; background: #272d34; color: inherit; }
 .program-help .help-tools button:disabled { opacity: .45; cursor: default; }
 .program-help .help-close { width: calc(36px * var(--help-scale)); padding: 0 !important; font-size: 1.4em; line-height: 1; }
@@ -29,7 +31,7 @@
 .program-help .help-result-title { font-weight: 600; }
 .program-help .help-result-chapter { font-size: .85em; color: #e0aa5a; }
 .program-help .help-result-snippet { font-size: .9em; color: #c5ccd3; }
-.program-help .help-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(150px, 28%) 1fr; }
+.program-help .help-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(150px, min(28%, 22em)) minmax(0, 1fr); }
 .program-help .help-toc { overflow: auto; padding: 8px 6px; border-right: 1px solid #2c333b; background: #12161a; }
 .program-help .help-toc ol { list-style: none; margin: 0; padding: 0; }
 .program-help .help-toc ol ol { margin: 2px 0 6px 10px; border-left: 1px solid #39434d; }
@@ -64,7 +66,8 @@
 @media (max-width: 760px) {
   .program-help { inset: 0; width: 100vw; border-radius: 0; border: 0; }
   .program-help .help-contents-toggle { display: inline-block; }
-  .program-help .help-body { grid-template-columns: 1fr; position: relative; }
+  .program-help .help-maximize { display: none; }
+  .program-help .help-body { grid-template-columns: minmax(0, 1fr); position: relative; }
   .program-help .help-toc { display: none; position: absolute; inset: 0; z-index: 2; border-right: 0; }
   .program-help .help-body.toc-open .help-toc { display: block; }
   .program-help .help-article { padding: 4px 14px 40px; }

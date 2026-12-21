@@ -8,6 +8,8 @@
 
 **Status:** Am 21.12.2026 vollständig Web/PWA geliefert und öffentlich nachgeprüft. Hilfe-Commit `3262c7a`, öffentlich im gemeinsamen Programm `1a8927b99f399848a8f209f5727914c648806c96` (mit I02/I36 und deren Hilfekapitel 14), Lauf `50887465700`. [Liefernachweis](RESULT_20261221_PROGRAMMHILFE_WEB.md). Persönliche Abnahme von Texten und Darstellung offen.
 
+**Ergänzung vom 21.12.2026 (23:06):** Hilfetext von Haus aus 120 % der bisherigen Größe; Knopf „Maximieren“/„Minimieren“ (ganzes Programmfenster bzw. zurück an die Seite); „A−“/„A+“ für die Textgröße nur der Hilfe, auf dem Gerät gemerkt.
+
 ## Priorisierte Korrekturen B33 und B34 – vollständig geliefert
 
 Überarbeitung am 21.12.2026 als Programm `facb6abb134fee0463d95d17b604fc3d31b03e20` vollständig Web/PWA geliefert und öffentlich nachgeprüft; [aktueller Liefernachweis](RESULT_20261221_FORGE_NOTIZEN_B33_B34_WEB.md). Die nachfolgenden ursprünglichen Prioritäten bleiben als Anforderungsnachweis erhalten.

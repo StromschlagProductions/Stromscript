@@ -11,6 +11,15 @@ STROMSCRIPT ist ein Schreibprogramm für Hörspielskripte. Diese Hilfe beschreib
 
 Wenn du neu bist: Beginne mit dem [Schnellstart](#schnellstart-erstes-projekt).
 
+## Hilfe vergrößern und maximieren {#start-hilfefenster}
+
+Oben im Hilfefenster stellst du ein, wie du lesen möchtest:
+
+- **A−** und **A+** machen nur den Text der Hilfe kleiner oder größer. Dein Skript und die übrige Oberfläche bleiben, wie sie sind. Die Größe merkt sich dieses Gerät.
+- **Maximieren** zieht die Hilfe über das ganze STROMSCRIPT-Fenster. **Minimieren** setzt sie wieder an die Seite. Auf schmalen Bildschirmen füllt die Hilfe das Fenster von selbst; dort fehlt dieser Knopf.
+
+<!-- suchbegriffe: Hilfe größer, Hilfe kleiner, Hilfetext, Hilfefenster, maximieren, minimieren, breiter, Schriftgröße der Hilfe -->
+
 ## Was möchte ich gerade machen? {#start-aufgaben}
 
 ### Schreiben
@@ -28,6 +37,7 @@ Wenn du neu bist: Beginne mit dem [Schnellstart](#schnellstart-erstes-projekt).
 - [Wie verteilen sich die Soundeffekte im Skript?](#ansicht-solo-beispiele)
 - [Wieder das ganze Skript anzeigen](#ansicht-alle-zeigen)
 - [Die Schrift größer machen](#ansicht-zoom-skalierung)
+- [Diese Hilfe größer lesen](#start-hilfefenster)
 - [Alle Seiten auf einen Blick sehen](#ansicht-seitenuebersicht)
 
 ### Ideen entwickeln

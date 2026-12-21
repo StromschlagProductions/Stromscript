@@ -110,6 +110,7 @@ test("everyday words find the program terms", async ({ page }) => {
   const field = help(page).getByRole("searchbox", { name: "Hilfe durchsuchen" });
   const expectations: [string, string][] = [
     ["Figur", "Rollen schreiben und auswählen"],
+    ["Hilfe maximieren", "Hilfe vergrößern und maximieren"],
     ["Ersetzen", "Suchen und Ersetzen"],
     ["Leerzeile", "Fehler finden"],
     ["Formatprüfung", "Fehler finden"],
@@ -208,6 +209,55 @@ test("reopening keeps chapter, reading position and search", async ({ page }) =>
   await expect(help(page).locator(".help-result").first()).toBeVisible();
 });
 
+test("help text is larger by default, adjustable, and the window can be maximized and put back", async ({ page }) => {
+  await start(page);
+  await openHelp(page);
+  const panel = help(page);
+  const fontSize = () => panel.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const scriptFont = () => page.evaluate(() => getComputedStyle(document.body).fontSize);
+  const outside = await scriptFont();
+  expect(await fontSize()).toBeCloseTo(16.8, 1);
+  const docked = (await panel.boundingBox())!;
+  expect(docked.width).toBeCloseTo(864, 0);
+  await panel.getByRole("button", { name: "Hilfetext größer", exact: true }).click();
+  expect(await fontSize()).toBeCloseTo(18.48, 1);
+  expect((await panel.boundingBox())!.width).toBeCloseTo(docked.width, 0);
+  for (let i = 0; i < 2; i++) await panel.getByRole("button", { name: "Hilfetext kleiner", exact: true }).click();
+  expect(await fontSize()).toBeCloseTo(15.12, 1);
+  expect(await scriptFont()).toBe(outside);
+
+  // Reading position survives both directions.
+  await panel.locator(".help-toc-chapter", { hasText: "Speichern, Sicherungen und Gerätewechsel" }).click();
+  await panel.locator(".help-toc-section").nth(2).click();
+  const heading = panel.locator(".help-article h4").nth(2);
+  const visibleInArticle = async () => {
+    const h = (await heading.boundingBox())!, a = (await panel.locator(".help-article").boundingBox())!;
+    return h.y >= a.y - 8 && h.y < a.y + a.height;
+  };
+  await panel.getByRole("button", { name: "Maximieren", exact: true }).click();
+  const full = (await panel.boundingBox())!;
+  expect([full.x, full.y, full.width, full.height]).toEqual([0, 0, 1440, 1000]);
+  expect(await visibleInArticle()).toBe(true);
+  await shot(page, "maximized");
+  await panel.getByRole("button", { name: "Minimieren", exact: true }).click();
+  expect((await panel.boundingBox())!.width).toBeCloseTo(docked.width, 0);
+  expect(await visibleInArticle()).toBe(true);
+  await shot(page, "docked");
+
+  // The chosen size stays on this device; the limits disable the buttons.
+  await page.reload();
+  await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  await openHelp(page);
+  expect(await fontSize()).toBeCloseTo(15.12, 1);
+  const smaller = panel.getByRole("button", { name: "Hilfetext kleiner", exact: true });
+  while (await smaller.isEnabled()) await smaller.click();
+  await expect(panel).toHaveAttribute("data-text-size", "70");
+  const larger = panel.getByRole("button", { name: "Hilfetext größer", exact: true });
+  while (await larger.isEnabled()) await larger.click();
+  await expect(panel).toHaveAttribute("data-text-size", "200");
+  await shot(page, "largest");
+});
+
 test("all menu paths named in the help exist in the program", async ({ page }) => {
   await start(page);
   await page.locator("#quick-new").click();
@@ -274,6 +324,9 @@ test("narrow window and touch: full width, contents on demand, no sideways scrol
     await expect(help(page)).toBeVisible();
     const box = (await help(page).boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(398);
+    await expect(help(page).locator(".help-maximize")).toBeHidden();
+    await expect(help(page).getByRole("button", { name: "Hilfe schließen", exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(help(page).getByRole("button", { name: "Hilfetext größer", exact: true })).toBeInViewport({ ratio: 1 });
     await expect(help(page).locator(".help-toc")).toBeHidden();
     await help(page).getByRole("button", { name: "Inhalt", exact: true }).tap();
     await expect(help(page).locator(".help-toc")).toBeVisible();

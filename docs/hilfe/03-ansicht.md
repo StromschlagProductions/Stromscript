@@ -39,6 +39,8 @@ Es gibt zwei getrennte Einstellungen:
 - **Skriptzoom** vergrößert oder verkleinert nur die Skriptseite. Wähle in der Werkzeugleiste oder unter **Ansicht → Skriptzoom** 50, 75, 100, 125, 150 oder 200 %. Mit gedrückter `Strg`-Taste und dem Mausrad springst du stufenweise. Seitenaufteilung und PDF ändern sich dadurch nicht.
 - **Oberflächenskalierung** vergrößert alles andere: Menüs, Knöpfe, Seitenleisten, Dialoge. Unter **Ansicht → Oberflächenskalierung …** stellst du sie mit − und + oder einer Vorgabe zwischen 100 und 200 % ein.
 
+Nur den Text dieser Hilfe stellst du direkt im Hilfefenster mit **A−** und **A+** ein, siehe [Hilfe vergrößern und maximieren](#start-hilfefenster).
+
 Beide Werte gelten auf diesem Gerät und unabhängig voneinander. So kannst du etwa auf einem großen Bildschirm die Seite bei 100 % lassen und nur die Bedienelemente vergrößern.
 
 > Die Browser-Vergrößerung (`Strg` und `+`) wirkt zusätzlich auf alles. Für die Arbeit mit STROMSCRIPT sind Skriptzoom und Oberflächenskalierung die besseren Werkzeuge.

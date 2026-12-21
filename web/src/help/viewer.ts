@@ -17,6 +17,12 @@ let count: HTMLElement;
 let back: HTMLButtonElement;
 let current: Section = chapters[0].sections[0];
 let returnFocus: Element | null = null;
+/** Text size of the help only, in percent of its normal size; kept on the device. */
+const sizeKey = "stromscript-help-text-size";
+const sizes = [70, 80, 90, 100, 110, 120, 135, 150, 170, 200];
+let textSize = 100;
+let smaller: HTMLButtonElement;
+let larger: HTMLButtonElement;
 const history: { id: string; scroll: number }[] = [];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, parent?: Element, text?: string, className?: string) {
@@ -217,6 +223,41 @@ function openResult(id: string) {
   results.hidden = true;
 }
 
+/** Changes the layout without losing the line that is being read. */
+function keepPlace(change: () => void) {
+  const top = () => article.getBoundingClientRect().top;
+  const anchor = article.scrollTop > 0
+    ? [...article.querySelectorAll("h3, h4, h5, p, li, tr")].find((node) => node.getBoundingClientRect().bottom > top() + 4)
+    : undefined;
+  const offset = anchor ? anchor.getBoundingClientRect().top - top() : 0;
+  change();
+  if (anchor) article.scrollTop += anchor.getBoundingClientRect().top - top() - offset;
+}
+
+function storedSize() {
+  try {
+    const value = Number(localStorage.getItem(sizeKey));
+    return sizes.includes(value) ? value : 100;
+  } catch { return 100; }
+}
+
+function setTextSize(dialog: HTMLElement, value: number) {
+  textSize = value;
+  dialog.style.setProperty("--help-text", String(value / 100));
+  dialog.dataset.textSize = String(value);
+  smaller.disabled = value === sizes[0];
+  larger.disabled = value === sizes[sizes.length - 1];
+  smaller.title = `Hilfetext kleiner (jetzt ${value} %)`;
+  larger.title = `Hilfetext größer (jetzt ${value} %)`;
+}
+
+function stepTextSize(direction: 1 | -1) {
+  const next = sizes[sizes.indexOf(textSize) + direction];
+  if (next === undefined) return;
+  keepPlace(() => setTextSize(panel!, next));
+  try { localStorage.setItem(sizeKey, String(next)); } catch { /* the size then applies until reload */ }
+}
+
 function build() {
   const d = document.createElement("dialog");
   d.id = "program-help";
@@ -237,6 +278,23 @@ function build() {
     body.classList.toggle("toc-open");
     contents.setAttribute("aria-expanded", String(body.classList.contains("toc-open")));
   };
+  smaller = el("button", tools, "A−", "help-smaller");
+  smaller.type = "button";
+  smaller.setAttribute("aria-label", "Hilfetext kleiner");
+  smaller.onclick = () => stepTextSize(-1);
+  larger = el("button", tools, "A+", "help-larger");
+  larger.type = "button";
+  larger.setAttribute("aria-label", "Hilfetext größer");
+  larger.onclick = () => stepTextSize(1);
+  setTextSize(d, storedSize());
+  const maximize = el("button", tools, "Maximieren", "help-maximize");
+  maximize.type = "button";
+  maximize.title = "Hilfe über das ganze Fenster ziehen";
+  maximize.onclick = () => keepPlace(() => {
+    const full = d.classList.toggle("help-max");
+    maximize.textContent = full ? "Minimieren" : "Maximieren";
+    maximize.title = full ? "Hilfe wieder an die Seite setzen" : "Hilfe über das ganze Fenster ziehen";
+  });
   const close = el("button", tools, "×", "help-close");
   close.type = "button";
   close.setAttribute("aria-label", "Hilfe schließen");
