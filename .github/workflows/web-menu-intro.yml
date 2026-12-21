@@ -32,8 +32,8 @@ jobs:
       - run: npm ci
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
-      - name: Same public iPad and touch case, three independent contexts per engine
-        run: npx playwright test -c playwright.menu-intro.config.ts --grep 'iPad and narrow touch' --repeat-each=3 --workers=1 --reporter=line,github --output=test-results/public-ipad-paint
+      - name: One settled public WebKit iPad image after the completed six-context probe
+        run: npx playwright test -c playwright.menu-intro.config.ts --grep 'iPad and narrow touch' --project=webkit --workers=1 --reporter=line,github --output=test-results/public-ipad-paint
       - uses: actions/upload-artifact@v6
         if: always()
         with:
