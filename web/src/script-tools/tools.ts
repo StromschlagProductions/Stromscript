@@ -1,7 +1,8 @@
 import type {Editor} from '@tiptap/core';
 import type {Ideas} from '../ideas';
 import {Fragment} from '@tiptap/pm/model';
-import {TextSelection} from '@tiptap/pm/state';
+import {TextSelection,type Transaction} from '@tiptap/pm/state';
+import {uppercaseName} from '../name-case';
 import {isHistoryTransaction,closeHistory} from '@tiptap/pm/history';
 import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import {activeEntry} from '../workspace';
@@ -10,7 +11,7 @@ import {currentNotes,changeNotes} from '../script-notes/positions';
 import {noteView} from '../script-notes/data';
 import {kinds} from '../model';
 import {toolKey} from './decorations';
-import {scan,type Finding,type Range,type SearchOptions} from './scan';
+import {scan,paragraphText,type Finding,type Range,type SearchOptions} from './scan';
 import helpText from '../../../docs/hilfe/14-suchen-fehler-finden.md?raw';
 import './tools.css';
 
@@ -18,6 +19,7 @@ import './tools.css';
 export function initializeScriptTools(editor:Editor,ideas:Ideas){
  let panel:HTMLDialogElement|undefined,mode:'search'|'check'|undefined,owner=activeEntry(),epoch=0,timer:ReturnType<typeof setTimeout>|undefined;
  let hits:Finding[]=[],index=-1,visited=false,pending=false,resultDoc=editor.state.doc,range:Range|undefined,position=0,afterReplace:number|undefined;
+ let replacementTransaction:Transaction|undefined;
  let rangeMemory:Array<{doc:typeof editor.state.doc;range:Range|undefined}>=[],startVisit=false;
  let query='',replacement='',caseSensitive=false,wholeWords=false,kind:number|null=null,selectionOnly=false,empty=true,spaces=true,showReplace=false;
  let status:HTMLElement,notice:HTMLElement,scope:HTMLElement,next:HTMLButtonElement,previous:HTMLButtonElement,replace:HTMLButtonElement,all:HTMLButtonElement,role:HTMLButtonElement,selectionCheck:HTMLInputElement,replaceFields:HTMLElement;
@@ -50,7 +52,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   for(const h of [...targets].sort((a,b)=>b.from-a.from)){const marks=source.resolve(h.from).nodeAfter?.marks??[];const nodes=replacement.split(/\r\n?|\n|\u2028|\u2029/).flatMap((text,i)=>[...(i?[editor.schema.nodes.hardBreak.create()]:[]),...(text?[editor.schema.text(text,marks)]:[])]);tr.replaceWith(h.from,h.to,Fragment.fromArray(nodes));}
   // One bounded, immutable match list; replacements are never rescanned in this operation.
   afterReplace=batch?Infinity:tr.mapping.map(targets[0].to,1);position=targets[0].from;visited=true;
-  ideas.markFocused('script');editor.view.dispatch(closeHistory(editor.state.tr));editor.view.dispatch(tr);editor.view.dispatch(closeHistory(editor.state.tr));
+  ideas.markFocused('script');editor.view.dispatch(closeHistory(editor.state.tr));replacementTransaction=tr;try{editor.view.dispatch(tr);}finally{replacementTransaction=undefined;}editor.view.dispatch(closeHistory(editor.state.tr));
   if(valid())panel!.focus({preventScroll:true});
   notice.textContent=`${targets.length} Stelle${targets.length===1?'':'n'} ersetzt.`+(skipped?` ${skipped} Rollentreffer ausgelassen; Rollenverwaltung verwenden.`:'')+(batch?' Kein automatischer Umlauf.':' Suche fährt hinter dem Ersatz fort.');schedule(0);
  }
@@ -76,12 +78,26 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   button(actions,'Schließen',()=>close(true));const help=add('details',p);add('summary',help,'Hilfe und Tastenkürzel');const text=add('div',help);text.className='tool-help';for(const block of helpText.replace(/^---\n[\s\S]*?\n---\n/,'').trim().split(/\n\s*\n/)){const heading=block.match(/^#{1,3} (.*)$/);add(heading?'h3':'p',text,heading?heading[1].replace(/ \{#[a-z0-9-]+\}$/,''):block.replace(/\n/g,' '));}
   document.body.append(p);p.show();p.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!(e.target as Element).closest('input,textarea,select,[contenteditable=true]')&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();ideas.markFocused('script');editor.commands[e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo']();return;}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}});p.addEventListener('cancel',e=>{e.preventDefault();close(true);});p.querySelector<HTMLInputElement>('input')?.focus();schedule(0);
  }
- const transaction=({transaction:tr}:{transaction:import('@tiptap/pm/state').Transaction})=>{if(!valid()||!tr.docChanged)return;
-  const restored=isHistoryTransaction(tr)?[...rangeMemory].reverse().find(s=>s.doc.content.eq(editor.state.doc.content)):undefined;
+ // B33 appends an uppercase paragraph replacement. Its generic StepMap would
+ // collapse positions inside that paragraph; retain the shared prefix mapping.
+ const point=(tr:Transaction,at:number,assoc:1|-1,casing:boolean)=>{
+  const old=tr.before.resolve(at);
+  if(casing&&old.depth&&[0,2].includes(old.parent.attrs.kind)){
+   const start=tr.mapping.map(old.start(),-1),next=tr.doc.resolve(start);
+   if(next.depth&&next.parent.attrs.id===old.parent.attrs.id){const before=paragraphText(old.parent),after=paragraphText(next.parent);if(before!==after&&uppercaseName(before)===after)return start+uppercaseName(before.slice(0,old.parentOffset)).length;}
+  }
+  return tr.mapping.map(at,assoc);
+ };
+ const transaction=({transaction:tr,appendedTransactions=[]}:{transaction:Transaction;appendedTransactions?:Transaction[]})=>{if(!valid())return;const transactions=[tr,...appendedTransactions];if(!transactions.some(t=>t.docChanged))return;
+  const restored=transactions.some(isHistoryTransaction)?[...rangeMemory].reverse().find(s=>s.doc.content.eq(editor.state.doc.content)):undefined;
   if(restored)range=restored.range?{...restored.range}:undefined;
-  else if(range){const from=tr.mapping.map(range.from,1),to=tr.mapping.map(range.to,-1);range={from,to:Math.max(from,to)};}
-  rangeMemory.push({doc:editor.state.doc,range:range?{...range}:undefined});if(rangeMemory.length>100)rangeMemory.shift();
-  position=tr.mapping.map(position,1);schedule();};editor.on('transaction',transaction);
+  for(const [i,t]of transactions.entries()){
+   if(!restored&&range){const from=point(t,range.from,1,i>0),to=point(t,range.to,-1,i>0);range={from,to:Math.max(from,to)};}
+   position=point(t,position,1,i>0);
+   // This end is already in the explicit replacement transaction's result.
+   if(afterReplace!==undefined&&Number.isFinite(afterReplace)&&t!==replacementTransaction)afterReplace=point(t,afterReplace,1,i>0);
+  }
+  rangeMemory.push({doc:editor.state.doc,range:range?{...range}:undefined});if(rangeMemory.length>100)rangeMemory.shift();schedule();};editor.on('transaction',transaction);
  const changed=()=>{searchCommand.disabled=checkCommand.disabled=!activeEntry();if(panel&&activeEntry()!==owner)close();};const replaced=()=>close();window.addEventListener('strom-document-changed',changed);window.addEventListener('strom-document-replaced',replaced);
  const keyboard=(e:KeyboardEvent)=>{if(e.defaultPrevented||e.isComposing||e.repeat)return;const key=e.key.toLowerCase();if(!e.altKey&&!e.shiftKey&&(e.ctrlKey&&!e.metaKey||e.metaKey&&!e.ctrlKey&&key==='f')&&(key==='f'||key==='h')){e.preventDefault();open('search',key==='h');}else if(e.key==='Escape'&&valid()&&!document.querySelector('dialog:modal')){e.preventDefault();close(true);}};document.addEventListener('keydown',keyboard);
  const menu=(label:string)=>[...document.querySelectorAll('header nav > details')].find(d=>d.querySelector('summary')?.textContent===label)!.querySelector<HTMLElement>('.menu-items')!;
