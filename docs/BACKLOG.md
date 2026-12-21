@@ -1474,9 +1474,9 @@ Repository-Dateien, Originalpaket-Inhaltsverzeichnis, Vergleichsvorschau und akt
 - Detailreichste geeignete Quelle für eine größere Start-/Über-Darstellung: im ZIP `STROMSCRIPT-Emblem-Paket/emblem/stromscript-emblem-master-1254.png`; ebenfalls vorhanden `emblem/stromscript-emblem-1024.png`. Diese Quellen beim späteren Einbau aus dem Paket übernehmen statt eine kleine Seitennavigationsgrafik hochzuskalieren.
 - Aktueller linker Markenkopf: `web/public/branding/stromscript-white/emblem-256.png` mit `emblem-512.png` als 2x-Quelle, aus `web/src/workshop.ts`.
 - App-/PWA-Symbol ist eine andere, vereinfachte Variante: `web/public/branding/stromscript-white/stromscript-1024.png` ist **1024 × 1024 px**, aber das **Einzelring-App-Symbol**, nicht das Doppelring-Emblem. Das Manifest verwendet davon die 192-/512-px-Fassungen.
-- Der Schriftzug **STROMSCRIPT** ist im Markenkopf echter Text in **Selawik Bold**, separat vom Bildzeichen: `fonts/Selawik-Bold.ttf`, Webfont `web/public/fonts/Selawik-Bold.woff2`; bestätigt in `web/src/workshop.css`. Für den späteren Entwurf diese tatsächliche Markenschrift verwenden; keinen Schriftzug aus einem Vorschau-/Vergleichsbild ausschneiden.
+- Der Schriftzug **STROMSCRIPT** ist im Markenkopf echter Text in **Selawik Bold**, separat vom Bildzeichen: `fonts/Selawik-Bold.ttf`, Webfont `web/public/fonts/Selawik-Bold.woff2`; bestätigt in `web/src/workshop.css`. Dies dokumentiert den bisherigen Istzustand; die aktuelle Entscheidung unten ersetzt Selawik für die Wortmarke durch Segoe UI Bold. Keinen Schriftzug aus einem Vorschau-/Vergleichsbild ausschneiden.
 - [Vorhandene Vergleichsvorschau](../assets/branding/stromscript-white/STROMSCRIPT-Emblem-Vorschau.png), 1100 × 650 px, zeigt links das Doppelring-Emblem und rechts das App-Symbol. Sie ist eine Übersichtsgrafik, nicht der transparente Logo-Master.
-- Gestalterische Empfehlung, noch keine neue Layoutfreigabe: **Doppelring-Master plus separater Selawik-Schriftzug auf dunklem Hintergrund** für Startbildschirm/Über-Fenster. Bewährte vereinfachte Iconvariante für kleine App-/Browser-Symbole erhalten.
+- Ursprüngliche Empfehlung war Doppelring-Master plus Selawik-Schriftzug. **Durch die jüngste Anwenderentscheidung ersetzt: Doppelring-Master plus Segoe-UI-Bold-Wortmarke**, kompakte Laufweite, auf dunklem Hintergrund. Bewährte vereinfachte Iconvariante für kleine App-/Browser-Symbole erhalten.
 
 ### I35 / I19 – kompakte Laufweite des Produktnamens, 21.12.2026
 
@@ -1486,6 +1486,25 @@ Repository-Dateien, Originalpaket-Inhaltsverzeichnis, Vergleichsvorschau und akt
 - `letter-spacing: -0.05em` reduziert die Laufweite um 5 % der Schriftgröße pro Zeichenabstand (bei 70 px entsprechend 3,5 px). In Photoshop entspricht das als zusätzlicher Tracking-/Laufweitenwert **−50**; Kerning einzelner Buchstabenpaare ist davon zu unterscheiden.
 - Geprüfter aktueller Repository-Stand: `#workshop-brand strong` in `web/src/workshop.css` verwendet **Selawik Bold (700)** bei separater UI-abhängiger Größe und Zeilenhöhe 1.1. In den geprüften Regeln für diesen Markenkopf ist **keine gezielte negative letter-spacing-Einstellung** vorhanden. Eine schon erfolgte Übernahme der Homepage-Laufweite nicht behaupten.
 - Bei der nächsten Logo-/Startbildschirm-Vorschau normalen Abstand und **−0,05 em als Referenz** am tatsächlichen Wort STROMSCRIPT vergleichen. Für die kleinere Seitenleistenfassung die Lesbarkeit gesondert beurteilen; der exakte endgültige Wert je Größe ist noch nicht visuell abgestimmt.
-- Bestätigt ist die gewünschte kompakte Wortmarke. Kein nebenbei beschlossener Wechsel von Selawik zu Segoe UI; die Fontfamilien bleiben im weiteren Entwurf vergleichbar. Die eingebundene Schrift garantiert die gewählte Darstellung unabhängig von den lokal installierten Systemfonts.
+- **Aktualisierte ausdrückliche Entscheidung vom 21.12.2026:** Für die STROMSCRIPT-Wortmarke Segoe UI Bold statt Selawik verwenden, in Großbuchstaben mit kompakter Laufweite; siehe die nachstehende verbindliche Präzisierung. Die bisherige Offenhaltung der Fontfamilie ist damit ersetzt. Systemunabhängige Darstellung ist gewünscht; technische Bereitstellung entsprechend den nachstehenden Nutzungsrechten wählen.
 - Laufweite ausschließlich an der Wortmarke behandeln, nicht global an Menüs, Skripttext, PDF oder Formularen ändern. Keine horizontale Bild-/Textverzerrung als Ersatz für Laufweite.
 - Status: Referenz und gewünschte Richtung gesichert; hier nur Codeprüfung und Planung, noch keine Oberflächenänderung ausgeführt.
+
+### I35 / I19 / I22 – Segoe UI als verbindliche Wortmarkenschrift, 21.12.2026
+
+**Jüngste ausdrückliche Anwenderentscheidung; ersetzt die bisherigen Selawik-Empfehlungen für das Branding:**
+
+- **STROMSCRIPT in Segoe UI Bold, Großbuchstaben, mit enger Laufweite.** Für die linke Seitenleiste sowie das künftige Start-/Über-/Titelbild dieselbe Schrift und denselben Gestaltungscharakter verwenden. Referenz bleibt `letter-spacing: -0.05em` (Photoshop-Laufweite −50); an kleinen Größen sichtbar auf Lesbarkeit prüfen.
+- Der Markenname soll auf Windows, iPad und anderen Geräten in der gewählten Segoe-Schrift erscheinen, unabhängig von installierten Systemschriften. Eine reine CSS-Fallbackliste erfüllt diese gestalterische Vorgabe nicht.
+- Der Anwender möchte auch seine Stromschlag-Productions-Homepage künftig entsprechend festlegen. Diese Äußerung ist hier als markenübergreifendes Ziel dokumentiert; ein separater Homepage-Umbau wurde nicht in diesem Chat beauftragt.
+- **Umfang:** feste Markenschriftzüge. Daraus keinen Auftrag zum Austausch der Skriptschrift, der gesamten UI-Schrift, PDF-Schriften oder Dokumentgeometrie ableiten. Vorhandenes Emblem bleibt erhalten.
+
+**Geprüfter Bereitstellungspunkt, nicht mit freier Font-Verteilung verwechseln:**
+
+Microsoft unterscheidet in seiner [Font redistribution FAQ](https://learn.microsoft.com/en-us/typography/fonts/font-faq) zwischen fertigen Grafiken aus Schrift und dem Mitliefern von Schriftdateien. Laut Abschnitten „Web“ und „Redistribution“ sind Windows-Fontdateien nicht allein aufgrund ihrer Installation für Webfont-Selfhosting/App-Verteilung freigegeben; für Segoe UI sind erweiterte Rechte über Monotype erhältlich. Segoe UI Variable ist dabei separat eingeschränkt. Keine entsprechende Zusatzlizenz ist im Rahmen dieser Prüfung nachgewiesen.
+
+Der Abschnitt mit der Frage „Can I include graphic files ... in my game or apps ... for a logo or banner?“ erlaubt dagegen fertige Bilder ganzer Wörter/Phrasen, unter den dort genannten Voraussetzungen. **Empfehlung für die festen Produktnamen:** eine hochwertige transparente Wortmarkengrafik aus Segoe UI Bold mit der vereinbarten Laufweite erzeugen und lokal/offline mitliefern. So bleiben die Buchstabenformen auf allen Geräten identisch, ohne Fontdateien als Webfont zu verteilen. Kein Bitmap-Alphabet, Glyphenatlas oder konvertierter Font.
+
+Ein echtes eingebundenes Segoe-Webfont bleibt eine alternative technische Lösung, falls dafür passende Rechte vorliegen. Eine bei Microsoft erreichbare Fontdatei oder deren Einbettungsflags allein nicht als allgemeine Weiterverteilungslizenz behandeln.
+
+**Status:** Schriftwahl und kompakter Markenlook bestätigt und im Katalog gesichert. Bereitstellung als fertige Wortmarkengrafik ist der hieraus entwickelte Umsetzungsvorschlag; noch keine eingebaute Logo-/Startbildschirmänderung behaupten.
