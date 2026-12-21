@@ -25,4 +25,4 @@ jobs:
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps webkit
       - name: Observe actual public CSS faces and font loads without publishing
-        run: STROM_FONT_DIAG=1 npx playwright test -c playwright.menu-public.config.ts --project=webkit --repeat-each=5 --reporter=line,github
+        run: STROM_FONT_DIAG=1 npx playwright test -c playwright.menu-public.config.ts --project=webkit --repeat-each=20 --reporter=line,github
