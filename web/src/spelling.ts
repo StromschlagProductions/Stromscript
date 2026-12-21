@@ -231,6 +231,19 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
       await connection();
       if (!fresh(t) || !group.isConnected) return;
       const words:string[]=await call('suggest',{word:t.word});
+      // Suggestions precede the actions. Keep an already pressed action in
+      // place until its native click has completed, including a slow press.
+      if(group.matches(':active'))await new Promise<void>(resolve=>{
+        const released=()=>{
+          window.removeEventListener('pointerup',released,true);
+          window.removeEventListener('pointercancel',released,true);
+          window.removeEventListener('blur',released,true);
+          setTimeout(resolve,0);
+        };
+        window.addEventListener('pointerup',released,true);
+        window.addEventListener('pointercancel',released,true);
+        window.addEventListener('blur',released,true);
+      });
       if (!fresh(t) || !group.isConnected) return;
       if(words.length){
         const suggestions=document.createElement('div');suggestions.className='spelling-suggestions';
