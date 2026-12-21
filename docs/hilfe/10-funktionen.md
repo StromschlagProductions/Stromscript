@@ -33,6 +33,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Bearbeiten → Wiederholen** | Zurückgenommenen Schritt wiederholen | [Rückgängig](#schreiben-rueckgaengig) |
 | **Bearbeiten → Ausschneiden**, **Kopieren**, **Einfügen** | Zwischenablage | [Zwischenablage](#schreiben-zwischenablage) |
 | **Bearbeiten → Im aktuellen Format einfügen** | Text ohne Formaterkennung einfügen (`Strg+Alt+V`) | [Zwischenablage](#schreiben-zwischenablage) |
+| **Bearbeiten → Suchen und Ersetzen …** | Skript durchsuchen, einzeln oder gesammelt ersetzen | [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen) |
 | **Bearbeiten → Rechtschreibung und Wörterbuch …** | Prüfung, Wortaktionen, persönliches Wörterbuch | [Rechtschreibung](#pruefen-rechtschreibung) |
 
 ### Ansicht
@@ -56,6 +57,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
+| **Werkzeuge → Fehler finden …** | Leerabsätze und gewöhnliche Mehrfachleerzeichen manuell prüfen | [Fehler finden](#werkzeuge-fehler-finden) |
 | **Werkzeuge → Spielzeitmodelle vergleichen …** | Experimentelle Vergleichsrechnung | [Spielzeit](#pruefen-spielzeit) |
 | **Hilfe → STROMSCRIPT-Hilfe** | Diese Hilfe | – |
 | **Hilfe → Über STROMSCRIPT** | Startfenster mit Version und Einstieg | – |
@@ -68,7 +70,7 @@ Von links nach rechts (die Beschriftung erscheint, wenn du mit der Maus auf eine
 
 - **Neu**, **Öffnen**, **Speichern**, **PDF exportieren**
 - **Rückgängig**, **Wiederholen**
-- **Suchen** – siehe [Suchen](#schreiben-suchen)
+- **Suchen** – dieselbe Suche wie **Bearbeiten → Suchen und Ersetzen …**, siehe [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen)
 - **Spielanweisung im Dialog** (`Strg+Enter`)
 - **Skriptformat** – Auswahl des Elements der aktuellen Zeile
 - **Fett**, **Kursiv**, **Unterstreichen**, die vier Ausrichtungen

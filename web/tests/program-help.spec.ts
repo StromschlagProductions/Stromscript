@@ -110,6 +110,9 @@ test("everyday words find the program terms", async ({ page }) => {
   const field = help(page).getByRole("searchbox", { name: "Hilfe durchsuchen" });
   const expectations: [string, string][] = [
     ["Figur", "Rollen schreiben und auswählen"],
+    ["Ersetzen", "Suchen und Ersetzen"],
+    ["Leerzeile", "Fehler finden"],
+    ["Formatprüfung", "Fehler finden"],
     ["Rolle", "Rollen schreiben und auswählen"],
     ["Notiz", "Ideen als Skriptnotizen ins Skript bringen"],
     ["Hinweis", "Skriptnotizen anzeigen und ausblenden"],

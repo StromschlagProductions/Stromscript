@@ -13,7 +13,7 @@ Verbindlicher Umfang: Anwenderauftrag vom 21.12.2026. Nur Web/PWA. Keine Änderu
 | Bearbeiten: Rückgängig/Wiederholen, Ausschneiden/Kopieren/Einfügen | Zusammenhängende Standardgruppe. Das zusätzlich vorhandene Einfügen im aktuellen Format bleibt bei den Zwischenablageaktionen. |
 | Bearbeiten: Spielanweisung | Direkter Symbolknopf bei der Absatzformatierung; Strg+Enter bleibt erhalten. |
 | Bearbeiten: Fett/Kursiv/Unterstreichen | Vorhandene direkte Werkzeugleiste und Strg+B/I/U; bestehende Handler ohne neue Formatimplementierung. |
-| Bearbeiten: Suchen | Lupe und Strg+F öffnen dieselbe Suche wie Bearbeiten → Suchen und Ersetzen …; Strg+H zeigt Ersetzen. [Bedienung I02/I36](help/SUCHEN_UND_FEHLER_FINDEN.md). |
+| Bearbeiten: Suchen | Lupe und Strg+F öffnen dieselbe Suche wie Bearbeiten → Suchen und Ersetzen …; Strg+H zeigt Ersetzen. [Bedienung I02/I36](hilfe/14-suchen-fehler-finden.md). |
 | Bearbeiten: Skriptformat, Ausrichtung, Fountain | Skriptformat direkt in der Werkzeugleiste; Format-/Fountain-Kontextmenü und bestehende Tastenkürzel. Kein neues Format-Hauptmenü. |
 | Bearbeiten: mehrere Rechtschreibbefehle und Hilfe | Ein Zugang Rechtschreibung und Wörterbuch …; darin Aktuelles Wort prüfen …, nächste Fundstelle, Hilfe und Tastenkürzel, vorhandene Wörterbuchverwaltung. |
 | Wort lernen, nächste Fundstelle | Alt+L, Strg+M und Kontextaktionen bleiben erhalten; Wortaktionen verwenden das vor dem Öffnen gewählte Wort und denselben frischen Zielcheck. |

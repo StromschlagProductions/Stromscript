@@ -1,7 +1,7 @@
 ---
 id: pruefen
 titel: Überarbeiten und prüfen
-kurz: Rechtschreibung, persönliches Wörterbuch, Suchen und Rollen umbenennen.
+kurz: Rechtschreibung, persönliches Wörterbuch, Suchen/Ersetzen und manuelle Formatprüfung.
 suchbegriffe: überarbeiten, prüfen, korrigieren, Korrektur, Fehler, Tippfehler, Rechtschreibfehler
 ---
 
@@ -50,9 +50,9 @@ Das Wörterbuch liegt im Speicher des Browsers. Ein Export ist deshalb eine gute
 
 ## Suchen {#pruefen-suchen}
 
-Das Symbol **Suchen** (Lupe) fragt nach einem Wort und markiert den nächsten Treffer nach dem Cursor. Erneut klicken sucht weiter. Einzelheiten unter [Suchen](#schreiben-suchen).
+**Bearbeiten → Suchen und Ersetzen …**, Lupe und `Strg+F` verwenden dieselbe Skriptsuche. `Strg+H` zeigt Ersetzen. [Suchen und sicher ersetzen](#werkzeuge-suchen-ersetzen) erklärt Suchbereich, lokale Formatierung, geschützte Rollenzeilen und gemeinsame Rücknahme.
 
-Eine Funktion „Suchen und Ersetzen“ gibt es derzeit nicht. Einen Rollennamen im ganzen Skript ändern kannst du aber über die Umbenennung, siehe unten.
+**Werkzeuge → Fehler finden …** sucht echte Leerabsätze und gewöhnliche Mehrfachleerzeichen als manuell zu entscheidende Hinweise. Direkt im offenen Fenster korrigieren; zulässige nachgestellte Spielanweisungen bleiben gültig. [Fehler finden](#werkzeuge-fehler-finden).
 
 <!-- suchbegriffe: Suchen und Ersetzen, ersetzen, alle ersetzen, Fehler finden -->
 

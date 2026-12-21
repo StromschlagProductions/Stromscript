@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [feature/web-workplace-publication]
-    paths: ['web/**', 'shared/**', 'docs/help/**', 'ci/consultation/native-pwa.mjs', '.github/workflows/web-script-tools.yml']
+    paths: ['web/**', 'shared/**', 'docs/hilfe/**', 'ci/consultation/native-pwa.mjs', '.github/workflows/web-script-tools.yml']
 permissions:
   contents: read
 concurrency:

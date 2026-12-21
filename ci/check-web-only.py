@@ -52,7 +52,7 @@ def validate(root):
             branches = events.get('push', {}).get('branches', [])
             if branches != ['feature/web-workplace-publication']:
                 errors.append('web-pages.yml: unexpected publication branch')
-            if set(jobs.get('deploy', {}).get('needs', [])) != {'build', 'restore', 'browser-all-zooms'}:
+            if set(jobs.get('deploy', {}).get('needs', [])) != {'build', 'finish', 'restore', 'browser-all-zooms'}:
                 errors.append('web-pages.yml: deployment must depend on Web qualification only')
             declared = set(events.get('workflow_dispatch', {}).get('inputs', {}))
             for ref in re.findall(r'inputs\.([a-zA-Z0-9_]+)', path.read_text()):

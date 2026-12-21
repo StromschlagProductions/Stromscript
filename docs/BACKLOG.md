@@ -1739,7 +1739,7 @@ Auf die ausdrückliche Nachfrage des Anwenders, ob der nächste Fachchat/Codex b
 
 ## I02 / I36 – konkreter Folgeauftrag: Suchen/Ersetzen und Fehler finden
 
-Aktueller ausdrücklicher Implementierungsauftrag ersetzt die älteren Aussagen „noch nicht beauftragt“ für diesen Umfang. Ausgangspunkt ist der aktuelle Produktbranch nach I29/I35, nicht main. [Bedienung, Suchbegriffe und Tastenkürzel](help/SUCHEN_UND_FEHLER_FINDEN.md), [Prüf- und Integrationsstand](COORDINATION_FIND_REPLACE.md).
+Aktueller ausdrücklicher Implementierungsauftrag ersetzt die älteren Aussagen „noch nicht beauftragt“ für diesen Umfang. Ausgangspunkt ist der aktuelle Produktbranch nach I29/I35, nicht main. [Bedienung, Suchbegriffe und Tastenkürzel](hilfe/14-suchen-fehler-finden.md), [Prüf- und Integrationsstand](COORDINATION_FIND_REPLACE.md).
 
 Umgesetzt: Bearbeiten → Suchen und Ersetzen …, dieselbe Lupe/Strg+F, Strg+H mit Ersetzen. Normale absatzweise Unicode-Suche, gesamte Skript-/Element-/gesicherte Auswahlbereiche, sichtbare Treffer, kein stiller Umlauf. Endliche Sammelersetzung als ein Undo-Schritt; lokale Auszeichnung des ersten Trefferzeichens; IDs und Metadaten bleiben erhalten. Rollenzeilen sind suchbar und aus Text-Ersetzen ausgenommen; UUID-spezifischer Zugang zur vorhandenen Umbenennung. Verborgene Treffer werden auf ausdrückliche Navigation sichtbar gemacht.
 

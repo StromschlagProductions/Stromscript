@@ -11,7 +11,7 @@ import {noteView} from '../script-notes/data';
 import {kinds} from '../model';
 import {toolKey} from './decorations';
 import {scan,type Finding,type Range,type SearchOptions} from './scan';
-import helpText from '../../../docs/help/SUCHEN_UND_FEHLER_FINDEN.md?raw';
+import helpText from '../../../docs/hilfe/14-suchen-fehler-finden.md?raw';
 import './tools.css';
 
 /** One non-modal surface, bound to the current Entry incarnation. */
@@ -73,7 +73,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   scope=add('p',p,which==='check'?'Gesamtes Skript · Hinweise, keine automatische Bereinigung.':'');status=add('p',p);status.className='tool-status';status.role='status';notice=add('p',p);notice.className='tool-notice';notice.setAttribute('aria-live','polite');
   const actions=add('div',p);actions.className='tool-actions';previous=button(actions,'Vorherige',()=>navigate(-1));next=button(actions,'Nächste',()=>navigate(1));
   if(which==='search'){replace=button(replaceFields,'Ersetzen',()=>erase(false));all=button(replaceFields,'Alle ersetzen',()=>erase(true));role=button(p,'Rolle umbenennen …',()=>{if(!fresh()||index<0)return;const id=hits[index].role;if(!id)return;window.dispatchEvent(new Event('strom-open-casting'));document.querySelector<HTMLButtonElement>(`.management-dialog tr[data-drag-id="${CSS.escape(id)}"] button[aria-label^="Umbenennen:"]`)?.click();});role.hidden=true;}
-  button(actions,'Schließen',()=>close(true));const help=add('details',p);add('summary',help,'Hilfe und Tastenkürzel');const text=add('div',help);text.className='tool-help';for(const block of helpText.trim().split(/\n\s*\n/)){const heading=block.match(/^#{1,3} (.*)$/);add(heading?'h3':'p',text,heading?heading[1]:block.replace(/\n/g,' '));}
+  button(actions,'Schließen',()=>close(true));const help=add('details',p);add('summary',help,'Hilfe und Tastenkürzel');const text=add('div',help);text.className='tool-help';for(const block of helpText.replace(/^---\n[\s\S]*?\n---\n/,'').trim().split(/\n\s*\n/)){const heading=block.match(/^#{1,3} (.*)$/);add(heading?'h3':'p',text,heading?heading[1].replace(/ \{#[a-z0-9-]+\}$/,''):block.replace(/\n/g,' '));}
   document.body.append(p);p.show();p.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!(e.target as Element).closest('input,textarea,select,[contenteditable=true]')&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();ideas.markFocused('script');editor.commands[e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo']();return;}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}});p.addEventListener('cancel',e=>{e.preventDefault();close(true);});p.querySelector<HTMLInputElement>('input')?.focus();schedule(0);
  }
  const transaction=({transaction:tr}:{transaction:import('@tiptap/pm/state').Transaction})=>{if(!valid()||!tr.docChanged)return;

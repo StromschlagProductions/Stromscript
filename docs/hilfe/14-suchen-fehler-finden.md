@@ -1,6 +1,11 @@
-# Suchen und Ersetzen · Fehler finden
+---
+id: skriptwerkzeuge
+titel: Suchen und Ersetzen · Fehler finden
+kurz: Skript durchsuchen, sicher ersetzen und echte Leerabsätze manuell korrigieren.
+suchbegriffe: Suchen, Finden, Lupe, Ersetzen, Alle ersetzen, Auswahl durchsuchen, Leerabsatz, Leerzeile, doppelte Leerzeichen, Formatprüfung, Fehler finden, Strg+F, Strg+H
+---
 
-## Suchen und Ersetzen
+## Suchen und Ersetzen {#werkzeuge-suchen-ersetzen}
 
 Bearbeiten → Suchen und Ersetzen … oder Strg+H öffnet Ersetzen. Die Lupe und Strg+F öffnen dieselbe Suche. Escape oder Schließen schließt das schwebende Fenster; das Skript bleibt währenddessen bearbeitbar. Enter im Suchfeld sucht die nächste, Umschalt+Enter die vorige Stelle.
 
@@ -14,7 +19,7 @@ Beim gezielten Sprung in verborgene Inhalte wechselt STROMSCRIPT sichtbar zum vo
 
 Absatzarten, IDs und fremde Metadaten bleiben erhalten. Ersatz übernimmt die Auszeichnungen des ersten gefundenen Zeichens; außerhalb des Treffers bleibt auch gemischte Formatierung unverändert. Szenenüberschriften werden gemäß ihrer normalen Regel vollständig groß gespeichert. Rollenzeilen sind suchbar, werden aber aus normalem Ersetzen ausgeschlossen. „Rolle umbenennen …“ öffnet die vorhandene Rollenverwaltung für die konkrete Kennung; nur dort erfolgt eine echte Umbenennung. Sammelergebnisse nennen ausgelassene Rollentreffer.
 
-## Fehler finden
+## Fehler finden {#werkzeuge-fehler-finden}
 
 Werkzeuge → Fehler finden … startet die manuelle Prüfung. „Leere Absätze“ und „Mehrfache Leerzeichen“ sind einzeln abschaltbar. Vorherige/Nächste springen zum Befund; bei geöffnetem Fenster kannst du direkt im Skript korrigieren. Erledigte Befunde verschwinden, Undo/Redo aktualisiert die Prüfung. Keine weiteren Auffälligkeiten ist ein regulärer Abschluss, kein automatisches Bereinigen.
 
@@ -24,8 +29,8 @@ Die zweite Kategorie findet ausschließlich mehrere gewöhnliche Leerzeichen U+0
 
 Bei Dokumentwechsel schließen die Werkzeuge und verwerfen alte Fundstellen sowie den alten Auswahlbereich. Markierungen sind reine Ansichten und gelangen weder in Projekttext noch PDF/Druck. Alles funktioniert offline ohne Textübertragung.
 
-## Suchbegriffe und Tastenkürzel
+## Suchbegriffe und Tastenkürzel {#werkzeuge-suche-tasten}
 
 Suchen, Finden, Lupe, Wortsuche, Text ersetzen, Alle ersetzen, Auswahl durchsuchen, Leerabsatz, Leerzeile, doppelte Leerzeichen, Formatprüfung, Fehler finden.
 
-Strg+F: Suchen. Strg+H: Suchen und Ersetzen. Enter/Umschalt+Enter im Suchfeld: nächste/vorige Fundstelle. Escape: schließen. Bestehende Kürzel Alt+L (Wort lernen), Strg+M (Rechtschreibfundstelle), Strg+Z und Wiederholen bleiben erhalten.
+Strg+F (auch Cmd+F): Suchen. Strg+H (auch auf dem Mac mit Control): Suchen und Ersetzen. Enter/Umschalt+Enter im Suchfeld: nächste/vorige Fundstelle. Escape: schließen. Bestehende Kürzel Alt+L (Wort lernen), Strg+M (Rechtschreibfundstelle), Strg+Z und Wiederholen bleiben erhalten.

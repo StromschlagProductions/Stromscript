@@ -254,7 +254,7 @@ Bestehende Namen erhalten beim erstmaligen Installieren einen einmaligen gemeins
 
 ## I02 / I36 · Suchen, Ersetzen und manuelle Formatprüfung
 
-[Gemeinsame versionierte Bedienhilfe](help/SUCHEN_UND_FEHLER_FINDEN.md) wird aus derselben Datei in beide nicht modalen Fenster eingebunden. Bearbeiten → Suchen und Ersetzen …, Lupe/Strg+F und Strg+H verwenden genau einen Suchzustand; Werkzeuge → Fehler finden … ersetzt das Suchfenster durch die manuelle Prüfung. Escape schließt, der Editor bleibt bedienbar.
+[Gemeinsame versionierte Bedienhilfe](hilfe/14-suchen-fehler-finden.md) wird aus derselben Datei in beide nicht modalen Fenster eingebunden. Bearbeiten → Suchen und Ersetzen …, Lupe/Strg+F und Strg+H verwenden genau einen Suchzustand; Werkzeuge → Fehler finden … ersetzt das Suchfenster durch die manuelle Prüfung. Escape schließt, der Editor bleibt bedienbar.
 
 Suche/Prüfung betrachten ausschließlich Skriptabsätze und werden verzögert in abbrechbaren, zwischen Absätzen abgebenden Batches aktualisiert; unveränderte ProseMirror-Absätze verwenden Text-/Treffercaches. Tastentransaktionen ordnen lediglich vorhandene Dekorationen und den gesicherten Auswahlbereich neu zu. Keine Volltextprüfung synchron pro Anschlag. Navigation ist ausdrücklich; spätere Ergebnisse dürfen beim Schreiben keinen Fokus übernehmen oder ein verlassenes Entry verändern. Auswahlende/-anfang werden bei Bearbeitung abgebildet; ein geleerter Bereich bleibt leer, Undo/Redo stellt die zugehörigen Grenzen wieder her.
 
