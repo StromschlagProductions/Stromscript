@@ -1,5 +1,8 @@
 # .stromscript · Version 1
 
+**Aktuelle Präzisierung B33 (21.12.2026):** Rollen-Namensfelder und vollständige Szenenüberschriften werden tatsächlich deutsch groß gespeichert. Die unten erhaltenen historischen Aussagen zur rein sichtbaren Großschrift und unveränderten nativen Namensschreibweise sind für diese Felder durch B33 ersetzt; andere Texte und Import-Originalbelege bleiben unverändert.
+
+
 Die Datei enthält ein einzelnes kompaktes UTF-8-JSON-Objekt. Ohne eingebettete Ressourcen ermöglicht Klartext die Prüfung mit Standardwerkzeugen und erspart eine ZIP-Abhängigkeit. Ein Container für Bilder oder andere Medien erfordert eine neue, explizit migrierbare Version.
 
 ```json
@@ -198,3 +201,12 @@ Eine bewusst übernommene Rollenliste ergänzt vorhandenes `project.roles` um ne
 Optional hält `project.scriptNotes` das Format `stromscript.script-notes`, Version 1: `items` enthält je Ideenkennung höchstens `{ideaId, position, done?}`. `position` ist ein unabhängiger UTF-16-Grenzoffset im regulären ProseMirror-Dokument (Summe der Knotengrößen vor der Grenze), keine Absatzkennung und keine Zeit. `null` bedeutet bewusst aus dem Skript entfernt. Normale Texttransaktionen führen den Offset über ihr Mapping mit; gelöschte Nachbarn entfernen keine Platzierung. Im ansonsten leeren Skript ist die kanonische Position 0 vor dem schemaerforderlichen leeren Schreibabsatz. Undo enthält inverse Positionsschritte gemeinsam mit der Textänderung. Der eigentliche Text steht weiterhin ausschließlich in `project.ideas` unter derselben Kennung.
 
 `visible:false` blendet alle Kästen vollständig aus, `showDone:false` nur umgesetzte. Anlegen/Platzieren aktiviert beide Sichtbarkeiten. Unbekannte zulässige Felder am Store und den Platzierungen bleiben erhalten. Bekannte ungültige Daten werden abgelehnt (u.a. doppelte Ideenkennung, negative/nicht ganzzahlige Position); höchstens 5000 Platzierungen und 8 MB Metadaten. Fremde/zukünftige Formate bleiben opak und werden nicht bearbeitet. Keine Notizdaten in Produktionsprojektionen, Spielzeit, Takes oder Besetzung.
+
+
+## B33 · gespeicherte Rollen- und Szenennamen
+
+Die deutsche Unicode-Großschreibung gilt für Textläufe der Elementtypen 0/2 und `project.roles[].name`, unabhängig vom Anlageweg. Run-Markierungen, Absatz-/Rollen-UUIDs und weitere Metadaten bleiben erhalten; unterschiedliche UUIDs bleiben auch bei `Groß`/`Gross` → `GROSS` getrennt. Dialoge, Beschreibungen, Ideen und Beratung bleiben Autorentext. Die akustische I30-Projektion ist davon unabhängig.
+
+Ein optionaler Wurzelbeleg `stromscriptNameCase` mit `{schema:"stromscript/name-case",version:1,state:"complete"}` beendet die ausdrückliche einmalige B33-Bestandskorrektur. Fremd belegte gleichnamige Felder bleiben erhalten; verwendet wird der erste freie `$n`-Slot. Der Beleg liegt außerhalb des einmaligen rückgängig machbaren Text-/Registerschritts. Undo stellt den vorherigen Namensbestand wieder her, ohne beim Wiederöffnen eine neue Korrektur auszulösen. Normale neue Eingaben und Anlage-/Änderungsaktionen speichern ihre Namensfelder weiterhin groß. Bereits vorhandene Import-Abschlussbelege, Original-XML/-Container und ursprüngliche Importquittungen werden durch B33 nicht geändert oder erneut ausgeführt.
+
+Die Formatversion bleibt unverändert. Validierung und Serialisierung schreiben keine Namen als Nebenwirkung um; die Korrektur geschieht beim ausdrücklich vorgesehenen Dokumentübergang beziehungsweise in der tatsächlichen Autorenaktion.

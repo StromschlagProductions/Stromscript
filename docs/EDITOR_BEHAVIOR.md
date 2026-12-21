@@ -1,5 +1,8 @@
 # Gemeinsame Schreibregeln · Praxistest 0.4
 
+**B33, 21.12.2026:** Rollennamen und vollständige Szenenüberschriften werden tatsächlich groß geschrieben und gespeichert. Frühere historische Erhaltungsvorgaben für gemischte native Namensfelder sind dafür ersetzt; normale Prosa und importierte Originalnachweise bleiben unverändert.
+
+
 Die reguläre Auswahl ist Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung und Dialog. Strg+1 bis Strg+8 folgen dieser Reihenfolge. Alte IDs bleiben erhalten, Regiehinweis erhält ID 10. Handlung, Übergang und Notiz sind weiterhin als Altbestand bearbeitbar.
 
 Enter am Absatzende führt Szene → Atmo, Atmo/SFX/Musik/Regiehinweis → Rolle, Rolle/Spielanweisung → Dialog, Dialog → Rolle. Ein leeres Element wechselt mit Enter in denselben Folgetyp, ohne einen zusätzlichen Absatz anzulegen. Innerhalb von Text teilt Enter unter Beibehaltung des Typs. Eine Auswahl wird zuerst ersetzt. Umschalt+Enter fügt einen weichen Umbruch ein.
@@ -230,3 +233,10 @@ Ziehen am Ideengriff ins Skript oder „Im Skript platzieren …“ mit anschlie
 „Skriptnotizen“ im oberen Skriptbereich entfernt mit einem Klick alle Kästen und ihre Layoutflächen; die ursprüngliche reguläre Schreibgeometrie kehrt zurück. Beide Profile verwenden ihre volle normale Inhaltsbreite, system-ui normal 12 pt und ausschließlich den Skriptzoom. Lange Felder wachsen ohne eigenen Scrollbalken auch über Bildschirmseiten. Diese zusätzliche Bildschirmfläche verändert weder Produktionsseitenübersicht noch PDF, Druck, Fountain, Sprecherunterlagen, Analyse oder Besetzung.
 
 Geplante Zeit und Skriptplatzierung bleiben unabhängig. Positionslabels mit gültiger Zeitbasis lauten kompakt „Geplant bei ca. 54:08 min“, ohne Quellenzusätze. Ohne Zeitbasis bleibt relative Planung erhalten. Der frühere Anteil-/Prozentdialog entfällt. „Auf Zeitleiste platzieren …“/„Direkt verschieben …“ aktiviert die vorhandene Spur; Pointer/Touch oder Pfeile, Home/End und Enter verschieben direkt, Escape verwirft die Vorschau. Projektwechsel verwerfen alte Gesten und schützen zurückgehaltene Bedienelemente vor Zugriff auf ein anderes Projekt.
+
+
+## B33 · Großschreibung beim tatsächlichen Schreiben
+
+Neue Rollen, Umbenennungen, Listen und Übernahme aus Ideen verwenden denselben deutschen Unicode-Großschriftweg. Im Skript werden nur geänderte Rollen-/Szenenabsätze nachgeführt; Marken und die UTF-16-Cursorposition bleiben auch bei `ß` → `SS` erhalten. Eine IME-Komposition wird erst nach Abschluss korrigiert. Der zusätzliche frühere CSS-Texttransform entfällt für diese bereits kanonisch gespeicherten Textfelder, damit die native Eingabe keine zweite Zeichenabbildung verwendet. Schrift, Größe und Profileinzüge ändern sich nicht.
+
+Bestehende Namen erhalten beim erstmaligen Installieren einen einmaligen gemeinsamen Korrekturschritt. UUIDs und Rollenbeziehungen bleiben unverändert; Undo/Redo ist möglich und der dauerhafte Abschlussbeleg verhindert erneutes Umschreiben nach Undo/Wiederöffnen. Vorhandene Importnormalisierung und ihre Original-/Abschlussbelege bleiben getrennt erhalten. Neue normale Eingaben bleiben an die tatsächliche Anlage-/Änderungsaktion gebunden; es gibt keinen ständig laufenden Altbestands-Umschreiber.

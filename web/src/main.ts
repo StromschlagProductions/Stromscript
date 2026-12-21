@@ -2,6 +2,7 @@ import { acousticRoleDisplay } from "./acoustic-role-display";
 import { spellingDecorations, initializeSpelling } from "./spelling";
 import { jumpToScene } from "./script-navigation";
 import { identityPlugin } from "./session";
+import { nameCasePlugin } from './name-case-plugin';
 import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
 import { initializePageSettings } from "./page-settings";
@@ -86,7 +87,7 @@ let dirty = false,
 const attrs = Extension.create({
   name: "screenplay",
   addProseMirrorPlugins() {
-    return [identityPlugin()];
+    return [nameCasePlugin(), identityPlugin()];
   },
   addGlobalAttributes() {
     return [

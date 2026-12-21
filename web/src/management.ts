@@ -2,6 +2,7 @@ import { roleListDialog } from "./role-list-dialog";
 import { undoRoleList, type RoleListReceipt } from "./role-list";
 import { scriptIndex } from "./script-index";
 import { renameRole } from "./session";
+import { uppercaseName } from './name-case';
 import { documentModal } from "./document-dialog";
 import { guardDialogAction } from "./dialog-guards";
 import type { Editor } from "@tiptap/core";
@@ -176,7 +177,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
     if (tab === 0) {
       const name = input(toolbar, "Neue Rolle", "", () => {});
       button(toolbar, "Rolle hinzufügen", () => {
-        const n = name.value.trim();
+        const n = uppercaseName(name.value.trim());
         if (
           !n ||
           order.some((id) => normalize(roles[id].name) === normalize(n))
@@ -237,7 +238,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
               () => {},
             );
             button(renameCell, "Übernehmen", () => {
-              const n = field.value.trim();
+              const n = uppercaseName(field.value.trim());
               if (
                 !n ||
                 order.some(
