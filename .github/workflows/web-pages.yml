@@ -123,6 +123,16 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
           STROM_INTRO_SHOTS: ${{ github.workspace }}/web/previews/menu-intro
         run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=test-results/menu-intro-built
+      - name: Actual public acceptance client against the built production bundle before deployment
+        env:
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: node ../ci/menu-intro/public-harness.mjs
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Public-Acceptance-Built
+          path: web/test-results/menu-public-harness/
+          if-no-files-found: warn
       - name: Integrated PR41 phase band and growing table in the actual built offline Web package
         env:
           STROM_ZOOM_BUILT: '1'
