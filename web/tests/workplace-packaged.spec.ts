@@ -10,6 +10,12 @@ const fixture=JSON.parse(readFileSync('../shared/fixtures/studio-v1.json','utf8'
 // The immutable recovery reader predates the Story Forge rename. Assert its
 // actual versioned label; current packages must still expose Story Forge.
 const storyLabel=()=>JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8')).sourceCommit==='f5fcef7728d0ed0a8865e614e0cfd236de7f93f1'?'Story Room':'Story Forge';
+// Only this byte-pinned recovery reader predates I29. Keep its actual visible
+// toolbar control; every current package must use the checked menu helper.
+async function selectPackagedProfile(page:Page,value:Parameters<typeof selectLayoutProfile>[1]){
+  if(storyLabel()==='Story Room'){await expect(page.locator('#profile')).toBeVisible();return page.locator('#profile').selectOption(value);}
+  return selectLayoutProfile(page,value);
+}
 async function loaded(page:Page){
   await expect(page.locator('#status')).toHaveText(/Lokal (bereit|gespeichert)/);
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});
@@ -43,11 +49,11 @@ test('built package: direct start, profiles, native round trip, PDF and all five
   const native=await bytes(page,'#download-copy'),document=JSON.parse(native.data.toString());
   expect(document.blocks).toEqual(fixture.blocks);expect(native.name).toBe('ARBEITSPLATZ.stromscript');
   for(const label of ['CALVARIA Classic','KADAITCHA Compact']){
-    await selectLayoutProfile(page, {label});const pdf=await bytes(page,'#pdf');expect(pdf.name).toBe('ARBEITSPLATZ.pdf');
+    await selectPackagedProfile(page, {label});const pdf=await bytes(page,'#pdf');expect(pdf.name).toBe('ARBEITSPLATZ.pdf');
     const parsed=await PDFDocument.load(pdf.data);expect(parsed.getPageCount()).toBeGreaterThan(0);
     expect(parsed.context.enumerateIndirectObjects().some(([,o])=>String(o).includes('/FontFile2'))).toBe(true);
   }
-  await selectLayoutProfile(page, {label:'CALVARIA Classic'});
+  await selectPackagedProfile(page, {label:'CALVARIA Classic'});
   if(process.env.STROM_WORKPLACE_SHOTS){mkdirSync(process.env.STROM_WORKPLACE_SHOTS,{recursive:true});await page.screenshot({path:`${process.env.STROM_WORKPLACE_SHOTS}/Skript-${info.project.name}.png`});}
   await context.setOffline(true);
   try{

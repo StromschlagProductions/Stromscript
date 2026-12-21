@@ -9,6 +9,10 @@ on:
         description: Synthetic configuration tests only; never deploy or publish
         type: boolean
         default: false
+      finish_from_run:
+        description: Resume only the immutable I29/I35 package after its bounded recovery-test correction
+        type: string
+        required: false
       restore_from_run:
         description: Restore only the compatible fallback artifact prepared by a publication run
         type: string
@@ -25,7 +29,7 @@ permissions:
 jobs:
   build:
     environment: github-pages
-    if: github.event_name != 'workflow_dispatch' || (inputs.diagnostic_run == '' && inputs.restore_from_run == '')
+    if: (github.event_name != 'workflow_dispatch' || (inputs.diagnostic_run == '' && inputs.restore_from_run == '')) && !(github.event_name == 'workflow_dispatch' && inputs.finish_from_run != '')
     outputs:
       entry: ${{ steps.entry.outputs.entry }}
       source: ${{ github.sha }}
@@ -214,8 +218,85 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
+  # Reuse the exact original production artifact; completed gates are immutable.
+  # The guard accepts only run 50824184870, program c0ded29, and three tool files.
+  finish:
+    if: github.event_name == 'workflow_dispatch' && inputs.finish_from_run != ''
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      source: ${{ steps.identity.outputs.source }}
+      entry: ${{ steps.identity.outputs.entry }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Bind all original successful gates, original artifacts and unchanged program source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node ci/menu-intro/finish-publication.mjs source
+      - uses: actions/download-artifact@v4
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist
+          run-id: 50824184870
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: STROMSCRIPT-Previous-Web-Before-Paper-Fix
+          path: ${{ runner.temp }}/paper-previous-web
+          run-id: 50824184870
+          github-token: ${{ github.token }}
+      - name: Verify the original production and captured public package byte for byte
+        id: identity
+        run: node ci/menu-intro/finish-publication.mjs package
+      - name: Configure the unchanged production configuration for the frozen recovery reader
+        env:
+          GOOGLE_PICKER_API_KEY: ${{ secrets.GOOGLE_PICKER_API_KEY }}
+        run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Complete every original compatible fallback and lifecycle assertion
+        run: node ci/workplace/prepare-rollback.mjs
+      - name: Verify that recovery preparation did not change either original package
+        run: node ci/menu-intro/finish-publication.mjs after
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-I29-I35-Continuation-Proof
+          path: |
+            continuation-proof.json
+            continuation-package-proof.json
+            continuation-after-fallback.json
+            web/test-results/
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-compatible-rollback
+          path: rollback-proof/
+          retention-days: 90
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STROMSCRIPT-Current-Web-Package
+          path: web/dist/
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
   restore:
-    if: github.event_name == 'workflow_dispatch' && inputs.restore_from_run != '' && inputs.diagnostic_run == '' && !inputs.qa_only
+    if: github.event_name == 'workflow_dispatch' && inputs.restore_from_run != '' && inputs.finish_from_run == '' && inputs.diagnostic_run == '' && !inputs.qa_only
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -251,8 +332,8 @@ jobs:
         with:
           path: rollback-proof/site
   deploy:
-    if: always() && !cancelled() && !failure() && (needs.build.result == 'success' || needs.restore.result == 'success') && (github.event_name != 'workflow_dispatch' || !inputs.qa_only)
-    needs: [build, restore, browser-all-zooms]
+    if: always() && !cancelled() && !failure() && ((needs.build.result == 'success' || needs.finish.result == 'success') || needs.restore.result == 'success') && (github.event_name != 'workflow_dispatch' || !inputs.qa_only)
+    needs: [build, finish, restore, browser-all-zooms]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -265,7 +346,7 @@ jobs:
         id: deployment
 
   verify-public:
-    needs: [build, restore, deploy]
+    needs: [build, finish, restore, deploy]
     if: always() && needs.deploy.result == 'success'
     permissions:
       contents: read
@@ -275,6 +356,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.finish.outputs.source || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -292,95 +375,95 @@ jobs:
         run: node scripts/check-public.mjs
         env:
           STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_ENTRY: ${{ needs.build.outputs.entry || needs.restore.outputs.entry }}
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source || needs.restore.outputs.source }}
+          STROM_EXPECTED_ENTRY: ${{ (needs.build.outputs.entry || needs.finish.outputs.entry) || needs.restore.outputs.entry }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) || needs.restore.outputs.source }}
       - name: Verify the initial white paper directly at the public HTTPS URL
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
-          STROM_PAPER_EXPECT_COMMIT: ${{ needs.build.outputs.source || needs.restore.outputs.source }}
+          STROM_PAPER_EXPECT_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) || needs.restore.outputs.source }}
           STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
         run: npx playwright test -c playwright.paper-public.config.ts --reporter=line,github --output=public-check/paper-start-results
       - name: Actual public menu paths and exports in both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
         run: npx playwright test -c playwright.menu-public.config.ts --reporter=line,github --output=public-check/menu-results
       - name: Actual public overview and unified production navigation in both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_OVERVIEW_PUBLIC: '1'
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/public-check/page-overview
         run: npx playwright test -c playwright.overview.config.ts --reporter=line,github --output=public-check/overview-results
 
       - name: Public spelling, personal dictionary and offline restart in both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_PACKAGED: '1'
         run: npx playwright test -c playwright.spelling-public.config.ts --reporter=line,github --output=public-check/spelling-results
       - name: Actual public minute labels, project color presets, PDF and offline reopen in both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_PLANNING_PUBLIC: '1'
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_PLANNING_SHOTS: ${{ github.workspace }}/web/public-check/planning-colors
         run: npx playwright test -c playwright.planning-delivery.config.ts --reporter=line,github --output=public-check/planning-colors-results
       - name: Actual public role lists, acoustic name display, compact sound groups and offline reopen in both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_ROLES_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_ROLE_SHOTS: ${{ github.workspace }}/web/public-check/role-names-spacing
         run: npx playwright test -c playwright.roles-delivery.config.ts --reporter=line,github --output=public-check/role-names-spacing-results
       - name: Actual public menus, original intro sequence, touch, device choice and offline restart in both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_INTRO_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_INTRO_SHOTS: ${{ github.workspace }}/web/public-check/menu-intro
           STROM_INTRO_LOG_IMAGES: '1'
         run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=public-check/menu-intro-results
       - name: Actual public Chrome and installed PWA with native keyboard input
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/spelling-native
         run: |
           sudo apt-get install -y --no-remove xvfb xdotool x11-xserver-utils
           xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/spelling/native-shortcuts.mjs
       - name: Manual idea consultation directly at the public HTTPS program, both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_CONSULTATION_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
         run: npx playwright test -c playwright.consultation.config.ts --reporter=line,github --output=public-check/consultation
       - name: Shared script notes directly at the public HTTPS program, both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_NOTES_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
         run: npx playwright test -c playwright.script-notes.config.ts --reporter=line,github --output=public-check/script-notes
       - name: New Forge and note workflows against the actual public program in both engines
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_REFINE_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
         run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github --output=public-check/forge-refinement
       - name: Public installed Chrome PWA, actual clipboard and offline consultation
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_CONSULTATION_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_CONSULTATION_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/consultation-native
         run: xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/consultation/native-pwa.mjs
       - name: Public installed Chrome PWA start/about window, original artwork and saved choice offline
-        if: needs.build.result == 'success'
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_INTRO_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_INTRO_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/menu-intro-native
         run: xvfb-run -a -s '-screen 0 1600x1100x24' node ../ci/menu-intro/native-pwa.mjs
       - uses: actions/upload-artifact@v6
@@ -389,8 +472,8 @@ jobs:
           name: Web-064-public
           path: web/public-check/*
   browser-all-zooms:
-    needs: build
-    if: github.event_name != 'workflow_dispatch' || inputs.restore_from_run == ''
+    needs: [build, finish]
+    if: always() && (needs.build.result == 'success' || needs.finish.result == 'success') && (github.event_name != 'workflow_dispatch' || inputs.restore_from_run == '')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -403,6 +486,8 @@ jobs:
       STROM_PERF_SCRIPT_NOTES: '100'
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.finish.outputs.source || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
