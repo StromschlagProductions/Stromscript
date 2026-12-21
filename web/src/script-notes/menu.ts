@@ -1,0 +1,31 @@
+import {refreshFloatingMenus} from '../menus';
+import {attachNoteSpellingContext} from '../spelling';
+import type {Editor} from '@tiptap/core';
+import type {Ideas} from '../ideas';
+import {activeEntry} from '../workspace';
+import {adoptNote} from './adopt';
+import {currentNotes} from './positions';
+let current:HTMLElement|undefined;
+export const closeNoteMenu=()=>{current?.remove();current=undefined;};
+export function showNoteMenu(editor:Editor,ideas:Ideas,id:string,field:HTMLTextAreaElement,x:number,y:number,actions:{done():void;move():void;remove():void;hideDone():void}){
+  closeNoteMenu();const owner=activeEntry(),source=field.value;
+  const valid=()=>activeEntry()===owner&&field.isConnected&&field.value===source&&ideas.enabled();
+  const menu=document.createElement('div');current=menu;menu.className='context-menu floating-menu';menu.role='menu';menu.setAttribute('aria-label','Skriptnotiz-Aktionen');
+  const add=(parent:HTMLElement,label:string,work:()=>void)=>{const b=document.createElement('button');b.type='button';b.role='menuitem';b.textContent=label;b.onclick=()=>{if(valid()){closeNoteMenu();work();}};parent.append(b);return b;};
+  const start=field.selectionStart,end=field.selectionEnd;
+  const copy=async(cut=false)=>{try{await navigator.clipboard.writeText(source.slice(start,end));if(cut&&valid()){field.setRangeText('',start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}));}if(valid())field.focus();}catch{const d=document.createElement('dialog'),f=document.createElement('textarea'),b=document.createElement('button');f.value=source.slice(start,end);f.setAttribute('aria-label','Text zum Kopieren');b.textContent='Schließen';b.onclick=()=>d.close();d.append(f,b);document.body.append(d);d.onclose=()=>d.remove();d.showModal();f.select();}};
+  add(menu,'Ausschneiden',()=>void copy(true)).disabled=start===end;add(menu,'Kopieren',()=>void copy()).disabled=start===end;
+  add(menu,'Einfügen',()=>{const insert=(text:string)=>{if(valid()){field.setRangeText(text,start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();}};void navigator.clipboard.readText().then(insert).catch(()=>{if(!valid())return;const d=document.createElement('dialog'),f=document.createElement('textarea'),accept=document.createElement('button'),cancel=document.createElement('button'),label=document.createElement('p');label.textContent='Zwischenablage gesperrt. Text hier einfügen und übernehmen.';f.setAttribute('aria-label','Text für die Skriptnotiz');accept.textContent='Einfügen';accept.onclick=()=>{insert(f.value);d.close();};cancel.textContent='Abbrechen';cancel.onclick=()=>d.close();d.append(label,f,accept,cancel);document.body.append(d);d.onclose=()=>d.remove();d.showModal();f.focus();});});
+  add(menu,'Alles auswählen',()=>{field.focus();field.select();});menu.append(document.createElement('hr'));
+  const done=currentNotes(editor.state.doc)?.items.find(n=>n.ideaId===id)?.done;
+  add(menu,done?'Als offen markieren':'Umgesetzt',actions.done);add(menu,'Umplatzieren',actions.move);
+  add(menu,'Entfernen',actions.remove).title='Nur die Platzierung entfernen. Die Idee bleibt im Ideenpool.';
+  add(menu,'Umgesetzte ausblenden',actions.hideDone);menu.append(document.createElement('hr'));
+  const sub=document.createElement('details');sub.className='submenu';const summary=document.createElement('summary');summary.textContent='Übernehmen als';summary.role='menuitem';summary.setAttribute('aria-haspopup','menu');const items=document.createElement('div');items.className='submenu-items';items.role='menu';sub.append(summary,items);summary.onclick=event=>{event.preventDefault();sub.open=true;refreshFloatingMenus();};menu.append(sub);
+  for(const [label,kind] of [['Dialog',3],['SFX',6],['Musik',7],['Atmo',5]] as const)add(items,label,()=>adoptNote(editor,ideas,id,kind));
+  document.body.append(menu);attachNoteSpellingContext(menu,id,field);refreshFloatingMenus();menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';
+  menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeNoteMenu();field.focus();}if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)||event.defaultPrevented)return;event.preventDefault();const controls=[...menu.querySelectorAll<HTMLElement>(':scope > button,:scope > section button,:scope > details > summary')],at=controls.indexOf(document.activeElement as HTMLElement);controls[event.key==='Home'?0:event.key==='End'?controls.length-1:(at+(event.key==='ArrowUp'?-1:1)+controls.length)%controls.length]?.focus();});
+  menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+}
+document.addEventListener('pointerdown',event=>{if(current&&!current.contains(event.target as Node)&&!(event.target as Element).closest('.script-note-menu'))closeNoteMenu();});
+window.addEventListener('strom-document-changed',closeNoteMenu);

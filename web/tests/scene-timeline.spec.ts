@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { analyze } from "../../shared/runtime-analysis/index.js";
@@ -19,7 +20,7 @@ function fixture(count = 6, prefix = "SYNTHETISCH") {
   }
   return { format: "stromscript", version: 2, blocks };
 }
-const select = (page: Page, n: number) => page.locator(`#workshop-section-${n}`).click();
+const select = (page: Page, n: number) => n===6?showForge(page,true):page.locator(`#workshop-section-${n}`).click();
 const view = (page: Page) => page.locator(".scene-timeline");
 async function load(page: Page, document: any, name = "TIMELINE-PROBE") {
   await page.locator("#file").setInputFiles({ name: name + ".stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(document)) });
@@ -79,7 +80,7 @@ test("shared axis maps actual estimates and targets without clipping or invented
 
 test("actual work area has proportional scenes, minutes and keyboard-readable names/times", async ({ page }) => {
   await start(page); await select(page, 6); await ready(page);
-  await expect(page.getByRole("heading", { name: "Timeline", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Story Forge", exact: true })).toBeVisible();
   await expect(page.locator(".timeline-table tbody tr")).toHaveCount(6);
   await expect(page.locator(".timeline-status")).toBeEmpty();
   const values = await page.locator(".timeline-bar").evaluateAll(bars => bars.map(b => ({
@@ -92,7 +93,7 @@ test("actual work area has proportional scenes, minutes and keyboard-readable na
     expect(values[i].width / values[i].plotWidth).toBeCloseTo(s.duration.estimate / end, 3);
     if (i) expect(values[i].left).toBeCloseTo(values[i - 1].left + values[i - 1].width, 1);
   }
-  const b = page.locator(".timeline-table button").nth(2);
+  await page.locator(".forge-scene-times > summary").click();const b = page.locator(".timeline-table button").nth(2);
   await b.focus(); await page.keyboard.press("Enter");
   await expect(b).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".timeline-detail")).toContainText("DIE ENTSCHEIDUNG");
@@ -209,7 +210,7 @@ test("many scenes and narrow windows keep the table/chart local and every label 
   await expect(page.locator("#workshop nav button")).toHaveCount(5);
   await page.setViewportSize({ width: 420, height: 750 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const last = page.locator(".timeline-table button").last();
+  await page.locator(".forge-scene-times > summary").click();const last = page.locator(".timeline-table button").last();
   await last.focus(); await page.keyboard.press("Enter");
   await expect(page.locator(".timeline-detail")).toContainText("300");
   // PR43 replaces inner horizontal scrolling with a fitted shared axis.
@@ -289,7 +290,7 @@ test("a zero-length scene next to timed material has zero graphic width and a fu
   ]} as any);
   await select(page, 6); await ready(page);
   expect(await page.locator(".timeline-bar").first().evaluate(e => e.getBoundingClientRect().width)).toBe(0);
-  const name = page.locator(".timeline-table button").first(); await name.focus(); await page.keyboard.press("Enter");
+  await page.locator(".forge-scene-times > summary").click();const name = page.locator(".timeline-table button").first(); await name.focus(); await page.keyboard.press("Enter");
   await expect(page.locator(".timeline-detail")).toContainText("Geschätzte Dauer: 0 Min. 00 Sek.");
   expect(await name.evaluate(e => e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(28);
 });
@@ -305,7 +306,7 @@ test("returning from Timeline restores an actual selected text range, not just a
   });
   expect(before.text?.length).toBeGreaterThan(0);
   await select(page, 6); await ready(page);
-  await page.locator(".timeline-table button").first().focus(); await page.keyboard.press("Enter");
+  await page.locator(".forge-scene-times > summary").click();await page.locator(".timeline-table button").first().focus(); await page.keyboard.press("Enter");
   await select(page, 0);
   const after = await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);

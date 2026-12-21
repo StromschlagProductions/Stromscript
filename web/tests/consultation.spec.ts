@@ -14,7 +14,7 @@ const fixture=()=>({format:'stromscript',version:2,documentId:id(90),futureRoot:
 async function project(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().attrs.native.project);}
 async function body(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().content);}
 const dialog=(page:Page,name:string)=>page.getByRole('dialog',{name,exact:true});
-async function forge(page:Page){await page.locator('#workshop-section-6').click();await page.locator('#forge-view-ideas').click();await expect(page.locator('.forge-ideas .ideas-doc')).toBeVisible();}
+async function forge(page:Page){await page.locator('#workshop-section-6').click();await expect(page.locator('.forge-ideas .ideas-doc')).toBeVisible();}
 async function start(page:Page,doc:any=fixture(),clipboard:'stub'|'deny'='stub'){
  await page.addInitScript(({clipboard})=>{
   localStorage.setItem('stromscript-workshop-open','true');localStorage.setItem('stromscript-forge-view','ideas');
@@ -58,13 +58,13 @@ test('consultation selection: individual, shift range, all/clear, keyboard and p
  await root.getByRole('button',{name:'Fertig',exact:true}).click();await expect(root.locator('.idea-choice')).toHaveCount(0);
  const second=root.locator(`.idea[data-idea-id="${id(2)}"] .idea-text`);await second.click();await page.keyboard.press('End');await page.keyboard.type(' BEARBEITET');await page.keyboard.press('Alt+ArrowUp');
  await expect.poll(async()=>(await project(page)).ideas[0].id).toBe(id(2));expect((await project(page)).ideas[0].text).toContain('BEARBEITET');expect(await body(page)).toEqual(before);
- await page.locator('#workshop-section-0').click();await page.locator('#side-tab-plan').click();const side=page.locator('#plan-panel .ideas');await expect(side).toBeVisible();await side.getByRole('button',{name:'Auswählen',exact:true}).click();await side.getByRole('button',{name:'Auswahl aufheben',exact:true}).click();await side.getByRole('button',{name:'Auswahl besprechen …',exact:true}).click();
+ await page.locator('#workshop-section-0').click();await page.locator('#side-tab-plan').click();const side=page.locator('#plan-panel .ideas');await expect(side).toBeVisible();await expect(side.getByRole('button',{name:'Auswählen',exact:true})).toBeHidden();await page.locator('#workshop-section-6').click();await page.locator('.forge-ideas .ideas').getByRole('button',{name:'Auswählen',exact:true}).click();await page.locator('.forge-ideas .ideas').getByRole('button',{name:'Auswahl aufheben',exact:true}).click();await page.locator('.forge-ideas .ideas').getByRole('button',{name:'George & Steven fragen …',exact:true}).click();
  const d=dialog(page,'George & Steven fragen');await expect(d.getByRole('button',{name:'Prompt kopieren',exact:true})).toBeDisabled();await expect(d).toContainText('Ohne Auswahl wird niemals der ganze Pool übergeben');
 });
 test('consultation prompts: all tasks, own question, explicit model and edited preview with manual clipboard fallback',async({page})=>{
  await start(page,fixture(),'deny');
  for(const [label,value]of [['Ideen besprechen','discuss'],['Weiterdenken','develop'],['Aufbau prüfen','structure']]){
-  await page.getByRole('button',{name:label,exact:true}).click();const d=dialog(page,'George & Steven fragen');await expect(d.getByLabel('Aufgabe',{exact:true})).toHaveValue(value);await d.getByRole('button',{name:'Schließen',exact:true}).click();
+  await page.getByRole('button',{name:'George & Steven fragen …',exact:true}).click();const d=dialog(page,'George & Steven fragen');await d.getByLabel('Aufgabe',{exact:true}).selectOption(value);await expect(d.getByLabel('Aufgabe',{exact:true})).toHaveValue(value);await d.getByRole('button',{name:'Schließen',exact:true}).click();
  }
  await page.getByRole('button',{name:'George & Steven fragen …',exact:true}).click();const d=dialog(page,'George & Steven fragen');await expect(d.getByRole('button',{name:'Prompt kopieren',exact:true})).toBeDisabled();
  await d.getByLabel('Idee 2 für Auftrag auswählen',{exact:true}).check();await d.getByLabel('Idee 1 für Auftrag auswählen',{exact:true}).check();await d.getByLabel('Aufgabe',{exact:true}).selectOption('question');await d.getByLabel('Eigene Frage',{exact:true}).fill('Welche Fragen bleiben offen?');await d.getByLabel('Erzählmodell',{exact:true}).selectOption('hero');await d.getByLabel('Antwortumfang',{exact:true}).selectOption('short');
@@ -126,7 +126,7 @@ test('consultation empty pool and keyboard/touch controls are clear; built offli
 test('consultation touch: narrow touch selection and deliberate acceptance use the same accessible components',async({browser,baseURL},info)=>{
  const context=await browser.newContext({storageState:writingDevice,baseURL,hasTouch:true,viewport:{width:420,height:800}});
  try{
-  const page=await context.newPage();await start(page);const root=page.locator('.forge-ideas .ideas');await root.getByRole('button',{name:'Auswählen',exact:true}).tap();await root.getByLabel('Idee 1 auswählen',{exact:true}).tap();await expect(root.locator('.idea-choice input:checked')).toHaveCount(1);await root.getByRole('button',{name:'Alle auswählen',exact:true}).tap();await root.getByRole('button',{name:'Auswahl besprechen …',exact:true}).tap();
+  const page=await context.newPage();await start(page);const root=page.locator('.forge-ideas .ideas');await root.getByRole('button',{name:'Auswählen',exact:true}).tap();await root.getByLabel('Idee 1 auswählen',{exact:true}).tap();await expect(root.locator('.idea-choice input:checked')).toHaveCount(1);await root.getByRole('button',{name:'Alle auswählen',exact:true}).tap();await root.getByRole('button',{name:'George & Steven fragen …',exact:true}).tap();
   const d=dialog(page,'George & Steven fragen');await expect(d.getByLabel('Idee 4 für Auftrag auswählen',{exact:true})).toBeChecked();await d.getByRole('button',{name:'Prompt kopieren',exact:true}).tap();await expect(d.locator('.consultation-status')).toContainText('lokal gespeichert');const r=(await project(page)).ideaConsultation.requests[0];await importAnswer(page,r);const book=dialog(page,'Notizen von George & Steven');await book.getByLabel('Synthetische KI A · S_add auswählen',{exact:true}).tap();await book.getByRole('button',{name:'Ausgewählte Änderungen übernehmen',exact:true}).tap();await expect(book.locator('.consultation-status')).toContainText('lokal gespeichert');await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('notizbuch-touch.png')});
  }finally{await context.close();}
 });

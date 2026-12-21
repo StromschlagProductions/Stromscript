@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect } from "./helpers/platform-test";
 import type {Page} from '@playwright/test';
 import {downloadBytes} from './helpers/platform-download';
@@ -267,7 +268,7 @@ for (const route of ["pointer", "keyboard", "timeline"]) test(`explicit ${route}
   await page.locator("#zoom").selectOption("125"); await stable(page);
   expect(await page.evaluate(() => (document.querySelector(".tiptap") as any).editor.state.selection.head)).toBe(1);
   if (route === "timeline") {
-    await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await showForge(page,true); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     await page.locator(".timeline-bar").first().dblclick();
   } else {
     const scene = page.locator("#scenes button").first();

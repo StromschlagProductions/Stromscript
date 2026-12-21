@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect, type Page } from '@playwright/test';
 import { zipSync, strToU8 } from 'fflate';
 import { readFileSync } from 'node:fs';
@@ -84,7 +85,7 @@ test('all offered classified imports normalize actual text and retain dialogue a
       const checked=spawnSync(process.env.PYTHON??'python',['../ci/b17/import-pdf.py',pdf],{encoding:'utf8'});
       expect(checked.status,checked.stdout+checked.stderr).toBe(0);
       await page.screenshot({path:info.outputPath('import-colors.png')});
-      await page.locator('#workshop-section-6').click();
+      await showForge(page,true);
       await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
       await expect(page.locator('.timeline-table')).toContainText('AM FRÜHEN MORGEN');
       await page.locator('.timeline-figures > summary').click();
@@ -92,10 +93,10 @@ test('all offered classified imports normalize actual text and retain dialogue a
       await page.locator('#workshop-section-0').click();
     }
   }
-  // Native authored documents without import evidence are deliberately untouched.
+  // B33 explicitly corrects native names too, preserving unrelated author prose.
   const authored=legacy();delete (authored as any).sourceImport;
   await load(page,'AUTOR.stromscript',JSON.stringify(authored));
-  expect((await saved(page)).blocks[1].runs[0][0]).toBe('Groß');
+  expect((await saved(page)).blocks[1].runs[0][0]).toBe('GROSS');
 });
 test('already imported projects retain colliding role identities, unknown fields, casting and undo across tabs and reload',async({page})=>{
   await ready(page);const raw=legacy();await load(page,'ALTBESTAND.stromscript',JSON.stringify(raw));

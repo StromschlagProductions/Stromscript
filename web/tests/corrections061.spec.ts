@@ -127,7 +127,7 @@ test("061 Tastaturzustände: Übernahme bleibt Rolle, nächstes Tab Spielanweisu
     );
     await editor.press("Enter");
     await expect(editor.locator("p").last()).toHaveAttribute("data-kind", "3");
-    expect((await data(page)).blocks.at(-2).runs[0][0]).toBe("Da");
+    expect((await data(page)).blocks.at(-2).runs[0][0]).toBe("DA");
     await editor.press("Control+6");
     await editor.press("Control+Space");
     await expect(page.locator("#suggestions")).toBeVisible();

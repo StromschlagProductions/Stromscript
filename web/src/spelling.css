@@ -1,4 +1,4 @@
-#paper .spelling-error {
+.spelling-error {
   text-decoration-line: underline;
   text-decoration-style: wavy;
   text-decoration-color: #bd4444;
@@ -17,4 +17,8 @@
 #spelling-status { display: block; box-sizing: border-box; width: 100%; font-size: .85rem; padding: 2px 6px; white-space: normal; }
 #spelling-settings { width: min(680px, calc(100vw - 48px)); max-width: calc(100vw - 48px); box-sizing: border-box; }
 #spelling-settings button { max-width: 100%; white-space: normal; }
-@media print { #paper .spelling-error { text-decoration: none !important; } #spelling-notice {display:none;} }
+@media print { .spelling-error { text-decoration: none !important; } #spelling-notice {display:none;} }
+
+.script-note-writing {display:block;position:relative;}
+.script-note-spelling {position:absolute;inset:0;box-sizing:border-box;padding-right:16px;pointer-events:none;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;font:inherit;line-height:inherit;}
+.script-note-text {position:relative;z-index:1;}

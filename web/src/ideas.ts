@@ -382,7 +382,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   const view: EditorView = new EditorView(element, {
     state: fresh({ ideas: undefined, plan: undefined }),
     editable: () => enabled,
-    attributes: { class: "ideas-doc", "aria-label": "Ideenpool", spellcheck: "true", lang: "de" },
+    attributes: { class: "ideas-doc", "aria-label": "Ideenpool", spellcheck: "false", lang: "de" },
     dispatchTransaction(tr) {
       view.updateState(view.state.apply(tr));
       updateNext();
@@ -468,6 +468,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
       });
     }
     shown = where;
+    selection.host(where === "forge");
     // A list filter belongs to the large planning view only; every mount starts unfiltered.
     delete root.dataset.placedFilter; delete root.dataset.categoryFilter;
     root.classList.toggle("short", host.short);

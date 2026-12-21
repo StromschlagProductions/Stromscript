@@ -39,7 +39,7 @@ test("session rename, tab switch and undo/redo retain project identity; projecti
   });
   expect(result.pure).toBe(true);
   expect(result.renamed.blocks[1]).toMatchObject({ role, runs: [["BETA", false, false]] });
-  expect(result.undone).toEqual(fixture);
+  expect(result.undone).toEqual({...fixture,stromscriptNameCase:{schema:"stromscript/name-case",version:1,state:"complete"}});
   expect(result.redone.project.final[role]).toBe(person);
   expect(result.redone.project.roles[role].name).toBe("BETA");
 });

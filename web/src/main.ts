@@ -4,6 +4,7 @@ import { acousticRoleDisplay } from "./acoustic-role-display";
 import { spellingDecorations, initializeSpelling } from "./spelling";
 import { jumpToScene } from "./script-navigation";
 import { identityPlugin } from "./session";
+import { nameCasePlugin } from './name-case-plugin';
 import { scriptIndex } from "./script-index";
 import { roleSuggestions } from "./role-suggestions";
 import { initializePageSettings } from "./page-settings";
@@ -88,7 +89,7 @@ let dirty = false,
 const attrs = Extension.create({
   name: "screenplay",
   addProseMirrorPlugins() {
-    return [identityPlugin()];
+    return [nameCasePlugin(), identityPlugin()];
   },
   addGlobalAttributes() {
     return [
@@ -400,7 +401,7 @@ function refresh() {
     }
   }
   const prefix = normalize($from.parent.textContent);
-  candidates =
+  candidates = editor.view.dom.dataset.notePlacement ? [] :
     kind === 2 &&
     !editor.view.composing &&
     editor.state.selection.empty &&
@@ -489,8 +490,14 @@ function bind(id: string, fn: () => void) {
   };
 }
 // Undo/redo act on the editor used last: script and plan never undo each other.
-bind("undo", () => ideas?.focusedLast() ? ideas.undo() : editor.chain().focus().undo().run());
-bind("redo", () => ideas?.focusedLast() ? ideas.redo() : editor.chain().focus().redo().run());
+function globalHistory(direction:'undo'|'redo'){
+  if(ideas?.focusedLast()){ideas[direction]();return;}
+  // This plain EditorView has no React render to wait for. A deferred Tiptap
+  // focus could steal the next note/idea keystroke after the author moved on.
+  editor.commands[direction]();editor.view.focus();editor.commands.scrollIntoView();
+}
+bind("undo", () => globalHistory('undo'));
+bind("redo", () => globalHistory('redo'));
 bind("bold", () => editor.chain().focus().toggleBold().run());
 bind("italic", () => editor.chain().focus().toggleItalic().run());
 bind("underline", () => editor.chain().focus().toggleUnderline().run());
@@ -602,6 +609,7 @@ window.addEventListener("strom-document-changed", () => {
   window.dispatchEvent(new Event("strom-layout"));
 });
 window.addEventListener("strom-project-changed", refresh);
+window.addEventListener("strom-placement-changed", refresh);
 window.addEventListener("strom-unsaved", () => {
   dirty = true;
 });
@@ -620,7 +628,7 @@ initializeIdeaConsultation(ideas);
 const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();
-initializeSpelling(editor);
+initializeSpelling(editor,ideas);
 finalizeMenuLayout();
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());

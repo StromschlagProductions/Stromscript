@@ -12,6 +12,7 @@ export interface NotesStore {
   version: 1;
   items: NotePosition[];
   visible?: boolean;
+  view?: 'combined'|'script'|'notes';
   showDone?: boolean;
 }
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -25,7 +26,7 @@ export function validateNotes(value:unknown):void {
   // Future/foreign values are opaque, preserved and never edited by this version.
   if(!store)return;
   const seen=new Set<string>();
-  if(store.items.length>5000||['visible','showDone'].some(k=>store[k]!==undefined&&typeof store[k]!=='boolean')||
+  if(store.items.length>5000||(store.view!==undefined&&!['combined','script','notes'].includes(store.view))||['visible','showDone'].some(k=>store[k]!==undefined&&typeof store[k]!=='boolean')||
     store.items.some(item=>{
       if(!record(item)||typeof item.ideaId!=='string'||!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(item.ideaId)||
         seen.has(item.ideaId)||(!Number.isSafeInteger(item.position)&&item.position!==null)||
@@ -37,5 +38,7 @@ export function validateNotes(value:unknown):void {
   if(new TextEncoder().encode(JSON.stringify(store)).byteLength>8000000)throw Error('Die Skriptnotiz-Ablage ist zu groß.');
 }
 export function shownNotes(store:NotesStore|undefined):NotePosition[]{
-  return !store||store.visible===false?[]:store.items.filter(item=>item.position!==null&&(store.showDone!==false||!item.done));
+  return !store||noteView(store)==='script'?[]:store.items.filter(item=>item.position!==null&&(store.showDone!==false||!item.done));
 }
+
+export const noteView=(store:NotesStore|undefined)=>store?.view??(store?.visible===false?'script':'combined');

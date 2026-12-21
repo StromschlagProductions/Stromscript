@@ -13,23 +13,17 @@ import { jumpToScene } from "./script-navigation";
 import { shortToggle, type Ideas } from "./ideas";
 import { showStoryPortraits } from "./story-assistants";
 import { mountConsultationAccess } from './consultation/ui';
-import { attachIdeaActions, attachPlanLane, requestPlanPlacement } from "./forge-plan";
+import { attachIdeaActions, attachPlanLane } from "./forge-plan";
 import { getModel } from "./narrative-timeline/models";
 import { readPreferences } from "./narrative-timeline/preferences";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
-import { placement } from "./forge-plan-data";
 
 const sections = ["Skript", "Rollen & Besetzung", "Casting & Besetzung", "Aufnahmestand", "Castingtexte", "Unterlagen & Berichte", "Story Forge"];
 /** Device navigation owns no document data. Existing entry-bound author forms
  * are presented in the main work area; the live editor and its history survive. */
-type ForgeView = "ideas" | "timeline";
-const forgeKey = "stromscript-forge-view";
-function forgeView(): ForgeView {
-  try { return localStorage.getItem(forgeKey) === "ideas" ? "ideas" : "timeline"; } catch { return "timeline"; }
-}
 const compactKey = "stromscript-forge-compact-timeline";
 const compactShown = () => { try { return localStorage.getItem(compactKey) === "true"; } catch { return false; } };
-const filterKey = "stromscript-forge-plan-filter";
+
 export function initializeWorkshop(editor: Editor, persist: () => unknown, openReports: (type?: string, host?: HTMLElement) => unknown, runtime: RuntimeSource,
   forge?: { ideas: Ideas; returnToSide: () => void }) {
   const heading = el("div", document.body); heading.id = "workshop-heading";
@@ -122,20 +116,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   function storyForge(token: number, focusIdeas: boolean) {
     if (!forge) return;
     const { ideas } = forge;
-    const current = forgeView();
-    const root = el("div", content); root.className = "forge"; root.dataset.view = current;
+    const root = el("div", content); root.className = "forge"; root.dataset.view = "common";
     const head = el("div", root); head.className = "forge-head"; head.setAttribute("role", "group"); head.setAttribute("aria-label", "Story Forge");
     const headMain = el("div", head); headMain.className = "forge-head-main";
-    const views = el("div", headMain); views.className = "forge-views"; views.setAttribute("role", "group"); views.setAttribute("aria-label", "Story-Forge-Ansicht");
-    for (const [value, label] of [["ideas", "Ideenpool"], ["timeline", "Zeitleiste"]] as const) {
-      const b = button(views, label, () => {
-        if (forgeView() === value) return;
-        try { localStorage.setItem(forgeKey, value); } catch { /* device preference only */ }
-        select(6);
-        content.querySelector<HTMLButtonElement>(`#forge-view-${value}`)?.focus();
-      });
-      b.id = `forge-view-${value}`; b.setAttribute("aria-pressed", String(value === current));
-    }
     showStoryPortraits(head);
     mountConsultationAccess(head,ideas);
     const entry = activeEntry();
@@ -148,82 +131,35 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
           now.contentRevision !== request.contentRevision || !now.analysis.scenes.some(scene => scene.id === request.sceneId)) return false;
       select(0, request.sceneId); return true;
     } };
-    if (current === "ideas") {
-      el("h1", headMain).textContent = "Ideenpool";
-      const section = el("section", root); section.className = "forge-ideas"; section.setAttribute("aria-label", "Ideenpool");
-      const bar = el("div", section); bar.className = "forge-ideas-bar";
-      const actions = el("div", section); actions.className = "forge-idea-actions";
-      const area = el("div", section); area.className = "forge-ideas-list";
-      const hints = el("p", section); hints.className = "ideas-hints";
-      hints.textContent = "Enter: neuer Gedanke · Umschalt+Enter: neue Zeile · Rückschritt am Anfang: mit vorherigem verbinden · Alt+↑↓: verschieben";
-      ideas.mount("forge", area, content, focusIdeas);
-      shortToggle(ideas, "forge", bar);
-      const compactToggle = button(bar, "Zeitleiste darunter", () => {
-        const next = !compactShown();
-        try { localStorage.setItem(compactKey, String(next)); } catch { /* device preference only */ }
-        showCompact(next);
-      });
-      compactToggle.className = "ideas-short-toggle forge-compact-toggle";
-      compactToggle.innerHTML = '<span class="switch" aria-hidden="true"></span><span>Zeitleiste darunter</span>';
-      compactToggle.onpointerdown = event => { if (event.button === 0) event.preventDefault(); };
-      const compactHost = el("div", root); compactHost.className = "forge-compact";
-      const ideaActions = attachIdeaActions(actions, ideas, { place: id => requestPlanPlacement(ideas,id) });
-      cleanup.push(() => ideaActions.dispose());
-      // Showing or hiding the graphic never re-mounts the list: text and caret stay.
-      function showCompact(on: boolean) {
-        compactToggle.setAttribute("aria-pressed", String(on));
-        timeline?.dispose(); timeline = undefined; lane = undefined; compactHost.replaceChildren();
-        if (!on) return;
-        const view = timeline = createTimeline(compactHost, runtime, navigation, { planning: true, compact: true });
-        const controls = el("div", compactHost); controls.className = "forge-compact-controls";
-        compactHost.prepend(controls);
-        lane = attachPlanLane(view, { ideas, controlsHost: controls, revealInList: id => ideas.reveal(id), model: () => model });
-      }
-      showCompact(compactShown());
-      return;
-    }
+    el("h1", headMain).textContent = "Story Forge";
+    const section = el("section", root); section.className = "forge-ideas"; section.setAttribute("aria-label", "Ideenpool");
+    const bar = el("div", section); bar.className = "forge-ideas-bar";
+    shortToggle(ideas, "forge", bar);
+    const area = el("div", section); area.className = "forge-ideas-list";
+    ideas.mount("forge", area, content, focusIdeas);
+    const graphicToggle = button(bar, "Zeitleiste darunter", () => showGraphic(!compactShown(), true));
+    graphicToggle.className = "ideas-short-toggle forge-compact-toggle";
+    graphicToggle.onpointerdown = event => { if (event.button === 0) event.preventDefault(); };
+    const actions = el("div", section); actions.className = "forge-idea-actions";
+    section.insertBefore(actions,area);
+    const ideaActions = attachIdeaActions(actions, ideas, { place: id => {showGraphic(true,true);lane?.beginPlacement(id);} });
+    cleanup.push(() => ideaActions.dispose());
     const view = timeline = createTimeline(root, runtime, navigation, { planning: true, headHost: headMain });
     const timelineRoot = root.querySelector<HTMLElement>(".scene-timeline")!;
     const planRow = el("div", timelineRoot); planRow.className = "forge-plan-row";
     timelineRoot.querySelector(".timeline-status")?.before(planRow);
     const planDetail = el("div", timelineRoot); planDetail.className = "forge-plan-detail";
     timelineRoot.querySelector(".timeline-chart-scroll")?.after(planDetail);
-    // The same thoughts below the graphic, filtered (one list, no copy).
-    const thoughts = el("section", timelineRoot); thoughts.className = "forge-plan-ideas"; thoughts.setAttribute("aria-label", "Gedanken zur Planung");
-    planDetail.after(thoughts);
-    const thoughtsHead = el("div", thoughts); thoughtsHead.className = "forge-plan-ideas-head";
-    el("h2", thoughtsHead).textContent = "Gedanken";
-    let filter: { placed: "all" | "placed" | "open"; category: string } = { placed: "open", category: "all" };
-    try { const saved = JSON.parse(localStorage.getItem(filterKey) ?? "null"); if (saved && ["all", "placed", "open"].includes(saved.placed)) filter = { placed: saved.placed, category: typeof saved.category === "string" ? saved.category : "all" }; } catch { /* device preference only */ }
-    const placedLabel = el("label", thoughtsHead); placedLabel.textContent = "Zeigen ";
-    const placedChoice = el("select", placedLabel);
-    for (const [value, text] of [["open", "Nicht platzierte"], ["placed", "Platzierte"], ["all", "Alle"]]) { const option = el("option", placedChoice); option.value = value; option.textContent = text; }
-    const categoryLabel = el("label", thoughtsHead); categoryLabel.textContent = "Kategorie ";
-    const categoryChoice = el("select", categoryLabel);
-    for (const [value, text] of [["all", "Alle"], ["handlung", "Handlung"], ["klang", "Klang/Musik"], ["dialog", "Dialog"], ["notiz", "Notiz/Frage"], ["none", "Ohne Kategorie"]]) { const option = el("option", categoryChoice); option.value = value; option.textContent = text; }
-    const applyFilter = () => {
-      placedChoice.value = filter.placed; categoryChoice.value = filter.category; ideas.setFilter(filter);
-      try { localStorage.setItem(filterKey, JSON.stringify(filter)); } catch { /* device preference only */ }
-    };
-    placedChoice.onchange = () => { filter = { ...filter, placed: placedChoice.value as typeof filter.placed }; applyFilter(); };
-    categoryChoice.onchange = () => { filter = { ...filter, category: categoryChoice.value }; applyFilter(); };
-    const actions = el("div", thoughts); actions.className = "forge-idea-actions";
-    const area = el("div", thoughts); area.className = "forge-ideas-list";
-    const hints = el("p", thoughts); hints.className = "ideas-hints";
-    hints.textContent = "Ziehen am Griff ⋮⋮ auf die Grafik platziert einen Gedanken · Enter: neuer Gedanke · Alt+↑↓: verschieben";
-    ideas.mount("forge", area, content, focusIdeas);
-    applyFilter();
-    const revealInList = (id: string) => {
-      const item = ideas.entries().find(candidate => candidate.id === id);
-      const placed = item ? placement(item.extra) !== null : false;
-      if ((filter.placed === "open" && placed) || (filter.placed === "placed" && !placed) || filter.category !== "all") { filter = { placed: "all", category: "all" }; applyFilter(); }
-      ideas.reveal(id);
-    };
-    const ideaActions = attachIdeaActions(actions, ideas, {
-      place: id => lane?.beginPlacement(id),
-      show: id => lane?.select(id),
-    });
-    cleanup.push(() => ideaActions.dispose());
+    const scenes = el("details", timelineRoot); scenes.className = "forge-scene-times";
+    el("summary", scenes,"Szenenzeiten");
+    const table=timelineRoot.querySelector(".timeline-table-scroll")!;table.before(scenes);scenes.append(table);
+    function showGraphic(on:boolean,save=false){
+      graphicToggle.setAttribute("aria-pressed",String(on));
+      root.classList.toggle("forge-timeline-off",!on);
+      if(save)try{localStorage.setItem(compactKey,String(on));}catch{/* Device preference. */}
+    }
+    showGraphic(compactShown());
+    const revealInList = (id:string) => ideas.reveal(id);
     const overlay = createNarrativeComponent({
       controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
       preferences: currentView().narrativeTimeline,
@@ -261,7 +197,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   });
   window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(0); });
   window.addEventListener("strom-open-forge-ideas", () => {
-    try { localStorage.setItem(forgeKey, "ideas"); } catch { /* device preference only */ }
+
     select(6, undefined, true);
   });
   // "In Planung zeigen" from the script sidebar: the large timeline with that thought.
@@ -270,7 +206,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if(request&&typeof request!=='string'&&request.owner!==activeEntry()?.id)return;
     const id=typeof request==='string'?request:request?.id;
     const requestOwner=activeEntry();
-    try { localStorage.setItem(forgeKey, "timeline"); } catch { /* device preference only */ }
+    try { localStorage.setItem(compactKey, "true"); } catch { /* device preference only */ }
     select(6);
     const requestedLane=lane;
     if(id)requestAnimationFrame(()=>{if(activeEntry()!==requestOwner||lane!==requestedLane)return;if(typeof request!=='string'&&request.place)lane?.beginPlacement(id);else lane?.select(id);});

@@ -1,6 +1,7 @@
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport } from "./zoom-anchor";
 import { fileUnconfirmed } from "./file-receipt";
 import { normalizeInstalledImport } from "./import-normalization";
+import { completeNameCase, normalizeInstalledNameCase } from "./name-case-installed";
 import type { BackupHeader } from "./backup-records";
 import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
@@ -403,7 +404,7 @@ export function activate(id: string, persist = true) {
       from: entry.selection.anchor,
       to: entry.selection.head,
     });
-  if (!old) normalizeInstalledImport(editor);
+  if (!old) { normalizeInstalledImport(editor); normalizeInstalledNameCase(editor); }
   bindMetadata(editor.state.doc.attrs.native);
   sessions.observe(id, editor.state.doc);
   switching = false;
@@ -431,6 +432,7 @@ export function addDocument(doc?: Document, name = "Unbenannt") {
     document: doc ?? {
       format: "stromscript",
       version: 1,
+      stromscriptNameCase: completeNameCase(),
       blocks: [{ id: newId(), kind: 0, runs: [] }],
     },
     view: {},
@@ -729,6 +731,7 @@ export async function initializeWorkspace(
         to: activeEntry().selection!.head,
       });
     normalizeInstalledImport(editor);
+    normalizeInstalledNameCase(editor);
     document.querySelector("main")!.scrollTop = activeEntry().scroll ?? 0;
   } else deactivate();
   drawTabs();
@@ -771,6 +774,7 @@ export async function recoveryWorkspace() {
         document: {
           format: "stromscript",
           version: 1,
+          stromscriptNameCase: completeNameCase(),
           blocks: [{ id: newId(), kind: 0, runs: [] }],
         },
         view: {},
@@ -850,6 +854,7 @@ export async function replaceEntryDocument(entry: Entry, revision: Revision, opt
       }),
     );
     normalizeInstalledImport(editor);
+    normalizeInstalledNameCase(editor);
     bindMetadata(editor.state.doc.attrs.native);
     sessions.observe(entry.id, editor.state.doc);
     if (revision.selection) {

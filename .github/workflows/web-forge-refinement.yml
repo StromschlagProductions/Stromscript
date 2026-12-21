@@ -1,0 +1,50 @@
+name: Web-Forge und Notizen · B33 B34 I33 I02
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [feature/web-workplace-publication]
+    paths: ['web/**', 'shared/**', 'ci/**', '.github/workflows/web-forge-refinement.yml']
+permissions:
+  contents: read
+concurrency:
+  group: web-forge-refinement-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  forge-refinement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: npx tsc --noEmit
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Actual saved names, remaining reports, common Forge, notes and spelling
+        run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Same acceptance against the production bundle
+        run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github --output=test-results/forge-refinement-built
+        working-directory: web
+        env:
+          STROM_REFINE_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: STROMSCRIPT-Forge-Refinement
+          path: |
+            web/test-results/
+          if-no-files-found: warn

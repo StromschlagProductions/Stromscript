@@ -1,4 +1,6 @@
 import { selectLayoutProfile } from "./helpers/menus";
+
+import {showForge} from './helpers/forge-ui';
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { readFileSync, mkdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -62,7 +64,7 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   const nav = page.locator("#workshop nav button");
   expect(await nav.allTextContents()).toEqual(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
   expect(await nav.evaluateAll(els => els.map(el => el.id))).toEqual([0, 6, 1, 4, 5].map(n => `workshop-section-${n}`));
-  await page.locator("#workshop-section-0").focus(); await page.keyboard.press("ArrowDown"); await expect(page.locator("#workshop-section-6")).toBeFocused(); await page.keyboard.press("Enter");
+  await page.locator("#workshop-section-0").focus(); await page.keyboard.press("ArrowDown"); await expect(page.locator("#workshop-section-6")).toBeFocused(); await page.keyboard.press("Enter");await page.locator(".forge-compact-toggle").click();
   await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
   const help = page.getByRole("button", { name: "? Hilfe", exact: true }), panel = page.getByRole("region", { name: "Hilfe zur Timeline in Story Forge", exact: true });
   await expect(help).toHaveAttribute("aria-expanded", "false"); await expect(panel).toBeHidden();
@@ -131,13 +133,13 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   await page.keyboard.press("Control+Shift+z"); await expect(page.locator(".tiptap")).toContainText("STORYROOMTEST");
   await windowSize(page,1600,1000);
   if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
-  await page.getByRole("button", { name: "Story Forge", exact: true }).click();
+  await showForge(page,true);
   await expect(help).toHaveAttribute("aria-expanded", "false"); await expect(page.locator(".narrative-settings")).not.toHaveAttribute("open");
   await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("three-act"); await expect(page.getByLabel("Zielspielzeit in Minuten")).toHaveValue("2");
   await expect(page.locator(".narrative-bands")).toBeHidden();
   await page.getByRole("button", { name: "? Hilfe", exact: true }).click();
   await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
-  await page.getByRole("button", { name: "Story Forge", exact: true }).click(); await expect(help).toHaveAttribute("aria-expanded", "false");
+  await showForge(page,true); await expect(help).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("three-act");
 });
 
@@ -152,13 +154,13 @@ test("preamble has no number and real scene labels match the script navigator th
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
     const expected = await page.locator("#scenes button").evaluateAll(els => els.map(el => (el as HTMLElement).dataset.number));
     expect(expected.slice(0, 2)).toEqual(["01", "02"]); expect(expected[99]).toBe("100");
-    await page.getByRole("button", { name: "Story Forge", exact: true }).click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
+    await showForge(page,true); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     const rows = page.locator(".timeline-table button"); await expect(rows).toHaveCount(100 + Number(preamble));
     if (preamble) await expect(rows.first()).toHaveText("Vor der ersten Szene");
     for (const i of [0, 8, 9, 99]) {
       await expect(rows.nth(i + Number(preamble))).toHaveText(`${expected[i]}. PRÜFSZENE ${i + 1}`);
       await expect(page.locator(`.timeline-bar[data-scene-id='${uuid((i + 1) * 2)}']`)).toHaveAttribute("title", new RegExp(`^${expected[i]}\\. PRÜFSZENE ${i + 1} · Geschätzte Dauer:`));
     }
-    await rows.nth(Number(preamble)).click(); await expect(page.locator(".timeline-detail strong")).toHaveText("01. PRÜFSZENE 1");
+    await page.locator(".forge-scene-times > summary").click();await rows.nth(Number(preamble)).click(); await expect(page.locator(".timeline-detail strong")).toHaveText("01. PRÜFSZENE 1");
   }
 });

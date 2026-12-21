@@ -211,7 +211,7 @@ test("Story Forge authoring pauses the hidden overview and returning rebuilds it
   test.setTimeout(120000); await start(page); await overview(page);
   let plans = 0;
   page.on("worker", worker => { if (worker.url().includes("output-worker")) plans++; });
-  await page.locator("#workshop-section-6").click(); await page.locator("#forge-view-ideas").click();
+  await page.locator("#workshop-section-6").click();
   await page.locator(".forge-ideas .ideas-doc").click(); await page.keyboard.type("SYNTHETISCHER GEDANKE BEI PAUSIERTER VORSCHAU");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.waitForTimeout(500); // Longer than the overview's idle debounce.

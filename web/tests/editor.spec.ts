@@ -92,7 +92,7 @@ test("Dateiimport, Format und Export", async ({ page }) => {
   const stream = await file.createReadStream();
   const chunks = [];
   for await (const chunk of stream!) chunks.push(chunk);
-  expect(JSON.parse(Buffer.concat(chunks).toString())).toEqual(doc);
+  expect(JSON.parse(Buffer.concat(chunks).toString())).toEqual({...doc,stromscriptNameCase:{schema:"stromscript/name-case",version:1,state:"complete"}});
 });
 test("umfangreiches Skript und Aufnahme", async ({ page }, info) => {
   await page.goto("./");

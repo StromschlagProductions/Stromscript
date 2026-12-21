@@ -155,7 +155,7 @@ test("Intelligentes Einfügen erkennt gewöhnliches Hörspiel und ist als Ganzes
   await expect(e.locator("p")).toHaveText("");
   await paste(page, "Ein mehrdeutiger Satz.");
   await expect(e.locator("p")).toHaveAttribute("data-kind", "0");
-  await expect(e.locator("p")).toHaveText("Ein mehrdeutiger Satz.");
+  await expect(e.locator("p")).toHaveText("EIN MEHRDEUTIGER SATZ.");
 });
 test("Formatierte Zwischenablage und native Semantik zwischen Dokumentregistern", async ({
   page,
@@ -187,7 +187,7 @@ test("Fountain-Menü, Kontextmenü, Unterstreichen und persistierte Textauszeich
   await page.locator("#quick-underline").click();
   let d = await save(page);
   expect(d.version).toBe(2);
-  expect(d.blocks[0].runs).toEqual([["Test", false, false, true]]);
+  expect(d.blocks[0].runs).toEqual([["TEST", false, false, true]]);
   await e.click({ button: "right" });
   await expect(page.locator(".context-menu")).toBeVisible();
   await page
@@ -203,7 +203,7 @@ test("Fountain-Menü, Kontextmenü, Unterstreichen und persistierte Textauszeich
   await expect(page.locator(".context-menu")).toHaveCount(0);
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
-  await expect(page.locator(".tiptap u")).toHaveText("Test");
+  await expect(page.locator(".tiptap u")).toHaveText("TEST");
   const result = await page.evaluate(async () => {
     const { parseFountain, exportFountain } = await import(
       "/Stromscript/src/fountain.ts" as string
@@ -358,9 +358,10 @@ test("Verschachtelter HTML-Text bleibt vollständig in Lesereihenfolge erhalten"
     "<div>Anfang <p><u>Mitte</u></p> Ende</div>",
   );
   const d = await save(page);
+  expect(d.blocks.map((b:any)=>b.kind)).toEqual([0,0,0]);
   expect(
     d.blocks.map((b: any) => b.runs.map((r: any) => r[0]).join("")).join(" "),
-  ).toBe("Anfang  Mitte  Ende");
+  ).toBe("ANFANG  MITTE  ENDE");
   expect(d.blocks[1].runs.some((r: any) => r[3])).toBe(true);
 });
 

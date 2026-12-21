@@ -1,10 +1,10 @@
 # Ideen mit George & Steven besprechen · I03 / I23 / I24
 
-In Story Forge stehen bei den vorhandenen Porträts „George & Steven fragen …“ und die drei kompakten Aufgaben „Ideen besprechen“, „Weiterdenken“, „Aufbau prüfen“. George und Steven sind fiktionale Beraterrollen. STROMSCRIPT stellt Text zusammen und prüft Rückgaben; es analysiert keine Ideen und ruft keine KI auf. Der separate Ollama-Versuch / PR #40 bleibt pausiert.
+In Story Forge steht bei den vorhandenen Porträts der gemeinsame Zugang „George & Steven fragen …“. Die Aufgaben „Ideen besprechen“, „Weiterdenken“ und „Aufbau prüfen“ bleiben im selben Dialog wählbar. George und Steven sind fiktionale Beraterrollen. STROMSCRIPT stellt Text zusammen und prüft Rückgaben; es analysiert keine Ideen und ruft keine KI auf. Der separate Ollama-Versuch / PR #40 bleibt pausiert.
 
 ## Vom Ideenpool zum Auftrag
 
-„Auswählen“ schaltet Kästchen im vorhandenen Ideenpool ein, auch neben dem Skript. Einzelwahl, Umschalt-Klick für Bereiche, „Alle auswählen“, „Auswahl aufheben“ und „Fertig“ funktionieren ohne Strg. Schreiben, Umsortieren und vorhandene Griffe bleiben nutzbar. Auswahl ist flüchtig, keine neue Projektpflicht.
+„Auswählen“ schaltet Kästchen im vorhandenen Ideenpool des Forge-Hauptbereichs ein. Die schmale Seitenleiste bleibt reine Schreibhilfe mit Kurzansicht, Text, Griffen und Kontextmenü. Einzelwahl, Umschalt-Klick für Bereiche, „Alle auswählen“, „Auswahl aufheben“ und „Fertig“ funktionieren ohne Strg. Schreiben, Umsortieren und vorhandene Griffe bleiben nutzbar. Auswahl ist flüchtig, keine neue Projektpflicht.
 
 Der gemeinsame Auftragsdialog übernimmt die Auswahl, lässt sie korrigieren und zeigt die Übergabereihenfolge: ausgewählte Ideen in ihrer Poolreihenfolge. Ohne Auswahl wird nichts übergeben. Standard ist eine lose Sammlung, keine behauptete Handlungsabfolge. Eine geplante Abfolge muss ausdrücklich angekreuzt werden. Kategorien und Planungsangaben sind getrennter Kontext; eine Zeitposition begründet keine Modellzuordnung.
 

@@ -1,5 +1,8 @@
 # .stromscript · Version 1
 
+**Aktuelle Präzisierung B33 (21.12.2026):** Rollen-Namensfelder und vollständige Szenenüberschriften werden tatsächlich deutsch groß gespeichert. Die unten erhaltenen historischen Aussagen zur rein sichtbaren Großschrift und unveränderten nativen Namensschreibweise sind für diese Felder durch B33 ersetzt; andere Texte und Import-Originalbelege bleiben unverändert.
+
+
 Die Datei enthält ein einzelnes kompaktes UTF-8-JSON-Objekt. Ohne eingebettete Ressourcen ermöglicht Klartext die Prüfung mit Standardwerkzeugen und erspart eine ZIP-Abhängigkeit. Ein Container für Bilder oder andere Medien erfordert eine neue, explizit migrierbare Version.
 
 ```json
@@ -202,3 +205,22 @@ Optional hält `project.scriptNotes` das Format `stromscript.script-notes`, Vers
 ## I29 / I35 · reine Geräteoberfläche
 
 Das optionale Start-/Über-Fenster und die Menüordnung erzeugen keine neuen Projekt-/Dateifelder. `stromscript-show-intro` ist eine lokale Geräteeinstellung, außerhalb nativer Projekte, Zwischenablage, Fountain und PDF. Grafiken gehören zum unveränderlichen Programm-/Offlinepaket; die bestehende Warte-/Integritätslogik der PWA bleibt erhalten.
+
+
+## B33 · gespeicherte Rollen- und Szenennamen
+
+Die deutsche Unicode-Großschreibung gilt für Textläufe der Elementtypen 0/2 und `project.roles[].name`, unabhängig vom Anlageweg. Run-Markierungen, Absatz-/Rollen-UUIDs und weitere Metadaten bleiben erhalten; unterschiedliche UUIDs bleiben auch bei `Groß`/`Gross` → `GROSS` getrennt. Dialoge, Beschreibungen, Ideen und Beratung bleiben Autorentext. Die akustische I30-Projektion ist davon unabhängig.
+
+Ein optionaler Wurzelbeleg `stromscriptNameCase` mit `{schema:"stromscript/name-case",version:1,state:"complete"}` beendet die ausdrückliche einmalige B33-Bestandskorrektur. Fremd belegte gleichnamige Felder bleiben erhalten; verwendet wird der erste freie `$n`-Slot. Der Beleg liegt außerhalb des einmaligen rückgängig machbaren Text-/Registerschritts. Undo stellt den vorherigen Namensbestand wieder her, ohne beim Wiederöffnen eine neue Korrektur auszulösen. Normale neue Eingaben und Anlage-/Änderungsaktionen speichern ihre Namensfelder weiterhin groß. Bereits vorhandene Import-Abschlussbelege, Original-XML/-Container und ursprüngliche Importquittungen werden durch B33 nicht geändert oder erneut ausgeführt.
+
+Auch ältere Import-Historienschritte, die das gesamte native Wurzelobjekt vor diesem Beleg gespeichert haben, dürfen den B33-Abschluss bei Undo/Redo nicht entfernen. Der Historienübergang erhält ausschließlich den gültigen eigenen Abschlussbeleg in einem freien Slot; wiederhergestellte Texte, Rollen-UUIDs, fremde Felder und Originalbelege bleiben dabei unverändert. Ein Dokumentwechsel übernimmt keinen Abschluss aus dem vorherigen Projekt.
+
+Neu erzeugte leere Projekte enthalten ihren Abschlussbeleg bereits im Ausgangsdokument. Sie benötigen keine Bestandskorrektur, keinen zusätzlichen Undo-Schritt und keine Änderungsmarkierung allein aufgrund dieses Belegs.
+
+Die Formatversion bleibt unverändert. Validierung und Serialisierung schreiben keine Namen als Nebenwirkung um; die Korrektur geschieht beim ausdrücklich vorgesehenen Dokumentübergang beziehungsweise in der tatsächlichen Autorenaktion.
+
+### Folgeüberarbeitung: Notizprojektion und bewusste Skriptübernahme
+
+`project.scriptNotes` Version 1 trägt optional `view: "combined" | "script" | "notes"`. Fehlendes `view` übernimmt `visible:false` als `script`, sonst `combined`. `visible` bleibt für ältere Leser konsistent; `showDone` ist der gemeinsame Filter beider Notizprojektionen. Ansichtswechsel ändern weder Blöcke noch IDs/Platzierungen. Reine Notizansicht ist eine kompakte Bildschirmprojektion und keine neue semantische Skriptstruktur.
+
+„Übernehmen als“ kopiert unveränderten Ideentext in reguläre Blöcke der bestehenden Art 3/5/6/7; eingebettete Zeilen werden über bestehende Hardbreaks (`U+2028` im gespeicherten Lauf) erhalten. Dialog erzeugt vorher einen echten Rollenabsatz mit ausdrücklich gewählter bestehender UUID und großem gespeichertem Namen. Die NotesStep im selben Skriptvorgang setzt ausschließlich die Platzierungsablage, bildet übrige Grenzpositionen durch die Einfügung ab und markiert die Quelle als umgesetzt. Quelle/Planung/Herkunft bleiben in der getrennten Ideenablage erhalten. Undo/Redo ändert keine fremden Projektfelder oder späteren Ideentexte.

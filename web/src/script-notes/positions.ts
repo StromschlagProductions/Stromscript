@@ -92,7 +92,7 @@ export function placeNote(editor:Editor,ideaId:string,position:number):boolean {
   const at=noteBoundary(editor.state.doc,position);
   return changeNotes(editor,store=>{
     const exists=store.items.some(item=>item.ideaId===ideaId);
-    return {...store,visible:true,showDone:true,items:exists?store.items.map(item=>item.ideaId===ideaId?{...item,position:at}:item):[...store.items,{ideaId,position:at}]};
+    return {...store,visible:true,view:'combined',showDone:true,items:exists?store.items.map(item=>item.ideaId===ideaId?{...item,position:at}:item):[...store.items,{ideaId,position:at}]};
   });
 }
 export function unplaceNote(editor:Editor,ideaId:string):boolean {

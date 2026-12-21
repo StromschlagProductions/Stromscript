@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { readFileSync } from "node:fs";
@@ -63,7 +64,7 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
   await context.setOffline(true);
   try {
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
-    await page.locator("#workshop-section-6").click();
+    await showForge(page,true);
     await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     await expect(page.locator(".timeline-table tbody tr")).not.toHaveCount(0);
     await expect(page.getByRole("button", { name: "Story Forge", exact: true })).toBeVisible();
@@ -84,7 +85,7 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
     await page.locator("#workshop-section-0").click();
     await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" OFFLINE-TIMELINE");
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-    await page.locator("#workshop-section-6").click();
+    await showForge(page,true);
     await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     const revision = await page.locator(".scene-timeline").getAttribute("data-content-revision");
     expect(Number(revision)).toBeGreaterThan(0);
@@ -95,7 +96,7 @@ test("packaged Timeline opens first time offline, survives edit/reload and prese
     expect((await PDFDocument.load(Buffer.concat(chunks))).getPageCount()).toBeGreaterThan(0);
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
     await expect(page.locator(".tiptap")).toContainText("OFFLINE-TIMELINE");
-    await page.locator("#workshop-section-6").click();
+    await showForge(page,true);
     await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
     await expect(page.getByLabel("Erzählmodell", {exact:true})).toHaveValue("custom");
     await expect(page.getByLabel("Zielspielzeit in Minuten")).toHaveValue("30");

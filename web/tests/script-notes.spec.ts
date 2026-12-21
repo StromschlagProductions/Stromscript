@@ -1,5 +1,6 @@
 import { writingDevice } from "../writing-device";
-import {test,expect,type Page} from '@playwright/test';
+import {notesView,noteAction,ideaContext} from './helpers/forge-ui';
+import {test,expect,type Page,type Locator} from '@playwright/test';
 const id=(n:number)=>`03300000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const fixture=()=>({format:'stromscript',version:2,documentId:id(90),futureRoot:{keep:7},blocks:[
  {id:id(1),kind:0,runs:[['SYNTHETISCHES STUDIO',false,false]]},
@@ -8,6 +9,25 @@ const fixture=()=>({format:'stromscript',version:2,documentId:id(90),futureRoot:
  project:{ideas:[{id:id(10),text:'SYNTHETISCHE NOTIZ\nZweite Zeile.',futureIdea:{keep:17},plan:{at:.2}}],forgePlan:{targetSeconds:3600},futureProject:{keep:11}}});
 async function project(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().attrs.native.project);}
 async function body(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().content);}
+// Inline spelling decorations and native selections may split a phrase across
+// text nodes. Resolve the visible text instead of assuming one firstChild.
+async function ideaTextRange(field:Locator,word:string,select=false){return field.evaluate((el,{word,select})=>{
+ const start=el.textContent!.indexOf(word),end=start+word.length;
+ if(start<0)throw Error(`Synthetic target missing: ${word}`);
+ const range=document.createRange(),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ let offset=0,begun=false;
+ for(let node=walk.nextNode();node;node=walk.nextNode()){
+  const next=offset+node.textContent!.length;
+  if(!begun&&start>=offset&&start<next){range.setStart(node,start-offset);begun=true;}
+  if(begun&&end<=next){
+   range.setEnd(node,end-offset);if(range.toString()!==word)throw Error('Synthetic text range mismatch');
+   if(select){getSelection()!.removeAllRanges();getSelection()!.addRange(range);}
+   const r=range.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};
+  }
+  offset=next;
+ }
+ throw Error(`Synthetic target incomplete: ${word}`);
+},{word,select});}
 // The document geometry is measured from the paper origin. Focusing a field
 // may legitimately pan a wide sheet horizontally in a small viewport; that
 // translation must not masquerade as changed margins or line geometry.
@@ -49,9 +69,9 @@ test('normal Select All/Delete leaves note placement in otherwise empty script; 
 test('global visibility restores pure script geometry; removing placement retains idea and Undo restores it',async({page})=>{
  for(const width of [1280,1600]){await page.setViewportSize({width,height:1000});await start(page);
  const before=await geometry(page),beforePlan=await pagePlan(page),field=await direct(page);await field.fill('SYNTHETISCHER HINWEIS');await field.press('Tab');const note=(await project(page)).scriptNotes.items[0];
- await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');expect(await geometry(page)).toEqual(before);expect(await pagePlan(page)).toEqual(beforePlan);
- await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(field).toHaveValue('SYNTHETISCHER HINWEIS');await field.focus();
- await page.getByRole('button',{name:'Aus Skript entfernen',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).ideas.find((e:any)=>e.id===note.ideaId).text).toBe('SYNTHETISCHER HINWEIS');
+ await notesView(page,'Nur Skript');await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');expect(await geometry(page)).toEqual(before);expect(await pagePlan(page)).toEqual(beforePlan);
+ await notesView(page,'Skript und Notizen');await expect(field).toHaveValue('SYNTHETISCHER HINWEIS');await field.focus();
+ await noteAction(page,'Entfernen');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).ideas.find((e:any)=>e.id===note.ideaId).text).toBe('SYNTHETISCHER HINWEIS');
  await page.locator('.tiptap>p').first().click();await page.keyboard.press('Control+z');await expect(field).toHaveValue('SYNTHETISCHER HINWEIS');
  }
 });
@@ -62,7 +82,7 @@ test('direct creation in an empty idea pool immediately owns one empty shared no
 });
 async function openPool(page:Page,where:'side'|'forge'){
  if(where==='side'){if(await page.locator('#workshop-section-0').getAttribute('aria-current')!='true'){const opener=page.getByRole('button',{name:'Projektbereiche öffnen',exact:true});if(await opener.isVisible())await opener.click();await page.locator('#workshop-section-0').click();}await page.locator('#side-tab-plan').click();}
- else {await page.locator('#workshop-section-6').click();await page.locator('#forge-view-ideas').click();}
+ else {await page.locator('#workshop-section-6').click();}
  await expect(page.locator('.ideas-doc')).toBeVisible();
 }
 test('idea context adopts selected multipart role in both hosts, reuses it and preserves all script and idea data',async({page})=>{
@@ -71,28 +91,28 @@ test('idea context adopts selected multipart role in both hosts, reuses it and p
   await openPool(page,where);const text=page.locator('.idea-text').first();await text.click();
   await text.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);getSelection()!.removeAllRanges();getSelection()!.addRange(range);});
   await expect.poll(()=>page.evaluate(()=>getSelection()?.toString())).toBe('Mara Winter');
-  await page.getByRole('button',{name:'Ideenaktionen …',exact:true}).click();await expect(page.getByRole('menu',{name:'Ideenpool-Aktionen',exact:true})).not.toContainText('Skriptformat');
-  await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();await expect(page.locator('.idea-context-status')).toContainText(where==='side'?'angelegt':'bereits vorhanden');
-  const projectData=await project(page);expect(Object.values(projectData.roles).map((r:any)=>r.name)).toEqual(['Mara Winter']);expect(projectData.ideas).toEqual(ideaBefore);expect(await body(page)).toEqual(before);
+  await ideaContext(page);await expect(page.getByRole('menu',{name:'Ideenpool-Aktionen',exact:true})).not.toContainText('Skriptformat');
+  await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();await expect(page.locator('.idea-context-status')).not.toContainText('angelegt');
+  const projectData=await project(page);expect(Object.values(projectData.roles).map((r:any)=>r.name)).toEqual(['MARA WINTER']);expect(projectData.ideas).toEqual(ideaBefore);expect(await body(page)).toEqual(before);
  }
 });
 test('idea context rejects ambiguous old roles and targets word under actual right click rather than old selection',async({page})=>{
  const data:any=fixture();data.project.ideas[0].text='Mara Winter sieht Jonas.';data.project.roles={[id(70)]:{name:'Mara Winter',future:7},[id(71)]:{name:'MARA WINTER',future:8}};
  await start(page,data);await openPool(page,'side');const text=page.locator('.idea-text').first();await text.click();
- await text.evaluate(el=>{const range=document.createRange();range.setStart(el.firstChild!,0);range.setEnd(el.firstChild!,11);getSelection()!.removeAllRanges();getSelection()!.addRange(range);});
- await page.getByRole('button',{name:'Ideenaktionen …',exact:true}).click();await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();await expect(page.locator('.idea-context-status')).toContainText('Mehrere getrennte Rollen');
- expect((await project(page)).roles).toEqual(data.project.roles);
- await text.click();await text.evaluate(el=>{const range=document.createRange();range.setStart(el.firstChild!,0);range.setEnd(el.firstChild!,11);getSelection()!.removeAllRanges();getSelection()!.addRange(range);});
- const rect=await text.evaluate(el=>{const value=el.firstChild!,start=value.textContent!.indexOf('Jonas'),range=document.createRange();range.setStart(value,start);range.setEnd(value,start+5);const r=range.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};});
+ await ideaTextRange(text,'Mara Winter',true);expect(await page.evaluate(()=>getSelection()?.toString())).toBe('Mara Winter');
+ await ideaContext(page);await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();await expect(page.locator('.idea-context-status')).toContainText('Mehrere getrennte Rollen');
+ expect((await project(page)).roles).toEqual({...data.project.roles,[id(70)]:{...data.project.roles[id(70)],name:'MARA WINTER'}});
+ await text.click();await ideaTextRange(text,'Mara Winter',true);expect(await page.evaluate(()=>getSelection()?.toString())).toBe('Mara Winter');
+ const rect=await ideaTextRange(text,'Jonas');
  await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2,{button:'right'});await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();
- const roles=(await project(page)).roles;expect(Object.values(roles).map((r:any)=>r.name).sort()).toEqual(['Jonas','MARA WINTER','Mara Winter'].sort());expect(roles[id(70)]).toEqual(data.project.roles[id(70)]);expect(roles[id(71)]).toEqual(data.project.roles[id(71)]);
+ const roles=(await project(page)).roles;expect(Object.values(roles).map((r:any)=>r.name).sort()).toEqual(['JONAS','MARA WINTER','MARA WINTER'].sort());expect(roles[id(70)]).toEqual({...data.project.roles[id(70)],name:'MARA WINTER'});expect(roles[id(71)]).toEqual(data.project.roles[id(71)]);
 });
 test('keyboard alternative places and moves the same planned idea independently of time position',async({page})=>{
- await start(page);await openPool(page,'forge');await page.locator('.idea-text').first().click();
- await page.getByRole('button',{name:'Ideenaktionen …',exact:true}).click();await page.getByRole('menuitem',{name:'Im Skript platzieren …',exact:true}).click();
+ await start(page);await openPool(page,'side');await page.locator('.idea-text').first().click();
+ await ideaContext(page);await page.getByRole('menuitem',{name:'Im Skript platzieren …',exact:true}).click();
  await page.keyboard.press('Control+End');await page.keyboard.press('Enter');const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await expect(field).toHaveValue(fixture().project.ideas[0].text);
  const first=await project(page);expect(first.scriptNotes.items).toHaveLength(1);expect(first.scriptNotes.items[0].ideaId).toBe(id(10));expect(first.ideas[0]).toEqual(fixture().project.ideas[0]);
- await field.focus();await page.getByRole('button',{name:'Umplatzieren …',exact:true}).click();await page.keyboard.press('Control+Home');await page.keyboard.press('Enter');
+ await field.focus();await noteAction(page,'Umplatzieren');await page.keyboard.press('Control+Home');await page.keyboard.press('Enter');
  expect((await project(page)).scriptNotes.items).toHaveLength(1);expect((await project(page)).scriptNotes.items[0].position).toBe(0);expect((await project(page)).ideas[0].plan.at).toBe(.2);await expect(field).toBeFocused();await field.press('Control+z');await expect.poll(async()=>(await project(page)).scriptNotes.items[0].position).toBe(first.scriptNotes.items[0].position);await expect(field).toBeFocused();await page.keyboard.press('Control+y');await expect.poll(async()=>(await project(page)).scriptNotes.items[0].position).toBe(0);
 });
 
@@ -110,15 +130,15 @@ test('long notes grow without clipping across pages, use full profile width and 
   await page.getByText('Ansicht',{exact:true}).click();await page.locator('#ui-scale-settings').click();await page.locator('#ui-scale').fill('140');await page.locator('#ui-scale').press('Tab');await page.locator('#ui-scale-close').click();expect((await metrics()).scaled/first.scaled).toBeCloseTo(1.5,1);
   await field.focus();await field.press('Control+End');await field.evaluate(el=>el.scrollIntoView({block:'end'}));await page.screenshot({path:info.outputPath(`long-note-${profile}-end.png`)});
   const last=await page.locator('.tiptap>p').last().boundingBox(),box=await page.locator('.script-note').boundingBox();expect(last!.y).toBeGreaterThanOrEqual(box!.y+box!.height);
-  await page.locator('#zoom').selectOption('100');await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+  await page.locator('#zoom').selectOption('100');await notesView(page,'Nur Skript');await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
   await page.locator('main').evaluate(el=>el.scrollTop=0);const hidden=await geometry(page),hiddenPlan=await pagePlan(page);
   const pure=placed(true,profile);delete pure.project.scriptNotes;await start(page,pure);expect(await geometry(page)).toEqual(hidden);expect(await pagePlan(page)).toEqual(hiddenPlan);
  }
 });
 test('done notes can be hidden and restored, global hidden state survives reopening and new placement forces visibility',async({page})=>{
- await start(page,placed());const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await field.focus();await page.getByRole('button',{name:'Umgesetzt',exact:true}).click();await expect(page.locator('.script-note')).toHaveClass(/is-done/);
- await page.getByRole('button',{name:'Umgesetzte ausblenden',exact:true}).click();await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).ideas[0].text).toBe(fixture().project.ideas[0].text);
- await page.getByRole('button',{name:'Umgesetzte anzeigen',exact:true}).click();await expect(field).toBeVisible();await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).scriptNotes.items[0].done).toBe(true);
+ await start(page,placed());const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await field.focus();await noteAction(page,'Umgesetzt');await expect(page.locator('.script-note')).toHaveClass(/is-done/);
+ await noteAction(page,'Umgesetzte ausblenden');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).ideas[0].text).toBe(fixture().project.ideas[0].text);
+ await page.locator('#script-notes-toggle').click();await page.getByRole('menuitemcheckbox',{name:'Umgesetzte anzeigen',exact:true}).click();await expect(field).toBeVisible();await notesView(page,'Nur Skript');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(page.locator('.script-note')).toHaveCount(0);expect((await project(page)).scriptNotes.items[0].done).toBe(true);
  await direct(page);expect((await project(page)).scriptNotes.visible).toBe(true);await expect(page.locator('.script-note')).toHaveCount(2);
 });
 test('real pool grip drag places and moves one existing idea without changing planning or script',async({page})=>{
@@ -131,12 +151,12 @@ test('real pool grip drag places and moves one existing idea without changing pl
  expect((await project(page)).scriptNotes.items[0].position).toBe(0);expect((await project(page)).ideas[0]).toEqual(fixture().project.ideas[0]);expect(await body(page)).toEqual(before);
 });
 test('stale note controls and pending placement never edit another project sharing idea IDs',async({page})=>{
- await start(page,placed());const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await field.focus();const remove=await page.getByRole('button',{name:'Aus Skript entfernen',exact:true}).elementHandle(),oldField=await field.elementHandle();
- await page.getByRole('button',{name:'Umplatzieren …',exact:true}).click();const other=placed();other.documentId=id(91);other.project.ideas[0].text='ANDERES PROJEKT';await page.locator('#file').setInputFiles({name:'ANDERES-PROJEKT.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(other))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ await start(page,placed());const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await field.focus();await page.locator('.script-note-menu').click();const remove=await page.getByRole('menuitem',{name:'Entfernen',exact:true}).elementHandle(),oldField=await field.elementHandle();await page.keyboard.press('Escape');
+ await noteAction(page,'Umplatzieren');const other=placed();other.documentId=id(91);other.project.ideas[0].text='ANDERES PROJEKT';await page.locator('#file').setInputFiles({name:'ANDERES-PROJEKT.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(other))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await remove!.evaluate((b:HTMLButtonElement)=>b.click());await oldField!.evaluate((el:HTMLTextAreaElement)=>{el.value='VERALTETE AKTION';el.dispatchEvent(new Event('input',{bubbles:true}));});await expect(field).toHaveValue('ANDERES PROJEKT');expect((await project(page)).scriptNotes).toEqual(other.project.scriptNotes);expect((await project(page)).ideas).toEqual(other.project.ideas);
 });
 test('narrow touch alternative places shared note and keeps the global toggle reachable',async({browser,baseURL},info)=>{
- const context=await browser.newContext({storageState:writingDevice,baseURL,hasTouch:true,viewport:{width:420,height:800}});try{const page=await context.newPage();await start(page);await openPool(page,'side');await page.locator('.idea-text').first().tap();await page.getByRole('button',{name:'Ideenaktionen …',exact:true}).tap();await page.getByRole('menuitem',{name:'Im Skript platzieren …',exact:true}).tap();await page.locator('.tiptap>p').nth(1).tap();const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await expect(field).toHaveValue(fixture().project.ideas[0].text);await field.fill('SYNTHETISCHE TOUCHNOTIZ\nZweite Zeile.');await field.press('Tab');if(await page.locator('#navigator-toggle').getAttribute('aria-expanded')==='true')await page.locator('#navigator-toggle').tap();await expect(page.locator('body')).not.toHaveClass(/navigator-moving/);await page.locator('#zoom').selectOption('50');await field.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('script-note-touch.png')});await page.getByRole('button',{name:'Skriptnotizen',exact:true}).tap();await expect(page.locator('.script-note')).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}finally{await context.close();}
+ const context=await browser.newContext({storageState:writingDevice,baseURL,hasTouch:true,viewport:{width:420,height:800}});try{const page=await context.newPage();await start(page);await openPool(page,'side');await page.locator('.idea-text').first().tap();await page.locator('.idea-handle').first().tap();await page.getByRole('menuitem',{name:'Im Skript platzieren …',exact:true}).tap();await page.locator('.tiptap>p').nth(1).tap();const field=page.getByRole('textbox',{name:'Text der Skriptnotiz',exact:true});await expect(field).toHaveValue(fixture().project.ideas[0].text);await field.fill('SYNTHETISCHE TOUCHNOTIZ\nZweite Zeile.');await field.press('Tab');if(await page.locator('#navigator-toggle').getAttribute('aria-expanded')==='true')await page.locator('#navigator-toggle').tap();await expect(page.locator('body')).not.toHaveClass(/navigator-moving/);await page.locator('#zoom').selectOption('50');await field.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('script-note-touch.png')});await notesView(page,'Nur Skript');await expect(page.locator('.script-note')).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}finally{await context.close();}
 });
 
 test('visible notes never leak into production PDF or Fountain and native copy preserves unknown fields',async({page},info)=>{
@@ -156,13 +176,13 @@ test('numerous notes retain stable DOM and editing a note never reanalyzes seman
 
 test('idea app clipboard preserves structured cut identity and unknown metadata; denied cut never loses text',async({page})=>{
  await page.addInitScript(()=>{let items:any[]=[];(window as any).denyIdeaCut=false;Object.defineProperty(navigator,'clipboard',{value:{write:async(value:any[])=>{if((window as any).denyIdeaCut)throw Error('SYNTHETISCH GESPERRT');items=value;},read:async()=>items,writeText:async()=>{throw Error('Structured clipboard required');}}});});
- await start(page);await openPool(page,'side');const select=async()=>{const text=page.locator('.idea-text').first();await text.click();await text.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);getSelection()!.removeAllRanges();getSelection()!.addRange(r);});await page.getByRole('button',{name:'Ideenaktionen …',exact:true}).click();};
- const before=(await project(page)).ideas;await select();await page.getByRole('menuitem',{name:'Ausschneiden',exact:true}).click();await expect(page.locator('.idea-text')).toHaveText('');await page.getByRole('button',{name:'Ideenaktionen …',exact:true}).click();await page.getByRole('menuitem',{name:'Einfügen',exact:true}).click();await expect.poll(async()=>(await project(page)).ideas).toEqual(before);
+ await start(page);await openPool(page,'side');const select=async()=>{const text=page.locator('.idea-text').first();await text.click();await text.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);getSelection()!.removeAllRanges();getSelection()!.addRange(r);});await ideaContext(page);};
+ const before=(await project(page)).ideas;await select();await page.getByRole('menuitem',{name:'Ausschneiden',exact:true}).click();await expect(page.locator('.idea-text')).toHaveText('');await ideaContext(page);await page.getByRole('menuitem',{name:'Einfügen',exact:true}).click();await expect.poll(async()=>(await project(page)).ideas).toEqual(before);
  await page.evaluate(()=>(window as any).denyIdeaCut=true);await select();await page.getByRole('menuitem',{name:'Ausschneiden',exact:true}).click();await expect(page.locator('.clipboard-dialog')).toContainText('nichts ausgeschnitten');expect((await project(page)).ideas).toEqual(before);await page.locator('.clipboard-dialog').getByRole('button',{name:'Schließen',exact:true}).click();
 });
 
 test('built and public offline reopening preserves global hidden placement and shared editing',async({page,context})=>{
- test.skip(!process.env.STROM_NOTES_PUBLIC&&process.env.STROM_NOTES_BUILT!=='1','Production service worker only');await start(page,placed());await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();await expect(page.locator('#status')).toHaveText('Lokal gespeichert');const saved=await project(page);await context.setOffline(true);try{await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');expect(await project(page)).toEqual(saved);await expect(page.locator('.script-note')).toHaveCount(0);await page.getByRole('button',{name:'Skriptnotizen',exact:true}).click();const field=page.locator('.script-note-text');await expect(field).toHaveValue(fixture().project.ideas[0].text);await field.fill('OFFLINE GETEILTE SKRIPTNOTIZ');await field.press('Tab');await expect.poll(async()=>(await project(page)).ideas[0].text).toBe('OFFLINE GETEILTE SKRIPTNOTIZ');expect((await project(page)).scriptNotes.items).toEqual(saved.scriptNotes.items);}finally{await context.setOffline(false);}
+ test.skip(!process.env.STROM_NOTES_PUBLIC&&process.env.STROM_NOTES_BUILT!=='1','Production service worker only');await start(page,placed());await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});await notesView(page,'Nur Skript');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');const saved=await project(page);await context.setOffline(true);try{await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');expect(await project(page)).toEqual(saved);await expect(page.locator('.script-note')).toHaveCount(0);await notesView(page,'Skript und Notizen');const field=page.locator('.script-note-text');await expect(field).toHaveValue(fixture().project.ideas[0].text);await field.fill('OFFLINE GETEILTE SKRIPTNOTIZ');await field.press('Tab');await expect.poll(async()=>(await project(page)).ideas[0].text).toBe('OFFLINE GETEILTE SKRIPTNOTIZ');expect((await project(page)).scriptNotes.items).toEqual(saved.scriptNotes.items);}finally{await context.setOffline(false);}
 });
 test('regular overview and speaker PDFs ignore visible script-note text and extra screen pages',async({page},info)=>{
  const {fixture:rich}=await import('./helpers/overview-fixture'),{unzipSync}=await import('fflate'),{writeFileSync}=await import('node:fs'),{execFileSync}=await import('node:child_process');const data:any=rich(1);data.project.ideas=placed(true).project.ideas;data.project.scriptNotes=placed(true).project.scriptNotes;data.project.cover.enabled=false;

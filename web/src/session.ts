@@ -5,6 +5,7 @@ import { addRole, assignRole, matchingRoles, roleBaseKey, splitRole, type RoleCa
 import { recordEntry, recordObject, recordSlot, recordUUID } from "./provenance";
 import { newId, normalize, draftMetadata, type Document } from "./model";
 import { closeHistory } from "@tiptap/pm/history";
+import { uppercaseName } from './name-case';
 
 /** Immutable operation identity. UI commands can require the original selection;
  * saves/analyses can outlive activation but always keep their original revision. */
@@ -48,6 +49,7 @@ export const sessions = new Sessions();
 /** Rename text and registry in ONE history entry. UUIDs are carried by the
  * paragraphs themselves, including aliases restored from another tab's history. */
 export function renameRole(editor: Editor, id: string, name: string) {
+  name = uppercaseName(name);
   const native = draftMetadata(editor.state.doc.attrs.native);
   native.project ??= {};
   native.project.roles ??= {};

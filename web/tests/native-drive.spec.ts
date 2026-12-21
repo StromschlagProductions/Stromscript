@@ -182,6 +182,7 @@ test("normal save adds device sharing to a legacy native file while keeping its 
   test.skip(browserName !== "chromium", "Native bridge replacement");
   const folder = mkdtempSync(join(tmpdir(), "strom-native-combined-")), file = join(folder, "GEMEINSAM.stromscript");
   writeFileSync(file, JSON.stringify({ format: "stromscript", version: 1, blocks: [{ id: "99000000-0000-4000-8000-000000000001", kind: 3, runs: [["SYNTHETISCHE DATEI", false, false]] }] }));
+  const originalBytes=readFileSync(file,"utf8");
   const app = await launchFake(folder), { page } = app;
   try {
     await fakeGoogle(page); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await ensureDocument(page);
@@ -197,7 +198,8 @@ test("normal save adds device sharing to a legacy native file while keeping its 
     });
     app.dialogs([file]); await page.locator("#open").evaluate((el: HTMLButtonElement) => el.click());
     await page.locator('[data-action="native-open"]').click();
-    await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
+    await expect(page.locator("#native-target")).toHaveAttribute("data-state", "unsaved");
+    expect(readFileSync(file,"utf8")).toBe(originalBytes);
     await connect(page); await page.locator(".tiptap").press("Control+s");
     const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });
     await expect(choice.getByLabel("Geräteabgleich")).toBeChecked();
