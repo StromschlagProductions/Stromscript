@@ -433,7 +433,9 @@ test("Tatsächliche Verwaltungsansichten und alternative Schauplatzansicht", asy
   await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await shot(page, "Koordination-Web", info.project.name);
   await close(page);
-  await page.getByText("Werkzeuge", { exact: true }).click();
+  await page.getByText("Datei", { exact: true }).click();
+  await page.locator("#file-project-menu > summary").focus();
+  await page.keyboard.press("ArrowRight");
   await page.locator("#locations").click();
   await expect(page.locator("#location-table tbody tr")).toHaveCount(25);
   await page.getByLabel("Schauplätze filtern").fill("25");

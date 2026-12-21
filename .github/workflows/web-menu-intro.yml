@@ -43,6 +43,9 @@ jobs:
       - name: Preserved clipboard, profiles, alignment, production navigation and spelling in both engines
         working-directory: web
         run: npx playwright test -c playwright.roles.config.ts tests/file-menu.spec.ts tests/brand-navigation.spec.ts tests/workspace05.spec.ts tests/spelling.spec.ts tests/spelling-context.spec.ts tests/dialogue-commands.spec.ts tests/role-solo.spec.ts tests/page-overview.spec.ts --workers=1 --reporter=line,github --output=test-results/menu-regression
+      - name: Retained Fountain context and new visible project locations, menu closing and keyboard traversal
+        working-directory: web
+        run: npx playwright test -c playwright.roles.config.ts tests/controls064.spec.ts tests/workflow042.spec.ts --grep 'Menüpfad folgt|Tatsächliche Verwaltungsansichten' --workers=1 --reporter=line,github --output=test-results/menu-paths
       - run: node ci/preview/package.mjs
       - name: Actual built menu and intro journeys, device choice, original images and first offline restart
         working-directory: web
@@ -66,6 +69,7 @@ jobs:
             web/test-results/menu-intro/
             web/test-results/menu-intro-built/
             web/test-results/menu-regression/
+            web/test-results/menu-paths/
             web/test-results/menu-intro-native/
             web/dist/build-info.json
           if-no-files-found: warn
