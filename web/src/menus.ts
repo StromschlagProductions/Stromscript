@@ -77,7 +77,7 @@ export function initializeMenus() {
             closeChildren(owner.parentElement!, owner);
             owner.open = true;
             update();
-            panel.querySelector<HTMLElement>("button,summary")?.focus();
+            panel.querySelector<HTMLElement>("button,summary,select:not([disabled])")?.focus();
           }
           if (e.key === "ArrowLeft" && owner.classList.contains("submenu")) {
             e.preventDefault();
@@ -95,10 +95,13 @@ export function initializeMenus() {
             update();
             owner.querySelector<HTMLElement>("summary")!.focus();
           }
+          // A native selector owns its option keys; menu navigation must not
+          // redirect a profile/zoom choice to an unrelated command.
+          if ((e.target as Element).closest("select")) return;
           if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
             const buttons = [
               ...panel.querySelectorAll<HTMLElement>(
-                "button:not([disabled]),summary",
+                "button:not([disabled]),summary,select:not([disabled])",
               ),
             ].filter((el) => el.closest(".floating-menu") === panel);
             if (!buttons.length) return;
@@ -168,7 +171,7 @@ export function initializeMenus() {
       const items = [
         ...panels
           .get(owner)!
-          .querySelectorAll<HTMLElement>("button:not([disabled]),summary"),
+          .querySelectorAll<HTMLElement>("button:not([disabled]),summary,select:not([disabled])"),
       ].filter((el) => el.closest(".floating-menu") === panels.get(owner));
       (event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus();
     }

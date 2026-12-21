@@ -202,14 +202,6 @@ const keys = Extension.create({
         if (replacingSelection) editor.commands.deleteSelection();
         const { $from } = editor.state.selection;
         const kind = $from.parent.attrs.kind;
-        if (
-          !replacingSelection &&
-          kind === 2 &&
-          !$from.parent.textContent &&
-          candidates.length &&
-          !dismissed
-        )
-          accept();
         const current = editor.state.selection.$from;
         if (!current.parent.content.size) {
           type(next[kind]);

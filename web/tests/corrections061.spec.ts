@@ -13,7 +13,7 @@ import {
 const ids = (n: number) =>
   `61000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const cases = JSON.parse(
-  readFileSync("../shared/fixtures/writing-061.json", "utf8"),
+  readFileSync("tests/fixtures/role-prefix-web.json", "utf8"),
 );
 const draft = () => ({
   format: "stromscript",
@@ -79,6 +79,8 @@ test("061 Tastaturzustände: Übernahme bleibt Rolle, nächstes Tab Spielanweisu
     await selectLayoutProfile(page, profile);
     const editor = page.locator(".tiptap");
     await editor.press("Control+End");
+    await expect(page.locator("#suggestions")).toBeHidden();
+    await editor.pressSequentially("I");
     await expect(page.locator("#suggestions button").first()).toHaveText(
       "IRMGARD",
     );
@@ -130,10 +132,13 @@ test("061 Tastaturzustände: Übernahme bleibt Rolle, nächstes Tab Spielanweisu
     expect((await data(page)).blocks.at(-2).runs[0][0]).toBe("DA");
     await editor.press("Control+6");
     await editor.press("Control+Space");
+    await expect(page.locator("#suggestions")).toBeHidden();
+    await editor.pressSequentially("D");
     await expect(page.locator("#suggestions")).toBeVisible();
     await editor.press("ArrowDown");
     await editor.press("Escape");
     await expect(page.locator("#suggestions")).toBeHidden();
+    await editor.press("Backspace");
     await editor.press("Shift+Tab");
     expect((await data(page)).blocks.at(-1).runs).toEqual([]);
     await editor.press("Control+6");

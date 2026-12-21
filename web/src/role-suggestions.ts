@@ -5,6 +5,8 @@ export function roleSuggestions(
   recent: string[],
   known: string[],
 ) {
+  const typed = normalize(prefix);
+  if (!typed) return [];
   const unique = (names: string[]) => {
     const seen = new Set<string>();
     return names
@@ -21,7 +23,6 @@ export function roleSuggestions(
   const other = unique(known).sort((a, b) =>
     normalize(a) < normalize(b) ? -1 : normalize(a) > normalize(b) ? 1 : 0,
   );
-  const typed = normalize(prefix);
   if (
     typed &&
     unique([...recent, ...known]).some((n) => normalize(n) === typed)

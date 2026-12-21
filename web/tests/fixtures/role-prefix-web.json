@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "suggestions": [
+    { "prefix": "", "recent": ["DARIUS", "IRMGARD", "DARIUS"], "known": ["ZOE", "ANNA"], "expected": [] },
+    { "prefix": "  ", "recent": [], "known": ["DARIUS", "IRMGARD", "ANNA"], "expected": [] },
+    { "prefix": "Da", "recent": ["DARIUS", "IRMGARD", "DARIUS"], "known": ["ZOE", "ANNA"], "expected": ["DARIUS"] },
+    { "prefix": "Ma", "recent": ["MARA", "MALTE", "MARA"], "known": ["MARIA", "MARA", "NORA"], "expected": ["MALTE", "MARA", "MARIA"] },
+    { "prefix": "Z", "recent": ["MARA"], "known": ["MARA", "NORA"], "expected": [] },
+    { "prefix": "ä", "recent": [], "known": ["ÄRZTIN", "MARA"], "expected": ["ÄRZTIN"] },
+    { "prefix": "Irmgard", "recent": ["DARIUS", "IRMGARD"], "known": ["IRMGARD"], "expected": [] },
+    { "prefix": "DARIUS", "recent": ["DARIUS", "IRMGARD"], "known": ["DARIUS SENIOR"], "expected": [] }
+  ]
+}

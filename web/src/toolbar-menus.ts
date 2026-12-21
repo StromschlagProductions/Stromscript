@@ -22,10 +22,9 @@ export function distributeToolbarCommands() {
   const file = contents('Datei'), view = contents('Ansicht');
   file.append(element('fountain-export'), element('preview'), element('print'));
   command(file, 'pdf', 'PDF exportieren …');
-  const profile = document.createElement('details'); profile.id = 'layout-profile-menu'; profile.className = 'submenu';
-  profile.innerHTML = '<summary>Layoutprofil</summary><div class="submenu-items"></div>';
-  const label = document.createElement('label'); label.append('Layoutprofil ', element('profile'));
-  profile.lastElementChild!.append(label, element('font-import')); touchSubmenu(profile); view.append(profile);
+  const profile = element<HTMLSelectElement>('profile'); profile.setAttribute('aria-label', 'Layout-Profil');
+  const label = document.createElement('label'); label.append('Layout-Profil ', profile);
+  view.append(label, element('font-import'));
   const zoomLabel = document.createElement('label'), zoom = document.createElement('select'), originalZoom = element<HTMLSelectElement>('zoom');
   zoomLabel.append('Skriptzoom ', zoom); zoom.id = 'menu-zoom'; zoom.setAttribute('aria-label', 'Skriptzoom'); zoom.innerHTML = originalZoom.innerHTML;
   zoom.onchange = () => { originalZoom.value = zoom.value; originalZoom.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -60,7 +59,7 @@ export function finalizeMenuLayout() {
   const detached = new Map([...view.querySelectorAll<HTMLElement>('[id]')].map(node => [node.id, node]));
   const add = (id: string) => { const node = detached.get(id) ?? element(id); remaining.delete(node.closest('label') ?? node); view.append(node.closest('label') ?? node); };
   view.replaceChildren();
-  add('layout-profile-menu'); add('format-colors'); add('take-position'); view.append(separator());
+  add('profile'); add('format-colors'); add('take-position'); add('font-import'); view.append(separator());
   add('ui-scale-settings'); add('menu-zoom'); view.append(separator());
   add('focus'); add('nav'); add('cast-toggle'); view.append(separator());
   add('cover-toggle'); add('menu-view-mode');

@@ -9,7 +9,7 @@ Enter am Absatzende führt Szene → Atmo, Atmo/SFX/Musik/Regiehinweis → Rolle
 
 Tab nach geschriebener Rolle oder Spielanweisung erzeugt Spielanweisung beziehungsweise Dialog. Nach geschriebenem Dialog entsteht am Ende dieses Absatzes ein neues SFX-Element. Der geschriebene Text wird nicht umformatiert. Umschalt+Tab im geschriebenen Dialog erzeugt einen neuen Rollenabsatz am Absatzende. Leere Folgeabsätze nach Dialog wechseln SFX → Atmo → Musik → Regiehinweis → Szene → Rolle. Nach Szene gilt Atmo → SFX → Musik → Regiehinweis → Rolle. Umschalt+Tab folgt dem jeweiligen Zyklus rückwärts. Markierte Texte werden mit Tab nicht verändert. Diese Regeln sind ausdrücklich eine Praxistest-Version.
 
-Rollenvorschläge bevorzugen den vorherigen Gesprächspartner. Pfeile wählen, Escape verwirft und Tab übernimmt einen Präfix. Enter übernimmt im leeren Rollenfeld den vorgeschlagenen Namen und beginnt den Dialog. Ein getippter Präfix bleibt bei Enter als eigener Name erhalten. Manuelle Rollen stehen sofort für Vorschläge bereit. Namen werden groß angezeigt, ohne Originalschreibweise oder UUIDs zu ersetzen.
+Rollenvorschläge erscheinen erst nach einem nicht leeren passenden Namensanfang; eine leere oder nur mit Leerraum gefüllte Rollenzeile bleibt ohne Liste, auch bei Strg+Leertaste. Passende Vorschläge bevorzugen den vorherigen Gesprächspartner. Pfeile wählen, Escape verwirft und Tab übernimmt einen Präfix. Enter führt im leeren Rollenfeld ohne Namensübernahme zum Dialog. Ein getippter Präfix bleibt bei Enter als eigener Name erhalten. Manuelle Rollen stehen nach passender Eingabe sofort für Vorschläge bereit. B33-Großschrift und Rollen-UUIDs bleiben erhalten.
 
 Seiten- und Fortsetzungsmarken im Web sind abgeleitete Editor-Dekorationen. Sie erzeugen keine Absätze, Takes oder Undo-Schritte. Ein Ansichtswechsel verändert keine semantischen Textdaten. F6 schaltet den Navigator, F11 den Fokusmodus. Browser können Strg+Tab und Funktionstasten abfangen, deshalb bleiben anklickbare Register und Menübefehle vorhanden.
 
@@ -79,8 +79,8 @@ Vorschläge sind eine Auswahlhilfe und tragen ohne Bestätigung keine Rolle in d
 | Rolle, Cursor am Ende, sichtbarer Vorschlag | Tab ohne Umschalt | Gewählten Namen als reinen Text übernehmen. Derselbe Absatz bleibt Rolle, Cursor am Namensende, Vorschlagsliste zu. Kein weiterer Formatwechsel. |
 | Nicht leere Rolle, kein offener Vorschlag | Tab | Neue leere Spielanweisung am Absatzende; `()` sofort in einer Zeile, Cursor zwischen den Klammern. Gilt auch direkt nach einer Übernahme. |
 | Rolle mit vollständigem Namen oder getipptem Präfix | Enter am Ende | Zum Dialog. Ein getippter Präfix wird als eigener Name erhalten und nicht durch einen anderen Vorschlag ersetzt. |
-| Leere Rolle, sichtbarer Vorschlag | Enter | Sichtbaren Namen bewusst bestätigen und Dialog beginnen. Erst dieser Tastendruck übernimmt die Rolle. |
-| Leere Rolle, keine sichtbare Auswahl oder zuvor Escape | Enter | Leerer Dialog im selben Absatz, keine automatische Rollenvergabe. |
+| Leere Rolle | Fokus/Formatwechsel/Strg+Leertaste | Keine Vorschlagsliste; erst ein passender eingegebener Namensanfang zeigt Kandidaten. |
+| Leere Rolle | Enter | Leerer Dialog im selben Absatz, keine automatische Rollenvergabe. |
 | Leere Spielanweisung | Enter oder Tab | Derselbe Absatz wird Dialog; keine leeren Klammern im Skript. |
 | Geschriebene Spielanweisung | Enter/Tab am Ende | Neuer Dialog; kein zusätzliches Klammerpaar. |
 | Sichtbare Vorschläge | Pfeil oben/unten | Nur Auswahl ändern, noch keinen Namen schreiben; am Listenende umlaufen. |
@@ -97,7 +97,7 @@ Vorschläge sind eine Auswahlhilfe und tragen ohne Bestätigung keine Rolle in d
 
 Leere Klammern sind Darstellungszeichen, keine gespeicherten Zeichen. Im Web besitzen sie vor der ersten Eingabe zwei nicht editierbare Dekorationen mit dem logischen Cursor dazwischen. Sobald Text eingegeben wird, gilt dieselbe Textposition. Eigene bereits vorhandene Klammern werden weiterhin nicht verdoppelt. Windows zeichnet das Klammerpaar um die native Textcursorposition.
 
-Ohne Namenspräfix werden bisherige Rollen vor dem Cursor derselben Szene nach ihrem letzten Auftreten sortiert; die zuletzt sprechende Rolle wird hinter die übrigen kürzlich beteiligten Rollen derselben Szene gestellt. Danach folgen weitere bekannte Rollen, alphabetisch als nachrangige Ordnung. Beim Szenenwechsel wird die lokale Folge neu ermittelt. Ein eingegebener Präfix filtert zuerst; `Da` bevorzugt DARIUS auch dann, wenn DARIUS zuletzt gesprochen hat. Der gemeinsame Prüfvertrag steht in `shared/fixtures/writing-061.json`.
+Ohne Namenspräfix bleibt die Rollenvorschlagsliste geschlossen. Bei passendem Namensanfang werden bisherige Rollen vor dem Cursor derselben Szene nach ihrem letzten Auftreten sortiert; die zuletzt sprechende Rolle wird hinter die übrigen passenden kürzlich beteiligten Rollen derselben Szene gestellt. Danach folgen weitere passende bekannte Rollen, alphabetisch als nachrangige Ordnung. Beim Szenenwechsel wird die lokale Folge neu ermittelt. `Da` bevorzugt DARIUS auch dann, wenn DARIUS zuletzt gesprochen hat. Der aktuelle Web-Prüfvertrag steht in `web/tests/fixtures/role-prefix-web.json`; die ältere gemeinsame Qt/Web-Fixture bleibt als historischer Beleg der eingefrorenen Windowsfassung erhalten.
 
 Ein vollständig bekannter Rollenname blendet weitere Verlängerungsvorschläge aus: Auch wenn zusätzlich DARIUS SENIOR bekannt ist, führt Tab nach vollständig geschriebenem DARIUS direkt zur Spielanweisung. Weitere eingegebene Buchstaben können die Vorschlagsliste wieder eingrenzen.
 

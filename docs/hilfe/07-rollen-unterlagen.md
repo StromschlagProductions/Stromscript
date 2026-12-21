@@ -28,7 +28,7 @@ Mit **Skript** in der linken Navigation kehrst du zurück an deine Schreibstelle
 - **Umbenennen** ändert den Namen in allen Rollenzeilen des Skripts, siehe [Rolle umbenennen](#pruefen-umbenennen).
 - **Löschen** entfernt eine Rolle, die im Skript nicht spricht. Rollen mit Takes im Skript lassen sich nicht löschen („Im Skript verwendet – Inhalte bleiben geschützt“). Hat die Rolle Casting- oder Koordinationsdaten, fragt STROMSCRIPT vorher nach.
 
-Rollennamen werden immer in Großbuchstaben gespeichert. Alle angelegten Rollen erscheinen als Vorschläge beim Schreiben.
+Rollennamen werden immer in Großbuchstaben gespeichert. Angelegte Rollen erscheinen beim Schreiben als Vorschläge, sobald du einen passenden Namensanfang eingegeben hast. Eine leere Rollenzeile bleibt ohne Liste.
 
 <!-- suchbegriffe: Rolle anlegen, neue Rolle, Figur anlegen, Rollenliste, Namensliste, Figurenliste, importieren, sortieren, löschen -->
 

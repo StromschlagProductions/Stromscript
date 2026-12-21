@@ -128,8 +128,6 @@ test("all former overflow commands remain reachable in ordinary menus on a narro
   ] as const) {
     await page.getByText(menu, { exact: true }).click();
     for (const selector of selectors) {
-      if(selector==="#profile"){await page.locator("#layout-profile-menu > summary").focus();await page.keyboard.press("ArrowRight");}
-      else if(await page.locator("#layout-profile-menu[open]").count()){await page.locator("#layout-profile-menu > summary").focus();await page.keyboard.press("ArrowLeft");}
       if (["#menu-pdf", "#fountain-export"].includes(selector)) await openFileSubmenu(page, "Exportieren");
       else if (await page.locator("#file-export-menu[open]").count()) { await page.locator("#file-export-menu > summary").focus(); await page.keyboard.press("ArrowLeft"); }
       await expect(page.locator(selector)).toBeVisible(); await page.locator(selector).focus(); await expect(page.locator(selector)).toBeInViewport(); }

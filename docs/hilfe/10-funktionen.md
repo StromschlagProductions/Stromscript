@@ -40,9 +40,10 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
-| **Ansicht → Layoutprofil** | CALVARIA Classic oder KADAITCHA Compact | [Layoutprofil](#ansicht-layout) |
+| **Ansicht → Layout-Profil** | Direkte Auswahl: CALVARIA Classic oder KADAITCHA Compact | [Layoutprofil](#ansicht-layout) |
 | **Ansicht → Formatfarben …** | Standard, Monochrom, Custom 1, Custom 2 | [Formatfarben](#ansicht-formatfarben) |
 | **Ansicht → Take-Nummern** | Beidseitig, Links, Rechts, Ausgeblendet | [Layoutprofil](#ansicht-layout) |
+| **Ansicht → Bohemian Typewriter lokal laden …** | Eigene lokale Schriftdatei laden | [Layoutprofil](#ansicht-layout) |
 | **Ansicht → Oberflächenskalierung …** | Bedienoberfläche vergrößern | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Skriptzoom** | Skriptseite 50–200 % | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Fokusmodus** | Nur die Skriptseite (`F11`) | [Fokusmodus](#ansicht-fokus) |
