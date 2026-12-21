@@ -1,5 +1,5 @@
 import {notesView,noteAction,ideaContext} from './helpers/forge-ui';
-import {test,expect,type Page} from '@playwright/test';
+import {test,expect,type Page,type Locator} from '@playwright/test';
 const id=(n:number)=>`03300000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const fixture=()=>({format:'stromscript',version:2,documentId:id(90),futureRoot:{keep:7},blocks:[
  {id:id(1),kind:0,runs:[['SYNTHETISCHES STUDIO',false,false]]},
@@ -8,6 +8,25 @@ const fixture=()=>({format:'stromscript',version:2,documentId:id(90),futureRoot:
  project:{ideas:[{id:id(10),text:'SYNTHETISCHE NOTIZ\nZweite Zeile.',futureIdea:{keep:17},plan:{at:.2}}],forgePlan:{targetSeconds:3600},futureProject:{keep:11}}});
 async function project(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().attrs.native.project);}
 async function body(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON().content);}
+// Inline spelling decorations and native selections may split a phrase across
+// text nodes. Resolve the visible text instead of assuming one firstChild.
+async function ideaTextRange(field:Locator,word:string,select=false){return field.evaluate((el,{word,select})=>{
+ const start=el.textContent!.indexOf(word),end=start+word.length;
+ if(start<0)throw Error(`Synthetic target missing: ${word}`);
+ const range=document.createRange(),walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ let offset=0,begun=false;
+ for(let node=walk.nextNode();node;node=walk.nextNode()){
+  const next=offset+node.textContent!.length;
+  if(!begun&&start>=offset&&start<next){range.setStart(node,start-offset);begun=true;}
+  if(begun&&end<=next){
+   range.setEnd(node,end-offset);if(range.toString()!==word)throw Error('Synthetic text range mismatch');
+   if(select){getSelection()!.removeAllRanges();getSelection()!.addRange(range);}
+   const r=range.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};
+  }
+  offset=next;
+ }
+ throw Error(`Synthetic target incomplete: ${word}`);
+},{word,select});}
 // The document geometry is measured from the paper origin. Focusing a field
 // may legitimately pan a wide sheet horizontally in a small viewport; that
 // translation must not masquerade as changed margins or line geometry.
@@ -79,11 +98,11 @@ test('idea context adopts selected multipart role in both hosts, reuses it and p
 test('idea context rejects ambiguous old roles and targets word under actual right click rather than old selection',async({page})=>{
  const data:any=fixture();data.project.ideas[0].text='Mara Winter sieht Jonas.';data.project.roles={[id(70)]:{name:'Mara Winter',future:7},[id(71)]:{name:'MARA WINTER',future:8}};
  await start(page,data);await openPool(page,'side');const text=page.locator('.idea-text').first();await text.click();
- await text.evaluate(el=>{const range=document.createRange();range.setStart(el.firstChild!,0);range.setEnd(el.firstChild!,11);getSelection()!.removeAllRanges();getSelection()!.addRange(range);});
+ await ideaTextRange(text,'Mara Winter',true);expect(await page.evaluate(()=>getSelection()?.toString())).toBe('Mara Winter');
  await ideaContext(page);await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();await expect(page.locator('.idea-context-status')).toContainText('Mehrere getrennte Rollen');
  expect((await project(page)).roles).toEqual({...data.project.roles,[id(70)]:{...data.project.roles[id(70)],name:'MARA WINTER'}});
- await text.click();await text.evaluate(el=>{const range=document.createRange();range.setStart(el.firstChild!,0);range.setEnd(el.firstChild!,11);getSelection()!.removeAllRanges();getSelection()!.addRange(range);});
- const rect=await text.evaluate(el=>{const value=el.firstChild!,start=value.textContent!.indexOf('Jonas'),range=document.createRange();range.setStart(value,start);range.setEnd(value,start+5);const r=range.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};});
+ await text.click();await ideaTextRange(text,'Mara Winter',true);expect(await page.evaluate(()=>getSelection()?.toString())).toBe('Mara Winter');
+ const rect=await ideaTextRange(text,'Jonas');
  await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2,{button:'right'});await page.getByRole('menuitem',{name:'Als Rolle übernehmen',exact:true}).click();
  const roles=(await project(page)).roles;expect(Object.values(roles).map((r:any)=>r.name).sort()).toEqual(['JONAS','MARA WINTER','MARA WINTER'].sort());expect(roles[id(70)]).toEqual({...data.project.roles[id(70)],name:'MARA WINTER'});expect(roles[id(71)]).toEqual(data.project.roles[id(71)]);
 });
