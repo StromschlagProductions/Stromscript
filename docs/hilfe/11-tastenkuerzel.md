@@ -17,7 +17,7 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 | `Umschalt+Tab` | Format rückwärts wechseln; im Dialog: neue Rolle |
 | `Strg+Enter` | Spielanweisung mitten im Dialog |
 | `Strg+1` bis `Strg+8` | Szene, Atmo, SFX, Musik, Regiehinweis, Rolle, Spielanweisung, Dialog |
-| `Strg+Leertaste` | Vorschlagsliste öffnen |
+| `Strg+Leertaste` | Vorschlagsliste erneut öffnen; bei Rollen nur mit passendem eingegebenem Namensanfang |
 | `↑` / `↓` | Vorschlag wählen (bei offener Liste) |
 | `Escape` | Vorschlagsliste schließen |
 | `Strg+B` / `Strg+I` / `Strg+U` | Fett / Kursiv / Unterstreichen |

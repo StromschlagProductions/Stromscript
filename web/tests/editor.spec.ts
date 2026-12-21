@@ -21,6 +21,8 @@ test("Schreibfluss, Vorschläge, Undo und Wiederherstellung", async ({
   await editor.press("Enter");
   await editor.pressSequentially("Heute?");
   await editor.press("Enter");
+  await expect(page.locator("#suggestions")).toBeHidden();
+  await editor.pressSequentially("I");
   await expect(page.locator("#hint")).toContainText("IDA");
   await editor.press("Tab");
   await expect(editor.locator("p").last()).toHaveText("IDA");
