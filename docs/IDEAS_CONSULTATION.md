@@ -55,3 +55,8 @@ Technische Grenzen: 240.000 UTF-8-Bytes pro Originalantwort, 100 Vorschläge pro
 Native Dateien bleiben `stromscript` Version 2. Optionales `project.ideaConsultation` ist die private Projektablage `stromscript.idea-consultation`, Version 1, mit eigenen Vorlagen-/Rückgabeversionen und stabilen IDs. Snapshots erhalten Text, relevante Metadaten und Poolreihenfolge. An Ideen liegt Herkunft in einem versionierten `stromscriptFeedback`-Feld; fremde belegte Felder bleiben erhalten, gegebenenfalls wird ein freier `$n`-Slot verwendet. Unbekannte zulässige Felder bleiben erhalten. Fremde/zukünftige Beratungsformate werden unverändert mitgespeichert und nicht bearbeitet; erkannte beschädigte Version-1-Daten werden abgewiesen.
 
 Es gelten die bestehenden lokalen, Datei-, Wiederherstellungs- und bewusst aktivierten Drive-Projektspeicherwege. Beratung wird bei Projektsynchronisierung Teil dieses Projekts. Keine zusätzliche Cloudpflicht oder automatische KI-Übertragung. Auftragszusammenstellung, gespeicherte Antworten und Übernahme funktionieren offline; die externe KI benutzt du eigenständig. PDF, Fountain und Produktionsausgaben enthalten die privaten Beratungsdaten nicht. Skriptschrift, PDF-Geometrie und Spielzeitkern werden durch diese Funktion nicht geändert.
+
+
+## Aktuelle Forge-/Notizüberarbeitung
+
+Überarbeitung am 21.12.2026 als Programm `facb6abb134fee0463d95d17b604fc3d31b03e20` vollständig Web/PWA geliefert und öffentlich nachgeprüft; [aktueller Liefernachweis](RESULT_20261221_FORGE_NOTIZEN_B33_B34_WEB.md). Frühere Liefernachweise bleiben historische Belege ihrer jeweiligen Programmstände.

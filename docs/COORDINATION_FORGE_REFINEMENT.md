@@ -1,5 +1,7 @@
 # Story Forge, Ideen-Seitenleiste und Skriptnotizen · Folgeüberarbeitung
 
+**Abgeschlossen:** Überarbeitung am 21.12.2026 als Programm `facb6abb134fee0463d95d17b604fc3d31b03e20` vollständig Web/PWA geliefert und öffentlich nachgeprüft; [aktueller Liefernachweis](RESULT_20261221_FORGE_NOTIZEN_B33_B34_WEB.md). Die folgenden Zwischenstände dokumentieren den Verlauf und sind keine aktuellen Lieferstopps.
+
 Konkreter Auftrag vom 21.12.2026: vollständige Web/PWA-Lieferung einschließlich Produktintegration, bestehendem Veröffentlichungsweg und öffentlicher Nachprüfung. Keine Windows-/Qt-/Tauri-Arbeit, keine KI-Anbindung. Eigener Zweig `feature/forge-notes-refinement`, eigene Arbeitskopie `/workspace/Stromscript-forge-refinement`, tatsächlicher Produkt-Ausgangspunkt `18d04da9583cfe15067116a5005a410551cb8451`. Der ältere main ist keine Produktgrundlage. Vor Integration Produkt und laufende Veröffentlichungen erneut abgleichen, keine konkurrierende Auslieferung.
 
 ## Reihenfolge und Umfang

@@ -35,3 +35,8 @@ Die Regel folgt den Typen 5/6/7, unabhängig von Farbe oder sichtbarem Präfix, 
 Bei Solo/Mute und Auszügen zählt die tatsächlich sichtbare Absatzfolge: Durch Ausblenden benachbarte Klangabsätze schließen direkt aneinander an. Sichtbare Szenentrenner und Stichwort-Rollen/-Dialoge unterbrechen die Gruppe. Die vollständige Seitenübersicht bleibt wie bisher die Übersicht des vollständigen PDFs; sie verwendet denselben geänderten PDF-Ausgabeweg. Es gibt keine zweite Umbruchberechnung für Miniaturen und kein künstliches Zusammenhalten langer Klanggruppen auf einer Seite.
 
 Die ausdrücklich beauftragte Verdichtung kann Seitenumbrüche und Seitenzahl verändern. Schriftfamilie, Größe, Einzüge, Auszeichnungen, Farben und vereinbarte Spielzeitberechnung bleiben erhalten. I31/I33, Dual Dialog, allgemeine Menüordnung und KI-Anbindungen sind nicht enthalten.
+
+
+## Aktuelle Forge-/Notizüberarbeitung
+
+Überarbeitung am 21.12.2026 als Programm `facb6abb134fee0463d95d17b604fc3d31b03e20` vollständig Web/PWA geliefert und öffentlich nachgeprüft; [aktueller Liefernachweis](RESULT_20261221_FORGE_NOTIZEN_B33_B34_WEB.md). Frühere Liefernachweise bleiben historische Belege ihrer jeweiligen Programmstände.
