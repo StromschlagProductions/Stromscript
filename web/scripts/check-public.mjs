@@ -11,7 +11,10 @@ if(localProbe&&!['127.0.0.1','localhost'].includes(new URL(url).hostname))throw 
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try{
  const context=await browser.newContext({viewport:{width:1600,height:1000},baseURL:url});
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage(),errors=[],offlineDiagnostics=[];page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')offlineDiagnostics.push({console:m.text()});});
+ page.on('requestfailed',r=>{if(r.url().startsWith(url))offlineDiagnostics.push({url:r.url(),failure:r.failure()?.errorText});});
+ page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)offlineDiagnostics.push({url:r.url(),status:r.status()});});
  await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
  const response=await page.goto(url,{waitUntil:'networkidle',timeout:60000});expect(response.status()).toBe(200);
  await expect(page).toHaveTitle('STROMSCRIPT');await expect(page.locator('#status')).toHaveText('Lokal bereit');
@@ -41,7 +44,7 @@ try{
   const readiness=await page.evaluate(async()=>({status:document.querySelector('#status')?.textContent,
    controller:navigator.serviceWorker.controller?.scriptURL,
    registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state}))}));
-  throw Error('Öffentliche Offline-Fassung nicht bereit: '+JSON.stringify({readiness,errors}),{cause});
+  throw Error('Öffentliche Offline-Fassung nicht bereit: '+JSON.stringify({readiness,errors,offlineDiagnostics}),{cause});
  }
  const fixture=JSON.parse(await readFile('../shared/fixtures/studio-v1.json','utf8'));
  await page.locator('#file').setInputFiles({name:'OEFFENTLICHE PRUEFUNG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
@@ -62,10 +65,10 @@ try{
  expect(await page.locator('.ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')))).toEqual(ideaIds);
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE ERHALTEN');await page.keyboard.press('Control+s');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await page.reload();await expect(page.locator('.tiptap')).toContainText('OFFLINE ERHALTEN');
- await page.locator('.plan-open-forge').click();await expect(page.locator('.forge-ideas .ideas-doc')).toContainText('OEFFENTLICHER PLANUNGSGEDANKE');
- await expect(page.locator('#forge-view-ideas')).toHaveText('Ideenpool');await expect(page.locator('.forge-head h1')).toHaveText('Ideenpool');
+ await page.locator('#workshop-section-6').click();await expect(page.locator('.forge-ideas .ideas-doc')).toContainText('OEFFENTLICHER PLANUNGSGEDANKE');
+ await expect(page.locator('.forge-views')).toHaveCount(0);await expect(page.locator('.forge-head h1')).toHaveText('Story Forge');
  await page.screenshot({path:out+'/Story-Forge-Ideen-oeffentlich-offline.png'});
- await page.locator('#forge-view-timeline').click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
+ const graphic=page.locator('.forge-compact-toggle');if(await graphic.getAttribute('aria-pressed')!=='true')await graphic.click();await expect(graphic).toHaveAttribute('aria-pressed','true');await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
  if(process.env.STROM_EXPECT_PORTRAITS==='1'){
   const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'});
   await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
