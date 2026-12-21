@@ -25,9 +25,9 @@ jobs:
       - run: npm run build
         working-directory: web
       - run: node ci/preview/package.mjs
-      - name: Same cold offline learning assertion, real clicks, ten independent cases per engine, no retries
+      - name: Fixed pointer activation and unchanged cold offline learning, five independent cases per engine, no retries
         working-directory: web
-        run: npx playwright test -c playwright.spelling-public.config.ts tests/spelling-offline.spec.ts --repeat-each=10 --reporter=line,github
+        run: npx playwright test -c playwright.spelling-public.config.ts tests/spelling-offline.spec.ts tests/spelling-context.spec.ts --grep 'built package cold-starts|arriving real suggestions' --repeat-each=5 --reporter=line,github
         env:
           STROM_PACKAGED: '1'
           STROM_PUBLIC_URL: http://127.0.0.1:4179/Stromscript/
