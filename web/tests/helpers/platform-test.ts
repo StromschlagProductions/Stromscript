@@ -14,7 +14,8 @@ export const test = base.extend<{ nativeApp: NativeApp | undefined }>({
     page.on('requestfailed', r=>network.push({url:r.url(),error:r.failure()}));
     page.on('response', r=>{if(/\.ttf|\.css/.test(r.url()))network.push({url:r.url(),status:r.status()});});
     await page.addInitScript(()=>{
-      const p=(window as any).__fontRoot={errors:[],events:[]};
+      const p=(window as any).__fontRoot={errors:[],events:[],pointer:[]};
+      for(const type of ['pointerover','mousedown','mouseup','click'])document.addEventListener(type,e=>{const t=e.target as HTMLElement;p.pointer.push({type,id:t.id,tag:t.tagName,text:t.textContent?.slice(0,70),x:(e as MouseEvent).clientX,y:(e as MouseEvent).clientY,menus:[...document.querySelectorAll('nav details[open]')].map(d=>d.id)});if(p.pointer.length>60)p.pointer.shift();},true);
       const faces=()=>[...document.fonts].map(f=>({family:f.family,style:f.style,weight:f.weight,status:f.status}));
       const Original=window.Error;
       function Observed(this:any,...args:any[]){

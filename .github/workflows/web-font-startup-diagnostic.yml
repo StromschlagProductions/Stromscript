@@ -1,4 +1,4 @@
-name: WebKit public font startup diagnosis
+name: Actual WebKit Drive menu event diagnosis
 on:
   push:
     branches: [feature/script-notes-ideas]
@@ -15,7 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: 9955f29183857d93fce5cccf82db8b183441eef5
           persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          path: diagnostics
+          persist-credentials: false
+      - run: cp ../diagnostics/web/tests/helpers/platform-test.ts tests/helpers/platform-test.ts
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -25,4 +31,4 @@ jobs:
       - run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps webkit
       - name: Observe actual public CSS faces and font loads without publishing
-        run: STROM_FONT_DIAG=1 npx playwright test -c playwright.menu-public.config.ts --project=webkit --repeat-each=20 --reporter=line,github
+        run: STROM_FONT_DIAG=1 npx playwright test --project=webkit --workers=1 --grep '061 Aktive Verbindung' --repeat-each=20 --reporter=line,github
