@@ -3,9 +3,10 @@ import { closeHistory } from "@tiptap/pm/history";
 import { TextSelection } from "@tiptap/pm/state";
 import { recordEntry, recordObject, recordSlot, recordUUID } from "./provenance";
 import { fromEditor, toEditor, normalize, type Document, type Run } from "./model";
+import { uppercaseName } from './name-case';
 
 const formats = new Set(["fadein", "fdx", "fountain", "txt", "html"]);
-export const importUppercase = (text: string) => text.toLocaleUpperCase("de");
+export const importUppercase = uppercaseName;
 
 const completionKey = "stromscriptImportUppercase";
 type Completion = { schema: "stromscript/import-uppercase"; version: 1; state: "complete";

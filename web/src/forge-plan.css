@@ -103,3 +103,16 @@
 .idea-context-status {position:sticky;top:0;z-index:4;padding:8px;background:#26353e;color:#eef2f4;font:14px/1.4 system-ui,sans-serif;}
 .idea-context-status:empty {display:none;}
 .idea-context-status button {margin:4px;padding:4px 8px;}
+
+/* One document scroller owns the common Forge; no second list or vertical well. */
+.forge .timeline-heading h1 {display:none;}
+.forge-head .timeline-total {font-size:14px;color:#aab4be;}
+.forge .timeline-table-scroll {max-height:none;overflow-y:visible;}
+.forge-scene-times {margin:16px 0;}
+.forge-scene-times > summary {cursor:pointer;font-size:15px;}
+.forge-timeline-off .scene-timeline > :is(.timeline-top,.timeline-chart-scroll,.timeline-detail,.forge-plan-row,.forge-plan-detail,.timeline-status) {display:none;}
+.forge .forge-ideas {max-width:none;}
+.forge :is(.forge-ideas-bar,.idea-actions,.consultation-access) :is(button,select,input) {font-size:calc(14px * var(--ui-scale,1));}
+.forge-head .consultation-access {grid-column:1;grid-row:2;}
+.forge-head .story-portraits {grid-column:2;grid-row:1 / 3;}
+@container (max-width:760px){.forge-head .story-portraits{grid-column:1;grid-row:auto;}.forge-head .consultation-access{grid-row:auto;}}

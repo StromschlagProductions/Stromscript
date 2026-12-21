@@ -61,7 +61,6 @@ export function reports(
       "Atmo",
       "SFX",
       "Musik",
-      "Sounddesign",
       "Dialoge",
     ];
   const project = doc.project ?? {}, speakers = doc.speakers ?? {};
@@ -182,9 +181,7 @@ export function reports(
             ? [6]
             : type === "Musik"
               ? [7]
-              : type === "Sounddesign"
-                ? [5, 6, 7]
-                : [3];
+              : [3];
       rows = [["Szene", "Rolle / Typ", "Text"]];
       let role = "";
       doc.blocks.forEach((b, i) => {

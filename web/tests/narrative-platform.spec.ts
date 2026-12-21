@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect } from "./helpers/platform-test";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +17,7 @@ test("combined Timeline and models in the real platform preserve writing and pro
     await page.locator("#file").setInputFiles({ name: `${name}.stromscript`, mimeType: "application/json", buffer: Buffer.from(fixture) });
     await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   }
-  const open = async () => { await page.locator("#workshop-section-6").click(); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); };
+  const open = async () => { await showForge(page,true); await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready"); };
   await load("MODELL-PLATTFORM");
   await page.locator(".tiptap p[data-kind='3']").first().click(); await page.keyboard.press("End"); await page.keyboard.type(" MODELLPRUEFUNG");
   await page.keyboard.press("Shift+ArrowLeft"); await page.keyboard.press("Shift+ArrowLeft");

@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import { test, expect, type Page } from "@playwright/test";
 import { planningFixture, planId } from "./helpers/planning-color-fixture";
 import { spawnSync } from "node:child_process";
@@ -50,7 +51,7 @@ test("target and estimate minute labels keep saved fractions and thought text; n
 test("point dragging announces minutes before and after drop and target changes never turn fractions into fixed times", async ({ page }, info) => {
   await open(page, planningFixture());
   await page.locator("#workshop-section-6").click();
-  if (await page.locator("#forge-view-timeline").getAttribute("aria-pressed") !== "true") await page.locator("#forge-view-timeline").click();
+  await showForge(page,true);
   // A planned point exists before the async script analysis is ready. Its
   // loading status still changes chart geometry; begin this drag on ready UI.
   await expect(page.locator(".forge .scene-timeline")).toHaveAttribute("data-state", "ready");

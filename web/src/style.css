@@ -271,7 +271,9 @@ body.native-shell #paper { will-change: auto; }
 }
 :is(.tiptap, .script-measure) p[data-kind="0"] {
   font-weight: bold;
-  text-transform: uppercase;
+  /* B33 stores the uppercase text. A second editable CSS transformation can
+     invalidate native caret offsets after Unicode case expansion. */
+  text-transform: none;
   margin-top: 27.6pt;
   color: var(--kind-0);
   text-decoration: none;
@@ -279,7 +281,7 @@ body.native-shell #paper { will-change: auto; }
 :is(.tiptap, .script-measure) p[data-kind="2"] {
   --indent: 63.5mm;
   margin: 13.8pt 0 0 63.5mm;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--kind-2);
 }
 :is(.tiptap, .script-measure) p[data-kind="3"] {

@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import {test, expect, nativeHostFor} from './helpers/platform-test';
 import type {Page} from '@playwright/test';
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
@@ -94,7 +95,7 @@ test('sidebar switch shares the document-tab row, follows width and collapse wit
  await windowSize(page,420,800);await aligned();
  const narrow=await page.locator('#document-tabs').boundingBox();expect(narrow!.width).toBeGreaterThan(0);
  await windowSize(page);await aligned();
- await page.locator('.plan-open-forge').click();
+ await showForge(page,false);
  await shot(page,'Forge-Kopfbereich-Forge-'+(nativeApp?'Windows':'Chromium'));
  await expect(page.locator('.side-tabs')).not.toBeVisible();
  if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();
@@ -162,9 +163,9 @@ test('Windows process restarts retain both project plans, file identity and inde
   }
   await page.getByRole('tab').first().click();
   await shot(page,'Forge-Neustart-Plan-Windows',app);
-  await page.locator('.plan-open-forge').click();await expect(page.locator('.forge-ideas')).toBeVisible();
+  await showForge(page,false);await expect(page.locator('.forge-ideas')).toBeVisible();
   await shot(page,'Forge-Neustart-Ideen-Windows',app);
-  await page.locator('#forge-view-timeline').click();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
+  await showForge(page,true);await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
   await shot(page,'Forge-Neustart-Zeitleiste-Windows',app);
   writeFileSync(info.outputPath('process-restart.json'),JSON.stringify({...origin(),processRestarts:2,shutdown:'actual guarded window close',projectA:aIds,projectB:bIds,originalScriptBlocksUnchanged:true,fileBytesUnchanged:true},null,2));
  }finally{await app.stop();}

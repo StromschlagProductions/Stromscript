@@ -319,7 +319,7 @@ test("Alte UUID-Ordner werden nach verlorener Umstellungsantwort fortgesetzt; na
   );
   expect(inProjects).toHaveLength(1);
   expect(inProjects[0].meta.name).toBe("ALTES HÖRSPIEL.stromscript");
-  expect(inProjects[0].revision).toEqual(b.document);
+  expect(inProjects[0].revision).toEqual({...b.document,stromscriptNameCase:{schema:"stromscript/name-case",version:1,state:"complete"}});
   expect(
     [...google.files.values()].filter(
       (f) => f.meta.appProperties?.ssRole === "current",

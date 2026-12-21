@@ -1,3 +1,4 @@
+import {showForge} from './helpers/forge-ui';
 import {test,expect,nativeHostFor} from './helpers/platform-test';
 import {timelineContext} from '../src/timeline/axis';
 import {analyze} from '../../shared/runtime-analysis/index.js';
@@ -14,7 +15,7 @@ async function start(page:Page){
  await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));await size(page,1600);await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  if(process.env.STROM_FIT_BUILT){await page.evaluate(async()=>{await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));});await page.context().setOffline(true);}
  const f=storyAnalysisFixture();f.blocks=[{id:storyId(501),kind:0,runs:[['INT. SYNTHETISCHE PROBE – TAG',false,false]]},{id:storyId(502),kind:7,runs:[['Musik [Dauer: 3600 s] [solo]',false,false]]},{id:storyId(503),kind:0,runs:[['EXT. SYNTHETISCHES FINALE – NACHT',false,false]]},{id:storyId(504),kind:7,runs:[['Musik [Dauer: 3684 s] [solo]',false,false]]}];
- await page.locator('#file').setInputFiles({name:'ZEITGRAFIK.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(f))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.locator('#workshop-section-6').click();await expect(page.locator('.timeline-total')).toHaveText('Geschätzte Spielzeit · 121 Min. 24 Sek.');await page.evaluate(()=>document.fonts.ready);
+ await page.locator('#file').setInputFiles({name:'ZEITGRAFIK.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(f))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await showForge(page,true);await expect(page.locator('.timeline-total')).toHaveText('Geschätzte Spielzeit · 121 Min. 24 Sek.');await page.evaluate(()=>document.fonts.ready);
 }
 async function capture(page:Page,name:string,engine:string){
  if(!process.env.STROM_FIT_SHOTS)return;

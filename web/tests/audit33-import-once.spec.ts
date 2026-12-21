@@ -18,12 +18,13 @@ test('A2: nach Import selbst geschriebene Szene bleibt beim Wiederöffnen unver�
   await page.keyboard.press('Enter'); await page.keyboard.press('Control+1');
   await page.keyboard.type('INT. Küche - Abend');
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert', { timeout: 10000 });
-  console.log('A2 vor Neuladen', JSON.stringify(await texts(page)), JSON.stringify(await entry(page)));
+  const authored=await texts(page);expect(authored.some(x=>x.includes('INT. KÜCHE - ABEND'))).toBe(true);
+  console.log('A2 vor Neuladen', JSON.stringify(authored), JSON.stringify(await entry(page)));
   await page.reload(); await expect(page.locator('#status')).toHaveText(/Lokal/);
   await page.waitForTimeout(1500);
   const t = await texts(page);
   console.log('A2 nach Neuladen', JSON.stringify(t), JSON.stringify(await entry(page)));
-  expect(t.some(x => x.includes('INT. Küche - Abend')), 'vom Autor geschriebener Text bleibt beim bloßen Öffnen unverändert').toBe(true);
+  expect(t, 'bereits beim Schreiben nach B33 gespeicherter Text bleibt beim bloßen Öffnen unverändert').toEqual(authored);
 });
 
 const scene = 'INT. Küche – Später Nachmittag';
@@ -60,7 +61,7 @@ async function save(page: Page) {
 async function append(page: Page) {
   await page.locator('.tiptap>p').last().click(); await page.keyboard.press('End');
   await page.keyboard.press('Enter'); await page.keyboard.press('Control+1'); await page.keyboard.type(scene); await page.keyboard.press('Escape');
-  await page.keyboard.press('Enter'); await page.keyboard.press('Control+3'); await page.keyboard.type(role); await page.keyboard.press('Escape');
+  await page.keyboard.press('Enter'); await page.keyboard.press('Control+6'); await page.keyboard.type(role); await page.keyboard.press('Escape');
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
 }
 test('K3: legacy conversion is undoable once; its completion survives undo, restart, tabs and two saves',async({page})=>{
@@ -70,12 +71,13 @@ test('K3: legacy conversion is undoable once; its completion survives undo, rest
   expect(normalized.sourceImport.stromscriptImportUppercase.state).toBe('complete');
   await page.locator('.tiptap').click();await page.keyboard.press('Control+z');
   expect((await snapshot(page)).blocks[0].runs[0][0]).toBe(raw.blocks[0].runs[0][0]);
+  expect((await snapshot(page)).stromscriptNameCase).toMatchObject({schema:'stromscript/name-case',version:1,state:'complete'});
   await page.keyboard.press('Control+Shift+z'); expect((await snapshot(page)).blocks[0].runs[0][0]).toBe(normalized.blocks[0].runs[0][0]);
   await page.keyboard.press('Control+z'); await save(page); await page.reload();
   await expect(page.locator('.tiptap>p').first()).toHaveText(raw.blocks[0].runs[0][0]);
   expect((await entry(page)).changed).toBe(false);
   await append(page);
-  const authored=await snapshot(page);expect(authored.blocks.at(-2).runs[0][0]).toBe(scene);expect(authored.blocks.at(-1).runs[0][0]).toBe(role);
+  const authored=await snapshot(page);expect(authored.blocks.at(-2).kind).toBe(0);expect(authored.blocks.at(-2).runs[0][0]).toBe(scene.toLocaleUpperCase('de'));expect(authored.blocks.at(-1).kind).toBe(2);expect(authored.blocks.at(-1).runs[0][0]).toBe(role.toLocaleUpperCase('de'));
   await page.locator('#quick-new').click();await page.getByRole('tab',{name:/ALT/}).click();
   expect(await snapshot(page)).toEqual(authored);
   for(let i=0;i<2;i++){

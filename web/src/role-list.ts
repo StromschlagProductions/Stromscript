@@ -7,6 +7,7 @@ import { nameKey } from "./acoustic-role-names";
 import { splitRole } from "./roles";
 import { scriptIndex } from "./script-index";
 import { commitMetadata } from "./workspace";
+import { uppercaseName } from './name-case';
 
 export type ListRow = { original: string; name: string; state: "neu" | "vorhanden" | "mehrdeutig" | "wiederholt" };
 export function roleListPreview(text: string, doc: PMNode) {
@@ -24,7 +25,7 @@ export function roleListPreview(text: string, doc: PMNode) {
   const seen = new Set<string>(), rows: ListRow[] = [];
   for (const line of text.split(/\r\n?|\n/)) {
     const original = line.trim(); if (!original) continue;
-    const name = original.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/u, "").trim();
+    const name = uppercaseName(original.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/u, "").trim());
     if (!name) continue;
     const k = key(name), candidates = existing.get(k);
     const state = seen.has(k) ? "wiederholt" : candidates?.size ? candidates.size === 1 ? "vorhanden" : "mehrdeutig" : "neu";
