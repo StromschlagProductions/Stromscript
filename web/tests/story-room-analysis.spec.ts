@@ -1,3 +1,5 @@
+import { selectLayoutProfile } from "./helpers/menus";
+
 import {showForge} from './helpers/forge-ui';
 import { recordSceneJump } from "./helpers/scene-jump-recording";
 import { test, expect } from "./helpers/platform-test";
@@ -154,7 +156,7 @@ test("one hundred scenes remain reachable through table, graphic and explicit to
 
 test("shared studio starting view and real recorded scene jump; reusable native layer guard", async ({ page, nativeApp }, info) => {
   const studio = JSON.parse(readFileSync("../shared/fixtures/studio-v1.json", "utf8"));
-  await start(page, studio); await page.locator("#profile").selectOption({ label: "CALVARIA Classic" }); await page.locator("#zoom").selectOption("150");
+  await start(page, studio); await selectLayoutProfile(page, { label: "CALVARIA Classic" }); await page.locator("#zoom").selectOption("150");
   await room(page); const platform = nativeApp ? "Windows" : info.project.name;
   const nativeLayer = page.locator("#b17-gdi-surface");
   await expect(nativeLayer).toHaveCount(0);

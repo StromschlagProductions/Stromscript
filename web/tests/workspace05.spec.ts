@@ -1,3 +1,4 @@
+import { selectLayoutProfile, openProductionSection } from "./helpers/menus";
 import { openFileSubmenu } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect } from "@playwright/test";
@@ -101,7 +102,7 @@ test("Absatzausrichtung verändert nur Ausrichtung innerhalb Profilrändern, ble
     };
   });
   expect(positions.center).toBeGreaterThan(positions.left!);
-  await page.locator("#quick-align-default").click();
+  await page.locator(".tiptap p").first().click({button:"right"});await page.locator(".context-menu").getByText("Skriptformat",{exact:true}).focus();await page.keyboard.press("ArrowRight");await page.locator(".context-menu").getByRole("menuitem",{name:"Profilausrichtung wiederherstellen",exact:true}).click();
   expect((await state()).blocks[0].alignment).toBeUndefined();
 });
 
@@ -129,7 +130,8 @@ test("Schmale Fenster behalten alle Werkzeuge; Navigator folgt echten Mausbewegu
   expect((await page.locator("aside").boundingBox())!.width).toBeLessThan(3);
   await expect(handle).toBeVisible();
   await page.getByText("Ansicht", { exact: true }).click();
-  await page.locator("#menu-profile").selectOption("compact");
+  await selectLayoutProfile(page, "compact");
+  await page.getByText("Ansicht",{exact:true}).click();
   await expect(page.locator("body")).toHaveAttribute("data-profile", "compact");
   await page.locator("#menu-zoom").selectOption("125");
   await expect(page.locator("#zoom")).toHaveValue("125");
@@ -137,7 +139,6 @@ test("Schmale Fenster behalten alle Werkzeuge; Navigator folgt echten Mausbewegu
   const downloaded = page.waitForEvent("download");
   await openFileSubmenu(page, "Exportieren"); await page.locator("#menu-pdf").click();
   expect((await downloaded).suggestedFilename()).toMatch(/\.pdf$/);
-  await page.getByText("Werkzeuge", { exact: true }).click();
-  await page.locator("#menu-casting").click();
+  await openProductionSection(page,1);
   await expect(page.locator(".management-dialog")).toBeVisible();
 });

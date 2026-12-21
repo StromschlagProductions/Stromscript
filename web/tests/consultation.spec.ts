@@ -1,3 +1,4 @@
+import { writingDevice } from "../writing-device";
 import {test,expect,type Page} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -123,7 +124,7 @@ test('consultation empty pool and keyboard/touch controls are clear; built offli
 });
 
 test('consultation touch: narrow touch selection and deliberate acceptance use the same accessible components',async({browser,baseURL},info)=>{
- const context=await browser.newContext({baseURL,hasTouch:true,viewport:{width:420,height:800}});
+ const context=await browser.newContext({storageState:writingDevice,baseURL,hasTouch:true,viewport:{width:420,height:800}});
  try{
   const page=await context.newPage();await start(page);const root=page.locator('.forge-ideas .ideas');await root.getByRole('button',{name:'Auswählen',exact:true}).tap();await root.getByLabel('Idee 1 auswählen',{exact:true}).tap();await expect(root.locator('.idea-choice input:checked')).toHaveCount(1);await root.getByRole('button',{name:'Alle auswählen',exact:true}).tap();await root.getByRole('button',{name:'George & Steven fragen …',exact:true}).tap();
   const d=dialog(page,'George & Steven fragen');await expect(d.getByLabel('Idee 4 für Auftrag auswählen',{exact:true})).toBeChecked();await d.getByRole('button',{name:'Prompt kopieren',exact:true}).tap();await expect(d.locator('.consultation-status')).toContainText('lokal gespeichert');const r=(await project(page)).ideaConsultation.requests[0];await importAnswer(page,r);const book=dialog(page,'Notizen von George & Steven');await book.getByLabel('Synthetische KI A · S_add auswählen',{exact:true}).tap();await book.getByRole('button',{name:'Ausgewählte Änderungen übernehmen',exact:true}).tap();await expect(book.locator('.consultation-status')).toContainText('lokal gespeichert');await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('notizbuch-touch.png')});

@@ -1,3 +1,4 @@
+import { dismissStartup } from '../dismiss-startup.mjs';
 // Actual built-app downloads, exclusively synthetic data. No production service.
 import { chromium } from '../../web/node_modules/playwright/index.mjs';
 import { spawn, execFileSync } from 'node:child_process';
@@ -13,7 +14,7 @@ try {
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
  const page=await browser.newPage({viewport:{width:1600,height:1000}});
  await page.goto('http://127.0.0.1:4188/Stromscript/');
- await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Lokal bereit');
+ await page.waitForFunction(()=>document.querySelector('#status')?.textContent==='Lokal bereit');await dismissStartup(page);
  const fixture={format:'stromscript',version:2,blocks:[{id:'00000000-0000-4000-8000-000000000001',kind:3,runs:[['Ein Feler bleibt.',false,false]]}]};
  await page.locator('#file').setInputFiles({name:'SYNTHETISCH-AUSGABE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await page.locator('.spelling-error[data-spelling-word="Feler"]').waitFor();

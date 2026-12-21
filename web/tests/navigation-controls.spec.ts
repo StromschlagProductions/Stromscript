@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { browseToAuthorParagraph } from "./helpers/author-scroll";
 import { writingFixture } from "./helpers/writing";
@@ -237,7 +238,7 @@ function longFixture() {
 }
 for (const profile of ["classic", "compact"]) for (const mode of ["pages", "continuous"]) test(`B23 ${profile}/${mode}: every zoom, final scene, repeated direction and genuine PDF invariants`, async ({ page, nativeApp }, info) => {
   test.setTimeout(300000); await start(page, longFixture());
-  await page.locator("#profile").selectOption(profile);
+  await selectLayoutProfile(page, profile);
   if (mode === "continuous") await page.locator("#view-mode").click();
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await page.evaluate(() => { (window as any).navOriginal = (document.querySelector(".tiptap") as any).editor.state.doc; });

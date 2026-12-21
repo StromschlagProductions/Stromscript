@@ -24,11 +24,15 @@ env:
   VITE_WORKPLACE_PREVIEW: ${{ inputs.workplace_only && '1' || '0' }}
 jobs:
   web:
-    name: Web · Build und Browserprüfungen
+    name: Web · Build und Browserprüfungen · ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     runs-on: ubuntu-24.04
-    # Full traced browser coverage now exceeds 41 minutes before the existing
-    # resource/output checks. This is the runner allowance, not a test budget.
-    # Per-test deadlines and every measured performance limit remain unchanged.
+    # Keep every case and the existing 60-minute runner allowance. The complete
+    # two-engine suite reached case 1073/1076 when that allowance expired.
+    # Each engine runs its full unchanged selection; neither cancels the other.
     timeout-minutes: 60
     defaults:
       run:
@@ -69,12 +73,12 @@ jobs:
         run: bash ../ci/prepare-ubuntu.sh
       - run: npx playwright install --with-deps chromium webkit
       - name: Probabilistischer Kandidat · gebaute Offlineanbindung und synthetische Methodenkontrollen
-        if: github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        if: github.event_name == 'workflow_dispatch' && inputs.workplace_only && matrix.browser == 'chromium'
         run: |
           RUNTIME_CANDIDATE_BUILT=1 STROM_CANDIDATE_SHOTS="$PWD/runtime-candidate/shots" npx playwright test -c playwright.probabilistic.config.ts --reporter=line --output=test-results/runtime-candidate
           node ../shared/runtime-analysis/examples/probabilistic-benchmark.mjs "$PWD/runtime-candidate/measurements"
       - uses: actions/upload-artifact@v6
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.workplace_only && matrix.browser == 'chromium'
         with:
           name: STROMSCRIPT-runtime-candidate
           path: |
@@ -82,7 +86,7 @@ jobs:
             web/test-results/runtime-candidate/
           if-no-files-found: warn
       - name: "Arbeitsplatz: sicherer Paketstand und gebaute Browserprüfung"
-        if: github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        if: github.event_name == 'workflow_dispatch' && inputs.workplace_only && matrix.browser == 'chromium'
         run: |
           node ../ci/workplace/bundle.mjs
           node ../ci/workplace/audit.mjs dist ../dist/workplace-audit.json
@@ -96,7 +100,7 @@ jobs:
           STROM_UPDATE_FROM: ${{ runner.temp }}/stromscript-public-baseline
           STROM_WORKPLACE_SHOTS: ${{ github.workspace }}/web/workplace-shots
       - uses: actions/upload-artifact@v6
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.workplace_only
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.workplace_only && matrix.browser == 'chromium'
         with:
           name: STROMSCRIPT-Web-Workplace
           path: |
@@ -106,48 +110,51 @@ jobs:
             web/test-results/workplace/
           if-no-files-found: warn
       - name: Gebautes Offlinepaket einschließlich erstmaliger Worker-/PDF-Nutzung
+        if: matrix.browser == 'chromium'
         run: |
           node ../ci/preview/package.mjs
           npx playwright test -c playwright.packaged.config.ts --reporter=line --output=test-results/packaged
         env:
           STROM_PACKAGED: "1"
       - name: WebKit · kalter Dokumentwechsel und Navigationsgeometrie
+        if: matrix.browser == 'webkit'
         run: npm test -- --project=webkit --workers=1 tests/cold-pagination.spec.ts tests/brand-navigation.spec.ts --reporter=line --output=test-results/webkit-viewport
-      - name: Browserprüfungen Chromium und WebKit
+      - name: Browserprüfungen · ${{ matrix.browser }}
         if: ${{ !cancelled() }}
-        run: npm test -- --workers=1 --reporter=line,github,junit,html --trace=retain-on-failure --output=test-results/browser
+        run: npm test -- --project=${{ matrix.browser }} --workers=1 --reporter=line,github,junit,html --trace=retain-on-failure --output=test-results/browser
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_NAME: results/junit.xml
           PLAYWRIGHT_HTML_OPEN: never
       - name: Gemeinsame sichtbare Originalschrift ohne separaten Zeichendienst
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
         run: npm test -- --project=chromium --workers=1 tests/common-renderer.spec.ts --reporter=line --output=test-results/common-renderer
       - name: Gemeinsame Web-Oberfläche aufnehmen (synthetische Daten)
+        if: matrix.browser == 'chromium'
         run: npm test -- --project=chromium --workers=1 tests/workshop.spec.ts --grep 'real early' --reporter=line --output=test-results/ui-comparison
         env:
           STROM_WORKSHOP_SHOTS: ${{ github.workspace }}/ui-shots/web
           STROM_UI_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: always() && matrix.browser == 'chromium'
         with:
           name: STROMSCRIPT-Werkstattleiste-Screenshots-Web
           path: ui-shots/web/
           retention-days: 14
           if-no-files-found: ignore
       - name: Wiederholte Sitzungen mit drei großen Dokumenten und Spielzeitworker
-        if: always() && !cancelled()
+        if: always() && !cancelled() && matrix.browser == 'chromium'
         run: npm test -- --project=chromium --workers=1 tests/resource-lifetime.spec.ts --reporter=line --output=test-results/resources
         env:
           STROM_SOAK: "1"
       - name: Schreiben und Undo während großer PDF-Ausgabe
-        if: always() && !cancelled()
+        if: always() && !cancelled() && matrix.browser == 'chromium'
         run: npm test -- --project=chromium --workers=1 tests/output-concurrency.spec.ts --reporter=line --output=test-results/output-concurrency
         env:
           STROM_OUTPUT_PERF: "1"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: PR-Web-Ressourcen
+          name: PR-Web-Ressourcen-${{ matrix.browser }}
           path: |
             web/test-results/resources/**/resources.json
             web/test-results/webkit-viewport/**/motion.json
@@ -156,18 +163,29 @@ jobs:
           if-no-files-found: ignore
       - name: Ergebnis im Pull Request
         if: always()
-        run: node ../ci/pr/junit-summary.mjs "Web-Browserprüfungen" results/junit.xml
+        run: node ../ci/pr/junit-summary.mjs "Web-Browserprüfungen · ${{ matrix.browser }}" results/junit.xml "${{ matrix.browser }}" "PR-Web-Diagnose-${{ matrix.browser }}"
       - name: Diagnose bei Fehlern
         if: failure()
         uses: actions/upload-artifact@v6
         with:
-          name: PR-Web-Diagnose
+          name: PR-Web-Diagnose-${{ matrix.browser }}
           path: |
             web/playwright-report/
             web/test-results/
             web/results/
           retention-days: 14
           if-no-files-found: ignore
+
+  web-complete:
+    name: Web · Build und Browserprüfungen
+    needs: web
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Beide vollständigen Engine-Prüfungen müssen erfolgreich sein
+        env:
+          STROM_ENGINE_RESULT: ${{ needs.web.result }}
+        run: test "$STROM_ENGINE_RESULT" = success
 
   web-performance:
     name: Web · Schreiblatenz 224 Seiten · ${{ matrix.zoom }} %

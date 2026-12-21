@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
 import { roleId } from "./helpers/role-names-fixture";
 import { spawnSync } from "node:child_process";
@@ -52,7 +53,7 @@ test("all nine adjacent sound-type pairs lose only their inner margin, including
   const scene = add(doc, 0, "INT. NÄCHSTE SZENE – TAG"), afterScene = add(doc, 5, "AFTER_SCENE");
   await open(page, doc); const before = await native(page);
   for (const profile of ["classic", "compact"]) {
-    await page.locator("#profile").selectOption(profile);
+    await selectLayoutProfile(page, profile);
     for (const pair of pairs) { await margin(page, pair.before, 18.4); await margin(page, pair.first, 18.4); await margin(page, pair.second, 0); }
     for (const id of [role, single, regie, afterRegie, afterDirection, afterEmpty, afterScene]) await margin(page, id, 18.4);
     for (const id of [dialogue, direction, soundEmpty, afterSoundEmpty]) await margin(page, id, 0);
@@ -75,7 +76,7 @@ test("actual PDFs retain outside gaps, manual blank lines and normal inner leadi
   add(doc, 2, "Mara", roleId(1)); add(doc, 3, "Normaler Dialog."); add(doc, 6, "BEFORE_EMPTY"); add(doc, 1, ""); add(doc, 7, "AFTER_EMPTY");
   await open(page, doc);
   for (const profile of ["classic", "compact"]) {
-    await page.locator("#profile").selectOption(profile); const data = await pdf(page, info, `${profile}-spacing.pdf`);
+    await selectLayoutProfile(page, profile); const data = await pdf(page, info, `${profile}-spacing.pdf`);
     expect(distance(data, "REGIE_BEFORE", "FIRST_SOUND")).toBeCloseTo(25.8, 1);
     expect(distance(data, "FIRST_SOUND", "SECOND_SOUND")).toBeCloseTo(12, 1);
     expect(distance(data, "SECOND_SOUND", "THIRD_SOUND")).toBeCloseTo(12, 1);

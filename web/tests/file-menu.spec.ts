@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect } from "./helpers/platform-test";
 import { openFileSubmenu } from "./helpers/menus";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -9,7 +10,7 @@ async function start(page: Page) {
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await page.locator("#file").setInputFiles({ name: "MENÜPROBE.stromscript", mimeType: "application/json", buffer: readFileSync("../shared/fixtures/studio-v1.json") });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  await page.locator("#profile").selectOption("classic"); await page.locator("#zoom").selectOption("150");
+  await selectLayoutProfile(page, "classic"); await page.locator("#zoom").selectOption("150");
   await page.locator(".tiptap").press("Control+Home");
   await expect(page.locator("body")).not.toHaveClass(/workshop-moving/);
   await page.evaluate(() => document.fonts.ready);

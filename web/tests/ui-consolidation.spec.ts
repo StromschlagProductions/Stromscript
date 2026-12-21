@@ -9,7 +9,7 @@ test("B11 view icon keeps its width and neighboring controls fixed", async ({ pa
       document.documentElement.style.setProperty("--ui-scale", String(scale / 100));
       window.dispatchEvent(new Event("strom-ui-scale"));
     }, scale);
-    const rects = () => page.locator("#view-mode,#profile,#zoom").evaluateAll(nodes => nodes.map(n => {
+    const rects = () => page.locator("#view-mode,#zoom").evaluateAll(nodes => nodes.map(n => {
       const r = n.getBoundingClientRect(); return { id: n.id, x: r.x, y: r.y, width: r.width, height: r.height };
     }));
     // The narrower workspace may need toolbar scrolling. Establish a visible

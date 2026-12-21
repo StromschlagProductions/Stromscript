@@ -202,6 +202,10 @@ Optional hält `project.scriptNotes` das Format `stromscript.script-notes`, Vers
 
 `visible:false` blendet alle Kästen vollständig aus, `showDone:false` nur umgesetzte. Anlegen/Platzieren aktiviert beide Sichtbarkeiten. Unbekannte zulässige Felder am Store und den Platzierungen bleiben erhalten. Bekannte ungültige Daten werden abgelehnt (u.a. doppelte Ideenkennung, negative/nicht ganzzahlige Position); höchstens 5000 Platzierungen und 8 MB Metadaten. Fremde/zukünftige Formate bleiben opak und werden nicht bearbeitet. Keine Notizdaten in Produktionsprojektionen, Spielzeit, Takes oder Besetzung.
 
+## I29 / I35 · reine Geräteoberfläche
+
+Das optionale Start-/Über-Fenster und die Menüordnung erzeugen keine neuen Projekt-/Dateifelder. `stromscript-show-intro` ist eine lokale Geräteeinstellung, außerhalb nativer Projekte, Zwischenablage, Fountain und PDF. Grafiken gehören zum unveränderlichen Programm-/Offlinepaket; die bestehende Warte-/Integritätslogik der PWA bleibt erhalten.
+
 
 ## B33 · gespeicherte Rollen- und Szenennamen
 

@@ -15,7 +15,7 @@ async function start(page:Page,text?:string) {
 const errors=(page:Page)=>page.locator('.spelling-error[data-spelling-word="Feler"]');
 async function actions(page:Page) {
   await page.locator('nav > details').nth(1).locator('summary').first().click();
-  await page.locator('#spelling-actions').click();
+  await page.locator('#spelling-settings-open').click();await page.locator('#spelling-actions').click();
   return page.getByRole('dialog',{name:'Wortaktionen',exact:true});
 }
 async function settings(page:Page) {
@@ -116,7 +116,7 @@ test.describe('touch access',()=>{
     const before=await page.locator('#paper .tiptap').evaluate(el=>({doc:(el as any).editor.getJSON(),height:el.getBoundingClientRect().height}));
     await errors(page).tap();
     await page.locator('nav > details').nth(1).locator('summary').first().tap();
-    await page.locator('#spelling-actions').tap();
+    await page.locator('#spelling-settings-open').tap();await page.locator('#spelling-actions').tap();
     const d=page.getByRole('dialog',{name:'Wortaktionen',exact:true});
     await d.getByRole('button',{name:'Fehler',exact:true}).tap();
     await expect(page.locator('#paper .tiptap')).toContainText('Ein Fehler.');

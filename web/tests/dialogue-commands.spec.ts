@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect } from "@playwright/test";
 import { ready } from "./helpers/drive";
 const id = (n: number) => `97000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -17,7 +18,7 @@ for (const profile of ["classic", "compact"]) test(`B12 inserts a direction insi
   await ready(page);
   await page.locator("#file").setInputFiles({ name: "DIALOG.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  await page.locator("#profile").selectOption(profile);
+  await selectLayoutProfile(page, profile);
   const original = await snapshot(page);
   await page.locator('.tiptap p[data-kind="3"]').click();
   await page.keyboard.press("Home");
@@ -99,7 +100,7 @@ for (const profile of ["classic", "compact"]) test(`B14 role Enter Tab direction
   await ready(page);
   await page.locator("#file").setInputFiles({ name: "B14.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ...fixture, blocks: fixture.blocks.slice(0, 2) })) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  await page.locator("#profile").selectOption(profile);
+  await selectLayoutProfile(page, profile);
   await page.locator('.tiptap p[data-kind="2"]').click(); await page.keyboard.press("End"); await page.keyboard.press("Enter");
   await expect(page.locator("#kind")).toHaveValue("3");
   const before = await snapshot(page);

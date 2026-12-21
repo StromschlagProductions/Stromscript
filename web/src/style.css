@@ -2406,3 +2406,7 @@ body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before {
 :is(.tiptap, .script-measure) p[data-acoustic-joined="true"] { margin-top: 0; }
 body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-joined { margin-top: 0; }
 body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { margin-top: 13.8pt; }
+
+/* I29: a visible check distinguishes view state from a plain command. */
+:is(#focus, #nav, #cast-toggle, #cover-toggle, #menu-view-mode)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
+:is(#focus, #nav, #cast-toggle, #cover-toggle, #menu-view-mode)[aria-pressed="true"]::before { visibility: visible; }

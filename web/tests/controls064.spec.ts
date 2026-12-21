@@ -154,19 +154,26 @@ test("Menüpfad folgt Maus und Tastatur; Escape, Außenklick, Befehl und abgebro
   await page.keyboard.press("Escape");
   await expect(file).not.toHaveAttribute("open", "");
   // Every nested menu path must close when a different top-level path is entered.
-  for (const label of ["Importieren", "Exportieren", "Fountain"]) {
-    const top = page.locator("nav > details").nth(label === "Fountain" ? 1 : 0);
+  for (const [label, topIndex, next] of [["Importieren", 0, "Ansicht"], ["Exportieren", 0, "Ansicht"], ["Projekt", 0, "Ansicht"], ["Layoutprofil", 2, "Datei"]] as const) {
+    const top = page.locator("header nav > details").nth(topIndex);
     await top.locator(":scope > summary").click();
     const sub = top
       .locator("details.submenu")
-      .filter({ has: page.locator("summary", { hasText: label }) });
+      .filter({ has: page.locator("summary", { hasText: new RegExp(`^${label}$`) }) });
     await sub.locator("summary").hover();
     await expect(sub.locator(".submenu-items")).toBeVisible();
-    await page.getByText("Ansicht", { exact: true }).hover();
+    await page.getByText(next, { exact: true }).hover();
     await expect(sub.locator(".submenu-items")).not.toBeVisible();
     await page.mouse.click(1590, 990);
     await expect(page.locator("nav details[open]")).toHaveCount(0);
   }
+  // Fountain retains its real context path after removal from Bearbeiten.
+  await page.locator(".tiptap").click({ button: "right" });
+  const fountain = page.locator(".context-menu details.submenu").filter({ has: page.locator("summary", { hasText: "Fountain" }) });
+  await fountain.locator("summary").hover();
+  await expect(fountain.locator(".submenu-items")).toBeVisible();
+  await page.mouse.click(1590, 990);
+  await expect(page.locator(".context-menu")).toHaveCount(0);
   await file.locator(":scope > summary").click();
   await summary.hover();
   const chooser = page.waitForEvent("filechooser");

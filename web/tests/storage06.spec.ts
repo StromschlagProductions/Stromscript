@@ -1,3 +1,4 @@
+import { writingDevice } from "../writing-device";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
 import {
@@ -95,7 +96,7 @@ test("Import → Strg+S → Drive; native aktuelle Datei, Kopie ohne neue Zuordn
   await expect(
     page.getByRole("dialog", { name: "Änderungen speichern", exact: true }),
   ).toHaveCount(0);
-  const other = await browser.newContext();
+  const other = await browser.newContext({storageState:writingDevice});
   const second = await other.newPage();
   await fakeGoogle(second, files);
   await ready(second);

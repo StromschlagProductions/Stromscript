@@ -1,3 +1,4 @@
+import { openRoleTab } from "./helpers/menus";
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import type { Page, TestInfo } from "@playwright/test";
 import { writeFileSync, existsSync, mkdirSync } from "node:fs";
@@ -87,7 +88,7 @@ async function exportPdf(page: Page, info: TestInfo, name: string, choice?: "Kom
 test("I26: Reiter Rollen als Kanalliste mit Kennzahlen; Figur-Symbol öffnet ihn, Besetzung bleibt erreichbar", async ({ page }) => {
   await start(page, soloDocument(), "SOLOPROBE");
   await expect(page.locator(".side-tabs button")).toHaveText(["Szenen", "Ideenpool", "Rollen"]);
-  await page.locator("#casting").click();
+  await openRoleTab(page);
   await expect(page.locator("#side-tab-roles")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#roles-panel")).toBeVisible();
   await expect(page.locator("#roles-panel .solo-name")).toHaveText(["ERZÄHLER", "MARA", "DARIUS", "ATMO", "SFX", "MUSIK"]);
@@ -120,7 +121,7 @@ async function samePlace(page: Page, locator: import("@playwright/test").Locator
 
 test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeilen, Hinweis und Alle zeigen", async ({ page }) => {
   await start(page, soloDocument(8), "SOLOPROBE");
-  await page.locator("#casting").click();
+  await openRoleTab(page);
   const breaksBefore = await page.locator("#paper .page-break").count();
   const zoom = await page.locator("#zoom").inputValue();
   // Cursor in einen Satz von DARIUS (Szene 3) setzen und dessen Bildschirmlage merken.
@@ -203,7 +204,7 @@ test("I26: Solo und Mute wie im Mischpult direkt auf der Skriptseite, Trennzeile
 
 test("I26: gefiltert nur vorhandene Zeilen bearbeiten, Rückgängig wie immer, Zustand nicht in der Projektdatei", async ({ page }) => {
   await start(page, soloDocument(), "SOLOPROBE");
-  await page.locator("#casting").click();
+  await openRoleTab(page);
   const count = () => page.locator("#paper .tiptap > p").count();
   const total = await count();
   await row(page, channel(DARIUS)).getByRole("button", { name: "Solo DARIUS" }).click();
@@ -247,7 +248,7 @@ test("I26: gefiltert nur vorhandene Zeilen bearbeiten, Rückgängig wie immer, Z
 
 test("I26: optional mit Stichwort – blasse Antwortzeile, Voreinstellung aus, je Gerät gemerkt", async ({ page }) => {
   await start(page, soloDocument(), "SOLOPROBE");
-  await page.locator("#casting").click();
+  await openRoleTab(page);
   await expect(page.locator("#solo-cue")).not.toBeChecked();
   await row(page, channel(DARIUS)).getByRole("button", { name: "Solo DARIUS" }).click();
   await settled(page);
@@ -264,7 +265,7 @@ test("I26: optional mit Stichwort – blasse Antwortzeile, Voreinstellung aus, j
   expect(await page.evaluate(() => localStorage.getItem("stromscript-solo-cue"))).toBe("true");
   await page.reload();
   await expect(page.locator("#status")).toHaveText(/Lokal/);
-  await page.locator("#casting").click();
+  await openRoleTab(page);
   await expect(page.locator("#solo-cue")).toBeChecked();
 });
 
@@ -275,7 +276,7 @@ test("I26: PDF – ohne Filter unverändert; mit Filter Rückfrage, Auszug mit V
   if (names && plain.filename !== undefined) expect(plain.filename).toBe("SOLOPROBE.pdf");
   const full = check(info, plain.target, { label: null, present: ["Der Erzähler eröffnet Szene 1.", "BESETZUNG:"] });
 
-  await page.locator("#casting").click();
+  await openRoleTab(page);
   await row(page, channel(DARIUS)).getByRole("button", { name: "Solo DARIUS" }).click();
   await row(page, channel(MARA)).getByRole("button", { name: "Solo MARA" }).click();
   await settled(page);

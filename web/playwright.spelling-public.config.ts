@@ -1,3 +1,4 @@
+import { writingDevice } from './writing-device';
 import { defineConfig } from '@playwright/test';
 const baseURL = process.env.STROM_PUBLIC_URL ?? 'https://larseickstaedt.de/Stromscript/';
 const target = new URL(baseURL);
@@ -9,11 +10,11 @@ export default defineConfig({
   grepInvert:/word shortcuts only operate in the focused script editor/,
   globalSetup:'./tests/helpers/spelling-public-setup.ts',
   workers:1, timeout:90000,
-  use:{baseURL,headless:true},
+  use: { storageState: writingDevice,baseURL,headless:true},
   ...(local ? {webServer:{command:'node ../dist/STROMSCRIPT-Web-Testversion/serve.mjs',
     url:baseURL,env:{PORT:target.port||'4179'},reuseExistingServer:false}} : {}),
   projects:[
-    {name:'chromium',use:{browserName:'chromium',launchOptions:{executablePath:process.env.CHROMIUM_PATH}}},
-    {name:'webkit',use:{browserName:'webkit'}},
+    {name:'chromium',use: { storageState: writingDevice,browserName:'chromium',launchOptions:{executablePath:process.env.CHROMIUM_PATH}}},
+    {name:'webkit',use: { storageState: writingDevice,browserName:'webkit'}},
   ],
 });

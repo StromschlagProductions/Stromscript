@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { roleNamesFixture, roleId } from "./helpers/role-names-fixture";
 import { AcousticNames, acousticRuns } from "../src/acoustic-role-names";
@@ -153,7 +154,7 @@ test("cancel and retired forms never change a project; narrow keyboard preview s
 test("PDF and print show matching sound names with original fonts, colors and run styles", async ({ page }, info) => {
   await open(page); await page.emulateMedia({ media: "print" }); await expect(block(page, 103).locator(".acoustic-role-name").first()).toHaveCSS("text-transform", "uppercase"); await expect(block(page, 103)).toHaveCSS("color", "rgb(0, 128, 0)"); await page.emulateMedia({ media: "screen" });
   for (const profile of ["classic", "compact"]) {
-    await page.locator("#profile").selectOption(profile); const pending = page.waitForEvent("download"); await page.locator("#pdf").click(); const path = info.outputPath(`${profile}-names.pdf`); await (await pending).saveAs(path);
+    await selectLayoutProfile(page, profile); const pending = page.waitForEvent("download"); await page.locator("#pdf").click(); const path = info.outputPath(`${profile}-names.pdf`); await (await pending).saveAs(path);
     const result = spawnSync(process.env.PYTHON ?? "python", ["-c", "import fitz,json,sys; d=fitz.open(sys.argv[1]); print(json.dumps({'text':' '.join(p.get_text() for p in d),'spans':[s for p in d for b in p.get_text('dict')['blocks'] if 'lines' in b for l in b['lines'] for s in l['spans']]}))", path], { encoding: "utf8" });
     expect(result.status, result.stderr).toBe(0); const pdf = JSON.parse(result.stdout), text = pdf.text.replace(/\s+/g, " ");
     expect(text).toContain("BARLO bellt neben Barlometer"); expect(text).toContain("Theme DARIUS und IRMGARD"); expect(text).toContain("Darius und Barlo sprechen"); expect(text).toContain("STRASSE");

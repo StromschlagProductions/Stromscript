@@ -231,6 +231,19 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
       await connection();
       if (!fresh(t) || !group.isConnected) return;
       const words:string[]=await call('suggest',{word:t.word});
+      // Suggestions precede the actions. Keep an already pressed action in
+      // place until its native click has completed, including a slow press.
+      if(group.matches(':active'))await new Promise<void>(resolve=>{
+        const released=()=>{
+          window.removeEventListener('pointerup',released,true);
+          window.removeEventListener('pointercancel',released,true);
+          window.removeEventListener('blur',released,true);
+          setTimeout(resolve,0);
+        };
+        window.addEventListener('pointerup',released,true);
+        window.addEventListener('pointercancel',released,true);
+        window.addEventListener('blur',released,true);
+      });
       if (!fresh(t) || !group.isConnected) return;
       if(words.length){
         const suggestions=document.createElement('div');suggestions.className='spelling-suggestions';
@@ -247,10 +260,10 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
   attachContext=(parent,pos)=>{
     const t=issueTarget(pos);if(t)void actions(parent,t);
   };
-  function wordActions() {
-    const t=target();
+  function wordActions(t = target()) {
     if (!t) {notice('Cursor bitte in ein Wort setzen.');return;}
-    const d=modal('Wortaktionen');void actions(d,t);
+    if (!fresh(t)) {notice('Gewähltes Wort wurde geändert. Bitte erneut auswählen.');return;}
+    const d=modal('Wortaktionen');el('p',d,`Aktuelles Wort: ${t.word}`);void actions(d,t);
   }
   async function next() {
     const epoch=focusEpoch,owner=activeEntry(),field=activeField;
@@ -270,13 +283,23 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
     editor.commands.setTextSelection({from:selected.from,to:selected.to});editor.view.focus();editor.commands.scrollIntoView();
   }
   function settings() {
+    // Capture before the modal takes focus (also for touch and other text hosts).
+    const selectedWord=target();
     const d=modal('Rechtschreibung und persönliches Wörterbuch');d.id='spelling-settings';
     checkbox(d,'Deutsche Rechtschreibung aktiv',enabled,value=>{
       try {localStorage.setItem('stromscript-spelling',String(value));} catch {notice('Einstellung konnte nicht gespeichert werden.',true);return;}
       enabled=value;revision++;clearTimeout(timer);clear();if (!value) stop();schedule();
       editor.view.dom.setAttribute('spellcheck',String(!enabled));ideas.view.dom.setAttribute('spellcheck','false');paint();
     });
-    el('p',d,'Ein persönliches Wörterbuch für alle Projekte. Schreibweisen werden erst nach erfolgreicher Speicherung gelernt. Hilfe und Tastenkürzel stehen unter Bearbeiten → Hilfe zur Rechtschreibung.');
+    el('p',d,'Ein persönliches Wörterbuch für alle Projekte. Schreibweisen werden erst nach erfolgreicher Speicherung gelernt.');
+    const currentWord=button(d,'Aktuelles Wort prüfen …',()=>{d.close();wordActions(selectedWord);}); currentWord.id='spelling-actions';
+    currentWord.disabled=!selectedWord;
+    el('p',d,selectedWord?`Gewähltes Wort: ${selectedWord.word}`:'Zuerst den Cursor in das gewünschte Wort setzen.');
+    const nextWord=button(d,'Nächste Fundstelle · Strg+M',()=>{d.close();void next();}); nextWord.id='spelling-next'; nextWord.setAttribute('aria-keyshortcuts','Control+M');
+    const help=el('details',d); help.id='spelling-help'; el('summary',help,'Hilfe und Tastenkürzel');
+    el('p',help,'Rechtsklick auf ein rot unterstrichenes Wort: Vorschläge stehen zuerst, danach Wort lernen und Einmal ignorieren. Auf iPad/Touch: Cursor in das Wort setzen und hier Aktuelles Wort prüfen öffnen.');
+    el('p',help,'Wort lernen: Alt+L (L wie Lernen). Nächste Fundstelle: Strg+M (auf dem Mac ebenfalls Control). Beide Kürzel gelten im fokussierten, bearbeitbaren Skript, Ideenpool und in Skriptnotizen. Sie bleiben im aktiven Bereich. AltGr, zusätzliche Modifikatoren und IME-Eingabe lösen keine Wortaktion aus. Gedrückthalten wiederholt den Befehl nicht. Strg+L bleibt der Browseradresszeile vorbehalten. Am Dokumentende wird nicht automatisch umgesprungen.');
+    el('p',help,'Das persönliche Wörterbuch gilt für alle Projekte. Verwaltung, Import/Export und optionaler Geräteabgleich stehen in diesem Fenster. Prüfung und gelernte Wörter funktionieren nach vollständigem Laden auch offline.');
 
     const sync=el('p',d);const syncState=()=>sync.textContent=dictionarySyncStatus;
     syncState();window.addEventListener('strom-dictionary-sync-status',syncState);d.addEventListener('close',()=>window.removeEventListener('strom-dictionary-sync-status',syncState));
@@ -313,11 +336,7 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
     const licenses=el('a',d,'Hunspell, Wörterbuch: Quellen und Lizenzen');licenses.href=import.meta.env.BASE_URL+'spelling/LICENSES.txt';licenses.target='_blank';licenses.rel='noopener';
   }
   const edit=document.querySelectorAll('nav > details')[1].querySelector('.menu-items')!;
-  const learnCommand=button(edit,'Wort lernen · Alt+L',()=>void learn());learnCommand.id='spelling-learn';learnCommand.setAttribute('aria-keyshortcuts','Alt+L');
-  const nextCommand=button(edit,'Nächste Fundstelle · Strg+M',()=>void next());nextCommand.id='spelling-next';nextCommand.setAttribute('aria-keyshortcuts','Control+M');
-  button(edit,'Wortaktionen …',wordActions).id='spelling-actions';
   button(edit,'Rechtschreibung und Wörterbuch …',settings).id='spelling-settings-open';
-  button(edit,'Hilfe zur Rechtschreibung …',()=>{const d=modal('Hilfe zur Rechtschreibung');el('p',d,'Rechtsklick auf ein rot unterstrichenes Wort: Vorschläge stehen zuerst, danach Wort lernen und Einmal ignorieren. Auf iPad/Touch: Cursor in das Wort setzen und Bearbeiten → Wortaktionen öffnen.');el('p',d,'Wort lernen: Alt+L (L wie Lernen). Nächste Fundstelle: Strg+M (auf dem Mac ebenfalls Control), zusätzlich im Menü Bearbeiten. Beide Kürzel gelten im fokussierten, bearbeitbaren Skript, Ideenpool und in Skriptnotizen. Sie bleiben im aktiven Bereich. AltGr, zusätzliche Modifikatoren und IME-Eingabe lösen keine Wortaktion aus. Gedrückthalten wiederholt den Befehl nicht. Strg+L bleibt der Browseradresszeile vorbehalten. Am Dokumentende wird nicht automatisch umgesprungen.');el('p',d,'Das persönliche Wörterbuch gilt für alle Projekte. Verwaltung, Import/Export und optionaler Geräteabgleich stehen unter Bearbeiten → Rechtschreibung und Wörterbuch. Prüfung und gelernte Wörter funktionieren nach vollständigem Laden auch offline.');}).id='spelling-help';
   document.addEventListener('keydown',event=>{
     if (event.defaultPrevented || event.isComposing || editor.view.composing || event.keyCode===229 || event.getModifierState('AltGraph') || ideas.view.composing || !editor.isEditable || !(event.target instanceof Element) || !(event.target===editor.view.dom||ideas.view.dom.contains(event.target)||event.target.matches('.script-note-text'))) return;
     if(event.shiftKey || event.metaKey || (event.target instanceof Element && !event.target.matches('.script-note-text')&&event.target.closest('input,textarea,select,dialog,[contenteditable="false"]')))return;

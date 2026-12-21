@@ -1,3 +1,4 @@
+import { dismissStartup } from '../../ci/dismiss-startup.mjs';
 // Real HTTPS deployment acceptance. Isolated synthetic browser data only.
 import {chromium,expect} from '@playwright/test';
 import {PDFDocument} from 'pdf-lib';
@@ -9,6 +10,13 @@ const out=process.env.STROM_PUBLIC_OUTPUT||'public-check';await mkdir(out,{recur
 const localProbe=process.env.STROM_PUBLIC_LOCAL_PROBE==='1';
 if(localProbe&&!['127.0.0.1','localhost'].includes(new URL(url).hostname))throw Error('Local probe flag is loopback-only');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+async function selectProfile(page,profile){
+ const view=page.locator('header nav > details').filter({has:page.locator('summary').filter({hasText:/^Ansicht$/})});
+ if(!await view.evaluate(el=>el.open))await view.locator(':scope > summary').click();
+ const owner=page.locator('#layout-profile-menu');
+ if(!await owner.evaluate(el=>el.open)){await owner.locator(':scope > summary').focus();await page.keyboard.press('ArrowRight');}
+ await page.locator('#profile').selectOption(profile);await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+}
 try{
  const context=await browser.newContext({viewport:{width:1600,height:1000},baseURL:url});
  const page=await context.newPage(),errors=[],offlineDiagnostics=[];page.on('pageerror',e=>errors.push(e.message));
@@ -17,7 +25,7 @@ try{
  page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)offlineDiagnostics.push({url:r.url(),status:r.status()});});
  await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
  const response=await page.goto(url,{waitUntil:'networkidle',timeout:60000});expect(response.status()).toBe(200);
- await expect(page).toHaveTitle('STROMSCRIPT');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await expect(page).toHaveTitle('STROMSCRIPT');await expect(page.locator('#status')).toHaveText('Lokal bereit');await dismissStartup(page);
  const info=await(await page.request.get(new URL('build-info.json',url).href)).json();
  expect(info.sourceCommit).toMatch(/^[a-f0-9]{40}$/);if(!localProbe){expect(info.mode).toBe('production');await expect(page.locator('#workplace-preview-label')).toHaveCount(0);}
  const expected=process.env.STROM_EXPECTED_COMMIT||process.env.GITHUB_SHA;
@@ -52,9 +60,10 @@ try{
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OEFFENTLICH GESCHRIEBEN');await page.keyboard.press('Control+s');
  const dialog=page.getByRole('dialog',{name:'Speichern unter',exact:true});await dialog.getByLabel('Geräteabgleich',{exact:true}).uncheck();await dialog.getByRole('button',{name:'Speichern',exact:true}).click();
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await page.reload();await expect(page.locator('.tiptap')).toContainText('OEFFENTLICH GESCHRIEBEN');
- await page.locator('#profile').selectOption('classic');await page.locator('#zoom').selectOption('150');await page.evaluate(()=>document.fonts.ready);
+ await selectProfile(page,'classic');await page.locator('#zoom').selectOption('150');await page.evaluate(()=>document.fonts.ready);
  const palette=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);expect(palette).toBe('rgb(21, 25, 30)');
- await expect(page.locator('#workshop-brand strong')).toHaveText('STROMSCRIPT');await expect(page.locator('#workshop-brand img')).toBeVisible();
+ const wordmark=page.locator('#workshop-brand strong img');await expect(wordmark).toHaveAttribute('alt','STROMSCRIPT');await expect(wordmark).toHaveAttribute('src',/branding\/startscreen\/stromscript-wordmark-segoe-white\.png$/);await expect(wordmark).toBeVisible();
+ await expect.poll(()=>wordmark.evaluate(img=>img.complete&&img.naturalWidth===1585&&img.naturalHeight===330)).toBe(true);await expect(page.locator('#workshop-brand > img')).toBeVisible();
  await page.screenshot({path:out+'/Skript-oeffentlich.png'});
  await expect(page.locator('#side-tab-plan')).toHaveText('Ideenpool');
  await page.locator('#side-tab-plan').click();await page.locator('.ideas-doc').click();await page.keyboard.type('OEFFENTLICHER PLANUNGSGEDANKE');
@@ -66,9 +75,10 @@ try{
  await page.locator('.tiptap').press('Control+End');await page.keyboard.type(' OFFLINE ERHALTEN');await page.keyboard.press('Control+s');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await page.reload();await expect(page.locator('.tiptap')).toContainText('OFFLINE ERHALTEN');
  await page.locator('#workshop-section-6').click();await expect(page.locator('.forge-ideas .ideas-doc')).toContainText('OEFFENTLICHER PLANUNGSGEDANKE');
- await expect(page.locator('.forge-views')).toHaveCount(0);await expect(page.locator('.forge-head h1')).toHaveText('Story Forge');
+ await expect(page.locator('.forge-ideas')).toHaveAttribute('aria-label','Ideenpool');await expect(page.locator('.forge-head h1')).toHaveText('Story Forge');await expect(page.locator('.forge-views')).toHaveCount(0);
+ expect(await page.locator('.forge-ideas .idea').evaluateAll(els=>els.map(e=>e.getAttribute('data-idea-id')))).toEqual(ideaIds);
  await page.screenshot({path:out+'/Story-Forge-Ideen-oeffentlich-offline.png'});
- const graphic=page.locator('.forge-compact-toggle');if(await graphic.getAttribute('aria-pressed')!=='true')await graphic.click();await expect(graphic).toHaveAttribute('aria-pressed','true');await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
+ const graphic=page.locator('.forge-compact-toggle');if(await graphic.getAttribute('aria-pressed')!=='true')await graphic.click();await expect(graphic).toHaveAttribute('aria-pressed','true');await expect(page.locator('.scene-timeline')).toBeVisible();await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');
  if(process.env.STROM_EXPECT_PORTRAITS==='1'){
   const portraits=page.getByRole('figure',{name:'GEORGE und STEVEN'});
   await expect(portraits.locator('figcaption span')).toHaveText(['GEORGE','STEVEN']);
@@ -83,7 +93,7 @@ try{
  await page.locator('#workshop-section-0').click();await expect(page.locator('.tiptap')).toContainText('OFFLINE ERHALTEN');
  const pdfs=[];
  for(const profile of ['classic','compact']){
-  await page.locator('#profile').selectOption(profile);
+  await selectProfile(page,profile);
   const event=page.waitForEvent('download');await page.locator('#pdf').evaluate(b=>b.click());const file=await event;
   expect(file.suggestedFilename()).toBe('OEFFENTLICHE PRUEFUNG.pdf');const stream=await file.createReadStream(),parts=[];for await(const p of stream)parts.push(p);const bytes=Buffer.concat(parts);
   await writeFile(out+'/'+profile+'-offline.pdf',bytes);const pdf=await PDFDocument.load(bytes);expect(pdf.getPageCount()).toBeGreaterThan(0);expect(pdf.context.enumerateIndirectObjects().some(([,o])=>String(o).includes('/FontFile2'))).toBe(true);pdfs.push({profile,pages:pdf.getPageCount(),embeddedFonts:true});

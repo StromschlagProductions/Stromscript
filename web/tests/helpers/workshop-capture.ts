@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./menus";
 import { expect, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,12 +17,16 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await save.getByRole("button", { name: "Speichern", exact: true }).click();
   if (native) await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
   else await expect(page.locator("#sync-status")).toContainText("Lokal gesichert");
-  await page.locator("#profile").selectOption("classic"); await page.locator("#zoom").selectOption("150");
+  await selectLayoutProfile(page,"classic"); await page.locator("#zoom").selectOption("150");
   if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
   await page.locator("#workshop-section-0").click();
   await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
-  await expect(page.locator("#workshop-brand")).toContainText("STROMSCRIPT");
+  const wordmark=page.locator("#workshop-brand strong img");
+  await expect(wordmark).toHaveAttribute("alt","STROMSCRIPT");
+  await expect(wordmark).toHaveAttribute("src",/branding\/startscreen\/stromscript-wordmark-segoe-white\.png$/);
+  await expect(wordmark).toBeVisible();
+  await expect.poll(()=>wordmark.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth===1585&&img.naturalHeight===330)).toBe(true);
   await page.waitForTimeout(700);
   await expect(page.locator("#workshop-content")).toBeHidden();
   const cdp = await page.context().newCDPSession(page);

@@ -81,6 +81,29 @@ test('spelling context: delayed real suggestions stay first; close, edit and doc
  await page.waitForFunction(()=>(window as any).suggestionsSeen>=4);await expect(page.locator('.context-menu')).toHaveCount(0);await expect(errors(page)).toHaveCount(0);
 });
 
+test('spelling context: arriving real suggestions cannot move learn between pointer press and release',async({page})=>{
+ await page.addInitScript(()=>{
+  const Native=Worker;(window as any).releaseRealSuggestion=undefined;
+  window.Worker=class extends Native{
+   ids=new Set<number>();constructor(url:string|URL,options?:WorkerOptions){super(url,options);this.addEventListener('message',event=>{
+    if(this.ids.delete(event.data.id)){event.stopImmediatePropagation();const data=event.data;(window as any).heldRealSuggestions=data.result;(window as any).releaseRealSuggestion=()=>this.dispatchEvent(new MessageEvent('message',{data}));}
+   });}
+   postMessage(message:any,options?:any){if(message?.op==='suggest')this.ids.add(message.id);super.postMessage(message,options);}
+  };
+ });
+ await start(page,'Feler Zythralax');const context=await menu(page,'Zythralax');
+ await page.waitForFunction(()=>!!(window as any).releaseRealSuggestion);
+ expect((await page.evaluate(()=>(window as any).heldRealSuggestions)).length).toBeGreaterThan(0);
+ const learn=context.getByRole('menuitem',{name:'Wort lernen · Alt+L',exact:true});const before=(await learn.boundingBox())!;
+ const original=await page.locator('#paper .tiptap').evaluate(el=>(el as any).editor.getJSON());
+ await page.mouse.move(before.x+before.width/2,before.y+before.height/2);await page.mouse.down();
+ await page.evaluate(async()=>{(window as any).releaseRealSuggestion();await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));});
+ expect(await learn.boundingBox()).toEqual(before);
+ await page.mouse.up();await expect(page.locator('#spelling-notice')).toContainText('gespeichert');
+ await expect(errors(page,'Zythralax')).toHaveCount(0);await expect(errors(page)).toHaveCount(1);
+ expect(await page.locator('#paper .tiptap').evaluate(el=>(el as any).editor.getJSON())).toEqual(original);
+});
+
 test('spelling context: bounded menu, keyboard traversal, nested commands and focus restoration',async({page},info)=>{
  await start(page);await page.setViewportSize({width:820,height:450});const context=await menu(page);
  await expect(context.getByRole('menuitem',{name:'Fehler',exact:true})).toBeVisible();

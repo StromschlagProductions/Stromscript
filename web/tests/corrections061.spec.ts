@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { openFileSubmenu } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -75,7 +76,7 @@ test("061 Tastaturzustände: Übernahme bleibt Rolle, nächstes Tab Spielanweisu
   await ready(page);
   for (const profile of ["classic", "compact"]) {
     await load(page, draft());
-    await page.selectOption("#profile", profile);
+    await selectLayoutProfile(page, profile);
     const editor = page.locator(".tiptap");
     await editor.press("Control+End");
     await expect(page.locator("#suggestions button").first()).toHaveText(
@@ -172,7 +173,7 @@ test("061 Vollständige A4-Rechtecke und durchgehende Zwischenräume auf allen S
       return { count: r.pageCount, placements: r.placements };
     });
   for (const profile of ["classic", "compact"]) {
-    await page.selectOption("#profile", profile);
+    await selectLayoutProfile(page, profile);
     await page.evaluate(() => document.fonts.ready);
     await expect
       .poll(() => page.locator(".page-surface").count())

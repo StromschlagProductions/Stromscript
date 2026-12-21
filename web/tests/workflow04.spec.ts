@@ -1,3 +1,4 @@
+import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -124,13 +125,9 @@ test("Tabs, unabhängige Undo-Zustände, Ansicht, Neustart und Ablage", async ({
     .getByRole("button", { name: "Verwerfen", exact: true })
     .click();
   await expect(page.getByRole("tab")).toHaveCount(1);
-  await page.getByText("Werkzeuge", { exact: true }).click();
-  await page.locator("#archive").click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: /Unbenannt/ })
-    .first()
-    .click();
+  await page.getByText("Datei", { exact: true }).click();
+  await page.locator("#recent-projects").focus();await page.keyboard.press("ArrowRight");
+  await page.locator(".recent-projects-list button:not([aria-current])").filter({hasText:/Unbenannt/}).first().click();
   await expect(page.getByRole("tab")).toHaveCount(2);
   await expect(e).toContainText("ERSTES");
 });
@@ -233,7 +230,7 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
   page,
 }) => {
   await ready(page);
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await page.getByLabel("Neue Rolle", { exact: true }).fill("LOKALE TESTROLLE");
   await page
     .getByRole("button", { name: "Rolle hinzufügen", exact: true })
@@ -353,7 +350,7 @@ test("Importiertes KADAITCHA ist mit eingebetteter Schrift sofort schreibbar", a
   await page.locator(".tiptap").press("Control+End");
   await page.locator(".tiptap").pressSequentially(" SOFORT SCHREIBBAR");
   expect((await exported(page)).project.layout.profile).toBe("compact");
-  await page.selectOption("#profile", "classic");
+  await selectLayoutProfile(page, "classic");
   await expect(page.locator(".tiptap")).toHaveAttribute(
     "contenteditable",
     "true",

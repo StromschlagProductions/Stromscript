@@ -1,3 +1,4 @@
+import { openRoleTab } from "./helpers/menus";
 import { openFileSubmenu } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -99,7 +100,7 @@ test("UI text and focus contrast remain readable across raised, selected, dialog
   await page.getByText("Datei", { exact: true }).click(); await openFileSubmenu(page, "Google Drive"); await page.locator("#drive-connect").click();
   await expect(page.locator(".drive-error")).toBeVisible(); await check(".drive-error");
   await page.getByRole("dialog").getByRole("button", { name: "Schließen", exact: true }).click();
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await check(".management-dialog .dialog-tabs [aria-selected=true]");
   await check(".management-dialog th");
   await page.getByRole("dialog").getByRole("button", { name: "Schließen", exact: true }).click();

@@ -1,3 +1,4 @@
+import { dismissStartup } from '../dismiss-startup.mjs';
 // Real Chrome installation and actual clipboard. Isolated synthetic projects.
 import {chromium,expect} from '../../web/node_modules/@playwright/test/index.mjs';
 import {readFile,mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises';
@@ -17,7 +18,7 @@ try{
  }
  context=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:false,viewport:null,args:['--window-size=1280,900']});context.setDefaultTimeout(20000);
  await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(url).origin});
- const page=context.pages()[0]||await context.newPage();await page.goto(url);await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const page=context.pages()[0]||await context.newPage();await page.goto(url);await expect(page.locator('#status')).toHaveText('Lokal bereit');await dismissStartup(page);
  const source=await(await context.request.get(new URL('build-info.json',url).href)).json();assert.equal(source.sourceCommit,process.env.STROM_EXPECTED_COMMIT);assert.equal(source.mode,'production');
  cdp=await context.newCDPSession(page);stage='install';await cdp.send('PWA.install',{manifestId:url});installed=true;await cdp.send('PWA.changeAppUserSettings',{manifestId:url,displayMode:'standalone'});await cdp.send('PWA.launch',{manifestId:url});
  let app;for(let attempt=0;attempt<100&&!app;attempt++){for(const p of context.pages())if(await p.evaluate(origin=>location.origin===origin&&matchMedia('(display-mode: standalone)').matches,new URL(url).origin).catch(()=>false)){app=p;break;}if(!app)await new Promise(r=>setTimeout(r,100));}

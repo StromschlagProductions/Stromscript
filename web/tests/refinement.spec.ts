@@ -1,3 +1,4 @@
+import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { readFileSync } from "node:fs";
 const fixtureData = JSON.parse(
@@ -62,7 +63,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   );
   await expect(page.locator("#zoom")).toHaveValue("150");
   const before = await page.locator(".tiptap").textContent();
-  await page.selectOption("#profile", "compact");
+  await selectLayoutProfile(page, "compact");
   await page.locator("#zoom").selectOption("100");
   expect(await page.locator(".tiptap").textContent()).toBe(before);
   await page.locator("#zoom").selectOption("200");
@@ -70,11 +71,11 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await page.reload();
   await expect(page.locator("#zoom")).toHaveValue("200");
   await expect(page.locator("#profile")).toHaveValue("compact");
-  await page.selectOption("#profile", "classic");
+  await selectLayoutProfile(page, "classic");
   await page.locator("#zoom").selectOption("100");
   await page.locator("main").evaluate((el) => (el.scrollTop = 0));
   await page.screenshot({ path: info.outputPath("classic-02.png") });
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await page.locator("#casting-overview tbody tr").first().click();
   await page
@@ -85,7 +86,7 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
     .click();
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await page.reload();
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await page.locator("#casting-overview tbody tr").first().click();
   await expect(

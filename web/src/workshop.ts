@@ -33,7 +33,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   panel.setAttribute("aria-label", "Projektbereiche");
   const brand = el("div", panel); brand.id = "workshop-brand";
   const logo = el("img", brand); logo.src = "/Stromscript/branding/stromscript-white/emblem-256.png"; logo.srcset = "/Stromscript/branding/stromscript-white/emblem-256.png 1x, /Stromscript/branding/stromscript-white/emblem-512.png 2x"; logo.alt = "STROMSCRIPT-Emblem";
-  const wordmark = el("strong", brand); wordmark.textContent = "STROMSCRIPT";
+  const wordmark = el("strong", brand);
+  const wordmarkImage = el("img", wordmark); wordmarkImage.src = import.meta.env.BASE_URL + "branding/startscreen/stromscript-wordmark-segoe-white.png"; wordmarkImage.alt = "STROMSCRIPT"; wordmarkImage.width = 1585; wordmarkImage.height = 330;
   const nav = el("nav", panel); nav.setAttribute("aria-label", "Projektbereich auswählen");
   const content = el("section", document.body); content.id = "workshop-content";
   content.setAttribute("aria-label", "Projektarbeitsbereich"); content.hidden = true;

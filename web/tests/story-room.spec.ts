@@ -1,3 +1,5 @@
+import { selectLayoutProfile } from "./helpers/menus";
+
 import {showForge} from './helpers/forge-ui';
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -54,7 +56,7 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await windowSize(page,1600,1000);
   await page.locator("#file").setInputFiles({ name: "STORY-ROOM-PROBE.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(studio)) });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  await page.locator("#profile").selectOption("classic"); await page.locator("#zoom").selectOption("150");
+  await selectLayoutProfile(page, "classic"); await page.locator("#zoom").selectOption("150");
   await page.locator(".tiptap p[data-kind='3']").first().click(); await page.keyboard.press("End"); await page.keyboard.type(" STORYROOMTEST");
   await page.keyboard.press("Shift+ArrowLeft"); await page.keyboard.press("Shift+ArrowLeft");
   const selection = await page.evaluate(() => getSelection()?.toString()), manuscript = await page.locator(".tiptap").innerText();

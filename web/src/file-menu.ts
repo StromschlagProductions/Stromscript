@@ -27,7 +27,7 @@ export function organizeFileMenu(menu: Element) {
     [command("new"), command("open"), recent],
     [command("save"), command("save-as"), command("download-copy"), command("local-backups")],
     [imports, exports],
-    [command("preview"), command("print"), command("menu-cover")],
+    [command("preview"), command("print")],
     [drive],
   ];
   menu.replaceChildren(...groups.flatMap((group, index) => {

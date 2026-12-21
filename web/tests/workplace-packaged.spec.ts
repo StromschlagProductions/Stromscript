@@ -1,3 +1,5 @@
+import { writingDevice } from "../writing-device";
+import { selectLayoutProfile } from "./helpers/menus";
 import {test,expect,type Page} from '@playwright/test';
 import {readFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -41,11 +43,11 @@ test('built package: direct start, profiles, native round trip, PDF and all five
   const native=await bytes(page,'#download-copy'),document=JSON.parse(native.data.toString());
   expect(document.blocks).toEqual(fixture.blocks);expect(native.name).toBe('ARBEITSPLATZ.stromscript');
   for(const label of ['CALVARIA Classic','KADAITCHA Compact']){
-    await page.locator('#profile').selectOption({label});const pdf=await bytes(page,'#pdf');expect(pdf.name).toBe('ARBEITSPLATZ.pdf');
+    await selectLayoutProfile(page, {label});const pdf=await bytes(page,'#pdf');expect(pdf.name).toBe('ARBEITSPLATZ.pdf');
     const parsed=await PDFDocument.load(pdf.data);expect(parsed.getPageCount()).toBeGreaterThan(0);
     expect(parsed.context.enumerateIndirectObjects().some(([,o])=>String(o).includes('/FontFile2'))).toBe(true);
   }
-  await page.locator('#profile').selectOption({label:'CALVARIA Classic'});
+  await selectLayoutProfile(page, {label:'CALVARIA Classic'});
   if(process.env.STROM_WORKPLACE_SHOTS){mkdirSync(process.env.STROM_WORKPLACE_SHOTS,{recursive:true});await page.screenshot({path:`${process.env.STROM_WORKPLACE_SHOTS}/Skript-${info.project.name}.png`});}
   await context.setOffline(true);
   try{
@@ -57,7 +59,7 @@ test('built package: direct start, profiles, native round trip, PDF and all five
     await page.getByRole('button',{name:'? Hilfe',exact:true}).click();await expect(page.locator('.timeline-help')).toContainText('Alle diese Werkzeuge funktionieren');
     await page.locator('#workshop-section-0').click();
   }finally{await context.setOffline(false);}
-  const other=await browser.newContext({baseURL});
+  const other=await browser.newContext({storageState:writingDevice,baseURL});
   try{const p=await other.newPage();await p.goto('./');await loaded(p);await p.locator('#file').setInputFiles({name:native.name,mimeType:'application/json',buffer:native.data});
     await expect(p.locator('#status')).toHaveText('Lokal gespeichert');const again=await bytes(p,'#download-copy');expect(JSON.parse(again.data.toString()).blocks).toEqual(document.blocks);
   }finally{await other.close();}expect(unexpected).toEqual([]);
@@ -66,7 +68,7 @@ test('built package: direct start, profiles, native round trip, PDF and all five
 test('two browser profiles, simulated Drive: shared save, offline queue, re-login, automatic return and conflict protection',async({page,browser,baseURL})=>{
   const files=new Map<string,Stored>();await fakeGoogle(page,files,{workerSafe:true});await ready(page);await loaded(page);await connect(page,{workerSafe:true});await load(page,'GEMEINSAMES PROJEKT');await saveNew(page,'GEMEINSAMES PROJEKT');
   await expect(page.locator('#sync-status')).toContainText('Auf Drive gespeichert');const identity=[...files.values()].find(f=>f.meta.appProperties?.ssRole==='current')!.meta.appProperties.ssDocument;
-  const second=await browser.newContext({baseURL});
+  const second=await browser.newContext({storageState:writingDevice,baseURL});
   try{
     const p=await second.newPage();await fakeGoogle(p,files,{workerSafe:true});await ready(p);await loaded(p);await connect(p,{workerSafe:true});await p.locator('#open').evaluate((b:HTMLButtonElement)=>b.click());
     await p.getByRole('dialog',{name:'Öffnen',exact:true}).getByRole('button',{name:'GEMEINSAMES PROJEKT',exact:true}).click();
@@ -90,7 +92,7 @@ test('public old program: waiting update preserves open text and queued upload a
   await request.post('/__test__/previous');
   const folder=mkdtempSync(join(process.env.RUNNER_TEMP||tmpdir(),'stromscript-workplace-'));
   const options={baseURL,headless:true,...(browserName==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{})};
-  let profile=await browser.browserType().launchPersistentContext(folder,options);
+  let profile=await browser.browserType().launchPersistentContext(folder,options);await profile.addInitScript(()=>localStorage.setItem('stromscript-show-intro','false'));
   try{
     const page=profile.pages()[0]||await profile.newPage();
     const google=await fakeGoogle(page,undefined,{workerSafe:true});await ready(page);await loaded(page);await load(page,'ALTBESTAND');await connect(page,{workerSafe:true});await page.locator('.tiptap').press('Control+s');
@@ -131,7 +133,7 @@ test('public old program: waiting update preserves open text and queued upload a
     // Let the browser finish the normal waiting-worker activation after the
     // last application tab closes, before shutting down the browser process.
     await new Promise(resolve=>setTimeout(resolve,500));await profile.close();
-    profile=await browser.browserType().launchPersistentContext(folder,options);
+    profile=await browser.browserType().launchPersistentContext(folder,options);await profile.addInitScript(()=>localStorage.setItem('stromscript-show-intro','false'));
     const p=profile.pages()[0]||await profile.newPage();await fakeGoogle(p,google.files,{workerSafe:true});await p.goto('./');await loaded(p);
     await expect(p.getByRole('button',{name:storyLabel(),exact:true})).toHaveCount(1);
     const expectedBuild=JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8'));
@@ -157,7 +159,7 @@ test('public old program: compatible rollback preserves distinct role UUIDs with
   await request.post('/__test__/previous');
   const folder=mkdtempSync(join(process.env.RUNNER_TEMP||tmpdir(),'strom-role-recovery-'));
   const options={baseURL,headless:true,...(browserName==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{})};
-  let profile=await browser.browserType().launchPersistentContext(folder,options);
+  let profile=await browser.browserType().launchPersistentContext(folder,options);await profile.addInitScript(()=>localStorage.setItem('stromscript-show-intro','false'));
   try{
     const p=profile.pages()[0]||await profile.newPage();await p.goto('./');await loaded(p);
     await p.locator('#file').setInputFiles({name:'IDENTITAETEN.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(document))});
@@ -170,7 +172,7 @@ test('public old program: compatible rollback preserves distinct role UUIDs with
     await expect.poll(()=>p.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true);
     p.on('dialog',d=>d.accept());await p.close({runBeforeUnload:true});
     await new Promise(resolve=>setTimeout(resolve,500));await profile.close();
-    profile=await browser.browserType().launchPersistentContext(folder,options);
+    profile=await browser.browserType().launchPersistentContext(folder,options);await profile.addInitScript(()=>localStorage.setItem('stromscript-show-intro','false'));
     const q=profile.pages()[0]||await profile.newPage();await q.goto('./');await loaded(q);
     const expected=JSON.parse(readFileSync(join(process.env.STROM_WEB_ROOT||'dist','build-info.json'),'utf8'));
     expect(await q.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(expected.sourceCommit);

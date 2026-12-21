@@ -23,7 +23,8 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
     return { x: (image.x + image.width / 2) - (name.x + name.width / 2), y: (image.y + name.bottom) / 2 - (brand.y + brand.height / 2) };
   });
   expect(Math.abs(alignment.x)).toBeLessThan(1); expect(Math.abs(alignment.y)).toBeLessThan(1);
-  await expect(page.locator("#workshop-brand strong")).toHaveText("STROMSCRIPT");
+  await expect(page.locator("#workshop-brand strong").getByRole("img",{name:"STROMSCRIPT",exact:true})).toBeVisible();
+  await expect(page.locator("#workshop-brand strong img")).toHaveAttribute("src",/stromscript-wordmark-segoe-white\.png$/);
   await expect(page.locator("#workshop-brand strong")).toHaveCSS("text-transform", "none");
   await expect(page.locator("#workshop-brand strong")).toHaveCSS("font-variant", "normal");
   await expect(page.locator("#workshop-brand")).not.toContainText("Synthetische");
@@ -120,13 +121,15 @@ test("all former overflow commands remain reachable in ordinary menus on a narro
   await page.setViewportSize({ width: 420, height: 650 }); await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   for (const [menu, selectors] of [
-    ["Datei", ["#new", "#open", "#save", "#menu-pdf", "#fountain-export", "#preview", "#print", "#menu-cover"]],
-    ["Bearbeiten", ["#undo", "#redo", "#bold", "#italic", "#underline", "#menu-quick-search", "#menu-kind", "#menu-quick-align-left", "#menu-quick-align-center", "#menu-quick-align-right", "#menu-quick-align-justify", "#menu-quick-align-default"]],
-    ["Ansicht", ["#menu-profile", "#menu-view-mode", "#menu-zoom", "#focus", "#cast-toggle", "#cover-toggle", "#take-position", "#format-colors"]],
-    ["Werkzeuge", ["#menu-casting", "#menu-reports", "#locations", "#archive"]],
+    ["Datei", ["#new", "#open", "#save", "#menu-pdf", "#fountain-export", "#preview", "#print"]],
+    ["Bearbeiten", ["#undo", "#redo", "#cut", "#copy", "#paste", "#spelling-settings-open"]],
+    ["Ansicht", ["#profile", "#menu-view-mode", "#menu-zoom", "#focus", "#cast-toggle", "#cover-toggle", "#take-position", "#format-colors"]],
+    ["Werkzeuge", ["#runtime-model-comparison"]],
   ] as const) {
     await page.getByText(menu, { exact: true }).click();
     for (const selector of selectors) {
+      if(selector==="#profile"){await page.locator("#layout-profile-menu > summary").focus();await page.keyboard.press("ArrowRight");}
+      else if(await page.locator("#layout-profile-menu[open]").count()){await page.locator("#layout-profile-menu > summary").focus();await page.keyboard.press("ArrowLeft");}
       if (["#menu-pdf", "#fountain-export"].includes(selector)) await openFileSubmenu(page, "Exportieren");
       else if (await page.locator("#file-export-menu[open]").count()) { await page.locator("#file-export-menu > summary").focus(); await page.keyboard.press("ArrowLeft"); }
       await expect(page.locator(selector)).toBeVisible(); await page.locator(selector).focus(); await expect(page.locator(selector)).toBeInViewport(); }

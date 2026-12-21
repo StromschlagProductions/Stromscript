@@ -240,6 +240,10 @@ Notizaktionen stehen ausschließlich im App-Kontextmenü der Fläche beziehungsw
 
 Geplante Zeit und Skriptplatzierung bleiben unabhängig. Positionslabels mit gültiger Zeitbasis lauten kompakt „Geplant bei ca. 54:08 min“, ohne Quellenzusätze. Ohne Zeitbasis bleibt relative Planung erhalten. Der frühere Anteil-/Prozentdialog entfällt. „Auf Zeitleiste platzieren …“/„Direkt verschieben …“ aktiviert die vorhandene Spur; Pointer/Touch oder Pfeile, Home/End und Enter verschieben direkt, Escape verwirft die Vorschau. Projektwechsel verwerfen alte Gesten und schützen zurückgehaltene Bedienelemente vor Zugriff auf ein anderes Projekt.
 
+## I29 / I35 · bereinigte Menüs und optionales Startfenster
+
+[Befehlszuordnung, Gerätewahl und unveränderte Fachgrenzen](MENUES_STARTFENSTER.md). Bearbeiten bündelt Standardaktionen und Rechtschreibung; direkte Schreibwerkzeuge und Kontext-/Tastaturwege bleiben erhalten. Layoutprofil und manueller Schriftzugang stehen unter Ansicht. Das Start-/Über-Fenster öffnet kein Dokument und ändert weder Wiederherstellung noch Autorenhistorie. Die Startwahl ist eine reine Geräteeinstellung.
+
 
 ## B33 · Großschreibung beim tatsächlichen Schreiben
 
