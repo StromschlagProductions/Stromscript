@@ -32,7 +32,7 @@ test("actual toggles expose signal green, the UI logo is white and a real local 
   await expect(page.locator("#view-mode")).toHaveCSS("color", "rgb(119, 196, 162)");
   await page.locator("#view-mode").click(); await expect(page.locator("#view-mode")).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#view-mode")).not.toHaveCSS("color", "rgb(119, 196, 162)");
-  await expect(page.locator("#workshop-brand img")).toHaveCSS("filter", "none");
+  await expect(page.locator("#workshop-brand > img")).toHaveCSS("filter", "none");
   await page.locator(".tiptap").pressSequentially("LOKALE PRUEFDATEI"); await page.keyboard.press("Control+s");
   const save = page.getByRole("dialog", { name: "Speichern unter", exact: true });
   await save.getByLabel("Geräteabgleich", { exact: true }).uncheck(); await save.getByRole("button", { name: "Speichern", exact: true }).click();

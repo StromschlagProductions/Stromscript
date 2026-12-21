@@ -117,6 +117,12 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
           STROM_ROLE_SHOTS: ${{ github.workspace }}/web/previews/role-names-spacing-offline
         run: npx playwright test -c playwright.roles-delivery.config.ts --reporter=line,github --output=test-results/role-names-spacing-offline
+      - name: Clean menus, original intro artwork and device choice in both built offline engines
+        env:
+          STROM_INTRO_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_INTRO_SHOTS: ${{ github.workspace }}/web/previews/menu-intro
+        run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=test-results/menu-intro-built
       - name: Integrated PR41 phase band and growing table in the actual built offline Web package
         env:
           STROM_ZOOM_BUILT: '1'
@@ -313,6 +319,14 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
           STROM_ROLE_SHOTS: ${{ github.workspace }}/web/public-check/role-names-spacing
         run: npx playwright test -c playwright.roles-delivery.config.ts --reporter=line,github --output=public-check/role-names-spacing-results
+      - name: Actual public menus, original intro sequence, touch, device choice and offline restart in both engines
+        if: needs.build.result == 'success'
+        env:
+          STROM_INTRO_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_INTRO_SHOTS: ${{ github.workspace }}/web/public-check/menu-intro
+          STROM_INTRO_LOG_IMAGES: '1'
+        run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=public-check/menu-intro-results
       - name: Actual public Chrome and installed PWA with native keyboard input
         if: needs.build.result == 'success'
         env:
@@ -341,6 +355,13 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
           STROM_CONSULTATION_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/consultation-native
         run: xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/consultation/native-pwa.mjs
+      - name: Public installed Chrome PWA start/about window, original artwork and saved choice offline
+        if: needs.build.result == 'success'
+        env:
+          STROM_INTRO_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ needs.build.outputs.source }}
+          STROM_INTRO_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/menu-intro-native
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' node ../ci/menu-intro/native-pwa.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:

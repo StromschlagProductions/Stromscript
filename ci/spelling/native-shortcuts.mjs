@@ -1,3 +1,4 @@
+import { dismissStartup } from '../dismiss-startup.mjs';
 // Actual headed Google Chrome and installed PWA, native X11 key events.
 // Every browser profile, script and learned word is isolated synthetic data.
 import {chromium} from '../../web/node_modules/playwright/index.mjs';
@@ -28,7 +29,7 @@ try{
   window.addEventListener('keydown',e=>{if(['KeyL','KeyM'].includes(e.code))window.nativeSpellingKeys.push({code:e.code,alt:e.altKey,ctrl:e.ctrlKey,shift:e.shiftKey,meta:e.metaKey,repeat:e.repeat});},true);
   new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n instanceof Element&&n.id==='spelling-notice')window.learnNoticeCount++;}).observe(document,{subtree:true,childList:true});
  });
- const page=context.pages()[0]??await context.newPage();await page.goto(url);await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const page=context.pages()[0]??await context.newPage();await page.goto(url);await expect(page.locator('#status')).toHaveText('Lokal bereit');await dismissStartup(page);
  const response=await context.request.get(new URL('build-info.json',url).href,{headers:{'Cache-Control':'no-cache'}});assert(response.ok());const source=await response.json();
  assert.equal(source.sourceCommit,process.env.STROM_EXPECTED_COMMIT);assert.equal(source.mode,'production');
  // Installation requires the app page as its DevTools owner, not the

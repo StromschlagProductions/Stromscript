@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect } from "@playwright/test";
 import { ready } from "./helpers/drive";
 
@@ -7,7 +8,7 @@ for (const profile of ["classic", "compact"])
   }) => {
     test.setTimeout(45000);
     await ready(page);
-    await page.selectOption("#profile", profile);
+    await selectLayoutProfile(page, profile);
     await page.locator(".tiptap").press("Control+End");
     // Seed a paragraph through real typing, then separate its history from the
     // measured word. 650ms keys exceed ProseMirror's normal grouping delay.

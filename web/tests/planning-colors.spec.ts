@@ -1,3 +1,4 @@
+import { openRoleTab } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { planningFixture, planId } from "./helpers/planning-color-fixture";
 import { spawnSync } from "node:child_process";
@@ -119,7 +120,7 @@ test("preset colors follow the existing PDF and print path and preserve independ
   await colors(page); await radio(page, "Standard").check(); await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await expect(page.locator(".tiptap p[data-kind='9']")).toHaveCSS("color", "rgb(102, 102, 102)");
   await colors(page); await radio(page, "Monochrom").check(); await page.getByRole("button", { name: "Schließen", exact: true }).click();
-  await page.locator("#casting").click(); await page.locator("#page-overview-toggle").click();
+  await openRoleTab(page); await page.locator("#page-overview-toggle").click();
   await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true"); await page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true }).check();
   await expect(page.locator(".overview-sheet svg rect").first()).toHaveAttribute("fill", "#aa55bb");
 });

@@ -1,10 +1,11 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import {test,expect} from '@playwright/test';
 import {workshopFixture} from './helpers/workshop-fixture';
 test('actual screen lines and generated numbers match the embedded PDF geometry',async({page},info)=>{
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  await page.locator('#file').setInputFiles({name:'SYNTH.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workshopFixture()))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  for(const profile of ['classic','compact']){
- await page.locator('#profile').selectOption(profile);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
+ await selectLayoutProfile(page, profile);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
  const result=await page.evaluate(async(profile)=>{
  const {editor}=await import('/Stromscript/src/main.ts' as string),{ScreenGeometry}=await import('/Stromscript/tests/helpers/screen-geometry.ts' as string),{output}=await import('/Stromscript/src/output.ts' as string);
  const fixture=JSON.parse(JSON.stringify((window as any).__gdiFixture));

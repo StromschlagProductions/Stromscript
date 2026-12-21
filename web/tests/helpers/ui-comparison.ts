@@ -1,3 +1,4 @@
+import { selectLayoutProfile, openRoleTab } from "./menus";
 import { expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,7 +28,7 @@ export async function captureComparison(page: Page, native?: { root: string; dia
       await expect(page.locator("#sync-status")).toHaveClass(/confirmed/);
     }
   }
-  await page.locator("#profile").selectOption("classic");
+  await selectLayoutProfile(page,"classic");
   await page.locator("#zoom").selectOption("150");
   await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
@@ -40,7 +41,7 @@ export async function captureComparison(page: Page, native?: { root: string; dia
   await page.screenshot({ path: join(folder, "02-recent-projects.png"), caret: "hide" });
   await page.locator(".recent-projects-list button").first().focus();
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await expect(page.locator(".management-dialog")).toBeVisible();
   await page.screenshot({ path: join(folder, "03-dialog.png"), caret: "hide" });
   writeFileSync(join(folder, "capture.json"), JSON.stringify({ source: process.env.STROM_UI_SOURCE ?? "working-tree-candidate", actualApplication: true, syntheticFixture: "shared/fixtures/studio-v1.json", viewport: { width: 1600, height: 1000 }, profile: "classic", scriptZoom: 150, platform: native ? "Windows WebView2" : page.context().browser()?.browserType().name() }, null, 2));

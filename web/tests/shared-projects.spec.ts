@@ -1,3 +1,4 @@
+import { writingDevice } from "../writing-device";
 import { test, expect, type Page } from "@playwright/test";
 import { fakeGoogle, ready, connect, type Stored } from "./helpers/drive";
 async function saveNew(page: Page, name: string) {
@@ -17,7 +18,7 @@ test("ordinary saving and the common opener carry one project between devices wi
   await saveNew(page, "GEMEINSAME PROBE");
   await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
   const original = await page.evaluate(async () => (await import("/Stromscript/src/workspace.ts" as string)).activeEntry().drive.documentId);
-  const context = await browser.newContext({ baseURL: "http://127.0.0.1:5173/Stromscript/" });
+  const context = await browser.newContext({storageState:writingDevice, baseURL: "http://127.0.0.1:5173/Stromscript/" });
   try {
     const other = await context.newPage(); await fakeGoogle(other, files); await ready(other); await connect(other);
     await other.locator("#open").evaluate((el: HTMLButtonElement) => el.click());

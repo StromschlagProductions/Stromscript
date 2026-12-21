@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -104,7 +105,7 @@ test("Rolle, Nummer, Spielanweisung und zwei Dialogzeilen bleiben zusammen; Zoom
     buffer: Buffer.from(JSON.stringify(doc)),
   });
   for (const profile of ["classic", "compact"]) {
-    await page.selectOption("#profile", profile);
+    await selectLayoutProfile(page, profile);
     await page.evaluate(async () => {
       document.querySelector(".tiptap")!.getBoundingClientRect();
       await document.fonts.ready;

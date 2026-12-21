@@ -233,9 +233,6 @@ export function refine(editor: Editor, persist: () => unknown) {
   ])
     tool("quick-" + id, title, () => value(id).click());
   tool("pdf", "PDF exportieren", () => void pdf());
-  // I26: Das Figur-Symbol öffnet den Reiter „Rollen“ (Solo/Mute); die Besetzung
-  // selbst bleibt unverändert und ist dort sowie über die linke Navigation erreichbar.
-  tool("casting", "Rollenreiter – Solo/Mute oder Hervorheben", () => window.dispatchEvent(new Event("strom-open-roles")));
   tool("cover", "Titelblatt", () => coverDesigner(persist));
   const openReports = (initialReport?: string, host?: HTMLElement) => {
     if (!host) { window.dispatchEvent(new Event("strom-open-reports")); return; }
@@ -364,7 +361,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   ]);
   const groups = toolbar.groups.map((group) =>
     group
-      .filter((id) => id !== "reports" && !toolbar.webOmissions.includes(id))
+      .filter((id) => !["reports", "casting", "profile", "align-default"].includes(id) && !toolbar.webOmissions.includes(id))
       .map((id) => (direct.has(id) ? id : "quick-" + id)),
   );
   for (const [i, ids] of groups.entries()) {
@@ -379,6 +376,9 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   zoomControl.after(overviewButton);
   tools.prepend(commands);
+  // The reset action remains available from the writing context menu.
+  const hiddenCommands = document.createElement("div"); hiddenCommands.hidden = true;
+  hiddenCommands.append(value("quick-align-default")); tools.append(hiddenCommands);
   quick.remove();
   distributeToolbarCommands();
   const timeline = document.createElement("span");

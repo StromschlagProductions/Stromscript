@@ -1,3 +1,4 @@
+import { openRoleTab } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fakeGoogle, ready, connect, manager } from "./helpers/drive";
@@ -98,7 +99,7 @@ test("late cover image decoding cannot mutate the next document", async ({ page 
 
 test("removed management actions cannot poison another project's metadata draft", async ({ page }) => {
   await open(page);
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click(); await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click(); await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await page.locator("#casting-overview tbody tr").first().click();
   await page.getByLabel("Zugewiesener Sprecher / Forum-Alias", { exact: true }).fill("VERALTETER ALIAS");
   await page.getByRole("button", { name: "Direkt zuweisen", exact: true }).evaluate(button => { (window as any).oldAssignment = button; button.remove(); });

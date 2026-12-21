@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./menus";
 import { expect, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +17,7 @@ export async function captureWorkshop(page: Page, native?: { root: string; dialo
   await save.getByRole("button", { name: "Speichern", exact: true }).click();
   if (native) await expect(page.locator("#native-target")).toHaveAttribute("data-state", "saved");
   else await expect(page.locator("#sync-status")).toContainText("Lokal gesichert");
-  await page.locator("#profile").selectOption("classic"); await page.locator("#zoom").selectOption("150");
+  await selectLayoutProfile(page,"classic"); await page.locator("#zoom").selectOption("150");
   if (await page.locator("#workshop-toggle").getAttribute("aria-expanded") !== "true") await page.locator("#workshop-toggle").click();
   await page.locator("#workshop-section-0").click();
   await page.evaluate(async () => { await document.fonts.ready; document.querySelector("main")!.scrollTop = 0; });

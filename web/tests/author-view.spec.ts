@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect } from "@playwright/test";
 import { ready } from "./helpers/drive";
 import { writingFixture } from "./helpers/writing";
@@ -21,7 +22,7 @@ test("device zoom and continuous view never change author data or add Undo histo
 
 test("author profile Undo and Redo update live presentation, tab return and stored document together", async ({ page }) => {
   await ready(page);
-  await page.locator("#profile").selectOption("compact");
+  await selectLayoutProfile(page, "compact");
   await expect(page.locator("body")).toHaveAttribute("data-profile", "compact");
   await page.locator(".tiptap").click(); await page.keyboard.press("Control+z");
   await expect(page.locator("body")).toHaveAttribute("data-profile", "classic");
@@ -96,7 +97,7 @@ test("old workspace view is migrated once; author values win and later Undo cann
   await expect(page.locator("body")).toHaveAttribute("data-cast", "hidden");
   await expect(page.locator("body")).toHaveAttribute("data-view", "continuous");
   await expect(page.locator("body")).toHaveAttribute("data-take-position", "right");
-  await page.locator("#profile").selectOption("classic");
+  await selectLayoutProfile(page, "classic");
   await page.locator(".tiptap").click(); await page.keyboard.press("Control+z");
   await expect(page.locator("body")).toHaveAttribute("data-profile", "compact");
   const result = await page.evaluate(async () => {

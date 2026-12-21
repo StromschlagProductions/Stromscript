@@ -1,3 +1,4 @@
+import { openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -87,7 +88,7 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
   expect(await css(page, "html", "color-scheme")).toBe("dark");
   expect(await css(page, "#script-frame", "color-scheme")).toBe("light");
   await expect(page.locator(".page-surface").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await expect(page.locator("#role-table tbody tr")).toHaveCount(30);
   expect(await css(page, ".management-header h2", "font-size")).toBe("22px");
   expect(await css(page, "#role-table th", "font-size")).toBe("15px");
@@ -122,7 +123,7 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
     .click();
   for (const n of [150, 200]) {
     await scale(page, n);
-    await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+    await openRoleTab(page); await page.locator("#solo-open-casting").click();
     await expect(
       page.getByRole("tab", { name: "Rollen", exact: true }),
     ).toBeVisible();

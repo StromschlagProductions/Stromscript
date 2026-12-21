@@ -5,8 +5,8 @@ test("Favicon, iPad and manifest icons use the approved transparent pure-white a
 }) => {
   await page.goto("./");
   await expect(page).toHaveTitle("STROMSCRIPT");
-  await expect(page.locator("#workshop-brand img")).toHaveAttribute("alt", "STROMSCRIPT-Emblem");
-  await expect(page.locator("#workshop-brand img")).toHaveCSS("filter", "none");
+  await expect(page.locator("#workshop-brand > img")).toHaveAttribute("alt", "STROMSCRIPT-Emblem");
+  await expect(page.locator("#workshop-brand > img")).toHaveCSS("filter", "none");
   await expect(page.locator("#workshop-brand strong")).toHaveCSS("color", "rgb(255, 255, 255)");
   const ico = await page.request.get("/Stromscript/branding/stromscript-white/favicon.ico");
   expect(ico.ok()).toBe(true);

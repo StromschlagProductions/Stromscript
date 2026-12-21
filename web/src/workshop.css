@@ -62,3 +62,7 @@ body.focus #workshop, body.focus #workshop-heading { display: none; }
 .role-batch-status:empty { display: none; }
 .role-batch-question { margin-top: 10px; padding: 10px 12px; border-radius: 5px; background: color-mix(in srgb, #e8b200 16%, transparent); }
 .role-batch-question p { margin: 0 0 8px; }
+
+/* I35: approved fixed Segoe wordmark, independent of installed fonts. */
+#workshop-brand strong { width: min(100%, calc(176px * var(--ui-scale))); line-height: 0; }
+#workshop-brand strong img { width: 100%; height: auto; max-width: 100%; }

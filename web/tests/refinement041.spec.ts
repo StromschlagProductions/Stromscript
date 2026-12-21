@@ -78,7 +78,7 @@ test("Ein Hauptmenü, Hoverwechsel, Escape und Außenklick mit Cursorwirkung", a
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByText("Bearbeiten", { exact: true }).click();
-  await page.locator("#bold").click();
+  await page.locator("#quick-bold").click();
   await expect(page.locator("nav > details[open]")).toHaveCount(0);
 });
 test("Fade-In-Stildefinitionen 41/42/50, unbekannte Stile und eigene Projekt-IDs", async ({

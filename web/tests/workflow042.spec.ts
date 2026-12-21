@@ -1,3 +1,4 @@
+import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -35,7 +36,7 @@ async function save(page: Page) {
   return JSON.parse(Buffer.concat(chunks).toString());
 }
 async function management(page: Page, tab = "Rollen") {
-  await page.locator("#casting").click(); await page.locator("#solo-open-casting").click();
+  await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: tab, exact: true }).click();
 }
 async function close(page: Page) {
@@ -347,7 +348,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   const role = page.locator('.tiptap p[data-kind="2"]').first(),
     cast = page.locator(".scene-cast").first();
   for (const profile of ["classic", "compact"]) {
-    await page.selectOption("#profile", profile);
+    await selectLayoutProfile(page, profile);
     expect(
       await role.evaluate((el) => ({
         weight: getComputedStyle(el).fontWeight,
@@ -356,7 +357,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
       })),
     ).toMatchObject({ weight: "700", color: "rgb(0, 0, 0)" });
   }
-  await page.selectOption("#profile", "classic");
+  await selectLayoutProfile(page, "classic");
   await expect(cast.locator("strong")).toHaveText("BESETZUNG: ");
   expect(
     await cast.evaluate((el) => ({

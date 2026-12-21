@@ -1,3 +1,5 @@
+import { openProductionSection } from "./helpers/menus";
+import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
 import { chooseOverviewSize } from "./helpers/overview-controls";
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -30,7 +32,7 @@ async function snapshot(page: Page) {
 test("complete PDF pages, simultaneous independent colors, view sizes and stable filtered block navigation", async ({ page }) => {
   test.setTimeout(120000); await start(page);
   await page.locator('#paper p[data-kind="3"]').last().click(); await page.keyboard.press("End"); await page.keyboard.type(" PRÜF-UNDO");
-  await page.locator("#casting").click(); await page.getByRole("button", { name: "Solo JONAS", exact: true }).click();
+  await openRoleTab(page); await page.getByRole("button", { name: "Solo JONAS", exact: true }).click();
   await page.locator("#view-mode").click();
   await expect(page.locator("body")).toHaveAttribute("data-view", "continuous");
   const before = await snapshot(page), zoom = await page.locator("#zoom").inputValue();
@@ -99,7 +101,7 @@ test("size lives in the checked View submenu and persists before opening documen
 });
 
 for (const profile of ["classic", "compact"]) test(`exact ${profile} output with cover and continuations; responsive sizes at 125/150 UI percent`, async ({ page }, info) => {
-  test.setTimeout(120000); await start(page); await page.locator("#profile").selectOption(profile);
+  test.setTimeout(120000); await start(page); await selectLayoutProfile(page, profile);
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   const printGeometry = async () => page.evaluate(() => ["#script-frame", "#editor-cover-frame", "#paper", ".tiptap"].map(selector => {
     const el = document.querySelector(selector)!, style = getComputedStyle(el);
@@ -118,7 +120,7 @@ for (const profile of ["classic", "compact"]) test(`exact ${profile} output with
   }, profile);
   expect(result.identical).toBe(true); expect(result.plainMarks).toBe(0); expect(result.viewMarks).toBe(0);
   expect(result.anchors).toHaveLength(result.pages - 1); expect(result.continued).toBeGreaterThan(0);
-  await page.locator("#casting").click(); await overview(page);
+  await openRoleTab(page); await overview(page);
   await expect(page.locator(".overview-page")).toHaveCount(result.pages);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("#page-overview")).toBeHidden(); expect(await printGeometry()).toEqual(printed);
@@ -154,10 +156,10 @@ test("five navigation entries and all management/report accesses share document-
   test.setTimeout(120000); await start(page);
   await expect(page.locator("#workshop nav button")).toHaveText(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
   await expect(page.locator("#reports")).toHaveCount(0);
-  for (const source of ["left", "right", "menu"]) {
+  for (const source of ["left", "right", "collapsed"]) {
     if (source === "left") await page.locator("#workshop-section-1").click();
-    if (source === "right") { await page.locator("#casting").click(); await page.locator("#solo-open-casting").click(); }
-    if (source === "menu") { await page.locator("header summary").filter({ hasText: /^Werkzeuge$/ }).click(); await page.locator("#menu-casting").click(); }
+    if (source === "right") { await openRoleTab(page); await page.locator("#solo-open-casting").click(); }
+    if (source === "collapsed") { if(await page.locator("body").evaluate(el=>el.classList.contains("workshop-open")))await page.locator("#workshop-toggle").click();await openProductionSection(page,1);await expect(page.locator("#menu-casting")).toHaveCount(0); }
     await expect(page.locator("#workshop-content .management-dialog")).toBeVisible(); await expect(page.locator("dialog:modal")).toHaveCount(0);
     await expect(page.locator(".management-dialog .dialog-tabs button")).toHaveText(["Rollen", "Casting & Besetzung", "Aufnahmestand"]);
     await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
@@ -167,7 +169,7 @@ test("five navigation entries and all management/report accesses share document-
   }
   await page.locator("#workshop-section-5").click(); await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Szenen");
   await page.getByLabel("Bericht", { exact: true }).selectOption("Rollen"); await page.locator("#workshop-section-0").click();
-  await page.locator("header summary").filter({ hasText: /^Werkzeuge$/ }).click(); await page.locator("#menu-reports").click();
+  await openProductionSection(page,5);await expect(page.locator("#menu-reports")).toHaveCount(0);
   await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Rollen"); await expect(page.locator("dialog:modal")).toHaveCount(0);
   await load(page, "NEUE BERICHTSART", fixture(1)); await page.locator("#workshop-section-5").click();
   await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Szenen");

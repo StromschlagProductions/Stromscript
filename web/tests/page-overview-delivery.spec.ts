@@ -1,3 +1,5 @@
+import { openProductionSection } from "./helpers/menus";
+import { openRoleTab } from "./helpers/menus";
 import { chooseOverviewSize } from "./helpers/overview-controls";
 import { test, expect } from "@playwright/test";
 import { fixture } from "./helpers/overview-fixture";
@@ -23,7 +25,7 @@ test("delivered overview cold-starts offline, reopens and shares the public mana
   try {
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
     await expect(page.locator("#workshop nav button")).toHaveText(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
-    await page.locator("#casting").click(); await page.locator("#page-overview-toggle").click();
+    await openRoleTab(page); await page.locator("#page-overview-toggle").click();
     await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true", { timeout: 60000 });
     await expect(page.locator('.overview-sheet[data-rendered="true"]').first()).toBeVisible();
     await page.getByRole("checkbox", { name: "Hervorheben MARA", exact: true }).check();
@@ -44,7 +46,7 @@ test("delivered overview cold-starts offline, reopens and shares the public mana
     await page.screenshot({ path: info.outputPath("gelieferte-verwaltung.png") });
     await page.locator("#workshop-section-5").click(); await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Szenen");
     await page.getByLabel("Bericht", { exact: true }).selectOption("Rollen"); await page.locator("#workshop-section-0").click();
-    await page.locator("header summary").filter({ hasText: /^Werkzeuge$/ }).click(); await page.locator("#menu-reports").click();
+    await openProductionSection(page,5);await expect(page.locator("#menu-reports")).toHaveCount(0);
     await expect(page.getByLabel("Bericht", { exact: true })).toHaveValue("Rollen");
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
     await expect(page.locator("#document-tabs")).toContainText("SYNTHETISCHE-LIEFERPROBE");

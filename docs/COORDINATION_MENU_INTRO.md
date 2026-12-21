@@ -1,0 +1,11 @@
+# I29 / I35 · Integration mit PR #58
+
+Eigene Arbeitskopie `/workspace/Stromscript-menu-intro`, Branch `feature/menu-intro-web`. Ausgangspunkt tatsächlicher Produktbranch `7ad84e12489c9171f6076fcded236b1288de6531`; ältere `main`-Historie nicht verwenden. Vollständige serielle Web/PWA-Lieferung ist beauftragt.
+
+Bei Beginn: PR #58 `feature/forge-notes-refinement`, Head `4249042b75593a6929c733f323134ca8b4c4fc50`, offen. B33/B34 und neue Ideen-/Notizabläufe werden nicht erneut implementiert. Keine Notizpositionen, Ideenmodelle oder Beratungshistorien ändern.
+
+Bewusste gemeinsame Anschlüsse: `main.ts` erhält nur Intro-/Menüinitialisierung; `workshop.ts` nur die feste Wortmarkengrafik, übriger Forge-Umbau bleibt erhalten; `spelling.ts` erhält den kompakten Einstellungs-/Wortaktionszugang. Der jeweils aktuelle mehrfache Texteditor-/Ziel-/Frische-/IME-Schutz aus PR #58 ist bei Integration zu erhalten. `ci/consultation/native-pwa.mjs` erhält nur das bewusste Schließen des neuen Startfensters vor der unveränderten synthetischen Beratung.
+
+Bestandsprüfungen verwenden neue sichtbare Profil-/Reiter-/Bereichszugänge und die bewusste Gerätewahl „Beim Start anzeigen: aus“. Fachliche Assertions und Zeit-/Leistungsgrenzen bleiben erhalten. Neue Intro-/PWA-Prüfungen starten ausdrücklich ohne diese Wahl.
+
+Vor Integration Remote-Produkt und PR #58 erneut lesen, nötige neue Änderungen regulär übernehmen, gemeinsamen Stand prüfen. Fremde Veröffentlichungen weder abbrechen noch neu starten; nur ein bestehender serieller Web-Veröffentlichungsablauf. Erst nach tatsächlicher öffentlicher Nachprüfung Erfolg im Katalog und Lieferbericht eintragen.

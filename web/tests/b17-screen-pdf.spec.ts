@@ -1,3 +1,4 @@
+import { selectLayoutProfile } from "./helpers/menus";
 import {test,expect} from './helpers/platform-test';
 import {workshopFixture} from './helpers/workshop-fixture';
 import {writingFixture} from './helpers/writing';
@@ -42,7 +43,7 @@ test('current screen geometry matches searchable embedded-font PDF of the same s
   await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
   if(name==='cover')await expect(page.locator('#editor-cover')).toContainText('SYNTHETISCHES TITELBLATT');
   for(const profile of ['classic','compact'])for(const zoom of [125,150]){
-   await page.locator('#profile').selectOption(profile);await page.locator('#zoom').selectOption(String(zoom));
+   await selectLayoutProfile(page, profile);await page.locator('#zoom').selectOption(String(zoom));
    await page.evaluate(()=>document.fonts.ready);
    await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');
    const folder=info.outputPath(`${name}-${profile}-${zoom}`);mkdirSync(folder,{recursive:true});

@@ -1,3 +1,4 @@
+import { writingDevice } from "../writing-device";
 import { test, expect, type Page } from "@playwright/test";
 import { captureWorkshop } from "./helpers/workshop-capture";
 import { workshopFixture } from "./helpers/workshop-fixture";
@@ -14,7 +15,7 @@ const section = (page: Page, i: number) => page.locator(`#workshop-section-${i}`
 
 test("real early I19 screenshots: expanded, collapsed and existing role management", async ({ browser }) => {
   test.skip(!process.env.STROM_WORKSHOP_SHOTS, "Explicit synthetic screenshot delivery only");
-  const context = await browser.newContext({ baseURL: "http://127.0.0.1:5173/Stromscript/", recordVideo: { dir: process.env.STROM_WORKSHOP_SHOTS!, size: { width: 1600, height: 1000 } } });
+  const context = await browser.newContext({storageState:writingDevice, baseURL: "http://127.0.0.1:5173/Stromscript/", recordVideo: { dir: process.env.STROM_WORKSHOP_SHOTS!, size: { width: 1600, height: 1000 } } });
   const page = await context.newPage();
   await captureWorkshop(page);
   await context.close();

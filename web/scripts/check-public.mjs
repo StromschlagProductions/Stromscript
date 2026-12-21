@@ -1,3 +1,4 @@
+import { dismissStartup } from '../../ci/dismiss-startup.mjs';
 // Real HTTPS deployment acceptance. Isolated synthetic browser data only.
 import {chromium,expect} from '@playwright/test';
 import {PDFDocument} from 'pdf-lib';
@@ -14,7 +15,7 @@ try{
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
  const response=await page.goto(url,{waitUntil:'networkidle',timeout:60000});expect(response.status()).toBe(200);
- await expect(page).toHaveTitle('STROMSCRIPT');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await expect(page).toHaveTitle('STROMSCRIPT');await expect(page.locator('#status')).toHaveText('Lokal bereit');await dismissStartup(page);
  const info=await(await page.request.get(new URL('build-info.json',url).href)).json();
  expect(info.sourceCommit).toMatch(/^[a-f0-9]{40}$/);if(!localProbe){expect(info.mode).toBe('production');await expect(page.locator('#workplace-preview-label')).toHaveCount(0);}
  const expected=process.env.STROM_EXPECTED_COMMIT||process.env.GITHUB_SHA;

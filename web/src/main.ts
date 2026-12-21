@@ -1,3 +1,5 @@
+import { initializeIntro } from "./intro";
+import { finalizeMenuLayout } from "./toolbar-menus";
 import { acousticRoleDisplay } from "./acoustic-role-display";
 import { spellingDecorations, initializeSpelling } from "./spelling";
 import { jumpToScene } from "./script-navigation";
@@ -565,6 +567,7 @@ document.addEventListener("visibilitychange", () => {
 if (isNative) (window as unknown as { __strom: unknown }).__strom = { editor };
 initializeDocumentControls();
 updateRefinement = refine(editor, persist);
+const showStartupIntro = initializeIntro();
 interaction(editor, type);
 sortable(
   document.querySelector<HTMLElement>("#scenes")!,
@@ -618,6 +621,7 @@ const sidePanel = initializeSidePanel(ideas, editor);
 initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReports(type, host), runtime, { ideas, returnToSide: sidePanel.returnToSide });
 initializeWritingWorkspace();
 initializeSpelling(editor);
+finalizeMenuLayout();
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
 refreshDocumentAvailability();
@@ -627,6 +631,7 @@ status.textContent = workspaceReady
   ? "Lokal bereit"
   : "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
 editor.view.focus();
+showStartupIntro();
 
 if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
   import("./web-update").then(({ initializeWebUpdates }) => initializeWebUpdates(import.meta.env.BASE_URL))
