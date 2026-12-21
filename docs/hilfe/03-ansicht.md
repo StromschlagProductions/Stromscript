@@ -2,19 +2,19 @@
 id: ansicht
 titel: Ansicht und Orientierung
 kurz: Layoutprofil, Farben, Zoom und Skalierung, Seiten, Übersichten, Solo/Mute und Fokusmodus.
-suchbegriffe: Ansicht, Darstellung, anzeigen, Bildschirm, Überblick, Orientierung
+suchbegriffe: Ansicht, Darstellung, anzeigen, Bildschirm, Überblick, Orientierung, Layout-Profil, Layoutprofil
 ---
 
 ## Layoutprofil {#ansicht-layout}
 
 Ein **Layoutprofil** legt fest, wie Skriptseiten aussehen: Schrift, Ränder, Einrückungen und Position der Take-Nummern. Es gilt für Bildschirm, PDF und Druck gleichermaßen. Den Text selbst verändert es nicht.
 
-Wechseln: **Ansicht → Layoutprofil**. Zur Wahl stehen:
+Wechseln: **Ansicht → Layout-Profil**. Die Auswahl steht direkt als erster Eintrag im Ansicht-Menü, ohne zusätzliches Untermenü. Zur Wahl stehen:
 
 - **CALVARIA Classic** – Rollennamen zentriert, Take-Nummern an beiden Seiten.
 - **KADAITCHA Compact** – Rollennamen links, Dialog eingerückt, Take-Nummern links; passt mehr auf eine Seite.
 
-Das Profil wird mit dem Projekt gespeichert. Unter **Ansicht → Layoutprofil** findest du außerdem „Bohemian Typewriter lokal laden …“: Damit kannst du eine eigene, auf deinem Rechner vorhandene Schriftdatei für das Profil verwenden. Sie wird nicht mit STROMSCRIPT verteilt und nicht ins Projekt übernommen.
+Das Profil wird mit dem Projekt gespeichert. **Ansicht → Bohemian Typewriter lokal laden …** steht nach Formatfarben und Take-Nummern, vor der ersten Trennlinie. Damit kannst du eine eigene, auf deinem Rechner vorhandene Schriftdatei für das Profil verwenden. Sie wird nicht mit STROMSCRIPT verteilt und nicht ins Projekt übernommen.
 
 Wo die Take-Nummern stehen, stellst du unabhängig vom Profil unter **Ansicht → Take-Nummern** ein: Beidseitig, Links, Rechts oder Ausgeblendet.
 

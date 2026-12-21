@@ -154,7 +154,7 @@ test("Menüpfad folgt Maus und Tastatur; Escape, Außenklick, Befehl und abgebro
   await page.keyboard.press("Escape");
   await expect(file).not.toHaveAttribute("open", "");
   // Every nested menu path must close when a different top-level path is entered.
-  for (const [label, topIndex, next] of [["Importieren", 0, "Ansicht"], ["Exportieren", 0, "Ansicht"], ["Projekt", 0, "Ansicht"], ["Layoutprofil", 2, "Datei"]] as const) {
+  for (const [label, topIndex, next] of [["Importieren", 0, "Ansicht"], ["Exportieren", 0, "Ansicht"], ["Projekt", 0, "Ansicht"]] as const) {
     const top = page.locator("header nav > details").nth(topIndex);
     await top.locator(":scope > summary").click();
     const sub = top

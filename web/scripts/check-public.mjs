@@ -13,9 +13,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 async function selectProfile(page,profile){
  const view=page.locator('header nav > details').filter({has:page.locator('summary').filter({hasText:/^Ansicht$/})});
  if(!await view.evaluate(el=>el.open))await view.locator(':scope > summary').click();
- const owner=page.locator('#layout-profile-menu');
- if(!await owner.evaluate(el=>el.open)){await owner.locator(':scope > summary').focus();await page.keyboard.press('ArrowRight');}
- await page.locator('#profile').selectOption(profile);await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+ await page.locator('#profile').focus();await page.locator('#profile').selectOption(profile);await page.keyboard.press('Escape');
 }
 try{
  const context=await browser.newContext({viewport:{width:1600,height:1000},baseURL:url});

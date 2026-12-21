@@ -54,13 +54,13 @@ Weitere Regeln:
 
 Eine Rolle ist eine Figur, die spricht. Du legst sie einfach an, indem du ihren Namen in eine Rollenzeile schreibst. Der Name wird automatisch in Großbuchstaben gespeichert und steht ab sofort als Vorschlag bereit.
 
-**Vorschläge:** In einer Rollenzeile zeigt STROMSCRIPT eine Liste bekannter Rollen direkt am Cursor. Zuerst steht meist der Gesprächspartner, der als Nächstes an der Reihe sein dürfte.
+**Vorschläge:** Eine leere Rollenzeile öffnet keine Auswahlliste. Tippe zuerst einen oder mehrere Anfangsbuchstaben: Erst wenn dazu eine bekannte Rolle passt, erscheinen passende Namen direkt am Cursor. Unter diesen Vorschlägen steht meist der Gesprächspartner zuerst, der als Nächstes an der Reihe sein dürfte. Ohne passenden Anfang bleibt die Liste geschlossen; nach dem Löschen der Eingabe schließt sie wieder.
 
 - `↑`/`↓` wählen einen Vorschlag aus, ohne ihn schon einzutragen.
 - `Tab` übernimmt den gewählten Namen. Danach führt ein weiteres `Tab` zur Spielanweisung.
-- In einer **leeren** Rollenzeile übernimmt `Enter` den angezeigten Vorschlag und beginnt den Dialog.
+- In einer **leeren** Rollenzeile führt `Enter` zum Dialog, ohne einen Rollennamen einzusetzen.
 - Hast du selbst Buchstaben getippt, bleibt bei `Enter` dein Text als Name erhalten – auch wenn ein ähnlicher Name vorgeschlagen wurde.
-- `Escape` schließt die Liste, `Strg+Leertaste` öffnet sie wieder.
+- `Escape` schließt die Liste, `Strg+Leertaste` öffnet sie für einen passenden eingegebenen Anfang wieder. Eine leere Rollenzeile bleibt dabei ohne Vorschläge.
 
 **Sprechzusätze:** `MARA (TELEFON)`, `MARA (V.O.)` oder `MARA (OFF)` gehören weiterhin zu MARA. Es entsteht keine neue Rolle.
 
@@ -76,8 +76,8 @@ Eine Rolle ist eine Figur, die spricht. Du legst sie einfach an, indem du ihren 
 
 1. Schreibe in der Rollenzeile `Mara`, `Enter`, dann den Satz `Hörst du das?`.
 2. `Enter` – eine neue Rollenzeile entsteht. Schreibe `Jonas`, `Enter`, `Was denn?`.
-3. `Enter` – in der leeren Rollenzeile wird jetzt MARA vorgeschlagen, weil sie als Nächste an der Reihe ist. Drücke einfach `Enter` und schreibe `Das Klopfen.`
-4. Weiter im Wechsel: In jeder leeren Rollenzeile genügt `Enter`, solange der richtige Name vorgeschlagen ist. Sonst tippe die ersten Buchstaben.
+3. `Enter` – eine leere Rollenzeile entsteht, ohne Liste. Tippe `M`, wähle bei Bedarf MARA mit den Pfeiltasten und bestätige mit `Tab`. Danach `Enter` und `Das Klopfen.` schreiben.
+4. Weiter im Wechsel: Tippe jeweils die ersten Buchstaben des gewünschten Namens und übernimm den passenden Vorschlag mit `Tab`.
 
 **Erfolgreich, wenn:** jede Rolle ihre eigene Take-Nummer hat und die Nummern lückenlos aufsteigen.
 

@@ -8,7 +8,7 @@ Verbindlicher Umfang: Anwenderauftrag vom 21.12.2026. Nur Web/PWA. Keine Änderu
 | --- | --- |
 | Werkzeugleiste: Profilausrichtung wiederherstellen | Aus der Werkzeugleiste und Bearbeiten entfernt. Vorhandener Rücksetzhandler bleibt über Skript-Kontextmenü → Skriptformat erreichbar; gespeicherte Ausrichtungen bleiben erhalten. |
 | Werkzeugleiste: Figuren-Symbol | Entfernt. Rechter Reiter Rollen und linke Navigation Rollen & Besetzung bleiben erhalten. |
-| Werkzeugleiste: Layoutprofil | Ansicht → Layoutprofil; dieselbe Auswahl mit unveränderten Profilnamen und Speicherhandlern. |
+| Werkzeugleiste: Layoutprofil | Ansicht → Layout-Profil; dieselbe Auswahl direkt als erster Eintrag, ohne zusätzliches Untermenü, mit unveränderten Profilnamen und Speicherhandlern. |
 | Werkzeugleiste: vier normale Ausrichtungen | Unverändert erhalten. |
 | Bearbeiten: Rückgängig/Wiederholen, Ausschneiden/Kopieren/Einfügen | Zusammenhängende Standardgruppe. Das zusätzlich vorhandene Einfügen im aktuellen Format bleibt bei den Zwischenablageaktionen. |
 | Bearbeiten: Spielanweisung | Direkter Symbolknopf bei der Absatzformatierung; Strg+Enter bleibt erhalten. |
@@ -21,7 +21,7 @@ Verbindlicher Umfang: Anwenderauftrag vom 21.12.2026. Nur Web/PWA. Keine Änderu
 | Werkzeuge: Rollen & Besetzung / Unterlagen & Berichte | Entfernte Doppelungen; dieselben Bereiche über die linke, auch eingeklappt wieder erreichbare Navigation. |
 | Werkzeuge: Schauplätze | Datei → Projekt → Schauplätze …, unveränderte Verwaltung. |
 | Werkzeuge: Spielzeitmodelle vergleichen | Erhalten. Kein I36-Platzhalter. |
-| Werkzeuge: Bohemian Typewriter lokal laden | Ansicht → Layoutprofil, bestehender manueller Schriftzugang. I13 (automatische Verfügbarkeit) bleibt offen. |
+| Werkzeuge: Bohemian Typewriter lokal laden | Direkt unter Ansicht nach Take-Nummern, vor der ersten Trennlinie; bestehender manueller Schriftzugang. I13 (automatische Verfügbarkeit) bleibt offen. |
 | Datei: Titelblatt gestalten | Entfernte Doppelung; direkter Titelblattknopf bleibt. |
 | Ansicht: verstreute Optionen | Profil/Formatfarben/Take-Nummern; Skalierung/Skriptzoom; Fokus/rechte Seitenleiste/Szenenbesetzung; Titelblatt/Ansichtsmodus/Seitenübersicht/Seitenumbrüche. Sichtbare Trennlinien und Häkchen. |
 | F6 / Szenenbesetzung umschalten | Rechte Seitenleiste ein-/ausblenden · F6 / Szenenbesetzung anzeigen mit Zustand. Gemeint ist die Zeile unter der Szene. |
