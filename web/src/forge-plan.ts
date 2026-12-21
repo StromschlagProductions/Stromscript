@@ -156,8 +156,8 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
   // Points keep their element across redraws, so focus and a held pointer survive.
   const points = new Map<string, { item: HTMLElement; point: HTMLButtonElement; label: HTMLElement }>();
   const latest = new Map<string, Entry & { at: number }>();
+  const morePoints = new Map<HTMLElement, { button: HTMLButtonElement; entries: Entry[] }>();
   function layout(entries: (Entry & { at: number })[]) {
-    lane.querySelectorAll(".plan-more").forEach(more => more.remove());
     latest.clear(); for (const entry of entries) latest.set(entry.id, entry);
     for (const [id, item] of points) if (!latest.has(id)) { item.item.remove(); points.delete(id); }
     const width = view.plotElement.getBoundingClientRect().width || 800;
@@ -199,12 +199,23 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
       point.setAttribute("aria-pressed", String(entry.id === selected));
       last = point;
     }
+    // Keep +n controls just like points: removing a pressed button during an
+    // async layout update would discard the browser's subsequent click.
     for (const [point, list] of overflow) {
-      const more = node("button", point.parentElement!, `+${list.length}`); more.type = "button"; more.className = "plan-more";
+      let group = morePoints.get(point);
+      if (!group) {
+        const more = node("button", point.parentElement!); more.type = "button"; more.className = "plan-more";
+        const held = { button: more, entries: list as Entry[] };
+        more.onclick = () => { if (!disposed && activeEntry()?.id === owner) showCrowd(held.entries); };
+        morePoints.set(point, held); group = held;
+      }
+      group.entries = list;
+      const more = group.button;
+      more.textContent = `+${list.length}`;
       more.style.left = point.style.left; more.style.top = point.style.top;
       more.setAttribute("aria-label", `${list.length} weitere Planungspunkte an dieser Stelle`);
-      more.onclick = () => showCrowd(list);
     }
+    for (const [point, group] of morePoints) if (!overflow.has(point)) { group.button.remove(); morePoints.delete(point); }
     lane.style.height = `${Math.max(1, rows.length) * 30}px`;
   }
   function wire(point: HTMLButtonElement, id: string) {
@@ -332,7 +343,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     dispose() {
       if (disposed) return;
       disposed = true; cancelAnimationFrame(frame); unsubscribeIdeas(); unsubscribeView(); resize.disconnect(); releaseDrop();
-      points.clear(); lane.remove(); empty.remove(); controls.remove(); message.remove(); detail?.remove();
+      points.clear(); morePoints.clear(); lane.remove(); empty.remove(); controls.remove(); message.remove(); detail?.remove();
       preview.remove();view.plotElement.removeEventListener('pointerdown',directDown,true);view.plotElement.removeEventListener('pointermove',directMove,true);view.plotElement.removeEventListener('pointerup',directUp,true);view.plotElement.removeEventListener('click',directClick,true);view.plotElement.removeEventListener('keydown',directKey,true);
     },
   };

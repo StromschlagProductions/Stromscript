@@ -43,6 +43,8 @@ Die Markierungen sind eine freiwillige Strukturreferenz. Sie erkennen keine tats
 
 Jeder Gedanke aus dem Ideenpool kann einen Platz auf der Zeitleiste bekommen, er muss aber nicht. Zieh ihn am Griff ⋮⋮ auf die eingeblendete Grafik. Oder wähle „Auf Zeitleiste platzieren …“ und klicke oder tippe direkt auf die gewünschte Stelle. Mit den Pfeiltasten links/rechts verschiebst du die Vorschau, Pos1 und Ende setzen sie an Anfang und Ende; Enter bestätigt, Escape bricht ab. Mit gedrückter Umschalttaste bewegen die Pfeiltasten die Vorschau in größeren Schritten. „Auf Zeitleiste verschieben …“ verwendet denselben direkten Weg für bereits geplante Gedanken. Der Gedanke bleibt derselbe: Was du im Ideenpool oder rechts neben dem Skript änderst, siehst du überall.
 
+Liegen mehrere Planungspunkte dicht beieinander, öffnet „+n“ eine Liste der weiteren Gedanken. Wähle dort den gewünschten Gedanken; darunter erscheinen seine Angaben und Aktionen. Das Öffnen verändert weder Text noch geplanten Zeitpunkt.
+
 Mit einer Planungszielzeit planst du in Minuten. Ohne Zielzeit planst du zwischen Anfang und Ende. Änderst du die Zielzeit, wandern die Punkte im gleichen Verhältnis mit. Wenn dein Skript wächst, verschiebt das keinen geplanten Punkt. Eine Position heißt nur „ungefähr hier“, sie gibt dem Gedanken keine Dauer.
 
 „Zuordnung entfernen“ nimmt nur den Zeitpunkt weg, der Gedanke bleibt im Ideenpool. Eine Kategorie wie Handlung oder Klang/Musik ist freiwillig. Schreibst du „Musik:“ an den Anfang, schlägt STROMSCRIPT die Kategorie vor, ändert aber deinen Text nicht.
