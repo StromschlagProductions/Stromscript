@@ -22,6 +22,15 @@ Der Anwender wünscht vorerst reine Textnotizen mit einer Aufteilung ähnlich ei
 
 Vorgeschlagene einfache Ausgestaltung zur weiteren Abstimmung: aufklappbare benannte Sammlungen und eingerückte benannte Notizen, zunächst zwei Ebenen statt beliebig tiefer Ordnerbäume. Freie mehrabsätzige Notiztexte; Enter erzeugt einen Absatz innerhalb derselben Notiz, nicht automatisch eine neue Notiz wie im projektbezogenen Ideenpool. „Neue Sammlung“/„Neue Notiz“, Umbenennen und bewusste Zuordnung beziehungsweise Umhängen sollen ohne Pflichtformulare auskommen. Diese Detailbedienung ist ein Vorschlag; Name, projektunabhängiger Einstieg und Textvorrang sind bestätigt. Kein Implementierungsauftrag.
 
+
+### Weitere Bedienung bestätigt, 23.12.2026
+
+- Die bestehende linke STROMSCRIPT-Hauptnavigation samt Markenkopf soll auch im Idea Lab eingeklappt werden können. Danach nutzt Idea Lab die frei werdende Breite; die innere Sammlungs-/Notizübersicht rückt links an den Arbeitsbereich. Datei-/Hauptmenüs und ein erreichbarer Wiederöffnungszugang bleiben. Projekttabs bleiben in der globalen Ansicht ausgeblendet.
+- „+ Sammlung“ legt die benannten ordnerartigen Gruppen an; darin „Neue Notiz“. Sammlungen und Notizen umbenennen können.
+- Notizen per Anfassen/Ziehen innerhalb ihrer Sammlung sortieren und in andere Sammlungen verschieben; Reihenfolge der Sammlungen ebenfalls sortierbar. Texte/Identitäten dabei erhalten. Tastatur-/Touchalternative bei späterer Umsetzung berücksichtigen.
+- Ziel der Projektübernahme noch weiter abstimmen: Vorschlag ist der vorhandene projektbezogene Ideenpool in Story Forge, identisch mit dem rechten Ideenpool beim Skript. Keine zweite Plot-Point-Verwaltung einführen. Noch festzulegen: ganze Sammlung/ausgewählte Notizen, ein mehrabsätziger Eintrag je Notiz oder bewusste Aufteilung, Kopie/Herkunft/Rücknahme und neuer Projektstart. Keine feste Zeitposition oder Szenenzuordnung aus der bloßen Übernahme ableiten.
+
+
 ## I29 / I13 / I18 – Spielanweisungsbutton und Szenenbesetzungszeile, 22.12.2026
 
 **Neue ausdrückliche Anwenderentscheidung; ersetzt widersprechende ältere Vorgaben zur Toolbar:**
