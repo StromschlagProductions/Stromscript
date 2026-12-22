@@ -8,7 +8,7 @@
 
 **Status:** Am 21.12.2026 vollständig Web/PWA geliefert und öffentlich nachgeprüft. Hilfe-Commit `3262c7a`, öffentlich im gemeinsamen Programm `1a8927b99f399848a8f209f5727914c648806c96` (mit I02/I36 und deren Hilfekapitel 14), Lauf `50887465700`. [Liefernachweis](RESULT_20261221_PROGRAMMHILFE_WEB.md). Persönliche Abnahme von Texten und Darstellung offen.
 
-**Ergänzung vom 21.12.2026 (23:06):** Hilfetext von Haus aus 120 % der bisherigen Größe; Knopf „Maximieren“/„Minimieren“ (ganzes Programmfenster bzw. zurück an die Seite); „A−“/„A+“ für die Textgröße nur der Hilfe, auf dem Gerät gemerkt.
+**Ergänzung vom 21.12.2026 (23:06):** Hilfetext von Haus aus 120 % der bisherigen Größe; Knopf „Maximieren“/„Minimieren“ (ganzes Programmfenster bzw. zurück an die Seite); „A−“/„A+“ für die Textgröße nur der Hilfe, auf dem Gerät gemerkt. Web/PWA geliefert und im Veröffentlichungslauf `50928512556` öffentlich nachgeprüft (Commit `f099464cf263257d1c9eced20e99d0eb1dd802ea`); kein Test auf echtem iPad, persönliche Abnahme offen.
 
 ## Priorisierte Korrekturen B33 und B34 – vollständig geliefert
 
