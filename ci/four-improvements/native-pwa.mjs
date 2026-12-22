@@ -19,7 +19,7 @@ try{
  }
  context=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:false,viewport:null,args:['--window-size=1600,1000']});context.setDefaultTimeout(20000);
  await context.addInitScript({path:resolve(root,'ci/typewriter/signal-capture.js')});
- await context.addInitScript(()=>{window.__ownedContextEvents=[];window.addEventListener('contextmenu',event=>window.__ownedContextEvents.push(event),true);});
+ await context.addInitScript(()=>{window.__ownedContextEvents=[];window.addEventListener('contextmenu',event=>window.__ownedContextEvents.push(event),true);window.__nativePointer=null;window.addEventListener('pointermove',event=>{window.__nativePointer={x:event.clientX,y:event.clientY,trusted:event.isTrusted};},true);});
  const page=context.pages()[0]||await context.newPage();await page.goto(url);await expect(page.locator('#status')).toHaveText('Lokal bereit');await dismissStartup(page);
  const source=await(await context.request.get(new URL('build-info.json',url).href)).json();assert.equal(source.sourceCommit,process.env.STROM_EXPECTED_COMMIT);assert.equal(source.mode,'production');
  cdp=await context.newCDPSession(page);await cdp.send('PWA.install',{manifestId:url});installed=true;await cdp.send('PWA.changeAppUserSettings',{manifestId:url,displayMode:'standalone'});const oldWindows=windows();await cdp.send('PWA.launch',{manifestId:url});
@@ -40,9 +40,17 @@ try{
  async function nativeRight(target,label,owned=true,padding=false){
   await focus();await target.scrollIntoViewIfNeeded();const r=await target.boundingBox();assert(r);
   const chrome=await app.evaluate(()=>({x:(outerWidth-innerWidth)/2,y:outerHeight-innerHeight,dpr:devicePixelRatio,count:window.__ownedContextEvents.length}));assert.equal(chrome.dpr,1,'X11 coordinate proof requires the configured 1:1 display');
-  // A separator is only one CSS pixel high: rounding its midpoint up would
-  // hit the following command instead of testing the actual separator.
-  xdo('mousemove','--window',appWindow,String(Math.floor(r.x+(padding?3:r.width/2)+chrome.x)),String(Math.floor(r.y+(padding?3:r.height/2)+chrome.y)));xdo('click','3');
+  // Calibrate the real OS pointer in CSS coordinates before the single click.
+  // Browser window decoration is not an exact viewport origin; a one-pixel
+  // separator exposes that error even when adjacent commands appear correct.
+  const point={x:Math.ceil(r.x+(padding?3:r.width/2)),y:Math.ceil(r.y+(padding?3:r.height<=2?0:r.height/2))};
+  let wx=Math.round(point.x+chrome.x),wy=Math.round(point.y+chrome.y);
+  const move=async()=>{xdo('mousemove','--sync','--window',appWindow,String(wx),String(wy));await app.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));return app.evaluate(()=>window.__nativePointer);};
+  let actual=await move();assert(actual?.trusted,'Real OS pointer movement was not observed');
+  if(actual.x!==point.x||actual.y!==point.y){wx+=point.x-actual.x;wy+=point.y-actual.y;actual=await move();}
+  assert.deepEqual(actual,{...point,trusted:true});
+  assert(await target.evaluate((element,p)=>element.contains(document.elementFromPoint(p.x,p.y)),point),JSON.stringify({label,point,bounds:r,actual}));
+  xdo('click','3');
   await expect.poll(()=>app.evaluate(()=>window.__ownedContextEvents.length)).toBeGreaterThan(chrome.count);
   const events=await app.evaluate(start=>window.__ownedContextEvents.slice(start).map(e=>({trusted:e.isTrusted,cancelable:e.cancelable,prevented:e.defaultPrevented,menu:!!e.target.closest('.context-menu'),script:!!e.target.closest('.tiptap'),target:e.target.id||e.target.tagName})),chrome.count);
   for(const event of events){assert.equal(event.trusted,true);assert.equal(event.cancelable,true);assert.equal(event.prevented,owned);if(owned)assert.equal(label==='script'?event.script:event.menu,true);else assert.equal(event.target,'native-context-probe');if(label==='separator')assert.equal(event.target,'HR');}rightClicks.push({label,events});
