@@ -1,5 +1,21 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+
+## I29 / I13 / I18 – Spielanweisungsbutton und Szenenbesetzungszeile, 22.12.2026
+
+**Neue ausdrückliche Anwenderentscheidung; ersetzt widersprechende ältere Vorgaben zur Toolbar:**
+- Den separaten oberen Button „Spielanweisung im Dialog · Strg+Enter“ (Klammernsymbol links neben dem Skriptformatwähler) entfernen. Keine Reihe weiterer Elementbuttons ergänzen. Skriptformatwähler, bestehende Tab-/Enter-Steuerung und Strg+Enter-Fachfunktion erhalten. Dies ersetzt die frühere I29-Anforderung, diesen Schnellbutton zu behalten.
+- Die vorhandene Wahl „Ansicht → Szenenbesetzung anzeigen“ beibehalten. Automatische Ableitung der tatsächlich sprechenden Rollen pro Szene und deren Reihenfolge nicht verändern.
+- Sichtbare abgeleitete Zeile als **„CAST: NAME, NAME …“** statt „BESETZUNG: …“ ausgeben, passend zur bereitgestellten KADAITCHA-Referenz. Präfix und Namen in normalem Schriftgewicht; insbesondere CAST nicht fett. Bestehende blaue Standardfarbe und Formatfarben-Presets erhalten, keine feste Blauüberschreibung individueller Farben.
+- Zwischen Szenentitel und CAST-Zeile **eine reguläre Skriptzeile Abstand** vorsehen, als Layoutabstand und nicht als zusätzlicher leerer Skriptabsatz. Sonstige Abstände nicht nebenbei ändern.
+- Links- oder Rechtsbündigkeit für die vollständige CAST-Zeile wählbar machen, sinnvoll bei der bestehenden Szenenbesetzungsoption unter Ansicht. Anzeige-Schalter erhalten; kein zusätzliches Werkzeugfenster erforderlich. Rechtsbündig bedeutet gleiche Leserichtung und Namensfolge, nur Ausrichtung der gesamten Zeile am rechten Inhaltsrand. Namen nicht umkehren; Take-Nummern-/Seitenrand nicht als Textfläche verwenden.
+- Wahl als Projekt-/Layouteinstellung im bestehenden Speicherweg erhalten, einschließlich Wiederöffnen. Lange Listen bei beiden Ausrichtungen sauber umbrechen, nicht abschneiden oder als lange unlesbare Einzelzeile erzwingen.
+- Editor, Seitenübersicht, PDF und Druck sollen dieselbe Wahl und Layoutabstände verwenden. Titel/CAST und nachfolgender Inhalt sinnvoll paginieren; keine allein stehende CAST-Zeile. Absichtliche neue Abstandsgeometrie gezielt prüfen, übrige Skriptgeometrie/12 pt/Nummern unverändert.
+- Bereitgestellter Screenshot ist private Gestaltungsreferenz (image.png, Library-ID libfile_fde3_f-f50e88d89ea48191a5d1cbe8435b9881_71c74d5df65c81919718fae4f52f8507). Nicht ungefragt ins öffentliche Repository übernehmen. Anforderungen sind hier unabhängig davon beschrieben.
+
+**Status:** Für den nächsten passenden Auftrag bestätigt und erfasst; noch keine Umsetzung oder Veröffentlichung.
+
+
 ## I36 – Folgekorrektur: reine Farbmarkierung und umlaufende Fehlernavigation, 22.12.2026
 
 **Aktuelle bestätigte Anwenderanforderung; ersetzt widersprechende frühere I36-Darstellungsvorgaben:**
@@ -1587,6 +1603,12 @@ Der Anwender wählt **Tastenanschläge aus Probe A + Schlittenrücklauf aus Prob
 - Diese Library-Referenzen allein garantieren keinen Zugriff externer Entwickler. Vor einem konkreten Implementierungsauftrag die ausgewählten Audiodateien über einen tatsächlich erreichbaren Projektweg bereitstellen und genau benennen.
 
 **Status:** Klangauswahl bestätigt und gesichert. Noch keine Appintegration oder Veröffentlichung des Schreibmaschinensounds; Bedienumfang vor Auftrag abschließen.
+
+
+### Bedienung bestätigt, 22.12.2026
+
+**Werkzeuge → Schreibmaschinensound …** öffnet ein kleines Fenster nach I39 mit Aktivierungsschalter, gemeinsamem Lautstärkeregler, × oben rechts und Schließen unten rechts. Kein eigener Toolbarbutton. Ein/Aus und Lautstärke gerätebezogen merken; zunächst ausgeschaltet. Lautstärke verändert Anschläge und Rücklauf gemeinsam unter Erhalt des bestätigten Mischverhältnisses A/C. Kein Soundeditor oder Auswahlmenü für die verworfenen Hörproben erforderlich.
+
 
 ## I35 – Optionaler Startbildschirm und „Über STROMSCRIPT“
 
