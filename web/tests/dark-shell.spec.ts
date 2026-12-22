@@ -1,4 +1,4 @@
-import { openRoleTab } from "./helpers/menus";
+import { openProductionSection, openRoleTab } from "./helpers/menus";
 import { openFileSubmenu } from "./helpers/menus";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -103,7 +103,8 @@ test("UI text and focus contrast remain readable across raised, selected, dialog
   await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await check(".management-dialog .dialog-tabs [aria-selected=true]");
   await check(".management-dialog th");
-  await page.getByRole("dialog").getByRole("button", { name: "Schließen", exact: true }).click();
+  await openProductionSection(page, 0);
+  await expect(page.locator(".management-dialog")).toHaveCount(0);
   await page.locator(".tiptap p[data-kind='0']").first().click();
   await page.keyboard.press("Home"); await page.keyboard.press("Control+Space");
   await expect(page.locator("#suggestions")).toBeVisible();

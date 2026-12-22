@@ -80,7 +80,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       }
     });
   }
-  function select(index: number, sceneId?: string, focusIdeas = false) {
+  function select(index: number, sceneId?: string, focusIdeas = false, retainManagementTab = false) {
     const priorTab = content.querySelector<HTMLDialogElement>(".management-dialog")?.dataset.activeTab;
     if (priorTab !== undefined) managementTab = Number(priorTab) as 0 | 1 | 2;
     const token = ++generation;
@@ -106,7 +106,13 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     }
     content.setAttribute("aria-labelledby", buttons[index].id);
     if (open && innerWidth <= 700) setOpen(false, true);
-    if (index <= 3) casting(editor, persist, index === 1 ? managementTab : (index - 1) as 0 | 1 | 2, content, tab => { managementTab = tab; });
+    if (index <= 3) {
+      // Explicit navigation keeps its established Roles entry. Only project
+      // transitions and resumed author forms retain the currently chosen tab.
+      const tab = index === 1 ? retainManagementTab ? managementTab : 0 : (index - 1) as 0 | 1 | 2;
+      managementTab = tab;
+      casting(editor, persist, tab, content, next => { managementTab = next; });
+    }
     else if (index === 5) openReports(undefined, content);
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6 && forge) storyForge(token, focusIdeas);
@@ -196,14 +202,14 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   window.addEventListener("strom-document-changed", () => {
     const next = activeEntry();
-    if (next !== owner) { owner = next; select(selected); }
+    if (next !== owner) { owner = next; select(selected, undefined, false, true); }
   });
-  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(selected); });
+  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(selected, undefined, false, true); });
   window.addEventListener("strom-close-resumed", () => {
     // Closing a project first releases its author forms. If the save question
     // is cancelled (or saving fails), the same project/area is still active.
     // Rebuild its own form without reviving any retired form's callbacks.
-    if (selected >= 1 && selected <= 5 && activeEntry() && !content.querySelector('.workspace-dialog[open]')) select(selected);
+    if (selected >= 1 && selected <= 5 && activeEntry() && !content.querySelector('.workspace-dialog[open]')) select(selected, undefined, false, true);
   });
   window.addEventListener("strom-open-forge-ideas", () => {
 

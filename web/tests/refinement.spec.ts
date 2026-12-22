@@ -1,4 +1,4 @@
-import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
+import { selectLayoutProfile, openProductionSection, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { readFileSync } from "node:fs";
 const fixtureData = JSON.parse(
@@ -84,7 +84,8 @@ test("Nummern, Mehrabsatz-Takes, Profile, Zoom und Bericht", async ({
   await page
     .getByRole("button", { name: "Direkt zuweisen", exact: true })
     .click();
-  await page.getByRole("button", { name: "Schließen", exact: true }).click();
+  await openProductionSection(page, 0);
+  await expect(page.locator(".management-dialog")).toHaveCount(0);
   await page.reload();
   await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
