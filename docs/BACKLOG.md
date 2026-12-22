@@ -4,7 +4,7 @@
 
 **Aktueller ausdrücklicher Auftrag:** Gemeinsame Titelleiste, sicheres ×/Escape und normale Schließen-Fußzeile für alle erreichbaren Appfenster. Maus-/Touch-/Tastaturbewegung, Größenänderung für inhaltsreiche Fenster, sichtbare Grenzen und erhaltene Modalität/Dokumentbindung. Hilfe-Maximierung und Textgröße erhalten. Eingebettete Bereiche ohne Fensterrahmen und überflüssiges Schließen; Rollenbereich behält beim Projektwechsel Unterreiter und nutzt den äußeren Scrollbereich. Story-Forge-Geometrie unverändert. Gezielte Buttonfamilien und dezente gemeinsame Klangkategorie-Fläche. I36-Ergänzung: ausschließlich Blau/Orange für Fehler finden, sofort und gerätebezogen, ohne Ausgabe-/Dateiänderung. Bezüge I18/I19/I22/I26/I36/I38; der bisherige Katalog enthält keinen eigenständigen Fensterstandard, daher neue Kennung I39.
 
-**Stand: in Umsetzung und Prüfung, noch nicht als veröffentlicht belegt.** [Gemeinsamer Standard](UI_FENSTER.md), [Bestand, Ausnahmen und Liefernachweis](RESULT_FENSTER_ARBEITSANSICHTEN_WEB.md). Ausschließlich Web/PWA, bestehender serieller Veröffentlichungsweg; keine Neugestaltung von Story Forge oder Intro.
+**Am 22.12.2026 vollständig Web/PWA veröffentlicht und öffentlich nachgeprüft:** Programm `12c65d61be61d600ba40a73397c221746986eff8`, serieller Lauf `51008508264`; Chromium/WebKit, 24 öffentliche Fensterfälle, installierte PWA und sämtliche bisherigen Pflichtprüfungen erfolgreich. [Gemeinsamer Standard](UI_FENSTER.md), [Bestand, Ausnahmen und Liefernachweis](RESULT_FENSTER_ARBEITSANSICHTEN_WEB.md). Ausschließlich Web/PWA, bestehender serieller Veröffentlichungsweg; keine Neugestaltung von Story Forge oder Intro.
 
 ## I38 – Praktische Programmhilfe (STROMSCRIPT-Hilfe)
 

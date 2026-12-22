@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "program": "12c65d61be61d600ba40a73397c221746986eff8",
+  "entry": "/Stromscript/assets/main-CMkXr9YY.js",
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "run": 51008508264,
+  "conclusion": "success",
+  "publicVerified": true,
+  "verifiedAt": "2026-12-22 09:50 UTC",
+  "jobs": [
+    {
+      "id": 157478603760,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 157528559083,
+      "name": "browser-all-zooms",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 157530346822,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 157530584739,
+      "name": "verify-public",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash ../ci/prepare-ubuntu.sh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium webkit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Independent PDF comparison for public consultation acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the publicly served layout",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the initial white paper directly at the public HTTPS URL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public menu paths and exports in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public overview and unified production navigation in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public spelling, personal dictionary and offline restart in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public minute labels, project color presets, PDF and offline reopen in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public role lists, acoustic name display, compact sound groups and offline reopen in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public menus, original intro sequence, touch, device choice and offline restart in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public shared windows and embedded workspaces in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Search, replace, format hints, file and PDF invariants and offline first use at the actual public URL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public Chrome and installed PWA with native keyboard input",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Manual idea consultation directly at the public HTTPS program, both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Shared script notes directly at the public HTTPS program, both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "New Forge and note workflows against the actual public program in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "STROMSCRIPT-Hilfe directly at the public HTTPS program, both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public installed Chrome PWA, actual clipboard and offline consultation",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public installed Chrome PWA start/about window, original artwork and saved choice offline",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "identityBinding": {
+    "workflow": ".github/workflows/web-pages.yml",
+    "expectedSource": "needs.build.outputs.source = github.sha",
+    "expectedEntry": "needs.build.outputs.entry",
+    "publicAssertions": "web/scripts/check-public.mjs lines 27–32 read actual build-info.json and assert production source, expected entry and matching module script src; public native PWA also asserts expected source and production mode."
+  },
+  "rawPublicLog": {
+    "retrieved": false,
+    "error": "Transport closed",
+    "attempts": 1
+  },
+  "imagesViewed": "Local actual browser screenshots and CI-installed PWA source ce098b2; no claim of personally viewed public screenshots."
+}
