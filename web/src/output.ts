@@ -54,6 +54,7 @@ export async function output(
     /** Read-only display vocabulary, without private role/casting records. */
     acousticRoleNames?: string[];
     cast?: boolean;
+    castAlignment?: "left" | "right";
     takePosition?: string;
     colors?: Record<string, string>;
     cover?: boolean;
@@ -321,7 +322,7 @@ export async function output(
       b.kind === 0 && a.cast[i].length && options.cast !== false && !options.excerpt
         ? lines(
             [
-              { text: "BESETZUNG: ", font: "bold" },
+              { text: studio.castStyle.label + " ", font: "regular" },
               { text: a.cast[i].join(", "), font: "regular" },
             ],
             right - left,
@@ -346,7 +347,7 @@ export async function output(
       cast,
       space,
       height:
-        space + content.length * leading + (cast.length ? cast.length * 12 + 8 : 0),
+        space + content.length * leading + (cast.length ? cast.length * 12 + studio.castStyle.before + studio.castStyle.after : 0),
     };
   });
   // I26: Im Auszug fallen ausgeblendete Absätze weg; der erste verbleibende
@@ -368,7 +369,7 @@ export async function output(
     ...p.cast.map((_, j) => ({
       kind: 0,
       first: false,
-      height: 12 + (j === 0 ? 3 : 0) + (j === p.cast.length - 1 ? 5 : 0),
+      height: 12 + (j === 0 ? studio.castStyle.before : 0) + (j === p.cast.length - 1 ? studio.castStyle.after : 0),
     })),
   ]);
   const starts: number[] = [];
@@ -490,20 +491,21 @@ export async function output(
     if (p.cast.length) {
       const color = currentColor;
       currentColor = options.colors?.cast ?? studio.castStyle.color;
-      y += 3;
+      y += studio.castStyle.before;
       for (const line of p.cast) {
         if (y + 12 > bottom) {
           page++;
           y = top;
         }
-        let x = left;
+        const aligned = options.castAlignment ?? d.project?.layout?.castAlignment;
+        let x = aligned === "right" ? right-line.reduce((sum,span)=>sum+span.width,0) : left;
         for (const span of line) {
           push(x, span.text, span.font, 12);
           x += span.width;
         }
         y += 12;
       }
-      y += 5;
+      y += studio.castStyle.after;
       currentColor = color;
     }
   }

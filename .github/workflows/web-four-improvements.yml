@@ -1,0 +1,76 @@
+name: Web · Fehler, private Schrift, CAST und Schreibklang
+on:
+  pull_request:
+    branches: [feature/web-workplace-publication]
+    paths: ['web/**', 'shared/**', 'assets/audio/typewriter-approved/**', 'docs/hilfe/**', 'ci/four-improvements/**', 'ci/typewriter/**', 'ci/fonts/**', '.github/workflows/web-four-improvements.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-four-improvements-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  four-improvements:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Real edits, private-resource protocol, independent PDFs and captured rendered audio in both engines
+        working-directory: web
+        run: npx playwright test -c playwright.four-improvements.config.ts --reporter=line,github --output=test-results/four-improvements-dev
+      - run: npm run build
+        working-directory: web
+      - name: Production bundle and first offline use in both engines
+        working-directory: web
+        env:
+          STROM_FOUR_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.four-improvements.config.ts --reporter=line,github --output=test-results/four-improvements-built
+      - name: Enabled sound on the complete long script against unchanged writing budgets
+        working-directory: web
+        env:
+          STROM_FOUR_BUILT: '1'
+          STROM_PERF: four-performance
+          STROM_PERF_SOURCE: ${{ github.sha }}
+          STROM_PERF_TYPEWRITER: '1'
+          STROM_PERF_PACKAGED: '1'
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages,continuous
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: start,middle,end
+          STROM_PERF_ZOOM: '150'
+          STROM_PERF_RECORD: '0'
+        run: |
+          npx playwright test -c playwright.four-perf.config.ts --project=chromium --reporter=line,github --output=test-results/four-performance
+          node ../ci/performance/budget.mjs web four-performance/measurements.json
+      - name: Actual installed Chrome PWA, native X11 typing and offline font, CAST and rendered sound
+        run: |
+          sudo apt-get install -y --no-remove xvfb xdotool x11-xserver-utils
+          xvfb-run -a -s '-screen 0 1600x1000x24' node ci/four-improvements/native-pwa.mjs
+        env:
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Four-Improvements
+          path: |
+            web/test-results/four-*/
+            web/four-performance/
+          if-no-files-found: warn

@@ -1,0 +1,69 @@
+import {test,expect,type Page} from '@playwright/test';
+import {resolve} from 'node:path';
+import {readFileSync,writeFileSync} from 'node:fs';
+const d=(p:Page)=>p.getByRole('dialog',{name:'Schreibmaschinensound',exact:true});
+async function open(page:Page){
+ await page.addInitScript({path:resolve('../ci/typewriter/signal-capture.js')});
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ if(process.env.STROM_EXPECTED_COMMIT)expect(await page.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(process.env.STROM_EXPECTED_COMMIT);
+ await page.locator('#quick-new').click();await page.locator('#kind').selectOption('3');await page.locator('.tiptap').click();
+}
+async function settings(page:Page){await page.getByText('Werkzeuge',{exact:true}).click();await page.locator('#typewriter-settings-open').click();await expect(d(page)).toBeVisible();}
+const starts=(p:Page)=>p.evaluate(()=>(window as any).__typewriterCapture.starts);
+async function count(page:Page,n:number){await expect.poll(async()=>(await starts(page)).length).toBe(n);}
+async function editor(page:Page){await page.locator('.tiptap').evaluate((e:any)=>{e.editor.commands.setTextSelection(e.editor.state.doc.content.size-1);e.editor.view.focus();});}
+
+test('approved keyboard samples really render, vary without repeats, overlap and stay silent for excluded actions',async({page},info)=>{
+ await open(page);await page.keyboard.type('Ohne Klang');await count(page,0);
+ await settings(page);await expect(d(page).getByLabel('Schreibmaschinensound aktivieren')).not.toBeChecked();await expect(page.locator('.toolbar-commands #typewriter-settings-open')).toHaveCount(0);
+ await d(page).getByLabel('Schreibmaschinensound aktivieren').check();await expect(d(page).locator('p[role=status]')).toHaveText('Klänge bereit');await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.contexts[0]?.state)).toBe('running');
+ const manifest=JSON.parse(readFileSync('../assets/audio/typewriter-approved/manifest.json','utf8'));
+ const resources=await page.evaluate(async files=>Promise.all(files.map(async(f:{name:string})=>{
+  const prefix=f.name.replace(/\.wav$/,'');const entry=performance.getEntriesByType('resource').find(e=>(e as PerformanceResourceTiming).initiatorType==='fetch'&&e.name.includes(prefix));if(!entry)throw Error('Approved audio resource was not loaded: '+f.name);
+  const bytes=await(await fetch(entry.name)).arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');return {name:f.name,bytes:bytes.byteLength,sha256:digest};
+ })),manifest.files);expect(resources).toEqual(manifest.files);
+
+ await d(page).getByRole('button',{name:'Schließen',exact:true}).click();await editor(page);await page.keyboard.type('abcdef gh');await count(page,9);
+ const typed=await starts(page);expect(new Set(typed.map((s:any)=>s.buffer)).size).toBeGreaterThan(1);for(let i=1;i<typed.length;i++)expect(typed[i].buffer).not.toBe(typed[i-1].buffer);expect(typed.every((s:any)=>s.rate===1&&s.when===0)).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.energy)).toBeGreaterThan(.001);await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.peak)).toBeGreaterThan(.001);
+ const silentBefore=(await starts(page)).length;
+ for(const key of ['Backspace','Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Control+z','Control+y'])await page.keyboard.press(key);
+ await page.keyboard.insertText('Eingefügter ganzer Text bleibt stumm.');await count(page,silentBefore);
+ await page.keyboard.press('Control+f');const search=page.getByRole('dialog',{name:'Suchen und Ersetzen',exact:true});await search.getByLabel('Suchen nach',{exact:true}).fill('Suchfeld bleibt stumm');await search.getByRole('button',{name:'Schließen',exact:true}).click();await count(page,silentBefore);
+ await editor(page);await page.keyboard.press('Enter');await count(page,silentBefore+1);const carriage=(await starts(page)).at(-1);expect(carriage.buffer).not.toBe(typed[0].buffer);
+ await page.keyboard.down('x');await page.keyboard.down('x');await page.keyboard.down('x');await page.keyboard.up('x');await count(page,silentBefore+2);
+ const before=(await starts(page)).length;await page.locator('.tiptap').evaluate((e:any)=>{e.dispatchEvent(new CompositionEvent('compositionstart',{data:''}));e.dispatchEvent(new InputEvent('beforeinput',{data:'Diktat',inputType:'insertText',bubbles:true}));e.editor.commands.insertContent('Programmgesteuert');e.dispatchEvent(new CompositionEvent('compositionend',{data:'Diktat'}));});await count(page,before);
+ await settings(page);await d(page).getByLabel('Lautstärke',{exact:true}).fill('37');await d(page).getByLabel('Schreibmaschinensound aktivieren').uncheck();await d(page).locator('.window-head').focus();await page.screenshot({path:info.outputPath('typewriter-settings.png')});
+ const captured=await page.evaluate(()=>{const p=(window as any).__typewriterCapture;return {starts:p.starts,stops:p.stops,ended:p.ended,peak:p.peak,energy:p.energy,frames:p.frames,sampleRate:p.sampleRate,pcm:p.pcm};});
+ const {pcm,...proof}=captured;expect(proof.frames).toBeGreaterThan(0);expect(proof.peak).toBeGreaterThan(0);
+ const evidence=info.outputPath('actual-rendered-audio.json');writeFileSync(evidence,JSON.stringify(proof,null,2));await info.attach('actual-rendered-audio.json',{path:evidence,contentType:'application/json'});
+ const wave=Buffer.alloc(44+pcm.length*2);wave.write('RIFF',0);wave.writeUInt32LE(wave.length-8,4);wave.write('WAVEfmt ',8);wave.writeUInt32LE(16,16);wave.writeUInt16LE(1,20);wave.writeUInt16LE(1,22);wave.writeUInt32LE(proof.sampleRate,24);wave.writeUInt32LE(proof.sampleRate*2,28);wave.writeUInt16LE(2,32);wave.writeUInt16LE(16,34);wave.write('data',36);wave.writeUInt32LE(pcm.length*2,40);pcm.forEach((v:number,i:number)=>wave.writeInt16LE(Math.round(Math.max(-1,Math.min(1,v))*32767),44+i*2));
+ const recording=info.outputPath('actual-rendered-audio.wav');writeFileSync(recording,wave);await info.attach('actual-rendered-audio.wav',{path:recording,contentType:'audio/wav'});
+ await d(page).locator('.window-close').click();await page.reload();await settings(page);await expect(d(page).getByLabel('Schreibmaschinensound aktivieren')).not.toBeChecked();await expect(d(page).getByLabel('Lautstärke',{exact:true})).toHaveValue('37');
+});
+
+test('one common gain controls actual recorded sound, off stops voices immediately and first offline use retains device settings',async({page},info)=>{
+ await open(page);await settings(page);await d(page).getByLabel('Schreibmaschinensound aktivieren').check();await d(page).getByLabel('Lautstärke',{exact:true}).fill('100');await expect(d(page).locator('p[role=status]')).toHaveText('Klänge bereit');await d(page).locator('.window-close').click();await editor(page);
+ await page.keyboard.press('Enter');await count(page,1);await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.ended)).toBe(1);
+ const full=await page.evaluate(()=>(window as any).__typewriterCapture.peak);expect(full).toBeGreaterThan(.001);
+ await settings(page);await d(page).getByLabel('Lautstärke',{exact:true}).fill('25');await d(page).locator('.window-close').click();await editor(page);await page.evaluate(()=>{(window as any).__typewriterCapture.peak=0;});await page.keyboard.press('Enter');await count(page,2);await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.ended)).toBe(2);
+ const quarter=await page.evaluate(()=>(window as any).__typewriterCapture.peak);expect(quarter/full).toBeGreaterThan(.22);expect(quarter/full).toBeLessThan(.28);
+ await settings(page);await d(page).getByLabel('Lautstärke',{exact:true}).fill('100');await d(page).locator('.window-close').click();await editor(page);await page.keyboard.type('abcdefghij',{delay:0});await count(page,12);await settings(page);await d(page).getByLabel('Schreibmaschinensound aktivieren').uncheck();const off=(await starts(page)).length;await d(page).locator('.window-close').click();await editor(page);await page.keyboard.type('stumm');await count(page,off);await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.ended)).toBe(off);
+ if(info.config.metadata.fourImprovementsBuilt){
+  await settings(page);await d(page).getByLabel('Schreibmaschinensound aktivieren').check();await d(page).getByLabel('Lautstärke',{exact:true}).fill('25');await d(page).locator('.window-close').click();await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});await page.context().setOffline(true);await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await settings(page);await expect(d(page).getByLabel('Schreibmaschinensound aktivieren')).toBeChecked();await expect(d(page).getByLabel('Lautstärke',{exact:true})).toHaveValue('25');await expect(d(page).locator('p[role=status]')).toHaveText('Klänge bereit');await d(page).locator('.window-close').click();await editor(page);await page.keyboard.type('offline');await count(page,7);await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.energy)).toBeGreaterThan(.001);
+ }
+});
+
+test('native browser composition commits at most one audible stroke rather than a stream of intermediate IME updates',async({page,browserName},info)=>{
+ test.skip(browserName!=='chromium','Native browser composition protocol is Chromium-only; both engines also exercise untrusted/dictation guards.');
+ await open(page);await settings(page);await d(page).getByLabel('Schreibmaschinensound aktivieren').check();await expect(d(page).locator('p[role=status]')).toHaveText('Klänge bereit');await d(page).locator('.window-close').click();await editor(page);
+ await page.evaluate(()=>{const e=(document.querySelector('.tiptap') as any).editor,w=window as any;w.__imeTrace=[];for(const name of ['compositionstart','compositionupdate','compositionend','keydown','keyup','beforeinput','input'])e.view.dom.addEventListener(name,(event:any)=>w.__imeTrace.push({event:name,trusted:event.isTrusted,key:event.key,data:event.data,inputType:event.inputType,composing:event.isComposing,pmComposing:e.view.composing,text:e.state.doc.textContent}));e.on('update',()=>w.__imeTrace.push({event:'editor-update',pmComposing:e.view.composing,text:e.state.doc.textContent}));});
+ const session=await page.context().newCDPSession(page);
+ await session.send('Input.imeSetComposition',{text:'a',selectionStart:1,selectionEnd:1});
+ await session.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Process',windowsVirtualKeyCode:229});
+ await session.send('Input.imeSetComposition',{text:'ä',selectionStart:1,selectionEnd:1});await count(page,0);
+ await session.send('Input.insertText',{text:'ä'});await session.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Process',windowsVirtualKeyCode:229});
+ await expect(page.locator('.tiptap')).toContainText('ä');try{await count(page,1);}finally{const trace=await page.evaluate(()=>({events:(window as any).__imeTrace,audio:(window as any).__typewriterCapture.contexts[0]?.state}));console.log('FOUR_IME_TRACE',JSON.stringify(trace));writeFileSync(info.outputPath('ime-trace.json'),JSON.stringify(trace,null,2));}await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.energy)).toBeGreaterThan(.001);
+ await session.send('Input.imeSetComposition',{text:'b',selectionStart:1,selectionEnd:1});await session.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Process',windowsVirtualKeyCode:229});await session.send('Input.imeSetComposition',{text:'',selectionStart:0,selectionEnd:0});await session.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Process',windowsVirtualKeyCode:229});await expect(page.locator('.tiptap')).toHaveText('ä');await count(page,1);
+ await session.detach();
+});

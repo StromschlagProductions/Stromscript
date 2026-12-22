@@ -1835,3 +1835,12 @@ Unter Ansicht direkt als erster Eintrag **Layout-Profil** mit CALVARIA Classic /
 ### I34 – Ausgewählte Audiodateien für den ausführenden Codex bereitgestellt
 
 Die bestätigten sechs A-Anschläge und der bearbeitete Rücklauf C liegen jetzt im Produktbranch unter `assets/audio/typewriter-approved/`. README.md enthält Quellen-/CC0-Nachweise und Bearbeitung, manifest.json die Dateiprüfsummen. Kein erneutes Beschaffen oder Nachfordern beim Anwender nötig. Diese Ressourcenbereitstellung ist noch keine Appintegration. Der nächste konkrete Auftrag umfasst I36-Folgekorrektur, I13-Drive-Schriftweg, CAST-Darstellung/Toolbar und I34 samt vollständiger Web/PWA-Lieferung.
+
+
+## I13 / I18 / I29 / I34 / I36 · konkreter Auftrag: vier Verbesserungen
+
+Der ausdrückliche Implementierungsauftrag ersetzt die vorherige reine Vormerkung für dieses Paket. Maßgeblich sind reine Blau-/Orange-Textmarker ohne Kontur/Balken, Cursor statt automatischer Fehlerauswahl und umlaufende Fehlernavigation; Bohemian einmalig lokal einrichten und bewusst privat über den bestehenden Drive-Bereich bereitstellen, auf weiteren verbundenen Geräten automatisch prüfen/cachen; normale `CAST:`-Zeile mit regulärem Zeilenabstand und projektbezogener Links-/Rechtsausrichtung; zusätzlichen Spielanweisungs-Toolbarbutton entfernen, Strg+Enter/Menu erhalten; bestätigte sechs A-Anschläge plus Rücklauf C mit gerätebezogenem Ein/Aus und gemeinsamer Lautstärke.
+
+Ältere dunkle Fehlerkonturen, fehlender Fehlerumlauf und der zusätzliche Klammerbutton sind für dieses Paket ausdrücklich ersetzt. Endliche Textsuche/Sammelersatz bleiben unverändert. Keine private Fontverteilung im öffentlichen Programm und kein automatischer Upload vorhandener lokaler Schrift in ein anderes Konto. Der bestehende Fenster-/Szenenfokus-/Speicherstandard bleibt erhalten.
+
+**Aktueller Stand:** umgesetzt und gezielt lokal in Chromium geprüft; vollständige Chromium-/WebKit-Qualifikation, Integration, Web/PWA-Veröffentlichung und öffentliche Nachprüfung laufen im selben Auftrag. [Koordination und tatsächlicher Lieferstand](COORDINATION_FOUR_IMPROVEMENTS.md). Erst deren belegter Abschluss ist eine öffentliche Lieferung.

@@ -1,7 +1,7 @@
 """Independent actual PDF check for synthetic import colors and cast provenance."""
 import sys,json,fitz
 pdf=fitz.open(sys.argv[1]);text='\n'.join(page.get_text() for page in pdf)
-assert text.count('BESETZUNG:')==1,text
+assert text.count('CAST:')==1,text
 assert 'Cast: Mira und andere Figuren' in text,text
 matched=[]
 cast_text=[]

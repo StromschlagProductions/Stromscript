@@ -38,3 +38,7 @@
 
 # Generated public spelling package (built from pinned public dependencies).
 /web/public/spelling/
+
+# Generated polygon test fonts; no private original font data.
+!web/tests/fixtures/synthetic-bohemian-a.ttf
+!web/tests/fixtures/synthetic-bohemian-b.ttf

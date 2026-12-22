@@ -80,7 +80,7 @@ export function captureOutputRequest(request: OutputRequest): OutputRequest {
     acousticRoleNames: documentVocabulary(doc) },
     document: { format: doc.format, version: doc.version, blocks: doc.blocks, speakers: doc.speakers,
       project: doc.project ? { cover: doc.project.cover, roleExtensions: doc.project.roleExtensions,
-        layout: { sceneStartNewPage: doc.project.layout?.sceneStartNewPage } } : undefined } });
+        layout: { sceneStartNewPage: doc.project.layout?.sceneStartNewPage, castAlignment: doc.project.layout?.castAlignment } } : undefined } });
 }
 /** Covers generation AND delivery (including the native file chooser/write).
  * Window close waits for the entire accepted command, with no gap between phases.

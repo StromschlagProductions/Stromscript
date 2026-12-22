@@ -35,6 +35,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Bearbeiten → Im aktuellen Format einfügen** | Text ohne Formaterkennung einfügen (`Strg+Alt+V`) | [Zwischenablage](#schreiben-zwischenablage) |
 | **Bearbeiten → Suchen und Ersetzen …** | Skript durchsuchen, einzeln oder gesammelt ersetzen | [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen) |
 | **Bearbeiten → Rechtschreibung und Wörterbuch …** | Prüfung, Wortaktionen, persönliches Wörterbuch | [Rechtschreibung](#pruefen-rechtschreibung) |
+| **Bearbeiten → Spielanweisung im Dialog einfügen** | Spielanweisung an der Schreibstelle (`Strg+Enter`) | [Spielanweisung](#schreiben-spielanweisungen) |
 
 ### Ansicht
 
@@ -43,12 +44,13 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Ansicht → Layout-Profil** | Direkte Auswahl: CALVARIA Classic oder KADAITCHA Compact | [Layoutprofil](#ansicht-layout) |
 | **Ansicht → Formatfarben …** | Standard, Monochrom, Custom 1, Custom 2 | [Formatfarben](#ansicht-formatfarben) |
 | **Ansicht → Take-Nummern** | Beidseitig, Links, Rechts, Ausgeblendet | [Layoutprofil](#ansicht-layout) |
-| **Ansicht → Bohemian Typewriter lokal laden …** | Eigene lokale Schriftdatei laden | [Layoutprofil](#ansicht-layout) |
+| **Ansicht → Bohemian Typewriter einrichten …** | Originalschrift einmalig lokal und bewusst privat über Drive bereitstellen | [Schrift einrichten](#ansicht-bohemian) |
 | **Ansicht → Oberflächenskalierung …** | Bedienoberfläche vergrößern | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Skriptzoom** | Skriptseite 50–200 % | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Fokusmodus** | Nur die Skriptseite (`F11`) | [Fokusmodus](#ansicht-fokus) |
 | **Ansicht → Rechte Seitenleiste ein-/ausblenden** | Szenen, Ideenpool, Rollen (`F6`) | [Leisten](#ansicht-leisten) |
-| **Ansicht → Szenenbesetzung anzeigen** | Rollen je Szene unter der Überschrift | [Szenen](#ansicht-szenen) |
+| **Ansicht → Szenenbesetzung anzeigen** | Abgeleitete CAST-Zeile unter der Überschrift | [Szenen](#ansicht-szenen) |
+| **Ansicht → Szenenbesetzung ausrichten** | Ganze CAST-Zeile links- oder rechtsbündig | [Szenen](#ansicht-szenen) |
 | **Ansicht → Titelblatt im Editor** | Titelblatt ein- oder ausblenden | [Titelblatt](#export-titelblatt) |
 | **Ansicht → Seiten / fortlaufende Ansicht** | Seiten oder ein durchgehendes Blatt (`Strg+Alt+A`) | [Seiten](#ansicht-seiten) |
 | **Ansicht → Seitenübersicht** | Größe Klein oder Groß | [Seitenübersicht](#ansicht-seitenuebersicht) |
@@ -60,6 +62,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | --- | --- | --- |
 | **Werkzeuge → Fehler finden …** | Leerabsätze und gewöhnliche Mehrfachleerzeichen manuell prüfen | [Fehler finden](#werkzeuge-fehler-finden) |
 | **Werkzeuge → Spielzeitmodelle vergleichen …** | Experimentelle Vergleichsrechnung | [Spielzeit](#pruefen-spielzeit) |
+| **Werkzeuge → Schreibmaschinensound …** | Optionaler Schreibklang mit gemeinsamer Lautstärke | [Schreibmaschinensound](#schreiben-schreibklang) |
 | **Hilfe → STROMSCRIPT-Hilfe** | Diese Hilfe | – |
 | **Hilfe → Über STROMSCRIPT** | Startfenster mit Version und Einstieg | – |
 
@@ -72,7 +75,6 @@ Von links nach rechts (die Beschriftung erscheint, wenn du mit der Maus auf eine
 - **Neu**, **Öffnen**, **Speichern**, **PDF exportieren**
 - **Rückgängig**, **Wiederholen**
 - **Suchen** – dieselbe Suche wie **Bearbeiten → Suchen und Ersetzen …**, siehe [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen)
-- **Spielanweisung im Dialog** (`Strg+Enter`)
 - **Skriptformat** – Auswahl des Elements der aktuellen Zeile
 - **Fett**, **Kursiv**, **Unterstreichen**, die vier Ausrichtungen
 - **Titelblatt**, **Seitenansicht**, **Skriptzoom**

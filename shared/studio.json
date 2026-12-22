@@ -140,10 +140,10 @@
     "color": "#000000"
   },
   "castStyle": {
-    "label": "BESETZUNG:",
+    "label": "CAST:",
     "color": "#0000CC",
     "size": 12,
-    "before": 3,
+    "before": 12,
     "after": 5,
     "frame": false
   },

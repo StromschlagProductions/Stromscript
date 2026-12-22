@@ -361,14 +361,14 @@ body[data-take-position="hidden"] :is(.tiptap, .script-measure) p[data-take]::be
 }
 .scene-cast {
   display: block;
-  margin: 3pt 0 5pt;
+  margin: 12pt 0 5pt;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--cast-color, #0000cc);
   font: 12pt/12pt "Courier Prime";
   font-weight: normal;
-  text-align: left;
+  text-align: var(--cast-alignment,left);
   white-space: normal;
   overflow-wrap: anywhere;
   letter-spacing: normal;
@@ -377,7 +377,7 @@ body[data-take-position="hidden"] :is(.tiptap, .script-measure) p[data-take]::be
 .scene-cast .cast-legend {
   position: static;
   font: inherit;
-  font-weight: 700;
+  font-weight: normal;
   color: inherit;
 }
 body[data-cast="hidden"] .scene-cast {

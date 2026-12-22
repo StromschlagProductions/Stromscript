@@ -30,7 +30,7 @@ export function distributeToolbarCommands() {
   zoom.onchange = () => { originalZoom.value = zoom.value; originalZoom.dispatchEvent(new Event('change', { bubbles: true })); };
   refresh.push(() => { zoom.value = originalZoom.value; zoom.disabled = originalZoom.disabled; }); view.append(zoomLabel);
   command(view, 'view-mode', 'Seiten / fortlaufende Ansicht');
-  view.append(element('cast-toggle'), element('cover-toggle'), element('take-position').closest('label')!, element('format-colors'));
+  view.append(element('cast-toggle'), element('cast-alignment').closest('label')!, element('cover-toggle'), element('take-position').closest('label')!, element('format-colors'));
   for (const owner of menus) owner.addEventListener('toggle', () => { if (owner.open) refresh.forEach(update => update()); });
   refresh.forEach(update => update());
 }
@@ -42,11 +42,7 @@ export function finalizeMenuLayout() {
   const element = (id: string) => document.getElementById(id)!;
   const separator = () => { const hr = document.createElement('hr'); hr.className = 'menu-separator'; return hr; };
   const edit = content('Bearbeiten');
-  const direction = element('insert-direction');
-  direction.removeAttribute('role');
-  direction.setAttribute('aria-label', 'Spielanweisung im Dialog · Strg+Enter'); direction.title = 'Spielanweisung im Dialog · Strg+Enter';
-  direction.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3C3 6 3 18 8 21 M16 3c5 3 5 15 0 18 M10 8h4 M10 12h4 M10 16h4"/></svg>';
-  document.querySelectorAll('.toolbar-group')[2].prepend(direction);
+  // Keep the existing menu command and Ctrl+Enter handler; no extra toolbar proxy.
   // Formatting proxies call these original handlers. Keep them out of menus
   // and the tab sequence without duplicating their editing implementation.
   const handlers = document.createElement('div'); handlers.hidden = true; handlers.id = 'script-command-handlers';
@@ -61,7 +57,7 @@ export function finalizeMenuLayout() {
   view.replaceChildren();
   add('profile'); add('format-colors'); add('take-position'); add('font-import'); view.append(separator());
   add('ui-scale-settings'); add('menu-zoom'); view.append(separator());
-  add('focus'); add('nav'); add('cast-toggle'); view.append(separator());
+  add('focus'); add('nav'); add('cast-toggle'); add('cast-alignment'); view.append(separator());
   add('cover-toggle'); add('menu-view-mode');
   for (const id of ['overview-size-menu', 'page-settings']) { if (detached.has(id)) add(id); }
   // Preserve future view commands even if another feature registered them.

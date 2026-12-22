@@ -46,7 +46,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
   let scroll = { top: 0, left: 0 }, owner = activeEntry();
   let stale = true, timer: ReturnType<typeof setTimeout> | undefined;
   let plannedDoc = editor.state.doc, plannedLayout = "";
-  const layoutStamp = () => [document.body.dataset.profile, document.body.dataset.cast,
+  const layoutStamp = () => [document.body.dataset.profile, document.body.dataset.cast, document.body.dataset.castAlignment,
     getComputedStyle(document.documentElement).getPropertyValue("--heading-font"),
     getComputedStyle(document.documentElement).getPropertyValue("--hybrid-font")].join("|");
   const tasks = new Set<import("pdfjs-dist").RenderTask>();

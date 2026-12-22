@@ -52,7 +52,7 @@ Das Wörterbuch liegt im Speicher des Browsers. Ein Export ist deshalb eine gute
 
 **Bearbeiten → Suchen und Ersetzen …**, Lupe und `Strg+F` verwenden dieselbe Skriptsuche. `Strg+H` zeigt Ersetzen. [Suchen und sicher ersetzen](#werkzeuge-suchen-ersetzen) erklärt Suchbereich, lokale Formatierung, geschützte Rollenzeilen und gemeinsame Rücknahme.
 
-**Werkzeuge → Fehler finden …** sucht echte Leerabsätze und gewöhnliche Mehrfachleerzeichen als manuell zu entscheidende Hinweise. Direkt im offenen Fenster korrigieren; zulässige nachgestellte Spielanweisungen bleiben gültig. [Fehler finden](#werkzeuge-fehler-finden).
+**Werkzeuge → Fehler finden …** sucht echte Leerabsätze und gewöhnliche Mehrfachleerzeichen als manuell zu entscheidende Hinweise. Bei geöffnetem Fenster direkt im Skript korrigieren. Die Fehlernavigation läuft im Kreis und setzt einen Cursor statt einer Textauswahl; zulässige nachgestellte Spielanweisungen bleiben gültig. [Fehler finden](#werkzeuge-fehler-finden).
 
 <!-- suchbegriffe: Suchen und Ersetzen, ersetzen, alle ersetzen, Fehler finden -->
 

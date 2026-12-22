@@ -26,8 +26,14 @@ test("063 real keyboard and mouse long-writing measurement", async ({
   if (process.env.STROM_PERF_WORKSHOP_OPEN) await page.addInitScript(open => {
     localStorage.setItem("stromscript-workshop-open", open);
   }, process.env.STROM_PERF_WORKSHOP_OPEN);
-  if (process.env.STROM_PERF_SCENE_FOCUS === '1') await page.addInitScript(()=>localStorage.setItem('stromscript-show-intro','false'));
+  if (process.env.STROM_PERF_SCENE_FOCUS === '1' || process.env.STROM_PERF_TYPEWRITER === '1') await page.addInitScript(()=>localStorage.setItem('stromscript-show-intro','false'));
   await ready(page);
+  if(process.env.STROM_PERF_TYPEWRITER==='1'){
+    await page.getByText('Werkzeuge',{exact:true}).click();await page.locator('#typewriter-settings-open').click();
+    const sound=page.getByRole('dialog',{name:'Schreibmaschinensound',exact:true});
+    await sound.getByLabel('Schreibmaschinensound aktivieren').check();await sound.getByLabel('Lautstärke',{exact:true}).fill('37');
+    await expect(sound.locator('p[role=status]')).toHaveText('Klänge bereit');await sound.locator('.window-close').click();
+  }
   if (new URL(page.url()).searchParams.get("b17gdi") === "1") {
     await expect.poll(() => page.evaluate(() => (window as any).__STROM_GDI?.status)).toBe("ready");
     console.log("PERF_GDI_ACTIVE", JSON.stringify(await page.evaluate(() => (window as any).__STROM_GDI)));
@@ -73,6 +79,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
           stage,
           browser: browserName,
           runtimeEnabled: !!process.env.STROM_PERF_RUNTIME,
+          typewriterEnabled: process.env.STROM_PERF_TYPEWRITER==='1',
           scriptNotes,
           recordedAt: new Date().toISOString(),
           results,
@@ -537,6 +544,7 @@ test("063 real keyboard and mouse long-writing measurement", async ({
             textAdded: after.text.length - before.text.length,
           });
           save();
+          if(process.env.STROM_PERF_TYPEWRITER==='1'){Object.assign(record,{typewriterEnabled:true});save();}
           if(after.gdi)console.log("GDI_CASE_PHASES",JSON.stringify({copies,mode,drive,location,samples:after.gdi.samples}));
           if(process.env.STROM_PERF_SCENE_FOCUS==='1') {
             await expect(page.locator('#scene-focus-toggle')).toHaveAttribute('aria-pressed','true');

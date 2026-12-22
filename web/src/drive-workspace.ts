@@ -1,3 +1,4 @@
+import {initializeBohemianDrive} from './bohemian-drive';
 import { presentDialog } from "./window-frame";
 import { initializeDictionaryDrive } from "./spelling-drive";
 import { markEntryDirty, recentEntries, loadEntry } from "./workspace";
@@ -1249,6 +1250,15 @@ export function projectLocation(entry: { name: string; target?: string; sharing?
 }
 export async function initializeDrive(editor: Editor) {
   instance = editor;
+  initializeBohemianDrive(() => {
+    if (!session.token() || !account || !storage) return;
+    const generation=session.generation,root=storage.id,accountId=account.permissionId;
+    return {api:frozenApi(),root,accountId,accountLabel:account.displayName,rootLabel:storage.name,
+      key:`${generation}:${accountId}:${root}`,check:()=>{
+        requireGeneration(generation);
+        if(storage?.id!==root||account?.permissionId!==accountId)throw superseded();
+      }};
+  },connectDrive);
   initializeDictionaryDrive(() => {
     if (!session.token() || !account || !storage) return;
     const generation = session.generation, root = storage.id, accountId = account.permissionId;
