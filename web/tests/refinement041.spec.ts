@@ -269,7 +269,7 @@ test("Besetzungszeile ist abgeleitet, blau und ausblendbar; Navigator nutzt die 
   await ready(page);
   await open(page, "Studio.stromscript", Buffer.from(JSON.stringify(studio)));
   const box = page.locator(".scene-cast").first();
-  await expect(box).toContainText("BESETZUNG");
+  await expect(box).toContainText("CAST:");
   await expect(box).toContainText("MARA, JONAS");
   const style = await box.evaluate((el) => {
     const s = getComputedStyle(el);
