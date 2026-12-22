@@ -99,7 +99,11 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
     const v = viewport();
     if (v.width <= 600) {
       compactRestore ??= read();
-      write({ x: v.x, y: v.y, width: v.width, height: v.height });
+      // Writing tools keep the established lower part of a small screen, so
+      // the non-modal editor can still be touched and corrected above them.
+      const chrome = head.getBoundingClientRect().height + foot.getBoundingClientRect().height;
+      const height = d.classList.contains('script-tool') ? Math.min(v.height, Math.max(v.height * .6, chrome + 96)) : v.height;
+      write({ x: v.x, y: v.y + v.height - height, width: v.width, height });
     }
     else if (full) write({ x: v.x, y: v.y, width: v.width, height: v.height });
     else if (compactRestore) { geometry = constrain(geometry ?? compactRestore); compactRestore = undefined; write(geometry); }

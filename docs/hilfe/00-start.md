@@ -30,7 +30,7 @@ Mit der Tastatur: Gehe mit `Tab` zur Titelleiste. `←`, `→`, `↑` und `↓` 
 
 **×** oben rechts und `Escape` schließen beziehungsweise brechen sicher ab. Eine Entscheidung wird damit nie bestätigt. Normale Lesefenster besitzen zusätzlich **Schließen** unten rechts. Speichern, Übernehmen und Abbrechen behalten ihre Bedeutung; automatisch übernommene Einstellungen werden durch Schließen nicht zurückgesetzt. Kopf und Fuß bleiben erreichbar, während langer Inhalt dazwischen scrollt.
 
-Die Fenster bleiben innerhalb der sichtbaren Oberfläche. Auf kleinen Bildschirmen füllen sie den verfügbaren Platz. Fensterpositionen gehören zur laufenden Geräteoberfläche, nicht zum Projekt. Hilfe, Suche und Fehlerprüfung bleiben nicht modal: Du kannst parallel im Skript arbeiten. Einstellungen und Entscheidungen behalten ihre bisherige modale Bedienung.
+Die Fenster bleiben innerhalb der sichtbaren Oberfläche. Auf kleinen Bildschirmen füllen Lesefenster und Dialoge den verfügbaren Platz. Suchen und Ersetzen sowie Fehler finden bleiben unten begrenzt, damit du das Skript darüber weiterhin antippen und bearbeiten kannst. Bei sehr wenig Höhe, etwa mit Bildschirmtastatur, bleibt genügend Platz für Kopf, Fuß und scrollbaren Inhalt. Fensterpositionen gehören zur laufenden Geräteoberfläche, nicht zum Projekt. Hilfe, Suche und Fehlerprüfung bleiben nicht modal: Du kannst parallel im Skript arbeiten. Einstellungen und Entscheidungen behalten ihre bisherige modale Bedienung.
 
 <!-- suchbegriffe: Fenster bewegen, Fenster verschieben, ziehen, Titelleiste, Größenanfasser, Fenstergröße, Fenster skalieren, Schließen, Abbrechen, Touch, Tastatur -->
 
