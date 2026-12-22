@@ -1575,6 +1575,19 @@ Am 21.12.2026 vollständig zur Umsetzung und Web/PWA-Lieferung beauftragt: B33 g
 ### Laufender Implementierungsstand der Folgeüberarbeitung
 
 B33 und direkt anschließend B34 sind im eigenen Arbeitszweig implementiert und gezielt gegen tatsächliche gespeicherte Dateien geprüft. Die gemeinsame Forge-Fläche, schlichte rechte Liste, drei Notizansichten, eigenes Kontextmenü, bewusste Übernahme in Dialog/SFX/Musik/Atmo sowie derselbe Rechtschreibworker in allen Ideen-/Notizflächen sind eingebaut. Bisherige lokale Prüfungen bestätigen insbesondere gemeinsame Historie/IDs, Dialogabbruch, Fokusgeometrie, unabhängige Positionen, mehrzeilige Texte, Wörterbuch und Ausgabeausschluss. Vollständige Browser-/Produktions-/PWA-Qualifikation, Integration und öffentliche Lieferung sind noch nicht abgeschlossen. Historische Nachweise oben bleiben erhalten; [aktueller Vertrag](SKRIPTNOTIZEN.md), [Arbeitsstand](COORDINATION_FORGE_REFINEMENT.md).
+
+### Klangauswahl durch Hörprobe bestätigt, 22.12.2026
+
+Der Anwender wählt **Tastenanschläge aus Probe A + Schlittenrücklauf aus Probe C**. Probe B, der ursprüngliche Rücklauf A/B und Rücklauf D sind nicht die gewählte Kombination. Kein Bedarf, die eigene Schreibmaschine aufzunehmen.
+
+- Tasten: sechs Varianten aus Nox_Sound „Foley_Object_Typewriter_Keys_&_Return_Mono_NTG4.wav“, https://freesound.org/people/Nox_Sound/sounds/550340/ ; geprüfte Quelle CC0. Die geschnittenen Anschläge a-1 bis a-6 aus der gelieferten Probe unverändert als Klangreferenz erhalten.
+- Rücklauf C: ramsamba „Typewriter Carriage Return.wav“, https://freesound.org/people/ramsamba/sounds/318686/ ; geprüfte Quelle CC0. Die angenommene Version ist Mono 48 kHz, Highpass 90 Hz, Lowpass 6500 Hz, Tempo ×1,45, Randfades, Spitzenpegel 0,24 gegenüber Tastenspitze 0,48; Länge etwa 0,804 s. Nicht ungefragt wieder gegen die unbearbeitete oder laute Originalaufnahme austauschen.
+- Quellen für Hörproben waren öffentlich angebotene HQ-MP3-Vorschauen. Die daraus dekodierten WAVs sind keine verlustfreien Original-WAVs. Bei späterer Verwendung anderer Quelldateien den bestätigten Klang erhalten.
+- Gesichert: STROMSCRIPT-Schreibmaschinen-Hoerproben.zip (Library-ID libfile_fde3_f-631ae8b4aed081918520d025353a5f1d_71c74d5df65c81919718fae4f52f8507) enthält anschlag-a-1.wav bis anschlag-a-6.wav und Quellenbeleg. STROMSCRIPT-Ruecklaufvarianten-CD.zip (Library-ID libfile_fde3_f-5ee5227ab3d481918bfcc14625176ef9_71c74d5df65c81919718fae4f52f8507) enthält ruecklauf-C.wav samt Bearbeitungsbeleg. Hörreferenz STROMSCRIPT-Soundprobe-C.mp3 (Library-ID libfile_fde3_f-3a48f51f821c8191830c2b2378a49ac8_71c74d5df65c81919718fae4f52f8507) kombiniert bereits diese Auswahl.
+- Diese Library-Referenzen allein garantieren keinen Zugriff externer Entwickler. Vor einem konkreten Implementierungsauftrag die ausgewählten Audiodateien über einen tatsächlich erreichbaren Projektweg bereitstellen und genau benennen.
+
+**Status:** Klangauswahl bestätigt und gesichert. Noch keine Appintegration oder Veröffentlichung des Schreibmaschinensounds; Bedienumfang vor Auftrag abschließen.
+
 ## I35 – Optionaler Startbildschirm und „Über STROMSCRIPT“
 
 ### Maßgebliche Gesamtfassung – für die nächste Änderungsrunde freigegeben, 21.12.2026
