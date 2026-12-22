@@ -1,0 +1,45 @@
+name: Web · Originalschrift Startdiagnose
+on:
+  push:
+    branches: [fix/scene-focus-public-fonts]
+    paths: ['web/tests/helpers/font-startup-diagnostics.ts', 'web/tests/file-menu.spec.ts', '.github/workflows/web-font-startup-diagnostic.yml']
+permissions:
+  contents: read
+concurrency:
+  group: stromscript-font-start-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Require the unchanged actual public source and entry
+        run: |
+          node --input-type=module <<'JS'
+          import {strict as assert} from 'node:assert';
+          const info=await(await fetch('https://larseickstaedt.de/Stromscript/build-info.json')).json();
+          assert.equal(info.sourceCommit,'643462cf8a52bdb1da873f0cf20e87ea438bcff3');
+          assert.equal(info.entry,'/Stromscript/assets/main-C8AOFnmE.js');
+          assert.equal(info.mode,'production');console.log(JSON.stringify(info));
+          JS
+      - name: Observe the original failure in the unchanged actual public menu journeys
+        working-directory: web
+        env:
+          STROM_FONT_START_DIAGNOSTICS: '1'
+        run: npx playwright test -c playwright.menu-public.config.ts --project=webkit --repeat-each=5 --workers=1 --reporter=line,github --output=test-results/font-start-diagnostic
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Original-Font-Startup-Diagnostic
+          path: web/test-results/font-start-diagnostic

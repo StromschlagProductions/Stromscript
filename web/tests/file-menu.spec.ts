@@ -4,10 +4,13 @@ import { openFileSubmenu } from "./helpers/menus";
 import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
+import {observeFontStartup} from './helpers/font-startup-diagnostics';
 
 async function start(page: Page) {
+  const diagnostic=process.env.STROM_FONT_START_DIAGNOSTICS==='1'?await observeFontStartup(page):undefined;
   await page.addInitScript(() => localStorage.setItem("stromscript-workshop-open", "true"));
-  await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");
+  try {await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit");}
+  catch(error){await diagnostic?.();throw error;}
   await page.locator("#file").setInputFiles({ name: "MENÜPROBE.stromscript", mimeType: "application/json", buffer: readFileSync("../shared/fixtures/studio-v1.json") });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await selectLayoutProfile(page, "classic"); await page.locator("#zoom").selectOption("150");
