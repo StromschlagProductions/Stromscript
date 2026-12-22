@@ -1748,6 +1748,19 @@ Vor Umsetzung aktuelle Originaldatei, Nutzungs-/Bereitstellungsgrundlage, vorhan
 
 **Status:** Erneut als notwendige Überarbeitung vorgemerkt. Der Menüumbau darf diesen noch ungelösten Schriftweg nicht allein durch Umbenennung als erledigt ausgeben.
 
+### Bestätigte nächste Richtung: einmalige Einrichtung und privater Drive-Abruf, 22.12.2026
+
+Der Anwender bestätigt diesen Weg als sinnvollen nächsten Schritt, gemeinsam mit der oben erfassten I36-Folgekorrektur. Noch kein ausführender Implementierungsauftrag; Umfang zunächst weiter planen.
+
+- Originale TTF-/OTF-Datei einmal bewusst auswählen. Bestehende Prüfung und lokale Speicherung weiterverwenden; anschließend über STROMSCRIPT privat in den bereits gewählten STROMSCRIPT-Drive-Bereich hochladen.
+- STROMSCRIPT legt den passenden Ressourcenbereich automatisch an; der vorgeschlagene sichtbare Unterordner heißt „Schriften“. Kein manuelles Anlegen oder Einsortieren durch den Anwender verlangen. Eindeutige appverwaltete Dateiidentität verwenden, nicht nur den Dateinamen.
+- Auf weiteren Geräten nach gültiger Verbindung zum selben Drive-Konto automatisch finden, herunterladen, prüfen und lokal zwischenspeichern. Nach Erstabruf offline und nach Neustart ohne Dateiauswahl verfügbar. Eine erforderliche erneute Google-Anmeldung nicht als garantiert vermeidbar darstellen.
+- Einrichtung auch ohne Drive weiterhin lokal nutzbar; kein neuer Cloudzwang für das Schreiben. Bereits vorhandene lokale Schrift nicht ungefragt hochladen; Upload ist Teil der bewussten Einrichtung.
+- KADAITCHA-Überschriftengestaltung erhalten; Courier-Skripttext und andere Layoutprofile nicht global ändern. Editor, Vorschau, PDF, Neustart und Offlinefall mit derselben Originalschrift prüfen. Keine öffentliche Fontdatei im Entwicklungsrepository oder Apppaket ablegen.
+- Bestehende Drive-Berechtigungen und Kontobindung konkret prüfen; einen von Hand auf Drive kopierten Font nicht ohne Prüfung als automatisch für die App zugänglich voraussetzen. Wechsel des Kontos, fehlende/gelöschte Ressource und unterbrochene Downloads sauber behandeln.
+- Kompakte Bedienung „Bohemian Typewriter einrichten …“ und verständlicher Verfügbarkeitsstatus statt allgemeiner Schriftverwaltung. Quellprüfung: bestehender lokaler Cache „stromscript-bohemian-local“ und Wiederladen sind bereits vorhanden; fehlend ist insbesondere die Drive-Bereitstellung.
+
+
 ## I37 – Nativen Export für Fade In untersuchen
 
 **Anwenderwunsch:** STROMSCRIPT-Skripte bei Bedarf wieder im vorhandenen Fade In weiterbearbeiten können. Dafür einen geeigneten **Export als Fade-In-Datei** prüfen. Das ergänzt die vorhandenen Import-/Fountain-/PDF-Wege; es ist keine schon umgesetzte Exportfunktion.
