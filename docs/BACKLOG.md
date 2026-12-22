@@ -1,6 +1,20 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I41 – Idea Lab: projektunabhängige Stoff- und Ideensammlungen
+
+**Bestätigte Richtung vom 22.12.2026; noch in Ausarbeitung, kein Implementierungsauftrag:**
+- Name **Idea Lab**; eigener Eintrag in der linken Navigation oberhalb „Skript“, dezent von projektbezogenen Bereichen getrennt.
+- Ohne geöffnetes Skript nutzbar und unabhängig vom aktiven Projekt. Während der Ansicht die Projekttabs ausblenden; offene Projekte und bisherige Arbeitsstellen bleiben erhalten und erscheinen beim Rückwechsel wieder.
+- Eine einzige fortlaufende globale Liste reicht nicht: mehrere benennbare, getrennte Sammlungen/Stränge für unterschiedliche mögliche Geschichten vorsehen. Innerhalb jedes Strangs weitere Gedanken, längere Texte und Recherche ergänzen können, ohne ein Skriptprojekt anzulegen.
+- Bestätigtes Ziel: zusammenpassende Gedanken bewusst in einen bestehenden Projektideenpool übernehmen oder ein neues Projekt daraus beginnen. Keine überraschenden automatischen Änderungen an mehreren Stellen. Details von Kopie, Herkunft und Rücknahme noch abstimmen.
+- Schwerpunkt Stoffentwicklung vor dem Skript, kein allgemeines Aufgaben-/Kalender-/Produktionssystem. Klassischen Schreibarbeitsbereich nicht dauerhaft mit zusätzlicher Verwaltung belasten.
+- Genaue Struktur noch offen: flache Sammlungen mit freier Schreibfläche/Notizen als Vorschlag; Ordner/Unterordner ausdrücklich erst diskutieren, nicht als bereits beschlossene Umsetzung behandeln. Keine Pflichtkarten, Formulare oder Metadaten.
+- Private lokale/Offlineablage, eigener Export/Sicherung und möglicher Drive-Abgleich sind Planungsbedarf. Vom Skript unabhängige Daten dürfen nicht beim Löschen eines Projekts verschwinden. Speicher-/Synchronisierungsvertrag vor Umsetzung konkretisieren.
+
+**Status:** Name, globaler Einstieg und Bedarf an mehreren Strängen bestätigt; Oberfläche, innere Struktur und Speichervertrag werden weiter ausgearbeitet. Noch keine Appänderung oder Veröffentlichung.
+
+
 ## I29 / I13 / I18 – Spielanweisungsbutton und Szenenbesetzungszeile, 22.12.2026
 
 **Neue ausdrückliche Anwenderentscheidung; ersetzt widersprechende ältere Vorgaben zur Toolbar:**
