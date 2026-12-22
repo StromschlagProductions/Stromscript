@@ -40,10 +40,12 @@ try{
  async function nativeRight(target,label,owned=true,padding=false){
   await focus();await target.scrollIntoViewIfNeeded();const r=await target.boundingBox();assert(r);
   const chrome=await app.evaluate(()=>({x:(outerWidth-innerWidth)/2,y:outerHeight-innerHeight,dpr:devicePixelRatio,count:window.__ownedContextEvents.length}));assert.equal(chrome.dpr,1,'X11 coordinate proof requires the configured 1:1 display');
-  xdo('mousemove','--window',appWindow,String(Math.round(r.x+(padding?3:r.width/2)+chrome.x)),String(Math.round(r.y+(padding?3:r.height/2)+chrome.y)));xdo('click','3');
+  // A separator is only one CSS pixel high: rounding its midpoint up would
+  // hit the following command instead of testing the actual separator.
+  xdo('mousemove','--window',appWindow,String(Math.floor(r.x+(padding?3:r.width/2)+chrome.x)),String(Math.floor(r.y+(padding?3:r.height/2)+chrome.y)));xdo('click','3');
   await expect.poll(()=>app.evaluate(()=>window.__ownedContextEvents.length)).toBeGreaterThan(chrome.count);
   const events=await app.evaluate(start=>window.__ownedContextEvents.slice(start).map(e=>({trusted:e.isTrusted,cancelable:e.cancelable,prevented:e.defaultPrevented,menu:!!e.target.closest('.context-menu'),script:!!e.target.closest('.tiptap'),target:e.target.id||e.target.tagName})),chrome.count);
-  for(const event of events){assert.equal(event.trusted,true);assert.equal(event.cancelable,true);assert.equal(event.prevented,owned);if(owned)assert.equal(label==='script'?event.script:event.menu,true);else assert.equal(event.target,'native-context-probe');}rightClicks.push({label,events});
+  for(const event of events){assert.equal(event.trusted,true);assert.equal(event.cancelable,true);assert.equal(event.prevented,owned);if(owned)assert.equal(label==='script'?event.script:event.menu,true);else assert.equal(event.target,'native-context-probe');if(label==='separator')assert.equal(event.target,'HR');}rightClicks.push({label,events});
  }
  stage='context-right-click';const beforeContext=await script();await expect(app.locator('.spelling-error[data-spelling-word=Feler]')).toBeVisible();await nativeRight(app.locator('.spelling-error[data-spelling-word=Feler]'),'script');
  const contextMenu=app.locator('.context-menu');await expect(contextMenu.getByRole('menuitem',{name:'Fehler',exact:true})).toBeVisible();await nativeRight(contextMenu,'menu-padding',true,true);await nativeRight(contextMenu.getByRole('menuitem',{name:'Fehler',exact:true}),'proposal');await nativeRight(contextMenu.getByRole('separator').first(),'separator');

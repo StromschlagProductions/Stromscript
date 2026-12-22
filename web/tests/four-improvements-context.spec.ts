@@ -19,7 +19,7 @@ async function pointRight(page:Page,target:Locator,owned=true,padding=false){con
 async function inside(page:Page,menu:Locator){
  await pointRight(page,menu,true,true);await expect(menu).toBeVisible();
  const proposal=menu.locator('.spelling-suggestions button').first();if(await proposal.count())await right(page,proposal);
- const separator=menu.locator('hr').first();if(await separator.count())await pointRight(page,separator);
+ const separator=menu.locator('hr').first();if(await separator.count())expect((await pointRight(page,separator)).target).toBe('HR');
  await expect(menu).toBeVisible();await expect(page.locator('.context-menu')).toHaveCount(1);
 }
 
@@ -55,4 +55,17 @@ test('note text, selected text, free field area, rebuilt note-only widgets and v
  const old=await field.elementHandle();await page.locator('#script-notes-toggle').click();await pointRight(page,page.getByRole('menu',{name:'Notizansicht',exact:true}),true,true);await page.getByRole('menuitemradio',{name:'Nur Notizen',exact:true}).click();await expect.poll(()=>old!.evaluate(e=>e.isConnected)).toBe(false);await right(page,field);await inside(page,menu);await page.keyboard.press('Escape');expect(await script(page)).toEqual(before);
  await page.evaluate(()=>{for(const tag of ['input','textarea']){const el=document.createElement(tag);el.id='native-'+tag;el.style.cssText='position:fixed;left:20px;top:'+(tag==='input'?300:400)+'px;width:180px;height:40px;z-index:3000';el.value='Normales synthetisches Formular';document.body.append(el);}});
  await right(page,page.locator('#native-input'),false);await page.keyboard.press('Escape');await right(page,page.locator('#native-textarea'),false);await page.keyboard.press('Escape');await expect(page.locator('.context-menu')).toHaveCount(0);
+});
+
+test('a submenu click after keyboard close has one stable owner without depending on another hover or changing script data',async({page})=>{
+ await open(page);const before=await script(page);
+ for(const scale of ['125','150']){
+  await page.getByText('Ansicht',{exact:true}).click();await page.locator('#ui-scale-settings').click();await page.locator('#ui-scale-presets').selectOption(scale);await page.locator('#ui-scale-close').click();
+  await page.getByText('Ansicht',{exact:true}).click();const heading=page.locator('#overview-size-menu > summary');await heading.scrollIntoViewIfNeeded();const r=(await heading.boundingBox())!;await page.mouse.move(r.x+r.width/2,r.y+r.height/2);
+  await expect(page.locator('#overview-size-menu')).toHaveAttribute('open','');await page.mouse.down();await page.mouse.up();await expect(page.getByRole('menuitemradio',{name:'Klein',exact:true})).toBeVisible();
+  await heading.focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('menuitemradio',{name:'Klein',exact:true})).toBeFocused();await page.keyboard.press('ArrowLeft');await expect(heading).toBeFocused();await expect(page.locator('#overview-size-menu')).not.toHaveAttribute('open','');
+  // The mouse has not moved: there is no second hover to open the submenu.
+  await page.mouse.down();await page.mouse.up();await expect(page.getByRole('menuitemradio',{name:'Klein',exact:true})).toBeVisible();await page.getByRole('menuitemradio',{name:'Klein',exact:true}).click();await expect(page.locator('#page-overview')).toHaveAttribute('data-size','small');
+ }
+ expect(await script(page)).toEqual(before);
 });
