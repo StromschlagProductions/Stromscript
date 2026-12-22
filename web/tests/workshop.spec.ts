@@ -83,7 +83,8 @@ test("work area follows project switches and stale forms cannot write to another
   await page.locator("#role-table").getByRole("button", { name: /umbenennen/i }).first().evaluate(el => (window as any).oldRoleAction = el);
   const other = workshopFixture(); other.project.people[Object.keys(other.project.people)[0]].alias = "Stimme Süd"; other.speakers = {};
   await load(page, "Zweites Projekt", other);
-  await expect(page.getByRole("tab", {selected: true})).toContainText("Zweites Projekt");
+  await expect(page.locator("#document-tabs").getByRole("tab", {selected: true})).toContainText("Zweites Projekt");
+  await expect(page.locator("#management-tab-0")).toHaveAttribute("aria-selected", "true");
   await section(page, 1).click(); await page.getByRole("tab", { name: "Casting & Besetzung", exact: true }).click();
   await expect(page.locator("#workshop-content")).toContainText("Stimme Süd");
   await expect(page.locator("#workshop-content")).not.toContainText("Stimme Nord");
