@@ -1,5 +1,12 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I40 – Optionaler Szenenfokus (22.12.2026)
+
+**Auftrag:** Kompakter Schalter direkt über der vollständigen rechten Szenenliste. Nur die Szene am bisherigen Schreibcursor einschließlich Überschrift bearbeiten; vollständige Liste zum Wechseln, Rückkehr mit erhaltenem Cursor. Gleicher Editor und Undo, stabile Szenen-ID, geschützte Randlöschung und Strg+A; dokumentbezogene Sitzung ohne Textkopie oder gespeicherte Filtereigenschaft. Strukturänderungen dürfen sicher zur Gesamtansicht zurückkehren. Rechtschreibung, Notizen, globale Fundstellen, Rollenfilter, vollständige Speicherung/Ausgaben, `hoerspieltempo/1` und PDF-Geometrie erhalten. Bezüge I15/I18/I26/I23: getrennt vom F11-Fokusmodus und offenen Typewriter-Modus. Ausschließlich rechte Kurzansicht-Lücke reduzieren; keine Forge-Umgestaltung.
+
+**Lieferstatus:** Umsetzung und gezielte Prüfung auf `feature/scene-focus`; Web/PWA-Veröffentlichung und öffentliche Nachprüfung noch ausstehend.
+
+
 ## I39 – Fensterbedienung und Arbeitsansichten vereinheitlichen
 
 **Aktueller ausdrücklicher Auftrag:** Gemeinsame Titelleiste, sicheres ×/Escape und normale Schließen-Fußzeile für alle erreichbaren Appfenster. Maus-/Touch-/Tastaturbewegung, Größenänderung für inhaltsreiche Fenster, sichtbare Grenzen und erhaltene Modalität/Dokumentbindung. Hilfe-Maximierung und Textgröße erhalten. Eingebettete Bereiche ohne Fensterrahmen und überflüssiges Schließen; Rollenbereich behält beim Projektwechsel Unterreiter und nutzt den äußeren Scrollbereich. Story-Forge-Geometrie unverändert. Gezielte Buttonfamilien und dezente gemeinsame Klangkategorie-Fläche. I36-Ergänzung: ausschließlich Blau/Orange für Fehler finden, sofort und gerätebezogen, ohne Ausgabe-/Dateiänderung. Bezüge I18/I19/I22/I26/I36/I38; der bisherige Katalog enthält keinen eigenständigen Fensterstandard, daher neue Kennung I39.
@@ -248,6 +255,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I36 | Manuelle Skript-/Formatprüfung: Fehler finden | Schwerpunkt echte leere Absätze; schwebendes nicht sperrendes Prüffenster, Vor/Zurück und direkte Korrektur im Skript. Hörspielregeln statt strenger US-Filmvorgaben; nachgestellte Spielanweisungen sind zulässig. | Zusammen mit I02 vollständig Web/PWA geliefert und öffentlich nachgeprüft, Programm `f099464cf263257d1c9eced20e99d0eb1dd802ea`, Lauf `50928512556`: nicht modale manuelle Leerabsatz-/U+0020-Prüfung mit direkter Korrektur. [Liefernachweis](RESULT_SUCHEN_ERSETZEN_FEHLER_FINDEN_WEB.md). Details unten. |
 | I37 | Export für Fade In prüfen | Gewünschter nativer Fade-In-Export, um STROMSCRIPT-Skripte im vorhandenen Fade In weiterbearbeiten zu können. Aktuelles Format und tatsächlich erhaltene Hörspielstruktur untersuchen; Quellprogramme/-dateien nicht verändern. | Am 21.12.2026 als neuer Austausch-/Prüfwunsch erfasst, Bezug I09/I17; keine fertige Unterstützung behaupten. |
 | I38 | Praktische Programmhilfe | Deutsche Hilfe zum tatsächlich vorhandenen Funktionsumfang unter Hilfe → STROMSCRIPT-Hilfe: Aufgaben- und Funktionseinstieg, Inhaltsverzeichnis, Suche mit Alltagsbegriffen, offline, Desktop und iPad. Pflege bei jeder Bedienänderung (AGENTS.md). | Am 21.12.2026 vollständig Web/PWA geliefert und öffentlich nachgeprüft (`1a8927b`, Lauf `50887465700`); Abschnitt I38 oben. |
+| I40 | Optionaler Szenenfokus | Autoritatives Gesamtskript, geschützte Szenenansicht, kompakter Schalter; Bezüge I15/I18/I26/I23, Einzelheiten oben. | Umsetzung/Prüfung; Veröffentlichung noch ausstehend. |
 
 
 ## I19 – Einklappbare linke Leiste: schneller Zugang zur Produktion

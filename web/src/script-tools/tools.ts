@@ -12,6 +12,8 @@ import {currentNotes,changeNotes} from '../script-notes/positions';
 import {noteView} from '../script-notes/data';
 import {kinds} from '../model';
 import {toolKey} from './decorations';
+import {focusedScene,revealSceneTarget,sceneFocusKey,setSceneFocus} from '../scene-focus-state';
+import {alignSceneViewport,releaseZoomViewport} from '../zoom-anchor';
 import {scan,paragraphText,type Finding,type Range,type SearchOptions} from './scan';
 import helpText from '../../../docs/hilfe/14-suchen-fehler-finden.md?raw';
 import './tools.css';
@@ -32,8 +34,8 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
  const paint=()=>{const decorations:Decoration[]=[];if(valid())hits.forEach((h,i)=>{if(h.from===h.to){const at=editor.state.doc.resolve(h.from).before();const n=editor.state.doc.nodeAt(at);if(n)decorations.push(Decoration.node(at,at+n.nodeSize,{class:'script-check-empty error-mark-'+markColor+(i===index?' script-tool-current':'')}));}else decorations.push(Decoration.inline(h.from,h.to,{class:(mode==='search'?'script-search-hit':'script-check-hit error-mark-'+markColor)+(i===index?(mode==='search'?' script-search-current script-tool-current':' script-tool-current'):'')}));});editor.view.dispatch(editor.state.tr.setMeta(toolKey,DecorationSet.create(editor.state.doc,decorations)).setMeta('addToHistory',false));};
  function controls(){if(!valid())return;status.textContent=pending?'Fundstellen werden aktualisiert …':hits.length?`${mode==='search'?'Treffer':'Hinweis'} ${index>=0?index+1:0} von ${hits.length}${mode==='check'&&index>=0?' · Absatz '+hits[index].block+' · '+kinds[hits[index].kind]:''}`:mode==='search'?'Keine Treffer':!empty&&!spaces?'Keine Prüfkategorie ausgewählt.':'Keine weiteren Auffälligkeiten';
   previous.disabled=next.disabled=!fresh()||!hits.length;
-  if(mode==='search'){const eligible=hits.filter(h=>h.kind!==2).length;replace.disabled=!fresh()||!editor.isEditable||index<0||hits[index]?.kind===2;all.disabled=!fresh()||!editor.isEditable||!eligible;role.hidden=index<0||hits[index]?.kind!==2;role.disabled=!fresh()||!hits[index]?.role;selectionCheck.disabled=!range||range.from>=range.to;if(!range){selectionOnly=false;selectionCheck.checked=false;}scope.textContent=(selectionOnly?'Gesicherte Skriptauswahl':'Gesamtes Skript einschließlich Solo/Mute')+(kind===null?' · alle Elementarten':' · '+kinds[kind])+` · ${eligible} ersetzbar`+(hits.length>eligible?` · ${hits.length-eligible} Rollentreffer nur über Rollenverwaltung`:'');}
-  else if(!hits.length)notice.textContent='';else if(index>=0)notice.textContent=hits[index].type==='empty'?'Echter leerer oder nur mit Leerraum gefüllter Absatz. Nur ein Hinweis – bei Absicht beibehalten.':'Mehrere gewöhnliche Leerzeichen (U+0020). Direkt im Skript korrigieren.';
+  if(mode==='search'){const eligible=hits.filter(h=>h.kind!==2).length;replace.disabled=!fresh()||!editor.isEditable||index<0||hits[index]?.kind===2;all.disabled=!fresh()||!editor.isEditable||!eligible;role.hidden=index<0||hits[index]?.kind!==2;role.disabled=!fresh()||!hits[index]?.role;selectionCheck.disabled=!range||range.from>=range.to;if(!range){selectionOnly=false;selectionCheck.checked=false;}scope.textContent=(selectionOnly?'Gesicherte Skriptauswahl':'Gesamtes Skript einschließlich Solo/Mute')+(kind===null?' · alle Elementarten':' · '+kinds[kind])+` · ${eligible} ersetzbar`+(hits.length>eligible?` · ${hits.length-eligible} Rollentreffer nur über Rollenverwaltung`:'')+(focusedScene(editor.state)?' · Szenenfokus begrenzt die Suche nicht':'');}
+  else {scope.textContent=focusedScene(editor.state)?'Gesamtes Skript einschließlich ausgeblendeter Szenen · Hinweise, keine automatische Bereinigung.':'Gesamtes Skript · Hinweise, keine automatische Bereinigung.';if(!hits.length)notice.textContent='';else if(index>=0)notice.textContent=hits[index].type==='empty'?'Echter leerer oder nur mit Leerraum gefüllter Absatz. Nur ein Hinweis – bei Absicht beibehalten.':'Mehrere gewöhnliche Leerzeichen (U+0020). Direkt im Skript korrigieren.';}
  }
  function schedule(delay=160){if(!valid())return;const token=++epoch;clearTimeout(timer);pending=true;controls();timer=setTimeout(async()=>{if(!valid()||token!==epoch)return;const doc=editor.state.doc,currentOwner=owner;const options:SearchOptions|{empty:boolean;spaces:boolean}=mode==='search'?{query,caseSensitive,wholeWords,kind,...(selectionOnly&&range?{range:{...range}}:{})}:{empty,spaces};
   const result=await scan(doc,options,()=>valid()&&epoch===token&&owner===currentOwner&&editor.state.doc===doc);if(!result)return;hits=result;resultDoc=doc;pending=false;
@@ -43,22 +45,29 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
  },delay);}
  function reveal(hit:Finding,focus=true){if(!fresh())return;let changed='';const m=modes(editor.state.doc);if(m&&m[editor.state.doc.resolve(hit.from).index(0)]!=='show'){clearFilter();changed='Solo/Mute aufgehoben; vollständiges Skript angezeigt. ';}
   if(noteView(currentNotes(editor.state.doc))==='notes'){changeNotes(editor,s=>({...s,view:'combined',visible:true}));changed+='Skript und Notizen eingeblendet. ';}
-  window.dispatchEvent(new Event('strom-open-script'));if(changed)notice.textContent=changed;
+  window.dispatchEvent(new Event('strom-open-script'));
   // View changes cannot change the text or the logical finding positions.
-  editor.view.dispatch(editor.state.tr.setMeta(soloKey,true).setSelection(TextSelection.create(editor.state.doc,hit.from,hit.to)).setMeta('addToHistory',false).scrollIntoView());if(focus)editor.view.focus();position=hit.from;paint();
+  const wasFocused=!!focusedScene(editor.state),tr=editor.state.tr.setMeta(soloKey,true).setSelection(TextSelection.create(editor.state.doc,hit.from,hit.to)).setMeta('addToHistory',false).scrollIntoView();
+  if(revealSceneTarget(editor.state,tr,hit.from,hit.to))changed+='Szenenfokus aufgehoben; Ziel im vollständigen Skript angezeigt. ';
+  if(wasFocused)releaseZoomViewport(editor.view.dom);editor.view.dispatch(tr);if(focus)editor.view.focus();if(wasFocused)alignSceneViewport(editor.view.dom,hit.from);if(changed)notice.textContent=changed;position=hit.from;paint();
  }
  function navigate(direction:number,focus=true){if(!fresh()||!hits.length)return;const target=visited?(index<0?(direction<0?hits.length-1:hits.length):index+direction):direction>0?Math.max(index,0):index-1;
   if(target<0||target>=hits.length){notice.textContent=direction>0?'Suchende erreicht. Kein automatischer Umlauf.':'Suchanfang erreicht. Kein automatischer Umlauf.';return;}
   index=target;visited=true;notice.textContent='';controls();reveal(hits[index],focus);
  }
  function erase(batch:boolean){if(!fresh()||!editor.isEditable)return;const source=editor.state.doc,targets=batch?hits.filter(h=>h.kind!==2):index>=0&&hits[index].kind!==2?[hits[index]]:[];if(!targets.length)return;
-  const skipped=batch?hits.length-targets.length:0;const tr=editor.state.tr;
+  const skipped=batch?hits.length-targets.length:0;const tr=editor.state.tr,focus=focusedScene(editor.state);
+  const leaveFocus=!!focus&&((batch&&!selectionOnly)||targets.some(h=>h.from<focus.start||h.to>focus.end));
+  if(leaveFocus)setSceneFocus(tr,null,'Globale Ersetzung im vollständigen Skript; Szenenfokus aufgehoben.');
   for(const h of [...targets].sort((a,b)=>b.from-a.from)){const marks=source.resolve(h.from).nodeAfter?.marks??[];const nodes=replacement.split(/\r\n?|\n|\u2028|\u2029/).flatMap((text,i)=>[...(i?[editor.schema.nodes.hardBreak.create()]:[]),...(text?[editor.schema.text(text,marks)]:[])]);tr.replaceWith(h.from,h.to,Fragment.fromArray(nodes));}
   // One bounded, immutable match list; replacements are never rescanned in this operation.
   afterReplace=batch?Infinity:tr.mapping.map(targets[0].to,1);position=targets[0].from;visited=true;
+  if(leaveFocus&&!batch)tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(tr.doc.content.size,afterReplace))));
+  if(leaveFocus)releaseZoomViewport(editor.view.dom);
   ideas.markFocused('script');editor.view.dispatch(closeHistory(editor.state.tr));replacementTransaction=tr;try{editor.view.dispatch(tr);}finally{replacementTransaction=undefined;}editor.view.dispatch(closeHistory(editor.state.tr));
+  if(leaveFocus)alignSceneViewport(editor.view.dom,editor.state.selection.head);
   if(valid())panel!.focus({preventScroll:true});
-  notice.textContent=`${targets.length} Stelle${targets.length===1?'':'n'} ersetzt.`+(skipped?` ${skipped} Rollentreffer ausgelassen; Rollenverwaltung verwenden.`:'')+(batch?' Kein automatischer Umlauf.':' Suche fährt hinter dem Ersatz fort.');schedule(0);
+  notice.textContent=(leaveFocus?'Szenenfokus aufgehoben; Ersetzung im vollständigen Skript. ':'')+`${targets.length} Stelle${targets.length===1?'':'n'} ersetzt.`+(skipped?` ${skipped} Rollentreffer ausgelassen; Rollenverwaltung verwenden.`:'')+(batch?' Kein automatischer Umlauf.':' Suche fährt hinter dem Ersatz fort.');schedule(0);
  }
  function close(focus=false){if(!panel)return;const p=panel;panel=undefined;mode=undefined;epoch++;clearTimeout(timer);hits=[];range=undefined;selectionOnly=false;rangeMemory=[];startVisit=false;p.close();p.remove();editor.view.dispatch(editor.state.tr.setMeta(toolKey,DecorationSet.empty).setMeta('addToHistory',false));if(focus&&owner===activeEntry())editor.view.focus();}
  function open(which:'search'|'check',replacing=false){if(!activeEntry()||document.querySelector('dialog:modal'))return;
@@ -93,7 +102,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   }
   return tr.mapping.map(at,assoc);
  };
- const transaction=({transaction:tr,appendedTransactions=[]}:{transaction:Transaction;appendedTransactions?:Transaction[]})=>{if(!valid())return;const transactions=[tr,...appendedTransactions];if(!transactions.some(t=>t.docChanged))return;
+ const transaction=({transaction:tr,appendedTransactions=[]}:{transaction:Transaction;appendedTransactions?:Transaction[]})=>{if(!valid())return;const transactions=[tr,...appendedTransactions];if(!transactions.some(t=>t.docChanged)){if(transactions.some(t=>t.getMeta(sceneFocusKey)))controls();return;}
   const restored=transactions.some(isHistoryTransaction)?[...rangeMemory].reverse().find(s=>s.doc.content.eq(editor.state.doc.content)):undefined;
   if(restored)range=restored.range?{...restored.range}:undefined;
   for(const [i,t]of transactions.entries()){

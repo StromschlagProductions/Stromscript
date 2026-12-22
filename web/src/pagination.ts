@@ -7,7 +7,8 @@ import { continuationHeading } from "./role-format";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
 import {scriptNoteLayout,scriptNoteLayoutKey} from './script-notes/view';
-import { modes as soloModes, filterKey } from "./role-solo";
+import { screenModes, screenProjectionKey } from "./screen-projection";
+import { sceneFocusChanged } from "./scene-focus-state";
 import studio from "../../shared/studio.json" with { type: "json" };
 import { Extension } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
@@ -111,7 +112,7 @@ export const pagination = Extension.create({
               presenter.clear(); page.dataset.pagination = "ready"; return;
             }
             const state = key.getState(view.state)!;
-            if (reuse && state.presentation && state.presentation.geometry === configuration().value + "|" + filterKey()+'|'+scriptNoteLayoutKey(view)) {
+            if (reuse && state.presentation && state.presentation.geometry === configuration().value + "|" + screenProjectionKey(view.state)+'|'+scriptNoteLayoutKey(view)) {
               const continuous = document.body.dataset.view === "continuous";
               if (state.presentation.continuous !== continuous)
                 view.dispatch(view.state.tr.setMeta(key, { pages: state.pages,
@@ -329,7 +330,7 @@ export const pagination = Extension.create({
               slice = performance.now();
             // I26: Ausgeblendete Absätze belegen keinen Platz; die Seiten der
             // gefilterten Ansicht folgen nur dem sichtbaren Inhalt.
-            const filtered = soloModes(doc);
+            const filtered = screenModes(view.state);
             let firstVisible = true, previousVisibleKind: number | undefined;
             const notes=scriptNoteLayout(view).sort((a,b)=>a.position-b.position);let noteIndex=0;
             const appendNotes=(boundary:number)=>{
@@ -459,7 +460,7 @@ export const pagination = Extension.create({
             // view update; history does not accumulate a separate global cache.
             view.dispatch(view.state.tr.setMeta(key, {
               pages: DecorationSet.create(doc, decorations),
-              presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config + "|" + filterKey()+'|'+scriptNoteLayoutKey(view) } satisfies PagePresentation,
+              presentation: { count, breaks, continuations, continuous, height, gap, top, bottom, geometry: config + "|" + screenProjectionKey(view.state)+'|'+scriptNoteLayoutKey(view) } satisfies PagePresentation,
             }));
             // Use the CURRENT logical selection at commit, never a saved pixel offset.
             if (!zoomAnchorActive(view.dom) && (visible || followCaret) && view.hasFocus()) {
@@ -500,7 +501,7 @@ export const pagination = Extension.create({
                 return;
               }
               if (current.presentation && current.presentation !== previous.presentation) presenter.apply(current.presentation);
-              if (v.state.doc !== prev.doc || acousticDisplayChanged(prev, v.state)) schedule();
+              if (v.state.doc !== prev.doc || acousticDisplayChanged(prev, v.state) || sceneFocusChanged(prev, v.state)) schedule();
             },
             destroy() {
               destroyed = true;

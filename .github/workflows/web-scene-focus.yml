@@ -1,0 +1,72 @@
+name: Web · Szenenfokus
+on:
+  pull_request:
+    branches: [feature/web-workplace-publication]
+    paths: ['web/**', 'docs/hilfe/**', 'ci/consultation/native-pwa.mjs', '.github/workflows/web-scene-focus.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-scene-focus-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  scene-focus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      STROM_SCENE_FOCUS_SHOTS: ${{ github.workspace }}/web/previews/scene-focus
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Scene boundaries, shared history, native/PDF invariants and pointer/touch
+        working-directory: web
+        run: npx playwright test -c playwright.scene-focus.config.ts --reporter=line,github --output=test-results/scene-focus-dev
+      - run: npm run build
+        working-directory: web
+      - name: Same acceptance against the production package
+        working-directory: web
+        env:
+          STROM_SCENE_FOCUS_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.scene-focus.config.ts --reporter=line,github --output=test-results/scene-focus-built
+      - name: Active focus on the complete long script against existing budgets
+        working-directory: web
+        env:
+          STROM_SCENE_FOCUS_BUILT: '1'
+          STROM_PERF: scene-focus-performance
+          STROM_PERF_SOURCE: ${{ github.sha }}
+          STROM_PERF_SCENE_FOCUS: '1'
+          STROM_PERF_PACKAGED: '1'
+          STROM_PERF_SIZES: '12'
+          STROM_PERF_MODES: pages,continuous
+          STROM_PERF_DRIVES: off
+          STROM_PERF_LOCATIONS: start,middle,end
+          STROM_PERF_ZOOM: '150'
+          STROM_PERF_RECORD: '0'
+        run: |
+          npx playwright test -c playwright.scene-focus-perf.config.ts --project=chromium --reporter=line,github --output=test-results/scene-focus-performance
+          node ../ci/performance/budget.mjs web scene-focus-performance/measurements.json
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Scene-Focus
+          path: |
+            web/previews/scene-focus/
+            web/test-results/scene-focus-*/
+            web/scene-focus-performance/
+          if-no-files-found: warn

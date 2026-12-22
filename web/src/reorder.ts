@@ -1,6 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import { TextSelection } from "@tiptap/pm/state";
+import { focusedScene, allowSceneDocumentEdit } from "./scene-focus-state";
 export function moveScene(editor: Editor, id: string, before?: string) {
   if (!editor.isEditable || id === before) return false;
   const scenes: { id: string; from: number; to: number }[] = [];
@@ -28,9 +29,14 @@ export function moveScene(editor: Editor, id: string, before?: string) {
   const destination = target
     ? tr.mapping.map(target.from, -1)
     : tr.doc.content.size;
-  tr.insert(destination, fragment)
-    .setSelection(TextSelection.create(tr.doc, destination + 1))
-    .scrollIntoView();
+  tr.insert(destination, fragment);
+  if (focusedScene(editor.state)) {
+    const relocate = (point: number) => point >= source.from && point < source.to
+      ? destination + point - source.from : tr.mapping.map(point, 1);
+    tr.setSelection(TextSelection.create(tr.doc, relocate(editor.state.selection.anchor), relocate(editor.state.selection.head)));
+    allowSceneDocumentEdit(tr, 'reorder');
+  } else tr.setSelection(TextSelection.create(tr.doc, destination + 1));
+  tr.scrollIntoView();
   editor.view.dispatch(closeHistory(editor.state.tr));
   editor.view.dispatch(tr);
   editor.view.dispatch(closeHistory(editor.state.tr));

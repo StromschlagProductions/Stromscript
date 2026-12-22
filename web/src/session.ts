@@ -6,6 +6,7 @@ import { recordEntry, recordObject, recordSlot, recordUUID } from "./provenance"
 import { newId, normalize, draftMetadata, type Document } from "./model";
 import { closeHistory } from "@tiptap/pm/history";
 import { uppercaseName } from './name-case';
+import { allowSceneDocumentEdit } from './scene-focus-state';
 
 /** Immutable operation identity. UI commands can require the original selection;
  * saves/analyses can outlive activation but always keep their original revision. */
@@ -72,6 +73,7 @@ export function renameRole(editor: Editor, id: string, name: string) {
     tr.setNodeMarkup(pos, undefined, { ...node.attrs, extra, roleKey: normalize(text) });
   }
   tr.setDocAttribute("native", native);
+  allowSceneDocumentEdit(tr, 'role-rename');
   editor.view.dispatch(tr);
   editor.view.dispatch(closeHistory(editor.state.tr));
 }

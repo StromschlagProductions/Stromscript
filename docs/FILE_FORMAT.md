@@ -229,3 +229,7 @@ Die Formatversion bleibt unverändert. Validierung und Serialisierung schreiben 
 ## I02 / I36 · keine Formaterweiterung
 
 Suchen/Ersetzen und manuelle Formatprüfung ergänzen keine Projekt-, Absatz- oder Textlauf-Felder. Suchbegriff, Ersatz, Kategorien, gesicherte Auswahl und Dekorationen sind flüchtige Werkzeugzustände. Beim Dokumentwechsel werden alte Ergebnisse verworfen. Bloßes Suchen/Prüfen verändert weder die native Ausgabe noch PDF/Druck. Expliziter Ersatz verwendet normale Textläufe und erhält vorhandene IDs, Elementarten, Rollenbeziehungen und unbekannte Daten; Sammelersatz ist eine gemeinsame Autorenhistorienaktion. Lokale Formatregel und erlaubte Absätze: [Bedienhilfe](hilfe/14-suchen-fehler-finden.md).
+
+## Szenenfokus (I40)
+
+Szenenfokus ist ausschließlich Laufzeitzustand je offenem Dokument. Kein neues Formatfeld, keine Szenenkopie und keine gekürzte gespeicherte Blockliste. Lokale Speicherung, Wiederherstellung und Drive sichern weiterhin das vollständige Dokument einschließlich unbekannter Felder. Nach Neuladen/Wiederöffnen ist Szenenfokus aus. Normale PDF-/Produktions-/Fountain-Ausgaben bleiben vollständig; allein ausdrücklich gewählte bestehende Ausgabefilter begrenzen sie.
