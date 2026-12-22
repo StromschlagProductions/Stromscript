@@ -233,3 +233,12 @@ Suchen/Ersetzen und manuelle Formatprüfung ergänzen keine Projekt-, Absatz- od
 ## Szenenfokus (I40)
 
 Szenenfokus ist ausschließlich Laufzeitzustand je offenem Dokument. Kein neues Formatfeld, keine Szenenkopie und keine gekürzte gespeicherte Blockliste. Lokale Speicherung, Wiederherstellung und Drive sichern weiterhin das vollständige Dokument einschließlich unbekannter Felder. Nach Neuladen/Wiederöffnen ist Szenenfokus aus. Normale PDF-/Produktions-/Fountain-Ausgaben bleiben vollständig; allein ausdrücklich gewählte bestehende Ausgabefilter begrenzen sie.
+
+
+## I13 / I18 / I34 / I36 · Schriftressource, CAST und Schreibklang
+
+Formatversion und Dokument-/Absatz-/Rollenkennungen bleiben unverändert. Optionales `project.layout.castAlignment` ist `left` oder `right`; fehlend bedeutet links. Es gehört wie `cast` zum vorhandenen Projekt-/Layoutweg einschließlich Undo, Speicherung, Drive, Ausgabe und Übersicht. Abstand und Text der CAST-Zeile sind abgeleitete Layoutdaten, kein Leerabsatz.
+
+Die Bohemian-Originaldatei bleibt außerhalb des Projekts im bisherigen gerätebezogenen Eintrag `stromscript-bohemian-local`. Eine bewusst übertragene private Drive-Ressource besitzt eigene appverwaltete Ordner-/Datei-, Konto- und Elternordnerkennung sowie eine Inhaltsquittung; sie gehört weder zum Revisionsgraphen noch zum Skript. Reservierte Anlage-IDs und Wiederaufnahmezustand liegen lokal konto-/bereichsgebunden. Zugangstoken bleiben ausschließlich in der vorhandenen Sitzung. Persönliche Originaldateien werden nicht mit dem öffentlichen Programm verteilt.
+
+Schreibmaschinensound aktiv/aus und gemeinsame Lautstärke sind Geräteeinstellungen. Audioquellen, Aufnahme-/Testdaten, Fehlerfarbe, Fenstergeometrie und Prüfbefunde gelangen nicht in Projektdatei, Fountain, PDF oder Druck. Fehlernavigation setzt nur einen Cursor; manuelle Textauswahl bleibt eine Autorenaktion. Der endliche Sammelersatz und dessen gemeinsame Undo-Aktion ändern sich nicht.

@@ -35,3 +35,8 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Fenster verschieben, Fenster bewegen, Titelleiste, Fenstergröße, Größenanfasser, Fenster skalieren
 - Markierungsfarbe, Fehlerfarbe, Blau, Orange
 - Szenenfokus, nur aktuelle Szene, Szene isolieren, Szenenausschnitt, Einzelansicht
+
+- Bohemian, Typewriter, Originalschrift, Schrift einrichten, Schriftdatei, Schriften, TTF, OTF, Font
+- CAST, Szenenbesetzung, Besetzungszeile, Rollen der Szene, linksbündig, rechtsbündig
+- Schreibmaschinensound, Schreibklang, Tastenklang, Tastengeräusch, Schlittenrücklauf, Lautstärke, Ton an, Ton aus
+- Fehlernavigation, Fehlerumlauf, Markierungsfarbe, Textmarker, Farbfläche

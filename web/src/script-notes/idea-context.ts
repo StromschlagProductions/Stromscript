@@ -7,6 +7,7 @@ import {activeEntry} from '../workspace';
 import {addRoleList,roleListPreview} from '../role-list';
 import {attachIdeaSpellingContext} from '../spelling';
 import {refreshFloatingMenus} from '../menus';
+import {claimContextMenu} from '../context-menu';
 
 /** One handler follows the existing idea editor between BOTH list hosts. */
 export function initializeIdeaContext(editor:Editor,ideas:Ideas){
@@ -61,9 +62,10 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
     }
   }
   function show(event:MouseEvent,atCursor=false){
-    event.preventDefault();event.stopPropagation();close();if(!ideas.enabled())return;
+    close();if(!ideas.enabled())return;
     syncSelection();
     const hit=atCursor?{pos:view.state.selection.head}:view.posAtCoords({left:event.clientX,top:event.clientY});if(!hit)return;
+    event.preventDefault();event.stopPropagation();
     const original=view.state.selection,inside=!original.empty&&hit.pos>=original.from&&hit.pos<=original.to;
     let name='';
     if(inside)name=view.state.doc.textBetween(original.from,original.to,'\n','\n');
@@ -81,6 +83,7 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
     if(name.length>200)name='';
     const owner=activeEntry()?.id,doc=view.state.doc,ideaId=ideas.currentId();menuDoc=doc;menuOwner=owner;
     menu=document.createElement('div');menu.className='context-menu floating-menu';menu.role='menu';menu.setAttribute('aria-label','Ideenpool-Aktionen');
+    claimContextMenu(menu);
     const selection=!view.state.selection.empty;
     menu.append(button('Ausschneiden',()=>void copy(true),selection),button('Kopieren',()=>void copy(false),selection),button('Einfügen',()=>void paste()),
       button('Alles auswählen',()=>{if(intact(owner,doc)){view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,1,view.state.doc.content.size-1)));view.focus();}}));

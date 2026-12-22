@@ -101,7 +101,7 @@ export const pagination = Extension.create({
             // it must not invalidate an unchanged paragraph layout.
             const logicalWidth = parseFloat(getComputedStyle(view.dom).width);
             const width = Number.isFinite(logicalWidth) ? logicalWidth : view.dom.getBoundingClientRect().width / scale;
-            return { width, value: [width, document.body.dataset.profile, document.body.dataset.cast,
+            return { width, value: [width, document.body.dataset.profile, document.body.dataset.cast, document.body.dataset.castAlignment,
               root.getPropertyValue("--heading-font"), root.getPropertyValue("--hybrid-font"), fontSignature()].join("|") };
           }
           function schedule(reuse = false) {
@@ -167,7 +167,7 @@ export const pagination = Extension.create({
             ) {
               const box = document.createElement("span");
               box.className = "scene-cast";
-              const legend = document.createElement("strong");
+              const legend = document.createElement("span");
               legend.className = "cast-legend";
               legend.textContent = studio.castStyle.label + " ";
               box.append(

@@ -14,11 +14,29 @@ Wechseln: **Ansicht → Layout-Profil**. Die Auswahl steht direkt als erster Ein
 - **CALVARIA Classic** – Rollennamen zentriert, Take-Nummern an beiden Seiten.
 - **KADAITCHA Compact** – Rollennamen links, Dialog eingerückt, Take-Nummern links; passt mehr auf eine Seite.
 
-Das Profil wird mit dem Projekt gespeichert. **Ansicht → Bohemian Typewriter lokal laden …** steht nach Formatfarben und Take-Nummern, vor der ersten Trennlinie. Damit kannst du eine eigene, auf deinem Rechner vorhandene Schriftdatei für das Profil verwenden. Sie wird nicht mit STROMSCRIPT verteilt und nicht ins Projekt übernommen.
+Das Profil wird mit dem Projekt gespeichert. **Ansicht → Bohemian Typewriter einrichten …** steht nach Formatfarben und Take-Nummern, vor der ersten Trennlinie. Hier richtest du die eigene Originalschrift für KADAITCHA Compact einmal ein; [lokal und privat über Drive](#ansicht-bohemian). Sie wird nicht öffentlich verteilt und nicht ins Projekt eingebettet.
 
 Wo die Take-Nummern stehen, stellst du unabhängig vom Profil unter **Ansicht → Take-Nummern** ein: Beidseitig, Links, Rechts oder Ausgeblendet.
 
 <!-- suchbegriffe: Layout, Profil, Seitenlayout, Seitenformat, Schrift, Schriftart, Courier, Ränder, Einrückung, Classic, Compact, Take-Nummer, Nummerierung -->
+
+## Bohemian Typewriter einmalig einrichten {#ansicht-bohemian}
+
+1. **Ansicht → Bohemian Typewriter einrichten …** öffnen.
+2. Mit **Schriftdatei auswählen …** deine originale TTF-/OTF-Datei wählen. STROMSCRIPT prüft Namen und deutsche Umlaute, lädt die Schrift und speichert sie auf diesem Gerät. Ist eine gültige Originalschrift bereits lokal eingerichtet, brauchst du sie nicht erneut auszuwählen.
+3. **Einrichtung speichern** schließt die lokale Einrichtung ab. Ohne Drive bleibt sie vollständig lokal nutzbar.
+
+Kann das lokale Speichern nicht bestätigt werden, bleibt die geprüfte Schrift zunächst nur in der laufenden Sitzung verfügbar. Prüfe den freien Gerätespeicher und wähle **Einrichtung speichern** erneut. Die bereits geprüfte Datei musst du dafür nicht noch einmal auswählen; Offlineverfügbarkeit wird erst nach erfolgreichem Speichern bestätigt.
+
+**Auf weiteren Geräten automatisch laden:** Richte bei Bedarf im selben Fenster die bestehende Drive-Verbindung ein. Die angezeigte Verbindung nennt das Konto und den gewählten STROMSCRIPT-Bereich. Setze bewusst **Schrift bewusst privat über dieses Drive-Konto bereitstellen** und klicke **Einrichtung speichern**. STROMSCRIPT erstellt beziehungsweise verwendet darin selbst den appverwalteten Ordner **Schriften** und bestätigt erst nach Rücklesen die Übertragung.
+
+Auf einem weiteren Gerät verbindest du STROMSCRIPT mit demselben Konto und Bereich. Eine vorhandene appverwaltete Schrift wird automatisch geladen, erneut geprüft und lokal gespeichert. Danach funktioniert sie auch offline und nach einem Neustart ohne Dateiauswahl. Der erste Abruf benötigt Internet und eine gültige Google-Verbindung; eine erneute Anmeldung kann erforderlich sein. Eine von Hand irgendwo in Drive abgelegte Datei ist nicht automatisch eine für STROMSCRIPT zugängliche Ressource.
+
+Der Ressourcenbereich muss privat und ungeteilt sein. Bei Konto- oder Speicherortwechsel wird die Uploadwahl zurückgesetzt; vorhandene lokale Schrift wird niemals automatisch in ein anderes Konto hochgeladen. Fehlender, gelöschter oder ungültiger Drive-Inhalt macht eine gültige lokale Schrift nicht unbrauchbar. Nach einer unterbrochenen Übertragung kannst du **Einrichtung speichern** erneut wählen; der bereits angekommene appverwaltete Stand wird geprüft und wiederverwendet. × oder Schließen beendet eine laufende Einrichtung; ein bereits bei Drive angekommener Stand kann beim erneuten Versuch bestätigt werden.
+
+Die Schrift gehört zum Gerät und zur privaten Ressource, nicht zur Skriptdatei. KADAITCHA verwendet sie für seine Überschriften in Bildschirm und PDF. Solange eine vorhandene lokale Schrift noch geprüft wird, warte mit der KADAITCHA-Ausgabe kurz; der Schreibfluss wartet nicht auf Drive. Fehlt die Originalschrift, zeigt das Einrichtungsfenster dies an; die vorhandene Courier-Ersatzdarstellung bleibt bis zur Einrichtung auf Bildschirm und Ausgabe konsistent. Courier-Skripttext und CALVARIA Classic werden nicht verändert.
+
+<!-- suchbegriffe: Bohemian, Typewriter, Originalschrift, Schrift einrichten, Schrift automatisch laden, Schriften, TTF, OTF, private Schrift, Font, anderes Gerät, Offline-Schrift -->
 
 ## Formatfarben {#ansicht-formatfarben}
 
@@ -64,7 +82,9 @@ Umschalten: Symbol **Seitenansicht** in der Werkzeugleiste, `Strg+Alt+A` oder **
 
 Der Reiter **Szenen** in der rechten Seitenleiste listet alle Szenen mit Nummer und Seite; ein Klick springt hin. Siehe auch [Szenen verschieben](#schreiben-szenen).
 
-**Ansicht → Szenenbesetzung anzeigen** blendet unter jeder Szenenüberschrift eine blaue Zeile mit den Rollen ein, die in dieser Szene sprechen. Die Zeile entsteht automatisch und lässt sich nicht von Hand bearbeiten. Die Einstellung gehört zum Projekt und gilt auch für PDF und Druck.
+**Ansicht → Szenenbesetzung anzeigen** blendet unter jeder Szenenüberschrift **CAST: NAME, NAME …** ein. Präfix und Namen sind normal gesetzt, standardmäßig blau. Die Zeile enthält automatisch die tatsächlich sprechenden Rollen in ihrer bisherigen Reihenfolge und lässt sich nicht von Hand bearbeiten. Lange Listen brechen um.
+
+Direkt daneben bietet **Ansicht → Szenenbesetzung ausrichten** **Linksbündig / Rechtsbündig** für die gesamte Zeile. Rechtsbündig endet sie am rechten Inhaltsrand, nicht bei den Take-Nummern. Zwischen Titel und CAST liegt eine reguläre Skriptzeile Abstand; dafür wird kein leerer Absatz eingefügt. Anzeige und Ausrichtung gehören zum Projekt und gelten auch für Seitenübersicht, PDF und Druck. Ältere Projekte beginnen linksbündig; Formatfarben und Monochrom bleiben wirksam.
 
 <!-- suchbegriffe: Besetzungszeile, Rollen der Szene, wer spielt mit, Szenenliste, Navigator -->
 

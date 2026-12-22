@@ -39,6 +39,7 @@ export class DriveApi {
     private fetcher: typeof fetch = fetch,
     readonly signal?: AbortSignal,
   ) {}
+  withSignal(signal:AbortSignal){return new DriveApi(this.token,this.fetcher,AbortSignal.any([signal,...(this.signal?[this.signal]:[])]));}
   check() {
     if (this.signal?.aborted) throw superseded();
   }
@@ -720,6 +721,78 @@ export class DriveApi {
       method: previous ? 'PUT' : 'POST',
       headers:{'Content-Type':`multipart/related; boundary=${boundary}`,...(previous ? {'If-Match':previous.etag} : {})},body,
     });
+  }
+
+  private async privateFontResource(id:string) {
+    const value=await(await this.request(api+`files/${encodeURIComponent(id)}?supportsAllDrives=true&fields=id,shared,driveId`)).json();
+    if(value.id!==id||value.shared!==false||value.driveId)
+      throw new DriveError('permission','Bohemian Typewriter benötigt einen privaten, nicht geteilten Drive-Bereich. Die lokale Schrift bleibt erhalten.');
+  }
+  private async fontFolder(root:string,createId?:string) {
+    await this.checkFolder(root);await this.privateFontResource(root);
+    const found=await this.list(rootQuery+` and mimeType='application/vnd.google-apps.folder' and '${root}' in parents and appProperties has { key='ssRole' and value='fonts' }`);
+    found.sort((a,b)=>String(a.createdTime).localeCompare(String(b.createdTime))||String(a.id).localeCompare(String(b.id)));
+    const chosen=found[0]??(createId?await this.ownFolder('fonts',root,'Schriften',createId):undefined);
+    if(!chosen)return;
+    const folder=await this.checkFolder(chosen.id);
+    if(folder.appProperties?.ssApp!=='stromscript'||folder.appProperties?.ssRole!=='fonts'||folder.parents?.length!==1||folder.parents[0]!==root)
+      throw new DriveError('invalid','Der appverwaltete Schriftordner wurde verändert. Die lokale Schrift bleibt erhalten.');
+    await this.privateFontResource(folder.id);return String(folder.id);
+  }
+  private async describeBohemian(root:string,accountId:string,folderId:string,plannedId?:string) {
+    if(!/^[a-zA-Z0-9_-]+$/.test(accountId))throw new DriveError('invalid','Schriftkonto konnte nicht zugeordnet werden.');
+    const candidates=await this.list(rootQuery+` and '${folderId}' in parents and appProperties has { key='ssRole' and value='bohemian-typewriter-v1' } and appProperties has { key='ssAccount' and value='${accountId}' }`);
+    // A lost creation response can precede catalogue visibility. The durable
+    // reserved ID is authoritative as long as all ownership checks still pass.
+    if(plannedId&&!candidates.some(f=>f.id===plannedId)){const planned=await this.file(plannedId);if(planned&&!planned.trashed)candidates.push(planned);}
+    candidates.sort((a,b)=>String(a.createdTime).localeCompare(String(b.createdTime))||String(a.id).localeCompare(String(b.id)));
+    const selected=candidates[0];if(!selected)return;
+    const guard=await(await this.request(`https://www.googleapis.com/drive/v2/files/${encodeURIComponent(selected.id)}?supportsAllDrives=true&fields=id,etag`)).json();
+    if(guard.id!==selected.id||typeof guard.etag!=='string'||!/^"[\x21\x23-\x7e]+"$/.test(guard.etag))throw new DriveError('invalid','Drive hat keinen sicheren Schriftstand bestätigt.');
+    const file=await this.file(selected.id);
+    if(!file||file.trashed||file.appProperties?.ssApp!=='stromscript'||file.appProperties?.ssRole!=='bohemian-typewriter-v1'||file.appProperties?.ssAccount!==accountId||file.parents?.length!==1||file.parents[0]!==folderId||!['font/ttf','font/otf'].includes(file.mimeType))
+      throw new DriveError('invalid','Die appverwaltete Schriftressource wurde verändert. Die lokale Schrift bleibt erhalten.');
+    await this.privateFontResource(file.id);
+    return {file,etag:guard.etag as string,root,folderId};
+  }
+  private async fontBytes(file:any) {
+    if(!Number.isSafeInteger(Number(file.size))||Number(file.size)<=0||Number(file.size)>15000000)throw new DriveError('invalid','Ungültige Schriftgröße; maximal 15 MB.');
+    const response=await this.request(api+`files/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`);
+    if(Number(response.headers.get('Content-Length'))>15000000)throw new DriveError('invalid','Schrift maximal 15 MB.');
+    const bytes=await response.arrayBuffer();
+    if(!bytes.byteLength||bytes.byteLength>15000000)throw new DriveError('invalid','Ungültige Schriftgröße.');
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(digest!==file.appProperties?.ssDigest)throw new DriveError('invalid','Die übertragene Schrift stimmt nicht mit ihrer Ressourcenkennung überein. Die lokale Schrift bleibt erhalten.');
+    return {bytes,digest};
+  }
+  /** Private device resource only; never part of project revision queries. */
+  async readBohemianResource(root:string,accountId:string) {
+    const folderId=await this.fontFolder(root);if(!folderId)return;
+    const described=await this.describeBohemian(root,accountId,folderId);if(!described)return;
+    const {bytes,digest}=await this.fontBytes(described.file);
+    return {bytes,digest,id:String(described.file.id),folderId};
+  }
+  /** Caller persists IDs and checks the account/root incarnation before mutation. */
+  async writeBohemianResource(root:string,accountId:string,bytes:ArrayBuffer,plan:{folderId:string;fileId:string}) {
+    if(!/^[a-zA-Z0-9_-]+$/.test(accountId)||!bytes.byteLength||bytes.byteLength>15000000)throw new DriveError('invalid','Ungültige Schriftressource.');
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    const folderId=(await this.fontFolder(root,plan.folderId))!;
+    const current=await this.describeBohemian(root,accountId,folderId,plan.fileId);
+    if(current?.file.appProperties?.ssDigest===digest){
+      try{const existing=await this.fontBytes(current.file);if(existing.digest===digest)return {id:String(current.file.id),folderId,digest};}catch(error){if(!(error instanceof DriveError)||error.kind!=='invalid'||error.status)throw error;/* Explicit setup may repair its own invalid private resource under the same ETag. */}
+    }
+    const mimeType=new TextDecoder().decode(bytes.slice(0,4))==='OTTO'?'font/otf':'font/ttf';
+    const name='Bohemian Typewriter.'+(mimeType==='font/otf'?'otf':'ttf');
+    const properties={...current?.file.appProperties,ssApp:'stromscript',ssRole:'bohemian-typewriter-v1',ssAccount:accountId,ssDigest:digest};
+    const meta=current?{title:name,mimeType,properties:Object.entries(properties).map(([key,value])=>({key,value,visibility:'PRIVATE'}))}:{id:plan.fileId,name,mimeType,parents:[folderId],appProperties:properties};
+    const boundary='stromscript_font_'+crypto.randomUUID();
+    const body=new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`,bytes,`\r\n--${boundary}--\r\n`]);
+    await this.request(current?`https://www.googleapis.com/upload/drive/v2/files/${current.file.id}?uploadType=multipart&supportsAllDrives=true&fields=id,etag`:upload+'?uploadType=multipart&supportsAllDrives=true&ignoreDefaultVisibility=true&fields=id',{
+      method:current?'PUT':'POST',headers:{'Content-Type':`multipart/related; boundary=${boundary}`,...(current?{'If-Match':current.etag}:{})},body,
+    });
+    const confirmed=await this.readBohemianResource(root,accountId);
+    if(!confirmed||confirmed.digest!==digest)throw new DriveError('invalid','Drive hat die Schriftübertragung noch nicht bestätigt. Die lokale Schrift bleibt erhalten.');
+    return {id:confirmed.id,folderId:confirmed.folderId,digest};
   }
 
   async generateId(): Promise<string> {

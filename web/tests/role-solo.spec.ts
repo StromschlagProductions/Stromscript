@@ -274,7 +274,7 @@ test("I26: PDF – ohne Filter unverändert; mit Filter Rückfrage, Auszug mit V
   await start(page, soloDocument(8), "SOLOPROBE");
   const plain = await exportPdf(page, info, "normal.pdf");
   if (names && plain.filename !== undefined) expect(plain.filename).toBe("SOLOPROBE.pdf");
-  const full = check(info, plain.target, { label: null, present: ["Der Erzähler eröffnet Szene 1.", "BESETZUNG:"] });
+  const full = check(info, plain.target, { label: null, present: ["Der Erzähler eröffnet Szene 1.", "CAST:"] });
 
   await openRoleTab(page);
   await row(page, channel(DARIUS)).getByRole("button", { name: "Solo DARIUS" }).click();
@@ -296,7 +296,7 @@ test("I26: PDF – ohne Filter unverändert; mit Filter Rückfrage, Auszug mit V
   const result = check(info, excerpt.target, {
     label: "Auszug: nur DARIUS, MARA",
     present: ["Darius antwortet in Szene 1", "Mara schließt Szene 8 ab.", "INT. PRÜFRAUM 2 – NACHT"],
-    absent: ["Der Erzähler eröffnet", "Atmo: Brummen", "SFX: Ein Signalton", "Musik: Übergang", "Handlung zwischen", "BESETZUNG:"],
+    absent: ["Der Erzähler eröffnet", "Atmo: Brummen", "SFX: Ein Signalton", "Musik: Übergang", "Handlung zwischen", "CAST:"],
     // Originale Take-Nummern: Szene 1 hat ERZÄHLER (1), MARA (2), DARIUS (3), MARA (4).
     numbers: [["Mara fragt in Szene 1", 2], ["Darius antwortet in Szene 1", 3]],
   });

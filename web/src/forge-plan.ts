@@ -206,6 +206,19 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
       if (!group) {
         const more = node("button", point.parentElement!); more.type = "button"; more.className = "plan-more";
         const held = { button: more, entries: list as Entry[] };
+        // The overflow button needs the same redraw barrier as a held point:
+        // a resize can otherwise remove its anchor before the native click.
+        let pointer: number | undefined;
+        more.onpointerdown = event => {
+          if (event.button !== 0 || !ideas.enabled() || activeEntry()?.id !== owner) return;
+          pointer = event.pointerId; holding = true; more.setPointerCapture(pointer);
+        };
+        const release = (event: PointerEvent) => {
+          if (pointer !== event.pointerId) return;
+          pointer = undefined; holding = false;
+          if (deferred) schedule();
+        };
+        more.onpointerup = more.onpointercancel = more.onlostpointercapture = release;
         more.onclick = () => { if (!disposed && activeEntry()?.id === owner) showCrowd(held.entries); };
         morePoints.set(point, held); group = held;
       }

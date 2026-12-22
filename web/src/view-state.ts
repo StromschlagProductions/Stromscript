@@ -1,6 +1,6 @@
 import type { Document } from "./model";
 
-export const authorLayoutKeys = ["profile", "font", "colors", "takePosition", "cast"] as const;
+export const authorLayoutKeys = ["profile", "font", "colors", "takePosition", "cast", "castAlignment"] as const;
 /** Compatibility is applied once when loading an old workspace, never by a
  * serializer or Undo. Existing author fields always win over the old cache. */
 export function restoreLegacyView(document: Document, view: Record<string, unknown>) {

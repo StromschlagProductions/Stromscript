@@ -78,6 +78,15 @@ test("Ein Hauptmenü, Hoverwechsel, Escape und Außenklick mit Cursorwirkung", a
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByText("Bearbeiten", { exact: true }).click();
+  // The retained Spielanweisung command makes this menu wider. Use a toolbar
+  // command well beyond its edge; bold is covered while the menu is open.
+  const exposed = page.locator("#quick-align-right");
+  expect(await exposed.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button') === el;
+  })).toBe(true);
+  await exposed.click();
+  await expect(page.locator("nav > details[open]")).toHaveCount(0);
   await page.locator("#quick-bold").click();
   await expect(page.locator("nav > details[open]")).toHaveCount(0);
 });
@@ -260,7 +269,7 @@ test("Besetzungszeile ist abgeleitet, blau und ausblendbar; Navigator nutzt die 
   await ready(page);
   await open(page, "Studio.stromscript", Buffer.from(JSON.stringify(studio)));
   const box = page.locator(".scene-cast").first();
-  await expect(box).toContainText("BESETZUNG");
+  await expect(box).toContainText("CAST:");
   await expect(box).toContainText("MARA, JONAS");
   const style = await box.evaluate((el) => {
     const s = getComputedStyle(el);

@@ -7,7 +7,7 @@ import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./
 import { distributeToolbarCommands } from "./toolbar-menus";
 import { outputFilename } from "./output-filename";
 import { nearestZoom, adjacentZoom, zoomValues } from "./script-zoom";
-import { FontSlot } from "./font-slot";
+import { initializeBohemian } from "./bohemian";
 import { bindDocumentDialog } from "./document-dialog";
 import { generateOutput, outputTask, disposeOutput, OutputCancelled } from "./output-host";
 import { scriptIndex } from "./script-index";
@@ -134,7 +134,7 @@ export const derived = Extension.create({
                   box.className = "scene-cast";
                   box.contentEditable = "false";
                   box.setAttribute("aria-label", "Szenenbesetzung");
-                  const legend = document.createElement("strong");
+                  const legend = document.createElement("span");
                   legend.className = "cast-legend";
                   legend.textContent = studio.castStyle.label + " ";
                   const names = document.createElement("span");
@@ -184,6 +184,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     mode = "pages",
     takePosition = "both",
     cast = true,
+    castAlignment: "left" | "right" = "left",
     fontBytes: ArrayBuffer | undefined;
   let legacyFonts: { name: string; bytes: ArrayBuffer }[] = [];
   let hybridFontBytes: ArrayBuffer | undefined;
@@ -303,7 +304,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   });
   const extra = document.createElement("details");
   extra.innerHTML =
-    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><button id="cast-toggle">Szenenbesetzung umschalten</button><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><button id="locations">Schauplätze …</button><button id="format-colors">Formatfarben …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
+    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><button id="cast-toggle">Szenenbesetzung umschalten</button><label>Szenenbesetzung ausrichten <select id="cast-alignment" aria-label="Szenenbesetzung ausrichten"><option value="left">Linksbündig</option><option value="right">Rechtsbündig</option></select></label><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><button id="locations">Schauplätze …</button><button id="format-colors">Formatfarben …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
   document.querySelector("nav")!.append(extra);
   document
     .querySelectorAll<HTMLDetailsElement>("nav > details")
@@ -385,6 +386,10 @@ export function refine(editor: Editor, persist: () => unknown) {
     editor.setEditable(!!activeEntry(), false);
     document.body.dataset.view = mode;
     document.body.dataset.cast = cast ? "visible" : "hidden";
+    document.body.dataset.castAlignment = castAlignment;
+    document.documentElement.style.setProperty("--cast-alignment",castAlignment);
+    value<HTMLSelectElement>("cast-alignment").value=castAlignment;
+    value<HTMLSelectElement>("cast-alignment").disabled=!activeEntry();
     document.body.dataset.takePosition = takePosition;
     document.documentElement.style.setProperty(
       "--view-zoom",
@@ -408,7 +413,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     const layout = editor.state.doc.attrs.native?.project?.layout;
     if (layout !== observedAuthorLayout) {
       observedAuthorLayout = layout;
-      observedAuthorStamp = JSON.stringify([layout?.profile, layout?.font, layout?.colors, layout?.takePosition, layout?.cast]);
+      observedAuthorStamp = JSON.stringify([layout?.profile, layout?.font, layout?.colors, layout?.takePosition, layout?.cast, layout?.castAlignment]);
     }
     return observedAuthorStamp;
   };
@@ -459,6 +464,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     );
     mode = v.mode === "continuous" ? "continuous" : "pages";
     cast = v.cast !== false;
+    castAlignment = v.castAlignment === "right" ? "right" : "left";
     takePosition = ["both", "left", "right", "hidden"].includes(String(v.takePosition)) ? String(v.takePosition) : "both";
     for (const id of studio.elementColors.keys())
       document.documentElement.style.setProperty(
@@ -514,58 +520,15 @@ export function refine(editor: Editor, persist: () => unknown) {
   value<HTMLSelectElement>("take-position").onchange = (e) => {
     updateAuthorLayout({ takePosition: (e.target as HTMLSelectElement).value });
   };
+  value<HTMLSelectElement>("cast-alignment").onchange = (e) => {
+    updateAuthorLayout({castAlignment:(e.target as HTMLSelectElement).value});
+  };
   value("cast-toggle").onclick = () => {
     updateAuthorLayout({ cast: !cast });
   };
-  value("font-import").onclick = () =>
-    value<HTMLInputElement>("font-file").click();
-  const bohemian = new FontSlot("Bohemian Typewriter");
-  editor.on("destroy", () => bohemian.dispose());
-  let fontWrites = Promise.resolve();
-  async function loadFont(bytes: ArrayBuffer, ticket: number) {
-    const face = await bohemian.replace(ticket, bytes, async () => {
-      const { default: fontkit } = await import("@pdf-lib/fontkit");
-      const f = (fontkit as any).create(new Uint8Array(bytes));
-      if (
-        !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
-        ![..."ÄÖÜäöüß"].every((c) => f.hasGlyphForCodePoint(c.codePointAt(0)))
-      )
-        throw Error(
-          "Datei ist keine Bohemian Typewriter mit vollständigen deutschen Umlauten.",
-        );
-    });
-    if (!face) return;
-    fontBytes = bytes;
-    document.documentElement.style.setProperty(
-      "--heading-font",
-      '"Bohemian Typewriter"',
-    );
-    return face;
-  }
-  value<HTMLInputElement>("font-file").onchange = async (e) => {
-    const i = e.target as HTMLInputElement;
-    try {
-      const file = i.files?.[0];
-      if (!file) return;
-      const ticket = bohemian.reserve();
-      if (file.size > 15_000_000) throw Error("Schrift maximal 15 MB.");
-      const bytes = await file.arrayBuffer();
-      const face = await loadFont(bytes, ticket);
-      if (!face) return;
-      const write = fontWrites.then(async () => {
-        if (bohemian.current === face) await set("stromscript-bohemian-local", bytes);
-      });
-      fontWrites = write.catch(() => {});
-      await write;
-      if (bohemian.current !== face) return;
-      loadView();
-      alert("Bohemian Typewriter wurde lokal geprüft und geladen.");
-    } catch (e) {
-      alert(String(e));
-    } finally {
-      i.value = "";
-    }
-  };
+  const bohemian = initializeBohemian(editor, bytes => {
+    fontBytes=bytes;loadView();
+  });
   void get("stromscript-local-fonts")
     .then(async (saved) => {
       if (!Array.isArray(saved)) return;
@@ -582,25 +545,16 @@ export function refine(editor: Editor, persist: () => unknown) {
       loadView();
     })
     .catch(() => {});
-  // Reserve before IndexedDB returns: a slow startup read cannot supersede a
-  // font the author deliberately selected in the meantime.
-  const restoreFontTicket = bohemian.reserve();
-  void get("stromscript-bohemian-local")
-    .then(async (bytes) => {
-      if (bytes) {
-        if (await loadFont(bytes, restoreFontTicket)) loadView();
-      }
-    })
-    .catch(() => {});
   function outputSettings() {
     return { profile, font: profile === "hybrid" ? hybridFontBytes : fontBytes,
-      options: { cast, takePosition, colors: { ...project.layout?.colors } } };
+      options: { cast, castAlignment, takePosition, colors: { ...project.layout?.colors } } };
   }
   function outputRequest(
     d: Document = fromEditor(editor.getJSON()),
     highlight?: string,
     settings = outputSettings(),
   ) {
+    if(settings.profile==='compact'&&bohemian.pending)throw Error('Bohemian Typewriter wird noch geladen. Bitte kurz warten und die Ausgabe erneut starten.');
     // Capture text AND all output options before the first asynchronous boundary.
     return {
       document: d, ...settings, options:{...settings.options,originalFonts:captureOutputFonts(d)},highlight,

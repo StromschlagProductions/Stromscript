@@ -356,7 +356,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
     ).toMatchObject({ weight: "700", color: "rgb(0, 0, 0)" });
   }
   await selectLayoutProfile(page, "classic");
-  await expect(cast.locator("strong")).toHaveText("BESETZUNG: ");
+  await expect(cast.locator(".cast-legend")).toHaveText("CAST: ");
   expect(
     await cast.evaluate((el) => ({
       border: getComputedStyle(el).borderTopStyle,
@@ -395,7 +395,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
       roles: p.placements.filter(
         (v: any) => v.text === "ROLLE" && v.color === "#000000",
       ),
-      labels: p.placements.filter((v: any) => v.text === "BESETZUNG:"),
+      labels: p.placements.filter((v: any) => v.text === "CAST:"),
       leaked: p.placements.some((v: any) =>
         /CASTINGNOTIZ|PRODUKTIONSNOTIZ/.test(v.text),
       ),
@@ -406,7 +406,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   expect(result.roles.every((r: any) => r.font === "bold")).toBe(true);
   expect(
     result.labels.every(
-      (r: any) => r.font === "bold" && r.color === "#0000CC" && r.size === 12,
+      (r: any) => r.font === "regular" && r.color === "#0000CC" && r.size === 12,
     ),
   ).toBe(true);
   expect(result.leaked).toBe(false);

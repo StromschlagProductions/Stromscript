@@ -1,3 +1,4 @@
+import {initializeTypewriter} from './typewriter';
 import {scriptToolsDecorations} from './script-tools/decorations';
 import {initializeScriptTools} from './script-tools/tools';
 import { initializeIntro } from "./intro";
@@ -630,6 +631,7 @@ initializeWritingWorkspace();
 initializeSpelling(editor,ideas);
 finalizeMenuLayout();
 initializeScriptTools(editor,ideas);
+initializeTypewriter(editor);
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
 refreshDocumentAvailability();

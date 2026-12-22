@@ -7,13 +7,14 @@ export class FontSlot {
   constructor(private family: string) {}
   reserve() { return ++this.version; }
   get current() { return this.face; }
-  async replace(ticket: number, bytes: ArrayBuffer, validate: () => Promise<void> = async () => {}) {
+  async replace(ticket: number, bytes: ArrayBuffer, validate: () => Promise<void> = async () => {}, commit: () => void = () => {}) {
     if (ticket !== this.version) return;
     await validate();
     if (ticket !== this.version) return;
     const face = new FontFace(this.family, bytes);
     await face.load();
     if (ticket !== this.version) return;
+    commit();
     document.fonts.add(face);
     if (this.face) document.fonts.delete(this.face);
     this.face = face;

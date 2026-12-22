@@ -87,7 +87,7 @@ Eine Rolle ist eine Figur, die spricht. Du legst sie einfach an, indem du ihren 
 
 **Unterbrechung durch ein Geräusch:** Am Ende von Maras Satz `Tab` drücken – es entsteht ein SFX, etwa `Ein Schuss.` Mit `Enter` kommt wieder eine Rolle.
 
-**Pause oder Handlung mitten im Satz:** Setze den Cursor an die Stelle im Dialog und drücke `Strg+Enter` (auf dem Mac `Cmd+Enter`) oder das Symbol **Spielanweisung im Dialog** in der Werkzeugleiste. Es erscheinen Klammern mitten im Text, etwa für `(hustet)`. Mit `Enter` geht der Dialog in derselben Zeile danach weiter. Es entsteht kein neuer Take, die Figur spricht weiter.
+**Pause oder Handlung mitten im Satz:** Setze den Cursor an die Stelle im Dialog und drücke `Strg+Enter` (auf dem Mac `Cmd+Enter`) oder **Bearbeiten → Spielanweisung im Dialog einfügen**. Es erscheinen Klammern mitten im Text, etwa für `(hustet)`. Mit `Enter` geht der Dialog in derselben Zeile danach weiter. Es entsteht kein neuer Take, die Figur spricht weiter.
 
 <!-- suchbegriffe: unterbrechen, Unterbrechung, ins Wort fallen, Pause, zögert, Gedankenstrich, Spielanweisung im Dialog -->
 
@@ -155,3 +155,14 @@ Verweigert der Browser den Zugriff auf die Zwischenablage, öffnet STROMSCRIPT e
 Lupe und `Strg+F` öffnen dieselbe nicht modale Skriptsuche. **Bearbeiten → Suchen und Ersetzen …** und `Strg+H` zeigen auch Ersetzen. Das Skript bleibt bearbeitbar; gesicherte Auswahl, Elementfilter und Suchoptionen stehen im Fenster. [Vollständige Anleitung](#werkzeuge-suchen-ersetzen).
 
 <!-- suchbegriffe: finden, Suche, suchen und ersetzen, ersetzen, Fundstelle, Textstelle -->
+
+
+## Schreibmaschinensound {#schreiben-schreibklang}
+
+**Werkzeuge → Schreibmaschinensound …** öffnet die kleine Einstellung. **Schreibmaschinensound aktivieren** schaltet die bestätigten sechs Tastenklänge und den verkürzten, leiser abgemischten Rücklauf C ein. Ein gemeinsamer **Lautstärke**-Regler verändert alle Klänge im gleichen Verhältnis. Auf einem neuen Gerät ist der Sound zunächst aus. Ein/Aus und Lautstärke bleiben auf diesem Gerät gespeichert; mit × oder Schließen verlässt du die Einstellung.
+
+Beim tatsächlichen Tippen im Skript wechseln sich die Tastenvarianten ab. Schnelle Anschläge können ausklingen und überlappen; sie warten nicht in einer Schlange. Bewusstes Enter beim Skriptschreiben erzeugt den Rücklauf, automatische Zeilenumbrüche bleiben stumm. Rücktaste, Entf, Navigation, Modifikatoren, Menüs, Suche, Ideenpool, Hilfe, Einfügen ganzer Texte, Import, Undo/Redo, Diktat und automatische Änderungen erzeugen keine Tippfolgen. Der akustische Schreibklang ist unabhängig von einem visuellen Typewriter-Modus.
+
+Der Browser schaltet Audio nach einer passenden eigenen Interaktion frei, etwa Aktivieren oder Antippen des Skripts. Die Klänge werden im Hintergrund vorbereitet; Text erscheint sofort. Ausschalten beendet die eigene Wiedergabe unmittelbar. Andere Musik und die Systemlautstärke werden nicht verändert. Nach Laden des vollständigen Programmpakets sind die Klänge auch offline verfügbar. **CC0-Quellen und Bearbeitung** im Einstellungsfenster nennt ihre Herkunft; es gibt keine Laufzeitabrufe von Freesound.
+
+<!-- suchbegriffe: Schreibmaschinensound, Schreibklang, Tastengeräusch, Tastenklang, Schlittenrücklauf, Rücklauf, Lautstärke, Ton an, Ton aus, akustisches Feedback -->

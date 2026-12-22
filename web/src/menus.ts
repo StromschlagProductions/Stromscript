@@ -52,6 +52,8 @@ export function initializeMenus() {
     if (hover && keep) keep.open = true;
     update();
   }
+  const submenuHeading=(target:EventTarget|null)=>target instanceof Element
+    ? target.closest<HTMLElement>('.submenu > summary') : null;
   function update() {
     for (const [owner, panel] of panels) if (!owner.isConnected) {
       if (panel.matches(":popover-open")) panel.hidePopover();
@@ -180,7 +182,19 @@ export function initializeMenus() {
     if (e.key === "Tab" || (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End", "Enter", " "].includes(e.key)
       && (e.target as Element).closest("nav,.context-menu"))) keyboardNavigation = true;
   }, true);
-  document.addEventListener("pointerdown", () => { keyboardNavigation = false; }, true);
+  document.addEventListener("pointerdown", event => {
+    keyboardNavigation = false;
+    const heading=submenuHeading(event.target);
+    if(event.button!==0||!heading?.closest('.floating-menu'))return;
+    // A real press owns the submenu before native summary activation. Do not
+    // depend on a preceding hover, or let focus scroll the target mid-click.
+    event.preventDefault();heading.focus({preventScroll:true});enterItem(heading,true);
+  }, true);
+  document.addEventListener('click',event=>{
+    const heading=submenuHeading(event.target);
+    if(!heading?.closest('.floating-menu'))return;
+    event.preventDefault();enterItem(heading,true);
+  },true);
   document.addEventListener("pointermove", e => {
     const moved = !pointer || pointer.x !== e.clientX || pointer.y !== e.clientY;
     pointer = { x: e.clientX, y: e.clientY };

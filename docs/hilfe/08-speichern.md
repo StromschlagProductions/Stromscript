@@ -164,3 +164,8 @@ Ist eine neue Version verfügbar, erscheint der Hinweis: „Eine neue STROMSCRIP
 Deine lokal gesicherten Projekte bleiben bei einem Update erhalten.
 
 <!-- suchbegriffe: Update, Aktualisierung, neue Version, aktualisieren, Version, PWA, installierte App, neu laden -->
+
+
+## Private Schriftressource {#speichern-schriftressource}
+
+Die eigene Bohemian Typewriter wird nicht in Skriptdateien eingebettet. [Einmalige Einrichtung und privater Drive-Abruf](#ansicht-bohemian) verwenden den appverwalteten Ordner **Schriften** im bereits gewählten privaten STROMSCRIPT-Bereich. Eine vorhandene gültige lokale Schrift bleibt auch ohne Anmeldung und offline nutzbar. Neue Geräte brauchen für den ersten Abruf Internet und die gültige Verbindung zu demselben Konto; eine Projektdatei allein überträgt die Schrift nicht.
