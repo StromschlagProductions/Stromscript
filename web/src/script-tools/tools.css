@@ -4,4 +4,11 @@
 @media print{.script-tool{display:none!important}.script-search-hit,.script-search-current,.script-check-hit{background:transparent!important;color:inherit!important;outline:none!important}.script-check-empty{box-shadow:none!important}}
 
 .script-check-empty.script-tool-current{box-shadow:inset 6px 0 #853d06;background:#fff1df}.script-check-hit.script-tool-current{outline:2px solid #853d06}
+.script-check-hit.error-mark-blue,.script-check-empty.error-mark-blue { --error-fill:#b9ddff; --error-edge:#195d99; }
+.script-check-hit.error-mark-orange,.script-check-empty.error-mark-orange { --error-fill:#ffa64d; --error-edge:#8a3700; }
+.script-check-hit:is(.error-mark-blue,.error-mark-orange) { background:var(--error-fill); color:#111; outline:1px solid var(--error-edge); }
+.script-check-empty:is(.error-mark-blue,.error-mark-orange) { background:var(--error-fill); box-shadow:inset 4px 0 var(--error-edge); }
+.script-check-hit.script-tool-current:is(.error-mark-blue,.error-mark-orange) { outline:3px solid var(--error-edge); }
+.script-check-empty.script-tool-current:is(.error-mark-blue,.error-mark-orange) { box-shadow:inset 6px 0 var(--error-edge); outline:2px solid var(--error-edge); outline-offset:-2px; }
 @media print{.script-check-empty.script-tool-current{box-shadow:none!important;background:transparent!important}}
+@media print{.script-check-empty:is(.error-mark-blue,.error-mark-orange){box-shadow:none!important;background:transparent!important;outline:none!important}}

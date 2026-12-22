@@ -1670,7 +1670,7 @@ aside h2 {
   margin: 0;
   order: -2;
 }
-.cover-editor > button:first-of-type {
+.cover-editor:not(.app-window) > button:first-of-type {
   position: absolute;
   right: 12px;
   top: 10px;

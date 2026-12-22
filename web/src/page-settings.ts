@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import type { Editor } from "@tiptap/core";
 import { project, draftMetadata } from "./model";
 import { closeHistory } from "@tiptap/pm/history";
@@ -64,7 +65,7 @@ export function initializePageSettings(editor: Editor) {
     button(d, "Abbrechen", () => d.close());
     d.onclose = () => d.remove();
     document.body.append(d);
-    d.showModal();
+    presentDialog(d);
   };
   button(menu, "Seitenumbrüche …", open).id = "page-settings";
   document.querySelector("#scenes")!.addEventListener("contextmenu", (e) => {

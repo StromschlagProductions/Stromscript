@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 const presets = [100, 110, 125, 150, 175, 200];
 export function initializeUiScale() {
   const key = "stromscript-ui-scale";
@@ -49,7 +50,7 @@ export function initializeUiScale() {
       d.close();
     d.onclose = () => d.remove();
     document.body.append(d);
-    d.showModal();
+    presentDialog(d);
   };
   view?.append(button);
 }

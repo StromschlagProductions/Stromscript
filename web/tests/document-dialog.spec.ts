@@ -110,8 +110,13 @@ test("removed management actions cannot poison another project's metadata draft"
     w.capture(true);
     return { draft: m.project, document: w.activeEntry().document.project, speakers: m.speakers };
   });
-  expect(result).toEqual({ draft: { people: {}, final: {} }, document: { people: {}, final: {} }, speakers: {} });
-  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  // The explicitly retained workspace opens B's own empty register now. Its
+  // normal empty collections are present; the retired assignment still writes
+  // absolutely no alias/person/role into B.
+  const emptyRegister = { people: {}, final: {}, roles: {}, applications: [], coordination: {}, credits: [] };
+  expect(result).toEqual({ draft: emptyRegister, document: emptyRegister, speakers: {} });
+  await expect(page.locator(".management-dialog[open]")).toHaveCount(1);
+  await expect(page.getByRole("tab", { name: "Casting & Besetzung", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
 test("author Undo and Redo update the live cover outside its closed designer", async ({ page }) => {

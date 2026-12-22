@@ -92,7 +92,7 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
     key = nextKey;
     const row = (channel: Channel, name: string, color: string, metrics: string, title: string) => {
       const r = document.createElement("div");
-      r.className = "solo-row"; r.dataset.channel = channel;
+      r.className = "solo-row"; if (soundChannels.some(sound => sound.key === channel)) r.classList.add("solo-sound"); r.dataset.channel = channel;
       r.dataset.state = !overview && silent(channel) ? "silent" : "audible";
       const dot = document.createElement("span");
       dot.className = "solo-dot"; dot.style.background = color;

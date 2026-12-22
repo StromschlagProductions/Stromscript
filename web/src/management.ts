@@ -108,7 +108,9 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
   d.classList.add("management-dialog");
   const header = el("div", d);
   header.className = "management-header";
-  header.append(d.querySelector("h2")!, d.querySelector("button")!);
+  header.append(d.querySelector("h2")!);
+  const close = d.querySelector("button");
+  if (close) header.append(close);
   const nav = el("div", d);
   nav.className = "dialog-tabs";
   nav.role = "tablist";
@@ -136,6 +138,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
   const tabs = ["Rollen", "Casting & Besetzung", "Aufnahmestand"].map((name, i) => {
     const b = button(nav, name, () => {
       tab = i;
+      d.dataset.activeTab = String(i);
       search = "";
       render();
     });
@@ -723,6 +726,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
       tabs[next].focus();
     }
   };
+  d.dataset.activeTab = String(initialTab);
   render();
 }
 export function locations(editor: Editor) {

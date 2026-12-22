@@ -54,6 +54,8 @@ Der Katalog ist keine pauschale Entwicklungsfreigabe: Nur den ausdrücklich beau
 
 ## Entwicklung der Web-App
 
+Für neue und geänderte Appdialoge gilt der gemeinsame [Fenster- und Arbeitsbereichsstandard](docs/UI_FENSTER.md). Schwebende Fenster verwenden `presentDialog`; eingebettete Hauptansichten erhalten keinen schwebenden Rahmen. Dokumentbindung, sichere Abbruchsemantik und begrenzte Lebenszeit der Ereignisbehandlungen erhalten.
+
 `shared/studio.json` bleibt die Quelle für Elementnamen, Enter-/Tab-Regeln, Profilgeometrie, Farben und Symbole; `shared/fixtures` enthält synthetische Testdokumente. Dokumentformat und bestehende IDs erhalten. Fachfunktionen im Web-Editor entwickeln. Schreiben und reguläre Werkzeuge funktionieren ohne KI; George und Steven bleiben optionale gestalterische Begleiter. Optionale spätere Modellanbindungen erfordern einen konkreten Auftrag und berechtigen nicht zur Übertragung privater Skripte.
 
 Vor Änderungen Remote-Branches und offene Arbeiten prüfen. Eigene Branches/Arbeitsverzeichnisse verwenden; keine erzwungenen Pushes. Zusammenführung und Veröffentlichung nur im konkret beauftragten Umfang. Eine erfolgreiche CI ersetzt keine persönliche gestalterische Abnahme.

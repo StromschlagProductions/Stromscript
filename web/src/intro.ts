@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import { version } from '../package.json';
 import './intro.css';
 
@@ -65,7 +66,7 @@ export function initializeIntro() {
       dialog.remove(); if (current === dialog) current = undefined;
       if (previous?.isConnected && !previous.closest('[inert]')) previous.focus({ preventScroll: true });
     }, { once: true });
-    dialog.showModal();
+    presentDialog(dialog);
   }
   const help = document.createElement('details');
   help.innerHTML = '<summary>Hilfe</summary><div class="menu-items"></div>';

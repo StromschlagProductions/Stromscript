@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import type {Editor} from '@tiptap/core';
 import type {AnalysisDocument} from '../../shared/runtime-analysis/index.js';
 import {RuntimeComparisonClient} from '../../shared/runtime-analysis/probabilistic/client.js';
@@ -62,6 +63,6 @@ export function openRuntimeComparison(editor:Editor){
  file('Parameterprofil laden ',data=>{parameters=data.parameters||data;dataset=undefined;});
  file('Kalibrierungsdaten laden ',data=>{dataset={...data,documents:data.documents.map((item:any)=>({...item,document:analysisSnapshot(item.document)}))};});
  const exportButton=button('Vergleich lokal exportieren',()=>{if(last)void download(JSON.stringify(last,null,2),'STROMSCRIPT-Spielzeitvergleich.json','application/json');});exportButton.disabled=true;
- function close(){if(disposed)return;disposed=true;ticket++;client?.dispose();editor.off('transaction',onTransaction);editor.off('destroy',close);window.removeEventListener('strom-document-changed',documentChanged);const restoreFocus=d.contains(document.activeElement);d.remove();if(restoreFocus&&!editor.isDestroyed&&activeEntry())editor.view.focus();if(closeCurrent===close)closeCurrent=undefined;}
- button('Schließen',close);editor.on('destroy',close);d.addEventListener('cancel',e=>{e.preventDefault();close();});closeCurrent=close;d.show();void compare();
+ function close(){if(disposed)return;disposed=true;ticket++;client?.dispose();editor.off('transaction',onTransaction);editor.off('destroy',close);window.removeEventListener('strom-document-changed',documentChanged);const restoreFocus=d.contains(document.activeElement);d.close();d.remove();if(restoreFocus&&!editor.isDestroyed&&activeEntry())editor.view.focus();if(closeCurrent===close)closeCurrent=undefined;}
+ button('Schließen',close);editor.on('destroy',close);d.addEventListener('cancel',e=>{e.preventDefault();close();});closeCurrent=close;presentDialog(d, {modal:false});void compare();
 }

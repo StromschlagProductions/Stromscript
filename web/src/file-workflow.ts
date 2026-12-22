@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import { openProjectPicker } from "./project-picker";
 import { DriveError } from "./drive-client";
 import { type Editor } from "@tiptap/core";
@@ -39,7 +40,7 @@ function modal(title: string) {
   d.setAttribute("aria-label", title);
   el("h2", d, title);
   document.body.append(d);
-  d.showModal();
+  presentDialog(d);
   return d;
 }
 export function initializeFileWorkflow(editor: Editor) {

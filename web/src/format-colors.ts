@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import studio from "../../shared/studio.json" with { type: "json" };
 import { project } from "./model";
 import { updateAuthorLayout } from "./workspace";
@@ -72,5 +73,5 @@ export function openFormatColors() {
   const refresh = () => { if (scope.valid()) render(); };
   window.addEventListener("strom-project-changed", refresh);
   dialog.onclose = () => { window.removeEventListener("strom-project-changed", refresh); dialog.remove(); };
-  render(); document.body.append(dialog); dialog.showModal();
+  render(); document.body.append(dialog); presentDialog(dialog);
 }

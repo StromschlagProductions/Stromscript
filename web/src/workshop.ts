@@ -39,6 +39,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   const content = el("section", document.body); content.id = "workshop-content";
   content.setAttribute("aria-label", "Projektarbeitsbereich"); content.hidden = true;
   let selected = 0, generation = 0;
+  let managementTab: 0 | 1 | 2 = 0;
   let timeline: TimelineView | undefined;
   let lane: ReturnType<typeof attachPlanLane> | undefined;
   let cleanup: (() => void)[] = [];
@@ -80,6 +81,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     });
   }
   function select(index: number, sceneId?: string, focusIdeas = false) {
+    const priorTab = content.querySelector<HTMLDialogElement>(".management-dialog")?.dataset.activeTab;
+    if (priorTab !== undefined) managementTab = Number(priorTab) as 0 | 1 | 2;
     const token = ++generation;
     timeline?.dispose(); timeline = undefined; lane = undefined;
     for (const done of cleanup.splice(0)) done();
@@ -103,12 +106,12 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     }
     content.setAttribute("aria-labelledby", buttons[index].id);
     if (open && innerWidth <= 700) setOpen(false, true);
-    if (index <= 3) casting(editor, persist, (index - 1) as 0 | 1 | 2, content);
+    if (index <= 3) casting(editor, persist, index === 1 ? managementTab : (index - 1) as 0 | 1 | 2, content);
     else if (index === 5) openReports(undefined, content);
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6 && forge) storyForge(token, focusIdeas);
     const dialog = content.querySelector("dialog");
-    dialog?.addEventListener("close", () => { if (generation === token) select(0); }, { once: true });
+
     // The existing dialog's title is contextual when embedded in this area.
     if (index <= 3) dialog?.querySelector("h2")?.replaceChildren(document.createTextNode(sections[index]));
   }
@@ -193,9 +196,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   window.addEventListener("strom-document-changed", () => {
     const next = activeEntry();
-    if (next !== owner) { owner = next; select(selected >= 1 && selected <= 3 ? 0 : selected); }
+    if (next !== owner) { owner = next; select(selected); }
   });
-  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(0); });
+  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(selected); });
   window.addEventListener("strom-open-forge-ideas", () => {
 
     select(6, undefined, true);

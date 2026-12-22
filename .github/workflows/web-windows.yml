@@ -1,0 +1,55 @@
+name: Web · Fenster und Arbeitsansichten
+on:
+  pull_request:
+    branches: [feature/web-workplace-publication]
+    paths: ['web/**', 'docs/hilfe/**', 'ci/consultation/native-pwa.mjs', '.github/workflows/web-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: web-windows-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+      STROM_WINDOWS_SHOTS: ${{ github.workspace }}/web/previews/window-workspaces
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+        working-directory: web
+      - run: bash ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Real paths, pointer/touch, keyboard, bounds, project ownership and device colours
+        working-directory: web
+        run: npx playwright test -c playwright.windows.config.ts --reporter=line,github --output=test-results/window-workspaces-dev
+      - run: npm run build
+        working-directory: web
+      - name: Same acceptance against the production package
+        working-directory: web
+        env:
+          STROM_WINDOWS_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.windows.config.ts --reporter=line,github --output=test-results/window-workspaces-built
+      - name: Actual installed Chrome PWA, common frame and colour after offline restart
+        run: node ci/consultation/native-pwa.mjs
+        env:
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Window-Workspaces
+          path: |
+            web/previews/window-workspaces/
+            web/test-results/window-workspaces-*/
+            web/test-results/consultation-native/
+          if-no-files-found: warn

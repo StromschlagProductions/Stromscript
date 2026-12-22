@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import { acousticJoin } from "./acoustic-role-names";
 import { openFormatColors } from "./format-colors";
 import { initializePageOverview } from "./page-overview";
@@ -629,7 +630,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       dialog.append(title, text, row);
       dialog.onclose = () => { dialog.remove(); resolve(result); };
       document.body.append(dialog);
-      dialog.showModal();
+      presentDialog(dialog, {title:dialog.getAttribute("aria-label") ?? dialog.querySelector("h2")?.textContent ?? "Geschlossene Projekte"});
       full.focus();
     });
   }
@@ -681,7 +682,7 @@ export function refine(editor: Editor, persist: () => unknown) {
           URL.revokeObjectURL(url);
           d.remove();
         });
-        d.showModal();
+        presentDialog(d);
       });
     } catch (e) {
       if (!(e instanceof OutputCancelled)) alert(String(e));
@@ -716,7 +717,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     dialog.append(close);
     document.body.append(dialog);
     dialog.addEventListener("close", () => dialog.remove());
-    dialog.showModal();
+    presentDialog(dialog, {title:dialog.getAttribute("aria-label") ?? dialog.querySelector("h2")?.textContent ?? "Geschlossene Projekte"});
   };
   let renderedCover: unknown;
   function renderCover() {
