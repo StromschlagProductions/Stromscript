@@ -25,6 +25,7 @@ test('CAST has normal weight, one real script-line gap and shared project alignm
   const scene=rows.find((line:any)=>line.text==='INT. SYNTHETISCHES STUDIO - TAG');expect(scene).toBeTruthy();expect(scene.page).toBe(castRows[0].page);if(profile==='classic')expect(Math.abs(castRows[0].spans[0].origin[1]-scene.spans[0].origin[1]-24)).toBeLessThan(.1);
  }}
  const native=JSON.parse((await download(page,'#download-copy')).toString());expect(native.project.layout.castAlignment).toBe('right');expect(native.blocks.map((b:any)=>[b.id,b.kind,b.runs])).toEqual(original.blocks.map(b=>[b.id,b.kind,b.runs]));expect(native.future).toEqual({keep:true});
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await expect(cast).toHaveCSS('text-align','right');await expect(page.locator('body')).toHaveAttribute('data-profile','compact');await page.screenshot({path:info.outputPath('cast-right-compact.png')});
  await page.emulateMedia({media:'print'});await expect(cast).toHaveCSS('text-align','right');await expect(cast).toHaveCSS('margin-top','16px');await page.emulateMedia({media:'screen'});
 });

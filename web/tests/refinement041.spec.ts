@@ -78,8 +78,18 @@ test("Ein Hauptmenü, Hoverwechsel, Escape und Außenklick mit Cursorwirkung", a
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByText("Bearbeiten", { exact: true }).click();
-  await page.locator("#quick-bold").click();
+  // The retained Spielanweisung command makes this menu wider. Underline is
+  // actually exposed beside it; the bold button is covered by the menu.
+  const exposed = page.locator("#quick-underline");
+  expect(await exposed.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('button') === el;
+  })).toBe(true);
+  await exposed.click();
   await expect(page.locator("nav > details[open]")).toHaveCount(0);
+  await expect(exposed).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#quick-bold").click();
+  await expect(page.locator("#quick-bold")).toHaveAttribute("aria-pressed", "true");
 });
 test("Fade-In-Stildefinitionen 41/42/50, unbekannte Stile und eigene Projekt-IDs", async ({
   page,
