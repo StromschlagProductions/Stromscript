@@ -8,6 +8,8 @@ Die gezielten Browserfälle prüfen echte Eingaben, heruntergeladene native Date
 
 Die gemeinsame Hilfe wurde in Kapiteln 02, 03, 06, 08, 10 und 14 sowie den Synonymen aktualisiert; Kapitel 11 wurde auf erhaltene Kürzel abgeglichen. Prüfabläufe stehen in TESTING.md, Datei-/Editor-/Drive-Verträge sind nachgeführt.
 
+Der ergänzend beauftragte Rechtsklickfix gehört zur selben Lieferung: Die nachgewiesene fehlende Unterdrückung im geöffneten App-Menü wird an den jeweiligen Menücontainern synchron geschlossen, einschließlich Untermenüs, Ideen und Skriptnotizen. Normale andere Eingabefelder behalten native Menüs. Die persönliche Situation auf dem zweiten Rechner ist bei noch ungesicherten Betriebssystem-/Browserangaben vom geprüften Ereignisablauf zu unterscheiden; kein dortiger Abnahmeerfolg wird behauptet.
+
 Praktische Grenze: Ohne autorisierte persönliche Google-Sitzung und private Originaldatei werden weder ein echter Google-Kontoversuch noch deren persönliche Bildschirm-/PDF-Gestaltung behauptet. Der vollständig implementierte Einrichtungsweg akzeptiert die bewusste Auswahl der Originaldatei; erster Abruf auf einem neuen Gerät benötigt Internet und dasselbe gültig verbundene Konto. Persönlicher Klang-/Geräteeindruck bleibt zusätzlich zur gemessenen Wiedergabe zu beurteilen.
 
 ## Veröffentlichungsnachweis

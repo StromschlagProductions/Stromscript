@@ -1,5 +1,6 @@
 import { presentDialog } from "../window-frame";
 import {refreshFloatingMenus} from '../menus';
+import {claimContextMenu} from '../context-menu';
 import {attachNoteSpellingContext} from '../spelling';
 import type {Editor} from '@tiptap/core';
 import type {Ideas} from '../ideas';
@@ -12,6 +13,7 @@ export function showNoteMenu(editor:Editor,ideas:Ideas,id:string,field:HTMLTextA
   closeNoteMenu();const owner=activeEntry(),source=field.value;
   const valid=()=>activeEntry()===owner&&field.isConnected&&field.value===source&&ideas.enabled();
   const menu=document.createElement('div');current=menu;menu.className='context-menu floating-menu';menu.role='menu';menu.setAttribute('aria-label','Skriptnotiz-Aktionen');
+  claimContextMenu(menu);
   const add=(parent:HTMLElement,label:string,work:()=>void)=>{const b=document.createElement('button');b.type='button';b.role='menuitem';b.textContent=label;b.onclick=()=>{if(valid()){closeNoteMenu();work();}};parent.append(b);return b;};
   const start=field.selectionStart,end=field.selectionEnd;
   const copy=async(cut=false)=>{try{await navigator.clipboard.writeText(source.slice(start,end));if(cut&&valid()){field.setRangeText('',start,end,'end');field.dispatchEvent(new Event('input',{bubbles:true}));}if(valid())field.focus();}catch{const d=document.createElement('dialog'),f=document.createElement('textarea'),b=document.createElement('button');f.value=source.slice(start,end);f.setAttribute('aria-label','Text zum Kopieren');b.textContent='Schließen';b.onclick=()=>d.close();d.append(f,b);document.body.append(d);d.onclose=()=>d.remove();presentDialog(d, {title:"Zwischenablage"});f.select();}};

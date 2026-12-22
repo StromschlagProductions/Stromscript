@@ -11,6 +11,7 @@ import './notes.css';
 import {paintNoteSpelling} from '../spelling';
 import {showNoteMenu,closeNoteMenu} from './menu';
 import {refreshFloatingMenus} from '../menus';
+import {claimContextMenu} from '../context-menu';
 import {noteInScene,sceneFocusChanged} from '../scene-focus-state';
 
 const renderKey=new PluginKey<{token:number;decos:DecorationSet;ids?:Set<string>}>('scriptNotesView');
@@ -128,6 +129,7 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
   let onlyKey='',viewMenu:HTMLElement|undefined;let onlyBoxes:Box[]=[];
   function openViews(){
     viewMenu?.remove();viewMenu=document.createElement('div');viewMenu.className='context-menu floating-menu';viewMenu.role='menu';viewMenu.setAttribute('aria-label','Notizansicht');
+    claimContextMenu(viewMenu);
     const store=currentNotes(view.state.doc),mode=noteView(store);
     for(const [value,label] of [['combined','Skript und Notizen'],['script','Nur Skript'],['notes','Nur Notizen']] as const){const b=button(label,()=>{viewMenu?.remove();changeNotes(editor,s=>({...s,view:value,visible:value!=='script'}));ideas.markFocused('script');toggle.focus();});b.role='menuitemradio';b.setAttribute('aria-checked',String(mode===value));viewMenu.append(b);}
     viewMenu.append(document.createElement('hr'));const done=button('Erledigte ausblenden',()=>{viewMenu?.remove();changeNotes(editor,s=>({...s,showDone:s.showDone===false}));ideas.markFocused('script');toggle.focus();});done.role='menuitemcheckbox';done.setAttribute('aria-checked',String(store?.showDone===false));viewMenu.append(done);document.body.append(viewMenu);const r=toggle.getBoundingClientRect();viewMenu.style.left=Math.max(8,Math.min(r.left,innerWidth-viewMenu.offsetWidth-8))+'px';viewMenu.style.top=r.bottom+'px';

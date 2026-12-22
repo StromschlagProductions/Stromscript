@@ -2,6 +2,7 @@ import { presentDialog } from "./window-frame";
 import { attachSpellingContext } from "./spelling";
 import { insertParenthetical } from "./dialogue-commands";
 import { refreshFloatingMenus } from "./menus";
+import { claimContextMenu } from "./context-menu";
 import { operationIntent, acceptsIntent, activeEntry } from "./workspace";
 import type { Editor } from "@tiptap/core";
 import { Fragment, Slice } from "@tiptap/pm/model";
@@ -327,6 +328,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     context = document.createElement("div");
     context.className = "context-menu floating-menu";
     context.role = "menu";
+    claimContextMenu(context);
     context.append(
       button("Ausschneiden", () => void copySelection(false, true)),
       button("Kopieren", () => void copySelection()),

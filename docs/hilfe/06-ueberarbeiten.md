@@ -16,6 +16,8 @@ Geprüft werden Skript, Ideenpool und Skriptnotizen. Namen angelegter Rollen gel
 1. Rechtsklick auf das rot unterstrichene Wort.
 2. Ganz oben stehen die Vorschläge. Einen anklicken – nur dieses Wort wird ersetzt.
 
+Das gilt im Skript, Ideenpool und in Skriptnotizen. Ein weiterer Rechtsklick im geöffneten App-Menü wechselt das zugehörige Wort nicht; für ein anderes Wort klicke es direkt im Text mit rechts an. Normale Eingabefelder außerhalb dieser Schreibflächen behalten ihr reguläres Browsermenü.
+
 Darunter stehen:
 
 - **Wort lernen · Alt+L** – das Wort ins persönliche Wörterbuch aufnehmen. Es gilt danach in allen Projekten als richtig.
