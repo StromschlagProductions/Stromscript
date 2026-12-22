@@ -25,7 +25,7 @@ test('error navigation begins at the author cursor, wraps both ways and keeps a 
  await d.getByRole('button',{name:'Vorherige',exact:true}).click();await caret(page,5);
  await d.getByRole('button',{name:'Nächste',exact:true}).click();await caret(page,2);
  // A deliberate manual selection still works and remains owned by the author.
- await page.keyboard.press('Shift+ArrowLeft');expect(await page.locator('.tiptap').evaluate((e:any)=>e.editor.state.selection.empty)).toBe(false);
+ await expect(page.locator('.tiptap')).toBeFocused();await page.keyboard.press('Shift+ArrowLeft');await expect.poll(()=>page.locator('.tiptap').evaluate((e:any)=>({empty:e.editor.state.selection.empty,native:window.getSelection()?.isCollapsed}))).toEqual({empty:false,native:false});
  await d.getByRole('button',{name:'Schließen',exact:true}).click();await at(page,6,6);await checker(page);await caret(page,2);
  await d.getByLabel('Markierungsfarbe').selectOption('orange');await d.locator('.window-head').focus();await page.screenshot({path:info.outputPath('error-marker-only.png')});
  const before=await page.locator('.tiptap').evaluate((e:any)=>e.editor.getJSON());
