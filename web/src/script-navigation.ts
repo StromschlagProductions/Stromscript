@@ -1,6 +1,7 @@
 import { releaseZoomViewport, alignSceneViewport } from "./zoom-anchor";
 import type { Editor } from "@tiptap/core";
 import { scriptIndex } from "./script-index";
+import { focusedScene, setSceneFocus } from "./scene-focus-state";
 
 /** Resolve a stable identity in the current document, never a stored offset. */
 export function jumpToScene(editor: Editor, id: string): boolean {
@@ -10,7 +11,12 @@ export function jumpToScene(editor: Editor, id: string): boolean {
   const pos = scene?.pos ?? (preamble ? 0 : undefined);
   if (pos === undefined) return false;
   releaseZoomViewport(editor.view.dom);
-  const moved = editor.chain().setTextSelection(pos + 1).focus(undefined, { scrollIntoView: false }).run();
+  const chain = editor.chain();
+  if (focusedScene(editor.state)) chain.command(({ tr }) => {
+    setSceneFocus(tr, scene?.id ?? null, scene ? '' : 'Vorbemerkung im vollständigen Skript angezeigt.');
+    return true;
+  });
+  const moved = chain.setTextSelection(pos + 1).focus(undefined, { scrollIntoView: false }).run();
   if (moved) alignSceneViewport(editor.view.dom, pos + 1);
   return moved;
 }

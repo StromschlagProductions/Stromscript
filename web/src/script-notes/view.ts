@@ -11,6 +11,7 @@ import './notes.css';
 import {paintNoteSpelling} from '../spelling';
 import {showNoteMenu,closeNoteMenu} from './menu';
 import {refreshFloatingMenus} from '../menus';
+import {noteInScene,sceneFocusChanged} from '../scene-focus-state';
 
 const renderKey=new PluginKey<{token:number;decos:DecorationSet;ids?:Set<string>}>('scriptNotesView');
 let token=0;
@@ -86,7 +87,7 @@ function createBox(view:EditorView,id:string,instance:number){
 }
 function decorations(state:EditorState,instance:number,ids?:Set<string>){
   const allowed=ids??new Set<string>((state.doc.attrs.native?.project?.ideas??[]).map((e:any)=>e.id));
-  return DecorationSet.create(state.doc,(noteView(currentNotes(state.doc))==='notes'?[]:shownNotes(currentNotes(state.doc))).filter(n=>allowed.has(n.ideaId)).map((n,index)=>Decoration.widget(noteBoundary(state.doc,n.position!),
+  return DecorationSet.create(state.doc,(noteView(currentNotes(state.doc))==='notes'?[]:shownNotes(currentNotes(state.doc))).filter(n=>allowed.has(n.ideaId)&&noteInScene(state,n.position!)).map((n,index)=>Decoration.widget(noteBoundary(state.doc,n.position!),
     view=>createBox(view,n.ideaId,instance),{key:`script-note-${instance}-${n.ideaId}`,side:-10000+index,
       stopEvent:()=>true,ignoreSelection:true,destroy:dom=>{const c=contextForDOM(dom);if(c){c.observer?.unobserve(dom as Element);for(const[id,box]of c.boxes)if(box.root===dom){c.boxes.delete(id);c.heights.delete(id);}}}})));
 }
@@ -94,23 +95,23 @@ const domContexts=new WeakMap<Node,Context>();
 const contextForDOM=(dom:Node)=>domContexts.get(dom);
 export const scriptNoteDecorations=Extension.create({name:'scriptNoteDecorations',addProseMirrorPlugins(){return [new Plugin({
   key:renderKey,
-  state:{init:(_config,state)=>{const instance=++token;return {token:instance,decos:decorations(state,instance),ids:undefined as Set<string>|undefined};},apply(tr,old,_state,state){
+  state:{init:(_config,state)=>{const instance=++token;return {token:instance,decos:decorations(state,instance),ids:undefined as Set<string>|undefined};},apply(tr,old,previous,state){
     const ids=tr.getMeta(renderKey) as Set<string>|undefined;
-    const changed=rawNotes(tr.before)!==rawNotes(tr.doc)||tr.before.attrs.native?.project?.ideas!==tr.doc.attrs.native?.project?.ideas;
+    const changed=rawNotes(tr.before)!==rawNotes(tr.doc)||tr.before.attrs.native?.project?.ideas!==tr.doc.attrs.native?.project?.ideas||sceneFocusChanged(previous,state);
     return {...old,ids:ids??(changed?undefined:old.ids),decos:changed||ids?decorations(state,old.token,ids):old.decos.map(tr.mapping,tr.doc)};
   }},props:{decorations:state=>renderKey.getState(state)?.decos},
   // A workspace switch rebuilds plugin views AFTER drawing the next document.
   // Individual widget destroy callbacks unregister old DOM. The controller and
   // its newly drawn boxes belong to the EditorView lifetime, not a document.
   view(view){return {update(current,previous){
-    if(current.state.doc.attrs.native?.project?.ideas!==previous.doc.attrs.native?.project?.ideas||rawNotes(current.state.doc)!==rawNotes(previous.doc))context(current).controller?.refresh();
+    if(current.state.doc.attrs.native?.project?.ideas!==previous.doc.attrs.native?.project?.ideas||rawNotes(current.state.doc)!==rawNotes(previous.doc)||sceneFocusChanged(previous,current.state))context(current).controller?.refresh();
   }};},
 })];}});
 
 /** Additional SCREEN-only heights. Output and semantic script indexes never read them. */
 export function scriptNoteLayout(view:EditorView){
   if(noteView(currentNotes(view.state.doc))!=='combined')return [];
-  const c=context(view),items=shownNotes(currentNotes(view.state.doc)),scale=Number(getComputedStyle(document.documentElement).getPropertyValue('--view-zoom'))||1;
+  const c=context(view),items=shownNotes(currentNotes(view.state.doc)).filter(n=>noteInScene(view.state,n.position!)),scale=Number(getComputedStyle(document.documentElement).getPropertyValue('--view-zoom'))||1;
   return items.flatMap(note=>{const box=c.boxes.get(note.ideaId);if(!box?.root.isConnected)return[];
     let measured=c.heights.get(note.ideaId);if(measured===undefined){measured=box.root.getBoundingClientRect().height/scale;c.heights.set(note.ideaId,measured);}
     const height=measured+16;
@@ -135,7 +136,7 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
   const outsideViews=(e:PointerEvent)=>{if(viewMenu&&!viewMenu.contains(e.target as Node)&&e.target!==toggle){viewMenu.remove();viewMenu=undefined;}};document.addEventListener('pointerdown',outsideViews);
   function projectOnly(){
     const mode=noteView(currentNotes(view.state.doc));only.hidden=mode!=='notes';document.querySelector('#script-frame')?.classList.toggle('notes-only',mode==='notes');
-    const notes=mode==='notes'?shownNotes(currentNotes(view.state.doc)).filter(n=>c.entries.has(n.ideaId)).sort((a,b)=>a.position!-b.position!):[];
+    const notes=mode==='notes'?shownNotes(currentNotes(view.state.doc)).filter(n=>c.entries.has(n.ideaId)&&noteInScene(view.state,n.position!)).sort((a,b)=>a.position!-b.position!):[];
     const scenes:{position:number;title:string}[]=[];if(mode==='notes')view.state.doc.forEach((node,position)=>{if(node.attrs.kind===0)scenes.push({position,title:node.textContent||'Unbenannte Szene'});});
     const key=JSON.stringify([activeEntry()?.id,mode,notes.map(n=>[n.ideaId,n.position]),scenes]);if(key===onlyKey)return;onlyKey=key;
     for(const box of onlyBoxes){c.observer?.unobserve(box.root);const id=box.root.dataset.ideaId!;if(c.boxes.get(id)===box){c.boxes.delete(id);c.heights.delete(id);}}onlyBoxes=[];

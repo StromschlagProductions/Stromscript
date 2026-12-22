@@ -11,6 +11,7 @@ import { FontSlot } from "./font-slot";
 import { bindDocumentDialog } from "./document-dialog";
 import { generateOutput, outputTask, disposeOutput, OutputCancelled } from "./output-host";
 import { scriptIndex } from "./script-index";
+import { focusedScene } from "./scene-focus-state";
 import { lowerBound, upperBound } from "./ordered-index";
 import toolbar from "../../shared/toolbar.json" with { type: "json" };
 import { isNative, nativeExport } from "./native-bridge";
@@ -770,7 +771,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       value("view-mode").click();
     }
   });
-  let lastBands: { scenes: ReturnType<typeof scriptIndex>["scenes"]; breaks: string; pages: number; first: Element | null } | undefined;
+  let lastBands: { scenes: ReturnType<typeof scriptIndex>["scenes"]; breaks: string; pages: number; first: Element | null; focus?: string } | undefined;
   let parsedBreaks: { value: string; positions: number[] } | undefined;
   let lastStatistics = "";
   function refresh() {
@@ -802,16 +803,17 @@ export function refine(editor: Editor, persist: () => unknown) {
     const breaks = parsedBreaks.positions;
     const current = 1 + upperBound(breaks, sel.from);
     const navigator = value("scenes");
-    if (lastBands?.scenes !== a.scenes || lastBands.breaks !== rawBreaks || lastBands.pages !== pages || lastBands.first !== navigator.firstElementChild) {
+    const focus = focusedScene(editor.state);
+    if (lastBands?.scenes !== a.scenes || lastBands.breaks !== rawBreaks || lastBands.pages !== pages || lastBands.first !== navigator.firstElementChild || lastBands.focus !== focus?.id) {
       const buttons = navigator.children;
       a.scenes.forEach((scene, i) => {
         const start = 1 + upperBound(breaks, scene.pos + 1);
         const end = i + 1 < a.scenes.length ? 1 + lowerBound(breaks, a.scenes[i + 1].pos) : pages;
-        const label = `${start === end ? "Seite " + start : "Seite " + start + "–" + end} · ${end - start + 1} ${start === end ? "Seite" : "Seiten"}`;
+        const label = focus && scene.id !== focus.id ? 'Im Szenenfokus ausgeblendet' : `${start === end ? "Seite " + start : "Seite " + start + "–" + end} · ${end - start + 1} ${start === end ? "Seite" : "Seiten"}` + (focus ? ' · Szenenfokus' : '');
         const button = buttons[i] as HTMLElement | undefined;
         if (button && button.dataset.pages !== label) button.dataset.pages = label;
       });
-      lastBands = { scenes: a.scenes, breaks: rawBreaks, pages, first: navigator.firstElementChild };
+      lastBands = { scenes: a.scenes, breaks: rawBreaks, pages, first: navigator.firstElementChild, focus: focus?.id };
     }
     const detail = {
           page: `Seite ${current} / ${pages}`,

@@ -15,6 +15,7 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 
 | Kürzel | Wirkung |
 | --- | --- |
+| `Strg+A` | Gesamten Skripttext auswählen; im Szenenfokus nur den Text der sichtbaren Szene |
 | `Enter` | Nächstes passendes Element; in leerer Zeile Format wechseln; mitten im Text teilen |
 | `Umschalt+Enter` | Zeilenumbruch innerhalb derselben Zeile |
 | `Tab` | Nächstes Element (nach Rolle: Spielanweisung; nach Dialog: SFX) oder Format der Zeile wechseln |

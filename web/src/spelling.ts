@@ -8,6 +8,9 @@ import { readPersonalDictionary, personalWords, learnWords, importWords, exportW
 import { dictionarySyncStatus, enableDictionarySync, disableDictionarySync, syncPersonalDictionary } from './spelling-drive';
 import './spelling.css';
 import type {Ideas} from './ideas';
+import {focusedScene,revealSceneTarget,setSceneFocus} from './scene-focus-state';
+import {modes as roleModes} from './role-solo';
+import {alignSceneViewport,releaseZoomViewport} from './zoom-anchor';
 type Issue = {blockId:string;from:number;to:number;word:string;occurrenceId:string};
 type Target = {from:number;to:number;word:string;blockId:string;kind:number;text:string;revision:number;owner:unknown;ideaId?:string;field?:HTMLTextAreaElement;epoch?:number};
 const key = new PluginKey<DecorationSet>('stromscript-spelling');
@@ -280,7 +283,15 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
       if (issue) selected={from:pos+1+issue.from,to:pos+1+issue.to,word:issue.word,kind:node.attrs.kind,blockId:issue.blockId,text:textOf(node),revision,owner:activeEntry()};
     });
     if (!selected) {notice(issues.length?'Dokumentende erreicht. Für einen neuen Durchgang den Cursor an den Anfang setzen.':'Keine Fundstellen im Skript.');return;}
-    editor.commands.setTextSelection({from:selected.from,to:selected.to});editor.view.focus();editor.commands.scrollIntoView();
+    const wasFocused=!!focusedScene(editor.state),state=editor.state;
+    if(wasFocused&&roleModes(state.doc)?.[state.doc.resolve(selected.from).index(0)]==='hide'){
+      editor.view.dispatch(setSceneFocus(state.tr,null,'Szenenfokus aufgehoben; Rechtschreibziel ist durch Solo/Mute ausgeblendet.').setMeta('addToHistory',false));
+      notice('Szenenfokus aufgehoben. Die Fundstelle ist durch Solo/Mute ausgeblendet; Filter bewusst ändern.');return;
+    }
+    const tr=state.tr.setSelection(TextSelection.create(state.doc,selected.from,selected.to)).setMeta('addToHistory',false).scrollIntoView();
+    const revealed=revealSceneTarget(state,tr,selected.from,selected.to);
+    if(wasFocused)releaseZoomViewport(editor.view.dom);editor.view.dispatch(tr);editor.view.focus();if(wasFocused)alignSceneViewport(editor.view.dom,selected.from);
+    if(revealed)notice('Szenenfokus aufgehoben; Rechtschreibziel im vollständigen Skript angezeigt.');
   }
   function settings() {
     // Capture before the modal takes focus (also for touch and other text hosts).

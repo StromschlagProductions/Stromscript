@@ -36,3 +36,7 @@ Bei Dokumentwechsel schließen die Werkzeuge und verwerfen alte Fundstellen sowi
 Suchen, Finden, Lupe, Wortsuche, Text ersetzen, Alle ersetzen, Auswahl durchsuchen, Leerabsatz, Leerzeile, doppelte Leerzeichen, Formatprüfung, Fehler finden.
 
 Strg+F (auch Cmd+F): Suchen. Strg+H (auch auf dem Mac mit Control): Suchen und Ersetzen. Enter/Umschalt+Enter im Suchfeld: nächste/vorige Fundstelle. Escape: schließen. Bestehende Kürzel Alt+L (Wort lernen), Strg+M (Rechtschreibfundstelle), Strg+Z und Wiederholen bleiben erhalten.
+
+## Suche während des Szenenfokus {#suchen-szenenfokus}
+
+Der Szenenfokus begrenzt die Suche und die Formatprüfung nicht. Ein bewusst gewähltes Ziel außerhalb der Szene hebt ihn auf und zeigt die Fundstelle im vollständigen Skript. „Alle ersetzen“ arbeitet im angegebenen Suchumfang und öffnet dafür die vollständige Ansicht. „Nur in markierter Auswahl“ begrenzt weiterhin auf die gesicherte Auswahl. [Szenenfokus bedienen](#ansicht-szenenfokus).

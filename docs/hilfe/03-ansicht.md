@@ -1,7 +1,7 @@
 ---
 id: ansicht
 titel: Ansicht und Orientierung
-kurz: Layoutprofil, Farben, Zoom und Skalierung, Seiten, Übersichten, Solo/Mute und Fokusmodus.
+kurz: Layoutprofil, Farben, Zoom und Skalierung, Seiten, Übersichten, Solo/Mute, Szenenfokus und Fokusmodus.
 suchbegriffe: Ansicht, Darstellung, anzeigen, Bildschirm, Überblick, Orientierung, Layout-Profil, Layoutprofil
 ---
 
@@ -68,6 +68,20 @@ Der Reiter **Szenen** in der rechten Seitenleiste listet alle Szenen mit Nummer 
 
 <!-- suchbegriffe: Besetzungszeile, Rollen der Szene, wer spielt mit, Szenenliste, Navigator -->
 
+## Nur die aktuelle Szene bearbeiten {#ansicht-szenenfokus}
+
+Setze den Schreibcursor in die gewünschte Szene und schalte **Szenenfokus** direkt über der rechten Szenenliste ein. Jetzt siehst du die Überschrift und den gesamten folgenden Inhalt bis zur nächsten Szene. Du bearbeitest weiterhin dein ursprüngliches Skript. In der vollständigen rechten Liste wählst du eine andere Szene; der Schalter bleibt eingeschaltet. Ausschalten bringt dich an deiner zuletzt bearbeiteten Textstelle zum vollständigen Skript zurück.
+
+Vor der ersten Szenenüberschrift und im leeren Skript ist der Schalter deaktiviert. Er gilt für das jeweilige offene Dokument in dieser Sitzung. Beim Wiederöffnen oder Neuladen beginnt die vollständige Ansicht. Neue, entfernte oder umgewandelte Szenenüberschriften können den Szenenfokus sicher aufheben; Rückgängig/Wiederholen bleibt im selben Skript.
+
+**Sicher auswählen:** Im Szenenfokus markiert `Strg+A` nur den sichtbaren Szenentext. Rücktaste am Szenenanfang und Entf am Szenenende greifen nicht in die verborgenen Nachbarszenen. Die ursprünglichen Szenen- und Take-Nummern bleiben erhalten.
+
+**Weitere Ansichten:** Solo/Mute wirkt zusätzlich innerhalb der gewählten Szene. Die Rollenfilter werden durch Szenenfokus weder eingeschaltet noch gelöscht. Ein Wechsel zu Ideenpool oder Rollen, das Einklappen der Seitenleiste und `F11` erhalten die Szenenauswahl. Der [Fokusmodus](#ansicht-fokus) mit `F11` reduziert die umgebende Oberfläche; Szenenfokus begrenzt den sichtbaren Inhalt. Beide lassen sich gemeinsam verwenden. Ein Typewriter-Modus ist damit nicht gemeint.
+
+**Suchen und Ausgeben:** Suche und „Fehler finden“ prüfen weiterhin das ganze Skript, sofern du keine markierte Auswahl oder einen Elementtyp begrenzt hast. Ein bewusst aufgerufenes Such-, Fehler-, Rechtschreib- oder Seitenziel außerhalb der Szene öffnet die vollständige Ansicht. Ist ein Rechtschreibziel zusätzlich durch Solo/Mute ausgeblendet, weist STROMSCRIPT auf den Rollenfilter hin. Speichern, Drive-Abgleich, normale PDFs, Druck, Fountain und Produktionsunterlagen umfassen weiterhin das vollständige Projekt. Ausdrücklich gewählte Rollen-Auszüge bleiben erhalten. Szenenfokus erzeugt keinen Exportauszug.
+
+<!-- suchbegriffe: Szenenfokus, Szene isolieren, nur aktuelle Szene, Szenenausschnitt, Einzelansicht, ganze Szene, Szenengrenze -->
+
 ## Seitenübersicht {#ansicht-seitenuebersicht}
 
 Die **Seitenübersicht** zeigt alle Seiten als kleine Bilder nebeneinander. So siehst du auf einen Blick, wie das Skript verteilt ist.
@@ -127,6 +141,7 @@ Klicke über der Seite oder unten im Reiter **Rollen** auf **Alle zeigen**. Alle
 Fehlt trotzdem etwas, prüfe außerdem:
 
 - die Auswahl **Skriptnotizen ▾** in der Werkzeugleiste (steht sie auf „Nur Notizen“ oder ist „Erledigte ausblenden“ angehakt?),
+- ob **Szenenfokus** über der rechten Szenenliste eingeschaltet ist,
 - ob der **Fokusmodus** aktiv ist (`F11`),
 - ob die rechte Seitenleiste nur eingeklappt ist (`F6`).
 

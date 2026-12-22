@@ -1,6 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import { shortToggle, type Ideas } from "./ideas";
 import { mountRolePanel } from "./role-solo-panel";
+import { mountSceneFocus } from "./scene-focus-control";
 
 /** Right sidebar: switch between the existing scene list, "Ideenpool",
  * which shows the one Story Forge idea list (no copy), and "Rollen" with
@@ -23,6 +24,11 @@ export function initializeSidePanel(ideas: Ideas, editor: Editor) {
   const planTab = tab("side-tab-plan", "Ideenpool", "plan-panel");
   const rolesTab = tab("side-tab-roles", "Rollen", "roles-panel");
   if (heading) heading.replaceWith(tabs); else aside.prepend(tabs);
+  const scenePanel = document.createElement('section');
+  scenePanel.id = 'scene-panel'; scenePanel.className = 'scene-panel';
+  scenePanel.setAttribute('aria-label', 'Szenennavigation');
+  scenes.before(scenePanel); scenePanel.append(scenes);
+  const sceneFocus = mountSceneFocus(editor, scenes, () => ideas.markFocused('script'));
   
   const panel = document.createElement("section");
   panel.id = "plan-panel"; panel.setAttribute("aria-label", "Ideenpool");
@@ -31,7 +37,7 @@ export function initializeSidePanel(ideas: Ideas, editor: Editor) {
   const hints = document.createElement("p"); hints.className = "ideas-hints";
   hints.textContent = "Enter: neuer Gedanke · Umschalt+Enter: neue Zeile · Alt+↑↓: verschieben";
   panel.append(bar, list, hints);
-  scenes.after(panel);
+  scenePanel.after(panel);
   const toggle = shortToggle(ideas, "side", bar);
   const roles = document.createElement("section");
   panel.after(roles);
@@ -50,6 +56,8 @@ export function initializeSidePanel(ideas: Ideas, editor: Editor) {
     planTab.setAttribute("aria-pressed", String(view === "plan"));
     rolesTab.setAttribute("aria-pressed", String(view === "roles"));
     scenes.hidden = view !== "scenes";
+    scenePanel.hidden = view !== "scenes";
+    sceneFocus.row.hidden = view !== "scenes";
     panel.hidden = view !== "plan";
     roles.hidden = view !== "roles";
     if (view === "plan") returnToSide();

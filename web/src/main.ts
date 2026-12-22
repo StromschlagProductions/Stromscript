@@ -62,6 +62,8 @@ import {initializeIdeaContext} from './script-notes/idea-context';
 import { initializeIdeaConsultation } from './consultation/ui';
 import { initializeSidePanel } from "./side-plan";
 import { roleSolo } from "./role-solo";
+import { sceneFocus } from "./scene-focus";
+import { focusedScene } from "./scene-focus-state";
 let ideas: Ideas | undefined;
 let updateRefinement: ReturnType<typeof refine> | undefined;
 let refreshedState: EditorState | undefined;
@@ -284,6 +286,7 @@ export const editor: Editor = new Editor({
     derived,
     acousticRoleDisplay,
     roleSolo,
+    sceneFocus,
     scriptToolsDecorations,
     pagination,
     spellingDecorations,
@@ -378,7 +381,8 @@ function refresh() {
     scenes.scrollTop = sceneScroll;
   }
   const block = $from.index(0);
-  const activeScene = index.scenes[(index.sceneNumber[block] ?? 0) - 1];
+  const focus = focusedScene(editor.state);
+  const activeScene = focus ? index.scenes.find(scene => scene.id === focus.id) : index.scenes[(index.sceneNumber[block] ?? 0) - 1];
   const activeSceneButton = activeScene
     ? scenes.children[activeScene.number - 1]
     : undefined;

@@ -5,9 +5,10 @@ import { TextSelection } from "@tiptap/pm/state";
 import { DEFAULT_TEMPO } from "../../shared/runtime-analysis/tempo.js";
 import { activeEntry } from "./workspace";
 import {
-  clearFilter, describe, filterActive, modes, onRefusedEdit, onSoloChange, retain,
+  clearFilter, describe, filterActive, onRefusedEdit, onSoloChange, retain,
   roleChannel, setCue, setLabel, soloKey, soloState, soundChannels, toggle, type Channel,
 } from "./role-solo";
+import { screenModes } from "./screen-projection";
 import "./role-solo.css";
 
 /* I26 – Reiter „Rollen“ (Kanalliste mit S/M), Hinweis über der Seite und
@@ -185,7 +186,7 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
     const old = nodeAt(caret), oldTop = !anchor && shown(old) ? old!.getBoundingClientRect().top - main.getBoundingClientRect().top : undefined;
     inTransition = true;
     try { change(); } finally { inTransition = false; }
-    const m = modes(view.state.doc);
+    const m = screenModes(view.state);
     let target = caret;
     if (m && m[caret] === "hide") {
       target = m.findIndex((mode, i) => i > caret && mode !== "hide");

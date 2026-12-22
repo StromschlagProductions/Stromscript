@@ -6,6 +6,7 @@ import { overviewActive, overviewState, overviewSize, setOverviewSize, setOvervi
 import { outputFontMetricRounding } from "./font-metrics";
 import { outputOriginalFonts } from "./original-fonts";
 import { alignSceneViewport, releaseZoomViewport } from "./zoom-anchor";
+import { revealSceneTarget } from "./scene-focus-state";
 import { captureOutputRequest, type OutputRequest, type OutputResult } from "./output-host";
 import type { OverviewPlan } from "./output";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -114,7 +115,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
     if (!target) { status.textContent = "Das Seitenziel ist durch Solo/Mute ausgeblendet."; return; }
     const pos = target.pos + 1 + (target === original ? Math.min(anchor.offset, target.length) : 0);
     releaseZoomViewport(editor.view.dom);
-    editor.chain().setTextSelection(pos).focus(undefined, { scrollIntoView: false }).run();
+    editor.chain().command(({ tr, state }) => { revealSceneTarget(state, tr, pos); return true; }).setTextSelection(pos).focus(undefined, { scrollIntoView: false }).run();
     alignSceneViewport(editor.view.dom, pos);
     if (target !== original) {
       const hint = document.querySelector("#hint");
