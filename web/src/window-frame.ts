@@ -125,7 +125,9 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
   const drag = (target: HTMLElement, size: boolean) => {
     target.addEventListener('pointerdown', e => {
       if (e.button !== 0 || full || viewport().width <= 600 || (!size && (e.target as Element).closest('button,input,select,textarea,a,[contenteditable]'))) return;
-      e.preventDefault(); raise(); target.focus({preventScroll:true});
+      // Geometry gestures must not blur a pending author form and thereby
+      // commit its change handler. Keyboard users focus the frame with Tab.
+      e.preventDefault(); raise();
       const start = read(), x = e.clientX, y = e.clientY;
       target.setPointerCapture(e.pointerId);
       const move = (event: PointerEvent) => {
