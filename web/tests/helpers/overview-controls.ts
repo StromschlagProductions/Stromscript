@@ -14,6 +14,7 @@ export async function chooseOverviewSize(page: Page, size: string) {
   try{
   await page.locator("header nav > details > summary").filter({ hasText: /^Ansicht$/ }).click();
   await page.locator("#overview-size-menu > summary").click();
+  if(process.env.STROM_FOUR_MENU_TRACE==='1')await page.getByRole("menuitemradio",{name:size,exact:true}).waitFor({state:'visible',timeout:5000});
   await page.getByRole("menuitemradio", { name: size, exact: true }).click();
   }catch(error){
     if(process.env.STROM_FOUR_MENU_TRACE==='1'){
