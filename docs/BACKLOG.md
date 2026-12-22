@@ -1831,3 +1831,7 @@ Werkzeuge → Fehler finden …: echte leere/weißraumgefüllte Absätze und sep
 ### Ausdrückliche Bedienkorrekturen während dieser Lieferung
 
 Unter Ansicht direkt als erster Eintrag **Layout-Profil** mit CALVARIA Classic / KADAITCHA Compact, ohne zusätzliche Untermenüebene. Danach Formatfarben, Take-Nummern, Bohemian Typewriter lokal laden …, erste Trennlinie; übrige Gruppen erhalten. Eine leere Rollenzeile bleibt ohne Vorschlagsliste, bis ein passender Namensanfang eingegeben wird. Nur passende Rollen vorschlagen, beim Löschen des Anfangs wieder schließen; bestehende bewusste Übernahme und Rollenidentitäten erhalten. Dies ersetzt die ältere automatische Auswahl im leeren Rollenfeld. Umsetzung und Hilfe sind im selben Programm `f099464` vollständig qualifiziert, veröffentlicht und öffentlich nachgeprüft, einschließlich erster Offline-Nutzung beider Engines und tatsächlicher installierter PWA. [Liefernachweis](RESULT_SUCHEN_ERSETZEN_FEHLER_FINDEN_WEB.md).
+
+### I34 – Ausgewählte Audiodateien für den ausführenden Codex bereitgestellt
+
+Die bestätigten sechs A-Anschläge und der bearbeitete Rücklauf C liegen jetzt im Produktbranch unter `assets/audio/typewriter-approved/`. README.md enthält Quellen-/CC0-Nachweise und Bearbeitung, manifest.json die Dateiprüfsummen. Kein erneutes Beschaffen oder Nachfordern beim Anwender nötig. Diese Ressourcenbereitstellung ist noch keine Appintegration. Der nächste konkrete Auftrag umfasst I36-Folgekorrektur, I13-Drive-Schriftweg, CAST-Darstellung/Toolbar und I34 samt vollständiger Web/PWA-Lieferung.

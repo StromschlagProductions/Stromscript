@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "name": "anschlag-a-1.wav",
+      "sha256": "24635a51b2d738f9c1d475fcba0bc0814b79f84538d3c5bb07a03f01ee29bdf1",
+      "bytes": 43244
+    },
+    {
+      "name": "anschlag-a-2.wav",
+      "sha256": "66a846e8aab8421a1fd745a179fe4c13b971c8fda02a40a65d7e9883348ba43f",
+      "bytes": 38444
+    },
+    {
+      "name": "anschlag-a-3.wav",
+      "sha256": "8e0693b588c2b2fb9c8cac710d7b6f561753288e1b67118e2a8993785f683016",
+      "bytes": 42284
+    },
+    {
+      "name": "anschlag-a-4.wav",
+      "sha256": "6318e761c856ae6125dfd0842f1ddbfcb92ffcca6f4a64451da96b5fca84ba35",
+      "bytes": 41324
+    },
+    {
+      "name": "anschlag-a-5.wav",
+      "sha256": "4e86881c117bc18437b68846edb757283bf0a943c94548c3c01cb6819ae1aed7",
+      "bytes": 47084
+    },
+    {
+      "name": "anschlag-a-6.wav",
+      "sha256": "5a857c3e1472472aa1646027461afa1224c1f88ef64fef64990836ee8cc588e6",
+      "bytes": 41324
+    },
+    {
+      "name": "ruecklauf-C.wav",
+      "sha256": "756a510c96cb2f75982a968912b809159b5ce23c665f5db7644e8d5ad062c61e",
+      "bytes": 77236
+    }
+  ]
+}
