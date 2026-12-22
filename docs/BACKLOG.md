@@ -1,5 +1,22 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I36 – Folgekorrektur: reine Farbmarkierung und umlaufende Fehlernavigation, 22.12.2026
+
+**Aktuelle bestätigte Anwenderanforderung; ersetzt widersprechende frühere I36-Darstellungsvorgaben:**
+- Fehler nur mit der gewählten blauen beziehungsweise orangefarbenen Textmarkerfläche zeigen. Farbwechsel wirkt sofort und einheitlich auf alle Fehlerfundstellen, auch die aktuelle. Keine dunklen Rahmen, Konturen oder seitlichen Balken. Gerätebezogene Farbwahl erhalten; keine Markierungen in Datei/PDF/Druck.
+- Beim Anspringen einer Fehlerfundstelle keinen Textbereich automatisch auswählen. Die normale blaue Browser-/Editorauswahl darf die Fehlerfarbe nicht überdecken. Fundstelle sichtbar machen, sichere direkte Bearbeitung und normales manuelles Markieren erhalten.
+- Den ausklappbaren langen Abschnitt „Hilfe und Tastenkürzel“ aus dem Fenster „Fehler finden“ entfernen; die Erklärung steht in der allgemeinen STROMSCRIPT-Hilfe. Inhaltsbereich endet mit Befund/Navigation Vorherige/Nächste; × und Schließen unten rechts nach I39 erhalten. Diese konkrete Korrektur betrifft das Fehlerfenster; keine pauschale Entfernung anderer Hilfen ableiten.
+- Prüfung orientiert sich beim Öffnen an der bisherigen Cursorstelle: erste Fundstelle an/ab dort, bei keiner nachfolgenden zum Anfang. Nicht unabhängig vom Cursor stets beim allerersten Befund starten.
+- Vorherige/Nächste umlaufend: nach letztem verbleibenden Befund zum ersten, vor erstem zum letzten. Bei einem Befund bleibt dieser erreichbar; bei null Befunden keine Schleife, Navigation deaktivieren und verständlichen Leerzustand zeigen. Kein zusätzlicher „Zum Anfang“-Knopf nötig.
+- Nach Korrekturen und Undo/Redo die aktuelle Befundmenge sicher nachführen. Bestehende Projekt-/Versions-/Fokusprüfungen, Szenenfokus und direkte Korrektur erhalten.
+- Umlauf und reine Anzeige gelten für „Fehler finden“. Endlicher Sammelersatz und bestehende Such-/Ersetzungslogik bleiben unverändert.
+- Aktuellen Stand praktisch mit leeren Absätzen UND Mehrfachleerzeichen prüfen, Farbe mehrfach wechseln, sämtliche Fundstellen durchlaufen und Korrekturen testen. Nutzerhilfe Kapitel 14 und relevante Verhaltensverträge bei Umsetzung entsprechend nachführen.
+
+**Quellprüfung:** tools.ts wählt bisher den Fehler mit TextSelection(from,to) aus und beendet Navigation explizit ohne Umlauf; tools.css enthält dunkle Konturen/Seitenbalken. Farbwahl selbst ruft paint() für alle Fundstellen auf. Die blaue Überlagerung durch automatische Auswahl ist eine aus dem Code begründete Erklärung, noch kein unabhängig reproduzierter Laufzeitnachweis.
+
+**Status:** Als Folgekorrektur erfasst; noch nicht implementiert oder veröffentlicht. Keine laufende externe Sitzung automatisch benachrichtigt.
+
+
 ## I40 – Optionaler Szenenfokus (22.12.2026)
 
 **Auftrag:** Kompakter Schalter direkt über der vollständigen rechten Szenenliste. Nur die Szene am bisherigen Schreibcursor einschließlich Überschrift bearbeiten; vollständige Liste zum Wechseln, Rückkehr mit erhaltenem Cursor. Gleicher Editor und Undo, stabile Szenen-ID, geschützte Randlöschung und Strg+A; dokumentbezogene Sitzung ohne Textkopie oder gespeicherte Filtereigenschaft. Strukturänderungen dürfen sicher zur Gesamtansicht zurückkehren. Rechtschreibung, Notizen, globale Fundstellen, Rollenfilter, vollständige Speicherung/Ausgaben, `hoerspieltempo/1` und PDF-Geometrie erhalten. Bezüge I15/I18/I26/I23: getrennt vom F11-Fokusmodus und offenen Typewriter-Modus. Ausschließlich rechte Kurzansicht-Lücke reduzieren; keine Forge-Umgestaltung.
