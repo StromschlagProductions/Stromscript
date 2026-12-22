@@ -16,9 +16,23 @@ Wenn du neu bist: Beginne mit dem [Schnellstart](#schnellstart-erstes-projekt).
 Oben im Hilfefenster stellst du ein, wie du lesen möchtest:
 
 - **A−** und **A+** machen nur den Text der Hilfe kleiner oder größer. Dein Skript und die übrige Oberfläche bleiben, wie sie sind. Die Größe merkt sich dieses Gerät.
-- **Maximieren** zieht die Hilfe über das ganze STROMSCRIPT-Fenster. **Minimieren** setzt sie wieder an die Seite. Auf schmalen Bildschirmen füllt die Hilfe das Fenster von selbst; dort fehlt dieser Knopf.
+- **Maximieren** zieht die Hilfe über das ganze STROMSCRIPT-Fenster. **Minimieren** stellt die vorherige Position und Fenstergröße wieder her. Auf schmalen Bildschirmen füllt die Hilfe das Fenster von selbst; dort fehlt dieser Knopf.
 
 <!-- suchbegriffe: Hilfe größer, Hilfe kleiner, Hilfetext, Hilfefenster, maximieren, minimieren, breiter, Schriftgröße der Hilfe -->
+
+## Fenster verschieben, Größe ändern und schließen {#start-fenster}
+
+Schwebende Appfenster haben eine Titelleiste. Ziehe deren freie Fläche mit Maus oder Finger, um das Fenster zu verschieben. Knöpfe in der Titelleiste bleiben normale Knöpfe. Im Inhalt kannst du weiterhin schreiben, Text markieren und scrollen.
+
+Inhaltsreiche Fenster wie Hilfe, Wörterbuch, Suche, Fehlerprüfung, Spielzeitvergleich und PDF-Vorschau haben unten rechts einen Größenanfasser. Ziehe ihn, um mehr Inhalt zu sehen. Dabei bleibt die Schriftgröße unverändert. Kleine Einstellungs- und Entscheidungsdialoge haben keinen Anfasser.
+
+Mit der Tastatur: Gehe mit `Tab` zur Titelleiste. `←`, `→`, `↑` und `↓` verschieben das Fenster. `Umschalt+←`, `Umschalt+→`, `Umschalt+↑` und `Umschalt+↓` ändern bei skalierbaren Fenstern die Größe. Auch am fokussierten Größenanfasser ändern Pfeiltasten die Größe. Diese Tasten gelten nur dort, nicht beim Schreiben.
+
+**×** oben rechts und `Escape` schließen beziehungsweise brechen sicher ab. Eine Entscheidung wird damit nie bestätigt. Normale Lesefenster besitzen zusätzlich **Schließen** unten rechts. Speichern, Übernehmen und Abbrechen behalten ihre Bedeutung; automatisch übernommene Einstellungen werden durch Schließen nicht zurückgesetzt. Kopf und Fuß bleiben erreichbar, während langer Inhalt dazwischen scrollt.
+
+Die Fenster bleiben innerhalb der sichtbaren Oberfläche. Auf kleinen Bildschirmen füllen Lesefenster und Dialoge den verfügbaren Platz. Suchen und Ersetzen sowie Fehler finden bleiben unten begrenzt, damit du das Skript darüber weiterhin antippen und bearbeiten kannst. Bei sehr wenig Höhe, etwa mit Bildschirmtastatur, bleibt genügend Platz für Kopf, Fuß und scrollbaren Inhalt. Fensterpositionen gehören zur laufenden Geräteoberfläche, nicht zum Projekt. Hilfe, Suche und Fehlerprüfung bleiben nicht modal: Du kannst parallel im Skript arbeiten. Einstellungen und Entscheidungen behalten ihre bisherige modale Bedienung.
+
+<!-- suchbegriffe: Fenster bewegen, Fenster verschieben, ziehen, Titelleiste, Größenanfasser, Fenstergröße, Fenster skalieren, Schließen, Abbrechen, Touch, Tastatur -->
 
 ## Was möchte ich gerade machen? {#start-aufgaben}
 

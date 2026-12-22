@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import { attachSpellingContext } from "./spelling";
 import { insertParenthetical } from "./dialogue-commands";
 import { refreshFloatingMenus } from "./menus";
@@ -185,7 +186,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
         );
       dialog.remove();
     });
-    dialog.showModal();
+    presentDialog(dialog, {title:dialog.getAttribute("aria-label") ?? dialog.querySelector("h2")?.textContent ?? "Text kopieren"});
     dialog.querySelector("textarea")!.focus();
   }
   async function paste(mode: "smart" | "fountain" | "current" = "smart") {
@@ -242,7 +243,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       dialog.append(p, area, close);
       document.body.append(dialog);
       dialog.onclose = () => dialog.remove();
-      dialog.showModal();
+      presentDialog(dialog, {title:dialog.getAttribute("aria-label") ?? dialog.querySelector("h2")?.textContent ?? "Text kopieren"});
       area.select();
     }
   }

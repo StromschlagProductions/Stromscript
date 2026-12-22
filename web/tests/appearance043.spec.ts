@@ -1,4 +1,4 @@
-import { openRoleTab } from "./helpers/menus";
+import { openProductionSection, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -117,10 +117,8 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
     if (shots && info.project.name === "chromium")
       await page.screenshot({ path: shots + `/${name}-UI100-Web.png` });
   }
-  await page
-    .locator(".management-dialog")
-    .getByRole("button", { name: "Schließen", exact: true })
-    .click();
+  await openProductionSection(page, 0);
+  await expect(page.locator(".management-dialog")).toHaveCount(0);
   for (const n of [150, 200]) {
     await scale(page, n);
     await openRoleTab(page); await page.locator("#solo-open-casting").click();
@@ -138,10 +136,8 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
     ).toBe(`${(17 * n) / 100}px`);
     if (shots && info.project.name === "chromium")
       await page.screenshot({ path: shots + `/Rollen-UI${n}-Web.png` });
-    await page
-      .locator(".management-dialog")
-      .getByRole("button", { name: "Schließen", exact: true })
-      .click();
+    await openProductionSection(page, 0);
+  await expect(page.locator(".management-dialog")).toHaveCount(0);
   }
 });
 test("Fade-In trennt eindeutige Präfixe im mehrzeiligen Atmo-Absatz ohne Text- oder Auszeichnungsverlust", async ({

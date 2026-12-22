@@ -103,12 +103,14 @@ function orderMove(ids: string[], id: string, before?: string) {
   list.splice(index < 0 ? list.length : index, 0, id);
   return list;
 }
-export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0, host?: HTMLElement) {
+export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0, host?: HTMLElement, tabChanged?: (tab: 0 | 1 | 2) => void) {
   const { dialog: d, scope } = documentModal("Rollen & Besetzung", true, host);
   d.classList.add("management-dialog");
   const header = el("div", d);
   header.className = "management-header";
-  header.append(d.querySelector("h2")!, d.querySelector("button")!);
+  header.append(d.querySelector("h2")!);
+  const close = d.querySelector("button");
+  if (close) header.append(close);
   const nav = el("div", d);
   nav.className = "dialog-tabs";
   nav.role = "tablist";
@@ -136,6 +138,8 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
   const tabs = ["Rollen", "Casting & Besetzung", "Aufnahmestand"].map((name, i) => {
     const b = button(nav, name, () => {
       tab = i;
+      d.dataset.activeTab = String(i);
+      tabChanged?.(i as 0 | 1 | 2);
       search = "";
       render();
     });
@@ -723,6 +727,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
       tabs[next].focus();
     }
   };
+  d.dataset.activeTab = String(initialTab);
   render();
 }
 export function locations(editor: Editor) {

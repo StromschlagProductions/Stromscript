@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import { initializeDictionaryDrive } from "./spelling-drive";
 import { markEntryDirty, recentEntries, loadEntry } from "./workspace";
 import { entrySignature } from "./workspace";
@@ -504,7 +505,7 @@ function dialog(title: string) {
   close.className = "dialog-close";
   d.onclose = () => d.remove();
   document.body.append(d);
-  d.showModal();
+  presentDialog(d);
   return d;
 }
 function showError(parent: Element, e: unknown) {

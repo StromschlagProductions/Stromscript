@@ -21,6 +21,8 @@ Absatzarten, IDs und fremde Metadaten bleiben erhalten. Ersatz übernimmt die Au
 
 ## Fehler finden {#werkzeuge-fehler-finden}
 
+**Markierungsfarbe** bietet genau **Blau** und **Orange**. Blau ist der Startwert. Die Auswahl wirkt sofort auf die Fehlerfundstellen und bleibt auf diesem Gerät auch nach einem Neustart erhalten. Orange ist kräftiger; die aktuelle Fundstelle hat zusätzlich eine stärkere Kontur. Beschreibung, Absatzangabe und Vorherige/Nächste bleiben unabhängig von der Farbe verfügbar. Suchtreffer, Rechtschreibung, Formatfarben und Notizen werden dadurch nicht geändert. Die Markierungen gehören weder zur Projektdatei noch zu PDF oder Druck.
+
 Werkzeuge → Fehler finden … startet die manuelle Prüfung. „Leere Absätze“ und „Mehrfache Leerzeichen“ sind einzeln abschaltbar. Vorherige/Nächste springen zum Befund; bei geöffnetem Fenster kannst du direkt im Skript korrigieren. Erledigte Befunde verschwinden, Undo/Redo aktualisiert die Prüfung. Keine weiteren Auffälligkeiten ist ein regulärer Abschluss, kein automatisches Bereinigen.
 
 Leerabsätze sind echte leere oder ausschließlich mit Leerraum gefüllte Skriptabsätze. Ein einzelner schemaerforderlicher leerer Eingabeabsatz im sonst leeren Dokument wird nicht beanstandet. Abstände und Seitenraum zählen nicht als Absätze; weiche Zeilenumbrüche sind Inhalt. Absichtlich leere Absätze, etwa vor ENDE, sind lediglich Hinweise und werden nicht gelöscht.

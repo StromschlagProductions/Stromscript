@@ -1,4 +1,4 @@
-import { openRoleTab } from "./helpers/menus";
+import { openProductionSection, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -252,10 +252,8 @@ test("062: Altbestände behalten getrennte Rollen-IDs; neue Zusätze, Umbenennen
     .click();
   await page.getByLabel("Neuer Rollenname").fill("NORA");
   await page.getByRole("button", { name: "Übernehmen", exact: true }).click();
-  await page
-    .locator(".management-dialog")
-    .getByRole("button", { name: "Schließen", exact: true })
-    .click();
+  await openProductionSection(page, 0);
+  await expect(page.locator(".management-dialog")).toHaveCount(0);
   d = await save(page);
   expect(
     d.blocks.filter((b: any) => b.kind === 2).map((b: any) => text(b)),

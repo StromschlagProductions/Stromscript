@@ -1,0 +1,102 @@
+{
+  "before": {
+    ".forge": {
+      "x": 286,
+      "y": 125.390625,
+      "width": 1280,
+      "height": 498.609375,
+      "maxWidth": "1280px",
+      "whiteSpace": "normal"
+    },
+    ".forge-head": {
+      "x": 286,
+      "y": 125.390625,
+      "width": 1280,
+      "height": 227.453125,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".forge-ideas": {
+      "x": 286,
+      "y": 364.84375,
+      "width": 1280,
+      "height": 192.15625,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".forge-ideas-list": {
+      "x": 286,
+      "y": 445.4375,
+      "width": 1280,
+      "height": 111.5625,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".scene-timeline": {
+      "x": 286,
+      "y": 557,
+      "width": 1280,
+      "height": 67,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".forge .ideas": {
+      "x": 286,
+      "y": 445.4375,
+      "width": 1280,
+      "height": 111.5625,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    }
+  },
+  "after": {
+    ".forge": {
+      "x": 286,
+      "y": 125.390625,
+      "width": 1280,
+      "height": 498.609375,
+      "maxWidth": "1280px",
+      "whiteSpace": "normal"
+    },
+    ".forge-head": {
+      "x": 286,
+      "y": 125.390625,
+      "width": 1280,
+      "height": 227.453125,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".forge-ideas": {
+      "x": 286,
+      "y": 364.84375,
+      "width": 1280,
+      "height": 192.15625,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".forge-ideas-list": {
+      "x": 286,
+      "y": 445.4375,
+      "width": 1280,
+      "height": 111.5625,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".scene-timeline": {
+      "x": 286,
+      "y": 557,
+      "width": 1280,
+      "height": 67,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    },
+    ".forge .ideas": {
+      "x": 286,
+      "y": 445.4375,
+      "width": 1280,
+      "height": 111.5625,
+      "maxWidth": "none",
+      "whiteSpace": "normal"
+    }
+  }
+}

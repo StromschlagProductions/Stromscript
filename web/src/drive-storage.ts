@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import { get, set, del } from "idb-keyval";
 import { DriveApi, type DriveAccount } from "./drive-client";
 import { pickFolder } from "./drive-picker";
@@ -56,7 +57,7 @@ export async function configureDriveStorage(
       })
       .finally(() => {
         choose.disabled = false;
-        if (d.isConnected && !api.signal?.aborted) d.showModal();
+        if (d.isConnected && !api.signal?.aborted) presentDialog(d);
       });
   });
   choose.hidden = true;
@@ -139,6 +140,6 @@ export async function configureDriveStorage(
       e.preventDefault();
       if (!saving) finish();
     });
-    d.showModal();
+    presentDialog(d);
   });
 }

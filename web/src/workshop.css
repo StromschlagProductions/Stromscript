@@ -32,6 +32,10 @@ body.workshop-moving #workshop-content { transition: left var(--workshop-motion)
 #workshop-content .workspace-dialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; box-sizing: border-box; border: 0; box-shadow: none; padding: 0; }
 #workshop-content .workspace-dialog .dialog-tabs { display: flex; flex-wrap: wrap; }
 #workshop-content .management-content { overflow: visible; max-height: none; }
+#workshop-content .management-dialog { height: auto; min-height: calc(100dvh - var(--workspace-top) - 48px); }
+#workshop-content .management-dialog :is(.table-scroll,.role-detail,.appearance-list,.coordination-detail) { max-height: none; height: auto; overflow: visible; }
+#workshop-content .management-dialog .table-scroll { overflow-x: auto; overflow-y: visible; flex: none; }
+#workshop-content .management-split { align-items: start; }
 #workshop-content h2 { margin-top: 0; }
 @media screen and (max-width: 700px) {
   body { --workshop-space: 0px; }

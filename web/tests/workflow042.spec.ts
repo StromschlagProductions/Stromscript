@@ -1,4 +1,4 @@
-import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
+import { selectLayoutProfile, openProductionSection, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -39,11 +39,9 @@ async function management(page: Page, tab = "Rollen") {
   await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await page.getByRole("tab", { name: tab, exact: true }).click();
 }
-async function close(page: Page) {
-  await page
-    .locator(".management-dialog")
-    .getByRole("button", { name: "Schließen", exact: true })
-    .click();
+async function backToScript(page: Page) {
+  await openProductionSection(page, 0);
+  await expect(page.locator(".management-dialog")).toHaveCount(0);
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
 }
 async function role(page: Page, id: string) {
@@ -185,7 +183,7 @@ test("Rollenliste bleibt minimal, schützt benutzte Rollen, sortiert und benennt
     .click();
   await page.getByLabel("Neuer Rollenname").fill("NEUE TESTROLLE");
   await page.getByRole("button", { name: "Übernehmen", exact: true }).click();
-  await close(page);
+  await backToScript(page);
   const d = await save(page);
   expect(d.project.roles[id].name).toBe("NEUE TESTROLLE");
   expect(d.project.final[id]).toBe(big.project.final[id]);
@@ -217,7 +215,7 @@ test("Individuelle Rollenreihenfolge per Ziehen bleibt nach Neustart erhalten", 
     "data-drag-id",
     ids[0],
   );
-  await close(page);
+  await backToScript(page);
   expect((await save(page)).project.roleOrder.slice(0, 3)).toEqual([
     ids[1],
     ids[2],
@@ -279,7 +277,7 @@ test("Castingübersicht, ausgewählte Details und Bewerber aktualisieren Koordin
   await page
     .getByLabel("Koordinationsnotizen")
     .fill("SYNTHETISCHE ORGANISATION");
-  await close(page);
+  await backToScript(page);
   const d = await save(page);
   expect(d.project.roles[id].description).toBe(
     "NEUE SYNTHETISCHE BESCHREIBUNG",
@@ -327,7 +325,7 @@ test("Direkte Mehrfachbesetzung und Credits verwenden eine gemeinsame Person ohn
   await page
     .getByRole("button", { name: "Aufgabe übernehmen", exact: true })
     .click();
-  await close(page);
+  await backToScript(page);
   const d = await save(page);
   expect(d.project.final[ids[0]]).toBe(d.project.final[ids[1]]);
   expect(
@@ -432,7 +430,7 @@ test("Tatsächliche Verwaltungsansichten und alternative Schauplatzansicht", asy
   await shot(page, "Casting-Details-Web", info.project.name);
   await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await shot(page, "Koordination-Web", info.project.name);
-  await close(page);
+  await backToScript(page);
   await page.getByText("Datei", { exact: true }).click();
   await page.locator("#file-project-menu > summary").focus();
   await page.keyboard.press("ArrowRight");

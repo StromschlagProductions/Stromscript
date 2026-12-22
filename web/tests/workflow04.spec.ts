@@ -1,4 +1,4 @@
-import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
+import { selectLayoutProfile, openProductionSection, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
@@ -248,7 +248,8 @@ test("Manuelle Rollen, Casting, finale Zuordnung und private Persistenz", async 
   await page
     .getByLabel("Angeschrieben: LOKALE TESTROLLE", { exact: true })
     .check();
-  await page.getByRole("button", { name: "Schließen", exact: true }).click();
+  await openProductionSection(page, 0);
+  await expect(page.locator(".management-dialog")).toHaveCount(0);
   const d = await exported(page);
   expect(Object.values(d.speakers)).toEqual(["TestAlias"]);
   expect(d.project.applications[0].notes).toBe("SYNTHETISCH PRIVAT");

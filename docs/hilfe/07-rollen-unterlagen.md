@@ -15,6 +15,10 @@ In der linken Navigation gibt es drei Bereiche für die Produktion:
 
 Mit **Skript** in der linken Navigation kehrst du zurück an deine Schreibstelle. Der Knopf **Rollen & Besetzung** unten im rechten Reiter **Rollen** führt ebenfalls zur Verwaltung.
 
+Diese Bereiche sind feste Arbeitsansichten ohne eigenen Schließen-Knopf. Wechsle über die linke Navigation. Zusätzlich geöffnete Dialoge besitzen ihre eigene Schließen- oder Abbrechen-Aktion. Story Forge behält seine bisherige Anordnung.
+
+Beim Wechsel zu einem anderen geöffneten Projekttab bleiben Arbeitsbereich und gewählter Unterreiter **Rollen**, **Casting & Besetzung** oder **Aufnahmestand** erhalten. Die Ansicht zeigt die Daten des gewählten Projekts; Eingaben werden nach den normalen Speicherregeln übernommen. Ohne geöffnetes Projekt wird keine verlassene Verwaltung weiter bearbeitet. Lange Tabellen in diesen drei Reitern scrollst du im gesamten Arbeitsbereich; breite Tabellen lassen sich zusätzlich waagerecht bewegen.
+
 <!-- suchbegriffe: Produktionsbereich, Verwaltung, Navigation, Besetzungsliste -->
 
 ## Rollenverwaltung {#rollen-verwaltung}

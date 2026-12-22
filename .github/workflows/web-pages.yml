@@ -127,6 +127,12 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
           STROM_INTRO_SHOTS: ${{ github.workspace }}/web/previews/menu-intro
         run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=test-results/menu-intro-built
+      - name: Shared windows and embedded workspaces in both production engines
+        env:
+          STROM_WINDOWS_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_WINDOWS_SHOTS: ${{ github.workspace }}/web/previews/window-workspaces-built
+        run: npx playwright test -c playwright.windows.config.ts --reporter=line,github --output=test-results/window-workspaces-built
       - name: Search, finite replace, live format hints and first offline use in both production engines
         env:
           STROM_TOOLS_BUILT: '1'
@@ -442,6 +448,13 @@ jobs:
           STROM_INTRO_SHOTS: ${{ github.workspace }}/web/public-check/menu-intro
           STROM_INTRO_LOG_IMAGES: '1'
         run: npx playwright test -c playwright.menu-intro.config.ts --reporter=line,github --output=public-check/menu-intro-results
+      - name: Public shared windows and embedded workspaces in both engines
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
+        env:
+          STROM_WINDOWS_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
+          STROM_WINDOWS_SHOTS: ${{ github.workspace }}/web/public-check/window-workspaces
+        run: npx playwright test -c playwright.windows.config.ts --reporter=line,github --output=public-check/window-workspaces
       - name: Search, replace, format hints, file and PDF invariants and offline first use at the actual public URL
         if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:

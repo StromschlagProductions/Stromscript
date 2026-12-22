@@ -5,6 +5,10 @@ kurz: Alle geprüften Tastenkombinationen auf einen Blick.
 suchbegriffe: Tastenkürzel, Kürzel, Shortcut, Shortcuts, Tastatur, Tastenkombination, Hotkey
 ---
 
+## Schwebende Fenster mit der Tastatur {#tasten-fenster}
+
+Mit `Tab` die Titelleiste fokussieren: `←`, `→`, `↑` und `↓` verschieben das Fenster; mit `Umschalt` dazu ändern sie bei skalierbaren Fenstern die Größe. Am fokussierten Größenanfasser ändern dieselben Pfeiltasten die Größe. Diese Belegung gilt ausschließlich am Fensterrahmen und belegt keine Schreibkürzel. `Escape` schließt oder bricht sicher ab. Siehe [Fensterbedienung](#start-fenster).
+
 ## Schreiben {#tasten-schreiben}
 
 Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) funktionieren dort: `Strg+Leertaste`, `Strg+M`, `Strg+H`, `Strg+Alt+A`, `Strg+Alt+→` und `Strg+Tab`.

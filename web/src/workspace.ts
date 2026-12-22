@@ -1,3 +1,4 @@
+import { presentDialog } from "./window-frame";
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport } from "./zoom-anchor";
 import { fileUnconfirmed } from "./file-receipt";
 import { normalizeInstalledImport } from "./import-normalization";
@@ -495,7 +496,7 @@ export async function closeDocument(id: string) {
     const info = document.createElement("p"); info.textContent = String(error) + " Das Dokument bleibt geöffnet.";
     const back = document.createElement("button"); back.textContent = "Zurück"; back.onclick = () => dialog.close();
     dialog.append(title, info, back); dialog.addEventListener("close", () => dialog.remove());
-    document.body.append(dialog); dialog.showModal();
+    document.body.append(dialog); presentDialog(dialog);
     window.dispatchEvent(new Event("strom-document-changed"));
     return false;
   } finally {
@@ -539,7 +540,7 @@ async function performCloseDocument(id: string, entry: Entry) {
         if (workspace.active === id) editor.view.focus();
       };
       document.body.append(d);
-      d.showModal();
+      presentDialog(d);
     });
     if (answer === "cancel") {
       entry.closing = false;

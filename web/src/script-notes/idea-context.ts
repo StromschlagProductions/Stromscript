@@ -1,3 +1,4 @@
+import { presentDialog } from "../window-frame";
 import type {Editor} from '@tiptap/core';
 import {TextSelection} from '@tiptap/pm/state';
 import {closeHistory} from '@tiptap/pm/history';
@@ -25,7 +26,7 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
     const dialog=document.createElement('dialog');dialog.className='clipboard-dialog';
     const label=document.createElement('p');label.textContent=cut?'Zwischenablage gesperrt. Es wurde nichts ausgeschnitten. Zum Ausschneiden im Ideenpool Strg+X verwenden.':'Text markieren und mit Strg+C kopieren.';
     const field=document.createElement('textarea');field.value=text;field.rows=8;
-    const done=document.createElement('button');done.textContent='Schließen';done.onclick=()=>dialog.close();dialog.append(label,field,done);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();field.select();
+    const done=document.createElement('button');done.textContent='Schließen';done.onclick=()=>dialog.close();dialog.append(label,field,done);dialog.onclose=()=>dialog.remove();document.body.append(dialog);presentDialog(dialog, {title:dialog.getAttribute("aria-label") ?? dialog.querySelector("h2")?.textContent ?? "Text kopieren"});field.select();
   }
   async function copy(cut:boolean){
     const owner=activeEntry()?.id,doc=view.state.doc,selection=view.state.selection;
@@ -56,7 +57,7 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
       const dialog=document.createElement('dialog');dialog.className='clipboard-dialog';dialog.setAttribute('aria-label','In Ideenpool einfügen');
       const field=document.createElement('textarea');field.setAttribute('aria-label','Text für den Ideenpool');field.rows=8;
       const insert=document.createElement('button');insert.textContent='Einfügen';insert.onclick=()=>{if(intact(owner,doc)&&view.state.selection.eq(selection)){view.focus();view.pasteText(field.value);}dialog.close();};
-      const cancel=document.createElement('button');cancel.textContent='Abbrechen';cancel.onclick=()=>dialog.close();dialog.append(field,insert,cancel);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();field.focus();
+      const cancel=document.createElement('button');cancel.textContent='Abbrechen';cancel.onclick=()=>dialog.close();dialog.append(field,insert,cancel);dialog.onclose=()=>dialog.remove();document.body.append(dialog);presentDialog(dialog, {title:dialog.getAttribute("aria-label") ?? dialog.querySelector("h2")?.textContent ?? "Text kopieren"});field.focus();
     }
   }
   function show(event:MouseEvent,atCursor=false){

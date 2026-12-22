@@ -1,5 +1,11 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I39 – Fensterbedienung und Arbeitsansichten vereinheitlichen
+
+**Aktueller ausdrücklicher Auftrag:** Gemeinsame Titelleiste, sicheres ×/Escape und normale Schließen-Fußzeile für alle erreichbaren Appfenster. Maus-/Touch-/Tastaturbewegung, Größenänderung für inhaltsreiche Fenster, sichtbare Grenzen und erhaltene Modalität/Dokumentbindung. Hilfe-Maximierung und Textgröße erhalten. Eingebettete Bereiche ohne Fensterrahmen und überflüssiges Schließen; Rollenbereich behält beim Projektwechsel Unterreiter und nutzt den äußeren Scrollbereich. Story-Forge-Geometrie unverändert. Gezielte Buttonfamilien und dezente gemeinsame Klangkategorie-Fläche. I36-Ergänzung: ausschließlich Blau/Orange für Fehler finden, sofort und gerätebezogen, ohne Ausgabe-/Dateiänderung. Bezüge I18/I19/I22/I26/I36/I38; der bisherige Katalog enthält keinen eigenständigen Fensterstandard, daher neue Kennung I39.
+
+**Stand: in Umsetzung und Prüfung, noch nicht als veröffentlicht belegt.** [Gemeinsamer Standard](UI_FENSTER.md), [Bestand, Ausnahmen und Liefernachweis](RESULT_FENSTER_ARBEITSANSICHTEN_WEB.md). Ausschließlich Web/PWA, bestehender serieller Veröffentlichungsweg; keine Neugestaltung von Story Forge oder Intro.
+
 ## I38 – Praktische Programmhilfe (STROMSCRIPT-Hilfe)
 
 **Auftrag vom 21.12.2026 (18:35):** vollständige, verständliche deutsche Hilfe zum tatsächlich vorhandenen Funktionsumfang unter **Hilfe → STROMSCRIPT-Hilfe**, mit den Einstiegen „Was möchte ich gerade machen?“ und „Was bedeutet diese Funktion?“, Inhaltsverzeichnis, Volltextsuche mit Alltagsbegriffen (Figur/Rolle, Notiz/Hinweis/Skriptnotiz, Soundeffekt/SFX, Schrift größer/Zoom/Skalierung, Sicherung/Backup/Wiederherstellen), direkten Kapitelsprüngen, offline, ohne externe Plattform, Anmeldung oder KI. „Über STROMSCRIPT“, Einführung und Rechtschreibhilfe bleiben unverändert. Pflegeregel in `AGENTS.md`.

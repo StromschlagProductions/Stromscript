@@ -20,6 +20,26 @@ async function cover(page: Page) {
   await expect(page.locator(".cover-visual-page")).toBeVisible();
   await page.getByLabel("Titelblattelemente", { exact: true }).selectOption(title.id);
 }
+
+test("moving and resizing a window does not blur or commit a pending author form", async ({ page }) => {
+  await open(page); await cover(page);
+  const d = page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true });
+  const before = await page.locator(".tiptap").evaluate((root: any) => root.editor.getJSON());
+  const field = d.getByLabel("Titelblatttext", { exact: true });
+  await field.fill("NOCH NICHT ÜBERNOMMENER TITEL");
+  for (const [selector, dx, dy] of [[".window-head", -15, 5], [".window-resize", -60, -50]] as const) {
+    const r = (await d.locator(selector).boundingBox())!;
+    const x = r.x + (selector === ".window-head" ? 20 : 12), y = r.y + 12;
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue("NOCH NICHT ÜBERNOMMENER TITEL");
+    expect(await page.locator(".tiptap").evaluate((root: any) => root.editor.getJSON())).toEqual(before);
+  }
+  // Closing retains the existing pending-control flush contract.
+  await d.locator(".window-close").click();
+  await expect(page.locator("#editor-cover")).toContainText("NOCH NICHT ÜBERNOMMENER TITEL");
+});
 async function switchToB(page: Page) {
   await page.evaluate(async () => {
     const w = await import("/Stromscript/src/workspace.ts" as string), m = await import("/Stromscript/src/model.ts" as string);
@@ -110,8 +130,13 @@ test("removed management actions cannot poison another project's metadata draft"
     w.capture(true);
     return { draft: m.project, document: w.activeEntry().document.project, speakers: m.speakers };
   });
-  expect(result).toEqual({ draft: { people: {}, final: {} }, document: { people: {}, final: {} }, speakers: {} });
-  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  // The explicitly retained workspace opens B's own empty register now. Its
+  // normal empty collections are present; the retired assignment still writes
+  // absolutely no alias/person/role into B.
+  const emptyRegister = { people: {}, final: {}, roles: {}, applications: [], coordination: {}, credits: [] };
+  expect(result).toEqual({ draft: emptyRegister, document: emptyRegister, speakers: {} });
+  await expect(page.locator(".management-dialog[open]")).toHaveCount(1);
+  await expect(page.getByRole("tab", { name: "Casting & Besetzung", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
 test("author Undo and Redo update the live cover outside its closed designer", async ({ page }) => {

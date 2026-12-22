@@ -1,3 +1,4 @@
+import { maximizeWindow, presentDialog } from "../window-frame";
 /**
  * Non-modal help window. It only reads the bundled help texts: it never
  * touches the open document, its selection, its save state or the document
@@ -291,9 +292,10 @@ function build() {
   maximize.type = "button";
   maximize.title = "Hilfe über das ganze Fenster ziehen";
   maximize.onclick = () => keepPlace(() => {
-    const full = d.classList.toggle("help-max");
+    const full = maximizeWindow(d);
+    d.classList.toggle("help-max", full);
     maximize.textContent = full ? "Minimieren" : "Maximieren";
-    maximize.title = full ? "Hilfe wieder an die Seite setzen" : "Hilfe über das ganze Fenster ziehen";
+    maximize.title = full ? "Hilfe zur vorherigen Fenstergröße zurücksetzen" : "Hilfe über das ganze Fenster ziehen";
   });
   const close = el("button", tools, "×", "help-close");
   close.type = "button";
@@ -343,6 +345,8 @@ function build() {
     e.preventDefault();
     go(link.dataset.target!);
   });
+  const done = el("button", d, "Schließen");
+  done.type = "button"; done.onclick = closeHelp;
   // Keys stay inside the help: no document switch, no editor command.
   d.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeHelp(); return; }
@@ -371,7 +375,7 @@ export function openProgramHelp(sectionId?: string, origin?: Element | null) {
   if (!panel) panel = build();
   if (!panel.open) {
     returnFocus = active && !panel.contains(active) ? active : null;
-    panel.show();
+    presentDialog(panel, {modal:false});
     document.body.classList.add("program-help-open");
     if (sectionId) go(sectionId, { focus: false });
     else article.scrollTop = Number(panel.dataset.scroll ?? 0);

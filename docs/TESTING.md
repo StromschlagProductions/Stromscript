@@ -1,5 +1,11 @@
 # Entwicklung und Prüfung – ausschließlich Web, seit 20.12.2026
 
+## I39 · Fenster und Arbeitsansichten
+
+`cd web && npx playwright test -c playwright.windows.config.ts` prüft die tatsächlichen Fensterwege, sichere Entscheidungen, Maus/Touch und fokussierte Tastaturgeometrie, Viewport/200-%-Oberfläche, Hilfe-Maximierung/Textgröße, Zwei-Projekt-Verwaltung mit 65 synthetischen Rollen in allen drei Unterreitern, äußeren Scrollbereich, Klangflächen/Solo sowie Blau/Orange, Neustart und Datei-/Druckgrenze. Eigener Server auf 5221, keine Wiederverwendung fremder Server. `STROM_WINDOWS_BUILT=1` prüft das gebaute Paket, `STROM_WINDOWS_PUBLIC=<URL> STROM_EXPECTED_COMMIT=<SHA>` die öffentliche Fassung. `STROM_WINDOWS_SHOTS=<Pfad>` sichert die tatsächlich anzusehenden Aufnahmen. Die unveränderten fachlichen Dialog-/Wörterbuch-/Beratungsprüfungen bleiben zusätzlich bestehen.
+
+Der reine PR-Workflow `web-windows.yml` prüft beide Engines im Entwicklungs-/Produktionsstand und die tatsächlich installierte Chrome-PWA. Der bestehende serielle Web-Ablauf enthält dieselbe gebaute und öffentliche Fensterabnahme zusätzlich zu allen bisherigen Pflichtprüfungen/Budgets. `ci/consultation/native-pwa.mjs` prüft den realen Fensterrahmen, Mausbewegung und die gespeicherte Fehlerfarbe nach echtem Offline-Neuladen in der installierten App. Keine separate Veröffentlichung.
+
 Die native Windows-App ist eingefroren. Qt-Test, Rust-/Tauri-Build, EXE-Start, native Taktprüfung und Windows-ZIP sind keine Abnahmeschritte für neue Web-Arbeit. Historischer Ablauf: [Archiv](archive/windows-20261220/docs_TESTING.md). Maßgeblich: [WEB_ONLY.md](WEB_ONLY.md).
 
 ## Während einer Änderung
