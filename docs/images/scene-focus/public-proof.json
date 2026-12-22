@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "program": "df3a0602896046f532573f108310f6021f535626",
+  "entry": "/Stromscript/assets/main-LMrmH29s.js",
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "run": 51072624301,
+  "runUrl": "https://github.com/StromschlagProductions/Stromscript/actions/runs/51072624301",
+  "attempt": 1,
+  "conclusion": "success",
+  "publicVerified": true,
+  "verifiedAt": "2026-12-22 15:21:24 UTC",
+  "qualifiedTree": "ae81c438cbc174542bad24f1a039827386ecbef4",
+  "jobs": [
+    {
+      "id": 157696850224,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 157696852763,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 157696853057,
+      "name": "finish",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 157696853788,
+      "name": "restore",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 157757492688,
+      "name": "browser-all-zooms",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 157759861994,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 157760081106,
+      "name": "verify-public",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bash ../ci/prepare-ubuntu.sh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium webkit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Independent PDF comparison for public consultation acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the publicly served layout",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify the initial white paper directly at the public HTTPS URL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public menu paths and exports in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public overview and unified production navigation in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public spelling, personal dictionary and offline restart in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public minute labels, project color presets, PDF and offline reopen in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public role lists, acoustic name display, compact sound groups and offline reopen in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public menus, original intro sequence, touch, device choice and offline restart in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public shared windows and embedded workspaces in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public scene focus, hidden-data protection, full PDF and offline help in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Search, replace, format hints, file and PDF invariants and offline first use at the actual public URL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Actual public Chrome and installed PWA with native keyboard input",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Manual idea consultation directly at the public HTTPS program, both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Shared script notes directly at the public HTTPS program, both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "New Forge and note workflows against the actual public program in both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "STROMSCRIPT-Hilfe directly at the public HTTPS program, both engines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public installed Chrome PWA, actual clipboard and offline consultation",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public installed Chrome PWA start/about window, original artwork and saved choice offline",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "identityBinding": {
+    "workflow": ".github/workflows/web-pages.yml at df3a0602896046f532573f108310f6021f535626",
+    "expectedSource": "needs.build.outputs.source = github.sha = df3a0602896046f532573f108310f6021f535626",
+    "expectedEntry": "needs.build.outputs.entry = /Stromscript/assets/main-LMrmH29s.js",
+    "publicAssertions": "web/scripts/check-public.mjs reads actual HTTPS build-info.json; asserts production mode, exact expected source and entry, matching module script src and integrity of every service-worker entry. Public focus start and installed PWA also assert expected source.",
+    "proofKind": "Completed source- and entry-bound public hard checks, audited against the exact published source."
+  },
+  "tests": {
+    "fullMatrix": {
+      "passed": 1039,
+      "conditionalSkipped": 159
+    },
+    "productionSceneFocus": {
+      "passed": 30,
+      "engines": [
+        "chromium",
+        "webkit"
+      ]
+    },
+    "fontFix": {
+      "devRepeatedPassed": 50,
+      "builtPassed": 10,
+      "run": 51071919076,
+      "job": 157694435911
+    },
+    "activeFocus": {
+      "sourcePages": 224,
+      "cases": 6,
+      "characters": 48,
+      "p95Ms": 29,
+      "limitMs": 120
+    },
+    "regularWriting": {
+      "characters": 432,
+      "p95Ms": 88
+    },
+    "allZooms": {
+      "zoomPercent": [
+        50,
+        75,
+        100,
+        125,
+        150,
+        200
+      ],
+      "p95Ms": [
+        55,
+        49,
+        43,
+        43,
+        44,
+        42
+      ],
+      "unchangedBudgetsPassed": true
+    }
+  },
+  "publicInstalledPwa": {
+    "step": "Public installed Chrome PWA, actual clipboard and offline consultation",
+    "conclusion": "success",
+    "assertionsAtSource": "ci/consultation/native-pwa.mjs asserts actual installation/standalone, real OS select-all/cut and clipboard readback, actual removal, exact hidden neighbours and Undo, scene switch, last boundary Delete, complete saved document and actual offline restart."
+  },
+  "history": {
+    "featurePr": 66,
+    "featureMerge": "643462cf8a52bdb1da873f0cf20e87ea438bcff3",
+    "firstPublicationRun": 51051206566,
+    "firstPublicJobsFailed": [
+      157681233015,
+      157685134402
+    ],
+    "publicFontRootCauseRun": 51070268771,
+    "fontRootCause": "Two observed WebKit failures with document.styleSheets=[] and document.fonts=[] at 226/249 ms before stylesheet activation; all four CSS responses subsequently HTTP 200.",
+    "fix": "Wait pending initial stylesheet load before the existing strict four-original-face validation, sharing the unchanged 15-second deadline. No fallback, auto-retry, font-byte/metric changes.",
+    "integration": "Normal fast-forward from freshly verified 643462c to exactly qualified df3a060; earlier publication completed before follow-up began. No concurrent deployments."
+  },
+  "rawFinalPublicLog": {
+    "retrieved": false,
+    "note": "Not downloaded: this public job embeds large base64 images and the transport has a known size limitation. Successful source-bound hard-check metadata is recorded; no claim of personally viewing final public screenshots."
+  },
+  "imagesViewed": "Actual synthetic development before/after captures and PR-installed PWA captures personally inspected. They are labelled development/PR evidence, not final public screenshots.",
+  "limits": [
+    "No physical iPad/Safari device acceptance.",
+    "No personal Google account transport test; Drive body preservation tested with a simulated transport.",
+    "Dual Dialog absent in the base product and not added; Typewriter remains open."
+  ]
+}
