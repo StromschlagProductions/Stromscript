@@ -1,5 +1,13 @@
 # I02 / I36 · Suchen/Ersetzen und Fehler finden
 
+## Abgeschlossen · tatsächliche öffentliche Lieferung
+
+**Vollständig Web/PWA geliefert und öffentlich nachgeprüft:** Programm `f099464cf263257d1c9eced20e99d0eb1dd802ea`, Produktbranch `feature/web-workplace-publication`, [Web-Lauf 50928512556](https://github.com/StromschlagProductions/Stromscript/actions/runs/50928512556) erfolgreich. Öffentliche Adresse https://larseickstaedt.de/Stromscript/, Programmeinstieg `/Stromscript/assets/main-0D4FLTcN.js`. Die endgültige öffentliche Abnahme `157268160851` besteht alle verpflichtenden Schritte einschließlich Chromium/WebKit, neuer Werkzeuge/Rollenbedienung, Hilfe und tatsächlich installierter Chrome-PWA mit nativen Tasten und Offline-Neustart.
+
+Kanonischer Build: 979 Browserfälle bestanden, 157 vorhandene bedingte Ausnahmen; gebautes Werkzeugpaket 38/38, Hilfe 22/22. Offline-, Update-, PDF-, Schreibbudget-, Rückfall- und Zoomprüfungen bestanden. Ein isolierter Originalschrift-Startfehler im ersten öffentlichen WebKit-Menüfall wurde mit genau einem unveränderten öffentlichen Job erneut geprüft; danach komplette Abnahme bestanden, Ursache nicht behauptet. Kein erneuter Build, keine erneute Veröffentlichung, keine gelockerten Prüfgrenzen. Die neuere unabhängige Hilfe `a1c52fc` ist erhalten; ihr Maximierungstest prüft exakt die tatsächliche Fenstergröße.
+
+Direkte Profilwahl unter Ansicht und stille leere Rollenzeilen sind Teil derselben fertigen Lieferung. [Vollständiger Lieferbericht, Bedienung, Hilfeabgleich und praktische Grenzen](RESULT_SUCHEN_ERSETZEN_FEHLER_FINDEN_WEB.md). Die nachfolgenden Abschnitte dokumentieren den historischen Arbeitsverlauf; frühere Zwischenstände „noch nicht veröffentlicht“ sind durch diesen Abschluss ersetzt.
+
 Auftrag: vollständige Web/PWA-Lieferung einschließlich Integration und öffentlicher Nachprüfung, ohne Windows oder KI-Anbindung. Ausgangspunkt `feature/web-workplace-publication` bei `4e9a74dc4784caf3bc1cd6911942224823f2ca81` nach dem öffentlich gelieferten I29/I35-Programm `c0ded29b4918a1f6847991e91d065b67b17dcda4`. Eigener Branch `feature/find-replace-format-check`; fremde Arbeitsverzeichnisse werden nicht verändert.
 
 ## Bedienung und Vertrag
