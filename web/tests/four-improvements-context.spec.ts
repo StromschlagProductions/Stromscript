@@ -11,7 +11,7 @@ const selection=(page:Page)=>page.locator('.tiptap').evaluate((e:any)=>e.editor.
 async function count(page:Page){return page.evaluate(()=>(window as any).__contextEvents.length);}
 async function result(page:Page,before:number,owned=true){
  await expect.poll(()=>count(page)).toBe(before+1);
- const event=await page.evaluate(()=>{const e=(window as any).__contextEvents.at(-1),t=e.target as Element;return {trusted:e.isTrusted,cancelable:e.cancelable,prevented:e.defaultPrevented,target:t.tagName,menu:!!t.closest('.context-menu')};});
+ const event=await page.evaluate(()=>{const e=(window as any).__contextEvents.at(-1),t=e.target as Element;return {trusted:e.isTrusted,cancelable:e.cancelable,prevented:e.defaultPrevented,target:t.tagName,targetId:t.id,targetClass:t.className,x:e.clientX,y:e.clientY,menu:!!t.closest('.context-menu')};});
  expect(event,JSON.stringify(event)).toMatchObject({trusted:true,cancelable:true,prevented:owned});return event;
 }
 async function right(page:Page,target:Locator,owned=true){const before=await count(page);await target.click({button:'right'});return result(page,before,owned);}
@@ -51,7 +51,11 @@ test('idea-pool ownership follows both real editor hosts and fresh documents whi
 test('note text, selected text, free field area, rebuilt note-only widgets and view menus own their right clicks while ordinary fields retain native defaults',async({page})=>{
  await open(page);const before=await script(page);const field=page.locator(`.script-note[data-idea-id="${id(10)}"] textarea`);await field.focus();await field.evaluate((e:HTMLTextAreaElement)=>e.setSelectionRange(0,5));
  await pointRight(page,page.locator(`.script-note[data-idea-id="${id(10)}"] .spelling-error`));let menu=page.getByRole('menu',{name:'Skriptnotiz-Aktionen',exact:true});await expect(menu.getByRole('menuitem',{name:'Fehler',exact:true})).toBeVisible();await inside(page,menu);await right(page,menu.getByText('Übernehmen als',{exact:true}));await right(page,menu.locator('details[open] button').first());await page.keyboard.press('Escape');await page.keyboard.press('Escape');
- const r=(await field.boundingBox())!,at=await count(page);await page.mouse.click(r.x+r.width-4,r.y+r.height/2,{button:'right'});await result(page,at);await expect(menu).toBeVisible();await page.keyboard.press('Escape');
+ // The paper can extend under the sidebar in a narrow viewport. Let the
+ // browser target the visible field rather than its clipped far-right edge.
+ const free=await right(page,field);expect(free.target).toBe('TEXTAREA');
+ expect(await field.evaluate((el,p)=>{const mirror=el.closest('.script-note')!.querySelector('.script-note-spelling')!,texts=document.createTreeWalker(mirror,NodeFilter.SHOW_TEXT);let node:Node|null;while(node=texts.nextNode()){const range=document.createRange();range.selectNodeContents(node);if([...range.getClientRects()].some(r=>p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom))return true;}return false;},free)).toBe(false);
+ await expect(menu).toBeVisible();await page.keyboard.press('Escape');
  const old=await field.elementHandle();await page.locator('#script-notes-toggle').click();await pointRight(page,page.getByRole('menu',{name:'Notizansicht',exact:true}),true,true);await page.getByRole('menuitemradio',{name:'Nur Notizen',exact:true}).click();await expect.poll(()=>old!.evaluate(e=>e.isConnected)).toBe(false);await right(page,field);await inside(page,menu);await page.keyboard.press('Escape');expect(await script(page)).toEqual(before);
  await page.evaluate(()=>{for(const tag of ['input','textarea']){const el=document.createElement(tag);el.id='native-'+tag;el.style.cssText='position:fixed;left:20px;top:'+(tag==='input'?300:400)+'px;width:180px;height:40px;z-index:3000';el.value='Normales synthetisches Formular';document.body.append(el);}});
  await right(page,page.locator('#native-input'),false);await page.keyboard.press('Escape');await right(page,page.locator('#native-textarea'),false);await page.keyboard.press('Escape');await expect(page.locator('.context-menu')).toHaveCount(0);
