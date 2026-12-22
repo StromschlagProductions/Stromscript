@@ -371,7 +371,9 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   await expect(
     page.locator("#sidebar-tools,#sidebar-collapse,.sidebar-splitter"),
   ).toHaveCount(0);
-  const nav = await page.locator("#scenes").boundingBox(),
+  // The scene panel now owns its requested focus control, like the ideas panel
+  // owns Kurzansicht. Keep the existing limit for surrounding navigator chrome.
+  const nav = await page.locator("#scene-panel").boundingBox(),
     aside = await page.locator("aside").boundingBox();
   expect(aside!.height - nav!.height).toBeLessThan(100);
   expect(
