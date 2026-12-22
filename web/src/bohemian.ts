@@ -11,7 +11,7 @@ type Source={accountId:string;root:string;digest:string;id:string;folderId:strin
 export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>void){
  const slot=new FontSlot('Bohemian Typewriter'),life=new AbortController();
  const file=document.querySelector<HTMLInputElement>('#font-file')!,command=document.querySelector<HTMLButtonElement>('#font-import')!;
- let revision=0,pendingRevision=-1,localReading=true,disposed=false,bytes:ArrayBuffer|undefined;
+ let revision=0,pendingRevision=-1,localReading=true,disposed=false,bytes:ArrayBuffer|undefined,localSaved=false,localSource:Source|undefined;
  let panel:HTMLDialogElement|undefined,busy=false,uploadLife:AbortController|undefined,downloadLife:AbortController|undefined,downloading=false,lastRemote='',lastRead=0;
  let offered:FontConnection|undefined,remoteKey='',message='Bohemian Typewriter ist auf diesem Gerät noch nicht eingerichtet.';
  let writes=Promise.resolve();
@@ -27,7 +27,7 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
   panel.querySelector<HTMLElement>('.bohemian-connection')!.textContent=offered?`Drive: ${offered.accountLabel} · ${offered.rootLabel} / Schriften`:'Drive ist nicht verbunden. Lokale Einrichtung bleibt möglich.';
   checkbox.disabled=busy||!offered;panel.querySelector<HTMLButtonElement>('#bohemian-connect')!.disabled=busy;
   panel.querySelector<HTMLButtonElement>('#bohemian-choose')!.disabled=busy;
-  panel.querySelector<HTMLButtonElement>('#bohemian-save')!.disabled=busy||!bytes;
+  panel.querySelector<HTMLButtonElement>('#bohemian-save')!.disabled=busy||!bytes||pendingRevision===revision;
   panel.querySelector<HTMLElement>('[role=status]')!.textContent=message;
  }
  async function accept(value:ArrayBuffer,intent:ReturnType<typeof begin>,source?:Source,check:()=>void=()=>{},save=true){
@@ -40,10 +40,10 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
     guard();const {default:fontkit}=await import('@pdf-lib/fontkit');const font=(fontkit as any).create(new Uint8Array(value));
     if(!/bohemian\s*typewriter/i.test(`${font.familyName} ${font.fullName}`)||![...'ÄÖÜäöüß'].every(c=>font.hasGlyphForCodePoint(c.codePointAt(0)!)))throw Error('Datei ist keine Bohemian Typewriter mit vollständigen deutschen Umlauten.');guard();
    },guard);
-   if(!face||!current(intent))return false;guard();bytes=value;
+   if(!face||!current(intent))return false;guard();bytes=value;localSaved=!save;localSource=source;
    document.documentElement.style.setProperty('--heading-font','"Bohemian Typewriter"');onLoaded(value);
    if(save){const write=writes.then(async()=>{if(current(intent)&&slot.current===face){guard();await setMany([[cacheKey,value],[bindingKey,source??null]]);guard();}});
-    writes=write.catch(()=>{});await write;}
+    writes=write.catch(()=>{});await write;if(current(intent)&&slot.current===face)localSaved=true;}
    if(current(intent)){message=source?'Bohemian Typewriter aus Drive geprüft und lokal gespeichert · auch offline verfügbar.':'Bohemian Typewriter lokal geprüft und gespeichert · auch offline verfügbar.';render();}
    return true;
   }finally{if(pendingRevision===intent.revision)pendingRevision=-1;render();}
@@ -54,14 +54,16 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
   const selected=file.files?.[0];if(!selected)return;
   const intent=begin();pendingRevision=intent.revision;message='Originalschrift wird geprüft …';render();
   try{if(selected.size>15000000)throw Error('Schrift maximal 15 MB.');await accept(await selected.arrayBuffer(),intent);}
-  catch(error){if(current(intent)){message=(error instanceof Error?error.message:'Schrift konnte nicht eingerichtet werden.')+(bytes?' Die bisher gültige lokale Schrift bleibt verfügbar.':'');}}
+  catch(error){if(current(intent)){message=(error instanceof Error?error.message:'Schrift konnte nicht eingerichtet werden.')+(bytes?(localSaved?' Die bisher gültige lokale Schrift bleibt verfügbar.':' Die geprüfte Schrift ist nur in dieser Sitzung verfügbar. Zum erneuten Speichern Einrichtung speichern wählen.'):'');}}
   finally{if(pendingRevision===intent.revision)pendingRevision=-1;file.value='';render();}
  };
  async function refresh(force=false){
   if(localReading||disposed)return;
   const connection=fontConnection();render();
   if(downloading){if(connection?.key!==remoteKey)downloadLife?.abort();return;}
-  if(!connection||!navigator.onLine||busy)return;
+  // An intentional local choice being checked or awaiting a storage retry
+  // keeps ownership; a focus-triggered download must not replace its bytes.
+  if(!connection||!navigator.onLine||busy||pendingRevision===revision||bytes&&!localSaved)return;
   if(!force&&lastRemote===connection.key&&Date.now()-lastRead<30000)return;
   lastRemote=remoteKey=connection.key;lastRead=Date.now();downloading=true;const originalRevision=revision;
   let attemptedRevision=originalRevision;
@@ -85,10 +87,23 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
   d.querySelector<HTMLButtonElement>('#bohemian-choose')!.onclick=()=>file.click();
   d.querySelector<HTMLButtonElement>('#bohemian-connect')!.onclick=async()=>{try{await connectFontDrive();}catch(error){message=error instanceof Error?error.message:'Drive-Verbindung nicht verfügbar.';}render();};
   d.querySelector<HTMLButtonElement>('#bohemian-save')!.onclick=async()=>{
-   if(busy||!bytes)return;const chosenBytes=bytes,chosenRevision=revision;
+   if(busy||!bytes||pendingRevision===revision)return;const chosenBytes=bytes,chosenRevision=revision;
    const transfer=d.querySelector<HTMLInputElement>('#bohemian-drive-choice')!.checked;
+   const c=offered;
+   // A loaded face is not proof of durable storage. Keep the validated bytes
+   // available for a deliberate retry without requiring another file choice.
+   if(!localSaved){
+    const source=localSource;busy=true;message='Originalschrift wird lokal gespeichert …';render();
+    try{
+     const guard=()=>{if(disposed||chosenRevision!==revision||bytes!==chosenBytes)throw Error('Eine neuere Schriftauswahl hat diesen Vorgang beendet.');};
+     const write=writes.then(async()=>{guard();await setMany([[cacheKey,chosenBytes],[bindingKey,source??null]]);guard();localSaved=true;});
+     writes=write.catch(()=>{});await write;
+    }catch{message='Lokales Speichern wurde nicht bestätigt. Die geprüfte Schrift bleibt in dieser Sitzung verfügbar. Bitte Speicherplatz prüfen und Einrichtung speichern erneut wählen.';return;}
+    finally{busy=false;render();}
+   }
+   if(panel!==d||!d.open||chosenRevision!==revision||bytes!==chosenBytes)return;
    if(!transfer){message='Lokale Einrichtung abgeschlossen · Originalschrift auch offline verfügbar.';render();return;}
-   const c=offered;if(!c){message='Bitte zuerst die vorhandene Drive-Verbindung einrichten.';render();return;}
+   if(!c){message='Bitte zuerst die vorhandene Drive-Verbindung einrichten.';render();return;}
    const controller=uploadLife=new AbortController();busy=true;message='Originalschrift wird privat übertragen …';render();
    try{
     c.check();const captured:FontConnection={...c,api:c.api.withSignal(controller.signal),check:()=>{c.check();if(controller.signal.aborted)throw Error('Schriftübertragung beendet; lokale Schrift bleibt erhalten. Erneute Einrichtung prüft einen bereits angekommenen Stand.');}};
