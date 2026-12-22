@@ -106,7 +106,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     }
     content.setAttribute("aria-labelledby", buttons[index].id);
     if (open && innerWidth <= 700) setOpen(false, true);
-    if (index <= 3) casting(editor, persist, index === 1 ? managementTab : (index - 1) as 0 | 1 | 2, content);
+    if (index <= 3) casting(editor, persist, index === 1 ? managementTab : (index - 1) as 0 | 1 | 2, content, tab => { managementTab = tab; });
     else if (index === 5) openReports(undefined, content);
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6 && forge) storyForge(token, focusIdeas);
@@ -199,6 +199,12 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (next !== owner) { owner = next; select(selected); }
   });
   window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(selected); });
+  window.addEventListener("strom-close-resumed", () => {
+    // Closing a project first releases its author forms. If the save question
+    // is cancelled (or saving fails), the same project/area is still active.
+    // Rebuild its own form without reviving any retired form's callbacks.
+    if (selected >= 1 && selected <= 5 && activeEntry() && !content.querySelector('.workspace-dialog[open]')) select(selected);
+  });
   window.addEventListener("strom-open-forge-ideas", () => {
 
     select(6, undefined, true);

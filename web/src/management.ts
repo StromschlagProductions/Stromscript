@@ -103,7 +103,7 @@ function orderMove(ids: string[], id: string, before?: string) {
   list.splice(index < 0 ? list.length : index, 0, id);
   return list;
 }
-export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0, host?: HTMLElement) {
+export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 1 | 2 = 0, host?: HTMLElement, tabChanged?: (tab: 0 | 1 | 2) => void) {
   const { dialog: d, scope } = documentModal("Rollen & Besetzung", true, host);
   d.classList.add("management-dialog");
   const header = el("div", d);
@@ -139,6 +139,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
     const b = button(nav, name, () => {
       tab = i;
       d.dataset.activeTab = String(i);
+      tabChanged?.(i as 0 | 1 | 2);
       search = "";
       render();
     });
