@@ -15,6 +15,13 @@
 **Status:** Name, globaler Einstieg und Bedarf an mehreren Strängen bestätigt; Oberfläche, innere Struktur und Speichervertrag werden weiter ausgearbeitet. Noch keine Appänderung oder Veröffentlichung.
 
 
+
+### Präzisierung vom 23.12.2026 – zunächst reine Textansicht
+
+Der Anwender wünscht vorerst reine Textnotizen mit einer Aufteilung ähnlich einer Ordner-/Notizansicht: innerhalb des Idea Lab links Sammlungen beziehungsweise ordnerartige Zuordnung mit darin enthaltenen Notizen, rechts der ausgewählte Notiztext. Keine Board-/Canvasansicht, Kästchen, Verbindungslinien oder Bilderverwaltung in diesen ersten Umfang aufnehmen.
+
+Vorgeschlagene einfache Ausgestaltung zur weiteren Abstimmung: aufklappbare benannte Sammlungen und eingerückte benannte Notizen, zunächst zwei Ebenen statt beliebig tiefer Ordnerbäume. Freie mehrabsätzige Notiztexte; Enter erzeugt einen Absatz innerhalb derselben Notiz, nicht automatisch eine neue Notiz wie im projektbezogenen Ideenpool. „Neue Sammlung“/„Neue Notiz“, Umbenennen und bewusste Zuordnung beziehungsweise Umhängen sollen ohne Pflichtformulare auskommen. Diese Detailbedienung ist ein Vorschlag; Name, projektunabhängiger Einstieg und Textvorrang sind bestätigt. Kein Implementierungsauftrag.
+
 ## I29 / I13 / I18 – Spielanweisungsbutton und Szenenbesetzungszeile, 22.12.2026
 
 **Neue ausdrückliche Anwenderentscheidung; ersetzt widersprechende ältere Vorgaben zur Toolbar:**
