@@ -1,5 +1,16 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I29 – Spielanweisungseintrag aus „Bearbeiten“ entfernen, 23.12.2026
+
+**Ausdrücklich bestätigte Änderung für die nächste Korrekturrunde:** Den unten im Pulldown-Menü **Bearbeiten** stehenden Befehl **„Spielanweisung im Dialog einfügen“** mit dem angezeigten Kürzel **Strg+Enter** entfernen.
+
+- Nur diesen Menüeintrag entfernen. Die Schreibfunktion und das Tastenkürzel **Strg+Enter** sowie die vorhandenen kontextabhängigen Tab-/Enter-Abläufe bleiben erhalten.
+- Keinen Ersatzbutton in die Werkzeugleiste einführen. Der frühere zusätzliche Klammerbutton bleibt entfernt.
+- Diese neuere ausdrückliche Entscheidung ersetzt ältere Vorgaben, den Bearbeiten-Menübefehl beim Entfernen des Werkzeugleistenbuttons zu erhalten.
+- Betroffene Menüprüfungen und Hilfemenüpfade im selben Implementierungsauftrag anpassen; Bedienhilfe zum Tastenkürzel bleibt erhalten.
+- Im nächsten zusammengefassten Nachbesserungsauftrag mitnehmen. Noch keine Appänderung durch diesen Eintrag.
+
+
 ## I18 / I26 – Rollennamen in „Rollen & Besetzung“ dezenter setzen, 23.12.2026
 
 **Ausdrücklich bestätigte Änderung für die nächste Korrekturrunde:** Die Rollennamen in der zentralen Verwaltungsübersicht **„Rollen & Besetzung“ auf 16 px und Schriftgewicht 600** setzen (bisher 17 px / 700), jeweils bei 100 % Oberflächenskalierung und weiterhin über `--ui-scale` skaliert.
