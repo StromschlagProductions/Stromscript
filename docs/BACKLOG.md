@@ -1,5 +1,18 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## Aktueller gemeinsamer Codex-Auftragsumfang – 23.12.2026
+
+**Vom Anwender zur vollständigen Auftragsformulierung angefordert:** heutige Korrekturen **B35–B39**, Schriftanpassungen **I05/I18/I08**, Änderungshistorie/Version **I44/B36**, neues **Idea Lab I41** mit Navigationssymbolen sowie **Story-Forge-Modellzuordnung I45** einschließlich erklärender Stationshilfe und Anzeige beim Skriptschreiben. Der nun formulierte konkrete Gesamtauftrag ersetzt für diesen Umfang die älteren vorläufigen Ausschlüsse der Planungsphase.
+
+- Ausschließlich Web/PWA, aktueller Produktbranch `feature/web-workplace-publication`; Lieferung umfasst Umsetzung, angemessene Prüfung, Integration, Web-Veröffentlichung und öffentliche Nachkontrolle ohne erneute allgemeine Schlussfreigabe.
+- Maßgebliche Schriftwerte: Story-Forge-Gedanken/Idea-Lab-Text 18 px normal; rechter Gedankenpool/Castingtext 16 px normal und UI-skaliert; rechte Szenentitel 14 px / 500; rechte Rollen 14 px / 700 und linke Navigation 16 px normal bleiben.
+- Maßgebliche Metadatenfarben: Kategorie grün; Modellstation samt ca.-Zeit goldbeige. Aktuelle I45-Farbpräzisierung geht dem früheren reinen Grün-Vorschlag vor.
+- Idea Lab unabhängig vom Projekt mit lokalem Offlinebestand und bewusst gewähltem bestehendem Drive-Speicherort; Notiztexte als Markdown plus versionierte Verwaltungsdaten, wiederherstellbares Löschen und unveränderte Quelle bei Projektübernahme. Vor erster Produktdatenmutation konkreten konsistenten Speicher-/Konfliktvertrag dokumentieren und im selben Auftrag umsetzen.
+- Hilfe, Dateiformat-/Bedienvertrag, Katalog und tatsächliche Versions-/Änderungsanzeige im selben Lieferauftrag pflegen. Die besprochenen Vorschauen sind Orientierung mit Beispieldaten, keine bereits implementierten Module und keine für andere Sitzungen garantiert erreichbaren Anhänge.
+- Nicht Teil dieses Pakets: Dual Dialog, Diktieren, Serienbibel/-übersicht, Produktionstool-Ausbau, neue KI-Anbindung oder Änderungen am Spielzeitmodell.
+- **Status:** Gesamtauftrag vorbereitet; keine Behauptung, bereits einen anderen Codex gestartet oder die Funktionen veröffentlicht zu haben.
+
+
 ## B39 – „Nur Skriptnotizen“ muss den gewählten Skriptzoom übernehmen
 
 **Anwenderbefund vom 23.12.2026; ausdrücklich in die nächste Korrekturrunde aufnehmen. Bezug I33/I39, getrennt von den Oberflächenschriftgrößen I18/I41.**
@@ -56,6 +69,15 @@
 - **Modellzeit ist ein Orientierungswert der Station**, nicht die tatsächlich geschriebene Skriptposition oder eine individuell bereits geplante Position dieser Idee. Bestehende eigene Planpositionen/Autorenhinweispositionen nicht überschreiben oder mit Modellzeit verwechseln.
 - Sichtbarkeit auch in der freien rechten Ideenliste erhalten. Bei optionaler Gruppierung kann dieselbe Information am Gruppenheader stehen, damit sie nicht identisch bei jedem Eintrag wiederholt werden muss. Bestehende Metazeile möglichst kompakt ergänzen; keine permanenten langen Zusatzzeilen erzwingen.
 - Der Anwender verlangt die Zeitangabe besonders für die Orientierung **beim Skriptschreiben**. In der Story-Forge-Zuordnungsliste muss nicht zusätzlich an jedem Gedanken eine Zeit wiederholt werden; die vorhandene Zeitleiste/Stationshilfe bleibt dort der Zeitbezug.
+
+
+
+### Ausführlichere Stationshilfe und aktueller Gesamtauftrag, 23.12.2026
+
+- Der Anwender hat jetzt ausdrücklich einen **gemeinsamen Codex-Auftrag für die heutigen Korrekturen, die Realisierung von Idea Lab und die Story-Forge-Erweiterung I45** angefordert. Die älteren Hinweise „noch kein Implementierungsauftrag“ beschreiben die vorangegangene Planungsphase; sie schließen I45/I41 aus dieser aktuellen konkreten Auftragsfassung nicht mehr aus. Dies ist eine Auftragsvorbereitung, kein Nachweis einer gestarteten externen Sitzung oder gelieferten Appänderung.
+- Die Erklärung einer Erzählmodellstation darf und soll **zwei bis vier verständliche deutsche Sätze** umfassen: Zweck der Station, was typischerweise geschieht und worauf der Autor bei eigenen Ideen achten kann. Kein bloßer Ein-Satz-Tooltip. Vorhandene vordefinierte Modelle fachlich konsistent ergänzen; keine neuen Pflichtvorgaben, Prozentwerte oder Skriptänderungen daraus erzeugen.
+- Erklärungen im vorhandenen Entwurf am ruhigen Erklärbereich beim Überfahren, Fokussieren und Drag-over einer Station aktualisieren; auch per Klick/Touch erreichbar. „Alle Gedanken“ und ein gerade gezogener Eintrag bleiben sichtbar. Ausreichend Platz für die vorgesehenen Texte, kein Layoutspringen oder Verdecken der Dropziele.
+- Markdown-Sammlungsexport einschließlich Notizüberschriften wurde im Gespräch positiv bestätigt. Klartext bleibt die einfache zusätzliche Ausgabe; kein Rich-Text-Editor daraus ableiten.
 
 
 ## I05 – Bearbeitbaren Castingtext lesbarer setzen, 23.12.2026
