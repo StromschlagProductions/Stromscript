@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { workshopFixture } from "./helpers/workshop-fixture";
 
-for (const zoom of [125, 150]) test(`brand header and continuous centered motion at ${zoom} percent`, async ({ page }, info) => {
+for (const {zoom,renderDelay} of [{zoom:125,renderDelay:0},{zoom:150,renderDelay:0},{zoom:125,renderDelay:80}]) test(`brand header and continuous centered motion at ${zoom} percent${renderDelay?' with delayed CSS start':''}`, async ({ page }, info) => {
   await page.setViewportSize({ width: 1600, height: 1000 }); await page.goto("./");
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await page.locator("#file").setInputFiles({ name: "Synthetische Bewegungsprobe.stromscript", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(workshopFixture())) });
@@ -12,6 +12,8 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
   await page.evaluate(async () => { await document.fonts.ready; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await page.waitForTimeout(700);
+  // Model a late CSS start without changing the existing 550 ms endpoint bound.
+  if(renderDelay)await page.addStyleTag({content:`#workshop,body.workshop-moving :is(header,.refinement,#document-tabs,main,#workshop-heading,#workshop-content){transition-delay:${renderDelay}ms;}`});
   // Idea Lab is now the first row above Script, as requested. Read one layout epoch.
   // Separate evaluate calls can straddle a deferred
   // chrome-height update on WebKit; keep the exact alignment requirement.

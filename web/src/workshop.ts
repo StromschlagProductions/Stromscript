@@ -211,7 +211,25 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       clearTimeout(motionEnd);
       const animated = !matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.body.classList.toggle("workshop-moving", animated);
-      if (animated) motionEnd = setTimeout(() => document.body.classList.remove("workshop-moving"), 620);
+      if (animated) {
+        const motion = getComputedStyle(document.documentElement).getPropertyValue("--workshop-motion").trim();
+        const duration = parseFloat(motion) * (motion.endsWith("ms") ? 1 : 1000);
+        motionEnd = setTimeout(() => {
+          // A delayed rendering tick must not extend the declared shell motion.
+          // Finish only transitions owned by the left navigation. A concurrent
+          // right-navigation width transition keeps its own lifecycle.
+          for (const element of document.querySelectorAll<HTMLElement>("#workshop,header,.refinement,#document-tabs,main,#workshop-heading,#workshop-content")) {
+            for (const animation of element.getAnimations()) {
+              const property = (animation as CSSTransition).transitionProperty;
+              const owned = element === panel ? property === "transform"
+                : element.matches("header,.refinement,#document-tabs") ? ["margin-left", "width"].includes(property)
+                : property === "left" || (element === main && property === "width" && !document.body.classList.contains("navigator-moving"));
+              if (owned) animation.finish();
+            }
+          }
+          document.body.classList.remove("workshop-moving");
+        }, Number.isFinite(duration) ? duration : 500);
+      }
     }
     preserveScroll(() => {
       open = value; panel.inert = !open; panel.setAttribute("aria-hidden", String(!open));
