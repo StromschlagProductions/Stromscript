@@ -67,6 +67,18 @@ Der Anwender hat gefragt, ob die Vorlagen mitgegeben werden oder er selbst Bilde
 - [Referenzbeschreibung](ui-references/20261223/README.md) um diese späteren Präzisierungen ergänzt. Noch keine Appkorrektur durch diesen Katalogeintrag.
 
 
+
+### Idea Lab: eigentliche Schreibfläche zu dunkel und kontrastreich
+
+**Neue ausdrückliche Rückmeldung:** Nicht nur die Sammlungsnavigation wirkt eintönig. Der Anwender findet die nahezu schwarze/extrem dunkelgraue Notizfläche mit sehr heller Schrift unangenehm und möchte diese Darstellung nachbessern.
+
+- Dies als eigenen Gestaltungspunkt für den Notizinhalt behandeln, nicht bloß mit farbigen Ordnersymbolen oder Navigationstrennung als erledigt ansehen.
+- **Tatsächlich geprüfte ursprüngliche Vorschau:** Editorhintergrund `#20272f`, Notiztext `#d8e0e7`; das Textfeld selbst war transparent über dieser Fläche. Auch die Vorschau war damit sehr dunkel. Nicht behaupten, die bisherige Vorlage habe bereits eine helle papierartige Notizfläche gezeigt.
+- Die ältere Vorlage ist hinsichtlich dieses Hintergrunds **nicht mehr als gestalterisch abgenommen anzusehen**; [Referenzbeschreibung](ui-references/20261223/README.md) entsprechend präzisiert.
+- Ersatzpalette noch offen. Vorschlag zur weiteren Abstimmung: helles, leicht warmes Grau mit dunkler Schrift für den Notizbereich, dunkle Programmumgebung weiterhin getrennt. Keine genaue Farbe oder komplette Themeumstellung aus der Rückmeldung ableiten.
+- 18-px-Schrift, reine Texteingabe und bestehende Daten-/Speicherwege erhalten. Noch keine Appänderung durch diesen Eintrag.
+
+
 ## B40 – Goldene Sortierlinie bleibt über anderen Arbeitsbereichen stehen
 
 **Anwenderbefund vom 23.12.2026:** Auf einmal bleibt oben rechts eine goldgelbe horizontale Linie in Breite der rechten Szenenleiste stehen. Sie scrollt nicht mit Rollen/Szenen und bleibt auch über Idea Lab, Story Forge, Castingtexten und Unterlagen sichtbar. Zwei private Screenshots im Design-Chat betrachtet; keine privaten Skript-/Screenshotdaten im Repository veröffentlicht.
