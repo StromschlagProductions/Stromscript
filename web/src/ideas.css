@@ -79,6 +79,8 @@
 .ideas[data-view="forge"] .idea[data-station-hidden="true"] { display:none; }
 .plan-list[hidden],.idea-station-groups[hidden] { display:none; }
 .idea-station-groups { flex:1; min-height:0; overflow:auto; padding:6px; }
+.idea-groups-toggle { width:calc(26px * var(--ui-scale)); padding:4px; justify-content:center; flex:none; }
+.idea-groups-toggle svg { width:calc(16px * var(--ui-scale)); height:calc(16px * var(--ui-scale)); fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; }
 .idea-station-group-title { color:var(--shell-gold,#c5b38a); font:400 calc(13px * var(--ui-scale))/1.4 system-ui,sans-serif; padding:8px 4px; cursor:pointer; }
 .idea-group-entry { display:block; width:100%; padding:8px; border:0; border-bottom:1px solid #39434d; text-align:left; font:400 calc(16px * var(--ui-scale))/1.45 system-ui,sans-serif; background:transparent; }
 .idea-group-text { display:block; white-space:pre-wrap; overflow-wrap:anywhere; }.idea-group-category { display:block; color:var(--shell-signal,#77c4a2); font:400 calc(12px * var(--ui-scale))/1.4 system-ui,sans-serif; }

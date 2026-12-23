@@ -152,9 +152,9 @@ for (const profile of ["classic", "compact"]) test(`exact ${profile} output with
   await expect(page.locator(".tiptap")).toBeFocused();
 });
 
-test("five navigation entries and all management/report accesses share document-bound work areas", async ({ page }, info) => {
+test("six navigation entries and all management/report accesses share document-bound work areas", async ({ page }, info) => {
   test.setTimeout(120000); await start(page);
-  await expect(page.locator("#workshop nav button")).toHaveText(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
+  await expect(page.locator("#workshop nav button")).toHaveText(["Idea Lab", "Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
   await expect(page.locator("#reports")).toHaveCount(0);
   for (const source of ["left", "right", "collapsed"]) {
     if (source === "left") await page.locator("#workshop-section-1").click();
