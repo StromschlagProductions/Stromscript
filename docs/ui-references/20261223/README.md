@@ -1,0 +1,55 @@
+# STROMSCRIPT – konkrete Gestaltungsreferenzen vom 23.12.2026
+
+Diese beiden Dateien sind die aus den besprochenen Gesprächsvorschauen exportierten, außerhalb des Chats abrufbaren Referenzen. Sie wurden **nicht** nach der abweichenden Produktoberfläche neu gezeichnet. Der Anwender muss keine Bilder ausschneiden oder an Entwickler weiterreichen.
+
+- [Idea Lab: Darstellung und Bedienung](idea-lab.html)
+- [Story Forge: Modellzuordnung und Skriptseitenleiste](story-forge.html)
+
+Die Dateien herunterladen beziehungsweise aus dem Checkout in einem Browser öffnen. Es sind vollständige eigenständige HTML-Seiten, keine bloßen Chat-Verweise. Die Vorschau enthält nur Beispieldaten; persönliche Skripte und Originalschriften sind nicht enthalten. Beispiel-Projektnamen wurden für die öffentliche Referenz neutralisiert.
+
+## Was an der Gestaltung maßgeblich ist
+
+### Idea Lab
+
+- Sichtbarer **„+ Neue Notiz“**-Button im inneren Sammlungsbereich, unter der Liste, zusätzlich zum Kontextmenü. Die aktuell gewählte Sammlung ist das Ziel.
+- Sammlungskopf mit Anlegeaktion **„+ Sammlung“**.
+- Kleine **Ordnersymbole in Goldbeige** an Sammlungen; darunter eingerückte **Notizen mit Dokumentsymbolen**.
+- Unterschiedliche, zurückhaltende Flächen für Sammlungsnavigation und Schreibbereich, klare Auswahl und dezente warme Akzente.
+- Titel und schlichte Schreibfläche rechts, keine neue Rich-Text-Werkzeugleiste.
+- Gemeint ist insbesondere die Hierarchie **innerhalb** des Idea Labs. Die äußere Hauptnavigation besitzt im Produkt schon ihre Symbole.
+
+### Story Forge
+
+- Kompakte Bedienzeile oberhalb des Gedankenbereichs; gemeinsame Modellauswahl auch ohne geöffnete Zeitleiste.
+- Stationsspalte links direkt neben den Gedanken.
+- Erklärung **im rechten Gedankenbereich**, nicht als eigener Block oberhalb beider Spalten.
+- Gedanken bleiben beim Nachlesen und Ziehen sichtbar; vorhandene Griffpunkte als direkter Zuordnungsweg.
+- Die zuschaltbare Zeitleiste folgt darunter. Der Entwurf zeigt dort nur ein Schema, keine vollständige implementierte Zeitdarstellung.
+- Wechsel auf „Skript“ zeigt beispielhaft die gemeinsam gegliederte rechte Gedankenleiste.
+
+## Spätere Nutzerfestlegungen haben Vorrang vor älteren Vorschauwerten
+
+Die Referenzen zeigen die konkret besprochene Anordnung und Farbgliederung. Folgende inzwischen bestätigte Vorgaben sind bei Umsetzung verbindlich, auch wenn ein älterer Beispielwert der Datei abweicht:
+
+- Idea-Lab-Notiztext und Story-Forge-Gedankentext **18 px normal** bei 100 % UI-Skalierung.
+- Rechter Gedankentext **16 px normal**, ebenfalls UI-skaliert.
+- Rechte Szenentitel **14 px / 500**; rechte Rollennamen **14 px / 700**; linke Hauptnavigation **16 px normal**.
+- Äußeres Idea-Lab-Symbol: **Laborkolben**, nicht die frühere Glühbirne. In der exportierten Idea-Lab-Referenz wurde dieser ältere Symbolplatzhalter angeglichen.
+- Kategorien wie „Handlung“ **grün**; Modellstation samt ca.-Zeit **goldbeige**. Vorhandene Produkt-Themefarben verwenden, nicht abweichende Farben aus alten Vorschauvariablen ungeprüft einführen.
+- Stationshilfe **zwei bis vier verständliche Sätze**, mit ausreichend Platz und unabhängig vom Gedankenfilter. Ein-Satz-Texte in der Demo sind Platzhalter.
+- Produktwerte für Modelle, Stationen und Zeiten aus der tatsächlichen vorhandenen Bibliothek verwenden. Keine Demoprozente/-zeiten übernehmen.
+- Bestehendes Produktlogo, Menüfunktionen und freigegebene Bezeichnungen erhalten; die vereinfachte Kopfzeile der Vorschau ist keine neue Markenvorgabe.
+
+## Grenzen dieser Referenz und visueller Abgleich
+
+Die Dateien sind lokale Gestaltungssimulationen. Sie greifen auf keine echten Konten zu, speichern keine Produktdaten und ersetzen weder Idea-Lab-Synchronisierung noch vorhandene Modell-/Skriptmodule. Sichtbare zusätzliche Demo-Funktionen, etwa ein Suchfeld oder vereinfachte Projektmenüs, sind keine automatische Umfangserweiterung des nächsten Korrekturauftrags.
+
+Die Referenz nutzt für Symbole einen im Export eingebundenen Verweis auf Lucide. Bei eingeschränktem Netzzugriff kann das Nachladen fehlen; in der App die vorhandene lokale Symboltechnik nutzen. Die Seiten hängen nicht von einem ChatGPT-Login oder einer Chat-Datei-ID ab.
+
+Im nächsten konkreten Korrekturauftrag:
+1. Diese Dateien tatsächlich öffnen und die betroffenen Zustände ansehen.
+2. Bestehende fachliche Funktionen und Datenwege erhalten.
+3. Die korrigierte App bei vergleichbaren Fenstergrößen mit der Referenz vergleichen: Buttons, Baumhierarchie/Symbole, Flächen/Akzente und Anordnung der Story-Forge-Erklärung.
+4. Echte Vorher-/Nachheraufnahmen mit synthetischen Beispielen erstellen und Abweichungen ausdrücklich begründen.
+
+Der zugehörige offene Katalogeintrag ist **I41/I45 – Bedien- und Gestaltungsnachbesserung nach erster Nutzung**. **B40** bleibt der gesonderte bereits erfasste Sortierlinienfehler. Diese Übergabe ist noch keine Appkorrektur oder neue Produktveröffentlichung.
