@@ -40,6 +40,22 @@ Der Anwender hat gefragt, ob die Vorlagen mitgegeben werden oder er selbst Bilde
 - Dies stellt Referenzen bereit, startet aber keine andere Sitzung und behauptet keine neue Appkorrektur.
 
 
+
+### Weitere Nutzerrückmeldung: Breite und unsichtbare Modellzuordnung, 23.12.2026
+
+**Ausdrücklich für die nächste Nachbesserung vormerken:**
+- Story Forge mit der neuen Stationsspalte erneut auf **verfügbare Breite und linken Beginn** prüfen. Der Anwender hält die bisherige zentrierte begrenzte Breite jetzt für hinderlich: die zusätzliche linke Stationsspalte verkleinert die Gedankenfläche nochmals. Ziel der Nachbesserung ist ein links bündiger, sinnvoll breiter Arbeitsbereich mit schmaler Stationsspalte und flexibel verbleibender Gedankenfläche. Keine Änderung der Skriptpapier-Geometrie daraus ableiten. Die frühere Entscheidung, Story Forge vorerst zentriert zu belassen, ist durch diese neue Rückmeldung zur erweiterten Ansicht überholt.
+- Beim Ziehen eines Gedankens auf eine Modellstation sieht der Anwender einen grünen Zielrahmen, **nach dem Ablegen aber keine eindeutige sichtbare Zuordnung am Gedanken**. Er muss im Kontextbefehl nachsehen und kann nicht erkennen, ob der Drop erfolgreich war.
+- Nach erfolgreicher Zuordnung die Station direkt am Gedanken in Story Forge kompakt **goldbeige** anzeigen; bestehende Kategorie unterscheidbar grün. Stationszählungen/Filter müssen unmittelbar passen. Kein zusätzlicher Bestätigungsdialog oder dauerhaftes Erfolgsgedöns erforderlich – die tatsächliche Zuordnung selbst ist die Bestätigung.
+- Zusätzlich prüfen, ob der Drop tatsächlich speichert und die vorhandene Zeitleiste/ihre Gedankendetails dieselbe Zuordnung nachvollziehbar darstellen. Nicht aus dem fehlenden Text allein auf Datenverlust schließen. Modellzuordnung allein überschreibt keine individuell gespeicherte Planzeit; kein unbemerkter automatischer Versatz auf eine Modellminute.
+- Im rechten Ideenpool ist die goldbeige Modellangabe für den Anwender teilweise bereits sichtbar. Wird dieselbe Idee als **Skriptnotiz** auf die Skriptseite gezogen, verschwindet diese Information aus der sichtbaren Notiz. Die Modellzuordnung samt ungefährer Zeit soll **auch klein unten im grauen Skriptnotizkasten** stehen, entsprechend dem rechten Pool. Beispielsweise „Mittelpunkt · ca. 30:00“. Kategorie grün, Modellstation und Zeit goldbeige; gleiche Schriftfamilie und passende Skriptzoom-Skalierung.
+- Beide Ansichten „Skript und Notizen“ sowie „Nur Skriptnotizen“ berücksichtigen. Es bleibt dieselbe Idee mit derselben ID und denselben Metadaten; Anzeige ergänzen, nicht Quelle kopieren oder Kategorien/Planung umschreiben. Modell-/Zeitbasisänderungen müssen alle Darstellungen aktualisieren.
+- Mit einem synthetischen Gedanken den ganzen Weg nachvollziehen: frei → Stations-Drop → sichtbares Label/Zählung → rechte freie/gruppierte Liste → Skriptplatzierung → kombinierte/reine Notizansicht → Wiederöffnung/Undo. Bestehende eigene Planpositionen und Inhalt erhalten.
+- **Geprüfte Anzeige-Lücken im Quellcode, keine Live-Reproduktion mit dem persönlichen Projekt:** `ideas.ts` erzeugt `data-station-label`, aber `ideas.css` macht diese konkrete Stationsangabe ausdrücklich nur unter `.ideas[data-view="side"]` sichtbar. `script-notes/view.ts`, `updateBox()`, baut bisher nur das Label einer eigenen Planposition auf und liest keine Modellstation für den Notizkasten. Ob zusätzlich ein Drop-/Persistenzfehler besteht, bleibt getrennt zu prüfen.
+- **Geprüfte Breitenbegrenzungen:** `forge-plan.css`: `.forge` mit `max-width: calc(1280px * var(--ui-scale, 1))` und `margin: 0 auto`; `.forge .forge-ideas/.forge-plan-ideas` zusätzlich höchstens `calc(980px * var(--ui-scale, 1))`. Bloße Änderung einer äußeren Breite reicht daher möglicherweise nicht. Die genau passende responsive Gestaltung im Korrekturauftrag umsetzen und visuell gegen die aktualisierten Referenzangaben prüfen.
+- [Referenzbeschreibung](ui-references/20261223/README.md) um diese späteren Präzisierungen ergänzt. Noch keine Appkorrektur durch diesen Katalogeintrag.
+
+
 ## B40 – Goldene Sortierlinie bleibt über anderen Arbeitsbereichen stehen
 
 **Anwenderbefund vom 23.12.2026:** Auf einmal bleibt oben rechts eine goldgelbe horizontale Linie in Breite der rechten Szenenleiste stehen. Sie scrollt nicht mit Rollen/Szenen und bleibt auch über Idea Lab, Story Forge, Castingtexten und Unterlagen sichtbar. Zwei private Screenshots im Design-Chat betrachtet; keine privaten Skript-/Screenshotdaten im Repository veröffentlicht.
