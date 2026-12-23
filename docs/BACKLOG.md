@@ -1,5 +1,45 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## B40 – Goldene Sortierlinie bleibt über anderen Arbeitsbereichen stehen
+
+**Anwenderbefund vom 23.12.2026:** Auf einmal bleibt oben rechts eine goldgelbe horizontale Linie in Breite der rechten Szenenleiste stehen. Sie scrollt nicht mit Rollen/Szenen und bleibt auch über Idea Lab, Story Forge, Castingtexten und Unterlagen sichtbar. Zwei private Screenshots im Design-Chat betrachtet; keine privaten Skript-/Screenshotdaten im Repository veröffentlicht.
+
+**Geprüfter Quellstand:** `feature/web-workplace-publication`, Commit `16bb5fa45a6e9743a1f0e299d0c3c648c6a8afeb` (öffentliche Lieferung laut letzter Dokumentation Programm `cc5bdb20`, 0.7.0 DEV). Vor Umsetzung den dann aktuellen Produktstand und laufende Arbeiten neu prüfen.
+
+**Befund und Ursache eingegrenzt:**
+
+- `web/src/reorder.ts`, Funktion `sortable()`: erstellt beim Beginn des Ziehens eine `.drop-line` direkt unter `document.body`. `locate()` positioniert sie an den Bildschirmkoordinaten der Liste und setzt ihre volle Breite.
+- `web/src/style.css`: `.drop-line { position: fixed; z-index: 150; height: 2px; ... }`; `web/src/shell-theme.css` färbt sie mit `--shell-gold: #e0aa5a`. Form, Farbe und Geometrie passen zum Screenshot. Es ist die Einfügemarkierung beim Sortieren, keine beabsichtigte dauerhafte Rahmengestaltung.
+- `web/src/workshop.css` verbirgt beim Bereichswechsel main, aside und Trenner; die separat unter body angelegte Linie gehört nicht dazu und bleibt darüber sichtbar.
+- `sortable()` räumt bei pointerup/pointercancel, aktivem Escape und beim Aufruf seiner Dispose-Funktion auf. Es fehlen insbesondere Behandlung von **lostpointercapture**, Fokus-/Sichtbarkeits-/Bereichsverlust und ein sicherer Abschluss eines vorherigen Zustands vor neuem pointerdown.
+- Ein neuer Ziehbeginn kann die Variable `line` mit einem neuen Element überschreiben, ohne eine übrig gebliebene alte Linie zu entfernen. Danach kennt cleanup() nur die neue Linie; die alte bleibt verwaist. Nach Ende ist `active` leer, sodass Escape diese alte Linie nicht mehr erreicht.
+- Zusätzlich prüft pointermove() nicht, ob die primäre Maustaste noch gehalten wird. Bei einem hängen gebliebenen pointerdown-Zustand kann dadurch sogar eine Bewegung mit buttons=0 eine Sortiermarkierung erzeugen.
+
+**Reproduktionsbeleg (gezielte isolierte Funktionsprüfung, kein vollständiger Browser-/Windows-Nachweis):**
+
+Unveränderter aktueller Funktionskörper von sortable(), nur TypeScript-Syntax für Node 24 entfernt, mit minimalem DOM-/Pointer-Ereignisgerüst ausgeführt:
+
+| Schritt | Sichtbare Linien im Gerüst |
+| --- | ---: |
+| Erster Ziehbeginn | 1 |
+| Pointer-Capture geht verloren | 1 |
+| Neuer Ziehbeginn | 2 |
+| Neuer Vorgang wird losgelassen | 1 |
+| Anschließend Escape | 1 |
+| Anschließend Dispose | 1 |
+
+Kontrollfall normales Ziehen/Loslassen: 0 Restlinien. Zusätzlicher Kontrollfall pointermove bei buttons=0 nach offenem pointerdown: 1 Linie. Damit sind Aufräumlücke und verwaiste Linie im aktuellen Funktionscode reproduziert. Welches konkrete Geräte-/Browserereignis den ursprünglichen Anwenderfall ausgelöst hat, ist nicht abschließend nachgestellt; keine universelle Ursache für alle Windows-/Chrome-Ereignisfolgen behaupten.
+
+**Korrektur für den nächsten passenden Fehlerbehebungsauftrag:**
+
+- Lebenszeit des gemeinsamen Sortierzustands robust begrenzen: neuen Start nicht über einen offenen alten Zustand legen; verlorene Pointer-Capture, Abbruch, Fokus-/Sichtbarkeits-/Bereichs- und Dokumentwechsel sauber beenden; Mausbewegungen ohne gehaltene primäre Taste nicht als Ziehen behandeln. Maus und Touch korrekt unterscheiden.
+- Alle vom jeweiligen Sortiervorgang erzeugten Linien und Zustandsklassen zuverlässig entfernen, Autoscroll stoppen und Listener bei Dispose tatsächlich abmelden. Ein stiller Daten-/Szenen-/Ideenmove bei Abbruch ist unzulässig.
+- Gemeinsame Nutzung durch Szenen-, Rollen- und Ideenlisten sowie externe Story-Forge-Dropziele berücksichtigen; eine überbreite CSS-Versteckregel allein ist keine Ursachenbehebung.
+- In Chromium und WebKit mit tatsächlichem Ziehen/Loslassen, Captureverlust/Abbruch, Wechsel in Idea Lab/Story Forge/Produktionsbereiche, erneuten Ziehvorgängen, Scrollen, Escape, Dokumentwechsel und Touch prüfen. Nach Ende darf keine `.drop-line` übrig bleiben; bewusste Drops und ihre Undo-/Datenwirkung bleiben korrekt.
+- Bei der vollständigen Lieferung Versions-/Änderungsanzeige und betroffene Hilfe nach AGENTS.md mitpflegen; ausschließlich Web/PWA.
+
+**Status:** Auf ausdrücklichen Wunsch zunächst untersucht und als B40 im Katalog gesichert. Konkrete Aufräumfehler im Quellcode isoliert reproduziert; noch keine Produktänderung, Browser-Gesamtabnahme oder Veröffentlichung dieser Korrektur ausgeführt.
+
 ## Gelieferter gemeinsamer Codex-Auftragsumfang – 23.12.2026
 
 **Vom Anwender zur vollständigen Auftragsformulierung angefordert:** heutige Korrekturen **B35–B39**, Schriftanpassungen **I05/I18/I08**, Änderungshistorie/Version **I44/B36**, neues **Idea Lab I41** mit Navigationssymbolen sowie **Story-Forge-Modellzuordnung I45** einschließlich erklärender Stationshilfe und Anzeige beim Skriptschreiben. Der nun formulierte konkrete Gesamtauftrag ersetzt für diesen Umfang die älteren vorläufigen Ausschlüsse der Planungsphase.
