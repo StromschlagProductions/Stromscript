@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "source": {
+    "schemaVersion": 1,
+    "sourceCommit": "cc5bdb20c223b370f438388aa29406e2b9784bcc",
+    "version": "0.7.0",
+    "channel": "DEV",
+    "productVersion": "0.7.0 DEV",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-DCdFpC-_.js"
+  },
+  "chromeVersion": "Google Chrome 158.0.8127.88",
+  "installedVia": "Chrome PWA.install; PWA.launch",
+  "standalone": true,
+  "enabledStartup": true,
+  "immediateEscape": true,
+  "deviceChoicePreserved": true,
+  "fullOriginalImageOffline": true,
+  "reducedMotionStatic": true,
+  "projectUnchanged": true,
+  "images": [
+    {
+      "name": "installed-pwa-title",
+      "bytes": 278420,
+      "sha256": "057927e3249dee1e481840238ccb5771e626d94aba1d8a07a9db71c5057a244f"
+    },
+    {
+      "name": "installed-pwa-offline-static",
+      "bytes": 620419,
+      "sha256": "b0e788eac6525ab11aca82a42d31fa0396503c4eede4d73e6e7b5d37ce9d16b1"
+    }
+  ]
+}

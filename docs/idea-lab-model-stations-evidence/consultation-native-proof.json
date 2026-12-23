@@ -1,0 +1,114 @@
+{
+  "synthetic": true,
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "source": {
+    "schemaVersion": 1,
+    "sourceCommit": "cc5bdb20c223b370f438388aa29406e2b9784bcc",
+    "version": "0.7.0",
+    "channel": "DEV",
+    "productVersion": "0.7.0 DEV",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-DCdFpC-_.js"
+  },
+  "chromeVersion": "Google Chrome 158.0.8127.88",
+  "installedVia": "Chrome PWA.install; PWA.launch",
+  "standalone": true,
+  "actualClipboardReadback": true,
+  "requestAndSnapshotSaved": true,
+  "fullResponseAndSourceSaved": true,
+  "reviewedAcceptance": true,
+  "existingIdeaIdsAndUnknownFieldsPreserved": true,
+  "offlineReloadPreserved": true,
+  "sharedScriptNoteAndStructuredPoolClipboard": true,
+  "threeNoteViews": true,
+  "atomicScriptAdoptionAndUndo": true,
+  "activeNoteSpellingAndSharedDictionary": true,
+  "commonForge": true,
+  "scriptSearchAndReplace": true,
+  "manualFormatCheck": true,
+  "nativeScriptToolsKeys": true,
+  "sharedWindowFrame": true,
+  "windowMouseDrag": true,
+  "errorColorPersistsOffline": true,
+  "sceneFocus": {
+    "nativeSelectAllCut": true,
+    "actualClipboardReadback": true,
+    "hiddenNeighboursExact": true,
+    "sharedUndo": true,
+    "lastBoundaryDelete": true,
+    "sceneSwitch": true,
+    "completeSavedDocument": true,
+    "actualInstalledOfflineRestart": true,
+    "sessionFocusReset": true
+  },
+  "ideaLab": {
+    "nativePlainTextInput": true,
+    "fullParagraphs": true,
+    "realLocalCompletion": true,
+    "installedOfflineRestart": true,
+    "offlineWriteAndSecondRestart": true,
+    "scriptAndProjectExact": true
+  },
+  "images": [
+    {
+      "name": "notebook",
+      "bytes": 85242,
+      "sha256": "cac427fae81b6ac783b7696b10b1075821aa772044627babf0e6ac88b65d519a"
+    },
+    {
+      "name": "suggestions",
+      "bytes": 90779,
+      "sha256": "b613901a41f9d4e569d2b599db6cca7217e9402265a1f8255fd3011d1778ac62"
+    },
+    {
+      "name": "script-note",
+      "bytes": 186665,
+      "sha256": "466f41a886b2e569f1e2fc4069793f143a4167914c2475b064ec8f5fbb0f0379"
+    },
+    {
+      "name": "adopted-note",
+      "bytes": 203046,
+      "sha256": "0745e5507757164a7207a013d56ada2d34964ae1a208b25339b4c312f3179546"
+    },
+    {
+      "name": "only-notes",
+      "bytes": 189378,
+      "sha256": "85a14acf3005a023aaf7971b1cc4dfae6ad0eaea460759463c3b4f4c71a01095"
+    },
+    {
+      "name": "common-forge",
+      "bytes": 248111,
+      "sha256": "01ff1a6d6f4efa4d85cb1e441eb2a10b44e16cb4c61b3cf983a41bf07a23b8d2"
+    },
+    {
+      "name": "script-search",
+      "bytes": 221269,
+      "sha256": "c01390ecf964fbbec774d046bb6fa89d48002f0fcb08b22054616e6f78e25b0e"
+    },
+    {
+      "name": "window-error-orange",
+      "bytes": 230609,
+      "sha256": "8ff69841e818edd3cb2bdf202de6ed3088895059c8f81230bf562f68b8739150"
+    },
+    {
+      "name": "script-format-check",
+      "bytes": 225424,
+      "sha256": "579e02b4d71e578a9d886310e7ae4f95c41d178767b31e0f8705a3ec28554ce3"
+    },
+    {
+      "name": "scene-focus-installed",
+      "bytes": 192668,
+      "sha256": "0b994c035670f07f864c27118779bcd2513b33f6c507a9d088d8080b6c3a21f0"
+    },
+    {
+      "name": "idea-lab-installed",
+      "bytes": 128348,
+      "sha256": "961a4bf29ef65623bc9fdd54b74fa4a8e228ff90dc66c9d2aa97af3281e48ff3"
+    },
+    {
+      "name": "idea-lab-installed-offline",
+      "bytes": 130980,
+      "sha256": "719ca32b3493de988ccf8ee536e53580bab793624d0b7a7456e5fa1c2ed5375a"
+    }
+  ]
+}
