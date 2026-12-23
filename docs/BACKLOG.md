@@ -26,6 +26,20 @@
 - Aktuell Planungs-/Nachbesserungseintrag. Keine neue Codex-Sitzung gestartet, keine Appänderung oder Veröffentlichung durch diesen Eintrag.
 
 
+
+### Referenzübergabe tatsächlich bereitgestellt, 23.12.2026
+
+Der Anwender hat gefragt, ob die Vorlagen mitgegeben werden oder er selbst Bilder ausschneiden muss. Die Übergabe ist jetzt im Repository konkret vorbereitet und per Abruf verifiziert:
+
+- [Maßgebliche Referenzbeschreibung und Prioritäten](ui-references/20261223/README.md)
+- [Idea-Lab-Vorschau als eigenständige HTML-Datei](ui-references/20261223/idea-lab.html)
+- [Story-Forge-Vorschau als eigenständige HTML-Datei](ui-references/20261223/story-forge.html)
+- Feste gemeinsame Referenzrevision: `fae20dcbcd20f39807237a0c772da2a2cd2c3818`. In späteren Aufträgen diesen Pfad und diese Revision beziehungsweise bewusst aktualisierte Referenzen nennen; tatsächlichen Abruf nicht durch einen Chat-/Library-Link ersetzen.
+- Die Dateien wurden aus den Gesprächsvorschauen exportiert, enthalten nur Beispiele und sind ohne ChatGPT-Login als Repo-Dateien abrufbar. Die Beschreibung benennt ausdrücklich ältere Platzhalter und die inzwischen verbindlichen Größen, Farben, längeren Erklärungen und fachlichen Datenquellen.
+- Der Anwender muss keine Screenshots ausschneiden, Dateien rekonstruieren oder Referenzen selbst an den Entwickler transportieren.
+- Dies stellt Referenzen bereit, startet aber keine andere Sitzung und behauptet keine neue Appkorrektur.
+
+
 ## B40 – Goldene Sortierlinie bleibt über anderen Arbeitsbereichen stehen
 
 **Anwenderbefund vom 23.12.2026:** Auf einmal bleibt oben rechts eine goldgelbe horizontale Linie in Breite der rechten Szenenleiste stehen. Sie scrollt nicht mit Rollen/Szenen und bleibt auch über Idea Lab, Story Forge, Castingtexten und Unterlagen sichtbar. Zwei private Screenshots im Design-Chat betrachtet; keine privaten Skript-/Screenshotdaten im Repository veröffentlicht.
