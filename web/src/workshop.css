@@ -12,6 +12,7 @@ body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
 #workshop nav { display: block; height: auto; min-height: 0; overflow: auto; padding: 0 0 12px; }
 #workshop nav button { display: flex; align-items: center; min-height: var(--workshop-row); padding: calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale)); width: 100%; text-align: left; line-height: 1.3; border: 0; border-radius: 0; box-shadow: none; color: #eee; background: transparent; }
 #workshop nav button:hover { background: #272d34; }
+#workshop nav button > svg { width:calc(18px * var(--ui-scale)); height:calc(18px * var(--ui-scale)); margin-right:calc(10px * var(--ui-scale)); flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
 #workshop nav button[aria-current="true"] { background: linear-gradient(#39434d,#2b323a 60%,#22282f); box-shadow: inset 2px 0 #aab4be; }
 @media screen {
   body header, body .refinement, body #document-tabs { margin-left: var(--workshop-space); width: calc(100% - var(--workshop-space)); }

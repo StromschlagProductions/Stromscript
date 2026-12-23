@@ -17,6 +17,8 @@ import { initializeWorkshop } from "./workshop";
 import { initializeWritingWorkspace } from "./writing-workspace";
 import { initializeRuntime } from "./runtime-host";
 import { initializeDrive } from "./drive-workspace";
+import {labHistory} from './idea-lab/view';
+import {labService} from './idea-lab/service';
 import { Editor, Extension } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import { Plugin, type EditorState } from "@tiptap/pm/state";
@@ -491,6 +493,7 @@ function bind(id: string, fn: () => void) {
 }
 // Undo/redo act on the editor used last: script and plan never undo each other.
 function globalHistory(direction:'undo'|'redo'){
+  if(labHistory(direction))return;
   if(ideas?.focusedLast()){ideas[direction]();return;}
   // This plain EditorView has no React render to wait for. A deferred Tiptap
   // focus could steal the next note/idea keystroke after the author moved on.
@@ -558,6 +561,7 @@ window.addEventListener("keydown", (e) => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
     e.preventDefault();
+    if(document.body.classList.contains('idea-lab-active')){void labService.flush(undefined,true).then(()=>labService.tick()).catch(()=>{});return;}
     document.getElementById("save")!.click();
   }
 });

@@ -1,5 +1,6 @@
 import {initializeBohemianDrive} from './bohemian-drive';
 import { presentDialog } from "./window-frame";
+import { labService } from './idea-lab/service';
 import { initializeDictionaryDrive } from "./spelling-drive";
 import { markEntryDirty, recentEntries, loadEntry } from "./workspace";
 import { entrySignature } from "./workspace";
@@ -1250,6 +1251,14 @@ export function projectLocation(entry: { name: string; target?: string; sharing?
 }
 export async function initializeDrive(editor: Editor) {
   instance = editor;
+  labService.connect(() => {
+    if (!session.token() || !account || !storage) return;
+    const generation=session.generation,root=storage.id,accountId=account.permissionId,api=frozenApi();
+    return {root,accountId,key:`${generation}:${accountId}:${root}`,label:account.displayName+' · '+storage.name,
+      drive:api.ideaLab(root,accountId),generateId:()=>api.generateId(),check:()=>{
+        requireGeneration(generation);if(storage?.id!==root||account?.permissionId!==accountId)throw superseded();
+      }};
+  });
   initializeBohemianDrive(() => {
     if (!session.token() || !account || !storage) return;
     const generation=session.generation,root=storage.id,accountId=account.permissionId;
