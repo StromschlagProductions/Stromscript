@@ -1,3 +1,4 @@
+import {LabDrive} from './idea-lab/drive';
 import { validate } from "./model";
 import {
   driveContract as c,
@@ -793,6 +794,10 @@ export class DriveApi {
     const confirmed=await this.readBohemianResource(root,accountId);
     if(!confirmed||confirmed.digest!==digest)throw new DriveError('invalid','Drive hat die Schriftübertragung noch nicht bestätigt. Die lokale Schrift bleibt erhalten.');
     return {id:confirmed.id,folderId:confirmed.folderId,digest};
+  }
+
+  ideaLab(root:string,accountId:string){
+    return new LabDrive({request:(url,init)=>this.request(url,init),list:q=>this.list(q),file:id=>this.file(id),checkFolder:id=>this.checkFolder(id),createMetadata:meta=>this.createMetadata(meta)},{root,accountId});
   }
 
   async generateId(): Promise<string> {
