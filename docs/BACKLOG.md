@@ -1,5 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I19 / I29 – Linke Hauptleiste ebenfalls über „Ansicht“ und Tastatur schalten, 23.12.2026
+
+**Neue bestätigte Richtung für die nächste Korrekturrunde:** Zur vorhandenen rechten Seitenleiste (F6) einen gleichwertigen Eintrag **„Linke Seitenleiste ein-/ausblenden“** unter **Ansicht** anbieten, mit Tastenkürzel. Gemeint ist die äußere Hauptnavigation mit Logo und Idea Lab/Skript/Story Forge usw., nicht die innere Sammlungsspalte im Idea Lab.
+
+- Rechte und linke Seitenleiste im Menü verständlich nebeneinander gruppieren; aktuellen Zustand kenntlich machen. Pfeile, Menü und Tastatur verwenden jeweils denselben vorhandenen Zustand/Controller, keine konkurrierende zweite Sichtbarkeit.
+- Die neue linke Bedienung muss auch in Idea Lab und anderen Hauptansichten sowie ohne geöffnetes Skript verfügbar sein. Breite und gespeicherten Zustand erhalten; bestehende Ein-/Ausklappbewegung und F11-Fokusmodus konsistent behandeln.
+- Reine Ansichtsfunktion: Inhalt, Undo, Auswahl und Arbeitsstelle nicht verändern. Bei Tastaturbedienung keinen unnötigen Fokusraub zum Pfeilknopf erzeugen; tatsächliches Verhalten zusammen mit Menüzustand prüfen.
+- Hilfe/Tastenkürzelübersicht sowie Tooltip am linken Pfeil im selben Auftrag aktualisieren.
+
+**Tastenwahl noch nicht ausdrücklich bestätigt:** Der Anwender nennt F7 oder F5 als mögliche Beispiele. Empfehlung ist **Umschalt+F6 für links**, passend zu **F6 für rechts**. F5 bleibt Browser-Neuladen; F7 ist browserseitig bereits mit der Tastatur-/Cursor-Navigation in Webseiten verbunden. Nicht ungeprüft F5/F7 als konfliktfrei bezeichnen. Die vorgeschlagene Umschalt-Kombination vor Umsetzung gegen Browser-/App-Konflikte und vorhandene modale Werkzeuge prüfen.
+
+**Quellprüfung:** `web/src/workshop.ts` schaltet die linke Leiste über `#workshop-toggle`/`setOpen()`, bietet aber keine entsprechende globale Funktionstastenbelegung; `main.ts` behandelt F6 für `#nav` und F11, `toolbar-menus.ts` benennt bisher nur „Rechte Seitenleiste ein-/ausblenden · F6“. Keine Produktänderung durch diesen Eintrag.
+
+
 ## I39 – Schließen-Symbole in Fenstertitelleisten zentrieren, 23.12.2026
 
 **Neue ausdrückliche Anwenderbeobachtung; nächste Korrekturrunde:** Bei schwebenden Fenstern sitzt das **× im rechteckigen Schließen-Knopf der Titelleiste** optisch unten/rechts statt in der Mitte. Das soll programmweit vereinheitlicht und sauber zentriert werden.
