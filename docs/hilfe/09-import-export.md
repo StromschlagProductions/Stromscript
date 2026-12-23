@@ -31,7 +31,7 @@ Ist Solo oder Mute aktiv, fragt STROMSCRIPT, ob du das komplette Skript oder nur
 - **Vorlagen …** – fertige Anordnungen als Ausgangspunkt.
 - **Titelblattzoom** – nur die Ansicht im Dialog.
 
-Das Titelblatt trägt keine Seitenzahl. Das **Titelblattsymbol** in der Werkzeugleiste blendet es im Skript ein oder aus und zeigt den aktuellen Anzeigenzustand. Ohne verfügbares Titelblatt ist es deaktiviert. Dieser Schalter ändert weder Inhalte noch „Titelblatt im PDF“: PDF und Druck behalten ihre eigene Freigabe. Beim Projektwechsel folgt der Schalter der Ansicht des jeweiligen Projekts.
+Das Titelblatt trägt keine Seitenzahl. Das **Titelblattsymbol** in der Werkzeugleiste blendet es im Skript ein oder aus und zeigt den aktuellen Anzeigenzustand. Ohne verfügbares Titelblatt ist es deaktiviert. Dieser Schalter ändert weder Inhalte noch „Titelblatt im PDF“: PDF und Druck behalten ihre eigene Freigabe. Beim Projektwechsel folgt der Schalter der Ansicht des jeweiligen Projekts. Nach dem Schließen des Titelblatt-Editors bleibt die bisherige Schreibstelle erhalten.
 
 <!-- suchbegriffe: Titelblatt-Editor, Titelblatt gestalten, Titelblatt, Titelseite, Deckblatt, Cover, Titel, Autor, Logo, Bild -->
 

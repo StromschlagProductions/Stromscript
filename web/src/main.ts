@@ -591,6 +591,17 @@ const disposeSceneSort=sortable(
 );
 editor.on("destroy",disposeSceneSort);
 editor.on("focus", () => refresh());
+window.addEventListener("strom-edit-resumed", event => {
+  const owner = (event as CustomEvent<{id:string}>).detail?.id;
+  // Native dialog removal can leave focus on the script while its browser
+  // selection still points outside it. Let all close handlers finish, then
+  // restore only this already-focused owner's existing ProseMirror selection.
+  queueMicrotask(() => {
+    if (editor.isDestroyed || activeEntry()?.id !== owner || document.activeElement !== editor.view.dom || document.querySelector("dialog:modal")) return;
+    const selection = editor.view.dom.ownerDocument.getSelection();
+    if (!selection?.focusNode || !editor.view.dom.contains(selection.focusNode)) editor.view.focus();
+  });
+});
 editor.on("blur", () => {
   const p = document.getElementById("suggestions");
   if (p) p.hidden = true;

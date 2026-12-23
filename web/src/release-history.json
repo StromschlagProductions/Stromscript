@@ -14,6 +14,7 @@
       "Titelblatt-Editor unter Werkzeuge; das Titelblattsymbol schaltet ausschließlich die Anzeige im Skript."
     ],
     "fixed": [
+      "Nach dem Schließen des Titelblatt-Editors bleibt die Schreibposition für weitere Eingaben und Undo/Redo erhalten.",
       "Abgebrochene Sortiervorgänge räumen ihre Einfügelinie und Zustände auf.",
       "Fade-In-Titelblätter übernehmen explizite Maße, Einheiten, Textausrichtung, Schriftzuordnung und die ursprüngliche Objektfolge; Ressourcenpfade werden aufgelöst. Nicht übertragbare Angaben bleiben kenntlich.",
       "Dezentere Verwaltungs-Rollennamen und mittig gezeichnete Schließen-Symbole."

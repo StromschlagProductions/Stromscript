@@ -85,7 +85,11 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
         await page.getByRole("dialog", { name: "Titelblatt-Editor", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
         await expect(page.locator("dialog[open]")).toHaveCount(0);
         await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" TEST");
-        await page.keyboard.press("Control+z"); await page.keyboard.press("Control+Shift+z");
+        await expect(page.locator(".tiptap")).toContainText(" TEST");
+        await page.keyboard.press("Control+z");
+        await expect(page.locator(".tiptap")).not.toContainText(" TEST");
+        await page.keyboard.press("Control+Shift+z");
+        await expect(page.locator(".tiptap")).toContainText(" TEST");
         await page.keyboard.press("Control+s");
         if (!nativeApp) {
           const choice = page.getByRole("dialog", { name: "Speichern unter", exact: true });

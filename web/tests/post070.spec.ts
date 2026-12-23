@@ -9,7 +9,14 @@ async function start(page:Page,data:any=fixture()){await page.goto('./');await e
 async function project(page:Page){return page.locator('.tiptap').evaluate((el:any)=>el.editor.state.doc.attrs.native.project);}
 async function shot(page:Page,name:string){const dir=process.env.STROM_POST_SHOTS;if(dir){mkdirSync(dir,{recursive:true});await page.screenshot({path:join(dir,test.info().project.name+'-'+name+'.png'),fullPage:true});}}
 async function forge(page:Page){await page.locator('#workshop-section-6').click();await page.getByLabel('Erzählmodell',{exact:true}).selectOption('save-cat');await page.getByLabel('Modell-Zeitbasis',{exact:true}).selectOption('target');await page.getByLabel('Zielspielzeit in Minuten',{exact:true}).fill('60');await page.getByLabel('Zielspielzeit in Minuten',{exact:true}).press('Tab');const toggle=page.getByRole('button',{name:'Modellzuordnung',exact:true});if(await toggle.getAttribute('aria-pressed')!=='true')await toggle.click();}
-async function drag(page:Page){const a=(await page.locator('.idea-handle').first().boundingBox())!,b=(await page.locator('[data-station="catalyst"]').boundingBox())!;await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:10});}
+async function drag(page:Page){
+ const handle=page.locator('.idea-handle').first(),target=page.locator('[data-station="catalyst"]');
+ // The complete suite also runs at 1280×720. Scroll the actual controls into
+ // view before measuring real mouse coordinates; keep the drop assertions.
+ await handle.scrollIntoViewIfNeeded();await target.scrollIntoViewIfNeeded();
+ const a=(await handle.boundingBox())!,b=(await target.boundingBox())!;
+ await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:10});
+}
 async function fileCopy(page:Page){const wait=page.waitForEvent('download');await page.locator('#download-copy').evaluate((b:HTMLButtonElement)=>b.click());const file=await wait,chunks:Buffer[]=[];for await(const chunk of(await file.createReadStream())!)chunks.push(chunk);return Buffer.concat(chunks);}
 
 test('warm palette, visible note creation in an empty collection and local plain text survival',async({page})=>{
