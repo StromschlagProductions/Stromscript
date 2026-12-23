@@ -63,3 +63,12 @@ Der zugehörige offene Katalogeintrag ist **I41/I45 – Bedien- und Gestaltungsn
 - Bei Übernahme als **Skriptnotiz** die vorhandene Modellstation samt ca.-Zeit ebenfalls klein im grauen Kasten anzeigen, beispielsweise „Aufbruch · ca. 13:38“ in Goldbeige. Kategorie bleibt davon unterscheidbar grün. Dieselben Daten und dieselbe Zeitbasis wie im rechten Pool verwenden; kombinierte und reine Notizansicht berücksichtigen.
 - Diese späteren Festlegungen gehen älteren vereinfachten Stellen der HTML-Demos vor. Sie begründen keine zweite Modellbibliothek, keinen automatischen Zeitversatz und keine Neuerstellung vorhandener Notizen.
 
+
+
+## Schreibflächenkontrast im Idea Lab: neue Nutzerrückmeldung
+
+Der Anwender lehnt die nahezu schwarze/dunkelgraue Notizfläche mit sehr heller Schrift als unangenehm und zu kontrastreich ab. Das ist eine zusätzliche Nachbesserung der **eigentlichen Schreibfläche**, nicht nur der Sammlungsnavigation.
+
+Auch die ältere Idea-Lab-Vorschau verwendete einen sehr dunklen blaugrauen Editorhintergrund (`#20272f`) und hellgrauen Notiztext (`#d8e0e7`). **Diesen Hintergrund daher nicht allein aufgrund der referenzierten Vorschau als aktuell gestalterisch abgenommen übernehmen.**
+
+Die gewünschte Ersatzpalette ist noch nicht festgelegt. Eine helle, leicht warme graue Schreibfläche mit dunkler Schrift wird als Gestaltungsvorschlag diskutiert; dies ist noch keine bestätigte exakte Farbe oder globale Änderung des Programmthemes. Die dunkle Anwendungsumgebung und die Notizfläche sind getrennt zu behandeln. Neue Darstellung vor endgültiger Festlegung konkret zeigen.
