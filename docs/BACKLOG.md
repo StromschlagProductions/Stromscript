@@ -1,5 +1,24 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I45 – Story Forge: Gedanken Modellstationen zuordnen und beim Schreiben wiedersehen
+
+**Anforderungen aus der Diskussion vom 23.12.2026; neue Oberfläche weiter abstimmen, noch kein eigenständiger Implementierungsauftrag. Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.**
+- Der Anwender möchte die Stationen des gewählten Erzählmodells (z. B. Save the Cat oder Story Circle) dauerhaft sichtbar zur Orientierung nutzen und vorhandene Gedanken diesen Stationen zuordnen können. Nicht nur kurze Hinweise beim Überfahren der Timeline-Ziffern.
+- Gedanken und Modellstationen so anordnen, dass Zuordnen nicht dauerndes Scrollen zwischen langen Listen erfordert. Kompakte Übersicht aller Stationstitel als Ziel; keine Zusage, beliebig viele vollständige Texte auf jedem Bildschirm gleichzeitig darzustellen.
+- **Die Zuordnung muss auch im rechten Ideenpool beim Skriptschreiben sichtbar/nutzbar bleiben.** In Story Forge erarbeitete Gliederung nicht beim Wechsel zum Skript auf eine unkenntliche flache Liste reduzieren.
+- Dieselben Gedanken/IDs in beiden Ansichten verwenden. Zuordnung ist Projektmetadatum, keine zusätzliche Textkopie. Idea-Lab-Sammlungen und globale Notizen nicht automatisch einem Modell unterwerfen.
+- Freies Sammeln/Schreiben ohne Modell und Gedanken ohne Zuordnung erhalten. Mehrere Gedanken pro Modellstation möglich. Keine Pflicht, alle Stationen auszufüllen.
+
+**Oberflächenvorschlag zur weiteren Abstimmung:**
+- Story Forge bietet freie und nach Erzählmodell gegliederte Ansicht. In der Modellansicht eine schmale feste Stationsübersicht mit kurzen Namen und Gedankenanzahl; daneben der Gedankenbereich. Die gewählte Station zeigt dort zugehörige Texte. „Alle Gedanken“ und „Noch nicht eingeordnet“ erreichbar halten.
+- Für das tatsächliche Zuordnen eine verfügbare Gesamt-/Unzugeordnet-Liste mit gut sichtbaren Stations-Dropzielen; nicht durch Auswahlfilter den gerade zu ziehenden Gedanken verschwinden lassen. Drag-and-drop plus gleichwertige Aktion „Zuordnen …“ für Tastatur/Touch.
+- Kurze Erklärung und ggf. ungefähre Minuten des ausgewählten Modells bei der gewählten Station anzeigen; vorhandene Modellbibliothek und Zeitbasis verwenden, keine zweite Beat-Bibliothek.
+- Rechter Ideenpool erhält optional dieselbe Gruppierung mit kompakten aufklappbaren Stationsüberschriften, Gedankenanzahl und Gruppe „Noch nicht eingeordnet“. Freie Ansicht bleibt erreichbar. Keine wiederholten langen Zusatzzeilen unter jedem Gedanken.
+- Beim Umordnen innerhalb einer Gruppe Reihenfolge und Stationszuordnung auseinanderhalten; Ziehen zwischen Stationsgruppen weist bewusst neu zu. Zeitliche Planposition, Skriptnotizposition und Modellzuordnung sind getrennte Angaben, nicht still gegenseitig überschreiben.
+- Bei Modellwechsel/Custom-Modelländerungen vorhandene Zuordnungen erhalten oder nachvollziehbar zur Neuordnung anbieten; nichts anhand wechselnder Arraypositionen oder gleichem Phasennamen falsch zuordnen. Kein stiller Datenverlust.
+- Einordnung ist eine bewusste Autorenentscheidung, keine automatische Inhalts-/Dramaturgieanalyse. Genaue Ansicht/Bedienung und Umfang des späteren Implementierungsauftrags noch festlegen; nicht ungefragt an das bereits zusammengestellte Idea-Lab-/Korrekturpaket anhängen.
+
+
 ## I05 – Bearbeitbaren Castingtext lesbarer setzen, 23.12.2026
 
 **Bestätigte Korrektur für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
