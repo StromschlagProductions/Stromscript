@@ -73,3 +73,12 @@ test('a submenu click after keyboard close has one stable owner without dependin
  }
  expect(await script(page)).toEqual(before);
 });
+
+test('a stationary pointer re-hit-test preserves the pressed submenu until the author actually moves to another item',async({page})=>{
+ await open(page);await page.setViewportSize({width:768,height:900});const before=await script(page);
+ await page.getByText('Ansicht',{exact:true}).click();const heading=page.locator('#overview-size-menu > summary');await heading.click();const choice=page.getByRole('menuitemradio',{name:'Klein',exact:true});await expect(choice).toBeVisible();const r=(await heading.boundingBox())!,x=r.x+r.width/2,y=r.y+r.height/2;await page.mouse.move(x,y);await expect(choice).toBeVisible();
+ // A layout-only hit target inside the same parent menu, under the unmoved
+ // mouse, reproduces the browser's real hit-test change without fake clicks.
+ await page.evaluate(({x,y})=>{const panel=document.querySelector('#overview-size-menu')!.parentElement!,cover=document.createElement('span');cover.id='stationary-menu-hit';cover.style.cssText=`position:fixed;left:${x-4}px;top:${y-4}px;width:8px;height:8px;z-index:10;`;cover.onpointerover=e=>{(window as any).stationaryMenuHit=e.isTrusted;};panel.append(cover);},{x,y});await page.mouse.move(x,y);await expect.poll(()=>page.evaluate(()=>(window as any).stationaryMenuHit)).toBe(true);await expect(choice).toBeVisible();
+ await page.evaluate(()=>document.getElementById('stationary-menu-hit')!.remove());await page.locator('#menu-view-mode').hover();await expect(page.locator('#overview-size-menu')).not.toHaveAttribute('open','');await heading.click();await choice.click();await expect(page.locator('#page-overview')).toHaveAttribute('data-size','small');expect(await script(page)).toEqual(before);
+});
