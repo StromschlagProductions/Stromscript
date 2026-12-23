@@ -1,10 +1,14 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
-## 0.7.1 DEV – Nachbesserung in technischer Qualifikation
+## 0.7.1 DEV – Web/PWA geliefert und öffentlich nachgeprüft
 
-I18/I19/I20/I26/I29/I39/I41/I45 sowie B40/B41 werden im eigenen Zweig `feature/post-070-refinements` auf Produktbasis `0947fb1` gemeinsam umgesetzt. Die unten erhaltenen persönlichen Befunde und Freigaben bleiben die fachliche Grundlage. Implementiert sind warme Lab-Flächen/Anlegeaktionen/innere Symbole, breitere Forge-Anordnung mit rechter Erklärung und sichtbaren Stationsangaben bis in die Skriptnotiz, Verwaltungsnamen und gemeinsame Schließen-Symbole, Menüordnung/Leistentasten/Titelblatt-Trennung, begrenzte Drag-Lebenszeit sowie konkrete synthetisch reproduzierte Titelblattimportkorrekturen.
+Die beauftragten Nachbesserungen zu **I18/I19/I20/I26/I29/I39/I41/I45 sowie B40/B41** sind über [PR #71](https://github.com/StromschlagProductions/Stromscript/pull/71) auf Produktbasis `0947fb1` integriert und am 23.12.2026 veröffentlicht. [Öffentliche App](https://larseickstaedt.de/Stromscript/): **0.7.1 DEV**, tatsächlicher Programmcommit **`4d306bc9a1e41f77ce045423108d8eeb04070f26`**.
 
-Lokale Qualifikation ist im Gang; noch keine neue Veröffentlichung behauptet. Der persönliche Fade-In-Fehlfall liegt ohne Originalquelle nicht zur Abnahme vor. Der Cloud-Browser verweigert direkte file://-Referenznavigation; tatsächliche Appaufnahmen und Quellpalette sind geprüft, gerenderter Referenzvergleich bleibt eine ausgewiesene Grenze. Die vollständige bestehende serielle Web-/PWA-Lieferung folgt ohne weitere Schlussfreigabe. Alte 0.7.0-Lieferung nicht parallel neu veröffentlichen.
+Geliefert sind warme Lab-Flächen mit sichtbaren Anlegeaktionen und inneren Symbolen, breitere Forge-Anordnung mit rechter Erklärung und sichtbaren Stationsangaben bis in beide Skriptnotizansichten, Verwaltungsnamen und gemeinsame Schließen-Symbole, Menüordnung/Leistentasten/Titelblatt-Trennung, begrenzte Drag-Lebenszeit sowie konkrete synthetisch reproduzierte Titelblattimportkorrekturen. Die Schreibposition wird nach dokumentgebundenen Fenstern wieder mit der nativen Browserauswahl synchronisiert, wenn das aktuelle Skript bereits fokussiert ist; eine unabhängige eigene Planzeit verhindert keine gültige Modellzeit mehr.
+
+**Nachweis:** 20/20 PR-Prüfungen erfolgreich; der bestehende einzige [Web-Veröffentlichungslauf 51440503637](https://github.com/StromschlagProductions/Stromscript/actions/runs/51440503637) ist einschließlich Build, sämtlicher Zoomstufen, Bereitstellung und öffentlicher Abnahme erfolgreich. Darin 1.240 Browserfälle sowie alle 14 neuen gebauten Paketfälle; die sieben neuen Fälle werden auch unmittelbar öffentlich in Chromium und WebKit geprüft. Installierte Chrome-PWA mit nativen Eingaben, Zwischenablage, Offline-Neustart und Bestandsupdate über einen wartenden Service Worker geprüft. Bestehende Prüfgrenzen bleiben erhalten. Ausschließlich Web/PWA; keine Windows-Arbeiten.
+
+**Praktische Grenzen:** Der persönliche Fade-In-Fehlfall liegt ohne Originalquelle nicht zur Abnahme vor; die gelieferten Korrekturen sind synthetisch nachgewiesen. Der Cloud-Browser verweigert direkte file://-Referenznavigation; tatsächliche Appaufnahmen und Quellpalette sind geprüft, der gerenderte Referenzvergleich bleibt offen. Auf dem zweiten persönlichen Rechner und mit realen persönlichen Google-Konten wurde keine Abnahme durchgeführt.
 
 
 ## Konkreter Nachbesserungsauftrag – 23.12.2026, nach Lieferung 0.7.0 DEV
@@ -69,10 +73,12 @@ Bei Umordnung Zustände/Häkchen, bestehende Dokument-/Gerätebindung und tatsä
 - Originalimport und Herkunftsdaten erhalten. Fehler dürfen ein vorhandenes Projekt oder Originaldateien nicht beschädigen. Titelblatteditor, Bildschirm und PDF mit synthetischen abgeleiteten Beispielen gemeinsam prüfen.
 - Private Skripte und Originalgrafiken nicht in Repository, Logs oder öffentliche Aufnahmen übernehmen. Vorhandene private Referenzen nur über tatsächlich verifizierten Zugriff nutzen; keine vom Anwender nicht gelieferte Datei oder ausgeführte Abnahme behaupten.
 - Kein pauschales Versprechen einer vollständigen Fade-In-Layout-/Rückexportkompatibilität aus dieser Korrektur ableiten. Grenzen konkret dokumentieren; echte Importfehler möglichst beheben.
-- **Status:** Untersuchung/Korrektur vorgemerkt, noch keine Reproduktion am persönlichen Beispiel und keine veröffentlichte Behebung.
+- **Status 0.7.1 DEV:** Synthetisch reproduzierte Fehler bei Grafikressourcen, Objektfolge, Maßeinheiten, Schriftzuordnung und mehrzeiligem Inhalt korrigiert, veröffentlicht und in Chromium/WebKit öffentlich geprüft (Programm `4d306bc`, Lauf 51440503637). Importquelle und konkrete Warnungen bleiben erhalten. Der persönliche Originalfall bleibt ohne Quelldatei unbestätigt.
 
 
 ## I19 / I29 – Linke Hauptleiste ebenfalls über „Ansicht“ und Tastatur schalten, 23.12.2026
+
+**Status 0.7.1 DEV – geliefert:** Umschalt+F6 links und F6 rechts über die vorhandenen Zustände geliefert; Menü, Tooltip und Hilfe aktualisiert, auch in Idea Lab ohne Skript mit nativen PWA-Tasten geprüft. Programm `4d306bc`; öffentlicher Nachweis im Lauf 51440503637.
 
 **Neue bestätigte Richtung für die nächste Korrekturrunde:** Zur vorhandenen rechten Seitenleiste (F6) einen gleichwertigen Eintrag **„Linke Seitenleiste ein-/ausblenden“** unter **Ansicht** anbieten, mit Tastenkürzel. Gemeint ist die äußere Hauptnavigation mit Logo und Idea Lab/Skript/Story Forge usw., nicht die innere Sammlungsspalte im Idea Lab.
 
@@ -83,10 +89,12 @@ Bei Umordnung Zustände/Häkchen, bestehende Dokument-/Gerätebindung und tatsä
 
 **Tastenwahl inzwischen ausdrücklich bestätigt (anschließende Menüpräzisierung vom 23.12.2026):** **Umschalt+F6 für links**, **F6 für rechts**. Die früher nur beispielhaft genannten F5/F7 nicht verwenden. Die Kombination vor Umsetzung gegen Browser-/App-Konflikte und vorhandene modale Werkzeuge prüfen; Menü, Tooltip und Hilfe nennen denselben tatsächlichen Vertrag.
 
-**Quellprüfung:** `web/src/workshop.ts` schaltet die linke Leiste über `#workshop-toggle`/`setOpen()`, bietet aber keine entsprechende globale Funktionstastenbelegung; `main.ts` behandelt F6 für `#nav` und F11, `toolbar-menus.ts` benennt bisher nur „Rechte Seitenleiste ein-/ausblenden · F6“. Keine Produktänderung durch diesen Eintrag.
+**Quellprüfung vor der Korrektur in 0.7.1:** `web/src/workshop.ts` schaltet die linke Leiste über `#workshop-toggle`/`setOpen()`, bietet aber keine entsprechende globale Funktionstastenbelegung; `main.ts` behandelt F6 für `#nav` und F11, `toolbar-menus.ts` benennt bisher nur „Rechte Seitenleiste ein-/ausblenden · F6“. Keine Produktänderung durch diesen Eintrag.
 
 
 ## I39 – Schließen-Symbole in Fenstertitelleisten zentrieren, 23.12.2026
+
+**Status 0.7.1 DEV – geliefert:** Gemeinsames zentriertes SVG-Schließen geliefert; Hilfe/Suche/Fehler/Wörterbuch bei UI 100/125/150 % geprüft. Programm `4d306bc`; öffentlicher Nachweis im Lauf 51440503637.
 
 **Neue ausdrückliche Anwenderbeobachtung; nächste Korrekturrunde:** Bei schwebenden Fenstern sitzt das **× im rechteckigen Schließen-Knopf der Titelleiste** optisch unten/rechts statt in der Mitte. Das soll programmweit vereinheitlicht und sauber zentriert werden.
 
@@ -100,6 +108,8 @@ Bei Umordnung Zustände/Häkchen, bestehende Dokument-/Gerätebindung und tatsä
 
 ## I29 – Spielanweisungseintrag aus „Bearbeiten“ entfernen, 23.12.2026
 
+**Status 0.7.1 DEV – geliefert:** Menüeintrag entfernt; Strg+Enter und Enter-/Tab-Schreibregeln erhalten und geprüft. Programm `4d306bc`; öffentlicher Nachweis im Lauf 51440503637.
+
 **Ausdrücklich bestätigte Änderung für die nächste Korrekturrunde:** Den unten im Pulldown-Menü **Bearbeiten** stehenden Befehl **„Spielanweisung im Dialog einfügen“** mit dem angezeigten Kürzel **Strg+Enter** entfernen.
 
 - Nur diesen Menüeintrag entfernen. Die Schreibfunktion und das Tastenkürzel **Strg+Enter** sowie die vorhandenen kontextabhängigen Tab-/Enter-Abläufe bleiben erhalten.
@@ -111,6 +121,8 @@ Bei Umordnung Zustände/Häkchen, bestehende Dokument-/Gerätebindung und tatsä
 
 ## I18 / I26 – Rollennamen in „Rollen & Besetzung“ dezenter setzen, 23.12.2026
 
+**Status 0.7.1 DEV – geliefert:** Verwaltungsnamen auf 16 px/600 bei UI 100 % gesetzt, gemeinsame Verwaltungsdarstellung geprüft; rechte Rollennamen 14 px/700 erhalten. Programm `4d306bc`; öffentlicher Nachweis im Lauf 51440503637.
+
 **Ausdrücklich bestätigte Änderung für die nächste Korrekturrunde:** Die Rollennamen in der zentralen Verwaltungsübersicht **„Rollen & Besetzung“ auf 16 px und Schriftgewicht 600** setzen (bisher 17 px / 700), jeweils bei 100 % Oberflächenskalierung und weiterhin über `--ui-scale` skaliert.
 
 - Großschreibung, Namen, IDs und Funktionen erhalten; reine Darstellungsänderung. Die Rollennamen sollen gegenüber den normalen Tabelleninhalten noch hervorgehoben, aber weniger groß und massiv wirken.
@@ -121,6 +133,8 @@ Bei Umordnung Zustände/Häkchen, bestehende Dokument-/Gerätebindung und tatsä
 
 
 ## I41 / I45 – Offene Bedien- und Gestaltungsnachbesserung nach erster Nutzung, 23.12.2026
+
+**Status 0.7.1 DEV – geliefert:** Die hier beauftragten Nachbesserungen sind geliefert: freigegebene warmgraue Quellpalette, sichtbare Lab-Aktionen/Hierarchie, breitere Forge-Anordnung, Erklärung rechts und Stationsprojektion bis in beide Skriptnotizansichten. Quellen und tatsächliche Vorher-/Nachheraufnahmen geprüft; gerenderter Referenz-HTML-Vergleich bleibt wegen Cloud-Sperre ausgewiesen offen. Programm `4d306bc`; öffentlicher Nachweis im Lauf 51440503637.
 
 **Neue persönliche Rückmeldung nach Veröffentlichung 0.7.0 DEV:** Der Anwender findet Idea Lab und die Story-Forge-Erweiterung funktional grundsätzlich brauchbar, ist aber mit der sichtbaren Umsetzung gegenüber den Gesprächsvorschauen nicht zufrieden. Die bisherigen funktionalen Liefernachweise bleiben erhalten; sie sind keine persönliche gestalterische Abnahme. Dies ist eine neue Nachbesserungsliste, kein Nachweis bereits korrigierter Oberflächen.
 
@@ -239,7 +253,7 @@ Kontrollfall normales Ziehen/Loslassen: 0 Restlinien. Zusätzlicher Kontrollfall
 - In Chromium und WebKit mit tatsächlichem Ziehen/Loslassen, Captureverlust/Abbruch, Wechsel in Idea Lab/Story Forge/Produktionsbereiche, erneuten Ziehvorgängen, Scrollen, Escape, Dokumentwechsel und Touch prüfen. Nach Ende darf keine `.drop-line` übrig bleiben; bewusste Drops und ihre Undo-/Datenwirkung bleiben korrekt.
 - Bei der vollständigen Lieferung Versions-/Änderungsanzeige und betroffene Hilfe nach AGENTS.md mitpflegen; ausschließlich Web/PWA.
 
-**Status:** Auf ausdrücklichen Wunsch zunächst untersucht und als B40 im Katalog gesichert. Konkrete Aufräumfehler im Quellcode isoliert reproduziert; noch keine Produktänderung, Browser-Gesamtabnahme oder Veröffentlichung dieser Korrektur ausgeführt.
+**Status 0.7.1 DEV:** Gemeinsame Drag-Lebenszeit korrigiert und öffentlich geliefert (Programm `4d306bc`, Lauf 51440503637). Reguläre Drops, Abbruch/Captureverlust, erneuter Start sowie Bereichs-/Dokumentwechsel in Chromium und WebKit geprüft; Linien und temporäre Handler werden freigegeben, Abbruch verändert keine Daten. Der ursprüngliche persönliche Geräteauslöser ist dadurch nicht universell nachgestellt. Die obigen Reproduktionszahlen beschreiben den Quellstand vor dieser Korrektur.
 
 ## Gelieferter gemeinsamer Codex-Auftragsumfang – 23.12.2026
 
