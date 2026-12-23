@@ -17,7 +17,13 @@ async function selectProfile(page,profile){
 }
 try{
  const context=await browser.newContext({viewport:{width:1600,height:1000},baseURL:url});
- const page=await context.newPage(),errors=[],offlineDiagnostics=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await context.newPage(),errors=[],offlineDiagnostics=[],workerResponses=[],pendingWorkerResponses=[];page.on('pageerror',e=>errors.push(e.message));
+ // Service-worker installation owns its network requests. Page-only listeners
+ // miss a failed installation, so record the actual public worker traffic too.
+ context.on('requestfailed',r=>{if(r.url().startsWith(url)&&r.serviceWorker())offlineDiagnostics.push({workerURL:r.url(),failure:r.failure()?.errorText});});
+ context.on('console',m=>{if(m.type()==='error')offlineDiagnostics.push({contextConsole:m.text()});});
+ context.on('serviceworker',w=>offlineDiagnostics.push({workerStarted:w.url()}));
+ context.on('response',r=>{if(r.url().startsWith(url)&&r.request().serviceWorker())pendingWorkerResponses.push((async()=>{try{workerResponses.push({url:r.url(),status:r.status(),sha256:createHash('sha256').update(await r.body()).digest('hex')});}catch(e){workerResponses.push({url:r.url(),status:r.status(),bodyError:String(e)});}})());});
  page.on('console',m=>{if(m.type()==='error')offlineDiagnostics.push({console:m.text()});});
  page.on('requestfailed',r=>{if(r.url().startsWith(url))offlineDiagnostics.push({url:r.url(),failure:r.failure()?.errorText});});
  page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)offlineDiagnostics.push({url:r.url(),status:r.status()});});
@@ -50,7 +56,12 @@ try{
   const readiness=await page.evaluate(async()=>({status:document.querySelector('#status')?.textContent,
    controller:navigator.serviceWorker.controller?.scriptURL,
    registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state,waiting:r.waiting?.state,installing:r.installing?.state}))}));
-  throw Error('Öffentliche Offline-Fassung nicht bereit: '+JSON.stringify({readiness,errors,offlineDiagnostics}),{cause});
+  await Promise.allSettled(pendingWorkerResponses);
+  const expectedHashes=new Map(entries.map(([path,hash])=>[new URL(path,url).href,hash]));
+  const workerTraffic=workerResponses.map(r=>({...r,expectedSha256:expectedHashes.get(r.url),matches:r.sha256===expectedHashes.get(r.url)}));
+  const diagnostic={readiness,errors,offlineDiagnostics,workerTraffic};
+  await writeFile(out+'/offline-install-diagnostic.json',JSON.stringify(diagnostic,null,2)+'\n');
+  throw Error('Öffentliche Offline-Fassung nicht bereit: '+JSON.stringify(diagnostic),{cause});
  }
  const fixture=JSON.parse(await readFile('../shared/fixtures/studio-v1.json','utf8'));
  await page.locator('#file').setInputFiles({name:'OEFFENTLICHE PRUEFUNG.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});

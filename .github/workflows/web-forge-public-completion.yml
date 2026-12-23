@@ -1,8 +1,9 @@
-name: STROMSCRIPT unveränderte öffentliche Forge-Abnahme
+name: STROMSCRIPT unveränderte öffentliche Idea-Lab-Abnahme
 on:
+  workflow_dispatch:
   push:
-    branches: [fix/forge-public-proof]
-    paths: ['web/scripts/check-public.mjs', 'ci/forge-public/**', '.github/workflows/web-forge-public-completion.yml']
+    branches: [feature/idea-lab-model-stations]
+    paths: ['web/scripts/check-public.mjs', 'web/tests/forge-refinement-ui.spec.ts', 'ci/forge-public/verify-idea-lab-source.mjs', '.github/workflows/web-forge-public-completion.yml']
 concurrency:
   group: stromscript-pages
   cancel-in-progress: false
@@ -13,6 +14,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+    timeout-minutes: 35
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -26,7 +28,7 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node ci/forge-public/verify-source.mjs
+        run: node ci/forge-public/verify-idea-lab-source.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -44,75 +46,49 @@ jobs:
         run: node scripts/check-public.mjs
         env:
           STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_ENTRY: /Stromscript/assets/main-DmPhdMUc.js
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-      - name: Verify the initial white paper directly at the public HTTPS URL
-        env:
-          STROM_PAPER_EXPECT_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-          STROM_PAPER_SHOTS: ${{ github.workspace }}/web/public-check/paper-start
-        run: npx playwright test -c playwright.paper-public.config.ts --reporter=line,github --output=public-check/paper-start-results
-      - name: Actual public menu paths and exports in both engines
-        env:
-          STROM_MENU_SHOTS: ${{ github.workspace }}/web/public-check/menu
-        run: npx playwright test -c playwright.menu-public.config.ts --reporter=line,github --output=public-check/menu-results
-      - name: Actual public overview and unified production navigation in both engines
-        env:
-          STROM_OVERVIEW_PUBLIC: '1'
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-          STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/public-check/page-overview
-        run: npx playwright test -c playwright.overview.config.ts --reporter=line,github --output=public-check/overview-results
-
-      - name: Public spelling, personal dictionary and offline restart in both engines
-        env:
-          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-          STROM_PACKAGED: '1'
-        run: npx playwright test -c playwright.spelling-public.config.ts --reporter=line,github --output=public-check/spelling-results
-      - name: Actual public minute labels, project color presets, PDF and offline reopen in both engines
-        env:
-          STROM_PLANNING_PUBLIC: '1'
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-          STROM_PLANNING_SHOTS: ${{ github.workspace }}/web/public-check/planning-colors
-        run: npx playwright test -c playwright.planning-delivery.config.ts --reporter=line,github --output=public-check/planning-colors-results
-      - name: Actual public role lists, acoustic name display, compact sound groups and offline reopen in both engines
-        env:
-          STROM_ROLES_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-          STROM_ROLE_SHOTS: ${{ github.workspace }}/web/public-check/role-names-spacing
-        run: npx playwright test -c playwright.roles-delivery.config.ts --reporter=line,github --output=public-check/role-names-spacing-results
-      - name: Actual public Chrome and installed PWA with native keyboard input
-        env:
-          STROM_PUBLIC_URL: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-          STROM_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/spelling-native
-        run: |
-          sudo apt-get install -y --no-remove xvfb xdotool x11-xserver-utils
-          xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/spelling/native-shortcuts.mjs
-      - name: Manual idea consultation directly at the public HTTPS program, both engines
-        env:
-          STROM_CONSULTATION_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-        run: npx playwright test -c playwright.consultation.config.ts --reporter=line,github --output=public-check/consultation
-      - name: Shared script notes directly at the public HTTPS program, both engines
-        env:
-          STROM_NOTES_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
-        run: npx playwright test -c playwright.script-notes.config.ts --reporter=line,github --output=public-check/script-notes
+          STROM_EXPECTED_ENTRY: /Stromscript/assets/main-DCdFpC-_.js
+          STROM_EXPECTED_COMMIT: cc5bdb20c223b370f438388aa29406e2b9784bcc
       - name: New Forge and note workflows against the actual public program in both engines
         env:
           STROM_REFINE_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
+          STROM_EXPECTED_COMMIT: cc5bdb20c223b370f438388aa29406e2b9784bcc
         run: npx playwright test -c playwright.forge-refinement.config.ts --reporter=line,github --output=public-check/forge-refinement
+      - name: STROMSCRIPT-Hilfe directly at the public HTTPS program, both engines
+        env:
+          STROM_HELP_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: cc5bdb20c223b370f438388aa29406e2b9784bcc
+          STROM_HELP_SHOTS: ${{ github.workspace }}/web/public-check/program-help
+        run: npx playwright test -c playwright.help.config.ts --reporter=line,github --output=public-check/program-help
+      - name: Idea Lab and model-station package at the actual public HTTPS program in both engines
+        env:
+          STROM_IDEA_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: cc5bdb20c223b370f438388aa29406e2b9784bcc
+          STROM_IDEA_SHOTS: ${{ github.workspace }}/web/public-check/idea-package/shots
+        run: npx playwright test -c playwright.idea-package.config.ts --reporter=line,github --output=public-check/idea-package/results
+      - name: Install native public PWA input tools
+        run: sudo apt-get install -y --no-remove xvfb xdotool x11-xserver-utils
       - name: Public installed Chrome PWA, actual clipboard and offline consultation
         env:
           STROM_CONSULTATION_PUBLIC: https://larseickstaedt.de/Stromscript/
-          STROM_EXPECTED_COMMIT: facb6abb134fee0463d95d17b604fc3d31b03e20
+          STROM_EXPECTED_COMMIT: cc5bdb20c223b370f438388aa29406e2b9784bcc
           STROM_CONSULTATION_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/consultation-native
         run: xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/consultation/native-pwa.mjs
+      - name: Four improvements in the actual public installed PWA with native typing and offline rendered sound
+        env:
+          STROM_FOUR_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: cc5bdb20c223b370f438388aa29406e2b9784bcc
+          STROM_FOUR_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/four-native
+        run: xvfb-run -a -s '-screen 0 1600x1000x24' node ../ci/four-improvements/native-pwa.mjs
+      - name: Public installed Chrome PWA start/about window, original artwork and saved choice offline
+        env:
+          STROM_INTRO_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: cc5bdb20c223b370f438388aa29406e2b9784bcc
+          STROM_INTRO_NATIVE_OUTPUT: ${{ github.workspace }}/web/public-check/menu-intro-native
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' node ../ci/menu-intro/native-pwa.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: Forge-Public-Completion
+          name: Idea-Lab-Public-Completion
           path: |
             web/public-check/*
             continuation-proof.json
