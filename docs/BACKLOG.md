@@ -16,6 +16,17 @@
 **Status:** Als nächste Korrektur aufgenommen, noch nicht implementiert oder veröffentlicht. Kein gesonderter Entwickler gestartet.
 
 
+
+### B37 / I13 – Verfügbarkeit bereits im Ansicht-Menü zeigen, 23.12.2026
+
+**Zusätzlicher ausdrücklich bestätigter Wunsch:** Auch der Menüeintrag unter Ansicht muss den tatsächlichen Einrichtungs-/Verfügbarkeitszustand erkennen lassen.
+- Ohne gültige verfügbare lokale Schrift weiterhin „Bohemian Typewriter einrichten …“.
+- Nach erfolgreicher Prüfung/Ladung auf diesem Gerät einen grünen Haken und verständlichen Zustand wie „Bohemian Typewriter – verfügbar“ anzeigen. Bestehendes Erfolgsgrün verwenden; Status zusätzlich als Text, nicht nur Farbe vermitteln.
+- Menü nach Einrichtung, Wiederherstellung beim Neustart und Änderung der tatsächlichen Verfügbarkeit unmittelbar aktualisieren. Nicht allein aus gespeichertem Dateinamen oder behauptetem früherem Erfolg schließen.
+- „Verfügbar“ bezeichnet die lokal nutzbare Schrift; daraus keinen aktuell verbundenen Google-Zugang oder vollständigen Upload ableiten. Private Drive-Bestätigung bleibt als getrennte Information in der Einrichtung.
+- Eintrag darf weiterhin zur vorhandenen Einrichtung/Verwaltung führen. Öffnen einer fertigen Einrichtung löst keinen erneuten Upload aus und suggeriert keine erforderliche Wiederholung.
+- Kein weiterer Toolbarbutton. Dynamische Menübezeichnung mit Nutzerhilfe, Menüprüfungen und zugänglicher Beschriftung konsistent halten.
+
 ## I44 – Änderungshistorie direkt im Hilfemenü
 
 **Am 23.12.2026 ausdrücklich für die nächste Änderungsrunde vorgemerkt.** Unter Hilfe zusätzlich zu STROMSCRIPT-Hilfe und Über STROMSCRIPT eine verständliche Änderungshistorie anbieten; vorgeschlagene kurze Beschriftung „Was ist neu?“.
