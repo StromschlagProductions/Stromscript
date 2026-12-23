@@ -1,5 +1,15 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I18 – Rechte Seitenleiste: Szenentitel dezenter setzen, 23.12.2026
+
+**Bestätigte Gestaltung für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
+- Szenentitel rechts auf **14 px bei 100 % Oberflächenskalierung, Schriftgewicht 500** setzen (bisher 14,4 px / 650). Ziel: längere, umbrechende Szenentitel wirken weniger massiv, bleiben aber als Überschriften erkennbar. Für aktive und inaktive Szenen gleichermaßen.
+- Der Anwender hat 500 oder 550 als Versuch genannt; **500 ist die zunächst gewählte Probe**. 550 ist eine mögliche spätere Feinabstimmung, keine zusätzliche Einstellung oder bereits bestätigte Endfassung. Sichtbare Wirkung mit tatsächlich verwendeter Oberflächenschrift prüfen; nicht jede installierte Schrift hat einen eigenen Schnitt für jeden Zahlenwert.
+- Rollennamen in der rechten Seitenleiste bleiben **14 px / 700 (fett)**. Linke Navigationsmenüpunkte bleiben **16 px / normales Gewicht**.
+- Die vorhandene Oberflächenskalierung gilt weiter für diese Werte. Skriptschrift, Skriptzoom, PDF und die getrennte Bohemian-Szenenformatierung B38 daraus nicht verändern.
+- Diese aktuelle Präzisierung ersetzt die frühere I18-Zielgröße 14,4 px / 650 für die rechten Szenentitel. Vorhandene Nummern, Seitenangaben, Umbruchfunktion und Navigation erhalten.
+
+
 
 ## B38 – KADAITCHA Compact: Bohemian-Szenentitel und Szenennummer typografisch angleichen
 
