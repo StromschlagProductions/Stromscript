@@ -54,7 +54,7 @@ test('runtime, locations, cover, PDF and local-backup paths use the same live fr
  await start(page);const before=await json(page);
  await menu(page,'Werkzeuge','#runtime-model-comparison');let d=dialog(page,'Spielzeitmodelle vergleichen');await frame(d,true,false);await d.locator('.window-close').click();
  await menu(page,'Datei','#file-project-menu > summary');await page.locator('#locations').click();d=dialog(page,'Schauplätze');await frame(d,true,true);await d.locator('.window-close').click();
- await page.locator('#cover').click();d=dialog(page,'Titelblatt gestalten');await frame(d,true,true);await expect(d.locator('.cover-visual-page')).toBeVisible();await d.locator('.window-close').click();
+ await page.locator('#cover-editor-open').evaluate((b:HTMLButtonElement)=>b.click());d=dialog(page,'Titelblatt-Editor');await frame(d,true,true);await expect(d.locator('.cover-visual-page')).toBeVisible();await d.locator('.window-close').click();
  await menu(page,'Datei','#preview');d=page.locator('#report-dialog');await frame(d,true,true);await expect(d.locator('iframe')).toBeVisible();await shot(page,'pdf-frame');await d.locator('.window-close').click();
  await menu(page,'Datei','#local-backups');d=dialog(page,'Lokale Sicherungen');await frame(d,true,true);await expect(d.locator('.window-footer')).toBeVisible();await d.locator('.window-close').click();expect(await json(page)).toEqual(before);
 });

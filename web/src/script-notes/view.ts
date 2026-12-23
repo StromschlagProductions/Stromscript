@@ -3,8 +3,9 @@ import {Plugin,PluginKey,TextSelection,type EditorState} from '@tiptap/pm/state'
 import {Decoration,DecorationSet,type EditorView} from '@tiptap/pm/view';
 import type {Ideas} from '../ideas';
 import type {RuntimeSource} from '../timeline/contracts';
-import {activeEntry} from '../workspace';
-import {placement,positionText,targetSeconds} from '../forge-plan-data';
+import {activeEntry,currentView} from '../workspace';
+import {readPreferences} from '../narrative-timeline/preferences';
+import {placement,positionText,targetSeconds,effectiveCategory,categoryLabels,modelRole} from '../forge-plan-data';
 import {shownNotes,noteView,type NotePosition} from './data';
 import {changeNotes,currentNotes,noteBoundary,placeNote,rawNotes,unplaceNote} from './positions';
 import './notes.css';
@@ -36,8 +37,10 @@ function updateBox(view:EditorView,id:string,box:Box){
     if(focused)box.field.setSelectionRange(Math.min(start,entry.text.length),Math.min(end,entry.text.length));
   }
   const extra='extra' in entry?entry.extra:entry,at=placement(extra),ideas=c.controller?.ideas;
-  const label=at===null?'':`Geplant ${positionText(at,ideas?targetSeconds(ideas.plan()):targetSeconds(view.state.doc.attrs.native?.project?.forgePlan),c.controller?.estimate()??null)}`;
-  if(box.lastTime!==label){box.time.textContent=label;box.time.hidden=!label;box.lastTime=label;}
+  const category=effectiveCategory(extra,entry.text).category,station=ideas?.stationLabel(extra);
+  const planLabel=at===null?'':`Geplant ${positionText(at,ideas?targetSeconds(ideas.plan()):targetSeconds(view.state.doc.attrs.native?.project?.forgePlan),c.controller?.estimate()??null)}`;
+  const parts=[category?categoryLabels[category]:'',station?.text??'',planLabel],label=JSON.stringify(parts);
+  if(box.lastTime!==label){box.time.replaceChildren();parts.forEach((text,index)=>{if(!text)return;if(box.time.childNodes.length)box.time.append(' · ');const span=document.createElement('span');span.className=index===0?'note-category':index===1?'note-station':'note-plan';span.textContent=text;box.time.append(span);});box.time.hidden=!parts.some(Boolean);box.lastTime=label;}
   if(box.lastDone!==!!note.done){box.root.setAttribute('aria-label',note.done?'Skriptnotiz · Erledigt':'Skriptnotiz · Offen');box.root.classList.toggle('is-done',!!note.done);box.lastDone=!!note.done;}
 }
 function createBox(view:EditorView,id:string,instance:number){
@@ -156,7 +159,12 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
       toggle.disabled=!ideas.enabled()||(raw!==undefined&&!store);toggle.dataset.view=noteView(store);
       const changed=lastIdeaDoc!==ideas.view.state.doc;
       if(changed)c.entries=new Map(ideas.entries().map(e=>[e.id,e]));
-      const needed=store?.visible!==false&&store?.items.some(n=>n.position!==null&&placement(c.entries.get(n.ideaId)?.extra)!==null)&&targetSeconds(ideas.plan())===null;
+      const planNeedsEstimate=targetSeconds(ideas.plan())===null;
+      let stationNeedsEstimate:boolean|undefined;
+      const needed=store?.visible!==false&&store?.items.some(n=>{
+        const extra=c.entries.get(n.ideaId)?.extra;
+        return n.position!==null&&(placement(extra)!==null&&planNeedsEstimate||!!modelRole(extra)&&(stationNeedsEstimate??=readPreferences(currentView().narrativeTimeline).basis.kind==='estimate'));
+      });
       if(needed&&!releaseRuntime){releaseRuntime=()=>{};releaseRuntime=runtime.acquire();}else if(!needed&&releaseRuntime){releaseRuntime();releaseRuntime=undefined;}
       if(changed){lastIdeaDoc=ideas.view.state.doc;view.dispatch(view.state.tr.setMeta(renderKey,new Set(c.entries.keys())).setMeta('addToHistory',false));}
       projectOnly();

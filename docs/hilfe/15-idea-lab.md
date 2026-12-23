@@ -9,7 +9,7 @@ suchbegriffe: Idea Lab, Ideenlabor, Sammlung, Sammlungen, Notizbuch, Notiztitel,
 
 **Idea Lab** steht ganz oben in der linken Hauptnavigation. Du kannst es auch ohne geöffnetes Skript verwenden. Links liegen benannte Sammlungen mit ihren Notizen, rechts Titel und Text der gewählten Notiz. Die Projekt-Reiter sind hier verborgen; beim Rückwechsel zum Skript bleiben offene Projekte und Arbeitsstellen erhalten. Mit „‹“ klappt die äußere Navigation samt Markenkopf ein. Die App startet weiterhin in der bisherigen Skriptansicht.
 
-Mit **Neue Sammlung** beginnst du eine Sammlung. Über „⋯“ neben der Sammlung und **Neue Notiz** legst du darin eine Notiz an. Der Notiztext ist einfacher Text: `Enter` bleibt innerhalb derselben Notiz und erzeugt einen Absatz. Es gibt keine Formatierungsleiste. Das Idea Lab ist unabhängig vom projektbezogenen Ideenpool in Story Forge und neben dem Skript.
+Mit **+ Sammlung** im Sammlungskopf beginnst du eine Sammlung. **+ Neue Notiz** unter der inneren Liste legt eine Notiz in der ausgewählten Sammlung an, auch wenn sie noch leer ist. Ordnersymbole kennzeichnen Sammlungen, eingerückte Dokumentsymbole deren Notizen. Rechtsklick und „⋯“ bieten dieselben Anlegeaktionen zusätzlich. Die zusammenhängende warmgraue Fläche enthält Titel und Text. Der Notiztext ist einfacher Text: `Enter` bleibt innerhalb derselben Notiz und erzeugt einen Absatz. Es gibt keine Formatierungsleiste. Das Idea Lab ist unabhängig vom projektbezogenen Ideenpool in Story Forge und neben dem Skript.
 
 <!-- suchbegriffe: Idee ohne Projekt, ohne Skript, Ideenlabor, Notizbuch, Sammlung anlegen, Absatz, mehrzeilig -->
 

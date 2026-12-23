@@ -1,5 +1,5 @@
 /* Story Forge: one area with a common head, the same width in both views. */
-.forge { box-sizing: border-box; max-width: calc(1280px * var(--ui-scale, 1)); margin: 0 auto; container-type: inline-size; }
+.forge { box-sizing: border-box; width:100%; max-width:none; margin:0; container-type: inline-size; }
 .forge-head { display: grid; grid-template-columns: minmax(0, 1fr) min(32%, calc(380px * var(--ui-scale, 1))); align-items: center; column-gap: 24px; margin: 0 0 12px; }
 .forge-head-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; min-width: 0; }
 .forge-head-main > h1 { margin: 0; font-size: calc(22px * var(--ui-scale, 1)); }
@@ -19,7 +19,7 @@
 .forge .scene-timeline .timeline-top { grid-template-columns: minmax(0, 1fr); }
 
 /* Readable thoughts: a comfortable line length, not the whole screen width. */
-.forge .forge-ideas, .forge .forge-plan-ideas { max-width: calc(980px * var(--ui-scale, 1)); }
+.forge .forge-ideas, .forge .forge-plan-ideas { max-width:none; width:100%; }
 .forge .forge-ideas { margin: 0; }
 .forge-compact { margin-top: 18px; }
 .forge-compact:empty { display: none; }

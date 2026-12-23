@@ -1,5 +1,12 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## 0.7.1 DEV – Nachbesserung in technischer Qualifikation
+
+I18/I19/I20/I26/I29/I39/I41/I45 sowie B40/B41 werden im eigenen Zweig `feature/post-070-refinements` auf Produktbasis `0947fb1` gemeinsam umgesetzt. Die unten erhaltenen persönlichen Befunde und Freigaben bleiben die fachliche Grundlage. Implementiert sind warme Lab-Flächen/Anlegeaktionen/innere Symbole, breitere Forge-Anordnung mit rechter Erklärung und sichtbaren Stationsangaben bis in die Skriptnotiz, Verwaltungsnamen und gemeinsame Schließen-Symbole, Menüordnung/Leistentasten/Titelblatt-Trennung, begrenzte Drag-Lebenszeit sowie konkrete synthetisch reproduzierte Titelblattimportkorrekturen.
+
+Lokale Qualifikation ist im Gang; noch keine neue Veröffentlichung behauptet. Der persönliche Fade-In-Fehlfall liegt ohne Originalquelle nicht zur Abnahme vor. Der Cloud-Browser verweigert direkte file://-Referenznavigation; tatsächliche Appaufnahmen und Quellpalette sind geprüft, gerenderter Referenzvergleich bleibt eine ausgewiesene Grenze. Die vollständige bestehende serielle Web-/PWA-Lieferung folgt ohne weitere Schlussfreigabe. Alte 0.7.0-Lieferung nicht parallel neu veröffentlichen.
+
+
 ## Konkreter Nachbesserungsauftrag – 23.12.2026, nach Lieferung 0.7.0 DEV
 
 **Der Anwender hat jetzt einen gemeinsamen vollständigen Codex-Auftrag für die nach der ersten Nutzung gesammelten offenen Korrekturen angefordert.** Aktueller Umfang:

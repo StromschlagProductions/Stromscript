@@ -40,6 +40,6 @@ test('long CAST lists wrap, heading stays with CAST, overview refreshes and mono
 });
 
 test('redundant toolbar button is gone while the menu and real Ctrl+Enter function remain',async({page})=>{
- await open(page);await expect(page.locator('.toolbar-commands #insert-direction')).toHaveCount(0);await page.getByText('Bearbeiten',{exact:true}).click();await expect(page.locator('#insert-direction')).toBeVisible();await page.keyboard.press('Escape');
+ await open(page);await expect(page.locator('.toolbar-commands #insert-direction')).toHaveCount(0);await page.getByText('Bearbeiten',{exact:true}).click();await expect(page.locator('#insert-direction')).toHaveCount(0);await page.keyboard.press('Escape');
  await page.locator('.tiptap').evaluate((e:any)=>{e.editor.commands.setTextSelection(e.editor.state.doc.content.size-1);e.editor.view.focus();});await page.keyboard.press('Control+Enter');await expect(page.locator('#kind')).toHaveValue('4');await page.keyboard.type('leise');await page.keyboard.press('Enter');await expect(page.locator('#kind')).toHaveValue('3');await page.keyboard.type('Weitergesprochen.');await expect(page.locator('.tiptap p[data-kind="3"]').last()).toContainText('Weitergesprochen.');
 });

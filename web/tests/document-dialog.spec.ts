@@ -16,14 +16,14 @@ async function open(page: Page) {
   });
 }
 async function cover(page: Page) {
-  await page.locator("#cover").click();
+  await page.locator("#cover-editor-open").evaluate((b:HTMLButtonElement)=>b.click());
   await expect(page.locator(".cover-visual-page")).toBeVisible();
   await page.getByLabel("Titelblattelemente", { exact: true }).selectOption(title.id);
 }
 
 test("moving and resizing a window does not blur or commit a pending author form", async ({ page }) => {
   await open(page); await cover(page);
-  const d = page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true });
+  const d = page.getByRole("dialog", { name: "Titelblatt-Editor", exact: true });
   const before = await page.locator(".tiptap").evaluate((root: any) => root.editor.getJSON());
   const field = d.getByLabel("Titelblatttext", { exact: true });
   await field.fill("NOCH NICHT ÜBERNOMMENER TITEL");
@@ -83,7 +83,7 @@ for (const direct of [false, true]) test(`primary save commits focused ${direct 
     return stored.documents[(window as any).dialogOwner].savedDocument.project.cover.items.find((item: any) => item.id === titleId).text;
   }, title.id);
   expect(stored).toBe(direct ? "DIREKTER UNGESCHLOSSENER TITEL" : "UNGESCHLOSSENER INSPEKTOR");
-  await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.getByRole("dialog", { name: "Titelblatt-Editor", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
   expect(await page.evaluate(async () => (await import("/Stromscript/src/workspace.ts" as string)).hasUnsaved((await import("/Stromscript/src/workspace.ts" as string)).activeEntry()))).toBe(false);
 });
 
@@ -142,7 +142,7 @@ test("removed management actions cannot poison another project's metadata draft"
 test("author Undo and Redo update the live cover outside its closed designer", async ({ page }) => {
   await open(page); await cover(page);
   await page.getByLabel("Titelblatttext", { exact: true }).fill("TITEL MIT UNDO");
-  await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.getByRole("dialog", { name: "Titelblatt-Editor", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
   await expect(page.locator("#editor-cover")).toContainText("TITEL MIT UNDO");
   await page.locator(".tiptap").click(); await page.keyboard.press("Control+z");
   await expect(page.locator("#editor-cover")).toContainText(title.text);
@@ -170,7 +170,7 @@ test("a newer Drive revision waits for an author form then resumes without a tab
   await page.evaluate(async () => (await import("/Stromscript/src/drive-workspace.ts" as string)).syncAll(true));
   await expect(page.locator("#sync-status")).toContainText("wartet auf die Dokumentverwaltung");
   await expect(page.locator(".tiptap")).not.toContainText("NEUER REMOTESTAND");
-  await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.getByRole("dialog", { name: "Titelblatt-Editor", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
   await expect(page.locator(".tiptap")).toContainText("NEUER REMOTESTAND");
   await expect(page.locator("#sync-status")).toContainText("Auf Drive gespeichert");
 });
@@ -187,7 +187,7 @@ test("deferred account A work cannot reschedule indefinitely after B signs in", 
   await expect(page.locator("#drive-account-status")).toContainText("Drive verbunden");
   if (await storage.count()) await storage.getByRole("button", { name: "Speicherort speichern", exact: true }).click();
   await expect(page.locator("#sync-status")).toContainText("anderen Google-Konto");
-  await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.getByRole("dialog", { name: "Titelblatt-Editor", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
   await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" WEITER SCHREIBBAR");
   await expect(page.locator(".tiptap")).toContainText("WEITER SCHREIBBAR");
   await expect(page.locator(".tiptap")).not.toContainText("NEUER REMOTESTAND");

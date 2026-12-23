@@ -63,6 +63,7 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 | --- | --- |
 | `Strg+S` | Speichern |
 | `Strg+N` | Neues Dokument (in der installierten App) |
+| `Umschalt+F6` | Linke Hauptnavigation ein-/ausblenden |
 | `F6` | Rechte Seitenleiste ein-/ausblenden |
 | `F11` | Fokusmodus |
 | `Strg+Alt+A` | Seitenansicht / fortlaufende Ansicht |

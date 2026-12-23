@@ -236,7 +236,8 @@ export function refine(editor: Editor, persist: () => unknown) {
   ])
     tool("quick-" + id, title, () => value(id).click());
   tool("pdf", "PDF exportieren", () => void pdf());
-  tool("cover", "Titelblatt", () => coverDesigner(persist));
+  tool("cover", "Titelblatt im Editor ein-/ausblenden", () => value("cover-toggle").click());
+  window.addEventListener("strom-open-cover-editor",()=>coverDesigner(persist));
   const openReports = (initialReport?: string, host?: HTMLElement) => {
     if (!host) { window.dispatchEvent(new Event("strom-open-reports")); return; }
     const settings = outputSettings();
@@ -679,7 +680,12 @@ export function refine(editor: Editor, persist: () => unknown) {
     renderedCover = editor.state.doc.attrs.native?.project?.cover;
     document.querySelector("#editor-cover-frame")?.remove();
     document.querySelector("#editor-cover")?.remove();
-    const cover = project.cover;
+    const cover = project.cover,available=!!cover?.enabled&&cover.items.length>0;
+    const toggle=value("cover") as HTMLButtonElement;
+    toggle.disabled=!available||!activeEntry()||document.body.classList.contains('idea-lab-active');
+    toggle.setAttribute('aria-pressed',String(available&&!document.body.classList.contains('hide-cover')));
+    toggle.title=available?'Titelblatt im Editor '+(document.body.classList.contains('hide-cover')?'einblenden':'ausblenden'):'Kein Titelblatt verfügbar – Werkzeuge → Titelblatt-Editor';
+    toggle.setAttribute('aria-label',toggle.title);
     if (!cover?.enabled || document.body.classList.contains("hide-cover"))
       return;
     const page = document.createElement("div");
@@ -719,6 +725,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     renderCover();
   });
   window.addEventListener("strom-layout", renderCover);
+  window.addEventListener("strom-workspace-area",renderCover);
   window.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a") {
       e.preventDefault();

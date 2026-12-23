@@ -206,21 +206,39 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     view.onDispose(() => { unsubscribe();syncModel(); overlay.dispose(); });
     lane = attachPlanLane(view, { ideas, controlsHost: planRow, detailHost: planDetail, revealInList, model: () => model });
   }
-  function setOpen(value: boolean, save = false) {
+  function setOpen(value: boolean, save = false, focusToggle = true) {
     if (save) {
       clearTimeout(motionEnd);
       const animated = !matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.body.classList.toggle("workshop-moving", animated);
-      if (animated) motionEnd = setTimeout(() => document.body.classList.remove("workshop-moving"), 620);
+      if (animated) {
+        const motion = getComputedStyle(document.documentElement).getPropertyValue("--workshop-motion").trim();
+        const duration = parseFloat(motion) * (motion.endsWith("ms") ? 1 : 1000);
+        motionEnd = setTimeout(() => {
+          // A delayed rendering tick must not extend the declared shell motion.
+          // Finish only transitions owned by the left navigation. A concurrent
+          // right-navigation width transition keeps its own lifecycle.
+          for (const element of document.querySelectorAll<HTMLElement>("#workshop,header,.refinement,#document-tabs,main,#workshop-heading,#workshop-content")) {
+            for (const animation of element.getAnimations()) {
+              const property = (animation as CSSTransition).transitionProperty;
+              const owned = element === panel ? property === "transform"
+                : element.matches("header,.refinement,#document-tabs") ? ["margin-left", "width"].includes(property)
+                : property === "left" || (element === main && property === "width" && !document.body.classList.contains("navigator-moving"));
+              if (owned) animation.finish();
+            }
+          }
+          document.body.classList.remove("workshop-moving");
+        }, Number.isFinite(duration) ? duration : 500);
+      }
     }
     preserveScroll(() => {
       open = value; panel.inert = !open; panel.setAttribute("aria-hidden", String(!open));
       toggle.textContent = open ? "‹" : "›";
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Projektbereiche einklappen" : "Projektbereiche öffnen");
-      toggle.title = open ? "Projektbereiche einklappen" : "Projektbereiche öffnen";
+      toggle.title = (open ? "Projektbereiche einklappen" : "Projektbereiche öffnen")+" · Umschalt+F6";
       document.body.classList.toggle("workshop-open", open);
-      if (save) { localStorage.setItem("stromscript-workshop-open", String(open)); toggle.focus({ preventScroll: true }); }
+      if (save) { localStorage.setItem("stromscript-workshop-open", String(open)); if(focusToggle)toggle.focus({ preventScroll: true }); }
     }, false);
   }
   window.addEventListener("strom-document-changed", () => {
@@ -278,6 +296,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   });
   centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
   editor.on("destroy", () => { timeline?.dispose(); centering.disconnect(); clearTimeout(motionEnd); });
+  window.addEventListener('strom-toggle-left-sidebar',()=>{if(!document.querySelector('dialog:modal'))setOpen(!open,true,false);});
   setOpen(open);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }

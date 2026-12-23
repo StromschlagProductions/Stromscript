@@ -556,9 +556,12 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     document.body.classList.toggle("focus");
   }
-  if (e.key === "F6") {
+  if(e.key==='F6'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();
-    document.getElementById("nav")!.click();
+    if(!e.repeat&&!document.querySelector('dialog:modal')){
+      if(e.shiftKey)window.dispatchEvent(new Event('strom-toggle-left-sidebar'));
+      else document.getElementById('nav')!.click();
+    }
   }
   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
     e.preventDefault();
@@ -581,12 +584,24 @@ initializeDocumentControls();
 updateRefinement = refine(editor, persist);
 const showStartupIntro = initializeIntro();
 interaction(editor, type);
-sortable(
+const disposeSceneSort=sortable(
   document.querySelector<HTMLElement>("#scenes")!,
   "button[data-drag-id]",
   (id, before) => moveScene(editor, id, before),
 );
+editor.on("destroy",disposeSceneSort);
 editor.on("focus", () => refresh());
+window.addEventListener("strom-edit-resumed", event => {
+  const owner = (event as CustomEvent<{id:string}>).detail?.id;
+  // Native dialog removal can leave focus on the script while its browser
+  // selection still points outside it. Let all close handlers finish, then
+  // restore only this already-focused owner's existing ProseMirror selection.
+  queueMicrotask(() => {
+    if (editor.isDestroyed || activeEntry()?.id !== owner || document.activeElement !== editor.view.dom || document.querySelector("dialog:modal")) return;
+    const selection = editor.view.dom.ownerDocument.getSelection();
+    if (!selection?.focusNode || !editor.view.dom.contains(selection.focusNode)) editor.view.focus();
+  });
+});
 editor.on("blur", () => {
   const p = document.getElementById("suggestions");
   if (p) p.hidden = true;

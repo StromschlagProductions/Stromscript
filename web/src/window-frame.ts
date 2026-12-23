@@ -42,7 +42,7 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
   if (!heading) { heading = document.createElement('h2'); heading.textContent = title; }
   head.prepend(heading);
   const dismiss = d.querySelector<HTMLButtonElement>('.help-close,.intro-close') ?? document.createElement('button');
-  dismiss.classList.add('window-close'); dismiss.type = 'button'; dismiss.textContent = '×';
+  dismiss.classList.add('window-close'); dismiss.type = 'button'; dismiss.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   if (!dismiss.hasAttribute('aria-label')) dismiss.setAttribute('aria-label', `${title} schließen`);
   dismiss.title = 'Schließen · Escape';
   // The cancel event is the existing Escape contract, including busy/dirty guards.

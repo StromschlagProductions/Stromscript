@@ -51,10 +51,13 @@ export function sortable(
   /** Optional drop target outside the list (Story Forge timeline). */
   outside?: { over(x: number, y: number): boolean; drop(id: string, x: number, y: number): boolean },
 ) {
+  const listeners = new AbortController();
+  const options = {signal:listeners.signal};
   let active:
     | {
         id: string;
         pointer: number;
+        pointerType:string;
         x: number;
         y: number;
       startY:number;
@@ -68,16 +71,17 @@ export function sortable(
     suppress = false;
   const rows = () => [...container.querySelectorAll<HTMLElement>(selector)];
   function cleanup() {
-    cancelAnimationFrame(frame);
-    line?.remove();
-    line = undefined;
-    container.classList.remove("sorting");
-    active?.row.classList.remove("drag-source");
-    if (active && container.hasPointerCapture(active.pointer))
-      container.releasePointerCapture(active.pointer);
-    active = undefined;
+    // Capture release can dispatch lostpointercapture; retire ownership first.
+    const previous=active;active=undefined;
+    cancelAnimationFrame(frame);frame=0;line?.remove();line=undefined;
+    container.classList.remove("sorting","dropping-outside");previous?.row.classList.remove("drag-source");
     delete container.dataset.dropBefore;
+    // Existing external previews clear on an off-screen hit test. Keep finite
+    // coordinates: editor caret hit-testing rejects NaN in some browsers.
+    outside?.over(-1e9,-1e9);
+    if(previous&&container.hasPointerCapture(previous.pointer))container.releasePointerCapture(previous.pointer);
   }
+  function usable(){return container.isConnected&&!container.closest('[hidden],[inert]')&&!!container.getBoundingClientRect().height;}
   function locate() {
     if (!active?.dragging) return;
     const away = !!outside?.over(active.x, active.y);
@@ -102,6 +106,7 @@ export function sortable(
   }
   function tick() {
     if (!active?.dragging) return;
+    if(!usable()){cleanup();return;}
     const rect = container.getBoundingClientRect();
     const distance =
       active.y < rect.top + 44
@@ -115,7 +120,8 @@ export function sortable(
     frame = requestAnimationFrame(tick);
   }
   container.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || e.pointerType==='touch'&&!e.isPrimary) return;
+    cleanup();suppress=false;
     const row = (e.target as Element).closest<HTMLElement>(selector);
     if (
       !row ||
@@ -129,15 +135,17 @@ export function sortable(
     active = {
       id: row.dataset.dragId,
       pointer: e.pointerId,
+      pointerType:e.pointerType,
       x: e.clientX,
       y: e.clientY,
       startY:e.clientY,
       dragging: false,
       row,
     };
-  });
+  },options);
   container.addEventListener("pointermove", (e) => {
     if (!active || active.pointer !== e.pointerId) return;
+    if(!usable()||(active.pointerType!=="touch"&&(e.buttons&1)===0)){cleanup();return;}
     const distance = Math.hypot(e.clientX - active.x, e.clientY - active.startY);
     active.y = e.clientY;
     if (!active.dragging && distance < 5) return;
@@ -154,7 +162,7 @@ export function sortable(
     }
     e.preventDefault();
     locate();
-  });
+  },options);
   container.addEventListener("pointerup", (e) => {
     if (!active || active.pointer !== e.pointerId) return;
     const { id, before, dragging } = active;
@@ -166,8 +174,10 @@ export function sortable(
       if (outside?.over(e.clientX, e.clientY)) outside.drop(id, e.clientX, e.clientY);
       else move(id, before);
     }
-  });
-  container.addEventListener("pointercancel", cleanup);
+  },options);
+  const cancelled=(e:PointerEvent)=>{if(active?.pointer===e.pointerId){suppress=active.dragging;cleanup();}};
+  container.addEventListener("pointercancel",cancelled,options);
+  container.addEventListener("lostpointercapture",cancelled,options);
   container.addEventListener(
     "click",
     (e) => {
@@ -177,7 +187,7 @@ export function sortable(
         e.stopImmediatePropagation();
       }
     },
-    true,
+    {capture:true,...options},
   );
   const escape = (e: KeyboardEvent) => {
     if (e.key === "Escape" && active) {
@@ -187,9 +197,13 @@ export function sortable(
       e.stopImmediatePropagation();
     }
   };
-  document.addEventListener("keydown", escape, true);
+  document.addEventListener("keydown", escape, {capture:true,...options});
+  document.addEventListener("pointerup",()=>{if(active)cleanup();},options);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)cleanup();},options);
+  window.addEventListener("blur",cleanup,options);
+  for(const name of ['strom-workspace-area','strom-document-changed','strom-document-replaced'])window.addEventListener(name,cleanup,options);
   return () => {
     cleanup();
-    document.removeEventListener("keydown", escape, true);
+    listeners.abort();
   };
 }

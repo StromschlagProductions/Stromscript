@@ -24,10 +24,11 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  const layout=el('div',root);layout.className='lab-layout';
  const left=el('section',layout);left.className='lab-sidebar';left.setAttribute('aria-label','Sammlungen und Notizen');
  const controls=el('div',left);controls.className='lab-controls';
- const create=button(controls,'Neue Sammlung',()=>void perform(newCollection));
+ const create=button(controls,'+ Sammlung',()=>void perform(newCollection));
  const trash=button(controls,'Papierkorb',()=>{inTrash=!inTrash;render();});trash.setAttribute('aria-pressed','false');
  const scopeSelect=el('select',left);scopeSelect.className='lab-scope';scopeSelect.setAttribute('aria-label','Idea-Lab-Speicherbereich');scopeSelect.hidden=true;
  const tree=el('div',left);tree.className='lab-tree';tree.setAttribute('aria-label','Sammlungen');
+ const newNoteButton=button(left,'+ Neue Notiz',()=>void perform(()=>selectedCollection&&newNote(selectedCollection)));newNoteButton.className='lab-new-note';
  const pane=el('section',layout);pane.className='lab-note';pane.setAttribute('aria-label','Notiz');
  const noteBar=el('div',pane);noteBar.className='lab-note-bar';
  const title=el('input',noteBar);title.type='text';title.setAttribute('aria-label','Notiztitel');title.placeholder='Notiztitel';title.maxLength=4096;
@@ -35,7 +36,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  const conflict=button(pane,'Konfliktfassungen',()=>void perform(()=>versions(selectedNote!)));conflict.className='lab-conflicts';conflict.hidden=true;
  const body=el('textarea',pane);body.className='lab-text';body.setAttribute('aria-label','Notiztext');body.placeholder='Gedanken festhalten …';body.spellcheck=true;
  title.onfocus=()=>{lastTextControl=title;};body.onfocus=()=>{lastTextControl=body;};
- const hint=el('p',pane,'Eine Sammlung anlegen oder eine Notiz auswählen.');hint.className='lab-empty';
+ const hint=el('p',pane,'Eine Sammlung anlegen oder eine Notiz auswählen.');hint.className='lab-empty';pane.append(status);
  const retry=button(head,'Lokale Sicherung erneut versuchen',()=>void perform(async()=>{await service.flush(undefined,true);await refresh();},true));retry.hidden=true;
  let snapshot:LabSnapshot|undefined,selectedCollection:string|undefined,selectedNote:string|undefined,inTrash=false,disposed=false,dragging=false,revision=0,error='',popup:HTMLElement|undefined;
  let typingUntil=0,refreshTimer:ReturnType<typeof setTimeout>|undefined;
@@ -63,7 +64,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  }
  function render(){
   if(!snapshot)return;const data=snapshot.data,space=snapshot.space;
-  create.disabled=!!space.readOnly;trash.setAttribute('aria-pressed',String(inTrash));
+  create.disabled=!!space.readOnly;newNoteButton.disabled=!!space.readOnly||inTrash||!collectionIds(data).length;trash.setAttribute('aria-pressed',String(inTrash));
   if(selectedCollection&&(!data.collections[selectedCollection]||hasDeletion(data.collections[selectedCollection])!==inTrash))selectedCollection=undefined;
   selectedCollection??=collectionIds(data,inTrash)[0];
   if(selectedNote&&(!data.notes[selectedNote]||noteDeleted(data,selectedNote)!==inTrash))selectedNote=undefined;
@@ -77,6 +78,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  function row(parent:HTMLElement,kind:'notes'|'collections',id:string,label:string){
   const r=el('div',parent);r.className='lab-row';r.dataset.labKind=kind;r.dataset.labId=id;r.classList.toggle('selected',kind==='notes'?id===selectedNote:id===selectedCollection);
   if(!inTrash&&!snapshot?.space.readOnly){const grip=button(r,'⠿',()=>{});grip.dataset.labGrip='';grip.setAttribute('aria-label',label+' verschieben');grip.title='Ziehen oder Aktionen → Nach oben/unten';}
+  const icon=el('span',r);icon.className='lab-item-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=kind==='collections'?'<svg viewBox="0 0 24 24"><path d="M3 7V4h7l3 3h8v13H3z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>';
   const select=button(r,label||'Ohne Titel',()=>{remember();if(selectedNote)service.forget(snapshot!.space.id,selectedNote,snapshot!.space.revision);if(kind==='collections'){selectedCollection=id;selectedNote=noteIds(snapshot!.data,id,inTrash)[0];}else{selectedNote=id;selectedCollection=primary(snapshot!.data.notes[id]).value.collectionId;}render();});select.className='lab-item-title';
   select.setAttribute('aria-current',String(kind==='notes'?id===selectedNote:id===selectedCollection));
   const actions=button(r,'⋯',()=>menu(kind,id,actions));actions.setAttribute('aria-label',label+' – Aktionen');

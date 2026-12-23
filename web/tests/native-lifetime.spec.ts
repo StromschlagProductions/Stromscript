@@ -144,7 +144,7 @@ test("an author form opened during final recovery cannot be silently destroyed w
     state.nativeClosing = state.nativeClose({ preventDefault() {} });
   });
   await page.waitForFunction(() => !!(window as any).releaseFinalRecovery);
-  await page.locator("#cover").click();
+  await page.locator("#cover-editor-open").evaluate((b:HTMLButtonElement)=>b.click());
   await expect(page.locator(".cover-visual-page")).toBeVisible();
   await page.getByLabel("Titelblatttext", { exact: true }).fill("NEUER TITEL WÄHREND FENSTERSICHERUNG");
   await page.evaluate(async () => { const state = window as any; state.releaseFinalRecovery(); await state.nativeClosing; });
