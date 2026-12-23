@@ -48,11 +48,11 @@ export function effectiveCategory(extra: Extra, text: string): { category?: Cate
   const suggested = suggestedCategory(text);
   return suggested ? { category: suggested, suggested: true } : { suggested: false };
 }
-export interface ModelRole { model: string; landmark: string }
+export interface ModelRole { model: string; landmark: string;name?:string;modelName?:string;libraryId?:string }
 export function modelRole(extra: Extra): ModelRole | undefined {
   const value = record(extra) ? extra.modelRole : undefined;
   return record(value) && typeof value.model === "string" && typeof value.landmark === "string" && value.model.length <= 100 && value.landmark.length <= 100
-    ? { model: value.model, landmark: value.landmark } : undefined;
+    ? { model: value.model, landmark: value.landmark,...(typeof value.name==='string'?{name:value.name}:{}),...(typeof value.modelName==='string'?{modelName:value.modelName}:{}),...(typeof value.libraryId==='string'?{libraryId:value.libraryId}:{}) } : undefined;
 }
 
 export function clockText(seconds: number) {

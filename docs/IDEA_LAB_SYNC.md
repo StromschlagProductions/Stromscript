@@ -10,6 +10,8 @@ Eine Autorenaktion sichert Nutzdaten, Kausalstände und ausstehende Synchronisie
 
 Eine Texteingabe schreibt nur die frische Entitätszeile und den Bereichszähler, nicht den gesamten Notizbestand. Die erste Drive-Bindung ergänzt die Zuordnung am bestehenden lokalen Bereich, damit bereits vorgemerkte Eingaben dieselbe Identität behalten. Eine getrennte schreibgeschützte Ausgangskopie wird gemeinsam mit dieser Bindung gesichert.
 
+Jeder offene Tab hält seinen ausgewählten Bereich selbst fest. Die zuletzt dauerhaft gewählte Ansicht ist nur die Startauswahl neuer Tabs; eine Bereichswahl in einem anderen Tab wechselt kein laufendes Textfeld. Während des Schreibens werden Baum-/Bestandsprojektionen kurz gebündelt, die tatsächlichen lokalen Einzeltransaktionen laufen weiter. Der automatische Drive-Abgleich wartet auf eine Schreibpause im Skript und prüft diese auch nach Netzwerkantworten vor dem Entpacken; interne Verschiebung ist kein Speicherfehler und bestätigt keinen neuen entfernten Stand.
+
 Ohne Verbindung bleibt der zuletzt benutzte Bestand lokal editierbar. Der erste ausdrücklich gewählte bestehende Drive-Speicherort darf den noch ungebundenen Anfangsbestand übernehmen; die lokale Ausgangskopie bleibt erhalten. Ein späterer Konto-/Rootwechsel übernimmt keine Texte aus dem bisherigen gebundenen Bestand: der neue Bereich erhält seinen eigenen Bestand. Frühere lokale Bestände bleiben über einen klar beschrifteten Bestandszugang erreichbar. Keine automatische Querveröffentlichung zwischen Konten oder Speicherbereichen. Jede asynchrone Operation prüft die eingefrorene Konto-/Root-/Sitzungsgeneration vor und nach I/O; späte Antworten dürfen den neuen Bestand nicht verändern.
 
 ## Datenmodell und konkurrierende Änderungen

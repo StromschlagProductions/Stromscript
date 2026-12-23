@@ -64,6 +64,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Werkzeuge → Spielzeitmodelle vergleichen …** | Experimentelle Vergleichsrechnung | [Spielzeit](#pruefen-spielzeit) |
 | **Werkzeuge → Schreibmaschinensound …** | Optionaler Schreibklang mit gemeinsamer Lautstärke | [Schreibmaschinensound](#schreiben-schreibklang) |
 | **Hilfe → STROMSCRIPT-Hilfe** | Diese Hilfe | – |
+| **Hilfe → Was ist neu?** | Änderungshistorie mit Version, Datum, Neuerungen und Korrekturen | [Programmversion](#start-version) |
 | **Hilfe → Über STROMSCRIPT** | Startfenster mit Version und Einstieg | – |
 
 <!-- suchbegriffe: Dateimenü, Bearbeitenmenü, Ansichtmenü, Werkzeugmenü, Hilfemenü, Menüleiste, Menüpunkt -->

@@ -15,6 +15,8 @@ Groß-/Kleinschreibung und ganze Wörter sind optional. Die normale Textsuche un
 
 Beim gezielten Sprung in verborgene Inhalte wechselt STROMSCRIPT sichtbar zum vollständigen Skript und meldet das Aufheben von Solo/Mute beziehungsweise der reinen Notizansicht. Die Sucheingabe selbst zieht keinen Fokus ins Skript.
 
+**Vorherige** und **Nächste** bringen die gewählte Stelle möglichst in die vertikale Mitte des tatsächlich sichtbaren Skriptbereichs. Dabei werden Dokumentgrenzen, Skriptzoom, Seiten-/fortlaufende Ansicht und ein davorliegendes verschobenes Werkzeugfenster berücksichtigt. Die Anleitung bleibt in der allgemeinen Programmhilfe; Suche und Fehlerprüfung haben keinen zusätzlichen langen Hilfeblock.
+
 „Ersetzen“ bearbeitet nur den aktuellen Treffer. Leerer Ersatztext entfernt ihn. „Alle ersetzen“ verarbeitet die vorher angezeigte endliche Treffermenge einmal als gemeinsamen Undo-Schritt. Auch ein Ersatz, der den Suchtext erneut enthält, löst keine Wiederholung aus. Ein einzelner Ersatz fährt hinter dem eingefügten Text fort.
 
 Absatzarten, IDs und fremde Metadaten bleiben erhalten. Ersatz übernimmt die Auszeichnungen des ersten gefundenen Zeichens; außerhalb des Treffers bleibt auch gemischte Formatierung unverändert. Szenenüberschriften werden gemäß ihrer normalen Regel vollständig groß gespeichert. Rollenzeilen sind suchbar, werden aber aus normalem Ersetzen ausgeschlossen. „Rolle umbenennen …“ öffnet die vorhandene Rollenverwaltung für die konkrete Kennung; nur dort erfolgt eine echte Umbenennung. Sammelergebnisse nennen ausgelassene Rollentreffer.

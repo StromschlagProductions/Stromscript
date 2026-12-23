@@ -796,8 +796,8 @@ export class DriveApi {
     return {id:confirmed.id,folderId:confirmed.folderId,digest};
   }
 
-  ideaLab(root:string,accountId:string){
-    return new LabDrive({request:(url,init)=>this.request(url,init),list:q=>this.list(q),file:id=>this.file(id),checkFolder:id=>this.checkFolder(id),createMetadata:meta=>this.createMetadata(meta)},{root,accountId});
+  ideaLab(root:string,accountId:string,checkIdle:()=>void=()=>{}){
+    return new LabDrive({request:(url,init)=>this.request(url,init),list:q=>this.list(q),file:id=>this.file(id),checkFolder:id=>this.checkFolder(id),createMetadata:meta=>this.createMetadata(meta)},{root,accountId},checkIdle);
   }
 
   async generateId(): Promise<string> {

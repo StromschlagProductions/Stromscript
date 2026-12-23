@@ -19,10 +19,10 @@ export async function textPayload(title:string,text:string):Promise<TextPayload>
 }
 /** Allocate/reserve only. The caller uploads every returned Markdown payload
  * before publishing this complete index as the multi-file commit point. */
-export async function packLab(data:LabData,scope:LabBinding,deviceId:string,allocate:(payload:TextPayload)=>Promise<TextRef>):Promise<{index:LabIndex;texts:TextPayload[]}>{
- validateLab(data);const payloads=new Map<string,TextPayload>(),refs=new Map<string,Promise<TextRef>>();
+export async function packLab(data:LabData,scope:LabBinding,deviceId:string,allocate:(payload:TextPayload)=>Promise<TextRef>,check:()=>void=()=>{}):Promise<{index:LabIndex;texts:TextPayload[]}>{
+ check();validateLab(data);const payloads=new Map<string,TextPayload>(),refs=new Map<string,Promise<TextRef>>();
  const ref=async(title:string,text:string)=>{
-  const payload=await textPayload(title,text),key=payload.sha256;
+  check();const payload=await textPayload(title,text),key=payload.sha256;check();
   if(!refs.has(key)){const pending=(async()=>{const assigned=reference(await allocate(payload));if(assigned.sha256!==payload.sha256||assigned.bytes!==payload.bytes)throw Error('Die vorgemerkte Textdatei gehört zu einer anderen Notizfassung.');return assigned;})();refs.set(key,pending);payloads.set(key,payload);}
   return refs.get(key)!;
  };
@@ -60,12 +60,12 @@ export function indexReferences(index:LabIndex):TextRef[]{
  if([...refs.values()].reduce((sum,r)=>sum+r.bytes,0)>64*1024*1024)throw Error('Die Idea-Lab-Textreferenzen überschreiten die Speichergrenze.');
  return [...refs.values()];
 }
-export async function unpackLab(raw:unknown,scope:LabBinding,load:(ref:TextRef)=>Promise<Uint8Array>):Promise<LabData>{
- const index=inspectIndex(raw,scope),bytes=new Map<string,string>();
+export async function unpackLab(raw:unknown,scope:LabBinding,load:(ref:TextRef)=>Promise<Uint8Array>,check:()=>void=()=>{}):Promise<LabData>{
+ check();const index=inspectIndex(raw,scope),bytes=new Map<string,string>();
  for(const ref of indexReferences(index)){
   const body=await load(ref);
   if(!(body instanceof Uint8Array)||body.byteLength!==ref.bytes||await checksum(body)!==ref.sha256)throw Error('Eine Idea-Lab-Textdatei wurde nicht vollständig und unverändert bestätigt.');
-  let decoded:string;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(body);}catch{throw Error('Eine Idea-Lab-Textdatei ist kein gültiges UTF-8.');}bytes.set(ref.id,decoded);
+  check();let decoded:string;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(body);}catch{throw Error('Eine Idea-Lab-Textdatei ist kein gültiges UTF-8.');}bytes.set(ref.id,decoded);
  }
  const text=(title:string,ref:TextRef)=>{const body=bytes.get(ref.id),prefix='# '+title+'\n\n';if(body===undefined||!body.startsWith(prefix))throw Error('Titel und Markdown-Fassung des Idea Lab stimmen nicht überein.');return body.slice(prefix.length);};
  const notes:LabData['notes']={};
@@ -74,5 +74,5 @@ export async function unpackLab(raw:unknown,scope:LabBinding,load:(ref:TextRef)=
   if(alternatives)value.alternatives=alternatives.map(copy=>({...copy,text:text(copy.title,copy.text)}));
   return {...v,dot:{...v.dot},value};
  })};
- return validateLab({...structuredClone(index.data),notes});
+ check();return validateLab({...structuredClone(index.data),notes});
 }

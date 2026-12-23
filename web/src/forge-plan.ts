@@ -1,12 +1,15 @@
 import type { Ideas } from "./ideas";
 import type { TimelineContext, TimelineView } from "./timeline/contracts";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
-import {activeEntry} from './workspace';
+import {activeEntry,currentView} from './workspace';
 import {
   categories, categoryLabels, clockText, effectiveCategory, explicitCategory, firstLine, maxTargetSeconds, modelRole,
   placement, positionText, targetSeconds,
 } from "./forge-plan-data";
 import "./forge-plan.css";
+import {modelStations,stationRole} from './model-stations';
+import {chooseModelStation} from './model-station-choice';
+import {narrativePatch} from './narrative-timeline/library';
 
 /* Story Forge planning: placed thoughts on the shared minute timeline.
    The idea list stays the single source; this module only filters and draws it.
@@ -304,22 +307,23 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     button(actions,at===null?'Auf Zeitleiste platzieren …':'Direkt verschieben …',()=>beginPlacement(entry.id));
     if (at !== null) {
       // Removing the assignment never deletes the thought.
-      const remove = button(actions, "Zuordnung entfernen", () => { ideas.update(entry.id, { plan: undefined, modelRole: undefined }); message.textContent = "Zuordnung entfernt. Der Gedanke bleibt im Ideenpool."; });
+      const remove = button(actions, "Zuordnung entfernen", () => { ideas.update(entry.id, { plan: undefined }); message.textContent = "Zeitposition entfernt. Der Gedanke bleibt im Ideenpool; eine vorhandene Modellzuordnung bleibt erhalten."; });
       remove.title = "Nur die Zeitposition entfernen; der Gedanke bleibt erhalten.";
     }
     categorySelect(actions, ideas, entry);
     const model = options.model(), role = modelRole(entry.extra);
-    if (model?.landmarks.length || role) {
+    if (modelStations(model).length || role) {
       const roleLabel = node("label", actions, "Modellfunktion "), choice = node("select", roleLabel);
       node("option", choice, "— keine —").value = "";
-      for (const landmark of model?.landmarks ?? []) node("option", choice, landmark.name).value = landmark.id;
-      if (role && role.model !== model?.id) node("option", choice, `${role.landmark} (anderes Modell)`).value = "__other";
-      choice.value = role ? (role.model === model?.id ? role.landmark : "__other") : "";
+      for (const station of modelStations(model)) node("option", choice, station.name).value = station.id;
+      const known=role?.model===model?.id&&modelStations(model).some(s=>s.id===role?.landmark)&&(!role?.libraryId||role.libraryId===currentView().narrativeLibraryId);
+      if (role && !known) node("option", choice, `${role.name??role.landmark} (erhaltene Zuordnung)`).value = "__other";
+      choice.value = role ? (known ? role.landmark : "__other") : "";
       choice.onchange = () => {
         if (choice.value === "__other") return;
-        ideas.update(entry.id, { modelRole: choice.value && model ? { model: model.id, landmark: choice.value } : undefined });
+        const station=modelStations(model).find(s=>s.id===choice.value),patch=narrativePatch(ideas.plan(),currentView().narrativeTimeline);ideas.update(entry.id, { modelRole: station&&model?stationRole(model,station,patch.modelLibrary.id):undefined },patch);
       };
-      const chosen = model?.landmarks.find(landmark => role?.model === model.id && landmark.id === role.landmark);
+      const chosen = known?modelStations(model).find(station => role?.model === model?.id && station.id === role?.landmark):undefined;
       if (chosen) node("p", detail, `${chosen.name}: ${chosen.explanation} Eine Zeitposition allein bestätigt diese Funktion nicht.`).className = "plan-detail-model";
     }
   }
@@ -390,7 +394,8 @@ export function attachIdeaActions(host: HTMLElement, ideas: Ideas, options: { pl
     if (at !== null) node("span", bar, `Geplant ${positionText(at, targetSeconds(ideas.plan()), ideas.estimateSeconds())}`).className = "idea-planned-position";
     const place = button(bar, at === null ? "Auf Zeitleiste platzieren …" : "Auf Zeitleiste verschieben …", () => {if(actionOwner===activeEntry()?.id)options.place(entry.id);});
     place.className = "idea-action-place";
-    if (at !== null) button(bar, "Zuordnung entfernen", () => ideas.update(entry.id, { plan: undefined, modelRole: undefined })).title = "Nur die Zeitposition entfernen; der Gedanke bleibt erhalten.";
+    button(bar,'Modellstation zuordnen …',()=>{if(actionOwner===activeEntry()?.id)chooseModelStation(ideas,entry.id);}).className='idea-action-station';
+    if (at !== null) button(bar, "Zuordnung entfernen", () => ideas.update(entry.id, { plan: undefined })).title = "Nur die Zeitposition entfernen; Modellzuordnung und Gedanke bleiben erhalten.";
     categorySelect(bar, ideas, entry);
   };
   // Pointer use keeps the caret in the list.

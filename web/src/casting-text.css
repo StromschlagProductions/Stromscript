@@ -6,4 +6,4 @@
 .casting-role-choice details { margin: 6px 0 0 26px; }
 .casting-role-choice details label { padding: 8px 0; white-space: pre-wrap; }
 .casting-call-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 18px 0 12px; }
-.casting-text-dialog > label > textarea { display: block; width: 100%; min-height: 280px; resize: vertical; font: 15px/1.5 ui-monospace,monospace; }
+.casting-text-dialog > label > textarea { display: block; width: 100%; min-height: 280px; resize: vertical; font: 400 calc(16px * var(--ui-scale))/1.5 ui-monospace,monospace; }

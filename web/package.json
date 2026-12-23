@@ -1,6 +1,7 @@
 {
   "name": "stromscript-web",
-  "version": "0.6.4",
+  "version": "0.7.0",
+  "stromscript": { "channel": "DEV" },
   "private": true,
   "type": "module",
   "scripts": {

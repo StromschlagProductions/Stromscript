@@ -44,3 +44,5 @@
 /* The title carries version/copyright first; avoid a duplicate footer line. */
 #stromscript-intro .intro-info { opacity: 0; animation: intro-art 6s ease-in-out forwards; }
 @media (prefers-reduced-motion: reduce) { #stromscript-intro .intro-info { opacity: 1; animation: none; } }
+.release-history { width:min(820px,calc(100vw - 24px)); height:min(740px,calc(100dvh - 24px)); }
+.release-history article { padding:8px 0 16px; border-bottom:1px solid #49515a; }.release-history h4 { margin:12px 0 4px; }.release-history ul { margin:0; padding-left:22px; }.release-history li { margin:5px 0; }

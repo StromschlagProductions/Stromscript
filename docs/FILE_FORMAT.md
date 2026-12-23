@@ -167,6 +167,16 @@ werden bei der Namenskorrektur nicht ersetzt.
 
 Das Format bleibt Version 2. Optionales `project.ideas` ist eine geordnete Liste von Einträgen `{ "id": UUID, "text": string }`. `text` enthält Zeilenumbrüche innerhalb eines Eintrags als `\n`. Die UUID bleibt beim Bearbeiten und Verschieben erhalten; kopierte Einträge erhalten eine neue. Zusätzliche unbekannte Felder eines Eintrags und unbekannte Projektfelder bleiben erhalten. Eine leere Liste wird nicht gespeichert; ältere Dateien ohne `ideas` öffnen unverändert. Die Ideenliste gehört zum Skriptdokument (eine Liste pro Dokument, auch bei leerem Skript), wird über dieselben lokalen, Datei-, Drive-, Wiederherstellungs- und Konfliktwege gespeichert und ist kein Skripttext: PDF, Fountain, Sprecher-, Szenen- und Produktionsausgaben lesen sie nicht. Doppelte oder ungültige Kennungen werden beim Öffnen abgewiesen.
 
+## I41 / I45 · unabhängiges Idea Lab und projektgebundene Modellstationen
+
+Idea Lab erweitert das Skriptformat nicht. Sein eigener versionierter IndexedDB-/Drive-Bestand, Mehrfachfassungen, Löschgruppen und Markdown-Commitpunkt sind in [IDEA_LAB_SYNC.md](IDEA_LAB_SYNC.md) festgelegt. Eine Projektübernahme erzeugt durch den vorhandenen Ideeneditor genau einen neuen `project.ideas`-Eintrag mit Titel, zwei Zeilenumbrüchen und vollständigem Text. Kein `plan`, `modelRole` oder `scriptNotes.items` wird dabei angelegt. Sammlungsexport ist lesbarer Text, kein Metadatenbackup.
+
+Die Modellzuordnung eines Projektgedankens verwendet das bestehende optionale `modelRole`: `{model, landmark, name?, modelName?, libraryId?}`. Bestehende Landmark-IDs bleiben unverändert; Phasen verwenden `phase:<stabile Phasen-ID>`. Die Namensfelder sind erhaltene Anzeigen für verwaiste Zuordnungen. Eigene Modellbibliotheken haben eine UUID `libraryId`; gleiche Zeilenkennungen aus fremden Bibliotheken werden nicht umgedeutet. Ein unbekanntes oder entferntes Ziel bleibt als Metadatum erhalten und erhält keine erfundene Modellzeit.
+
+`project.forgePlan.modelLibrary` hält optional `{format:"stromscript.narrative-library", version:1, id:UUID, preferences}`. `preferences` verwendet die vorhandenen Modellwahl-, Sichtbarkeits-, Zeitbasis- und Custom-Schema-Daten. Benutzerdefinierte Modell- und Stationskennungen sowie vollständige Texte gehören damit zur nativen Projektdatei und zu den bestehenden lokalen/Drive-/Konfliktwegen. Alte ausschließlich gerätebezogene `view.narrativeTimeline`-Werte bleiben Lesefallback; ein vorhandener Projektstand hat Vorrang. Änderungen eigener Modelle erhalten verbleibende IDs, neue Zeilen erhalten UUIDs. Unbekannte Felder werden erhalten; zukünftige Bibliotheksformate werden nicht schreibend zu Version 1 gemacht.
+
+Modellzuordnung samt erforderlicher Bibliotheksaufnahme bildet einen Schritt in der vorhandenen Ideen-History. `plan.at`, `forgePlan.targetSeconds`, Kategorie, Herkunft und `scriptNotes.items[].position` bleiben unabhängig. Die ungefähre Modellzeit ist nur Projektion aus vorhandener relativer Modellposition und gültiger Zeitbasis; kein zusätzlicher Minutenwert wird gespeichert. PDF, Fountain und Produktionsdaten erhalten weder Modellstationen noch Idea-Lab-Inhalte.
+
 
 
 ## I02 · persönliches Wörterbuch (Web-Prüfbranch 20.12.2026)

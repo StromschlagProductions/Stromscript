@@ -165,6 +165,8 @@ Deine lokal gesicherten Projekte bleiben bei einem Update erhalten.
 
 <!-- suchbegriffe: Update, Aktualisierung, neue Version, aktualisieren, Version, PWA, installierte App, neu laden -->
 
+**Hilfe → Was ist neu?** zeigt die mit dieser geladenen Fassung ausgelieferte Änderungshistorie, auch offline. Die Versionsangabe stammt aus demselben Programmpaket wie das Über-/Startfenster. Ein älterer geöffneter Offlineclient bezeichnet sich deshalb nicht als die inzwischen neuere Serverfassung.
+
 
 ## Private Schriftressource {#speichern-schriftressource}
 

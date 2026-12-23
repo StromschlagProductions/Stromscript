@@ -2,18 +2,23 @@ import {LabStore,type LabSnapshot} from './store';
 import {LabSync,type LabConnection} from './sync';
 import {dotKey,primary,type Note} from './model';
 interface Draft {scope:string;id:string;value:Note;bases:string[];serial:number;saved:number;running?:Promise<void>;error?:string}
+class ScriptActive extends Error {}
 /** App lifetime owns persistence; mounting/unmounting a workspace owns no writes. */
 class LabService {
  readonly store=new LabStore(scope=>{this.emit(scope);this.schedule();});
  private initialized?:Promise<LabSnapshot>;
  private listeners=new Set<(scope?:string)=>void>();
  private drafts=new Map<string,Draft>();
+ private revisions=new Map<string,number>();
  private sync=new LabSync(this.store);
  private provider:()=>LabConnection|undefined=()=>undefined;
  private timer?:ReturnType<typeof setTimeout>;private busy=false;private activity=0;
  private bindingKey?:string;private installed=false;
+ activeScope?:string;
  readonly statuses=new Map<string,{busy?:boolean;error?:string}>();
- ready(){return this.initialized??=this.store.initialize();}
+ connectionError?:{key:string;error:string};
+ ready(){return this.initialized??=this.store.initialize().then(snapshot=>{this.activeScope=snapshot.space.id;return snapshot;});}
+ async select(scope:string){await this.flush();const snapshot=await this.store.select(scope);this.activeScope=scope;this.emit();return snapshot;}
  watch(listener:(scope?:string)=>void){this.listeners.add(listener);return()=>{this.listeners.delete(listener);};}
  private emit(scope?:string){for(const listener of this.listeners)listener(scope);}
  private key(scope:string,id:string){return JSON.stringify([scope,id]);}
@@ -29,6 +34,7 @@ class LabService {
    while(draft.saved<draft.serial){const serial=draft.serial,value=structuredClone(draft.value);
     try{
      const result=await this.store.patch(draft.scope,'notes',draft.id,value,draft.bases);
+     this.revisions.set(draft.scope,Math.max(this.revisions.get(draft.scope)??0,result.space.revision));
      const own=result.register.values.filter(v=>v.dot.device===result.deviceId).sort((a,b)=>b.dot.counter-a.dot.counter)[0];
      if(!own)throw Error('Die lokale Notizfassung wurde nicht bestätigt.');
      draft.bases=[dotKey(own.dot)];draft.saved=serial;draft.error=undefined;
@@ -43,6 +49,7 @@ class LabService {
  forget(scope:string,id:string){const key=this.key(scope,id),d=this.drafts.get(key);if(!d||d.saved===d.serial)this.drafts.delete(key);}
  localPending(scope?:string){return [...this.drafts.values()].some(d=>(!scope||d.scope===scope)&&d.saved<d.serial);}
  localError(scope:string){return [...this.drafts.values()].find(d=>d.scope===scope&&d.error)?.error;}
+ latestRevision(scope:string){return this.revisions.get(scope)??0;}
  note(snapshot:LabSnapshot,id:string){return this.draft(snapshot.space.id,id)?.value??primary(snapshot.data.notes[id]).value;}
  connect(provider:()=>LabConnection|undefined){
   this.provider=provider;
@@ -51,31 +58,36 @@ class LabService {
    window.addEventListener('strom-drive-status',()=>{this.emit();this.schedule(100);});
    window.addEventListener('online',()=>this.schedule(100));window.addEventListener('focus',()=>this.schedule(200));
    document.querySelector('main')?.addEventListener('input',()=>{this.activity=Date.now();},{capture:true});
+   document.querySelector('main')?.addEventListener('keydown',event=>{if(!['Control','Shift','Alt','Meta'].includes(event.key))this.activity=Date.now();},{capture:true});
    window.addEventListener('beforeunload',event=>{if(this.localPending()){event.preventDefault();event.returnValue='';}});
    setInterval(()=>{if(!document.hidden)this.schedule(100);},30000);
   }
   this.schedule(100);
  }
  connection(){try{return this.provider();}catch{return undefined;}}
+ checkIdle(){if(Date.now()-this.activity<2000)throw new ScriptActive('Abgleich wartet auf eine Schreibpause.');}
  schedule(delay=1200){clearTimeout(this.timer);this.timer=setTimeout(()=>void this.tick(),delay);}
  async tick(){
-  if(this.busy)return;
+  if(this.busy){this.schedule(1000);return;}
   if(Date.now()-this.activity<2000){this.schedule(2100);return;}
-  const c=this.connection();if(!c||!navigator.onLine){this.emit();return;}
+  const connection=this.connection();if(!connection||!navigator.onLine){this.emit();return;}
+  const c:LabConnection={...connection,check:()=>{connection.check();this.checkIdle();}};
   this.busy=true;let scope:string|undefined;
+  this.connectionError=undefined;
   try{
    await this.ready();c.check();
    const key=JSON.stringify([c.accountId,c.root]);
    let target=(await this.store.spaces()).find(s=>!s.readOnly&&s.binding?.accountId===c.accountId&&s.binding.root===c.root);c.check();
-   if(this.bindingKey!==key){await this.flush();c.check();target=(await this.store.connect(c,c.label)).space;c.check();this.bindingKey=key;}
+   if(this.bindingKey!==key){await this.flush();c.check();target=(await this.store.connect({accountId:c.accountId,root:c.root},c.label,c.check)).space;c.check();this.bindingKey=key;this.activeScope=target.id;this.emit();}
    if(!target)throw Error('Idea-Lab-Speicherbereich ist nicht verfügbar.');scope=target.id;
    await this.flush(scope);c.check();this.statuses.set(scope,{busy:true});this.emit(scope);
    const run=()=>this.sync.run(scope!,c);
    const result=navigator.locks?await navigator.locks.request('stromscript-lab-sync:'+key,run):await run();c.check();
    this.statuses.set(scope,{});if(!result.confirmed)this.schedule(5000);
   }catch(error){
+   if(error instanceof ScriptActive){if(scope)this.statuses.set(scope,{});this.schedule(2100);return;}
    // A retired session cannot report an error for its replacement's workspace.
-   try{c.check();if(scope)this.statuses.set(scope,{error:(error as Error).message});}catch{}
+   try{c.check();if(scope)this.statuses.set(scope,{error:(error as Error).message});else this.connectionError={key:c.key,error:(error as Error).message};}catch{}
   }finally{this.busy=false;this.emit(scope);}
  }
 }

@@ -38,24 +38,27 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  const hint=el('p',pane,'Eine Sammlung anlegen oder eine Notiz auswählen.');hint.className='lab-empty';
  const retry=button(head,'Lokale Sicherung erneut versuchen',()=>void perform(async()=>{await service.flush(undefined,true);await refresh();},true));retry.hidden=true;
  let snapshot:LabSnapshot|undefined,selectedCollection:string|undefined,selectedNote:string|undefined,inTrash=false,disposed=false,dragging=false,revision=0,error='',popup:HTMLElement|undefined;
+ let typingUntil=0,refreshTimer:ReturnType<typeof setTimeout>|undefined;
  const dialogs=new Set<HTMLDialogElement>();
- const valid=(scope=snapshot?.space.id)=>{if(disposed||scope!==snapshot?.space.id)throw Error('Der Idea-Lab-Bereich wurde inzwischen gewechselt.');};
+ const valid=(scope=snapshot?.space.id)=>{if(disposed||scope!==snapshot?.space.id||scope!==service.activeScope)throw Error('Der Idea-Lab-Bereich wurde inzwischen gewechselt.');};
  const closeMenu=()=>{popup?.remove();popup=undefined;};
- async function perform(action:()=>unknown,retry=false){closeMenu();try{if(!retry)await service.flush(snapshot?.space.id);valid();error='';await action();if(!disposed)await refresh();}catch(e){if(!disposed){error=(e as Error).message;updateStatus();}}}
+ async function perform(action:()=>unknown,retry=false){closeMenu();const scope=snapshot?.space.id;try{if(!retry)await service.flush(scope);valid(scope);await refresh();valid(scope);error='';await action();if(!disposed)await refresh();}catch(e){if(!disposed){error=(e as Error).message;updateStatus();}}}
  async function refresh(){
-  const token=++revision;try{await service.ready();const [next,spaces]=await Promise.all([service.store.snapshot(),service.store.spaces()]);if(disposed||token!==revision)return;
+  const token=++revision;try{await service.ready();const [next,spaces]=await Promise.all([service.store.snapshot(service.activeScope),service.store.spaces()]);if(disposed||token!==revision)return;
    if(snapshot?.space.id!==next.space.id){remember();const saved=positions.get(next.space.id);selectedCollection=saved?.collection;selectedNote=saved?.note;inTrash=false;}
    snapshot=next;scopeSelect.replaceChildren(...spaces.map(space=>new Option(space.label+(space.readOnly?' · Ausgangskopie':''),space.id)));scopeSelect.value=next.space.id;scopeSelect.hidden=spaces.length<2;render();
   }catch(e){if(!disposed){error=(e as Error).message;updateStatus();}}
  }
  function remember(){if(snapshot)positions.set(snapshot.space.id,{collection:selectedCollection,note:selectedNote,start:body.selectionStart,end:body.selectionEnd,scroll:body.scrollTop});}
- scopeSelect.onchange=()=>void perform(async()=>{await service.store.select(scopeSelect.value);});
+ scopeSelect.onchange=()=>{const destination=scopeSelect.value;void perform(async()=>{await service.select(destination);});};
  function updateStatus(){
-  const scope=snapshot?.space.id,localFailure=scope&&service.localError(scope),sync=scope&&service.statuses.get(scope),pending=scope&&selectedNote&&service.draft(scope,selectedNote);
-  retry.hidden=!localFailure;status.classList.toggle('lab-error',!!(error||localFailure||sync&&sync.error));
+  const scope=snapshot?.space.id,localFailure=scope&&service.localError(scope),sync=scope&&service.statuses.get(scope);
+  const connectionError=service.connectionError?.key===service.connection()?.key?service.connectionError?.error:undefined;
+  retry.hidden=!localFailure;status.classList.toggle('lab-error',!!(error||localFailure||sync&&sync.error||connectionError));
   const local=localFailure?'Lokale Sicherung fehlgeschlagen: '+localFailure:service.localPending(scope)?'Wird lokal gesichert …':'Lokal gesichert';
   const c=service.connection(),same=!!c&&snapshot?.space.binding?.root===c.root&&snapshot.space.binding.accountId===c.accountId;
-  const drive=!snapshot?.space.binding?'Nur auf diesem Gerät':!same?'Drive getrennt · lokale Daten bleiben erhalten':!navigator.onLine?'Offline · Drive-Abgleich ausstehend':sync&&sync.error?'Drive-Abgleich ausstehend: '+sync.error:sync&&sync.busy?'Drive-Abgleich läuft …':snapshot.space.pending||!snapshot.space.receipt?'Drive-Abgleich ausstehend':'Drive-Stand bestätigt';
+  const outstanding=!!snapshot&&(snapshot.space.pending||service.localPending(scope)||service.latestRevision(scope!)>snapshot.space.revision);
+  const drive=connectionError?'Drive-Verbindung: '+connectionError:!snapshot?.space.binding?'Nur auf diesem Gerät':!same?'Drive getrennt · lokale Daten bleiben erhalten':!navigator.onLine?'Offline · Drive-Abgleich ausstehend':sync&&sync.error?'Drive-Abgleich ausstehend: '+sync.error:sync&&sync.busy?'Drive-Abgleich läuft …':outstanding||!snapshot.space.receipt?'Drive-Abgleich ausstehend':'Drive-Stand bestätigt';
   status.textContent=error||(!snapshot?'Idea Lab konnte nicht geöffnet werden.':snapshot.space.readOnly?'Schreibgeschützte lokale Ausgangskopie':local+' · '+drive);
  }
  function render(){
@@ -91,7 +94,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
    if(orphans.length){const group=el('div',tree);group.className='lab-trash-notes';el('h3',group,'Einzeln gelöschte Notizen');for(const id of orphans)row(group,'notes',id,primary(data.notes[id]).value.title);}}
   if(!tree.childElementCount)el('p',tree,inTrash?'Der Papierkorb ist leer.':'Noch keine Sammlung.');
  }
- function edit(){if(!snapshot||!selectedNote||inTrash||snapshot.space.readOnly)return;const r=snapshot.data.notes[selectedNote],note=service.note(snapshot,selectedNote);service.edit(snapshot.space.id,selectedNote,{...note,title:title.value,text:body.value},[dotKey(primary(r).dot)]);updateStatus();}
+ function edit(){if(!snapshot||!selectedNote||inTrash||snapshot.space.readOnly)return;typingUntil=performance.now()+240;const r=snapshot.data.notes[selectedNote],note=service.note(snapshot,selectedNote);service.edit(snapshot.space.id,selectedNote,{...note,title:title.value,text:body.value},[dotKey(primary(r).dot)]);updateStatus();}
  title.oninput=edit;body.oninput=edit;
  function ask(label:string,initial='',options?:[string,string][],message?:string):Promise<string|undefined>{
   const scope=snapshot!.space.id,d=el('dialog',document.body);d.className='project-dialog lab-dialog';d.setAttribute('aria-label',label);el('h2',d,label);if(message)el('p',d,message);
@@ -111,7 +114,11 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  function menu(kind:'notes'|'collections',id:string,anchor:HTMLElement,x?:number,y?:number){
   closeMenu();const scope=snapshot!.space.id;popup=el('div',document.body);popup.className='lab-menu';popup.setAttribute('role','menu');claimContextMenu(popup);
   const add=(label:string,action:()=>unknown)=>{const b=button(popup!,label,()=>void perform(async()=>{valid(scope);return action();}));b.setAttribute('role','menuitem');return b;};
-  if(inTrash){if(!snapshot!.space.readOnly)add('Wiederherstellen',()=>change((data,device)=>kind==='notes'?restoreNote(data,id,device):restoreCollection(data,id,device)));if(kind==='notes')add('Konfliktfassungen ansehen',()=>versions(id));}
+  if(inTrash){if(!snapshot!.space.readOnly){
+   const parent=kind==='notes'?primary(snapshot!.data.notes[id]).value.collectionId:undefined;
+   if(parent&&hasDeletion(snapshot!.data.collections[parent]))add('Sammlung und Notiz wiederherstellen',()=>change((data,device)=>restoreNote(restoreCollection(data,parent,device),id,device)));
+   else add('Wiederherstellen',()=>change((data,device)=>kind==='notes'?restoreNote(data,id,device):restoreCollection(data,id,device)));
+  }if(kind==='notes')add('Konfliktfassungen ansehen',()=>versions(id));}
   else{
    if(!snapshot!.space.readOnly){
     if(kind==='collections')add('Neue Notiz',()=>newNote(id));add('Umbenennen',()=>rename(kind,id));
@@ -144,7 +151,14 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  const outside=(e:PointerEvent)=>{if(popup&&!popup.contains(e.target as Node))closeMenu();};const keys=(e:KeyboardEvent)=>{if(popup&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeMenu();}};
  document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',keys,true);
  const stopSort=labSort(tree,target=>void perform(()=>move(target)),on=>{dragging=on;if(!on&&snapshot)renderTree();});
- const unwatch=service.watch(scope=>{if(!scope||scope===snapshot?.space.id)void refresh();else if(!snapshot)void refresh();});
+ const scheduledRefresh=()=>{
+  if(disposed)return;
+  const scope=snapshot?.space.id;
+  if(scope!==service.activeScope){void refresh();return;}
+  if(performance.now()<typingUntil||scope&&service.localPending(scope)&&!service.localError(scope)){updateStatus();clearTimeout(refreshTimer);refreshTimer=setTimeout(scheduledRefresh,260);return;}
+  void refresh();
+ };
+ const unwatch=service.watch(scope=>{if(!scope||scope===snapshot?.space.id||!snapshot)scheduledRefresh();});
  void refresh();
- return()=>{remember();disposed=true;revision++;unwatch();stopSort();closeMenu();for(const d of dialogs)d.close();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);root.remove();};
+ return()=>{remember();disposed=true;revision++;clearTimeout(refreshTimer);unwatch();stopSort();closeMenu();for(const d of dialogs)d.close();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);root.remove();};
 }

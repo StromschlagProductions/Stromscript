@@ -9,6 +9,7 @@ interface Anchor {
   offset: number;
   height: number;
   current: () => boolean;
+  center?: {obstruction?:HTMLElement;valid:()=>boolean};
 }
 const anchors = new WeakMap<HTMLElement, ZoomAnchor>();
 /** A queued document restore must not overwrite a newer explicit zoom intent. */
@@ -21,6 +22,9 @@ export const releaseZoomViewport = (editor: HTMLElement) => anchors.get(editor)?
 export const holdWritingViewport = (editor: HTMLElement) => { const anchor = anchors.get(editor); anchor?.begin(); anchor?.finish(); };
 /** Explicit scene navigation replaces the old read position after selecting it. */
 export const alignSceneViewport = (editor: HTMLElement, pos: number) => anchors.get(editor)?.align(pos);
+/** Finding navigation uses this same viewport owner, so pagination/zoom cannot
+ * later impose an opposing edge scroll. A movable tool may obscure one part. */
+export const centerFindingViewport = (editor:HTMLElement,pos:number,obstruction:HTMLElement,valid:()=>boolean) => anchors.get(editor)?.align(pos,{obstruction,valid});
 
 /** An ephemeral viewport lease, never an editor transaction or saved project field.
  * Geometry comes from the live text/scroll boxes, independent of CSS zoom/transform.
@@ -59,7 +63,7 @@ export class ZoomAnchor {
   active() {
     const a = this.anchor;
     return !!a && !this.view.isDestroyed && !this.viewport.inert &&
-      this.view.state.doc === a.doc && a.current() &&
+      this.view.state.doc === a.doc && a.current() && (!a.center||a.center.valid()) &&
       a.doc.nodeAt(a.block)?.attrs.id === a.id;
   }
   private observe() {
@@ -67,6 +71,7 @@ export class ZoomAnchor {
     this.resize.observe(this.extent); this.resize.observe(this.viewport);
     this.mutations.observe(this.page, { attributes: true, attributeFilter: ["style", "data-pagination", "data-pages"] });
     this.mutations.observe(this.extent, { attributes: true, attributeFilter: ["style"] });
+    if(this.anchor?.center?.obstruction){this.resize.observe(this.anchor.center.obstruction);this.mutations.observe(this.anchor.center.obstruction,{attributes:true,attributeFilter:['style','open']});}
   }
   /** Only called on actual area/tab navigation, never on autosave or keystrokes.
    * Weak keys neither retain closed documents nor revive changed revisions. */
@@ -85,12 +90,12 @@ export class ZoomAnchor {
     this.revision++; this.observe(); this.finish();
   }
   /** Keep the original line through a burst, even before an earlier zoom paints. */
-  align(pos: number) {
+  align(pos: number,center?:Anchor['center']) {
     this.release();
     const current = this.scope(), point = this.view.state.doc.resolve(pos);
     if (!current || this.viewport.inert || !point.depth || !point.parent.isTextblock || !point.parent.attrs.id) return;
     this.anchor = { doc: this.view.state.doc, block: point.before(), id: point.parent.attrs.id,
-      offset: point.parentOffset, height: 8, current };
+      offset: point.parentOffset, height: 8, current,...(center?{center}:{}) };
     this.revision++; this.observe(); this.finish();
   }
   begin() {
@@ -166,15 +171,31 @@ export class ZoomAnchor {
     if (!this.active()) { this.cancel(); return; }
     const a = this.anchor, bounds = this.viewport.getBoundingClientRect();
     const caret = this.textRect(a.block + 1 + a.offset);
-    const delta = caret.top - bounds.top - a.height;
+    let height=a.height;
+    if(a.center){
+      const top=bounds.top+8,bottom=bounds.bottom-8,blocked=a.center.obstruction?.getBoundingClientRect();
+      let spans:[[number,number],...Array<[number,number]>]=[[top,bottom]];
+      if(blocked&&blocked.left<caret.right+4&&blocked.right>caret.left-4&&blocked.bottom>top&&blocked.top<bottom){
+        const available:Array<[number,number]>=[];if(blocked.top-8>top)available.push([top,Math.min(bottom,blocked.top-8)]);if(blocked.bottom+8<bottom)available.push([Math.max(top,blocked.bottom+8),bottom]);
+        if(available.length)spans=available as typeof spans;
+      }
+      const [from,to]=spans.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0];height=(from+to)/2-bounds.top-(caret.bottom-caret.top)/2;
+    }
+    const delta = caret.top - bounds.top - height;
+    const centerMaximum=a.center?Math.max(0,this.viewport.scrollHeight-this.viewport.clientHeight-this.reserve.offsetHeight):undefined;
     // scrollTop is quantized in some engines. Below 3/4 CSS px another write
     // can oscillate between two equally close integer scroll positions.
-    if (Math.abs(delta) > .75) {
+    if (Math.abs(delta) > .75 || centerMaximum!==undefined&&this.viewport.scrollTop>centerMaximum+.5) {
       const style = getComputedStyle(this.viewport);
       let logicalHeight = parseFloat(style.height);
       if (style.boxSizing !== "border-box") logicalHeight += parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
       const units = bounds.height / logicalHeight || 1;
-      this.viewport.scrollTop += delta / units; // the browser clamps real limits
+      if(a.center){
+        // Scene navigation owns a pre-existing view-only tail. Finding jumps
+        // respect the actual document extent rather than centering into it.
+        const next=Math.max(0,Math.min(centerMaximum!,this.viewport.scrollTop+delta/units));
+        if(Math.abs(next-this.viewport.scrollTop)>.5)this.viewport.scrollTop=next;
+      }else this.viewport.scrollTop += delta / units; // scene anchors keep their established tail
     }
   };
   private changed = () => {

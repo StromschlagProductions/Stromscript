@@ -18,6 +18,10 @@ import { getModel } from "./narrative-timeline/models";
 import { readPreferences } from "./narrative-timeline/preferences";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
 import { mountLab } from './idea-lab/view';
+import {attachModelStations} from './forge-stations';
+import {narrativePatch} from './narrative-timeline/library';
+import {projectNarrative} from './narrative-timeline/library';
+import {holdDocumentEdit} from './edit-leases';
 
 const sections = ["Skript", "Rollen & Besetzung", "Casting & Besetzung", "Aufnahmestand", "Castingtexte", "Unterlagen & Berichte", "Story Forge", "Idea Lab"];
 /** Device navigation owns no document data. Existing entry-bound author forms
@@ -166,6 +170,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     section.insertBefore(actions,area);
     const ideaActions = attachIdeaActions(actions, ideas, { place: id => {showGraphic(true,true);lane?.beginPlacement(id);} });
     cleanup.push(() => ideaActions.dispose());
+    const modelHost=el('div',section);modelHost.className='forge-model-controls';actions.before(modelHost);
+    const stations=attachModelStations(section,area,bar,ideas,()=>model);cleanup.push(()=>stations.dispose());
     const view = timeline = createTimeline(root, runtime, navigation, { planning: true, headHost: headMain });
     const timelineRoot = root.querySelector<HTMLElement>(".scene-timeline")!;
     const planRow = el("div", timelineRoot); planRow.className = "forge-plan-row";
@@ -182,18 +188,22 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     }
     showGraphic(compactShown());
     const revealInList = (id:string) => ideas.reveal(id);
+    let editingModel=false;const releaseModelEdit=entry?holdDocumentEdit(entry,()=>editingModel&&activeEntry()===entry&&generation===token):()=>{};
+    cleanup.push(releaseModelEdit);
     const overlay = createNarrativeComponent({
-      controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
+      controlsHost: modelHost, bandsHost: view.overlayHost,
       preferences: currentView().narrativeTimeline,
       setTimeBasis: basis => view.setTimeBasis(basis),
       savePreferences: preferences => {
         if (activeEntry() === entry && generation === token)
-          saveView({ ...currentView(), narrativeTimeline: preferences });
+          {ideas.setPlan(narrativePatch(ideas.plan(),preferences));ideas.flush();window.dispatchEvent(new Event('strom-narrative-model'));stations.refresh();}
       },
-      onModel: next => { if (next !== model) { model = next; lane?.refresh(); } },
+      onModel: next => { if (next !== model) { model = next; lane?.refresh();stations.refresh(); } },
+      editingChanged:value=>{editingModel=value;},
     });
+    const syncModel=ideas.onChange(()=>overlay.setPreferences(projectNarrative(ideas.plan())??currentView().narrativeTimeline));
     const unsubscribe = view.subscribe(context => overlay.update(context));
-    view.onDispose(() => { unsubscribe(); overlay.dispose(); });
+    view.onDispose(() => { unsubscribe();syncModel(); overlay.dispose(); });
     lane = attachPlanLane(view, { ideas, controlsHost: planRow, detailHost: planDetail, revealInList, model: () => model });
   }
   function setOpen(value: boolean, save = false) {

@@ -1,10 +1,10 @@
 import { presentDialog } from "./window-frame";
-import { version } from '../package.json';
+import {productVersion} from './product-version';
 import './intro.css';
 
 const startupKey = 'stromscript-show-intro';
 const asset = (name: string) => `${import.meta.env.BASE_URL}branding/startscreen/${name}`;
-export const productVersion = `${version} DEV`;
+export {productVersion} from './product-version';
 
 /** Device chrome only: no workspace, document or editor history is modified. */
 export function initializeIntro() {
@@ -81,7 +81,8 @@ export function initializeIntro() {
     if (!target.closest('header, nav, .floating-menu, .context-menu, #program-help, dialog')) writingFocus = target;
   });
   manual.onclick = () => { help.open = false; void import('./help/viewer').then(viewer => viewer.openProgramHelp(undefined, writingFocus)); };
-  help.lastElementChild!.append(manual, about); document.querySelector('header nav')!.append(help);
+  const changes=document.createElement('button');changes.id='release-history-open';changes.textContent='Was ist neu?';changes.onclick=()=>{help.open=false;void import('./release-history').then(module=>module.showReleaseHistory());};
+  help.lastElementChild!.append(manual, changes, about); document.querySelector('header nav')!.append(help);
   let show = true;
   try { show = localStorage.getItem(startupKey) !== 'false'; } catch { /* Still closable without storage. */ }
   return () => { if (show) open(true); };

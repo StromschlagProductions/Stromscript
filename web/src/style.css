@@ -1404,7 +1404,8 @@ aside h2 {
   color: #394650;
 }
 #scenes button {
-  font-size: calc(14.4px * var(--ui-scale));
+  font-size: calc(14px * var(--ui-scale));
+  font-weight:500;
   line-height: 1.35;
   padding: calc(10px * var(--ui-scale)) calc(10px * var(--ui-scale))
     calc(28px * var(--ui-scale)) calc(38px * var(--ui-scale));
@@ -2383,6 +2384,8 @@ body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before {
 
 /* Generated numbering uses the document face/size, independent of a 14-pt heading. */
 :is(.tiptap,.script-measure) p[data-number]::before {font-family:"Courier Prime";font-size:12pt;line-height:12pt;}
+body[data-profile="compact"][data-bohemian="ready"] :is(.tiptap,.script-measure) p[data-number]::before {font:normal 14pt/16pt var(--heading-font);text-decoration:none;}
+body[data-profile="compact"][data-bohemian="ready"] :is(.tiptap,.script-measure) p[data-kind="0"] .scene-heading-text :is(strong,b,em,i) {font-weight:400;font-style:normal;}
 
 /* Generated script ink follows the black document text, not shell text. */
 .page-number { color:#000000; }

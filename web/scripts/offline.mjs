@@ -4,7 +4,9 @@ import { execFileSync } from "node:child_process";
 const digest = value => createHash("sha256").update(value).digest("hex");
 const html = await readFile("dist/index.html", "utf8");
 const sourceCommit = process.env.GITHUB_SHA || execFileSync("git", ["rev-parse", "HEAD"], {encoding:"utf8"}).trim();
+const product=JSON.parse(await readFile('package.json','utf8'));
 await writeFile("dist/build-info.json", JSON.stringify({schemaVersion:1, sourceCommit,
+  version:product.version,channel:product.stromscript.channel,productVersion:product.version+' '+product.stromscript.channel,
   mode: process.env.VITE_WORKPLACE_PREVIEW === "1" ? "qa" : "production",
   entry: html.match(/<script[^>]+src="([^"]+)"/)[1]}, null, 2) + "\n");
 const files = (await readdir("dist", { recursive: true })).filter(p => (/\.(html|js|mjs|css|ttf|woff2|txt|png|webp|ico|webmanifest|json|svg|wasm|aff|dic|gz|md|wav)$/.test(p) || p.startsWith("spelling/licenses/")) && p !== "sw.js").sort();

@@ -24,11 +24,15 @@ Wo die Take-Nummern stehen, stellst du unabhängig vom Profil unter **Ansicht �
 
 1. **Ansicht → Bohemian Typewriter einrichten …** öffnen.
 2. Mit **Schriftdatei auswählen …** deine originale TTF-/OTF-Datei wählen. STROMSCRIPT prüft Namen und deutsche Umlaute, lädt die Schrift und speichert sie auf diesem Gerät. Ist eine gültige Originalschrift bereits lokal eingerichtet, brauchst du sie nicht erneut auszuwählen.
-3. **Einrichtung speichern** schließt die lokale Einrichtung ab. Ohne Drive bleibt sie vollständig lokal nutzbar.
+3. Nach bestätigter lokaler Speicherung steht **Einrichtung abgeschlossen** im Fenster. Ein weiterer Speicherklick ist nicht nötig. Ohne Drive bleibt die Schrift vollständig lokal nutzbar.
 
 Kann das lokale Speichern nicht bestätigt werden, bleibt die geprüfte Schrift zunächst nur in der laufenden Sitzung verfügbar. Prüfe den freien Gerätespeicher und wähle **Einrichtung speichern** erneut. Die bereits geprüfte Datei musst du dafür nicht noch einmal auswählen; Offlineverfügbarkeit wird erst nach erfolgreichem Speichern bestätigt.
 
 **Auf weiteren Geräten automatisch laden:** Richte bei Bedarf im selben Fenster die bestehende Drive-Verbindung ein. Die angezeigte Verbindung nennt das Konto und den gewählten STROMSCRIPT-Bereich. Setze bewusst **Schrift bewusst privat über dieses Drive-Konto bereitstellen** und klicke **Einrichtung speichern**. STROMSCRIPT erstellt beziehungsweise verwendet darin selbst den appverwalteten Ordner **Schriften** und bestätigt erst nach Rücklesen die Übertragung.
+
+Während des Speicherns bleibt der Knopf gesperrt. Bestätigte Zustände erscheinen fett im vorhandenen Erfolgsgrün. Lokale Verfügbarkeit und private Drive-Bestätigung werden getrennt angezeigt. Nach Abschluss ist kein weiterer Upload nötig; erst eine andere Schrift oder eine neue bewusste Bereitstellungswahl bietet erneut Speichern an. Der Ansicht-Eintrag lautet bei tatsächlich geladener, geprüfter Originalschrift **✓ Bohemian Typewriter – verfügbar** und öffnet weiterhin die Einrichtung.
+
+In KADAITCHA Compact stehen Titel und Szenennummer mit verfügbarer Bohemian Typewriter beide normal in 14 Punkt auf derselben Grundlinie. Nur der Titel ist unterstrichen; die Nummer bleibt in ihrer Nummernspalte. Reguläre Skriptschrift und Take-Nummern behalten ihre Gestaltung.
 
 Auf einem weiteren Gerät verbindest du STROMSCRIPT mit demselben Konto und Bereich. Eine vorhandene appverwaltete Schrift wird automatisch geladen, erneut geprüft und lokal gespeichert. Danach funktioniert sie auch offline und nach einem Neustart ohne Dateiauswahl. Der erste Abruf benötigt Internet und eine gültige Google-Verbindung; eine erneute Anmeldung kann erforderlich sein. Eine von Hand irgendwo in Drive abgelegte Datei ist nicht automatisch eine für STROMSCRIPT zugängliche Ressource.
 
@@ -175,7 +179,7 @@ Der **Fokusmodus** blendet Menüs, Werkzeugleiste, Dokumenttabs und Seitenleiste
 
 ## Seitenleisten und Bereiche {#ansicht-leisten}
 
-- **Links** wählst du den Arbeitsbereich: **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Mit „‹“ klappst du die linke Leiste ein.
+- **Links** wählst du den Arbeitsbereich: **Idea Lab**, **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Idea Lab funktioniert ohne Skript; dort sind die Projekttabs verborgen. Mit „‹“ klappst du die linke Leiste samt Markenkopf ein.
 - **Rechts** neben dem Skript liegen die Reiter **Szenen**, **Ideenpool** und **Rollen**. `F6` oder „›“ klappt die Leiste ein und wieder aus.
 - **Oben** zeigen Dokumenttabs alle geöffneten Dokumente. Wechseln mit Klick oder `Strg+Alt+→` (zurück: `Strg+Umschalt+Alt+→`). In der als App installierten Fassung geht auch `Strg+Tab`; im normalen Browserfenster wechselt `Strg+Tab` dagegen die Browsertabs.
 - **Infos** in der Statuszeile: Hier wählst du, was unten angezeigt wird – Seite, Szene, Take, Wortanzahl, Spielzeit (als experimentelle Schätzung), Spielzeit der Szene und die Zeitposition im Dialog.
@@ -192,5 +196,7 @@ Der **Fokusmodus** blendet Menüs, Werkzeugleiste, Dokumenttabs und Seitenleiste
 - **Erledigte ausblenden** – als erledigt markierte Notizen verschwinden aus der Ansicht.
 
 Das ändert nur die Ansicht. Notizen erscheinen nie im PDF, im Druck, im Fountain-Export oder in der Spielzeit.
+
+**Nur Notizen** übernimmt denselben Skriptzoom wie **Skript und Notizen**, auch unmittelbar beim Wechseln. Kästen, Text und Abstände skalieren gemeinsam; eine zusätzliche Notizzoom-Einstellung gibt es nicht.
 
 <!-- suchbegriffe: Notiz, Notizen, Hinweis, Kommentar, Anmerkung, Skriptnotiz, ausblenden, verbergen -->

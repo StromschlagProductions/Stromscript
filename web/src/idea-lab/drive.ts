@@ -13,7 +13,7 @@ const invalid=(message:string):never=>{throw new LabDriveError(message);};
 /** All requests go through the existing authenticated/abortable Drive client.
  * This capability is scoped to one verified account and selected app root. */
 export class LabDrive {
- constructor(private wire:LabWire,readonly scope:LabBinding){if(!googleId(scope.root)||!googleId(scope.accountId))invalid('Ungültiger Idea-Lab-Speicherbereich.');}
+ constructor(private wire:LabWire,readonly scope:LabBinding,private checkIdle:()=>void=()=>{}){if(!googleId(scope.root)||!googleId(scope.accountId))invalid('Ungültiger Idea-Lab-Speicherbereich.');}
  private properties(kind:string,extra:Record<string,string>={}){return {ssApp:'stromscript',ssRole:kind,ssSchema:'1',ssAccount:this.scope.accountId,ssRoot:this.scope.root,...extra};}
  private check(file:any,kind:string,parents:string[]){
   const p=file?.appProperties;
@@ -53,7 +53,7 @@ export class LabDrive {
   const response=await this.wire.request(api+`files/${id}?alt=media&supportsAllDrives=true`),bytes=await this.bytes(response,16*1024*1024);
   if(await this.etag(id)!==etag)throw new LabDriveError('Idea-Lab-Index wurde während des Lesens geändert.',412);
   if(await checksum(bytes)!==file.appProperties.ssDigest)invalid('Drive hat den Idea-Lab-Index nicht unverändert bestätigt.');
-  let parsed:unknown;try{parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{invalid('Idea-Lab-Verwaltungsdatei ist beschädigt.');}
+  this.checkIdle();let parsed:unknown;try{parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{invalid('Idea-Lab-Verwaltungsdatei ist beschädigt.');}
   const data=inspectIndex(parsed,this.scope);if(file.appProperties.ssDevice!==data.deviceId)invalid('Die Idea-Lab-Gerätezuordnung wurde verändert.');
   return {id,folderId:file.parents[0],etag,data};
  }

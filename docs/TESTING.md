@@ -10,6 +10,10 @@ Die native Windows-App ist eingefroren. Qt-Test, Rust-/Tauri-Build, EXE-Start, n
 
 ## Während einer Änderung
 
+Das Paket I41/I45/I44/B35–B39 hat zusätzlich `playwright.idea-lab-contract.config.ts` (reine Protokoll-/Versionsverträge), `playwright.idea-lab-storage.config.ts` (wirkliche IndexedDB), `playwright.idea-lab-ui.config.ts` (Bedienung, simulierter Drive über den echten Client, konkurrierende Tabs, Generations-/Bereichswechsel und Korrekturen) sowie `playwright.idea-package.config.ts` (tatsächliche Oberflächenwerte, Touch, geladene Historie, native Projektkopie und unabhängig gelesene PDF). Die vollständige Entwicklungs-Matrix enthält diese Dateien; der bestehende serielle Web-Ablauf prüft die Paket-Journeys zusätzlich gebaut und öffentlich in Chromium/WebKit. `STROM_IDEA_BUILT=1`, `STROM_IDEA_PUBLIC=<URL>`, `STROM_EXPECTED_COMMIT=<SHA>` und `STROM_IDEA_SHOTS=<Pfad>` kennzeichnen Quelle und tatsächlich anzusehende Bilder. Synthetische Schriftfixtures sind absichtlich keine private Originalschrift; echte Google-Konten oder persönliche Zweitgeräte werden durch Transportprüfungen nicht als geprüft ausgegeben.
+
+Die gebaute/öffentliche Paket-Journey lädt das Idea Lab tatsächlich offline neu und übernimmt danach die vollständigen Absätze in ein neues Projekt. Der vorhandene installierte Chrome-PWA-Client `ci/consultation/native-pwa.mjs` prüft zusätzlich echte X11-Texteingabe, zwei Absätze im unabhängigen Lab-Bestand, bestätigte lokale Sicherung, Offline-Neustart, weitere Offline-Eingabe und zweiten Neustart bei exakt unverändertem Skript-/Projektinhalt.
+
 1. Konkreten Auftrag und berührte Verträge lesen. Synthetische Daten verwenden.
 2. Node 24, `cd web`, `npm ci`, `npm run build`.
 3. Die betroffenen Playwright-Dateien gezielt in Chromium und WebKit ausführen, etwa `npx playwright test tests/role-solo.spec.ts --workers=1`. Neue fachliche Fehlerfälle sinnvoll absichern, keine bloßen Implementierungskopien testen.

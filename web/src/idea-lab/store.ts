@@ -39,7 +39,11 @@ export class LabStore {
   try{this.channel?.postMessage({scope});}catch{/* The owning view may have closed while its transaction completed. */}
   queueMicrotask(()=>this.changed(scope));
  }
- private config(tx:IDBTransaction){return request<Config|undefined>(tx.objectStore('config').get('state'));}
+ private async config(tx:IDBTransaction){
+  const config=await request<Config|undefined>(tx.objectStore('config').get('state'));
+  if(config&&(config.version!==1||typeof config.deviceId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(config.deviceId)||typeof config.activeScope!=='string'||typeof config.boundOnce!=='boolean'))throw Error('Unbekannte Idea-Lab-Geräteablage. Vorhandene Daten bleiben erhalten.');
+  return config;
+ }
  private async metadata(tx:IDBTransaction,scope:string){return spaceValue(await request(tx.objectStore('spaces').get(scope)));}
  private async read(tx:IDBTransaction,scope:string):Promise<LabSnapshot>{
   const [config,space,rows]=await Promise.all([this.config(tx),this.metadata(tx,scope),request<EntityRow[]>(tx.objectStore('entities').index('space').getAll(IDBKeyRange.only(scope)))]);
@@ -93,13 +97,15 @@ export class LabStore {
  }
  /** First binding keeps the local scope ID so queued typing stays with it.
   * The independent pre-binding snapshot is retained in the same transaction. */
- async connect(binding:LabBinding,label:string):Promise<LabSnapshot>{
+ async connect(binding:LabBinding,label:string,check:()=>void=()=>{}):Promise<LabSnapshot>{
+  // Persist only identity, never an authenticated capability passed by a caller.
+  binding={accountId:binding.accountId,root:binding.root};
   const db=await this.database();
   const id=await transaction(db,['config','spaces','entities'],'readwrite',async tx=>{
    const config=await this.config(tx);if(!config)throw Error('Idea Lab ist noch nicht geöffnet.');
-   const spaces=await request<LabSpace[]>(tx.objectStore('spaces').getAll());let target=spaces.find(s=>sameBinding(s.binding,binding)&&!s.readOnly);
+   const spaces=await request<LabSpace[]>(tx.objectStore('spaces').getAll());check();let target=spaces.find(s=>sameBinding(s.binding,binding)&&!s.readOnly);
    if(!target&&!config.boundOnce){
-    const local=await this.read(tx,'local'),backup=newSpace('local-backup:'+uuid(),'Lokale Ausgangskopie');backup.clock=local.data.clock;backup.readOnly=true;tx.objectStore('spaces').put(backup);
+    const local=await this.read(tx,'local');check();const backup=newSpace('local-backup:'+uuid(),'Lokale Ausgangskopie');backup.clock=local.data.clock;backup.readOnly=true;tx.objectStore('spaces').put(backup);
     for(const kind of ['collections','notes'] as const)for(const [entityId,register]of Object.entries(local.data[kind]))tx.objectStore('entities').put({space:backup.id,kind,id:entityId,register});
     target={...local.space,label,binding,pending:!!Object.keys(local.data.collections).length};
    }
@@ -108,10 +114,10 @@ export class LabStore {
  }
  async merge(scope:string,data:LabData){validateLab(data);return this.mutate(scope,local=>mergeLabs(local,data));}
  async plan<T>(scope:string,update?:(previous:T|undefined)=>T|undefined):Promise<T|undefined>{
-  const db=await this.database();return transaction(db,['spaces','plans'],update?'readwrite':'readonly',async tx=>{await this.metadata(tx,scope);const store=tx.objectStore('plans'),previous=await request<T|undefined>(store.get(scope));if(!update)return previous;const next=update(previous);if(next===undefined)store.delete(scope);else store.put(next,scope);return next;});
+  const db=await this.database();return transaction(db,['config','spaces','plans'],update?'readwrite':'readonly',async tx=>{if(!await this.config(tx))throw Error('Idea Lab ist noch nicht geöffnet.');await this.metadata(tx,scope);const store=tx.objectStore('plans'),previous=await request<T|undefined>(store.get(scope));if(!update)return previous;const next=update(previous);if(next===undefined)store.delete(scope);else store.put(next,scope);return next;});
  }
  async confirm(scope:string,revision:number,receipt:string){
-  const db=await this.database();const confirmed=await transaction(db,['spaces'],'readwrite',async tx=>{const space=await this.metadata(tx,scope);if(space.revision!==revision)return false;tx.objectStore('spaces').put({...space,pending:false,receipt});return true;});this.announce(scope);return confirmed;
+  const db=await this.database();const confirmed=await transaction(db,['config','spaces'],'readwrite',async tx=>{if(!await this.config(tx))throw Error('Idea Lab ist noch nicht geöffnet.');const space=await this.metadata(tx,scope);if(space.revision!==revision)return false;tx.objectStore('spaces').put({...space,pending:false,receipt});return true;});this.announce(scope);return confirmed;
  }
  async close(){this.channel?.close();const db=await this.opening;db?.close();this.opening=undefined;}
 }

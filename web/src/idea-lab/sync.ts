@@ -30,7 +30,7 @@ export class LabSync {
    const bytes=new Map<string,Promise<Uint8Array>>();const refs=new Map<string,TextRef>();let data=emptyLab();
    for(const index of listing.indexes){
     for(const ref of indexReferences(index.data)){const old=refs.get(ref.id);if(old&&canonical(old)!==canonical(ref))throw Error('Widersprüchliche Idea-Lab-Textquittungen.');refs.set(ref.id,ref);}
-    const decoded=await step(unpackLab(index.data,c,ref=>{if(!bytes.has(ref.id))bytes.set(ref.id,step(c.drive.readText(ref,listing.folders)));return bytes.get(ref.id)!;}));data=mergeLabs(data,decoded);
+    const decoded=await step(unpackLab(index.data,c,ref=>{if(!bytes.has(ref.id))bytes.set(ref.id,step(c.drive.readText(ref,listing.folders)));return bytes.get(ref.id)!;},c.check));data=mergeLabs(data,decoded);
    }
    return {data,refs:new Map([...refs.values()].map(ref=>[ref.sha256,ref]))};
   };
@@ -54,7 +54,7 @@ export class LabSync {
      const own=listing.indexes.filter(i=>i.data.deviceId===local.deviceId).sort((a,b)=>a.id.localeCompare(b.id))[0];
      const folderId=own?.folderId??listing.folders[0]??await step(c.generateId());
      const indexId=own?.id??await step(c.generateId());
-     const packed=await step(packLab(local.data,c,local.deviceId,async payload=>remote.refs.get(payload.sha256)??{id:await step(c.generateId()),sha256:payload.sha256,bytes:payload.bytes}));
+     const packed=await step(packLab(local.data,c,local.deviceId,async payload=>remote.refs.get(payload.sha256)??{id:await step(c.generateId()),sha256:payload.sha256,bytes:payload.bytes},c.check));
      const intent:LabUploadPlan={version:1,id:uuid(),binding:{accountId:c.accountId,root:c.root},deviceId:local.deviceId,folderId,indexId,index:packed.index,texts:packed.texts,...(own?{previous:own}:{})};
      // Transactional compare-and-set: another tab's persisted plan wins.
      plan=await step(this.store.plan<LabUploadPlan>(scope,old=>old??intent));

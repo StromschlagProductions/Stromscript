@@ -111,7 +111,15 @@ export function documentRevision(entry = activeEntry()) {
 }
 export function saveView(value: Record<string, any>) {
   if (workspace && activeEntry() && !switching) {
-    activeEntry().view = structuredClone(deviceView(value));
+    const next={...value};
+    if('narrativeLibraryId' in next){
+      delete next.narrativeLibraryId;
+      // A projected author model must not overwrite the old device fallback:
+      // Undo of its first project commit still returns to that original view.
+      if('narrativeTimeline' in activeEntry().view)next.narrativeTimeline=activeEntry().view.narrativeTimeline;
+      else delete next.narrativeTimeline;
+    }
+    activeEntry().view = structuredClone(deviceView(next));
     markWorkspaceChanged(false);
     void persistWorkspace(false).catch(() => {});
   }

@@ -56,7 +56,9 @@ Die Fenster bleiben innerhalb der sichtbaren Oberfläche. Auf kleinen Bildschirm
 
 ### Ideen entwickeln
 
+- [Projektunabhängige Sammlungen im Idea Lab anlegen](#lab-einstieg)
 - [Ideen sammeln, ohne gleich zu planen](#ideen-sammeln)
+- [Gedanken Modellstationen zuordnen](#ideen-modellstationen)
 - [Eine Idee als Notiz ins Skript legen](#ideen-skriptnotizen)
 - [Ideen mit George und Steven besprechen](#george-ablauf)
 
@@ -78,6 +80,7 @@ Die Fenster bleiben innerhalb der sichtbaren Oberfläche. Auf kleinen Bildschirm
 - [Skriptzoom und Oberflächenskalierung](#ansicht-zoom-skalierung)
 - [Solo, Mute und „mit Stichwort“](#ansicht-solo-mute)
 - [Ideenpool und Story Forge](#ideen-zusammenhang)
+- [Idea Lab, Papierkorb und Projektkopien](#lab-einstieg)
 - [Skriptnotizen](#ideen-skriptnotizen)
 - [Rechtschreibung und persönliches Wörterbuch](#pruefen-rechtschreibung)
 - [Rollen & Besetzung, Castingtexte, Unterlagen & Berichte](#rollen-bereiche)
@@ -87,3 +90,9 @@ Die Fenster bleiben innerhalb der sichtbaren Oberfläche. Auf kleinen Bildschirm
 - [Alle Tastenkürzel](#tasten-schreiben)
 - [Glossar](#glossar-begriffe)
 - [Häufige Fragen](#fragen-liste)
+
+## Geladene Programmversion und Neuerungen {#start-version}
+
+**Hilfe → Über STROMSCRIPT** nennt die tatsächlich geladene Version. **Hilfe → Was ist neu?** zeigt dazu die mitgelieferte Historie mit Datum sowie „Neu“, „Verbessert“ und „Behoben“. Beide Anzeigen funktionieren offline und beziehen sich auf dieses Programmpaket. Frühere Lieferungen mit derselben alten Versionsnummer bleiben mit ihren tatsächlichen Daten erhalten. Eine neue Fassung wird erst nach dem normalen [PWA-Update](#speichern-update) zur geladenen Programmfassung.
+
+<!-- suchbegriffe: Version, Produktversion, Was ist neu, Änderungshistorie, Neuerungen, Changelog, DEV, offline -->

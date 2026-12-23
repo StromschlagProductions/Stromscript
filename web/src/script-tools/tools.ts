@@ -13,9 +13,8 @@ import {noteView} from '../script-notes/data';
 import {kinds} from '../model';
 import {toolKey} from './decorations';
 import {focusedScene,revealSceneTarget,sceneFocusKey,setSceneFocus} from '../scene-focus-state';
-import {alignSceneViewport,releaseZoomViewport} from '../zoom-anchor';
+import {alignSceneViewport,releaseZoomViewport,centerFindingViewport} from '../zoom-anchor';
 import {scan,paragraphText,type Finding,type Range,type SearchOptions} from './scan';
-import helpText from '../../../docs/hilfe/14-suchen-fehler-finden.md?raw';
 import './tools.css';
 
 /** One non-modal surface, bound to the current Entry incarnation. */
@@ -53,9 +52,10 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   if(noteView(currentNotes(editor.state.doc))==='notes'){changeNotes(editor,s=>({...s,view:'combined',visible:true}));changed+='Skript und Notizen eingeblendet. ';}
   window.dispatchEvent(new Event('strom-open-script'));
   // View changes cannot change the text or the logical finding positions.
-  const wasFocused=!!focusedScene(editor.state),tr=editor.state.tr.setMeta(soloKey,true).setSelection(TextSelection.create(editor.state.doc,hit.from,mode==='check'?hit.from:hit.to)).setMeta('addToHistory',false).scrollIntoView();
+  const tr=editor.state.tr.setMeta(soloKey,true).setSelection(TextSelection.create(editor.state.doc,hit.from,mode==='check'?hit.from:hit.to)).setMeta('addToHistory',false);
   if(revealSceneTarget(editor.state,tr,hit.from,hit.to))changed+='Szenenfokus aufgehoben; Ziel im vollständigen Skript angezeigt. ';
-  if(wasFocused)releaseZoomViewport(editor.view.dom);editor.view.dispatch(tr);if(focus)editor.view.focus();if(wasFocused)alignSceneViewport(editor.view.dom,hit.from);if(changed)notice.textContent=changed;position=hit.from;paint();
+  releaseZoomViewport(editor.view.dom);editor.view.dispatch(tr);if(focus)editor.view.focus();if(changed)notice.textContent=changed;position=hit.from;paint();
+  const expected=panel,selection=editor.state.selection;centerFindingViewport(editor.view.dom,hit.from,panel!,()=>valid()&&panel===expected&&editor.state.selection.eq(selection));
  }
  function navigate(direction:number,focus=true){if(!fresh()||!hits.length)return;let target=visited?(index<0?(direction<0?hits.length-1:hits.length):index+direction):direction>0?Math.max(index,0):index-1;
   if(mode==='check')target=(target%hits.length+hits.length)%hits.length;
@@ -96,7 +96,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   const actions=add('div',p);actions.className='tool-actions';previous=button(actions,'Vorherige',()=>navigate(-1));next=button(actions,'Nächste',()=>navigate(1));
   // Explicit rename targets Roles, independent of the last retained casting tab.
   if(which==='search'){replace=button(replaceFields,'Ersetzen',()=>erase(false));all=button(replaceFields,'Alle ersetzen',()=>erase(true));role=button(p,'Rolle umbenennen …',()=>{if(!fresh()||index<0)return;const id=hits[index].role;if(!id)return;window.dispatchEvent(new Event('strom-open-casting'));document.querySelector<HTMLButtonElement>('#management-tab-0')?.click();document.querySelector<HTMLButtonElement>(`.management-dialog tr[data-drag-id="${CSS.escape(id)}"] button[aria-label^="Umbenennen:"]`)?.click();});role.hidden=true;}
-  button(actions,'Schließen',()=>close(true));if(which==='search'){const help=add('details',p);add('summary',help,'Hilfe und Tastenkürzel');const text=add('div',help);text.className='tool-help';for(const block of helpText.replace(/^---\n[\s\S]*?\n---\n/,'').trim().split(/\n\s*\n/)){const heading=block.match(/^#{1,3} (.*)$/);add(heading?'h3':'p',text,heading?heading[1].replace(/ \{#[a-z0-9-]+\}$/,''):block.replace(/\n/g,' '));}}
+  button(actions,'Schließen',()=>close(true));
   document.body.append(p);presentDialog(p, {modal:false});p.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!(e.target as Element).closest('input,textarea,select,[contenteditable=true]')&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();ideas.markFocused('script');editor.commands[e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo']();return;}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}});p.addEventListener('cancel',e=>{e.preventDefault();close(true);});p.querySelector<HTMLInputElement>('input')?.focus();schedule(0);
  }
  // B33 appends an uppercase paragraph replacement. Its generic StepMap would

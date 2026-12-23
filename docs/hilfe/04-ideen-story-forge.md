@@ -39,6 +39,8 @@ Die Ideen werden mit dem Projekt gespeichert, gehören aber nicht zum Skripttext
 - **Geschätzte Spielzeit** im Kopf – die aktuelle Schätzung für das ganze Skript.
 - **Zeitleiste darunter** blendet eine Zeitleiste mit deinen Szenen ein.
 - **Kategorie** ordnet einem Gedanken freiwillig eine Art zu, etwa Handlung oder Klang/Musik.
+- **Erzählmodell** wählt die gemeinsame Modellbibliothek und bleibt auch ohne Zeitleiste erreichbar.
+- **Modellzuordnung** blendet Stationen direkt links neben den Gedanken ein.
 - **Auf Zeitleiste platzieren …** gibt einem Gedanken einen geplanten Zeitpunkt.
 - **Figuren**, **Szenenzeiten**, **Spielzeit aufschlüsseln** und **Details zur Spielzeit** zeigen Auswertungen.
 - **Auswählen** schaltet Kästchen ein, um mehrere Gedanken für [George und Steven](#george-ablauf) auszuwählen.
@@ -57,13 +59,27 @@ Zwei Dinge sehen ähnlich aus, bedeuten aber Verschiedenes:
 
 Die **Planungszielzeit** stellst du bei eingeblendeter Zeitleiste ein: Minutenzahl eintragen oder „45 Min.“ beziehungsweise „60 Min.“ wählen; „Relativ planen“ entfernt sie wieder. Hast du eine Planungszielzeit eingestellt, zeigen geplante Gedanken Minuten wie „Geplant bei ca. 17:00 min“. Ohne Zielzeit liegt die Position einfach zwischen Anfang und Ende. Änderst du die Zielzeit, wandern alle geplanten Punkte im gleichen Verhältnis mit.
 
-**Zuordnung entfernen** nimmt nur den geplanten Zeitpunkt weg; der Gedanke bleibt im Ideenpool.
+**Zuordnung entfernen** nimmt nur den geplanten Zeitpunkt weg; der Gedanke und seine unabhängige Modellzuordnung bleiben im Ideenpool.
 
 Die geschätzte Spielzeit ist eine Hilfe, keine Messung. Wie sie entsteht und wie genau sie ist, erklärt der folgende Abschnitt.
 
 <!-- einbinden: zeitleiste -->
 
 <!-- suchbegriffe: Spielzeit, Laufzeit, Dauer, Länge, Minuten, Zielzeit, Planungszielzeit, Schätzung, geplant, Zeitpunkt, Erzählmodell, Heldenreise, Save the Cat -->
+
+## Gedanken Modellstationen zuordnen {#ideen-modellstationen}
+
+Wähle in Story Forge ein **Erzählmodell** und blende **Modellzuordnung** ein. Links stehen Stationen mit der Anzahl ihrer Gedanken; **Alle Gedanken**, **Noch nicht eingeordnet** und gegebenenfalls **Erhaltene andere Zuordnungen** bleiben erreichbar. Die bisherige Kurzansicht und die optionale Zeitleiste darunter bleiben erhalten.
+
+Ziehe einen Gedanken am vorhandenen Griff auf eine Station. Derselben Station können mehrere Gedanken zugeordnet werden. Ziehen auf eine andere Station ordnet neu zu; Ziehen auf **Noch nicht eingeordnet** hebt nur die Modellzuordnung auf. Während des Ziehens bleibt die Quelle sichtbar und der gewählte Gedankenfilter unverändert. `Escape` bricht ab. Ohne Ziehen: einen Gedanken anklicken und **Modellstation zuordnen …** wählen; der Dialog bietet dieselben Stationen und das Aufheben der Zuordnung per Tastatur oder Touch.
+
+Überfahren, Fokussieren oder Berühren einer Station zeigt ihre Erklärung oberhalb der Gedanken. Auch beim Ziehen wird sie angezeigt. Du kannst die Erklärungen in **Alle Gedanken** lesen, ohne vorher einen anderen Filter wählen zu müssen. Die Modelltexte beschreiben mögliche erzählerische Funktionen; sie schreiben keine Szenen oder Pflichtproportionen vor. Eigene Modelltexte bleiben erhalten.
+
+Eine Modellzuordnung, eine selbst geplante Zeitposition und eine tatsächliche Skriptnotizposition sind drei unabhängige Angaben. Die Zuordnung schreibt keinen Skripttext und verschiebt keine Notiz. `Strg+Z` im Ideenpool nimmt eine Zuordnung zurück. Ein Modellwechsel löscht vorhandene Zuordnungen nicht. Entfernte eigene Stationen bleiben als erhaltene Zuordnungen erkennbar und werden keiner anderen Station nach Listenplatz zugewiesen.
+
+Im rechten Ideenpool steht die Kategorie grün, die Modellstation mit ungefährer Zeit goldbeige. Die Zeit bezieht die vorhandene relative Modellposition auf die aktuell gewählte **Modell-Zeitbasis**; ohne gültige Basis erscheint nur der Stationsname. Eine eigene Planposition bleibt getrennt. **Nach Modellstationen** zeigt einklappbare Gruppen mit Station und Zeit einmal am Gruppenkopf. Ein Klick auf einen Gedanken führt zum selben bearbeitbaren Eintrag in der freien Liste; es entsteht keine zweite Textkopie.
+
+<!-- suchbegriffe: Modellstation, Modellzuordnung, Stationen, Beats, Aufbruch, Erzählmodell, Heldenreise, Story Circle, Save the Cat, zuordnen, einordnen, Gruppierung, Goldbeige -->
 
 ## Ideen als Skriptnotizen ins Skript bringen {#ideen-skriptnotizen}
 
@@ -122,5 +138,6 @@ Skriptnotizen erscheinen nicht im PDF, nicht im Druck, nicht im Fountain-Export,
 - **Auf der Zeitleiste** kann derselbe Gedanke zusätzlich einen geplanten Zeitpunkt haben. Er muss es nicht.
 - **Als Skriptnotiz** kann derselbe Gedanke zusätzlich an einer Stelle im Skript stehen. Auch das ist freiwillig und unabhängig von der Zeitleiste.
 - **Skripttext** wird ein Gedanke nur durch eine bewusste Übernahme. Dann ist es eine eigenständige Kopie.
+- **Idea Lab** sammelt Notizen unabhängig von jedem Projekt. Erst **In Projekt übernehmen …** erzeugt bewusst eine unabhängige Projektidee; [Idea Lab bedienen](#lab-einstieg).
 
 Planung, Notizen und Ideen werden mit dem Projekt gespeichert. PDF, Druck und Fountain enthalten nur das Skript.

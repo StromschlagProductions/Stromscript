@@ -10,7 +10,7 @@
 - Idea Lab unabhängig vom Projekt mit lokalem Offlinebestand und bewusst gewähltem bestehendem Drive-Speicherort; Notiztexte als Markdown plus versionierte Verwaltungsdaten, wiederherstellbares Löschen und unveränderte Quelle bei Projektübernahme. Vor erster Produktdatenmutation konkreten konsistenten Speicher-/Konfliktvertrag dokumentieren und im selben Auftrag umsetzen.
 - Hilfe, Dateiformat-/Bedienvertrag, Katalog und tatsächliche Versions-/Änderungsanzeige im selben Lieferauftrag pflegen. Die besprochenen Vorschauen sind Orientierung mit Beispieldaten, keine bereits implementierten Module und keine für andere Sitzungen garantiert erreichbaren Anhänge.
 - Nicht Teil dieses Pakets: Dual Dialog, Diktieren, Serienbibel/-übersicht, Produktionstool-Ausbau, neue KI-Anbindung oder Änderungen am Spielzeitmodell.
-- **Status:** Gesamtauftrag vorbereitet; keine Behauptung, bereits einen anderen Codex gestartet oder die Funktionen veröffentlicht zu haben.
+- **Status:** Konkreter Gesamtauftrag in Umsetzung und Qualifikation im eigenen Branch `feature/idea-lab-model-stations`. Idea Lab, Modellstationen, B35–B39 und Version/Historie sind implementiert; gezielte Chromium-/Speicher-/Transport-/PDF-Prüfungen bestehen. Vollständige Web-Prüfkette, Integration und öffentliche Veröffentlichung stehen noch aus. Ältere Planungsvermerke in den folgenden Einzelpunkten sind durch diesen Auftrag überholt; sie sind keine Liefernachweise.
 
 
 ## B39 – „Nur Skriptnotizen“ muss den gewählten Skriptzoom übernehmen

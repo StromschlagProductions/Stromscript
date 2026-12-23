@@ -40,3 +40,8 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - CAST, Szenenbesetzung, Besetzungszeile, Rollen der Szene, linksbündig, rechtsbündig
 - Schreibmaschinensound, Schreibklang, Tastenklang, Tastengeräusch, Schlittenrücklauf, Lautstärke, Ton an, Ton aus
 - Fehlernavigation, Fehlerumlauf, Markierungsfarbe, Textmarker, Farbfläche
+- Idea Lab, Ideenlabor, Sammlung, Sammlungen, Notizbuch, projektunabhängig
+- Modellstation, Modellstationen, Modellzuordnung, Beats, Station, einordnen, zuordnen
+- Papierkorb, gelöschte Notiz, Sammlung wiederherstellen, Konfliktfassungen
+- Was ist neu, Änderungshistorie, Changelog, Neuerungen, Produktversion, geladene Version
+- Gruppierung, nach Modellstationen, aufklappbare Gruppen
