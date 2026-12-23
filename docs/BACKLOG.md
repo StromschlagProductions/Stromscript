@@ -1,6 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## B38 – KADAITCHA Compact: Bohemian-Szenentitel und Szenennummer typografisch angleichen
+
+**Ausdrückliche Anwenderpräzisierung vom 23.12.2026; nächste Korrekturrunde, Bezug I13.**
+- Im Layoutprofil KADAITCHA Compact mit verfügbarer originaler Bohemian Typewriter: Szenenüberschrift in **Bohemian Typewriter, echten 14 pt, Großbuchstaben, unterstrichen, normales Gewicht (nicht fett)**.
+- Szenennummer ebenfalls **Bohemian Typewriter, echte 14 pt, normales Gewicht, nicht unterstrichen**. Nicht als davon abweichende dünne Courier-12-pt-Zahl darstellen.
+- Anwender beobachtet derzeit eine deutlich zu hoch und abgelöst stehende Szenennummer. Gemeinsame typografisch passende Grundlinie und sinnvolle Zuordnung zur Überschrift herstellen; genaue horizontale/vertikale Geometrie anhand der angekündigten Fade-In-Vergleichsaufnahme prüfen. Keine Pixelposition ohne Referenz als bestätigt ausgeben.
+- Bildschirm, Seitenübersicht, PDF und Druck konsistent behandeln, Originalschrift und wirkliche Schriftgrößen prüfen. Keine synthetische Fettung oder Größenkaschierung.
+- Änderung gezielt für diese Szenenüberschrift/Szenennummer im genannten Profil; Courier Prime 12 pt für regulären Skripttext, Take-Nummern und CALVARIA Classic nicht daraus verändern. Bestehende Layout-/Nummerierungsidentitäten und übrige ausdrücklich festgelegte Formatierungen erhalten.
+- Persönlicher Vergleich/Screenshot angekündigt, noch nicht in diesem Katalogeintrag ausgewertet. Nach Eingang den konkreten optischen Unterschied ergänzen. Private Referenz nicht ungefragt öffentlich übernehmen.
+
+**Status:** Anforderungen erfasst; Referenzabgleich steht noch aus. Noch keine Umsetzung oder Veröffentlichung.
+
+
 ## B37 – Bohemian-Einrichtung: stabile Fenstergröße und eindeutiger Erfolg
 
 **Anwenderbefund vom 23.12.2026; ausdrücklich für die nächste Änderungsrunde vormerken, Bezug I13/I39.**
