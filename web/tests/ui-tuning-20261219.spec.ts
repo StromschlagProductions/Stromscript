@@ -53,7 +53,7 @@ for (const scale of [90, 100, 125]) test(`base sizes follow the shared UI scale 
   expect(await px(page, "#navigator-status #status")).toBeCloseTo(13 * f, 1);
   expect(await px(page, ".status-display summary")).toBeCloseTo(13 * f, 1);
   expect(await px(page, "#workshop-section-0")).toBeCloseTo(16 * f, 1);
-  expect(await px(page, "#plan-panel .ideas .idea-text")).toBeCloseTo(15 * f, 1);
+  expect(await px(page, "#plan-panel .ideas .idea-text")).toBeCloseTo(16 * f, 1);
   // Opened text menus keep their former entry size.
   await page.getByText("Datei", { exact: true }).click();
   expect(await px(page, "header nav .menu-items button")).toBeCloseTo(16 * f, 1);

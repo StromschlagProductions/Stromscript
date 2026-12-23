@@ -6,7 +6,7 @@ import {categoryLabels,effectiveCategory} from './forge-plan-data';
 export function attachStationGroups(ideas:Ideas,bar:HTMLElement,list:HTMLElement){
  let grouped=false,frame=0;try{grouped=localStorage.getItem('stromscript-side-station-groups')==='true';}catch{}
  const groups=el('div',list.parentElement!);groups.className='idea-station-groups';list.after(groups);const expanded=new Map<string,boolean>();
- const toggle=button(bar,'',()=>{grouped=!grouped;try{localStorage.setItem('stromscript-side-station-groups',String(grouped));}catch{}render();});toggle.className='ideas-short-toggle idea-groups-toggle';toggle.setAttribute('aria-label','Nach Modellstationen');toggle.title='Nach Modellstationen';toggle.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h6M5 8h12M3 12h6M5 16h12"/></svg>';
+ const toggle=button(bar,'',()=>{grouped=!grouped;try{localStorage.setItem('stromscript-side-station-groups',String(grouped));}catch{}render();});toggle.className='idea-groups-toggle';toggle.setAttribute('aria-label','Nach Modellstationen');toggle.title='Nach Modellstationen';toggle.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h6M5 8h12M3 12h6M5 16h12"/></svg>';
  function render(){
   frame=0;toggle.setAttribute('aria-pressed',String(grouped));groups.hidden=!grouped;list.hidden=grouped;
   ideas.projectedVisible(grouped&&!document.body.classList.contains('production-area')&&!groups.closest('[hidden]')&&getComputedStyle(groups).visibility!=='hidden');

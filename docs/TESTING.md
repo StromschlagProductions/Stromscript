@@ -14,6 +14,8 @@ Das Paket I41/I45/I44/B35–B39 hat zusätzlich `playwright.idea-lab-contract.co
 
 Die gebaute/öffentliche Paket-Journey lädt das Idea Lab tatsächlich offline neu und übernimmt danach die vollständigen Absätze in ein neues Projekt. Der vorhandene installierte Chrome-PWA-Client `ci/consultation/native-pwa.mjs` prüft zusätzlich echte X11-Texteingabe, zwei Absätze im unabhängigen Lab-Bestand, bestätigte lokale Sicherung, Offline-Neustart, weitere Offline-Eingabe und zweiten Neustart bei exakt unverändertem Skript-/Projektinhalt.
 
+Der reine PR-Ablauf `web-idea-lab.yml` liefert diese Fachprüfungen früher: Protokollverträge, reale IndexedDB, sämtliche Lab-/Stations-/Korrekturfälle in beiden Engines, gebaute Paket-Journeys und dieselbe installierte PWA. Er veröffentlicht nichts und ersetzt keine bestehende Pflichtprüfung. Die Verwaltung prüft ausdrücklich das Umbenennen einer zuvor bearbeiteten inaktiven Notiz nach Sammlungswechsel, anschließendes Verschieben und erneute Eingabe bei unverändert erhaltenen Absätzen und tatsächlicher Zielzuordnung.
+
 1. Konkreten Auftrag und berührte Verträge lesen. Synthetische Daten verwenden.
 2. Node 24, `cd web`, `npm ci`, `npm run build`.
 3. Die betroffenen Playwright-Dateien gezielt in Chromium und WebKit ausführen, etwa `npx playwright test tests/role-solo.spec.ts --workers=1`. Neue fachliche Fehlerfälle sinnvoll absichern, keine bloßen Implementierungskopien testen.

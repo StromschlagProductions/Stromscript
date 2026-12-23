@@ -5,7 +5,7 @@
     "title": "Idea Lab und Modellstationen",
     "new": ["Projektunabhängiges Idea Lab mit Sammlungen, Absatznotizen, Papierkorb, Textausgabe und bewusster Projektkopie.", "Gedanken in Story Forge Modellstationen zuordnen; dieselbe Zuordnung und ungefähre Modellzeit im rechten Ideenpool sehen.", "Änderungshistorie unter Hilfe → Was ist neu?, auch offline."],
     "improved": ["Größere, einheitlich skalierte Gedanken- und Castingtexte sowie ruhigere Szenentitel.", "Verständliche Stationserklärungen und gemeinsame Modellwahl auch ohne eingeblendete Zeitleiste.", "Idea Lab sichert zuerst lokal und gleicht vollständige Markdown-Fassungen über die bestehende Drive-Verbindung ab; Konflikttexte bleiben erhalten."],
-    "fixed": ["Vorherige und Nächste zentrieren Suchstellen im tatsächlich sichtbaren Skriptbereich.", "Nur Notizen folgt demselben Skriptzoom.", "Bohemian-Einrichtung zeigt ihren tatsächlichen Abschluss; Compact-Szenennummer und Titel stehen gleich groß in derselben Originalschrift.", "Ein gedrücktes Untermenü bleibt bei Layoutänderungen unter dem ruhenden Mauszeiger offen."]
+    "fixed": ["Vorherige und Nächste zentrieren Suchstellen im tatsächlich sichtbaren Skriptbereich.", "Nur Notizen folgt demselben Skriptzoom.", "Bohemian-Einrichtung zeigt ihren tatsächlichen Abschluss; Compact-Szenennummer und Titel stehen gleich groß in derselben Originalschrift.", "Ein gedrücktes Untermenü bleibt bei Layoutänderungen unter dem ruhenden Mauszeiger offen.", "Umbenannte und verschobene Lab-Notizen behalten auch nach Sammlungswechsel und weiterer Eingabe die aktuellen Verwaltungsdaten."]
   },
   {
     "version": "0.6.4 DEV",
