@@ -1,5 +1,16 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I18 / I26 – Rollennamen in „Rollen & Besetzung“ dezenter setzen, 23.12.2026
+
+**Ausdrücklich bestätigte Änderung für die nächste Korrekturrunde:** Die Rollennamen in der zentralen Verwaltungsübersicht **„Rollen & Besetzung“ auf 16 px und Schriftgewicht 600** setzen (bisher 17 px / 700), jeweils bei 100 % Oberflächenskalierung und weiterhin über `--ui-scale` skaliert.
+
+- Großschreibung, Namen, IDs und Funktionen erhalten; reine Darstellungsänderung. Die Rollennamen sollen gegenüber den normalen Tabelleninhalten noch hervorgehoben, aber weniger groß und massiv wirken.
+- Gemeint sind die tabellarischen Verwaltungsnamen, nicht die Rolle auf dem Skriptpapier und nicht pauschal jede Überschrift der Verwaltung.
+- Die bisherige gemeinsame Regel in `web/src/style.css` umfasst `#role-table td:first-child > span:not(.drag-handle)`, `#casting-overview td:first-child` und `#coordination-table td:first-child`. Die gemeinsame Darstellung bei der Umsetzung bewusst abgleichen; keine pauschale Verkleinerung aller Tabellen-/Detailüberschriften daraus ableiten.
+- **Rollennamen rechts neben dem Skript bleiben unverändert 14 px / 700.** Normale Tabelleninhalte bleiben 16 px / normal; eigene Detailüberschriften werden durch diesen Punkt nicht neu gestaltet.
+- Im nächsten zusammengefassten Nachbesserungsauftrag mitnehmen. Dieser Katalogeintrag ist noch keine Änderung der veröffentlichten Oberfläche.
+
+
 ## I41 / I45 – Offene Bedien- und Gestaltungsnachbesserung nach erster Nutzung, 23.12.2026
 
 **Neue persönliche Rückmeldung nach Veröffentlichung 0.7.0 DEV:** Der Anwender findet Idea Lab und die Story-Forge-Erweiterung funktional grundsätzlich brauchbar, ist aber mit der sichtbaren Umsetzung gegenüber den Gesprächsvorschauen nicht zufrieden. Die bisherigen funktionalen Liefernachweise bleiben erhalten; sie sind keine persönliche gestalterische Abnahme. Dies ist eine neue Nachbesserungsliste, kein Nachweis bereits korrigierter Oberflächen.
