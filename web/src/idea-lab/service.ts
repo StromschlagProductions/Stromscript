@@ -46,7 +46,7 @@ class LabService {
   const drafts=[...this.drafts.values()].filter(d=>!scope||d.scope===scope);
   for(const d of drafts){if(retry)d.error=undefined;if(!d.error&&d.saved<d.serial)await this.pump(d);if(d.error)throw Error(d.error);}
  }
- forget(scope:string,id:string){const key=this.key(scope,id),d=this.drafts.get(key);if(!d||d.saved===d.serial)this.drafts.delete(key);}
+ forget(scope:string,id:string,coveredRevision=Infinity){const key=this.key(scope,id),d=this.drafts.get(key);if(!d||d.saved===d.serial&&(d.revision??0)<=coveredRevision)this.drafts.delete(key);}
  /** An explicit local collection/metadata action may supersede saved draft
   * bases in other rows too. Never discard newer or still-uncommitted input. */
  reconcile(snapshot:LabSnapshot){
