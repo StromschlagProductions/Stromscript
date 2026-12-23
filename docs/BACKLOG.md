@@ -142,7 +142,7 @@
 - Bestätigtes Ziel: zusammenpassende Gedanken bewusst in einen bestehenden Projektideenpool übernehmen oder ein neues Projekt daraus beginnen. Keine überraschenden automatischen Änderungen an mehreren Stellen. Details von Kopie, Herkunft und Rücknahme noch abstimmen.
 - Schwerpunkt Stoffentwicklung vor dem Skript, kein allgemeines Aufgaben-/Kalender-/Produktionssystem. Klassischen Schreibarbeitsbereich nicht dauerhaft mit zusätzlicher Verwaltung belasten.
 - Aktuell bestätigte Grundstruktur (23.12.2026): innere linke Spalte mit benannten Sammlungen und darin benannten Notizen; daneben ausgewählte Notiz mit Titel und freiem Text. Sortieren und Umzuordnen wie unten bestätigt. Keine Pflichtkarten, Formulare oder Metadaten; beliebig tiefe Unterordnerbäume sind nicht beauftragt.
-- Private lokale/Offlineablage, eigener Export/Sicherung und möglicher Drive-Abgleich sind Planungsbedarf. Vom Skript unabhängige Daten dürfen nicht beim Löschen eines Projekts verschwinden. Speicher-/Synchronisierungsvertrag vor Umsetzung konkretisieren.
+- **Drive-Speicherung ist seit 23.12.2026 ausdrücklich gewünscht:** eigener Bereich „Idea Lab“ im bestehenden gewählten STROMSCRIPT-Drive-Speicherort, unabhängig von Einzelprojekten. Zusätzlich automatisch lokal/offline speichern und später abgleichen. Vom Skript unabhängige Daten dürfen nicht beim Löschen eines Projekts verschwinden. Details des Formats und sicheren Mehrgeräteabgleichs vor Umsetzung festlegen; Empfehlung siehe unten.
 
 **Status, aktualisiert 23.12.2026:** Name, globaler Einstieg, Sammlung-/Notizaufteilung, reine Textbearbeitung und unten genannte Schriftgrößen sind bestätigt. Sammlungsexport ist als Wunsch ergänzt; konkrete Formate/Übergabedetails und Speichervertrag werden weiter ausgearbeitet. Noch keine Appänderung oder Veröffentlichung.
 
@@ -193,6 +193,26 @@ Der Anwender hat dem Vorschlag **18 / 18 / 16 px** ausdrücklich zugestimmt:
 - Jeweils bei **100 % Oberflächenskalierung**, normales Schriftgewicht und gemeinsame Systemschrift; mit `--ui-scale` mitwachsen. Keine pauschale Vergrößerung von Titeln, Nummern, Hinweisen, Navigationspunkten oder sonstigen Verwaltungsansichten daraus ableiten. Die innere Sammlungs-/Notizliste ist nicht automatisch ebenfalls auf 18 px festgelegt.
 - Bereits separat bestätigt: rechte Szenentitel 14 px / 500, rechte Rollennamen 14 px / 700, linke Hauptnavigation 16 px / normal; Castingtext-Korrektur I05 16 px mit Oberflächenskalierung erhalten.
 - Planungs-/Korrekturliste, noch keine Umsetzung oder Veröffentlichung.
+
+
+
+### Drive-Ablage, Kopieren und Löschen – Ergänzung vom 23.12.2026
+
+**Ausdrücklich bestätigte Anforderungen:**
+- Idea Lab dauerhaft über die bestehende Google-Drive-Verbindung speichern, mit eigenem Unterordner **„Idea Lab“** im bereits ausgewählten STROMSCRIPT-Speicherbereich. Der Anwender muss weder Ordner noch Dateien von Hand anlegen. Nicht an den aktiven Skripttab binden und keine öffentliche Ablage erzeugen.
+- Bei Übernahme in ein Projekt bleibt die Ursprungsnotiz im Idea Lab erhalten. Es handelt sich um eine bewusste Übernahme als Kopie, nicht um Löschen oder automatische dauerhafte Textverknüpfung.
+- Neben Anlegen, Umbenennen, Sortieren und Verschieben auch **Notizen kopieren/duplizieren und löschen** ermöglichen; passende Befehle im app-eigenen Rechtsklickmenü. Auch Sammlungen benötigen eine verständliche Löschmöglichkeit.
+- Der Anwender interessiert sich für **direkt als Markdown gespeicherte Notiztexte**; genaue Speicheraufteilung ist noch eine Gestaltungsempfehlung, keine bereits implementierte Tatsache.
+
+**Empfohlene konkrete Ausgestaltung für den Fachauftrag:**
+- Inhalt einer Notiz als UTF-8-Markdown (.md) ablegen, Verwaltung getrennt als kleine versionierte Index-/Metadatendatei für stabile IDs, Sammlungzuordnung, Reihenfolge und Wiederherstellung. Notiztitel/Absätze bei Ausgabe erhalten, Namen sind keine Identitäten. Keine naive rein namensbasierte Synchronisierung. Das schlichte Textfeld verlangt dadurch keine Rich-Text-Bedienung.
+- Bei Umsetzung den gesamten Speicher-/Synchronisierungsvertrag ausdrücklich dokumentieren und prüfen: atomare lokale Sicherung, kontogebundener Drive-Abgleich, Offlineänderungen, Teilübertragungen/Wiederanlauf, konkurrierende Geräte, Umbenennen/Verschieben und Löschstände. Geänderte Texte nicht still überschreiben; Konfliktfassungen erhalten. Nicht ungeprüft einen bereits vorhandenen Schema-/Wörterbuchabgleich für Notizen als ausreichend ausgeben.
+- „Notiz duplizieren“ erzeugt eine eigenständige Notiz mit neuer ID und kopiertem Titel/Text (verständlicher Namenszusatz). Optional „Text kopieren“ als klar davon unterschiedener Zwischenablagebefehl.
+- Kontextmenü einer Notiz: Umbenennen, Duplizieren, In Sammlung verschieben, In Projekt übernehmen, Löschen. Kontextmenü einer Sammlung: Neue Notiz, Umbenennen, Sammlung exportieren, Sammlung löschen. Nur ein app-eigenes Menü öffnen; dieselben Aktionen über Tastatur und einen Touch-/Mehr-Menü-Zugang erreichbar halten.
+- **Löschen zunächst wiederherstellbar im Idea-Lab-Papierkorb**, mit Wiederherstellen. Bei Sammlungslöschung auf enthaltene Notizen hinweisen und Sammlung samt Inhalt gemeinsam wiederherstellbar halten. Keinen neuen Standardweg zum endgültigen Löschen/automatischen Leeren als Voraussetzung einführen.
+- Löschungen und Wiederherstellungen zwischen Geräten mit abgleichen; ein älteres offline arbeitendes Gerät darf gelöschte Notizen nicht still wiederbeleben oder neuere Änderungen vernichten.
+- TXT-/Markdown-Sammlungsexport bleibt eine lesbare Mitnahme; vollständige Wiederherstellung umfasst zusätzlich Sammlungszuordnung/Reihenfolge/IDs. Lokale Daten behalten, wenn Drive getrennt oder vorübergehend nicht erreichbar ist.
+- Quellbefund (keine persönliche Drive-Abnahme): Die vorhandene Drive-Implementierung verwendet bereits den gewählten App-Speicherort und legt Schriftressourcen im appverwalteten Unterordner „Schriften“ ab (`web/src/drive-client.ts`, `fontFolder`). Der Idea-Lab-Ordner ist ein neu zu implementierender eigener Bereich.
 
 
 ## I29 / I13 / I18 – Spielanweisungsbutton und Szenenbesetzungszeile, 22.12.2026
