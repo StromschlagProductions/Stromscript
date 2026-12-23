@@ -141,10 +141,10 @@
 - Eine einzige fortlaufende globale Liste reicht nicht: mehrere benennbare, getrennte Sammlungen/Stränge für unterschiedliche mögliche Geschichten vorsehen. Innerhalb jedes Strangs weitere Gedanken, längere Texte und Recherche ergänzen können, ohne ein Skriptprojekt anzulegen.
 - Bestätigtes Ziel: zusammenpassende Gedanken bewusst in einen bestehenden Projektideenpool übernehmen oder ein neues Projekt daraus beginnen. Keine überraschenden automatischen Änderungen an mehreren Stellen. Details von Kopie, Herkunft und Rücknahme noch abstimmen.
 - Schwerpunkt Stoffentwicklung vor dem Skript, kein allgemeines Aufgaben-/Kalender-/Produktionssystem. Klassischen Schreibarbeitsbereich nicht dauerhaft mit zusätzlicher Verwaltung belasten.
-- Genaue Struktur noch offen: flache Sammlungen mit freier Schreibfläche/Notizen als Vorschlag; Ordner/Unterordner ausdrücklich erst diskutieren, nicht als bereits beschlossene Umsetzung behandeln. Keine Pflichtkarten, Formulare oder Metadaten.
+- Aktuell bestätigte Grundstruktur (23.12.2026): innere linke Spalte mit benannten Sammlungen und darin benannten Notizen; daneben ausgewählte Notiz mit Titel und freiem Text. Sortieren und Umzuordnen wie unten bestätigt. Keine Pflichtkarten, Formulare oder Metadaten; beliebig tiefe Unterordnerbäume sind nicht beauftragt.
 - Private lokale/Offlineablage, eigener Export/Sicherung und möglicher Drive-Abgleich sind Planungsbedarf. Vom Skript unabhängige Daten dürfen nicht beim Löschen eines Projekts verschwinden. Speicher-/Synchronisierungsvertrag vor Umsetzung konkretisieren.
 
-**Status:** Name, globaler Einstieg und Bedarf an mehreren Strängen bestätigt; Oberfläche, innere Struktur und Speichervertrag werden weiter ausgearbeitet. Noch keine Appänderung oder Veröffentlichung.
+**Status, aktualisiert 23.12.2026:** Name, globaler Einstieg, Sammlung-/Notizaufteilung, reine Textbearbeitung und unten genannte Schriftgrößen sind bestätigt. Sammlungsexport ist als Wunsch ergänzt; konkrete Formate/Übergabedetails und Speichervertrag werden weiter ausgearbeitet. Noch keine Appänderung oder Veröffentlichung.
 
 
 
@@ -152,7 +152,7 @@
 
 Der Anwender wünscht vorerst reine Textnotizen mit einer Aufteilung ähnlich einer Ordner-/Notizansicht: innerhalb des Idea Lab links Sammlungen beziehungsweise ordnerartige Zuordnung mit darin enthaltenen Notizen, rechts der ausgewählte Notiztext. Keine Board-/Canvasansicht, Kästchen, Verbindungslinien oder Bilderverwaltung in diesen ersten Umfang aufnehmen.
 
-Vorgeschlagene einfache Ausgestaltung zur weiteren Abstimmung: aufklappbare benannte Sammlungen und eingerückte benannte Notizen, zunächst zwei Ebenen statt beliebig tiefer Ordnerbäume. Freie mehrabsätzige Notiztexte; Enter erzeugt einen Absatz innerhalb derselben Notiz, nicht automatisch eine neue Notiz wie im projektbezogenen Ideenpool. „Neue Sammlung“/„Neue Notiz“, Umbenennen und bewusste Zuordnung beziehungsweise Umhängen sollen ohne Pflichtformulare auskommen. Diese Detailbedienung ist ein Vorschlag; Name, projektunabhängiger Einstieg und Textvorrang sind bestätigt. Kein Implementierungsauftrag.
+Vorgeschlagene einfache Ausgestaltung zur weiteren Abstimmung: aufklappbare benannte Sammlungen und eingerückte benannte Notizen, zunächst zwei Ebenen statt beliebig tiefer Ordnerbäume. Freie mehrabsätzige Notiztexte; Enter erzeugt einen Absatz innerhalb derselben Notiz, nicht automatisch eine neue Notiz wie im projektbezogenen Ideenpool. „Neue Sammlung“/„Neue Notiz“, Umbenennen und bewusste Zuordnung beziehungsweise Umhängen sollen ohne Pflichtformulare auskommen. Die Sammlung-/Notizaufteilung und schlichte Textbearbeitung wurden im weiteren Gespräch vom 23.12.2026 bestätigt; aktuelle Details siehe unten. Kein Implementierungsauftrag.
 
 
 ### Weitere Bedienung bestätigt, 23.12.2026
@@ -160,7 +160,7 @@ Vorgeschlagene einfache Ausgestaltung zur weiteren Abstimmung: aufklappbare bena
 - Die bestehende linke STROMSCRIPT-Hauptnavigation samt Markenkopf soll auch im Idea Lab eingeklappt werden können. Danach nutzt Idea Lab die frei werdende Breite; die innere Sammlungs-/Notizübersicht rückt links an den Arbeitsbereich. Datei-/Hauptmenüs und ein erreichbarer Wiederöffnungszugang bleiben. Projekttabs bleiben in der globalen Ansicht ausgeblendet.
 - „+ Sammlung“ legt die benannten ordnerartigen Gruppen an; darin „Neue Notiz“. Sammlungen und Notizen umbenennen können.
 - Notizen per Anfassen/Ziehen innerhalb ihrer Sammlung sortieren und in andere Sammlungen verschieben; Reihenfolge der Sammlungen ebenfalls sortierbar. Texte/Identitäten dabei erhalten. Tastatur-/Touchalternative bei späterer Umsetzung berücksichtigen.
-- Ziel der Projektübernahme noch weiter abstimmen: Vorschlag ist der vorhandene projektbezogene Ideenpool in Story Forge, identisch mit dem rechten Ideenpool beim Skript. Keine zweite Plot-Point-Verwaltung einführen. Noch festzulegen: ganze Sammlung/ausgewählte Notizen, ein mehrabsätziger Eintrag je Notiz oder bewusste Aufteilung, Kopie/Herkunft/Rücknahme und neuer Projektstart. Keine feste Zeitposition oder Szenenzuordnung aus der bloßen Übernahme ableiten.
+- Ziel der Projektübernahme bestätigt (23.12.2026): der vorhandene projektbezogene Gedanken-/Ideenpool in Story Forge, identisch mit dem rechten Ideenpool beim Skript. Keine zweite Plot-Point-Verwaltung einführen. Noch festzulegen: ganze Sammlung/ausgewählte Notizen, ein mehrabsätziger Eintrag je Notiz oder bewusste Aufteilung, Kopie/Herkunft/Rücknahme und neuer Projektstart. Keine feste Zeitposition oder Szenenzuordnung aus der bloßen Übernahme ableiten.
 
 
 
@@ -171,6 +171,28 @@ Vorgeschlagene einfache Ausgestaltung zur weiteren Abstimmung: aufklappbare bena
 - Für **Idea Lab ein Laborsymbol statt der Glühbirne**: bevorzugter Gestaltungsvorschlag ist ein kleiner Erlenmeyerkolben als Bild für das Ausbrüten und Mischen von Ideen. Der Anwender beschreibt Reagenzglas/Kolben mit brauendem Inhalt; eine genaue Zeichnung ist noch nicht freigegeben. Keine Animation oder zusätzliche Laboroberfläche daraus ableiten.
 - Für „Skript“ passt ein kleines Skript-/Dokumentsymbol; die genaue Symbolwahl der übrigen Bereiche ist noch abzustimmen. Den bestehenden STROMSCRIPT-Markenkopf erhalten.
 - Die Reihenfolge legt keinen automatischen Start im Idea Lab fest. Weiterhin Planungsstand I41, kein eigenständiger Implementierungsauftrag aus dieser Präzisierung.
+
+
+
+### Textansicht, Schriftgrößen und Sammlungsexport, 23.12.2026
+
+**Bestätigt:**
+- Innere linke Spalte für Sammlungen und zugeordnete Notizen; Sortieren und Verschieben wie oben. Im Schreibbereich steht der **Notiztitel über dem freien Text**.
+- Reiner Text ohne zusätzliche Formatierungswerkzeuge für Fett, Kursiv, Zentrieren usw. Mehrere Absätze und normale Texteingabe bleiben möglich.
+- „In Projekt übernehmen“ führt in den vorhandenen projektbezogenen Gedanken-/Ideenpool; Detailvertrag der Übernahme bleibt gesondert auszuarbeiten.
+- Ganze **Sammlungen exportieren können**, um Texte unabhängig von einem Hörspielprojekt in anderen Schreibprogrammen weiterzuverwenden.
+
+**Exportgestaltung zur weiteren Abstimmung:** Im Sammlungsbereich „Sammlung exportieren …“ anbieten; Empfehlung sind **Klartext (.txt)** und **Markdown (.md)**. Eine Datei mit Sammlungstitel, darin Notiztiteln und vollständigen Notiztexten in sichtbarer Reihenfolge. Absätze, Umlaute und Sonderzeichen erhalten; exportierte Kopie lässt die Sammlung unverändert. Markdown dient nur als strukturiertes Ausgabeformat und verlangt keine Formatierungswerkzeuge im Editor. Einzelnotizexport wäre optional, noch kein eigener bestätigter Umfang. Diese Textausgabe ersetzt keine vollständige Datensicherung mit IDs/Zuordnungen.
+
+### Verbindliche Textgrößen – Bezug I08/I18, 23.12.2026
+
+Der Anwender hat dem Vorschlag **18 / 18 / 16 px** ausdrücklich zugestimmt:
+- **Story Forge, geschriebene Gedanken: 18 px** (bisher 16 px).
+- **Idea Lab, eigentlicher Notiztext: 18 px**.
+- **Rechter Ideenpool, geschriebener Gedankentext: 16 px** (bisher 15 px).
+- Jeweils bei **100 % Oberflächenskalierung**, normales Schriftgewicht und gemeinsame Systemschrift; mit `--ui-scale` mitwachsen. Keine pauschale Vergrößerung von Titeln, Nummern, Hinweisen, Navigationspunkten oder sonstigen Verwaltungsansichten daraus ableiten. Die innere Sammlungs-/Notizliste ist nicht automatisch ebenfalls auf 18 px festgelegt.
+- Bereits separat bestätigt: rechte Szenentitel 14 px / 500, rechte Rollennamen 14 px / 700, linke Hauptnavigation 16 px / normal; Castingtext-Korrektur I05 16 px mit Oberflächenskalierung erhalten.
+- Planungs-/Korrekturliste, noch keine Umsetzung oder Veröffentlichung.
 
 
 ## I29 / I13 / I18 – Spielanweisungsbutton und Szenenbesetzungszeile, 22.12.2026
