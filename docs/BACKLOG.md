@@ -19,6 +19,17 @@
 - Einordnung ist eine bewusste Autorenentscheidung, keine automatische Inhalts-/Dramaturgieanalyse. Genaue Ansicht/Bedienung und Umfang des späteren Implementierungsauftrags noch festlegen; nicht ungefragt an das bereits zusammengestellte Idea-Lab-/Korrekturpaket anhängen.
 
 
+
+### Präzisierung nach erster Vorschau, 23.12.2026
+
+- Die neue Stationsspalte gehört **direkt links neben die vorhandenen Gedanken in Story Forge, oberhalb der optionalen Zeitleiste**. Vorhandene Kurzansicht und „Zeitleiste darunter“ erhalten. Als Vorschlag ist die Stationsspalte über „Modellzuordnung“ ein-/ausblendbar.
+- Die Stationsliste nutzt **dasselbe aktuell gewählte Erzählmodell wie die Zeitleiste**. Modellwahl auch bei ausgeblendeter Zeitleiste erreichbar machen; vorgeschlagen ist ein gemeinsames Feld oberhalb der Gedanken. Keine zwei unabhängig einstellbaren Modelle oder duplizierten Bibliotheken erzeugen.
+- **Primär am vorhandenen Punkte-/Griffbereich anpacken und auf eine Station ziehen.** Der Anwender bevorzugt diesen direkten Ablauf gegenüber einem sichtbaren Zuordnungs-Pulldown an jeder Notiz. Keine solchen ständigen Pulldowns als Standardoberfläche vorsehen.
+- **Erklärungen müssen auch in „Alle Gedanken“ nutzbar bleiben.** Das Nachlesen einer Station darf nicht erst verlangen, die Gedanken auf diese Station zu filtern und dadurch die Ausgangsliste zu verlieren. Vorschlag: beim Überfahren/Fokussieren oder während des Ziehens den Text der Zielstation in einem ruhigen festen Erklärbereich anzeigen; Klick-/Touchzugang ebenso vorsehen. Der Gedankenfilter bleibt davon unabhängig.
+- Beim Ziehen das gültige Ziel deutlich anzeigen und dessen Erklärung lesen können, bevor die Zuordnung durch Fallenlassen erfolgt. Die Liste nicht mitten im Ziehen neu filtern oder den Quellgedanken entfernen.
+- Die überarbeitete Gesprächsvorschau zeigt diese Platzierung, gemeinsame Modellwahl, Griffpunkte und unabhängige Erklärung. Sie ist eine Gestaltungshilfe mit Beispieldaten, keine bereits gelieferte Produktfunktion oder vollständige fachliche Modellbibliothek.
+
+
 ## I05 – Bearbeitbaren Castingtext lesbarer setzen, 23.12.2026
 
 **Bestätigte Korrektur für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
