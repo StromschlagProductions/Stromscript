@@ -53,3 +53,13 @@ Im nächsten konkreten Korrekturauftrag:
 4. Echte Vorher-/Nachheraufnahmen mit synthetischen Beispielen erstellen und Abweichungen ausdrücklich begründen.
 
 Der zugehörige offene Katalogeintrag ist **I41/I45 – Bedien- und Gestaltungsnachbesserung nach erster Nutzung**. **B40** bleibt der gesonderte bereits erfasste Sortierlinienfehler. Diese Übergabe ist noch keine Appkorrektur oder neue Produktveröffentlichung.
+
+
+## Weitere verbindliche Nachbesserung nach Nutzung, 23.12.2026
+
+- Die neue Stationsspalte darf die Gedanken nicht unnötig in die bisher begrenzte, zentrierte Story-Forge-Breite zwängen. Links bündigen Beginn und Nutzung der verfügbaren Arbeitsbreite prüfen und für die Nachbesserung vorsehen; eine schmale Stationsspalte und flexible Gedankenfläche sind das Ziel. Ältere Zusagen zur unveränderten Zentrierung stammen aus der Zeit vor dieser Erweiterung.
+- Nach dem Ablegen auf eine Modellstation muss die Zuordnung **direkt am Gedanken in Story Forge** sichtbar sein. Ein grüner Rahmen während des Ziehens und ein verborgenes Kontextmenü reichen nicht. Kompakte goldbeige Stationsangabe, ggf. Modellname zur Eindeutigkeit; die Zählung der betroffenen Stationszeilen muss konsistent aktualisieren.
+- Sichtbarkeit und Konsistenz derselben Zuordnung an vorhandenen Zeitleisten-Gedanken/Details prüfen. Modellrichtwert, individuelle Zeitplanung und Skriptposition nicht verwechseln oder still überschreiben.
+- Bei Übernahme als **Skriptnotiz** die vorhandene Modellstation samt ca.-Zeit ebenfalls klein im grauen Kasten anzeigen, beispielsweise „Aufbruch · ca. 13:38“ in Goldbeige. Kategorie bleibt davon unterscheidbar grün. Dieselben Daten und dieselbe Zeitbasis wie im rechten Pool verwenden; kombinierte und reine Notizansicht berücksichtigen.
+- Diese späteren Festlegungen gehen älteren vereinfachten Stellen der HTML-Demos vor. Sie begründen keine zweite Modellbibliothek, keinen automatischen Zeitversatz und keine Neuerstellung vorhandener Notizen.
+
