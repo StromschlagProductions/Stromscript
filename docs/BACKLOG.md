@@ -1,6 +1,34 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I42 – Gemeinsame Serienbibel
+
+**Am 23.12.2026 ausdrücklich als künftiger Aufgabenpunkt bestätigt, kein Implementierungsauftrag.** Gemeinsames Nachschlagewissen für mehrere zusammengehörende Hörspielprojekte, insbesondere die ITH-Saga. Konkretisiert die bereits erhaltenen Bibel-/Kontinuitätsziele I03/I08; getrennt von freien Stoffideen im Idea Lab (I41).
+
+- Figuren, Schauplätze, Gegenstände und festgelegte Hintergründe an einer Stelle beschreiben und aus zugeordneten Projekten erreichbar machen, ohne dieselben Angaben mehrfach pflegen zu müssen.
+- Zunächst schlankes freiwilliges Nachschlagen mit Namen, Art und freiem Text statt Pflichtfragebögen oder umfassendem Wiki. Weitergehende Verlinkung, Aliasse, automatische Erwähnungen und genaue Oberfläche noch ausarbeiten.
+- Zeit-/folgenbezogene Ergänzungen als möglicher Ausbau: unterscheiden, welche Information beziehungsweise Veränderung ab welcher Folge gilt. Eine automatische Namensnennung beweist weder Figurenwissen noch Entwicklung.
+- Bestehende Rollen-/Projektidentitäten erhalten; gleiche Namen über Projekte hinweg nicht ungeprüft zusammenführen. Private Serieninformationen nicht öffentlich übertragen.
+- Kein Pflichtbestandteil des Schreibens und keine zusätzliche dauerhaft offene Verwaltungsfläche. Speicher-, Offline-, Export- und optionalen Drive-Vertrag vor Umsetzung konkretisieren.
+
+**Status:** Auf der offenen Agenda wie Dual Dialog (I11) und Diktieren (I07); noch keine Implementierung. Eigener späterer Fachauftrag nötig. Bezug I43.
+
+## I43 – Serienfunktion und optionale Serienübersicht in Story Forge
+
+**Am 23.12.2026 ausdrücklich als künftiger Aufgabenpunkt bestätigt, kein Implementierungsauftrag.**
+
+- Vorhandene eigenständige Skriptprojekte bewusst einer benannten Serie und Reihenfolge zuordnen können. Keine erneute Texteingabe oder Zusammenkopieren zu einem einzigen Skript voraussetzen.
+- Einzelne Folgen bleiben unabhängig bearbeitbar, mit eigener Spielzeit, Story Forge, Rollenverwaltung und Ausgaben.
+- Optionale Gesamtübersicht zum Zusammenhang der Folgen und zum übergreifenden Erzählbogen. Vorgeschlagener Ort ist ein Wechsel „Projekt / Serie“ innerhalb von Story Forge für zugeordnete Projekte; konkrete Oberfläche noch nicht festgelegt.
+- Möglicher Ausbau: vorhandene Szenenzeitleisten mit klaren Folgengrenzen zusammen anzeigen und zwischen Gesamt-/Einzelfolge wechseln; zusammengeführte geschätzte Laufzeit und Erzählbogen voneinander unterscheiden. Ereignischronologie ist wiederum eine andere Größe.
+- Serienweite Notizen zu eröffneten Konflikten, offenen Fragen, Figurenentwicklung und einzulösenden Versprechen; vorhandene Episodenbögen bleiben eigenständig. Kein starres Gesamtschema, verpflichtende Beats oder zusätzliche manuelle Spannungswerte.
+- Gesamt-Dramaturgie nicht aus addierter Laufzeit oder bloß gestrecktem Save-the-Cat-Raster als automatisch bewiesen ausgeben. Spätere bewusste externe Beratung mit George/Steven auf ausgewähltem Material ist eine Option, keine neue KI-Pflicht oder Anbindungsfreigabe.
+- Stufenweiser Ausbau als Vorschlag: zunächst Projektzuordnung und gemeinsames Nachschlagen (I42), bei tatsächlichem Bedarf Serienzeitleiste und vertiefte Gesamtbetrachtung. Keine genaue Reihenfolge vor anderen offenen Punkten beschlossen.
+
+**Status:** Auf der offenen Agenda; Umfang/Bedienung/Speicherung weiter ausarbeiten. Sammlung startet keine neue Codex-/Claude-Sitzung und keine parallele Entwicklung. Bezüge I01/I03/I08/I23/I24/I41/I42.
+
+
+
 ## I41 – Idea Lab: projektunabhängige Stoff- und Ideensammlungen
 
 **Bestätigte Richtung vom 22.12.2026; noch in Ausarbeitung, kein Implementierungsauftrag:**
