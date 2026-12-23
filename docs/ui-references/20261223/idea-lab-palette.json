@@ -1,0 +1,31 @@
+{
+  "format": "stromscript.ui-reference-palette",
+  "version": 1,
+  "status": "user-approved",
+  "date": "2026-12-23",
+  "scope": "Idea Lab; shared application chrome remains contextual",
+  "reference": "idea-lab-warmgrau.html",
+  "colors": {
+    "writingBackground": "#E1DED6",
+    "writingText": "#3D4448",
+    "writingSecondaryText": "#5E6466",
+    "writingSeparator": "#C8C5BD",
+    "collectionBackground": "#303B45",
+    "selectedNoteBackground": "#46525C",
+    "folderAndActionAccent": "#D6BD8E",
+    "darkSeparator": "#4A5660",
+    "darkUiText": "#E1E5E8",
+    "darkUiSecondaryText": "#B7C0C6",
+    "contextualAppBackground": "#1B2127",
+    "contextualToolbarBackground": "#252E36",
+    "textSelectionBackground": "#D2BD94",
+    "textSelectionText": "#242A2E"
+  },
+  "noteText": {
+    "fontFamily": "system-ui",
+    "basePx": 18,
+    "fontWeight": 400,
+    "scale": "existing --ui-scale"
+  },
+  "previewColorPickersAreProductFeatures": false
+}
