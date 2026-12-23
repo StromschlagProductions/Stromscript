@@ -255,10 +255,12 @@ export function parseScriptXML(
       const fontNode=children(local??e,'font')[0]??children(e,'font')[0]??(definition&&children(definition,'font')[0]);
       const nodes=[e,local,fontNode,definition,title].filter(Boolean) as Element[];
       const value=(...keys:string[])=>{for(const node of nodes)for(const key of keys){const v=attr(node,key);if(v!==undefined)return v;}return undefined;};
-      const unit=value('units','unit')?.toLowerCase();
+      // Font-local units describe typography, never the object's geometry.
+      const geometry=(key:string)=>{for(const node of [e,local,definition,title]){if(node){const v=attr(node,key);if(v!==undefined)return v;}}return undefined;};
+      const unit=(geometry('units')??geometry('unit'))?.toLowerCase();
       const factor=unit==='mm'?1:unit==='cm'?10:['pt','point','points'].includes(unit??'')?25.4/72:['in','inch','inches'].includes(unit??'')?25.4:unit==='px'?25.4/96:undefined;
       const dimension=(key:string,fallback:number,positive=false)=>{
-        const raw=value(key),number=Number(raw),converted=number*(factor??0);
+        const raw=geometry(key),number=Number(raw),converted=number*(factor??0);
         if(raw!==undefined&&factor&&Number.isFinite(number)&&Math.abs(converted)<=10000&&(!positive||converted>0))return converted;
         fallbackLayout=true;return fallback;
       };
