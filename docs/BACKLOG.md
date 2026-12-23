@@ -1,5 +1,51 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I29 / I19 / I20 – Titelblattzugänge und „Ansicht“ nach Zweck ordnen, 23.12.2026
+
+**Neue ausdrückliche Menüentscheidung für die nächste Nachbesserung:** Der Anwender möchte die Befehle nach reiner Arbeitsansicht und tatsächlich ausgabewirksamer Skriptgestaltung sortieren.
+
+### Titelblatt-Editor und Titelblattanzeige
+
+- Den eigentlichen Gestaltungsbereich unter **Werkzeuge → Titelblatt-Editor …** erreichbar machen. Einheitlicher Name **„Titelblatt-Editor“** auch für Fenstertitel/zutreffende Hilfe; frühere Bezeichnung „Titelblatt gestalten“ als Suchbegriff erhalten.
+- Das vorhandene **Titelblatt-Symbol in der oberen Werkzeugleiste** soll künftig das Titelblatt **im Skripteditor ein-/ausblenden**, statt den Titelblatt-Editor zu öffnen. Der Befehl „Titelblatt im Editor“ wird damit an diese Stelle verlagert.
+- Als konsequente Menübereinigung den bisherigen einzelnen Anzeige-Menüeintrag nicht zusätzlich als zweiten prominenten Zugang neu aufbauen; die Anzeigefunktion sitzt am vorhandenen Symbol, der Gestaltungsbereich unter Werkzeuge. Vorhandene Befehlsimplementierung dabei erhalten und gemeinsam nutzen.
+- Der Toolbar-Schalter zeigt den echten Anzeigenzustand (z. B. `aria-pressed`) und verständlichen Tooltip/Beschriftung. Beim Projektwechsel aktualisieren. Ohne verfügbares Titelblatt sinnvoll deaktivieren/erklären; ein Anzeigeklick soll nicht heimlich ein Titelblatt erzeugen.
+- **Nur die Editoransicht** schalten, nicht `project.cover.enabled`, Inhalte oder PDF-/Druckausgabe ungefragt verändern. Kein neues Dateimenü-Duplikat für den Gestaltungsbereich einführen.
+- Quellbefund: `refinement.ts` bindet `#cover` derzeit an `coverDesigner(persist)`; `#cover-toggle` schaltet bereits `hide-cover`/den gespeicherten Ansichtsstatus. Diesen vorhandenen Anzeigeweg gezielt umhängen. `cover.ts` öffnet aktuell „Titelblatt gestalten“.
+
+### „Ansicht“: zuerst Arbeitsansicht, dann Ausgabelayout
+
+**Obere gemeinsame Gruppe:**
+- Oberflächenskalierung.
+- Skriptzoom.
+- **Fokusmodus · F11** (kein neuer „Fokuszoom“).
+- **Rechte Seitenleiste ein-/ausblenden · F6**.
+- **Linke Seitenleiste ein-/ausblenden · Umschalt+F6**; die zuvor vorgeschlagene Kombination ist damit bestätigt.
+- **Seitenübersicht → Klein / Groß**, als bisherige Größenwahl; der Toolbarzugang zum Öffnen bleibt.
+
+**Danach ein klarer Trennstrich.** In der folgenden Gruppe die Befehle zusammenhalten, die das Skriptlayout beziehungsweise die Ausgabe betreffen:
+- Szenenbesetzung anzeigen und unmittelbar dazu links-/rechtsbündige Ausrichtung.
+- Vorhandene Layoutbefehle wie Layoutprofil, Formatfarben, Take-Nummern und Bohemian-Zugang/-Status erhalten und nach ihrem Zweck hier sinnvoll einordnen; nicht als unbeabsichtigten Nebeneffekt verlieren.
+- Seitenumbrüche: „Jede Szene auf einer neuen Seite beginnen“ und „Seitenumbruch vor dieser Szene“. Das sind echte Layouteinstellungen, nicht bloß die vorübergehende Bildschirmansicht. Sie bleiben unter Ansicht, aber im passenden unteren Block.
+- Keine unnötigen zusätzlichen Trenner zwischen diesen zusammengehörigen Layoutbefehlen.
+
+**„Seiten / fortlaufende Ansicht“ aus dem Ansicht-Pulldown entfernen**, weil der vorhandene Toolbar-Schalter reicht. Toolbar und bestehendes Tastenkürzel erhalten. Das ist von den echten Seitenumbruch-Einstellungen zu unterscheiden.
+
+Bei Umordnung Zustände/Häkchen, bestehende Dokument-/Gerätebindung und tatsächliche Ausgabe erhalten. Menüprüfungen, Tastaturhilfe und Nutzerhilfe im selben Auftrag aktualisieren. Diese neueren Vorgaben gehen früheren Menüzuordnungen I29 vor. Noch keine Appänderung durch diesen Eintrag.
+
+## B41 – Fade-In-Titelblätter: fehlende Grafik und verschobener Text beim Import
+
+**Neuer Anwenderbefund vom 23.12.2026; als separaten Prüf-/Korrekturpunkt vormerken, Bezug I20:** Importierte Fade-In-Titelseiten liefern laut Anwender wiederholt eine Fehl-/Warnmeldung; Grafik fehlt, Text und Positionen werden nicht passend übernommen.
+
+- Betroffene originale Titelblattstruktur einschließlich eingebetteter Grafik, Textblöcken, Schriften, Größen, Ausrichtung, Positionen und Einheiten gezielt untersuchen und reproduzieren. Konkreten Wortlaut der Meldung und tatsächlich betroffene Daten erst feststellen; Nutzerbeobachtung nicht vorschnell als pauschal unmögliches Format abtun.
+- Bestehenden Fade-In-Import in `web/src/import.ts` nachbessern, soweit die vorhandenen Quelldaten zuverlässig übertragbar sind. Bestehende Grafiken-/Textpfade und deren Größen-/Formatgrenzen prüfen; keine verschlüsselten oder beschädigten Quellen als erfolgreiche Importe ausgeben.
+- **Quellbefund:** Der Import enthält bereits eine Behandlung von Titelblatttexten und Grafiken und meldet u. a. „Eine Titelblattgrafik konnte nicht übernommen werden; die Importquelle bleibt erhalten“ beziehungsweise „Titelblatttext übernommen; die ursprüngliche Gestaltung bleibt zusätzlich in den Importquelldaten erhalten“. Dass keine Importunterstützung existiere, wäre daher falsch; der konkrete Fehlfall ist noch nicht selbst nachgeprüft.
+- Originalimport und Herkunftsdaten erhalten. Fehler dürfen ein vorhandenes Projekt oder Originaldateien nicht beschädigen. Titelblatteditor, Bildschirm und PDF mit synthetischen abgeleiteten Beispielen gemeinsam prüfen.
+- Private Skripte und Originalgrafiken nicht in Repository, Logs oder öffentliche Aufnahmen übernehmen. Vorhandene private Referenzen nur über tatsächlich verifizierten Zugriff nutzen; keine vom Anwender nicht gelieferte Datei oder ausgeführte Abnahme behaupten.
+- Kein pauschales Versprechen einer vollständigen Fade-In-Layout-/Rückexportkompatibilität aus dieser Korrektur ableiten. Grenzen konkret dokumentieren; echte Importfehler möglichst beheben.
+- **Status:** Untersuchung/Korrektur vorgemerkt, noch keine Reproduktion am persönlichen Beispiel und keine veröffentlichte Behebung.
+
+
 ## I19 / I29 – Linke Hauptleiste ebenfalls über „Ansicht“ und Tastatur schalten, 23.12.2026
 
 **Neue bestätigte Richtung für die nächste Korrekturrunde:** Zur vorhandenen rechten Seitenleiste (F6) einen gleichwertigen Eintrag **„Linke Seitenleiste ein-/ausblenden“** unter **Ansicht** anbieten, mit Tastenkürzel. Gemeint ist die äußere Hauptnavigation mit Logo und Idea Lab/Skript/Story Forge usw., nicht die innere Sammlungsspalte im Idea Lab.
@@ -9,7 +55,7 @@
 - Reine Ansichtsfunktion: Inhalt, Undo, Auswahl und Arbeitsstelle nicht verändern. Bei Tastaturbedienung keinen unnötigen Fokusraub zum Pfeilknopf erzeugen; tatsächliches Verhalten zusammen mit Menüzustand prüfen.
 - Hilfe/Tastenkürzelübersicht sowie Tooltip am linken Pfeil im selben Auftrag aktualisieren.
 
-**Tastenwahl noch nicht ausdrücklich bestätigt:** Der Anwender nennt F7 oder F5 als mögliche Beispiele. Empfehlung ist **Umschalt+F6 für links**, passend zu **F6 für rechts**. F5 bleibt Browser-Neuladen; F7 ist browserseitig bereits mit der Tastatur-/Cursor-Navigation in Webseiten verbunden. Nicht ungeprüft F5/F7 als konfliktfrei bezeichnen. Die vorgeschlagene Umschalt-Kombination vor Umsetzung gegen Browser-/App-Konflikte und vorhandene modale Werkzeuge prüfen.
+**Tastenwahl inzwischen ausdrücklich bestätigt (anschließende Menüpräzisierung vom 23.12.2026):** **Umschalt+F6 für links**, **F6 für rechts**. Die früher nur beispielhaft genannten F5/F7 nicht verwenden. Die Kombination vor Umsetzung gegen Browser-/App-Konflikte und vorhandene modale Werkzeuge prüfen; Menü, Tooltip und Hilfe nennen denselben tatsächlichen Vertrag.
 
 **Quellprüfung:** `web/src/workshop.ts` schaltet die linke Leiste über `#workshop-toggle`/`setOpen()`, bietet aber keine entsprechende globale Funktionstastenbelegung; `main.ts` behandelt F6 für `#nav` und F11, `toolbar-menus.ts` benennt bisher nur „Rechte Seitenleiste ein-/ausblenden · F6“. Keine Produktänderung durch diesen Eintrag.
 
