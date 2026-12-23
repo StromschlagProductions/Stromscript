@@ -1,5 +1,17 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I39 – Schließen-Symbole in Fenstertitelleisten zentrieren, 23.12.2026
+
+**Neue ausdrückliche Anwenderbeobachtung; nächste Korrekturrunde:** Bei schwebenden Fenstern sitzt das **× im rechteckigen Schließen-Knopf der Titelleiste** optisch unten/rechts statt in der Mitte. Das soll programmweit vereinheitlicht und sauber zentriert werden.
+
+- Symbol **horizontal und vertikal im sichtbaren Buttonkasten zentrieren**, nicht nur den Button selbst in der Titelleiste ausrichten.
+- Den gemeinsamen Fensterstandard korrigieren und tatsächlich verwendete Sonderfälle mitprüfen, insbesondere Hilfe, Suche/Fehler finden, Wörterbuch und sonstige `presentDialog`-Fenster. Keine voneinander abweichenden Einzel-Pixelverschiebungen pro Dialog als Standardlösung.
+- Bestehende Knopfgröße, verständliche zugängliche Schließen-Beschriftung, Fokus-/Hoverzustände, Touch-Trefffläche und Schließverhalten erhalten. Andere Inhalts-/Fußzeilenbuttons daraus nicht pauschal umgestalten.
+- Geerbte Buttonregeln, Innenabstände, Zeilenhöhe und Glyphenausrichtung zusammen prüfen. Bei 100/125/150 % Oberflächenskalierung und verändertem Fenstermaß visuell nachmessen.
+- **Quellbefund, noch keine eigene Live-Reproduktion dieses Befunds:** `web/src/window-frame.css` setzt für `.app-window .window-close` feste Maße, Schriftgröße und `line-height:1`; allgemeine Fensterbuttonregeln setzen weitere Innenabstände. Die tatsächlich gewinnende CSS-Kaskade und Zentrierung im Browser prüfen, Ursache nicht allein aus dem Eindruck behaupten.
+- Im nächsten zusammengefassten Nachbesserungsauftrag berücksichtigen. Noch keine Appänderung durch diesen Eintrag.
+
+
 ## I29 – Spielanweisungseintrag aus „Bearbeiten“ entfernen, 23.12.2026
 
 **Ausdrücklich bestätigte Änderung für die nächste Korrekturrunde:** Den unten im Pulldown-Menü **Bearbeiten** stehenden Befehl **„Spielanweisung im Dialog einfügen“** mit dem angezeigten Kürzel **Strg+Enter** entfernen.
