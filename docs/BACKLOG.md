@@ -9,9 +9,12 @@
 - Anwender beobachtet derzeit eine deutlich zu hoch und abgelöst stehende Szenennummer. Gemeinsame typografisch passende Grundlinie und sinnvolle Zuordnung zur Überschrift herstellen; genaue horizontale/vertikale Geometrie anhand der angekündigten Fade-In-Vergleichsaufnahme prüfen. Keine Pixelposition ohne Referenz als bestätigt ausgeben.
 - Bildschirm, Seitenübersicht, PDF und Druck konsistent behandeln, Originalschrift und wirkliche Schriftgrößen prüfen. Keine synthetische Fettung oder Größenkaschierung.
 - Änderung gezielt für diese Szenenüberschrift/Szenennummer im genannten Profil; Courier Prime 12 pt für regulären Skripttext, Take-Nummern und CALVARIA Classic nicht daraus verändern. Bestehende Layout-/Nummerierungsidentitäten und übrige ausdrücklich festgelegte Formatierungen erhalten.
-- Persönlicher Vergleich/Screenshot angekündigt, noch nicht in diesem Katalogeintrag ausgewertet. Nach Eingang den konkreten optischen Unterschied ergänzen. Private Referenz nicht ungefragt öffentlich übernehmen.
+- Die beiden privaten Referenzen vom 23.12.2026 wurden im Chat tatsächlich betrachtet: erstes Bild Fade In (korrekt), zweites STROMSCRIPT (fehlerhaft). Im ersten Bild ist die Szenenziffer 3 im gleichen rustikalen Schriftbild wie der Titel auf dessen Grundlinie; im zweiten klein, abweichendes Schriftbild und gegenüber dem Titel deutlich erhöht. Exakte pt-Angaben stammen aus ausdrücklicher Nutzerangabe, nicht aus ungeprüfter Pixelmessung unterschiedlich skalierter Screenshots.
+- Referenzen: image(20261223-062815).webp, Library-ID libfile_fde3_f-22189f19d93881918119188bedbb8554_71c74d5df65c81919718fae4f52f8507 (Fade In); image(20261223-062830).webp, Library-ID libfile_fde3_f-9f5c35bbfb788191a359d76b42be6bb7_71c74d5df65c81919718fae4f52f8507 (STROMSCRIPT). Keine ungefragte Veröffentlichung. Die Angaben hier ermöglichen den Fachauftrag auch ohne privaten Bildzugriff.
+- Szenennummer in der bestehenden Nummernspalte/Flucht erhalten; nicht an den Szenentext kleben oder Take-Nummern pauschal verschieben. Schrift und Grundlinienausrichtung korrigieren.
+- CAST links-/rechtsbündig und blaue Darstellung wurden vom Anwender positiv erprobt, rechtsbündig persönlich bevorzugt. Bestehende Wahl erhalten; diese Bestätigung ist kein Auftrag zum erneuten CAST-Umbau oder zur Änderung aller Projektvorgaben. Manuell im Altskript vorhandene zusätzliche CAST-Zeilen wurden vom Anwender selbst behandelt; keine ungefragte automatische Textlöschung.
 
-**Status:** Anforderungen erfasst; Referenzabgleich steht noch aus. Noch keine Umsetzung oder Veröffentlichung.
+**Status:** Anforderungen und visueller Referenzabgleich erfasst; für nächste Korrekturrunde vorgemerkt. Noch keine Umsetzung oder Veröffentlichung.
 
 
 ## B37 – Bohemian-Einrichtung: stabile Fenstergröße und eindeutiger Erfolg
