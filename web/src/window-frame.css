@@ -36,3 +36,7 @@
 #stromscript-intro.app-window .window-footer { display:block; }
 @media(max-width:600px) { .app-window.app-window[open] { max-width:100vw; max-height:100dvh; border-radius:0; } .app-window > .window-head { cursor:default; } .app-window > .window-resize { display:none; } .app-window .window-head { flex-wrap:wrap; } }
 @media print { .app-window { display:none!important; } }
+
+/* Last in the shared cascade, including help/intro variants. */
+.app-window .window-head > button.window-close { display:inline-grid; place-items:center; padding:0; line-height:1; }
+.app-window .window-close > svg { display:block; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; pointer-events:none; }

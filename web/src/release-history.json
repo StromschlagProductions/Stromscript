@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.7.1 DEV",
+    "date": "2026-12-23",
+    "title": "Ruhigere Arbeitsflächen und verlässliche Zuordnungen",
+    "new": [
+      "Die linke Hauptnavigation lässt sich auch im Idea Lab über Ansicht und Umschalt+F6 schalten."
+    ],
+    "improved": [
+      "Idea Lab mit warmer, heller Schreibfläche, Ordner-/Notizsymbolen und sichtbarem „+ Neue Notiz“.",
+      "Story Forge nutzt die verfügbare Breite; die Stationserklärung steht direkt über den Gedanken.",
+      "Stationsnamen und Modellzeiten sind in Forge und platzierten Skriptnotizen sichtbar.",
+      "Ansicht bündelt Arbeitsansicht und Ausgabelayout. Umschalt+F6 schaltet die linke Seitenleiste.",
+      "Titelblatt-Editor unter Werkzeuge; das Titelblattsymbol schaltet ausschließlich die Anzeige im Skript."
+    ],
+    "fixed": [
+      "Abgebrochene Sortiervorgänge räumen ihre Einfügelinie und Zustände auf.",
+      "Fade-In-Titelblätter übernehmen explizite Maße, Einheiten, Textausrichtung, Schriftzuordnung und die ursprüngliche Objektfolge; Ressourcenpfade werden aufgelöst. Nicht übertragbare Angaben bleiben kenntlich.",
+      "Dezentere Verwaltungs-Rollennamen und mittig gezeichnete Schließen-Symbole."
+    ]
+  },
+  {
     "version": "0.7.0 DEV",
     "date": "2026-12-23",
     "title": "Idea Lab und Modellstationen",

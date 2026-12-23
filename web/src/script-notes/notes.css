@@ -28,3 +28,7 @@
 .script-notes-only h2 {margin:20px 0 8px;font:600 16px/1.4 system-ui,sans-serif;}
 @media screen{#script-frame.notes-only > #paper {display:none;}#script-frame.notes-only{min-width:0!important;width:100%!important;}}
 @media print{.script-notes-only{display:none!important;}}
+
+.script-note-time { color:#49545A; }
+.script-note-time .note-category,.script-note-time .note-plan { color:#296443; }
+.script-note-time .note-station { color:#75603A; }

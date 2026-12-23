@@ -45,3 +45,6 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Papierkorb, gelöschte Notiz, Sammlung wiederherstellen, Konfliktfassungen
 - Was ist neu, Änderungshistorie, Changelog, Neuerungen, Produktversion, geladene Version
 - Gruppierung, nach Modellstationen, aufklappbare Gruppen
+
+- Titelblatt-Editor, Titelblatt gestalten, Deckblatt gestalten, Titelblatt anzeigen, Cover ausblenden
+- Linke Seitenleiste, Hauptnavigation, Umschalt+F6, Shift+F6, Projektbereiche

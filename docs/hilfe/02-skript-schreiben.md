@@ -87,7 +87,7 @@ Eine Rolle ist eine Figur, die spricht. Du legst sie einfach an, indem du ihren 
 
 **Unterbrechung durch ein Geräusch:** Am Ende von Maras Satz `Tab` drücken – es entsteht ein SFX, etwa `Ein Schuss.` Mit `Enter` kommt wieder eine Rolle.
 
-**Pause oder Handlung mitten im Satz:** Setze den Cursor an die Stelle im Dialog und drücke `Strg+Enter` (auf dem Mac `Cmd+Enter`) oder **Bearbeiten → Spielanweisung im Dialog einfügen**. Es erscheinen Klammern mitten im Text, etwa für `(hustet)`. Mit `Enter` geht der Dialog in derselben Zeile danach weiter. Es entsteht kein neuer Take, die Figur spricht weiter.
+**Pause oder Handlung mitten im Satz:** Setze den Cursor an die Stelle im Dialog und drücke `Strg+Enter` (auf dem Mac `Cmd+Enter`). Es erscheinen Klammern mitten im Text, etwa für `(hustet)`. Mit `Enter` geht der Dialog in derselben Zeile danach weiter. Es entsteht kein neuer Take, die Figur spricht weiter.
 
 <!-- suchbegriffe: unterbrechen, Unterbrechung, ins Wort fallen, Pause, zögert, Gedankenstrich, Spielanweisung im Dialog -->
 

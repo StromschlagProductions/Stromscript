@@ -29,7 +29,6 @@ export function distributeToolbarCommands() {
   zoomLabel.append('Skriptzoom ', zoom); zoom.id = 'menu-zoom'; zoom.setAttribute('aria-label', 'Skriptzoom'); zoom.innerHTML = originalZoom.innerHTML;
   zoom.onchange = () => { originalZoom.value = zoom.value; originalZoom.dispatchEvent(new Event('change', { bubbles: true })); };
   refresh.push(() => { zoom.value = originalZoom.value; zoom.disabled = originalZoom.disabled; }); view.append(zoomLabel);
-  command(view, 'view-mode', 'Seiten / fortlaufende Ansicht');
   view.append(element('cast-toggle'), element('cast-alignment').closest('label')!, element('cover-toggle'), element('take-position').closest('label')!, element('format-colors'));
   for (const owner of menus) owner.addEventListener('toggle', () => { if (owner.open) refresh.forEach(update => update()); });
   refresh.forEach(update => update());
@@ -42,7 +41,8 @@ export function finalizeMenuLayout() {
   const element = (id: string) => document.getElementById(id)!;
   const separator = () => { const hr = document.createElement('hr'); hr.className = 'menu-separator'; return hr; };
   const edit = content('Bearbeiten');
-  // Keep the existing menu command and Ctrl+Enter handler; no extra toolbar proxy.
+  // Ctrl+Enter remains an editor command; its former menu entry is retired.
+  document.getElementById('insert-direction')?.remove();
   // Formatting proxies call these original handlers. Keep them out of menus
   // and the tab sequence without duplicating their editing implementation.
   const handlers = document.createElement('div'); handlers.hidden = true; handlers.id = 'script-command-handlers';
@@ -55,20 +55,21 @@ export function finalizeMenuLayout() {
   const detached = new Map([...view.querySelectorAll<HTMLElement>('[id]')].map(node => [node.id, node]));
   const add = (id: string) => { const node = detached.get(id) ?? element(id); remaining.delete(node.closest('label') ?? node); view.append(node.closest('label') ?? node); };
   view.replaceChildren();
-  add('profile'); add('format-colors'); add('take-position'); add('font-import'); view.append(separator());
-  add('ui-scale-settings'); add('menu-zoom'); view.append(separator());
-  add('focus'); add('nav'); add('cast-toggle'); add('cast-alignment'); view.append(separator());
-  add('cover-toggle'); add('menu-view-mode');
-  for (const id of ['overview-size-menu', 'page-settings']) { if (detached.has(id)) add(id); }
-  // Preserve future view commands even if another feature registered them.
-  remaining.forEach(node => { if (node.isConnected || node.parentElement === null) view.append(node); });
-  element('nav').textContent = 'Rechte Seitenleiste ein-/ausblenden · F6';
-  element('cast-toggle').textContent = 'Szenenbesetzung anzeigen';
-  element('cover-toggle').textContent = 'Titelblatt im Editor';
+  add('ui-scale-settings');add('menu-zoom');add('focus');add('nav');
+  const left=document.createElement('button');left.id='menu-left-sidebar';left.textContent='Linke Seitenleiste ein-/ausblenden · Umschalt+F6';
+  left.onclick=()=>window.dispatchEvent(new Event('strom-toggle-left-sidebar'));view.append(left);
+  add('overview-size-menu');view.append(separator());
+  add('cast-toggle');add('cast-alignment');add('profile');add('format-colors');add('take-position');add('font-import');add('page-settings');
+  remaining.delete(detached.get('cover-toggle')!);
+  const hidden=document.createElement('div');hidden.hidden=true;hidden.append(detached.get('cover-toggle')!);document.querySelector('#app')!.append(hidden);
+  remaining.forEach(node=>{if((node as HTMLElement).classList.contains('menu-separator'))return;if(node.isConnected||node.parentElement===null)view.append(node);});
+  element('nav').textContent='Rechte Seitenleiste ein-/ausblenden · F6';element('cast-toggle').textContent='Szenenbesetzung anzeigen';
+  const coverEditor=document.createElement('button');coverEditor.id='cover-editor-open';coverEditor.textContent='Titelblatt-Editor …';
+  coverEditor.onclick=()=>window.dispatchEvent(new Event('strom-open-cover-editor'));content('Werkzeuge').prepend(coverEditor);
   const states = () => {
     element('focus').setAttribute('aria-pressed', String(document.body.classList.contains('focus')));
     element('cast-toggle').setAttribute('aria-pressed', String(document.body.dataset.cast === 'visible'));
-    element('cover-toggle').setAttribute('aria-pressed', String(!document.body.classList.contains('hide-cover')));
+    element('menu-left-sidebar').setAttribute('aria-pressed',String(document.body.classList.contains('workshop-open')));
   };
   new MutationObserver(states).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-cast'] }); states();
   const project = document.createElement('details'); project.className = 'submenu'; project.id = 'file-project-menu';

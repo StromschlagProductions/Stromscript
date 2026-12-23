@@ -229,11 +229,6 @@ export function parseScriptXML(
   const title = [...root.children].find((e) =>
     ["titlepage", "title_page", "title-page"].includes(tag(e)),
   );
-  const titleRows = title
-    ? [...title.getElementsByTagName("*")].filter((e) =>
-        ["para", "paragraph"].includes(tag(e)),
-      )
-    : [];
   const warnings: string[] = [];
   const colors: Record<number, string> = {};
   for (const [kind, values] of importedColors) {
@@ -242,92 +237,66 @@ export function parseScriptXML(
     if (kind !== 2 && values.length && values[0] && values.every(value => value === values[0])) colors[kind] = values[0];
     else if (values.some(Boolean) && kind !== 2) warnings.push("Uneinheitliche Absatz-/Textfarben bleiben in der Importquelle erhalten; keine pauschale Formatfarbe gesetzt.");
   }
-  const items: CoverItem[] = titleRows
-    .map((p, i) => {
-      const local = children(p, "style")[0] ?? p;
-      const value = children(p, "text")
-        .flatMap((t) => xmlRuns(t))
-        .map((r) => r[0])
-        .join("")
-        .replaceAll("\u2028", "\n");
-      return {
-        id: newId(),
-        type: "text",
-        x: 30,
-        y: 45 + i * 12,
-        width: 150,
-        height: Math.max(12, 12 * value.split("\n").length),
-        text: value,
-        size: 12,
-        font: "Courier Prime",
-        align: "center",
-        bold: flag(local, "bold"),
-        italic: flag(local, "italic"),
-        underline: flag(local, "underline"),
+  const items: CoverItem[] = [];
+  if(title){
+    const titleNodes=[...title.getElementsByTagName('*')].filter(e=>['para','paragraph','image','picture'].includes(tag(e)));
+    let nextY=45,fallbackLayout=false;
+    const warned=new Set<string>();
+    const warn=(message:string)=>{if(!warned.has(message)){warned.add(message);warnings.push(message);}};
+    const imageBytes=(ref:string)=>{
+      const clean=(v:string)=>{try{return decodeURIComponent(v).replaceAll('\\','/').replace(/^(?:\.\/)+/,'');}catch{return v;}};
+      const key=clean(ref),exact=Object.keys(media).find(path=>clean(path)===key);
+      if(exact)return media[exact];
+      const matches=Object.keys(media).filter(path=>clean(path).toLowerCase()===key.toLowerCase());
+      return matches.length===1?media[matches[0]]:undefined;
+    };
+    for(const e of titleNodes){
+      const local=children(e,'style')[0],definition=styles.get(attr(local??e,'basestyle')??attr(e,'style')??'');
+      const fontNode=children(local??e,'font')[0]??children(e,'font')[0]??(definition&&children(definition,'font')[0]);
+      const nodes=[e,local,fontNode,definition,title].filter(Boolean) as Element[];
+      const value=(...keys:string[])=>{for(const node of nodes)for(const key of keys){const v=attr(node,key);if(v!==undefined)return v;}return undefined;};
+      const unit=value('units','unit')?.toLowerCase();
+      const factor=unit==='mm'?1:unit==='cm'?10:['pt','point','points'].includes(unit??'')?25.4/72:['in','inch','inches'].includes(unit??'')?25.4:unit==='px'?25.4/96:undefined;
+      const dimension=(key:string,fallback:number,positive=false)=>{
+        const raw=value(key),number=Number(raw),converted=number*(factor??0);
+        if(raw!==undefined&&factor&&Number.isFinite(number)&&Math.abs(converted)<=10000&&(!positive||converted>0))return converted;
+        fallbackLayout=true;return fallback;
       };
-    })
-    .filter((i) => i.text) as CoverItem[];
-  if (title)
-    for (const e of [...title.getElementsByTagName("*")].filter((e) =>
-      ["image", "picture"].includes(tag(e)),
-    )) {
-      const ref = attr(e, "src") ?? attr(e, "filename") ?? "";
-      const bytes = media[ref];
-      const source = /^data:image\/(png|jpeg);base64,/i.test(ref)
-        ? ref
-        : bytes
-          ? `data:image/${bytes[0] === 137 ? "png" : "jpeg"};base64,${base64(bytes)}`
-          : undefined;
-      if (!source) {
-        warnings.push(
-          "Eine Titelblattgrafik konnte nicht übernommen werden; die Importquelle bleibt erhalten.",
-        );
-        continue;
+      if(['para','paragraph'].includes(tag(e))){
+        const texts=children(e,'text'),runs=texts.flatMap(t=>xmlRuns(t,[flag(local??e,'bold',!!definition&&flag(definition,'bold')),flag(local??e,'italic',!!definition&&flag(definition,'italic')),flag(local??e,'underline',!!definition&&flag(definition,'underline'))]));
+        const text=runs.map(r=>r[0]).join('').replaceAll('\u2028','\n');if(!text)continue;
+        const family=value('font','font_name','family')??(fontNode&&(attr(fontNode,'name')??fontNode.textContent?.trim()))??'Courier Prime';
+        const fonts:Record<string,string>={'courier':'Courier Prime','courier new':'Courier Prime','courier prime':'Courier Prime','arial':'Arial','helvetica':'Helvetica','sans serif':'Sans Serif','times':'Times Roman','times roman':'Times Roman','times new roman':'Times New Roman','serif':'Serif'};
+        const font=fonts[family.toLowerCase()]??'Courier Prime';
+        if(!fonts[family.toLowerCase()])warn(`Titelblattschrift „${family}“ wird als Courier Prime dargestellt; die Originalzuordnung bleibt in der Importquelle erhalten.`);
+        const rawSize=value('size','font_size','fontsize'),size=rawSize!==undefined&&Number.isFinite(Number(rawSize))&&Number(rawSize)>=6&&Number(rawSize)<=96?Number(rawSize):12;
+        if(rawSize!==undefined&&size!==Number(rawSize))warn('Eine Titelblattschriftgröße ist nicht darstellbar; 12 pt verwendet. Originaldaten bleiben erhalten.');
+        const rawAlign=value('align','alignment','text-align')?.toLowerCase(),align=rawAlign==='left'||rawAlign==='right'||rawAlign==='center'?rawAlign:'center';
+        if(rawAlign&&!['left','right','center'].includes(rawAlign))warn('Eine Titelblattausrichtung konnte nicht eindeutig übernommen werden; zentrierte Ersatzdarstellung und Originaldaten erhalten.');
+        const first=runs[0],uniform=runs.every(r=>!!r[1]===!!first?.[1]&&!!r[2]===!!first?.[2]&&!!r[3]===!!first?.[3]);
+        if(!uniform)warn('Gemischte Auszeichnungen innerhalb eines Titelblattblocks bleiben in der Importquelle erhalten; der Block verwendet die erste Textauszeichnung.');
+        const x=dimension('x',30),y=dimension('y',nextY),width=dimension('width',150,true),height=dimension('height',Math.max(12,text.split('\n').length*size*25.4/72*1.25),true);
+        items.push({id:newId(),type:'text',x,y,width,height,text,size,font,align,bold:!!first?.[1],italic:!!first?.[2],underline:!!first?.[3],...(importColor(e)??importColor(local)??importColor(definition)?{color:importColor(e)??importColor(local)??importColor(definition)}:{})});nextY=y+height;
+      }else{
+        let ref=value('src','filename','file','resource')??'';
+        const resource=[...root.getElementsByTagName('*')].find(n=>n!==e&&attr(n,'id')===ref&&(attr(n,'src')||attr(n,'filename')||attr(n,'file')));
+        if(resource)ref=attr(resource,'src')??attr(resource,'filename')??attr(resource,'file')??ref;
+        let bytes=imageBytes(ref);
+        if(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(ref)&&ref.length<7_000_000)try{bytes=Uint8Array.from(atob(ref.split(',')[1]),c=>c.charCodeAt(0));}catch{/* warning below */}
+        const png=!!bytes&&bytes.length>=24&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes![i]===v),jpeg=!!bytes&&bytes.length>=4&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+        if(!bytes||!png&&!jpeg){warn('Eine Titelblattgrafik konnte nicht übernommen werden; die Importquelle bleibt erhalten.');continue;}
+        let ratio=150/90;
+        if(png){const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),w=data.getUint32(16),h=data.getUint32(20);if(w>0&&h>0)ratio=w/h;}
+        if(jpeg)for(let offset=2;offset+8<bytes.length;){if(bytes[offset]!==255)break;const marker=bytes[offset+1],length=bytes[offset+2]*256+bytes[offset+3];if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)){const h=bytes[offset+5]*256+bytes[offset+6],w=bytes[offset+7]*256+bytes[offset+8];if(w&&h)ratio=w/h;break;}if(length<2)break;offset+=2+length;}
+        const width=dimension('width',150,true);
+        items.push({id:newId(),type:'image',name:'Importierte Titelblattgrafik',src:`data:image/${png?'png':'jpeg'};base64,${base64(bytes)}`,x:dimension('x',30),y:dimension('y',25),width,height:dimension('height',width/ratio,true),aspectRatio:ratio});
       }
-      let ratio = 150 / 90;
-      if (bytes?.[0] === 137 && bytes.length >= 24) {
-        const v = new DataView(
-          bytes.buffer,
-          bytes.byteOffset,
-          bytes.byteLength,
-        );
-        ratio = v.getUint32(16) / v.getUint32(20);
-      }
-      const units = attr(e, "units")?.toLowerCase(),
-        factor =
-          units === "mm"
-            ? 1
-            : units === "pt"
-              ? 25.4 / 72
-              : units === "in"
-                ? 25.4
-                : 0;
-      const dimension = (key: string, fallback: number) => {
-        const value = attr(e, key);
-        return factor && value !== undefined && Number.isFinite(Number(value))
-          ? Number(value) * factor
-          : fallback;
-      };
-      const width = dimension("width", 150);
-      items.push({
-        id: newId(),
-        type: "image",
-        name: "Importierte Titelblattgrafik",
-        src: source,
-        x: dimension("x", 30),
-        y: dimension("y", 25),
-        width,
-        height: dimension("height", width / ratio),
-        aspectRatio: ratio,
-      });
     }
+    if(fallbackLayout&&items.length)warn('Titelblatt teilweise mit Ersatzmaßen dargestellt: fehlende oder nicht unterstützte Positions-/Größenangaben. Die vollständige ursprüngliche Gestaltung bleibt in der Importquelle erhalten.');
+  }
   if (unmapped.length)
     warnings.push(
       `${unmapped.length} unbekannte Stilzuordnungen als Handlung erhalten.`,
-    );
-  if (items.length)
-    warnings.push(
-      "Titelblatttext übernommen; die ursprüngliche Gestaltung bleibt zusätzlich in den Importquelldaten erhalten.",
     );
   return normalizeImportedDocument({
     format: "stromscript",
@@ -368,7 +337,7 @@ export async function importFile(file: File): Promise<Document> {
           return true;
         }
         if (
-          /\.(png|jpe?g)$/i.test(f.name) &&
+          (/\.(png|jpe?g)$/i.test(f.name) || /^(?:images|resources|assets)\//i.test(f.name)) &&
           f.originalSize <= 5_000_000 &&
           imageCount < 32 &&
           imageBytes + f.originalSize <= 20_000_000

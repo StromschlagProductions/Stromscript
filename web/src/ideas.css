@@ -71,11 +71,11 @@
 .ideas .idea[data-placed]::after { color: var(--shell-signal, #77c4a2); border-color: #35584a; }
 /* Beside the script: the hint is its own small line under the thought. */
 .ideas[data-view="side"] .idea[data-meta]::after { flex: 0 0 calc(100% - 2.6em - 10px); box-sizing: border-box; overflow-wrap: anywhere; margin: 1px 0 0 calc(2.6em + 10px); padding: 0; border: 0; border-radius: 0; white-space: normal; text-align: left; }
-.ideas[data-view="side"] .idea :is(.idea-handle,.idea-text) { order:0; }
+.ideas .idea :is(.idea-handle,.idea-text) { order:0; }
 .ideas[data-view="side"] .idea[data-meta]::after { content:attr(data-side-meta); order:1; }
 .ideas[data-view="side"] .idea[data-category]::after { color:var(--shell-signal,#77c4a2); }
-.ideas[data-view="side"] .idea[data-station-label] { flex-wrap:wrap; }
-.ideas[data-view="side"] .idea[data-station-label]::before { content:attr(data-station-label); order:2; flex:0 0 calc(100% - 2.6em - 10px); margin:1px 0 0 calc(2.6em + 10px); color:var(--shell-gold,#c5b38a); font:400 calc(12px * var(--ui-scale))/1.4 system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; pointer-events:none; }
+.ideas .idea[data-station-label] { flex-wrap:wrap; }
+.ideas .idea[data-station-label]::before { content:attr(data-station-label); order:2; flex:0 0 calc(100% - 2.6em - 10px); margin:1px 0 0 calc(2.6em + 10px); color:var(--shell-gold,#c5b38a); font:400 calc(12px * var(--ui-scale))/1.4 system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; pointer-events:none; }
 .ideas[data-view="forge"] .idea[data-station-hidden="true"] { display:none; }
 .plan-list[hidden],.idea-station-groups[hidden] { display:none; }
 .idea-station-groups { flex:1; min-height:0; overflow:auto; padding:6px; }
@@ -96,3 +96,5 @@
   /* Collapsed, not removed: the entry keeps its number in every view. */
   height: 0; min-height: 0; padding-top: 0; padding-bottom: 0; border: 0; overflow: hidden; opacity: 0; }
 .ideas.dropping-outside .idea.drag-source, .dropping-outside .idea.drag-source { opacity: .3; }
+
+.ideas[data-view="forge"] .idea[data-category]::after { color:var(--shell-signal,#77c4a2); }

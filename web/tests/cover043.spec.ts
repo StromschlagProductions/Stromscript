@@ -19,7 +19,7 @@ async function open(page: Page) {
     buffer: Buffer.from(JSON.stringify(fixture)),
   });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  await page.locator("#cover").click();
+  await page.locator("#cover-editor-open").evaluate((b:HTMLButtonElement)=>b.click());
   await expect(page.locator(".cover-visual-page")).toBeVisible();
 }
 async function save(page: Page) {
@@ -179,7 +179,7 @@ test("Text direkt bearbeiten, individuelle Gestaltung, unabhängige Elemente, Eb
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await ensureDocument(page);
-  await page.locator("#cover").click();
+  await page.locator("#cover-editor-open").evaluate((b:HTMLButtonElement)=>b.click());
   await page
     .getByLabel("Titelblattvorlagen", { exact: true })
     .selectOption("Synthetische Vorlage A");
@@ -195,10 +195,10 @@ test("Text direkt bearbeiten, individuelle Gestaltung, unabhängige Elemente, Eb
   // is a separate, deliberate edit, then export remains fully usable.
   const missingOriginal=new Promise<string>(resolve=>page.once('dialog',async dialog=>{const message=dialog.message();await dialog.dismiss();resolve(message);}));
   await page.locator('#pdf').click();expect(await missingOriginal).toContain('Originalschrift „Arial“');
-  await page.locator('#cover').click();
+  await page.locator('#cover-editor-open').evaluate((b:HTMLButtonElement)=>b.click());
   await page.getByLabel('Titelblattelemente',{exact:true}).selectOption({label:title.name});
   await page.getByLabel('Schriftart',{exact:true}).selectOption('Courier Prime');
-  await page.getByRole('dialog',{name:'Titelblatt gestalten',exact:true}).getByRole('button',{name:'Schließen',exact:true}).click();
+  await page.getByRole('dialog',{name:'Titelblatt-Editor',exact:true}).getByRole('button',{name:'Schließen',exact:true}).click();
   const pending = page.waitForEvent("download");
   await page.locator("#pdf").click();
   const pdf = await pending;

@@ -233,6 +233,12 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
           STROM_IDEA_SHOTS: ${{ github.workspace }}/web/test-results/idea-package-built/shots
         run: npx playwright test -c playwright.idea-package.config.ts --reporter=line,github --output=test-results/idea-package-built/results
+      - name: Post-0.7 refinements in both production engines
+        env:
+          STROM_POST_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_POST_SHOTS: ${{ github.workspace }}/web/test-results/idea-package-built/post070-shots
+        run: npx playwright test -c playwright.post070.config.ts --reporter=line,github --output=test-results/idea-package-built/post070-results
       - uses: actions/upload-artifact@v6
         if: always() && !cancelled()
         with:
@@ -597,6 +603,13 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_IDEA_SHOTS: ${{ github.workspace }}/web/public-check/idea-package/shots
         run: npx playwright test -c playwright.idea-package.config.ts --reporter=line,github --output=public-check/idea-package/results
+      - name: Post-0.7 refinements at the actual public program in both engines
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
+        env:
+          STROM_POST_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
+          STROM_POST_SHOTS: ${{ github.workspace }}/web/public-check/post070/shots
+        run: npx playwright test -c playwright.post070.config.ts --reporter=line,github --output=public-check/post070/results
       - name: Public installed Chrome PWA, actual clipboard and offline consultation
         if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:

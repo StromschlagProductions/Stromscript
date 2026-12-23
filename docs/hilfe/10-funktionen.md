@@ -35,7 +35,6 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Bearbeiten → Im aktuellen Format einfügen** | Text ohne Formaterkennung einfügen (`Strg+Alt+V`) | [Zwischenablage](#schreiben-zwischenablage) |
 | **Bearbeiten → Suchen und Ersetzen …** | Skript durchsuchen, einzeln oder gesammelt ersetzen | [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen) |
 | **Bearbeiten → Rechtschreibung und Wörterbuch …** | Prüfung, Wortaktionen, persönliches Wörterbuch | [Rechtschreibung](#pruefen-rechtschreibung) |
-| **Bearbeiten → Spielanweisung im Dialog einfügen** | Spielanweisung an der Schreibstelle (`Strg+Enter`) | [Spielanweisung](#schreiben-spielanweisungen) |
 
 ### Ansicht
 
@@ -49,10 +48,9 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Ansicht → Skriptzoom** | Skriptseite 50–200 % | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Fokusmodus** | Nur die Skriptseite (`F11`) | [Fokusmodus](#ansicht-fokus) |
 | **Ansicht → Rechte Seitenleiste ein-/ausblenden** | Szenen, Ideenpool, Rollen (`F6`) | [Leisten](#ansicht-leisten) |
+| **Ansicht → Linke Seitenleiste ein-/ausblenden** | Hauptnavigation mit Logo und Programmbereichen (`Umschalt+F6`) | [Leisten](#ansicht-leisten) |
 | **Ansicht → Szenenbesetzung anzeigen** | Abgeleitete CAST-Zeile unter der Überschrift | [Szenen](#ansicht-szenen) |
 | **Ansicht → Szenenbesetzung ausrichten** | Ganze CAST-Zeile links- oder rechtsbündig | [Szenen](#ansicht-szenen) |
-| **Ansicht → Titelblatt im Editor** | Titelblatt ein- oder ausblenden | [Titelblatt](#export-titelblatt) |
-| **Ansicht → Seiten / fortlaufende Ansicht** | Seiten oder ein durchgehendes Blatt (`Strg+Alt+A`) | [Seiten](#ansicht-seiten) |
 | **Ansicht → Seitenübersicht** | Größe Klein oder Groß | [Seitenübersicht](#ansicht-seitenuebersicht) |
 | **Ansicht → Seitenumbrüche …** | Szenen auf neuer Seite beginnen | [Seiten](#ansicht-seiten) |
 
@@ -60,6 +58,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
+| **Werkzeuge → Titelblatt-Editor …** | Titelblatt gestalten, unabhängig von dessen Editoranzeige | [Titelblatt](#export-titelblatt) |
 | **Werkzeuge → Fehler finden …** | Leerabsätze und gewöhnliche Mehrfachleerzeichen manuell prüfen | [Fehler finden](#werkzeuge-fehler-finden) |
 | **Werkzeuge → Spielzeitmodelle vergleichen …** | Experimentelle Vergleichsrechnung | [Spielzeit](#pruefen-spielzeit) |
 | **Werkzeuge → Schreibmaschinensound …** | Optionaler Schreibklang mit gemeinsamer Lautstärke | [Schreibmaschinensound](#schreiben-schreibklang) |

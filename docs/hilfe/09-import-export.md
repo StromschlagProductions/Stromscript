@@ -24,16 +24,16 @@ Ist Solo oder Mute aktiv, fragt STROMSCRIPT, ob du das komplette Skript oder nur
 
 ## Titelblatt {#export-titelblatt}
 
-Das Symbol **Titelblatt** in der Werkzeugleiste öffnet „Titelblatt gestalten“:
+**Werkzeuge → Titelblatt-Editor …** öffnet die Gestaltung:
 
 - **Titelblatt im PDF** – ob das Titelblatt im PDF und im Druck erscheint.
 - **Textfeld hinzufügen**, **Grafik hinzufügen**, **Baustein hinzufügen** – Titel, Autor, Kontakt oder ein Bild (PNG oder JPEG) platzieren.
 - **Vorlagen …** – fertige Anordnungen als Ausgangspunkt.
 - **Titelblattzoom** – nur die Ansicht im Dialog.
 
-Das Titelblatt trägt keine Seitenzahl. **Ansicht → Titelblatt im Editor** blendet es vor der ersten Skriptseite ein oder aus.
+Das Titelblatt trägt keine Seitenzahl. Das **Titelblattsymbol** in der Werkzeugleiste blendet es im Skript ein oder aus und zeigt den aktuellen Anzeigenzustand. Ohne verfügbares Titelblatt ist es deaktiviert. Dieser Schalter ändert weder Inhalte noch „Titelblatt im PDF“: PDF und Druck behalten ihre eigene Freigabe. Beim Projektwechsel folgt der Schalter der Ansicht des jeweiligen Projekts.
 
-<!-- suchbegriffe: Titelblatt, Titelseite, Deckblatt, Cover, Titel, Autor, Logo, Bild -->
+<!-- suchbegriffe: Titelblatt-Editor, Titelblatt gestalten, Titelblatt, Titelseite, Deckblatt, Cover, Titel, Autor, Logo, Bild -->
 
 ## Skripte importieren {#export-import}
 
@@ -89,3 +89,5 @@ STROMSCRIPT exportiert nicht direkt im Fade-In- oder Final-Draft-Format.
 Für eine vollständige Sicherung ist immer die **Projektdatei** richtig, siehe [Zusätzliche unabhängige Sicherung](#speichern-unabhaengig).
 
 <!-- suchbegriffe: Dateiformat, Format, Dateiendung, .stromscript, .fountain, .pdf, Unterschied, welches Format, was geht verloren -->
+
+Fade-In-Titelblätter übernehmen explizite Objektmaße mit mm/cm/pt/in/px, Textausrichtung, unterstützte Schriftfamilien und mehrzeiligen Text. Bilder und Text bleiben in ihrer Quellenreihenfolge. Fehlende Maße, nicht verfügbare Schriften, gemischte Textauszeichnungen und nicht lesbare Grafiken werden als Grenzen gemeldet; XML und ursprünglicher Container bleiben im Projekt erhalten.

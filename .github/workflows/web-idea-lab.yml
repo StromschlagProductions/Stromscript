@@ -2,7 +2,7 @@ name: Web · Idea Lab und Modellstationen
 on:
   pull_request:
     branches: [feature/web-workplace-publication]
-    paths: ['web/src/idea-lab/**', 'web/src/*station*', 'web/src/narrative-timeline/**', 'web/tests/idea-lab*', 'web/tests/model-stations*', 'web/tests/idea-package-journey.spec.ts', 'web/playwright.idea-*.ts', 'web/package*.json', '.github/workflows/web-idea-lab.yml']
+    paths: ['web/src/idea-lab/**', 'web/src/*station*', 'web/src/narrative-timeline/**', 'web/tests/idea-lab*', 'web/tests/model-stations*', 'web/tests/idea-package-journey.spec.ts', 'web/playwright.idea-*.ts', 'web/package*.json', 'web/tests/post070.spec.ts', 'web/playwright.post070.config.ts', '.github/workflows/web-idea-lab.yml']
 permissions:
   contents: read
 concurrency:
@@ -38,6 +38,10 @@ jobs:
         run: npx playwright test -c playwright.idea-lab-storage.config.ts --reporter=line,github --output=test-results/idea-lab-storage
       - name: Lab, model stations, fault recovery, concurrent tabs and editor corrections in both engines
         run: npx playwright test -c playwright.idea-lab-ui.config.ts --reporter=line,github --output=test-results/idea-lab-ui
+      - name: Post-0.7 refinements in both development engines
+        env:
+          STROM_POST_SHOTS: ${{ github.workspace }}/web/test-results/idea-lab-post070/shots
+        run: npx playwright test -c playwright.post070.config.ts --reporter=line,github --output=test-results/idea-lab-post070/results
       - run: npm run build
       - name: Actual compiled package, typography, touch, offline notes and independent PDF
         env:

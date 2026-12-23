@@ -98,14 +98,14 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
       "#role-table td:first-child>span:not(.drag-handle)",
       "font-size",
     ),
-  ).toBe("17px");
+  ).toBe("16px");
   expect(
     await css(
       page,
       "#role-table td:first-child>span:not(.drag-handle)",
       "font-weight",
     ),
-  ).toBe("700");
+  ).toBe("600");
   expect(await css(page, ".row-action svg", "width")).toBe("20px");
   const shots = process.env.STROM_SHOTS;
   if (shots && info.project.name === "chromium") {
@@ -133,7 +133,7 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
         "#role-table td:first-child>span:not(.drag-handle)",
         "font-size",
       ),
-    ).toBe(`${(17 * n) / 100}px`);
+    ).toBe(`${(16 * n) / 100}px`);
     if (shots && info.project.name === "chromium")
       await page.screenshot({ path: shots + `/Rollen-UI${n}-Web.png` });
     await openProductionSection(page, 0);

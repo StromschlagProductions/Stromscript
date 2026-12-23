@@ -556,9 +556,12 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     document.body.classList.toggle("focus");
   }
-  if (e.key === "F6") {
+  if(e.key==='F6'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();
-    document.getElementById("nav")!.click();
+    if(!e.repeat&&!document.querySelector('dialog:modal')){
+      if(e.shiftKey)window.dispatchEvent(new Event('strom-toggle-left-sidebar'));
+      else document.getElementById('nav')!.click();
+    }
   }
   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
     e.preventDefault();
@@ -581,11 +584,12 @@ initializeDocumentControls();
 updateRefinement = refine(editor, persist);
 const showStartupIntro = initializeIntro();
 interaction(editor, type);
-sortable(
+const disposeSceneSort=sortable(
   document.querySelector<HTMLElement>("#scenes")!,
   "button[data-drag-id]",
   (id, before) => moveScene(editor, id, before),
 );
+editor.on("destroy",disposeSceneSort);
 editor.on("focus", () => refresh());
 editor.on("blur", () => {
   const p = document.getElementById("suggestions");

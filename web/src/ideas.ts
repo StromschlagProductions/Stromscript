@@ -462,7 +462,8 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     view.focus();
   };
   const hosts = new Map<string, Host>();
-  const sorted = new WeakSet<HTMLElement>();
+  const sorted = new Map<HTMLElement,()=>void>();
+  script.on("destroy",()=>{for(const dispose of sorted.values())dispose();sorted.clear();});
   let shown: string | undefined;
   function mount(where: "side" | "forge", area: HTMLElement, scroller: HTMLElement, focus = false) {
     let host = hosts.get(where);
@@ -473,11 +474,10 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
       hosts.set(where, host);
     }
     if (!sorted.has(scroller)) {
-      sorted.add(scroller);
-      sortable(scroller, ".idea[data-drag-id]", (id, before) => {if(owner&&dragOwner===owner)moveIdea(view,id,before);}, "[data-idea-handle]", {
+      sorted.set(scroller,sortable(scroller, ".idea[data-drag-id]", (id, before) => {if(owner&&dragOwner===owner)moveIdea(view,id,before);}, "[data-idea-handle]", {
         over: (x, y) => { hoveredDrop=undefined;if(!owner||dragOwner!==owner)return false;for(const target of dropTargets)if(target.over(x,y)&&!hoveredDrop)hoveredDrop=target;return !!hoveredDrop; },
         drop: (id, x, y) => !!owner&&dragOwner===owner&&!!hoveredDrop?.drop(id, x, y),
-      });
+      }));
     }
     shown = where;
     selection.host(where === "forge");

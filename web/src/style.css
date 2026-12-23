@@ -1530,8 +1530,8 @@ dialog th,
 #role-table td:first-child > span:not(.drag-handle),
 #casting-overview td:first-child,
 #coordination-table td:first-child {
-  font-size: calc(17px * var(--ui-scale));
-  font-weight: 700;
+  font-size: calc(16px * var(--ui-scale));
+  font-weight: 600;
   text-transform: uppercase;
 }
 .drag-handle {
@@ -2411,5 +2411,5 @@ body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-joined { mar
 body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { margin-top: 13.8pt; }
 
 /* I29: a visible check distinguishes view state from a plain command. */
-:is(#focus, #nav, #cast-toggle, #cover-toggle, #menu-view-mode)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
-:is(#focus, #nav, #cast-toggle, #cover-toggle, #menu-view-mode)[aria-pressed="true"]::before { visibility: visible; }
+:is(#focus, #nav, #menu-left-sidebar, #cast-toggle)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
+:is(#focus, #nav, #menu-left-sidebar, #cast-toggle)[aria-pressed="true"]::before { visibility: visible; }

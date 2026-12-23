@@ -80,9 +80,9 @@ test("large-document sessions release closed editors, runtime workers and DOM wh
       // Real tab activation, keyboard input, author history and primary save.
       for (const { name, path } of open) {
         await page.getByRole("tab", { name: new RegExp(`^${name}(?: •)?$`) }).click();
-        await page.locator("#cover").click();
+        await page.locator("#cover-editor-open").evaluate((b:HTMLButtonElement)=>b.click());
         await expect(page.locator(".cover-visual-page")).toBeVisible();
-        await page.getByRole("dialog", { name: "Titelblatt gestalten", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
+        await page.getByRole("dialog", { name: "Titelblatt-Editor", exact: true }).getByRole("button", { name: "Schließen", exact: true }).click();
         await expect(page.locator("dialog[open]")).toHaveCount(0);
         await page.locator(".tiptap").press("Control+End"); await page.keyboard.type(" TEST");
         await page.keyboard.press("Control+z"); await page.keyboard.press("Control+Shift+z");

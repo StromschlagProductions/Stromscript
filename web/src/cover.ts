@@ -47,7 +47,7 @@ function instantiate(source: CoverData): CoverData {
   return copy;
 }
 export async function coverDesigner(persist: () => unknown) {
-  const { dialog: d, scope } = documentModal("Titelblatt gestalten");
+  const { dialog: d, scope } = documentModal("Titelblatt-Editor");
   d.classList.add("cover-editor");
   const tools = el("div", d);
   tools.className = "cover-toolbar";

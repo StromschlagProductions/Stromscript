@@ -74,11 +74,11 @@ Beide Werte gelten auf diesem Gerät und unabhängig voneinander. So kannst du e
 - **Seitenansicht** zeigt das Skript als einzelne Seiten mit Seitenzahlen, so wie es im PDF erscheint.
 - **Fortlaufende Ansicht** zeigt das Skript ohne Seitengrenzen, als ein langes Blatt.
 
-Umschalten: Symbol **Seitenansicht** in der Werkzeugleiste, `Strg+Alt+A` oder **Ansicht → Seiten / fortlaufende Ansicht**.
+Umschalten: Symbol **Seitenansicht** in der Werkzeugleiste, `Strg+Alt+A`.
 
 **Seitenumbrüche festlegen:** Unter **Ansicht → Seitenumbrüche …** kannst du einstellen, dass jede Szene auf einer neuen Seite beginnt, oder für die Szene am Cursor einen Seitenumbruch davor setzen. Mit „Übernehmen“ wird das wirksam. STROMSCRIPT hält beim Seitenumbruch zusammen, was zusammengehört: Eine Szenenüberschrift bleibt beim Anfang der Szene, ein Rollenname mit kurzer Spielanweisung und den ersten Dialogzeilen. Beide Einstellungen gelten für Ansicht, PDF und Druck; der Skriptzoom beeinflusst sie nicht.
 
-**Titelblatt:** **Ansicht → Titelblatt im Editor** zeigt oder verbirgt das Titelblatt vor der ersten Seite. Gestaltet wird es über das Symbol **Titelblatt** in der Werkzeugleiste, siehe [Titelblatt](#export-titelblatt).
+**Titelblatt:** Das Titelblattsymbol in der Werkzeugleiste zeigt oder verbirgt das vorhandene Titelblatt vor der ersten Seite. Gestaltet wird es unter **Werkzeuge → Titelblatt-Editor …**, siehe [Titelblatt](#export-titelblatt).
 
 <!-- suchbegriffe: Seite, Seiten, Seitenumbruch, Umbruch, neue Seite, Seitenzahl, Endlosansicht, fortlaufend, durchgehend, Titelseite -->
 
@@ -179,7 +179,7 @@ Der **Fokusmodus** blendet Menüs, Werkzeugleiste, Dokumenttabs und Seitenleiste
 
 ## Seitenleisten und Bereiche {#ansicht-leisten}
 
-- **Links** wählst du den Arbeitsbereich: **Idea Lab**, **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Idea Lab funktioniert ohne Skript; dort sind die Projekttabs verborgen. Mit „‹“ klappst du die linke Leiste samt Markenkopf ein.
+- **Links** wählst du den Arbeitsbereich: **Idea Lab**, **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Idea Lab funktioniert ohne Skript; dort sind die Projekttabs verborgen. Mit „‹“, **Ansicht → Linke Seitenleiste ein-/ausblenden** oder `Umschalt+F6` klappst du die linke Leiste samt Markenkopf ein.
 - **Rechts** neben dem Skript liegen die Reiter **Szenen**, **Ideenpool** und **Rollen**. `F6` oder „›“ klappt die Leiste ein und wieder aus.
 - **Oben** zeigen Dokumenttabs alle geöffneten Dokumente. Wechseln mit Klick oder `Strg+Alt+→` (zurück: `Strg+Umschalt+Alt+→`). In der als App installierten Fassung geht auch `Strg+Tab`; im normalen Browserfenster wechselt `Strg+Tab` dagegen die Browsertabs.
 - **Infos** in der Statuszeile: Hier wählst du, was unten angezeigt wird – Seite, Szene, Take, Wortanzahl, Spielzeit (als experimentelle Schätzung), Spielzeit der Szene und die Zeitposition im Dialog.

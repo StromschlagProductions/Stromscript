@@ -206,7 +206,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     view.onDispose(() => { unsubscribe();syncModel(); overlay.dispose(); });
     lane = attachPlanLane(view, { ideas, controlsHost: planRow, detailHost: planDetail, revealInList, model: () => model });
   }
-  function setOpen(value: boolean, save = false) {
+  function setOpen(value: boolean, save = false, focusToggle = true) {
     if (save) {
       clearTimeout(motionEnd);
       const animated = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -218,9 +218,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       toggle.textContent = open ? "‹" : "›";
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Projektbereiche einklappen" : "Projektbereiche öffnen");
-      toggle.title = open ? "Projektbereiche einklappen" : "Projektbereiche öffnen";
+      toggle.title = (open ? "Projektbereiche einklappen" : "Projektbereiche öffnen")+" · Umschalt+F6";
       document.body.classList.toggle("workshop-open", open);
-      if (save) { localStorage.setItem("stromscript-workshop-open", String(open)); toggle.focus({ preventScroll: true }); }
+      if (save) { localStorage.setItem("stromscript-workshop-open", String(open)); if(focusToggle)toggle.focus({ preventScroll: true }); }
     }, false);
   }
   window.addEventListener("strom-document-changed", () => {
@@ -278,6 +278,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   });
   centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
   editor.on("destroy", () => { timeline?.dispose(); centering.disconnect(); clearTimeout(motionEnd); });
+  window.addEventListener('strom-toggle-left-sidebar',()=>{if(!document.querySelector('dialog:modal'))setOpen(!open,true,false);});
   setOpen(open);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }

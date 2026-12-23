@@ -270,7 +270,7 @@ test("Titelblatt verändert keine Takes, wird erste physische PDF-Seite", async 
 }) => {
   await ready(page);
   await open(page, fixture);
-  await page.locator("#cover").click();
+  await page.locator("#cover-editor-open").evaluate((b:HTMLButtonElement)=>b.click());
   await page.getByLabel("Titelblatt im PDF").check();
   await page
     .getByRole("button", { name: "Textfeld hinzufügen", exact: true })

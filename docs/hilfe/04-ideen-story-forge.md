@@ -73,7 +73,7 @@ Wähle in Story Forge ein **Erzählmodell** und blende **Modellzuordnung** ein. 
 
 Ziehe einen Gedanken am vorhandenen Griff auf eine Station. Derselben Station können mehrere Gedanken zugeordnet werden. Ziehen auf eine andere Station ordnet neu zu; Ziehen auf **Noch nicht eingeordnet** hebt nur die Modellzuordnung auf. Während des Ziehens bleibt die Quelle sichtbar und der gewählte Gedankenfilter unverändert. `Escape` bricht ab. Ohne Ziehen: einen Gedanken anklicken und **Modellstation zuordnen …** wählen; der Dialog bietet dieselben Stationen und das Aufheben der Zuordnung per Tastatur oder Touch.
 
-Überfahren, Fokussieren oder Berühren einer Station zeigt ihre Erklärung oberhalb der Gedanken. Auch beim Ziehen wird sie angezeigt. Du kannst die Erklärungen in **Alle Gedanken** lesen, ohne vorher einen anderen Filter wählen zu müssen. Die Modelltexte beschreiben mögliche erzählerische Funktionen; sie schreiben keine Szenen oder Pflichtproportionen vor. Eigene Modelltexte bleiben erhalten.
+Überfahren, Fokussieren oder Berühren einer Station zeigt ihre Erklärung im rechten Gedankenbereich oberhalb der Gedanken. Auch beim Ziehen wird sie angezeigt. Du kannst die Erklärungen in **Alle Gedanken** lesen, ohne vorher einen anderen Filter wählen zu müssen. Die Modelltexte beschreiben mögliche erzählerische Funktionen; sie schreiben keine Szenen oder Pflichtproportionen vor. Eigene Modelltexte bleiben erhalten.
 
 Eine Modellzuordnung, eine selbst geplante Zeitposition und eine tatsächliche Skriptnotizposition sind drei unabhängige Angaben. Die Zuordnung schreibt keinen Skripttext und verschiebt keine Notiz. `Strg+Z` im Ideenpool nimmt eine Zuordnung zurück. Ein Modellwechsel löscht vorhandene Zuordnungen nicht. Entfernte eigene Stationen bleiben als erhaltene Zuordnungen erkennbar und werden keiner anderen Station nach Listenplatz zugewiesen.
 
@@ -141,3 +141,5 @@ Skriptnotizen erscheinen nicht im PDF, nicht im Druck, nicht im Fountain-Export,
 - **Idea Lab** sammelt Notizen unabhängig von jedem Projekt. Erst **In Projekt übernehmen …** erzeugt bewusst eine unabhängige Projektidee; [Idea Lab bedienen](#lab-einstieg).
 
 Planung, Notizen und Ideen werden mit dem Projekt gespeichert. PDF, Druck und Fountain enthalten nur das Skript.
+
+Modellstation und ungefähre Modellzeit stehen goldbeige direkt am Gedanken in Story Forge sowie unten in platzierten Skriptnotizen. Die Kategorie steht dort grün. Das gilt auch für „Nur Notizen“ und skaliert mit dem Skriptzoom. Die Angaben sind Ansichten derselben Idee; Text, Kennung und eigene Planposition bleiben erhalten.
