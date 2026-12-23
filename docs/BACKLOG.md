@@ -75,8 +75,21 @@ Der Anwender hat gefragt, ob die Vorlagen mitgegeben werden oder er selbst Bilde
 - Dies als eigenen Gestaltungspunkt für den Notizinhalt behandeln, nicht bloß mit farbigen Ordnersymbolen oder Navigationstrennung als erledigt ansehen.
 - **Tatsächlich geprüfte ursprüngliche Vorschau:** Editorhintergrund `#20272f`, Notiztext `#d8e0e7`; das Textfeld selbst war transparent über dieser Fläche. Auch die Vorschau war damit sehr dunkel. Nicht behaupten, die bisherige Vorlage habe bereits eine helle papierartige Notizfläche gezeigt.
 - Die ältere Vorlage ist hinsichtlich dieses Hintergrunds **nicht mehr als gestalterisch abgenommen anzusehen**; [Referenzbeschreibung](ui-references/20261223/README.md) entsprechend präzisiert.
-- Ersatzpalette noch offen. Vorschlag zur weiteren Abstimmung: helles, leicht warmes Grau mit dunkler Schrift für den Notizbereich, dunkle Programmumgebung weiterhin getrennt. Keine genaue Farbe oder komplette Themeumstellung aus der Rückmeldung ableiten.
+- Die Ersatzpalette wurde anschließend als konkrete Vorschau gezeigt und ausdrücklich freigegeben: warmgraue Schreibfläche mit dunkelgrauer Schrift. Aktuelle exakte Werte und Referenz siehe nachfolgende Freigabe; keine globale Themeumstellung daraus ableiten.
 - 18-px-Schrift, reine Texteingabe und bestehende Daten-/Speicherwege erhalten. Noch keine Appänderung durch diesen Eintrag.
+
+
+
+### Idea Lab: neue Farbvorlage ausdrücklich freigegeben
+
+**Nutzerentscheidung vom 23.12.2026:** Die gezeigte warmgraue Vorschau wird übernommen; genaue Farbwerte und diese Vorschau im nächsten Codex-Auftrag mitgeben.
+
+- Schreibfläche **`#E1DED6`**, Notiztext/Titel **`#3D4448`**.
+- Sammlungsspalte **`#303B45`**, ausgewählte Notiz **`#46525C`**, Ordnersymbole/Anlege-Akzente **`#D6BD8E`**.
+- [Aktuelle freigegebene Vorschau](ui-references/20261223/idea-lab-warmgrau.html), [vollständige exakte Palette](ui-references/20261223/idea-lab-palette.json), [maßgebliche Referenzbeschreibung](ui-references/20261223/README.md).
+- Gemeinsame Referenzrevision **`195e1f74b045799f72b8ba6b691084a8613bdc68`**. Nicht wieder die ältere dunkle Idea-Lab-Datei als aktuelle Farbvorlage übergeben.
+- Scope: Idea Lab mit heller Schreibfläche und dunkler Umgebung; keine pauschale Umfärbung der anderen Programmteile. 18-px-Notiztext und Oberflächenskalierung erhalten. Die Farbwähler der Gesprächsvorschau dienen nur der Abstimmung, sind keine neue Produktfunktion.
+- Dateien öffentlich abrufbar vorbereitet; keine privaten Skripte oder Originalschriften enthalten. Dieser Eintrag beauftragt die Vorbereitung des nächsten Codex-Auftrags, nicht den sofortigen Start einer weiteren Entwickler-/Veröffentlichungssitzung.
 
 
 ## B40 – Goldene Sortierlinie bleibt über anderen Arbeitsbereichen stehen
