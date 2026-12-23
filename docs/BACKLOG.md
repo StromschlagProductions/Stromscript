@@ -30,6 +30,20 @@
 - Die überarbeitete Gesprächsvorschau zeigt diese Platzierung, gemeinsame Modellwahl, Griffpunkte und unabhängige Erklärung. Sie ist eine Gestaltungshilfe mit Beispieldaten, keine bereits gelieferte Produktfunktion oder vollständige fachliche Modellbibliothek.
 
 
+
+### Kompakter Modellhinweis beim Skriptschreiben, 23.12.2026
+
+**Ausdrücklich bestätigter zusätzlicher Wunsch:**
+- Im **rechten Ideenpool neben dem Skript** bei zugeordneten Gedanken die Modellstation sichtbar machen, ergänzt um ihren ungefähren Zeitrichtwert. Zum Beispiel **„Aufbruch · ca. 13:38“** oder **„Mittelpunkt · ca. 30:00“**.
+- Die Modellangabe in derselben Oberflächenschrift und im **bestehenden dezenten STROMSCRIPT-Grün** darstellen. Keine neue Schriftfamilie einführen. Vorhandene bewusst gewählte Kategorien wie Handlung/Klang/Notiz bleiben erhalten; Kategorie und Modellstation sind verschiedene Angaben.
+- Kurze Anzeige: **Minuten:Sekunden** als vorgeschlagene einheitliche Darstellung, statt ausgeschriebener langer Minuten-/Sekunden-/Prozentformulierungen. Der Anwender akzeptiert auch gerundete Minuten; `ca. mm:ss` entspricht seinem konkreten Beispiel. Keine Klammertexte wie „nach aktueller Skriptschätzung“ ergänzen.
+- Zeiten aus **derselben vorhandenen Modell-/Zeitbasis wie die Zeitleiste** beziehen. Keine in der Vorschau erfundenen Standardprozente oder neue Save-the-Cat-Zeitpunkte als Produktwerte übernehmen; das im Projekt tatsächlich gewählte Modell ist maßgeblich. Bei Modell-/Zielzeitänderung Anzeige konsistent aktualisieren, auch wenn die Zeitleiste ausgeblendet ist.
+- Bei fehlender gültiger Zeitbasis nur den Stationsnamen zeigen. Keine erfundene Nullzeit anzeigen und kein Planungsziel erzwingen.
+- **Modellzeit ist ein Orientierungswert der Station**, nicht die tatsächlich geschriebene Skriptposition oder eine individuell bereits geplante Position dieser Idee. Bestehende eigene Planpositionen/Autorenhinweispositionen nicht überschreiben oder mit Modellzeit verwechseln.
+- Sichtbarkeit auch in der freien rechten Ideenliste erhalten. Bei optionaler Gruppierung kann dieselbe Information am Gruppenheader stehen, damit sie nicht identisch bei jedem Eintrag wiederholt werden muss. Bestehende Metazeile möglichst kompakt ergänzen; keine permanenten langen Zusatzzeilen erzwingen.
+- Der Anwender verlangt die Zeitangabe besonders für die Orientierung **beim Skriptschreiben**. In der Story-Forge-Zuordnungsliste muss nicht zusätzlich an jedem Gedanken eine Zeit wiederholt werden; die vorhandene Zeitleiste/Stationshilfe bleibt dort der Zeitbezug.
+
+
 ## I05 – Bearbeitbaren Castingtext lesbarer setzen, 23.12.2026
 
 **Bestätigte Korrektur für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
