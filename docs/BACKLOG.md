@@ -1,5 +1,31 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I41 / I45 – Offene Bedien- und Gestaltungsnachbesserung nach erster Nutzung, 23.12.2026
+
+**Neue persönliche Rückmeldung nach Veröffentlichung 0.7.0 DEV:** Der Anwender findet Idea Lab und die Story-Forge-Erweiterung funktional grundsätzlich brauchbar, ist aber mit der sichtbaren Umsetzung gegenüber den Gesprächsvorschauen nicht zufrieden. Die bisherigen funktionalen Liefernachweise bleiben erhalten; sie sind keine persönliche gestalterische Abnahme. Dies ist eine neue Nachbesserungsliste, kein Nachweis bereits korrigierter Oberflächen.
+
+### Idea Lab – konkrete Anforderungen
+
+- Ein **dauerhaft auffindbarer „+ Neue Notiz“-Button** im Sammlungs-/Notizbereich fehlt dem Anwender. Neue Notizen müssen ohne vorherigen Rechtsklick oder Aufsuchen eines ⋯-Menüs angelegt werden können, passend zur aktuell gewählten Sammlung und auch in einer leeren Sammlung.
+- **Sammlungen mit kleinen Ordnersymbolen**, darunter eingerückte **Notizen mit passenden Dokumentsymbolen** darstellen. Gemeint sind die Einträge innerhalb des Idea Labs; Symbole der äußeren Hauptnavigation sind bereits vorhanden.
+- Die in der besprochenen Vorschau erkennbare **dezente Goldbeige-Akzentuierung und farbliche Trennung** von Sammlungsnavigation, Auswahl und Schreibbereich besser übertragen. Der Anwender empfindet die Lieferung als weitgehend „weiß auf grau“ ohne ausreichende Hierarchie. Bestehende Themefarben nutzen; keine neue bunte Gesamtgestaltung.
+- Sichtbare Anlegeaktionen, klare Hierarchie, ausgewählte Notiz und Schreibfläche zusammenhängend gestalten. Kontextmenüs bleiben zusätzliche Wege. Bestätigte 18-px-Schrift, reine Textbearbeitung, Drag-and-drop, Speicherung und vorhandene Inhalte erhalten.
+
+### Story Forge – weitere gestalterische Abnahme offen
+
+- Der Anwender erlebt die gelieferte Anordnung als unübersichtlich und deutlich abweichend von der besprochenen Vorschau. Die genaue weitere Detailkritik ist noch nicht abgeschlossen; daraus keinen ungefragten umfassenden Neuaufbau ableiten.
+- Bei Nachbesserung die kompakte gemeinsame Bedienzeile, linke Stationsspalte, rechts liegende Gedanken und den zugehörigen Erklärbereich als zusammenhängendes Layout gegen die tatsächliche Referenz prüfen. Direkte Griff-Zuordnung, ausführliche Stationshilfe und vorhandene Zeitplanung erhalten.
+- **Geprüfter Unterschied im Code:** `web/src/forge-stations.ts` erzeugt die Erklärung als eigenen Abschnitt vor dem zweispaltigen Layout; die letzte Gesprächsvorschau zeigt sie innerhalb des rechten Gedankenbereichs. `forge-stations.css` verwendet dafür derzeit einen festen, intern scrollenden Erklärbereich. Dies sind nachgewiesene Layoutunterschiede, noch keine vollständige Ursache für alle persönlichen Unübersichtlichkeitsbefunde.
+
+### Nachprüfung und Übergabe
+
+- Geprüfte Remotegrundlage: `3479c3f91be07ddca5d3875b4bfa1c2f16dd2419` auf dem Produktbranch; öffentliche App beim Öffnen als **0.7.0 DEV** beobachtet. Live-Ansichten ohne persönliche Inhalte angesehen, keine echte Drive-Konto-/Bestandsabnahme daraus behaupten.
+- `web/src/idea-lab/view.ts` bietet „Neue Sammlung“ sichtbar; „Neue Notiz“ steht im Sammlungs-Aktionsmenü (Rechtsklick/⋯), nicht als eigener Anlegebutton. Die Baumzeilen enthalten Griff, Titel und ⋯, keine Ordner-/Notizsymbole. `view.css` verwendet für Auswahlflächen hauptsächlich transparente Weißabstufungen.
+- Gesprächsvorschauen waren konkreter als die letzte textliche Übergabe: Buttonposition, innere Ordner-/Notizsymbole und differenzierte Flächen waren dort nicht ausreichend verbindlich und mit tatsächlich erreichbaren Referenzdateien übergeben. Im nächsten Fachauftrag konkrete Referenzen zugänglich bereitstellen und die gelieferte Oberfläche im selben Auftrag visuell dagegen abgleichen. Keine Erreichbarkeit anderer Sitzungen allein aus einem lokalen Pfad oder Chatbild behaupten.
+- **B40** (hängengebliebene goldene Sortierlinie) ist bereits im Design-Chat eigenständig erfasst. Nicht als neue Ursache oder neuen Doppelpunkt anlegen; bei Bedarf auf B40 verweisen.
+- Aktuell Planungs-/Nachbesserungseintrag. Keine neue Codex-Sitzung gestartet, keine Appänderung oder Veröffentlichung durch diesen Eintrag.
+
+
 ## B40 – Goldene Sortierlinie bleibt über anderen Arbeitsbereichen stehen
 
 **Anwenderbefund vom 23.12.2026:** Auf einmal bleibt oben rechts eine goldgelbe horizontale Linie in Breite der rechten Szenenleiste stehen. Sie scrollt nicht mit Rollen/Szenen und bleibt auch über Idea Lab, Story Forge, Castingtexten und Unterlagen sichtbar. Zwei private Screenshots im Design-Chat betrachtet; keine privaten Skript-/Screenshotdaten im Repository veröffentlicht.
