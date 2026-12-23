@@ -1,6 +1,49 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I44 – Änderungshistorie direkt im Hilfemenü
+
+**Am 23.12.2026 ausdrücklich für die nächste Änderungsrunde vorgemerkt.** Unter Hilfe zusätzlich zu STROMSCRIPT-Hilfe und Über STROMSCRIPT eine verständliche Änderungshistorie anbieten; vorgeschlagene kurze Beschriftung „Was ist neu?“.
+
+- Neueste tatsächlich veröffentlichte Lieferung zuerst, mit sichtbarer Versionsnummer, Datum und kurzen nutzerverständlichen Punkten: neu, verbessert, behoben.
+- Der Anwender muss ohne GitHub-/Codex-Berichte erkennen können, was zuletzt eingebaut wurde. Technische Commitlisten ersetzen diese Beschreibung nicht; Programmcommit höchstens ergänzend.
+- Soweit aus bestehenden Lieferberichten/Commits belastbar rekonstruierbar, frühere wesentliche Entwicklungsschritte aufnehmen. Keine erfundenen Versionsnummern, Daten oder angeblich veröffentlichten Funktionen; historische Nachweise mit unklarer Versionszuordnung entsprechend kenntlich machen.
+- Eine versionierte gemeinsame Quelle im Repository für die Appanzeige und künftige Pflege verwenden; offline/PWA verfügbar, Fenster nach UI_FENSTER.md.
+- Jede künftig veröffentlichte funktionale Änderungsrunde aktualisiert die Einträge im selben Auftrag. Laufende/geplante Arbeit nicht als bereits geliefert anzeigen.
+- Mit B36 (Versionspflege) abgleichen. Bisherige Produktstände nicht nachträglich als 1.0 umetikettieren.
+
+**Status:** Bestätigter nächster Umfang, noch keine Appimplementation. Menüwortlaut/Detailgestaltung im konkreten Auftrag passend festlegen.
+
+## B36 – Sichtbare Produktversion bei Lieferungen verlässlich fortschreiben
+
+**Dringende Anwenderbeobachtung vom 23.12.2026:** Über STROMSCRIPT zeigt trotz zahlreicher neuer Lieferungen weiterhin „0.6.4 DEV“. Dadurch ist für den Nutzer nicht erkennbar, ob die neue Fassung läuft.
+
+- Quellbefund: intro.ts importiert version aus web/package.json und hängt DEV an. Die Paketversion selbst ist unverändert 0.6.4. Nicht fälschlich nur einen alten fest einkopierten Text im Intro als Ursache behaupten.
+- Für jede künftig veröffentlichte funktionale Änderung beziehungsweise Fehlerbehebungsrunde eine nachvollziehbar fortgeschriebene Produktversion vergeben; nicht pro Dokumentationscommit, Testwiederholung oder Wiederbereitstellung identischer Programmbytes neu zählen.
+- Eine maßgebliche Versions-/Kanalquelle für sichtbare Programmanzeigen und releasebezogene Nachweise verwenden. DEV nicht unabhängig vom gewählten Veröffentlichungsstatus an beliebigen Stellen hart anhängen.
+- Version mit tatsächlichem Programmcommit und I44-Eintrag verknüpfen. Ein Prüfmechanismus soll verhindern, dass funktional neuer Programmcode mit versehentlich unveränderter veröffentlichter Versionsnummer durchläuft; keine neue Nummer bei bloß identischem Retry erzwingen.
+- Über-Fenster muss die tatsächlich geladene Fassung anzeigen, nicht blind die neueste Servernummer. Aktualisierungsangebot und installierter/geladener Stand sauber unterscheiden; Offlinebetrieb erhalten.
+- Der Anwender hat noch keinen Wechsel auf 1.0 freigegeben. Eine erste reguläre 1.0 ist ein bewusst gewählter Meilenstein, nicht Voraussetzung für korrekte fortlaufende Entwicklungsnummern.
+- Alte Veröffentlichungen und eingefrorene Windows-Tags nicht ändern. Im nächsten Auftrag angemessene neue Web-Entwicklungsnummer wählen und Quelle/Lockdatei/Anzeige/Nachweise konsistent halten.
+
+**Status:** Dringlich für den nächsten Lauf erfasst, noch nicht korrigiert.
+
+## B35 – Fundstellen mittig anzeigen und Suchdialog kompakt halten
+
+**Ausdrücklicher Folgewunsch vom 23.12.2026, nächster Lauf:**
+- Sowohl bei „Fehler finden“ als auch „Suchen und Ersetzen“ die jeweils aktuelle Fundstelle bei Vorherige UND Nächste möglichst in der vertikalen Mitte des tatsächlich sichtbaren Skriptbereichs positionieren. Nicht wie bisher nur gerade oben/unten in den sichtbaren Rand scrollen.
+- Kontext vor und nach dem Befund sichtbar machen; Grenzen am Dokumentanfang/-ende natürlich berücksichtigen. Keine leeren Randflächen erzwingen und nicht die gesamte Anwendung statt des tatsächlichen Skript-Scrollbereichs bewegen.
+- Schwebende Werkzeuge können verschoben/skaliert sein: Zielfundstelle soll erreichbar und möglichst unverdeckt bleiben. Werkzeugfenster nicht ungefragt verschieben.
+- Nach Darstellung/Seitenlayout/Zoom eine stabile Zielposition, keine verzögerten gegenläufigen Scrollsprünge. Seitenansicht, fortlaufende Ansicht, verschiedene Zoom-/UI-Größen und Szenenfokus gezielt prüfen.
+- Bestehende Navigation, Umlauf bei Fehlerprüfung, endlicher Sammelersatz, Textauswahl bei Suche und reine Farbmarkierung der Fehler erhalten. Keine Auswahl-/Text-/Undoänderung allein durch Zentrierung.
+- „Hilfe und Tastenkürzel“ samt langem ausklappbarem Text nun AUCH aus „Suchen und Ersetzen“ entfernen. Zuletzt war ausdrücklich nur das Fehlerfenster betroffen. Letzte reguläre Inhaltsaktionen sind Vorherige/Nächste; × und normale Schließen-Fußzeile nach I39 bleiben erhalten.
+- Vollständige Erklärung weiter über die gemeinsame Programmhilfe erreichbar halten und aktualisieren.
+
+**Quellbefund:** gemeinsames reveal() in web/src/script-tools/tools.ts verwendet scrollIntoView(); ein zusätzlicher Sonderfall gilt beim Aufheben von Szenenfokus. Der lange Hilfeblock wird derzeit ausdrücklich nur noch für which==='search' angelegt.
+**Status:** Neue Korrektur aufgenommen; noch nicht umgesetzt oder veröffentlicht.
+
+
+
 ## I42 – Gemeinsame Serienbibel
 
 **Am 23.12.2026 ausdrücklich als künftiger Aufgabenpunkt bestätigt, kein Implementierungsauftrag.** Gemeinsames Nachschlagewissen für mehrere zusammengehörende Hörspielprojekte, insbesondere die ITH-Saga. Konkretisiert die bereits erhaltenen Bibel-/Kontinuitätsziele I03/I08; getrennt von freien Stoffideen im Idea Lab (I41).
