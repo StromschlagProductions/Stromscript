@@ -1,6 +1,41 @@
 # STROMSCRIPT – konkrete Gestaltungsreferenzen vom 23.12.2026
 
-Diese beiden Dateien sind die aus den besprochenen Gesprächsvorschauen exportierten, außerhalb des Chats abrufbaren Referenzen. Sie wurden **nicht** nach der abweichenden Produktoberfläche neu gezeichnet. Der Anwender muss keine Bilder ausschneiden oder an Entwickler weiterreichen.
+
+## Verbindlich freigegeben: warmgraue Idea-Lab-Schreibfläche
+
+**Nutzerfreigabe vom 23.12.2026:** „Das sieht doch gleich viel angenehmer aus. Dann nehmen wir das so.“ Gewünscht ist, die genauen Farbwerte und diese Vorschau im nächsten Codex-Auftrag mitzugeben.
+
+- **[Aktuelle freigegebene Idea-Lab-Vorschau](idea-lab-warmgrau.html)**
+- **[Exakte Farbwerte als JSON](idea-lab-palette.json)**
+- Die ältere [dunkle Idea-Lab-Vorschau](idea-lab.html) dient nur noch als historische Layoutreferenz. Ihre dunkle Schreibfläche und älteren Farbwerte sind nicht umzusetzen.
+
+| Verwendung | Exakter Farbwert |
+| --- | --- |
+| Schreibfläche | `#E1DED6` |
+| Notiztext und Notiztitel | `#3D4448` |
+| Sekundärtext auf der Schreibfläche | `#5E6466` |
+| Trennlinien auf der Schreibfläche | `#C8C5BD` |
+| Sammlungsspalte | `#303B45` |
+| Ausgewählte Notiz in der Sammlungsspalte | `#46525C` |
+| Ordnersymbole und Anlege-Akzente | `#D6BD8E` |
+| Dunkle Trennlinien | `#4A5660` |
+| Haupttext auf dunklen Flächen | `#E1E5E8` |
+| Sekundärtext auf dunklen Flächen | `#B7C0C6` |
+| Dunkler Umgebungsrahmen im Entwurf | `#1B2127` |
+| Werkzeug-/Menüfläche im Entwurf | `#252E36` |
+| Textauswahl im hellen Notizfeld | `#D2BD94` |
+| Text innerhalb dieser Auswahl | `#242A2E` |
+
+Die explizite neue Farbfreigabe ersetzt für **Idea Lab** die älteren pauschalen Verweise auf vorhandene dunkle Themefarben. Den Notizbereich einschließlich Titel, Schreiben und seiner lokalen Kopf-/Fußzeile lesbar abstimmen; nicht nur den Hintergrund eines kleinen Textfelds austauschen und helle Schrift versehentlich erhalten.
+
+Der dunkle globale Programmrahmen ist Kontext der Vorlage. Dies ist keine Freigabe zur umfassenden Umfärbung anderer Arbeitsbereiche oder des Skriptpapiers. Die Grün-/Goldbeige-Semantik der Modellinformationen bleibt erhalten.
+
+18 px normaler Notiztext mit bestehender Oberflächenskalierung beibehalten. Ordnersymbole, eingerückte Notizen und sichtbarer „Neue Notiz“-Zugang gehören weiter zur Nachbesserung. Demo-Farbwähler außerhalb des gezeigten Produktfensters sind **kein Auftrag für eine zusätzliche Farbeinstellung in STROMSCRIPT**.
+
+Der nächste Codex-Auftrag muss die aktuelle Referenzdatei und Palette tatsächlich nennen und die implementierte Darstellung visuell dagegen prüfen. Keine Screenshots vom Anwender ausschneiden lassen. Noch keine Appänderung durch diese Referenzablage.
+
+
+Die folgenden Dateien sind die aus den besprochenen Gesprächsvorschauen exportierten, außerhalb des Chats abrufbaren Referenzen. Sie wurden **nicht** nach der abweichenden Produktoberfläche neu gezeichnet. Der Anwender muss keine Bilder ausschneiden oder an Entwickler weiterreichen.
 
 - [Idea Lab: Darstellung und Bedienung](idea-lab.html)
 - [Story Forge: Modellzuordnung und Skriptseitenleiste](story-forge.html)
@@ -71,4 +106,4 @@ Der Anwender lehnt die nahezu schwarze/dunkelgraue Notizfläche mit sehr heller 
 
 Auch die ältere Idea-Lab-Vorschau verwendete einen sehr dunklen blaugrauen Editorhintergrund (`#20272f`) und hellgrauen Notiztext (`#d8e0e7`). **Diesen Hintergrund daher nicht allein aufgrund der referenzierten Vorschau als aktuell gestalterisch abgenommen übernehmen.**
 
-Die gewünschte Ersatzpalette ist noch nicht festgelegt. Eine helle, leicht warme graue Schreibfläche mit dunkler Schrift wird als Gestaltungsvorschlag diskutiert; dies ist noch keine bestätigte exakte Farbe oder globale Änderung des Programmthemes. Die dunkle Anwendungsumgebung und die Notizfläche sind getrennt zu behandeln. Neue Darstellung vor endgültiger Festlegung konkret zeigen.
+Die Ersatzpalette wurde anschließend gezeigt und vom Anwender ausdrücklich freigegeben. Maßgeblich sind jetzt die warmgraue Vorschau und die exakten Werte im folgenden Abschnitt. Die alte dunkle Schreibfläche ist damit ersetzt. Daraus folgt keine pauschale Umfärbung der übrigen App.
