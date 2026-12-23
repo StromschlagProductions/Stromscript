@@ -45,7 +45,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  async function perform(action:()=>unknown,retry=false){closeMenu();const scope=snapshot?.space.id;try{if(!retry)await service.flush(scope);valid(scope);await refresh();valid(scope);error='';await action();if(!disposed)await refresh();}catch(e){if(!disposed){error=(e as Error).message;updateStatus();}}}
  async function refresh(){
   const token=++revision;try{await service.ready();const [next,spaces]=await Promise.all([service.store.snapshot(service.activeScope),service.store.spaces()]);if(disposed||token!==revision)return;
-   if(snapshot?.space.id!==next.space.id){remember();const saved=positions.get(next.space.id);selectedCollection=saved?.collection;selectedNote=saved?.note;inTrash=false;}
+   if(snapshot?.space.id!==next.space.id){remember();if(snapshot&&selectedNote)service.forget(snapshot.space.id,selectedNote);service.reconcile(next);const saved=positions.get(next.space.id);selectedCollection=saved?.collection;selectedNote=saved?.note;inTrash=false;}
    snapshot=next;scopeSelect.replaceChildren(...spaces.map(space=>new Option(space.label+(space.readOnly?' · Ausgangskopie':''),space.id)));scopeSelect.value=next.space.id;scopeSelect.hidden=spaces.length<2;render();
   }catch(e){if(!disposed){error=(e as Error).message;updateStatus();}}
  }
@@ -77,7 +77,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  function row(parent:HTMLElement,kind:'notes'|'collections',id:string,label:string){
   const r=el('div',parent);r.className='lab-row';r.dataset.labKind=kind;r.dataset.labId=id;r.classList.toggle('selected',kind==='notes'?id===selectedNote:id===selectedCollection);
   if(!inTrash&&!snapshot?.space.readOnly){const grip=button(r,'⠿',()=>{});grip.dataset.labGrip='';grip.setAttribute('aria-label',label+' verschieben');grip.title='Ziehen oder Aktionen → Nach oben/unten';}
-  const select=button(r,label||'Ohne Titel',()=>{remember();if(kind==='collections'){selectedCollection=id;selectedNote=noteIds(snapshot!.data,id,inTrash)[0];}else{if(selectedNote)service.forget(snapshot!.space.id,selectedNote);selectedNote=id;selectedCollection=primary(snapshot!.data.notes[id]).value.collectionId;}render();});select.className='lab-item-title';
+  const select=button(r,label||'Ohne Titel',()=>{remember();if(selectedNote)service.forget(snapshot!.space.id,selectedNote);if(kind==='collections'){selectedCollection=id;selectedNote=noteIds(snapshot!.data,id,inTrash)[0];}else{selectedNote=id;selectedCollection=primary(snapshot!.data.notes[id]).value.collectionId;}render();});select.className='lab-item-title';
   select.setAttribute('aria-current',String(kind==='notes'?id===selectedNote:id===selectedCollection));
   const actions=button(r,'⋯',()=>menu(kind,id,actions));actions.setAttribute('aria-label',label+' – Aktionen');
   r.oncontextmenu=e=>{e.preventDefault();menu(kind,id,r,e.clientX,e.clientY);};r.onkeydown=e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){e.preventDefault();menu(kind,id,r);}};
@@ -102,7 +102,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
   const done=()=>{try{valid(scope);d.close('ok');}catch{d.close();}};button(d,'Übernehmen',done);button(d,'Abbrechen',()=>d.close());field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done();}};
   dialogs.add(d);return new Promise(resolve=>{d.addEventListener('close',()=>{dialogs.delete(d);const value=d.returnValue==='ok'?field.value:undefined;d.remove();resolve(value);},{once:true});presentDialog(d);field.focus();if(field instanceof HTMLInputElement)field.select();});
  }
- async function change(action:(data:LabData,device:string)=>LabData){valid();const scope=snapshot!.space.id;if(selectedNote)service.forget(scope,selectedNote);await service.store.mutate(scope,action);}
+ async function change(action:(data:LabData,device:string)=>LabData){valid();const scope=snapshot!.space.id;if(selectedNote)service.forget(scope,selectedNote);service.reconcile(await service.store.mutate(scope,action));}
  async function newCollection(){const scope=snapshot!.space.id,title=await ask('Sammlung benennen','Neue Sammlung');if(title===undefined)return;valid(scope);const id=uuid();await change((data,device)=>writeCollection(data,id,{title,order:collectionIds(data).length*100},device));selectedCollection=id;selectedNote=undefined;}
  async function newNote(collectionId:string){const scope=snapshot!.space.id,title=await ask('Notiz benennen','Neue Notiz');if(title===undefined)return;valid(scope);const id=uuid();await change((data,device)=>{if(hasDeletion(data.collections[collectionId]))throw Error('Die Sammlung liegt inzwischen im Papierkorb.');return writeNote(data,id,{title,text:'',collectionId,order:noteIds(data,collectionId).length*100},device);});selectedCollection=collectionId;selectedNote=id;await refresh();body.focus();}
  async function rename(kind:'notes'|'collections',id:string){const scope=snapshot!.space.id,register=snapshot!.data[kind][id],title=await ask(kind==='notes'?'Notiz umbenennen':'Sammlung umbenennen',primary<any>(register as any).value.title);if(title===undefined)return;valid(scope);await change((data,device)=>{const r=data[kind][id],v=primary<any>(r as any);return kind==='notes'?writeNote(data,id,{...v.value,title},device,[dotKey(v.dot)]):writeCollection(data,id,{...v.value,title},device,[dotKey(v.dot)]);});}
@@ -160,5 +160,5 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  };
  const unwatch=service.watch(scope=>{if(!scope||scope===snapshot?.space.id||!snapshot)scheduledRefresh();});
  void refresh();
- return()=>{remember();disposed=true;revision++;clearTimeout(refreshTimer);unwatch();stopSort();closeMenu();for(const d of dialogs)d.close();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);root.remove();};
+ return()=>{remember();if(snapshot&&selectedNote)service.forget(snapshot.space.id,selectedNote);disposed=true;revision++;clearTimeout(refreshTimer);unwatch();stopSort();closeMenu();for(const d of dialogs)d.close();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);root.remove();};
 }

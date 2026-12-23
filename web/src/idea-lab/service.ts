@@ -1,7 +1,7 @@
 import {LabStore,type LabSnapshot} from './store';
 import {LabSync,type LabConnection} from './sync';
 import {dotKey,primary,type Note} from './model';
-interface Draft {scope:string;id:string;value:Note;bases:string[];serial:number;saved:number;running?:Promise<void>;error?:string}
+interface Draft {scope:string;id:string;value:Note;bases:string[];serial:number;saved:number;revision?:number;running?:Promise<void>;error?:string}
 class ScriptActive extends Error {}
 /** App lifetime owns persistence; mounting/unmounting a workspace owns no writes. */
 class LabService {
@@ -37,7 +37,7 @@ class LabService {
      this.revisions.set(draft.scope,Math.max(this.revisions.get(draft.scope)??0,result.space.revision));
      const own=result.register.values.filter(v=>v.dot.device===result.deviceId).sort((a,b)=>b.dot.counter-a.dot.counter)[0];
      if(!own)throw Error('Die lokale Notizfassung wurde nicht bestätigt.');
-     draft.bases=[dotKey(own.dot)];draft.saved=serial;draft.error=undefined;
+     draft.bases=[dotKey(own.dot)];draft.revision=result.space.revision;draft.saved=serial;draft.error=undefined;
     }catch(error){draft.error=(error as Error).message;break;}
    }
   })().finally(()=>{draft.running=undefined;this.emit(draft.scope);this.schedule();if(draft.saved<draft.serial&&!draft.error)void this.pump(draft);});return draft.running;
@@ -47,6 +47,11 @@ class LabService {
   for(const d of drafts){if(retry)d.error=undefined;if(!d.error&&d.saved<d.serial)await this.pump(d);if(d.error)throw Error(d.error);}
  }
  forget(scope:string,id:string){const key=this.key(scope,id),d=this.drafts.get(key);if(!d||d.saved===d.serial)this.drafts.delete(key);}
+ /** An explicit local collection/metadata action may supersede saved draft
+  * bases in other rows too. Never discard newer or still-uncommitted input. */
+ reconcile(snapshot:LabSnapshot){
+  for(const [key,d]of this.drafts)if(d.scope===snapshot.space.id&&d.saved===d.serial&&snapshot.space.revision>=(d.revision??0)&&!snapshot.data.notes[d.id]?.values.some(v=>d.bases.includes(dotKey(v.dot))))this.drafts.delete(key);
+ }
  localPending(scope?:string){return [...this.drafts.values()].some(d=>(!scope||d.scope===scope)&&d.saved<d.serial);}
  localError(scope:string){return [...this.drafts.values()].find(d=>d.scope===scope&&d.error)?.error;}
  latestRevision(scope:string){return this.revisions.get(scope)??0;}
