@@ -1,0 +1,36 @@
+{
+  "requestedURL": "https://larseickstaedt.de/Stromscript/",
+  "finalURL": "https://larseickstaedt.de/Stromscript/",
+  "status": 200,
+  "schemaVersion": 1,
+  "sourceCommit": "cc5bdb20c223b370f438388aa29406e2b9784bcc",
+  "version": "0.7.0",
+  "channel": "DEV",
+  "productVersion": "0.7.0 DEV",
+  "mode": "production",
+  "entry": "/Stromscript/assets/main-DCdFpC-_.js",
+  "verifiedFiles": 103,
+  "productionDriveConfiguration": true,
+  "localWriteSaveReload": true,
+  "offlineWriteSaveReload": true,
+  "ideasLocalOfflineSaveReload": true,
+  "storyRoomModels": 5,
+  "offlineHelp": true,
+  "pdfs": [
+    {
+      "profile": "classic",
+      "pages": 1,
+      "embeddedFonts": true
+    },
+    {
+      "profile": "compact",
+      "pages": 1,
+      "embeddedFonts": true
+    }
+  ],
+  "stableBlockIdentities": true,
+  "palette": "rgb(21, 25, 30)",
+  "errors": [],
+  "realGoogleDeviceSync": "not demonstrated; no authorized real STROMSCRIPT test session",
+  "verifiedAt": "2026-12-23T13:09:58.236Z"
+}

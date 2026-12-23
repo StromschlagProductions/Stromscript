@@ -1,0 +1,100 @@
+{
+  "programSource": "cc5bdb20c223b370f438388aa29406e2b9784bcc",
+  "sourceRun": "51317655313",
+  "sourceAttempt": 1,
+  "qualificationTools": "285f5a71673a807d6955b2cc8430cac18daa3d7e",
+  "changedFiles": [
+    ".github/workflows/web-forge-public-completion.yml",
+    "ci/forge-public/verify-idea-lab-source.mjs",
+    "web/scripts/check-public.mjs",
+    "web/tests/forge-refinement-ui.spec.ts",
+    "web/tests/idea-lab-ui.spec.ts"
+  ],
+  "originalBuild": true,
+  "originalEveryZoom": true,
+  "originalDeployment": true,
+  "noDeploymentInContinuation": true,
+  "unchangedProgramAndBudgets": true,
+  "requiredOriginalBuildGates": [
+    "Actual built first-reload paper, both engines, 125 and 150 percent",
+    "Native selection baseline and Story Forge return, repeated in both engines",
+    "Run npm test -- --workers=1 --reporter=line,github",
+    "Idea Lab, model stations, loaded history, typography and actual PDF in both production engines",
+    "Existing public projects through a real waiting PWA update and offline restart",
+    "Record actual long-document keyboard and mouse writing",
+    "Evaluate complete measurements against shared budgets",
+    "Prepare and test compatible fallback before switching"
+  ],
+  "reusedPublicGates": [
+    {
+      "name": "Verify the publicly served layout",
+      "conclusion": "success"
+    },
+    {
+      "name": "Verify the initial white paper directly at the public HTTPS URL",
+      "conclusion": "success"
+    },
+    {
+      "name": "Actual public menu paths and exports in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Actual public overview and unified production navigation in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Public spelling, personal dictionary and offline restart in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Actual public minute labels, project color presets, PDF and offline reopen in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Actual public role lists, acoustic name display, compact sound groups and offline reopen in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Actual public menus, original intro sequence, touch, device choice and offline restart in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Public shared windows and embedded workspaces in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Public scene focus, hidden-data protection, full PDF and offline help in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Search, replace, format hints, file and PDF invariants and offline first use at the actual public URL",
+      "conclusion": "success"
+    },
+    {
+      "name": "Four improvements directly at the actual public URL in both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Actual public Chrome and installed PWA with native keyboard input",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual idea consultation directly at the public HTTPS program, both engines",
+      "conclusion": "success"
+    },
+    {
+      "name": "Shared script notes directly at the public HTTPS program, both engines",
+      "conclusion": "success"
+    }
+  ],
+  "remainingPublicGates": "Forge/refinement, help, Idea Lab/model stations, installed consultation/Lab PWA, installed font/CAST/sound PWA, installed intro PWA",
+  "publicIdentity": {
+    "schemaVersion": 1,
+    "sourceCommit": "cc5bdb20c223b370f438388aa29406e2b9784bcc",
+    "version": "0.7.0",
+    "channel": "DEV",
+    "productVersion": "0.7.0 DEV",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-DCdFpC-_.js"
+  }
+}

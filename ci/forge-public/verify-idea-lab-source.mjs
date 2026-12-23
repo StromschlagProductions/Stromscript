@@ -1,0 +1,28 @@
+// Read-only continuation: preserve the deployed bytes and bind every reused gate.
+import {execFileSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+const source='cc5bdb20c223b370f438388aa29406e2b9784bcc',run='51317655313',repo='StromschlagProductions/Stromscript';
+if(process.env.GITHUB_REPOSITORY!==repo)throw Error('Wrong repository');
+const api=path=>JSON.parse(execFileSync('gh',['api',`repos/${repo}/${path}`],{encoding:'utf8'}));
+const prior=api(`actions/runs/${run}/attempts/1`);
+if(prior.head_sha!==source||prior.head_branch!=='feature/web-workplace-publication'||prior.path!=='.github/workflows/web-pages.yml'||prior.status!=='completed'||prior.conclusion!=='failure')throw Error('Wrong immutable publication attempt');
+const jobs=api(`actions/runs/${run}/attempts/1/jobs?per_page=100`).jobs;
+for(const name of ['build','browser-all-zooms','deploy'])if(jobs.find(j=>j.name===name)?.conclusion!=='success')throw Error('Required original proof failed: '+name);
+const build=jobs.find(j=>j.name==='build');
+const requiredBuild=['Actual built first-reload paper, both engines, 125 and 150 percent','Native selection baseline and Story Forge return, repeated in both engines','Run npm test -- --workers=1 --reporter=line,github','Idea Lab, model stations, loaded history, typography and actual PDF in both production engines','Existing public projects through a real waiting PWA update and offline restart','Record actual long-document keyboard and mouse writing','Evaluate complete measurements against shared budgets','Prepare and test compatible fallback before switching'];
+for(const name of requiredBuild)if(!build.steps.some(s=>s.name===name&&s.conclusion==='success'))throw Error('Missing original build gate: '+name);
+const originalPublic=jobs.find(j=>j.name==='verify-public');
+const failed=originalPublic?.steps.filter(s=>s.conclusion==='failure')||[];
+if(originalPublic?.conclusion!=='failure'||failed.length!==1||failed[0].name!=='New Forge and note workflows against the actual public program in both engines')throw Error('Unexpected original public failure');
+const reusedPublic=originalPublic.steps.filter(s=>s.number>=9&&s.number<=23);
+if(reusedPublic.length!==15||reusedPublic.some(s=>s.conclusion!=='success'))throw Error('A previous public gate was not successful');
+execFileSync('git',['merge-base','--is-ancestor',source,'HEAD']);
+const allowed=new Set(['web/tests/idea-lab-ui.spec.ts','web/tests/forge-refinement-ui.spec.ts','web/scripts/check-public.mjs','ci/forge-public/verify-idea-lab-source.mjs','.github/workflows/web-forge-public-completion.yml']);
+const changed=execFileSync('git',['diff','--name-only',source,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+if(changed.some(p=>!allowed.has(p)&&!p.startsWith('docs/')))throw Error('Unqualified change: '+changed.join(', '));
+execFileSync('git',['diff','--exit-code',source,'HEAD','--','web/src','web/public','shared','fonts','web/index.html','web/vite.config.ts','web/package.json','web/package-lock.json','ci/performance/budgets.json'],{stdio:'pipe'});
+const response=await fetch('https://larseickstaedt.de/Stromscript/build-info.json',{cache:'no-store'});
+if(!response.ok)throw Error('Public program unavailable');const info=await response.json();
+if(info.sourceCommit!==source||info.mode!=='production'||info.entry!=='/Stromscript/assets/main-DCdFpC-_.js'||info.productVersion!=='0.7.0 DEV')throw Error('Public program changed');
+const proof={programSource:source,sourceRun:run,sourceAttempt:1,qualificationTools:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),changedFiles:changed,originalBuild:true,originalEveryZoom:true,originalDeployment:true,noDeploymentInContinuation:true,unchangedProgramAndBudgets:true,requiredOriginalBuildGates:requiredBuild,reusedPublicGates:reusedPublic.map(s=>({name:s.name,conclusion:s.conclusion})),remainingPublicGates:'Forge/refinement, help, Idea Lab/model stations, installed consultation/Lab PWA, installed font/CAST/sound PWA, installed intro PWA',publicIdentity:info};
+writeFileSync('continuation-proof.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));

@@ -9,7 +9,12 @@ async function open(page:Page,data:any=fixture()){
 async function saved(page:Page){const wait=page.waitForEvent('download');await page.locator('#download-copy').evaluate((b:HTMLButtonElement)=>b.click());const file=await wait,parts:Buffer[]=[];for await(const chunk of(await file.createReadStream())!)parts.push(chunk);return JSON.parse(Buffer.concat(parts).toString());}
 const note=(page:Page,n=30)=>page.locator(`.script-note[data-idea-id="${id(n)}"]`);
 async function views(page:Page,label:string){await page.locator('#script-notes-toggle').click();await page.getByRole('menuitemradio',{name:label,exact:true}).click();}
-async function actions(page:Page,n=30){await note(page,n).getByRole('button',{name:'Skriptnotiz-Aktionen',exact:true}).click();return page.getByRole('menu',{name:'Skriptnotiz-Aktionen',exact:true});}
+async function actions(page:Page,n=30){
+ const trigger=note(page,n).getByRole('button',{name:'Skriptnotiz-Aktionen',exact:true}),menu=page.getByRole('menu',{name:'Skriptnotiz-Aktionen',exact:true}),notice=page.locator('#web-update-notice');
+ await page.removeLocatorHandler(notice);
+ await page.addLocatorHandler(notice,async()=>{const reopen=await menu.isVisible();await notice.getByRole('button',{name:'Später',exact:true}).click();if(reopen)await trigger.click();});
+ await trigger.click();return menu;
+}
 async function shot(page:Page,path:string){await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});await page.screenshot({path});}
 const text=(b:any)=>b.runs.map((r:any)=>r[0]).join('');
 

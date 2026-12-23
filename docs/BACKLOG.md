@@ -1,6 +1,6 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
-## Aktueller gemeinsamer Codex-Auftragsumfang – 23.12.2026
+## Gelieferter gemeinsamer Codex-Auftragsumfang – 23.12.2026
 
 **Vom Anwender zur vollständigen Auftragsformulierung angefordert:** heutige Korrekturen **B35–B39**, Schriftanpassungen **I05/I18/I08**, Änderungshistorie/Version **I44/B36**, neues **Idea Lab I41** mit Navigationssymbolen sowie **Story-Forge-Modellzuordnung I45** einschließlich erklärender Stationshilfe und Anzeige beim Skriptschreiben. Der nun formulierte konkrete Gesamtauftrag ersetzt für diesen Umfang die älteren vorläufigen Ausschlüsse der Planungsphase.
 
@@ -10,7 +10,7 @@
 - Idea Lab unabhängig vom Projekt mit lokalem Offlinebestand und bewusst gewähltem bestehendem Drive-Speicherort; Notiztexte als Markdown plus versionierte Verwaltungsdaten, wiederherstellbares Löschen und unveränderte Quelle bei Projektübernahme. Vor erster Produktdatenmutation konkreten konsistenten Speicher-/Konfliktvertrag dokumentieren und im selben Auftrag umsetzen.
 - Hilfe, Dateiformat-/Bedienvertrag, Katalog und tatsächliche Versions-/Änderungsanzeige im selben Lieferauftrag pflegen. Die besprochenen Vorschauen sind Orientierung mit Beispieldaten, keine bereits implementierten Module und keine für andere Sitzungen garantiert erreichbaren Anhänge.
 - Nicht Teil dieses Pakets: Dual Dialog, Diktieren, Serienbibel/-übersicht, Produktionstool-Ausbau, neue KI-Anbindung oder Änderungen am Spielzeitmodell.
-- **Status:** Konkreter Gesamtauftrag in Umsetzung und Qualifikation im eigenen Branch `feature/idea-lab-model-stations`. Idea Lab, Modellstationen, B35–B39 und Version/Historie sind implementiert; gezielte Chromium-/Speicher-/Transport-/PDF-Prüfungen bestehen. Vollständige Web-Prüfkette, Integration und öffentliche Veröffentlichung stehen noch aus. Ältere Planungsvermerke in den folgenden Einzelpunkten sind durch diesen Auftrag überholt; sie sind keine Liefernachweise.
+- **Status: vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Programm `cc5bdb20c223b370f438388aa29406e2b9784bcc`, **0.7.0 DEV**. Regulärer Build/Zoom/Deployment `51317655313`; quellengebundene öffentliche Fortsetzung `51339948698` erfolgreich. Alle ursprünglichen Gates erhalten; kein erneuter Build oder konkurrierendes Deployment. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md). Die folgenden früheren Planungsvermerke dokumentieren die Anforderungsentstehung und sind für diesen gelieferten Umfang überholt.
 
 
 ## B39 – „Nur Skriptnotizen“ muss den gewählten Skriptzoom übernehmen
@@ -22,14 +22,18 @@
 - Keine separate Notizzoom-Einstellung einführen und nicht mit Oberflächenskalierung oder der 18-/16-px-Anpassung von Story Forge/Ideenpool verwechseln. Keine doppelte Skalierung; Notiz-/Skriptdaten und gespeicherte Positionen unverändert erhalten.
 - Sicheren Umbruch und nutzbare Breite bei größerem Zoom prüfen. Scrollbereich, Bearbeitung, Auswahl/Cursor, Menüpositionierung und Maus-/Touch-Treffbereiche müssen zur sichtbaren Darstellung passen.
 - Gezielt 75/100/125/150 % prüfen: Zoom vor Ansichtswechsel einstellen, im Nur-Notizen-Modus ändern und zwischen Nur Skript / Skript und Notizen / Nur Skriptnotizen zurückwechseln. Dokumentwechsel und Wiederöffnung berücksichtigen; kombinierte Ansicht und Ausgabe nicht verschlechtern.
-- **Quellbefund, noch keine eigene Live-Reproduktion:** `web/src/script-notes/view.ts` hängt die separate `.script-notes-only`-Ansicht als eigenes Element an `#script-frame` neben `#paper`; `web/src/script-notes/notes.css` definiert dafür feste Größen und blendet im Modus `#paper` aus. Den tatsächlich wirksamen Zoompfad im Folgeauftrag nachmessen, statt allein aus dem Anwenderbefund eine abschließend bewiesene Ursache abzuleiten.
+- **Historischer Ausgangsbefund vor Umsetzung:** `web/src/script-notes/view.ts` hängt die separate `.script-notes-only`-Ansicht als eigenes Element an `#script-frame` neben `#paper`; `web/src/script-notes/notes.css` definiert dafür feste Größen und blendet im Modus `#paper` aus. Den tatsächlich wirksamen Zoompfad im Folgeauftrag nachmessen, statt allein aus dem Anwenderbefund eine abschließend bewiesene Ursache abzuleiten.
 
-**Status:** Als nächster Fehlerbehebungspunkt erfasst; noch nicht korrigiert oder veröffentlicht.
+**Status: vollständig geliefert und öffentlich nachgeprüft.** „Nur Notizen“ verwendet denselben Skriptzoom einmal; 75/100/125/150 Prozent und Interaktion geprüft. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 
 
 ## I45 – Story Forge: Gedanken Modellstationen zuordnen und beim Schreiben wiedersehen
 
-**Anforderungen aus der Diskussion vom 23.12.2026; neue Oberfläche weiter abstimmen, noch kein eigenständiger Implementierungsauftrag. Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.**
+**Status: I45 vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Optionale Stationsspalte, gemeinsame Modellwahl, unabhängige Erklärung/Filter, Griff-/Tastatur-/Touchzuordnung, stabile Modellkennungen und Anzeige desselben Ideenpools im Skript. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
+
+### Frühere Anforderungsnotizen (durch Gesamtauftrag und Lieferung ersetzt)
+
+Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 - Der Anwender möchte die Stationen des gewählten Erzählmodells (z. B. Save the Cat oder Story Circle) dauerhaft sichtbar zur Orientierung nutzen und vorhandene Gedanken diesen Stationen zuordnen können. Nicht nur kurze Hinweise beim Überfahren der Timeline-Ziffern.
 - Gedanken und Modellstationen so anordnen, dass Zuordnen nicht dauerndes Scrollen zwischen langen Listen erfordert. Kompakte Übersicht aller Stationstitel als Ziel; keine Zusage, beliebig viele vollständige Texte auf jedem Bildschirm gleichzeitig darzustellen.
 - **Die Zuordnung muss auch im rechten Ideenpool beim Skriptschreiben sichtbar/nutzbar bleiben.** In Story Forge erarbeitete Gliederung nicht beim Wechsel zum Skript auf eine unkenntliche flache Liste reduzieren.
@@ -82,7 +86,7 @@
 
 ## I05 – Bearbeitbaren Castingtext lesbarer setzen, 23.12.2026
 
-**Bestätigte Korrektur für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
+**Status: diese konkrete Schriftkorrektur vollständig geliefert und öffentlich nachgeprüft.** Bearbeitbarer Castingtext 16 px normal und UI-skaliert, vorhandene Monospace-Schrift erhalten. Andere I05-Erweiterungen werden dadurch nicht als erledigt markiert. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 - Im Bereich „Castingtexte“ den Inhalt des Felds **„Bearbeitbarer Castingtext“ auf 16 px bei 100 % Oberflächenskalierung** anheben, entsprechend normalen Tabellen-/Bedieninhalten (bisher feste 15 px).
 - An die bestehende Oberflächenskalierung `--ui-scale` koppeln, damit dieser Text zusammen mit der restlichen Oberfläche größer/kleiner wird. Betroffene Regel: `web/src/casting-text.css`, `.casting-text-dialog > label > textarea`.
 - Die vorhandene Schriftfamilie mit gleich breiten Zeichen und Zeilenhöhe daraus nicht ohne gesonderte Entscheidung ändern. Inhalt, Erzeugung und Exportformate erhalten.
@@ -91,7 +95,7 @@
 
 ## I18 – Rechte Seitenleiste: Szenentitel dezenter setzen, 23.12.2026
 
-**Bestätigte Gestaltung für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
+**Status: diese konkrete Schriftkorrektur vollständig geliefert und öffentlich nachgeprüft.** Rechte Szenentitel 14 px / 500, Rollen 14 px / 700 und linke Navigation 16 px normal erhalten. Andere I18-Erweiterungen bleiben getrennt. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 - Szenentitel rechts auf **14 px bei 100 % Oberflächenskalierung, Schriftgewicht 500** setzen (bisher 14,4 px / 650). Ziel: längere, umbrechende Szenentitel wirken weniger massiv, bleiben aber als Überschriften erkennbar. Für aktive und inaktive Szenen gleichermaßen.
 - Der Anwender hat 500 oder 550 als Versuch genannt; **500 ist die zunächst gewählte Probe**. 550 ist eine mögliche spätere Feinabstimmung, keine zusätzliche Einstellung oder bereits bestätigte Endfassung. Sichtbare Wirkung mit tatsächlich verwendeter Oberflächenschrift prüfen; nicht jede installierte Schrift hat einen eigenen Schnitt für jeden Zahlenwert.
 - Rollennamen in der rechten Seitenleiste bleiben **14 px / 700 (fett)**. Linke Navigationsmenüpunkte bleiben **16 px / normales Gewicht**.
@@ -113,7 +117,7 @@
 - Szenennummer in der bestehenden Nummernspalte/Flucht erhalten; nicht an den Szenentext kleben oder Take-Nummern pauschal verschieben. Schrift und Grundlinienausrichtung korrigieren.
 - CAST links-/rechtsbündig und blaue Darstellung wurden vom Anwender positiv erprobt, rechtsbündig persönlich bevorzugt. Bestehende Wahl erhalten; diese Bestätigung ist kein Auftrag zum erneuten CAST-Umbau oder zur Änderung aller Projektvorgaben. Manuell im Altskript vorhandene zusätzliche CAST-Zeilen wurden vom Anwender selbst behandelt; keine ungefragte automatische Textlöschung.
 
-**Status:** Anforderungen und visueller Referenzabgleich erfasst; für nächste Korrekturrunde vorgemerkt. Noch keine Umsetzung oder Veröffentlichung.
+**Status: vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Compact-Szenennummer und Titel normal mit 14 pt auf derselben Grundlinie; Titel unterstrichen, Nummer nicht. Synthetische Font-/PDF-Prüfung bestanden; persönliche Originalschrift-Abnahme bleibt getrennt. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 
 
 ## B37 – Bohemian-Einrichtung: stabile Fenstergröße und eindeutiger Erfolg
@@ -128,7 +132,7 @@
 - Zustandswechsel lokal verfügbar → Verbindung → Übertragung → bestätigt gezielt prüfen, auch mit langsamen Antworten und mehrfachen Klicks. Tatsächliche Vorher-/Nachheraufnahmen und passende Hilfeaktualisierung in den Folgeauftrag aufnehmen.
 - Persönlicher Befund: Anwender sieht lokale und private Drive-Erfolgsanzeigen. Automatischer Abruf auf einem weiteren echten Gerät ist von ihm noch nicht erprobt; nicht als bereits persönlich abgenommen ausgeben.
 
-**Status:** Als nächste Korrektur aufgenommen, noch nicht implementiert oder veröffentlicht. Kein gesonderter Entwickler gestartet.
+**Status: vollständig geliefert und öffentlich nachgeprüft.** Geräumige Einrichtung, tatsächliche FontFace-Verfügbarkeit, getrennte lokale/private Drive-Bestätigung und abgeschlossener Speicherzustand implementiert. Echte Google-Zweitgeräteprüfung nicht als persönlich abgenommen ausgegeben. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 
 
 
@@ -153,7 +157,7 @@
 - Jede künftig veröffentlichte funktionale Änderungsrunde aktualisiert die Einträge im selben Auftrag. Laufende/geplante Arbeit nicht als bereits geliefert anzeigen.
 - Mit B36 (Versionspflege) abgleichen. Bisherige Produktstände nicht nachträglich als 1.0 umetikettieren.
 
-**Status:** Bestätigter nächster Umfang, noch keine Appimplementation. Menüwortlaut/Detailgestaltung im konkreten Auftrag passend festlegen.
+**Status: vollständig geliefert und öffentlich nachgeprüft.** Hilfe → Was ist neu? zeigt offline die geladene Version 0.7.0 DEV und belegte Historie. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 
 ## B36 – Sichtbare Produktversion bei Lieferungen verlässlich fortschreiben
 
@@ -167,7 +171,7 @@
 - Der Anwender hat noch keinen Wechsel auf 1.0 freigegeben. Eine erste reguläre 1.0 ist ein bewusst gewählter Meilenstein, nicht Voraussetzung für korrekte fortlaufende Entwicklungsnummern.
 - Alte Veröffentlichungen und eingefrorene Windows-Tags nicht ändern. Im nächsten Auftrag angemessene neue Web-Entwicklungsnummer wählen und Quelle/Lockdatei/Anzeige/Nachweise konsistent halten.
 
-**Status:** Dringlich für den nächsten Lauf erfasst, noch nicht korrigiert.
+**Status: vollständig geliefert und öffentlich nachgeprüft.** Gemeinsame geladene Produktversion 0.7.0 DEV; Funktionsänderungsprüfung gegen den tatsächlichen öffentlichen Programmstand, keine neue Nummer bei bloßen Tests/Dokumentation. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 
 ## B35 – Fundstellen mittig anzeigen und Suchdialog kompakt halten
 
@@ -180,8 +184,8 @@
 - „Hilfe und Tastenkürzel“ samt langem ausklappbarem Text nun AUCH aus „Suchen und Ersetzen“ entfernen. Zuletzt war ausdrücklich nur das Fehlerfenster betroffen. Letzte reguläre Inhaltsaktionen sind Vorherige/Nächste; × und normale Schließen-Fußzeile nach I39 bleiben erhalten.
 - Vollständige Erklärung weiter über die gemeinsame Programmhilfe erreichbar halten und aktualisieren.
 
-**Quellbefund:** gemeinsames reveal() in web/src/script-tools/tools.ts verwendet scrollIntoView(); ein zusätzlicher Sonderfall gilt beim Aufheben von Szenenfokus. Der lange Hilfeblock wird derzeit ausdrücklich nur noch für which==='search' angelegt.
-**Status:** Neue Korrektur aufgenommen; noch nicht umgesetzt oder veröffentlicht.
+**Historischer Ausgangsbefund:** gemeinsames reveal() in web/src/script-tools/tools.ts verwendet scrollIntoView(); ein zusätzlicher Sonderfall gilt beim Aufheben von Szenenfokus. Der lange Hilfeblock wird derzeit ausdrücklich nur noch für which==='search' angelegt.
+**Status: vollständig geliefert und öffentlich nachgeprüft.** Beide Navigationsrichtungen verwenden den tatsächlich unverdeckten Skriptbereich; verschobene Fenster, Zoom, Grenzen und Szenenfokus geprüft. Langer Such-Hilfeblock entfernt; × und Schließen erhalten. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md).
 
 
 
@@ -215,7 +219,9 @@
 
 ## I41 – Idea Lab: projektunabhängige Stoff- und Ideensammlungen
 
-**Bestätigte Richtung vom 22.12.2026; noch in Ausarbeitung, kein Implementierungsauftrag:**
+**Status: I41 vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Projektunabhängige Sammlungen/Notizen, reine Textansicht, Sortieren/Verschieben/Duplizieren, wiederherstellbarer Papierkorb, lokale Ablage und eigener bestehender Drive-Bereich, bewusste Projektkopie sowie Markdown-/Textexport. [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md); [Speichervertrag](IDEA_LAB_SYNC.md).
+
+### Frühere Anforderungsnotizen (durch Gesamtauftrag und Lieferung ersetzt)
 - Name **Idea Lab**; eigener Eintrag in der linken Navigation oberhalb „Skript“, dezent von projektbezogenen Bereichen getrennt.
 - Ohne geöffnetes Skript nutzbar und unabhängig vom aktiven Projekt. Während der Ansicht die Projekttabs ausblenden; offene Projekte und bisherige Arbeitsstellen bleiben erhalten und erscheinen beim Rückwechsel wieder.
 - Eine einzige fortlaufende globale Liste reicht nicht: mehrere benennbare, getrennte Sammlungen/Stränge für unterschiedliche mögliche Geschichten vorsehen. Innerhalb jedes Strangs weitere Gedanken, längere Texte und Recherche ergänzen können, ohne ein Skriptprojekt anzulegen.
@@ -224,7 +230,7 @@
 - Aktuell bestätigte Grundstruktur (23.12.2026): innere linke Spalte mit benannten Sammlungen und darin benannten Notizen; daneben ausgewählte Notiz mit Titel und freiem Text. Sortieren und Umzuordnen wie unten bestätigt. Keine Pflichtkarten, Formulare oder Metadaten; beliebig tiefe Unterordnerbäume sind nicht beauftragt.
 - **Drive-Speicherung ist seit 23.12.2026 ausdrücklich gewünscht:** eigener Bereich „Idea Lab“ im bestehenden gewählten STROMSCRIPT-Drive-Speicherort, unabhängig von Einzelprojekten. Zusätzlich automatisch lokal/offline speichern und später abgleichen. Vom Skript unabhängige Daten dürfen nicht beim Löschen eines Projekts verschwinden. Details des Formats und sicheren Mehrgeräteabgleichs vor Umsetzung festlegen; Empfehlung siehe unten.
 
-**Status, aktualisiert 23.12.2026:** Name, globaler Einstieg, Sammlung-/Notizaufteilung, reine Textbearbeitung und unten genannte Schriftgrößen sind bestätigt. Sammlungsexport ist als Wunsch ergänzt; konkrete Formate/Übergabedetails und Speichervertrag werden weiter ausgearbeitet. Noch keine Appänderung oder Veröffentlichung.
+**Historischer Planungsstand vor Beauftragung:** Die nachfolgenden Diskussionen führten zum gelieferten Gesamtauftrag. Der aktuelle Lieferstatus und der verbindliche Speichervertrag stehen oberhalb.
 
 
 

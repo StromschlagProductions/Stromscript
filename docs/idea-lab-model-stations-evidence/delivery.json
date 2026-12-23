@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "programSource": "cc5bdb20c223b370f438388aa29406e2b9784bcc",
+  "productVersion": "0.7.0 DEV",
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "entry": "/Stromscript/assets/main-DCdFpC-_.js",
+  "verifiedPublicFiles": 103,
+  "originalPublicationRun": 51317655313,
+  "originalBuildJob": 158532504584,
+  "everyZoomJob": 158590437281,
+  "deploymentJob": 158592421565,
+  "originalPublicJob": 158592585695,
+  "originalPublicResult": "failed: update notice intercepted a note menu click; prior 15 public gates succeeded",
+  "unchangedPublicRetryJob": 158602603447,
+  "unchangedPublicRetryResult": "failed: no offline registration; exact cause unproved",
+  "publicCompletionRun": 51339948698,
+  "publicCompletionJob": 158608369665,
+  "publicCompletionResult": "success",
+  "qualificationToolsCommit": "285f5a71673a807d6955b2cc8430cac18daa3d7e",
+  "noRebuildOrRedeployment": true,
+  "fullBrowserMatrix": {
+    "passed": 1224,
+    "expectedSkipped": 160
+  },
+  "publicCompletionCounts": {
+    "forge": {
+      "passed": 44,
+      "expectedSkipped": 2
+    },
+    "help": {
+      "passed": 20,
+      "expectedSkipped": 2
+    },
+    "ideaPackage": {
+      "passed": 10,
+      "expectedSkipped": 0
+    }
+  },
+  "publicInstalledPwaJourneys": {
+    "consultationLab": true,
+    "fontsCastSound": true,
+    "intro": true
+  },
+  "writingP95Ms": 73,
+  "writingP95LimitMs": 120,
+  "pooledCharacters": 432,
+  "publicArtifact": 17666046449,
+  "syntheticOnly": true,
+  "realGoogleTwoDeviceSyncDemonstrated": false,
+  "privateOriginalFontDesignApproved": false,
+  "inspectedPublicScreenshots": [
+    {
+      "file": "webkit-forge-stations.png",
+      "sha256": "471d3baec3529f382cf1c08d47d7fdb122cc6c6c23a84148c669866a366ef579"
+    },
+    {
+      "file": "chromium-idea-lab-normal-text.png",
+      "sha256": "84170511bbe0b3f9dc1a8cfa76468e633334f481a6bdc1ee3798e205dd83f5b7"
+    },
+    {
+      "file": "webkit-idea-lab-touch.png",
+      "sha256": "7b3bf395ecfaab526cfec06e26b197d91cb860e0233ced3b6b499dfc85ad6f57"
+    },
+    {
+      "file": "webkit-release-history.png",
+      "sha256": "5b2a61591a9ef89e79175efb2309968737cf07eb6537fe8a418b97ce192c8478"
+    },
+    {
+      "file": "idea-lab-installed-offline.png",
+      "sha256": "719ca32b3493de988ccf8ee536e53580bab793624d0b7a7456e5fa1c2ed5375a"
+    }
+  ]
+}

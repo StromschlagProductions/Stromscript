@@ -1,6 +1,6 @@
 # Idea Lab – Speicher- und Synchronisierungsvertrag, Version 1
 
-Stand 23.12.2026. Dieser Vertrag wird vor der ersten Änderung an Produktdaten für I41 festgelegt. Auftrag: B35–B39, I05/I18, I41, I44/I45; ausschließlich Web/PWA. Er beschreibt die zu implementierende Ablage, noch keine abgeschlossene Lieferung.
+Stand 23.12.2026. Dieser Vertrag wurde vor der ersten Änderung an Produktdaten für I41 festgelegt und im selben Auftrag umgesetzt. Auftrag: B35–B39, I05/I18, I41, I44/I45; ausschließlich Web/PWA. Vollständige Lieferung und öffentliche Nachprüfung mit 0.7.0 DEV: [Liefernachweis](RESULT_IDEA_LAB_MODELLSTATIONEN_WEB.md). Reale persönliche Google-Zweitgeräteabnahme bleibt von der synthetischen Transportqualifikation getrennt.
 
 ## Getrennter Bestand und lokale Dauerhaftigkeit
 

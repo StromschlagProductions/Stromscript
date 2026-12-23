@@ -1,0 +1,236 @@
+{
+  "synthetic": true,
+  "url": "https://larseickstaedt.de/Stromscript/",
+  "source": {
+    "schemaVersion": 1,
+    "sourceCommit": "cc5bdb20c223b370f438388aa29406e2b9784bcc",
+    "version": "0.7.0",
+    "channel": "DEV",
+    "productVersion": "0.7.0 DEV",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-DCdFpC-_.js"
+  },
+  "chromeVersion": "Google Chrome 158.0.8127.88",
+  "installedVia": "Chrome PWA.install; PWA.launch",
+  "standalone": true,
+  "nativeX11Typing": true,
+  "rightClick": {
+    "nativeX11": true,
+    "events": [
+      {
+        "label": "script",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": false,
+            "script": true,
+            "target": "SPAN"
+          }
+        ]
+      },
+      {
+        "label": "menu-padding",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": true,
+            "script": false,
+            "target": "DIV"
+          }
+        ]
+      },
+      {
+        "label": "proposal",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": true,
+            "script": false,
+            "target": "BUTTON"
+          }
+        ]
+      },
+      {
+        "label": "separator",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": true,
+            "script": false,
+            "target": "HR"
+          }
+        ]
+      },
+      {
+        "label": "Fountain",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": true,
+            "script": false,
+            "target": "SUMMARY"
+          }
+        ]
+      },
+      {
+        "label": "Fountain-child",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": true,
+            "script": false,
+            "target": "BUTTON"
+          }
+        ]
+      },
+      {
+        "label": "Skriptformat",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": true,
+            "script": false,
+            "target": "SUMMARY"
+          }
+        ]
+      },
+      {
+        "label": "Skriptformat-child",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": true,
+            "menu": true,
+            "script": false,
+            "target": "BUTTON"
+          }
+        ]
+      },
+      {
+        "label": "ordinary-field",
+        "events": [
+          {
+            "trusted": true,
+            "cancelable": true,
+            "prevented": false,
+            "menu": false,
+            "script": false,
+            "target": "native-context-probe"
+          }
+        ]
+      }
+    ],
+    "ordinaryFieldNativeDefault": true,
+    "scriptUnchanged": true,
+    "secondComputer": "not tested; OS/browser unconfirmed"
+  },
+  "cast": {
+    "normalWeight": true,
+    "regularLineGap": true,
+    "rightAlignment": true,
+    "persistedOffline": true,
+    "blockIdsPreserved": true
+  },
+  "errors": {
+    "cursorOnly": true,
+    "circularBothDirections": true,
+    "uniformFill": true,
+    "noOutlineOrBars": true,
+    "contentUnchanged": true
+  },
+  "font": {
+    "source": "generated SYNTHETIC acceptance font; no private original",
+    "existingCache": true,
+    "loadedFaceCount": 1,
+    "offlineRestore": true
+  },
+  "sound": {
+    "approvedResources": true,
+    "renderedSignal": {
+      "starts": [
+        {
+          "buffer": 1,
+          "duration": 0.4899773242630385,
+          "rate": 1,
+          "when": 0
+        },
+        {
+          "buffer": 2,
+          "duration": 0.45,
+          "rate": 1,
+          "when": 0
+        },
+        {
+          "buffer": 3,
+          "duration": 0.4,
+          "rate": 1,
+          "when": 0
+        },
+        {
+          "buffer": 4,
+          "duration": 0.43,
+          "rate": 1,
+          "when": 0
+        },
+        {
+          "buffer": 5,
+          "duration": 0.44,
+          "rate": 1,
+          "when": 0
+        },
+        {
+          "buffer": 6,
+          "duration": 0.8040816326530612,
+          "rate": 1,
+          "when": 0
+        }
+      ],
+      "peak": 0.01888476498425007,
+      "energy": 0.030877170975259105,
+      "frames": 17408,
+      "sampleRate": 44100
+    },
+    "nativeEnter": true,
+    "deviceVolume37": true,
+    "offlineFirstTyping": true,
+    "immediateOff": true
+  },
+  "realGoogleAccount": "not tested by this synthetic installed client",
+  "images": [
+    {
+      "name": "owned-context-menu",
+      "bytes": 227671,
+      "sha256": "b7069bbba76138eeb40bf5a4b99675e9dca9927058e763a1d673ad7dff4e9579"
+    },
+    {
+      "name": "cast-right",
+      "bytes": 202224,
+      "sha256": "48884718dc7e3a254108ed81b8fae6384dd306fdb0a4c2f3f1d6298a4cef3102"
+    },
+    {
+      "name": "sound-enabled",
+      "bytes": 185325,
+      "sha256": "1f5e4103d70f41a4328a409e3309d4c0f1ab8baf8d665d32d23f242f08da8b4d"
+    },
+    {
+      "name": "offline-script",
+      "bytes": 200601,
+      "sha256": "1f6c67aac2a14b23873f84257fc09b9422244c2b209c9a9261bb7646a2a3621d"
+    }
+  ]
+}
