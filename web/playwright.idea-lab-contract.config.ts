@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./tests',testMatch:['idea-lab-model.spec.ts','idea-lab-sync-contract.spec.ts'],workers:1,projects:[{name:'protocol'}]});
