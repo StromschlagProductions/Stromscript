@@ -1,5 +1,14 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I05 – Bearbeitbaren Castingtext lesbarer setzen, 23.12.2026
+
+**Bestätigte Korrektur für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
+- Im Bereich „Castingtexte“ den Inhalt des Felds **„Bearbeitbarer Castingtext“ auf 16 px bei 100 % Oberflächenskalierung** anheben, entsprechend normalen Tabellen-/Bedieninhalten (bisher feste 15 px).
+- An die bestehende Oberflächenskalierung `--ui-scale` koppeln, damit dieser Text zusammen mit der restlichen Oberfläche größer/kleiner wird. Betroffene Regel: `web/src/casting-text.css`, `.casting-text-dialog > label > textarea`.
+- Die vorhandene Schriftfamilie mit gleich breiten Zeichen und Zeilenhöhe daraus nicht ohne gesonderte Entscheidung ändern. Inhalt, Erzeugung und Exportformate erhalten.
+- Die Bemerkung über unterschiedliche 14-/15-/16-/17-/22-px-Abstufungen ist keine Freigabe zur pauschalen Umstellung aller anderen Verwaltungsansichten. Aktuell konkret bestätigt ist diese Castingtext-Korrektur; I18 behandelt getrennt die rechte Szenenliste.
+
+
 ## I18 – Rechte Seitenleiste: Szenentitel dezenter setzen, 23.12.2026
 
 **Bestätigte Gestaltung für die nächste Überarbeitungsrunde; noch nicht umgesetzt.**
