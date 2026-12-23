@@ -1,5 +1,24 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## Konkreter Nachbesserungsauftrag – 23.12.2026, nach Lieferung 0.7.0 DEV
+
+**Der Anwender hat jetzt einen gemeinsamen vollständigen Codex-Auftrag für die nach der ersten Nutzung gesammelten offenen Korrekturen angefordert.** Aktueller Umfang:
+
+- **I41:** Idea Lab nach freigegebener warmgrauer Farbvorlage, mit sichtbarem Neue-Notiz-Button, Ordner-/Notizsymbolen und klarer Hierarchie nachbessern. Maßgebliche Referenzrevision `195e1f74b045799f72b8ba6b691084a8613bdc68`, Pfade `docs/ui-references/20261223/idea-lab-warmgrau.html`, `idea-lab-palette.json` und `README.md`. Die alte dunkle Schreibfläche ist ersetzt.
+- **I45:** Story Forge linksbündiger/breiter anordnen, Erklärung in den rechten Gedankenbereich integrieren, Stationszuordnung nach Drop direkt sichtbar machen und Persistenz/Zeitleistenbezug prüfen. Dieselben Modell-/Zeitangaben auch in platzierten Skriptnotizen anzeigen; vorhandene individuelle Planpositionen erhalten.
+- **I18/I26:** tabellarische Verwaltungs-Rollennamen 16 px / 600; rechte Rollennamen 14 px / 700 erhalten.
+- **I39:** Schließen-× programmweit im eigenen Button horizontal und vertikal zentrieren.
+- **I19/I29:** linke Hauptleiste über Ansicht und **Umschalt+F6**, rechte über **F6**. Der bisherige F6-Handler darf die Shift-Kombination nicht zusätzlich als rechten Toggle behandeln; genau eine Leiste pro Befehl.
+- **I29:** Spielanweisungseintrag aus Bearbeiten entfernen, Strg+Enter/Funktion erhalten; Ansicht in Arbeitsansicht und Ausgabelayout gruppieren, nur einen passenden Gruppentrenner verwenden; doppelte Seiten-/Fortlaufend-Menüaktion entfernen, Toolbar/Kürzel erhalten.
+- **I20/I29:** **Werkzeuge → Titelblatt-Editor …**; vorhandenes Toolbar-Titelblattsymbol für reine Editor-Anzeige umwidmen, Zustand sichtbar halten und PDF-Freigabe/Projektinhalte erhalten.
+- **B40:** verwaiste goldene Sortierlinie an der gemeinsamen Drag-Lebenszeit beheben, einschließlich Abbruch/Captureverlust/Wechsel und neuer Ziehvorgänge.
+- **B41:** Fade-In-Titelblattimport mit fehlender Grafik/verschobenem Text untersuchen und reproduzierbare Fehler korrigieren. Vorhandene synthetische Referenzen `shared/fixtures/import043/title-image.fadein`, `multiline.fadein` und `web/tests/cover043.spec.ts` als Einstieg; persönliche Originaldateien nicht öffentlich machen.
+
+**Lieferung:** Umsetzung, geeignete Prüfungen, Referenzvergleich mit echten Aufnahmen, Hilfe-/Katalog-/Versions-/Änderungspflege, Integration, Web-Veröffentlichung und öffentliche Nachkontrolle gehören zusammen. Keine erneute allgemeine Schlussfreigabe. Bereits gelieferte B35–B39/I44 nicht pauschal erneut entwickeln; bestehende Funktionen und Schreib-/Speicherverträge erhalten. Keine Windows-Arbeiten, neue KI, Dual Dialog, Diktieren oder Serienfunktion.
+
+**Status:** Auftrag zur Übergabe zusammengestellt; dieser Dokumentationsstand startet keine andere Sitzung und ist keine Behauptung einer bereits veröffentlichten Nachbesserung.
+
+
 ## I29 / I19 / I20 – Titelblattzugänge und „Ansicht“ nach Zweck ordnen, 23.12.2026
 
 **Neue ausdrückliche Menüentscheidung für die nächste Nachbesserung:** Der Anwender möchte die Befehle nach reiner Arbeitsansicht und tatsächlich ausgabewirksamer Skriptgestaltung sortieren.
