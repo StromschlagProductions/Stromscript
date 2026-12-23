@@ -52,3 +52,10 @@ test('management role names and centered close geometry at UI 100/125/150 across
   }
  }
 });
+
+test('station note obtains its estimate with sidebar and runtime footer hidden despite an independent plan target',async({page})=>{
+ await page.addInitScript(()=>{localStorage.setItem('stromscript-status-display','[]');localStorage.setItem('stromscript-navigator-width','0');localStorage.setItem('stromscript-show-intro','false');});
+ await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ const d:any=workshopFixture(),id='91000000-0000-4000-8000-000000000001';d.project.ideas=[{id,text:'Synthetische Modellnotiz.',category:'handlung',plan:{at:.4},modelRole:{model:'save-cat',landmark:'catalyst',name:'Catalyst'}}];d.project.forgePlan={targetSeconds:3600,modelLibrary:{format:'stromscript.narrative-library',version:1,id:'91000000-0000-4000-8000-000000000090',preferences:{modelId:'save-cat',visible:true,basis:{kind:'estimate'}}}};d.project.scriptNotes={format:'stromscript.script-notes',version:1,items:[{ideaId:id,position:0}],view:'notes',visible:true};
+ await page.locator('#file').setInputFiles({name:'SYNTHETISCHE-NOTIZZEIT.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(d))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');await expect(page.locator('.script-notes-only .note-station')).toContainText('Catalyst · ca.',{timeout:8000});expect((await project(page)).ideas[0].plan).toEqual({at:.4});await shot(page,'notes-estimate-with-hidden-sidebar');
+});

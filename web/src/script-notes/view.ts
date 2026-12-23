@@ -3,7 +3,8 @@ import {Plugin,PluginKey,TextSelection,type EditorState} from '@tiptap/pm/state'
 import {Decoration,DecorationSet,type EditorView} from '@tiptap/pm/view';
 import type {Ideas} from '../ideas';
 import type {RuntimeSource} from '../timeline/contracts';
-import {activeEntry} from '../workspace';
+import {activeEntry,currentView} from '../workspace';
+import {readPreferences} from '../narrative-timeline/preferences';
 import {placement,positionText,targetSeconds,effectiveCategory,categoryLabels,modelRole} from '../forge-plan-data';
 import {shownNotes,noteView,type NotePosition} from './data';
 import {changeNotes,currentNotes,noteBoundary,placeNote,rawNotes,unplaceNote} from './positions';
@@ -158,7 +159,12 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
       toggle.disabled=!ideas.enabled()||(raw!==undefined&&!store);toggle.dataset.view=noteView(store);
       const changed=lastIdeaDoc!==ideas.view.state.doc;
       if(changed)c.entries=new Map(ideas.entries().map(e=>[e.id,e]));
-      const needed=store?.visible!==false&&store?.items.some(n=>n.position!==null&&(placement(c.entries.get(n.ideaId)?.extra)!==null||!!modelRole(c.entries.get(n.ideaId)?.extra)))&&targetSeconds(ideas.plan())===null;
+      const planNeedsEstimate=targetSeconds(ideas.plan())===null;
+      let stationNeedsEstimate:boolean|undefined;
+      const needed=store?.visible!==false&&store?.items.some(n=>{
+        const extra=c.entries.get(n.ideaId)?.extra;
+        return n.position!==null&&(placement(extra)!==null&&planNeedsEstimate||!!modelRole(extra)&&(stationNeedsEstimate??=readPreferences(currentView().narrativeTimeline).basis.kind==='estimate'));
+      });
       if(needed&&!releaseRuntime){releaseRuntime=()=>{};releaseRuntime=runtime.acquire();}else if(!needed&&releaseRuntime){releaseRuntime();releaseRuntime=undefined;}
       if(changed){lastIdeaDoc=ideas.view.state.doc;view.dispatch(view.state.tr.setMeta(renderKey,new Set(c.entries.keys())).setMeta('addToHistory',false));}
       projectOnly();
