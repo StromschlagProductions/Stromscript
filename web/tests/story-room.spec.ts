@@ -62,8 +62,8 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   const selection = await page.evaluate(() => getSelection()?.toString()), manuscript = await page.locator(".tiptap").innerText();
   const geometry = await page.locator("#paper").evaluate(el => ({ transform: getComputedStyle(el).transform, top: document.querySelector("main")!.scrollTop }));
   const nav = page.locator("#workshop nav button");
-  expect(await nav.allTextContents()).toEqual(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
-  expect(await nav.evaluateAll(els => els.map(el => el.id))).toEqual([0, 6, 1, 4, 5].map(n => `workshop-section-${n}`));
+  expect(await nav.allTextContents()).toEqual(["Idea Lab", "Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
+  expect(await nav.evaluateAll(els => els.map(el => el.id))).toEqual([7, 0, 6, 1, 4, 5].map(n => `workshop-section-${n}`));
   await page.locator("#workshop-section-0").focus(); await page.keyboard.press("ArrowDown"); await expect(page.locator("#workshop-section-6")).toBeFocused(); await page.keyboard.press("Enter");await page.locator(".forge-compact-toggle").click();
   await expect(page.locator(".scene-timeline")).toHaveAttribute("data-state", "ready");
   const help = page.getByRole("button", { name: "? Hilfe", exact: true }), panel = page.getByRole("region", { name: "Hilfe zur Timeline in Story Forge", exact: true });

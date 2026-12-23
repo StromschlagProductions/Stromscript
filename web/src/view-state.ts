@@ -1,4 +1,5 @@
 import type { Document } from "./model";
+import {projectNarrative,projectNarrativeId} from './narrative-timeline/library';
 
 export const authorLayoutKeys = ["profile", "font", "colors", "takePosition", "cast", "castAlignment"] as const;
 /** Compatibility is applied once when loading an old workspace, never by a
@@ -14,7 +15,8 @@ export function restoreLegacyView(document: Document, view: Record<string, unkno
 export function deviceView(view: Record<string, unknown>) {
   return Object.fromEntries(Object.entries(view).filter(([key]) => !(authorLayoutKeys as readonly string[]).includes(key)));
 }
-export function viewProjection(document: Document, view: Record<string, unknown>) {
+export function viewProjection(document: Document, view: Record<string, unknown>):Record<string,any> {
   const layout = document.project?.layout ?? {};
-  return { ...deviceView(view), ...Object.fromEntries(authorLayoutKeys.filter(key => key in layout).map(key => [key, layout[key]])) };
+  const narrative=projectNarrative(document.project?.forgePlan);
+  return { ...deviceView(view),...(narrative!==undefined?{narrativeTimeline:narrative,narrativeLibraryId:projectNarrativeId(document.project?.forgePlan)}:{}), ...Object.fromEntries(authorLayoutKeys.filter(key => key in layout).map(key => [key, layout[key]])) };
 }

@@ -39,6 +39,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -59,6 +61,9 @@ jobs:
       - name: Save and integrity-check the currently public program before switching
         if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
         run: node ../ci/workplace/capture-public.mjs "$RUNNER_TEMP/paper-previous-web"
+      - name: Verify the visible product version against the actual public source
+        if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
+        run: node scripts/check-product-version.mjs "$RUNNER_TEMP/paper-previous-web"
       - uses: actions/upload-artifact@v6
         if: github.event_name != 'workflow_dispatch' || !inputs.qa_only
         with:
@@ -222,6 +227,18 @@ jobs:
           STROM_FOUR_BUILT: '1'
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
         run: npx playwright test -c playwright.four-improvements.config.ts --reporter=line,github --output=test-results/four-improvements-built
+      - name: Idea Lab, model stations, loaded history, typography and actual PDF in both production engines
+        env:
+          STROM_IDEA_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+          STROM_IDEA_SHOTS: ${{ github.workspace }}/web/test-results/idea-package-built/shots
+        run: npx playwright test -c playwright.idea-package.config.ts --reporter=line,github --output=test-results/idea-package-built/results
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Idea-Lab-Model-Stations-Built
+          path: web/test-results/idea-package-built/
+          if-no-files-found: warn
       - name: Enabled sound on the complete long script against unchanged writing budgets
         env:
           STROM_FOUR_BUILT: '1'
@@ -573,6 +590,13 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_HELP_SHOTS: ${{ github.workspace }}/web/public-check/program-help
         run: npx playwright test -c playwright.help.config.ts --reporter=line,github --output=public-check/program-help
+      - name: Idea Lab and model-station package at the actual public HTTPS program in both engines
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
+        env:
+          STROM_IDEA_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
+          STROM_IDEA_SHOTS: ${{ github.workspace }}/web/public-check/idea-package/shots
+        run: npx playwright test -c playwright.idea-package.config.ts --reporter=line,github --output=public-check/idea-package/results
       - name: Public installed Chrome PWA, actual clipboard and offline consultation
         if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:

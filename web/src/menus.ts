@@ -4,7 +4,7 @@ export const refreshFloatingMenus = () => updateMenus();
 /** Top-layer menus escape the scrolling main menu; no submenu is clipped by its parent. */
 export function initializeMenus() {
   const panels = new Map<HTMLDetailsElement, HTMLElement>();
-  let keyboardNavigation = false, pointer: { x: number; y: number } | undefined;
+  let pointer: { x: number; y: number } | undefined;
   function place(owner: HTMLDetailsElement, panel: HTMLElement) {
     const anchor = owner.querySelector("summary")!.getBoundingClientRect();
     const nested = owner.classList.contains("submenu");
@@ -178,12 +178,7 @@ export function initializeMenus() {
       (event.key === "ArrowDown" ? items[0] : items.at(-1))?.focus();
     }
   });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Tab" || (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End", "Enter", " "].includes(e.key)
-      && (e.target as Element).closest("nav,.context-menu"))) keyboardNavigation = true;
-  }, true);
   document.addEventListener("pointerdown", event => {
-    keyboardNavigation = false;
     const heading=submenuHeading(event.target);
     if(event.button!==0||!heading?.closest('.floating-menu'))return;
     // A real press owns the submenu before native summary activation. Do not
@@ -198,16 +193,13 @@ export function initializeMenus() {
   document.addEventListener("pointermove", e => {
     const moved = !pointer || pointer.x !== e.clientX || pointer.y !== e.clientY;
     pointer = { x: e.clientX, y: e.clientY };
-    if (moved && keyboardNavigation) {
-      keyboardNavigation = false;
+    if (moved) {
       enterItem(e.target as Element, true);
     }
   });
-  document.addEventListener("pointerover", e => {
-    // Opening/repositioning a popover can hit-test the stationary mouse anew.
-    // Keyboard focus keeps ownership until an actual pointer move or click.
-    if (!keyboardNavigation) enterItem(e.target as Element, true);
-  });
+  // Popover placement/scrolling can emit a trusted pointerover beneath an
+  // unmoved mouse. Only an actual move or press changes pointer ownership;
+  // otherwise that layout hit-test could close the just-pressed submenu.
   document.addEventListener("focusin", (e) =>
     enterItem(e.target as Element, false),
   );

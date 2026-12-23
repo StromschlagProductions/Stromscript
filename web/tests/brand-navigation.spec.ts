@@ -12,10 +12,11 @@ for (const zoom of [125, 150]) test(`brand header and continuous centered motion
   await page.evaluate(async () => { await document.fonts.ready; });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await page.waitForTimeout(700);
-  // Read one layout epoch. Separate evaluate calls can straddle a deferred
+  // Idea Lab is now the first row above Script, as requested. Read one layout epoch.
+  // Separate evaluate calls can straddle a deferred
   // chrome-height update on WebKit; keep the exact alignment requirement.
   await expect.poll(()=>page.evaluate(()=>{
-    const main=document.querySelector('main')!.getBoundingClientRect(),row=document.querySelector('#workshop-section-0')!.getBoundingClientRect(),brand=document.querySelector('#workshop-brand')!.getBoundingClientRect();
+    const main=document.querySelector('main')!.getBoundingClientRect(),row=document.querySelector('#workshop-section-7')!.getBoundingClientRect(),brand=document.querySelector('#workshop-brand')!.getBoundingClientRect();
     return [row.top-main.top-row.height,brand.bottom-main.top-row.height];
   })).toEqual([0,0]);
   const alignment = await page.locator("#workshop-brand").evaluate(el => {

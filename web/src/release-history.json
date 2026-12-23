@@ -1,0 +1,39 @@
+[
+  {
+    "version": "0.7.0 DEV",
+    "date": "2026-12-23",
+    "title": "Idea Lab und Modellstationen",
+    "new": ["Projektunabhängiges Idea Lab mit Sammlungen, Absatznotizen, Papierkorb, Textausgabe und bewusster Projektkopie.", "Gedanken in Story Forge Modellstationen zuordnen; dieselbe Zuordnung und ungefähre Modellzeit im rechten Ideenpool sehen.", "Änderungshistorie unter Hilfe → Was ist neu?, auch offline."],
+    "improved": ["Größere, einheitlich skalierte Gedanken- und Castingtexte sowie ruhigere Szenentitel.", "Verständliche Stationserklärungen und gemeinsame Modellwahl auch ohne eingeblendete Zeitleiste.", "Idea Lab sichert zuerst lokal und gleicht vollständige Markdown-Fassungen über die bestehende Drive-Verbindung ab; Konflikttexte bleiben erhalten."],
+    "fixed": ["Vorherige und Nächste zentrieren Suchstellen im tatsächlich sichtbaren Skriptbereich.", "Nur Notizen folgt demselben Skriptzoom.", "Bohemian-Einrichtung zeigt ihren tatsächlichen Abschluss; Compact-Szenennummer und Titel stehen gleich groß in derselben Originalschrift.", "Ein gedrücktes Untermenü bleibt bei Layoutänderungen unter dem ruhenden Mauszeiger offen."]
+  },
+  {
+    "version": "0.6.4 DEV",
+    "date": "2026-12-22",
+    "title": "Fehlernavigation, Originalschrift und CAST",
+    "sourceCommit": "1871ace265dc424c7bdb1528e32787d7b689af07",
+    "proof": "https://github.com/StromschlagProductions/Stromscript/actions/runs/51173143560",
+    "new": ["Einmalige lokale Bohemian-Einrichtung mit bewusst privater Drive-Bereitstellung.", "Freigegebener Schreibklang mit getrennten Einstellungen."],
+    "improved": ["CAST und Ausrichtung in Skript, Übersicht und Ausgabe.", "Stabile Untermenüs und Bedienelemente für eng beieinanderliegende Planungspunkte."],
+    "fixed": ["Umlaufende Fehlernavigation mit Cursor und reiner Farbmarkierung.", "App-Kontextmenüs überlagern sich nicht mit dem Browsermenü; lokale Schrift gilt erst nach dauerhafter Speicherung als offline verfügbar."]
+  },
+  {
+    "version": "0.6.4 DEV",
+    "date": "2026-12-21",
+    "title": "Menüs, Startfenster und kompakte erledigte Notizen",
+    "sourceCommit": "c0ded29b4918a1f6847991e91d065b67b17dcda4",
+    "proof": "https://github.com/StromschlagProductions/Stromscript/actions/runs/50840880476",
+    "new": ["Gemeinsames Start-/Über-Fenster und Programmeinstieg unter Hilfe."],
+    "improved": ["Geordnete Menüwege und kompakte erledigte Skriptnotizen mit grünem Status."],
+    "fixed": []
+  },
+  {
+    "version": "0.6.4 DEV",
+    "date": "2026-12-21",
+    "title": "Gemeinsame Story Forge und Skriptnotizen",
+    "sourceCommit": "facb6abb134fee0463d95d17b604fc3d31b03e20",
+    "new": ["Ein gemeinsamer Gedankenpool mit optionaler Zeitleiste und unabhängig platzierten Skriptnotizen.", "Gemeinsame Rechtschreibung für Skript, Gedanken und Notizen."],
+    "improved": ["Bewusste Übernahme einer Notiz als regulärer Skriptinhalt."],
+    "fixed": ["Namen werden vollständig und Unicode-gerecht groß gespeichert; Sounddesign entfällt aus der Berichtsauswahl."]
+  }
+]

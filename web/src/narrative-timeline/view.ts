@@ -18,6 +18,8 @@ function button(parent: HTMLElement, text: string, action: () => void) { const b
 /** Pure injected UI. No editor import, global events, runtime subscription or LLM dependency. */
 export function createNarrativeComponent(options: NarrativeOptions): NarrativeComponent {
   let preferences: NarrativePreferences = readPreferences(options.preferences), context: TimelineContext | undefined, disposed = false;
+  let committedPreferences=structuredClone(preferences),customDirty=false;
+  const markDirty=()=>{customDirty=true;options.editingChanged?.(true);};
   const root = node("section", options.controlsHost); root.className = "narrative-controls"; root.setAttribute("aria-label", "Erzählmodell-Werkzeuge");
   const toolbar = node("div", root); toolbar.className = "narrative-toolbar";
   const label = node("label", toolbar, "Erzählmodell "), choice = node("select", label); choice.setAttribute("aria-label", "Erzählmodell");
@@ -40,39 +42,40 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   const description = node("p", explanation), timing = node("p", explanation);
   const reference = node("div", explanation);
   const custom = node("details", settings); custom.className = "narrative-custom"; node("summary", custom, "Eigenes / Mystery-Schema bearbeiten");
+  custom.addEventListener('input',markDirty);
   node("p", custom, "Freiwillige Ansichtsdefinition für dieses Projekt. Prozentwerte beziehen sich auf die gewählte Zeitbasis; ohne Zeitbasis bleiben sie relative Orientierung. Lücken zwischen Phasen sind erlaubt.");
   const title = input(custom, "Schemaname ", preferences.custom.name); title.maxLength = 100;
   const phaseRows = node("div", custom), markerRows = node("div", custom);
   const customError = node("p", custom); customError.setAttribute("role", "alert"); customError.className = "narrative-error";
-  let phaseFields: { name: HTMLInputElement; start: HTMLInputElement; end: HTMLInputElement; explanation: HTMLInputElement; row: HTMLElement }[] = [];
-  let markerFields: { name: HTMLInputElement; at: HTMLInputElement; explanation: HTMLInputElement; row: HTMLElement }[] = [];
-  function addPhase(name = "", start = 0, end = 1, explanation = "") {
+  let phaseFields: { id:string;name: HTMLInputElement; start: HTMLInputElement; end: HTMLInputElement; explanation: HTMLInputElement; row: HTMLElement }[] = [];
+  let markerFields: { id:string;name: HTMLInputElement; at: HTMLInputElement; explanation: HTMLInputElement; row: HTMLElement }[] = [];
+  function addPhase(name = "", start = 0, end = 1, explanation = "",id=crypto.randomUUID() as string) {
     const row = node("fieldset", phaseRows); node("legend", row, "Phase");
-    const fields = { row, name: input(row, "Name ", name), start: input(row, "Beginn % ", String(start * 100), "number"), end: input(row, "Ende % ", String(end * 100), "number"), explanation: input(row, "Erklärung ", explanation) };
+    const fields = { id,row, name: input(row, "Name ", name), start: input(row, "Beginn % ", String(start * 100), "number"), end: input(row, "Ende % ", String(end * 100), "number"), explanation: input(row, "Erklärung ", explanation) };
     fields.name.maxLength = 100;
-    button(row, "Phase entfernen", () => { row.remove(); phaseFields = phaseFields.filter(f => f !== fields); }); phaseFields.push(fields);
+    button(row, "Phase entfernen", () => { row.remove(); phaseFields = phaseFields.filter(f => f !== fields);markDirty(); }); phaseFields.push(fields);
   }
-  function addMarker(name = "", at = .5, explanation = "") {
+  function addMarker(name = "", at = .5, explanation = "",id=crypto.randomUUID() as string) {
     const row = node("fieldset", markerRows); node("legend", row, "Orientierungspunkt");
-    const fields = { row, name: input(row, "Name ", name), at: input(row, "Position % ", String(at * 100), "number"), explanation: input(row, "Erklärung ", explanation) };
+    const fields = { id,row, name: input(row, "Name ", name), at: input(row, "Position % ", String(at * 100), "number"), explanation: input(row, "Erklärung ", explanation) };
     fields.name.maxLength = 100;
-    button(row, "Punkt entfernen", () => { row.remove(); markerFields = markerFields.filter(f => f !== fields); }); markerFields.push(fields);
+    button(row, "Punkt entfernen", () => { row.remove(); markerFields = markerFields.filter(f => f !== fields);markDirty(); }); markerFields.push(fields);
   }
   function edit(model: NarrativeModel) {
     phaseRows.replaceChildren(); markerRows.replaceChildren(); phaseFields = []; markerFields = []; title.value = model.name;
-    model.phases.forEach(p => addPhase(p.name, p.start, p.end, p.explanation)); model.landmarks.forEach(p => addMarker(p.name, p.at, p.explanation)); customError.textContent = "";
+    model.phases.forEach(p => addPhase(p.name, p.start, p.end, p.explanation,p.id)); model.landmarks.forEach(p => addMarker(p.name, p.at, p.explanation,p.id)); customError.textContent = "";
   }
   const customActions = node("div", custom); customActions.className = "narrative-toolbar";
-  button(customActions, "Phase ergänzen", () => { if (phaseFields.length < 32) addPhase(); });
-  button(customActions, "Orientierungspunkt ergänzen", () => { if (markerFields.length < 32) addMarker(); });
-  button(customActions, "Mystery-Vorschlag laden", () => edit(mystery));
-  button(customActions, "Gespeichertes Schema laden", () => edit(preferences.custom));
+  button(customActions, "Phase ergänzen", () => { if (phaseFields.length < 32){addPhase();markDirty();} });
+  button(customActions, "Orientierungspunkt ergänzen", () => { if (markerFields.length < 32){addMarker();markDirty();} });
+  button(customActions, "Mystery-Vorschlag laden", () => {edit(mystery);markDirty();});
+  button(customActions, "Gespeichertes Schema laden", () => {edit(preferences.custom);customDirty=false;options.editingChanged?.(false);});
   const numeric = (field: HTMLInputElement) => field.value.trim() === "" ? NaN : Number(field.value) / 100;
   button(customActions, "Schema übernehmen", () => {
     if (disposed) return;
     try {
-      const model = validateCustom({ name: title.value, phases: phaseFields.map(f => ({ name: f.name.value, start: numeric(f.start), end: numeric(f.end), explanation: f.explanation.value })), landmarks: markerFields.map(f => ({ name: f.name.value, at: numeric(f.at), explanation: f.explanation.value })) });
-      preferences = { ...preferences, custom: model, modelId: "custom" }; choice.value = "custom"; customError.textContent = ""; commit();
+      const model = validateCustom({ name: title.value, phases: phaseFields.map(f => ({id:f.id, name: f.name.value, start: numeric(f.start), end: numeric(f.end), explanation: f.explanation.value })), landmarks: markerFields.map(f => ({id:f.id, name: f.name.value, at: numeric(f.at), explanation: f.explanation.value })) });
+      preferences = { ...preferences, custom: model, modelId: "custom" }; choice.value = "custom"; customError.textContent = "";if(commit()){customDirty=false;options.editingChanged?.(false);}
     } catch (e) { customError.textContent = (e as Error).message; }
   });
   edit(preferences.custom);
@@ -135,8 +138,9 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
     });
   }
   function commit() {
-    if (disposed) return;
-    options.savePreferences(structuredClone(preferences)); render();
+    if (disposed) return false;
+    try{options.savePreferences(structuredClone(preferences));committedPreferences=structuredClone(preferences);render();return true;}
+    catch(e){preferences=structuredClone(committedPreferences);choice.value=preferences.modelId;basis.value=preferences.basis.kind;error.hidden=false;error.textContent=(e as Error).message;return false;}
   }
   choice.onchange = () => { preferences = { ...preferences, modelId: choice.value }; commit(); };
   visible.onchange = () => { preferences = { ...preferences, visible: visible.checked }; commit(); };
@@ -156,7 +160,11 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
   }
   basis.onchange = changeBasis; target.onchange = changeBasis;
   options.setTimeBasis(preferences.basis); render();
-  return { update(next) {
+  return {setPreferences(value){
+      if(disposed)return;const next=readPreferences(value);if(JSON.stringify(next)===JSON.stringify(committedPreferences))return;
+      const changedCustom=JSON.stringify(next.custom)!==JSON.stringify(preferences.custom);preferences=next;committedPreferences=structuredClone(next);choice.value=next.modelId;visible.checked=next.visible;basis.value=next.basis.kind;if(next.basis.kind==='target')target.value=String(next.basis.seconds/60);
+      if(changedCustom&&!customDirty)edit(next.custom);options.setTimeBasis(next.basis);render();
+    },update(next) {
       if (disposed) return;
       const same = context && context.runtime.status === next.runtime.status && context.runtime.documentId === next.runtime.documentId &&
         context.axis.endSeconds === next.axis.endSeconds && context.timeBasis.kind === next.timeBasis.kind && context.timeBasis.seconds === next.timeBasis.seconds &&
@@ -164,5 +172,5 @@ export function createNarrativeComponent(options: NarrativeOptions): NarrativeCo
       context = next; root.dataset.documentId = next.runtime.documentId ?? ""; root.dataset.revision = String(next.runtime.contentRevision ?? "");
       if (!same) render();
     },
-    dispose() { if (disposed) return; disposed = true; labels.dispose(); root.remove(); bands.remove(); } };
+    dispose() { if (disposed) return; disposed = true;options.editingChanged?.(false); labels.dispose(); root.remove(); bands.remove(); } };
 }

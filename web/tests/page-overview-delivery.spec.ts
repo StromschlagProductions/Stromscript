@@ -24,7 +24,7 @@ test("delivered overview cold-starts offline, reopens and shares the public mana
   await context.setOffline(true);
   try {
     await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit");
-    await expect(page.locator("#workshop nav button")).toHaveText(["Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
+    await expect(page.locator("#workshop nav button")).toHaveText(["Idea Lab", "Skript", "Story Forge", "Rollen & Besetzung", "Castingtexte", "Unterlagen & Berichte"]);
     await openRoleTab(page); await page.locator("#page-overview-toggle").click();
     await expect(page.locator("#page-overview")).toHaveAttribute("data-ready", "true", { timeout: 60000 });
     await expect(page.locator('.overview-sheet[data-rendered="true"]').first()).toBeVisible();

@@ -17,8 +17,13 @@ import { attachIdeaActions, attachPlanLane } from "./forge-plan";
 import { getModel } from "./narrative-timeline/models";
 import { readPreferences } from "./narrative-timeline/preferences";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
+import { mountLab } from './idea-lab/view';
+import {attachModelStations} from './forge-stations';
+import {narrativePatch} from './narrative-timeline/library';
+import {projectNarrative} from './narrative-timeline/library';
+import {holdDocumentEdit} from './edit-leases';
 
-const sections = ["Skript", "Rollen & Besetzung", "Casting & Besetzung", "Aufnahmestand", "Castingtexte", "Unterlagen & Berichte", "Story Forge"];
+const sections = ["Skript", "Rollen & Besetzung", "Casting & Besetzung", "Aufnahmestand", "Castingtexte", "Unterlagen & Berichte", "Story Forge", "Idea Lab"];
 /** Device navigation owns no document data. Existing entry-bound author forms
  * are presented in the main work area; the live editor and its history survive. */
 const compactKey = "stromscript-forge-compact-timeline";
@@ -49,9 +54,18 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     ? innerWidth >= 1200 : localStorage.getItem("stromscript-workshop-open") === "true";
   const main = document.querySelector<HTMLElement>("main")!;
   // Presentation order is independent of the existing stable section IDs.
-  const order = [0, 6, 1, 4, 5];
+  const order = [7, 0, 6, 1, 4, 5];
+  const symbols:Record<number,string>={
+    7:'M9 3h6m-5 0v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3M8 14h8',
+    0:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6',
+    6:'M12 3a6 6 0 0 0-4 10.5c1.5 1 1.5 2 1.5 3.5h5c0-1.5 0-2.5 1.5-3.5A6 6 0 0 0 12 3zM10 21h4',
+    1:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M18 8a3 3 0 0 1 0 6m1 3a4 4 0 0 1 3 4',
+    4:'M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5',
+    5:'M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h8',
+  };
   const buttons = sections.map((label, index) => {
     const b = button(nav, label, () => select(index));
+    if(symbols[index]){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',symbols[index]);svg.append(path);b.prepend(svg);}
     b.id = `workshop-section-${index}`; b.setAttribute("aria-controls", index ? content.id : main.id || "script-frame");
     return b;
   });
@@ -92,7 +106,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (forge && index !== 6) forge.returnToSide();
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
-    const producing = index !== 0 && (!!activeEntry() || index === 6);
+    const producing = index !== 0 && (!!activeEntry() || index === 6 || index === 7);
+    document.body.classList.toggle('idea-lab-active',index===7);
+    window.dispatchEvent(new Event('strom-workspace-area'));
     if (producing && !main.inert) rememberZoomViewport(editor.view.dom);
     const transition = () => {
       document.body.classList.toggle("production-area", producing);
@@ -116,6 +132,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     else if (index === 5) openReports(undefined, content);
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6 && forge) storyForge(token, focusIdeas);
+    else if (index === 7 && forge) cleanup.push(mountLab(content,forge.ideas));
     const dialog = content.querySelector("dialog");
 
     // The existing dialog's title is contextual when embedded in this area.
@@ -153,6 +170,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     section.insertBefore(actions,area);
     const ideaActions = attachIdeaActions(actions, ideas, { place: id => {showGraphic(true,true);lane?.beginPlacement(id);} });
     cleanup.push(() => ideaActions.dispose());
+    const modelHost=el('div',section);modelHost.className='forge-model-controls';actions.before(modelHost);
+    const stations=attachModelStations(section,area,bar,ideas,()=>model);cleanup.push(()=>stations.dispose());
     const view = timeline = createTimeline(root, runtime, navigation, { planning: true, headHost: headMain });
     const timelineRoot = root.querySelector<HTMLElement>(".scene-timeline")!;
     const planRow = el("div", timelineRoot); planRow.className = "forge-plan-row";
@@ -169,18 +188,22 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     }
     showGraphic(compactShown());
     const revealInList = (id:string) => ideas.reveal(id);
+    let editingModel=false;const releaseModelEdit=entry?holdDocumentEdit(entry,()=>editingModel&&activeEntry()===entry&&generation===token):()=>{};
+    cleanup.push(releaseModelEdit);
     const overlay = createNarrativeComponent({
-      controlsHost: view.overlayControlsHost, bandsHost: view.overlayHost,
+      controlsHost: modelHost, bandsHost: view.overlayHost,
       preferences: currentView().narrativeTimeline,
       setTimeBasis: basis => view.setTimeBasis(basis),
       savePreferences: preferences => {
         if (activeEntry() === entry && generation === token)
-          saveView({ ...currentView(), narrativeTimeline: preferences });
+          {ideas.setPlan(narrativePatch(ideas.plan(),preferences));ideas.flush();window.dispatchEvent(new Event('strom-narrative-model'));stations.refresh();}
       },
-      onModel: next => { if (next !== model) { model = next; lane?.refresh(); } },
+      onModel: next => { if (next !== model) { model = next; lane?.refresh();stations.refresh(); } },
+      editingChanged:value=>{editingModel=value;},
     });
+    const syncModel=ideas.onChange(()=>overlay.setPreferences(projectNarrative(ideas.plan())??currentView().narrativeTimeline));
     const unsubscribe = view.subscribe(context => overlay.update(context));
-    view.onDispose(() => { unsubscribe(); overlay.dispose(); });
+    view.onDispose(() => { unsubscribe();syncModel(); overlay.dispose(); });
     lane = attachPlanLane(view, { ideas, controlsHost: planRow, detailHost: planDetail, revealInList, model: () => model });
   }
   function setOpen(value: boolean, save = false) {
@@ -202,9 +225,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   window.addEventListener("strom-document-changed", () => {
     const next = activeEntry();
-    if (next !== owner) { owner = next; select(selected, undefined, false, true); }
+    if (next !== owner) { owner = next; if(selected!==7)select(selected, undefined, false, true); }
   });
-  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6) select(selected, undefined, false, true); });
+  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6 && selected !== 7) select(selected, undefined, false, true); });
   window.addEventListener("strom-close-resumed", () => {
     // Closing a project first releases its author forms. If the save question
     // is cancelled (or saving fails), the same project/area is still active.

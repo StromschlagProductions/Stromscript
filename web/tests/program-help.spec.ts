@@ -71,7 +71,7 @@ async function shot(page: Page, name: string) {
 test("Hilfe menu offers the help next to the unchanged Über STROMSCRIPT", async ({ page }) => {
   await start(page);
   const owner = await menu(page, "Hilfe");
-  expect(await owner.locator(".menu-items > button").allTextContents()).toEqual(["STROMSCRIPT-Hilfe", "Über STROMSCRIPT"]);
+  expect(await owner.locator(".menu-items > button").allTextContents()).toEqual(["STROMSCRIPT-Hilfe", "Was ist neu?", "Über STROMSCRIPT"]);
   await page.locator("#about-stromscript").click();
   const about = page.getByRole("dialog", { name: "Über STROMSCRIPT", exact: true });
   await expect(about).toBeVisible();

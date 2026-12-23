@@ -446,7 +446,10 @@ export async function output(
       overviewRow(p.i, anchorOffset, y, p.leading);
       textOffset = anchorOffset + lineText.length;
       if (first) {
-        if (p.b.kind === 0) push(left - 12 * mm, String(a.sceneNumber[p.i]));
+        if (p.b.kind === 0) {
+          const bohemian=profile==='compact'&&!!headingFont;
+          push(left - 12 * mm, String(a.sceneNumber[p.i]), bohemian?'heading':'regular',bohemian?14:12,false,bohemian?16:12);
+        }
         if (a.takeNumber[p.i]) {
           const position = options.takePosition ?? layout.takePosition;
           if (position === "left" || position === "both")

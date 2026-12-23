@@ -1,4 +1,5 @@
 import type { NarrativeModel, Phase, Landmark } from "./contracts";
+import {explainBuiltin} from './station-explanations';
 const phase = (id: string, name: string, start: number, end: number, explanation: string): Phase => ({ id, name, start, end, explanation });
 const point = (id: string, name: string, at: number, explanation: string): Landmark => ({ id, name, at, explanation });
 const ordered = (items: readonly (readonly [string, string])[]): Phase[] => items.map(([name, explanation], i) => phase(`p${i}`, name, i / items.length, (i + 1) / items.length, explanation));
@@ -16,7 +17,7 @@ export const mystery: NarrativeModel = {
   ]),
   landmarks: [point("question", "Leitfrage", .1, "Die Frage ist ein Vorschlag für die Planung, kein im Skript erkannter Befund."), point("reframe", "Neue Lesart", .6, "Eine frühere Annahme könnte überprüft werden."), point("reveal", "Aufklärung", .8, "Hier liegt nur die relative Referenz des eigenen Schemas.")],
 };
-export const models: readonly NarrativeModel[] = [
+const library: readonly NarrativeModel[] = [
   {
     id: "save-cat", name: "Save the Cat", variant: "Blake Snyder · 15 Beats / 110-Seiten-Referenz",
     description: "Ausgangslage und Veränderungsanstoß führen in eine neue Situation, durch eine Krise und zu einer veränderten Schlusslage.",
@@ -74,4 +75,5 @@ export const models: readonly NarrativeModel[] = [
   },
   mystery,
 ];
+export const models:readonly NarrativeModel[]=library.map(explainBuiltin);
 export function getModel(id: string, custom = mystery): NarrativeModel | undefined { return id === "custom" ? custom : models.find(m => m.id === id); }

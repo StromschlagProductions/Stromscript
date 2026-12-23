@@ -2,6 +2,7 @@ import type { Editor } from "@tiptap/core";
 import { shortToggle, type Ideas } from "./ideas";
 import { mountRolePanel } from "./role-solo-panel";
 import { mountSceneFocus } from "./scene-focus-control";
+import {attachStationGroups} from './side-station-groups';
 
 /** Right sidebar: switch between the existing scene list, "Ideenpool",
  * which shows the one Story Forge idea list (no copy), and "Rollen" with
@@ -39,6 +40,7 @@ export function initializeSidePanel(ideas: Ideas, editor: Editor) {
   panel.append(bar, list, hints);
   scenePanel.after(panel);
   const toggle = shortToggle(ideas, "side", bar);
+  const disposeGroups=attachStationGroups(ideas,bar,list);editor.on('destroy',disposeGroups);
   const roles = document.createElement("section");
   panel.after(roles);
   mountRolePanel(editor, roles);

@@ -25,7 +25,7 @@ test("real early I19 screenshots: expanded, collapsed and existing role manageme
 test("pure navigation opens existing main work areas and returns to script", async ({ page }) => {
   await start(page);
   await expect(page.locator("#workshop-content")).toBeHidden();
-  await expect(page.locator("#workshop nav button")).toHaveCount(5);
+  await expect(page.locator("#workshop nav button")).toHaveCount(6);
   await expect(page.locator("#workshop")).not.toContainText("Stimme Nord");
   expect(await page.locator("#workshop").evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
   await section(page, 1).click();

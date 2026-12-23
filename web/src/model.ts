@@ -256,7 +256,8 @@ export function validateIdeas(value: unknown): asserts value is IdeaEntry[] {
 export interface Project {
   /** Story Forge idea list; planning only, never script text or output. */
   ideas?: IdeaEntry[];
-  /** Story Forge planning settings (target time); owned by the idea editor. */
+  /** Story Forge target and optional versioned narrative model library;
+   * authored definitions travel with ideas through native/local/Drive paths. */
   forgePlan?: Record<string, unknown>;
   /** Manual external advice; versioned, private, owned by idea history. */
   ideaConsultation?: unknown;

@@ -108,8 +108,10 @@ test("model views preserve manuscript, actual selection, scroll, undo and projec
   await section(page, 0);
   expect(await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string); const b = (window as any).narrativeBefore;
-    return { doc: JSON.stringify(editor.state.doc.toJSON()) === JSON.stringify(b.doc), selection: JSON.stringify(editor.state.selection.toJSON()) === JSON.stringify(b.selection), scroll: document.querySelector("main")!.scrollTop === b.top };
-  })).toEqual({ doc: true, selection: true, scroll: true });
+    const actual=editor.state.doc.toJSON(),expected=structuredClone(b.doc),library=actual.attrs.native.project.forgePlan.modelLibrary;
+    expected.attrs.native.project={...expected.attrs.native.project,forgePlan:{...expected.attrs.native.project?.forgePlan,modelLibrary:library}};
+    return { doc: JSON.stringify(actual) === JSON.stringify(expected),model:library.preferences.modelId,basis:library.preferences.basis,format:library.format, selection: JSON.stringify(editor.state.selection.toJSON()) === JSON.stringify(b.selection), scroll: document.querySelector("main")!.scrollTop === b.top };
+  })).toEqual({ doc: true,model:'hero',basis:{kind:'target',seconds:3600},format:'stromscript.narrative-library', selection: true, scroll: true });
   await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toBe("ST");
   await page.keyboard.press("Control+z"); await expect(page.locator(".tiptap")).not.toContainText("MODELLTEST");
   await page.keyboard.press("Control+y"); await expect(page.locator(".tiptap")).toContainText("MODELLTEST");
@@ -120,7 +122,7 @@ test("model views preserve manuscript, actual selection, scroll, undo and projec
   await page.reload(); await expect(page.locator("#status")).toHaveText("Lokal bereit"); await open(page); await expect(page.getByLabel("Erzählmodell", { exact: true })).toHaveValue("hero");
 });
 
-test("custom Mystery editor validates, renders text safely and persists only in view", async ({ page }) => {
+test("custom Mystery editor validates, renders text safely and persists with its project library", async ({ page }) => {
   await start(page); await open(page); await page.getByLabel("Erzählmodell", { exact: true }).selectOption("custom"); await page.getByText("Modelloptionen und Details", { exact: true }).click(); await page.locator(".narrative-custom summary").click();
   await page.getByLabel("Schemaname").fill("MEINE SPURENFOLGE"); const first = page.locator(".narrative-custom fieldset").first();
   await first.getByLabel("Ende %").fill("90"); await page.getByRole("button", { name: "Schema übernehmen", exact: true }).click();
@@ -128,11 +130,12 @@ test("custom Mystery editor validates, renders text safely and persists only in 
   await first.getByLabel("Ende %").fill("20"); await first.getByLabel("Name", { exact: true }).fill("<img src=x>");
   await page.getByRole("button", { name: "Schema übernehmen", exact: true }).click(); await expect(page.locator(".narrative-info")).toContainText("MEINE SPURENFOLGE");
   await expect(page.locator(".narrative-bands img")).toHaveCount(0); await section(page, 0); await open(page); await expect(page.locator(".narrative-info")).toContainText("MEINE SPURENFOLGE");
+  await expect.poll(()=>page.evaluate(async()=>{const {activeEntry}=await import('/Stromscript/src/workspace.ts' as string);return (activeEntry()?.document.project?.forgePlan?.modelLibrary as any)?.preferences?.custom?.name;})).toBe('MEINE SPURENFOLGE');
   const stored = await page.evaluate(async () => {
     const { currentView, activeEntry } = await import("/Stromscript/src/workspace.ts" as string); const { editor } = await import("/Stromscript/src/main.ts" as string);
     return { preference: currentView().narrativeTimeline.custom.name, native: JSON.stringify(editor.state.doc.attrs.native), file: JSON.stringify(activeEntry().document) };
   });
-  expect(stored.preference).toBe("MEINE SPURENFOLGE"); expect(stored.native).not.toContain("MEINE SPURENFOLGE"); expect(stored.file).not.toContain("MEINE SPURENFOLGE");
+  expect(stored.preference).toBe("MEINE SPURENFOLGE"); expect(JSON.parse(stored.native).project.forgePlan.modelLibrary.preferences.custom.name).toBe("MEINE SPURENFOLGE"); expect(JSON.parse(stored.file).project.forgePlan.modelLibrary.preferences.custom.name).toBe("MEINE SPURENFOLGE");
 });
 
 test("injected lifecycle handles no data, pending, error and inert disposed controls", async ({ page }) => {

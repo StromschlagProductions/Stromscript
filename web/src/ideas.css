@@ -30,9 +30,8 @@
 :is(.ideas-short-toggle,.scene-focus-toggle)[aria-pressed="true"] .switch::after { left: 13px; }
 
 .ideas { color: var(--shell-text, #eee); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.45; }
-/* 19.12.2026: thoughts beside the script 110 % of the former 14 px base (15,4 → 15);
-   numbers, hints and the large Story Forge view keep their sizes. */
-.ideas[data-view="side"] .idea-text { font-size: calc(15px * var(--ui-scale, 1)); }
+/* UI text scales independently from the script's zoom. */
+.ideas[data-view="side"] .idea-text { font-size: calc(16px * var(--ui-scale, 1)); font-weight:400; }
 .ideas-doc { outline: none; counter-reset: idea; padding: 0; }
 .ideas-doc:focus, .ideas-doc:focus-visible { outline: none; }
 .ideas .idea { counter-increment: idea; display: flex; align-items: flex-start; gap: 6px; padding: 6px 6px; border-bottom: 1px solid #262d35; border-radius: 4px; }
@@ -59,7 +58,7 @@
 .forge-ideas { max-width: 920px; }
 .forge-ideas-bar { gap: 10px 24px; margin: 0 0 14px; }
 .forge-ideas-bar h1 { margin: 0 auto 0 0; font-size: calc(22px * var(--ui-scale, 1)); }
-.forge-ideas .ideas { font-size: calc(16px * var(--ui-scale, 1)); }
+.forge-ideas .ideas { font-size: calc(18px * var(--ui-scale, 1)); font-weight:400; }
 .forge-ideas .ideas .idea { padding: 8px 8px; }
 .forge-ideas .ideas-hints { border-top: 0; padding: 12px 0 0; }
 @media print { #plan-panel, .side-tabs, .forge-ideas, .forge-views { display: none !important; } }
@@ -72,6 +71,20 @@
 .ideas .idea[data-placed]::after { color: var(--shell-signal, #77c4a2); border-color: #35584a; }
 /* Beside the script: the hint is its own small line under the thought. */
 .ideas[data-view="side"] .idea[data-meta]::after { flex: 0 0 calc(100% - 2.6em - 10px); box-sizing: border-box; overflow-wrap: anywhere; margin: 1px 0 0 calc(2.6em + 10px); padding: 0; border: 0; border-radius: 0; white-space: normal; text-align: left; }
+.ideas[data-view="side"] .idea :is(.idea-handle,.idea-text) { order:0; }
+.ideas[data-view="side"] .idea[data-meta]::after { content:attr(data-side-meta); order:1; }
+.ideas[data-view="side"] .idea[data-category]::after { color:var(--shell-signal,#77c4a2); }
+.ideas[data-view="side"] .idea[data-station-label] { flex-wrap:wrap; }
+.ideas[data-view="side"] .idea[data-station-label]::before { content:attr(data-station-label); order:2; flex:0 0 calc(100% - 2.6em - 10px); margin:1px 0 0 calc(2.6em + 10px); color:var(--shell-gold,#c5b38a); font:400 calc(12px * var(--ui-scale))/1.4 system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; pointer-events:none; }
+.ideas[data-view="forge"] .idea[data-station-hidden="true"] { display:none; }
+.plan-list[hidden],.idea-station-groups[hidden] { display:none; }
+.idea-station-groups { flex:1; min-height:0; overflow:auto; padding:6px; }
+.idea-groups-toggle { width:calc(26px * var(--ui-scale)); padding:4px; justify-content:center; flex:none; }
+.idea-groups-toggle svg { width:calc(16px * var(--ui-scale)); height:calc(16px * var(--ui-scale)); fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; }
+.idea-station-group-title { color:var(--shell-gold,#c5b38a); font:400 calc(13px * var(--ui-scale))/1.4 system-ui,sans-serif; padding:8px 4px; cursor:pointer; }
+.idea-group-entry { display:block; width:100%; padding:8px; border:0; border-bottom:1px solid #39434d; text-align:left; font:400 calc(16px * var(--ui-scale))/1.45 system-ui,sans-serif; background:transparent; }
+.idea-group-text { display:block; white-space:pre-wrap; overflow-wrap:anywhere; }.idea-group-category { display:block; color:var(--shell-signal,#77c4a2); font:400 calc(12px * var(--ui-scale))/1.4 system-ui,sans-serif; }
+.idea-station-groups.short .idea-group-entry:not(:focus) .idea-group-text { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
 /* Device-only filters of the large planning list; the current entry stays visible. */
 .ideas[data-placed-filter="open"] .idea[data-placed]:not(.current),
 .ideas[data-placed-filter="placed"] .idea:not([data-placed]):not(.current),

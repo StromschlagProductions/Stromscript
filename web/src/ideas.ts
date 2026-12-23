@@ -7,13 +7,16 @@ import { keymap } from "@tiptap/pm/keymap";
 import { baseKeymap } from "@tiptap/pm/commands";
 import { newId, type Document, type IdeaEntry } from "./model";
 import { sortable } from "./reorder";
-import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace } from "./workspace";
+import { activeEntry, markWorkspaceChanged, registerSecondaryEditor, workspace,currentView } from "./workspace";
 import { effectiveCategory, categoryLabels, placement, positionText, targetSeconds, type ForgePlan } from "./forge-plan-data";
 import {knownNotes} from './script-notes/data';
 import "./ideas.css";
 import { ideaSelection } from './consultation/selection';
 import { validateStore as validateConsultation } from './consultation/contracts';
 import type { RuntimeSource, RuntimeSnapshot } from "./timeline/contracts";
+import {stationLabel,stationSeconds} from './model-stations';
+import {readPreferences} from './narrative-timeline/preferences';
+import {modelRole} from './forge-plan-data';
 
 /* Story Forge idea list. One paragraph is one entry with a stable, invisible
    UUID. The list is project data of the active script document (project.ideas):
@@ -23,6 +26,8 @@ import type { RuntimeSource, RuntimeSnapshot } from "./timeline/contracts";
 
 const ideasMeta = "stromscriptIdeas";
 const estimateKey = new PluginKey<number | null>("ideasPlanningEstimate");
+type StationProjection={custom:ReturnType<typeof readPreferences>['custom']|undefined;seconds:number|null;filter:string;modelId:string;libraryId?:string};
+const stationKey=new PluginKey<StationProjection|undefined>('ideasModelStations');
 type Entries = IdeaEntry[] | undefined;
 /** The idea list and its planning settings (project.forgePlan) travel together:
  * both are owned by this editor and its own undo history. */
@@ -244,6 +249,12 @@ function behaviour() {
           if (at !== null) attrs["data-placed"] = "true";
           if (kind.category) attrs["data-category"] = kind.category;
           if (meta.length) attrs["data-meta"] = meta.join(" · ");
+          if(meta.length)attrs['data-side-meta']=[kind.category?categoryLabels[kind.category]:'',at===null?'':'Geplant '+positionText(at,target,estimateKey.getState(state)??null)].filter(Boolean).join(' · ');
+          if(kind.category)attrs['data-category-label']=categoryLabels[kind.category];
+          if(at!==null)attrs['data-plan-label']='Geplant '+positionText(at,target,estimateKey.getState(state)??null);
+          const projection=stationKey.getState(state),label=projection&&stationLabel(node.attrs.extra,projection.custom,projection.seconds,projection.libraryId);
+          if(label){attrs['data-station-label']=label.text;attrs['data-station-key']=label.key;}
+          if(projection&&projection.filter!=='all'&&(projection.filter==='unassigned'?!!label:projection.filter==='other'?!(label&&(!label.station||modelRole(node.attrs.extra)?.model!==projection.modelId)):label?.key!==projection.filter))attrs['data-station-hidden']='true';
           if (state.doc.childCount === 1 && !node.content.size) attrs["data-placeholder"] = "Ersten Gedanken schreiben …";
           if (Object.keys(attrs).length) decorations.push(Decoration.node(offset, offset + node.nodeSize, attrs));
         });
@@ -305,6 +316,7 @@ function behaviour() {
   });
 }
 const plugins = [
+  new Plugin({key:stationKey,state:{init:()=>undefined,apply:(tr,before)=>tr.getMeta(stationKey)??before}}),
   new Plugin({ key: estimateKey, state: { init: () => null, apply: (tr, before) => tr.getMeta(estimateKey) === undefined ? before : tr.getMeta(estimateKey) } }),
   history(),
   keymap({
@@ -471,6 +483,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     selection.host(where === "forge");
     // A list filter belongs to the large planning view only; every mount starts unfiltered.
     delete root.dataset.placedFilter; delete root.dataset.categoryFilter;
+    stationFilter='all';refreshStations();
     root.classList.toggle("short", host.short);
     root.dataset.view = where;
     if (root.parentElement !== area) area.append(root);
@@ -498,14 +511,15 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     return found;
   };
   /** One planning change = one undo step in the idea history; never script undo. */
-  function update(id: string, patch: Record<string, unknown>) {
+  function update(id: string, patch: Record<string, unknown>,planPatch?:Record<string,unknown>) {
     const hit = find(id);
     if (!hit || !enabled) return false;
     const extra: Record<string, unknown> = { ...(hit.node.attrs.extra ?? {}) };
     for (const [key, value] of Object.entries(patch)) { if (value === undefined) delete extra[key]; else extra[key] = value; }
-    if (same(extra, hit.node.attrs.extra ?? {})) return false;
+    const plan=planPatch?{...(view.state.doc.attrs.plan??{}),...planPatch}:undefined;
+    if (same(extra, hit.node.attrs.extra ?? {})&&(!plan||same(plan,view.state.doc.attrs.plan??{}))) return false;
     lastFocus = "ideas";
-    view.dispatch(closeHistory(view.state.tr).setNodeMarkup(hit.pos, undefined, { ...hit.node.attrs, extra: Object.keys(extra).length ? extra : null }));
+    let tr=closeHistory(view.state.tr).setNodeMarkup(hit.pos, undefined, { ...hit.node.attrs, extra: Object.keys(extra).length ? extra : null });if(plan)tr=tr.setDocAttribute('plan',plan);view.dispatch(tr);
     view.dispatch(closeHistory(view.state.tr));
     return true;
   }
@@ -536,17 +550,24 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   // Share the existing revision-bound result. This projection never changes
   // thought data/history or starts a second timing engine. A hidden list does
   // not keep the optional runtime worker alive just for its planning labels.
-  let visible = false, releaseRuntime: (() => void) | undefined;
+  let visible = false,projectedVisible=false, releaseRuntime: (() => void) | undefined;
+  let stationFilter='all';
+  function refreshStations(){
+    const raw=currentView().narrativeTimeline,prefs=readPreferences(raw),snapshot=runtime?.getSnapshot();
+    const context:StationProjection={custom:raw?.custom?prefs.custom:undefined,modelId:prefs.modelId,seconds:stationSeconds(prefs,view.state.doc.attrs.plan,snapshot?.documentId===owner?snapshot:undefined),filter:stationFilter,libraryId:currentView().narrativeLibraryId};
+    if(JSON.stringify(stationKey.getState(view.state))!==JSON.stringify(context))view.dispatch(view.state.tr.setMeta(stationKey,context).setMeta('addToHistory',false));
+  }
   const refreshEstimate = (snapshot: RuntimeSnapshot | undefined) => {
     const estimate = snapshot?.status === "ready" && snapshot.documentId === owner && owner === activeEntry()?.id &&
       Number.isFinite(snapshot.analysis.total.estimate) && snapshot.analysis.total.estimate > 0 ? snapshot.analysis.total.estimate : null;
     if ((estimateKey.getState(view.state) ?? null) !== estimate)
       view.dispatch(view.state.tr.setMeta(estimateKey, estimate).setMeta("addToHistory", false));
+    refreshStations();
   };
   const useRuntime = () => {
     let placed = false;
-    view.state.doc.forEach(node => { if (placement(node.attrs.extra) !== null) placed = true; });
-    const needed = visible && enabled && targetSeconds(view.state.doc.attrs.plan) === null && placed;
+    let assigned=false;view.state.doc.forEach(node => { if (placement(node.attrs.extra) !== null) placed = true;if(modelRole(node.attrs.extra))assigned=true; });
+    const needed = (visible||projectedVisible) && enabled && (targetSeconds(view.state.doc.attrs.plan) === null && placed || assigned&&readPreferences(currentView().narrativeTimeline).basis.kind==='estimate');
     if (needed && !releaseRuntime && runtime) {
       releaseRuntime = () => {}; // acquire may synchronously publish a cached result
       releaseRuntime = runtime.acquire();
@@ -557,11 +578,16 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   };
   const unsubscribeRuntime = runtime?.subscribe(refreshEstimate);
   listeners.add(useRuntime);
+  window.addEventListener('strom-narrative-model',useRuntime);
+  refreshStations();
   const visibility = new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting) && !root.closest("[hidden],[inert]"); useRuntime(); });
   visibility.observe(root);
-  script.on("destroy", () => { visibility.disconnect(); listeners.delete(useRuntime); unsubscribeRuntime?.(); releaseRuntime?.(); });
+  script.on("destroy", () => { visibility.disconnect(); listeners.delete(useRuntime); unsubscribeRuntime?.(); releaseRuntime?.();window.removeEventListener('strom-narrative-model',useRuntime); });
   return {
     view, mount, sync, flush, setShort, update, setPlan, reveal, selection,
+    filterStation(filter:string){stationFilter=filter;refreshStations();},
+    projectedVisible(value:boolean){if(value!==projectedVisible){projectedVisible=value;useRuntime();}},
+    stationLabel(extra:Record<string,unknown>|null){const p=stationKey.getState(view.state);return p?stationLabel(extra,p.custom,p.seconds,p.libraryId):undefined;},
     /** The script-note editor writes the SAME idea, never a text copy. */
     editText(id:string,text:string){
       const hit=find(id);if(!enabled||!hit||entryText(hit.node)===text)return false;
