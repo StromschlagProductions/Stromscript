@@ -1,6 +1,21 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## B37 – Bohemian-Einrichtung: stabile Fenstergröße und eindeutiger Erfolg
+
+**Anwenderbefund vom 23.12.2026; ausdrücklich für die nächste Änderungsrunde vormerken, Bezug I13/I39.**
+- Im Fenster „Bohemian Typewriter einrichten“ ändern Verbindungs-, Übertragungs- und Abschlussmeldungen die Inhaltshöhe. Dadurch erscheint/verschwindet wiederholt ein innerer Scrollbalken. Auf normal großen Bildschirmen Fenster und Statusbereich von Anfang an für die längsten regulären Meldungen bemessen; kein Größen-/Scrollbalkenwechsel zwischen normalen Zuständen.
+- Alle Informationen vollständig lesbar halten. Kleine Viewports, hohe UI-Skalierung und Bildschirmtastatur weiter sicher begrenzen; dort nötiges Scrollen zulassen statt Text/Bedienelemente abzuschneiden. Statusmeldungen nicht verstecken, nur um einen Scrollbalken zu vermeiden.
+- Bestätigte Erfolgszustände wie „Lokale Originalschrift verfügbar“ und „Originalschrift privat auf Drive bestätigt“ deutlich **fett und im bestehenden dezenten Erfolgsgrün** darstellen – dieselbe Themequelle wie „✓ Drive verbunden“ in der rechten Seitenleiste verwenden, keine neue abweichende Grünfarbe. Erfolg zusätzlich mit verständlichem Text/ggf. Haken kenntlich machen.
+- Lokale Verfügbarkeit und nachgewiesenen privaten Drive-Abschluss fachlich auseinanderhalten. Verbindung allein ist keine bestätigte Schriftübertragung. Keine grüne Erfolgsmeldung vor tatsächlichem Erfolg.
+- Der Nutzer berichtet wiederholtes Klicken auf unverändert angebotenes „Einrichtung speichern“ trotz bestätigter Übertragung. Die Zustandsführung prüfen: ein bewusster Speichervorgang muss bis zum eindeutigen Abschluss laufen. Währenddessen keine Mehrfachauslösung; nach vollständigem Erfolg „Einrichtung abgeschlossen“ anzeigen und Speichern ausblenden/deaktivieren oder als nicht erneut speichernde Fertig-/Schließen-Aktion darstellen. Bestehende normale Schließen-Fußzeile nach I39 erhalten. Keine redundant erforderlichen Speicherphasen.
+- Erst nach einer relevanten neuen Auswahl/Änderung erneut Speichern anbieten. Wiederöffnen einer fertigen Einrichtung darf keinen erneuten notwendigen Upload vortäuschen. Fehler und echte Wiederholungsmöglichkeiten eindeutig von Erfolg unterscheiden; validierte lokale Schrift/Cache und bewusste Uploadzustimmung erhalten.
+- Zustandswechsel lokal verfügbar → Verbindung → Übertragung → bestätigt gezielt prüfen, auch mit langsamen Antworten und mehrfachen Klicks. Tatsächliche Vorher-/Nachheraufnahmen und passende Hilfeaktualisierung in den Folgeauftrag aufnehmen.
+- Persönlicher Befund: Anwender sieht lokale und private Drive-Erfolgsanzeigen. Automatischer Abruf auf einem weiteren echten Gerät ist von ihm noch nicht erprobt; nicht als bereits persönlich abgenommen ausgeben.
+
+**Status:** Als nächste Korrektur aufgenommen, noch nicht implementiert oder veröffentlicht. Kein gesonderter Entwickler gestartet.
+
+
 ## I44 – Änderungshistorie direkt im Hilfemenü
 
 **Am 23.12.2026 ausdrücklich für die nächste Änderungsrunde vorgemerkt.** Unter Hilfe zusätzlich zu STROMSCRIPT-Hilfe und Über STROMSCRIPT eine verständliche Änderungshistorie anbieten; vorgeschlagene kurze Beschriftung „Was ist neu?“.
