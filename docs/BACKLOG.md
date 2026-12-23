@@ -154,6 +154,16 @@ Vorgeschlagene einfache Ausgestaltung zur weiteren Abstimmung: aufklappbare bena
 - Ziel der Projektübernahme noch weiter abstimmen: Vorschlag ist der vorhandene projektbezogene Ideenpool in Story Forge, identisch mit dem rechten Ideenpool beim Skript. Keine zweite Plot-Point-Verwaltung einführen. Noch festzulegen: ganze Sammlung/ausgewählte Notizen, ein mehrabsätziger Eintrag je Notiz oder bewusste Aufteilung, Kopie/Herkunft/Rücknahme und neuer Projektstart. Keine feste Zeitposition oder Szenenzuordnung aus der bloßen Übernahme ableiten.
 
 
+
+### Navigationssymbole und Reihenfolge bestätigt, 23.12.2026
+
+- **Idea Lab steht als erster Bereich oberhalb „Skript“** in der linken Hauptnavigation. Das bildet die Arbeitsfolge von freien Stoffideen zum konkreten Skript ab; Idea Lab bleibt projektunabhängig.
+- Vor den Beschriftungen der linken Navigationspunkte sind kleine, passende Symbole gewünscht, wie in der besprochenen Vorschau. Die ausgeschriebenen Bezeichnungen bleiben sichtbar; konsistente Größe und Stil, dezent und ohne zusätzliche Bedienkomplexität.
+- Für **Idea Lab ein Laborsymbol statt der Glühbirne**: bevorzugter Gestaltungsvorschlag ist ein kleiner Erlenmeyerkolben als Bild für das Ausbrüten und Mischen von Ideen. Der Anwender beschreibt Reagenzglas/Kolben mit brauendem Inhalt; eine genaue Zeichnung ist noch nicht freigegeben. Keine Animation oder zusätzliche Laboroberfläche daraus ableiten.
+- Für „Skript“ passt ein kleines Skript-/Dokumentsymbol; die genaue Symbolwahl der übrigen Bereiche ist noch abzustimmen. Den bestehenden STROMSCRIPT-Markenkopf erhalten.
+- Die Reihenfolge legt keinen automatischen Start im Idea Lab fest. Weiterhin Planungsstand I41, kein eigenständiger Implementierungsauftrag aus dieser Präzisierung.
+
+
 ## I29 / I13 / I18 – Spielanweisungsbutton und Szenenbesetzungszeile, 22.12.2026
 
 **Neue ausdrückliche Anwenderentscheidung; ersetzt widersprechende ältere Vorgaben zur Toolbar:**
