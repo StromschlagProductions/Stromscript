@@ -1,5 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## B39 – „Nur Skriptnotizen“ muss den gewählten Skriptzoom übernehmen
+
+**Anwenderbefund vom 23.12.2026; ausdrücklich in die nächste Korrekturrunde aufnehmen. Bezug I33/I39, getrennt von den Oberflächenschriftgrößen I18/I41.**
+- In „Skript und Notizen“ wachsen/schrumpfen graue Notizkästen und ihr serifenloser Text gemeinsam mit dem Skriptzoom. Beim Wechsel zu „Nur Skriptnotizen“ beobachtet der Anwender dagegen dauerhaft die kleine Darstellung entsprechend 100 %, auch bei ausgewählten 75/125/150 %.
+- **Soll:** „Nur Skriptnotizen“ verwendet denselben aktuell gewählten **Skriptzoom**. Kästen, Text und zugehörige Abstände proportional skalieren. Beim Wechsel der Ansichtsart den gewählten Wert erhalten; eine bereits eingestellte Vergrößerung sofort anwenden.
+- Zoomänderungen während „Nur Skriptnotizen“ unmittelbar darstellen, ohne die Ansicht erneut öffnen oder eine Notiz bearbeiten zu müssen.
+- Keine separate Notizzoom-Einstellung einführen und nicht mit Oberflächenskalierung oder der 18-/16-px-Anpassung von Story Forge/Ideenpool verwechseln. Keine doppelte Skalierung; Notiz-/Skriptdaten und gespeicherte Positionen unverändert erhalten.
+- Sicheren Umbruch und nutzbare Breite bei größerem Zoom prüfen. Scrollbereich, Bearbeitung, Auswahl/Cursor, Menüpositionierung und Maus-/Touch-Treffbereiche müssen zur sichtbaren Darstellung passen.
+- Gezielt 75/100/125/150 % prüfen: Zoom vor Ansichtswechsel einstellen, im Nur-Notizen-Modus ändern und zwischen Nur Skript / Skript und Notizen / Nur Skriptnotizen zurückwechseln. Dokumentwechsel und Wiederöffnung berücksichtigen; kombinierte Ansicht und Ausgabe nicht verschlechtern.
+- **Quellbefund, noch keine eigene Live-Reproduktion:** `web/src/script-notes/view.ts` hängt die separate `.script-notes-only`-Ansicht als eigenes Element an `#script-frame` neben `#paper`; `web/src/script-notes/notes.css` definiert dafür feste Größen und blendet im Modus `#paper` aus. Den tatsächlich wirksamen Zoompfad im Folgeauftrag nachmessen, statt allein aus dem Anwenderbefund eine abschließend bewiesene Ursache abzuleiten.
+
+**Status:** Als nächster Fehlerbehebungspunkt erfasst; noch nicht korrigiert oder veröffentlicht.
+
+
 ## I45 – Story Forge: Gedanken Modellstationen zuordnen und beim Schreiben wiedersehen
 
 **Anforderungen aus der Diskussion vom 23.12.2026; neue Oberfläche weiter abstimmen, noch kein eigenständiger Implementierungsauftrag. Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.**
