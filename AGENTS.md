@@ -43,6 +43,13 @@ Der Katalog ist keine pauschale Entwicklungsfreigabe: Nur den ausdrücklich beau
 - Änderungen klein halten. Semantik, Darstellung und Projektionen trennen. Keine fremden proprietären Implementierungen übernehmen. Keine allgemeine Projektlizenz ohne Entscheidung des Inhabers festlegen.
 - Vor Änderungen docs/EDITOR_BEHAVIOR.md und docs/FILE_FORMAT.md berücksichtigen. Neue Übergänge, Speicheränderungen und Fehlerfälle mit passenden Web-Prüfungen absichern. Layoutänderungen an echten Fensteraufnahmen prüfen. Den Ablauf aus docs/TESTING.md ausführen und Grenzen offenlegen.
 
+## Verlässliche Produktversion und Änderungshistorie
+
+- Neue veröffentlichte funktionale Änderungs-/Fehlerbehebungsrunden erhalten eine bewusst fortgeschriebene sichtbare Produktversion; reine Dokumentationsänderungen, Prüfwiederholungen und identische Wiederbereitstellungen keine neue Programmversion. Aktuelle Anforderungen B36/I44 im Katalog beachten.
+- Versionsanzeige aus einer maßgeblichen Quelle mit tatsächlichem geladenem Programmstand und Änderungseintrag konsistent halten. Ein älterer/offline geladener Client darf nicht die Nummer einer neueren Serverfassung als seine eigene ausgeben.
+- Nutzerverständliche Änderungshistorie im selben Lieferauftrag aktualisieren (neu/verbessert/behoben, Version und Datum); die Appansicht unter Hilfe und der Offline-/PWA-Updateweg nutzen diese gemeinsame Quelle. Bis zu deren Erstintegration den beauftragten Umfang B36/I44 berücksichtigen, nicht deren Fertigstellung behaupten.
+- 1.0 oder der Wechsel von DEV auf regulären Status ist eine eigene Anwenderentscheidung. Alte Tags, Liefernachweise und die eingefrorene Windows-Fassung nicht umetikettieren.
+
 ## Verbindliche Pflege der Programmhilfe
 
 - Jede Änderung an sichtbaren Funktionen, Bedienabläufen, Menüpfaden, Bezeichnungen, Tastenkürzeln oder Speicher-/Ausgabeverhalten umfasst im selben Auftrag die Aktualisierung der betroffenen Nutzerhilfe. Dies gilt für Codex, Claude und andere ausführende Agenten; kein gesonderter Nutzerauftrag erforderlich.
