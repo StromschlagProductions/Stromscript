@@ -1,6 +1,29 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I29 – Endgültige vollständige Reihenfolge unter Ansicht, 24.12.2026
+
+**Neueste ausdrückliche Anwenderentscheidung; maßgeblich vor allen früheren Reihenfolgeangaben:** Ansicht exakt in dieser Reihenfolge aufbauen:
+
+1. **Oberflächenskalierung** – direktes Auswahlfeld 85–125 % in Fünferschritten, Standard 100 %, kein zusätzliches Fenster.
+2. **Skriptzoom** – vorhandenes direktes Auswahlfeld.
+3. **Fokusmodus · F11**.
+4. **Rechte Seitenleiste ein-/ausblenden · F6**.
+5. **Linke Seitenleiste ein-/ausblenden · Umschalt+F6**.
+6. **Seitenübersicht → Klein / Groß** – vorhandene Größenwahl.
+7. **Ein Trennstrich.**
+8. **Layoutprofil** – Auswahlfeld; erster Eintrag des unteren Layoutblocks.
+9. **Formatfarben** – vorhandene Auswahl.
+10. **Take-Nummern** – vorhandenes Auswahlfeld mit Beidseitig / Links / Rechts / Ausgeblendet.
+11. **Szenenbesetzung** – ein Auswahlfeld mit exakt Links / Rechts / Ausgeblendet. Keine zusätzliche Hakenzeile und keine zweite Ausrichtungszeile.
+12. **Seitenumbrüche** – bestehende echten Umbruchbefehle erhalten.
+
+**Bohemian Typewriter gehört nicht mehr in Ansicht**, sondern wie separat beschlossen in den vorhandenen Drive-Bereich unter Datei mit tatsächlichem Verfügbarkeitsstatus. Keine zusätzliche Seiten-/Fortlaufend-Duplikataktion und keine unnötigen weiteren Gruppentrenner ergänzen.
+
+Die unmittelbar vorherige Aussage „Layoutprofil ganz oben als erster Eintrag im Ansicht-Menü“ ist damit ausdrücklich ersetzt: Layoutprofil steht jetzt **an erster Stelle nach dem Trennstrich**, nicht vor der Oberflächenskalierung. Auch ältere Aufträge mit Szenenbesetzung vor Layoutprofil sind überholt. Die bereits bestätigten Einzelvorgaben zu Werten, Zuständen, Speicherung und Menüverhalten gelten weiter. Noch keine Appänderung durch diesen Eintrag.
+
+
+
 ## I29 / I18 – Oberflächenskalierung direkt als Auswahlfeld, 24.12.2026
 
 **Ausdrücklich bestätigte Bedienänderung, noch offen:** Unter Ansicht **„Oberflächenskalierung“** mit einem direkten Auswahlfeld in derselben Menüzeile anbieten, entsprechend dem vorhandenen Skriptzoom. Optionen exakt **85 %, 90 %, 95 %, 100 %, 105 %, 110 %, 115 %, 120 %, 125 %**; **100 % ist der Standardwert**. Die zunächst erwähnten 80 % sind durch die abschließende Entscheidung 85–125 % ersetzt.
