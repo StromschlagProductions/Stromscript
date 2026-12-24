@@ -1,13 +1,27 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I46 – Fade-In-Import: Aussehen einzelner Zeilen, eigene CAST-Zeilen und Importhinweise, 24.12.2026
+
+**Status: umgesetzt mit 0.7.3 DEV, Web/PWA; öffentliche Nachprüfung läuft.** Anlass: Beim Neuimport dreier eigener Skripte erschien eine unverständliche Browser-Meldung („Uneinheitliche Absatz-/Textfarben …“, „… unbekannte Stilzuordnungen …“). Der Anwender hat vier Änderungen freigegeben:
+
+1. Mittige Zeilen, einzeilige und eingerückte Listen sowie eigene Seiten bleiben wie in Fade In.
+2. Die Farbe der Handlung wird übernommen, auch wenn das Skript Text ohne Format enthält.
+3. Eigene Zeilen „CAST: …“ erscheinen nicht zusätzlich zur automatischen Szenenbesetzung; sie bleiben in der Importquelle. Dort genannte Figuren ohne Dialog in der Szene nennt das Hinweisfenster. Hat eine Szene gar keinen Dialog, bleibt die eigene Zeile stehen.
+4. Leerzeilen, Schwarz und fast schwarzer eingefügter Text lösen keine Meldung aus. Alles andere steht mit Textstelle im Fenster „Hinweise zum Import“; beim Öffnen gespeicherter Projekte erscheint es nicht erneut.
+
+**Bewusst nicht geändert:** Zeilen wie „NAME: Text“, die in Fade In einfacher Text sind, werden nicht in Dialog umgewandelt, sondern im Hinweisfenster genannt. Schon importierte Projekte ändern sich nicht; dafür neu importieren. Die eigene Farbe oder Ausrichtung der CAST-Zeile wird nicht übernommen, es gilt die Einstellung der Szenenbesetzung.
+
+**Beobachtung, nicht Teil dieses Auftrags:** Bei einem langen Skript zählt der Editor eine Seite mehr als das PDF ohne Titelblatt (68 zu 67). Der Unterschied bestand unverändert schon in 0.7.2 DEV; die Ursache ist nicht untersucht.
+
+
 ## 0.7.2 DEV – Web/PWA geliefert und öffentlich nachgeprüft, 24.12.2026
 
 Der Sammelauftrag zu **B41 und I13/I18/I19/I26/I29/I41/I45** ist vollständig umgesetzt und veröffentlicht. [Öffentliche App](https://larseickstaedt.de/Stromscript/): **0.7.2 DEV**, Programmcommit **`e4c592054a2cb6ec9cfa172e56410a31b11ccf79`**, [Lauf 51572801991](https://github.com/StromschlagProductions/Stromscript/actions/runs/51572801991) einschließlich öffentlicher Abnahme erfolgreich. [Lieferbericht mit Aufnahmen](RESULT_NACHBESSERUNG_072_WEB.md).
 
 Die folgenden Abschnitte vom 24.12.2026 bleiben als Anforderungstext erhalten; Formulierungen wie „noch offen“ darin sind durch diese Lieferung erledigt.
 
-**Offene Grenzen:** Originalimport GARWINDEL privat gegen die Fade-In-Aufnahme geprüft; die KADAITCHA-Originaldatei lag nicht vor und ist nicht geprüft, nur ein synthetischer Nachbau ihres Aufbaus. Bereits importierte Projekte behalten ihr bisheriges Titelblatt bis zum erneuten Import. Echtes iPad, zweites persönliches Gerät, reales Google-Konto und persönliche Gestaltungsabnahme offen.
+**Offene Grenzen:** Originalimport GARWINDEL privat gegen die Fade-In-Aufnahme geprüft; die KADAITCHA-Originaldatei wurde am selben Tag nachgereicht und ebenfalls privat geprüft (Grafik deckungsgleich, Text höchstens rund 2 mm höher). Bereits importierte Projekte behalten ihr bisheriges Titelblatt bis zum erneuten Import. Echtes iPad, zweites persönliches Gerät, reales Google-Konto und persönliche Gestaltungsabnahme offen.
 
 ## Verbindlicher Claude-Sammelauftrag – 24.12.2026
 
@@ -192,7 +206,7 @@ Bei Umordnung Zustände/Häkchen, bestehende Dokument-/Gerätebindung und tatsä
 
 ## B41 – Fade-In-Titelblätter: fehlende Grafik und verschobener Text beim Import
 
-**Geliefert mit [0.7.2 DEV](RESULT_NACHBESSERUNG_072_WEB.md) am 24.12.2026.** Persönliche Prüfung mit der KADAITCHA-Originaldatei offen. Die folgenden Befunde beschreiben den Stand davor.
+**Geliefert mit [0.7.2 DEV](RESULT_NACHBESSERUNG_072_WEB.md) am 24.12.2026.** Am 24.12.2026 nachträglich privat auch mit der KADAITCHA-Originaldatei geprüft: Grafik praktisch deckungsgleich, Textzeilen höchstens rund 2 mm höher als in der Fade-In-Aufnahme. Die folgenden Befunde beschreiben den Stand davor.
 
 
 **Ergänzende persönliche Bildabnahme am 24.12.2026 – beide Titelblätter deutlich abweichend:** Der Anwender hat jeweils Fade-In-Originalansicht und STROMSCRIPT-Import für KADAITCHA und GARWINDEL direkt gegenübergestellt. In beiden Importansichten fehlt die Titelgrafik. Die Textgruppen stehen erheblich zu weit oben und zu dicht zusammen; ursprüngliche große vertikale Zwischenräume gehen verloren. Insbesondere der im Original unten rechts platzierte Kontakt-/Rechteblock erscheint nach dem Import oben im zentrierten Textstapel. Bei KADAITCHA betrifft dies auch die Abstände zwischen Untertitel, Autor und Lektorat. Dies ist ein Fehler des gesamten Titelblattaufbaus, nicht nur der Bildressource. Wegen unterschiedlich skalierter Aufnahmen lassen sich genaue Schriftgrößen daraus nicht zuverlässig bestimmen.

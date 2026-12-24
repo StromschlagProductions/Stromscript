@@ -32,11 +32,21 @@ export function initializePageSettings(editor: Editor) {
       scenePos !== undefined &&
       editor.state.doc.nodeAt(scenePos)?.attrs.extra?.pageBreakBefore === true;
     sceneLabel.append("Seitenumbruch vor dieser Szene");
+    // I46: an imported page break before ordinary text can be switched, too.
+    const current = editor.state.selection.$from, textPos = current.depth ? current.before(1) : undefined,
+      textNode = textPos === undefined ? null : editor.state.doc.nodeAt(textPos);
+    const textLabel = el("label", d), textBreak = el("input", textLabel);
+    textBreak.type = "checkbox";
+    textBreak.disabled = !textNode || textNode.attrs.kind === 0;
+    textBreak.checked = !textBreak.disabled && textNode!.attrs.extra?.pageBreakBefore === true;
+    textLabel.append("Seitenumbruch vor dem Absatz an der Schreibmarke");
     const apply = button(d, "Übernehmen", async () => {
       if (!scope.valid()) return;
       apply.disabled = true;
       all.disabled = true;
       scene.disabled = true;
+      const textLocked = textBreak.disabled;
+      textBreak.disabled = true;
       try {
         const native = draftMetadata(editor.state.doc.attrs.native);
         native.project ??= {};
@@ -49,6 +59,12 @@ export function initializePageSettings(editor: Editor) {
           else delete extra.pageBreakBefore;
           tr.setNodeMarkup(scenePos, undefined, { ...node.attrs, extra });
         }
+        if (textPos !== undefined && !textLocked) {
+          const node = editor.state.doc.nodeAt(textPos)!, extra = { ...node.attrs.extra };
+          if (textBreak.checked) extra.pageBreakBefore = true;
+          else delete extra.pageBreakBefore;
+          tr.setNodeMarkup(textPos, undefined, { ...node.attrs, extra });
+        }
         editor.view.dispatch(tr);
         editor.view.dispatch(closeHistory(editor.state.tr));
         markWorkspaceChanged();
@@ -60,6 +76,7 @@ export function initializePageSettings(editor: Editor) {
         apply.disabled = false;
         all.disabled = false;
         scene.disabled = scenePos === undefined;
+        textBreak.disabled = textLocked;
       }
     });
     button(d, "Abbrechen", () => d.close());

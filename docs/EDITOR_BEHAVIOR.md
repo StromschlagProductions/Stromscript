@@ -304,3 +304,7 @@ Diese Regeln ersetzen die Menüreihenfolge und die Idea-Lab-Schriftwerte aus 0.7
 Die Bohemian-Einrichtung liegt unter Datei → Google Drive. Das Menü und „Dokumente und Einstellungen“ zeigen denselben geprüften lokalen Zustand und öffnen dasselbe Fenster.
 
 `web/src/pane-splitter.ts` ist der gemeinsame Trenner für Hauptnavigation, Idea Lab und Modellstationen. Breiten liegen getrennt im lokalen Browserspeicher (`stromscript-workshop-width`, `stromscript-lab-list-width`, `stromscript-forge-stations-width`), ohne UI-Faktor gespeichert, nie im Projekt oder auf Drive. Fenster- und Skalierungsänderungen begrenzen nur die Anzeige, nicht die gemerkte Breite. Escape, Fokus-/Captureverlust, Zeigerabbruch und Bereichswechsel stellen die vorherige Breite wieder her. Der rechte Navigator behält seinen eigenen bestehenden Splitter. Beim Ändern der Hauptnavigation bleiben Schreibposition, Auswahl und Fokus erhalten.
+
+## 0.7.3 DEV · I46 Fade-In-Import
+
+Ein neuer Absatz nach einer importierten Zeile übernimmt deren Abstand, Einzug, Farbe und Seitenumbruch nicht. Wird die Zeile in ein anderes Format umgewandelt, folgt sie ganz diesem Format. „Seitenumbrüche …“ schaltet zusätzlich den Umbruch vor dem Absatz an der Schreibmarke. „Hinweise zum Import“ ist ein gewöhnliches STROMSCRIPT-Fenster und erscheint nur unmittelbar nach dem Import aus Fade In, FDX, Fountain oder Text.

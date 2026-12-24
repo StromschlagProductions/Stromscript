@@ -76,7 +76,7 @@ Beide Werte gelten auf diesem Gerät und unabhängig voneinander. So kannst du e
 
 Umschalten: Symbol **Seitenansicht** in der Werkzeugleiste, `Strg+Alt+A`.
 
-**Seitenumbrüche festlegen:** Unter **Ansicht → Seitenumbrüche …** kannst du einstellen, dass jede Szene auf einer neuen Seite beginnt, oder für die Szene am Cursor einen Seitenumbruch davor setzen. Mit „Übernehmen“ wird das wirksam. STROMSCRIPT hält beim Seitenumbruch zusammen, was zusammengehört: Eine Szenenüberschrift bleibt beim Anfang der Szene, ein Rollenname mit kurzer Spielanweisung und den ersten Dialogzeilen. Beide Einstellungen gelten für Ansicht, PDF und Druck; der Skriptzoom beeinflusst sie nicht.
+**Seitenumbrüche festlegen:** Unter **Ansicht → Seitenumbrüche …** kannst du einstellen, dass jede Szene auf einer neuen Seite beginnt, oder für die Szene am Cursor einen Seitenumbruch davor setzen. Steht der Cursor in normalem Text, zum Beispiel in einer Überschrift im Vorspann, kannst du auch diesen Absatz auf einer neuen Seite beginnen lassen. Mit „Übernehmen“ wird das wirksam. STROMSCRIPT hält beim Seitenumbruch zusammen, was zusammengehört: Eine Szenenüberschrift bleibt beim Anfang der Szene, ein Rollenname mit kurzer Spielanweisung und den ersten Dialogzeilen. Alle Einstellungen gelten für Ansicht, PDF und Druck; der Skriptzoom beeinflusst sie nicht.
 
 **Titelblatt:** Das Titelblattsymbol in der Werkzeugleiste zeigt oder verbirgt das vorhandene Titelblatt vor der ersten Seite. Gestaltet wird es unter **Werkzeuge → Titelblatt-Editor …**, siehe [Titelblatt](#export-titelblatt).
 

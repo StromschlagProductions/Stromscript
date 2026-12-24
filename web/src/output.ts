@@ -1,3 +1,4 @@
+import { paragraphLayout } from "./paragraph-layout";
 import { AcousticNames, acousticKind, acousticJoin, acousticRuns, documentVocabulary } from "./acoustic-role-names";
 import { outputFontMetricRounding, lineBaselinePixels, type FontMetricRounding } from "./font-metrics";
 import { keepPlan } from "./pagination-rules";
@@ -260,6 +261,7 @@ export async function output(
     else if (b.kind !== 3 && b.kind !== 4) take = 0;
     if (b.kind === 2 && take) takeSerial++;
     const mark = take ? takeSerial : 0;
+    const own = paragraphLayout(b.kind, b);
     const l =
       b.kind === 2
         ? layout.role
@@ -267,13 +269,13 @@ export async function output(
           ? layout.dialogLeft
           : b.kind === 4
             ? layout.directionLeft
-            : 0;
+            : own.indentLeft;
     const r =
       b.kind === 3
         ? layout.dialogRight
         : b.kind === 4
           ? layout.directionRight
-          : 0;
+          : own.indentRight;
     const size =
       b.kind === 0 && (profile === "compact" || profile === "hybrid") ? 14 : 12;
     const parts: { text: string; font: string; underline?: boolean }[] =
@@ -332,7 +334,7 @@ export async function output(
     const space =
       i === 0
         ? 0
-        : (b.kind === 0 ? 2 : [1, 2, 5, 6, 7, 10].includes(b.kind) ? 1 : 0) *
+        : (own.spaceBefore ?? (b.kind === 0 ? 2 : [1, 2, 5, 6, 7, 10].includes(b.kind) ? 1 : 0)) *
           12 *
           1.15;
     return {
@@ -386,14 +388,15 @@ export async function output(
     currentColor = excerptCue.has(p.i) ? "#9A9A9A" :
       p.b.kind === 2
         ? "#000000"
-        : (options.colors?.[p.b.kind] ??
+        : ((d.project?.layout?.formatColorPreset === "monochrome" ? undefined : paragraphLayout(p.b.kind, p.b).textColor) ??
+          options.colors?.[p.b.kind] ??
           studio.elementColors[p.b.kind] ??
           "#000000");
     if (p.b.kind === 0) roleName = "";
     if (p.b.kind === 2) roleName = text(p.b).toLocaleUpperCase("de");
     if (
-      p.b.kind === 0 && !options.excerpt &&
-      (d.project?.layout?.sceneStartNewPage === true ||
+      !options.excerpt &&
+      (p.b.kind === 0 && d.project?.layout?.sceneStartNewPage === true ||
         p.b.pageBreakBefore === true) &&
       k > 0 &&
       y > top

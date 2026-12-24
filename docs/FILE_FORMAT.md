@@ -266,3 +266,12 @@ Keine Formatmigration. Titelblattobjekte können zusätzlich `lineHeight` tragen
 `importFile()` liest zuerst nur `document.xml` und danach ausschließlich Archiveinträge, die das Dokument über `src`/`filename`/`file`/`resource` nennt, unabhängig von Dateiendung und Ordner. Unverändert gelten 5 MB je Bild, 32 Bilder, 20 MB zusammen. Ein Eintrag wird nur bei PNG-/JPEG-Signatur und erfolgreicher Dekodierung im Browser verwendet; sonst erscheint der bisherige Hinweis.
 
 Ohne Objektgeometrie berechnet `web/src/title-flow.ts` die Anordnung aus den Quelldaten: Seitenmaß und Ränder (`settings`, Zehntelmillimeter), Zeilenraster (`normal_linesperinch` × Punktgröße/12 × `linespacing`), Leerabsätze, `spacebefore`/`spaceafter` in Zeilen × `element_spacing` (vor dem ersten Absatz der Seite entfallend), `leftindent`/`rightindent`/`firstlineindent`, Ausrichtung sowie über `basestyle` geerbte Angaben. Ein Bildpunkt entspricht bei `scale="1.000"` 0,15 mm; dieser Faktor steht nicht in der Datei, sondern wurde an einer privaten Referenz gemessen. Bilder werden höchstens auf die Satzbreite begrenzt. Unmittelbar folgende gleich gestaltete Absätze bilden einen Textblock. Andere Seitenformate werden relativ auf A4 übertragen und gemeldet. Explizite Geometrie behält ihren bisherigen Weg. Fehlen Seitenangaben, gelten die Ränder der Skriptseite und der Hinweis auf Ersatzmaße.
+
+## 0.7.3 DEV · I46 Aussehen importierter Absätze
+
+Keine Formatmigration, weiterhin Version 2. Optionale Absatzfelder, fehlend gilt das Ausgabeprofil:
+
+- `spaceBefore`: Abstand davor in Skriptzeilen (0–10), `indentLeft`/`indentRight`: zusätzliche Einzüge in Millimetern (0–120), `textColor`: `#RRGGBB`. Sie wirken nur bei Handlung (`kind` 1); ungültige Werte werden ignoriert und nicht verändert. „Profilausrichtung wiederherstellen“ entfernt sie zusammen mit `alignment`. Beim Farbsatz Monochrom wirkt `textColor` nicht. Einzige Auswertung: `web/src/paragraph-layout.ts` für Editor und PDF.
+- `pageBreakBefore` gilt jetzt für jeden Absatz, nicht nur für Szenen. Haben alle Szenenüberschriften einer Fade-In-Datei einen Seitenumbruch, setzt der Import stattdessen `project.layout.sceneStartNewPage`.
+
+`sourceImport.notices` enthält die Hinweise des Imports (`text`, höchstens fünf `places`, `more`), `sourceImport.warnings` dieselben als Klartext. `sourceImport.castLines` bewahrt nicht dargestellte eigene CAST-Zeilen (`scene`: Absatzkennung, `text`). Alles davon ist privater Projektbestand und erscheint in keiner Ausgabe.

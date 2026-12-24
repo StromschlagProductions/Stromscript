@@ -67,6 +67,8 @@ import { initializeIdeaConsultation } from './consultation/ui';
 import { initializeSidePanel } from "./side-plan";
 import { roleSolo } from "./role-solo";
 import { sceneFocus } from "./scene-focus";
+import { paragraphStyle } from "./paragraph-layout";
+import { showImportNotices } from "./import-notices";
 import { focusedScene } from "./scene-focus-state";
 let ideas: Ideas | undefined;
 let updateRefinement: ReturnType<typeof refine> | undefined;
@@ -116,10 +118,9 @@ const attrs = Extension.create({
           extra: {
             default: null,
             renderHTML: (attrs) => {
-              const alignment = attrs.extra?.alignment;
-              return ["left", "center", "right", "justify"].includes(alignment)
-                ? { style: `text-align:${alignment}` }
-                : {};
+              const alignment = attrs.extra?.alignment, own = paragraphStyle(attrs.kind, attrs.extra);
+              if (["left", "center", "right", "justify"].includes(alignment)) own.push(`text-align:${alignment}`);
+              return own.length ? { style: own.join(";") } : {};
             },
           },
         },
@@ -533,8 +534,8 @@ document.querySelector<HTMLInputElement>("#file")!.onchange = async (e) => {
     );
     refresh();
     await persist(false);
-    const warnings = (doc.sourceImport as any)?.warnings;
-    if (warnings?.length) alert(warnings.join("\n"));
+    // A saved project was already reported when it was imported.
+    if (!/\.stromscript$/i.test(file.name)) showImportNotices(doc.sourceImport, file.name);
   } catch (e) {
     if (status.textContent === "Datei wird geöffnet …")
       status.textContent = previousStatus;

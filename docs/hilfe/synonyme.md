@@ -18,7 +18,7 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Tastenkürzel, Kürzel, Shortcut, Tastenkombination, Hotkey
 - Rechtschreibung, Rechtschreibprüfung, Tippfehler, Rechtschreibfehler
 - PDF, Ausdruck, drucken
-- Import, importieren, einlesen
+- Import, importieren, einlesen, Importhinweis, Hinweise zum Import
 - Export, exportieren, ausgeben
 - Drive, Google, Cloud, synchronisieren, abgleichen
 - Ideenpool, Ideen, Idee, Gedanke, Gedanken, Einfall

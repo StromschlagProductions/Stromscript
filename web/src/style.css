@@ -333,7 +333,14 @@ body.native-shell #paper { will-change: auto; }
 :is(.tiptap, .script-measure) p[data-kind="9"] {
   color: var(--kind-9, #666);
 }
-:is(.tiptap, .script-measure) p[data-kind="1"] { color: var(--kind-1, #000); }
+/* I46: imported single lines may keep their own spacing, indents and color. */
+:is(.tiptap, .script-measure) p[data-kind="1"] {
+  color: var(--own-color, var(--kind-1, #000));
+  margin-right: var(--own-right, 0);
+  margin-left: var(--own-left, 0);
+}
+:is(.tiptap, .script-measure) p[data-kind="1"]:not(:first-child) { margin-top: calc(var(--space-before, 1) * 13.8pt); }
+body[data-format-colors="monochrome"] :is(.tiptap, .script-measure) p[data-kind="1"] { color: var(--kind-1, #000); }
 :is(.tiptap, .script-measure) p[data-kind="0"]::before {
   content: attr(data-number);
   position: absolute;
@@ -692,6 +699,8 @@ dialog th {
 .project-dialog {
   min-width: min(760px, 94vw);
 }
+#import-notices { width: min(680px, 94vw); min-width: 0; box-sizing: border-box; }
+#import-notices li { overflow-wrap: anywhere; }
 .dialog-tabs {
   display: flex;
   border-bottom: 1px solid #bacbc3;

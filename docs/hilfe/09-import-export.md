@@ -52,7 +52,9 @@ Was passiert:
 - Szenen, Rollen, Dialoge, Spielanweisungen sowie Atmo-, SFX- und Musikzeilen werden erkannt. Zeilen, die eindeutig mit „Atmo:“, „SFX:“ oder „Musik:“ beginnen, erhalten das passende Format.
 - Rollennamen und Szenenüberschriften werden in Großbuchstaben übernommen.
 - Die Originaldatei wird nur gelesen, nie verändert.
-- Gibt es Auffälligkeiten beim Lesen, zeigt STROMSCRIPT nach dem Import einen Hinweis.
+- Aus Fade In bleiben mittige und rechtsbündige Zeilen, einzeilige Listen, eingerückte Zeilen und eigene Seiten erhalten, ebenso einheitliche Farben der Formate. Text ohne Format steht als Handlung im Skript und behält sein Aussehen.
+- Eigene Zeilen „CAST: …“ direkt unter einer Szenenüberschrift aus Fade In erscheinen nicht zusätzlich, weil STROMSCRIPT die [Szenenbesetzung](#ansicht-szenen) selbst anzeigt. Deine Zeile bleibt in der mitgespeicherten Originaldatei. Hat in der Szene niemand Dialog, bleibt deine Zeile im Skript stehen.
+- Weicht etwas ab, öffnet sich das Fenster **Hinweise zum Import** und nennt die Textstellen, zum Beispiel Zeilen wie „MARA: …“, die in Fade In einfacher Text sind und deshalb nicht als Take zählen. Leerzeilen und schwarzer Text lösen keinen Hinweis aus.
 
 Grenzen:
 
@@ -60,7 +62,7 @@ Grenzen:
 - Bei Klartext hängt die Erkennung davon ab, wie eindeutig die Zeilen aussehen; nicht Erkanntes behält das aktuelle Format.
 - Prüfe nach dem Import stichprobenartig Formate und Rollen.
 
-<!-- suchbegriffe: importieren, Import, einlesen, übernehmen, Fade In, FadeIn, Final Draft, FDX, Fountain, Textdatei, TXT, Word, umziehen -->
+<!-- suchbegriffe: importieren, Import, einlesen, übernehmen, Fade In, FadeIn, Final Draft, FDX, Fountain, Textdatei, TXT, Word, umziehen, Hinweise zum Import, Importhinweis, Meldung nach dem Import, doppelte CAST-Zeile, mittig, einzeilig, Handlung rot -->
 
 ## Fountain exportieren {#export-fountain}
 

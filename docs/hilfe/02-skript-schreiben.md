@@ -148,7 +148,7 @@ Verweigert der Browser den Zugriff auf die Zwischenablage, öffnet STROMSCRIPT e
 
 ## Fett, kursiv, unterstrichen und Ausrichtung {#schreiben-auszeichnung}
 
-`Strg+B`, `Strg+I` und `Strg+U` (oder die Symbole B, I, U) zeichnen markierten Text aus. Die vier Ausrichtungssymbole (links, zentriert, rechts, Blocksatz) gelten für den aktuellen oder die markierten Absätze innerhalb der Ränder des Layoutprofils. Zurück zur Profilausrichtung: Rechtsklick → **Skriptformat** → „Profilausrichtung wiederherstellen“.
+`Strg+B`, `Strg+I` und `Strg+U` (oder die Symbole B, I, U) zeichnen markierten Text aus. Die vier Ausrichtungssymbole (links, zentriert, rechts, Blocksatz) gelten für den aktuellen oder die markierten Absätze innerhalb der Ränder des Layoutprofils. Zurück zur Profilausrichtung: Rechtsklick → **Skriptformat** → „Profilausrichtung wiederherstellen“. Bei Zeilen aus Fade In entfernt das auch mitgebrachte Abstände, Einzüge und eigene Textfarben.
 
 ## Suchen {#schreiben-suchen}
 

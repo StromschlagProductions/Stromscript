@@ -51,7 +51,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Ansicht → Formatfarben …** | Standard, Monochrom, Custom 1, Custom 2 | [Formatfarben](#ansicht-formatfarben) |
 | **Ansicht → Take-Nummern** | Beidseitig, Links, Rechts, Ausgeblendet | [Layoutprofil](#ansicht-layout) |
 | **Ansicht → Szenenbesetzung** | CAST-Zeile unter der Überschrift: Links, Rechts, Ausgeblendet | [Szenen](#ansicht-szenen) |
-| **Ansicht → Seitenumbrüche …** | Szenen auf neuer Seite beginnen | [Seiten](#ansicht-seiten) |
+| **Ansicht → Seitenumbrüche …** | Szenen oder Absätze auf neuer Seite beginnen | [Seiten](#ansicht-seiten) |
 
 ### Werkzeuge und Hilfe
 

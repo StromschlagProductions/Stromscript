@@ -1,3 +1,4 @@
+import studio from "../../shared/studio.json" with { type: "json" };
 import { unzipSync, strFromU8 } from "fflate";
 import {
   newId,
@@ -10,7 +11,8 @@ import {
 } from "./model";
 import { parseFountain } from "./fountain";
 import { namedKind, explicitKind, textDocument } from "./textflow";
-import { assignRole } from "./roles";
+import { assignRole, splitRole } from "./roles";
+import { excerpt, notice, noticeText, type ImportNotice } from "./import-notice-data";
 import { importedDocument, normalizeImportedDocument } from "./import-normalization";
 import { coverPage, fadeInPixel, styleNumber, titleFlow, titlePage, wrappedLines } from "./title-flow";
 const tag = (e: Element) => e.localName.toLowerCase();
@@ -112,6 +114,33 @@ export function splitFadeInEffects(
     return { kind: part.kind, runs: sliced };
   });
 }
+type ImportedColor = { color: string | undefined; mixed: boolean; text: string };
+const black = "#000000";
+/** What a reader sees: no color, black and almost black (pasted text) are one. */
+const ink = (color: string | undefined) =>
+  !color || [1, 3, 5].every(at => parseInt(color.slice(at, at + 2), 16) <= 0x33) ? black : color;
+const nameWords = (name: string): string[] => name.normalize("NFC").toLocaleUpperCase("de").match(/[\p{L}\p{N}]+/gu) ?? [];
+/** Own CAST lines: put back where STROMSCRIPT shows no line of its own; name
+ * everybody who was listed but does not speak in that scene. */
+function castNotices(blocks: Block[], lines: { scene: string; text: string }[], at: Map<string, { at: number; runs: Run[]; kind: number | undefined }>, extensions: string[]) {
+  const silent: string[] = [];
+  for (const line of [...lines].reverse()) {
+    const head = blocks.findIndex(b => b.id === line.scene), speaking: string[][] = [];
+    for (let i = head + 1; i < blocks.length && blocks[i].kind !== 0; i++)
+      if (blocks[i].kind === 2) { const words = nameWords(splitRole(blocks[i].runs.map(r => r[0]).join(""), extensions).base); if (words.length) speaking.push(words); }
+    if (!speaking.length) {
+      blocks.splice(at.get(line.scene)!.at, 0, { id: newId(), kind: 1, runs: at.get(line.scene)!.runs });
+      lines.splice(lines.indexOf(line), 1);
+      continue;
+    }
+    const missing = line.text.replace(/^cast\s*:/i, "").split(/[,;\u2028]/).map(n => n.trim()).filter(Boolean).filter(name => {
+      const words = nameWords(name);
+      return words.length && !speaking.some(other => other.every(w => words.includes(w)) || words.every(w => other.includes(w)));
+    });
+    if (missing.length) silent.unshift(`${missing.join(", ")} – ${excerpt(blocks[head].runs.map(r => r[0]).join(""))}`);
+  }
+  return silent.length ? [notice("Deine eigenen CAST-Zeilen ersetzt die automatische Szenenbesetzung. Sie nennt nur, wer in der Szene Dialog hat. In deinen Zeilen standen außerdem:", silent)] : [];
+}
 export function parseScriptXML(
   xml: string,
   format: "fadein" | "fdx",
@@ -153,7 +182,22 @@ export function parseScriptXML(
   const ids = new Map<string, Set<string>>(),
     blocks: Block[] = [],
     unmapped: { id: string; style: string }[] = [];
-  const importedColors = new Map<number, (string | undefined)[]>();
+  const importedColors = new Map<number, ImportedColor[]>();
+  /** A style followed by the styles it is based on. */
+  const styleChain = (first: Element | undefined) => {
+    const chain: Element[] = [];
+    for (let style = first; style && !chain.includes(style);) {
+      chain.push(style);
+      const base = attr(style, "basestyle");
+      style = base === undefined ? undefined : styles.get(base);
+    }
+    return chain;
+  };
+  const headings: { id: string; breaks: boolean }[] = [];
+  const plain = new Map<string, { text: string; color?: string; restyled: boolean; inScene: boolean }>();
+  const castLines: { scene: string; text: string }[] = [];
+  const castAt = new Map<string, { at: number; runs: Run[]; kind: number | undefined }>();
+  let castScene = "";
   // Ausdrücklich definierte Sprechzusätze der Quelle (FDX SmartType,
   // Fade-In-Listen) gelten zusätzlich zu den Standardzusätzen.
   const extensions = [
@@ -201,42 +245,92 @@ export function parseScriptXML(
     }
     const textColors = texts.map(t => importColor(t) ?? importColor(local) ?? importColor(p) ?? importColor(definition));
     const color = textColors.length && textColors.every(c => c === textColors[0]) ? textColors[0] : undefined;
+    const mixed = new Set(textColors.map(ink)).size > 1;
+    const fadein = format === "fadein", chain = fadein ? styleChain(definition) : [];
+    const own = (key: string) => local && attr(local, key) || attr(p, key);
+    const styled = (key: string) => [local, p, ...chain].map(e => e && attr(e, key)).find(v => v !== undefined && v !== "");
+    // An own "CAST: …" line right below a scene heading repeats what STROMSCRIPT
+    // shows itself. It stays in the source and in `castLines`.
+    if (fadein && castScene && (kind === 1 || kind === undefined) && /^cast\s*:/i.test(text.trim())) {
+      castLines.push({ scene: castScene, text: text.trim() });
+      castAt.set(castScene, { at: blocks.length, runs, kind });
+      castScene = "";
+      continue;
+    }
     const start = blocks.length;
-    const id = newId();
+    const id = newId(), look: Record<string, unknown> = {};
     if (kind === undefined) {
       kind = 1;
       unmapped.push({ id, style: name || "(ohne Stil)" });
+      if (text.trim()) plain.set(id, { text, color, inScene: headings.length > 0,
+        restyled: fadein && (Math.abs((styleNumber(styled("size"), 1, 200) ?? 12) - 12) > .01 || /^(1|true)$/i.test(styled("allcaps") ?? "") && text !== text.toLocaleUpperCase("de")) });
+      if (fadein) {
+        const before = styleNumber(styled("spacebefore"), 0, 10) ?? 0;
+        const left = (styleNumber(styled("leftindent"), 0, 1200) ?? 0) / 10, right = (styleNumber(styled("rightindent"), 0, 1200) ?? 0) / 10;
+        Object.assign(look, before === 1 ? {} : { spaceBefore: before }, left ? { indentLeft: left } : {}, right ? { indentRight: right } : {});
+      }
     }
+    if (fadein) {
+      const align = (plain.has(id) ? styled("align") : own("align"))?.toLowerCase();
+      if (align && (["center", "right", "justify"].includes(align) || align === "left" && kind === 8)) look.alignment = align;
+      const breaks = /^(1|true)$/i.test((kind === 0 || plain.has(id) ? styled("pagebreakbefore") : own("pagebreakbefore")) ?? "");
+      if (kind === 0) headings.push({ id, breaks });
+      else if (breaks) look.pageBreakBefore = true;
+    }
+    if (kind === 0) castScene = id;
+    else if (text.trim()) castScene = "";
     const key = normalize(text),
       role =
         kind === 2 && key ? assignRole(ids, text, newId, extensions) : undefined;
     if (format === "fadein" && [1, 5, 6, 7, 8, 10].includes(kind)) {
       const parts = splitFadeInEffects(runs, kind);
-      parts.forEach((part, index) =>
-        blocks.push({ id: index ? newId() : id, ...part }),
-      );
+      parts.forEach((part, index) => {
+        if (index) delete look.pageBreakBefore;
+        blocks.push({ ...look, id: index ? newId() : id, ...part });
+      });
     } else
       blocks.push({
+        ...look,
         id,
         kind,
         ...(role ? { role } : {}),
         runs,
       });
     for (const block of blocks.slice(start)) {
+      const part = block.runs.map(r => r[0]).join("");
+      // Blank lines and unformatted text say nothing about a format's color.
+      if (!part.trim() || plain.has(id)) continue;
       const colors = importedColors.get(block.kind) ?? [];
-      colors.push(color); importedColors.set(block.kind, colors);
+      colors.push({ color, mixed, text: part }); importedColors.set(block.kind, colors);
     }
   }
   const title = [...root.children].find((e) =>
     ["titlepage", "title_page", "title-page"].includes(tag(e)),
   );
-  const warnings: string[] = [];
+  const notices: ImportNotice[] = [];
   const colors: Record<number, string> = {};
   for (const [kind, values] of importedColors) {
+    if (kind === 2) continue;
     // A project format color can only represent a uniform source format.
     // Never paint uncolored paragraphs from one isolated colored fragment.
-    if (kind !== 2 && values.length && values[0] && values.every(value => value === values[0])) colors[kind] = values[0];
-    else if (values.some(Boolean) && kind !== 2) warnings.push("Uneinheitliche Absatz-/Textfarben bleiben in der Importquelle erhalten; keine pauschale Formatfarbe gesetzt.");
+    if (values[0].color && values.every(v => !v.mixed && v.color === values[0].color)) { colors[kind] = values[0].color; continue; }
+    // Black and almost black look the same: nothing to report.
+    if (values.every(v => !v.mixed && ink(v.color) === black)) continue;
+    const counts = new Map<string, number>();
+    for (const v of values) if (!v.mixed) counts.set(ink(v.color), (counts.get(ink(v.color)) ?? 0) + 1);
+    const usual = [...counts].sort((x, y) => y[1] - x[1])[0]?.[0];
+    const different = values.filter(v => v.mixed || ink(v.color) !== usual);
+    notices.push(notice(`${studio.labels[kind]}: In der Vorlage haben einzelne Stellen eine eigene Textfarbe. Hier hat jedes Format eine einheitliche Farbe. Abweichend gefärbt sind:`, different.map(v => excerpt(v.text))));
+  }
+  // Unformatted text keeps its own color next to a colored Handlung format.
+  for (const block of blocks) {
+    const own = plain.get(block.id);
+    if (own && ink(own.color) !== ink(colors[1])) block.textColor = own.color ?? black;
+  }
+  const everyScene = headings.length > 1 && headings.every(h => h.breaks);
+  if (!everyScene) {
+    const broken = new Set(headings.filter(h => h.breaks).map(h => h.id));
+    for (const block of blocks) if (broken.has(block.id)) block.pageBreakBefore = true;
   }
   const items: CoverItem[] = [];
   if(title){
@@ -245,22 +339,16 @@ export function parseScriptXML(
     const page=titlePage(key=>settings&&attr(settings,key)),flow=titleFlow(page);
     let fallbackLayout=false,flowUsed=false;
     const warned=new Set<string>();
-    const warn=(message:string)=>{if(!warned.has(message)){warned.add(message);warnings.push(message);}};
+    const warn=(message:string)=>{if(!warned.has(message)){warned.add(message);notices.push({text:message});}};
     const imageBytes=(ref:string)=>{
       const key=resourcePath(ref),exact=Object.keys(media).find(path=>resourcePath(path)===key);
       if(exact)return media[exact];
       const matches=Object.keys(media).filter(path=>resourcePath(path).toLowerCase()===key.toLowerCase());
       return matches.length===1?media[matches[0]]:undefined;
     };
-    /** The named style followed by the styles it is based on. */
-    const styleChain=(ref:string)=>{
-      const chain:Element[]=[];
-      for(let style=styles.get(ref);style&&!chain.includes(style);){chain.push(style);const base:string|undefined=attr(style,'basestyle');style=base===undefined?undefined:styles.get(base);}
-      return chain;
-    };
     const isPara=(e:Element)=>['para','paragraph'].includes(tag(e));
     const resolve=(e:Element)=>{
-      const local=children(e,'style')[0],chain=styleChain(attr(local??e,'basestyle')??attr(e,'style')??''),definition:Element|undefined=chain[0];
+      const local=children(e,'style')[0],chain=styleChain(styles.get(attr(local??e,'basestyle')??attr(e,'style')??'')),definition:Element|undefined=chain[0];
       const texts=children(e,'text'),lead=texts.find(t=>t.textContent)??texts[0];
       const fontNode=children(local??e,'font')[0]??children(e,'font')[0]??(definition&&children(definition,'font')[0]);
       const nodes=[lead,e,local,fontNode,...chain,title].filter(Boolean) as Element[];
@@ -292,7 +380,7 @@ export function parseScriptXML(
       flowUsed=true;
       item.x=round(item.x*scaleX);item.y=round(item.y*scaleY);item.width=round(item.width*scaleX);
       if(item.type==='image'){item.height=round(item.width/item.aspectRatio!);}else item.height=round(item.height);
-      if(item.y+item.height>coverPage.height){item.y=Math.max(0,round(coverPage.height-item.height));warn('Das Titelblatt ist in der Quelle länger als eine Seite; überstehende Teile stehen am unteren Seitenrand. Originaldaten bleiben erhalten.');}
+      if(item.y+item.height>coverPage.height){item.y=Math.max(0,round(coverPage.height-item.height));warn('Das Titelblatt ist in der Vorlage länger als eine Seite. Überstehende Teile stehen hier am unteren Seitenrand.');}
       return item;
     };
     /** Text item that the directly following source paragraph may continue. */
@@ -316,12 +404,12 @@ export function parseScriptXML(
         const fonts:Record<string,string>={'courier':'Courier Prime','courier new':'Courier Prime','courier prime':'Courier Prime','arial':'Arial','helvetica':'Helvetica','sans serif':'Sans Serif','times':'Times Roman','times roman':'Times Roman','times new roman':'Times New Roman','serif':'Serif'};
         const font=fonts[family.toLowerCase()]??'Courier Prime';
         if(!fonts[family.toLowerCase()])warn(`Titelblattschrift „${family}“ wird als Courier Prime dargestellt; die Originalzuordnung bleibt in der Importquelle erhalten.`);
-        if(rawSize!==undefined&&size!==Number(rawSize))warn('Eine Titelblattschriftgröße ist nicht darstellbar; 12 pt verwendet. Originaldaten bleiben erhalten.');
+        if(rawSize!==undefined&&size!==Number(rawSize))warn('Eine Schriftgröße auf dem Titelblatt lässt sich nicht darstellen. Der Text steht hier in 12 pt.');
         const rawAlign=value('align','alignment','text-align')?.toLowerCase(),align=rawAlign==='left'||rawAlign==='right'||rawAlign==='center'?rawAlign:positioned||rawAlign||!page.complete?'center':'left';
-        if(rawAlign&&!['left','right','center'].includes(rawAlign))warn('Eine Titelblattausrichtung konnte nicht eindeutig übernommen werden; zentrierte Ersatzdarstellung und Originaldaten erhalten.');
+        if(rawAlign&&!['left','right','center'].includes(rawAlign))warn('Eine Ausrichtung auf dem Titelblatt ist nicht eindeutig. Der Text steht hier mittig.');
         const first=runs[0],uniform=runs.every(r=>!!r[1]===!!first?.[1]&&!!r[2]===!!first?.[2]&&!!r[3]===!!first?.[3]);
         const sizes=new Set(texts.filter(t=>t.textContent).map(t=>attr(t,'size')??String(size)));
-        if(!uniform||sizes.size>1)warn('Gemischte Auszeichnungen innerhalb eines Titelblattblocks bleiben in der Importquelle erhalten; der Block verwendet die erste Textauszeichnung.');
+        if(!uniform||sizes.size>1)warn('Ein Textblock auf dem Titelblatt mischt verschiedene Schriften oder Auszeichnungen. Hier gilt für den ganzen Block die erste.');
         const format={size,font,align,bold:!!first?.[1],italic:!!first?.[2],underline:!!first?.[3],...(style.color?{color:style.color}:{})} as const;
         if(positioned){
           open=undefined;
@@ -353,7 +441,7 @@ export function parseScriptXML(
         let bytes=imageBytes(ref);
         if(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(ref)&&ref.length<7_000_000)try{bytes=Uint8Array.from(atob(ref.split(',')[1]),c=>c.charCodeAt(0));}catch{/* warning below */}
         const png=!!bytes&&bytes.length>=24&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes![i]===v),jpeg=!!bytes&&bytes.length>=4&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
-        if(!bytes||!png&&!jpeg){warn('Eine Titelblattgrafik konnte nicht übernommen werden; die Importquelle bleibt erhalten.');continue;}
+        if(!bytes||!png&&!jpeg){warn('Eine Titelblattgrafik konnte nicht übernommen werden. Du kannst sie unter Werkzeuge → Titelblatt-Editor neu einsetzen.');continue;}
         let pixels:[number,number]|undefined;
         if(png){const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),w=data.getUint32(16),h=data.getUint32(20);if(w>0&&h>0)pixels=[w,h];}
         if(jpeg)for(let offset=2;offset+8<bytes.length;){if(bytes[offset]!==255)break;const marker=bytes[offset+1],length=bytes[offset+2]*256+bytes[offset+3];if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)){const h=bytes[offset+5]*256+bytes[offset+6],w=bytes[offset+7]*256+bytes[offset+8];if(w&&h)pixels=[w,h];break;}if(length<2)break;offset+=2+length;}
@@ -374,23 +462,32 @@ export function parseScriptXML(
         items.push(onPage({...picture,x,y:flow.place(height,frame.before,frame.after),width,height}));
       }
     }
-    if(flowUsed&&(scaleX!==1||scaleY!==1))warn('Das Seitenformat der Quelle ist nicht A4; das Titelblatt wurde im Verhältnis zur Seite übertragen.');
-    if(fallbackLayout&&items.length)warn('Titelblatt teilweise mit Ersatzmaßen dargestellt: fehlende oder nicht unterstützte Positions-/Größenangaben. Die vollständige ursprüngliche Gestaltung bleibt in der Importquelle erhalten.');
+    if(flowUsed&&(scaleX!==1||scaleY!==1))warn('Das Seitenformat der Vorlage ist nicht A4. Das Titelblatt ist im Verhältnis zur Seite angepasst.');
+    if(fallbackLayout&&items.length)warn('Auf dem Titelblatt fehlen für einige Teile Position oder Größe. Sie stehen an geschätzter Stelle; verschieben kannst du sie unter Werkzeuge → Titelblatt-Editor.');
   }
-  if (unmapped.length)
-    warnings.push(
-      `${unmapped.length} unbekannte Stilzuordnungen als Handlung erhalten.`,
-    );
+  notices.push(...castNotices(blocks, castLines, castAt, extensions));
+  if (format === "fadein") {
+    const names = new Set(blocks.filter(b => b.kind === 2).map(b => nameWords(splitRole(b.runs.map(r => r[0]).join(""), extensions).base).join(" ")).filter(Boolean));
+    const spoken = [...plain.values()].filter(v => {
+      if (!v.inScene) return false; // Glossaries and cast lists before the first scene.
+      const name = /^\s*([^:\n\u2028]{1,40}):\s*\S/u.exec(v.text)?.[1];
+      return name !== undefined && names.has(nameWords(splitRole(name, extensions).base).join(" "));
+    });
+    if (spoken.length) notices.push(notice(`${spoken.length === 1 ? "Eine Zeile sieht" : `${spoken.length} Zeilen sehen`} aus wie Dialog, ${spoken.length === 1 ? "ist" : "sind"} in Fade In aber als einfacher Text angelegt. Hier ${spoken.length === 1 ? "steht sie" : "stehen sie"} ebenso als Text und ${spoken.length === 1 ? "zählt" : "zählen"} nicht als Take oder Sprechzeit:`, spoken.map(v => excerpt(v.text))));
+    const restyled = [...plain.values()].filter(v => v.restyled);
+    if (restyled.length) notices.push(notice("Eigene Schriftgröße oder automatische Großschreibung aus Fade In wird hier nicht dargestellt:", restyled.map(v => excerpt(v.text))));
+  } else if (plain.size) notices.push(notice(`${plain.size === 1 ? "Eine Zeile hat" : `${plain.size} Zeilen haben`} in der Vorlage ein Format, das es hier nicht gibt. Der Text steht als Handlung im Skript:`, [...plain.values()].map(v => excerpt(v.text))));
   return normalizeImportedDocument({
     format: "stromscript",
     version: 2,
     project: {
       id: newId(),
-      ...(Object.keys(colors).length ? { layout: { colors } } : {}),
+      ...(Object.keys(colors).length || everyScene ? { layout: {
+        ...(Object.keys(colors).length ? { colors } : {}), ...(everyScene ? { sceneStartNewPage: true } : {}) } } : {}),
       ...(items.length ? { cover: { enabled: true, items } } : {}),
       ...(extensions.length ? { roleExtensions: extensions } : {}),
     },
-    sourceImport: { format, xml, unmapped, warnings },
+    sourceImport: { format, xml, unmapped, warnings: notices.map(noticeText), ...(notices.length ? { notices } : {}), ...(castLines.length ? { castLines } : {}) },
     blocks,
   }, "import");
 }

@@ -361,8 +361,8 @@ export const pagination = Extension.create({
                   role,
                   first: n === 0,
                   forced:
-                    kind === 0 && mode === "show" &&
-                    (project.layout?.sceneStartNewPage === true ||
+                    mode === "show" &&
+                    (kind === 0 && project.layout?.sceneStartNewPage === true ||
                       node.attrs.extra?.pageBreakBefore === true),
                   id: node.attrs.id,
                   offset: line.offset,

@@ -17,6 +17,10 @@ async function open(page: Page, name: string, buffer: Buffer) {
     .setInputFiles({ name, mimeType: "application/octet-stream", buffer });
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
 }
+/** I46: import notices are a STROMSCRIPT window instead of a browser alert. */
+const closeImportNotices = (page: Page) =>
+  page.addLocatorHandler(page.locator("#import-notices"), (notices) =>
+    notices.locator(".window-footer button").click());
 async function save(page: Page) {
   await page.getByText("Datei", { exact: true }).click();
   const p = page.waitForEvent("download");
@@ -93,7 +97,7 @@ test("Ein Hauptmenü, Hoverwechsel, Escape und Außenklick mit Cursorwirkung", a
 test("Fade-In-Stildefinitionen 41/42/50, unbekannte Stile und eigene Projekt-IDs", async ({
   page,
 }) => {
-  page.on("dialog", (d) => d.accept());
+  await closeImportNotices(page);
   await ready(page);
   const ids = [];
   for (const v of [41, 42, 50]) {
@@ -131,7 +135,7 @@ test("Fade-In-Stildefinitionen 41/42/50, unbekannte Stile und eigene Projekt-IDs
 test("FDX und Klartext importieren ohne die ursprüngliche Datei zu überschreiben", async ({
   page,
 }) => {
-  page.on("dialog", (d) => d.accept());
+  await closeImportNotices(page);
   await ready(page);
   await open(page, "Test.fdx", readFileSync(fixtures + "sample.fdx"));
   let d = await save(page);

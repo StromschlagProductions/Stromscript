@@ -1,6 +1,7 @@
 import { presentDialog } from "./window-frame";
 import { acousticJoin } from "./acoustic-role-names";
 import { openFormatColors } from "./format-colors";
+import { paragraphLayoutFields } from "./paragraph-layout";
 import { initializePageOverview } from "./page-overview";
 import { ZoomAnchor } from "./zoom-anchor";
 import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
@@ -269,7 +270,7 @@ export function refine(editor: Editor, persist: () => unknown) {
       editor.state.doc.nodesBetween(from, to, (node, pos) => {
         if (node.type.name !== "paragraph") return;
         const extra = { ...node.attrs.extra };
-        if (alignment === "default") delete extra.alignment;
+        if (alignment === "default") for (const field of ["alignment", ...paragraphLayoutFields]) delete (extra as Record<string, unknown>)[field];
         else extra.alignment = alignment;
         tr.setNodeMarkup(pos, undefined, { ...node.attrs, extra });
       });
@@ -472,6 +473,7 @@ export function refine(editor: Editor, persist: () => unknown) {
         project.layout?.colors?.[id] ??
           studio.elementColors[id],
       );
+    document.body.dataset.formatColors = String(project.layout?.formatColorPreset ?? "");
     document.documentElement.style.setProperty("--cast-color", (project.layout?.colors as Record<string, string> | undefined)?.cast ?? studio.castStyle.color);
     apply(false);
     zoomAnchor?.finish();

@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.7.3 DEV",
+    "date": "2026-12-24",
+    "title": "Skripte aus Fade In behalten ihr Aussehen",
+    "new": [
+      "Fenster „Hinweise zum Import“: Es nennt verständlich, was abweicht, und zeigt die betroffenen Textstellen. Leerzeilen und schwarzer Text lösen keine Meldung mehr aus.",
+      "Ansicht → Seitenumbrüche: Auch ein Absatz außerhalb der Szenenüberschriften kann auf einer neuen Seite beginnen."
+    ],
+    "improved": [
+      "Aus Fade In bleiben mittige Zeilen, einzeilige und eingerückte Listen sowie eigene Seiten erhalten, im Editor und im PDF. Schon importierte Skripte dafür neu importieren."
+    ],
+    "fixed": [
+      "Die Farbe der Handlung aus Fade In geht nicht mehr verloren, wenn das Skript auch Text ohne Format enthält.",
+      "Eigene CAST-Zeilen aus Fade In stehen nicht mehr doppelt unter der Szenenüberschrift.",
+      "Hinweise zum Import erscheinen beim späteren Öffnen eines gespeicherten Projekts nicht erneut."
+    ]
+  },
+  {
     "version": "0.7.2 DEV",
     "date": "2026-12-24",
     "title": "Titelblätter aus Fade In, klareres Ansicht-Menü und verstellbare Bereiche",

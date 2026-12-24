@@ -46,6 +46,7 @@ Hilfe: Kapitel Ansicht, Ideen/Story Forge, Import/Export, Funktionen, Tastenkür
 ## Private Referenzen und offene Grenzen
 
 - **GARWINDEL:** Die private Fade-In-Datei wurde ausschließlich lokal importiert. Editor und PDF stimmen mit der Fade-In-Aufnahme überein: Grafik auf etwa einen Bildpunkt, Textzeilen rund 0,8 mm höher. Ob die Datei der am 24.12. verwendeten entspricht, ist nicht belegt.
+- **KADAITCHA, Nachtrag 24.12.2026:** Die nachgereichte Originaldatei wurde privat geprüft. Titelgrafik praktisch deckungsgleich, Textzeilen höchstens rund 2 mm höher als in der Fade-In-Aufnahme. Der folgende Satz beschreibt den Stand davor.
 - **KADAITCHA:** Die Originaldatei lag nicht vor. Eine nachgebaute synthetische Datei mit gleichem Aufbau trifft die gemessenen Positionen der Aufnahme auf rund 1,5 mm. Der echte Import ist nicht geprüft.
 - Die Bildgröße (0,15 mm je Bildpunkt bei Skalierung 1) ist an GARWINDEL gemessen, nicht dokumentiert.
 - Bereits importierte Projekte behalten ihr altes Titelblatt; dafür die Fade-In-Datei neu importieren.
