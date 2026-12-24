@@ -1,6 +1,14 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I29 / I26 – Szenenbesetzung in einer Menüzeile bündeln, 24.12.2026
+
+**Ausdrücklich bestätigt, noch offen:** Im Ansicht-Menü die bisher getrennten Zeilen **„Szenenbesetzung anzeigen“** und **„Szenenbesetzung ausrichten“** zu einer Zeile zusammenfassen: links Haken/Ein-Aus-Auswahl mit Beschriftung **„Szenenbesetzung anzeigen“**, direkt dahinter in derselben Zeile die vorhandene Auswahl **„Linksbündig / Rechtsbündig“**. Die separate Ausrichtungszeile samt eigener Beschriftung entfällt; Ziel ist genau eine Menüzeile weniger.
+
+Beide Funktionen bleiben unabhängig bedienbar: Sichtbarkeit schalten und Ausrichtung wählen. Auswahl der Ausrichtung darf nicht versehentlich den Sichtbarkeitshaken umschalten; vorhandene Ausrichtung beim Ausblenden behalten. Bestehende Projekt-/Ansichtsbindung und tatsächliche Ausgabe unverändert erhalten. Tastaturzugang, Beschriftungen, Häkchen-/Auswahlzustand und Menüverhalten prüfen. Keine zusätzliche Änderung an CAST-Text, Farbe oder Abständen ableiten. Bei Umsetzung Hilfe/Änderungshistorie passend pflegen. Dies ist eine Vormerkung für den nächsten Korrekturauftrag, keine bereits erfolgte Appänderung.
+
+
+
 ## I18 / I26 / I41 / I45 – Kleine Zusatztexte einheitlich 14 px, 24.12.2026
 
 **Ausdrücklich bestätigt, für nächsten Korrekturauftrag offen:** Alle besprochenen kleinen Zusatz-/Metadaten-/Statusangaben auf **14 px bei 100 % Oberflächenskalierung**, weiterhin mit `--ui-scale` skalierend, angleichen. Die gut lesbare Seitenangabe unter den Szenentiteln dient als Größenmaßstab. Bisherige Werte von 11,5, 12 und 13 px in diesem Umfang entfallen.
