@@ -1,6 +1,18 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I45 / I29 – Story-Forge-Bedienelemente visuell prüfen, 24.12.2026
+
+**Neue Anwenderbeobachtung für den nächsten Korrekturauftrag:** Story Forge ist grundsätzlich nutzbar; volle Arbeitsbreite und Modellstationsspalte sind nach erster Ansicht akzeptabel und sollen jetzt nicht erneut umgebaut werden. Die Bedienelemente wirken jedoch uneinheitlich: Kurzansicht stark pillenförmig, Zeitleistensteuerung anders gerundet, Modellzuordnung nur leicht gerundet; teilweise gedrängte Abstände und kleine Beschriftungen. Gewünscht ist eine zusammenhängende visuelle Nachbesserung, keine neue Planungsfunktion.
+
+**Quellprüfung auf Programm 4d306bc:** `ideas.css` definiert für Kurzansicht/ähnliche Schalter `border-radius:999px`, während andere Bedienelemente andere Regeln verwenden. In `forge-plan.css` haben die Zeitvorgaben (z. B. 45/60 Minuten, `.plan-preset`) **13 px**, die gemeinsame Planungszeile **14 px**; auch Planungshilfetext ist 13 px. Diese kleinen Zeitsteuerungs-/Hilfebeschriftungen in die bereits bestätigte Angleichung auf **14 px**, mit UI-Skalierung, aufnehmen.
+
+Zusammengehörige Story-Forge-Schalter auf stimmige Rundung, Höhe, Innenabstände, Textausrichtung, Abstand untereinander und erkennbare Ein-/Aus-Zustände prüfen und sinnvoll vereinheitlichen. Die genaue neue Rundung in Pixeln wurde noch nicht vom Anwender festgelegt; keine konkrete Radiuszahl als bestätigten Wunsch ausgeben. Bedienung/Drag-Zuordnung, bestehende Planpositionen und Zeitberechnung erhalten. Vor Abschluss echte Appaufnahmen bei gängigen Breiten und UI-Skalierungen prüfen, kein pauschales globales CSS-Überschreiben aller Buttons. Noch keine Umsetzung durch diesen Eintrag.
+
+**Geplanter Ausführer des nächsten gemeinsamen Pakets:** Der Anwender möchte die aktuellen Korrekturen diesmal Claude geben. Gleicher vollständiger Lieferstandard wie für Codex: Umsetzung, Prüfung, Integration, Web/PWA-Veröffentlichung und öffentliche Nachkontrolle, einschließlich Hilfe/Änderungsverlauf und sichtbarer Versionspflege; keine erneute Schlussfreigabe. Dieser Eintrag startet oder benachrichtigt keine andere Sitzung.
+
+
+
 ## I29 – Endgültige vollständige Reihenfolge unter Ansicht, 24.12.2026
 
 **Neueste ausdrückliche Anwenderentscheidung; maßgeblich vor allen früheren Reihenfolgeangaben:** Ansicht exakt in dieser Reihenfolge aufbauen:
