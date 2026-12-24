@@ -1,6 +1,20 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I19 / I41 / I45 – Drei horizontal verstellbare Spaltentrenner, 24.12.2026
+
+**Ausdrücklich für den gemeinsamen Claude-Korrekturauftrag gewünscht, noch offen:** Drei bisher feste Spaltenbreiten per Ziehen am inneren Rand verstellbar machen, analog zur vorhandenen rechten Skriptseitenleiste. Die Trennlinie steht senkrecht; gezogen wird horizontal. Ziel ist neben dem Platzangebot ausdrücklich auch die individuell angenehme horizontale Lage des Skripts bzw. Schreibbereichs.
+
+1. **Linke globale Hauptnavigation:** Am rechten/inneren Rand der linken Leiste einen verstellbaren Trenner anbieten. Die Leiste lässt sich breiter oder schmaler ziehen; der zentrale Arbeitsbereich und die vorhandene Skriptzentrierung reagieren auf den verfügbaren Platz. Bestehende rechte Leiste einschließlich Breitenverstellung bleibt unabhängig bedienbar. Schriftgröße und Icons nicht mitskalieren. Das Logo darf beim Verbreitern nicht über seine vorgesehene Originaldarstellung wachsen; bei Platzmangel proportional einpassen/verkleinern, nicht verzerren. Ein-/Ausblenden über Pfeil, Ansicht und Umschalt+F6 erhalten, vorherige sinnvolle Breite nach erneutem Einblenden wiederverwenden.
+2. **Idea Lab:** Inneren Trenner zwischen dunkler Sammlungs-/Notizliste und heller Notiz-Schreibfläche verschiebbar machen. Beide Bereiche teilen die verfügbare Breite; die neue Courier-Prime-Schriftgröße bleibt konstant. Nicht mit dem globalen linken Hauptnavigationstrenner verwechseln; bei ausgeblendeter Hauptnavigation muss die innere Lab-Verstellung weiter funktionieren.
+3. **Story Forge:** Bei eingeblendeter Modellzuordnung den Trenner zwischen Modellstationsspalte und Gedanken-/Notizbereich verschiebbar machen. Individuell mehr Platz für Stationsbezeichnungen oder für den Gedankenbereich ermöglichen. Bestehende volle Arbeitsbereichsbreite, Modellzuordnung, Erklärungen und Drag-and-drop erhalten. Verstellung der Spalte darf keinen Gedanken-/Stationsziehvorgang starten und umgekehrt. Bei ausgeblendeter Modellspalte keinen leeren Zwischenraum/unsichtbaren aktiven Trenner zurücklassen.
+
+**Gemeinsame Umsetzungskriterien:** Bestehenden rechten Splitter und seine Grenzen/Ereignisbehandlung als Ausgangspunkt prüfen, keine voneinander abweichenden improvisierten Lösungen. Sichtbare bzw. gut auffindbare Greifkante mit passendem Mauszeiger; Maus, Touch/Pointer und Tastatur sinnvoll unterstützen. Mindest-/Maximalbreiten anhand lesbarer Inhalte und verbleibendem Arbeitsbereich begrenzen; bei schmalen Fenstern und UI 85–125 % dürfen Hauptnavigation, Schreibbereich und Bedienelemente nicht unerreichbar werden. Breiten pro Gerät lokal merken (getrennt nach Hauptnavigation/Lab/Forge), nicht als Skriptinhalt oder neue Drive-Projektmetadaten speichern. Bestehende gespeicherte Layoutzustände verträglich behandeln. Wechsel zwischen Ansichten, Fensterskalierung, Aus-/Einblenden, Abbruch, Captureverlust und neue Ziehvorgänge sauber behandeln; keine verwaisten Linien, Ereignisbehandlungen oder unbeabsichtigten Inhaltsverschiebungen. Skriptscrollen, Cursor/Schreibfluss sowie PDF-/Druckgeometrie erhalten.
+
+Die drei tabellarischen Hauptbereiche Rollen & Besetzung, Casting-Texte und Unterlagen & Berichte erhalten hierdurch keine neuen inneren Spaltenaufteilungen. Hilfe und Änderungshistorie im selben Lieferauftrag pflegen. Dies ist eine Anforderung für die nächste Umsetzung, keine bereits erfolgte Appänderung.
+
+
+
 ## I41 – Idea-Lab-Notizfläche etwas heller, 24.12.2026
 
 **Neue bestätigte Gestaltungsrichtung:** Der warme Farbcharakter der Notiz-Schreibfläche gefällt grundsätzlich, die Fläche soll jedoch ein kleines Stück heller werden. Text bleibt wie beschlossen **Courier Prime 20 px, Gewicht 400, reines Schwarz `#000000`**.
