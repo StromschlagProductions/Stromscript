@@ -394,7 +394,7 @@ test("Kontostatus nach Abmeldung und erneuter Browseröffnung täuscht keine akt
     "✓ Drive verbunden",
   );
   await expect(page.locator("#sync-status")).toHaveText(
-    "◷ Nur auf diesem Gerät gesichert",
+    "◷ Nur lokal gesichert",
   );
   const d = await manager(page);
   page.once("dialog", (a) => a.accept());

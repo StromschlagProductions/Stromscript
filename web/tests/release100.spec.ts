@@ -28,7 +28,7 @@ async function pdfLines(page:Page){
 test('B42: only one window writes; the other takes over after a confirmed save and nothing is lost',async({page,context})=>{
  page.on('dialog',d=>d.accept());await start(page);await panel(page).getByRole('button',{name:'Neues Skript',exact:true}).click();await expect(panel(page)).toBeHidden();
  await write(page,'INT. ERSTES FENSTER');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
- await expect(page.locator('#sync-status')).toHaveText('◷ Nur auf diesem Gerät gesichert');
+ await expect(page.locator('#sync-status')).toHaveText('◷ Nur lokal gesichert');
  const second=await context.newPage();second.on('dialog',d=>d.accept());await start(second);await guest(second);await shot(second,'zweites-fenster');
  await expect(second.locator('#quick-new')).toBeDisabled();await expect(second.locator('#quick-open')).toBeDisabled();await expect(second.locator('#document-tabs')).toHaveText('');
  // Changing the view of the guest never blocks the writing window.

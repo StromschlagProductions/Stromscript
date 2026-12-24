@@ -76,7 +76,7 @@ function drivePresentation(): { text: string; confirmed: boolean } {
   const confirmed = (text: string) => ({ text, confirmed: true });
   if (!entry) return pending("");
   if (localSaveFailed()) return pending(""); // The local status names the failure.
-  const saving = "○ Wird auf diesem Gerät gesichert …";
+  const saving = "○ Wird lokal gesichert …";
   if (entry?.sharing === "shared" && !entry.drive) {
     if (entry.sharingAccount && account && entry.sharingAccount !== account.permissionId)
       return pending("◷ Lokal gesichert · Geräteabgleich gehört zu einem anderen Google-Konto");
@@ -87,7 +87,7 @@ function drivePresentation(): { text: string; confirmed: boolean } {
   if (!entry?.drive)
     return entry?.target === "local" && !entry.localPending
       ? entry.changed ? pending(saving) : confirmed("✓ Lokal gesichert")
-      : pending(entry.localPending ? saving : "◷ Nur auf diesem Gerät gesichert");
+      : pending(entry.localPending ? saving : "◷ Nur lokal gesichert");
   if (entry.drive.conflict?.length) return pending("⚠ Konflikt");
   if (entry.drive.archived) return pending("Auf Drive archiviert – lokale Fassung erhalten");
   if (session.token() && account && entry.drive.accountId !== account.permissionId)

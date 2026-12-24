@@ -33,8 +33,8 @@ Eine heruntergeladene Datei ist eine **Kopie** zum Zeitpunkt des Herunterladens.
 
 | Anzeige | Bedeutung |
 | --- | --- |
-| ○ Wird auf diesem Gerät gesichert … | Die letzten Änderungen werden gerade im Browser festgehalten. |
-| ◷ Nur auf diesem Gerät gesichert | Neues Dokument ohne Projektnamen. Der Text ist im Browser gesichert, aber noch nicht in Drive oder als Datei. |
+| ○ Wird lokal gesichert … | Die letzten Änderungen werden gerade im Browser festgehalten. |
+| ◷ Nur lokal gesichert | Neues Dokument ohne Projektnamen. Der Text ist im Browser gesichert, aber noch nicht in Drive oder als Datei. |
 | ✓ Lokal gesichert | Auf diesem Gerät gespeichert. |
 | ◷ Lokal gesichert · Geräteabgleich ausstehend | Auf diesem Gerät gespeichert. Der Drive-Abgleich ist gewünscht, aber noch nicht erfolgt, etwa weil keine Verbindung besteht. |
 | ◷ Lokal gesichert · Drive ausstehend | Auf diesem Gerät gespeichert, die Übertragung nach Drive steht noch aus. |
