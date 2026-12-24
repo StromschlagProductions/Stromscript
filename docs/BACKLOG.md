@@ -1,6 +1,16 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## Verbindlicher Claude-Sammelauftrag – 24.12.2026
+
+Die heute bestätigten Korrekturen und Bedienänderungen sind vollständig im [Claude-Auftrag](AUFTRAG_20261224_CLAUDE_UI_IMPORT.md) zusammengeführt. Diese aktuelle Auftragsfassung ist maßgeblich; ältere Zwischenstände zu Menüreihenfolge, Sichtbarkeitshaken/Alternativ-Dropdown und unveränderter Idea-Lab-Schrift/-Schreibfläche sind dadurch ersetzt.
+
+Umfang: **B41 und I13/I18/I19/I26/I29/I41/I45** – tatsächlicher Titelblattimport einschließlich Absatzlayout, endgültiges Ansicht-Menü und direkte UI-Skalierung, Bohemian im Drive-Bereich, Courier Prime 20 px/schwarz auf leicht hellerem warmem Grund im Idea Lab, Zusatztexte 14 px, stimmige Forge-Bedienelemente und drei unabhängig verstellbare Spaltentrenner. Vollständige Web/PWA-Lieferung einschließlich Hilfe, Version/Änderungsverlauf und öffentlicher Nachkontrolle.
+
+Die private GARWINDEL-Referenz und vier persönliche Titelblattvergleichsbilder sind separat in einem privaten Referenzpaket für die Übergabe vorbereitet; kein privates Originalmaterial ist Bestandteil dieses Repositories. Der Aufgabenentwurf wurde auf dem Produktbranch bereitgestellt und zurückgelesen. **Noch keine Produktumsetzung oder gestartete Claude-Sitzung durch diese Dokumentationsübergabe.**
+
+
+
 ## I19 / I41 / I45 – Drei horizontal verstellbare Spaltentrenner, 24.12.2026
 
 **Ausdrücklich für den gemeinsamen Claude-Korrekturauftrag gewünscht, noch offen:** Drei bisher feste Spaltenbreiten per Ziehen am inneren Rand verstellbar machen, analog zur vorhandenen rechten Skriptseitenleiste. Die Trennlinie steht senkrecht; gezogen wird horizontal. Ziel ist neben dem Platzangebot ausdrücklich auch die individuell angenehme horizontale Lage des Skripts bzw. Schreibbereichs.
@@ -64,7 +74,7 @@ Die unmittelbar vorherige Aussage „Layoutprofil ganz oben als erster Eintrag i
 
 Kein zusätzliches Einstellungsfenster, kein Untermenü/keine zweite Menüebene und keine nötige manuelle Prozent-Eingabe für diesen Zugang. Auswahl unmittelbar über die bestehende UI-Skalierungsfunktion anwenden und nach dem bisherigen gerätebezogenen Speichervertrag merken; gespeicherte zulässige Auswahl beim Öffnen anzeigen, nicht jedes Mal auf 100 % zurücksetzen. Bestehende gespeicherte Werte außerhalb der neuen Auswahlliste vor Umsetzung prüfen und eine konsistente Behandlung sicherstellen, statt einen falschen Auswahlzustand anzuzeigen.
 
-Bezeichnung **„Oberflächenskalierung“** beibehalten; GUI-Zoom und andere kürzere Namen wurden nur erwogen, nicht beschlossen. UI-Skalierung und Skriptzoom bleiben getrennt. Bestehende Ansichtsmenü-Entscheidungen erhalten, insbesondere Layoutprofil an erster Stelle. Bei Umsetzung Auswahl mit Maus/Tastatur, aktuelle Zustände, Platzbedarf/Umbruch bei allen angebotenen Werten sowie passende Hilfe/Änderungshistorie prüfen. Dies ist eine Vormerkung für den nächsten Korrekturauftrag, keine bereits erfolgte Appänderung.
+Bezeichnung **„Oberflächenskalierung“** beibehalten; GUI-Zoom und andere kürzere Namen wurden nur erwogen, nicht beschlossen. UI-Skalierung und Skriptzoom bleiben getrennt. Die später endgültig festgelegte Ansichtsmenü-Reihenfolge erhalten: Layoutprofil zuerst im unteren Block nach dem Trennstrich. Bei Umsetzung Auswahl mit Maus/Tastatur, aktuelle Zustände, Platzbedarf/Umbruch bei allen angebotenen Werten sowie passende Hilfe/Änderungshistorie prüfen. Dies ist eine Vormerkung für den nächsten Korrekturauftrag, keine bereits erfolgte Appänderung.
 
 
 
@@ -100,7 +110,7 @@ Für den nächsten gemeinsamen Korrekturauftrag vorgemerkt. Diese Katalogpflege 
 
 
 
-## I29 / I36 – Menü-Nachkorrektur nach persönlicher Nutzung von 0.7.1, 24.12.2026
+## I29 / I13 – Menü-Nachkorrektur nach persönlicher Nutzung von 0.7.1, 24.12.2026
 
 **Bestätigt, noch offen:** Der Anwender empfindet die gelieferte Reihenfolge unter Ansicht weiterhin als unpassend. **Layoutprofil soll im Ansicht-Menü ganz oben als erster Eintrag stehen.** Diese neuere ausdrückliche Entscheidung ersetzt für diesen Punkt die vorherige Gruppierung mit Layoutprofil im unteren Block. Die restliche Reihenfolge und Szenenausrichtung möchte der Anwender zunächst noch in Ruhe ansehen; daraus jetzt keine neue vollständige Menüordnung erfinden.
 
