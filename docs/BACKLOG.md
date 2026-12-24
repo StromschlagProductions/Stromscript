@@ -3,15 +3,9 @@
 
 ## I29 / I26 – Szenenbesetzung in einer Menüzeile bündeln, 24.12.2026
 
+**Endgültige Anwenderentscheidung, ersetzt alle vorherigen Varianten dieses Punkts:** Genau nach dem bestehenden Muster der Take-Nummern eine einzige Menüzeile **„Szenenbesetzung“** mit einem Auswahlfeld und den drei sichtbaren Optionen **„Links“**, **„Rechts“**, **„Ausgeblendet“** umsetzen. Exakte Benennungen verwenden: nicht „Linksbündig/Rechtsbündig“, nicht „Szenenbesetzung anzeigen“. Kein separater Sichtbarkeitshaken, keine zweite Zeile „Szenenbesetzung ausrichten“, keine alternative Haken-/Dropdown-Kombination. „Beidseitig“ gibt es für Szenenbesetzung nicht.
 
-**Ergänzung des Anwenders zur Bedienalternative:** Falls Haken und Ausrichtungs-Auswahl in derselben Zeile wegen des bestehenden Menü-Schließverhaltens nicht sauber gemeinsam bedienbar sind, stattdessen das vorhandene Muster der Take-Nummern verwenden: eine Zeile **„Szenenbesetzung“** mit genau einem Auswahlfeld **„Linksbündig / Rechtsbündig / Ausgeblendet“**, ohne separaten Sichtbarkeitshaken und ohne zweite Ausrichtungszeile. Die Auswahl bildet Sichtbarkeit und Ausrichtung gemeinsam ab; bei „Ausgeblendet“ die letzte Ausrichtung intern erhalten. Die erste Variante bleibt zulässig, wenn sie verlässlich bedienbar ist. Keine zwei konkurrierenden Varianten gleichzeitig einbauen und keine neue Rückfrage für diese bereits freigegebene Alternative verlangen. Tatsächliches Menüverhalten mit Maus und Tastatur prüfen.
-
-
-**Ausdrücklich bestätigt, noch offen:** Im Ansicht-Menü die bisher getrennten Zeilen **„Szenenbesetzung anzeigen“** und **„Szenenbesetzung ausrichten“** zu einer Zeile zusammenfassen: links Haken/Ein-Aus-Auswahl mit Beschriftung **„Szenenbesetzung anzeigen“**, direkt dahinter in derselben Zeile die vorhandene Auswahl **„Linksbündig / Rechtsbündig“**. Die separate Ausrichtungszeile samt eigener Beschriftung entfällt; Ziel ist genau eine Menüzeile weniger.
-
-Beide Funktionen bleiben unabhängig bedienbar: Sichtbarkeit schalten und Ausrichtung wählen. Auswahl der Ausrichtung darf nicht versehentlich den Sichtbarkeitshaken umschalten; vorhandene Ausrichtung beim Ausblenden behalten. Bestehende Projekt-/Ansichtsbindung und tatsächliche Ausgabe unverändert erhalten. Tastaturzugang, Beschriftungen, Häkchen-/Auswahlzustand und Menüverhalten prüfen. Keine zusätzliche Änderung an CAST-Text, Farbe oder Abständen ableiten. Bei Umsetzung Hilfe/Änderungshistorie passend pflegen. Dies ist eine Vormerkung für den nächsten Korrekturauftrag, keine bereits erfolgte Appänderung.
-
-
+Die drei Auswahlzustände bilden Sichtbarkeit und Ausrichtung gemeinsam ab. Bei „Ausgeblendet“ die letzte Ausrichtung intern erhalten. Bestehende Projekt-/Ansichtsbindung und tatsächliche Ausgabe erhalten. Maus-/Tastaturzugang, aktueller Auswahlzustand und Menüverhalten nach dem vorhandenen Take-Nummern-Muster prüfen. Keine zusätzliche Änderung an CAST-Text, Farbe oder Abständen ableiten. Bei Umsetzung Hilfe/Änderungshistorie passend pflegen. Für den nächsten Korrekturauftrag vorgemerkt; noch keine Änderung der veröffentlichten App.
 
 ## I18 / I26 / I41 / I45 – Kleine Zusatztexte einheitlich 14 px, 24.12.2026
 
