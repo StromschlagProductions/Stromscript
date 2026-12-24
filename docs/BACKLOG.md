@@ -1,6 +1,14 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I41 – Idea-Lab-Notizfläche etwas heller, 24.12.2026
+
+**Neue bestätigte Gestaltungsrichtung:** Der warme Farbcharakter der Notiz-Schreibfläche gefällt grundsätzlich, die Fläche soll jedoch ein kleines Stück heller werden. Text bleibt wie beschlossen **Courier Prime 20 px, Gewicht 400, reines Schwarz `#000000`**.
+
+**Konkrete Übersetzung für den nächsten Claude-Auftrag:** Schreibflächenhintergrund von `#E1DED6` auf **`#E9E6DE`** anheben (alle RGB-Kanäle um 8), um den warmen Charakter bei leicht höherer Helligkeit zu erhalten. Der Anwender hat die Aufhellung verlangt; dieser genaue Hexwert ist die dazu hier vorgeschlagene Umsetzung, kein vom Anwender selbst genannter Farbcode. Ersetzt insoweit die ältere unveränderte Schreibflächenpalette. Ausschließlich die Notiz-Schreibfläche anpassen; linke Liste, Sammlungsnavigation und übrige Appflächen erhalten. Bei Umsetzung den tatsächlichen Kontrast und die Lesbarkeit gemeinsam mit der neuen Schrift in einer echten Appaufnahme prüfen. Noch keine Appänderung durch diesen Eintrag.
+
+
+
 ## I45 / I29 – Story-Forge-Bedienelemente visuell prüfen, 24.12.2026
 
 **Neue Anwenderbeobachtung für den nächsten Korrekturauftrag:** Story Forge ist grundsätzlich nutzbar; volle Arbeitsbreite und Modellstationsspalte sind nach erster Ansicht akzeptabel und sollen jetzt nicht erneut umgebaut werden. Die Bedienelemente wirken jedoch uneinheitlich: Kurzansicht stark pillenförmig, Zeitleistensteuerung anders gerundet, Modellzuordnung nur leicht gerundet; teilweise gedrängte Abstände und kleine Beschriftungen. Gewünscht ist eine zusammenhängende visuelle Nachbesserung, keine neue Planungsfunktion.
