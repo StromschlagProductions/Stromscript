@@ -10,7 +10,7 @@ import "./workshop.css";
 import { createTimeline } from "./timeline/view";
 import type { RuntimeSource, TimelineView } from "./timeline/contracts";
 import { jumpToScene } from "./script-navigation";
-import { shortToggle, type Ideas } from "./ideas";
+import { shortToggle, switchMark, type Ideas } from "./ideas";
 import { showStoryPortraits } from "./story-assistants";
 import { mountConsultationAccess } from './consultation/ui';
 import { attachIdeaActions, attachPlanLane } from "./forge-plan";
@@ -22,6 +22,8 @@ import {attachModelStations} from './forge-stations';
 import {narrativePatch} from './narrative-timeline/library';
 import {projectNarrative} from './narrative-timeline/library';
 import {holdDocumentEdit} from './edit-leases';
+import { paneSplitter } from './pane-splitter';
+import { holdWritingViewport } from './zoom-anchor';
 
 const sections = ["Skript", "Rollen & Besetzung", "Casting & Besetzung", "Aufnahmestand", "Castingtexte", "Unterlagen & Berichte", "Story Forge", "Idea Lab"];
 /** Device navigation owns no document data. Existing entry-bound author forms
@@ -34,6 +36,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   const heading = el("div", document.body); heading.id = "workshop-heading";
   const toggle = button(heading, "‹", () => setOpen(!open, true));
   toggle.id = "workshop-toggle"; toggle.setAttribute("aria-controls", "workshop");
+  const main = document.querySelector<HTMLElement>("main")!;
   const panel = el("section", document.body); panel.id = "workshop";
   panel.setAttribute("aria-label", "Projektbereiche");
   const brand = el("div", panel); brand.id = "workshop-brand";
@@ -41,6 +44,24 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   const wordmark = el("strong", brand);
   const wordmarkImage = el("img", wordmark); wordmarkImage.src = import.meta.env.BASE_URL + "branding/startscreen/stromscript-wordmark-segoe-white.png"; wordmarkImage.alt = "STROMSCRIPT"; wordmarkImage.width = 1585; wordmarkImage.height = 330;
   const nav = el("nav", panel); nav.setAttribute("aria-label", "Projektbereich auswählen");
+  // Width of this navigation only. Text, icons and logo keep their size.
+  const uiScale = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1;
+  const divider = paneSplitter({
+    parent: panel, label: "Breite der Hauptnavigation", key: "stromscript-workshop-width",
+    width: () => panel.getBoundingClientRect().width,
+    bounds: () => {
+      const least = 172 * uiScale();
+      if (innerWidth <= 700) return [least, innerWidth - 32];
+      const right = document.body.classList.contains("production-area") ? 0 : parseFloat(document.documentElement.style.getPropertyValue("--navigator-width")) || 0;
+      return [least, Math.min(480 * uiScale(), innerWidth - right - 6 - 360)];
+    },
+    apply: width => {
+      if (width === undefined) document.documentElement.style.removeProperty("--workshop-width");
+      else document.documentElement.style.setProperty("--workshop-width", width + "px");
+    },
+    before: () => { if (!main.inert) holdWritingViewport(editor.view.dom); },
+    after: () => window.dispatchEvent(new Event("strom-workshop-width")),
+  });
   const content = el("section", document.body); content.id = "workshop-content";
   content.setAttribute("aria-label", "Projektarbeitsbereich"); content.hidden = true;
   let selected = 0, generation = 0;
@@ -52,7 +73,6 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   let owner = activeEntry();
   let open = localStorage.getItem("stromscript-workshop-open") === null
     ? innerWidth >= 1200 : localStorage.getItem("stromscript-workshop-open") === "true";
-  const main = document.querySelector<HTMLElement>("main")!;
   // Presentation order is independent of the existing stable section IDs.
   const order = [7, 0, 6, 1, 4, 5];
   const symbols:Record<number,string>={
@@ -165,6 +185,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     ideas.mount("forge", area, content, focusIdeas);
     const graphicToggle = button(bar, "Zeitleiste darunter", () => showGraphic(!compactShown(), true));
     graphicToggle.className = "ideas-short-toggle forge-compact-toggle";
+    graphicToggle.prepend(switchMark());
     graphicToggle.onpointerdown = event => { if (event.button === 0) event.preventDefault(); };
     const actions = el("div", section); actions.className = "forge-idea-actions";
     section.insertBefore(actions,area);
@@ -231,6 +252,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
         }, Number.isFinite(duration) ? duration : 500);
       }
     }
+    divider.cancel();
     preserveScroll(() => {
       open = value; panel.inert = !open; panel.setAttribute("aria-hidden", String(!open));
       toggle.textContent = open ? "‹" : "›";
@@ -295,7 +317,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (Math.abs(main.scrollLeft - written) > .5) main.scrollLeft = written;
   });
   centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
-  editor.on("destroy", () => { timeline?.dispose(); centering.disconnect(); clearTimeout(motionEnd); });
+  editor.on("destroy", () => { timeline?.dispose(); centering.disconnect(); clearTimeout(motionEnd); divider.dispose(); });
   window.addEventListener('strom-toggle-left-sidebar',()=>{if(!document.querySelector('dialog:modal'))setOpen(!open,true,false);});
   setOpen(open);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);

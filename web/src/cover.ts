@@ -25,6 +25,9 @@ const blocks = [
   "Logo",
   "Covergrafik",
 ];
+/** Optional imported line height; every existing title page keeps 1.2. */
+export const coverLineHeight = (item: CoverItem) =>
+  typeof item.lineHeight === "number" && item.lineHeight >= 0.5 && item.lineHeight <= 4 ? item.lineHeight : undefined;
 export const coverTextStyle = (item: CoverItem) => ({
   fontFamily: ["Helvetica", "Sans Serif"].includes(item.font ?? "")
     ? "Arial"
@@ -38,7 +41,9 @@ export const coverTextStyle = (item: CoverItem) => ({
   color: item.color ?? "#000000",
   textAlign: item.align ?? "left",
   whiteSpace: "pre-wrap",
-  lineHeight: "1.2",
+  lineHeight: String(coverLineHeight(item) ?? 1.2),
+  // Tight imported lines may let an accent rise slightly above the box.
+  ...(coverLineHeight(item) ? { overflow: "visible" } : {}),
   overflowWrap: "anywhere",
 });
 function instantiate(source: CoverData): CoverData {

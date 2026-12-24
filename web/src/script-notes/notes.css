@@ -1,7 +1,7 @@
 .script-note {display:block;position:relative;box-sizing:border-box;flex:none;width:100%;margin:8px 0;padding:10px 12px;border:1px solid #aeb6bc;border-radius:3px;background:#eceeef;color:#28323a;font:normal 12pt/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;}
 .script-note-text {display:block;box-sizing:border-box;width:100%;min-height:1.35em;margin:0;padding:0;border:0;border-radius:0;outline:0;box-shadow:none;appearance:none;background:transparent;color:inherit;font:inherit;line-height:inherit;letter-spacing:normal;resize:none;overflow:hidden;white-space:pre-wrap;}
 
-.script-note-time {display:block;margin-top:5px;font:normal 9pt/1.35 system-ui,sans-serif;color:var(--shell-signal, #77c4a2);}
+.script-note-time {display:block;margin-top:5px;font:normal 10.5pt/1.35 system-ui,sans-serif;color:var(--shell-signal, #77c4a2);}
 .script-note-time[hidden] {display:none;}
 .script-note.is-done {border-left:4px solid #21834f;background:#e4eee7;}
 .tiptap:has(>.script-note)>p:first-of-type {margin-top:0;}

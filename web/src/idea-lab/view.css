@@ -27,7 +27,7 @@ body.idea-lab-active #workshop-content { top:var(--menubar-height,30px); }
 
 /* Approved local palette, 195e1f7. The surrounding application keeps its theme. */
 .idea-lab { background:#1B2127; color:#E1E5E8; }
-.lab-layout { gap:0; border:1px solid #4A5660; border-radius:6px; overflow:hidden; }
+.lab-layout { grid-template-columns:var(--lab-list-width,minmax(210px,29%)) minmax(0,1fr); gap:0; border:1px solid #4A5660; border-radius:6px; overflow:hidden; }
 .lab-sidebar { background:#303B45; padding:14px; gap:12px; }
 .lab-controls { align-items:center; border-bottom:1px solid #4A5660; padding-bottom:12px; }
 .lab-controls > button:first-child,.lab-new-note { color:#D6BD8E; }
@@ -41,17 +41,19 @@ body.idea-lab-active #workshop-content { top:var(--menubar-height,30px); }
 .lab-item-icon { flex:none; display:inline-flex; width:18px; color:#B7C0C6; }
 .lab-row[data-lab-kind="collections"] .lab-item-icon { color:#D6BD8E; }
 .lab-item-icon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
-.lab-note { background:#E1DED6; color:#3D4448; padding:0; gap:0; }
+.lab-note { background:#E9E6DE; color:#3D4448; padding:0; gap:0; }
 .lab-note-bar { padding:14px 18px; border-bottom:1px solid #C8C5BD; }
 .lab-note-bar input { background:transparent; color:#3D4448; border:0; padding:4px 0; }
 .lab-note-bar button { background:transparent; color:#5E6466; border-color:#C8C5BD; }
-.lab-text { background:transparent; color:#3D4448; border:0; border-radius:0; margin:0; resize:vertical; }
+/* The note itself: bundled script typeface, black, scaled with the interface. */
+.lab-text { font:400 calc(20px * var(--ui-scale))/1.5 "Courier Prime","Courier New",monospace; background:transparent; color:#000000; border:0; border-radius:0; margin:0; resize:vertical; }
 .lab-text::placeholder,.lab-note-bar input::placeholder { color:#5E6466; opacity:1; }
 .lab-note .lab-status { color:#5E6466; opacity:1; border-top:1px solid #C8C5BD; padding:10px 18px; }
 .lab-note .lab-error { color:#7D361E; }
 .lab-empty { color:#5E6466; padding:18px; opacity:1; }
-.lab-conflicts { margin:10px 18px; background:#E1DED6; color:#5E6466; border-color:#C8C5BD; }
+.lab-conflicts { margin:10px 18px; background:#E9E6DE; color:#5E6466; border-color:#C8C5BD; }
 .lab-note :is(input,textarea)::selection { background:#D2BD94; color:#242A2E; }
 
 .idea-lab .lab-note-bar > input,.idea-lab .lab-text { appearance:none; border:0; box-shadow:none; }
 .idea-lab .lab-note-bar > input:focus-visible,.idea-lab .lab-text:focus-visible { outline:1px solid #978565; outline-offset:-2px; box-shadow:none; }
+@media(max-width:700px){.lab-layout{grid-template-columns:minmax(0,1fr);}}

@@ -394,6 +394,11 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     ...document.querySelectorAll<HTMLDetailsElement>("nav > details"),
   ];
   let openedByHover: HTMLDetailsElement | undefined;
+  // A new interface scale moves the menu headings below a resting pointer.
+  // Only a real movement may switch to the neighbouring menu.
+  let pointer: { x: number; y: number } | undefined;
+  for (const type of ["pointermove", "pointerdown"] as const)
+    document.addEventListener(type, (e) => { pointer = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
   for (const menu of menus) {
     const summary = menu.querySelector("summary")!;
     summary.addEventListener("click", (e) => {
@@ -403,7 +408,8 @@ export function interaction(editor: Editor, change: (k: number) => void) {
       close();
       menu.open = open;
     });
-    summary.addEventListener("pointerenter", () => {
+    summary.addEventListener("pointerenter", (e) => {
+      if (pointer?.x === e.clientX && pointer.y === e.clientY) return;
       if (menus.some((d) => d.open) && !menu.open) {
         close();
         menu.open = true;

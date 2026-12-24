@@ -644,6 +644,13 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
 
 export type Ideas = ReturnType<typeof initializeIdeas>;
 
+/** Same visible on/off mark as the short view of the idea list. */
+export function switchMark() {
+  const mark = document.createElement("span");
+  mark.className = "switch"; mark.setAttribute("aria-hidden", "true");
+  return mark;
+}
+
 /** Short-view toggle shown above a list host. */
 export function shortToggle(ideas: Ideas, view: "side" | "forge", parent: HTMLElement) {
   const toggle = document.createElement("button");

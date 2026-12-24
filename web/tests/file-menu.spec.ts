@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect } from "./helpers/platform-test";
 import { openFileSubmenu } from "./helpers/menus";
@@ -73,8 +74,7 @@ test("grouped file menu and submenus stay reachable by pointer and keyboard at n
   }
   for (const [width, height] of [[900, 700], [420, 650]]) for (const scale of [100, 150, 200]) {
     await page.setViewportSize({ width, height });
-    await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
-    await page.locator("#ui-scale").fill(String(scale)); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
+    await chooseUiScale(page, String(scale));
     for (const title of ["Exportieren", "Google Drive"] as const) {
       await openFileSubmenu(page, title);
       const owner = page.locator(title === "Exportieren" ? "#file-export-menu" : "#file-drive-menu");

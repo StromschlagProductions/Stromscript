@@ -1583,18 +1583,6 @@ input[type="checkbox"] {
   overflow: auto;
   max-width: 90vw;
 }
-.scale-controls {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.scale-controls input {
-  width: 6em;
-}
-.ui-scale-dialog {
-  width: min(680px, 94vw);
-}
 .focus main,
 .no-nav main {
   width: 100%;
@@ -2061,8 +2049,7 @@ aside h2 {
   min-width: 0;
   color: #20262c;
   background: #f4f5f6;
-  /* 19.12.2026: 90 % of the former 14 px base (12,6 → 13). */
-  font-size: calc(13px * var(--ui-scale));
+  font-size: calc(14px * var(--ui-scale));
 }
 .navigator-status-row {
   display: flex;
@@ -2146,18 +2133,6 @@ aside h2 {
   width: 100%;
   height: auto;
   bottom: 0;
-}
-.ui-scale-dialog {
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100dvh - 32px);
-  padding: 16px;
-}
-.ui-scale-dialog p {
-  max-width: 36em;
-}
-.scale-controls {
-  flex-wrap: wrap;
 }
 @media (max-width: 1300px) {
 
@@ -2304,10 +2279,14 @@ aside {
   flex-wrap: nowrap;
   line-height: 1.2;
 }
+#navigator-status #status {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
 #navigator-status #project-location {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
   line-height: 1.2;
 }
 .navigator-document-status {
@@ -2411,5 +2390,5 @@ body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-joined { mar
 body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { margin-top: 13.8pt; }
 
 /* I29: a visible check distinguishes view state from a plain command. */
-:is(#focus, #nav, #menu-left-sidebar, #cast-toggle)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
-:is(#focus, #nav, #menu-left-sidebar, #cast-toggle)[aria-pressed="true"]::before { visibility: visible; }
+:is(#focus, #nav, #menu-left-sidebar)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
+:is(#focus, #nav, #menu-left-sidebar)[aria-pressed="true"]::before { visibility: visible; }

@@ -9,6 +9,7 @@ import {copyLabNote} from './project-copy';
 import {uuid,primary,dotKey,collectionIds,noteIds,noteDeleted,hasDeletion,writeCollection,writeNote,deleteNote,deleteCollection,restoreNote,restoreCollection,duplicateNote,resolveNote,exportCollection,type LabData,type Note} from './model';
 import type {LabSnapshot} from './store';
 import './view.css';
+import {paneSplitter} from '../pane-splitter';
 const positions=new Map<string,{collection?:string;note?:string;start?:number;end?:number;scroll?:number}>();
 let lastTextControl:HTMLInputElement|HTMLTextAreaElement|undefined;
 /** Menu history follows the plain text field; it must never undo a hidden script. */
@@ -30,6 +31,12 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  const tree=el('div',left);tree.className='lab-tree';tree.setAttribute('aria-label','Sammlungen');
  const newNoteButton=button(left,'+ Neue Notiz',()=>void perform(()=>selectedCollection&&newNote(selectedCollection)));newNoteButton.className='lab-new-note';
  const pane=el('section',layout);pane.className='lab-note';pane.setAttribute('aria-label','Notiz');
+ // Divider between list and writing surface, independent of the main navigation.
+ const scale=()=>Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale'))||1;
+ const divider=paneSplitter({parent:left,label:'Breite der Sammlungsliste',key:'stromscript-lab-list-width',width:()=>left.getBoundingClientRect().width,
+  bounds:()=>[190*scale(),layout.getBoundingClientRect().width-320*scale()],
+  apply:width=>{if(width===undefined)layout.style.removeProperty('--lab-list-width');else layout.style.setProperty('--lab-list-width',width+'px');}});
+ const layoutSize=new ResizeObserver(()=>divider.refresh());layoutSize.observe(layout);
  const noteBar=el('div',pane);noteBar.className='lab-note-bar';
  const title=el('input',noteBar);title.type='text';title.setAttribute('aria-label','Notiztitel');title.placeholder='Notiztitel';title.maxLength=4096;
  const more=button(noteBar,'⋯',()=>{if(selectedNote)menu('notes',selectedNote,more);});more.setAttribute('aria-label','Notizaktionen');
@@ -162,5 +169,5 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  };
  const unwatch=service.watch(scope=>{if(!scope||scope===snapshot?.space.id||!snapshot)scheduledRefresh();});
  void refresh();
- return()=>{remember();if(snapshot&&selectedNote)service.forget(snapshot.space.id,selectedNote);disposed=true;revision++;clearTimeout(refreshTimer);unwatch();stopSort();closeMenu();for(const d of dialogs)d.close();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);root.remove();};
+ return()=>{remember();if(snapshot&&selectedNote)service.forget(snapshot.space.id,selectedNote);disposed=true;revision++;layoutSize.disconnect();divider.dispose();clearTimeout(refreshTimer);unwatch();stopSort();closeMenu();for(const d of dialogs)d.close();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',keys,true);root.remove();};
 }

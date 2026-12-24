@@ -587,7 +587,11 @@ export async function output(
         const size = item.size ?? 12;
         let lineIndex = 0;
         fonts.cover = font;metrics.cover=fontMetrics;
-        const coverBaseline=baselineOffset("cover",size,size*1.2);
+        const imported = typeof item.lineHeight === "number" && item.lineHeight >= 0.5 && item.lineHeight <= 4;
+        const leading = size * (imported ? item.lineHeight! : 1.2);
+        // Same rule as the editor: tight imported lines are not cut at the box.
+        const bleed = imported ? size / 2 : 0;
+        const coverBaseline=baselineOffset("cover",size,leading);
         const coverLines = lines(
           [{ text: item.text ?? "", font: "cover" }],
           item.width * mm,
@@ -597,10 +601,10 @@ export async function output(
         sheet.pushOperators(
           pushGraphicsState(),
           rectangle(
-            item.x * mm,
-            H - (item.y + item.height) * mm,
-            item.width * mm,
-            item.height * mm,
+            item.x * mm - bleed,
+            H - (item.y + item.height) * mm - bleed,
+            item.width * mm + 2 * bleed,
+            item.height * mm + 2 * bleed,
           ),
           clip(),
           endPath(),
@@ -616,7 +620,7 @@ export async function output(
                   : 0;
           sheet.drawText(line, {
             x: item.x * mm + align,
-            y: H - item.y * mm - coverBaseline - lineIndex++ * size * 1.2,
+            y: H - item.y * mm - coverBaseline - lineIndex++ * leading,
             font,
             size,
             color: ink,
@@ -625,11 +629,11 @@ export async function output(
             sheet.drawLine({
               start: {
                 x: item.x * mm + align,
-                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * size * 1.2 - 1,
+                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * leading - 1,
               },
               end: {
                 x: item.x * mm + align + width,
-                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * size * 1.2 - 1,
+                y: H - item.y * mm - coverBaseline - (lineIndex - 1) * leading - 1,
               },
               color: ink,
               thickness: 0.5,

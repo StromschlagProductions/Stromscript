@@ -225,6 +225,8 @@ export interface CoverItem {
   size?: number;
   font?: string;
   align?: "left" | "center" | "right";
+  /** Line height as a factor of the point size; 1.2 when absent. */
+  lineHeight?: number;
 }
 export interface CoverData {
   [key: string]: unknown;

@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { selectLayoutProfile } from "./helpers/menus";
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { browseToAuthorParagraph } from "./helpers/author-scroll";
@@ -217,8 +218,7 @@ test("B24 reduced motion, narrow clamping, persisted closed state and status acc
   await page.locator("#navigator-toggle").click(); await frames(page);
   await page.evaluate(() => { document.querySelector("#status")!.textContent = "SYNTHETISCHER KONFLIKT – Ablage verweigert"; });
   await expect(page.locator("#workspace-status")).toBeVisible(); await expect(page.locator("#workspace-status")).toContainText("KONFLIKT");
-  await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
-  await page.locator("#ui-scale").fill("200"); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
+  await chooseUiScale(page, "200");
   for (const width of nativeApp ? [900] : [600, 900]) {
     await windowSize(page, width, 760); await frames(page);
     expect(await page.locator("header nav > details > summary").evaluateAll(items => items.every(el => {

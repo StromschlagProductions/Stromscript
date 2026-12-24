@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { openProductionSection, openRoleTab } from "./helpers/menus";
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
@@ -18,11 +19,7 @@ async function ready(page: Page) {
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
 }
 async function scale(page: Page, n: number) {
-  await page.getByText("Ansicht", { exact: true }).click();
-  await page.locator("#ui-scale-settings").click();
-  await page.locator("#ui-scale").fill(String(n));
-  await page.locator("#ui-scale").press("Tab");
-  await page.locator("#ui-scale-close").click();
+  await chooseUiScale(page, String(n));
   await expect(page.locator("html")).toHaveAttribute(
     "data-ui-scale",
     String(n),
@@ -65,19 +62,17 @@ test("UI-Skalierung bleibt frei eingebbar; Skriptzoom-Dropdown bleibt unabhängi
     return { pages: p.pageCount, placements: p.placements };
   }, big);
   expect(pdfAfter).toEqual(pdfBefore);
-  await page.getByText("Ansicht", { exact: true }).click();
-  await page.locator("#ui-scale-settings").click();
-  await page.locator("#ui-scale-plus").click();
-  await expect(page.locator("#ui-scale")).toHaveValue("155");
-  await page.locator("#ui-scale-minus").click();
-  await page.locator("#ui-scale").fill("133");
-  await page.locator("#ui-scale").press("Tab");
-  await page.locator("#ui-scale-close").click();
+  // A value of an earlier version stays in force and is shown truthfully.
+  await chooseUiScale(page, 133);
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
   await expect(page.locator("#status")).toHaveText("Lokal bereit");
   await ensureDocument(page);
   await expect(page.locator("html")).toHaveAttribute("data-ui-scale", "133");
+  await expect(page.locator("#ui-scale-select")).toHaveValue("133");
+  await expect(page.locator("#ui-scale-select option").first()).toHaveText("133 % (bisher)");
+  await chooseUiScale(page, 125);
+  await expect(page.locator("#ui-scale-select option")).toHaveCount(9);
   await expect(page.locator("#zoom")).toHaveValue("125");
 });
 test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mit weißem Papier unabhängig vom Browserdesign", async ({

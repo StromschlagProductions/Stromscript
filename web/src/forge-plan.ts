@@ -169,7 +169,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     let last: HTMLElement | undefined;
     for (const entry of [...entries].sort((a, b) => a.at - b.at)) {
       const percent = percentFor(entry.at, context), x = percent / 100 * width;
-      const text = firstLine(entry.text, 40), estimate = Math.min(190, text.length * 7 + 26);
+      const text = firstLine(entry.text, 40), estimate = Math.min(190, text.length * 7.6 + 26);
       const flip = x + estimate > width;
       const [from, to] = flip ? [x - estimate, x] : [x, x + estimate];
       let row = rows.findIndex(right => right + 4 <= from);

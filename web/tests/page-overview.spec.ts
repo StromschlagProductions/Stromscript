@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { openProductionSection } from "./helpers/menus";
 import { selectLayoutProfile, openRoleTab } from "./helpers/menus";
 import { chooseOverviewSize } from "./helpers/overview-controls";
@@ -129,8 +130,7 @@ for (const profile of ["classic", "compact"]) test(`exact ${profile} output with
   await page.getByRole("checkbox", { name: "Hervorheben JONAS", exact: true }).check();
   await page.getByRole("checkbox", { name: "Hervorheben SFX", exact: true }).check();
   for (const scale of [125, 150]) for (const size of ["Klein", "Groß"]) {
-    await page.locator("header summary").filter({ hasText: /^Ansicht$/ }).click();
-    await page.locator("#ui-scale-settings").click(); await page.locator("#ui-scale-presets").selectOption(String(scale)); await page.locator("#ui-scale-close").click();
+    await chooseUiScale(page, String(scale));
     await chooseOverviewSize(page, size);
     await expect(page.locator(".overview-sheet").first()).toHaveCSS("width", size === "Klein" ? "174px" : "270px");
     await expect(page.locator(".overview-sheet").first()).toBeInViewport();

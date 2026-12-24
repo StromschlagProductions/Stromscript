@@ -291,12 +291,13 @@ test("Besetzungszeile ist abgeleitet, blau und ausblendbar; Navigator nutzt die 
   ).toHaveCount(0);
   await expect(page.locator("#scenes button")).toHaveCount(2);
   await page.getByText("Ansicht", { exact: true }).click();
-  await page.locator("#cast-toggle").click();
+  await page.locator("#cast-position").selectOption("hidden");
+  await page.keyboard.press("Escape");
   await expect(box).toBeHidden();
   const d = await save(page);
   expect(d.blocks).toEqual(studio.blocks);
   await page.getByText("Ansicht", { exact: true }).click();
-  await page.locator("#cast-toggle").click();
+  await page.locator("#cast-position").selectOption("left");
   await expect(box).toBeVisible();
   if (info.project.name === "chromium" && process.env.STROM_SHOTS)
     await page.screenshot({

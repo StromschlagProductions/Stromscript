@@ -22,14 +22,14 @@ export function distributeToolbarCommands() {
   const file = contents('Datei'), view = contents('Ansicht');
   file.append(element('fountain-export'), element('preview'), element('print'));
   command(file, 'pdf', 'PDF exportieren …');
-  const profile = element<HTMLSelectElement>('profile'); profile.setAttribute('aria-label', 'Layout-Profil');
-  const label = document.createElement('label'); label.append('Layout-Profil ', profile);
+  const profile = element<HTMLSelectElement>('profile'); profile.setAttribute('aria-label', 'Layoutprofil');
+  const label = document.createElement('label'); label.append('Layoutprofil ', profile);
   view.append(label, element('font-import'));
   const zoomLabel = document.createElement('label'), zoom = document.createElement('select'), originalZoom = element<HTMLSelectElement>('zoom');
   zoomLabel.append('Skriptzoom ', zoom); zoom.id = 'menu-zoom'; zoom.setAttribute('aria-label', 'Skriptzoom'); zoom.innerHTML = originalZoom.innerHTML;
   zoom.onchange = () => { originalZoom.value = zoom.value; originalZoom.dispatchEvent(new Event('change', { bubbles: true })); };
   refresh.push(() => { zoom.value = originalZoom.value; zoom.disabled = originalZoom.disabled; }); view.append(zoomLabel);
-  view.append(element('cast-toggle'), element('cast-alignment').closest('label')!, element('cover-toggle'), element('take-position').closest('label')!, element('format-colors'));
+  view.append(element('cast-position').closest('label')!, element('cover-toggle'), element('take-position').closest('label')!, element('format-colors'));
   for (const owner of menus) owner.addEventListener('toggle', () => { if (owner.open) refresh.forEach(update => update()); });
   refresh.forEach(update => update());
 }
@@ -55,23 +55,26 @@ export function finalizeMenuLayout() {
   const detached = new Map([...view.querySelectorAll<HTMLElement>('[id]')].map(node => [node.id, node]));
   const add = (id: string) => { const node = detached.get(id) ?? element(id); remaining.delete(node.closest('label') ?? node); view.append(node.closest('label') ?? node); };
   view.replaceChildren();
-  add('ui-scale-settings');add('menu-zoom');add('focus');add('nav');
+  add('ui-scale-select');add('menu-zoom');add('focus');add('nav');
   const left=document.createElement('button');left.id='menu-left-sidebar';left.textContent='Linke Seitenleiste ein-/ausblenden · Umschalt+F6';
   left.onclick=()=>window.dispatchEvent(new Event('strom-toggle-left-sidebar'));view.append(left);
   add('overview-size-menu');view.append(separator());
-  add('cast-toggle');add('cast-alignment');add('profile');add('format-colors');add('take-position');add('font-import');add('page-settings');
+  add('profile');add('format-colors');add('take-position');add('cast-position');add('page-settings');
+  // The private script font belongs to the existing Google Drive area. The
+  // same command shows its verified local state and opens the one setup window.
+  const font=detached.get('font-import')!;remaining.delete(font);
+  document.querySelector('#file-drive-menu > .submenu-items')!.append(font);
   remaining.delete(detached.get('cover-toggle')!);
   const hidden=document.createElement('div');hidden.hidden=true;hidden.append(detached.get('cover-toggle')!);document.querySelector('#app')!.append(hidden);
   remaining.forEach(node=>{if((node as HTMLElement).classList.contains('menu-separator'))return;if(node.isConnected||node.parentElement===null)view.append(node);});
-  element('nav').textContent='Rechte Seitenleiste ein-/ausblenden · F6';element('cast-toggle').textContent='Szenenbesetzung anzeigen';
+  element('nav').textContent='Rechte Seitenleiste ein-/ausblenden · F6';
   const coverEditor=document.createElement('button');coverEditor.id='cover-editor-open';coverEditor.textContent='Titelblatt-Editor …';
   coverEditor.onclick=()=>window.dispatchEvent(new Event('strom-open-cover-editor'));content('Werkzeuge').prepend(coverEditor);
   const states = () => {
     element('focus').setAttribute('aria-pressed', String(document.body.classList.contains('focus')));
-    element('cast-toggle').setAttribute('aria-pressed', String(document.body.dataset.cast === 'visible'));
     element('menu-left-sidebar').setAttribute('aria-pressed',String(document.body.classList.contains('workshop-open')));
   };
-  new MutationObserver(states).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-cast'] }); states();
+  new MutationObserver(states).observe(document.body, { attributes: true, attributeFilter: ['class'] }); states();
   const project = document.createElement('details'); project.className = 'submenu'; project.id = 'file-project-menu';
   project.innerHTML = '<summary>Projekt</summary><div class="submenu-items"></div>';
   project.lastElementChild!.append(element('locations')); touchSubmenu(project); content('Datei').append(separator(), project);

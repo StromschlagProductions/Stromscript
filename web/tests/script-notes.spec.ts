@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { writingDevice } from "../writing-device";
 import {notesView,noteAction,ideaContext} from './helpers/forge-ui';
 import {test,expect,type Page,type Locator} from '@playwright/test';
@@ -127,7 +128,7 @@ test('long notes grow without clipping across pages, use full profile width and 
   const metrics=()=>field.evaluate(el=>{const f=el as HTMLTextAreaElement,r=f.getBoundingClientRect(),box=f.closest('.script-note')!.getBoundingClientRect(),p=document.querySelector('.tiptap>p')!.getBoundingClientRect(),s=getComputedStyle(f);return {scroll:f.scrollHeight,height:f.clientHeight,overflow:s.overflowY,font:s.fontFamily,size:s.fontSize,weight:s.fontWeight,width:box.width,scriptWidth:p.width,x:box.x,px:p.x,scaled:r.height};});
   const first=await metrics();expect(first.height).toBeGreaterThan(2500);expect(first.scroll).toBeLessThanOrEqual(first.height+1);expect(first.overflow).toBe('hidden');expect(first.font).toContain('system-ui');expect(first.size).toBe('16px');expect(first.weight).toBe('400');expect(first.width).toBeCloseTo(first.scriptWidth,1);expect(first.x).toBeCloseTo(first.px,1);
   await page.locator('#zoom').selectOption('150');await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');expect((await metrics()).scaled/first.scaled).toBeCloseTo(1.5,1);
-  await page.getByText('Ansicht',{exact:true}).click();await page.locator('#ui-scale-settings').click();await page.locator('#ui-scale').fill('140');await page.locator('#ui-scale').press('Tab');await page.locator('#ui-scale-close').click();expect((await metrics()).scaled/first.scaled).toBeCloseTo(1.5,1);
+  await chooseUiScale(page, '140');expect((await metrics()).scaled/first.scaled).toBeCloseTo(1.5,1);
   await field.focus();await field.press('Control+End');await field.evaluate(el=>el.scrollIntoView({block:'end'}));await page.screenshot({path:info.outputPath(`long-note-${profile}-end.png`)});
   const last=await page.locator('.tiptap>p').last().boundingBox(),box=await page.locator('.script-note').boundingBox();expect(last!.y).toBeGreaterThanOrEqual(box!.y+box!.height);
   await page.locator('#zoom').selectOption('100');await notesView(page,'Nur Skript');await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#paper')).toHaveAttribute('data-pagination','ready');

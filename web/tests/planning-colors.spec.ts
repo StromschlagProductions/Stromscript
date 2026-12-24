@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { openRoleTab } from "./helpers/menus";
 
 import {showForge} from './helpers/forge-ui';
@@ -131,8 +132,7 @@ test("color presets remain keyboard accessible at 125/150 percent and a retired 
   await open(page, planningFixture());
   for (const [scale, width, height] of [[125, 1600, 1000], [150, 768, 1024], [125, 420, 780]]) {
     await page.setViewportSize({ width, height });
-    await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
-    await page.locator("#ui-scale").fill(String(scale)); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
+    await chooseUiScale(page, String(scale));
     await colors(page);
     for (const preset of ["Standard", "Monochrom", "Custom 1", "Custom 2"]) {
       const option = radio(page, preset); await option.focus(); await page.keyboard.press("Space"); await expect(option).toBeChecked();

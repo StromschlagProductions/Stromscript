@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import {test,expect,type Page,type Locator} from '@playwright/test';
 const id=(n:number)=>`13403900-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const fixture=()=>({format:'stromscript',version:2,documentId:id(90),blocks:[{id:id(1),kind:0,runs:[['SYNTHETISCHE KONTEXTMENÜPROBE',false,false]]},{id:id(2),kind:3,runs:[['Feler und Feler. Tathse bleibt getrennt.',true,true,true]]},{id:id(3),kind:3,runs:[]}],project:{ideas:[{id:id(10),text:'Feler in der Idee.\nZweite Zeile.'},{id:id(11),text:'Tathse in anderer Idee.'}],scriptNotes:{format:'stromscript.script-notes',version:1,items:[{ideaId:id(10),position:0}]}}});
@@ -64,7 +65,7 @@ test('note text, selected text, free field area, rebuilt note-only widgets and v
 test('a submenu click after keyboard close has one stable owner without depending on another hover or changing script data',async({page})=>{
  await open(page);const before=await script(page);
  for(const scale of ['125','150']){
-  await page.getByText('Ansicht',{exact:true}).click();await page.locator('#ui-scale-settings').click();await page.locator('#ui-scale-presets').selectOption(scale);await page.locator('#ui-scale-close').click();
+  await chooseUiScale(page, scale);
   await page.getByText('Ansicht',{exact:true}).click();const heading=page.locator('#overview-size-menu > summary');await heading.scrollIntoViewIfNeeded();const r=(await heading.boundingBox())!;await page.mouse.move(r.x+r.width/2,r.y+r.height/2);
   await expect(page.locator('#overview-size-menu')).toHaveAttribute('open','');await page.mouse.down();await page.mouse.up();await expect(page.getByRole('menuitemradio',{name:'Klein',exact:true})).toBeVisible();
   await heading.focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('menuitemradio',{name:'Klein',exact:true})).toBeFocused();await page.keyboard.press('ArrowLeft');await expect(heading).toBeFocused();await expect(page.locator('#overview-size-menu')).not.toHaveAttribute('open','');
@@ -80,5 +81,5 @@ test('a stationary pointer re-hit-test preserves the pressed submenu until the a
  // A layout-only hit target inside the same parent menu, under the unmoved
  // mouse, reproduces the browser's real hit-test change without fake clicks.
  await page.evaluate(({x,y})=>{const panel=document.querySelector('#overview-size-menu')!.parentElement!,cover=document.createElement('span');cover.id='stationary-menu-hit';cover.style.cssText=`position:fixed;left:${x-4}px;top:${y-4}px;width:8px;height:8px;z-index:10;`;cover.onpointerover=e=>{(window as any).stationaryMenuHit=e.isTrusted;};panel.append(cover);},{x,y});await page.mouse.move(x,y);await expect.poll(()=>page.evaluate(()=>(window as any).stationaryMenuHit)).toBe(true);await expect(choice).toBeVisible();
- await page.evaluate(()=>document.getElementById('stationary-menu-hit')!.remove());await page.locator('#cast-toggle').hover();await expect(page.locator('#overview-size-menu')).not.toHaveAttribute('open','');await heading.click();await choice.click();await expect(page.locator('#page-overview')).toHaveAttribute('data-size','small');expect(await script(page)).toEqual(before);
+ await page.evaluate(()=>document.getElementById('stationary-menu-hit')!.remove());await page.locator('#format-colors').hover();await expect(page.locator('#overview-size-menu')).not.toHaveAttribute('open','');await heading.click();await choice.click();await expect(page.locator('#page-overview')).toHaveAttribute('data-size','small');expect(await script(page)).toEqual(before);
 });

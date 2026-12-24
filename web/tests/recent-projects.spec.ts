@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { test, expect, type Page } from "@playwright/test";
 const fixture = (text: string) => ({ format: "stromscript", version: 1, blocks: [{ id: "82000000-0000-4000-8000-000000000001", kind: 3, runs: [[text, false, false]] }] });
 async function start(page: Page) { await page.goto("./"); await expect(page.locator("#status")).toHaveText("Lokal bereit"); }
@@ -49,8 +50,7 @@ test("submenu keyboard entry and viewport edges retain all long names and vertic
   await add(page, long); for (let i = 0; i < 13; i++) await add(page, `SYNTHETISCHE FASSUNG ${i}`);
   for (const [width, height] of [[1600, 1000], [420, 650]]) for (const scale of [100, 150, 200]) {
     await page.setViewportSize({ width, height });
-    await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
-    await page.locator("#ui-scale").fill(String(scale)); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
+    await chooseUiScale(page, String(scale));
     await page.getByText("Datei", { exact: true }).click(); await page.locator("#recent-projects").focus();
     await page.keyboard.press("ArrowRight");
     const panel = page.getByRole("group", { name: "Letzte Projekte", exact: true });

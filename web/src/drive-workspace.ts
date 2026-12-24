@@ -1018,6 +1018,13 @@ export async function driveManager() {
         void conflicts(e);
       });
   }
+  // Same command as in the Google Drive menu, including its verified state.
+  const fontCommand = document.querySelector<HTMLButtonElement>("#font-import");
+  if (fontCommand) {
+    const font = button(actions, fontCommand.textContent!, () => { d.close(); fontCommand.click(); });
+    font.id = "drive-font"; font.title = fontCommand.title;
+    font.classList.toggle("bohemian-confirmed", fontCommand.classList.contains("bohemian-confirmed"));
+  }
   button(actions, "Verbindung auf diesem Gerät trennen", () => {
     disconnectDrive();
     d.close();

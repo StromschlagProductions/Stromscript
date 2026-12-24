@@ -12,6 +12,7 @@ import { parseFountain } from "./fountain";
 import { namedKind, explicitKind, textDocument } from "./textflow";
 import { assignRole } from "./roles";
 import { importedDocument, normalizeImportedDocument } from "./import-normalization";
+import { coverPage, fadeInPixel, styleNumber, titleFlow, titlePage, wrappedLines } from "./title-flow";
 const tag = (e: Element) => e.localName.toLowerCase();
 const children = (e: Element, n: string) =>
   [...e.children].filter((c) => tag(c) === n);
@@ -240,23 +241,32 @@ export function parseScriptXML(
   const items: CoverItem[] = [];
   if(title){
     const titleNodes=[...title.getElementsByTagName('*')].filter(e=>['para','paragraph','image','picture'].includes(tag(e)));
-    let nextY=45,fallbackLayout=false;
+    const settings=children(root,'settings')[0];
+    const page=titlePage(key=>settings&&attr(settings,key)),flow=titleFlow(page);
+    let fallbackLayout=false,flowUsed=false;
     const warned=new Set<string>();
     const warn=(message:string)=>{if(!warned.has(message)){warned.add(message);warnings.push(message);}};
     const imageBytes=(ref:string)=>{
-      const clean=(v:string)=>{try{return decodeURIComponent(v).replaceAll('\\','/').replace(/^(?:\.\/)+/,'');}catch{return v;}};
-      const key=clean(ref),exact=Object.keys(media).find(path=>clean(path)===key);
+      const key=resourcePath(ref),exact=Object.keys(media).find(path=>resourcePath(path)===key);
       if(exact)return media[exact];
-      const matches=Object.keys(media).filter(path=>clean(path).toLowerCase()===key.toLowerCase());
+      const matches=Object.keys(media).filter(path=>resourcePath(path).toLowerCase()===key.toLowerCase());
       return matches.length===1?media[matches[0]]:undefined;
     };
-    for(const e of titleNodes){
-      const local=children(e,'style')[0],definition=styles.get(attr(local??e,'basestyle')??attr(e,'style')??'');
+    /** The named style followed by the styles it is based on. */
+    const styleChain=(ref:string)=>{
+      const chain:Element[]=[];
+      for(let style=styles.get(ref);style&&!chain.includes(style);){chain.push(style);const base:string|undefined=attr(style,'basestyle');style=base===undefined?undefined:styles.get(base);}
+      return chain;
+    };
+    const isPara=(e:Element)=>['para','paragraph'].includes(tag(e));
+    const resolve=(e:Element)=>{
+      const local=children(e,'style')[0],chain=styleChain(attr(local??e,'basestyle')??attr(e,'style')??''),definition:Element|undefined=chain[0];
+      const texts=children(e,'text'),lead=texts.find(t=>t.textContent)??texts[0];
       const fontNode=children(local??e,'font')[0]??children(e,'font')[0]??(definition&&children(definition,'font')[0]);
-      const nodes=[e,local,fontNode,definition,title].filter(Boolean) as Element[];
+      const nodes=[lead,e,local,fontNode,...chain,title].filter(Boolean) as Element[];
       const value=(...keys:string[])=>{for(const node of nodes)for(const key of keys){const v=attr(node,key);if(v!==undefined)return v;}return undefined;};
       // Font-local units describe typography, never the object's geometry.
-      const geometry=(key:string)=>{for(const node of [e,local,definition,title]){if(node){const v=attr(node,key);if(v!==undefined)return v;}}return undefined;};
+      const geometry=(key:string)=>{for(const node of [e,local,...chain,title]){if(node){const v=attr(node,key);if(v!==undefined)return v;}}return undefined;};
       const unit=(geometry('units')??geometry('unit'))?.toLowerCase();
       const factor=unit==='mm'?1:unit==='cm'?10:['pt','point','points'].includes(unit??'')?25.4/72:['in','inch','inches'].includes(unit??'')?25.4:unit==='px'?25.4/96:undefined;
       const dimension=(key:string,fallback:number,positive=false)=>{
@@ -264,22 +274,79 @@ export function parseScriptXML(
         if(raw!==undefined&&factor&&Number.isFinite(number)&&Math.abs(converted)<=10000&&(!positive||converted>0))return converted;
         fallbackLayout=true;return fallback;
       };
-      if(['para','paragraph'].includes(tag(e))){
-        const texts=children(e,'text'),runs=texts.flatMap(t=>xmlRuns(t,[flag(local??e,'bold',!!definition&&flag(definition,'bold')),flag(local??e,'italic',!!definition&&flag(definition,'italic')),flag(local??e,'underline',!!definition&&flag(definition,'underline'))]));
-        const text=runs.map(r=>r[0]).join('').replaceAll('\u2028','\n');if(!text)continue;
-        const family=value('font','font_name','family')??(fontNode&&(attr(fontNode,'name')??fontNode.textContent?.trim()))??'Courier Prime';
+      const has=(...keys:string[])=>keys.some(key=>geometry(key)!==undefined);
+      const inherited=(name:string)=>[...chain].reverse().reduce((old,style)=>flag(style,name,old),false);
+      const effective=(name:string)=>flag(e,name,local?flag(local,name,inherited(name)):inherited(name));
+      // Fade In paragraph layout: indents in tenths of a millimetre, spacing in lines.
+      const tenths=(key:string)=>(styleNumber(value(key),-1500,1500)??0)/10;
+      const left=page.left+tenths('leftindent'),width=page.width-page.right-tenths('rightindent')-left;
+      const box=width>=5?{x:left,width}:{x:page.left,width:page.width-page.left-page.right};
+      if(width<5)fallbackLayout=true;
+      return {texts,value,dimension,has,effective,box,color:importColor(lead)??importColor(e)??importColor(local)??chain.map(importColor).find(Boolean),
+        firstLine:tenths('firstlineindent'),before:styleNumber(value('spacebefore'),0,40)??0,after:styleNumber(value('spaceafter'),0,40)??0,spacing:styleNumber(value('linespacing'),.5,4)??1};
+    };
+    // The target page is A4. Other source formats keep their relative position.
+    const scaleX=Math.abs(page.width-coverPage.width)>1?coverPage.width/page.width:1,scaleY=Math.abs(page.height-coverPage.height)>1?coverPage.height/page.height:1;
+    const round=(n:number)=>Math.round(n*1000)/1000;
+    const onPage=(item:CoverItem)=>{
+      flowUsed=true;
+      item.x=round(item.x*scaleX);item.y=round(item.y*scaleY);item.width=round(item.width*scaleX);
+      if(item.type==='image'){item.height=round(item.width/item.aspectRatio!);}else item.height=round(item.height);
+      if(item.y+item.height>coverPage.height){item.y=Math.max(0,round(coverPage.height-item.height));warn('Das Titelblatt ist in der Quelle länger als eine Seite; überstehende Teile stehen am unteren Seitenrand. Originaldaten bleiben erhalten.');}
+      return item;
+    };
+    /** Text item that the directly following source paragraph may continue. */
+    let open:{item:CoverItem;style:string;bookmark?:string}|undefined;
+    for(const e of titleNodes){
+      const style=resolve(e),{texts,value,dimension,has,effective,box}=style;
+      if(isPara(e)){
+        const runs=texts.flatMap(t=>xmlRuns(t,[effective('bold'),effective('italic'),effective('underline')]));
+        const text=runs.map(r=>r[0]).join('').replaceAll('\u2028','\n');
+        const positioned=has('x','y','width','height');
+        const rawSize=value('size','font_size','fontsize'),size=styleNumber(rawSize,6,96)??12;
+        const line=flow.lineHeight(size,style.spacing);
+        if(!text){
+          open=undefined;
+          // An image paragraph is placed by its image; every other empty
+          // paragraph is an intended blank line of the title page.
+          if(!positioned&&![...e.getElementsByTagName('*')].some(n=>['image','picture'].includes(tag(n))))flow.place(line,style.before,style.after);
+          continue;
+        }
+        const family=value('font','font_name','family')??texts.map(t=>attr(t,'font')).find(Boolean)??children(children(e,'style')[0]??e,'font')[0]?.textContent?.trim()??'Courier Prime';
         const fonts:Record<string,string>={'courier':'Courier Prime','courier new':'Courier Prime','courier prime':'Courier Prime','arial':'Arial','helvetica':'Helvetica','sans serif':'Sans Serif','times':'Times Roman','times roman':'Times Roman','times new roman':'Times New Roman','serif':'Serif'};
         const font=fonts[family.toLowerCase()]??'Courier Prime';
         if(!fonts[family.toLowerCase()])warn(`Titelblattschrift „${family}“ wird als Courier Prime dargestellt; die Originalzuordnung bleibt in der Importquelle erhalten.`);
-        const rawSize=value('size','font_size','fontsize'),size=rawSize!==undefined&&Number.isFinite(Number(rawSize))&&Number(rawSize)>=6&&Number(rawSize)<=96?Number(rawSize):12;
         if(rawSize!==undefined&&size!==Number(rawSize))warn('Eine Titelblattschriftgröße ist nicht darstellbar; 12 pt verwendet. Originaldaten bleiben erhalten.');
-        const rawAlign=value('align','alignment','text-align')?.toLowerCase(),align=rawAlign==='left'||rawAlign==='right'||rawAlign==='center'?rawAlign:'center';
+        const rawAlign=value('align','alignment','text-align')?.toLowerCase(),align=rawAlign==='left'||rawAlign==='right'||rawAlign==='center'?rawAlign:positioned||rawAlign||!page.complete?'center':'left';
         if(rawAlign&&!['left','right','center'].includes(rawAlign))warn('Eine Titelblattausrichtung konnte nicht eindeutig übernommen werden; zentrierte Ersatzdarstellung und Originaldaten erhalten.');
         const first=runs[0],uniform=runs.every(r=>!!r[1]===!!first?.[1]&&!!r[2]===!!first?.[2]&&!!r[3]===!!first?.[3]);
-        if(!uniform)warn('Gemischte Auszeichnungen innerhalb eines Titelblattblocks bleiben in der Importquelle erhalten; der Block verwendet die erste Textauszeichnung.');
-        const x=dimension('x',30),y=dimension('y',nextY),width=dimension('width',150,true),height=dimension('height',Math.max(12,text.split('\n').length*size*25.4/72*1.25),true);
-        items.push({id:newId(),type:'text',x,y,width,height,text,size,font,align,bold:!!first?.[1],italic:!!first?.[2],underline:!!first?.[3],...(importColor(e)??importColor(local)??importColor(definition)?{color:importColor(e)??importColor(local)??importColor(definition)}:{})});nextY=y+height;
+        const sizes=new Set(texts.filter(t=>t.textContent).map(t=>attr(t,'size')??String(size)));
+        if(!uniform||sizes.size>1)warn('Gemischte Auszeichnungen innerhalb eines Titelblattblocks bleiben in der Importquelle erhalten; der Block verwendet die erste Textauszeichnung.');
+        const format={size,font,align,bold:!!first?.[1],italic:!!first?.[2],underline:!!first?.[3],...(style.color?{color:style.color}:{})} as const;
+        if(positioned){
+          open=undefined;
+          const x=dimension('x',box.x),y=dimension('y',flow.y),width=dimension('width',box.width,true),height=dimension('height',Math.max(12,text.split('\n').length*size*25.4/72*1.25),true);
+          items.push({id:newId(),type:'text',x,y,width,height,text,...format});flow.y=y+height;
+          continue;
+        }
+        if(!page.complete)fallbackLayout=true;
+        const shift=align==='left'&&style.firstLine&&!text.includes('\n')?style.firstLine:0;
+        const x=box.x+shift,width=Math.max(5,box.width-shift);
+        const height=wrappedLines(text,width,size,font==='Courier Prime')*line,bookmark=attr(e,'bookmark')||undefined;
+        const top=flow.place(height,style.before,style.after);
+        const key=JSON.stringify([format,x,width,style.spacing]);
+        // Directly following lines of the same design stay one editable block.
+        if(open&&open.style===key&&!style.before&&!(bookmark&&open.bookmark)){
+          open.item.text+='\n'+text;open.item.height=round(open.item.height+height);
+          if(style.after)open=undefined;
+          continue;
+        }
+        const names:Record<string,string>={title:'Titel',author:'Autor',contact:'Kontaktinformationen',copyright:'Copyright'};
+        const name=bookmark&&names[bookmark.toLowerCase()];
+        const item=onPage({id:newId(),type:'text',...(name?{name}:{}),x,y:top,width,height,text,...format,lineHeight:round(line/(size*25.4/72))});
+        items.push(item);open=style.after?undefined:{item,style:key,bookmark};
       }else{
+        open=undefined;
         let ref=value('src','filename','file','resource')??'';
         const resource=[...root.getElementsByTagName('*')].find(n=>n!==e&&attr(n,'id')===ref&&(attr(n,'src')||attr(n,'filename')||attr(n,'file')));
         if(resource)ref=attr(resource,'src')??attr(resource,'filename')??attr(resource,'file')??ref;
@@ -287,13 +354,27 @@ export function parseScriptXML(
         if(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(ref)&&ref.length<7_000_000)try{bytes=Uint8Array.from(atob(ref.split(',')[1]),c=>c.charCodeAt(0));}catch{/* warning below */}
         const png=!!bytes&&bytes.length>=24&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes![i]===v),jpeg=!!bytes&&bytes.length>=4&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
         if(!bytes||!png&&!jpeg){warn('Eine Titelblattgrafik konnte nicht übernommen werden; die Importquelle bleibt erhalten.');continue;}
-        let ratio=150/90;
-        if(png){const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),w=data.getUint32(16),h=data.getUint32(20);if(w>0&&h>0)ratio=w/h;}
-        if(jpeg)for(let offset=2;offset+8<bytes.length;){if(bytes[offset]!==255)break;const marker=bytes[offset+1],length=bytes[offset+2]*256+bytes[offset+3];if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)){const h=bytes[offset+5]*256+bytes[offset+6],w=bytes[offset+7]*256+bytes[offset+8];if(w&&h)ratio=w/h;break;}if(length<2)break;offset+=2+length;}
-        const width=dimension('width',150,true);
-        items.push({id:newId(),type:'image',name:'Importierte Titelblattgrafik',src:`data:image/${png?'png':'jpeg'};base64,${base64(bytes)}`,x:dimension('x',30),y:dimension('y',25),width,height:dimension('height',width/ratio,true),aspectRatio:ratio});
+        let pixels:[number,number]|undefined;
+        if(png){const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),w=data.getUint32(16),h=data.getUint32(20);if(w>0&&h>0)pixels=[w,h];}
+        if(jpeg)for(let offset=2;offset+8<bytes.length;){if(bytes[offset]!==255)break;const marker=bytes[offset+1],length=bytes[offset+2]*256+bytes[offset+3];if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)){const h=bytes[offset+5]*256+bytes[offset+6],w=bytes[offset+7]*256+bytes[offset+8];if(w&&h)pixels=[w,h];break;}if(length<2)break;offset+=2+length;}
+        const ratio=pixels?pixels[0]/pixels[1]:150/90;
+        const picture={id:newId(),type:'image' as const,name:'Importierte Titelblattgrafik',src:`data:image/${png?'png':'jpeg'};base64,${base64(bytes)}`,aspectRatio:ratio};
+        if(has('x','y')){
+          const width=dimension('width',150,true);
+          items.push({...picture,x:dimension('x',box.x),y:dimension('y',page.top),width,height:dimension('height',width/ratio,true)});
+          continue;
+        }
+        // The surrounding paragraph decides about indent, alignment and spacing.
+        const owner=e.parentElement?.closest('para,paragraph'),frame=owner?resolve(owner):style;
+        if(!page.complete||!pixels&&!has('width'))fallbackLayout=true;
+        const natural=has('width')?dimension('width',150,true):(pixels?pixels[0]*fadeInPixel:150)*(styleNumber(value('scale'),.01,20)??1);
+        const width=Math.min(natural,frame.box.width),height=has('width','height')&&width===natural?dimension('height',width/ratio,true):width/ratio;
+        const align=frame.value('align','alignment','text-align')?.toLowerCase()??(page.complete?'left':'center');
+        const x=frame.box.x+(align==='right'?frame.box.width-width:align==='left'?0:(frame.box.width-width)/2);
+        items.push(onPage({...picture,x,y:flow.place(height,frame.before,frame.after),width,height}));
       }
     }
+    if(flowUsed&&(scaleX!==1||scaleY!==1))warn('Das Seitenformat der Quelle ist nicht A4; das Titelblatt wurde im Verhältnis zur Seite übertragen.');
     if(fallbackLayout&&items.length)warn('Titelblatt teilweise mit Ersatzmaßen dargestellt: fehlende oder nicht unterstützte Positions-/Größenangaben. Die vollständige ursprüngliche Gestaltung bleibt in der Importquelle erhalten.');
   }
   if (unmapped.length)
@@ -313,6 +394,29 @@ export function parseScriptXML(
     blocks,
   }, "import");
 }
+/** Comparable archive path: relative, URL-decoded, forward slashes. */
+function resourcePath(value: string) {
+  try { return decodeURIComponent(value).replaceAll("\\", "/").replace(/^(?:\.\/)+/, ""); }
+  catch { return value; }
+}
+/** Archive names the document itself refers to, whatever their file extension. */
+function referencedResources(xml: string) {
+  const names = new Set<string>();
+  const dom = new DOMParser().parseFromString(xml, "application/xml");
+  for (const e of dom.getElementsByTagName("*"))
+    for (const key of ["src", "filename", "file", "resource"]) {
+      const value = attr(e, key);
+      if (value && value.length <= 1000) names.add(resourcePath(value).toLowerCase());
+    }
+  return names;
+}
+/** A picture is only used when the browser can actually decode it. */
+async function readablePicture(bytes: Uint8Array) {
+  const type = bytes[0] === 137 && bytes[1] === 80 ? "image/png" : bytes[0] === 255 && bytes[1] === 216 ? "image/jpeg" : undefined;
+  if (!type) return false;
+  try { const picture = await createImageBitmap(new Blob([bytes as BlobPart], { type })); picture.close(); return true; }
+  catch { return false; }
+}
 export async function importFile(file: File): Promise<Document> {
   const extension = file.name.split(".").at(-1)?.toLowerCase();
   if (file.size > (extension === "stromscript" ? 80_000_000 : 20_000_000))
@@ -328,36 +432,33 @@ export async function importFile(file: File): Promise<Document> {
   if (extension === "fdx") return parseScriptXML(await file.text(), "fdx");
   if (extension === "fadein") {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    let count = 0,
-      imageCount = 0,
-      imageBytes = 0;
-    const files = unzipSync(bytes, {
+    let count = 0;
+    const main = unzipSync(bytes, {
       filter: (f) => {
-        if (f.name === "document.xml") {
-          if (++count > 1 || f.originalSize > 20_000_000)
-            throw Error("document.xml ist zu groß oder mehrfach vorhanden.");
-          return true;
-        }
-        if (
-          (/\.(png|jpe?g)$/i.test(f.name) || /^(?:images|resources|assets)\//i.test(f.name)) &&
-          f.originalSize <= 5_000_000 &&
-          imageCount < 32 &&
-          imageBytes + f.originalSize <= 20_000_000
-        ) {
-          imageCount++;
-          imageBytes += f.originalSize;
-          return true;
-        }
-        return false;
+        if (f.name !== "document.xml") return false;
+        if (++count > 1 || f.originalSize > 20_000_000)
+          throw Error("document.xml ist zu groß oder mehrfach vorhanden.");
+        return true;
       },
-    });
-    if (!files["document.xml"])
+    })["document.xml"];
+    if (!main)
       throw Error("Der Fade-In-ZIP-Container enthält keine document.xml.");
-    const doc = parseScriptXML(
-      strFromU8(files["document.xml"]),
-      "fadein",
-      files,
-    );
+    const xml = strFromU8(main);
+    // Fade In stores pictures without a file extension in the archive root.
+    // Only entries named by the document are read, within unchanged limits.
+    const referenced = /<!DOCTYPE|<!ENTITY/i.test(xml) ? new Set<string>() : referencedResources(xml);
+    let imageCount = 0, imageBytes = 0;
+    const media = referenced.size ? unzipSync(bytes, {
+      filter: (f) => {
+        if (f.name === "document.xml" || !referenced.has(resourcePath(f.name).toLowerCase()) ||
+            f.originalSize > 5_000_000 || imageCount >= 32 || imageBytes + f.originalSize > 20_000_000) return false;
+        imageCount++;
+        imageBytes += f.originalSize;
+        return true;
+      },
+    }) : {};
+    for (const name of Object.keys(media)) if (!await readablePicture(media[name])) delete media[name];
+    const doc = parseScriptXML(xml, "fadein", media);
     (doc.sourceImport as any).archiveBase64 = base64(bytes);
     return doc;
   }

@@ -1,0 +1,22 @@
+/* Quiet line, comfortable grip: the visible divider is thinner than the area
+   that reacts to mouse, pen and touch. */
+.pane-splitter { position: relative; box-sizing: border-box; width: 10px; cursor: col-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline: 0; }
+.pane-splitter::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; background: transparent; }
+/* A short permanent mark shows where the divider can be taken. */
+.pane-splitter::before { content: ""; position: absolute; top: 50%; left: 50%; width: 3px; height: 34px; margin: -17px 0 0 -1.5px; border-radius: 2px; background: #7d8a95; z-index: 1; }
+.pane-splitter:is(:hover, :focus-visible, .dragging)::before { background: var(--shell-gold, #c5b38a); }
+.pane-splitter:hover::after, .pane-splitter:focus-visible::after, .pane-splitter.dragging::after { background: var(--shell-gold, #c5b38a); }
+.pane-splitter[hidden] { display: none; }
+body.resizing-pane, body.resizing-pane * { cursor: col-resize !important; user-select: none; -webkit-user-select: none; }
+#workshop > .pane-splitter { position: absolute; top: 0; bottom: 0; right: 0; z-index: 2; }
+#workshop > .pane-splitter::after { left: auto; right: 0; }
+#workshop > .pane-splitter::before { left: auto; right: 2px; }
+.lab-sidebar { position: relative; }
+.lab-sidebar > .pane-splitter::before { width: 4px; margin-left: -2px; background: #978565; }
+.lab-sidebar > .pane-splitter { position: absolute; top: 0; bottom: 0; right: -5px; z-index: 2; }
+.forge-thought-layout > .pane-splitter { align-self: stretch; justify-self: center; }
+.forge-thought-layout > .pane-splitter::after { background: var(--shell-line, #39434d); width: 1px; }
+.forge-thought-layout > .pane-splitter:is(:hover, :focus-visible, .dragging)::after { background: var(--shell-gold, #c5b38a); width: 2px; }
+@media (pointer: coarse) { .pane-splitter { width: 18px; } .pane-splitter::after { left: 8px; } .lab-sidebar > .pane-splitter { right: -9px; } }
+@media (max-width: 700px) { :is(.lab-sidebar, .forge-thought-layout) > .pane-splitter { display: none; } }
+@media print { .pane-splitter { display: none !important; } }

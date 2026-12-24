@@ -49,7 +49,7 @@ body.production-area #solo-bar, body.focus #solo-bar { display: none; }
 #roles-panel .solo-row.solo-sound { background: #272e36; }
 #roles-panel .solo-dot { width: 10px; height: 10px; border-radius: 50%; }
 #roles-panel .solo-name { text-align: left; min-width: 0; font-size: calc(14px * var(--ui-scale, 1)); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#roles-panel .solo-metrics { text-align: left; min-width: 0; font-size: calc(12px * var(--ui-scale, 1)); color: var(--shell-secondary, #aab4be); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#roles-panel .solo-metrics { text-align: left; min-width: 0; font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.3; color: var(--shell-secondary, #aab4be); white-space: normal; overflow-wrap: anywhere; }
 #roles-panel .solo-row button {
   width: 28px; height: 24px; min-height: 0; margin: 0; padding: 0;
   border: 1px solid var(--shell-line, #4a5560); border-radius: 4px; box-shadow: none;

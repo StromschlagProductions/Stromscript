@@ -270,6 +270,7 @@ export function initializeWritingWorkspace() {
     .querySelectorAll<HTMLElement>("header,.refinement,#document-tabs")
     .forEach((el) => resize.observe(el));
   window.addEventListener("resize", scheduleChrome);
+  window.addEventListener("strom-workshop-width", placeToggle);
   chrome();
   main.setAttribute("aria-label", "Skriptarbeitsfläche");
 }

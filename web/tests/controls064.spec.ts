@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import { ensureDocument } from "./helpers/document";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -223,11 +224,7 @@ test("kompakte Kopfzeile bleibt bei UI 100/150/200 lesbar und ohne Branding-Übe
   const rows = [];
   for (const scale of [100, 150, 200]) {
     if (scale !== 100) {
-      await page.getByText("Ansicht", { exact: true }).click();
-      await page.locator("#ui-scale-settings").click();
-      await page.locator("#ui-scale").fill(String(scale));
-      await page.locator("#ui-scale").press("Tab");
-      await page.locator("#ui-scale-close").click();
+      await chooseUiScale(page, String(scale));
     }
     const geometry = await page.evaluate(() => {
       const selectors = [

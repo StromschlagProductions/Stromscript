@@ -305,7 +305,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   });
   const extra = document.createElement("details");
   extra.innerHTML =
-    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><button id="cast-toggle">Szenenbesetzung umschalten</button><label>Szenenbesetzung ausrichten <select id="cast-alignment" aria-label="Szenenbesetzung ausrichten"><option value="left">Linksbündig</option><option value="right">Rechtsbündig</option></select></label><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><button id="locations">Schauplätze …</button><button id="format-colors">Formatfarben …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
+    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><label>Szenenbesetzung <select id="cast-position" aria-label="Szenenbesetzung"><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><button id="locations">Schauplätze …</button><button id="format-colors">Formatfarben …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
   document.querySelector("nav")!.append(extra);
   document
     .querySelectorAll<HTMLDetailsElement>("nav > details")
@@ -389,8 +389,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     document.body.dataset.cast = cast ? "visible" : "hidden";
     document.body.dataset.castAlignment = castAlignment;
     document.documentElement.style.setProperty("--cast-alignment",castAlignment);
-    value<HTMLSelectElement>("cast-alignment").value=castAlignment;
-    value<HTMLSelectElement>("cast-alignment").disabled=!activeEntry();
+    value<HTMLSelectElement>("cast-position").value = cast ? castAlignment : "hidden";
     document.body.dataset.takePosition = takePosition;
     document.documentElement.style.setProperty(
       "--view-zoom",
@@ -521,11 +520,10 @@ export function refine(editor: Editor, persist: () => unknown) {
   value<HTMLSelectElement>("take-position").onchange = (e) => {
     updateAuthorLayout({ takePosition: (e.target as HTMLSelectElement).value });
   };
-  value<HTMLSelectElement>("cast-alignment").onchange = (e) => {
-    updateAuthorLayout({castAlignment:(e.target as HTMLSelectElement).value});
-  };
-  value("cast-toggle").onclick = () => {
-    updateAuthorLayout({ cast: !cast });
+  // One choice for visibility and alignment. Hiding keeps the last alignment.
+  value<HTMLSelectElement>("cast-position").onchange = (e) => {
+    const position = (e.target as HTMLSelectElement).value;
+    updateAuthorLayout(position === "hidden" ? { cast: false } : { cast: true, castAlignment: position });
   };
   const bohemian = initializeBohemian(editor, bytes => {
     fontBytes=bytes;loadView();

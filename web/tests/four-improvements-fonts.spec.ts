@@ -1,10 +1,11 @@
+import {openFileSubmenu} from './helpers/menus';
 import {test,expect,type Page} from '@playwright/test';
 import {selectLayoutProfile} from './helpers/menus';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const setup=(p:Page)=>p.getByRole('dialog',{name:'Bohemian Typewriter einrichten',exact:true});
 async function open(page:Page){await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');if(process.env.STROM_EXPECTED_COMMIT)expect(await page.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(process.env.STROM_EXPECTED_COMMIT);await page.locator('#quick-new').click();await page.locator('.tiptap').click();await page.keyboard.type('SYNTHETISCHE ÄÖÜ SCHRIFTPROBE');await selectLayoutProfile(page,'compact');}
-async function settings(page:Page){await page.getByText('Ansicht',{exact:true}).click();await page.locator('#font-import').click();await expect(setup(page)).toBeVisible();}
+async function settings(page:Page){await openFileSubmenu(page,'Google Drive');await page.locator('#font-import').click();await expect(setup(page)).toBeVisible();}
 async function choose(page:Page,variant='a'){await page.locator('#font-file').setInputFiles({name:'SYNTHETIC-ONLY-'+variant+'.ttf',mimeType:'font/ttf',buffer:readFileSync('tests/fixtures/synthetic-bohemian-'+variant+'.ttf')});await expect(setup(page).locator('[role=status]')).toContainText('lokal geprüft und gespeichert');}
 const faces=(page:Page)=>page.evaluate(()=>[...document.fonts].filter(f=>f.family.replace(/["']/g,'')==='Bohemian Typewriter').map(f=>f.status));
 async function download(page:Page,id:string){const waiting=page.waitForEvent('download');await page.locator(id).evaluate((b:HTMLButtonElement)=>b.click());const file=await waiting,chunks:Buffer[]=[];for await(const chunk of(await file.createReadStream())!)chunks.push(chunk);return Buffer.concat(chunks);}

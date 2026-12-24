@@ -1,3 +1,4 @@
+import { chooseUiScale } from './helpers/ui-scale';
 import {showForge} from './helpers/forge-ui';
 import { test, expect, nativeHostFor } from "./helpers/platform-test";
 import { spawnSync } from "node:child_process";
@@ -83,8 +84,7 @@ test("all model words stay whole at uniform readable size, equal centered boxes 
   await start(page); const records: any[] = [];
   for (const width of (nativeHostFor(page) ? [1600, 900] : [1600, 900, 420])) for (const scale of [100, 125, 150, 200]) {
     await windowSize(page, width, width === 1600 ? 1000 : 900);
-    await page.getByText("Ansicht", { exact: true }).click(); await page.locator("#ui-scale-settings").click();
-    await page.locator("#ui-scale").fill(String(scale)); await page.locator("#ui-scale").press("Tab"); await page.locator("#ui-scale-close").click();
+    await chooseUiScale(page, String(scale));
     await page.waitForTimeout(700); const before = await geometry(page);
     for (const model of ["save-cat", "hero", "three-act", "circle", "custom"]) {
       await page.getByLabel("Erzählmodell", { exact: true }).selectOption(model);
