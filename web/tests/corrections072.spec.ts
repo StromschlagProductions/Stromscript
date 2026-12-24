@@ -7,6 +7,8 @@ import {openFileSubmenu} from './helpers/menus';
 import {chooseUiScale,offeredScales} from './helpers/ui-scale';
 
 /** 0.7.2 DEV. Synthetic scripts, names and pictures only. */
+// Several complete journeys; the matrix also runs them in slower engines.
+test.describe.configure({timeout:120_000});
 const id=(n:number)=>`92000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const picture=()=>unzipSync(readFileSync('../shared/fixtures/import043/title-image.fadein'))['images/cover.png'];
 const pixels=(png:Uint8Array)=>{const v=new DataView(png.buffer,png.byteOffset,png.byteLength);return [v.getUint32(16),v.getUint32(20)];};
@@ -142,7 +144,7 @@ test('small additional texts are 14 px, main texts keep their own sizes and the 
 
 /* ---------- Trenner ---------- */
 const split=(page:Page,name:string)=>page.getByRole('separator',{name,exact:true});
-async function pull(page:Page,handle:Locator,dx:number,release=true){const r=(await handle.boundingBox())!,x=r.x+r.width/2,y=r.y+Math.min(r.height/2,200);await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+3,{steps:4});await page.mouse.move(x+dx,y+3,{steps:4});if(release)await page.mouse.up();}
+async function pull(page:Page,handle:Locator,dx:number,release=true){if(!await handle.evaluate(e=>{const r=e.getBoundingClientRect();return r.top<innerHeight-120&&r.bottom>160;}))await handle.evaluate(e=>e.scrollIntoView({block:'start'}));const r=(await handle.boundingBox())!,x=r.x+r.width/2,y=(Math.max(r.y,130)+Math.min(r.y+r.height,page.viewportSize()!.height-10))/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+3,{steps:4});await page.mouse.move(x+dx,y+3,{steps:4});if(release)await page.mouse.up();}
 const wide=async(l:Locator)=>(await l.boundingBox())!.width;
 
 test('main navigation width: script stays centred and focused, logo and text keep their size, hidden and narrow states recover',async({page})=>{

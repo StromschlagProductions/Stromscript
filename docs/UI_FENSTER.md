@@ -12,3 +12,7 @@ Neue schwebende Webdialoge verwenden `presentDialog` aus `web/src/window-frame.t
 - Story Forge, Rollen & Besetzung, Castingtexte und Unterlagen & Berichte sind eingebettete Hauptansichten. Kein Fensterrahmen, keine Größenanfasser, kein Schließen als Navigationsersatz. Hauptnavigation und Tabs bleiben eigene Schaltflächenkategorien; gemeinsame Buttonstile gelten nur für betroffene Fenster/Formulare.
 
 Pflege bei neuen Bedienwegen dieselbe Programmhilfe in `docs/hilfe/`; gezielte Browserprüfung in `web/tests/window-workspaces.spec.ts`. Die Bestandsübersicht und begründeten Größen-Ausnahmen stehen ausschließlich im Lieferbericht `RESULT_FENSTER_ARBEITSANSICHTEN_WEB.md`.
+
+## Spaltentrenner in Arbeitsansichten (0.7.2 DEV)
+
+Verstellbare Spalten verwenden `paneSplitter` aus `web/src/pane-splitter.ts`: senkrechter `role="separator"` mit Griffmarke, Maus/Touch/Stift über Pointer Capture, Pfeiltasten, Pos1/Ende, Enter oder Doppelklick für die Standardbreite, Escape zum Abbrechen. Jede Spalte hat einen eigenen Geräteschlüssel und eigene Grenzen aus lesbarem Inhalt und verbleibender Arbeitsfläche. Unterhalb von 700 px entfallen die inneren Trenner, weil die Bereiche untereinander stehen.

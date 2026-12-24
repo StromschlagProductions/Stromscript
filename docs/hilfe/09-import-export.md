@@ -16,7 +16,7 @@ suchbegriffe: Import, Export, PDF, drucken, Ausdruck, Datei, Format, Austausch, 
 
 **Drucken:** **Datei → Drucken / PDF** öffnet den Druckdialog des Browsers. Dort kannst du auch „Als PDF speichern“ wählen, falls dein Browser das anbietet.
 
-Das PDF verwendet das Layoutprofil und die Formatfarben des Projekts und enthält die Schriften. Seitenaufteilung und Seitenzahlen stimmen mit der Seitenansicht überein. Nicht im PDF erscheinen: Skriptnotizen, Ideen, Planung, Markierungen der Seitenübersicht und Sprecher- und Castingangaben. Die blaue Szenenbesetzungszeile erscheint im PDF, wenn sie unter **Ansicht → Szenenbesetzung anzeigen** eingeschaltet ist.
+Das PDF verwendet das Layoutprofil und die Formatfarben des Projekts und enthält die Schriften. Seitenaufteilung und Seitenzahlen stimmen mit der Seitenansicht überein. Nicht im PDF erscheinen: Skriptnotizen, Ideen, Planung, Markierungen der Seitenübersicht und Sprecher- und Castingangaben. Die blaue Szenenbesetzungszeile erscheint im PDF, wenn unter **Ansicht → Szenenbesetzung** Links oder Rechts gewählt ist.
 
 Ist Solo oder Mute aktiv, fragt STROMSCRIPT, ob du das komplette Skript oder nur die gefilterte Ansicht willst, siehe [Rollen-PDFs und Auszüge](#rollen-pdfs).
 
@@ -90,4 +90,4 @@ Für eine vollständige Sicherung ist immer die **Projektdatei** richtig, siehe 
 
 <!-- suchbegriffe: Dateiformat, Format, Dateiendung, .stromscript, .fountain, .pdf, Unterschied, welches Format, was geht verloren -->
 
-Fade-In-Titelblätter übernehmen explizite Objektmaße mit mm/cm/pt/in/px, Textausrichtung, unterstützte Schriftfamilien und mehrzeiligen Text. Bilder und Text bleiben in ihrer Quellenreihenfolge. Fehlende Maße, nicht verfügbare Schriften, gemischte Textauszeichnungen und nicht lesbare Grafiken werden als Grenzen gemeldet; XML und ursprünglicher Container bleiben im Projekt erhalten.
+**Fade-In-Titelblätter** werden so aufgebaut wie im Original: mit Titelgrafik, Leerzeilen, Absatzabständen, Einzügen, Ausrichtung und Schriftgrößen. Ein Kontaktblock unten rechts bleibt unten rechts. Feste Objektmaße (mm, cm, pt, in, px) gelten weiterhin, wenn die Datei welche enthält. Bei anderen Seitenformaten als A4 überträgt STROMSCRIPT die Anordnung im Verhältnis zur Seite und sagt dir das. Nicht verfügbare Schriften, gemischte Auszeichnungen in einem Block und nicht lesbare Grafiken werden als Hinweis gemeldet; die ursprüngliche Datei bleibt im Projekt erhalten. Hast du ein Skript schon früher importiert, importiere die Fade-In-Datei neu, um das Titelblatt richtig zu bekommen.

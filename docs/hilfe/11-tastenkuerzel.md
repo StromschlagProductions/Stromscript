@@ -71,6 +71,19 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 | `Strg+Alt+→` | Nächstes geöffnetes Dokument (mit `Umschalt` zurück) |
 | `Strg+Tab` | Nächstes Dokument (in der installierten App) |
 
+## Bereiche breiter oder schmaler machen {#tasten-trenner}
+
+Mit `Tab` einen Trenner fokussieren. Gilt für Hauptnavigation, Idea Lab und Modellstationen in Story Forge; siehe [Seitenleisten und Bereiche](#ansicht-leisten).
+
+| Kürzel | Wirkung |
+| --- | --- |
+| `←` / `→` | Breite in kleinen Schritten ändern (mit `Umschalt` in größeren) |
+| `Pos1` / `Ende` | Kleinste / größte mögliche Breite |
+| `Enter` | Standardbreite |
+| `Escape` beim Ziehen | Abbrechen und vorherige Breite behalten |
+
+<!-- suchbegriffe: Trenner, Trennlinie, Spaltenbreite, Breite, Leiste breiter, Leiste schmaler -->
+
 ## Ideenpool und Story Forge {#tasten-ideen}
 
 | Kürzel | Wirkung |

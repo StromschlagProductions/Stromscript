@@ -11,6 +11,8 @@ suchbegriffe: Idea Lab, Ideenlabor, Sammlung, Sammlungen, Notizbuch, Notiztitel,
 
 Mit **+ Sammlung** im Sammlungskopf beginnst du eine Sammlung. **+ Neue Notiz** unter der inneren Liste legt eine Notiz in der ausgewählten Sammlung an, auch wenn sie noch leer ist. Ordnersymbole kennzeichnen Sammlungen, eingerückte Dokumentsymbole deren Notizen. Rechtsklick und „⋯“ bieten dieselben Anlegeaktionen zusätzlich. Die zusammenhängende warmgraue Fläche enthält Titel und Text. Der Notiztext ist einfacher Text: `Enter` bleibt innerhalb derselben Notiz und erzeugt einen Absatz. Es gibt keine Formatierungsleiste. Das Idea Lab ist unabhängig vom projektbezogenen Ideenpool in Story Forge und neben dem Skript.
 
+Die Linie zwischen Liste und Notiz lässt sich [nach links oder rechts ziehen](#ansicht-leisten): mehr Platz für lange Sammlungsnamen oder für deinen Text. Der Notiztext steht in gut lesbarer Schreibmaschinenschrift (Courier Prime) und wächst mit der [Oberflächenskalierung](#ansicht-zoom-skalierung), nicht mit dem Skriptzoom.
+
 <!-- suchbegriffe: Idee ohne Projekt, ohne Skript, Ideenlabor, Notizbuch, Sammlung anlegen, Absatz, mehrzeilig -->
 
 ## Ordnen, umbenennen und duplizieren {#lab-ordnen}

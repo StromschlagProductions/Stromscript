@@ -23,6 +23,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Datei → PDF-Vorschau** | PDF ansehen ohne Download | [PDF](#export-pdf) |
 | **Datei → Drucken / PDF** | Druckdialog des Browsers | [PDF](#export-pdf) |
 | **Datei → Google Drive** | Verbinden, Dokumente und Einstellungen, Jetzt synchronisieren | [Google Drive](#speichern-drive) |
+| **Datei → Google Drive → Bohemian Typewriter einrichten …** | Originalschrift einrichten; zeigt grün „✓ Bohemian Typewriter – verfügbar“, wenn sie auf diesem Gerät bereit ist | [Schrift einrichten](#ansicht-bohemian) |
 | **Datei → Projekt** | Schauplätze … – Liste aller Orte aus den Szenenüberschriften | – |
 
 ### Bearbeiten
@@ -40,18 +41,16 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
-| **Ansicht → Layout-Profil** | Direkte Auswahl: CALVARIA Classic oder KADAITCHA Compact | [Layoutprofil](#ansicht-layout) |
-| **Ansicht → Formatfarben …** | Standard, Monochrom, Custom 1, Custom 2 | [Formatfarben](#ansicht-formatfarben) |
-| **Ansicht → Take-Nummern** | Beidseitig, Links, Rechts, Ausgeblendet | [Layoutprofil](#ansicht-layout) |
-| **Ansicht → Bohemian Typewriter einrichten …** | Originalschrift einmalig lokal und bewusst privat über Drive bereitstellen | [Schrift einrichten](#ansicht-bohemian) |
-| **Ansicht → Oberflächenskalierung …** | Bedienoberfläche vergrößern | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
+| **Ansicht → Oberflächenskalierung** | Bedienoberfläche 85–125 %, direkte Auswahl | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Skriptzoom** | Skriptseite 50–200 % | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Fokusmodus** | Nur die Skriptseite (`F11`) | [Fokusmodus](#ansicht-fokus) |
 | **Ansicht → Rechte Seitenleiste ein-/ausblenden** | Szenen, Ideenpool, Rollen (`F6`) | [Leisten](#ansicht-leisten) |
 | **Ansicht → Linke Seitenleiste ein-/ausblenden** | Hauptnavigation mit Logo und Programmbereichen (`Umschalt+F6`) | [Leisten](#ansicht-leisten) |
-| **Ansicht → Szenenbesetzung anzeigen** | Abgeleitete CAST-Zeile unter der Überschrift | [Szenen](#ansicht-szenen) |
-| **Ansicht → Szenenbesetzung ausrichten** | Ganze CAST-Zeile links- oder rechtsbündig | [Szenen](#ansicht-szenen) |
 | **Ansicht → Seitenübersicht** | Größe Klein oder Groß | [Seitenübersicht](#ansicht-seitenuebersicht) |
+| **Ansicht → Layoutprofil** | Direkte Auswahl: CALVARIA Classic oder KADAITCHA Compact | [Layoutprofil](#ansicht-layout) |
+| **Ansicht → Formatfarben …** | Standard, Monochrom, Custom 1, Custom 2 | [Formatfarben](#ansicht-formatfarben) |
+| **Ansicht → Take-Nummern** | Beidseitig, Links, Rechts, Ausgeblendet | [Layoutprofil](#ansicht-layout) |
+| **Ansicht → Szenenbesetzung** | CAST-Zeile unter der Überschrift: Links, Rechts, Ausgeblendet | [Szenen](#ansicht-szenen) |
 | **Ansicht → Seitenumbrüche …** | Szenen auf neuer Seite beginnen | [Seiten](#ansicht-seiten) |
 
 ### Werkzeuge und Hilfe

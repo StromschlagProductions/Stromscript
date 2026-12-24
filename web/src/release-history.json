@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.7.2 DEV",
+    "date": "2026-12-24",
+    "title": "Titelblätter aus Fade In, klareres Ansicht-Menü und verstellbare Bereiche",
+    "new": [
+      "Drei Bereiche lassen sich in der Breite ziehen: die linke Hauptnavigation, die Liste im Idea Lab und die Modellstationen in Story Forge. Jede Breite merkt sich dieses Gerät einzeln.",
+      "Oberflächenskalierung direkt im Ansicht-Menü wählen: 85 bis 125 % in Fünferschritten."
+    ],
+    "improved": [
+      "Ansicht neu geordnet. Szenenbesetzung ist eine einzige Auswahl: Links, Rechts oder Ausgeblendet.",
+      "Bohemian Typewriter liegt jetzt unter Datei → Google Drive und zeigt dort, ob die Schrift auf diesem Gerät verfügbar ist.",
+      "Notiztext im Idea Lab in Courier Prime, größer und schwarz auf etwas hellerer Fläche.",
+      "Kleine Zusatzangaben zu Szenen, Rollen, Gedanken, Modellstationen und Speicherstand sind größer und werden nicht mehr abgeschnitten.",
+      "Knöpfe und Schalter in Story Forge sind einheitlich gestaltet; eingeschaltete Ansichten sind klar erkennbar."
+    ],
+    "fixed": [
+      "Titelblätter aus Fade In kommen mit Titelgrafik, Abständen, Einzügen und Ausrichtung an; der Kontaktblock bleibt unten rechts. Schon importierte Skripte dafür neu importieren.",
+      "Ein geöffnetes Menü springt nicht mehr zum Nachbarmenü, wenn sich die Oberfläche unter dem ruhenden Mauszeiger verschiebt."
+    ]
+  },
+  {
     "version": "0.7.1 DEV",
     "date": "2026-12-23",
     "title": "Ruhigere Arbeitsflächen und verlässliche Zuordnungen",

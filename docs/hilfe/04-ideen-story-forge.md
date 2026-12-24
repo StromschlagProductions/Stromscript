@@ -40,7 +40,7 @@ Die Ideen werden mit dem Projekt gespeichert, gehören aber nicht zum Skripttext
 - **Zeitleiste darunter** blendet eine Zeitleiste mit deinen Szenen ein.
 - **Kategorie** ordnet einem Gedanken freiwillig eine Art zu, etwa Handlung oder Klang/Musik.
 - **Erzählmodell** wählt die gemeinsame Modellbibliothek und bleibt auch ohne Zeitleiste erreichbar.
-- **Modellzuordnung** blendet Stationen direkt links neben den Gedanken ein.
+- **Modellzuordnung** blendet Stationen direkt links neben den Gedanken ein. Die Linie dazwischen lässt sich [verschieben](#ansicht-leisten).
 - **Auf Zeitleiste platzieren …** gibt einem Gedanken einen geplanten Zeitpunkt.
 - **Figuren**, **Szenenzeiten**, **Spielzeit aufschlüsseln** und **Details zur Spielzeit** zeigen Auswertungen.
 - **Auswählen** schaltet Kästchen ein, um mehrere Gedanken für [George und Steven](#george-ablauf) auszuwählen.

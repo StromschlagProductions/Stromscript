@@ -15,6 +15,8 @@ body.resizing-pane, body.resizing-pane * { cursor: col-resize !important; user-s
 .lab-sidebar > .pane-splitter::before { width: 4px; margin-left: -2px; background: #978565; }
 .lab-sidebar > .pane-splitter { position: absolute; top: 0; bottom: 0; right: -5px; z-index: 2; }
 .forge-thought-layout > .pane-splitter { align-self: stretch; justify-self: center; }
+/* The list can be much longer than the window: the mark follows the view. */
+.forge-thought-layout > .pane-splitter::before { position: sticky; display: block; top: 45vh; left: auto; margin: 70px auto 0; }
 .forge-thought-layout > .pane-splitter::after { background: var(--shell-line, #39434d); width: 1px; }
 .forge-thought-layout > .pane-splitter:is(:hover, :focus-visible, .dragging)::after { background: var(--shell-gold, #c5b38a); width: 2px; }
 @media (pointer: coarse) { .pane-splitter { width: 18px; } .pane-splitter::after { left: 8px; } .lab-sidebar > .pane-splitter { right: -9px; } }

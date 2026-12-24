@@ -37,7 +37,7 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Szenenfokus, nur aktuelle Szene, Szene isolieren, Szenenausschnitt, Einzelansicht
 
 - Bohemian, Typewriter, Originalschrift, Schrift einrichten, Schriftdatei, Schriften, TTF, OTF, Font
-- CAST, Szenenbesetzung, Besetzungszeile, Rollen der Szene, linksbündig, rechtsbündig
+- CAST, Szenenbesetzung, Besetzungszeile, Rollen der Szene, linksbündig, rechtsbündig, Links, Rechts
 - Schreibmaschinensound, Schreibklang, Tastenklang, Tastengeräusch, Schlittenrücklauf, Lautstärke, Ton an, Ton aus
 - Fehlernavigation, Fehlerumlauf, Markierungsfarbe, Textmarker, Farbfläche
 - Idea Lab, Ideenlabor, Sammlung, Sammlungen, Notizbuch, projektunabhängig
@@ -48,3 +48,4 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 
 - Titelblatt-Editor, Titelblatt gestalten, Deckblatt gestalten, Titelblatt anzeigen, Cover ausblenden
 - Linke Seitenleiste, Hauptnavigation, Umschalt+F6, Shift+F6, Projektbereiche
+- Trenner, Trennlinie, Spaltenbreite, Leistenbreite, Breite ändern, breiter, schmaler, Splitter

@@ -2,19 +2,19 @@
 id: ansicht
 titel: Ansicht und Orientierung
 kurz: Layoutprofil, Farben, Zoom und Skalierung, Seiten, Übersichten, Solo/Mute, Szenenfokus und Fokusmodus.
-suchbegriffe: Ansicht, Darstellung, anzeigen, Bildschirm, Überblick, Orientierung, Layout-Profil, Layoutprofil
+suchbegriffe: Ansicht, Darstellung, anzeigen, Bildschirm, Überblick, Orientierung, Layoutprofil, Layout-Profil
 ---
 
 ## Layoutprofil {#ansicht-layout}
 
 Ein **Layoutprofil** legt fest, wie Skriptseiten aussehen: Schrift, Ränder, Einrückungen und Position der Take-Nummern. Es gilt für Bildschirm, PDF und Druck gleichermaßen. Den Text selbst verändert es nicht.
 
-Wechseln: **Ansicht → Layout-Profil**. Die Auswahl steht direkt als erster Eintrag im Ansicht-Menü, ohne zusätzliches Untermenü. Zur Wahl stehen:
+Wechseln: **Ansicht → Layoutprofil**. Die Auswahl steht direkt im Menü, als erster Eintrag nach dem Trennstrich. Zur Wahl stehen:
 
 - **CALVARIA Classic** – Rollennamen zentriert, Take-Nummern an beiden Seiten.
 - **KADAITCHA Compact** – Rollennamen links, Dialog eingerückt, Take-Nummern links; passt mehr auf eine Seite.
 
-Das Profil wird mit dem Projekt gespeichert. **Ansicht → Bohemian Typewriter einrichten …** steht nach Formatfarben und Take-Nummern, vor der ersten Trennlinie. Hier richtest du die eigene Originalschrift für KADAITCHA Compact einmal ein; [lokal und privat über Drive](#ansicht-bohemian). Sie wird nicht öffentlich verteilt und nicht ins Projekt eingebettet.
+Das Profil wird mit dem Projekt gespeichert. Unter **Datei → Google Drive → Bohemian Typewriter einrichten …** richtest du die eigene Originalschrift für KADAITCHA Compact einmal ein; [lokal und privat über Drive](#ansicht-bohemian). Sie wird nicht öffentlich verteilt und nicht ins Projekt eingebettet.
 
 Wo die Take-Nummern stehen, stellst du unabhängig vom Profil unter **Ansicht → Take-Nummern** ein: Beidseitig, Links, Rechts oder Ausgeblendet.
 
@@ -22,7 +22,7 @@ Wo die Take-Nummern stehen, stellst du unabhängig vom Profil unter **Ansicht �
 
 ## Bohemian Typewriter einmalig einrichten {#ansicht-bohemian}
 
-1. **Ansicht → Bohemian Typewriter einrichten …** öffnen.
+1. **Datei → Google Drive → Bohemian Typewriter einrichten …** öffnen. Denselben Zugang findest du unter **Datei → Google Drive → Dokumente und Einstellungen …**.
 2. Mit **Schriftdatei auswählen …** deine originale TTF-/OTF-Datei wählen. STROMSCRIPT prüft Namen und deutsche Umlaute, lädt die Schrift und speichert sie auf diesem Gerät. Ist eine gültige Originalschrift bereits lokal eingerichtet, brauchst du sie nicht erneut auszuwählen.
 3. Nach bestätigter lokaler Speicherung steht **Einrichtung abgeschlossen** im Fenster. Ein weiterer Speicherklick ist nicht nötig. Ohne Drive bleibt die Schrift vollständig lokal nutzbar.
 
@@ -30,7 +30,7 @@ Kann das lokale Speichern nicht bestätigt werden, bleibt die geprüfte Schrift 
 
 **Auf weiteren Geräten automatisch laden:** Richte bei Bedarf im selben Fenster die bestehende Drive-Verbindung ein. Die angezeigte Verbindung nennt das Konto und den gewählten STROMSCRIPT-Bereich. Setze bewusst **Schrift bewusst privat über dieses Drive-Konto bereitstellen** und klicke **Einrichtung speichern**. STROMSCRIPT erstellt beziehungsweise verwendet darin selbst den appverwalteten Ordner **Schriften** und bestätigt erst nach Rücklesen die Übertragung.
 
-Während des Speicherns bleibt der Knopf gesperrt. Bestätigte Zustände erscheinen fett im vorhandenen Erfolgsgrün. Lokale Verfügbarkeit und private Drive-Bestätigung werden getrennt angezeigt. Nach Abschluss ist kein weiterer Upload nötig; erst eine andere Schrift oder eine neue bewusste Bereitstellungswahl bietet erneut Speichern an. Der Ansicht-Eintrag lautet bei tatsächlich geladener, geprüfter Originalschrift **✓ Bohemian Typewriter – verfügbar** und öffnet weiterhin die Einrichtung.
+Während des Speicherns bleibt der Knopf gesperrt. Bestätigte Zustände erscheinen fett im vorhandenen Erfolgsgrün. Lokale Verfügbarkeit und private Drive-Bestätigung werden getrennt angezeigt. Nach Abschluss ist kein weiterer Upload nötig; erst eine andere Schrift oder eine neue bewusste Bereitstellungswahl bietet erneut Speichern an. Ist die Originalschrift auf diesem Gerät tatsächlich geladen und geprüft, steht im Google-Drive-Menü grün **✓ Bohemian Typewriter – verfügbar**; der Eintrag öffnet weiterhin die Einrichtung. Eine Drive-Verbindung allein genügt dafür nicht. Schon eingerichtete Geräte brauchen keinen neuen Upload.
 
 In KADAITCHA Compact stehen Titel und Szenennummer mit verfügbarer Bohemian Typewriter beide normal in 14 Punkt auf derselben Grundlinie. Nur der Titel ist unterstrichen; die Nummer bleibt in ihrer Nummernspalte. Reguläre Skriptschrift und Take-Nummern behalten ihre Gestaltung.
 
@@ -59,7 +59,7 @@ Die Auswahl gehört zum Projekt und gilt auch im PDF.
 Es gibt zwei getrennte Einstellungen:
 
 - **Skriptzoom** vergrößert oder verkleinert nur die Skriptseite. Wähle in der Werkzeugleiste oder unter **Ansicht → Skriptzoom** 50, 75, 100, 125, 150 oder 200 %. Mit gedrückter `Strg`-Taste und dem Mausrad springst du stufenweise. Seitenaufteilung und PDF ändern sich dadurch nicht.
-- **Oberflächenskalierung** vergrößert alles andere: Menüs, Knöpfe, Seitenleisten, Dialoge. Unter **Ansicht → Oberflächenskalierung …** stellst du sie mit − und + oder einer Vorgabe zwischen 100 und 200 % ein.
+- **Oberflächenskalierung** vergrößert alles andere: Menüs, Knöpfe, Seitenleisten, Dialoge. Unter **Ansicht → Oberflächenskalierung** wählst du direkt im Menü 85 bis 125 % in Fünferschritten; 100 % ist der Standard. Hattest du früher einen anderen Wert eingestellt, bleibt er mit dem Zusatz „(bisher)“ stehen, bis du einen neuen wählst.
 
 Nur den Text dieser Hilfe stellst du direkt im Hilfefenster mit **A−** und **A+** ein, siehe [Hilfe vergrößern und maximieren](#start-hilfefenster).
 
@@ -86,9 +86,9 @@ Umschalten: Symbol **Seitenansicht** in der Werkzeugleiste, `Strg+Alt+A`.
 
 Der Reiter **Szenen** in der rechten Seitenleiste listet alle Szenen mit Nummer und Seite; ein Klick springt hin. Siehe auch [Szenen verschieben](#schreiben-szenen).
 
-**Ansicht → Szenenbesetzung anzeigen** blendet unter jeder Szenenüberschrift **CAST: NAME, NAME …** ein. Präfix und Namen sind normal gesetzt, standardmäßig blau. Die Zeile enthält automatisch die tatsächlich sprechenden Rollen in ihrer bisherigen Reihenfolge und lässt sich nicht von Hand bearbeiten. Lange Listen brechen um.
+**Ansicht → Szenenbesetzung** bietet eine Auswahl: **Links** und **Rechts** zeigen unter jeder Szenenüberschrift **CAST: NAME, NAME …**, **Ausgeblendet** verbirgt die Zeile. Präfix und Namen sind normal gesetzt, standardmäßig blau. Die Zeile enthält automatisch die tatsächlich sprechenden Rollen in ihrer bisherigen Reihenfolge und lässt sich nicht von Hand bearbeiten. Lange Listen brechen um.
 
-Direkt daneben bietet **Ansicht → Szenenbesetzung ausrichten** **Linksbündig / Rechtsbündig** für die gesamte Zeile. Rechtsbündig endet sie am rechten Inhaltsrand, nicht bei den Take-Nummern. Zwischen Titel und CAST liegt eine reguläre Skriptzeile Abstand; dafür wird kein leerer Absatz eingefügt. Anzeige und Ausrichtung gehören zum Projekt und gelten auch für Seitenübersicht, PDF und Druck. Ältere Projekte beginnen linksbündig; Formatfarben und Monochrom bleiben wirksam.
+Bei **Rechts** endet die Zeile am rechten Inhaltsrand, nicht bei den Take-Nummern. Zwischen Titel und CAST liegt eine reguläre Skriptzeile Abstand; dafür wird kein leerer Absatz eingefügt. Anzeige und Ausrichtung gehören zum Projekt und gelten auch für Seitenübersicht, PDF und Druck. Ältere Projekte beginnen links; Formatfarben und Monochrom bleiben wirksam.
 
 <!-- suchbegriffe: Besetzungszeile, Rollen der Szene, wer spielt mit, Szenenliste, Navigator -->
 
@@ -182,9 +182,10 @@ Der **Fokusmodus** blendet Menüs, Werkzeugleiste, Dokumenttabs und Seitenleiste
 - **Links** wählst du den Arbeitsbereich: **Idea Lab**, **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Idea Lab funktioniert ohne Skript; dort sind die Projekttabs verborgen. Mit „‹“, **Ansicht → Linke Seitenleiste ein-/ausblenden** oder `Umschalt+F6` klappst du die linke Leiste samt Markenkopf ein.
 - **Rechts** neben dem Skript liegen die Reiter **Szenen**, **Ideenpool** und **Rollen**. `F6` oder „›“ klappt die Leiste ein und wieder aus.
 - **Oben** zeigen Dokumenttabs alle geöffneten Dokumente. Wechseln mit Klick oder `Strg+Alt+→` (zurück: `Strg+Umschalt+Alt+→`). In der als App installierten Fassung geht auch `Strg+Tab`; im normalen Browserfenster wechselt `Strg+Tab` dagegen die Browsertabs.
+- **Breite einstellen:** Zwischen den Bereichen liegt eine senkrechte Linie mit einer kurzen Griffmarke. Ziehe sie nach links oder rechts, um Platz zu verteilen und das Skript angenehm zu legen. Das geht am rechten Rand der linken Hauptnavigation, an der rechten Seitenleiste, im [Idea Lab](#lab-einstieg) zwischen Liste und Notiz und in Story Forge zwischen Modellstationen und Gedanken. Schrift, Symbole und Logo werden dabei nicht größer. Jede Breite merkt sich dieses Gerät einzeln, auch nach dem Aus- und Einblenden. `Escape` bricht das Ziehen an den drei linken Trennern ab, ein Doppelklick stellt dort die Standardbreite wieder her. [Mit der Tastatur](#tasten-trenner)
 - **Infos** in der Statuszeile: Hier wählst du, was unten angezeigt wird – Seite, Szene, Take, Wortanzahl, Spielzeit (als experimentelle Schätzung), Spielzeit der Szene und die Zeitposition im Dialog.
 
-<!-- suchbegriffe: Seitenleiste, Leiste, Panel, Bereich, Navigation, Tabs, Reiter, Statuszeile, Wortzahl, Wörter zählen, Seitenzahl -->
+<!-- suchbegriffe: Trenner, Trennlinie, Spaltenbreite, Breite ändern, schmaler, breiter, ziehen, Platz verteilen, Seitenleiste, Leiste, Panel, Bereich, Navigation, Tabs, Reiter, Statuszeile, Wortzahl, Wörter zählen, Seitenzahl -->
 
 ## Skriptnotizen anzeigen und ausblenden {#ansicht-skriptnotizen}
 
