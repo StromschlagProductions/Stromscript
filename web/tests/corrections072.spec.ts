@@ -16,6 +16,7 @@ async function start(page:Page){
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  if(process.env.STROM_EXPECTED_COMMIT)expect((await(await page.request.get('build-info.json')).json()).sourceCommit).toBe(process.env.STROM_EXPECTED_COMMIT);
  if(await page.locator('#workshop-toggle').getAttribute('aria-expanded')==='false')await page.locator('#workshop-toggle').click();
+ await settled(page);
 }
 async function load(page:Page,name:string,buffer:Buffer,mimeType='application/json'){await page.locator('#file').setInputFiles({name,mimeType,buffer});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}
 const project=(page:Page)=>page.locator('.tiptap').evaluate((el:any)=>el.editor.state.doc.attrs.native.project);
@@ -144,8 +145,10 @@ test('small additional texts are 14 px, main texts keep their own sizes and the 
 
 /* ---------- Trenner ---------- */
 const split=(page:Page,name:string)=>page.getByRole('separator',{name,exact:true});
-// A bar that is still sliding in cannot be measured or taken precisely.
-async function pull(page:Page,handle:Locator,dx:number,release=true){await expect(page.locator('body')).not.toHaveClass(/workshop-moving|navigator-moving/);if(!await handle.evaluate(e=>{const r=e.getBoundingClientRect();return r.top<innerHeight-120&&r.bottom>160;}))await handle.evaluate(e=>e.scrollIntoView({block:'start'}));const r=(await handle.boundingBox())!,x=r.x+r.width/2,y=(Math.max(r.y,130)+Math.min(r.y+r.height,page.viewportSize()!.height-10))/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+3,{steps:4});await page.mouse.move(x+dx,y+3,{steps:4});if(release)await page.mouse.up();}
+// A bar that is still sliding in cannot be measured or taken precisely. The
+// main navigation also slides in on start, without the workshop-moving class.
+const settled=(page:Page)=>expect.poll(()=>page.evaluate(()=>['#workshop','#workshop-content','main'].reduce((n,s)=>n+(document.querySelector(s)?.getAnimations().length??0),0))).toBe(0);
+async function pull(page:Page,handle:Locator,dx:number,release=true){await expect(page.locator('body')).not.toHaveClass(/workshop-moving|navigator-moving/);await settled(page);if(!await handle.evaluate(e=>{const r=e.getBoundingClientRect();return r.top<innerHeight-120&&r.bottom>160;}))await handle.evaluate(e=>e.scrollIntoView({block:'start'}));const r=(await handle.boundingBox())!,x=r.x+r.width/2,y=(Math.max(r.y,130)+Math.min(r.y+r.height,page.viewportSize()!.height-10))/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+3,{steps:4});await page.mouse.move(x+dx,y+3,{steps:4});if(release)await page.mouse.up();}
 const wide=async(l:Locator)=>(await l.boundingBox())!.width;
 
 test('main navigation width: script stays centred and focused, logo and text keep their size, hidden and narrow states recover',async({page})=>{
