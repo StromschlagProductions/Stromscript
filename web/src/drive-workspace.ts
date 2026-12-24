@@ -87,7 +87,7 @@ function drivePresentation(): { text: string; confirmed: boolean } {
   if (!entry?.drive)
     return entry?.target === "local" && !entry.localPending
       ? entry.changed ? pending(saving) : confirmed("✓ Lokal gesichert")
-      : pending(entry.localPending ? saving : "◷ Auf diesem Gerät gesichert · noch nicht in Drive oder als Datei");
+      : pending(entry.localPending ? saving : "◷ Nur auf diesem Gerät gesichert");
   if (entry.drive.conflict?.length) return pending("⚠ Konflikt");
   if (entry.drive.archived) return pending("Auf Drive archiviert – lokale Fassung erhalten");
   if (session.token() && account && entry.drive.accountId !== account.permissionId)

@@ -28,7 +28,7 @@ async function pdfLines(page:Page){
 test('B42: only one window writes; the other takes over after a confirmed save and nothing is lost',async({page,context})=>{
  page.on('dialog',d=>d.accept());await start(page);await panel(page).getByRole('button',{name:'Neues Skript',exact:true}).click();await expect(panel(page)).toBeHidden();
  await write(page,'INT. ERSTES FENSTER');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
- await expect(page.locator('#sync-status')).toHaveText('◷ Auf diesem Gerät gesichert · noch nicht in Drive oder als Datei');
+ await expect(page.locator('#sync-status')).toHaveText('◷ Nur auf diesem Gerät gesichert');
  const second=await context.newPage();second.on('dialog',d=>d.accept());await start(second);await guest(second);await shot(second,'zweites-fenster');
  await expect(second.locator('#quick-new')).toBeDisabled();await expect(second.locator('#quick-open')).toBeDisabled();await expect(second.locator('#document-tabs')).toHaveText('');
  // Changing the view of the guest never blocks the writing window.
@@ -41,6 +41,12 @@ test('B42: only one window writes; the other takes over after a confirmed save a
  // Closing the writing window hands the script over by itself.
  await second.close();await expect(page.locator('.tiptap')).toContainText('LETZTES WORT ZWEITES',{timeout:15000});await expect(panel(page)).toBeHidden();
  await write(page,' ENDE');await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+});
+
+test('B42: an empty window gives way at once, as when the installed app starts beside an open tab',async({page,context})=>{
+ await start(page);await expect(panel(page)).toContainText('Kein Skript geöffnet');
+ const app=await context.newPage();app.on('dialog',d=>d.accept());await start(app);await expect(panel(app)).toContainText('Kein Skript geöffnet');await expect(app.locator('#quick-new')).toBeEnabled();await guest(page);
+ await load(app,'IN DER APP',[[0,'INT. APP - TAG'],[2,'MIRA'],[3,'Hier geht es weiter.']]);await expect(page.locator('#quick-new')).toBeDisabled();
 });
 
 test('B42: without window coordination a second version is kept as a local backup instead of blocking',async({page,context})=>{

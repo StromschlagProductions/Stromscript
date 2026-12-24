@@ -712,6 +712,7 @@ export async function initializeWorkspace(
   bar.role = "tablist";
   document.querySelector(".refinement")!.after(bar);
   const writes = await claimWorkspace({
+    idle: () => !guest && !!workspace && !workspace.order.length,
     handover: releaseWorkspace,
     granted: () => { taking = takeStoredWorkspace(); },
     lost: () => void rescueFromConflict(),

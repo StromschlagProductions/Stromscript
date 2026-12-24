@@ -13,7 +13,7 @@ let queued: AbortController | undefined;
  * that was a reload, the returning page gets its script back. */
 let idleGrant = false;
 const listeners = new Set<(message: Message) => void>();
-let hooks: { handover(): Promise<string | undefined>; granted(): void; lost(): void } | undefined;
+let hooks: { idle(): boolean; handover(): Promise<string | undefined>; granted(): void; lost(): void } | undefined;
 
 const send = (message: Omit<Message, "from">) => { try { channel?.postMessage({ ...message, from: self }); } catch { /* window is closing */ } };
 function acquire(options: LockOptions) {
@@ -60,7 +60,9 @@ export async function claimWorkspace(use: NonNullable<typeof hooks>): Promise<bo
       if (!message || message.from === self || message.to && message.to !== self) return;
       for (const listen of [...listeners]) listen(message);
       if (message.type === "who" && release) {
-        if (idleGrant) void handOver(message.from);
+        // A window without any open script gives way without a question, for
+        // example an empty browser tab when the installed app is started.
+        if (idleGrant || hooks?.idle()) void handOver(message.from);
         else send({ type: "here", to: message.from });
       }
       if (message.type === "handover") {
