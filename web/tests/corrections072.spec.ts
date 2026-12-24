@@ -144,7 +144,8 @@ test('small additional texts are 14 px, main texts keep their own sizes and the 
 
 /* ---------- Trenner ---------- */
 const split=(page:Page,name:string)=>page.getByRole('separator',{name,exact:true});
-async function pull(page:Page,handle:Locator,dx:number,release=true){if(!await handle.evaluate(e=>{const r=e.getBoundingClientRect();return r.top<innerHeight-120&&r.bottom>160;}))await handle.evaluate(e=>e.scrollIntoView({block:'start'}));const r=(await handle.boundingBox())!,x=r.x+r.width/2,y=(Math.max(r.y,130)+Math.min(r.y+r.height,page.viewportSize()!.height-10))/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+3,{steps:4});await page.mouse.move(x+dx,y+3,{steps:4});if(release)await page.mouse.up();}
+// A bar that is still sliding in cannot be measured or taken precisely.
+async function pull(page:Page,handle:Locator,dx:number,release=true){await expect(page.locator('body')).not.toHaveClass(/workshop-moving|navigator-moving/);if(!await handle.evaluate(e=>{const r=e.getBoundingClientRect();return r.top<innerHeight-120&&r.bottom>160;}))await handle.evaluate(e=>e.scrollIntoView({block:'start'}));const r=(await handle.boundingBox())!,x=r.x+r.width/2,y=(Math.max(r.y,130)+Math.min(r.y+r.height,page.viewportSize()!.height-10))/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx/2,y+3,{steps:4});await page.mouse.move(x+dx,y+3,{steps:4});if(release)await page.mouse.up();}
 const wide=async(l:Locator)=>(await l.boundingBox())!.width;
 
 test('main navigation width: script stays centred and focused, logo and text keep their size, hidden and narrow states recover',async({page})=>{
