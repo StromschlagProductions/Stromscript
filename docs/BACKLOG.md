@@ -1,6 +1,22 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I18 / I26 / I41 / I45 – Kleine Zusatztexte einheitlich 14 px, 24.12.2026
+
+**Ausdrücklich bestätigt, für nächsten Korrekturauftrag offen:** Alle besprochenen kleinen Zusatz-/Metadaten-/Statusangaben auf **14 px bei 100 % Oberflächenskalierung**, weiterhin mit `--ui-scale` skalierend, angleichen. Die gut lesbare Seitenangabe unter den Szenentiteln dient als Größenmaßstab. Bisherige Werte von 11,5, 12 und 13 px in diesem Umfang entfallen.
+
+Umfang:
+- Seitenangaben unter Szenentiteln: 14 px erhalten.
+- Statusbereich unter dem rechten Navigator: Dokument-/Speicherstatus, Drive-Status, Speicherort und Statistiken einschließlich Szenenzeit einheitlich 14 px.
+- Kategorie-/Planungsangaben unter Gedanken und Ideen sowohl in **Story Forge** als auch im **rechten Ideenpool**, einschließlich bisheriger 11,5-px-Metadaten.
+- Modellstation-/Zeitangaben unter Gedanken/Ideen in beiden Ansichten, einschließlich bisheriger 12-px-Stationszeilen; entsprechende Kategorien und Stationsüberschriften in der gruppierten Ideenansicht berücksichtigen.
+- Rollenkennzahlen in der rechten Spalte (geschätzte Sprechzeit, Takes, Szenen): von 12 auf 14 px.
+- Entsprechende kleinen Kategorie-/Modell-/Zeitangaben in Skriptnotizen konsistent prüfen; innerhalb der Skriptnotizen den bestehenden Skriptzoom erhalten und UI-Skalierung nicht doppelt anwenden.
+
+Vorhandene Bedeutungsfarben und Gewichte erhalten; hier ist eine Größenangleichung beauftragt. Keine pauschale Verkleinerung der Haupttexte, Überschriften, Bedienelemente oder Menüs auf 14 px ableiten. Idea-Lab-Notizinhalt bleibt gemäß separater Entscheidung Courier Prime 20 px, normal, schwarz. Haupt-Gedankentext Story Forge 18 px und rechter Ideenpool 16 px bleiben erhalten. Bei Umsetzung Umbruch und Platzbedarf prüfen, keine abgeschnittenen Zusatzzeilen oder Überlagerungen erzeugen. Hilfe bei Bedarf und Änderungsverlauf mitpflegen. Noch keine Appänderung durch diesen Eintrag.
+
+
+
 ## I41 – Idea-Lab-Notiztext kräftiger lesbar, 24.12.2026
 
 **Vom Anwender zum Ausprobieren bestätigt, noch nicht umgesetzt:** Den eigentlichen Notizinhalt im Idea Lab auf **Courier Prime, 20 px, normales Gewicht 400, reines Schwarz `#000000`** umstellen, jeweils bei 100 % Oberflächenskalierung und weiterhin mit dieser skalierend. Ersetzt für diesen Text die bisherige Systemschrift mit 18 px und die dunkelgraue Textfarbe. Die letzte diktierte Farbangabe ist aus dem unmittelbaren Kontext („maximalen Kontrast“, zuvor ausdrücklich Schwarz) als Schwarz zu verstehen.
