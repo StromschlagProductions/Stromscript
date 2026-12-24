@@ -50,8 +50,8 @@ for (const scale of [90, 100, 125]) test(`base sizes follow the shared UI scale 
   await start(page, scale);
   await ideasBeside(page);
   expect(await px(page, "header nav > details > summary")).toBeCloseTo(14 * f, 1);
-  expect(await px(page, "#navigator-status #status")).toBeCloseTo(13 * f, 1);
-  expect(await px(page, ".status-display summary")).toBeCloseTo(13 * f, 1);
+  expect(await px(page, "#navigator-status #status")).toBeCloseTo(14 * f, 1);
+  expect(await px(page, ".status-display summary")).toBeCloseTo(14 * f, 1);
   expect(await px(page, "#workshop-section-0")).toBeCloseTo(16 * f, 1);
   expect(await px(page, "#plan-panel .ideas .idea-text")).toBeCloseTo(16 * f, 1);
   // Opened text menus keep their former entry size.

@@ -26,6 +26,8 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  const left=el('section',layout);left.className='lab-sidebar';left.setAttribute('aria-label','Sammlungen und Notizen');
  const controls=el('div',left);controls.className='lab-controls';
  const create=button(controls,'+ Sammlung',()=>void perform(newCollection));
+ // Available as soon as the local store has been read; an earlier click had no effect.
+ create.disabled=true;
  const trash=button(controls,'Papierkorb',()=>{inTrash=!inTrash;render();});trash.setAttribute('aria-pressed','false');
  const scopeSelect=el('select',left);scopeSelect.className='lab-scope';scopeSelect.setAttribute('aria-label','Idea-Lab-Speicherbereich');scopeSelect.hidden=true;
  const tree=el('div',left);tree.className='lab-tree';tree.setAttribute('aria-label','Sammlungen');
