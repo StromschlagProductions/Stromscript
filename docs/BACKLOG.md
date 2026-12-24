@@ -3,7 +3,7 @@
 
 ## I46 – Fade-In-Import: Aussehen einzelner Zeilen, eigene CAST-Zeilen und Importhinweise, 24.12.2026
 
-**Status: umgesetzt mit 0.7.3 DEV, Web/PWA; öffentliche Nachprüfung läuft.** Anlass: Beim Neuimport dreier eigener Skripte erschien eine unverständliche Browser-Meldung („Uneinheitliche Absatz-/Textfarben …“, „… unbekannte Stilzuordnungen …“). Der Anwender hat vier Änderungen freigegeben:
+**Status: geliefert mit 0.7.3 DEV, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 24.12.2026.** Programmcommit `d393697`, [Lauf 51604729547](https://github.com/StromschlagProductions/Stromscript/actions/runs/51604729547), [Lieferbericht](RESULT_IMPORT_073_WEB.md). Persönliche Abnahme nach dem Neuimport offen. Anlass: Beim Neuimport dreier eigener Skripte erschien eine unverständliche Browser-Meldung („Uneinheitliche Absatz-/Textfarben …“, „… unbekannte Stilzuordnungen …“). Der Anwender hat vier Änderungen freigegeben:
 
 1. Mittige Zeilen, einzeilige und eingerückte Listen sowie eigene Seiten bleiben wie in Fade In.
 2. Die Farbe der Handlung wird übernommen, auch wenn das Skript Text ohne Format enthält.
