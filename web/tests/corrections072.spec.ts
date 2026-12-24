@@ -88,8 +88,8 @@ test('Fade In paragraph styles: inherited alignment, spacing in lines, font size
 });
 
 test('Fade In resources: missing, damaged and foreign entries never become a picture',async({page})=>{
- await start(page);page.on('dialog',d=>d.accept());const png=picture(),damaged=png.slice(0,60);
- for(const [name,media,count] of [['FEHLT',{},0],['BESCHAEDIGT',{kennung:damaged},0],['FREMD',{kennung:strToU8('<svg/>')},0],['GUT',{'.\\KENNUNG':png},1]] as const){
+ await start(page);page.on('dialog',d=>d.accept());const png=picture(),damaged=png.slice(0,-200);
+ for(const [name,media,count] of [['FEHLT',{},0],['ABGESCHNITTEN',{kennung:damaged},0],['BESCHAEDIGT',{kennung:png.map((b,i)=>i>60&&i<400?255-b:b)},0],['FREMD',{kennung:strToU8('<svg/>')},0],['GUT',{'.\\KENNUNG':png},1]] as const){
   await load(page,`SYNTHETISCH-${name}.fadein`,container(para({image:'kennung',style:'align="center"'})+para({text:name}),media as Record<string,Uint8Array>).bytes,'application/zip');
   await expect.poll(async()=>(await project(page)).cover?.items.at(-1)?.text).toBe(name);
   expect((await project(page)).cover.items.filter((i:any)=>i.type==='image'),name).toHaveLength(count);
@@ -182,6 +182,8 @@ test('aborted divider drags restore the former width and leave no drag state beh
   await pull(page,handle,90,false);await expect(page.locator('body')).toHaveClass(/resizing-pane/);expect(await wide(column)).toBeGreaterThan(before+50);
   if(reason==='escape')await page.keyboard.press('Escape');if(reason==='blur')await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
   if(reason==='capture')await handle.evaluate(el=>{for(let i=0;i<10;i++)if(el.hasPointerCapture(i))el.releasePointerCapture(i);});
+  // Browsers report a lost capture with the next pointer event.
+  if(reason==='capture')await page.mouse.move(700,480);
   if(reason==='area')await page.locator('#workshop-section-7').evaluate((b:HTMLButtonElement)=>b.click());
   await expect(page.locator('body')).not.toHaveClass(/resizing-pane/);await page.mouse.move(700,500);await page.mouse.up();if(reason==='area')await openForge(page);
   expect(await wide(column),reason).toBeCloseTo(before,0);expect(await page.evaluate(()=>localStorage.getItem('stromscript-forge-stations-width')),reason).toBeNull();

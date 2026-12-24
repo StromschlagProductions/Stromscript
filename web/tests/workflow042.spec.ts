@@ -375,9 +375,18 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   // owns Kurzansicht. Keep the existing limit for surrounding navigator chrome.
   const nav = await page.locator("#scene-panel").boundingBox(),
     aside = await page.locator("aside").boundingBox();
-  expect(aside!.height - nav!.height).toBeLessThan(100);
+  // 0.7.2: a long project name and storage place is shown completely instead of
+  // being cut. Only these additional lines are added; the limits for the
+  // surrounding chrome stay 100 and 64 px, and nothing may be hidden.
+  const place = await page.locator("#project-location").evaluate((el) => {
+    const css = getComputedStyle(el);
+    return { extra: Math.max(0, el.getBoundingClientRect().height - parseFloat(css.lineHeight)), hidden: el.scrollWidth - el.clientWidth };
+  });
+  expect(place.hidden).toBeLessThanOrEqual(1);
+  expect(place.extra).toBeLessThan(18);
+  expect(aside!.height - nav!.height - place.extra).toBeLessThan(100);
   expect(
-    (await page.locator("#navigator-status").boundingBox())!.height,
+    (await page.locator("#navigator-status").boundingBox())!.height - place.extra,
   ).toBeLessThan(64);
   // I22 intentionally replaces the historical pale solid selection with a
   // neutral anthracite gradient. Script/PDF color requirements above/below stay.

@@ -410,9 +410,34 @@ function referencedResources(xml: string) {
     }
   return names;
 }
-/** A picture is only used when the browser can actually decode it. */
+/** Browsers may show a truncated picture partly; the PDF needs all of it. */
+function completePNG(bytes: Uint8Array) {
+  if (bytes.length < 57 || ![137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v)) return false;
+  const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let packed = false;
+  for (let at = 8; at + 12 <= bytes.length;) {
+    const length = data.getUint32(at), type = String.fromCharCode(...bytes.subarray(at + 4, at + 8)), end = at + 8 + length;
+    if (end + 4 > bytes.length || at === 8 && type !== "IHDR") return false;
+    let crc = -1;
+    for (let i = at + 4; i < end; i++) {
+      crc ^= bytes[i];
+      for (let bit = 0; bit < 8; bit++) crc = crc >>> 1 ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    if ((crc ^ -1) >>> 0 !== data.getUint32(end)) return false;
+    if (type === "IDAT") packed = true;
+    if (type === "IEND") return packed;
+    at = end + 4;
+  }
+  return false;
+}
+function completeJPEG(bytes: Uint8Array) {
+  if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) return false;
+  for (let i = bytes.length - 1; i > 3; i--) if (bytes[i] === 217 && bytes[i - 1] === 255) return true;
+  return false;
+}
+/** A picture is only used when it is complete and the browser can decode it. */
 async function readablePicture(bytes: Uint8Array) {
-  const type = bytes[0] === 137 && bytes[1] === 80 ? "image/png" : bytes[0] === 255 && bytes[1] === 216 ? "image/jpeg" : undefined;
+  const type = completePNG(bytes) ? "image/png" : completeJPEG(bytes) ? "image/jpeg" : undefined;
   if (!type) return false;
   try { const picture = await createImageBitmap(new Blob([bytes as BlobPart], { type })); picture.close(); return true; }
   catch { return false; }
