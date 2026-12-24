@@ -99,15 +99,17 @@ test('German cases, role knowledge, stale answers and fast document changes',asy
   await expect(page.locator('#spelling-status')).toContainText('keine Fundstellen');await expect(errors(page)).toHaveCount(0);
 });
 test('two real tabs serialize dictionary additions and removal without overwriting',async({page,context})=>{
-  await start(page);
-  const second=await context.newPage();await start(second,'Feler Zythralax.');
-  await Promise.all([expect(errors(page)).toHaveCount(2),expect(second.locator('.spelling-error[data-spelling-word="Zythralax"]')).toHaveCount(1)]);
-  await Promise.all([wordCursor(page,'Feler'),wordCursor(second,'Zythralax')]);
-  await Promise.all([page.keyboard.press('Alt+l'),second.keyboard.press('Alt+l')]);
-  await Promise.all([expect(page.locator('#spelling-notice')).toContainText('gespeichert'),expect(second.locator('#spelling-notice')).toContainText('gespeichert')]);
+  await start(page);await expect(errors(page)).toHaveCount(2);
+  // B42: only one window shows the script; both keep the one shared dictionary.
+  const second=await context.newPage();await second.goto('./');await expect(second.locator('#status')).toHaveText('Lokal bereit');
+  const learn=(p:Page,word:string)=>p.evaluate(async word=>{await(await import('/Stromscript/src/personal-dictionary.ts' as string)).learnWords([word]);},word);
+  await Promise.all([learn(page,'Feler'),learn(second,'Zythralax')]);
+  await expect(errors(page)).toHaveCount(0);
   const d=await settings(page);await expect(d.locator('.personal-words')).toContainText('Zythralax');await expect(d.locator('.personal-words')).toContainText('Feler');
-  await d.getByRole('button',{name:'Feler entfernen',exact:true}).click();await expect(errors(second)).toHaveCount(1);
-  await expect(second.locator('.spelling-error[data-spelling-word="Zythralax"]')).toHaveCount(0);
+  await d.locator('.window-close').click();
+  await second.getByRole('button',{name:'Hier weiterarbeiten',exact:true}).click();await expect(second.locator('.tiptap')).toContainText('Feler bleibt hier.');await expect(errors(second)).toHaveCount(0);
+  const other=await settings(second);await other.getByRole('button',{name:'Feler entfernen',exact:true}).click();await expect(errors(second)).toHaveCount(2);
+  await expect(other.locator('.personal-words')).toContainText('Zythralax');
 });
 test.describe('touch access',()=>{
   test.use({hasTouch:true});

@@ -1,0 +1,19 @@
+/* Empty writing area and guest window. */
+#workspace-start { box-sizing: border-box; width: min(600px, 100%); margin: 12vh auto 0; padding: 0 24px 32px; color: #eee; font-size: calc(16px * var(--ui-scale)); line-height: 1.5; }
+#workspace-start[hidden] { display: none; }
+#workspace-start h1 { margin: 0 0 16px; font-size: 1.5em; line-height: 1.25; color: inherit; }
+#workspace-start h2 { margin: 32px 0 8px; font-size: 1em; color: #bbc7d1; }
+#workspace-start p { margin: 0 0 14px; color: #bbc7d1; }
+#workspace-start p:empty { display: none; }
+#workspace-start .start-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+#workspace-start button { min-height: 36px; padding: 7px 16px; border: 1px solid #57616d; border-radius: 6px; background: #2b333d; color: #eef0f2; font: inherit; cursor: pointer; }
+#workspace-start button:hover:not(:disabled) { background: #3a4653; }
+#workspace-start button:disabled { opacity: .6; cursor: default; }
+#workspace-start .start-primary { border-color: #83b79e; background: #304d40; font-weight: 600; }
+#workspace-start ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #39434d; }
+#workspace-start li { border-bottom: 1px solid #39434d; }
+#workspace-start li button { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; justify-content: space-between; width: 100%; border: 0; border-radius: 0; background: transparent; text-align: left; }
+#workspace-start li span { overflow-wrap: anywhere; min-width: 0; }
+#workspace-start li small { color: #aab4be; font-size: calc(14px * var(--ui-scale)); }
+@media (max-width: 700px) { #workspace-start { margin-top: 24px; padding: 0 16px 24px; } }
+@media print { #workspace-start { display: none; } }

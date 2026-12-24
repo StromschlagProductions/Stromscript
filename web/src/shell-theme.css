@@ -108,7 +108,6 @@
   body.native-shell #native-target[data-state="no-file"] { color: var(--shell-gold); }
   body.native-shell #native-target[data-state="unsaved"], .important { color: var(--shell-error) !important; }
   .drive-error, #navigator-status #sync-status.critical { color: var(--shell-error); background: #351c23; }
-  body[data-workspace="empty"] main::before { color: var(--shell-secondary); }
   dialog, .management-dialog, .floating-menu:popover-open, nav .menu-items, .submenu-items,
   .context-menu, #suggestions, .status-options, #font-required {
     color: var(--shell-text);

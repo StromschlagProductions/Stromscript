@@ -1,3 +1,4 @@
+import {productLabel} from '../src/product-label.mjs';
 import { chooseUiScale } from './helpers/ui-scale';
 import {test,expect,type Page} from '@playwright/test';
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
@@ -5,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {workshopFixture} from './helpers/workshop-fixture';
 import {selectLayoutProfile} from './helpers/menus';
-const product=JSON.parse(readFileSync('package.json','utf8')),label=product.version+' '+product.stromscript.channel;
+const product=JSON.parse(readFileSync('package.json','utf8')),label=productLabel(product);
 async function start(page:Page){await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');if(process.env.STROM_EXPECTED_COMMIT){const info=await page.evaluate(async()=>await(await fetch('build-info.json')).json());expect(info.sourceCommit).toBe(process.env.STROM_EXPECTED_COMMIT);expect(info.productVersion).toBe(label);expect(await page.locator('script[type=module][src]').first().getAttribute('src')).toBe(info.entry);}}
 function fixture(){const data=workshopFixture();data.blocks[0].runs=[['SYNTHETISCHE LANGE SZENENÜBERSCHRIFT MIT ÄÖÜ UND WEITEREM KONTEXT',false,false]];data.project={...data.project,ideas:[{id:'91000000-0000-4000-8000-000000000001',text:'Ein Gedanke\nZweiter Absatz.',category:'handlung'}]};return data;}
 async function load(page:Page){await page.locator('#file').setInputFiles({name:'SYNTHETISCHES-GESAMTPAKET.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture()))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}

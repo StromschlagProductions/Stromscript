@@ -162,17 +162,18 @@ test("Gleichzeitige Browserfenster überschreiben keine fremde Sicherung", async
   context,
 }) => {
   await ready(page);
-  const second = await context.newPage();
-  await ready(second);
   await page.locator(".tiptap").pressSequentially("SICHER");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
-  await second.locator(".tiptap").pressSequentially("KONFLIKT");
-  await expect(second.locator("#status")).toContainText(
-    "Speichern fehlgeschlagen",
-  );
+  // B42: the second window shows no script and cannot write until it takes over.
+  const second = await context.newPage();
+  await second.goto("./");
+  await expect(second.locator("#status")).toHaveText("Lokal bereit");
+  await expect(second.locator("#workspace-start")).toContainText("schon in einem anderen Fenster geöffnet");
+  await expect(second.locator(".tiptap")).toBeHidden();
+  await page.locator(".tiptap").pressSequentially(" BLEIBT");
+  await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
   await page.reload();
-  await expect(page.locator(".tiptap")).toContainText("SICHER");
-  await expect(page.locator(".tiptap")).not.toContainText("KONFLIKT");
+  await expect(page.locator(".tiptap")).toContainText("SICHER BLEIBT");
 });
 test("Editierbare A4-Seiten, lange Dialoge und reversible Ansicht", async ({
   page,

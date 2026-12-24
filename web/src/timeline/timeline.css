@@ -59,18 +59,6 @@
   .scene-timeline .timeline-total { order: 2; flex-basis: 100%; font-size: 16px; }
 }
 
-.scene-timeline .timeline-calculation > summary,
-.scene-timeline .timeline-detail details > summary,
-.scene-timeline .narrative-controls details > summary { list-style: none; }
-.scene-timeline .timeline-calculation > summary::-webkit-details-marker,
-.scene-timeline .timeline-detail details > summary::-webkit-details-marker,
-.scene-timeline .narrative-controls details > summary::-webkit-details-marker { display: none; }
-.scene-timeline .timeline-calculation > summary::before,
-.scene-timeline .timeline-detail details > summary::before,
-.scene-timeline .narrative-controls details > summary::before { content: '▸'; display: inline-block; width: 1em; margin-right: 4px; color: #aab4be; }
-.scene-timeline .timeline-calculation[open] > summary::before,
-.scene-timeline .timeline-detail details[open] > summary::before,
-.scene-timeline .narrative-controls details[open] > summary::before { content: '▾'; }
 
 .scene-timeline .timeline-tools { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0; align-items: flex-start; }
 .scene-timeline .timeline-tools > details { max-width: 100%; font-size: 14px; }
@@ -112,18 +100,6 @@
 .scene-timeline .timeline-time-analysis { margin-top: 12px; font-size: 14px; }
 .scene-timeline .timeline-time-analysis[hidden] { display: none; }
 .scene-timeline .timeline-time-analysis p { line-height: 1.5; color: #bfcbd5; }
-.scene-timeline .timeline-time-analysis > summary,
-.scene-timeline .timeline-time-body details > summary,
-.scene-timeline .timeline-tools summary { list-style: none; cursor: pointer; }
-.scene-timeline .timeline-time-analysis > summary::-webkit-details-marker,
-.scene-timeline .timeline-time-body details > summary::-webkit-details-marker,
-.scene-timeline .timeline-tools summary::-webkit-details-marker { display: none; }
-.scene-timeline .timeline-time-analysis > summary::before,
-.scene-timeline .timeline-time-body details > summary::before,
-.scene-timeline .timeline-tools summary::before { content: '▸'; display: inline-block; width: 1em; margin-right: 4px; color: #aab4be; }
-.scene-timeline .timeline-time-analysis[open] > summary::before,
-.scene-timeline .timeline-time-body details[open] > summary::before,
-.scene-timeline .timeline-tools details[open] > summary::before { content: '▾'; }
 
 /* The Story Room owns vertical scrolling, including the complete scene table. */
 .scene-timeline .timeline-table { table-layout: fixed; }

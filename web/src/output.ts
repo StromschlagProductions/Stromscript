@@ -182,48 +182,47 @@ export async function output(
       underline?: boolean;
     }[][] = [[]];
     let used = 0;
+    // One word may consist of several runs: "Wort" in italics and the closing
+    // bracket behind it stay together, exactly as on the screen (B44).
+    let word: { text: string; font: string; width: number; underline?: boolean }[] = [];
+    const newLine = () => { result.push([]); used = 0; };
+    const place = () => {
+      const total = word.reduce((sum, piece) => sum + piece.width, 0);
+      if (used > 0 && used + total > width) newLine();
+      for (const piece of word) {
+        if (total <= width) { result.at(-1)!.push(piece); used += piece.width; continue; }
+        for (const text of piece.text) {
+          const w = fonts[piece.font].widthOfTextAtSize(text, size);
+          if (used + w > width) newLine();
+          result.at(-1)!.push({ ...piece, text, width: w });
+          used += w;
+        }
+      }
+      word = [];
+    };
     for (const part of parts) {
       for (const token of part.text
         .split(/(\u2028|\n|[^\S\n\u2028]+|[^\s\u2028]+)/u)
-        .filter(Boolean)) {
-        if (token === "\u2028" || token === "\n") {
-          result.push([]);
-          used = 0;
+        .filter(Boolean)
+        // Like the editor (UAX 14), a line may also end after a dash or an
+        // ellipsis inside a word: "Grafit-|Motor", "Moment…|warte".
+        .flatMap(text => text.split(/(?<=[\p{L}\p{N})"“”’][-–—…]+)(?=\p{L})/u))) {
+        if (token === "\u2028" || token === "\n") { place(); newLine(); continue; }
+        const piece = { text: token, font: part.font, width: fonts[part.font].widthOfTextAtSize(token, size), underline: part.underline };
+        if (!token.trim()) {
+          place();
+          if (!used && !keepLeading) continue;
+          // A space at the full line end takes no room and starts no new line.
+          if (used + piece.width > width) used = width + 1;
+          else { result.at(-1)!.push(piece); used += piece.width; }
           continue;
         }
-        for (const chunk of [token]) {
-          const w = fonts[part.font].widthOfTextAtSize(chunk, size);
-          if (used + w > width && used > 0) {
-            result.push([]);
-            used = 0;
-          }
-          if (w <= width) {
-            if (!used && !chunk.trim() && !keepLeading) continue;
-            result.at(-1)!.push({
-              text: chunk,
-              font: part.font,
-              width: w,
-              underline: part.underline,
-            });
-            used += w;
-          } else
-            for (const c of chunk) {
-              const cw = fonts[part.font].widthOfTextAtSize(c, size);
-              if (used + cw > width) {
-                result.push([]);
-                used = 0;
-              }
-              result.at(-1)!.push({
-                text: c,
-                font: part.font,
-                width: cw,
-                underline: part.underline,
-              });
-              used += cw;
-            }
-        }
+        word.push(piece);
+        if (/[\p{L}\p{N})"“”’][-–—…]+$/u.test(token)) place();
       }
     }
+    place();
+    if (!keepLeading) for (const line of result) while (line.length > 1 && !line.at(-1)!.text.trim()) line.pop();
     return result;
   }
   const marked = new Set(highlight ? highlight.split("\n").filter(Boolean) : []);

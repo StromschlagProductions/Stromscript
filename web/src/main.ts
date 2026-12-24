@@ -69,6 +69,7 @@ import { roleSolo } from "./role-solo";
 import { sceneFocus } from "./scene-focus";
 import { paragraphStyle } from "./paragraph-layout";
 import { showImportNotices } from "./import-notices";
+import { initializeWorkspaceStart } from "./workspace-start";
 import { focusedScene } from "./scene-focus-state";
 let ideas: Ideas | undefined;
 let updateRefinement: ReturnType<typeof refine> | undefined;
@@ -354,7 +355,8 @@ function refresh() {
   if (!uiKinds.includes(kind) && (!legacyOption || Number(legacyOption.value) !== kind)) {
     const option = document.createElement("option");
     option.value = String(kind);
-    option.textContent = kinds[kind] + " (Altbestand)";
+    // Plain text from an import is ordinary Handlung, nothing outdated.
+    option.textContent = kinds[kind] + (kind === 1 ? "" : " (Altbestand)");
     option.disabled = true;
     option.dataset.legacy = "true";
     select.append(option);
@@ -641,6 +643,7 @@ await initializeDrive(editor);
 initializeFileWorkflow(editor);
 initializePageSettings(editor);
 initializeMenus();
+initializeWorkspaceStart();
 export const runtime = initializeRuntime(editor);
 ideas = initializeIdeas(editor, runtime);
 initializeScriptNotes(editor,ideas,runtime);

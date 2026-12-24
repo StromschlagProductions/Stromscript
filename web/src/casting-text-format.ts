@@ -25,7 +25,7 @@ export function formatCastingCall(call: CastingCall, format: CastingFormat) {
   sections.push(heading("Rollen"));
   for (const role of call.roles) {
     sections.push(heading(`${role.name} · ${role.assigned ? "besetzt" : "offen"}`));
-    sections.push(body([`${role.takes} Takes`, role.age ? `Spielalter: ${role.age}` : "", role.voice ? `Stimmprofil: ${role.voice}` : "", role.description ?? ""].filter(Boolean).join("\n")));
+    sections.push(body([`${role.takes} ${role.takes === 1 ? "Take" : "Takes"}`, role.age ? `Spielalter: ${role.age}` : "", role.voice ? `Stimmprofil: ${role.voice}` : "", role.description ?? ""].filter(Boolean).join("\n")));
     if (role.samples.length) sections.push(body("Probetext:\n" + role.samples.join("\n\n")));
   }
   sections.push(heading("Aufnahme und Bewerbung"), body(call.conditions?.trim() || "Bitte nennt euren Forumsalias und verlinkt eine passende Hörprobe. Die Aufnahmebedingungen stimmen wir mit der Besetzung ab."));

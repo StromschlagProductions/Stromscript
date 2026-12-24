@@ -16,7 +16,7 @@ import {
   type CoverItem,
 } from "./model";
 import { analyze, text } from "./production";
-import { download } from "./refinement";
+import { download } from "./download";
 import { el, button, input, area, choose, modal, check } from "./dialog";
 import { roleBatchPanel } from "./role-batch-panel";
 export { casting, locations } from "./management";

@@ -22,7 +22,7 @@ Jede Zeile im Skript hat ein Format. Welches gerade gilt, siehst du in der Auswa
 
 Vor Atmo, SFX und Musik setzt STROMSCRIPT „Atmo:“, „SFX:“ beziehungsweise „Musik:“ automatisch. Schreibst du den Vorsatz selbst, erscheint er nicht doppelt.
 
-Ältere Skripte können außerdem die Formate Handlung, Übergang und Notiz enthalten. Sie bleiben bearbeitbar und erscheinen in der Auswahl mit dem Zusatz „(Altbestand)“.
+Importierter Text ohne eigenes Format erscheint als **Handlung**. Ältere Skripte können außerdem die Formate Übergang und Notiz enthalten; sie bleiben bearbeitbar und tragen in der Auswahl den Zusatz „(Altbestand)“.
 
 > Im normalen Browserfenster kann der Browser einzelne Kürzel wie `Strg+1` bis `Strg+8` selbst belegen. Die Formatauswahl in der Werkzeugleiste und das Kontextmenü funktionieren immer.
 

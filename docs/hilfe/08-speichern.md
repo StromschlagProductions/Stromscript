@@ -33,7 +33,8 @@ Eine heruntergeladene Datei ist eine **Kopie** zum Zeitpunkt des Herunterladens.
 
 | Anzeige | Bedeutung |
 | --- | --- |
-| ○ Noch nicht gespeichert | Neues Dokument, noch kein Projektname. Der Text ist trotzdem im Browser festgehalten. |
+| ○ Wird auf diesem Gerät gesichert … | Die letzten Änderungen werden gerade im Browser festgehalten. |
+| ◷ Auf diesem Gerät gesichert · noch nicht in Drive oder als Datei | Neues Dokument ohne Projektnamen. Der Text ist im Browser gesichert, aber nur dort. |
 | ✓ Lokal gesichert | Auf diesem Gerät gespeichert. |
 | ◷ Lokal gesichert · Geräteabgleich ausstehend | Auf diesem Gerät gespeichert. Der Drive-Abgleich ist gewünscht, aber noch nicht erfolgt, etwa weil keine Verbindung besteht. |
 | ◷ Lokal gesichert · Drive ausstehend | Auf diesem Gerät gespeichert, die Übertragung nach Drive steht noch aus. |
@@ -146,9 +147,22 @@ Der Reihe nach prüfen:
 
 <!-- suchbegriffe: Projekt weg, verschwunden, nicht gefunden, verloren, wo ist mein Skript, finden, suchen -->
 
+## Situation: STROMSCRIPT ist in zwei Fenstern offen {#speichern-zwei-fenster}
+
+Das passiert leicht, etwa wenn die installierte App läuft und du STROMSCRIPT zusätzlich im Browser öffnest. Damit nichts verloren geht, schreibt immer nur **ein** Fenster am Skript. Das andere zeigt „STROMSCRIPT ist schon in einem anderen Fenster geöffnet“.
+
+1. Klicke dort auf **Hier weiterarbeiten**.
+2. Das erste Fenster sichert seinen Stand und gibt das Skript ab. Danach schreibst du im neuen Fenster an derselben Stelle weiter.
+
+Schließt du das schreibende Fenster, übernimmt das andere von selbst. Das [Idea Lab](#lab-einstieg) kannst du in beiden Fenstern gleichzeitig benutzen.
+
+Kann das erste Fenster gerade nicht abgeben, steht der Grund unter dem Knopf. Wurde doch einmal in beiden Fenstern geschrieben, liegt die zweite Fassung unter **Datei → Lokale Sicherungen …**.
+
+<!-- suchbegriffe: zwei Fenster, zweites Fenster, anderes Fenster, doppelt geöffnet, mehrere Tabs, Hier weiterarbeiten, Speichern fehlgeschlagen, App und Browser -->
+
 ## Situation: Zusätzliche unabhängige Sicherung anlegen {#speichern-unabhaengig}
 
-Die Browserablage kann verloren gehen, etwa wenn Browserdaten gelöscht werden oder ein Gerät ausfällt. Lege bei wichtigen Ständen eine eigene Kopie an:
+STROMSCRIPT bittet den Browser, deine Projekte dauerhaft zu behalten. Trotzdem kann die Browserablage verloren gehen, etwa wenn Browserdaten gelöscht werden oder ein Gerät ausfällt. Lege bei wichtigen Ständen eine eigene Kopie an:
 
 1. **Datei → Kopie herunterladen …**
 2. Die `.stromscript`-Datei an einem sicheren Ort ablegen, zum Beispiel auf einem externen Laufwerk oder in einem Cloud-Ordner.

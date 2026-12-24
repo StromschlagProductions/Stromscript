@@ -92,7 +92,9 @@ test('sidebar switch shares the document-tab row, follows width and collapse wit
  expect(await page.locator('.tiptap').evaluate(el=>{
   const e=(el as any).editor;return {same:e.state.doc===(window as any).planPlacementDoc,selection:e.state.selection.toJSON(),text:el.textContent,scroll:document.querySelector('main')!.scrollTop};
  })).toEqual({same:true,...before});
- await windowSize(page,420,800);await aligned();
+ // I47: on a phone the script keeps the whole width; the list opens above it.
+ await windowSize(page,420,800);await expect(page.locator('#scene-navigator')).toHaveAttribute('aria-hidden','true');
+ await expect.poll(()=>page.locator('main').evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(410);
  const narrow=await page.locator('#document-tabs').boundingBox();expect(narrow!.width).toBeGreaterThan(0);
  await windowSize(page);await aligned();
  await showForge(page,false);

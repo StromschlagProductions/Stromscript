@@ -1,7 +1,7 @@
 /** I25: Bedienung der Sammelausgabe in „Berichte“ (Rollen bzw. Sprecher). */
 import type { Document } from "./model";
 import { el, button } from "./dialog";
-import { download } from "./refinement";
+import { download } from "./download";
 import { outputFilename } from "./output-filename";
 import { outputTask, OutputCancelled } from "./output-host";
 import { isNative, nativeChooseFolder, nativeFolderExisting, nativeFolderWrite, type NativeFolder } from "./native-bridge";

@@ -49,6 +49,8 @@ suchbegriffe: FAQ, Frage, Fragen, Problem, Probleme, geht nicht, funktioniert ni
 
 **Ich finde mein Projekt nicht.** → [Projekt wiederfinden](#speichern-projekt-finden)
 
+**Warum steht da „schon in einem anderen Fenster geöffnet“?** Weil immer nur ein Fenster am Skript schreibt. Mit **Hier weiterarbeiten** wechselst du. → [Zwei Fenster](#speichern-zwei-fenster)
+
 **Wie mache ich ein Backup?** **Datei → Kopie herunterladen …** → [Unabhängige Sicherung](#speichern-unabhaengig)
 
 **Gehen meine Projekte bei einem Update verloren?** Nein. → [Neue Version](#speichern-update)

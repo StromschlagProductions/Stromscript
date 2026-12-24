@@ -1,5 +1,27 @@
 [
   {
+    "version": "V1.0",
+    "date": "2026-12-24",
+    "title": "Die erste vollständige Fassung",
+    "new": [
+      "Startansicht: Ist kein Skript geöffnet, stehen „Neues Skript“, „Öffnen oder importieren …“ und deine letzten Projekte direkt bereit.",
+      "Mehrere Fenster: Am Skript schreibt immer nur ein Fenster. Ein weiteres zeigt das an und übernimmt mit „Hier weiterarbeiten“, nachdem im ersten alles gesichert ist. Das Idea Lab bleibt in beiden Fenstern nutzbar.",
+      "STROMSCRIPT bittet den Browser, deine lokal gesicherten Skripte dauerhaft zu behalten."
+    ],
+    "improved": [
+      "Der Speicherstatus sagt klar, dass ein neues Skript auf diesem Gerät gesichert ist, auch wenn es noch nicht in Drive oder als Datei liegt.",
+      "Editor und PDF brechen Zeilen jetzt gleich um. Dadurch stimmen auch Seitenumbrüche und Seitenzahlen überein; in bestehenden Skripten können sich einzelne Seiten verschieben.",
+      "Handy: Das Skript nutzt die ganze Breite, die Szenenliste legt sich nur bei Bedarf darüber.",
+      "Castingtexte und Unterlagen haben denselben Rand wie Rollen & Besetzung, und alle aufklappbaren Zeilen zeigen einen Pfeil."
+    ],
+    "fixed": [
+      "Ein zweites offenes Fenster blockiert das Speichern nicht mehr.",
+      "Fett, Kursiv, Ausrichtung und Skriptformat ändern nicht mehr unbemerkt das Skript, während ein anderer Bereich zu sehen ist.",
+      "Im PDF steht die schließende Klammer einer Spielanweisung nicht mehr allein in der nächsten Zeile.",
+      "Die Symbole zum Umbenennen und Löschen sitzen mittig in ihren Knöpfen."
+    ]
+  },
+  {
     "version": "0.7.3 DEV",
     "date": "2026-12-24",
     "title": "Skripte aus Fade In behalten ihr Aussehen",

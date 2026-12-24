@@ -20,3 +20,7 @@
   body.focus > #workspace-status { position: fixed; bottom: 4px; left: 8px; right: 8px; z-index: 30; white-space: normal; background: var(--shell); padding: 4px 8px; }
 }
 @media print { #navigator-toggle { display: none !important; } }
+
+/* A failure stays readable on its own line. */
+#navigator-status.important .navigator-status-row { flex-wrap: wrap; }
+#navigator-status.important #status { flex: 1 0 100%; }

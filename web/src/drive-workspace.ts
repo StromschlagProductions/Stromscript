@@ -2,7 +2,7 @@ import {initializeBohemianDrive} from './bohemian-drive';
 import { presentDialog } from "./window-frame";
 import { labService } from './idea-lab/service';
 import { initializeDictionaryDrive } from "./spelling-drive";
-import { markEntryDirty, recentEntries, loadEntry } from "./workspace";
+import { markEntryDirty, recentEntries, loadEntry, workspaceGuest, localSaveFailed } from "./workspace";
 import { entrySignature } from "./workspace";
 import { configureDriveStorage, type StorageLocation } from "./drive-storage";
 import type { Editor } from "@tiptap/core";
@@ -74,6 +74,9 @@ function drivePresentation(): { text: string; confirmed: boolean } {
   const entry = activeEntry();
   const pending = (text: string) => ({ text, confirmed: false });
   const confirmed = (text: string) => ({ text, confirmed: true });
+  if (!entry) return pending("");
+  if (localSaveFailed()) return pending(""); // The local status names the failure.
+  const saving = "○ Wird auf diesem Gerät gesichert …";
   if (entry?.sharing === "shared" && !entry.drive) {
     if (entry.sharingAccount && account && entry.sharingAccount !== account.permissionId)
       return pending("◷ Lokal gesichert · Geräteabgleich gehört zu einem anderen Google-Konto");
@@ -83,15 +86,15 @@ function drivePresentation(): { text: string; confirmed: boolean } {
   if (isNative && !entry?.drive && entry?.target !== "drive") return pending("");
   if (!entry?.drive)
     return entry?.target === "local" && !entry.localPending
-      ? entry.changed ? pending("● Noch nicht gespeichert") : confirmed("✓ Lokal gesichert")
-      : pending("○ Noch nicht gespeichert");
+      ? entry.changed ? pending(saving) : confirmed("✓ Lokal gesichert")
+      : pending(entry.localPending ? saving : "◷ Auf diesem Gerät gesichert · noch nicht in Drive oder als Datei");
   if (entry.drive.conflict?.length) return pending("⚠ Konflikt");
   if (entry.drive.archived) return pending("Auf Drive archiviert – lokale Fassung erhalten");
   if (session.token() && account && entry.drive.accountId !== account.permissionId)
     return pending("◷ Lokal gesichert · dieses Projekt gehört zu einem anderen Google-Konto");
   if (deferred.has(entry.id)) return pending("◷ Drive-Aktualisierung wartet auf die Dokumentverwaltung");
   if (messages.has(entry.id)) return pending("⚠ Speichern fehlgeschlagen · " + messages.get(entry.id)!);
-  if (entry.localPending) return pending("○ Noch nicht gespeichert");
+  if (entry.localPending) return pending(saving);
   if (!navigator.onLine || !session.token()) return pending("◷ Lokal gesichert · Drive ausstehend");
   if (busy && syncingEntry === entry.id) return pending("↑ Wird auf Drive gespeichert …");
   if (entry.drive.pending || entry.changed || dirty(entry))
@@ -351,7 +354,8 @@ export async function syncAll(manual = false, only?: readonly string[]) {
     !account ||
     !session.token() ||
     !navigator.onLine ||
-    !workspace
+    !workspace ||
+    workspaceGuest()
   ) {
     state();
     return;

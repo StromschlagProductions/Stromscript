@@ -6,7 +6,7 @@ import {analysisSnapshot} from '../../shared/runtime-analysis/worker-client.js';
 import type {Parameters} from '../../shared/runtime-analysis/probabilistic/model.js';
 import type {ProductionDataset} from '../../shared/runtime-analysis/probabilistic/comparison.js';
 import {activeEntry} from './workspace';
-import {download} from './refinement';
+import {download} from './download';
 import './runtime-comparison.css';
 let closeCurrent:(()=>void)|undefined;
 function element<K extends keyof HTMLElementTagNameMap>(tag:K,parent:HTMLElement,text?:string){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e;}

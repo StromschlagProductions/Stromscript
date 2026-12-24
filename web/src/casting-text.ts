@@ -4,7 +4,7 @@ import { scriptIndex } from "./script-index";
 import { documentModal } from "./document-dialog";
 import { el, button, input, area, choose, check } from "./dialog";
 import { guardDialogAction } from "./dialog-guards";
-import { download } from "./refinement";
+import { download } from "./download";
 import { outputFilename } from "./output-filename";
 import { formatCastingCall, type CastingFormat, type CastingCall } from "./casting-text-format";
 import "./casting-text.css";
@@ -50,7 +50,7 @@ export function castingText(editor: Editor, persist: () => unknown, host?: HTMLE
     check(row, `Castingrolle: ${role.name}`, selected.includes(role.id), value => {
       selected = value ? [...new Set([...selected, role.id])] : selected.filter(id => id !== role.id); save({ roleIds: selected });
     });
-    el("span", row, `${role.takes} Takes · ${project.final?.[role.id] ? "besetzt" : "offen"}`).className = "secondary";
+    el("span", row, `${role.takes} ${role.takes === 1 ? "Take" : "Takes"} · ${project.final?.[role.id] ? "besetzt" : "offen"}`).className = "secondary";
     const details = el("details", row); el("summary", details, `Probetakes für ${role.name}`);
     let rendered = false;
     details.ontoggle = guardDialogAction(d, () => {

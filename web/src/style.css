@@ -36,8 +36,6 @@
 body {
   margin: 0;
   background: #e8eaec;
-  color: #14272d;
-  font: 13px system-ui;
   overflow: hidden;
 }
 button,
@@ -45,32 +43,21 @@ select,
 input,
 textarea {
   font: inherit;
-  color: inherit;
 }
 button,
 select {
   cursor: pointer;
-  background: transparent;
   border: 1px solid #d5dedb;
   border-radius: 3px;
   padding: 4px 8px;
-}
-button:hover,
-summary:hover {
-  background: #d4e5df;
 }
 button:focus-visible,
 select:focus-visible,
 summary:focus-visible {
   outline: 2px solid #206957;
 }
-button:disabled {
-  opacity: 0.5;
-}
 header {
-  height: 28px;
   background: #f5f7f6;
-  padding: 0 12px;
   position: relative;
   z-index: 20;
 }
@@ -83,7 +70,6 @@ nav {
 summary {
   cursor: pointer;
   list-style: none;
-  padding: 4px 8px;
 }
 summary::-webkit-details-marker {
   display: none;
@@ -97,7 +83,6 @@ nav .menu-items {
   left: 0;
   top: 100%;
   padding: 6px;
-  min-width: 230px;
   background: #f5f7f6;
   box-shadow: 0 6px 20px #0002;
 }
@@ -111,22 +96,14 @@ nav .menu-items label {
   text-align: left;
   padding: 8px;
 }
-nav .menu-items select {
-  max-width: 210px;
-}
 .refinement {
-  height: 42px;
-  padding: 4px 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
   background: #f5f7f6;
   white-space: nowrap;
   overflow-x: auto;
 }
 .refinement strong {
-  font-size: calc(14px * var(--ui-scale));
-  letter-spacing: 1.5px;
   font-weight: 650;
   margin-right: 8px;
 }
@@ -148,9 +125,6 @@ nav .menu-items select {
 }
 .quick-tools button {
   border: 0;
-  padding: 5px;
-  width: 29px;
-  height: 30px;
 }
 .quick-tools svg {
   display: block;
@@ -174,7 +148,6 @@ nav .menu-items select {
   font-size: calc(14px * var(--ui-scale));
 }
 #document-tabs {
-  height: 30px;
   display: flex;
   overflow-x: auto;
   background: #f5f7f6;
@@ -191,24 +164,14 @@ nav .menu-items select {
 .document-tab button {
   border: 0;
   border-radius: 0;
-  font-size: calc(14px * var(--ui-scale));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.document-tab [aria-selected="true"] {
-  color: #206957;
-  background: #e8eaec;
-  box-shadow: inset 0 -2px #206957;
 }
 .document-tab button:last-child {
   padding: 3px 7px;
 }
 main {
-  width: calc(100% - var(--sidebar-width));
-  height: calc(100dvh - 132px);
-  padding: 18px 24px;
-  overflow: auto;
   display: block;
   background: #e8eaec;
 }
@@ -265,9 +228,6 @@ body.native-shell #paper { will-change: auto; }
   min-height: 12pt;
   line-height: 12pt;
   font-style: normal;
-}
-:is(.tiptap, .script-measure) p:first-child {
-  margin-top: 0;
 }
 :is(.tiptap, .script-measure) p[data-kind="0"] {
   font-weight: bold;
@@ -503,22 +463,12 @@ body[data-view="continuous"] .page-number {
   flex-shrink: 0;
 }
 aside {
-  position: fixed;
-  right: 0;
-  top: 100px;
-  bottom: 32px;
-  width: var(--sidebar-width);
   background: #f4f5f6;
-  display: flex;
-  flex-direction: column;
   padding-left: 6px;
 }
 aside h2 {
-  font-size: calc(14px * var(--ui-scale));
   font-weight: 600;
   letter-spacing: 1.5px;
-  margin: 12px 10px 6px;
-  color: #666;
 }
 .sidebar-handle {
   position: absolute;
@@ -529,46 +479,28 @@ aside h2 {
   cursor: col-resize;
   touch-action: none;
 }
-#scenes {
-  overflow: auto;
-  flex: 1;
-}
 #scenes button {
   position: relative;
   display: block;
   width: 100%;
-  padding: 6px 10px 20px 34px;
-  border-bottom: 1px solid #d9dcde;
   color: #171b1d;
   touch-action: none;
   border: 0;
   border-radius: 0;
   text-align: left;
   text-transform: uppercase;
-  font-size: calc(14px * var(--ui-scale));
-  font-weight: 650;
-  line-height: 16px;
-  white-space: normal;
-  overflow-wrap: anywhere;
   background: transparent;
 }
 #scenes button::before {
   content: attr(data-number);
   position: absolute;
-  left: 9px;
-  font-size: calc(14px * var(--ui-scale));
   font-weight: 400;
-  color: #666;
 }
 #scenes button::after {
   content: attr(data-pages);
-  position: absolute;
-  left: 34px;
   bottom: 4px;
-  font-size: calc(14px * var(--ui-scale));
   font-weight: 400;
   text-transform: none;
-  color: #666;
 }
 #scenes button[aria-current="true"] {
   background: #e0e2e4;
@@ -576,17 +508,14 @@ aside h2 {
   box-shadow: inset 2px 0 #46545a;
 }
 footer {
-  height: 32px;
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   display: flex;
   align-items: center;
-  gap: 14px;
   padding: 2px 12px;
   background: #f5f7f6;
-  font-size: calc(14px * var(--ui-scale));
   white-space: nowrap;
   border-top: 1px solid #d5dedb;
 }
@@ -608,11 +537,8 @@ footer .zoom {
   border: 0;
 }
 .zoom input {
-  width: 52px;
-  font-size: calc(14px * var(--ui-scale));
   border: 1px solid #d5dedb;
   background: white;
-  padding: 2px;
 }
 .notice {
   display: none;
@@ -624,10 +550,6 @@ footer .zoom {
 .focus footer,
 .no-nav aside {
   display: none;
-}
-.focus main {
-  height: 100dvh;
-  width: 100%;
 }
 .no-nav main {
   width: 100%;
@@ -735,12 +657,6 @@ dialog th {
   object-fit: contain;
   pointer-events: none;
 }
-.cover-inspector {
-  width: 240px;
-}
-.cover-inspector label {
-  display: block;
-}
 .cover-inspector input,
 .cover-inspector select {
   width: 100%;
@@ -813,8 +729,6 @@ dialog th {
     display: none !important;
   }
   main {
-    width: auto;
-    height: auto;
     overflow: visible;
     padding: 0;
   }
@@ -942,7 +856,6 @@ nav .menu-items button:hover,
   position: fixed;
   z-index: 70;
   max-height: 210px;
-  width: 330px;
   overflow: auto;
   background: white;
   border: 1px solid #bbc2c6;
@@ -960,10 +873,6 @@ nav .menu-items button:hover,
   text-align: left;
   font: 13px "Courier Prime";
   padding: 4px 7px;
-}
-#suggestions button[aria-selected="true"] {
-  background: #d4e5df;
-  color: #14272d;
 }
 .clipboard-dialog {
   width: min(650px, 95vw);
@@ -993,7 +902,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
   color: #000;
 }
 #scenes {
-  min-height: 0;
   touch-action: pan-y;
 }
 #scenes button:hover {
@@ -1016,15 +924,9 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
   user-select: none;
   cursor: grabbing;
 }
-#scenes button {
-  border-bottom: 1px solid #d9dcde;
-}
 .management-dialog {
-  width: min(1200px, 96vw);
-  height: min(780px, 92vh);
   padding: 0;
   border: 1px solid #bcc2c6;
-  max-height: 92vh;
   overflow: hidden;
 }
 .management-dialog[open] {
@@ -1061,11 +963,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
   padding: 9px 18px;
   font-weight: 600;
   background: transparent;
-}
-.management-dialog .dialog-tabs button[aria-selected="true"] {
-  background: white;
-  box-shadow: inset 0 -2px #46545a;
-  color: #14272d;
 }
 .management-content {
   display: flex;
@@ -1104,9 +1001,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
 }
 .management-tools input {
   max-width: 210px;
-}
-.management-tools button {
-  height: 28px;
 }
 .management-summary {
   font-size: calc(14px * var(--ui-scale));
@@ -1159,7 +1053,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
 }
 .management-dialog button.row-action {
   border: 0;
-  padding: 2px 6px;
   background: transparent;
 }
 .row-action svg {
@@ -1174,7 +1067,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
 }
 .drag-handle {
   cursor: grab;
-  color: #7b858d;
   letter-spacing: -3px;
   margin-right: 12px;
   display: inline-block;
@@ -1183,12 +1075,8 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
 #role-table tr[data-drag-id] {
   touch-action: none;
 }
-#role-table td:first-child {
-  width: 75%;
-}
 .management-split {
   display: grid;
-  grid-template-columns: 47% 1fr;
   gap: 14px;
   min-height: 0;
   flex: 1;
@@ -1202,7 +1090,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
 .role-detail h3,
 .coordination-detail h3 {
   margin: 0 0 9px;
-  font-size: calc(15px * var(--ui-scale));
 }
 .role-detail h4 {
   margin: 14px 0 6px;
@@ -1285,10 +1172,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
     white-space: normal;
   }
 }
-
-.management-split.no-selection {
-  grid-template-columns: 1fr;
-}
 .management-split.no-selection .role-detail {
   display: none;
 }
@@ -1357,19 +1240,9 @@ nav .menu-items label {
 nav .menu-items select {
   max-width: 100%;
 }
-.refinement {
-  height: calc(54px * var(--ui-scale));
-  gap: calc(8px * var(--ui-scale));
-}
 .refinement strong {
   font-size: calc(14px * var(--ui-scale));
   letter-spacing: 1px;
-}
-.refinement select,
-.refinement #view-mode {
-  font-size: calc(16px * var(--ui-scale));
-  height: calc(38px * var(--ui-scale));
-  max-width: calc(230px * var(--ui-scale));
 }
 .brand-logo {
   width: calc(36px * var(--ui-scale));
@@ -1387,9 +1260,6 @@ nav .menu-items select {
   width: calc(20px * var(--ui-scale));
   height: calc(20px * var(--ui-scale));
 }
-#document-tabs {
-  height: calc(40px * var(--ui-scale));
-}
 .document-tab button {
   font-size: calc(16px * var(--ui-scale));
 }
@@ -1398,15 +1268,6 @@ nav .menu-items select {
   color: #142c3c;
   box-shadow: inset 0 -3px #245c83;
   font-weight: 700;
-}
-main {
-  height: calc(100dvh - 178px * var(--ui-scale));
-  width: calc(100% - var(--sidebar-width) * var(--ui-scale));
-}
-aside {
-  top: calc(134px * var(--ui-scale));
-  bottom: calc(44px * var(--ui-scale));
-  width: calc(var(--sidebar-width) * var(--ui-scale));
 }
 aside h2 {
   font-size: calc(14px * var(--ui-scale));
@@ -1437,7 +1298,6 @@ footer {
   overflow-x: auto;
 }
 .zoom input {
-  width: calc(72px * var(--ui-scale));
   font-size: calc(16px * var(--ui-scale));
 }
 .zoom button,
@@ -1524,7 +1384,6 @@ dialog th,
   color: #20262c;
 }
 #role-table {
-  width: min(100%, calc(800px * var(--ui-scale)));
   min-width: calc(620px * var(--ui-scale));
 }
 #role-table td:first-child {
@@ -1546,9 +1405,6 @@ dialog th,
 .drag-handle {
   color: #46545e;
   font-size: calc(20px * var(--ui-scale));
-}
-.management-dialog button.row-action {
-  padding: calc(7px * var(--ui-scale));
 }
 .management-dialog input[type="checkbox"],
 input[type="checkbox"] {
@@ -1595,9 +1451,6 @@ input[type="checkbox"] {
 .focus main,
 .no-nav main {
   width: 100%;
-}
-.focus main {
-  height: 100dvh;
 }
 @media (max-width: 900px) {
   .management-split {
@@ -1646,7 +1499,6 @@ input[type="checkbox"] {
 }
 aside h2 {
   line-height: 1.2;
-  margin: calc(6px * var(--ui-scale)) 10px calc(4px * var(--ui-scale));
 }
 
 :is(.tiptap, .script-measure) p[data-kind="4"][data-open-paren="true"]::before,
@@ -1964,9 +1816,6 @@ header summary {
   font-size: calc(16px * var(--ui-scale));
   padding: 3px 5px;
 }
-.refinement #view-mode {
-  width: auto;
-}
 .refinement .zoom {
   display: flex;
   align-items: center;
@@ -2064,13 +1913,11 @@ aside h2 {
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-wrap: wrap;
 }
 #navigator-status #status,
 #navigator-status #sync-status {
   font-size: inherit;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 #navigator-status #status {
   flex: 1;
@@ -2143,9 +1990,6 @@ aside h2 {
   height: auto;
   bottom: 0;
 }
-@media (max-width: 1300px) {
-
-}
 @media print {
   #workspace-separator,
   #workspace-status,
@@ -2187,9 +2031,6 @@ aside {
   white-space: normal;
   overflow-wrap: normal;
 }
-.navigator-status-row {
-  flex-wrap: nowrap;
-}
 #navigator-status #status,
 #navigator-status #sync-status {
   overflow: hidden;
@@ -2199,7 +2040,6 @@ aside {
 }
 #navigator-status #sync-status {
   flex: 1;
-  font-size: inherit;
   padding: 0;
   border: 0;
   text-align: left;
@@ -2352,13 +2192,6 @@ body.native-shell #native-target[data-state="saved"] { color: #1b6b2f; }
 
 /* An empty workspace is an actual session state, not an implicit new script. */
 body[data-workspace="empty"] :is(#script-frame, .editor-cover) { display: none; }
-body[data-workspace="empty"] main::before {
-  content: "Kein Dokument geöffnet";
-  display: block;
-  color: #53645e;
-  text-align: center;
-  margin-top: 15vh;
-}
 
 .refinement #view-mode {
   width: 32px;
@@ -2394,6 +2227,9 @@ body[data-profile="compact"][data-bohemian="ready"] :is(.tiptap,.script-measure)
 .role-list-preview td { white-space: normal; overflow-wrap: anywhere; }
 
 /* B31: only the inner margins of adjacent sound instructions disappear. */
+/* B44: the space at a line end takes no room, as in the PDF. With the editor
+   library's "break-spaces" a line of exactly full width wrapped one word early. */
+#script-frame .tiptap.ProseMirror { white-space: pre-wrap; }
 :is(.tiptap, .script-measure) p[data-acoustic-joined="true"] { margin-top: 0; }
 body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-joined { margin-top: 0; }
 body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { margin-top: 13.8pt; }

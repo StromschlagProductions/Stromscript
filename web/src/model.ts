@@ -1,19 +1,13 @@
 import studio from "../../shared/studio.json" with { type: "json" };
 import { registryName } from "./roles";
+import { normalize } from "./text-normalize";
 import { validateStore as validateIdeaConsultation } from './consultation/contracts';
 import {validateNotes} from './script-notes/data';
 export const kinds = studio.labels;
 export const uiKinds = studio.uiKinds;
 export const next = studio.enter;
 export const tabNext = studio.tab;
-export const normalize = (s: string) =>
-  s
-    .normalize("NFC")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toLocaleLowerCase("de")
-    .replace(/ς/g, "σ")
-    .normalize("NFC");
+export { normalize } from "./text-normalize";
 export type Run = [string, boolean, boolean, boolean?];
 export interface Block {
   [field: string]: unknown;

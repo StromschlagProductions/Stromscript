@@ -9,7 +9,7 @@ suchbegriffe: Anfang, Einstieg, erste Schritte, loslegen, Tutorial, neu anfangen
 
 **Ziel:** eine erste Szene mit Atmo, einer Rolle und einem Satz Dialog.
 
-1. Wähle **Datei → Neu** oder das Symbol „Neu“ ganz links in der Werkzeugleiste. Oben erscheint ein Reiter „Unbenannt“, darunter eine leere Seite. Der Cursor steht in der ersten Zeile; sie ist eine **Szene**.
+1. Ist noch nichts geöffnet, klicke auf der Startansicht auf **Neues Skript**. Sonst wähle **Datei → Neu** oder das Symbol „Neu“ ganz links in der Werkzeugleiste. Oben erscheint ein Reiter „Unbenannt“, darunter eine leere Seite. Der Cursor steht in der ersten Zeile; sie ist eine **Szene**.
 2. Schreibe die Szenenüberschrift, zum Beispiel `INT. LEUCHTTURM - NACHT`. Während du tippst, schlägt STROMSCRIPT „INT.“, „EXT.“ und übliche Tageszeiten vor. Die Überschrift wird automatisch in Großbuchstaben gespeichert.
 3. Drücke `Enter`. Die nächste Zeile ist eine **Atmo**. Davor steht grün „Atmo:“ – diesen Vorsatz setzt STROMSCRIPT selbst. Schreibe: `Wind pfeift durch die Fensterritzen.`
 4. Drücke `Enter`. Jetzt folgt eine **Rolle**. Schreibe `Mara` und drücke `Enter`. Der Name erscheint als MARA, die Zeile darunter ist **Dialog**. Schreibe: `Hallo? Ist hier jemand?`
@@ -38,7 +38,7 @@ Die vollständige Tabelle steht unter [Tab und Enter](#schreiben-tab-enter).
 
 **Erfolgreich, wenn:** unten in der Statuszeile „✓ Lokal gesichert“ steht und der Reiter oben den Projektnamen trägt.
 
-Danach sichert STROMSCRIPT jede weitere Änderung dieses Projekts automatisch im Browser. Am nächsten Tag öffnest du die App wieder und findest das Projekt unter **Datei → Letzte Projekte** oder **Datei → Öffnen …**.
+Danach sichert STROMSCRIPT jede weitere Änderung dieses Projekts automatisch im Browser. Am nächsten Tag öffnest du die App wieder und findest das Projekt auf der Startansicht, unter **Datei → Letzte Projekte** oder **Datei → Öffnen …**.
 
 Wichtig: Der Browser ist die Hauptablage. Für eine Kopie außerhalb des Browsers lies [Eine unabhängige Sicherung anlegen](#speichern-unabhaengig).
 

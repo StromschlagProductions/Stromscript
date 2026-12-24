@@ -89,7 +89,10 @@ test("grouped file menu and submenus stay reachable by pointer and keyboard at n
     }
     await page.getByText("Datei", { exact: true }).click();
     if (width === 420 && scale === 100) await shot("Datei-schmal");
-    await page.mouse.click(width - 8, height - 8);
+    // Outside the menu, on the empty part of the tab row: on a phone the script
+    // itself now fills the lower edge, and a click there would move the cursor.
+    const row = (await page.locator("#document-tabs").boundingBox())!;
+    await page.mouse.click(width - 8, width === 420 ? row.y + row.height / 2 : height - 8);
     await expect(page.locator("nav details[open]")).toHaveCount(0);
   }
   expect(await snapshot(page)).toEqual(before);

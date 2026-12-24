@@ -71,3 +71,16 @@ body.focus #workshop, body.focus #workshop-heading { display: none; }
 /* I35: approved fixed Segoe wordmark, independent of installed fonts. */
 #workshop-brand strong { width: min(100%, calc(176px * var(--ui-scale))); line-height: 0; }
 #workshop-brand strong img { width: 100%; height: auto; max-width: 100%; }
+
+/* Every foldable row in the work areas shows the same arrow. */
+#workshop-content details > summary { list-style: none; cursor: pointer; }
+#workshop-content details > summary::-webkit-details-marker { display: none; }
+#workshop-content details > summary::before { content: "▸"; display: inline-block; width: 1em; margin-right: 4px; color: #aab4be; }
+#workshop-content details[open] > summary::before { content: "▾"; }
+/* "Castingtexte" and "Unterlagen & Berichte" share the inset of "Rollen & Besetzung". */
+#workshop-content .workspace-dialog:not(.management-dialog) { box-sizing: border-box; padding: 14px 16px 20px; }
+@media screen and (max-width: 480px) {
+  /* Phone: the scene list covers the script instead of squeezing it. */
+  body main, body.no-nav main { width: 100%; }
+  aside { box-shadow: -6px 0 18px #00000066; }
+}

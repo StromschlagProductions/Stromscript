@@ -4,6 +4,8 @@ import {readFileSync,writeFileSync} from 'node:fs';
 const d=(p:Page)=>p.getByRole('dialog',{name:'Schreibmaschinensound',exact:true});
 async function open(page:Page){
  await page.addInitScript({path:resolve('../ci/typewriter/signal-capture.js')});
+ // The development server loads one file per module; keep every timing entry.
+ await page.addInitScript(()=>performance.setResourceTimingBufferSize(2000));
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  if(process.env.STROM_EXPECTED_COMMIT)expect(await page.evaluate(async()=>(await(await fetch('build-info.json')).json()).sourceCommit)).toBe(process.env.STROM_EXPECTED_COMMIT);
  await page.locator('#quick-new').click();await page.locator('#kind').selectOption('3');await page.locator('.tiptap').click();

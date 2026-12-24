@@ -376,7 +376,7 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
         el(
           "p",
           details,
-          `${s.takes} Takes · ${s.words} Wörter · ${s.scenes.length} Szenen`,
+          `${s.takes} ${s.takes === 1 ? "Take" : "Takes"} · ${s.words} ${s.words === 1 ? "Wort" : "Wörter"} · ${s.scenes.length} ${s.scenes.length === 1 ? "Szene" : "Szenen"}`,
         ).className = "role-statistics";
         const appearances = el("details", details);
         el("summary", appearances, `Szenenauftritte (${s.scenes.length})`);

@@ -1,6 +1,17 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.0 – B42, B43, B44, I47: Befunde der Gesamtdurchsicht, 24.12.2026
+
+**Status: umgesetzt, Web/PWA; öffentliche Nachprüfung läuft.** Der Anwender hat nach der Gesamtdurchsicht vom 24.12.2026 beauftragt, alle genannten Punkte zu beheben und den Stand als **V1.0** zu veröffentlichen. Damit endet die Kennzeichnung DEV; Folgefassungen heißen V1.0.1, V1.1 und so weiter.
+
+- **B42 – Zwei Fenster:** Ein zweites offenes Fenster ließ jede weitere Speicherung des ersten scheitern, schon nach einer Zoomänderung. Jetzt schreibt immer genau ein Fenster. Ein weiteres zeigt das an und übernimmt mit „Hier weiterarbeiten“, nachdem das erste gesichert hat. Bei doppelter Bearbeitung ohne Fensterabstimmung bleibt die zweite Fassung als angeheftete lokale Sicherung erhalten. Idea Lab und persönliches Wörterbuch bleiben in mehreren Fenstern nutzbar.
+- **B43 – Schreibwerkzeuge außerhalb des Skripts:** Format, Fett, Kursiv, Unterstreichen und Ausrichtung sind gesperrt, solange ein anderer Bereich sichtbar ist.
+- **B44 – Zeilenumbruch Editor/PDF:** Der Editor zählte das Leerzeichen am Zeilenende mit und brach volle Zeilen ein Wort zu früh um; das PDF brach nicht nach Bindestrichen um, trennte die schließende Klammer einer Spielanweisung ab und erzeugte aus Leerzeichen am Zeilenende eine leere Zeile. Damit ist auch die Beobachtung „68 zu 67 Seiten“ aus I46 geklärt. Einzelne Seiten bestehender Skripte können sich verschieben.
+- **I47 – Bedienung:** Startansicht mit „Neues Skript“, „Öffnen oder importieren …“ und letzten Projekten; verständlicher Speicherstatus neuer Skripte; Bitte um dauerhafte Browserablage; volle Skriptbreite auf dem Handy; zentrierte Symbole, einheitliche Ränder und Aufklapp-Pfeile, „1 Take“; importierte Handlung ohne „(Altbestand)“.
+- **Technik:** `fflate` 0.8.4 (GHSA-px8p-9vwx-vf98), vier zirkuläre Abhängigkeiten aufgelöst, 106 stets überschriebene Gestaltungsangaben entfernt; berechnete Stile vor und nach der Bereinigung an 78 Ansichten identisch.
+
+
 ## I46 – Fade-In-Import: Aussehen einzelner Zeilen, eigene CAST-Zeilen und Importhinweise, 24.12.2026
 
 **Status: geliefert mit 0.7.3 DEV, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 24.12.2026.** Programmcommit `d393697`, [Lauf 51604729547](https://github.com/StromschlagProductions/Stromscript/actions/runs/51604729547), [Lieferbericht](RESULT_IMPORT_073_WEB.md). Persönliche Abnahme nach dem Neuimport offen. Anlass: Beim Neuimport dreier eigener Skripte erschien eine unverständliche Browser-Meldung („Uneinheitliche Absatz-/Textfarben …“, „… unbekannte Stilzuordnungen …“). Der Anwender hat vier Änderungen freigegeben:
@@ -12,7 +23,7 @@
 
 **Bewusst nicht geändert:** Zeilen wie „NAME: Text“, die in Fade In einfacher Text sind, werden nicht in Dialog umgewandelt, sondern im Hinweisfenster genannt. Schon importierte Projekte ändern sich nicht; dafür neu importieren. Die eigene Farbe oder Ausrichtung der CAST-Zeile wird nicht übernommen, es gilt die Einstellung der Szenenbesetzung.
 
-**Beobachtung, nicht Teil dieses Auftrags:** Bei einem langen Skript zählt der Editor eine Seite mehr als das PDF ohne Titelblatt (68 zu 67). Der Unterschied bestand unverändert schon in 0.7.2 DEV; die Ursache ist nicht untersucht.
+**Beobachtung, nicht Teil dieses Auftrags:** Bei einem langen Skript zählt der Editor eine Seite mehr als das PDF ohne Titelblatt (68 zu 67). Der Unterschied bestand unverändert schon in 0.7.2 DEV; Ursache und Korrektur: B44 (V1.0).
 
 
 ## 0.7.2 DEV – Web/PWA geliefert und öffentlich nachgeprüft, 24.12.2026

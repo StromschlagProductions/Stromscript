@@ -128,6 +128,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
     const producing = index !== 0 && (!!activeEntry() || index === 6 || index === 7);
     document.body.classList.toggle('idea-lab-active',index===7);
+    document.body.dataset.area=producing?'production':'script';
     window.dispatchEvent(new Event('strom-workspace-area'));
     if (producing && !main.inert) rememberZoomViewport(editor.view.dom);
     const transition = () => {
@@ -310,7 +311,10 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     }
     if (!changed) return;
     const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
-    center = maximum / 2;
+    // A phone shows the script lines from their beginning, not the paper middle.
+    const text = matchMedia("(max-width: 480px)").matches ? main.querySelector<HTMLElement>(".tiptap") : null;
+    center = text ? Math.max(0, Math.min(maximum, text.getBoundingClientRect().left - main.getBoundingClientRect().left + main.scrollLeft
+      + parseFloat(getComputedStyle(text).paddingLeft || "0") - 12)) : maximum / 2;
     written = Math.max(0, Math.min(maximum, center + pan));
     // A redundant scroll setter can invalidate scrollbar geometry in WebKit
     // while ResizeObserver is delivering. Most desktop frames need no pan.

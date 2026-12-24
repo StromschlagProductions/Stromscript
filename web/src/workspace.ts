@@ -7,6 +7,7 @@ import type { BackupHeader } from "./backup-records";
 import { operationWork } from "./operation-work";
 import { readWorkspace, readEntry } from "./workspace-commit";
 import { sessions, type DocumentIntent } from "./session";
+import { claimWorkspace, requestWorkspace, yieldWorkspace } from "./window-owner";
 import { deviceView, restoreLegacyView, viewProjection } from "./view-state";
 import { closeHistory } from "@tiptap/pm/history";
 import { documentEditOpen, DocumentInUse, flushDocumentControls, closeDocumentDialogs } from "./edit-leases";
@@ -70,6 +71,21 @@ let key =
   "stromscript-workspace-04";
 export let workspace: Workspace;
 let lastCommit: string | undefined;
+/** B42: this window shows no script while another one is writing. */
+export type GuestReason = "other-window" | "rescued";
+let guest: GuestReason | undefined;
+export const workspaceGuest = () => guest;
+const guestError = () => Error("Dein Skript ist in einem anderen Fenster geöffnet. Wähle dort weiterzuarbeiten oder hier „Hier weiterarbeiten“.");
+let saveFailed = false;
+/** The latest local save of this window was rejected. */
+export const localSaveFailed = () => saveFailed;
+let persistenceAsked = false;
+/** Ask once, after real author data was saved, that the browser keeps it. */
+function askForPersistence() {
+  if (persistenceAsked || !navigator.storage?.persist) return;
+  persistenceAsked = true;
+  void navigator.storage.persisted().then(kept => kept || navigator.storage.persist()).catch(() => false);
+}
 let mutation = 0;
 export function markWorkspaceChanged(fileChanged = true) {
   if (!workspace || !activeEntry()) return;
@@ -233,6 +249,8 @@ async function drainStore() {
   } finally { storeRunning = false; }
 }
 function prepareCommit() {
+  // A late queued job must never write the empty guest state over real data.
+  if (guest) return async () => {};
   capture();
   const records: Record<string, Entry> = {}, checks = new Map<string, { document: Document; saved: Document | undefined; stamp: string; revision: number }>();
   const payloads: Record<string, object> = {}, retainedFields: Record<string, RetainedField[]> = {};
@@ -289,6 +307,8 @@ function prepareCommit() {
     try {
       await writeWorkspace(key, manifest, lastCommit, commit, payloads, retainedFields);
       lastCommit = commit;
+      saveFailed = false;
+      if (Object.keys(records).length) askForPersistence();
       workspace.split = true;
       for (const [id, check] of checks) {
         const entry = workspace.documents[id], saved = records[id];
@@ -311,6 +331,8 @@ function prepareCommit() {
       window.dispatchEvent(new CustomEvent("strom-saved", { detail: { pending: Object.values(workspace.documents).some(entry => entry.localPending) } }));
       drawTabs();
     } catch (error) {
+      if (/anderen Browserfenster/.test(String(error)) && await rescueFromConflict()) return;
+      saveFailed = true;
       status.textContent = "Speichern fehlgeschlagen – bitte exportieren!";
       status.setAttribute("title", String(error));
       throw error;
@@ -318,6 +340,7 @@ function prepareCommit() {
   };
 }
 export function persistWorkspace(changed = true, automatic = false): Promise<void> {
+  if (guest) return Promise.resolve();
   if (changed) commitMetadata();
   capture();
   if (changed && activeEntry()) markWorkspaceChanged();
@@ -347,6 +370,7 @@ export function recentEntries(): (Entry | EntryHeader)[] {
   return [...Object.values(workspace.closed ?? {}), ...Object.values(workspace.documents)];
 }
 export async function loadEntry(id: string, wanted: () => void = () => {}): Promise<Entry | undefined> {
+  if (guest) throw guestError();
   const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;
   wanted();
   if (!loaded || loaded.id !== id) throw Error("Lokales Dokument ist nicht verfügbar.");
@@ -432,6 +456,7 @@ export function activate(id: string, persist = true) {
   if (persist) void persistWorkspace(false).catch(() => {});
 }
 export function addDocument(doc?: Document, name = "Unbenannt") {
+  if (guest) throw guestError();
   flushDocumentControls();
   capture();
   const id = newId();
@@ -686,6 +711,34 @@ export async function initializeWorkspace(
   bar.id = "document-tabs";
   bar.role = "tablist";
   document.querySelector(".refinement")!.after(bar);
+  const writes = await claimWorkspace({
+    handover: releaseWorkspace,
+    granted: () => { taking = takeStoredWorkspace(); },
+    lost: () => void rescueFromConflict(),
+  });
+  if (writes) await loadStoredWorkspace();
+  else enterGuest("other-window");
+  window.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]") || !workspace.order.length) return;
+    if (
+      e.ctrlKey &&
+      (e.key === "Tab" || (e.altKey && e.key.toLowerCase() === "arrowright"))
+    ) {
+      e.preventDefault();
+      capture();
+      const i = workspace.order.indexOf(workspace.active);
+      activate(
+        workspace.order[
+          (i + (e.shiftKey ? -1 : 1) + workspace.order.length) %
+            workspace.order.length
+        ],
+      );
+    }
+  });
+  return workspace;
+}
+async function loadStoredWorkspace() {
+  key = localStorage.getItem("stromscript-workspace-key") || "stromscript-workspace-04";
   const saved = await readWorkspace(key);
   if (saved) {
     if (
@@ -703,6 +756,7 @@ export async function initializeWorkspace(
     if (!saved.split && !(await get("stromscript-workspace-before-05")))
       await set("stromscript-workspace-before-05", structuredClone(saved));
     workspace = saved;
+    guest = undefined;
     lastCommit = saved.commit;
   } else {
     const legacy = await get("stromscript-document"),
@@ -723,6 +777,7 @@ export async function initializeWorkspace(
       return structuredClone(resolved);
     });
     workspace = resolved;
+    guest = undefined;
     lastCommit = workspace.commit;
   }
   if (!workspace.split && !(await get(`stromscript-workspace-before-i21:${key}`)))
@@ -745,30 +800,91 @@ export async function initializeWorkspace(
   } else deactivate();
   drawTabs();
   window.dispatchEvent(new Event("strom-document-changed"));
-  window.addEventListener("keydown", (e) => {
-    if (document.querySelector("dialog[open]") || !workspace.order.length) return;
-    if (
-      e.ctrlKey &&
-      (e.key === "Tab" || (e.altKey && e.key.toLowerCase() === "arrowright"))
-    ) {
-      e.preventDefault();
-      capture();
-      const i = workspace.order.indexOf(workspace.active);
-      activate(
-        workspace.order[
-          (i + (e.shiftKey ? -1 : 1) + workspace.order.length) %
-            workspace.order.length
-        ],
-      );
-    }
-  });
   if (!workspace.split) await persistWorkspace(false);
   else for (const entry of Object.values(workspace.documents))
     storedEntries.set(entry.id, { document: entry.document, saved: entry.savedDocument, stamp: recordStamp(entry) });
-  return workspace;
+}
+
+/** Leave the script to another window; its data stays in the local storage. */
+function enterGuest(reason: GuestReason) {
+  guest = reason;
+  saveFailed = false;
+  states.clear(); storedEntries.clear(); explicitlyDirty.clear();
+  workspace = { version: 4, active: "", order: [], documents: {} };
+  deactivate();
+  drawTabs();
+  status.removeAttribute("title");
+  status.textContent = "Lokal bereit";
+  window.dispatchEvent(new CustomEvent("strom-saved", { detail: { pending: false } }));
+  window.dispatchEvent(new Event("strom-workspace-guest"));
+}
+/** Asked by another window: save everything, then become its guest. */
+async function releaseWorkspace(): Promise<string | undefined> {
+  await taking;
+  if (guest) return;
+  flushDocumentControls();
+  const entries = Object.values(workspace.documents);
+  if (entries.some(entry => entry.closing || documentEditOpen(entry)))
+    return "Im anderen Fenster ist noch eine Eingabe offen. Bitte schließe sie dort zuerst ab.";
+  for (const entry of entries) operationWork.cancel(entry);
+  const settled = await Promise.race([
+    Promise.all(entries.map(entry => operationWork.wait(entry))).then(() => true),
+    new Promise<boolean>(done => setTimeout(() => done(false), 8000)),
+  ]);
+  if (!settled) return "Im anderen Fenster wird gerade noch gespeichert. Bitte versuche es gleich noch einmal.";
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      capture(true);
+      await persistWorkspace(false);
+      if (guest) return;
+      if (!Object.values(workspace.documents).some(entry => entry.localPending || storedEntries.get(entry.id)?.document !== entry.document)) break;
+      if (attempt === 2) return "Im anderen Fenster wird gerade geschrieben. Bitte versuche es gleich noch einmal.";
+    }
+  } catch {
+    return "Im anderen Fenster ließen sich die letzten Änderungen nicht sichern. Bitte exportiere sie dort zuerst.";
+  }
+  closeDocumentDialogs();
+  enterGuest("other-window");
+}
+let taking: Promise<void> | undefined;
+async function takeStoredWorkspace() {
+  if (!guest) return;
+  try {
+    states.clear(); storedEntries.clear(); explicitlyDirty.clear();
+    await loadStoredWorkspace();
+    status.textContent = "Lokal bereit";
+  } catch (error) {
+    enterGuest("other-window");
+    yieldWorkspace(false); // Retrying is the author's choice, not a loop.
+    alert(String(error));
+  }
+}
+export const continueHere = () => requestWorkspace();
+/** Another window has already written. Keep this window's own version as a
+ * pinned local backup instead of blocking every further save. */
+let rescuing: Promise<boolean> | undefined;
+function rescueFromConflict() {
+  return rescuing ??= (async () => {
+    if (guest) return true;
+    try {
+      capture(true);
+      let kept = 0;
+      for (const entry of Object.values(workspace.documents)) {
+        const stored = storedEntries.get(entry.id)?.document;
+        if (stored && (stored === entry.document || signature(stored, entry.name) === signature(entry.document, entry.name))) continue;
+        await backupEntry(entry, "Aus gleichzeitig geöffnetem Fenster", true);
+        kept++;
+      }
+      closeDocumentDialogs();
+      enterGuest(kept ? "rescued" : "other-window");
+      yieldWorkspace();
+      return true;
+    } catch { return false; }
+  })().finally(() => { rescuing = undefined; });
 }
 
 export async function recoveryWorkspace() {
+  guest = undefined;
   const id = newId();
   key = "stromscript-recovery-" + id;
   workspace = {

@@ -275,3 +275,7 @@ Keine Formatmigration, weiterhin Version 2. Optionale Absatzfelder, fehlend gilt
 - `pageBreakBefore` gilt jetzt für jeden Absatz, nicht nur für Szenen. Haben alle Szenenüberschriften einer Fade-In-Datei einen Seitenumbruch, setzt der Import stattdessen `project.layout.sceneStartNewPage`.
 
 `sourceImport.notices` enthält die Hinweise des Imports (`text`, höchstens fünf `places`, `more`), `sourceImport.warnings` dieselben als Klartext. `sourceImport.castLines` bewahrt nicht dargestellte eigene CAST-Zeilen (`scene`: Absatzkennung, `text`). Alles davon ist privater Projektbestand und erscheint in keiner Ausgabe.
+
+## V1.0 · B42 Lokale Ablage mit mehreren Fenstern
+
+Kein neues Dateiformat und keine neue Ablagestruktur. Genau ein Fenster hält die Web-Locks-Sperre `stromscript-workspace` und schreibt; andere führen keine Dokumente und schreiben nichts. Der Wechsel läuft über `BroadcastChannel` `stromscript-window` ohne Skriptinhalte: Das schreibende Fenster bestätigt zuerst seine Sicherung und gibt dann die Sperre frei, das andere liest die Ablage neu. Die atomare Prüfung des Ablagestands beim Schreiben (`expected`) bleibt als letzte Sicherung bestehen. Erkennt sie einen fremden Stand, wird die eigene Fassung als angeheftete lokale Sicherung mit dem Grund „Aus gleichzeitig geöffnetem Fenster“ abgelegt. Umsetzung: `web/src/window-owner.ts`, `web/src/workspace.ts`.

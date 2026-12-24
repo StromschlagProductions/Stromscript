@@ -110,7 +110,8 @@ export function initializeWritingWorkspace() {
     storage.hidden =
       !error &&
       storage.textContent !== "Datei wird geöffnet …" &&
-      !!sync?.textContent;
+      // Without a script there is nothing whose storage could be reported.
+      (!!sync?.textContent || document.body.dataset.workspace === "empty");
     fallback.classList.toggle("important", error);
     panel.classList.toggle("important", error);
     fallback.title = fallback.textContent ?? "";
@@ -136,7 +137,8 @@ export function initializeWritingWorkspace() {
   const readWidth = (key: string, fallback: number) => {
     try { const raw = localStorage.getItem(key), n = Number(raw); return raw !== null && Number.isFinite(n) && n >= 0 ? n : fallback; } catch { return fallback; }
   };
-  let requestedWidth = readWidth("stromscript-navigator-width", 260);
+  const phone = matchMedia("(max-width: 480px)");
+  let requestedWidth = phone.matches ? 0 : readWidth("stromscript-navigator-width", 260);
   let lastWidth = readWidth("stromscript-navigator-open-width", requestedWidth > 35 ? requestedWidth : 260);
   let currentWidth = 0, dragging = false, motion = 0;
   let wasFocused = document.body.classList.contains("focus");
@@ -166,9 +168,11 @@ export function initializeWritingWorkspace() {
   }
   function renderWidth() {
     const focused = document.body.classList.contains("focus");
-    currentWidth = focused ? 0 : Math.min(requestedWidth, available());
+    // On a phone the list opens over the script and closes after a choice.
+    const phoneWidth = () => Math.min(innerWidth - 44, 420);
+    currentWidth = focused || !requestedWidth ? 0 : phone.matches ? phoneWidth() : Math.min(requestedWidth, available());
     property("--navigator-width", currentWidth + "px");
-    property("--navigator-panel-width", Math.min(requestedWidth > 35 ? requestedWidth : lastWidth, available()) + "px");
+    property("--navigator-panel-width", (phone.matches ? phoneWidth() : Math.min(requestedWidth > 35 ? requestedWidth : lastWidth, available())) + "px");
     const closed = requestedWidth === 0;
     if (document.body.classList.contains("no-nav") !== closed) document.body.classList.toggle("no-nav", closed);
     const open = currentWidth > 35;
@@ -189,7 +193,7 @@ export function initializeWritingWorkspace() {
     else document.body.classList.remove("navigator-moving");
     requestedWidth = Math.max(0, n);
     if (remember && requestedWidth > 35) lastWidth = requestedWidth;
-    if (save) try {
+    if (save && !phone.matches) try {
       localStorage.setItem("stromscript-navigator-width", String(requestedWidth));
       localStorage.setItem("stromscript-navigator-open-width", String(lastWidth));
     } catch { /* Device view remains usable without storage. */ }
@@ -200,6 +204,14 @@ export function initializeWritingWorkspace() {
       });
     });
   }
+  phone.addEventListener("change", () => width(phone.matches ? 0 : readWidth("stromscript-navigator-width", 260), false, false));
+  // A thought is placed in the script, so the list has to make room for it.
+  window.addEventListener("strom-placement-changed", () => {
+    if (phone.matches && currentWidth && main.querySelector("[data-note-placement]")) width(0, false, false);
+  });
+  aside.querySelector("#scenes")?.addEventListener("click", event => {
+    if (phone.matches && (event.target as Element).closest("button")) width(0, false, false, true);
+  });
   toggle.onclick = () => {
     const focused = document.body.classList.contains("focus");
     hold();

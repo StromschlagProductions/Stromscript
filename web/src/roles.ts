@@ -1,5 +1,5 @@
 import studio from "../../shared/studio.json" with { type: "json" };
-import { normalize } from "./model";
+import { normalize } from "./text-normalize";
 
 // Sprechzusätze wie (TELEFON), (V.O.) oder (CONT'D) gehören zum Auftritt,
 // nicht zur Rollenidentität. Nur bekannte Zusätze werden abgetrennt; andere

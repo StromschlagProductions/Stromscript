@@ -46,6 +46,7 @@ Der Katalog ist keine pauschale Entwicklungsfreigabe: Nur den ausdrücklich beau
 ## Verlässliche Produktversion und Änderungshistorie
 
 - Neue veröffentlichte funktionale Änderungs-/Fehlerbehebungsrunden erhalten eine bewusst fortgeschriebene sichtbare Produktversion; reine Dokumentationsänderungen, Prüfwiederholungen und identische Wiederbereitstellungen keine neue Programmversion. Aktuelle Anforderungen B36/I44 im Katalog beachten.
+- Seit V1.0 (24.12.2026, Entscheidung des Anwenders) entfällt die Kennzeichnung DEV. Fehlerkorrekturen heißen V1.0.1, größere Runden V1.1; Schreibweise ausschließlich über `web/src/product-label.mjs`.
 - Versionsanzeige aus einer maßgeblichen Quelle mit tatsächlichem geladenem Programmstand und Änderungseintrag konsistent halten. Ein älterer/offline geladener Client darf nicht die Nummer einer neueren Serverfassung als seine eigene ausgeben.
 - Nutzerverständliche Änderungshistorie im selben Lieferauftrag aktualisieren (neu/verbessert/behoben, Version und Datum); die Appansicht unter Hilfe und der Offline-/PWA-Updateweg nutzen diese gemeinsame Quelle. Bis zu deren Erstintegration den beauftragten Umfang B36/I44 berücksichtigen, nicht deren Fertigstellung behaupten.
 - 1.0 oder der Wechsel von DEV auf regulären Status ist eine eigene Anwenderentscheidung. Alte Tags, Liefernachweise und die eingefrorene Windows-Fassung nicht umetikettieren.

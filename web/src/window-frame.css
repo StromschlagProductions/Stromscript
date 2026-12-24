@@ -20,7 +20,8 @@
 :is(.app-window,.workspace-dialog) button:not([role=tab]):active:not(:disabled),:is(.app-window,.workspace-dialog) button[aria-pressed=true]:not([role=tab]) { background:#45576a; }
 :is(.app-window,.workspace-dialog) button:disabled { opacity:.45; cursor:default; }
 :is(.app-window,.workspace-dialog) :is(button[data-action=save],.window-primary,.role-batch-start) { border-color:#83b79e; font-weight:600; background:#304d40; }
-:is(.app-window,.workspace-dialog) button.row-action { width:32px; height:32px; padding:5px; }
+:is(.app-window,.workspace-dialog) button.row-action.row-action { display:inline-grid; place-items:center; width:calc(32px * var(--ui-scale)); min-width:0; height:calc(32px * var(--ui-scale)); min-height:0; padding:0; }
+.row-action svg { display:block; }
 .app-window > .window-help-body { display:flex; flex-direction:column; padding:0; overflow:hidden; }
 .app-window .help-head .help-tools { margin-left:0; }
 .app-window .help-head > .window-close { margin-left:auto; }

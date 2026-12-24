@@ -308,3 +308,7 @@ Die Bohemian-Einrichtung liegt unter Datei → Google Drive. Das Menü und „Do
 ## 0.7.3 DEV · I46 Fade-In-Import
 
 Ein neuer Absatz nach einer importierten Zeile übernimmt deren Abstand, Einzug, Farbe und Seitenumbruch nicht. Wird die Zeile in ein anderes Format umgewandelt, folgt sie ganz diesem Format. „Seitenumbrüche …“ schaltet zusätzlich den Umbruch vor dem Absatz an der Schreibmarke. „Hinweise zum Import“ ist ein gewöhnliches STROMSCRIPT-Fenster und erscheint nur unmittelbar nach dem Import aus Fade In, FDX, Fountain oder Text.
+
+## V1.0 · B44 Zeilenumbruch
+
+Editor und PDF verwenden dieselben Regeln: Das Leerzeichen am Zeilenende belegt keinen Platz und erzeugt keine Zeile. Eine Zeile kann nach einem Leerzeichen sowie nach Bindestrich, Gedankenstrich oder Auslassungspunkten vor einem Buchstaben enden. Zusammenhängende Zeichen bleiben auch dann zusammen, wenn Teile davon anders ausgezeichnet sind, etwa Wort und schließende Klammer. Prüfung: `web/tests/release100.spec.ts`.

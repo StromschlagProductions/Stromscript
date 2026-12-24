@@ -27,7 +27,7 @@ import {
 import { refreshDocumentAvailability } from "./workspace";
 import { fromEditor, newId } from "./model";
 import { el, button } from "./dialog";
-import { download } from "./refinement";
+import { download } from "./download";
 import { projectFilename } from "./sync-protocol";
 import { isNative } from "./native-bridge";
 import { initializeNativeFiles, nativeSave } from "./native-files";

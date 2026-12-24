@@ -2,6 +2,7 @@ import { presentDialog } from "./window-frame";
 import { acousticJoin } from "./acoustic-role-names";
 import { openFormatColors } from "./format-colors";
 import { paragraphLayoutFields } from "./paragraph-layout";
+import { download } from "./download";
 import { initializePageOverview } from "./page-overview";
 import { ZoomAnchor } from "./zoom-anchor";
 import { registerOriginalFont, removeOriginalFont, captureOutputFonts } from "./original-fonts";
@@ -163,19 +164,6 @@ export const derived = Extension.create({
     }
   },
 });
-export function download(data: BlobPart, name: string, type: string) {
-  if (isNative) {
-    return nativeExport(data, name).catch((e) =>
-      alert(`Speichern fehlgeschlagen: ${(e as Error).message ?? e}`),
-    );
-  }
-  const url = URL.createObjectURL(new Blob([data], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
 export function refine(editor: Editor, persist: () => unknown) {
   editor.on("destroy", disposeOutput);
   let zoomAnchor: ZoomAnchor | undefined;
@@ -290,6 +278,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     ["Klartext", ".txt"],
   ]) {
     const b = document.createElement("button");
+    b.className = "import-command";
     b.textContent = name + " (" + extension + ") …";
     b.onclick = () => {
       const f = document.querySelector<HTMLInputElement>("#file")!;
@@ -428,7 +417,8 @@ export function refine(editor: Editor, persist: () => unknown) {
     } catch {
       /* restricted storage */
     }
-    zoom = nearestZoom(saved ?? v.zoom ?? 150);
+    // A phone starts with a zoom at which a whole script line fits.
+    zoom = nearestZoom(saved ?? v.zoom ?? (matchMedia("(max-width: 480px)").matches ? 75 : 150));
     if (activeEntry()) {
       try {
         localStorage.setItem("strom-script-zoom", String(zoom));

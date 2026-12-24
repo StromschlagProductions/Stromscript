@@ -82,7 +82,7 @@ test('direct creation in an empty idea pool immediately owns one empty shared no
  await field.fill('ERSTE NOTIZ OHNE VORHERIGEN POOL.');await field.press('Tab');await expect.poll(async()=>(await project(page)).ideas[0].text).toBe('ERSTE NOTIZ OHNE VORHERIGEN POOL.');
 });
 async function openPool(page:Page,where:'side'|'forge'){
- if(where==='side'){if(await page.locator('#workshop-section-0').getAttribute('aria-current')!='true'){const opener=page.getByRole('button',{name:'Projektbereiche öffnen',exact:true});if(await opener.isVisible())await opener.click();await page.locator('#workshop-section-0').click();}await page.locator('#side-tab-plan').click();}
+ if(where==='side'){if(await page.locator('#workshop-section-0').getAttribute('aria-current')!='true'){const opener=page.getByRole('button',{name:'Projektbereiche öffnen',exact:true});if(await opener.isVisible())await opener.click();await page.locator('#workshop-section-0').click();}const list=page.getByRole('button',{name:'Szenenleiste öffnen',exact:true});if(await list.isVisible())await list.click();await page.locator('#side-tab-plan').click();}
  else {await page.locator('#workshop-section-6').click();}
  await expect(page.locator('.ideas-doc')).toBeVisible();
 }

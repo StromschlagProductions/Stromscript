@@ -1,7 +1,8 @@
+import {productLabel} from '../src/product-label.mjs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
-const {version}=JSON.parse(readFileSync('package.json','utf8'));
+const version=productLabel(JSON.parse(readFileSync('package.json','utf8')));
 test.use({storageState:{cookies:[],origins:[]}});
 const screenshots=process.env.STROM_INTRO_SHOTS;
 test.beforeEach(async({page})=>{page.on('pageerror',error=>console.log('INTRO_PAGE_ERROR',error.message,error.stack));});
@@ -14,7 +15,7 @@ async function dismiss(page:Page){await about(page).getByLabel('Beim Start anzei
 
 test('fresh device: title first, full original artwork, soft logo sequence, real version and immediate controls',async({page})=>{
  await start(page);const d=about(page);await expect(d.getByLabel('Beim Start anzeigen')).toBeChecked();await expect(page.getByRole('tab')).toHaveCount(0);
- await expect(d.locator('.intro-title')).toHaveCSS('opacity','1');await expect(d.locator('.intro-artwork')).toHaveCSS('opacity','0');await expect(d.locator('.intro-info')).toContainText(`${version} DEV · © 2026 Stromschlag Productions`);await expect(d.locator('.intro-title img').first()).toHaveAttribute('src',/emblem-master-1254\.png$/);await expect(d).not.toContainText('Lars');await shot(page,'title-desktop');
+ await expect(d.locator('.intro-title')).toHaveCSS('opacity','1');await expect(d.locator('.intro-artwork')).toHaveCSS('opacity','0');await expect(d.locator('.intro-info')).toContainText(`${version} · © 2026 Stromschlag Productions`);await expect(d.locator('.intro-title img').first()).toHaveAttribute('src',/emblem-master-1254\.png$/);await expect(d).not.toContainText('Lars');await shot(page,'title-desktop');
  await expect(d.locator('.intro-artwork')).toHaveCSS('opacity','1',{timeout:8000});
  const image=await d.locator('.intro-artwork').evaluate((n:HTMLImageElement)=>({width:n.naturalWidth,height:n.naturalHeight,ratio:n.width/n.height,fit:getComputedStyle(n).objectFit}));expect([image.width,image.height]).toEqual([2048,1536]);expect(image.ratio).toBeCloseTo(4/3,2);expect(image.fit).toBe('contain');await shot(page,'artwork-desktop');
  await expect(d.locator('.intro-brand-overlay')).toHaveCSS('opacity','1',{timeout:8500});await shot(page,'logo-overlay-desktop');await expect(d.locator('.intro-brand-overlay')).toHaveCSS('opacity','0',{timeout:8500});
