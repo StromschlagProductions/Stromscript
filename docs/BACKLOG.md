@@ -1,6 +1,16 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I41 – Idea-Lab-Notiztext kräftiger lesbar, 24.12.2026
+
+**Vom Anwender zum Ausprobieren bestätigt, noch nicht umgesetzt:** Den eigentlichen Notizinhalt im Idea Lab auf **Courier Prime, 20 px, normales Gewicht 400, reines Schwarz `#000000`** umstellen, jeweils bei 100 % Oberflächenskalierung und weiterhin mit dieser skalierend. Ersetzt für diesen Text die bisherige Systemschrift mit 18 px und die dunkelgraue Textfarbe. Die letzte diktierte Farbangabe ist aus dem unmittelbaren Kontext („maximalen Kontrast“, zuvor ausdrücklich Schwarz) als Schwarz zu verstehen.
+
+Warme Schreibfläche und linke Sammlungs-/Notiznavigation beibehalten; keine pauschale Schriftumstellung der übrigen App. Noch keine Schriftentscheidung für Story Forge, rechten Ideenpool oder Notizüberschrift ableiten. Kein zusätzliches Schriftwahlmenü beauftragt. Courier Prime über den bestehenden lokal/offline verfügbaren App-Schriftweg verwenden; keine neue externe Laufzeitabhängigkeit. Der zuvor vorgeschlagene Zeilenabstand 1,45 ist nicht ausdrücklich bestätigt und kein zwingender neuer Sollwert.
+
+Für den nächsten gemeinsamen Korrekturauftrag vorgemerkt. Diese Katalogpflege ist noch keine Änderung der veröffentlichten App.
+
+
+
 ## I29 / I36 – Menü-Nachkorrektur nach persönlicher Nutzung von 0.7.1, 24.12.2026
 
 **Bestätigt, noch offen:** Der Anwender empfindet die gelieferte Reihenfolge unter Ansicht weiterhin als unpassend. **Layoutprofil soll im Ansicht-Menü ganz oben als erster Eintrag stehen.** Diese neuere ausdrückliche Entscheidung ersetzt für diesen Punkt die vorherige Gruppierung mit Layoutprofil im unteren Block. Die restliche Reihenfolge und Szenenausrichtung möchte der Anwender zunächst noch in Ruhe ansehen; daraus jetzt keine neue vollständige Menüordnung erfinden.
