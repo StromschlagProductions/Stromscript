@@ -1,6 +1,16 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I29 / I18 – Oberflächenskalierung direkt als Auswahlfeld, 24.12.2026
+
+**Ausdrücklich bestätigte Bedienänderung, noch offen:** Unter Ansicht **„Oberflächenskalierung“** mit einem direkten Auswahlfeld in derselben Menüzeile anbieten, entsprechend dem vorhandenen Skriptzoom. Optionen exakt **85 %, 90 %, 95 %, 100 %, 105 %, 110 %, 115 %, 120 %, 125 %**; **100 % ist der Standardwert**. Die zunächst erwähnten 80 % sind durch die abschließende Entscheidung 85–125 % ersetzt.
+
+Kein zusätzliches Einstellungsfenster, kein Untermenü/keine zweite Menüebene und keine nötige manuelle Prozent-Eingabe für diesen Zugang. Auswahl unmittelbar über die bestehende UI-Skalierungsfunktion anwenden und nach dem bisherigen gerätebezogenen Speichervertrag merken; gespeicherte zulässige Auswahl beim Öffnen anzeigen, nicht jedes Mal auf 100 % zurücksetzen. Bestehende gespeicherte Werte außerhalb der neuen Auswahlliste vor Umsetzung prüfen und eine konsistente Behandlung sicherstellen, statt einen falschen Auswahlzustand anzuzeigen.
+
+Bezeichnung **„Oberflächenskalierung“** beibehalten; GUI-Zoom und andere kürzere Namen wurden nur erwogen, nicht beschlossen. UI-Skalierung und Skriptzoom bleiben getrennt. Bestehende Ansichtsmenü-Entscheidungen erhalten, insbesondere Layoutprofil an erster Stelle. Bei Umsetzung Auswahl mit Maus/Tastatur, aktuelle Zustände, Platzbedarf/Umbruch bei allen angebotenen Werten sowie passende Hilfe/Änderungshistorie prüfen. Dies ist eine Vormerkung für den nächsten Korrekturauftrag, keine bereits erfolgte Appänderung.
+
+
+
 ## I29 / I26 – Szenenbesetzung in einer Menüzeile bündeln, 24.12.2026
 
 **Endgültige Anwenderentscheidung, ersetzt alle vorherigen Varianten dieses Punkts:** Genau nach dem bestehenden Muster der Take-Nummern eine einzige Menüzeile **„Szenenbesetzung“** mit einem Auswahlfeld und den drei sichtbaren Optionen **„Links“**, **„Rechts“**, **„Ausgeblendet“** umsetzen. Exakte Benennungen verwenden: nicht „Linksbündig/Rechtsbündig“, nicht „Szenenbesetzung anzeigen“. Kein separater Sichtbarkeitshaken, keine zweite Zeile „Szenenbesetzung ausrichten“, keine alternative Haken-/Dropdown-Kombination. „Beidseitig“ gibt es für Szenenbesetzung nicht.
