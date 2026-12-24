@@ -1,5 +1,15 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+
+## I29 / I36 – Menü-Nachkorrektur nach persönlicher Nutzung von 0.7.1, 24.12.2026
+
+**Bestätigt, noch offen:** Der Anwender empfindet die gelieferte Reihenfolge unter Ansicht weiterhin als unpassend. **Layoutprofil soll im Ansicht-Menü ganz oben als erster Eintrag stehen.** Diese neuere ausdrückliche Entscheidung ersetzt für diesen Punkt die vorherige Gruppierung mit Layoutprofil im unteren Block. Die restliche Reihenfolge und Szenenausrichtung möchte der Anwender zunächst noch in Ruhe ansehen; daraus jetzt keine neue vollständige Menüordnung erfinden.
+
+**Bohemian Typewriter aus Ansicht herausnehmen:** Einrichtung und Verfügbarkeit im bereits vorhandenen Google-Drive-Bereich unter **Datei** bündeln, sinnvoll an dessen vorhandene Dokumente-/Einstellungen-Verwaltung anschließen. Kein zweiter paralleler Einstellungsbereich. Dort soll der vorhandene tatsächliche Schriftstatus gut sichtbar werden, z. B. **„Bohemian Typewriter – verfügbar“** mit grünem Haken, wenn die Schrift tatsächlich lokal geladen/verfügbar ist. Eine Drive-Verbindung allein ist kein Nachweis der Schriftverfügbarkeit. Einrichtung/Verwaltung bei Bedarf weiterhin erreichbar halten; bereits eingerichtete Geräte nicht erneut zum Hochladen oder Einrichten zwingen. Bestehende lokale/offline Verfügbarkeit, private Drive-Ressource und Synchronisationswege erhalten.
+
+Dies ist ein vorgemerkter Korrekturpunkt für den nächsten Auftrag, keine bereits erfolgte Appänderung. Bei Umsetzung Hilfe, Menüpfade und Zustandsprüfungen mitpflegen.
+
+
 ## 0.7.1 DEV – Web/PWA geliefert und öffentlich nachgeprüft
 
 Die beauftragten Nachbesserungen zu **I18/I19/I20/I26/I29/I39/I41/I45 sowie B40/B41** sind über [PR #71](https://github.com/StromschlagProductions/Stromscript/pull/71) auf Produktbasis `0947fb1` integriert und am 23.12.2026 veröffentlicht. [Öffentliche App](https://larseickstaedt.de/Stromscript/): **0.7.1 DEV**, tatsächlicher Programmcommit **`4d306bc9a1e41f77ce045423108d8eeb04070f26`**.
