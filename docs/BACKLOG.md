@@ -1,6 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## B45 – Einheitliche Schriftgröße in allen Fenstern, 25.12.2026
+
+**Status: vom Anwender bestätigt, für die nächste Version vorgemerkt, noch nicht umgesetzt.** 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
+
+Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
+
+- **Vorrangig:** Suchen und Ersetzen (Beschriftungen 16, Knöpfe/Hinweise 14, Titel 15,4), Fehler finden (ebenso), Dialogdoktor (durchgehend 14, Titel und Hinweistitel 15,4). Ursache: `.script-tool` setzt 14 px, Beschriftungen erben es nicht.
+- **Einzelne kleinere Texte:** Speichern unter (ein Hinweis 14), Schreibmaschinensound (Quellenlink 13,6), Über STROMSCRIPT (12, 13 und 15), Tabellenköpfe 15 in Öffnen, Schauplätze und Spielzeitmodelle vergleichen.
+- **Hilfe:** Text 16,8, Inhaltsverzeichnis 15,1, Tastenkürzel 15,5; eigene Vergrößerung A−/A+ erhalten.
+- **Google Drive:** eine Statuszeile 17.
+- **Bereits 16:** Seitenumbrüche, Formatfarben, Rechtschreibung und Wörterbuch, Lokale Sicherungen, Bohemian Typewriter einrichten, Titelblatt-Editor (die Größen im Titelblatt selbst gehören zum Skript und bleiben).
+- **Noch zu messen:** Unterfenster, Fenster in Story Forge, Idea Lab, Notizen und Besetzung sowie Startfenster.
+
 ## I48 – Dialogdoktor: Hinweise für Hörspieldialoge ohne KI, 25.12.2026
 
 **Status: geliefert mit [V1.1](RESULT_V11_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `5b30c78`, [Lauf 51762571978](https://github.com/StromschlagProductions/Stromscript/actions/runs/51762571978). Im Gespräch vom 25.12.2026 gemeinsam entwickelt; Name und Platz unter Werkzeuge vom Anwender bestätigt.
