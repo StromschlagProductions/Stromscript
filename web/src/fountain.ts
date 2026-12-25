@@ -2,6 +2,7 @@ import { newId, type Block, type Document, type Run } from "./model";
 import { formattedText } from "./workflow";
 import { explicitKind, inlineRuns, markedRuns, textDocument } from "./textflow";
 import { assignRole } from "./roles";
+import { blockPairs } from "./dual-dialogue/pairs";
 
 // Auszeichnungen dürfen in Fountain keine Zeilen überspannen. Deshalb wird
 // jede weiche Zeile eines Textlaufs einzeln ausgezeichnet.
@@ -21,13 +22,15 @@ const isEmpty = (b: Block) => !b.runs.some((r) => r[0]);
 
 export function exportFountain(d: Document) {
   const out: string[] = [];
+  // Fountain marks the second of two simultaneous speakers with a caret.
+  const second = new Set(blockPairs(d.blocks).map(pair => pair.second));
   for (let i = 0; i < d.blocks.length; i++) {
     const b = d.blocks[i],
       t = lines(b.runs);
     if (b.kind === 2) {
       // Rolle, Spielanweisungen und Dialog bilden einen zusammenhängenden
       // Fountain-Dialogblock ohne Leerzeilen.
-      const block = ["@" + t];
+      const block = ["@" + t + (second.has(i) ? " ^" : "")];
       let previous = 2;
       while (
         i + 1 < d.blocks.length &&
@@ -151,6 +154,17 @@ export function parseFountain(source: string): Document {
       runs: r,
     });
   };
+  /** A character line; a caret joins it with the take directly before it. */
+  const character = (t: string) => {
+    const dual = /\s*(?<!\\)\^\s*$/.exec(t);
+    push(2, dual ? t.slice(0, dual.index) : t);
+    if (!dual) return;
+    let first = blocks.length - 2;
+    while (first >= 0 && [3, 4].includes(blocks[first].kind)) first--;
+    if (first < 0 || blocks[first].kind !== 2 || blocks[first].dual) return;
+    const pair = newId();
+    blocks[first].dual = { pair, column: 1 }; blocks.at(-1)!.dual = { pair, column: 2 };
+  };
   const append = (t: string) => {
     const b = blocks.at(-1)!;
     b.runs.push([" ", false, false], ...runs(t));
@@ -213,7 +227,7 @@ export function parseFountain(source: string): Document {
         k = effect(rest);
       push(k ?? 1, k === undefined ? rest : rest.replace(/^[^:]+:\s*/, ""));
     } else if (t.startsWith("@")) {
-      push(2, t.slice(1).trim());
+      character(t.slice(1).trim());
       dialogue = true;
     } else if (/^\.(?!\.)/.test(t)) push(0, t.slice(1).trim());
     else if (t.startsWith(">") && !t.endsWith("<")) push(8, t.slice(1).trim());
@@ -235,7 +249,7 @@ export function parseFountain(source: string): Document {
     )
       push(8, t);
     else if (wasBlank && next && fountainCharacter(t)) {
-      push(2, t);
+      character(t);
       dialogue = true;
     } else if (effect(t) !== undefined) {
       const k = effect(t)!;

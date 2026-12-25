@@ -22,10 +22,10 @@ export const roleAdvancePoints = (text: string) => [...text].reduce((units, c) =
 
 /** Identical token wrapping for screen and PDF from the original Bold font's
  * intrinsic advances in points. Includes long single words and soft breaks. */
-export function continuationHeading(profile: string | undefined, name: string) {
+export function continuationHeading(profile: string | undefined, name: string, columnWidth?: number) {
   const measure = roleAdvancePoints;
   const format = roleFormat(profile), mm = 72 / 25.4;
-  const width = (210 - format.left - format.right) * mm;
+  const width = (columnWidth ?? 210 - format.left - format.right) * mm;
   const rows = [""];
   let used = 0;
   const next = () => { rows.push(""); used = 0; };

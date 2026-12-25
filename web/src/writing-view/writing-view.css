@@ -1,0 +1,9 @@
+/* I15 – nur Bildschirmdarstellung, nie Ausgabe. */
+@media screen {
+  body[data-writing-dim] .tiptap > p:not(.writing-here),
+  body[data-writing-dim] .tiptap > .scene-cast { opacity: .28; }
+  /* Room below the last line, so that it can reach the middle as well. */
+  body[data-writing-center] #script-frame { margin-bottom: 45vh; }
+}
+:is(#writing-center, #writing-dim)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
+:is(#writing-center, #writing-dim)[aria-pressed="true"]::before { visibility: visible; }

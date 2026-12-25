@@ -1,5 +1,23 @@
 [
   {
+    "version": "V1.3",
+    "date": "2026-12-25",
+    "title": "Dual Dialog und Synonyme",
+    "new": [
+      "Dual Dialog: Cursor in den ersten Take setzen, Bearbeiten → Dual Dialog, und der nächste Take steht daneben. Ein zweiter Klick stellt beide wieder untereinander.",
+      "Synonyme: Rechtsklick auf ein Wort zeigt andere Wörter, nach Bedeutung sortiert und mit Hinweisen wie „ugs.“. Ein Klick setzt das Wort ein. Das geht auch ohne Internet.",
+      "Schreibzeile in der Mitte: Unter Ansicht einschalten, dann bleibt die Zeile, in der du schreibst, in der Fenstermitte.",
+      "Rest abdunkeln: Nur der Take oder Absatz am Cursor bleibt deutlich, alles andere tritt zurück.",
+      "Skriptnotizen mitdrucken: Beim Exportieren und Drucken kannst du offene Notizen mit ins PDF nehmen. Sprecher-PDFs bleiben immer ohne."
+    ],
+    "improved": [
+      "Fountain und Final Draft: Nebeneinanderstehende Takes bleiben beim Import ein Paar, Fountain auch beim Export."
+    ],
+    "fixed": [
+      "Final Draft: Gleichzeitig gesprochene Dialoge gingen beim Import verloren. Jetzt kommen sie vollständig an."
+    ]
+  },
+  {
     "version": "V1.2",
     "date": "2026-12-25",
     "title": "Sprachduktus und größere Schrift",

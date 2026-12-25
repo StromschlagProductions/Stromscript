@@ -14,13 +14,27 @@ suchbegriffe: Import, Export, PDF, drucken, Ausdruck, Datei, Format, Austausch, 
 
 **Vorher ansehen:** **Datei → PDF-Vorschau** zeigt dasselbe PDF in einem Fenster, ohne es herunterzuladen. „Schließen“ beendet die Vorschau.
 
-**Drucken:** **Datei → Drucken / PDF** öffnet den Druckdialog des Browsers. Dort kannst du auch „Als PDF speichern“ wählen, falls dein Browser das anbietet.
+**Drucken:** **Datei → Drucken / PDF** erzeugt dasselbe PDF. Öffne es und drucke es von dort aus.
 
-Das PDF verwendet das Layoutprofil und die Formatfarben des Projekts und enthält die Schriften. Seitenaufteilung und Seitenzahlen stimmen mit der Seitenansicht überein. Nicht im PDF erscheinen: Skriptnotizen, Ideen, Planung, Markierungen der Seitenübersicht und Sprecher- und Castingangaben. Die blaue Szenenbesetzungszeile erscheint im PDF, wenn unter **Ansicht → Szenenbesetzung** Links oder Rechts gewählt ist.
+Das PDF verwendet das Layoutprofil und die Formatfarben des Projekts und enthält die Schriften. Seitenaufteilung und Seitenzahlen stimmen mit der Seitenansicht überein. Nicht im PDF erscheinen: Ideen, Planung, Markierungen der Seitenübersicht und Sprecher- und Castingangaben. Die blaue Szenenbesetzungszeile erscheint im PDF, wenn unter **Ansicht → Szenenbesetzung** Links oder Rechts gewählt ist.
 
 Ist Solo oder Mute aktiv, fragt STROMSCRIPT, ob du das komplette Skript oder nur die gefilterte Ansicht willst, siehe [Rollen-PDFs und Auszüge](#rollen-pdfs).
 
 <!-- suchbegriffe: PDF, PDF erstellen, PDF speichern, exportieren, drucken, Druck, Ausdruck, Vorschau, Druckvorschau, ausdrucken -->
+
+## Skriptnotizen mitdrucken {#export-notizen}
+
+Hat dein Skript offene Skriptnotizen, fragt STROMSCRIPT beim Exportieren und Drucken, ob sie mit ins PDF sollen.
+
+1. **Datei → Exportieren → PDF exportieren …** oder **Datei → Drucken / PDF** wählen.
+2. **Skriptnotizen mitdrucken** ankreuzen und **PDF erstellen** klicken.
+
+- Die Notizen stehen als graue Kästen an ihrer Stelle im Skript. Erledigte und nicht platzierte Notizen bleiben weg.
+- Der Haken ist jedes Mal zuerst aus. Der Dateiname enthält „mit Notizen“, damit du die Fassungen nicht verwechselst.
+- Notizen brauchen Platz, deshalb kann das PDF mehr Seiten haben. Szenen- und Take-Nummern bleiben gleich.
+- Rollen- und Sprecher-PDFs, die Sammelausgabe und die PDF-Vorschau enthalten nie Notizen.
+
+<!-- suchbegriffe: Notizen drucken, Notizen im PDF, Kommentare drucken, Arbeitsfassung, mit Notizen, Skriptnotizen exportieren -->
 
 ## Titelblatt {#export-titelblatt}
 
@@ -69,6 +83,8 @@ Grenzen:
 **Datei → Exportieren → Fountain exportieren …** speichert das Skript als Fountain-Datei. Fountain ist ein offenes Textformat, das viele Drehbuchprogramme lesen. So kannst du ein Skript zum Beispiel in Fade In weiterbearbeiten, indem du dort die Fountain-Datei importierst.
 
 Fountain enthält nur den Skripttext mit seinen Formaten. Nicht enthalten sind: Ideen, Skriptnotizen, Planung, Besetzung, Koordination, Titelblattgestaltung, Layoutprofil und Farben.
+
+[Dual Dialog](#schreiben-dual-dialog) bleibt erhalten: Der zweite Take trägt in Fountain ein `^` hinter dem Namen. Auch beim Import aus Fountain und Final Draft wird so ein Paar erkannt. Aus Fade In übernommene Takes stehen untereinander; dort stellst du sie mit einem Klick wieder nebeneinander.
 
 Für einzelne Stellen: Rechtsklick → **Fountain** → „Als Fountain kopieren“ (`Strg+Umschalt+C`).
 

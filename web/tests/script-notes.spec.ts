@@ -163,7 +163,10 @@ test('narrow touch alternative places shared note and keeps the global toggle re
 test('visible notes never leak into production PDF or Fountain and native copy preserves unknown fields',async({page},info)=>{
  const {writeFileSync}=await import('node:fs'),{execFileSync}=await import('node:child_process');
  const download=async(selector:string)=>{const wait=page.waitForEvent('download');await page.locator(selector).evaluate((b:HTMLButtonElement)=>b.click());const file=await wait,parts:Buffer[]=[];for await(const chunk of(await file.createReadStream())!)parts.push(chunk);return Buffer.concat(parts);};
- const pure=fixture();await start(page,pure);const baseline=await download('#pdf');await start(page,placed(true));const after=await download('#pdf');
+ const pure=fixture();await start(page,pure);const baseline=await download('#pdf');await start(page,placed(true));
+ // Open notes are asked for; the unticked default is the unchanged script.
+ const waitAfter=page.waitForEvent('download');await page.locator('#pdf').evaluate((b:HTMLButtonElement)=>b.click());const question=page.getByRole('dialog',{name:'PDF exportieren',exact:true});await expect(question.getByRole('checkbox')).not.toBeChecked();await question.getByRole('button',{name:'PDF erstellen',exact:true}).click();
+ const parts:Buffer[]=[];for await(const chunk of(await(await waitAfter).createReadStream())!)parts.push(chunk as Buffer);const after=Buffer.concat(parts);
  const extract=(name:string,bytes:Buffer)=>{const path=info.outputPath(name+'.pdf');writeFileSync(path,bytes);return JSON.parse(execFileSync('python',['-c','import fitz,sys,json;d=fitz.open(sys.argv[1]);print(json.dumps([[list(p.rect),p.get_text("dict")] for p in d]))',path],{encoding:'utf8'}));};
  expect(extract('with-notes',after)).toEqual(extract('pure-script',baseline));
  const fountain=(await download('#fountain-export')).toString();expect(fountain).not.toContain('NOTIZZEILE');expect(fountain).toContain(pure.blocks[1].runs[0][0]);

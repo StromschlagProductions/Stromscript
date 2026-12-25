@@ -10,6 +10,7 @@ import {
   type CoverItem,
 } from "./model";
 import { parseFountain } from "./fountain";
+import type { DualMark } from "./dual-dialogue/pairs";
 import { namedKind, explicitKind, textDocument } from "./textflow";
 import { assignRole, splitRole } from "./roles";
 import { excerpt, notice, noticeText, type ImportNotice } from "./import-notice-data";
@@ -177,7 +178,16 @@ export function parseScriptXML(
       ? children(root, "paragraphs")[0]
       : children(root, "content")[0];
   if (!body) throw Error("Keine Skriptabsätze gefunden.");
-  const nodes = children(body, format === "fadein" ? "para" : "paragraph");
+  // Final Draft nests two simultaneous speeches in one paragraph. Their own
+  // paragraphs hold the text; reading only the outer one would lose it.
+  const dual = new Map<Element, DualMark>();
+  const nodes = format === "fadein" ? children(body, "para") : [...body.children].flatMap(node => {
+    const box = tag(node) === "dualdialogue" ? node : tag(node) === "paragraph" ? children(node, "dualdialogue")[0] : undefined;
+    if (!box) return tag(node) === "paragraph" ? [node] : [];
+    const inner = children(box, "paragraph"), speakers = inner.filter(p => namedKind(attr(p, "type") ?? "") === 2);
+    if (speakers.length === 2) { const pair = newId(); speakers.forEach((p, i) => dual.set(p, { pair, column: i ? 2 : 1 })); }
+    return inner;
+  });
   if (!nodes.length) throw Error("Keine Skriptabsätze gefunden.");
   const ids = new Map<string, Set<string>>(),
     blocks: Block[] = [],
@@ -294,6 +304,7 @@ export function parseScriptXML(
         id,
         kind,
         ...(role ? { role } : {}),
+        ...(kind === 2 && dual.has(p) ? { dual: dual.get(p) } : {}),
         runs,
       });
     for (const block of blocks.slice(start)) {

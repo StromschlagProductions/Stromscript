@@ -28,9 +28,10 @@ import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
-import { operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
+import { capture, operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { coverDesigner, reports, locations } from "./project";
 import { exportFountain } from "./fountain";
+import { askPdfContent, openNotes, type PrintedNote } from "./pdf-choice";
 import { filterActive, excerptPlan, describe as describeFilter } from "./role-solo";
 
 const profiles = {
@@ -554,42 +555,22 @@ export function refine(editor: Editor, persist: () => unknown) {
   const produce = (d: Document, highlight: string | undefined, settings: ReturnType<typeof outputSettings>) =>
     generateOutput(outputRequest(d, highlight, settings));
 
-  /** I26: Mit aktivem Solo/Mute fragt der Export, was ins PDF soll.
-   * Voreingestellt ist das komplette Skript. */
-  function askExcerpt(): Promise<"full" | "excerpt" | undefined> {
-    return new Promise(resolve => {
-      const dialog = document.createElement("dialog");
-      dialog.id = "solo-pdf-dialog"; dialog.className = "project-dialog";
-      const title = document.createElement("h2"); title.textContent = "PDF exportieren";
-      const text = document.createElement("p");
-      text.textContent = `Im Skript ist ein Filter aktiv (${describeFilter()?.text ?? ""}). Was soll ins PDF?`;
-      const row = document.createElement("div"); row.className = "solo-pdf-buttons";
-      let result: "full" | "excerpt" | undefined;
-      const add = (label: string, value: "full" | "excerpt" | undefined) => {
-        const b = document.createElement("button"); b.type = "button"; b.textContent = label;
-        b.onclick = () => { result = value; dialog.close(); };
-        row.append(b); return b;
-      };
-      const full = add("Komplettes Skript", "full");
-      add("Nur die gefilterte Ansicht", "excerpt");
-      add("Abbrechen", undefined);
-      dialog.append(title, text, row);
-      dialog.onclose = () => { dialog.remove(); resolve(result); };
-      document.body.append(dialog);
-      presentDialog(dialog, {title:dialog.getAttribute("aria-label") ?? dialog.querySelector("h2")?.textContent ?? "Geschlossene Projekte"});
-      full.focus();
-    });
-  }
   async function pdf() {
     try {
-      let excerpt: ReturnType<typeof excerptPlan>;
-      if (filterActive()) {
-        const choice = await askExcerpt();
-        if (!choice) return;
-        if (choice === "excerpt") excerpt = excerptPlan(editor.state.doc);
+      let excerpt: ReturnType<typeof excerptPlan>, notes: PrintedNote[] = [];
+      // An idea or note that is still being typed belongs to this output.
+      capture();
+      const open = openNotes(editor.state.doc), filtered = filterActive();
+      if (filtered || open.length) {
+        const owner = activeEntry()?.id, choice = await askPdfContent(filtered ? describeFilter()?.text ?? "" : undefined, open.length);
+        if (!choice || activeEntry()?.id !== owner) return;
+        if (choice.excerpt) excerpt = excerptPlan(editor.state.doc);
+        else if (choice.notes) notes = openNotes(editor.state.doc);
       }
-      const request: import("./output-host").OutputRequest = outputRequest(), filename = outputFilename(activeEntry()?.name, "pdf", excerpt ? "Auszug" : undefined);
+      const request: import("./output-host").OutputRequest = outputRequest(),
+        filename = outputFilename(activeEntry()?.name, "pdf", excerpt ? "Auszug" : notes.length ? "mit Notizen" : undefined);
       if (excerpt) request.options = { ...request.options, excerpt };
+      if (notes.length) request.options = { ...request.options, notes };
       await outputTask(async () => {
         const r = await generateOutput(request);
         await download(r.bytes as unknown as BlobPart, filename, "application/pdf");

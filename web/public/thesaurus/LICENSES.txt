@@ -1,0 +1,26 @@
+STROMSCRIPT – Wortschatz für „Synonyme“
+Keine allgemeine Lizenzfestlegung für das übrige STROMSCRIPT-Projekt.
+
+OpenThesaurus – Deutscher Thesaurus
+Copyright (C) 2003-2017 Daniel Naber und die Mitwirkenden von OpenThesaurus
+Quelle: https://www.openthesaurus.de
+Gewählte Lizenz: GNU Lesser General Public License, Version 2.1 oder später.
+Originaler Hinweis: licenses/openthesaurus-notice.txt
+Vollständiger Lizenztext: licenses/LGPL-2.1.txt
+
+Übernommener Stand: Datei de/th_de_DE_v2.dat aus
+https://github.com/LibreOffice/dictionaries
+Commit 79195b017e6d70151337856c59e7d13d311d6630
+SHA-256 cae18340c59738350b8abe7d7822edb76a8f26d177c3f7cdc68fb0187ca25693
+Laut beiliegendem Hinweis stammt der Wortschatz vom 6. Januar 2017. Neuere
+Wörter fehlen deshalb.
+
+Bearbeitung für STROMSCRIPT, Dezember 2026: Oberbegriffe und die redaktionellen
+Vermerke „Hauptform“ und „variabel“ entfernt, gleiche Bedeutungen einmal statt
+je Wort gespeichert, eine Bedeutung je Zeile, gepackt. Keine Wörter ergänzt.
+Ergebnis: openthesaurus-de.txt.gz, erneut erzeugbar mit
+web/scripts/build-thesaurus.mjs aus der genannten Originaldatei. Die Datei ist
+unverschlüsselter Text und darf ausgetauscht werden.
+
+Die Liste unregelmäßiger Verben in web/src/synonyms/irregular.ts ist eine eigene
+Zusammenstellung und kein Teil von OpenThesaurus.

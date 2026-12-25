@@ -75,6 +75,8 @@ body.production-area #solo-bar, body.focus #solo-bar { display: none; }
 /* Rückfrage beim PDF-Export mit aktivem Filter. */
 #solo-pdf-dialog { max-width: 30rem; }
 #solo-pdf-dialog p { margin: .4rem 0 1rem; }
+#solo-pdf-dialog .pdf-notes { display: flex; align-items: center; gap: .6rem; margin: .6rem 0 1rem; }
+#solo-pdf-dialog .pdf-notes input { width: 20px; height: 20px; flex: none; }
 #solo-pdf-dialog .solo-pdf-buttons { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
 
 @media print { #solo-bar, #roles-panel { display: none !important; } }

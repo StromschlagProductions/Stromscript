@@ -1,9 +1,11 @@
 import { roleFormat } from "./role-format";
+import { dualBox, type Column } from "./dual-dialogue/pairs";
+import studio from "../../shared/studio.json" with { type: "json" };
 
 export interface PagePresentation {
   count: number;
   breaks: number[];
-  continuations: { page: number; role: string; rows: string[]; top: number }[];
+  continuations: { page: number; role: string; rows: string[]; top: number; column?: Column }[];
   continuous: boolean;
   height: number;
   gap: number;
@@ -98,6 +100,14 @@ export class PagePresenter {
         }
         label.style.top = continuation.page * (height + gap) + continuation.top / .75 + "px";
         label.style.left = role.left + "mm"; label.style.right = role.right + "mm";
+        if (continuation.column) {
+          // I11: both labels keep to their own column.
+          const box = dualBox(document.body.dataset.profile, continuation.column),
+            sheet = studio.profiles[document.body.dataset.profile === "compact" ? 1 : document.body.dataset.profile === "hybrid" ? 2 : 0];
+          label.style.left = sheet.left + box.left + "mm"; label.style.right = sheet.right + box.right + "mm";
+          if (box.centered) label.style.textAlign = "center";
+          more.style.right = sheet.right + box.right + "mm";
+        }
         label.style.font = `${role.weight} ${role.size}pt/${role.leading}pt "${role.family}"`;
         label.style.color = role.color;
         more.setAttribute("aria-hidden", "true"); label.setAttribute("aria-hidden", "true");

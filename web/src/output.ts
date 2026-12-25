@@ -1,7 +1,8 @@
 import { paragraphLayout } from "./paragraph-layout";
 import { AcousticNames, acousticKind, acousticJoin, acousticRuns, documentVocabulary } from "./acoustic-role-names";
 import { outputFontMetricRounding, lineBaselinePixels, type FontMetricRounding } from "./font-metrics";
-import { keepPlan } from "./pagination-rules";
+import { keepPlan, keepPairs } from "./pagination-rules";
+import { blockPairs, dualBox, type Column } from "./dual-dialogue/pairs";
 import { continuationHeading, roleFormat } from "./role-format";
 import {
   PDFDocument,
@@ -64,6 +65,9 @@ export async function output(
     /** I26: gefilterte Ansicht als Auszug. Block-Indizes beziehen sich auf das
      * vollständige Dokument, daher bleiben Szenen- und Take-Nummern original. */
     excerpt?: { hidden: number[]; cue?: number[]; label: string };
+    /** I51: open script notes, printed as gray boxes above the block with this
+     * index. Only the author's own export passes them; excluded from excerpts. */
+    notes?: { before: number; text: string }[];
     /** Read-only coordinates from this exact output pass; never painted into PDF. */
     overviewChannels?: (string | null)[];
   } = {},
@@ -125,25 +129,28 @@ export async function output(
   const a = analyze(d),
     placements: Placement[] = [];
   const overview: OverviewPlan = { marks: [], anchors: [] };
-  const overviewRow = (block: number, offset: number, top: number, height: number) => {
+  const overviewRow = (block: number, offset: number, top: number, height: number, strip = { x: markLeft, width: markRight - markLeft }) => {
     if (!options.overviewChannels) return;
     if (!overview.anchors.some(anchor => anchor.page === page))
       overview.anchors.push({ page, blockId: d.blocks[block].id, offset });
     const channel = options.overviewChannels[block];
     if (!channel) return;
     const last = overview.marks.at(-1);
-    if (last?.page === page && last.channel === channel && top <= last.y + last.height + 16) {
+    if (last?.page === page && last.channel === channel && last.x === strip.x && top <= last.y + last.height + 16) {
       last.height = Math.max(last.height, top + height + 1.5 - last.y);
-    } else overview.marks.push({ page, channel, x: markLeft, y: top - 1.5,
-      width: markRight - markLeft, height: height + 3 });
+    } else overview.marks.push({ page, channel, x: strip.x, y: top - 1.5,
+      width: strip.width, height: height + 3 });
   };
   const continuedRole = roleFormat(profile);
+  const noteSize = 10, notePadding = 6;
   const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
-  const heading = (name: string) => {
-    if (!headingCache.has(name)) headingCache.set(name,
-      continuationHeading(profile, name));
-    return headingCache.get(name)!;
+  const heading = (name: string, column?: Column) => {
+    const key = (column ? "dual:" : "") + name;
+    if (!headingCache.has(key)) headingCache.set(key,
+      continuationHeading(profile, name, column && dualBox(profile, column).width));
+    return headingCache.get(key)!;
   };
+  let pairStart = { page: 0, y: top };
   let page = 0,
     y = top,
     active = "",
@@ -237,19 +244,44 @@ export async function output(
     markRight = (takePositions === "right" || takePositions === "both"
       ? right + 3 * mm + numberWidth
       : right - Math.min(layout.dialogRight, layout.directionRight) * mm) + 2.5;
+  /** I11: Nebeneinander steht jeder Take in seinem eigenen Streifen. Er reicht
+   * von der eigenen Take-Nummer bis zur eigenen Spaltenkante, nie zum Nachbarn. */
+  const columnNumber = (column: Column) => takePositions === "both" ? (column === 1 ? "left" : "right") : takePositions;
+  const columnStrip = (column: Column) => {
+    const box = dualBox(profile, column), side = columnNumber(column);
+    const x = left + box.left * mm - (side === "left" ? 12 * mm : 0) - 2.5,
+      end = right - box.right * mm + (side === "right" ? 3 * mm + numberWidth : 0) + 2.5;
+    return { x, width: end - x };
+  };
   let markKey = "";
   /** Verlängert die Markierung des laufenden Takes auf der aktuellen Seite. */
-  const markRow = (id: number, rowTop: number, rowBottom: number) => {
+  const markRow = (id: number, rowTop: number, rowBottom: number, strip = { x: markLeft, width: markRight - markLeft }) => {
     const key = `${id}:${page}`, last = marks.at(-1);
     if (key === markKey && last) {
       last.height = Math.max(last.height, rowBottom + 1.5 - last.y);
       return;
     }
     markKey = key;
-    marks.push({ page, x: markLeft, y: rowTop - 1.5, width: markRight - markLeft, height: rowBottom - rowTop + 3 });
+    marks.push({ page, x: strip.x, y: rowTop - 1.5, width: strip.width, height: rowBottom - rowTop + 3 });
   };
   const acousticNames = new AcousticNames(options.acousticRoleNames ?? documentVocabulary(d));
   let takeSerial = 0;
+  // I11: a filtered excerpt shows two columns only when both takes are in it.
+  const excerptHidden = new Set(options.excerpt?.hidden ?? []), excerptCue = new Set(options.excerpt?.cue ?? []);
+  const columns = new Map<number, { pair: number; column: Column }>();
+  for (const [pair, range] of blockPairs(d.blocks).entries()) {
+    const indexes = Array.from({ length: range.end - range.start }, (_, n) => range.start + n);
+    if (indexes.some(i => excerptHidden.has(i) || excerptCue.has(i))) continue;
+    for (const i of indexes) columns.set(i, { pair, column: i < range.second ? 1 : 2 });
+  }
+  const notes = options.excerpt ? [] : (options.notes ?? []).map(note => {
+    // Like the screen, a note never separates the two columns.
+    let before = Math.max(0, Math.min(d.blocks.length, note.before));
+    const inside = columns.get(before);
+    if (inside && columns.get(before - 1)?.pair === inside.pair) while (columns.get(before - 1)?.pair === inside.pair) before--;
+    return { before, text: note.text };
+  });
+  const noteAtStart = notes.some(note => note.before === 0);
   const prepared = d.blocks.map((b, i) => {
     if (b.kind === 0) active = "";
     if (b.kind === 2) active = b.role ?? "";
@@ -261,7 +293,8 @@ export async function output(
     if (b.kind === 2 && take) takeSerial++;
     const mark = take ? takeSerial : 0;
     const own = paragraphLayout(b.kind, b);
-    const l =
+    const dual = columns.get(i), box = dual && dualBox(profile, dual.column);
+    const l = box ? box.left + (b.kind === 4 ? box.direction : 0) :
       b.kind === 2
         ? layout.role
         : b.kind === 3
@@ -269,7 +302,7 @@ export async function output(
           : b.kind === 4
             ? layout.directionLeft
             : own.indentLeft;
-    const r =
+    const r = box ? box.right :
       b.kind === 3
         ? layout.dialogRight
         : b.kind === 4
@@ -331,7 +364,7 @@ export async function output(
           )
         : [];
     const space =
-      i === 0
+      i === 0 && !noteAtStart
         ? 0
         : (own.spaceBefore ?? (b.kind === 0 ? 2 : [1, 2, 5, 6, 7, 10].includes(b.kind) ? 1 : 0)) *
           12 *
@@ -340,6 +373,9 @@ export async function output(
       b,
       i,
       mark,
+      dual,
+      centered: !!box?.centered && b.kind === 2,
+      strip: dual ? columnStrip(dual.column) : undefined,
       l,
       r,
       size,
@@ -353,24 +389,46 @@ export async function output(
   });
   // I26: Im Auszug fallen ausgeblendete Absätze weg; der erste verbleibende
   // beginnt ohne Abstand wie sonst der erste Absatz.
-  const excerptHidden = new Set(options.excerpt?.hidden ?? []), excerptCue = new Set(options.excerpt?.cue ?? []);
-  const kept = options.excerpt ? prepared.filter((p) => !excerptHidden.has(p.i)) : prepared;
+  let kept = options.excerpt ? prepared.filter((p) => !excerptHidden.has(p.i)) : prepared;
   // B31 follows the actual visible paragraph sequence, including excerpts.
   // Empty paragraphs retain their own line; scenes and other types break groups.
   for (let i = 1; i < kept.length; i++) if (acousticJoin(kept[i - 1].b.kind, kept[i].b.kind)) {
     kept[i].height -= kept[i].space; kept[i].space = 0;
   }
   if (options.excerpt && kept.length && kept[0].space) { kept[0].height -= kept[0].space; kept[0].space = 0; }
-  const flat = kept.flatMap((p) => [
+  // I51: a note is its own box between the paragraphs, never part of the script
+  // text. Kind -1 has no scene, take, runtime or keep rule of its own.
+  const noteBoxes: Mark[] = [];
+  if (notes.length) {
+    const boxes = notes.map(note => {
+      const parts = [{ text: "NOTIZ: ", font: "bold" }, { text: note.text.replace(/\r\n?/g, "\n"), font: "regular" }];
+      const content = lines(parts, right - left - 2 * notePadding, noteSize);
+      return { before: note.before, entry: { ...prepared[0], b: { id: "", kind: -1, runs: [] } as Document["blocks"][number], i: Math.min(note.before, d.blocks.length - 1),
+        mark: 0, dual: undefined, centered: false, strip: undefined, l: 0, r: 0, size: noteSize, leading: 12, content, cast: [],
+        space: 10, height: 10 + 2 * notePadding + content.length * 12 } };
+    });
+    kept = [...kept.flatMap(p => [...boxes.filter(box => box.before === p.i).map(box => box.entry), p]),
+      ...boxes.filter(box => box.before >= d.blocks.length).map(box => box.entry)];
+    if (kept[0].b.kind === -1) { kept[0].height -= kept[0].space; kept[0].space = 0; }
+  }
+  const noteGap = (k: number) => kept[k + 1] && !kept[k + 1].space ? 6 : 0;
+  const flat = kept.flatMap((p, k) => [
     ...p.content.map((_, j) => ({
       kind: p.b.kind,
       first: j === 0,
-      height: p.leading + (j === 0 ? p.space : 0),
+      height: p.leading + (j === 0 ? p.space : 0) +
+        (p.b.kind === -1 ? (j === 0 ? notePadding : 0) + (j === p.content.length - 1 ? notePadding + noteGap(k) : 0) : 0),
+      space: j === 0 ? p.space : 0,
+      pair: p.dual?.pair,
+      column: p.dual?.column,
     })),
     ...p.cast.map((_, j) => ({
       kind: 0,
       first: false,
       height: 12 + (j === 0 ? studio.castStyle.before : 0) + (j === p.cast.length - 1 ? studio.castStyle.after : 0),
+      space: 0,
+      pair: undefined,
+      column: undefined,
     })),
   ]);
   const starts: number[] = [];
@@ -379,10 +437,22 @@ export async function output(
     starts.push(offset);
     offset += p.content.length + p.cast.length;
   }
-  const groups = keepPlan(flat), heights = [0];
-  for (const row of flat) heights.push(heights.at(-1)! + row.height);
-  const keepHeight = (index: number) => heights[groups[index] + 1] - heights[index];
-  for (let k = 0; k < kept.length; k++) {
+  // Coordinates on an endless page. The second column of a pair begins where
+  // the first one did; the text below continues after the longer one.
+  const groups = keepPlan(flat), rowTop: number[] = [], rowBottom: number[] = [];
+  {
+    let at = 0, begin = 0, longest = 0;
+    for (const [n, row] of flat.entries()) {
+      const before = flat[n - 1];
+      if (row.pair !== undefined && row.pair !== before?.pair) { begin = at; longest = 0; }
+      else if (row.pair !== undefined && row.column !== before.column) { longest = at; at = begin; }
+      rowTop.push(at); at += row.height; rowBottom.push(at);
+      if (row.pair !== undefined && flat[n + 1]?.pair !== row.pair) at = Math.max(at, longest);
+    }
+  }
+  const keptPairs = keepPairs(flat, groups, n => rowTop[n] + flat[n].space, n => rowBottom[n], bottom - top);
+  const keepHeight = (index: number) => rowBottom[groups[index]] - rowTop[index];
+  const paragraph = (k: number, beside = false) => {
     const p = kept[k];
     currentColor = excerptCue.has(p.i) ? "#9A9A9A" :
       p.b.kind === 2
@@ -393,8 +463,11 @@ export async function output(
           "#000000");
     if (p.b.kind === 0) roleName = "";
     if (p.b.kind === 2) roleName = text(p.b).toLocaleUpperCase("de");
+    // Rounded sums must not divide two columns that just fill a sheet.
+    const keptPair = flat[groups[starts[k]]].pair, slack = keptPair !== undefined && keptPairs.has(keptPair) ? 1e-6 : 0;
     if (
       !options.excerpt &&
+      !(p.dual && (slack || p.dual.column === 2) && !(p.dual.column === 1 && p.b.kind === 2)) &&
       (p.b.kind === 0 && d.project?.layout?.sceneStartNewPage === true ||
         p.b.pageBreakBefore === true) &&
       k > 0 &&
@@ -403,12 +476,15 @@ export async function output(
       page++;
       y = top;
     }
-    const keep = keepHeight(starts[k]);
-    if (y + keep > bottom && keep <= bottom - top && y > top) {
+    const keep = keepHeight(starts[k]), room = bottom - top + (slack ? p.space + slack : 0);
+    if (!beside && y + keep > bottom + slack && keep <= room && y > top) {
       page++;
       y = top;
     }
-    if (y > top) y += p.space;
+    if (beside) { /* The first role already placed this height. */ }
+    else if (y > top) y += p.space;
+    if (p.dual?.column === 1 && p.b.kind === 2) pairStart = { page, y };
+    if (p.b.kind === -1) y += notePadding;
     let first = true;
     let textOffset = 0;
     for (const [lineIndex, line] of p.content.entries()) {
@@ -418,8 +494,8 @@ export async function output(
       const anchorOffset = found < 0 ? Math.min(textOffset, source.length) : found;
       const remaining = keepHeight(starts[k] + lineIndex);
       if (
-        y + p.leading > bottom ||
-        (lineIndex > 0 &&
+        y + p.leading > bottom + slack ||
+        (lineIndex > 0 && !slack &&
           y + remaining > bottom &&
           remaining <= bottom - top &&
           y > top)
@@ -427,43 +503,50 @@ export async function output(
         if (p.b.kind === 3 && !first) {
           const old = y;
           y = bottom + 9;
-          push(W-30*mm-fonts.regular.widthOfTextAtSize("(MEHR)",10), "(MEHR)", "regular", 10);
+          push((p.dual ? right - p.r * mm : W-30*mm)-fonts.regular.widthOfTextAtSize("(MEHR)",10), "(MEHR)", "regular", 10);
           y = old;
         }
         page++;
         y = top;
         if (p.b.kind === 3 && !first) {
-          const label = heading(roleName), oldColor = currentColor;
+          const label = heading(roleName, p.dual?.column), oldColor = currentColor;
+          const box = p.dual && dualBox(profile, p.dual.column);
           y = label.top; currentColor = continuedRole.color;
           for (const row of label.rows) {
-            if (p.mark) markRow(p.mark, y, y + continuedRole.leading);
-            overviewRow(p.i, anchorOffset, y, continuedRole.leading);
-            push(continuedRole.left * mm, row, continuedRole.font, continuedRole.size, false, continuedRole.leading);
+            if (p.mark) markRow(p.mark, y, y + continuedRole.leading, p.strip);
+            overviewRow(p.i, anchorOffset, y, continuedRole.leading, p.strip);
+            const inset = box ? left + box.left * mm + (box.centered ? Math.max(0, box.width * mm - fonts[continuedRole.font].widthOfTextAtSize(row, continuedRole.size)) / 2 : 0) : continuedRole.left * mm;
+            push(inset, row, continuedRole.font, continuedRole.size, false, continuedRole.leading);
             y += continuedRole.leading;
           }
           y = label.dialogueTop; currentColor = oldColor;
         }
       }
-      if (p.mark) markRow(p.mark, y, y + p.leading);
-      overviewRow(p.i, anchorOffset, y, p.leading);
+      if (p.mark) markRow(p.mark, y, y + p.leading, p.strip);
+      if (p.b.kind === -1) {
+        const box = noteBoxes.at(-1);
+        if (!first && box?.page === page) box.height = y + p.leading + notePadding - box.y;
+        else noteBoxes.push({ page, x: left, y: y - notePadding, width: right - left, height: p.leading + 2 * notePadding });
+      } else overviewRow(p.i, anchorOffset, y, p.leading, p.strip);
       textOffset = anchorOffset + lineText.length;
       if (first) {
         if (p.b.kind === 0) {
           const bohemian=profile==='compact'&&!!headingFont;
           push(left - 12 * mm, String(a.sceneNumber[p.i]), bohemian?'heading':'regular',bohemian?14:12,false,bohemian?16:12);
         }
-        if (a.takeNumber[p.i]) {
-          const position = options.takePosition ?? layout.takePosition;
+        if (p.b.kind !== -1 && a.takeNumber[p.i]) {
+          const position = p.dual ? columnNumber(p.dual.column) : options.takePosition ?? layout.takePosition;
+          const inner = p.dual && dualBox(profile, p.dual.column);
           if (position === "left" || position === "both")
-            push(left - 12 * mm, String(a.takeNumber[p.i]), profile === "compact" ? "bold" : "regular");
+            push(left + (inner?.left ?? 0) * mm - 12 * mm, String(a.takeNumber[p.i]), profile === "compact" ? "bold" : "regular");
           if (position === "right" || position === "both")
-            push(right + 3 * mm, String(a.takeNumber[p.i]));
+            push(right - (inner?.right ?? 0) * mm + 3 * mm, String(a.takeNumber[p.i]));
         }
         first = false;
       }
       const width = right - left - (p.l + p.r) * mm;
       const used = line.reduce((n, span) => n + span.width, 0);
-      const alignment = p.b.alignment;
+      const alignment = p.b.alignment ?? (p.centered ? "center" : undefined);
       const spaces = line.reduce(
         (n, span) => n + (span.text.match(/ /g)?.length ?? 0),
         0,
@@ -474,7 +557,7 @@ export async function output(
           : 0;
       let x =
         left +
-        p.l * mm +
+        p.l * mm + (p.b.kind === -1 ? notePadding : 0) +
         (alignment === "center"
           ? (width - used) / 2
           : alignment === "right"
@@ -492,6 +575,10 @@ export async function output(
         x += span.width + extra * (span.text.match(/ /g)?.length ?? 0);
       }
       y += p.leading;
+    }
+    if (p.b.kind === -1) {
+      // Dialogue has no spacing of its own; keep it clear of the box.
+      y += notePadding + noteGap(k);
     }
     if (p.cast.length) {
       const color = currentColor;
@@ -513,6 +600,17 @@ export async function output(
       y += studio.castStyle.after;
       currentColor = color;
     }
+  };
+  for (let k = 0; k < kept.length; k++) {
+    paragraph(k);
+    const pair = kept[k].dual?.pair;
+    if (pair === undefined) continue;
+    while (kept[k + 1]?.dual?.pair === pair && kept[k + 1].dual!.column === 1) paragraph(++k);
+    const first = { page, y };
+    page = pairStart.page; y = pairStart.y;
+    let beside = true;
+    while (kept[k + 1]?.dual?.pair === pair) { paragraph(++k, beside); beside = false; }
+    if (first.page > page || first.page === page && first.y > y) { page = first.page; y = first.y; }
   }
   const pageCount = page + 1;
   // I26: deutlicher Vermerk auf jeder Seite eines gefilterten Auszugs.
@@ -645,6 +743,11 @@ export async function output(
       }
     }
   }
+  for (const m of noteBoxes)
+    pdf.getPage(m.page + (includeCover ? 1 : 0)).drawRectangle({
+      x: m.x, y: H - m.y - m.height, width: m.width, height: m.height,
+      color: rgb(0.925, 0.933, 0.937), borderColor: rgb(0.682, 0.714, 0.737), borderWidth: 0.75,
+    });
   // Markierungen liegen unter der Schrift: zuerst Flächen, dann Text.
   const [mr, mg, mb] = [1, 3, 5].map((i) => parseInt(markerColor.slice(i, i + 2), 16) / 255);
   for (const m of marks)

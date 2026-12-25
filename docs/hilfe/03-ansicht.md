@@ -177,6 +177,17 @@ Der **Fokusmodus** blendet Menüs, Werkzeugleiste, Dokumenttabs und Seitenleiste
 
 <!-- suchbegriffe: Vollbild, ablenkungsfrei, ungestört, alles ausblenden, Schreibmodus, Konzentration -->
 
+## Schreibzeile in der Mitte und Rest abdunkeln {#ansicht-schreibzeile}
+
+Zwei Schalter für ruhiges Schreiben, einzeln oder zusammen:
+
+- **Ansicht → Schreibzeile in der Mitte** hält die Zeile, in der du schreibst, in der Mitte des Fensters. Das Skript wandert darunter durch. Ganz am Anfang des Skripts beginnt das, sobald genug Text darüber steht. Mit Mausrad und Klick bewegst du dich frei; beim nächsten Tippen rückt die Schreibzeile wieder in die Mitte.
+- **Ansicht → Rest abdunkeln** lässt nur den Take oder Absatz deutlich stehen, in dem der Cursor steht. Alles andere tritt zurück.
+
+Beides ist anfangs aus und gilt auf diesem Gerät für alle Projekte. Es ändert nur die Anzeige, nicht Text, Seiten oder PDF, und lässt sich mit dem [Fokusmodus](#ansicht-fokus) verbinden.
+
+<!-- suchbegriffe: Schreibmaschine, Typewriter, Typewriter-Modus, zentriert schreiben, mittig, Zeile in der Mitte, abdunkeln, ausgrauen, konzentrieren, Schreibzeile, Bildschirmmitte -->
+
 ## Seitenleisten und Bereiche {#ansicht-leisten}
 
 - **Links** wählst du den Arbeitsbereich: **Idea Lab**, **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Idea Lab funktioniert ohne Skript; dort sind die Projekttabs verborgen. Mit „‹“, **Ansicht → Linke Seitenleiste ein-/ausblenden** oder `Umschalt+F6` klappst du die linke Leiste samt Markenkopf ein.
@@ -198,7 +209,7 @@ Der **Fokusmodus** blendet Menüs, Werkzeugleiste, Dokumenttabs und Seitenleiste
 - **Nur Notizen** – nur die Stellen mit Notizen.
 - **Erledigte ausblenden** – als erledigt markierte Notizen verschwinden aus der Ansicht.
 
-Das ändert nur die Ansicht. Notizen erscheinen nie im PDF, im Druck, im Fountain-Export oder in der Spielzeit.
+Das ändert nur die Ansicht. Ins PDF kommen Notizen nur, wenn du sie beim Export ankreuzt, siehe [Skriptnotizen mitdrucken](#export-notizen). Im Fountain-Export und in der Spielzeit erscheinen sie nie.
 
 **Nur Notizen** übernimmt denselben Skriptzoom wie **Skript und Notizen**, auch unmittelbar beim Wechseln. Kästen, Text und Abstände skalieren gemeinsam; eine zusätzliche Notizzoom-Einstellung gibt es nicht.
 

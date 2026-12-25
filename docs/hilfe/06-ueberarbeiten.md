@@ -33,6 +33,18 @@ Darunter stehen:
 
 <!-- suchbegriffe: Rechtschreibung, Rechtschreibprüfung, Rechtschreibfehler, Tippfehler, rot unterstrichen, Wellenlinie, Korrektur, Vorschlag, lernen, ignorieren, Spellcheck, Duden -->
 
+## Synonyme nachschlagen {#pruefen-synonyme}
+
+1. Rechtsklick auf ein Wort im Skript, dann **Synonyme …**. Auf dem iPad: Cursor in das Wort setzen und **Bearbeiten → Synonyme …** wählen.
+2. Die Vorschläge sind nach Bedeutung gruppiert. Hinweise wie „ugs.“ (umgangssprachlich), „geh.“ (gehoben) oder „derb“ helfen dir, das passende Wort für eine Figur zu finden.
+3. Ein Klick setzt das Wort ein. `Strg+Z` nimmt es zurück.
+
+STROMSCRIPT sucht zu gebeugten Wörtern die Grundform: Zu „flüsterte“ erscheint „Grundform: flüstern“. Das neue Wort steht ebenfalls in der Grundform, die Endung passt du selbst an. Im Feld **Wort** kannst du auch etwas anderes nachschlagen.
+
+Das funktioniert ohne Internet und ohne KI. Der Wortschatz stammt von OpenThesaurus und ist nicht vollständig; neuere Wörter fehlen. Rollennamen haben keine Synonyme.
+
+<!-- suchbegriffe: Synonym, Synonyme, Thesaurus, anderes Wort, Wortschatz, ähnliches Wort, Wortwiederholung vermeiden, OpenThesaurus, umgangssprachlich -->
+
 ## Persönliches Wörterbuch {#pruefen-woerterbuch}
 
 Gelernte Wörter landen im **persönlichen Wörterbuch**. Es gibt eines für alle Projekte auf diesem Gerät, und es gehört nicht zur Projektdatei.

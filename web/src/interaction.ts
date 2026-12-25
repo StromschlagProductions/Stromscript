@@ -19,6 +19,10 @@ import {
 } from "./model";
 import { htmlDocument, nativeHTML } from "./import";
 import { textDocument } from "./textflow";
+import { dualMark } from "./dual-dialogue/pairs";
+import { dualAtCursor } from "./dual-dialogue/view";
+import { openSynonyms, synonymTarget } from "./synonyms/window";
+import { runDualDialogue } from "./dual-dialogue/command";
 import { parseFountain, exportFountain, looksLikeFountain } from "./fountain";
 const mime = "application/x-stromscript-v1";
 export function selectedDocument(editor: Editor): Document {
@@ -47,7 +51,8 @@ export function insertDocument(editor: Editor, d: Document) {
       "paragraph",
       { kind: b.kind, id: newId(),
         role: b.kind === 2 && b.role && ownerRoles.has(b.role) ? b.role : null,
-        roleKey: b.kind === 2 && b.role && ownerRoles.has(b.role) ? normalize(b.runs.map(r => r[0]).join("")) : null },
+        roleKey: b.kind === 2 && b.role && ownerRoles.has(b.role) ? normalize(b.runs.map(r => r[0]).join("")) : null,
+        ...(b.kind === 2 && dualMark(b.dual) ? { extra: { dual: dualMark(b.dual) } } : {}) },
       b.runs.flatMap((r) =>
         r[0].split("\u2028").flatMap((t, i) => {
           const marks = [
@@ -342,9 +347,12 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     for (const k of uiKinds)
       formats.lastElementChild!.append(button(kinds[k], () => change(k)));
     formats.onpointerenter = () => showSubmenu(formats);
+    formats.lastElementChild!.append(button(dualAtCursor(editor.state) ? "Dual Dialog auflösen" : "Dual Dialog", () => runDualDialogue(editor)));
     formats.lastElementChild!.append(button("Profilausrichtung wiederherstellen", () => document.getElementById("quick-align-default")?.click()));
     context.append(formats);
     const notePos=editor.view.posAtCoords({left:e.clientX,top:e.clientY})?.pos;
+    const synonym = notePos === undefined ? undefined : synonymTarget(editor, notePos);
+    if (synonym) context.append(button("Synonyme …", () => openSynonyms(editor, synonym)));
     const noteDocument=editor.state.doc,noteOwner=activeEntry()?.id;
     if(notePos!==undefined&&noteOwner)context.append(button('Skriptnotiz hinzufügen …',()=>{
       if(editor.state.doc===noteDocument&&activeEntry()?.id===noteOwner)

@@ -128,7 +128,7 @@ Die übernommene Zeile ist eine Kopie. Änderst du später die Idee, bleibt der 
 
 ### Was in Ausgaben erscheint
 
-Skriptnotizen erscheinen nicht im PDF, nicht im Druck, nicht im Fountain-Export, nicht in Rollen- oder Sprecherunterlagen und nicht in der Spielzeit. Sie werden mit dem Projekt gespeichert. Erst eine bewusste Übernahme macht daraus Skripttext.
+Skriptnotizen erscheinen nicht im Fountain-Export, nicht in Rollen- oder Sprecherunterlagen und nicht in der Spielzeit. Ins PDF kommen sie nur, wenn du sie beim Export oder Druck ankreuzt, siehe [Skriptnotizen mitdrucken](#export-notizen). Sie werden mit dem Projekt gespeichert. Erst eine bewusste Übernahme macht daraus Skripttext.
 
 <!-- suchbegriffe: erledigt, umgesetzt, abhaken, offen, entfernen, löschen, übernehmen, in Dialog umwandeln, in SFX umwandeln, Notiz löschen, PDF, Ausgabe -->
 

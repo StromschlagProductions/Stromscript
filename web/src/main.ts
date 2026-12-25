@@ -55,6 +55,10 @@ import {
 import "./style.css";
 import "./shell-theme.css";
 import { pagination } from "./pagination";
+import { dualDialogue } from "./dual-dialogue/view";
+import { initializeSynonyms } from "./synonyms/window";
+import { initializeWritingView, writingView } from "./writing-view";
+import { initializeDualDialogue } from "./dual-dialogue/command";
 import { refine, derived } from "./refinement";
 import { isNative } from "./native-bridge";
 import { insertParenthetical, continueParenthetical } from "./dialogue-commands";
@@ -294,12 +298,14 @@ export const editor: Editor = new Editor({
     acousticRoleDisplay,
     roleSolo,
     sceneFocus,
+    dualDialogue,
     scriptToolsDecorations,
     pagination,
     spellingDecorations,
     ideasGuard(() => ideas?.sync()),
     scriptNotePositions,
     scriptNoteDecorations,
+    writingView,
   ],
   content: {
     type: "doc",
@@ -655,6 +661,9 @@ initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReport
 initializeWritingWorkspace();
 initializeSpelling(editor,ideas);
 finalizeMenuLayout();
+initializeDualDialogue(editor);
+initializeWritingView(editor);
+initializeSynonyms(editor);
 initializeScriptTools(editor,ideas);
 initializeDialogDoctor(editor);
 initializeTypewriter(editor);

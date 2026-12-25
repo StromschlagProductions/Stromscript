@@ -33,7 +33,7 @@ suchbegriffe: Glossar, Begriffe, Begriff, Bedeutung, was heißt, was bedeutet, E
 
 **Rolle** – Eine Figur, die spricht. Ihr Name steht in Großbuchstaben über dem Dialog. Auch: Figur, Sprecherrolle. → [Rollen schreiben](#schreiben-rollen)
 
-**Skriptnotiz** – Ein Gedanke aus dem Ideenpool, der als grauer Kasten an einer Stelle im Skript steht. Kein Skripttext, erscheint nicht im PDF. → [Skriptnotizen](#ideen-skriptnotizen)
+**Skriptnotiz** – Ein Gedanke aus dem Ideenpool, der als grauer Kasten an einer Stelle im Skript steht. Kein Skripttext, erscheint nur auf Wunsch im PDF. → [Skriptnotizen](#ideen-skriptnotizen)
 
 **Skriptzoom** – Vergrößerung nur der Skriptseite auf dem Bildschirm. → [Zoom und Skalierung](#ansicht-zoom-skalierung)
 

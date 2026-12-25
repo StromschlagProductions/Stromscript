@@ -1,0 +1,12 @@
+/* I11 – zwei Takes nebeneinander. Maße wie dualBox() in pairs.ts. */
+body[data-profile] :is(.tiptap, .script-measure) p[data-dual="1"][data-kind] { --indent: 0mm; margin-left: 0; margin-right: calc(50% + 7mm); }
+body[data-profile] :is(.tiptap, .script-measure) p[data-dual="2"][data-kind] { --indent: 0mm; margin-left: calc(50% + 7mm); margin-right: 0; }
+body[data-profile] :is(.tiptap, .script-measure) p[data-dual="1"][data-kind="4"] { margin-left: 5mm; }
+body[data-profile] :is(.tiptap, .script-measure) p[data-dual="2"][data-kind="4"] { margin-left: calc(50% + 12mm); }
+body:not([data-profile="compact"]) :is(.tiptap, .script-measure) p[data-dual][data-kind="2"] { text-align: center; }
+/* Beidseitige Take-Nummern: links die des ersten, rechts die des zweiten Takes. */
+body[data-take-position="both"] :is(.tiptap, .script-measure) p[data-dual="1"][data-take]::after,
+body[data-take-position="both"] :is(.tiptap, .script-measure) p[data-dual="2"][data-take]::before { display: none; }
+.dual-pull, .dual-rest { display: block; flex: none; width: 100%; height: 0; pointer-events: none; user-select: none; }
+#dual-dialogue::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
+#dual-dialogue[aria-pressed="true"]::before { visibility: visible; }

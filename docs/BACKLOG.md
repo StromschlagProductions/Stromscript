@@ -3,7 +3,7 @@
 
 ## V1.3 – Dual Dialog (I11), Synonyme (I50), Schreibzeile in der Mitte (I15) und Notizen im PDF (I51), vorgemerkt am 25.12.2026
 
-**Status: vorgemerkt, noch kein Auftrag zum Bauen.** Alle Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.
+**Status: am 25.12.2026 beauftragt, umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Alle Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.
 
 - **I11 Dual Dialog:** verbindlicher Bedienablauf und Abnahme im Abschnitt I11 unten.
 - **I50 Synonyme:** eigener Abschnitt unten.
@@ -12,7 +12,7 @@
 
 ## I15 – Schreibzeile in der Bildschirmmitte und Rest abdunkeln, 25.12.2026
 
-**Status: für V1.3 vorgemerkt, noch kein Auftrag zum Bauen.** Konkretisiert den offenen Typewriter-Modus aus I15. Vorbild sind zwei Funktionen in Fade In.
+**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Konkretisiert den offenen Typewriter-Modus aus I15. Vorbild sind zwei Funktionen in Fade In.
 
 - **Schreibzeile in der Mitte:** Beim Schreiben bleibt die aktuelle Zeile ungefähr in der Bildschirmmitte, das Skript wandert darunter durch.
 - **Rest abdunkeln:** Alles außer der aktuellen Stelle tritt zurück.
@@ -21,7 +21,7 @@
 
 ## I51 – Skriptnotizen auf Wunsch mit ins PDF, 25.12.2026
 
-**Status: für V1.3 vorgemerkt, noch kein Auftrag zum Bauen.** Bisher erscheinen Skriptnotizen nie im PDF; das bleibt die Voreinstellung.
+**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Bisher erscheinen Skriptnotizen nie im PDF; das bleibt die Voreinstellung.
 
 - **Vom Anwender am 25.12.2026 bestätigt:** beim PDF-Export und beim Drucken frei wählbar. Vorschlag für die Beschriftung: „Skriptnotizen mitdrucken“. Offene Notizen stehen dann abgesetzt an ihrer Stelle im Skript, erledigte bleiben weg.
 - Notizen brauchen Platz. Seitenzahlen können deshalb vom normalen PDF abweichen; Szenen- und Take-Nummern bleiben gleich. Für den Anwender selbstverständlich und in Ordnung; kein zusätzlicher Warnhinweis nötig.
@@ -31,13 +31,13 @@
 
 ## I50 – Synonyme nachschlagen, 25.12.2026
 
-**Status: für V1.3 vorgemerkt, noch kein Auftrag zum Bauen.** Löst den Synonymwunsch aus I02 heraus. Grammatik- und Stilprüfung sind nicht enthalten.
+**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Löst den Synonymwunsch aus I02 heraus. Grammatik- und Stilprüfung sind nicht enthalten.
 
 - Vorschlag zur Bedienung: Rechtsklick auf ein Wort → **Synonyme**, Vorschläge nach Bedeutung gruppiert, ein Klick ersetzt das Wort. `Strg+Z` nimmt es zurück.
 - Angaben wie umgangssprachlich, salopp, derb oder Amtsdeutsch sichtbar lassen; sie helfen, das passende Wort für eine Figur zu finden.
 - Datenquelle: [OpenThesaurus](https://www.openthesaurus.de/about/download), wahlweise CC BY-SA 4.0 oder LGPL. Lizenz und Quelle im Programm nennen; Lizenzbedingungen vor der Umsetzung im Original prüfen. Textfassung gepackt etwa 1,6 MB (Stand 24.12.2026).
 - Vollständig offline und ohne KI; kein Text verlässt das Gerät.
-- Bekannte Grenze: Der Wortschatz enthält vor allem Grundformen. Gebeugte Wörter („flüsterte“) erst auf die Grundform zurückführen, möglichst über die vorhandene Rechtschreibprüfung. Das Ersatzwort wird nicht automatisch gebeugt.
+- Bekannte Grenze: Der Wortschatz enthält vor allem Grundformen. Gebeugte Wörter („flüsterte“) werden auf eine Grundform zurückgeführt, die im Wortschatz wirklich vorkommt. Hunspell-Grundformen werden dafür nicht benutzt: Aus „unheimlichen“ wird dort „heimlich“, also das Gegenteil. Verwendeter Stand des Wortschatzes laut Quelle: Januar 2017. Das Ersatzwort wird nicht automatisch gebeugt.
 
 ## B46 – Dialogdoktor: Knopf „✓ So lassen“, größeres Fenster, 25.12.2026
 
@@ -1264,7 +1264,9 @@ Diese aktuelle Präzisierung ersetzt die älteren offenen Angaben zu Auswahl und
 
 **Spielzeit:** Die mit Anwender und Claude abgestimmte Berechnung einschließlich `hoerspieltempo/1` bleibt durch diesen Auftrag unverändert. Eine gesonderte künftige zeitliche Bewertung gleichzeitiger Takes erfordert eine ausdrückliche fachliche Beauftragung; die ältere allgemeine Überlagerungsidee oben ist dafür keine Freigabe.
 
-**Stand:** Fachlich für einen eigenen Umsetzungsauftrag konkretisiert und vom Anwender gewünscht; hier nur auf ausdrücklichen Auftrag im Katalog dokumentiert. Keine Implementierung oder Veröffentlichung durch diese Katalogpflege gestartet. Im am 20.12.2026 geprüften Produktstand keine fertige Unterstützung in Modell, Seitenplanung oder PDF nachgewiesen. Ein späterer Implementierungsauftrag umfasst gemäß AUFTRAGSSTANDARD.md die vollständige Web-Lieferung.
+**Umgesetzt mit V1.3 (25.12.2026):** Befehl unter Bearbeiten und im Kontextmenü unter Skriptformat; gespeichertes Paar an den Rollenzeilen; gemeinsame Seitenplanung für Editor und PDF, auch bei Paaren über eine Seite hinaus; eigene Spalte bei Markierung, Seitenübersicht und Take-Nummern; Fountain (`^`) in beide Richtungen und Import aus Final Draft. Noch nicht übertragen wird ein in Fade In angelegter Dual Dialog, weil dafür keine Beispieldatei vorliegt; die Takes kommen vollständig untereinander an. Tastenkürzel weiterhin offen.
+
+Früherer **Stand:** Fachlich für einen eigenen Umsetzungsauftrag konkretisiert und vom Anwender gewünscht; hier nur auf ausdrücklichen Auftrag im Katalog dokumentiert. Keine Implementierung oder Veröffentlichung durch diese Katalogpflege gestartet. Im am 20.12.2026 geprüften Produktstand keine fertige Unterstützung in Modell, Seitenplanung oder PDF nachgewiesen. Ein späterer Implementierungsauftrag umfasst gemäß AUFTRAGSSTANDARD.md die vollständige Web-Lieferung.
 
 
 ## B07 – Web-Kontextmenü: Untermenüs abgeschnitten, Scrollbalken statt Überlagerung

@@ -2,7 +2,9 @@ import { acousticJoin } from "./acoustic-role-names";
 import { acousticLayoutKey, acousticDisplayChanged } from "./acoustic-role-display";
 import { zoomAnchorActive } from "./zoom-anchor";
 import { PagePresenter, type PagePresentation } from "./page-presentation";
-import { keepPlan } from "./pagination-rules";
+import { keepPlan, keepPairs } from "./pagination-rules";
+import { shownPairs } from "./dual-dialogue/view";
+import { dualBox, type Column } from "./dual-dialogue/pairs";
 import { continuationHeading } from "./role-format";
 import { project } from "./model";
 import { scriptIndex } from "./script-index";
@@ -140,9 +142,10 @@ export const pagination = Extension.create({
             ticket: number,
             mode = "show",
             joined = false,
+            column?: Column,
           ): Promise<Metrics> {
             // I26: eine blasse Trennzeile bzw. Stichwortzeile hat eigene Maße.
-            const signature = (first ? "first:" : "") + (mode === "show" ? "" : mode + ":") + cast + "|joined:" + joined + "|names:" + acousticLayoutKey(view.state.doc, node, pos);
+            const signature = (first ? "first:" : "") + (mode === "show" ? "" : mode + ":") + (column ? `dual${column}:` : "") + cast + "|joined:" + joined + "|names:" + acousticLayoutKey(view.state.doc, node, pos);
             let saved = measurements.metrics.get(node);
             const existing = saved?.get(signature);
             if (existing) return existing;
@@ -324,6 +327,8 @@ export const pagination = Extension.create({
               id: string;
               offset: number;
               note?:boolean;
+              pair?: number;
+              column?: Column;
             }[] = [];
             let y = parseFloat(style.paddingTop),
               role = "",
@@ -332,6 +337,10 @@ export const pagination = Extension.create({
             // gefilterten Ansicht folgen nur dem sichtbaren Inhalt.
             const filtered = screenModes(view.state);
             let firstVisible = true, previousVisibleKind: number | undefined;
+            // I11: both columns of a pair begin at the same height; the text
+            // below continues after the longer one.
+            const pairs = shownPairs(view.state);
+            let pairIndex = 0, pairTop = 0, firstEnd = 0;
             const notes=scriptNoteLayout(view).sort((a,b)=>a.position-b.position);let noteIndex=0;
             const appendNotes=(boundary:number)=>{
               while(noteIndex<notes.length&&notes[noteIndex].position<=boundary){const note=notes[noteIndex++];
@@ -348,10 +357,15 @@ export const pagination = Extension.create({
               if (kind === 2) role = block.text.toLocaleUpperCase("de");
               const mode = filtered?.[i] ?? "show";
               if (mode === "hide") continue;
-              const m = await metrics(node, pos, firstVisible, mode === "divider" ? "" : index.cast[i].join(", "), ticket, mode, acousticJoin(previousVisibleKind, kind));
+              while (pairIndex < pairs.length && pairs[pairIndex].end <= i) pairIndex++;
+              const dual = pairs[pairIndex]?.start <= i ? pairs[pairIndex] : undefined,
+                column: Column | undefined = dual ? i < dual.second ? 1 : 2 : undefined;
+              const m = await metrics(node, pos, firstVisible, mode === "divider" ? "" : index.cast[i].join(", "), ticket, mode, acousticJoin(previousVisibleKind, kind), column);
               previousVisibleKind = kind;
               firstVisible = false;
+              if (dual && i === dual.second) { firstEnd = y; y = pairTop - m.margin; }
               y += m.margin;
+              if (dual && i === dual.start) pairTop = y;
               m.lines.forEach((line, n) =>
                 rows.push({
                   pos: pos + 1 + line.offset,
@@ -361,14 +375,16 @@ export const pagination = Extension.create({
                   role,
                   first: n === 0,
                   forced:
-                    mode === "show" &&
+                    mode === "show" && !(dual && i !== dual.start) &&
                     (kind === 0 && project.layout?.sceneStartNewPage === true ||
                       node.attrs.extra?.pageBreakBefore === true),
                   id: node.attrs.id,
                   offset: line.offset,
+                  ...(dual ? { pair: pairIndex, column } : {}),
                 }),
               );
               y += m.height;
+              if (dual && i === dual.end - 1) y = Math.max(y, firstEnd);
               if (performance.now() - slice > 8) {
                 await new Promise((r) => setTimeout(r, 0));
                 slice = performance.now();
@@ -381,24 +397,31 @@ export const pagination = Extension.create({
               breaks: number[] = [],
               continuations: PagePresentation["continuations"] = [];
             const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
-            const heading = (name: string) => {
-              if (!headingCache.has(name)) {
-                headingCache.set(name, continuationHeading(document.body.dataset.profile, name));
+            const heading = (name: string, column?: Column) => {
+              const key = (column ? "dual:" : "") + name;
+              if (!headingCache.has(key)) {
+                headingCache.set(key, continuationHeading(document.body.dataset.profile, name,
+                  column && dualBox(document.body.dataset.profile, column).width));
               }
-              return headingCache.get(name)!;
+              return headingCache.get(key)!;
             };
             let count = 1,
               shift = 0,
               lastPos = -1;
             const groups = keepPlan(rows);
+            const keptPairs = keepPairs(rows, groups, i => rows[i].y, i => rows[i].bottom, height - top - bottom);
             let afterNote=false;
-            for (const [i, row] of rows.entries()) {
+            // One position per sheet. The second column of a divided pair only
+            // adds the sheets the first column did not reach.
+            const breakAt = (pos: number) => { if (breaks.length < count) breaks.push(pos); };
+            const place = (i: number) => {
+              const row = rows[i];
               if(row.note){
                 // A long editable note is one continuous, growing box. It may
                 // cross editor sheets without clipping or internal scrollbars.
                 // Empty script page positions are still represented for navigation.
-                while(row.bottom+shift>count*height+(count-1)*gap-bottom){breaks.push(Math.min(row.pos-1,doc.content.size));count++;}
-                afterNote=true;continue;
+                while(row.bottom+shift>count*height+(count-1)*gap-bottom){breakAt(Math.min(row.pos-1,doc.content.size));count++;}
+                afterNote=true;return;
               }
               if(afterNote){
                 const floor=(count-1)*(height+gap)+top,amount=Math.max(0,floor-row.y-shift);
@@ -413,9 +436,9 @@ export const pagination = Extension.create({
                 (keepBottom + shift <= limit ||
                   keepBottom - row.y > height - top - bottom)
               )
-                continue;
-              if (row.pos === lastPos) continue;
-              const continued = row.kind === 3 && !row.first ? heading(row.role) : undefined;
+                return;
+              if (row.pos === lastPos) return;
+              const continued = row.kind === 3 && !row.first ? heading(row.role, row.column) : undefined;
               const amount = count * (height + gap) + top + (continued?.reserve ?? 0) / .75 - (row.y + shift),
                 widgetPos = row.first ? row.pos - 1 : row.pos;
               decorations.push(
@@ -436,11 +459,28 @@ export const pagination = Extension.create({
                 ),
               );
               if (continued)
-                continuations.push({ page: count, role: row.role, rows: continued.rows, top: continued.top });
-              breaks.push(row.pos);
+                continuations.push({ page: count, role: row.role, rows: continued.rows, top: continued.top, ...(row.column ? { column: row.column } : {}) });
+              breakAt(row.pos);
               shift += amount;
               count++;
               lastPos = row.pos;
+            };
+            for (let i = 0; i < rows.length; i++) {
+              const pair = rows[i].pair;
+              place(i);
+              if (pair === undefined) continue;
+              if (keptPairs.has(pair)) { while (rows[i + 1]?.pair === pair) i++; continue; }
+              // Longer than one sheet: both columns begin beside each other and
+              // then follow their own run of sheets.
+              const start = { count, shift };
+              let last = i;
+              while (rows[last + 1]?.pair === pair && rows[last + 1].column === 1) place(++last);
+              const first = { count, end: rows[last].bottom + shift, bottom: rows[last].bottom };
+              count = start.count; shift = start.shift;
+              while (rows[last + 1]?.pair === pair) place(++last);
+              count = Math.max(count, first.count);
+              shift = Math.max(first.end, rows[last].bottom + shift) - Math.max(first.bottom, rows[last].bottom);
+              i = last;
             }
             const focused = document.activeElement as HTMLElement | null,
               external =

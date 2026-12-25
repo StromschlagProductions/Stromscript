@@ -46,3 +46,30 @@ export function keepPlan(rows: readonly PageRow[]): Int32Array {
   }
   return result;
 }
+
+/** I11: two takes side by side stay together, including a heading that belongs
+ * to them, as long as one sheet can hold both. Only a longer pair is divided,
+ * then each column by the ordinary rules. Coordinates are those of an endless
+ * page. Returns the pairs that are kept; `groups` is adjusted in place. */
+export function keepPairs(rows: readonly { pair?: number }[], groups: Int32Array,
+  top: (index: number) => number, bottom: (index: number) => number, room: number): Set<number> {
+  const kept = new Set<number>();
+  for (let start = 0; start < rows.length; start++) {
+    const pair = rows[start].pair;
+    if (pair === undefined) continue;
+    let end = start, low = start;
+    while (end + 1 < rows.length && rows[end + 1].pair === pair) if (bottom(++end) > bottom(low)) low = end;
+    let lead = start;
+    while (lead > 0 && groups[lead - 1] >= start) lead--;
+    const fits = bottom(low) - top(lead) <= room + 1e-6;
+    if (fits) kept.add(pair);
+    let second = start + 1;
+    while (second <= end && top(second) > top(start)) second++;
+    // A divided pair begins on one sheet with the opening lines of both takes.
+    const target = fits ? low : second <= end && bottom(groups[second]) > bottom(groups[start]) ? groups[second] : groups[start];
+    for (let i = lead; i <= start; i++) groups[i] = target;
+    if (fits) for (let i = start; i <= end; i++) groups[i] = low;
+    start = end;
+  }
+  return kept;
+}

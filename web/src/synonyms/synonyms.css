@@ -1,0 +1,12 @@
+/* I50 – Synonyme. Schriftgrößen folgen dem gemeinsamen Fensterstandard. */
+.synonyms-dialog[open] { width: min(calc(720px * var(--ui-scale, 1)), calc(100vw - 32px)); max-height: min(86vh, 900px); box-sizing: border-box; }
+.synonyms-search { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.synonyms-search label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.synonyms-search input { flex: 1; min-width: 0; }
+.synonyms-search button { flex: none; width: auto; }
+.synonyms-state { margin: 0 0 12px; }
+.synonyms-meaning { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-top: 1px solid var(--shell-line, #46525c); }
+.synonyms-dialog :is(.synonyms-meaning, .synonyms-also) button { width: auto; margin: 0; padding: 5px 10px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.synonyms-also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.synonyms-note { color: var(--shell-secondary, #aab4be); font-weight: 400; }
+.synonyms-source { margin: 14px 0 0; }

@@ -91,6 +91,28 @@ Eine Rolle ist eine Figur, die spricht. Du legst sie einfach an, indem du ihren 
 
 <!-- suchbegriffe: unterbrechen, Unterbrechung, ins Wort fallen, Pause, zögert, Gedankenstrich, Spielanweisung im Dialog -->
 
+## Dual Dialog: zwei Figuren sprechen gleichzeitig {#schreiben-dual-dialog}
+
+Mit **Dual Dialog** stehen zwei Takes nebeneinander. So sieht man sofort, dass beide gleichzeitig ansetzen oder sich ins Wort fallen.
+
+1. Schreibe beide Takes wie gewohnt untereinander.
+2. Setze den Cursor irgendwo in den **ersten** Take, in die Rolle oder in den Dialog.
+3. Wähle **Bearbeiten → Dual Dialog**. Der nächste Take rückt daneben. Denselben Befehl findest du per Rechtsklick unter **Skriptformat**.
+
+**Wieder untereinander:** Setze den Cursor in einen der beiden Takes und wähle den Befehl noch einmal. Steht der Cursor in einem Paar, trägt der Menüeintrag einen Haken. `Strg+Z` geht ebenso.
+
+Gut zu wissen:
+
+- Es sind immer genau zwei Takes, und sie müssen direkt aufeinander folgen. Steht ein Geräusch, eine Handlung oder eine neue Szene dazwischen, sagt dir ein kurzer Hinweis, woran es liegt.
+- Beide behalten ihre Nummer, ihre Rolle und ihre Spielanweisungen. Der Text bleibt normal bearbeitbar und gleich groß, er bricht nur früher um.
+- Fügst du später etwas dazwischen ein, stehen beide wieder untereinander. Nimmst du es heraus, sind sie wieder ein Paar.
+- Ein Paar bleibt auf einer Seite zusammen. Nur wenn es länger ist als eine ganze Seite, läuft jede Spalte für sich weiter.
+- Im PDF stehen die Takes genauso nebeneinander. In Rollen- und Sprecher-PDFs ist nur die eigene Spalte gelb.
+- Blendest du eine der beiden Figuren mit Solo oder Mute aus, nutzt die andere wieder die normale Breite.
+- Die geschätzte Spielzeit zählt beide Takes weiterhin nacheinander.
+
+<!-- suchbegriffe: Dual Dialog, Dual Dialogue, Doppeldialog, gleichzeitig, nebeneinander, durcheinander, ins Wort fallen, zwei Spalten, überlappen, parallel -->
+
 ## Spielanweisungen {#schreiben-spielanweisungen}
 
 Eine Spielanweisung sagt, **wie** gesprochen wird: (flüsternd), (lacht), (am Telefon). Sie steht in blauen Klammern.

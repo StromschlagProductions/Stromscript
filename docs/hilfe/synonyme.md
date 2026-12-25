@@ -56,3 +56,8 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Erklärstelle, Exposition, Show Don't Tell, Hintergrund erklären, Infodump
 - Sprachduktus, Duktus, Sprechweise, Figurenstimme, Figurensprache, Merksatz, Blindtest
 - So lassen, gewollt, abhaken, Gehört zur Figur
+
+- Dual Dialog, Dual Dialogue, Doppeldialog, gleichzeitig sprechen, nebeneinander, zwei Spalten
+- Synonym, Synonyme, Thesaurus, anderes Wort, ähnliches Wort, Wortschatz
+- Schreibzeile, Typewriter-Modus, Schreibmaschinenmodus, Bildschirmmitte, zentriert schreiben, abdunkeln, ausgrauen
+- Notizen drucken, Notizen im PDF, Skriptnotizen mitdrucken, Arbeitsfassung

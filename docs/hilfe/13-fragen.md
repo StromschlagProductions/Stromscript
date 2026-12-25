@@ -15,6 +15,10 @@ suchbegriffe: FAQ, Frage, Fragen, Problem, Probleme, geht nicht, funktioniert ni
 
 **Warum steht vor meinem Geräusch „SFX:“, obwohl ich es nicht getippt habe?** Der Vorsatz wird automatisch angezeigt. → [Skriptelemente](#schreiben-elemente)
 
+**Wie zeige ich, dass zwei gleichzeitig sprechen?** Cursor in den ersten Take, **Bearbeiten → Dual Dialog**. → [Dual Dialog](#schreiben-dual-dialog)
+
+**Ich suche ein anderes Wort.** Rechtsklick auf das Wort, **Synonyme …**. → [Synonyme](#pruefen-synonyme)
+
 **Ich habe die falsche Zeilenart erwischt.** Ein `Tab` in der Zeile wechselt das Format, oder wähle es in der Auswahl „Skriptformat“. → [Tab und Enter](#schreiben-tab-enter)
 
 **Kann ich Text suchen und ersetzen?** Ja: Lupe/Strg+F sucht, Strg+H zeigt Ersetzen. Ganze Skripte, Elementarten und gesicherte Auswahl sind möglich. Rollenidentitäten änderst du weiterhin über Umbenennen. → [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen), [Umbenennen](#pruefen-umbenennen)
@@ -33,7 +37,7 @@ suchbegriffe: FAQ, Frage, Fragen, Problem, Probleme, geht nicht, funktioniert ni
 
 ### Ideen und Notizen
 
-**Erscheinen meine Skriptnotizen im PDF?** Nein. Auch nicht im Druck, in Fountain oder in der Spielzeit. → [Skriptnotizen](#ideen-notizen-aktionen)
+**Erscheinen meine Skriptnotizen im PDF?** Nur wenn du sie beim Export oder Druck ankreuzt. In Sprecher-PDFs, in Fountain und in der Spielzeit nie. → [Skriptnotizen mitdrucken](#export-notizen)
 
 **Ich habe einen Gedanken im Ideenpool gelöscht – die Notiz im Skript ist auch weg.** Beides ist derselbe Gedanke. `Strg+Z` im Ideenpool holt ihn zurück. → [Was beim Löschen passiert](#ideen-notizen-aktionen)
 
