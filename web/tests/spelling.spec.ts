@@ -102,10 +102,15 @@ test('two real tabs serialize dictionary additions and removal without overwriti
   await start(page);await expect(errors(page)).toHaveCount(2);
   // B42: only one window shows the script; both keep the one shared dictionary.
   const second=await context.newPage();await second.goto('./');await expect(second.locator('#status')).toHaveText('Lokal bereit');
-  const learn=(p:Page,word:string)=>p.evaluate(async word=>{await(await import('/Stromscript/src/personal-dictionary.ts' as string)).learnWords([word]);},word);
-  await Promise.all([learn(page,'Feler'),learn(second,'Zythralax')]);
+  // Both windows save at the same moment through the visible import, so the case
+  // also runs against the built and the publicly served program.
+  const words=(word:string)=>({name:'WOERTER.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schema:'stromscript/personal-words',version:1,locale:'de-DE',words:[word]}))});
+  const [d,guest]=[await settings(page),await settings(second)];
+  await Promise.all([d.locator('#dictionary-import').setInputFiles(words('Feler')),guest.locator('#dictionary-import').setInputFiles(words('Zythralax'))]);
+  await Promise.all([d,guest].map(w=>expect(w).toContainText('dauerhaft zusammengeführt')));
   await expect(errors(page)).toHaveCount(0);
-  const d=await settings(page);await expect(d.locator('.personal-words')).toContainText('Zythralax');await expect(d.locator('.personal-words')).toContainText('Feler');
+  for(const w of [d,guest]){await expect(w.locator('.personal-words')).toContainText('Zythralax');await expect(w.locator('.personal-words')).toContainText('Feler');}
+  await guest.locator('.window-close').click();
   await d.locator('.window-close').click();
   await second.getByRole('button',{name:'Hier weiterarbeiten',exact:true}).click();await expect(second.locator('.tiptap')).toContainText('Feler bleibt hier.');await expect(errors(second)).toHaveCount(0);
   const other=await settings(second);await other.getByRole('button',{name:'Feler entfernen',exact:true}).click();await expect(errors(second)).toHaveCount(2);
