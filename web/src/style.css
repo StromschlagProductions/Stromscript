@@ -1914,15 +1914,15 @@ aside h2 {
   align-items: center;
   gap: 5px;
 }
-#navigator-status #status,
-#navigator-status #sync-status {
+#project-status #status,
+#project-status #sync-status {
   font-size: inherit;
   min-width: 0;
 }
-#navigator-status #status {
+#project-status #status {
   flex: 1;
 }
-#navigator-status #sync-status:empty {
+#project-status #sync-status:empty {
   display: none;
 }
 .status-display {
@@ -2031,24 +2031,24 @@ aside {
   white-space: normal;
   overflow-wrap: normal;
 }
-#navigator-status #status,
-#navigator-status #sync-status {
+#project-status #status,
+#project-status #sync-status {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow-wrap: normal;
 }
-#navigator-status #sync-status {
+#project-status #sync-status {
   flex: 1;
   padding: 0;
   border: 0;
   text-align: left;
 }
-#navigator-status.important .navigator-status-row {
+#project-status.important .navigator-document-status {
   flex-wrap: wrap;
 }
-#navigator-status.important #status,
-#navigator-status.important #sync-status {
+#project-status.important #status,
+#project-status.important #sync-status {
   white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
@@ -2118,7 +2118,7 @@ aside {
 .navigator-status-row {
   flex-wrap: wrap;
 }
-#navigator-status #sync-status {
+#project-status #sync-status {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -2128,12 +2128,12 @@ aside {
   flex-wrap: nowrap;
   line-height: 1.2;
 }
-#navigator-status #status {
+#project-status #status {
   white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
 }
-#navigator-status #project-location {
+#project-status #project-location {
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.2;
@@ -2141,7 +2141,7 @@ aside {
 .navigator-document-status {
   line-height: 1.2;
 }
-#navigator-status #sync-status {
+#project-status #sync-status {
   display: block;
   width: 100%;
   font-size: inherit;
@@ -2161,7 +2161,7 @@ aside {
   user-select: none;
 }
 #drive-account-status,
-#navigator-status #sync-status {
+#project-status #sync-status {
   font-size: calc(14px * var(--ui-scale));
   color: #20262c;
 }

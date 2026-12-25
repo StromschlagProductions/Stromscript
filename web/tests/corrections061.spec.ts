@@ -426,7 +426,7 @@ test("061 Kontoverbindung erst nach bestätigter Kontoprüfung; Auswahl-Enter ü
     .click();
   await expect.poll(() => requested).toBe(true);
   await expect(page.locator("#drive-account-status")).toHaveText(
-    "○ Nicht verbunden",
+    "○ Drive nicht verbunden",
   );
   await expect(d.locator(".drive-connection-state")).toHaveText(
     "Nicht mit Google Drive verbunden",

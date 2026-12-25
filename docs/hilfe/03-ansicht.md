@@ -190,15 +190,15 @@ Beides ist anfangs aus und gilt auf diesem Gerät für alle Projekte. Es ändert
 
 ## Seitenleisten und Bereiche {#ansicht-leisten}
 
-- **Links** wählst du den Arbeitsbereich: **Idea Lab**, **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Idea Lab funktioniert ohne Skript; dort sind die Projekttabs verborgen. Mit „‹“, **Ansicht → Linke Seitenleiste ein-/ausblenden** oder `Umschalt+F6` klappst du die linke Leiste samt Markenkopf ein.
+- **Links** wählst du den Arbeitsbereich: **Idea Lab**, **Skript**, **Story Forge**, **Rollen & Besetzung**, **Castingtexte** und **Unterlagen & Berichte**. Idea Lab funktioniert ohne Skript; dort sind die Projekttabs verborgen. Ganz unten steht in jedem Bereich, ob [Google Drive verbunden und das Projekt gesichert](#speichern-status) ist; bei eingeklappter Leiste steht das oben in der Menüzeile. Mit „‹“, **Ansicht → Linke Seitenleiste ein-/ausblenden** oder `Umschalt+F6` klappst du die linke Leiste samt Markenkopf ein.
 - **Rechts** neben dem Skript liegen die Reiter **Szenen**, **Ideenpool** und **Rollen**. `F6` oder „›“ klappt die Leiste ein und wieder aus.
 - **Oben** zeigen Dokumenttabs alle geöffneten Dokumente. Wechseln mit Klick oder `Strg+Alt+→` (zurück: `Strg+Umschalt+Alt+→`). In der als App installierten Fassung geht auch `Strg+Tab`; im normalen Browserfenster wechselt `Strg+Tab` dagegen die Browsertabs.
 - **Breite einstellen:** Zwischen den Bereichen liegt eine senkrechte Linie mit einer kurzen Griffmarke. Ziehe sie nach links oder rechts, um Platz zu verteilen und das Skript angenehm zu legen. Das geht am rechten Rand der linken Hauptnavigation, an der rechten Seitenleiste, im [Idea Lab](#lab-einstieg) zwischen Liste und Notiz und in Story Forge zwischen Modellstationen und Gedanken. Schrift, Symbole und Logo werden dabei nicht größer. Jede Breite merkt sich dieses Gerät einzeln, auch nach dem Aus- und Einblenden. `Escape` bricht das Ziehen an den drei linken Trennern ab, ein Doppelklick stellt dort die Standardbreite wieder her. [Mit der Tastatur](#tasten-trenner)
 - **Auf dem Handy** nutzt das Skript die ganze Breite. Die rechte Leiste legt sich mit „‹“ darüber und schließt sich, sobald du eine Szene gewählt hast.
 - **Werkzeuge nur fürs Skript:** Skriptformat, Fett, Kursiv, Unterstreichen und Ausrichtung sind ausgeschaltet, solange du einen anderen Bereich siehst.
-- **Infos** in der Statuszeile: Hier wählst du, was unten angezeigt wird – Seite, Szene, Take, Wortanzahl, Spielzeit (als experimentelle Schätzung), Spielzeit der Szene und die Zeitposition im Dialog.
+- **Infos** unten in der rechten Seitenleiste: Hier wählst du, was dort angezeigt wird – Seite, Szene, Take, Wortanzahl, Spielzeit (als experimentelle Schätzung), Spielzeit der Szene und die Zeitposition im Dialog.
 
-<!-- suchbegriffe: Trenner, Trennlinie, Spaltenbreite, Breite ändern, schmaler, breiter, ziehen, Platz verteilen, Seitenleiste, Leiste, Panel, Bereich, Navigation, Tabs, Reiter, Statuszeile, Wortzahl, Wörter zählen, Seitenzahl, Handy, Smartphone, ausgegraut -->
+<!-- suchbegriffe: Trenner, Trennlinie, Spaltenbreite, Breite ändern, schmaler, breiter, ziehen, Platz verteilen, Seitenleiste, Leiste, Panel, Bereich, Navigation, Tabs, Reiter, Statuszeile, Drive verbunden, gesichert, Speicherstatus, Wortzahl, Wörter zählen, Seitenzahl, Handy, Smartphone, ausgegraut -->
 
 ## Skriptnotizen anzeigen und ausblenden {#ansicht-skriptnotizen}
 

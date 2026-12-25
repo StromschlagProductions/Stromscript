@@ -1,3 +1,4 @@
+import {heldBy} from './pointer-hold';
 import { Extension, type Editor } from '@tiptap/core';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
@@ -322,6 +323,7 @@ export function initializeSpelling(editor:Editor,ideas:Ideas) {
     const search=el('input',d);search.type='search';search.placeholder='Wörter suchen';search.setAttribute('aria-label','Gelernte Wörter suchen');
     const list=el('div',d);list.className='personal-words';
     function render() {
+      if(heldBy(list,render))return;
       list.replaceChildren();const words=personalWords().filter(word=>word.toLocaleLowerCase('de').includes(search.value.toLocaleLowerCase('de')));
       el('p',list,`${words.length} gelernte Wörter`);
       // Paginated DOM avoids blocking on large imported dictionaries.

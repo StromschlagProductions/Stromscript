@@ -11,13 +11,18 @@ export function initializeWritingWorkspace() {
   const sync = document.querySelector<HTMLElement>("#sync-status");
   const panel = document.createElement("section");
   panel.id = "navigator-status";
-  panel.setAttribute("aria-label", "Speicherstatus und Infos");
+  panel.setAttribute("aria-label", "Infos zum Skript");
+  // Drive connection and storage belong to every area, not only to the script:
+  // they stand in the left navigation, and in the header while it is closed.
+  const project = document.createElement("section");
+  project.id = "project-status";
+  project.setAttribute("aria-label", "Google Drive und Sicherung");
   const row = document.createElement("div");
   row.className = "navigator-status-row";
-  row.append(storage);
   const account = document.querySelector("#drive-account-status"),
     location = document.querySelector("#project-location");
-  if (account) row.append(account);
+  if (account) project.append(account);
+  project.append(storage);
   const documentStatus = document.createElement("div");
   documentStatus.className = "navigator-document-status";
   if (sync) documentStatus.append(sync);
@@ -72,12 +77,13 @@ export function initializeWritingWorkspace() {
     menu.lastElementChild!.append(item);
   }
   row.append(menu);
-  panel.append(row, documentStatus);
-  if (location) panel.append(location);
+  project.append(documentStatus);
+  if (location) project.append(location);
   // Windows-Prototyp: Speicherziel und Änderungszustand der echten Datei.
   const nativeTarget = document.querySelector<HTMLElement>("#native-target");
-  if (nativeTarget) panel.append(nativeTarget);
-  panel.append(stats);
+  if (nativeTarget) project.append(nativeTarget);
+  (document.querySelector("#workshop") ?? document.body).append(project);
+  panel.append(row, stats);
   aside.append(panel);
   document.querySelector("#timeline")?.remove();
   const hint = document.querySelector<HTMLElement>("#hint");
@@ -94,16 +100,6 @@ export function initializeWritingWorkspace() {
   const updateStatus = () => {
     const wasHidden = fallback.hidden;
     const texts = [storage.textContent, sync?.textContent].filter(Boolean);
-    storage.title = storage.textContent ?? "";
-    if (sync) sync.title = sync.textContent ?? "";
-    if (location) location.setAttribute("title", location.textContent ?? "");
-    fallback.textContent = [
-      account?.textContent,
-      ...texts,
-      nativeTarget && !nativeTarget.hidden ? nativeTarget.textContent : location?.textContent,
-    ]
-      .filter(Boolean)
-      .join(" · ");
     const error = texts.some((t) =>
       /fehl|fehler|konflikt|nicht gesichert|abgelehnt|verweigert/i.test(t!),
     );
@@ -112,13 +108,29 @@ export function initializeWritingWorkspace() {
       storage.textContent !== "Datei wird geöffnet …" &&
       // Without a script there is nothing whose storage could be reported.
       (!!sync?.textContent || document.body.dataset.workspace === "empty");
+    storage.title = storage.textContent ?? "";
+    if (sync) sync.title = sync.textContent ?? "";
+    if (location) location.setAttribute("title", location.textContent ?? "");
+    const place = nativeTarget && !nativeTarget.hidden ? nativeTarget : location;
+    const shown = [account, storage.hidden ? null : storage, sync, place].flatMap(source => source?.textContent
+      ? [{ text: source.textContent, good: source.classList.contains("connected") || source.classList.contains("confirmed") }] : []);
+    const key = JSON.stringify(shown);
+    if (fallback.dataset.content !== key) {
+      fallback.dataset.content = key;
+      fallback.replaceChildren(...shown.flatMap(({ text, good }, index) => {
+        const part = document.createElement("span"); part.textContent = text; part.classList.toggle("good", good);
+        return index ? [" · ", part] : [part];
+      }));
+    }
     fallback.classList.toggle("important", error);
-    panel.classList.toggle("important", error);
+    project.classList.toggle("important", error);
     fallback.title = fallback.textContent ?? "";
-    fallback.hidden = document.body.classList.contains("focus") ? !error : !error && currentWidth > 35;
+    fallback.hidden = document.body.classList.contains("focus") ? !error : !error && document.body.classList.contains("workshop-open");
     if (wasHidden !== fallback.hidden) placeToggle();
   };
-  new MutationObserver(updateStatus).observe(panel, {
+  new MutationObserver(updateStatus).observe(project, {
+    // The class tells whether a state is confirmed.
+    attributes: true, attributeFilter: ["class"],
     childList: true,
     subtree: true,
     characterData: true,
@@ -244,7 +256,7 @@ export function initializeWritingWorkspace() {
     const focused = document.body.classList.contains("focus");
     if (focused !== wasFocused) { wasFocused = focused; renderWidth(); }
     const workshopOpen = document.body.classList.contains("workshop-open");
-    if (workshopOpen !== wasWorkshopOpen) { wasWorkshopOpen = workshopOpen; placeToggle(); }
+    if (workshopOpen !== wasWorkshopOpen) { wasWorkshopOpen = workshopOpen; updateStatus(); placeToggle(); }
   }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   document.querySelector("#focus")?.addEventListener("click", hold, true);
   document.addEventListener("keydown", e => { if (e.key === "F11") hold(); }, true);

@@ -60,7 +60,13 @@ class LabService {
   this.provider=provider;
   if(!this.installed){
    this.installed=true;
-   window.addEventListener('strom-drive-status',()=>{this.emit();this.schedule(100);});
+   // The Drive area repeats its status every second. Only a different one is
+   // news; the regular check below covers everything else.
+   let reported:string|undefined;
+   window.addEventListener('strom-drive-status',event=>{
+    const status=JSON.stringify([(event as CustomEvent).detail??null,this.connection()?.key??null]);
+    if(status===reported)return;reported=status;this.emit();this.schedule(100);
+   });
    window.addEventListener('online',()=>this.schedule(100));window.addEventListener('focus',()=>this.schedule(200));
    document.querySelector('main')?.addEventListener('input',()=>{this.activity=Date.now();},{capture:true});
    document.querySelector('main')?.addEventListener('keydown',event=>{if(!['Control','Shift','Alt','Meta'].includes(event.key))this.activity=Date.now();},{capture:true});
@@ -93,6 +99,7 @@ class LabService {
    if(error instanceof ScriptActive){if(scope)this.statuses.set(scope,{});this.schedule(2100);return;}
    // A retired session cannot report an error for its replacement's workspace.
    try{c.check();if(scope)this.statuses.set(scope,{error:(error as Error).message});else this.connectionError={key:c.key,error:(error as Error).message};}catch{}
+   this.schedule(10000);
   }finally{this.busy=false;this.emit(scope);}
  }
 }

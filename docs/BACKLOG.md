@@ -9,6 +9,36 @@
 - **I50 Synonyme:** eigener Abschnitt unten.
 - **I15 Schreibzeile in der Mitte / Rest abdunkeln:** eigener Abschnitt unten.
 - **I51 Skriptnotizen im PDF:** eigener Abschnitt unten.
+- **B47 bis B50:** während der Umsetzung am Abend des 25.12.2026 gemeldet und in dieselbe Fassung aufgenommen; eigene Abschnitte unten.
+
+## B47 – Klicks gehen verloren, weil Listen sich neu aufbauen, 25.12.2026
+
+**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Gemeldet im Idea Lab: Ein Klick auf eine Notiz wählte sie oft erst beim dritten Versuch aus.
+
+- **Ursache:** Die Drive-Anzeige meldet jede Sekunde ihren Stand. Die Notizliste wurde daraufhin jedes Mal gelöscht und neu gebaut. Fiel das zwischen Drücken und Loslassen der Maustaste, gab es den gedrückten Knopf nicht mehr und der Klick verfiel. Zusätzlich konnte nach einem Ziehvorgang der nächste Klick verschluckt werden.
+- **Auftrag des Anwenders:** das ganze Programm darauf durchsuchen. Betroffen waren außerdem nach jeder gesicherten Texteingabe: Dokument-Tabs, Solo/Mute-Zeilen, Knöpfe am aktuellen Gedanken, Ideenauswahl, Zeitleistenbalken und Szenentabelle.
+- **Regel ab jetzt:** Eine Meldung ohne Änderung baut nichts neu. Zeilen und Knöpfe behalten ihre Elemente; muss wirklich neu gebaut werden, wartet das, solange der Autor darin drückt (`web/src/pointer-hold.ts`).
+- **Dauerprüfung:** `web/tests/stable-controls.spec.ts` öffnet alle Bereiche, Fenster und Menüs, lässt sichern, abgleichen, umbrechen und rechnen und nennt jedes ohne Grund ausgetauschte Bedienelement.
+
+## B48 – Story Forge: Ideenzeilen verschwinden beim Anklicken einer Station, 25.12.2026
+
+**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.**
+
+- **Ursache:** Der Klick auf eine Station blendete alle nicht zugeordneten Gedanken aus, auch die leere Eingabezeile. Gelöscht wurde nichts.
+- **Vom Anwender festgelegt:** Die Zeilen bleiben immer stehen. Die Gedanken der gewählten Station bleiben hell, andere treten zurück und bleiben bearbeitbar. Ersetzt den bisherigen Auswahlfilter aus I45.
+- Der Hinweis „Ersten Gedanken schreiben …“ in der leeren Zeile war nie sichtbar und erscheint jetzt.
+
+## B49 – Drive-Verbindung und Sicherungsstand in jedem Bereich sichtbar, 25.12.2026
+
+**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.**
+
+- **Vom Anwender festgelegt:** Alles zu Google Drive und Sicherung steht in der linken Seitenleiste, bei eingeklappter linker Leiste oben in der Menüzeile. „✓ Drive verbunden“ ist an beiden Stellen grün. Rechts bleiben nur die Infos zum Skript.
+- Im Fokusmodus erscheinen wie bisher nur Fehler.
+- Aus „Nicht verbunden“ wird „Drive nicht verbunden“, weil die Angabe jetzt für sich allein steht.
+
+## B50 – Story Forge: Stationsnamen und Erklärtexte 16 Pixel, 25.12.2026
+
+**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Vorher 14 Pixel, vom Anwender als zu klein gemeldet. Gilt auch für die Zahlen hinter den Stationen; der Erklärkasten ist entsprechend höher.
 
 ## I15 – Schreibzeile in der Bildschirmmitte und Rest abdunkeln, 25.12.2026
 

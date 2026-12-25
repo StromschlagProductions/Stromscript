@@ -1,3 +1,4 @@
+import { arrange } from "./pointer-hold";
 import type { Editor } from "@tiptap/core";
 import { collectRoleRows as collect } from "./role-channel-rows";
 import { overviewActive, overviewState, toggleHighlight } from "./page-overview-state";
@@ -82,6 +83,7 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
   const keepFocus = (b: HTMLElement) => { b.onpointerdown = e => { if (e.button === 0) e.preventDefault(); }; };
   [all, barAll].forEach(keepFocus);
   let key = "";
+  const rows = new Map<Channel, { root: HTMLElement; shape: string; owner: ReturnType<typeof activeEntry> }>();
   function render() {
     const { roles, sounds } = collect(editor);
     const rowOwner = activeEntry();
@@ -92,7 +94,18 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
     if (nextKey === key) return;
     key = nextKey;
     const row = (channel: Channel, name: string, color: string, metrics: string, title: string) => {
-      const r = document.createElement("div");
+      // Numbers change while writing; the row and its buttons stay (B47).
+      const shape = JSON.stringify([name, overview]), kept = rows.get(channel);
+      if (kept && kept.owner === rowOwner && kept.shape === shape) {
+        kept.root.dataset.state = !overview && silent(channel) ? "silent" : "audible";
+        kept.root.querySelector<HTMLElement>(".solo-dot")!.style.background = color;
+        const info = kept.root.querySelector<HTMLElement>(".solo-metrics")!; if (info.textContent !== metrics) info.textContent = metrics;
+        kept.root.querySelector(".solo-s")?.setAttribute("aria-pressed", String(state.solo.has(channel)));
+        kept.root.querySelector(".solo-m")?.setAttribute("aria-pressed", String(state.mute.has(channel)));
+        const check = kept.root.querySelector("input"); if (check) check.checked = highlights.has(channel);
+        return kept.root;
+      }
+      const r = document.createElement("div"); rows.set(channel, { root: r, shape, owner: rowOwner });
       r.className = "solo-row"; if (soundChannels.some(sound => sound.key === channel)) r.classList.add("solo-sound"); r.dataset.channel = channel;
       r.dataset.state = !overview && silent(channel) ? "silent" : "audible";
       const dot = document.createElement("span");
@@ -137,7 +150,8 @@ export function mountRolePanel(editor: Editor, panel: HTMLElement) {
         "Einträge und Szenen"));
     const focusChannel = list.contains(document.activeElement) ? (document.activeElement?.closest<HTMLElement>("[data-channel]")?.dataset.channel) : undefined;
     const scroll = list.scrollTop;
-    list.replaceChildren(...nodes);
+    arrange(list, nodes);
+    for (const [channel, { root }] of rows) if (!root.isConnected) rows.delete(channel);
     list.scrollTop = scroll;
     if (focusChannel) [...list.querySelectorAll<HTMLElement>("[data-channel]")].find(row => row.dataset.channel === focusChannel)?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
   }

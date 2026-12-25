@@ -1,3 +1,4 @@
+import { heldBy } from "./pointer-hold";
 import type { Ideas } from "./ideas";
 import type { TimelineContext, TimelineView } from "./timeline/contracts";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
@@ -331,6 +332,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
     frame = 0;
     if (disposed) return;
     if (holding) { deferred = true; return; }
+    if (heldBy(detail, schedule)) return;
     deferred = false;
     const entries = ideas.entries(), target = targetSeconds(ideas.plan());
     const placed = entries.flatMap(entry => { const at = placement(entry.extra); return at === null ? [] : [{ ...entry, at }]; });
@@ -383,14 +385,18 @@ export function categorySelect(parent: HTMLElement, ideas: Ideas, entry: Entry) 
 /** Actions for the thought with the caret, above a list host. */
 export function attachIdeaActions(host: HTMLElement, ideas: Ideas, options: { place(id: string): void; show?(id: string): void }) {
   const bar = node("div", host); bar.className = "idea-actions"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Aktionen für den aktuellen Gedanken");
-  let frame = 0;
+  let frame = 0, drawn = "";
   const render = () => {
     frame = 0;
     const id = ideas.currentId(), entry = ideas.entries().find(item => item.id === id);
     const actionOwner=activeEntry()?.id;
-    bar.replaceChildren();
+    const kind = entry && effectiveCategory(entry.extra, entry.text), at = entry ? placement(entry.extra) : null;
+    const wanted = JSON.stringify([actionOwner, id, ideas.enabled(), !entry?.text && ideas.entries().length === 1, kind, entry && explicitCategory(entry.extra),
+      at === null ? null : positionText(at, targetSeconds(ideas.plan()), ideas.estimateSeconds())]);
+    // Typing and saving report here constantly; redraw only for a visible change (B47).
+    if (wanted === drawn || heldBy(bar, render)) return;
+    drawn = wanted; bar.replaceChildren();
     if (!entry || !ideas.enabled() || (!entry.text && ideas.entries().length === 1)) return;
-    const at = placement(entry.extra);
     if (at !== null) node("span", bar, `Geplant ${positionText(at, targetSeconds(ideas.plan()), ideas.estimateSeconds())}`).className = "idea-planned-position";
     const place = button(bar, at === null ? "Auf Zeitleiste platzieren …" : "Auf Zeitleiste verschieben …", () => {if(actionOwner===activeEntry()?.id)options.place(entry.id);});
     place.className = "idea-action-place";

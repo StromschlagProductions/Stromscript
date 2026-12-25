@@ -175,7 +175,7 @@ test("using and closing the help leaves document, tabs and save state unchanged"
   await start(page);
   await writeSynthetic(page);
   // Wait until the browser autosave and tab/status display have settled.
-  await expect(page.locator("#workspace-status")).toContainText("Lokal gespeichert", { timeout: 15000 });
+  await expect(page.locator("#workspace-status")).toContainText("Nur lokal gesichert", { timeout: 15000 });
   let before = await state(page);
   await expect.poll(async () => { const now = await state(page); const same = JSON.stringify(now) === JSON.stringify(before); before = now; return same; }, { intervals: [700] }).toBe(true);
   await openHelp(page);

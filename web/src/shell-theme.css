@@ -102,12 +102,12 @@
   #workspace-separator { background: var(--shell-line); }
   #workspace-separator:hover, #workspace-separator:focus-visible, .drop-line { background: var(--shell-gold); }
   #status { color: var(--shell-secondary); }
-  #drive-account-status, #navigator-status #sync-status { color: var(--shell-secondary); }
+  #drive-account-status, #project-status #sync-status { color: var(--shell-secondary); }
   #drive-account-status.connected, .drive-connection-state.connected,
   body.native-shell #native-target[data-state="saved"] { color: var(--shell-success); }
   body.native-shell #native-target[data-state="no-file"] { color: var(--shell-gold); }
   body.native-shell #native-target[data-state="unsaved"], .important { color: var(--shell-error) !important; }
-  .drive-error, #navigator-status #sync-status.critical { color: var(--shell-error); background: #351c23; }
+  .drive-error, #project-status #sync-status.critical { color: var(--shell-error); background: #351c23; }
   dialog, .management-dialog, .floating-menu:popover-open, nav .menu-items, .submenu-items,
   .context-menu, #suggestions, .status-options, #font-required {
     color: var(--shell-text);
@@ -139,7 +139,7 @@
     color: var(--shell-signal); background: var(--shell-selection);
     box-shadow: inset 0 1px 4px #00000088, inset 0 -1px #ffffff12;
   }
-  #navigator-status #sync-status.confirmed { color: var(--shell-success); }
+  #project-status #sync-status.confirmed { color: var(--shell-success); }
   #drive-account-status.warning, .drive-connection-state.warning { color: var(--shell-gold); }
   /* Paper and preview text inherit exactly the former UI base color; explicit
      script/author colors still override it. No sizing or layer rule lives here. */

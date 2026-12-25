@@ -1,3 +1,4 @@
+import { arrange } from "./pointer-hold";
 import { presentDialog } from "./window-frame";
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport } from "./zoom-anchor";
 import { fileUnconfirmed } from "./file-receipt";
@@ -656,22 +657,30 @@ export async function reopenEntry(id: string, wanted: () => void = () => {}) {
 }
 function drawTabs() {
   const bar = document.querySelector("#document-tabs")!;
-  bar.replaceChildren();
-  for (const id of workspace.order) {
-    const entry = workspace.documents[id],
-      tab = document.createElement("div");
+  // Every save reports here. Tabs keep their elements, so a click or the
+  // keyboard focus is never lost to a redraw (B47).
+  const known = new Map([...bar.children].map(tab => [(tab as HTMLElement).dataset.documentTab!, tab as HTMLElement]));
+  arrange(bar, workspace.order.map(id => {
+    const tab = known.get(id) ?? documentTab(id), entry = workspace.documents[id];
+    const [open, close] = tab.querySelectorAll("button"), text = entry.name + (entry.changed ? " •" : ""), selected = String(id === workspace.active);
+    if (open.textContent !== text) open.textContent = text;
+    if (open.getAttribute("aria-selected") !== selected) open.setAttribute("aria-selected", selected);
+    const title = `${entry.name} schließen`;
+    if (close.title !== title) { close.title = title; close.setAttribute("aria-label", title); }
+    return tab;
+  }));
+}
+function documentTab(id: string) {
+    const tab = document.createElement("div");
+    tab.dataset.documentTab = id;
     tab.className = "document-tab";
     tab.draggable = true;
     const b = document.createElement("button");
     b.role = "tab";
-    b.textContent = entry.name + (entry.changed ? " •" : "");
-    b.setAttribute("aria-selected", String(id === workspace.active));
     b.onclick = () => activate(id);
     tab.append(b);
     const close = document.createElement("button");
     close.textContent = "×";
-    close.title = `${entry.name} schließen`;
-    close.setAttribute("aria-label", close.title);
     close.onclick = () => void closeDocument(id);
 
     tab.append(close);
@@ -687,8 +696,7 @@ function drawTabs() {
       drawTabs();
       void persistWorkspace(false).catch(() => {});
     };
-    bar.append(tab);
-  }
+    return tab;
 }
 export async function initializeWorkspace(
   instance: Editor,

@@ -47,7 +47,7 @@ suchbegriffe: FAQ, Frage, Fragen, Problem, Probleme, geht nicht, funktioniert ni
 
 **Muss ich ständig speichern?** Nein. Nach dem ersten Speichern sichert STROMSCRIPT Änderungen automatisch. → [Speichern](#speichern-status)
 
-**Ist mein Text schon in Google Drive?** Erst wenn unten „✓ Auf Drive gespeichert“ steht. → [Speichern](#speichern-status)
+**Ist mein Text schon in Google Drive?** Erst wenn unten links „✓ Auf Drive gespeichert“ steht (bei eingeklappter linker Leiste oben). → [Speichern](#speichern-status)
 
 **Wie komme ich an mein Projekt auf dem iPad?** Über Google Drive oder eine heruntergeladene Projektdatei. → [Anderes Gerät](#speichern-anderes-geraet)
 

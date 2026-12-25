@@ -1,3 +1,4 @@
+import {heldBy} from '../pointer-hold';
 import {el,button} from '../dialog';
 import {presentDialog} from '../window-frame';
 import {claimContextMenu} from '../context-menu';
@@ -56,7 +57,10 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
  async function refresh(){
   const token=++revision;try{await service.ready();const [next,spaces]=await Promise.all([service.store.snapshot(service.activeScope),service.store.spaces()]);if(disposed||token!==revision)return;
    if(snapshot?.space.id!==next.space.id){remember();if(snapshot&&selectedNote)service.forget(snapshot.space.id,selectedNote);service.reconcile(next);const saved=positions.get(next.space.id);selectedCollection=saved?.collection;selectedNote=saved?.note;inTrash=false;}
-   snapshot=next;scopeSelect.replaceChildren(...spaces.map(space=>new Option(space.label+(space.readOnly?' · Ausgangskopie':''),space.id)));scopeSelect.value=next.space.id;scopeSelect.hidden=spaces.length<2;render();
+   snapshot=next;const scopes=spaces.map(space=>[space.label+(space.readOnly?' · Ausgangskopie':''),space.id] as const),scopeKey=JSON.stringify(scopes);
+   // An opened selection list must survive a status report as well.
+   if(scopeSelect.dataset.content!==scopeKey){scopeSelect.dataset.content=scopeKey;scopeSelect.replaceChildren(...scopes.map(([label,id])=>new Option(label,id)));}
+   if(scopeSelect.value!==next.space.id)scopeSelect.value=next.space.id;scopeSelect.hidden=spaces.length<2;render();
   }catch(e){if(!disposed){error=(e as Error).message;updateStatus();}}
  }
  function remember(){if(snapshot)positions.set(snapshot.space.id,{collection:selectedCollection,note:selectedNote,start:body.selectionStart,end:body.selectionEnd,scroll:body.scrollTop});}
@@ -94,7 +98,26 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
   r.oncontextmenu=e=>{e.preventDefault();menu(kind,id,r,e.clientX,e.clientY);};r.onkeydown=e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){e.preventDefault();menu(kind,id,r);}};
   return r;
  }
+ /** Saving and syncing report several times a minute. Replacing the list then
+  * loses a click between pressing and releasing the button, so rows stay in
+  * place while only the selection differs, and wait for a pressed pointer. */
+ let treeKey='';
+ function markSelection(){
+  for(const r of tree.querySelectorAll<HTMLElement>('.lab-row')){
+   const on=r.dataset.labKind==='notes'?r.dataset.labId===selectedNote:r.dataset.labId===selectedCollection;
+   r.classList.toggle('selected',on);r.querySelector('.lab-item-title')?.setAttribute('aria-current',String(on));
+  }
+ }
+ function treeContent(){
+  if(!snapshot)return '';const data=snapshot.data,current=snapshot;
+  return JSON.stringify([current.space.id,!!current.space.readOnly,inTrash,collectionIds(data,inTrash).map(id=>[id,primary(data.collections[id]).value.title,noteIds(data,id,inTrash).map(note=>[note,service.note(current,note).title])]),
+   inTrash?noteIds(data,undefined,true).map(id=>[id,data.notes[id].values.map(v=>v.value.collectionId),primary(data.notes[id]).value.title]):0]);
+ }
  function renderTree(){
+  const content=treeContent();
+  if(content===treeKey){markSelection();return;}
+  if(heldBy(tree,()=>{if(!disposed&&!dragging)renderTree();})){markSelection();return;}
+  treeKey=content;
   tree.replaceChildren();if(!snapshot)return;const data=snapshot.data;
   for(const id of collectionIds(data,inTrash)){
    const group=el('div',tree);group.className='lab-group';group.dataset.collection=id;const collection=primary(data.collections[id]).value;

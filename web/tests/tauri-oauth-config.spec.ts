@@ -38,7 +38,7 @@ test("Windows local OAuth setup rejects wrong files, preserves source and reload
     expect(readFileSync(source, "utf8")).toBe(right);
     expect(readFileSync(protectedPath).includes(Buffer.from("SYNTHETIC_NOT_RENDERED"))).toBe(false);
     expect(await app.page.locator("body").textContent()).not.toContain("SYNTHETIC_NOT_RENDERED");
-    await expect(app.page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+    await expect(app.page.locator("#drive-account-status")).toContainText("Drive nicht verbunden");
     await dialog.getByRole("button", { name: "Schließen", exact: true }).click();
     await app.closeWindow();
     expect(await app.exited()).toBe(true);
@@ -50,6 +50,6 @@ test("Windows local OAuth setup rejects wrong files, preserves source and reload
     await expect(dialog.getByRole("button", { name: "Mit Google anmelden", exact: true })).toBeEnabled();
     await expect(dialog.getByRole("button", { name: "Desktop-Konfiguration ändern …", exact: true })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Desktop-Anmeldung einrichten …", exact: true })).toHaveCount(0);
-    await expect(app.page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+    await expect(app.page.locator("#drive-account-status")).toContainText("Drive nicht verbunden");
   } finally { await app.stop(); }
 });

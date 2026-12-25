@@ -2,6 +2,9 @@ import { selectLayoutProfile } from "./helpers/menus";
 import {test,expect} from '@playwright/test';
 import {workshopFixture} from './helpers/workshop-fixture';
 test('actual screen lines and generated numbers match the embedded PDF geometry',async({page},info)=>{
+ // Spelling marks split a visible word into two text nodes ("ATMO" + ":") as
+ // soon as the dictionary is ready; positions stay the same.
+ await page.addInitScript(()=>localStorage.setItem('stromscript-spelling','false'));
  await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');
  await page.locator('#file').setInputFiles({name:'SYNTH.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workshopFixture()))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  for(const profile of ['classic','compact']){

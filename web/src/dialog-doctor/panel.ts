@@ -1,3 +1,4 @@
+import { heldBy } from "../pointer-hold";
 import type { Editor } from "@tiptap/core";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Transaction } from "@tiptap/pm/state";
@@ -217,7 +218,8 @@ export function initializeDialogDoctor(editor: Editor) {
       const doc = editor.state.doc, blocks: DoctorBlock[] = [], extensions = doc.attrs.native?.project?.roleExtensions;
       doc.forEach(node => blocks.push({ id: node.attrs.id, kind: node.attrs.kind, ...(node.attrs.role ? { role: node.attrs.role } : {}), text: node.textBetween(0, node.content.size, "", "\u2028") }));
       const options = { seconds, extensions: Array.isArray(extensions) ? extensions.filter(x => typeof x === "string") : [] };
-      const deliver = (value: Result) => { if (!valid() || own !== ticket) return; result = value; resultDoc = doc; pending = false; const go = follow; follow = false; show(go); };
+      const deliver = (value: Result) => { if (!valid() || own !== ticket) return; result = value; resultDoc = doc; pending = false; const go = follow; follow = false;
+        const present = () => { if (valid() && own === ticket) show(go); }; if (!heldBy(parts.body, present)) present(); };
       const failed = () => { worker?.terminate(); worker = undefined; if (valid() && own === ticket) void import("./diagnose").then(module => deliver(module.diagnose(blocks, options))); };
       try {
         worker ??= new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });

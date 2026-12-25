@@ -88,7 +88,7 @@ Das Wörterbuch liegt im Speicher des Browsers. Ein Export ist deshalb eine gute
 
 ## Spielzeit prüfen {#pruefen-spielzeit}
 
-Unten in der Statuszeile kannst du über **Infos** die geschätzte Spielzeit und die Spielzeit der aktuellen Szene einblenden. Eine Aufschlüsselung findest du in **Story Forge** unter „Spielzeit aufschlüsseln“, siehe [Planung und geschätzte Spielzeit](#ideen-zeitleiste).
+Unten in der rechten Seitenleiste kannst du über **Infos** die geschätzte Spielzeit und die Spielzeit der aktuellen Szene einblenden. Eine Aufschlüsselung findest du in **Story Forge** unter „Spielzeit aufschlüsseln“, siehe [Planung und geschätzte Spielzeit](#ideen-zeitleiste).
 
 **Werkzeuge → Spielzeitmodelle vergleichen …** zeigt experimentelle, nicht kalibrierte Rechenmodelle zum Vergleich. Die Standardschätzung ändert sich dadurch nicht.
 

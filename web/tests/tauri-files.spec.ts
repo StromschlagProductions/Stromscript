@@ -81,7 +81,7 @@ test("Start: nur Wiederherstellungskopie, keine Datei; Drive-Verbindung erreichb
   await app.page.locator("summary", { hasText: "Datei" }).first().click();
   await openFileSubmenu(app.page, "Google Drive");
   await expect(app.page.locator("#drive-connect")).toBeVisible();
-  await expect(app.page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+  await expect(app.page.locator("#drive-account-status")).toContainText("Drive nicht verbunden");
   await app.page.keyboard.press("Escape");
   await app.page.keyboard.press("Escape");
   await expect(app.page.locator("nav details[open]")).toHaveCount(0);

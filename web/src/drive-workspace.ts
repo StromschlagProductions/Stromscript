@@ -65,8 +65,8 @@ export const accountStatus = () =>
     : session.token()
     ? "✓ Drive verbunden"
     : hadSession
-      ? "◷ Anmeldung abgelaufen"
-      : "○ Nicht verbunden";
+      ? "◷ Drive-Anmeldung abgelaufen"
+      : "○ Drive nicht verbunden";
 export const isDriveConnected = () => !!session.token();
 // Presentation only: a connection is not a storage receipt. The existing
 // save/conflict conditions select both wording and its confirmed-state color.

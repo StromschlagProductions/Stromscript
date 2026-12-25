@@ -22,5 +22,16 @@
 @media print { #navigator-toggle { display: none !important; } }
 
 /* A failure stays readable on its own line. */
-#navigator-status.important .navigator-status-row { flex-wrap: wrap; }
-#navigator-status.important #status { flex: 1 0 100%; }
+#project-status.important .navigator-document-status { flex-wrap: wrap; }
+#project-status.important #status { flex: 1 0 100%; }
+
+/* Google Drive and storage: at the foot of the left navigation, in every area. */
+#project-status { display: grid; gap: calc(4px * var(--ui-scale)); min-width: 0; box-sizing: border-box; padding: calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale)); border-top: 1px solid var(--shell-line, #39434d); font-size: calc(14px * var(--ui-scale)); line-height: 1.35; overflow-wrap: anywhere; }
+#project-status > :is(:empty,[hidden]), #project-status .navigator-document-status:not(:has(#sync-status:not([hidden]):not(:empty))) { display: none; }
+#project-status :is(#status,#sync-status,#drive-account-status,#project-location) { line-height: 1.35; }
+#project-status #sync-status { background: none; box-shadow: none; border-radius: 0; margin: 0; }
+#project-status #sync-status:is(:hover,:focus-visible) { text-decoration: underline; }
+#project-status #project-location { color: var(--shell-secondary, #aab4be); }
+#project-status.important #status { color: var(--shell-error) !important; }
+#workspace-status .good { color: var(--shell-success); font-weight: 600; }
+@media print { #project-status { display: none !important; } }

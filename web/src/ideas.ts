@@ -254,7 +254,8 @@ function behaviour() {
           if(at!==null)attrs['data-plan-label']='Geplant '+positionText(at,target,estimateKey.getState(state)??null);
           const projection=stationKey.getState(state),label=projection&&stationLabel(node.attrs.extra,projection.custom,projection.seconds,projection.libraryId);
           if(label){attrs['data-station-label']=label.text;attrs['data-station-key']=label.key;}
-          if(projection&&projection.filter!=='all'&&(projection.filter==='unassigned'?!!label:projection.filter==='other'?!(label&&(!label.station||modelRole(node.attrs.extra)?.model!==projection.modelId)):label?.key!==projection.filter))attrs['data-station-hidden']='true';
+          // Thoughts of other stations step back but stay in place and editable (B48).
+          if(projection&&node.content.size&&projection.filter!=='all'&&(projection.filter==='unassigned'?!!label:projection.filter==='other'?!(label&&(!label.station||modelRole(node.attrs.extra)?.model!==projection.modelId)):label?.key!==projection.filter))attrs['data-station-other']='true';
           if (state.doc.childCount === 1 && !node.content.size) attrs["data-placeholder"] = "Ersten Gedanken schreiben …";
           if (Object.keys(attrs).length) decorations.push(Decoration.node(offset, offset + node.nodeSize, attrs));
         });

@@ -1,3 +1,4 @@
+import { heldBy } from "./pointer-hold";
 import type { Editor } from "@tiptap/core";
 import { activeEntry } from "./workspace";
 import { channels, modes } from "./role-solo";
@@ -202,7 +203,7 @@ export function initializePageOverview(editor: Editor, toggle: HTMLButtonElement
     if (!stale && plannedDoc === editor.state.doc && plannedLayout === layoutStamp()) return;
     stale = true;
     if (!overviewActive() || main.inert) return;
-    clearTimeout(timer); timer = setTimeout(() => { if (stale) void render(); }, 120);
+    clearTimeout(timer); timer = setTimeout(() => { if (!stale || heldBy(pages, invalidate)) return; void render(); }, 120);
   };
   editor.on("update", invalidate);
   window.addEventListener("strom-layout", invalidate);

@@ -103,7 +103,7 @@ test('View menu: exact order, direct scale and cast choice, remembered values an
  await start(page);await load(page,'SYNTHETISCH.stromscript',fixtureFile());const before=await project(page);
  const view=page.locator('header nav > details').filter({has:page.locator(':scope > summary').filter({hasText:/^Ansicht$/})});await view.locator(':scope > summary').click();
  const names=await view.locator('.menu-items').evaluate(el=>[...el.children].map(n=>n.tagName==='HR'?'—':n.tagName==='LABEL'?n.firstChild!.textContent!.trim():n.tagName==='DETAILS'?n.querySelector('summary')!.textContent:n.textContent));
- expect(names).toEqual(['Oberflächenskalierung','Skriptzoom','Fokusmodus · F11','Rechte Seitenleiste ein-/ausblenden · F6','Linke Seitenleiste ein-/ausblenden · Umschalt+F6','Seitenübersicht','—','Layoutprofil','Formatfarben …','Take-Nummern','Szenenbesetzung','Seitenumbrüche …']);
+ expect(names).toEqual(['Oberflächenskalierung','Skriptzoom','Fokusmodus · F11','Schreibzeile in der Mitte','Rest abdunkeln','Rechte Seitenleiste ein-/ausblenden · F6','Linke Seitenleiste ein-/ausblenden · Umschalt+F6','Seitenübersicht','—','Layoutprofil','Formatfarben …','Take-Nummern','Szenenbesetzung','Seitenumbrüche …']);
  const scale=page.getByLabel('Oberflächenskalierung',{exact:true}),cast=view.getByLabel('Szenenbesetzung',{exact:true});
  await expect(scale).toHaveValue('100');await expect(scale.locator('option')).toHaveText(offeredScales.map(n=>`${n} %`));await expect(cast.locator('option')).toHaveText(['Links','Rechts','Ausgeblendet']);await shot(page,'ansicht');
  // A choice stays in the menu and triggers nothing next to it.
@@ -126,7 +126,7 @@ test('small additional texts are 14 px, main texts keep their own sizes and the 
  await start(page);await load(page,'SYNTHETISCH.stromscript',fixtureFile());if(await page.locator('#navigator-toggle').getAttribute('aria-expanded')==='false')await page.locator('#navigator-toggle').click();
  const factor=async(n:number)=>{
   await page.locator('#workshop-section-0').click();await page.locator('.side-tabs > button').first().click();expect(await px(page.locator('#scenes button'),'::after')).toBeCloseTo(14*n,1);
-  for(const s of ['#navigator-status #status','#navigator-status #sync-status','#drive-account-status','#project-location','#navigator-statistics'])expect(await px(page.locator(s)),s).toBeCloseTo(14*n,1);
+  for(const s of ['#project-status #status','#project-status #sync-status','#drive-account-status','#project-location','#navigator-statistics'])expect(await px(page.locator(s)),s).toBeCloseTo(14*n,1);
   await page.locator('.side-tabs > button').nth(2).click();expect(await px(page.locator('.solo-metrics'))).toBeCloseTo(14*n,1);expect(await page.locator('.solo-metrics').evaluateAll(all=>all.every(e=>e.scrollWidth<=e.clientWidth+1))).toBe(true);
   await page.locator('#side-tab-plan').click();const side=page.locator('.ideas[data-view="side"] .idea');expect(await px(side,'::after')).toBeCloseTo(14*n,1);expect(await px(side,'::before')).toBeCloseTo(14*n,1);expect(await px(side.locator('.idea-text'))).toBeCloseTo(16*n,1);
   const groups=page.getByRole('button',{name:'Nach Modellstationen',exact:true});await groups.click();expect(await px(page.locator('.idea-station-group-title'))).toBeCloseTo(14*n,1);expect(await px(page.locator('.idea-group-category'))).toBeCloseTo(14*n,1);await groups.click();

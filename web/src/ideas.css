@@ -43,7 +43,7 @@
 .ideas .idea-text { position: relative; flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Short view: first line only; the entry with the cursor is always complete. */
 .ideas.short .idea:not(.current) .idea-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
-.ideas .idea[data-placeholder] .idea-text::before { content: attr(data-placeholder); position: absolute; left: 0; top: 0; color: #7c8792; font-style: italic; pointer-events: none; }
+.ideas .idea[data-placeholder] .idea-text::before { content: "Ersten Gedanken schreiben …"; position: absolute; left: 0; top: 0; color: #7c8792; font-style: italic; pointer-events: none; }
 .ideas .ideas-next { display: block; width: 100%; margin: 0; padding: 7px 6px 7px calc(2.6em + 16px); border: 0; border-radius: 4px; box-shadow: none; background: transparent; color: #8a959f; font-style: italic; text-align: left; font-size: inherit; }
 .ideas .ideas-next:hover, .ideas .ideas-next:focus-visible { background: #1b2026; color: var(--shell-text, #eee); }
 .ideas .ideas-next[hidden], .ideas .ideas-unavailable[hidden] { display: none; }
@@ -76,7 +76,7 @@
 .ideas[data-view="side"] .idea[data-category]::after { color:var(--shell-signal,#77c4a2); }
 .ideas .idea[data-station-label] { flex-wrap:wrap; }
 .ideas .idea[data-station-label]::before { content:attr(data-station-label); order:2; flex:0 0 calc(100% - 3em - 10px); box-sizing:border-box; margin:1px 0 0 calc(3em + 10px); color:var(--shell-gold,#c5b38a); font:400 calc(14px * var(--ui-scale))/1.4 system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; pointer-events:none; }
-.ideas[data-view="forge"] .idea[data-station-hidden="true"] { display:none; }
+.ideas[data-view="forge"] .idea[data-station-other="true"]:not(.current,:hover) { opacity:.42; }
 .plan-list[hidden],.idea-station-groups[hidden] { display:none; }
 .idea-station-groups { flex:1; min-height:0; overflow:auto; padding:6px; }
 .idea-groups-toggle { width:calc(26px * var(--ui-scale)); padding:4px; justify-content:center; flex:none; }

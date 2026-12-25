@@ -1,6 +1,7 @@
 import {Plugin} from '@tiptap/pm/state';
 import {Decoration,DecorationSet,type EditorView} from '@tiptap/pm/view';
 import {origins} from './contracts';
+import {heldBy} from '../pointer-hold';
 /** Ephemeral checkbox selection. No document marks, IDs or drag handles change. */
 export function ideaSelection(){
  let available=false,mode=false,owner:string|undefined,anchor:string|undefined,view:EditorView,bar:HTMLElement,ask:(action:'ask'|'notes',id?:string)=>void;
@@ -18,7 +19,8 @@ export function ideaSelection(){
    if(available&&notes.length)widgets.push(Decoration.widget(pos+1+node.content.size,()=>{const b=document.createElement('button');b.type='button';b.contentEditable='false';b.className='idea-origin';b.textContent=`Anmerkungen & Herkunft (${notes.length})`;b.onclick=e=>{e.stopPropagation();ask('notes',id);};return b;},{key:`consultation-origin-${id}-${notes.length}`,side:1,stopEvent:()=>true}));
   });return DecorationSet.create(state.doc,widgets);}}});
  function control(label:string,fn:()=>void){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;bar.append(b);return b;}
- function render(){if(!bar)return;const active=bar.contains(document.activeElement)?document.activeElement?.textContent:undefined;bar.replaceChildren();bar.hidden=!owner||!available;bar.classList.toggle('selecting',mode);if(!mode){const b=control('Auswählen',()=>{mode=true;refresh();});if(active)b.focus({preventScroll:true});return;}
+ let drawn='';
+ function render(){if(!bar)return;const wanted=JSON.stringify([owner,available,mode,selected.size]);if(wanted===drawn)return;if(heldBy(bar,render))return;drawn=wanted;const active=bar.contains(document.activeElement)?document.activeElement?.textContent:undefined;bar.replaceChildren();bar.hidden=!owner||!available;bar.classList.toggle('selecting',mode);if(!mode){const b=control('Auswählen',()=>{mode=true;refresh();});if(active)b.focus({preventScroll:true});return;}
   control('Alle auswählen',()=>{for(const e of entries())selected.add(e.id);refresh();});control('Auswahl aufheben',()=>{selected.clear();anchor=undefined;refresh();});
   const count=document.createElement('span');count.role='status';count.textContent=`${selected.size} ausgewählt`;bar.append(count);
   control('George & Steven fragen …',()=>ask('ask'));control('Fertig',()=>{mode=false;refresh();});

@@ -88,7 +88,7 @@ test("closing native login cancels opaque request and late candidate never activ
     await dialog.getByRole("button", { name: "Schließen", exact: true }).click();
     await page.waitForFunction(() => (window as any).cancelRequest === (window as any).authRequest);
     await page.evaluate(() => (window as any).releaseAuth());
-    await expect(page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+    await expect(page.locator("#drive-account-status")).toContainText("Drive nicht verbunden");
     await expect(page.getByRole("dialog")).toHaveCount(0);
   } finally { await app.stop(); }
 });
@@ -129,7 +129,7 @@ test("native setup is local, usable immediately and a closed setup cannot activa
     await dialog.getByRole("button", { name: "Desktop-Anmeldung einrichten …", exact: true }).click();
     await page.evaluate(() => (window as any).finishSetup(true));
     await expect(dialog.getByRole("button", { name: "Mit Google anmelden", exact: true })).toBeEnabled();
-    await expect(page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+    await expect(page.locator("#drive-account-status")).toContainText("Drive nicht verbunden");
     await dialog.getByRole("button", { name: "Desktop-Konfiguration ändern …", exact: true }).click();
     await dialog.getByRole("button", { name: "Schließen", exact: true }).click();
     await page.waitForFunction(() => (window as any).cancelSetup === (window as any).setupRequest);
@@ -142,7 +142,7 @@ test("native setup is local, usable immediately and a closed setup cannot activa
     expect(pending).toBe(false);
     await page.evaluate(() => (window as any).finishSetup(true));
     await page.waitForFunction(() => (window as any).waitedSetup);
-    await expect(page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+    await expect(page.locator("#drive-account-status")).toContainText("Drive nicht verbunden");
     dialog = await open();
     await expect(dialog.getByRole("button", { name: "Mit Google anmelden", exact: true })).toBeEnabled();
     expect(await page.evaluate(() => (window as any).setupCalls.some((call: any) => call.command === "native_drive_authorize"))).toBe(false);

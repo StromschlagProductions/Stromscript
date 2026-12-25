@@ -32,7 +32,16 @@ test("Navigator lässt beide Bereiche vollständig kollabieren, bleibt aufziehba
   await page.keyboard.press("Home");
   expect((await page.locator("aside").boundingBox())!.width).toBe(0);
   await expect(handle).toBeVisible();
+  // The storage state belongs to the left navigation (B49): the header takes
+  // over only while that one is closed, whatever the right side does.
+  const left = page.locator("#workshop-toggle");
+  if (await left.getAttribute("aria-expanded") === "false") await left.click();
+  await expect(page.locator("#project-status")).toBeVisible();
+  await expect(page.locator("#workspace-status")).toBeHidden();
+  await left.click();
   await expect(page.locator("#workspace-status")).toBeVisible();
+  await left.click();
+  await handle.focus();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");

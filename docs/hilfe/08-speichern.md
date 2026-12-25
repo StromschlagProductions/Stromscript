@@ -29,7 +29,13 @@ Eine heruntergeladene Datei ist eine **Kopie** zum Zeitpunkt des Herunterladens.
 
 **Speichern unter …** legt eine weitere Fassung unter neuem Namen an. Unter „Speicherziel“ wählst du **Gemeinsames Projekt (Google Drive)** oder **Nur auf diesem Gerät**.
 
-**Woran du den Stand erkennst** – unten in der Statuszeile:
+**Woran du den Stand erkennst:** Unten in der **linken Seitenleiste** steht in jedem Bereich, ob Google Drive verbunden ist und wie das Projekt gesichert ist. Ist die linke Seitenleiste eingeklappt, steht dasselbe **oben in der Menüzeile**. Im Fokusmodus erscheinen nur Fehler.
+
+- **✓ Drive verbunden** (grün): Du bist bei Google Drive angemeldet. Ob dein Text schon dort ist, sagt die nächste Zeile.
+- **○ Drive nicht verbunden**: Es besteht keine Anmeldung. Auf diesem Gerät wird trotzdem gesichert.
+- **◷ Drive-Anmeldung abgelaufen**: Unter **Datei → Google Drive** neu anmelden; der erste Eintrag heißt dann „Erneut verbinden …“.
+
+Darunter steht der Stand des Projekts, grün, sobald er bestätigt ist:
 
 | Anzeige | Bedeutung |
 | --- | --- |

@@ -1,3 +1,4 @@
+import { heldBy } from "./pointer-hold";
 import { el, button, modal, input, choose } from "./dialog";
 import { recentEntries, reopenEntry } from "./workspace";
 import { connectDrive, driveCatalogueKey, driveProjectChoices, isDriveConnected, openDriveProject } from "./drive-workspace";
@@ -35,6 +36,7 @@ export function openProjectPicker(openFile: () => void, importFile?: () => void)
     } finally { if (valid() && own === ticket) refresh.disabled = false; }
   }
   function render() {
+    if (heldBy(list, () => { if (valid()) render(); })) return;
     list.replaceChildren();
     const choices = new Map<string, { key: string; name: string; at: string; place: string; open: (wanted: () => void) => Promise<void> }>();
     for (const entry of recentEntries()) {

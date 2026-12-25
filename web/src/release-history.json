@@ -11,10 +11,15 @@
       "Skriptnotizen mitdrucken: Beim Exportieren und Drucken kannst du offene Notizen mit ins PDF nehmen. Sprecher-PDFs bleiben immer ohne."
     ],
     "improved": [
-      "Fountain und Final Draft: Nebeneinanderstehende Takes bleiben beim Import ein Paar, Fountain auch beim Export."
+      "Fountain und Final Draft: Nebeneinanderstehende Takes bleiben beim Import ein Paar, Fountain auch beim Export.",
+      "Google Drive und Sicherung stehen jetzt unten in der linken Seitenleiste und damit in jedem Bereich, auch im Idea Lab und in Story Forge. Ist die linke Leiste zu, stehen sie oben. „Drive verbunden“ ist überall grün.",
+      "Story Forge: Stationen der Erzählmodelle und ihre Erklärtexte sind größer."
     ],
     "fixed": [
-      "Final Draft: Gleichzeitig gesprochene Dialoge gingen beim Import verloren. Jetzt kommen sie vollständig an."
+      "Final Draft: Gleichzeitig gesprochene Dialoge gingen beim Import verloren. Jetzt kommen sie vollständig an.",
+      "Idea Lab: Ein Klick auf eine Notiz oder Sammlung wählt sie jetzt immer aus. Vorher ging er manchmal verloren.",
+      "Auch bei Dokument-Tabs, Solo und Mute, der Zeitleiste und den Knöpfen am Gedanken geht kein Klick mehr verloren, während im Hintergrund gesichert oder gerechnet wird.",
+      "Story Forge: Beim Anklicken einer Station bleiben alle Zeilen für deine Gedanken stehen. Vorher verschwanden sie."
     ]
   },
   {

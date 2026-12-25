@@ -61,7 +61,7 @@ test("closing login before account verification prevents late connection and sto
   await expect.poll(() => held).toBe(true);
   await dialog.getByRole("button", { name: "Schließen", exact: true }).click();
   release(); await page.waitForTimeout(100);
-  await expect(page.locator("#drive-account-status")).toContainText("Nicht verbunden");
+  await expect(page.locator("#drive-account-status")).toContainText("Drive nicht verbunden");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await page.evaluate(async () => {
     const d = await import("/Stromscript/src/drive-workspace.ts" as string); return d.isDriveConnected();

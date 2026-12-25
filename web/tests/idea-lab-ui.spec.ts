@@ -61,3 +61,22 @@ test('narrow touch actions and native context ownership remain reachable; synthe
  await page.setViewportSize({width:390,height:844});await expect(page.getByLabel('Notiztext',{exact:true})).toBeVisible();await actions(page,'Frage','Duplizieren');await expect(page.getByLabel('Notiztitel',{exact:true})).toHaveValue('Frage (Kopie)');expect(await page.locator('.idea-lab').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
  if(process.env.STROM_LAB_SHOTS)await page.screenshot({path:process.env.STROM_LAB_SHOTS+'/idea-lab-narrow.png',fullPage:true});
 });
+/** Reported 25.12.2026: a click on a note sometimes did nothing. The list was
+ * rebuilt between pressing and releasing the button. */
+test('one click always selects a note, also while saving, syncing or after dragging',async({page})=>{
+ await start(page);await collection(page,'Welten');await note(page,'Welten','Erste','Text A');await note(page,'Welten','Zweite','Text B');await collection(page,'Ziele');await note(page,'Ziele','Dritte','Text C');
+ const item=(name:string)=>page.locator('.lab-item-title',{hasText:name}),field=page.getByLabel('Notiztext',{exact:true}),body={Erste:'Text A',Zweite:'Text B',Dritte:'Text C'} as Record<string,string>;
+ const press=async(name:string,during:()=>Promise<unknown>)=>{const box=(await item(name).boundingBox())!;await page.mouse.move(box.x+20,box.y+box.height/2);await page.mouse.down();await during();await page.waitForTimeout(150);await page.mouse.up();await expect(field).toHaveValue(new RegExp('^'+body[name]));await expect(item(name)).toHaveAttribute('aria-current','true');await expect(page.locator('.lab-item-title[aria-current=true]')).toHaveCount(2);};
+ // A status message of the Drive connection, as it arrives at any time.
+ for(const name of ['Erste','Zweite','Dritte','Erste'])await press(name,()=>page.evaluate(()=>window.dispatchEvent(new Event('strom-drive-status'))));
+ // Text typed a moment ago is being saved; a changed title really changes the list.
+ for(const [from,to] of [['Erste','Zweite'],['Zweite','Dritte'],['Dritte','Erste']]){await expect(item(from)).toHaveAttribute('aria-current','true');await field.press('End');await field.pressSequentially('x');body[from]+='x';await press(to,()=>page.waitForTimeout(500));}
+ await page.getByLabel('Notiztitel',{exact:true}).press('End');await page.getByLabel('Notiztitel',{exact:true}).pressSequentially(' neu');await press('Zweite',()=>page.waitForTimeout(600));await expect(item('Erste neu')).toBeVisible();
+ // The click right after a drag must not be swallowed.
+ const {from,to}=await dragBoxes(page.locator('.lab-row[data-lab-kind=notes]',{hasText:'Zweite'}).locator('[data-lab-grip]'),page.locator('.lab-row[data-lab-kind=notes]',{hasText:'Erste'}));
+ await page.mouse.move(from.x+5,from.y+5);await page.mouse.down();await page.mouse.move(from.x+5,from.y-10,{steps:4});await page.mouse.move(to.x+20,to.y+3,{steps:6});await page.mouse.up();await page.waitForTimeout(400);
+ await item('Dritte').click();await expect(field).toHaveValue(/^Text C/);
+ // An unchanged list keeps its very same elements.
+ await page.evaluate(()=>{(window as any).labRows=[...document.querySelectorAll('.lab-row')];window.dispatchEvent(new Event('strom-drive-status'));});await page.waitForTimeout(400);
+ expect(await page.evaluate(()=>(window as any).labRows.every((r:Element)=>r.isConnected))).toBe(true);
+});

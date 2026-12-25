@@ -1,3 +1,4 @@
+import { heldBy } from "../pointer-hold";
 import type { RuntimeSource, TimeBasis, TimelineContext, TimelineView, TimelineNavigation, SceneRequest } from "./contracts";
 import { timelineContext } from "./axis";
 import { clock, durationText, estimateSeconds, sceneLabels, spanText } from "./format";
@@ -78,6 +79,12 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
     return !disposed && snapshot.status === "ready" && now.status === "ready" && request.documentId === snapshot.documentId && request.documentId === now.documentId &&
       request.contentRevision === snapshot.contentRevision && request.contentRevision === now.contentRevision && now.analysis.scenes.some(scene => scene.id === request.sceneId);
   }
+  /** The shown scene, also while newer text of the same script is being timed. */
+  function reachable(request: SceneRequest) {
+    const now = source.getSnapshot();
+    return !disposed && context.runtime.status === "ready" && now.documentId === request.documentId && context.runtime.documentId === request.documentId &&
+      (now.status !== "ready" || now.analysis.scenes.some(scene => scene.id === request.sceneId));
+  }
   function openScene(request: SceneRequest) {
     if (!current(request)) return;
     if (!navigation?.openScene(request))
@@ -110,7 +117,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
     const request = { documentId: snapshot.documentId, contentRevision: snapshot.contentRevision, sceneId: id };
     button.type = "button"; button.dataset.sceneId = id; button.title = info; button.setAttribute("aria-label", info);
     const own = buttons.get(id) ?? []; own.push(button); buttons.set(id, own);
-    button.onclick = () => { if (current(request)) showDetail(id, true); }; button.ondblclick = () => openScene(request);
+    button.onclick = () => { if (reachable(request)) showDetail(id, true); }; button.ondblclick = () => openScene(request);
     button.onfocus = () => {
       tooltip.textContent = info; tooltip.hidden = false;
       const box = button.getBoundingClientRect(); tooltip.style.left = `${Math.max(8, Math.min(box.left, innerWidth - 350))}px`;
@@ -120,7 +127,8 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
   }
   const release = source.acquire();
   const render = () => {
-    if (disposed) return;
+    // Text typed a moment ago redraws every bar; a press on one comes first (B47).
+    if (disposed || heldBy(root, render)) return;
     context = timelineContext(source.getSnapshot(), basis, planTarget);
     const snapshot = context.runtime;
     if (snapshot.documentId !== documentId) { documentId = snapshot.documentId; selectedId = undefined; }
@@ -190,7 +198,7 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
         const row = node("tr", body), heading = node("th", row); heading.scope = "row"; rows.set(scene.id, row); row.dataset.sceneId = scene.id;
         const button = node("button", heading, name); button.style.borderLeftColor = color; connect(button, scene.id, info);
         const request = { documentId: snapshot.documentId, contentRevision: snapshot.contentRevision, sceneId: scene.id };
-        row.onclick = event => { if (!(event.target as Element).closest("button") && current(request)) showDetail(scene.id, true); };
+        row.onclick = event => { if (!(event.target as Element).closest("button") && reachable(request)) showDetail(scene.id, true); };
         for (const span of [scene.duration, scene.start, scene.end]) node("td", row, clock(estimateSeconds(span)));
       });
       if (selectedId) showDetail(selectedId);

@@ -84,7 +84,7 @@ Die Fenster bleiben innerhalb der sichtbaren Oberfläche. Auf kleinen Bildschirm
 - [Skriptnotizen](#ideen-skriptnotizen)
 - [Rechtschreibung und persönliches Wörterbuch](#pruefen-rechtschreibung)
 - [Rollen & Besetzung, Castingtexte, Unterlagen & Berichte](#rollen-bereiche)
-- [Speicherstatus in der Statuszeile](#speichern-status)
+- [Drive-Verbindung und Speicherstatus](#speichern-status)
 - [Import, Export und PDF](#export-formate)
 - [Alle Menüs auf einen Blick](#funktionen-menues)
 - [Alle Tastenkürzel](#tasten-schreiben)

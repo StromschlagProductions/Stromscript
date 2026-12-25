@@ -131,7 +131,7 @@ test("Lokale Zielwahl, unabhängige Downloadkopie, Speichern/Verwerfen/Abbrechen
   await d.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.locator("#sync-status")).toHaveText("✓ Lokal gesichert");
   await expect(page.locator("#drive-account-status")).toContainText(
-    "Nicht verbunden",
+    "Drive nicht verbunden",
   );
   await page.locator(".tiptap").press("Control+End");
   await page.locator(".tiptap").pressSequentially(" AUTOMATISCH LOKAL");
@@ -252,7 +252,7 @@ test("Änderungen während eines gehaltenen Uploads und Offline-Neustart bleiben
   await page.reload();
   await expect(page.locator(".tiptap")).toContainText("OFFLINE BLEIBT");
   await expect(page.locator("#drive-account-status")).toContainText(
-    "Nicht verbunden",
+    "Drive nicht verbunden",
   );
   await expect(page.locator("#sync-status")).not.toContainText(
     "Auf Drive gespeichert",
@@ -405,11 +405,11 @@ test("Kontostatus nach Abmeldung und erneuter Browseröffnung täuscht keine akt
     })
     .click();
   await expect(page.locator("#drive-account-status")).toHaveText(
-    "○ Nicht verbunden",
+    "○ Drive nicht verbunden",
   );
   await page.reload();
   await expect(page.locator("#drive-account-status")).toHaveText(
-    "○ Nicht verbunden",
+    "○ Drive nicht verbunden",
   );
   expect(google.uploads).toBe(0);
 });
