@@ -54,3 +54,5 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Monolog, lange Rede, lange Takes, Redezeit, Ballwechsel
 - Spruch, Macke, Catchphrase, Floskel, Sprachmarotte, Wortwiederholung, Wiederholungen
 - Erklärstelle, Exposition, Show Don't Tell, Hintergrund erklären, Infodump
+- Sprachduktus, Duktus, Sprechweise, Figurenstimme, Figurensprache, Merksatz, Blindtest
+- So lassen, gewollt, abhaken, Gehört zur Figur

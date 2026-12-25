@@ -86,7 +86,8 @@ test("Lesbare Verwaltungsfenster bei 100/150/200 Prozent und dunkles Gehäuse mi
   await openRoleTab(page); await page.locator("#solo-open-casting").click();
   await expect(page.locator("#role-table tbody tr")).toHaveCount(30);
   expect(await css(page, ".management-header h2", "font-size")).toBe("22px");
-  expect(await css(page, "#role-table th", "font-size")).toBe("15px");
+  // B45 (owner's decision, V1.2): table heads read like all other text.
+  expect(await css(page, "#role-table th", "font-size")).toBe("16px");
   expect(
     await css(
       page,

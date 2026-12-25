@@ -2,4 +2,3 @@
 .typewriter-settings label{display:flex;align-items:center;gap:10px;margin:12px 0}
 .typewriter-settings input[type=range]{flex:1;min-width:50px}
 .typewriter-settings output{min-width:4em;text-align:right}
-.typewriter-sources{font-size:.85em}

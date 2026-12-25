@@ -13,15 +13,15 @@ export interface Hint {
   key: string; area: Area; title: string; detail: string; ideas: string[];
   places: Place[]; /** Paragraphs shown as one passage. */ marks?: string[]; scene?: { title: string; shares: Share[] };
 }
-interface Line { id: string; text: string; start: number }
-interface Take { index: number; number: number; scene: number; role: string; block: string; lines: Line[]; text: string; seconds: number; words: number;
+export interface Line { id: string; text: string; start: number }
+export interface Take { index: number; number: number; scene: number; role: string; block: string; lines: Line[]; text: string; seconds: number; words: number;
   /** Speaking time between sounds; the first value continues the previous take. */
   stretches: string[] }
 
 const kindsOfSound = new Set([1, 5, 6, 7]);
-const isNarrator = (name: string) => /^(ERZÄHL|NARRATOR|OFF-STIMME)/u.test(name.toLocaleUpperCase("de"));
+export const isNarrator = (name: string) => /^(ERZÄHL|NARRATOR|OFF-STIMME)/u.test(name.toLocaleUpperCase("de"));
 /** Groups and voices never have a name the listener could be waiting for. */
-const isGroup = (name: string) => /^(ALLE|BEIDE|CHOR|MENGE|GRUPPE|KINDER|LEUTE|STIMMEN?|PUBLIKUM)\b/u.test(name.toLocaleUpperCase("de")) || /[&/+]|\bUND\b/u.test(name);
+export const isGroup = (name: string) => /^(ALLE|BEIDE|CHOR|MENGE|GRUPPE|KINDER|LEUTE|STIMMEN?|PUBLIKUM)\b/u.test(name.toLocaleUpperCase("de")) || /[&/+]|\bUND\b/u.test(name);
 /** Who is speaking is usually clear from the job or the family role. */
 const jobs = /(?:polizist|kommissar|beamt|lehrer|arzt|ärzt|schwester|pfleger|sprecher|moderator|reporter|kurator|richter|anwält|anwalt|bürgermeister|wirt|kellner|verkäufer|fahrer|pilot|soldat|wach|wächter|pfarrer|priester|nachbar|mutter|vater|oma|opa|mama|papa|junge|mädchen|mann|frau|kind|passant|gast|kunde|kundin|computer|stimme|ansage|papagei|hund|katze)(?:in|er|en|innen)?$/u;
 const titles = new Set(["der", "die", "das", "von", "van", "dr", "doktor", "prof", "professor", "herr", "frau", "miss", "mister", "mrs", "sir", "und", "the", "alte", "alter", "junge", "junger", "kleine", "kleiner"]);
@@ -211,6 +211,8 @@ function exposition(reading: Reading): Hint[] {
   }
   return hints;
 }
+
+export const spokenSentences = (text: string) => text.split(/(?<=[.!?…]["“”»«]?)\s+|\n+/u).map(part => part.trim()).filter(part => words(part));
 
 export interface Overview { narratorScenes: number; scenes: number; narratorShare: number }
 export function overview(reading: Reading): Overview {

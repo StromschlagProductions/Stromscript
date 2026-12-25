@@ -1,5 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
 import {examine} from '../src/dialog-doctor/analyze';
+import {diagnose} from '../src/dialog-doctor/diagnose';
+import {blindRound} from '../src/dialog-doctor/voice';
 /** I48: only synthetic text. */
 const id=(n:number)=>`48000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const roles=['MIRA','JONAS','ERZÄHLER','BÜRGERMEISTER','TEA'];
@@ -64,7 +66,76 @@ test.describe('counting without an editor',()=>{
  });
 });
 
-test('the window guides through all four areas, marks and jumps without changing the script',async({page})=>{
+/** A longer talk with different habits, for I49. */
+const chat:Row[]=[[0,'INT. LEUCHTTURM - NACHT'],...Array.from({length:12},(_,i)=>[...talk(0,`Mir ist das hier oben viel zu dunkel und zu kalt, Lampe ${['a','b','c','d','e','f','g','h','i','j','k','l'][i]}.`),...talk(1,`Hast du denn die Treppe Nummer ${['a','b','c','d','e','f','g','h','i','j','k','l'][i]} schon gesehen?`)]).flat(),...talk(0,'Jonas, warte doch bitte einen Moment auf mich.'),...talk(4,'Nur einmal.')];
+test.describe('speech habits without an editor',()=>{
+ test('counts per role, skips small parts and narrators, asks again after a rewrite',()=>{
+  const {voices}=diagnose(plain(chat));expect(voices.map(v=>[v.name,v.takes.length])).toEqual([['Mira',13],['Jonas',12]]);
+  expect(voices[1]).toMatchObject({questions:100,open:0});expect(voices[0].questions).toBe(0);expect(voices[0].perSentence).toBeGreaterThan(voices[1].perSentence);
+  const other=chat.map(row=>[...row] as Row);other[2][1]+=' Komm.';const again=diagnose(plain(other)).voices[0].takes;
+  expect(again[0].block).toBe(voices[0].takes[0].block);expect(again[0].key).not.toBe(voices[0].takes[0].key);expect(again[1].key).toBe(voices[0].takes[1].key);
+ });
+ test('the blind round names nobody, is balanced and never repeats a sentence',()=>{
+  const {voices}=diagnose(plain(chat)),roles=voices.map(v=>v.role);
+  for(let i=0;i<20;i++){const round=blindRound(voices,roles);expect(round).toHaveLength(8);expect(new Set(round.map(q=>q.text)).size).toBe(8);expect(round.filter(q=>q.name==='Mira')).toHaveLength(4);expect(round.some(q=>/Jonas|Mira/.test(q.text))).toBe(false);}
+  expect(blindRound(voices,[roles[0]])).toEqual([]);expect(blindRound(diagnose(plain()).voices,roles)).toEqual([]);
+ });
+});
+
+test('Sprachduktus: a line per role is kept, takes are gone through, the blind test does not give itself away',async({page})=>{
+ const d=await open(page,chat);await tab(d,'Sprachduktus').click();
+ await expect(d.getByLabel('Figur',{exact:true})).toHaveValue(id(1));await expect(d.locator('h3')).toHaveText('Klingt das nach Mira?');await expect(d.locator('blockquote')).toHaveText(/^Mir ist das hier oben/);await expect(d.locator('.doctor-numbers')).toContainText('13 Takes');
+ const note=d.getByLabel('Merksatz',{exact:true});await note.fill('jammert gern, lange Sätze');await d.getByRole('button',{name:'So lassen',exact:true}).click();await expect(d.locator('.tool-status')).toHaveText('Stelle 1 von 12');await expect(note).toHaveValue('jammert gern, lange Sätze');
+ await d.getByLabel('Figur',{exact:true}).selectOption(id(2));await expect(d.locator('h3')).toHaveText('Klingt das nach Jonas?');await expect(note).toHaveValue('');await expect(d.locator('.doctor-numbers')).toContainText('100 % Fragen');
+ await d.getByLabel('Figur',{exact:true}).selectOption(id(1));await expect(note).toHaveValue('jammert gern, lange Sätze');await expect(d.locator('.tool-status')).toHaveText('Stelle 1 von 12');
+ if(process.env.STROM_DOCTOR_SHOTS)await page.screenshot({path:process.env.STROM_DOCTOR_SHOTS+`/duktus-${test.info().project.name}.png`});
+ await d.getByRole('button',{name:'Blindtest …',exact:true}).click();await expect(d.getByRole('button',{name:'So lassen'})).toHaveCount(0);await d.getByRole('button',{name:'Los geht’s'}).click();
+ const answers=d.getByRole('group',{name:'Antwort'});
+ for(let i=1;i<=8;i++){
+  await expect(d.locator('.tool-status')).toHaveText(`Blindtest · Satz ${i} von 8`);await expect(page.locator('.dialog-doctor-hit')).toHaveCount(0);await expect(d.locator('.doctor-body')).not.toContainText('Take');
+  const text=await d.locator('blockquote').innerText(),jonas=text.includes('Treppe'),right=i<=6;
+  await answers.getByRole('button',{name:jonas===right?'Jonas':'Mira',exact:true}).click();await expect(d.locator('.doctor-verdict')).toContainText((right?'Richtig, das ist ':'Das ist ')+(jonas?'Jonas':'Mira'));
+  await d.getByRole('button',{name:i<8?'Weiter':'Ergebnis',exact:true}).click();
+ }
+ await expect(d.locator('h3')).toHaveText('6 von 8 erkannt');await expect(d.locator('.doctor-wrong li')).toHaveCount(2);await d.locator('.doctor-wrong button').first().click();await expect.poll(()=>page.locator('.tiptap').evaluate((el:any)=>el.editor.state.selection.$from.parent.textContent)).toMatch(/dunkel|Treppe/);
+ await d.getByRole('button',{name:'Blindtest beenden',exact:true}).click();await expect(d.locator('h3')).toHaveText('Klingt das nach Mira?');
+ // Closing right after typing keeps the words; they are in the project, not in the script.
+ await note.fill('trocken, winkt ab');await d.getByRole('button',{name:'Schließen',exact:true}).click();await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ const wait=page.waitForEvent('download');await page.locator('#download-copy').evaluate((b:HTMLButtonElement)=>b.click());let bytes='';for await(const c of(await(await wait).createReadStream())!)bytes+=c.toString('utf8');const saved=JSON.parse(bytes);
+ expect(saved.project.dialogDoctor.notes).toEqual({[id(1)]:'trocken, winkt ab'});expect(saved.project.dialogDoctor.accepted).toHaveLength(1);expect(JSON.stringify(saved.blocks)).not.toContain('winkt ab');
+ await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await page.locator('#dialog-doctor').evaluate((b:HTMLButtonElement)=>b.click());await tab(d,'Sprachduktus').click();await expect(note).toHaveValue('trocken, winkt ab');
+});
+
+test('B46: choosing, browsing and deciding look different; the window fits its content and is remembered',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});const d=await open(page);await expect(d.getByText('Was soll untersucht werden?')).toBeVisible();
+ const tabs=d.getByRole('tab');await expect(tabs).toHaveCount(5);for(const t of await tabs.all())await expect(t).toHaveCSS('color','rgb(224, 170, 90)');
+ const row=async()=>(await tabs.evaluateAll(all=>all.map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width)];})));const before=await row();if(process.env.STROM_DOCTOR_SHOTS){console.log('REIHE',JSON.stringify(before),await d.evaluate(e=>e.getBoundingClientRect().width));await page.screenshot({path:process.env.STROM_DOCTOR_SHOTS+`/fenster-${test.info().project.name}.png`});}expect(new Set(before.map(b=>b[1])).size).toBe(1);
+ await expect(tabs.first()).toHaveCSS('font-weight','700');await expect(tabs.nth(1)).not.toHaveCSS('font-weight','700');
+ const next=(await d.getByRole('button',{name:'Nächste',exact:true}).boundingBox())!,accept=d.getByRole('button',{name:'So lassen',exact:true}),decide=(await accept.boundingBox())!;expect(decide.x-next.x-next.width).toBeGreaterThanOrEqual(32);await expect(accept).toHaveCSS('background-color','rgb(47, 106, 79)');await expect(accept).toHaveText('✓ So lassen');
+ for(const name of ['Wiederholungen','Lange Reden','Erklärstellen','Sprachduktus','Wer spricht?']){await tab(d,name).click();await expect(d.locator('h3')).toBeVisible();await expect.poll(()=>d.locator('.window-body').evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);expect(await row()).toEqual(before);}
+ await accept.click();await expect(d.locator('.doctor-done')).toHaveText('✓ Abgehakt');await expect(d.locator('.doctor-done')).toHaveCount(0);
+ // The place and size chosen by the author return with the next opening.
+ const head=(await d.locator('.window-head').boundingBox())!;await page.mouse.move(head.x+200,head.y+15);await page.mouse.down();await page.mouse.move(head.x+20,head.y+55,{steps:4});await page.mouse.up();
+ const grip=(await d.locator('.window-resize').boundingBox())!;await page.mouse.move(grip.x+9,grip.y+9);await page.mouse.down();await page.mouse.move(grip.x+49,grip.y+39,{steps:4});await page.mouse.up();
+ const chosen=(await d.boundingBox())!;await d.getByRole('button',{name:'Schließen',exact:true}).click();await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await page.locator('#dialog-doctor').evaluate((b:HTMLButtonElement)=>b.click());await expect(d.locator('h3')).toBeVisible();
+ const again=(await d.boundingBox())!;for(const key of ['x','y','width','height'] as const)expect(Math.abs(again[key]-chosen[key]),key).toBeLessThanOrEqual(2);
+});
+
+test('B45: every window writes 16 px text under an 18 px title and follows the interface scale',async({page})=>{
+ test.setTimeout(120000);const d=await open(page);await d.getByRole('button',{name:'Schließen',exact:true}).click();
+ for(const scale of [1,1.25]){
+  await page.evaluate(value=>document.documentElement.style.setProperty('--ui-scale',String(value)),scale);
+  for(const name of ['Suchen und Ersetzen …','Fehler finden …','Dialogdoktor …','Spielzeitmodelle vergleichen …','Schreibmaschinensound …','Formatfarben …','Seitenumbrüche …','Rechtschreibung und Wörterbuch …','Schauplätze …','Speichern unter …','Über STROMSCRIPT']){
+   await page.evaluate(text=>([...document.querySelectorAll('header details button')] as HTMLButtonElement[]).find(b=>b.textContent!.trim()===text)!.click(),name);
+   const box=page.locator('dialog.app-window[open]');await expect(box,name).toHaveCount(1);if(name.startsWith('Dialog'))await expect(box.locator('h3')).toBeVisible();
+   const odd=await box.evaluate((el,unit)=>[...el.querySelectorAll('*')].filter(e=>e.getClientRects().length&&!e.closest('.intro-stage,option')&&([...e.childNodes].some(c=>c.nodeType===3&&c.textContent!.trim())||e.matches('select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color])'))).map(e=>[e.tagName,parseFloat(getComputedStyle(e).fontSize)/unit,e.textContent!.trim().slice(0,30)] as const).filter(([tag,size])=>Math.abs(size-(tag==='H2'?18:16))>.1),scale);
+   expect(odd,name).toEqual([]);
+   await box.locator('.window-close').click();await expect(box,name).toHaveCount(0);
+  }
+ }
+});
+
+test('the window guides through the four areas, marks and jumps without changing the script',async({page})=>{
  const d=await open(page);const before=await json(page);
  await expect(d.locator('h3')).toHaveText('Mira');await expect(d.locator('.tool-status')).toHaveText('Hinweis 1 von 2');await expect(page.locator('.dialog-doctor-hit')).toHaveCount(1);
  await d.getByRole('button',{name:'Zu Take 15 springen'}).click();await expect.poll(()=>page.locator('.tiptap').evaluate((el:any)=>el.editor.state.selection.$from.parent.textContent)).toContain('Mira');
@@ -80,19 +151,19 @@ test('the window guides through all four areas, marks and jumps without changing
  await page.locator('#dialog-doctor').evaluate((b:HTMLButtonElement)=>b.click());await expect(page.getByRole('dialog',{name:'Fehler finden',exact:true})).toHaveCount(0);await expect(d).toBeVisible();await page.keyboard.press('Escape');await expect(d).toHaveCount(0);await expect(page.locator('.dialog-doctor-hit')).toHaveCount(0);
 });
 
-test('„Gewollt“ stays with the project, can be undone and shown again; writing refreshes the hints',async({page})=>{
+test('„So lassen“ stays with the project, can be undone and shown again; writing refreshes the hints',async({page})=>{
  const d=await open(page);await expect(d.locator('h3')).toHaveText('Mira');
- await d.getByRole('button',{name:'Gewollt',exact:true}).click();await expect(d.locator('h3')).toHaveText('Jonas');await expect(tab(d,'Wer spricht?')).toHaveText('Wer spricht? (1)');
+ await d.getByRole('button',{name:'So lassen',exact:true}).click();await expect(d.locator('h3')).toHaveText('Jonas');await expect(tab(d,'Wer spricht?')).toHaveText('Wer spricht? (1)');
  await d.getByLabel('Abgehakte zeigen').check();await expect(d.locator('.tool-status')).toContainText('von 2');await d.getByRole('button',{name:'Vorherige',exact:true}).click();await expect(d.locator('h3')).toHaveText('Mira ✓');await expect(d.getByRole('button',{name:'Wieder anzeigen',exact:true})).toBeVisible();
- await d.getByLabel('Abgehakte zeigen').uncheck();await tab(d,'Wiederholungen').click();await d.getByRole('button',{name:'Gehört zur Figur',exact:true}).click();await expect(d.locator('.tool-status')).toHaveText('Alle Hinweise sind abgehakt.');
- await d.locator('h2').click();await tab(d,'Wiederholungen').focus();await page.keyboard.press('Control+z');await expect(tab(d,'Wiederholungen')).toHaveText('Wiederholungen (1)');await d.getByRole('button',{name:'Gehört zur Figur',exact:true}).click();await expect(tab(d,'Wiederholungen')).toHaveText('Wiederholungen (0)');
+ await d.getByLabel('Abgehakte zeigen').uncheck();await tab(d,'Wiederholungen').click();await d.getByRole('button',{name:'So lassen',exact:true}).click();await expect(d.locator('.tool-status')).toHaveText('Alle Hinweise sind abgehakt.');
+ await d.locator('h2').click();await tab(d,'Wiederholungen').focus();await page.keyboard.press('Control+z');await expect(tab(d,'Wiederholungen')).toHaveText('Wiederholungen (1)');await d.getByRole('button',{name:'So lassen',exact:true}).click();await expect(tab(d,'Wiederholungen')).toHaveText('Wiederholungen (0)');
  await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
  // Project file: the marks travel, the script text does not contain them.
  const wait=page.waitForEvent('download');await page.locator('#download-copy').evaluate((b:HTMLButtonElement)=>b.click());let bytes='';for await(const c of(await(await wait).createReadStream())!)bytes+=c.toString('utf8');const file=JSON.parse(bytes);
  expect(file.project.dialogDoctor).toMatchObject({format:'stromscript.dialog-doctor',version:1});expect(file.project.dialogDoctor.accepted).toHaveLength(2);expect(JSON.stringify(file.blocks)).not.toContain('dialogDoctor');
  await page.reload();await expect(page.locator('#status')).toHaveText('Lokal bereit');await page.locator('#dialog-doctor').evaluate((b:HTMLButtonElement)=>b.click());await expect(tab(d,'Wer spricht?')).toHaveText('Wer spricht? (1)');await expect(tab(d,'Wiederholungen')).toHaveText('Wiederholungen (0)');
  // Naming Jonas early answers the remaining question.
- await page.locator('.tiptap p',{hasText:'Draußen regnet es.'}).first().click();await page.keyboard.press('End');await page.keyboard.type(' Jonas, hörst du?');await expect(tab(d,'Wer spricht?')).toHaveText('Wer spricht? (0)');await expect(page.locator('.tiptap')).toBeFocused();
+ await page.locator('.tiptap p',{hasText:'Draußen regnet es.'}).first().click({position:{x:6,y:6}});await page.keyboard.press('End');await page.keyboard.type(' Jonas, hörst du?');await expect(tab(d,'Wer spricht?')).toHaveText('Wer spricht? (0)');await expect(page.locator('.tiptap')).toBeFocused();
 });
 
 test('fits a phone and an enlarged interface, offers no hints without a script',async({page})=>{

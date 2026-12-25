@@ -1,19 +1,33 @@
-/* Dialogdoktor (I48): shares the writing-tool window with „Fehler finden“. */
-.script-tool.dialog-doctor[open] { width: min(calc(560px * var(--ui-scale, 1)), calc(100vw - 32px)); height: min(620px, 78vh); max-height: none; }
-.dialog-doctor .doctor-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
-.dialog-doctor .doctor-tabs button { padding: 5px 7px; border: 1px solid #57616d; border-radius: 6px; background: transparent; color: #cfd8df; cursor: pointer; }
+/* Dialogdoktor (I48, I49): the writing-tool window, larger and anchored at the
+ * top, so it grows downwards and its buttons keep their place. Colours mean:
+ * gold = choose what to examine, grey = browse, green = decide. */
+.script-tool.dialog-doctor[open] { --doctor-gold: #e0aa5a; inset: calc(104px * var(--ui-scale, 1)) 16px auto auto; width: min(calc(820px * var(--ui-scale, 1)), 84vw); height: auto; min-height: min(calc(420px * var(--ui-scale, 1)), 70vh); max-height: none; }
+.dialog-doctor [hidden] { display: none !important; }
+.dialog-doctor .doctor-question { margin: 0 0 6px; }
+.dialog-doctor .doctor-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dialog-doctor .doctor-tabs button { display: inline-grid; margin: 0; padding: 5px 7px; border: 1px solid #57616d; border-radius: 6px; background: transparent; color: var(--doctor-gold); cursor: pointer; }
+/* Room for the bold label from the start: choosing never moves the row. */
+.dialog-doctor .doctor-tabs button::after { content: attr(data-label); content: attr(data-label) / ""; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .dialog-doctor .doctor-tabs button:hover { background: #2f3943; }
-.dialog-doctor .doctor-tabs button[aria-selected="true"] { background: #45576a; color: #fff; border-color: #8296a8; }
-.script-tool.dialog-doctor .tool-actions label, .script-tool.dialog-doctor label.doctor-limit { font: inherit; }
-.dialog-doctor .tool-actions label { margin: 0 0 0 4px; }
-.dialog-doctor h3 { font-size: 1.1em; margin: 12px 0 4px; overflow-wrap: anywhere; }
+.dialog-doctor .doctor-tabs button[aria-selected="true"] { background: #45576a; border-color: var(--doctor-gold); font-weight: 700; }
+.script-tool.dialog-doctor .tool-actions { align-items: center; }
+.script-tool.dialog-doctor .tool-actions button { margin: 0; }
+.script-tool.dialog-doctor .tool-actions label { margin: 0 0 0 auto; }
+.app-window.dialog-doctor button.doctor-accept:not([role=tab]) { padding: 5px 18px; border-color: #83b79e; background: #2f6a4f; color: #fff; font-weight: 700; }
+.app-window.dialog-doctor button.doctor-accept:not([role=tab]):hover:not(:disabled) { background: #3a8262; }
+.script-tool.dialog-doctor .tool-actions .doctor-accept { margin-left: 36px; }
+.dialog-doctor .doctor-done { display: inline-block; margin-right: 8px; color: #8fdcb4; }
+.dialog-doctor h3 { font-size: 1em; margin: 14px 0 4px; overflow-wrap: anywhere; }
+.dialog-doctor blockquote { margin: 6px 0; padding: 6px 14px; border-left: 3px solid var(--doctor-gold); overflow-wrap: anywhere; }
 .dialog-doctor .doctor-detail { margin: 0 0 10px; }
 .dialog-doctor .doctor-caption { margin: 12px 0 4px; font-weight: 600; color: #cfd8df; }
-.dialog-doctor .doctor-overview, .dialog-doctor .doctor-foot { color: #b9c5ce; }
-.dialog-doctor .doctor-foot { border-top: 1px solid #46525e; padding-top: 8px; margin-top: 14px; }
-.dialog-doctor .doctor-places { display: flex; flex-wrap: wrap; gap: 5px; }
-.dialog-doctor .doctor-ideas { margin: 0; padding-left: 1.3em; }
-.dialog-doctor .doctor-ideas li { margin: 3px 0; }
+.dialog-doctor :is(.doctor-overview, .doctor-numbers, .doctor-foot) { color: #b9c5ce; }
+.dialog-doctor .doctor-foot { border-top: 1px solid #46525e; padding-top: 8px; margin: 14px 0 0; }
+.dialog-doctor .doctor-places, .dialog-doctor .doctor-choice { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; }
+.dialog-doctor .doctor-places { gap: 5px; }
+.dialog-doctor :is(.doctor-places, .doctor-choice) button { margin: 0; }
+.dialog-doctor .doctor-ideas, .dialog-doctor .doctor-wrong { margin: 0; padding-left: 1.3em; }
+.dialog-doctor :is(.doctor-ideas, .doctor-wrong) li { margin: 3px 0; }
 .dialog-doctor .doctor-shares { list-style: none; margin: 0; padding: 0; }
 .dialog-doctor .doctor-shares li { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) 3.2em; align-items: center; gap: 8px; margin: 3px 0; }
 .dialog-doctor .doctor-shares li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -21,3 +35,12 @@
 .dialog-doctor .doctor-bar { height: 9px; border-radius: 5px; background: #36424d; }
 .dialog-doctor .doctor-bar i { display: block; height: 100%; border-radius: 5px; background: #8fb4d4; }
 .script-tool.dialog-doctor label.doctor-limit select { width: auto; }
+.dialog-doctor .doctor-voice { border: 1px solid #46525e; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+.script-tool.dialog-doctor .doctor-voice label { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: start; gap: 8px; margin: 4px 0; }
+.script-tool.dialog-doctor .doctor-voice textarea { box-sizing: border-box; width: 100%; min-height: 0; font: inherit; resize: vertical; }
+.dialog-doctor .doctor-verdict { font-weight: 600; }
+.dialog-doctor .doctor-verdict.right { color: #8fdcb4; }
+@media (max-width: 600px) {
+  .script-tool.dialog-doctor .tool-actions .doctor-accept { margin-left: 12px; }
+  .script-tool.dialog-doctor .doctor-voice label { grid-template-columns: 1fr; }
+}

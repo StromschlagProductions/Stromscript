@@ -3,8 +3,8 @@
 import './window-frame.css';
 
 type Geometry = { x: number; y: number; width: number; height: number };
-type Options = { title?: string; resizable?: boolean; modal?: boolean };
-type Frame = { start(origin: HTMLElement | null): void; maximize(): boolean };
+type Options = { title?: string; resizable?: boolean; modal?: boolean; /** Device key: the window opens again where the author left it. */ remember?: string };
+type Frame = { start(origin: HTMLElement | null): void; maximize(): boolean; grow(): void };
 const frames = new WeakMap<HTMLDialogElement, Frame>();
 let front = 1100;
 
@@ -25,6 +25,10 @@ export function presentDialog(dialog: HTMLDialogElement, options: Options = {}) 
 export function maximizeWindow(dialog: HTMLDialogElement) {
   return frames.get(dialog)?.maximize() ?? false;
 }
+
+/** Enlarge a window to its content, up to the screen. It never shrinks while
+ * open, so its controls stay in place, and never overrides a chosen size. */
+export function growWindow(dialog: HTMLDialogElement) { frames.get(dialog)?.grow(); }
 
 function mount(d: HTMLDialogElement, options: Options): Frame {
   const focused = d.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
@@ -77,7 +81,8 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
   if (handle) { handle.type = 'button'; handle.setAttribute('aria-label', `${title} – Fenstergröße ändern`); handle.title = 'Ziehen oder Pfeiltasten: Fenstergröße ändern'; d.append(handle); }
   d.dataset.resizable = String(resizable);
   focused?.focus({preventScroll:true});
-  let geometry: Geometry | undefined, restore: Geometry | undefined, compactRestore: Geometry | undefined, full = false, running = false;
+  let geometry: Geometry | undefined, restore: Geometry | undefined, compactRestore: Geometry | undefined, full = false, running = false, sized = false;
+  const memory = options.remember && `stromscript-window-${options.remember}`;
   let controller: AbortController | undefined, observer: ResizeObserver | undefined;
   let returnTo: HTMLElement | null = null;
   const viewport = () => {
@@ -91,6 +96,11 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
     const height = Math.min(v.height - gap * 2, Math.max(Math.min((resizable ? 220 : 160) * scale, v.height - gap * 2), g.height));
     return { width, height, x: Math.max(v.x + gap, Math.min(v.x + v.width - width - gap, g.x)), y: Math.max(v.y + gap, Math.min(v.y + v.height - height - gap, g.y)) };
   };
+  if (memory) try {
+    const saved = JSON.parse(localStorage.getItem(memory) ?? 'null');
+    if (saved && ['x','y','width','height'].every(key => Number.isFinite(saved[key]))) { geometry = { x: saved.x, y: saved.y, width: saved.width, height: saved.sized === true ? saved.height : initial.height }; sized = saved.sized === true; }
+  } catch { /* default place */ }
+  const store = () => { if (memory && geometry) try { localStorage.setItem(memory, JSON.stringify({ ...geometry, sized })); } catch { /* this session only */ } };
   const write = (g: Geometry) => {
     Object.assign(d.style, { position: 'fixed', inset: 'auto', margin: '0', left: `${g.x}px`, top: `${g.y}px`, width: `${g.width}px`, height: `${g.height}px` });
   };
@@ -117,7 +127,7 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
   const raise = () => { d.style.zIndex = String(++front); };
   const adjust = (dx: number, dy: number, size: boolean) => {
     if (full || viewport().width <= 600) return;
-    const r = read(); geometry = constrain(size ? { ...r, width: r.width + dx, height: r.height + dy } : { ...r, x: r.x + dx, y: r.y + dy }); write(geometry);
+    const r = read(); geometry = constrain(size ? { ...r, width: r.width + dx, height: r.height + dy } : { ...r, x: r.x + dx, y: r.y + dy }); if (size) sized = true; write(geometry); store();
   };
   const keys = (e: KeyboardEvent, size = false) => {
     if (e.target !== e.currentTarget || e.ctrlKey || e.metaKey || e.altKey || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
@@ -136,9 +146,9 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
       target.setPointerCapture(e.pointerId);
       const move = (event: PointerEvent) => {
         if (event.pointerId !== e.pointerId) return;
-        geometry = constrain(size ? { ...start, width: start.width + event.clientX - x, height: start.height + event.clientY - y } : { ...start, x: start.x + event.clientX - x, y: start.y + event.clientY - y }); write(geometry);
+        geometry = constrain(size ? { ...start, width: start.width + event.clientX - x, height: start.height + event.clientY - y } : { ...start, x: start.x + event.clientX - x, y: start.y + event.clientY - y }); if (size) sized = true; write(geometry);
       };
-      const end = () => { target.removeEventListener('pointermove', move); target.removeEventListener('lostpointercapture', end); };
+      const end = () => { store(); target.removeEventListener('pointermove', move); target.removeEventListener('lostpointercapture', end); };
       target.addEventListener('pointermove', move); target.addEventListener('lostpointercapture', end, {once:true});
     });
   };
@@ -156,6 +166,11 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
     if ((document.activeElement === document.body || d.contains(document.activeElement)) && target?.isConnected && !target.closest('[inert]') && target.getClientRects().length) target.focus({preventScroll:true});
   });
   return {
+    grow() {
+      if (!d.open || full || sized || viewport().width <= 600) return;
+      const r = read(), extra = body.scrollHeight - body.clientHeight;
+      if (extra > 0) { const next = constrain({ ...r, height: r.height + extra + 1 }); if (geometry) geometry = next; write(next); }
+    },
     start(origin) {
       if (running) { fit(); return; }
       returnTo = origin;

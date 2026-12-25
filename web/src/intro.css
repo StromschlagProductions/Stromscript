@@ -12,19 +12,19 @@
 #stromscript-intro .intro-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2%; background: radial-gradient(ellipse at 50% 35%, #30353c, #111417 75%); animation: intro-title 6s ease-in-out forwards; }
 #stromscript-intro .intro-title .intro-emblem { width: 27%; height: 36%; }
 #stromscript-intro .intro-title .intro-wordmark { width: 66%; height: auto; }
-#stromscript-intro .intro-title p { margin: 0; font-size: clamp(10px, 1.8vw, 15px); color: #d3d8df; }
+#stromscript-intro .intro-title p { margin: 0; font-size: clamp(12px, 1.9vw, 16px); color: #d3d8df; }
 #stromscript-intro .intro-brand-overlay { position: absolute; inset: 0 0 auto; height: 57%; display: flex; flex-direction: column; align-items: center; gap: 1%; padding-top: 3%; box-sizing: border-box; opacity: 0; background: linear-gradient(#101317f2 0%, #101317e6 52%, #101317b0 74%, #10131700 100%); animation: intro-brand 14s ease-in-out 12s infinite; }
 #stromscript-intro .intro-brand-overlay .intro-emblem { width: 16%; height: 38%; }
 #stromscript-intro .intro-brand-overlay .intro-wordmark { width: 49%; height: auto; }
 #stromscript-intro .intro-brand-overlay .intro-production { width: 33%; height: auto; }
 #stromscript-intro .intro-close { position: absolute; z-index: 3; top: 8px; right: 8px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 25px; background: #101317d9; color: white; border: 1px solid #ffffff50; }
 #stromscript-intro .intro-footer { padding: 10px 16px 14px; }
-#stromscript-intro .intro-info { font-size: 12px; color: #c2cad4; margin: 0 0 8px; text-align: center; }
+#stromscript-intro .intro-info { font-size: calc(16px * var(--ui-scale, 1)); color: #c2cad4; margin: 0 0 8px; text-align: center; }
 #stromscript-intro .intro-choices { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#stromscript-intro .intro-choices label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+#stromscript-intro .intro-choices label { display: flex; align-items: center; gap: 8px; font-size: calc(16px * var(--ui-scale, 1)); }
 #stromscript-intro button { min-height: 36px; }
 #stromscript-intro .intro-continue { padding: 7px 24px; }
-#stromscript-intro [role="status"] { font-size: 12px; }
+#stromscript-intro [role="status"] { font-size: calc(16px * var(--ui-scale, 1)); }
 @keyframes intro-title { 0%, 83.3333% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes intro-art { 0%, 83.3333% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes intro-brand { 0%, 57.1428%, 100% { opacity: 0; } 7.1428%, 50% { opacity: 1; } }
@@ -35,8 +35,6 @@
 }
 @media (max-width: 480px) {
   #stromscript-intro .intro-footer { padding: 8px 10px; }
-  #stromscript-intro .intro-info { font-size: 10px; }
-  #stromscript-intro .intro-choices label { font-size: 12px; }
 }
 
 #stromscript-intro .intro-static-wordmark { display: none; }

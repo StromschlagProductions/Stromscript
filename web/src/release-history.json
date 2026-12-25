@@ -1,5 +1,21 @@
 [
   {
+    "version": "V1.2",
+    "date": "2026-12-25",
+    "title": "Sprachduktus und größere Schrift",
+    "new": [
+      "Sprachduktus im Dialogdoktor: Du schreibst einen Merksatz zu einer Figur und gehst ihre Takes nacheinander durch.",
+      "Blindtest: Du siehst Sätze ohne Namen und rätst, welche Figur spricht."
+    ],
+    "improved": [
+      "Dialogdoktor: Der grüne Knopf „So lassen“ ersetzt „Gewollt“ und „Gehört zur Figur“. Bereits Abgehaktes bleibt abgehakt.",
+      "Die Bereiche des Dialogdoktors stehen in goldener Schrift unter „Was soll untersucht werden?“.",
+      "Das Fenster des Dialogdoktors ist größer, richtet sich nach dem Inhalt und merkt sich Platz und Größe.",
+      "Alle Fenster haben jetzt dieselbe, größere Schrift. Vorher waren viele Hinweise und Knöpfe kleiner."
+    ],
+    "fixed": []
+  },
+  {
     "version": "V1.1",
     "date": "2026-12-25",
     "title": "Dialogdoktor",

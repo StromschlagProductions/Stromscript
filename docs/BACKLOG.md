@@ -3,25 +3,25 @@
 
 ## B46 – Dialogdoktor: Knopf „✓ So lassen“, größeres Fenster, 25.12.2026
 
-**Status: vom Anwender bestätigt, als To-do vorgemerkt, noch nicht umgesetzt. Erst auf ausdrückliche Freigabe bauen, zusammen mit B45 und dem Sprachduktus I49 in einer einzigen Veröffentlichung V1.2.** Der Anwender möchte wegen der langen Veröffentlichungsläufe keine getrennte V1.1.1. Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
+**Status: umgesetzt mit V1.2, Web/PWA; Veröffentlichung läuft.** Der Anwender möchte wegen der langen Veröffentlichungsläufe keine getrennte V1.1.1. Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
 
-- [ ] „Gewollt“ und „Gehört zur Figur“ durch einen einheitlichen Knopf **✓ So lassen** ersetzen; die Frage „Gehört das zur Figur?“ bleibt im Text.
-- [ ] Knopf in Grün, mit deutlichem Abstand rechts von **‹ Vorherige** und **Nächste ›**, damit klar ist: Blättern links, Entscheiden rechts.
-- [ ] Nach dem Klick kurz „Abgehakt“ zeigen, dann den nächsten Hinweis.
-- [ ] Fenster von Anfang an deutlich breiter und so hoch wie der Inhalt; Scrollbalken nur, wenn der Bildschirm nicht reicht (vor allem bei „Lange Reden“).
-- [ ] Größe und Position des Fensters auf dem Gerät merken.
-- [ ] Die markierte Stelle im Skript soll trotz größerem Fenster möglichst sichtbar bleiben.
-- [ ] Über den Bereichen die Zeile **„Was soll untersucht werden?“**.
-- [ ] Die Bereichsknöpfe von Anfang an in der gold-beigen Schrift der Oberfläche, damit sie als Auswahl erkennbar sind; der gewählte Bereich zusätzlich hinterlegt und fett, ohne dass die Knöpfe beim Wechsel springen. Farbregel im Fenster: Gold = auswählen, Grün = entscheiden, Grau = blättern.
-- [ ] Reihenfolge der Bereiche: Wer spricht?, Wiederholungen, Lange Reden, Erklärstellen; mit I49 als fünfter Sprachduktus.
-- [ ] Sämtlicher Text 16 px (B45).
-- [ ] Hilfe, „Was ist neu?“ und Tests auf die neue Beschriftung umstellen. Bereits abgehakte Hinweise bleiben erhalten.
+- [x] „Gewollt“ und „Gehört zur Figur“ durch einen einheitlichen Knopf **✓ So lassen** ersetzen; die Frage „Gehört das zur Figur?“ bleibt im Text.
+- [x] Knopf in Grün, mit deutlichem Abstand rechts von **‹ Vorherige** und **Nächste ›**, damit klar ist: Blättern links, Entscheiden rechts.
+- [x] Nach dem Klick kurz „Abgehakt“ zeigen, dann den nächsten Hinweis.
+- [x] Fenster von Anfang an deutlich breiter und so hoch wie der Inhalt; Scrollbalken nur, wenn der Bildschirm nicht reicht (vor allem bei „Lange Reden“).
+- [x] Größe und Position des Fensters auf dem Gerät merken.
+- [x] Die markierte Stelle im Skript soll trotz größerem Fenster möglichst sichtbar bleiben.
+- [x] Über den Bereichen die Zeile **„Was soll untersucht werden?“**.
+- [x] Die Bereichsknöpfe von Anfang an in der gold-beigen Schrift der Oberfläche, damit sie als Auswahl erkennbar sind; der gewählte Bereich zusätzlich hinterlegt und fett, ohne dass die Knöpfe beim Wechsel springen. Farbregel im Fenster: Gold = auswählen, Grün = entscheiden, Grau = blättern.
+- [x] Reihenfolge der Bereiche: Wer spricht?, Wiederholungen, Lange Reden, Erklärstellen; mit I49 als fünfter Sprachduktus.
+- [x] Sämtlicher Text 16 px (B45).
+- [x] Hilfe, „Was ist neu?“ und Tests auf die neue Beschriftung umstellen. Bereits abgehakte Hinweise bleiben erhalten.
 
 Vom Anwender ausdrücklich gelobt und beizubehalten: Text bei „Wer spricht?“, Springen über die Take-Knöpfe, einstellbare Länge bei „Lange Reden“, „Erklärstellen“.
 
 ## B45 – Einheitliche Schriftgröße in allen Fenstern, 25.12.2026
 
-**Status: vom Anwender bestätigt, für V1.2 vorgemerkt (gemeinsam mit B46 und I49), noch nicht umgesetzt.** 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
+**Status: umgesetzt mit V1.2, Web/PWA; Veröffentlichung läuft.** Fenstertitel 18 px, übriger Text 16 px; Hilfe einheitlich 16,8 px mit eigener Vergrößerung; Überschriften innerhalb langer Texte bleiben abgestuft. Feste Bereiche außerhalb von Fenstern sind nicht Teil dieser Änderung. 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
 
 Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 
@@ -31,8 +31,8 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 - **Google Drive:** eine Statuszeile 17.
 - **Bereits 16:** Seitenumbrüche, Formatfarben, Rechtschreibung und Wörterbuch, Lokale Sicherungen, Bohemian Typewriter einrichten, Titelblatt-Editor (die Größen im Titelblatt selbst gehören zum Skript und bleiben).
 - **Weitere Fundstellen aus den Stilregeln, noch im Programm nachzumessen:** Ideenberatung (11 bis 15), Rechtschreibung (einzelne Zusätze unter 16).
-- **Offen, vor dem Umbau klären:** Feste Bereiche außerhalb von Fenstern haben ebenfalls Texte mit 12 bis 14 (Story Forge, Timeline, Rollenliste, Ideen). Der Auftrag nennt bisher Fenster.
-- **Noch zu messen:** Unterfenster, Fenster in Story Forge, Idea Lab, Notizen und Besetzung sowie Startfenster.
+- **Weiterhin offen:** Feste Bereiche außerhalb von Fenstern haben ebenfalls Texte mit 12 bis 14 (Story Forge, Timeline, Rollenliste, Ideen). Der Auftrag nennt bisher Fenster.
+- **Nachgemessen in V1.2:** alle Menüfenster, deren Unterfenster und das Startfenster; Besetzung, Castingtexte und Unterlagen (Tabellenköpfe und Zusätze 16). Ideenberatung an den Stilregeln angepasst.
 
 ## I48 – Dialogdoktor: Hinweise für Hörspieldialoge ohne KI, 25.12.2026
 
@@ -46,7 +46,7 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 
 ## I49 – Duktus-Check: Unterscheiden sich die Figuren sprachlich?, 25.12.2026
 
-**Status: für V1.2 vorgemerkt, noch nicht umgesetzt.** Der Anwender möchte erkennen, ob Figuren austauschbar klingen, besonders bei Hauptfiguren, die viel miteinander sprechen. Besprochen: Vergleich von Satz- und Redelänge, Fragen, Ausrufen, offenen Sätzen und typischen Wörtern; Hinweis auf ähnlich klingende Paare; Blindtest mit verdeckten Namen; eigener Vorsatz je Figur („kurze Sätze“, „schwafelt gern“) mit Ausreißern. Mit „Gehört zur Figur“ abgehakte Sprüche aus I48 können dort erscheinen. Figuren mit wenig Text auslassen; ob jemand ängstlich oder arrogant wirkt, wird nicht behauptet.
+**Status: umgesetzt mit V1.2 in verkleinerter Form, Web/PWA; Veröffentlichung läuft.** Geliefert werden Merksatz je Figur, Durchgehen der Takes und Blindtest. Ein privater Probelauf an drei Skripten zeigte: Automatische Urteile über ähnliche Figuren und „typische Wörter“ sind bei diesen Textmengen nicht verlässlich und entfallen. Der Anwender will die Funktion beim Schreiben erproben und danach nachstellen. Ursprünglicher Stand: Der Anwender möchte erkennen, ob Figuren austauschbar klingen, besonders bei Hauptfiguren, die viel miteinander sprechen. Besprochen: Vergleich von Satz- und Redelänge, Fragen, Ausrufen, offenen Sätzen und typischen Wörtern; Hinweis auf ähnlich klingende Paare; Blindtest mit verdeckten Namen; eigener Vorsatz je Figur („kurze Sätze“, „schwafelt gern“) mit Ausreißern. Mit „Gehört zur Figur“ abgehakte Sprüche aus I48 können dort erscheinen. Figuren mit wenig Text auslassen; ob jemand ängstlich oder arrogant wirkt, wird nicht behauptet.
 
 **Vom Anwender am 25.12.2026 bestätigt:** Der Check wird der fünfte Bereich **„Sprachduktus“** im Dialogdoktor, kein eigenes Fenster. Vorsätze je Figur zum Start: kurze Sätze, redet viel, fragt viel, lässt Sätze offen, dazu ein freies Feld für typische Wörter.
 

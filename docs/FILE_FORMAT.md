@@ -283,3 +283,7 @@ Kein neues Dateiformat und keine neue Ablagestruktur. Genau ein Fenster hält di
 ## V1.1 · I48 Dialogdoktor
 
 Optional hält `project.dialogDoctor` das Format `stromscript.dialog-doctor`, Version 1: `accepted` ist eine Liste von Kennungen abgehakter Hinweise. Sie bestehen aus Bereich und Bezug: `names:<Rollen-UUID>`, `repeats:<Rollen-UUID oder *>:<Wortfolge in Kleinschreibung>`, `speeches:<Absatz-UUID der Rollenzeile>`, `exposition:<Absatz-UUID der Rollenzeile>`. Hinweise selbst werden nie gespeichert, sondern bei Bedarf neu ermittelt. Unbekannte Kennungen bleiben erhalten; eine andere Version wird weder gelesen noch überschrieben. Setzen und Zurücknehmen sind eigene Undo-Schritte an den Projektdaten. Skriptblöcke, PDF, Fountain und Spielzeit bleiben unberührt. Die Formatversion des Dokuments bleibt unverändert; ältere Programmfassungen bewahren das unbekannte Projektfeld. Die Schwelle für lange Reden ist eine Geräteeinstellung (`stromscript-dialog-doctor-seconds`).
+
+### V1.2 · I49 Sprachduktus
+
+`project.dialogDoctor` (weiterhin Version 1) kann zusätzlich `notes` enthalten: je Rollen-UUID ein Merksatz als Text. Neue Kennungen in `accepted`: `voice:<Absatz-UUID der Rollenzeile>:<Prüfwert des gesprochenen Textes>`; ein umgeschriebener Take gilt dadurch wieder als offen, beim erneuten Abhaken entfällt die alte Kennung. Blindtests werden nicht gespeichert. V1.1 bewahrt `notes` unverändert. Platz und Größe des Fensters sind Geräteeinstellungen (`stromscript-window-dialog-doctor`).
