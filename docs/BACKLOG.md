@@ -1,6 +1,22 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I48 – Dialogdoktor: Hinweise für Hörspieldialoge ohne KI, 25.12.2026
+
+**Status: umgesetzt mit V1.1, Web/PWA; Veröffentlichung läuft.** Im Gespräch vom 25.12.2026 gemeinsam entwickelt; Name und Platz unter Werkzeuge vom Anwender bestätigt.
+
+- **Wer spricht?** Figuren, deren Name rund um den ersten Auftritt nicht fällt. Bewusstes Rätseln (GARWINDEL) bleibt mit „Gewollt“ möglich.
+- **Wiederholungen:** gleiche Formulierungen einer oder mehrerer Figuren; „Gehört zur Figur“ für Sprüche und Sprachmarotten.
+- **Lange Reden:** geschätzte Sprechzeit am Stück mit einstellbarer Länge, Unterbrechungen durch Geräusch/Musik/Handlung, weitere Figuren und Redezeit der Szene.
+- **Erklärstellen:** Anzeichen für viel Hintergrund und Erzähler mitten in der Szene. Der Erzähler steht gleichberechtigt neben Dialog, Geräusch und Handlung.
+- Grenzen: zählt und vergleicht nur; keine Bewertung, keine Stilpunkte, keine Füllwortliste, keine automatische Änderung. Private Skripte dienten nur lokal zum Abstimmen der Schwellen.
+
+## I49 – Duktus-Check: Unterscheiden sich die Figuren sprachlich?, 25.12.2026
+
+**Status: für V1.2 vorgemerkt, noch nicht umgesetzt.** Der Anwender möchte erkennen, ob Figuren austauschbar klingen, besonders bei Hauptfiguren, die viel miteinander sprechen. Besprochen: Vergleich von Satz- und Redelänge, Fragen, Ausrufen, offenen Sätzen und typischen Wörtern; Hinweis auf ähnlich klingende Paare; Blindtest mit verdeckten Namen; eigener Vorsatz je Figur („kurze Sätze“, „schwafelt gern“) mit Ausreißern. Mit „Gehört zur Figur“ abgehakte Sprüche aus I48 können dort erscheinen. Figuren mit wenig Text auslassen; ob jemand ängstlich oder arrogant wirkt, wird nicht behauptet.
+
+Offene Nebenidee zu I48: Szene samt passender Frage für eine externe KI kopieren, ähnlich der Ideenberatung.
+
 ## V1.0 – B42, B43, B44, I47: Befunde der Gesamtdurchsicht, 24.12.2026
 
 **Status: geliefert mit [V1.0](RESULT_V1_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `4722382`, [Lauf 51731336025](https://github.com/StromschlagProductions/Stromscript/actions/runs/51731336025), Nachprüfung fortgesetzt in [Lauf 51745344989](https://github.com/StromschlagProductions/Stromscript/actions/runs/51745344989). Der Anwender hat nach der Gesamtdurchsicht vom 24.12.2026 beauftragt, alle genannten Punkte zu beheben und den Stand als **V1.0** zu veröffentlichen. Damit endet die Kennzeichnung DEV; Folgefassungen heißen V1.0.1, V1.1 und so weiter.

@@ -1,5 +1,20 @@
 [
   {
+    "version": "V1.1",
+    "date": "2026-12-25",
+    "title": "Dialogdoktor",
+    "new": [
+      "Dialogdoktor unter Werkzeuge: Er sieht das ganze Skript durch und springt mit dir von Stelle zu Stelle. Er ändert nichts von sich aus und arbeitet offline.",
+      "Wer spricht? zeigt Figuren, deren Name beim ersten Auftritt nicht fällt.",
+      "Wiederholungen findet Formulierungen, die eine oder mehrere Figuren immer wieder benutzen.",
+      "Lange Reden zeigt, wer lange am Stück spricht, wer noch in der Szene ist und wie sich die Redezeit verteilt. Die Länge stellst du selbst ein.",
+      "Erklärstellen zeigt Takes mit viel Hintergrund und wo der Erzähler mitten in einer Szene spricht.",
+      "Mit „Gewollt“ oder „Gehört zur Figur“ hakst du einen Hinweis ab. Das merkt sich das Projekt."
+    ],
+    "improved": [],
+    "fixed": []
+  },
+  {
     "version": "V1.0",
     "date": "2026-12-25",
     "title": "Die erste vollständige Fassung",

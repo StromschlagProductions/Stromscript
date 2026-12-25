@@ -49,3 +49,8 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Titelblatt-Editor, Titelblatt gestalten, Deckblatt gestalten, Titelblatt anzeigen, Cover ausblenden
 - Linke Seitenleiste, Hauptnavigation, Umschalt+F6, Shift+F6, Projektbereiche
 - Trenner, Trennlinie, Spaltenbreite, Leistenbreite, Breite ändern, breiter, schmaler, Splitter
+
+- Dialogdoktor, Dialog prüfen, Dialogcheck, Dialogprüfung, Dialoganalyse, Stilprüfung, Stilanalyse
+- Monolog, lange Rede, lange Takes, Redezeit, Ballwechsel
+- Spruch, Macke, Catchphrase, Floskel, Sprachmarotte, Wortwiederholung, Wiederholungen
+- Erklärstelle, Exposition, Show Don't Tell, Hintergrund erklären, Infodump

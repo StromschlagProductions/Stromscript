@@ -7,13 +7,11 @@ import {uppercaseName} from '../name-case';
 import {isHistoryTransaction,closeHistory} from '@tiptap/pm/history';
 import {Decoration,DecorationSet} from '@tiptap/pm/view';
 import {activeEntry} from '../workspace';
-import {clearFilter,modes,soloKey} from '../role-solo';
-import {currentNotes,changeNotes} from '../script-notes/positions';
-import {noteView} from '../script-notes/data';
 import {kinds} from '../model';
 import {toolKey} from './decorations';
-import {focusedScene,revealSceneTarget,sceneFocusKey,setSceneFocus} from '../scene-focus-state';
+import {focusedScene,sceneFocusKey,setSceneFocus} from '../scene-focus-state';
 import {alignSceneViewport,releaseZoomViewport,centerFindingViewport} from '../zoom-anchor';
+import {revealPassage,scriptToolOpened} from './reveal';
 import {scan,paragraphText,type Finding,type Range,type SearchOptions} from './scan';
 import './tools.css';
 
@@ -48,13 +46,8 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   if(mode==='check'&&visited)visited=index>=0&&hits[index].from<=position&&hits[index].to>=position;
   controls();paint();if(startVisit){startVisit=false;if(mode==='check'&&index>=0&&panel?.contains(document.activeElement)){visited=true;controls();reveal(hits[index]);}}
  },delay);}
- function reveal(hit:Finding,focus=true){if(!fresh())return;let changed='';const m=modes(editor.state.doc);if(m&&m[editor.state.doc.resolve(hit.from).index(0)]!=='show'){clearFilter();changed='Solo/Mute aufgehoben; vollständiges Skript angezeigt. ';}
-  if(noteView(currentNotes(editor.state.doc))==='notes'){changeNotes(editor,s=>({...s,view:'combined',visible:true}));changed+='Skript und Notizen eingeblendet. ';}
-  window.dispatchEvent(new Event('strom-open-script'));
-  // View changes cannot change the text or the logical finding positions.
-  const tr=editor.state.tr.setMeta(soloKey,true).setSelection(TextSelection.create(editor.state.doc,hit.from,mode==='check'?hit.from:hit.to)).setMeta('addToHistory',false);
-  if(revealSceneTarget(editor.state,tr,hit.from,hit.to))changed+='Szenenfokus aufgehoben; Ziel im vollständigen Skript angezeigt. ';
-  releaseZoomViewport(editor.view.dom);editor.view.dispatch(tr);if(focus)editor.view.focus();if(changed)notice.textContent=changed;position=hit.from;paint();
+ function reveal(hit:Finding,focus=true){if(!fresh())return;
+  const changed=revealPassage(editor,hit.from,mode==='check'?hit.from:hit.to,hit.to,focus);if(changed)notice.textContent=changed;position=hit.from;paint();
   const expected=panel,selection=editor.state.selection;centerFindingViewport(editor.view.dom,hit.from,panel!,()=>valid()&&panel===expected&&editor.state.selection.eq(selection));
  }
  function navigate(direction:number,focus=true){if(!fresh()||!hits.length)return;let target=visited?(index<0?(direction<0?hits.length-1:hits.length):index+direction):direction>0?Math.max(index,0):index-1;
@@ -77,6 +70,8 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   notice.textContent=(leaveFocus?'Szenenfokus aufgehoben; Ersetzung im vollständigen Skript. ':'')+`${targets.length} Stelle${targets.length===1?'':'n'} ersetzt.`+(skipped?` ${skipped} Rollentreffer ausgelassen; Rollenverwaltung verwenden.`:'')+(batch?' Kein automatischer Umlauf.':' Suche fährt hinter dem Ersatz fort.');schedule(0);
  }
  function close(focus=false){if(!panel)return;const p=panel;panel=undefined;mode=undefined;epoch++;clearTimeout(timer);hits=[];range=undefined;selectionOnly=false;rangeMemory=[];startVisit=false;p.close();p.remove();editor.view.dispatch(editor.state.tr.setMeta(toolKey,DecorationSet.empty).setMeta('addToHistory',false));if(focus&&owner===activeEntry())editor.view.focus();}
+ // One writing tool at a time; the two windows share place and markings.
+ window.addEventListener(scriptToolOpened,event=>{if((event as CustomEvent).detail!=='tools')close();});
  function open(which:'search'|'check',replacing=false){if(!activeEntry()||document.querySelector('dialog:modal'))return;
   if(valid()&&mode===which){if(which==='search'){showReplace=replacing;replaceFields.hidden=!showReplace;panel!.querySelector<HTMLInputElement>('[aria-label="Suchen nach"]')?.focus();}return;}
   const selected=editor.state.selection;close();owner=activeEntry();range=selected instanceof TextSelection&&!selected.empty?{from:selected.from,to:selected.to}:undefined;selectionOnly=false;visited=false;position=selected.from;index=-1;afterReplace=undefined;mode=which;markColor=readColor();showReplace=replacing;startVisit=which==='check';rangeMemory=[{doc:editor.state.doc,range:range?{...range}:undefined}];
@@ -97,7 +92,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   // Explicit rename targets Roles, independent of the last retained casting tab.
   if(which==='search'){replace=button(replaceFields,'Ersetzen',()=>erase(false));all=button(replaceFields,'Alle ersetzen',()=>erase(true));role=button(p,'Rolle umbenennen …',()=>{if(!fresh()||index<0)return;const id=hits[index].role;if(!id)return;window.dispatchEvent(new Event('strom-open-casting'));document.querySelector<HTMLButtonElement>('#management-tab-0')?.click();document.querySelector<HTMLButtonElement>(`.management-dialog tr[data-drag-id="${CSS.escape(id)}"] button[aria-label^="Umbenennen:"]`)?.click();});role.hidden=true;}
   button(actions,'Schließen',()=>close(true));
-  document.body.append(p);presentDialog(p, {modal:false});p.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!(e.target as Element).closest('input,textarea,select,[contenteditable=true]')&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();ideas.markFocused('script');editor.commands[e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo']();return;}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}});p.addEventListener('cancel',e=>{e.preventDefault();close(true);});p.querySelector<HTMLInputElement>('input')?.focus();schedule(0);
+  window.dispatchEvent(new CustomEvent(scriptToolOpened,{detail:'tools'}));document.body.append(p);presentDialog(p, {modal:false});p.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!(e.target as Element).closest('input,textarea,select,[contenteditable=true]')&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();ideas.markFocused('script');editor.commands[e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo']();return;}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}});p.addEventListener('cancel',e=>{e.preventDefault();close(true);});p.querySelector<HTMLInputElement>('input')?.focus();schedule(0);
  }
  // B33 appends an uppercase paragraph replacement. Its generic StepMap would
  // collapse positions inside that paragraph; retain the shared prefix mapping.

@@ -1,6 +1,7 @@
 import {initializeTypewriter} from './typewriter';
 import {scriptToolsDecorations} from './script-tools/decorations';
 import {initializeScriptTools} from './script-tools/tools';
+import {initializeDialogDoctor} from './dialog-doctor/panel';
 import { initializeIntro } from "./intro";
 import { finalizeMenuLayout } from "./toolbar-menus";
 import { acousticRoleDisplay } from "./acoustic-role-display";
@@ -655,6 +656,7 @@ initializeWritingWorkspace();
 initializeSpelling(editor,ideas);
 finalizeMenuLayout();
 initializeScriptTools(editor,ideas);
+initializeDialogDoctor(editor);
 initializeTypewriter(editor);
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());

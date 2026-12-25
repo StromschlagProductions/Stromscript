@@ -58,6 +58,12 @@ Das Wörterbuch liegt im Speicher des Browsers. Ein Export ist deshalb eine gute
 
 <!-- suchbegriffe: Suchen und Ersetzen, ersetzen, alle ersetzen, Fehler finden -->
 
+## Dialoge durchsehen {#pruefen-dialoge}
+
+**Werkzeuge → Dialogdoktor …** zeigt, wo der Name einer Figur spät fällt, welche Formulierungen sich wiederholen, wer lange am Stück spricht und wo vielleicht viel erklärt wird. Du entscheidest, was gewollt ist. [Dialogdoktor bedienen](#doktor-bedienung).
+
+<!-- suchbegriffe: Dialog prüfen, Monolog, Dialogdoktor -->
+
 ## Eine Rolle im ganzen Skript umbenennen {#pruefen-umbenennen}
 
 1. Links **Rollen & Besetzung** öffnen, Reiter **Rollen**.

@@ -1,6 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+import history from '../src/release-history.json' with {type:'json'};
 
 /** V1.0 · B42/B43/B44/I47. Synthetic scripts, names and places only. */
 test.describe.configure({timeout:120_000});
@@ -94,5 +95,5 @@ test('I47: start view offers recent projects; phone uses the full width; small c
 
 test('V1.0: the product names one version everywhere',async({page})=>{
  await start(page);await page.locator('header nav > details > summary',{hasText:'Hilfe'}).click();await page.getByRole('button',{name:'Was ist neu?',exact:true}).click();
- const dialog=page.getByRole('dialog',{name:'Was ist neu?'});await expect(dialog).toContainText('Geladene Programmfassung: V1.0');await expect(dialog.locator('article h3').first()).toContainText('V1.0 · 2026-12-25');
+ const dialog=page.getByRole('dialog',{name:'Was ist neu?'});await expect(dialog).toContainText('Geladene Programmfassung: '+history[0].version);await expect(dialog.locator('article h3').first()).toContainText(history[0].version+' · '+history[0].date);await expect(dialog).toContainText('V1.0 · 2026-12-25');
 });

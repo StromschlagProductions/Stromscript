@@ -57,6 +57,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
+| **Werkzeuge → Dialogdoktor …** | Hinweise zu Namen, Wiederholungen, langen Reden und Erklärstellen | [Dialogdoktor](#doktor-bedienung) |
 | **Werkzeuge → Titelblatt-Editor …** | Titelblatt gestalten, unabhängig von dessen Editoranzeige | [Titelblatt](#export-titelblatt) |
 | **Werkzeuge → Fehler finden …** | Leerabsätze und gewöhnliche Mehrfachleerzeichen manuell prüfen | [Fehler finden](#werkzeuge-fehler-finden) |
 | **Werkzeuge → Spielzeitmodelle vergleichen …** | Experimentelle Vergleichsrechnung | [Spielzeit](#pruefen-spielzeit) |
