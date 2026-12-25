@@ -3,7 +3,7 @@
 
 ## B46 – Dialogdoktor: Knopf „✓ So lassen“, größeres Fenster, 25.12.2026
 
-**Status: umgesetzt mit V1.2, Web/PWA; Veröffentlichung läuft.** Der Anwender möchte wegen der langen Veröffentlichungsläufe keine getrennte V1.1.1. Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
+**Status: geliefert mit [V1.2](RESULT_V12_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `d81537f`, [Lauf 51809901285](https://github.com/StromschlagProductions/Stromscript/actions/runs/51809901285). Der Anwender möchte wegen der langen Veröffentlichungsläufe keine getrennte V1.1.1. Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
 
 - [x] „Gewollt“ und „Gehört zur Figur“ durch einen einheitlichen Knopf **✓ So lassen** ersetzen; die Frage „Gehört das zur Figur?“ bleibt im Text.
 - [x] Knopf in Grün, mit deutlichem Abstand rechts von **‹ Vorherige** und **Nächste ›**, damit klar ist: Blättern links, Entscheiden rechts.
@@ -21,7 +21,7 @@ Vom Anwender ausdrücklich gelobt und beizubehalten: Text bei „Wer spricht?“
 
 ## B45 – Einheitliche Schriftgröße in allen Fenstern, 25.12.2026
 
-**Status: umgesetzt mit V1.2, Web/PWA; Veröffentlichung läuft.** Fenstertitel 18 px, übriger Text 16 px; Hilfe einheitlich 16,8 px mit eigener Vergrößerung; Überschriften innerhalb langer Texte bleiben abgestuft. Feste Bereiche außerhalb von Fenstern sind nicht Teil dieser Änderung. 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
+**Status: geliefert mit [V1.2](RESULT_V12_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `d81537f`, [Lauf 51809901285](https://github.com/StromschlagProductions/Stromscript/actions/runs/51809901285). Fenstertitel 18 px, übriger Text 16 px; Hilfe einheitlich 16,8 px mit eigener Vergrößerung; Überschriften innerhalb langer Texte bleiben abgestuft. Feste Bereiche außerhalb von Fenstern sind nicht Teil dieser Änderung. 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
 
 Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 
@@ -46,7 +46,7 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 
 ## I49 – Duktus-Check: Unterscheiden sich die Figuren sprachlich?, 25.12.2026
 
-**Status: umgesetzt mit V1.2 in verkleinerter Form, Web/PWA; Veröffentlichung läuft.** Geliefert werden Merksatz je Figur, Durchgehen der Takes und Blindtest. Ein privater Probelauf an drei Skripten zeigte: Automatische Urteile über ähnliche Figuren und „typische Wörter“ sind bei diesen Textmengen nicht verlässlich und entfallen. Der Anwender will die Funktion beim Schreiben erproben und danach nachstellen. Ursprünglicher Stand: Der Anwender möchte erkennen, ob Figuren austauschbar klingen, besonders bei Hauptfiguren, die viel miteinander sprechen. Besprochen: Vergleich von Satz- und Redelänge, Fragen, Ausrufen, offenen Sätzen und typischen Wörtern; Hinweis auf ähnlich klingende Paare; Blindtest mit verdeckten Namen; eigener Vorsatz je Figur („kurze Sätze“, „schwafelt gern“) mit Ausreißern. Mit „Gehört zur Figur“ abgehakte Sprüche aus I48 können dort erscheinen. Figuren mit wenig Text auslassen; ob jemand ängstlich oder arrogant wirkt, wird nicht behauptet.
+**Status: geliefert mit [V1.2](RESULT_V12_WEB.md) in verkleinerter Form, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `d81537f`, [Lauf 51809901285](https://github.com/StromschlagProductions/Stromscript/actions/runs/51809901285). Geliefert werden Merksatz je Figur, Durchgehen der Takes und Blindtest. Ein privater Probelauf an drei Skripten zeigte: Automatische Urteile über ähnliche Figuren und „typische Wörter“ sind bei diesen Textmengen nicht verlässlich und entfallen. Der Anwender will die Funktion beim Schreiben erproben und danach nachstellen. Ursprünglicher Stand: Der Anwender möchte erkennen, ob Figuren austauschbar klingen, besonders bei Hauptfiguren, die viel miteinander sprechen. Besprochen: Vergleich von Satz- und Redelänge, Fragen, Ausrufen, offenen Sätzen und typischen Wörtern; Hinweis auf ähnlich klingende Paare; Blindtest mit verdeckten Namen; eigener Vorsatz je Figur („kurze Sätze“, „schwafelt gern“) mit Ausreißern. Mit „Gehört zur Figur“ abgehakte Sprüche aus I48 können dort erscheinen. Figuren mit wenig Text auslassen; ob jemand ängstlich oder arrogant wirkt, wird nicht behauptet.
 
 **Vom Anwender am 25.12.2026 bestätigt:** Der Check wird der fünfte Bereich **„Sprachduktus“** im Dialogdoktor, kein eigenes Fenster. Vorsätze je Figur zum Start: kurze Sätze, redet viel, fragt viel, lässt Sätze offen, dazu ein freies Feld für typische Wörter.
 
