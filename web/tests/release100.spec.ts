@@ -94,5 +94,5 @@ test('I47: start view offers recent projects; phone uses the full width; small c
 
 test('V1.0: the product names one version everywhere',async({page})=>{
  await start(page);await page.locator('header nav > details > summary',{hasText:'Hilfe'}).click();await page.getByRole('button',{name:'Was ist neu?',exact:true}).click();
- const dialog=page.getByRole('dialog',{name:'Was ist neu?'});await expect(dialog).toContainText('Geladene Programmfassung: V1.0');await expect(dialog.locator('article h3').first()).toContainText('V1.0 · 2026-12-24');
+ const dialog=page.getByRole('dialog',{name:'Was ist neu?'});await expect(dialog).toContainText('Geladene Programmfassung: V1.0');await expect(dialog.locator('article h3').first()).toContainText('V1.0 · 2026-12-25');
 });
