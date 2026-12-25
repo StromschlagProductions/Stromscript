@@ -3,7 +3,7 @@
 
 ## I48 – Dialogdoktor: Hinweise für Hörspieldialoge ohne KI, 25.12.2026
 
-**Status: umgesetzt mit V1.1, Web/PWA; Veröffentlichung läuft.** Im Gespräch vom 25.12.2026 gemeinsam entwickelt; Name und Platz unter Werkzeuge vom Anwender bestätigt.
+**Status: geliefert mit [V1.1](RESULT_V11_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `5b30c78`, [Lauf 51762571978](https://github.com/StromschlagProductions/Stromscript/actions/runs/51762571978). Im Gespräch vom 25.12.2026 gemeinsam entwickelt; Name und Platz unter Werkzeuge vom Anwender bestätigt.
 
 - **Wer spricht?** Figuren, deren Name rund um den ersten Auftritt nicht fällt. Bewusstes Rätseln (GARWINDEL) bleibt mit „Gewollt“ möglich.
 - **Wiederholungen:** gleiche Formulierungen einer oder mehrerer Figuren; „Gehört zur Figur“ für Sprüche und Sprachmarotten.
