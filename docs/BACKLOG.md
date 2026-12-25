@@ -23,9 +23,10 @@
 
 **Status: für V1.3 vorgemerkt, noch kein Auftrag zum Bauen.** Bisher erscheinen Skriptnotizen nie im PDF; das bleibt die Voreinstellung.
 
-- Vorschlag: beim PDF-Export bewusst „Skriptnotizen mitdrucken“ wählen. Offene Notizen stehen dann abgesetzt an ihrer Stelle im Skript, erledigte bleiben weg.
-- Notizen brauchen Platz. Seitenzahlen können deshalb vom normalen PDF abweichen; Szenen- und Take-Nummern bleiben gleich. Vor dem Export darauf hinweisen.
-- Sprecher-PDFs, Sammelausgabe, Fountain und Spielzeit bleiben immer ohne Notizen.
+- **Vom Anwender am 25.12.2026 bestätigt:** beim PDF-Export und beim Drucken frei wählbar. Vorschlag für die Beschriftung: „Skriptnotizen mitdrucken“. Offene Notizen stehen dann abgesetzt an ihrer Stelle im Skript, erledigte bleiben weg.
+- Notizen brauchen Platz. Seitenzahlen können deshalb vom normalen PDF abweichen; Szenen- und Take-Nummern bleiben gleich. Für den Anwender selbstverständlich und in Ordnung; kein zusätzlicher Warnhinweis nötig.
+- **Sprecher-PDFs:** Der Anwender möchte die Möglichkeit auch hier haben, etwa für besondere Hinweise an einzelne Sprecher. Ebenfalls frei wählbar, voreingestellt aus und bei jeder Ausgabe neu zu wählen, damit keine internen Notizen versehentlich hinausgehen. Offen: ob dort alle offenen Notizen oder nur ausgewählte erscheinen.
+- Fountain und Spielzeit bleiben ohne Notizen.
 - Hilfe an allen Stellen anpassen, die „nie im PDF“ sagen.
 
 ## I50 – Synonyme nachschlagen, 25.12.2026
@@ -1248,7 +1249,7 @@ Diese aktuelle Präzisierung ersetzt die älteren offenen Angaben zu Auswahl und
 **Ziel:** Zwei unmittelbar aufeinanderfolgende vollständige Takes stehen als bearbeitbarer Text nebeneinander, mit getrennten Take-Nummern und Rollennamen auf derselben Ausgangshöhe. Jeder Take umfasst Rolle, zugehörige Spielanweisungen und gesprochenen Text. Links steht der erste, rechts der zweite Take. Schriftgröße und Schnitte bleiben regulär; schmalere Spalten führen zu entsprechendem Textumbruch, nicht zu verkleinerter Schrift. Der anschließende normale Absatz beginnt unterhalb des längeren Takes.
 
 **Zwei gleichwertige Bedienwege:**
-- Ohne Auswahl: Cursor in der ersten Rollenzeile; „Dual Dialog“ verbindet diesen Take mit dem unmittelbar folgenden.
+- Ohne Auswahl: Cursor in der ersten Rollenzeile; „Dual Dialog“ verbindet diesen Take mit dem unmittelbar folgenden. **Ergänzung vom 25.12.2026:** Der Cursor darf ebenso im Dialog dieses Takes stehen. Das Auflösen soll entsprechend aus Rolle oder Dialog eines Paares möglich sein.
 - Mit Auswahl: Zwei vollständige Takes einschließlich Rollen, Spielanweisungen und Dialog markieren; „Dual Dialog“ verbindet genau diese beiden.
 - Ein Paar pro Aufruf. Bei mehr als zwei vollständig ausgewählten Takes nur die ersten beiden verbinden, die übrigen unverändert lassen. Keine geradzahlige Mehrfachauswahl oder automatische Serienpaarung verlangen.
 - Unvollständige beziehungsweise ungeeignete Auswahl erzeugt keine unerwartete Paarung; kurzer verständlicher Hinweis. Keine Paarung über eine dazwischenliegende Szene, Regie, Musik-/Atmo-/SFX-Passage hinweg.
