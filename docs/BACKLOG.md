@@ -11,6 +11,9 @@
 - [ ] Fenster von Anfang an deutlich breiter und so hoch wie der Inhalt; Scrollbalken nur, wenn der Bildschirm nicht reicht (vor allem bei „Lange Reden“).
 - [ ] Größe und Position des Fensters auf dem Gerät merken.
 - [ ] Die markierte Stelle im Skript soll trotz größerem Fenster möglichst sichtbar bleiben.
+- [ ] Über den Bereichen die Zeile **„Was soll untersucht werden?“**.
+- [ ] Die Bereichsknöpfe von Anfang an in der gold-beigen Schrift der Oberfläche, damit sie als Auswahl erkennbar sind; der gewählte Bereich zusätzlich hinterlegt und fett, ohne dass die Knöpfe beim Wechsel springen. Farbregel im Fenster: Gold = auswählen, Grün = entscheiden, Grau = blättern.
+- [ ] Reihenfolge der Bereiche: Wer spricht?, Wiederholungen, Lange Reden, Erklärstellen; mit I49 als fünfter Sprachduktus.
 - [ ] Sämtlicher Text 16 px (B45).
 - [ ] Hilfe, „Was ist neu?“ und Tests auf die neue Beschriftung umstellen. Bereits abgehakte Hinweise bleiben erhalten.
 
@@ -44,6 +47,8 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 ## I49 – Duktus-Check: Unterscheiden sich die Figuren sprachlich?, 25.12.2026
 
 **Status: für V1.2 vorgemerkt, noch nicht umgesetzt.** Der Anwender möchte erkennen, ob Figuren austauschbar klingen, besonders bei Hauptfiguren, die viel miteinander sprechen. Besprochen: Vergleich von Satz- und Redelänge, Fragen, Ausrufen, offenen Sätzen und typischen Wörtern; Hinweis auf ähnlich klingende Paare; Blindtest mit verdeckten Namen; eigener Vorsatz je Figur („kurze Sätze“, „schwafelt gern“) mit Ausreißern. Mit „Gehört zur Figur“ abgehakte Sprüche aus I48 können dort erscheinen. Figuren mit wenig Text auslassen; ob jemand ängstlich oder arrogant wirkt, wird nicht behauptet.
+
+**Vom Anwender am 25.12.2026 bestätigt:** Der Check wird der fünfte Bereich **„Sprachduktus“** im Dialogdoktor, kein eigenes Fenster. Offen: welche Vorsätze je Figur angeboten werden.
 
 Offene Nebenidee zu I48: Szene samt passender Frage für eine externe KI kopieren, ähnlich der Ideenberatung.
 
