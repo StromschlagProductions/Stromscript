@@ -105,6 +105,11 @@ try{
  if(!app)console.log(JSON.stringify({playwrightPages:await Promise.all(context.pages().map(async page=>({url:page.url(),standalone:await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches).catch(()=>false)})))}));
  assert(app,'Installed PWA target did not appear');await expect(app.locator('#status')).toHaveText('Lokal bereit');
  const appWindows=windows();const appWindow=appWindows.find(id=>!previous.includes(id))??appWindows.at(-1);
+ // B42: the tab still writes a script. The installed app says so, keeps Neu and
+ // Öffnen locked and takes the script over, exactly as an author would do it.
+ const start=app.locator('#workspace-start');await expect(start).toContainText('schon in einem anderen Fenster');await expect(app.locator('#quick-open')).toBeDisabled();
+ await start.getByRole('button',{name:'Hier weiterarbeiten',exact:true}).click();await expect(app.locator('.tiptap')).toContainText('Xqzwvtrpbnmlkjhgfdsa');await expect(app.locator('#quick-open')).toBeEnabled();
+ await expect(page.locator('#workspace-start')).toContainText('schon in einem anderen Fenster');
  const pwaProof=await check(app,'Strasse',appWindow,'pwa');
  const proof={synthetic:true,url,source,chromeVersion,installedVia:'Chrome PWA.install; PWA.launch',keyboardInput:'native X11 XTest through xdotool',browser:browserProof,pwa:pwaProof};
  await writeFile(resolve(output,'proof.json'),JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify(proof));

@@ -3,7 +3,7 @@
 
 ## V1.0 – B42, B43, B44, I47: Befunde der Gesamtdurchsicht, 24.12.2026
 
-**Status: umgesetzt, Web/PWA; öffentliche Nachprüfung läuft.** Der Anwender hat nach der Gesamtdurchsicht vom 24.12.2026 beauftragt, alle genannten Punkte zu beheben und den Stand als **V1.0** zu veröffentlichen. Damit endet die Kennzeichnung DEV; Folgefassungen heißen V1.0.1, V1.1 und so weiter.
+**Status: geliefert mit [V1.0](RESULT_V1_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `4722382`, [Lauf 51731336025](https://github.com/StromschlagProductions/Stromscript/actions/runs/51731336025), Nachprüfung fortgesetzt in [Lauf 51745344989](https://github.com/StromschlagProductions/Stromscript/actions/runs/51745344989). Der Anwender hat nach der Gesamtdurchsicht vom 24.12.2026 beauftragt, alle genannten Punkte zu beheben und den Stand als **V1.0** zu veröffentlichen. Damit endet die Kennzeichnung DEV; Folgefassungen heißen V1.0.1, V1.1 und so weiter.
 
 - **B42 – Zwei Fenster:** Ein zweites offenes Fenster ließ jede weitere Speicherung des ersten scheitern, schon nach einer Zoomänderung. Jetzt schreibt immer genau ein Fenster. Ein weiteres zeigt das an und übernimmt mit „Hier weiterarbeiten“, nachdem das erste gesichert hat. Bei doppelter Bearbeitung ohne Fensterabstimmung bleibt die zweite Fassung als angeheftete lokale Sicherung erhalten. Idea Lab und persönliches Wörterbuch bleiben in mehreren Fenstern nutzbar.
 - **B43 – Schreibwerkzeuge außerhalb des Skripts:** Format, Fett, Kursiv, Unterstreichen und Ausrichtung sind gesperrt, solange ein anderer Bereich sichtbar ist.
