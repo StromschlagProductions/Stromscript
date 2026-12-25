@@ -121,6 +121,11 @@ test('B46: choosing, browsing and deciding look different; the window fits its c
  const again=(await d.boundingBox())!;for(const key of ['x','y','width','height'] as const)expect(Math.abs(again[key]-chosen[key]),key).toBeLessThanOrEqual(2);
 });
 
+test('B46: a wider system font widens the window instead of breaking the row of areas',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.dialog-doctor .doctor-tabs button{letter-spacing:1.5px}';document.head.append(s);}));
+ const d=await open(page);await expect(d.locator('h3')).toBeVisible();expect(await d.getByRole('tab').evaluateAll(all=>new Set(all.map(b=>Math.round(b.getBoundingClientRect().y))).size)).toBe(1);const r=(await d.boundingBox())!;expect(r.width).toBeGreaterThan(840);expect(r.x+r.width).toBeLessThanOrEqual(1440);
+});
+
 test('B45: every window writes 16 px text under an 18 px title and follows the interface scale',async({page})=>{
  test.setTimeout(120000);const d=await open(page);await d.getByRole('button',{name:'Schließen',exact:true}).click();
  for(const scale of [1,1.25]){

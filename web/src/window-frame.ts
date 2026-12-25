@@ -4,7 +4,7 @@ import './window-frame.css';
 
 type Geometry = { x: number; y: number; width: number; height: number };
 type Options = { title?: string; resizable?: boolean; modal?: boolean; /** Device key: the window opens again where the author left it. */ remember?: string };
-type Frame = { start(origin: HTMLElement | null): void; maximize(): boolean; grow(): void };
+type Frame = { start(origin: HTMLElement | null): void; maximize(): boolean; grow(width?: number): void };
 const frames = new WeakMap<HTMLDialogElement, Frame>();
 let front = 1100;
 
@@ -28,7 +28,7 @@ export function maximizeWindow(dialog: HTMLDialogElement) {
 
 /** Enlarge a window to its content, up to the screen. It never shrinks while
  * open, so its controls stay in place, and never overrides a chosen size. */
-export function growWindow(dialog: HTMLDialogElement) { frames.get(dialog)?.grow(); }
+export function growWindow(dialog: HTMLDialogElement, contentWidth = 0) { frames.get(dialog)?.grow(contentWidth); }
 
 function mount(d: HTMLDialogElement, options: Options): Frame {
   const focused = d.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
@@ -166,8 +166,10 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
     if ((document.activeElement === document.body || d.contains(document.activeElement)) && target?.isConnected && !target.closest('[inert]') && target.getClientRects().length) target.focus({preventScroll:true});
   });
   return {
-    grow() {
+    grow(contentWidth = 0) {
       if (!d.open || full || sized || viewport().width <= 600) return;
+      const style = getComputedStyle(body), missing = Math.ceil(contentWidth - (body.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)));
+      if (missing > 0) { const now = read(), wide = constrain({ ...now, x: now.x - missing, width: now.width + missing }); if (geometry) geometry = wide; write(wide); }
       const r = read(), extra = body.scrollHeight - body.clientHeight;
       if (extra > 0) { const next = constrain({ ...r, height: r.height + extra + 1 }); if (geometry) geometry = next; write(next); }
     },

@@ -91,7 +91,7 @@ export function initializeDialogDoctor(editor: Editor) {
     const body = parts.body; body.replaceChildren(); parts.voice.hidden = area !== "voice" || !result?.voices.length;
     if (area === "voice") voiceHead();
     const testing = area === "voice" && !!blind; parts.actions.hidden = testing;
-    if (testing) { blindTest(body); paint(); growWindow(panel!); return; }
+    if (testing) { blindTest(body); paint(); grow(); return; }
     const all = hints(), hint = selected();
     if (area === "speeches") {
       const label = make("label", body, "Hinweis ab", "doctor-limit"), choice = make("select", label); choice.setAttribute("aria-label", "Lange Reden ab");
@@ -113,10 +113,18 @@ export function initializeDialogDoctor(editor: Editor) {
       face(parts.accept, checked ? "" : "✓", checked ? "Wieder anzeigen" : "So lassen"); parts.accept.classList.toggle("doctor-accept", !checked);
       details(body, hint, checked);
     }
-    paint(); growWindow(panel!); if (go && hint) visit(hint.places[0]);
+    paint(); grow(); if (go && hint) visit(hint.places[0]);
+  }
+  /** All areas stay in one row, whatever the system font measures. */
+  function grow() {
+    const row = parts.tabs.get("names")!.parentElement!, gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    growWindow(panel!, [...parts.tabs.values()].reduce((sum, tab) => sum + tab.getBoundingClientRect().width + gap, 0));
   }
   /** A sign beside the label is decoration, not part of the button's name. */
   function face(button: HTMLButtonElement, before: string, label: string, after = "") {
+    // Saving a note while pressing a button redraws the window. Replacing the
+    // pressed label would make WebKit drop the author's click.
+    const wanted = [before, label, after].join("\n"); if (button.dataset.face === wanted) return; button.dataset.face = wanted;
     const sign = (text: string) => { const node = document.createElement("span"); node.textContent = text; node.setAttribute("aria-hidden", "true"); return node; };
     button.replaceChildren(...(before ? [sign(before), " "] : []), label, ...(after ? [" ", sign(after)] : []));
   }
