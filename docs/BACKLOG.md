@@ -1,6 +1,21 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## B46 – Dialogdoktor: Knopf „✓ So lassen“, größeres Fenster, 25.12.2026
+
+**Status: vom Anwender bestätigt, als To-do vorgemerkt, noch nicht umgesetzt. Erst auf ausdrückliche Freigabe bauen, zusammen mit B45 (vorgesehen: V1.1.1, vor dem Duktus-Check I49).** Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
+
+- [ ] „Gewollt“ und „Gehört zur Figur“ durch einen einheitlichen Knopf **✓ So lassen** ersetzen; die Frage „Gehört das zur Figur?“ bleibt im Text.
+- [ ] Knopf in Grün, mit deutlichem Abstand rechts von **‹ Vorherige** und **Nächste ›**, damit klar ist: Blättern links, Entscheiden rechts.
+- [ ] Nach dem Klick kurz „Abgehakt“ zeigen, dann den nächsten Hinweis.
+- [ ] Fenster von Anfang an deutlich breiter und so hoch wie der Inhalt; Scrollbalken nur, wenn der Bildschirm nicht reicht (vor allem bei „Lange Reden“).
+- [ ] Größe und Position des Fensters auf dem Gerät merken.
+- [ ] Die markierte Stelle im Skript soll trotz größerem Fenster möglichst sichtbar bleiben.
+- [ ] Sämtlicher Text 16 px (B45).
+- [ ] Hilfe, „Was ist neu?“ und Tests auf die neue Beschriftung umstellen. Bereits abgehakte Hinweise bleiben erhalten.
+
+Vom Anwender ausdrücklich gelobt und beizubehalten: Text bei „Wer spricht?“, Springen über die Take-Knöpfe, einstellbare Länge bei „Lange Reden“, „Erklärstellen“.
+
 ## B45 – Einheitliche Schriftgröße in allen Fenstern, 25.12.2026
 
 **Status: vom Anwender bestätigt, für die nächste Version vorgemerkt, noch nicht umgesetzt.** 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
@@ -12,6 +27,8 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 - **Hilfe:** Text 16,8, Inhaltsverzeichnis 15,1, Tastenkürzel 15,5; eigene Vergrößerung A−/A+ erhalten.
 - **Google Drive:** eine Statuszeile 17.
 - **Bereits 16:** Seitenumbrüche, Formatfarben, Rechtschreibung und Wörterbuch, Lokale Sicherungen, Bohemian Typewriter einrichten, Titelblatt-Editor (die Größen im Titelblatt selbst gehören zum Skript und bleiben).
+- **Weitere Fundstellen aus den Stilregeln, noch im Programm nachzumessen:** Ideenberatung (11 bis 15), Rechtschreibung (einzelne Zusätze unter 16).
+- **Offen, vor dem Umbau klären:** Feste Bereiche außerhalb von Fenstern haben ebenfalls Texte mit 12 bis 14 (Story Forge, Timeline, Rollenliste, Ideen). Der Auftrag nennt bisher Fenster.
 - **Noch zu messen:** Unterfenster, Fenster in Story Forge, Idea Lab, Notizen und Besetzung sowie Startfenster.
 
 ## I48 – Dialogdoktor: Hinweise für Hörspieldialoge ohne KI, 25.12.2026
