@@ -1,12 +1,32 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
-## V1.3 – Dual Dialog (I11) und Synonyme (I50), vorgemerkt am 25.12.2026
+## V1.3 – Dual Dialog (I11), Synonyme (I50), Schreibzeile in der Mitte (I15) und Notizen im PDF (I51), vorgemerkt am 25.12.2026
 
-**Status: vorgemerkt, noch kein Auftrag zum Bauen.** Beide Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.
+**Status: vorgemerkt, noch kein Auftrag zum Bauen.** Alle Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.
 
 - **I11 Dual Dialog:** verbindlicher Bedienablauf und Abnahme im Abschnitt I11 unten.
-- **I50 Synonyme:** im nächsten Abschnitt.
+- **I50 Synonyme:** eigener Abschnitt unten.
+- **I15 Schreibzeile in der Mitte / Rest abdunkeln:** eigener Abschnitt unten.
+- **I51 Skriptnotizen im PDF:** eigener Abschnitt unten.
+
+## I15 – Schreibzeile in der Bildschirmmitte und Rest abdunkeln, 25.12.2026
+
+**Status: für V1.3 vorgemerkt, noch kein Auftrag zum Bauen.** Konkretisiert den offenen Typewriter-Modus aus I15. Vorbild sind zwei Funktionen in Fade In.
+
+- **Schreibzeile in der Mitte:** Beim Schreiben bleibt die aktuelle Zeile ungefähr in der Bildschirmmitte, das Skript wandert darunter durch.
+- **Rest abdunkeln:** Alles außer der aktuellen Stelle tritt zurück.
+- Der Anwender nannte beides mit „oder“. Vorschlag: zwei getrennte Schalter unter Ansicht, einzeln oder zusammen nutzbar, anfangs beide aus. Vorschlag für „aktuelle Stelle“: der ganze Take beziehungsweise Absatz am Cursor.
+- Nur Ansicht: Text, Seitenaufteilung, PDF und Spielzeit bleiben unverändert. Blättern mit Mausrad und Klicks darf nicht zurückspringen; mit Fokusmodus, Szenenfokus und Solo/Mute zusammen prüfen. Unabhängig vom Schreibmaschinensound.
+
+## I51 – Skriptnotizen auf Wunsch mit ins PDF, 25.12.2026
+
+**Status: für V1.3 vorgemerkt, noch kein Auftrag zum Bauen.** Bisher erscheinen Skriptnotizen nie im PDF; das bleibt die Voreinstellung.
+
+- Vorschlag: beim PDF-Export bewusst „Skriptnotizen mitdrucken“ wählen. Offene Notizen stehen dann abgesetzt an ihrer Stelle im Skript, erledigte bleiben weg.
+- Notizen brauchen Platz. Seitenzahlen können deshalb vom normalen PDF abweichen; Szenen- und Take-Nummern bleiben gleich. Vor dem Export darauf hinweisen.
+- Sprecher-PDFs, Sammelausgabe, Fountain und Spielzeit bleiben immer ohne Notizen.
+- Hilfe an allen Stellen anpassen, die „nie im PDF“ sagen.
 
 ## I50 – Synonyme nachschlagen, 25.12.2026
 
