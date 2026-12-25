@@ -1,6 +1,23 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.3 – Dual Dialog (I11) und Synonyme (I50), vorgemerkt am 25.12.2026
+
+**Status: vorgemerkt, noch kein Auftrag zum Bauen.** Beide Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.
+
+- **I11 Dual Dialog:** verbindlicher Bedienablauf und Abnahme im Abschnitt I11 unten.
+- **I50 Synonyme:** im nächsten Abschnitt.
+
+## I50 – Synonyme nachschlagen, 25.12.2026
+
+**Status: für V1.3 vorgemerkt, noch kein Auftrag zum Bauen.** Löst den Synonymwunsch aus I02 heraus. Grammatik- und Stilprüfung sind nicht enthalten.
+
+- Vorschlag zur Bedienung: Rechtsklick auf ein Wort → **Synonyme**, Vorschläge nach Bedeutung gruppiert, ein Klick ersetzt das Wort. `Strg+Z` nimmt es zurück.
+- Angaben wie umgangssprachlich, salopp, derb oder Amtsdeutsch sichtbar lassen; sie helfen, das passende Wort für eine Figur zu finden.
+- Datenquelle: [OpenThesaurus](https://www.openthesaurus.de/about/download), wahlweise CC BY-SA 4.0 oder LGPL. Lizenz und Quelle im Programm nennen; Lizenzbedingungen vor der Umsetzung im Original prüfen. Textfassung gepackt etwa 1,6 MB (Stand 24.12.2026).
+- Vollständig offline und ohne KI; kein Text verlässt das Gerät.
+- Bekannte Grenze: Der Wortschatz enthält vor allem Grundformen. Gebeugte Wörter („flüsterte“) erst auf die Grundform zurückführen, möglichst über die vorhandene Rechtschreibprüfung. Das Ersatzwort wird nicht automatisch gebeugt.
+
 ## B46 – Dialogdoktor: Knopf „✓ So lassen“, größeres Fenster, 25.12.2026
 
 **Status: geliefert mit [V1.2](RESULT_V12_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 25.12.2026.** Programmcommit `d81537f`, [Lauf 51809901285](https://github.com/StromschlagProductions/Stromscript/actions/runs/51809901285). Der Anwender möchte wegen der langen Veröffentlichungsläufe keine getrennte V1.1.1. Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
@@ -31,7 +48,7 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 - **Google Drive:** eine Statuszeile 17.
 - **Bereits 16:** Seitenumbrüche, Formatfarben, Rechtschreibung und Wörterbuch, Lokale Sicherungen, Bohemian Typewriter einrichten, Titelblatt-Editor (die Größen im Titelblatt selbst gehören zum Skript und bleiben).
 - **Weitere Fundstellen aus den Stilregeln, noch im Programm nachzumessen:** Ideenberatung (11 bis 15), Rechtschreibung (einzelne Zusätze unter 16).
-- **Weiterhin offen:** Feste Bereiche außerhalb von Fenstern haben ebenfalls Texte mit 12 bis 14 (Story Forge, Timeline, Rollenliste, Ideen). Der Auftrag nennt bisher Fenster.
+- **Feste Bereiche außerhalb von Fenstern** (Story Forge, Timeline, Rollenliste, Ideen) behalten ihre kleineren Texte mit 12 bis 14. Der Anwender hat den Punkt am 25.12.2026 gestrichen: Die Schrift ist dort für ihn in Ordnung. Nicht mehr offen.
 - **Nachgemessen in V1.2:** alle Menüfenster, deren Unterfenster und das Startfenster; Besetzung, Castingtexte und Unterlagen (Tabellenköpfe und Zusätze 16). Ideenberatung an den Stilregeln angepasst.
 
 ## I48 – Dialogdoktor: Hinweise für Hörspieldialoge ohne KI, 25.12.2026
