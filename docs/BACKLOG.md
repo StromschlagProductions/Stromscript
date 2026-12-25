@@ -3,7 +3,7 @@
 
 ## B46 – Dialogdoktor: Knopf „✓ So lassen“, größeres Fenster, 25.12.2026
 
-**Status: vom Anwender bestätigt, als To-do vorgemerkt, noch nicht umgesetzt. Erst auf ausdrückliche Freigabe bauen, zusammen mit B45 (vorgesehen: V1.1.1, vor dem Duktus-Check I49).** Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
+**Status: vom Anwender bestätigt, als To-do vorgemerkt, noch nicht umgesetzt. Erst auf ausdrückliche Freigabe bauen, zusammen mit B45 und dem Sprachduktus I49 in einer einzigen Veröffentlichung V1.2.** Der Anwender möchte wegen der langen Veröffentlichungsläufe keine getrennte V1.1.1. Anlass: „Gewollt“ wurde als „Gewalt“ gelesen und sah aus wie die Blätterknöpfe daneben.
 
 - [ ] „Gewollt“ und „Gehört zur Figur“ durch einen einheitlichen Knopf **✓ So lassen** ersetzen; die Frage „Gehört das zur Figur?“ bleibt im Text.
 - [ ] Knopf in Grün, mit deutlichem Abstand rechts von **‹ Vorherige** und **Nächste ›**, damit klar ist: Blättern links, Entscheiden rechts.
@@ -21,7 +21,7 @@ Vom Anwender ausdrücklich gelobt und beizubehalten: Text bei „Wer spricht?“
 
 ## B45 – Einheitliche Schriftgröße in allen Fenstern, 25.12.2026
 
-**Status: vom Anwender bestätigt, für die nächste Version vorgemerkt, noch nicht umgesetzt.** 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
+**Status: vom Anwender bestätigt, für V1.2 vorgemerkt (gemeinsam mit B46 und I49), noch nicht umgesetzt.** 14 px ist ihm zu klein, krumme Zwischengrößen stören. Ziel bei Oberflächengröße 100 %: sämtlicher Text in Fenstern 16 px, auch Knöpfe, Hinweise, Status, Tabellenköpfe und Links. Vorschlag für Fenstertitel: überall einheitlich 18 px statt 15,4/17,6 px. Breite der Schreibwerkzeug-Fenster anpassen, damit nicht mehr umbricht als bisher.
 
 Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 
@@ -50,7 +50,7 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 
 **Vom Anwender am 25.12.2026 bestätigt:** Der Check wird der fünfte Bereich **„Sprachduktus“** im Dialogdoktor, kein eigenes Fenster. Vorsätze je Figur zum Start: kurze Sätze, redet viel, fragt viel, lässt Sätze offen, dazu ein freies Feld für typische Wörter.
 
-**Ausdrücklich als Versuch vereinbart:** Ob der Check beim Schreiben wirklich hilft, ist offen. Vor der Veröffentlichung privat an den drei vorhandenen Skripten erproben und die Ergebnisse mit dem Anwender besprechen; was nichts bringt, weglassen. Seine Beobachtung dazu: Beim Schreiben klingen Figuren leicht alle ein wenig wie man selbst, Eigenarten bekommen nur manche.
+**Ausdrücklich als Versuch vereinbart:** Ob der Check beim Schreiben wirklich hilft, ist offen. Vor dem Bau der Oberfläche ohne Veröffentlichung und ohne Aufwand für den Anwender privat an den drei vorhandenen Skripten erproben und die Ergebnisse mit dem Anwender besprechen; was nichts bringt, weglassen. Seine Beobachtung dazu: Beim Schreiben klingen Figuren leicht alle ein wenig wie man selbst, Eigenarten bekommen nur manche.
 
 Offene Nebenidee zu I48: Szene samt passender Frage für eine externe KI kopieren, ähnlich der Ideenberatung.
 
