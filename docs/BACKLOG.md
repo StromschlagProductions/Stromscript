@@ -48,7 +48,9 @@ Bestandsmessung an V1.1 (über die Menüs erreichbare Fenster, Chromium):
 
 **Status: für V1.2 vorgemerkt, noch nicht umgesetzt.** Der Anwender möchte erkennen, ob Figuren austauschbar klingen, besonders bei Hauptfiguren, die viel miteinander sprechen. Besprochen: Vergleich von Satz- und Redelänge, Fragen, Ausrufen, offenen Sätzen und typischen Wörtern; Hinweis auf ähnlich klingende Paare; Blindtest mit verdeckten Namen; eigener Vorsatz je Figur („kurze Sätze“, „schwafelt gern“) mit Ausreißern. Mit „Gehört zur Figur“ abgehakte Sprüche aus I48 können dort erscheinen. Figuren mit wenig Text auslassen; ob jemand ängstlich oder arrogant wirkt, wird nicht behauptet.
 
-**Vom Anwender am 25.12.2026 bestätigt:** Der Check wird der fünfte Bereich **„Sprachduktus“** im Dialogdoktor, kein eigenes Fenster. Offen: welche Vorsätze je Figur angeboten werden.
+**Vom Anwender am 25.12.2026 bestätigt:** Der Check wird der fünfte Bereich **„Sprachduktus“** im Dialogdoktor, kein eigenes Fenster. Vorsätze je Figur zum Start: kurze Sätze, redet viel, fragt viel, lässt Sätze offen, dazu ein freies Feld für typische Wörter.
+
+**Ausdrücklich als Versuch vereinbart:** Ob der Check beim Schreiben wirklich hilft, ist offen. Vor der Veröffentlichung privat an den drei vorhandenen Skripten erproben und die Ergebnisse mit dem Anwender besprechen; was nichts bringt, weglassen. Seine Beobachtung dazu: Beim Schreiben klingen Figuren leicht alle ein wenig wie man selbst, Eigenarten bekommen nur manche.
 
 Offene Nebenidee zu I48: Szene samt passender Frage für eine externe KI kopieren, ähnlich der Ideenberatung.
 
