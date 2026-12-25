@@ -1,11 +1,11 @@
-# STROMSCRIPT · V1.1
+# STROMSCRIPT · V1.2
 
 Audio Drama Writing Studio von Stromschlag Productions – Hörspielskripte schreiben, Rollen und Besetzung führen, Ideen sammeln, Spielzeit einschätzen und als PDF ausgeben.
 
 **[STROMSCRIPT öffnen](https://larseickstaedt.de/Stromscript/)** – läuft im Browser auf PC und iPad, lässt sich über Chrome als App installieren und arbeitet danach auch offline.
 
 - [Programmhilfe](https://github.com/StromschlagProductions/Stromscript/tree/feature/web-workplace-publication/docs/hilfe) (auch im Programm unter Hilfe)
-- [Lieferbericht V1.1](https://github.com/StromschlagProductions/Stromscript/blob/feature/web-workplace-publication/docs/RESULT_V11_WEB.md)
+- [Lieferbericht V1.2](https://github.com/StromschlagProductions/Stromscript/blob/feature/web-workplace-publication/docs/RESULT_V12_WEB.md)
 - [Neue Beobachtungen und Wünsche: Issue #6](https://github.com/StromschlagProductions/Stromscript/issues/6)
 
 ## Für die Entwicklung
