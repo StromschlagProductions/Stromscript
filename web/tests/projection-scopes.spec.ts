@@ -8,6 +8,16 @@ test("cursor movement preserves script, page labels and DOM; crossing a scene up
     buffer: Buffer.from(JSON.stringify(writingFixture(2))) });
   await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await expect(page.locator("#status")).toHaveText("Lokal gespeichert");
+  // Both states may still describe the document before the import. Measure the
+  // cursor alone: first let the imported script finish its own projection.
+  await expect(page.locator("#document-tabs [aria-selected=true]")).toContainText("NAVIGATION");
+  await page.evaluate(() => new Promise<void>(done => {
+    let quiet = setTimeout(finish, 700);
+    function again() { clearTimeout(quiet); quiet = setTimeout(finish, 700); }
+    function finish() { window.removeEventListener("strom-statistics", again); done(); }
+    window.addEventListener("strom-statistics", again);
+  }));
+  await expect(page.locator("#paper")).toHaveAttribute("data-pagination", "ready");
   await page.evaluate(async () => {
     const { editor } = await import("/Stromscript/src/main.ts" as string);
     const { scriptIndex } = await import("/Stromscript/src/script-index.ts" as string);
