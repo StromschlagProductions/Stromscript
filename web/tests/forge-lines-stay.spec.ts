@@ -16,7 +16,7 @@ test('the idea line stays while stations and models are clicked through',async({
  expect(await lines(page).locator('.idea-text').evaluate(el=>getComputedStyle(el,'::before').content)).toContain('Ersten Gedanken schreiben');
  for(const id of ['save-cat','hero']){
   const value=await model.locator('option').evaluateAll((all,id)=>(all as HTMLOptionElement[]).find(o=>o.value.startsWith(id))?.value,id);if(!value)continue;await model.selectOption(value);
-  const stations=page.locator('.forge-station');expect(await stations.count()).toBeGreaterThan(4);
+  const stations=page.locator('.forge-station');await expect.poll(()=>stations.count()).toBeGreaterThan(4);
   for(let i=0;i<await stations.count();i++){await stations.nth(i).click();await expect(stations.nth(i)).toHaveAttribute('aria-pressed','true');await expect(lines(page).first()).toBeVisible();await expect(lines(page).first()).toHaveCSS('opacity','1');}
  }
  // Writing works while a station is chosen, line after line.

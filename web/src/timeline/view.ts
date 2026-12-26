@@ -139,6 +139,10 @@ export function createTimeline(host: HTMLElement, source: RuntimeSource, navigat
       drawn?.planTargetSeconds === context.planTargetSeconds;
     if (unchanged) { highlight(); return; }
     drawn = context; tooltip.hidden = true;
+    // The graphic is empty while newer text is being timed. Its place stays, or
+    // the page above would move under the author's pointer (B47).
+    if (snapshot.status === "analyzing" && old?.documentId === snapshot.documentId) { if (!root.style.minHeight) root.style.minHeight = `${root.getBoundingClientRect().height}px`; }
+    else root.style.minHeight = "";
     summary.textContent = "Geschätzte Spielzeit · —";
     status.textContent = snapshot.status === "empty" ? (snapshot.documentId ? (options.planning ? "Noch keine Skriptszenen. Die Grafik zeigt die Planung." : "Noch keine Spielzeit verfügbar.") : "Kein Projekt geöffnet.") : snapshot.status === "analyzing"
       ? "Spielzeit wird berechnet …" : snapshot.status === "error" ? "Spielzeit konnte nicht berechnet werden." : "";

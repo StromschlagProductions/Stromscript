@@ -47,6 +47,7 @@ async function audit(page:Page,place:string,found:string[],only?:string[]){
 const areas:[number,string][]=[[0,'Skript'],[6,'Story Forge'],[1,'Rollen & Besetzung'],[4,'Castingtexte'],[5,'Unterlagen & Berichte'],[7,'Idea Lab']];
 
 test('no area exchanges its controls by itself',async({page})=>{
+ test.skip(!!test.info().config.metadata.scriptToolsBuilt,'The complete audit runs on the source build in both engines.');
  await start(page);await page.setViewportSize({width:1600,height:1000});const found:string[]=[];
  for(const [section,title]of areas){
   await page.locator('#workshop-section-'+section).click();await page.waitForTimeout(1200);
@@ -70,7 +71,9 @@ test('no area exchanges its controls by itself',async({page})=>{
 
 test('a click arrives although typed text is being saved, timed and counted meanwhile',async({page})=>{
  await start(page);await page.setViewportSize({width:1600,height:1000});
- const press=async(target:import('@playwright/test').Locator)=>{const box=(await target.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await stimuli['Text gespeichert'](page);await page.mouse.up();};
+ const press=async(target:import('@playwright/test').Locator)=>{const box=(await target.boundingBox())!;await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await stimuli['Text gespeichert'](page);
+  // Nothing may slide away from under the pressed pointer either.
+  const now=await target.boundingBox();expect(now&&{x:Math.round(now.x),y:Math.round(now.y)}).toEqual({x:Math.round(box.x),y:Math.round(box.y)});await page.mouse.up();};
  await page.locator('#side-tab-roles').click();const solo=page.locator('.solo-s').first();await press(solo);await expect(solo).toHaveAttribute('aria-pressed','true');await solo.click();
  await page.evaluate(()=>(document.querySelector('.tiptap') as any).editor.commands.focus());
  await page.locator('#workshop-section-6').click();const graphic=page.locator('.forge-compact-toggle');if(await graphic.getAttribute('aria-pressed')!=='true')await graphic.click();
@@ -80,6 +83,7 @@ test('a click arrives although typed text is being saved, timed and counted mean
 });
 
 test('no window exchanges its controls by itself',async({page})=>{
+ test.skip(!!test.info().config.metadata.scriptToolsBuilt,'The complete audit runs on the source build in both engines.');
  await start(page);await page.setViewportSize({width:1600,height:1000});const found:string[]=[];
  for(const id of ['find-replace','find-errors','dialog-doctor','spelling-settings-open','format-colors','page-settings','cover-editor-open','runtime-model-comparison','typewriter-settings-open','program-help-open','release-history-open','about-stromscript','locations','local-backups','drive-documents','menu-pdf','preview','print','save-as','open']){
   const opened=await page.evaluate(id=>{const b=document.getElementById(id) as HTMLButtonElement|null;if(!b||b.disabled)return false;b.click();return true;},id);if(!opened){found.push('nicht geöffnet: '+id);continue;}

@@ -18,6 +18,7 @@
 - **Ursache:** Die Drive-Anzeige meldet jede Sekunde ihren Stand. Die Notizliste wurde daraufhin jedes Mal gelöscht und neu gebaut. Fiel das zwischen Drücken und Loslassen der Maustaste, gab es den gedrückten Knopf nicht mehr und der Klick verfiel. Zusätzlich konnte nach einem Ziehvorgang der nächste Klick verschluckt werden.
 - **Auftrag des Anwenders:** das ganze Programm darauf durchsuchen. Betroffen waren außerdem nach jeder gesicherten Texteingabe: Dokument-Tabs, Solo/Mute-Zeilen, Knöpfe am aktuellen Gedanken, Ideenauswahl, Zeitleistenbalken und Szenentabelle.
 - **Regel ab jetzt:** Eine Meldung ohne Änderung baut nichts neu. Zeilen und Knöpfe behalten ihre Elemente; muss wirklich neu gebaut werden, wartet das, solange der Autor darin drückt (`web/src/pointer-hold.ts`).
+- Beim Neuberechnen der Spielzeit leerte sich die Zeitleiste kurz und die Seite konnte unter der Maus wegrutschen. Ihr Platz bleibt jetzt stehen.
 - **Dauerprüfung:** `web/tests/stable-controls.spec.ts` öffnet alle Bereiche, Fenster und Menüs, lässt sichern, abgleichen, umbrechen und rechnen und nennt jedes ohne Grund ausgetauschte Bedienelement.
 
 ## B48 – Story Forge: Ideenzeilen verschwinden beim Anklicken einer Station, 25.12.2026

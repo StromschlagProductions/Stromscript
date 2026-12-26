@@ -376,18 +376,14 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   const nav = await page.locator("#scene-panel").boundingBox(),
     aside = await page.locator("aside").boundingBox();
   // 0.7.2: a long project name and storage place is shown completely instead of
-  // being cut. Only these additional lines are added; the limits for the
-  // surrounding chrome stay 100 and 64 px, and nothing may be hidden.
-  const place = await page.locator("#project-location").evaluate((el) => {
-    const css = getComputedStyle(el);
-    return { extra: Math.max(0, el.getBoundingClientRect().height - parseFloat(css.lineHeight)), hidden: el.scrollWidth - el.clientWidth };
-  });
+  // being cut. B49: it stands in the left navigation now, so the right one has
+  // to meet the unchanged limits without any allowance.
+  const place = await page.locator("#project-location").evaluate((el) => ({
+    left: !!el.closest("#workshop"), hidden: el.scrollWidth - el.clientWidth }));
+  expect(place.left).toBe(true);
   expect(place.hidden).toBeLessThanOrEqual(1);
-  expect(place.extra).toBeLessThan(18);
-  expect(aside!.height - nav!.height - place.extra).toBeLessThan(100);
-  expect(
-    (await page.locator("#navigator-status").boundingBox())!.height - place.extra,
-  ).toBeLessThan(64);
+  expect(aside!.height - nav!.height).toBeLessThan(100);
+  expect((await page.locator("#navigator-status").boundingBox())!.height).toBeLessThan(64);
   // I22 intentionally replaces the historical pale solid selection with a
   // neutral anthracite gradient. Script/PDF color requirements above/below stay.
   const sceneSelection = await page.locator('#scenes button[aria-current="true"]')
