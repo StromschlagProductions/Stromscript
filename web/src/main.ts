@@ -33,6 +33,7 @@ import {
   activeEntry,
   capture,
   recoveryWorkspace,
+  takeStartNotice,
   markWorkspaceChanged,
   refreshDocumentAvailability,
 } from "./workspace";
@@ -59,6 +60,7 @@ import { pagination } from "./pagination";
 import { dualDialogue } from "./dual-dialogue/view";
 import { initializeSynonyms } from "./synonyms/window";
 import { initializeWritingView, writingView } from "./writing-view";
+import { el, modal } from "./dialog";
 import { initializeDualDialogue } from "./dual-dialogue/command";
 import { refine, derived } from "./refinement";
 import { isNative } from "./native-bridge";
@@ -679,6 +681,11 @@ status.textContent = workspaceReady
   : "Alte Ablage nicht lesbar – getrennter Wiederherstellungsbereich";
 editor.view.focus();
 showStartupIntro();
+const startNotice = takeStartNotice();
+if (startNotice) {
+  const dialog = modal(startNotice.title);
+  for (const text of startNotice.text) el("p", dialog, text);
+}
 
 if (import.meta.env.PROD && !isNative && "serviceWorker" in navigator)
   import("./web-update").then(({ initializeWebUpdates }) => initializeWebUpdates(import.meta.env.BASE_URL))

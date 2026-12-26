@@ -130,7 +130,10 @@ export function identityPlugin() {
         if (!attrs.id || previous?.attrs.id !== attrs.id) {
           if (!seen) {
             seen = new Set();
-            state.doc.forEach((n, p) => { if (!positions.has(p) && n.attrs.id) seen!.add(n.attrs.id); });
+            // A changed paragraph that keeps its own id owns it as well (B51).
+            state.doc.forEach((n, p) => {
+              if (n.attrs.id && (!positions.has(p) || p <= old.doc.content.size && old.doc.nodeAt(p)?.attrs.id === n.attrs.id)) seen!.add(n.attrs.id);
+            });
           }
           if (!attrs.id || seen.has(attrs.id)) attrs.id = newId();
           seen.add(attrs.id);

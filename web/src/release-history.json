@@ -1,5 +1,21 @@
 [
   {
+    "version": "V1.4.2",
+    "date": "2026-12-26",
+    "title": "Projektsuche und Schutz deiner Skripte",
+    "new": [
+      "Ein beschädigtes Skript sperrt die übrigen nicht mehr. Sind die bisherigen Skripte nach einem Start im Wiederherstellungsbereich wieder lesbar, öffnet STROMSCRIPT sie von selbst. Was du dort inzwischen geschrieben hast, kommt als eigener Tab mit."
+    ],
+    "improved": [
+      "Alt+Z zeigt die Schreibstelle zusammen mit dem Text davor. Mit „Schreibzeile in der Mitte“ steht sie in der Fenstermitte."
+    ],
+    "fixed": [
+      "Die Eingabetaste in der Projektsuche springt nur noch zum Treffer. Vorher konnte sie den gefundenen Text löschen und danach das Öffnen aller Skripte verhindern.",
+      "„Springen“ unter Unterlagen & Berichte zeigt wieder die Stelle im Skript statt einer leeren Fläche.",
+      "Ist die linke Leiste offen und die rechte geschlossen, passt das Skript genau in den freien Platz. Seitenrand und Bildlaufleiste werden nicht mehr abgeschnitten."
+    ]
+  },
+  {
     "version": "V1.4.1",
     "date": "2026-12-26",
     "title": "Dateimenü und Skriptnotizen",

@@ -82,11 +82,12 @@ export function projectSearch(editor: Editor, ideas: Ideas, initial = '') {
     d.querySelector('.search-filters')!.append(label);
   }
   const lifetime = new AbortController();
-  let timer = 0, version = 0;
+  let timer = 0, version = 0, openFirst = false;
   function refresh() {
     clearTimeout(timer);
     const current = ++version;
     list.replaceChildren();
+    openFirst = false;
     more.hidden = true;
     more.onclick = null;
     const value = input.value.trim();
@@ -128,6 +129,7 @@ export function projectSearch(editor: Editor, ideas: Ideas, initial = '') {
           visit(editor, ideas, item, at, end - at);
         };
         list.append(b);
+        if (openFirst) { b.click(); return; }
         if (++count % 50 === 0) {
           more.hidden = false;
           status.textContent = count + ' Treffer angezeigt';
@@ -141,7 +143,15 @@ export function projectSearch(editor: Editor, ideas: Ideas, initial = '') {
   }
   input.value = initial;
   input.oninput = refresh;
-  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) list.querySelector('button')?.click(); };
+  input.onkeydown = e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    // The jump focuses the script. Without this the same key press would go on
+    // to replace the found text there with a new paragraph (B51).
+    e.preventDefault();
+    if (e.repeat) return;
+    const first = list.querySelector('button');
+    if (first) first.click(); else openFirst = true;
+  };
   scope.onchange = refresh;
   for (const type of ['strom-document-changed','strom-document-replaced','strom-unsaved'])
     window.addEventListener(type, () => d.close(), { signal: lifetime.signal });

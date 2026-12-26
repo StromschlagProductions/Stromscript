@@ -1,4 +1,4 @@
-import { validate, type Document, newId } from "./model";
+import { repairParagraphIds, validate, type Document, newId } from "./model";
 import contract from "../../shared/drive-v1.json" with { type: "json" };
 export { contract as driveContract };
 export interface Revision {
@@ -94,6 +94,7 @@ export function decodeRevision(
   if (r.application !== contract.application || r.schema !== 1)
     throw Error("Unbekanntes Drive-Projektformat.");
   const info = revisionInfo(r);
+  r.document = repairParagraphIds(r.document);
   validate(r.document);
   if (
     r.document.documentId !== undefined &&

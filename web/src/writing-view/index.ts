@@ -32,6 +32,8 @@ function bright(state: EditorState) {
   }
   return DecorationSet.create(doc, list);
 }
+/** The author keeps the writing line in the middle of the window. */
+export const centersWriting = () => active.center;
 let center: (() => void) | undefined;
 function centering(view: EditorView) {
   const main = document.querySelector<HTMLElement>("main")!;

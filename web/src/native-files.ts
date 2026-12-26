@@ -23,7 +23,7 @@ import {
   entrySignature,
   markEntryDirty,
 } from "./workspace";
-import { validate } from "./model";
+import { repairParagraphIds, validate } from "./model";
 import { button, el, modal } from "./dialog";
 import {
   currentWindow,
@@ -169,7 +169,7 @@ function openText(
 ) {
   let document: ReturnType<typeof validate>;
   try {
-    document = validate(JSON.parse(text));
+    document = validate(repairParagraphIds(JSON.parse(text)));
   } catch (e) {
     throw Error(
       "Die Datei ist kein gültiges STROMSCRIPT-Projekt" +

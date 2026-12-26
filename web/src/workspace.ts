@@ -12,7 +12,7 @@ import { claimWorkspace, requestWorkspace, yieldWorkspace } from "./window-owner
 import { deviceView, restoreLegacyView, viewProjection } from "./view-state";
 import { closeHistory } from "@tiptap/pm/history";
 import { documentEditOpen, DocumentInUse, flushDocumentControls, closeDocumentDialogs } from "./edit-leases";
-import { get, set, update } from "idb-keyval";
+import { get, keys, set, update } from "idb-keyval";
 import { writeWorkspace, backupOperation, type RetainedField } from "./workspace-store";
 import {
   canonical,
@@ -29,6 +29,7 @@ import {
   registerIdentityWriter,
   toEditor,
   newId,
+  repairParagraphIds,
   validate,
   type Document,
   project,
@@ -387,6 +388,7 @@ export async function loadEntry(id: string, wanted: () => void = () => {}): Prom
   const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;
   wanted();
   if (!loaded || loaded.id !== id) throw Error("Lokales Dokument ist nicht verfügbar.");
+  repairEntry(loaded);
   validate(loaded.document);
   workspace.documents[id] = loaded;
   // Both callers are explicit open operations. Register the lifetime before
@@ -758,22 +760,91 @@ export async function initializeWorkspace(
   });
   return workspace;
 }
-async function loadStoredWorkspace() {
-  key = localStorage.getItem("stromscript-workspace-key") || "stromscript-workspace-04";
-  const saved = await readWorkspace(key);
-  if (saved) {
-    if (
-      saved.version !== 4 ||
-      !Array.isArray(saved.order) ||
-      new Set(saved.order).size !== saved.order.length ||
-      (saved.order.length ? !saved.order.includes(saved.active) : saved.active !== "")
-    )
-      throw Error("Lokale Dokumentablage ist beschädigt.");
-    for (const id of Object.keys(saved.documents)) {
-      if (!saved.documents[id] || saved.documents[id].id !== id)
-        throw Error("Dokumentreferenz ist beschädigt.");
-      validate(saved.documents[id].document);
+const mainKey = "stromscript-workspace-04", recoveryPrefix = "stromscript-recovery-";
+/** What the author should know about the last start, shown once by the shell. */
+let startNotice: { title: string; text: string[] } | undefined;
+export function takeStartNotice() { const notice = startNotice; startNotice = undefined; return notice; }
+/** Every copy inside one record is repaired alike, see repairParagraphIds. */
+function repairEntry(entry: Entry) {
+  const document = repairParagraphIds(entry.document);
+  if (document !== entry.document) { entry.document = document; entry.changed = true; }
+  if (entry.savedDocument) entry.savedDocument = repairParagraphIds(entry.savedDocument);
+  const revision = entry.drive?.pending?.revision;
+  if (revision?.document) revision.document = repairParagraphIds(revision.document);
+}
+/** One damaged script must not lock all others (B52). It leaves the open tabs,
+ * but its record stays untouched in the local storage. */
+function checkEntries(saved: any): string[] {
+  if (
+    saved.version !== 4 ||
+    !Array.isArray(saved.order) ||
+    new Set(saved.order).size !== saved.order.length ||
+    (saved.order.length ? !saved.order.includes(saved.active) : saved.active !== "")
+  )
+    throw Error("Lokale Dokumentablage ist beschädigt.");
+  const unreadable: string[] = [];
+  for (const id of Object.keys(saved.documents)) {
+    const entry = saved.documents[id] as Entry | undefined;
+    if (!entry || entry.id !== id) throw Error("Dokumentreferenz ist beschädigt.");
+    try { repairEntry(entry); validate(entry.document); }
+    catch (error) {
+      if (!saved.split) throw error;
+      saved.closed ??= {};
+      saved.closed[id] = entryHeader(entry);
+      delete saved.documents[id];
+      saved.order = saved.order.filter((other: string) => other !== id);
+      if (saved.active === id) saved.active = saved.order[0] ?? "";
+      unreadable.push(entry.name);
     }
+  }
+  return unreadable;
+}
+/** Way back from an emergency start: as soon as the usual storage is readable
+ * again it is used, and everything written meanwhile comes along as own tabs. */
+async function leaveRecovery(saved: any): Promise<string[]> {
+  const known = new Set(Object.values(saved.documents as Record<string, Entry>).map(entry => entry.document.documentId).filter(Boolean));
+  const brought: string[] = [];
+  const areas = (await keys()).filter((k): k is string => typeof k === "string" && k.startsWith(recoveryPrefix) && !k.includes(":entry:"));
+  for (const area of areas) {
+    const stored = await readWorkspace(area);
+    if (!stored) continue;
+    for (const id of [...stored.order, ...Object.keys(stored.closed ?? {})]) {
+      const entry = (stored.documents[id] ?? await readEntry(area, id)) as Entry | undefined;
+      if (!entry || saved.documents[id] || saved.closed?.[id]) continue;
+      try { repairEntry(entry); validate(entry.document); } catch { continue; }
+      if (!entry.document.project && !entry.document.blocks.some(b => b.runs.some(run => run[0].trim()))) continue;
+      if (entry.document.documentId && known.has(entry.document.documentId)) {
+        // The same project is open here already; keep this version beside it.
+        for (const field of ["drive", "file", "target", "sharing", "sharingAccount", "savedDocument", "savedSignature", "savedName", "savedAt"] as const) delete entry[field];
+        entry.document = { ...entry.document, documentId: undefined };
+        delete entry.document.documentId;
+        entry.name += " (Wiederherstellung)";
+        entry.changed = true;
+      }
+      saved.documents[id] = entry;
+      saved.order.push(id);
+      if (!saved.active) saved.active = id;
+      brought.push(entry.name);
+    }
+  }
+  return brought;
+}
+async function loadStoredWorkspace() {
+  key = localStorage.getItem("stromscript-workspace-key") || mainKey;
+  let saved: any, unreadable: string[] = [], brought: string[] | undefined;
+  if (key.startsWith(recoveryPrefix)) {
+    try {
+      const usual: any = await readWorkspace(mainKey);
+      if (usual?.split) {
+        const names = checkEntries(usual);
+        brought = await leaveRecovery(usual);
+        saved = usual; unreadable = names; key = mainKey;
+      }
+    } catch { brought = undefined; /* still unreadable: stay in the recovery area */ }
+  }
+  saved ??= await readWorkspace(key);
+  if (saved) {
+    if (!brought) unreadable = checkEntries(saved);
     if (!saved.split && !(await get("stromscript-workspace-before-05")))
       await set("stromscript-workspace-before-05", structuredClone(saved));
     workspace = saved;
@@ -824,6 +895,17 @@ async function loadStoredWorkspace() {
   if (!workspace.split) await persistWorkspace(false);
   else for (const entry of Object.values(workspace.documents))
     storedEntries.set(entry.id, { document: entry.document, saved: entry.savedDocument, stamp: recordStamp(entry) });
+  if (brought) {
+    // Only a confirmed common record ends the emergency start.
+    for (const entry of Object.values(workspace.documents)) storedEntries.delete(entry.id);
+    await persistWorkspace(false);
+    localStorage.setItem("stromscript-workspace-key", key);
+  }
+  const text: string[] = [];
+  if (brought) text.push("Deine bisherigen Skripte sind wieder geöffnet.");
+  if (brought?.length) text.push("Aus dem Wiederherstellungsbereich übernommen: " + brought.join(", ") + ".");
+  if (unreadable.length) text.push("Nicht lesbar und deshalb nicht geöffnet: " + unreadable.join(", ") + ". Der gespeicherte Stand bleibt auf diesem Gerät erhalten. Unter Datei → Lokale Sicherungen … findest du frühere Fassungen.");
+  if (text.length) startNotice = { title: brought ? "Skripte wiederhergestellt" : "Ein Skript konnte nicht geöffnet werden", text };
 }
 
 /** Leave the script to another window; its data stays in the local storage. */

@@ -157,6 +157,14 @@ Der Reihe nach prüfen:
 
 <!-- suchbegriffe: Projekt weg, verschwunden, nicht gefunden, verloren, wo ist mein Skript, finden, suchen -->
 
+## Situation: Beim Start steht „Wiederherstellungsbereich“ {#speichern-wiederherstellungsbereich}
+
+STROMSCRIPT konnte die gespeicherten Skripte beim Start nicht lesen. Sie sind nicht gelöscht, sondern liegen weiter im Browser.
+
+1. Lösche keine Browserdaten und keinen Browserverlauf.
+2. Lade STROMSCRIPT neu. Sind deine Skripte wieder lesbar, öffnen sie sich von selbst. Was du im Wiederherstellungsbereich geschrieben hast, bleibt als eigener Tab erhalten.
+3. Ist nur ein einzelnes Skript nicht lesbar, öffnen sich alle anderen wie gewohnt. Ein Hinweis nennt den Namen. Frühere Fassungen findest du unter **Datei → Lokale Sicherungen …**.
+
 ## Situation: STROMSCRIPT ist in zwei Fenstern offen {#speichern-zwei-fenster}
 
 Das passiert leicht, etwa wenn die installierte App läuft und du STROMSCRIPT zusätzlich im Browser öffnest. Damit nichts verloren geht, schreibt immer nur **ein** Fenster am Skript. Das andere zeigt „STROMSCRIPT ist schon in einem anderen Fenster geöffnet“.

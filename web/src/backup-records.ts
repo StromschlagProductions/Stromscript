@@ -1,5 +1,5 @@
 import { createStore, get } from "idb-keyval";
-import { validate } from "./model";
+import { repairParagraphIds, validate } from "./model";
 import type { LocalBackup } from "./workspace";
 export type BackupHeader = Omit<LocalBackup, "document">;
 interface Index { version: 1; items: BackupHeader[] }
@@ -65,6 +65,7 @@ export async function readBackup(id: string): Promise<LocalBackup> {
   await indexed(() => undefined);
   const backup = await get<LocalBackup>(recordKey(id));
   if (!backup || backup.id !== id) throw Error("Die gewählte Sicherung ist nicht verfügbar.");
+  backup.document = repairParagraphIds(backup.document);
   validate(backup.document);
   return backup;
 }

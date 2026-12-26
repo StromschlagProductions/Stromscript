@@ -17,20 +17,19 @@ import {
 } from "./model";
 import { analyze, text } from "./production";
 import { download } from "./download";
+import { revealPassage } from "./script-tools/reveal";
+import { alignSceneViewport } from "./zoom-anchor";
 import { el, button, input, area, choose, modal, check } from "./dialog";
 import { roleBatchPanel } from "./role-batch-panel";
 export { casting } from "./management";
 function jump(editor: Editor, index: number) {
   let i = 0;
-  editor.state.doc.forEach((node, pos) => {
-    if (i++ === index)
-      editor
-        .chain()
-        .focus()
-        .setTextSelection(pos + 1)
-        .scrollIntoView()
-        .run();
-  });
+  let target: number | undefined;
+  editor.state.doc.forEach((_node, pos) => { if (i++ === index) target = pos + 1; });
+  if (target === undefined) return;
+  // Reports fill the work area: go back to the script before showing the passage.
+  revealPassage(editor, target, target);
+  alignSceneViewport(editor.view.dom, target);
 }
 export { coverDesigner } from "./cover";
 const reportSelection = new WeakMap<object, string>();

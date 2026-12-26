@@ -1,7 +1,8 @@
 import type { Editor } from '@tiptap/core';
 import { activeEntry, type Entry } from './workspace';
 import { revealPassage } from './script-tools/reveal';
-import { alignSceneViewport } from './zoom-anchor';
+import { contextViewport } from './zoom-anchor';
+import { centersWriting } from './writing-view';
 
 /** One session bookmark per open script. Reading and cursor moves never overwrite it. */
 export function initializeWritingPosition(editor: Editor) {
@@ -38,7 +39,8 @@ export function initializeWritingPosition(editor: Editor) {
     if (target === undefined) { marks.delete(owner); refresh(); return; }
     if (document.body.classList.contains('page-overview')) document.getElementById('page-overview-toggle')?.click();
     revealPassage(editor, target, target);
-    alignSceneViewport(editor.view.dom, target);
+    // What was written just before belongs to it, so never at the very top (B55).
+    contextViewport(editor.view.dom, target, centersWriting() ? .48 : 1 / 3);
   };
   const key = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.repeat || e.isComposing || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||

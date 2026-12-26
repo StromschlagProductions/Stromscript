@@ -3,6 +3,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import {
   newId,
   normalize,
+  repairParagraphIds,
   validate,
   type Document,
   type Block,
@@ -557,7 +558,7 @@ export async function importFile(file: File): Promise<Document> {
       "Datei überschreitet die zulässige Größe (Import 20 MB, Projekt 80 MB).",
     );
   if (extension === "stromscript")
-    return validate(JSON.parse(await file.text()));
+    return validate(repairParagraphIds(JSON.parse(await file.text())));
   if (extension === "fountain" || extension === "txt") {
     const text = await file.text();
     return importedDocument(extension === "fountain" ? parseFountain(text) : textDocument(text, 1).doc, extension, text);

@@ -21,6 +21,7 @@ body.workshop-open #workshop { transform: translateX(0); pointer-events: auto; }
   body.workshop-moving #workshop-heading { transition: left var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
   body:is(.workshop-moving,.navigator-moving) main { transition: left var(--workshop-motion) cubic-bezier(.4,0,.2,1), width var(--workshop-motion) cubic-bezier(.4,0,.2,1); }
   body main { left: var(--workshop-space); width: max(0px,calc(100% - var(--navigator-width) - 6px - var(--workshop-space))); }
+  body.no-nav main { width: calc(100% - var(--workshop-space)); }
   body.production-area main, body.production-area > aside, body.production-area #workspace-separator { visibility: hidden; }
   body.focus main, body.focus.workshop-open main { left: 0; width: 100%; }
 }

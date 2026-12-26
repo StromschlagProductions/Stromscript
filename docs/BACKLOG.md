@@ -1,6 +1,16 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.4.2 – Gründliche Prüfung von V1.4.1 (B51 bis B55), 26.12.2026
+
+**Status: umgesetzt, vom Anwender am 26.12.2026 zur Veröffentlichung freigegeben.** Auftrag: „Willst du noch mal die neue App auf Funktionalität und Fehler checken?“ Prüfung in `web/tests/corrections142.spec.ts`.
+
+- **B51 Projektsuche (seit V1.4):** Die Eingabetaste sprang zum Treffer und wirkte danach noch im Skript. Der gefundene Text wurde gelöscht und der Absatz geteilt; beide Teile trugen dieselbe Kennung. Die Taste gehört jetzt nur noch der Suche, auch wenn sie vor dem ersten Treffer gedrückt wird. Geteilte Absätze erhalten in jedem Fall eigene Kennungen.
+- **B52 Alle Skripte gesperrt (Folge von B51):** Eine doppelte Kennung machte beim nächsten Start die ganze lokale Ablage unlesbar. Doppelte Kennungen werden beim Laden, Öffnen und Abgleichen einheitlich repariert. Ein unlesbares Skript wird einzeln ausgelassen, sein Datensatz bleibt unverändert liegen. Aus dem Wiederherstellungsbereich führt der nächste Start zurück, dort Geschriebenes kommt als eigener Tab mit.
+- **B53 Unterlagen & Berichte → Springen:** endete auf einer leeren Fläche. Führt jetzt ins Skript zur Stelle.
+- **B54 Seitenleisten:** Bei offener linker und geschlossener rechter Leiste war das Skript um die linke Leiste zu breit. Seitenrand und Bildlaufleiste lagen außerhalb des Fensters.
+- **B55 Alt+Z:** Die Schreibstelle stand ganz oben ohne Text davor. Sie steht jetzt im oberen Drittel, mit „Schreibzeile in der Mitte“ in der Mitte.
+
 ## V1.4.1 – Dateimenü, Berichte und Notizansicht, 26.12.2026
 
 - **I29 / I53** Die Offline-Prüfung folgt direkt auf „Lokale Sicherungen …“. Google Drive schließt das Dateimenü ab. Die frühere Zuordnung unter Datei → Projekt entfällt.

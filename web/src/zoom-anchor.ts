@@ -22,6 +22,8 @@ export const releaseZoomViewport = (editor: HTMLElement) => anchors.get(editor)?
 export const holdWritingViewport = (editor: HTMLElement) => { const anchor = anchors.get(editor); anchor?.begin(); anchor?.finish(); };
 /** Explicit scene navigation replaces the old read position after selecting it. */
 export const alignSceneViewport = (editor: HTMLElement, pos: number) => anchors.get(editor)?.align(pos);
+/** Return to a writing place: with the text before it, or in the middle. */
+export const contextViewport = (editor: HTMLElement, pos: number, share: number) => anchors.get(editor)?.align(pos, undefined, share);
 /** Finding navigation uses this same viewport owner, so pagination/zoom cannot
  * later impose an opposing edge scroll. A movable tool may obscure one part. */
 export const centerFindingViewport = (editor:HTMLElement,pos:number,obstruction:HTMLElement,valid:()=>boolean) => anchors.get(editor)?.align(pos,{obstruction,valid});
@@ -90,12 +92,12 @@ export class ZoomAnchor {
     this.revision++; this.observe(); this.finish();
   }
   /** Keep the original line through a burst, even before an earlier zoom paints. */
-  align(pos: number,center?:Anchor['center']) {
+  align(pos: number,center?:Anchor['center'],share=0) {
     this.release();
     const current = this.scope(), point = this.view.state.doc.resolve(pos);
     if (!current || this.viewport.inert || !point.depth || !point.parent.isTextblock || !point.parent.attrs.id) return;
     this.anchor = { doc: this.view.state.doc, block: point.before(), id: point.parent.attrs.id,
-      offset: point.parentOffset, height: 8, current,...(center?{center}:{}) };
+      offset: point.parentOffset, height: Math.max(8, this.viewport.getBoundingClientRect().height * share), current,...(center?{center}:{}) };
     this.revision++; this.observe(); this.finish();
   }
   begin() {

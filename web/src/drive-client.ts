@@ -1,5 +1,5 @@
 import {LabDrive} from './idea-lab/drive';
-import { validate } from "./model";
+import { repairParagraphIds, validate } from "./model";
 import {
   driveContract as c,
   metadata,
@@ -456,7 +456,7 @@ export class DriveApi {
           api + `files/${fileId}?alt=media&supportsAllDrives=true`,
         )
       ).text();
-      const parsed = validate(JSON.parse(currentBody));
+      const parsed = validate(repairParagraphIds(JSON.parse(currentBody)));
       if (
         canonical(parsed) === body &&
         fresh.name === name &&

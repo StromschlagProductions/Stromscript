@@ -63,5 +63,6 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Notizen drucken, Notizen im PDF, Skriptnotizen mitdrucken, Arbeitsfassung
 - Schreibstelle, Schreibort, zurückspringen, Alt+Z
 - Projektsuche, alle Skripte, projektweit, durchsuchen
+- Wiederherstellungsbereich, Skripte weg, Skripte verschwunden, alte Ablage nicht lesbar, beschädigt
 - Offline-Bereitschaft, Offlineprüfung, ohne Netz
 - Textbreite, automatischer Zoom, Fensterbreite

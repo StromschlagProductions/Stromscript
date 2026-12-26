@@ -27,6 +27,24 @@ export interface Document {
 const uuid = (s: unknown) =>
   typeof s === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+/** B52: a paragraph id used twice made a whole script unreadable. The first
+ * paragraph keeps the id, later ones get the next free one. The result depends
+ * only on the content, so every copy of a script is repaired identically. */
+export function repairParagraphIds<T>(data: T): T {
+  const blocks = (data as Document | undefined)?.blocks;
+  if (!Array.isArray(blocks)) return data;
+  const used = new Set(blocks.map(b => b?.id)), seen = new Set<string>();
+  if (used.size === blocks.length) return data;
+  const repaired = blocks.map(b => {
+    if (!b || !uuid(b.id) || !seen.has(b.id)) { if (b) seen.add(b.id); return b; }
+    let id = b.id;
+    do id = id.slice(0, 24) + ((parseInt(id.slice(24), 16) + 1) % 2 ** 48).toString(16).padStart(12, "0");
+    while (used.has(id));
+    used.add(id); seen.add(id);
+    return { ...b, id };
+  });
+  return { ...data, blocks: repaired };
+}
 export function validate(data: unknown): Document {
   const d = data as Document;
   if (
