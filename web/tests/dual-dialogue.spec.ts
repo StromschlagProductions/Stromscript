@@ -71,6 +71,7 @@ test('Hinweise statt falscher Paare; Geräusch dazwischen trennt nur die Anzeige
  await open(page);
  await at(page,1).click();await command(page);await expect(page.locator('#dual-notice')).toContainText('ersten der beiden Takes');
  await at(page,8).click();await command(page);await expect(page.locator('#dual-notice')).toContainText('kein weiterer');
+ await expect.poll(()=>page.locator('#dual-notice').evaluate(n=>{const r=n.getBoundingClientRect();n.style.pointerEvents='auto';const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);n.style.pointerEvents='';return top===n;}),{message:'B56: der Hinweis liegt sichtbar über dem Skript'}).toBe(true);
  await at(page,2).click();await command(page);await expect(page.locator('#dual-notice')).toHaveCount(0);
  await at(page,3).click();await page.keyboard.press('End');await page.keyboard.press('Tab');await page.keyboard.type('Knall.');await expect(page.locator('.dual-pull')).toHaveCount(0);
  await page.keyboard.press('Control+z');await page.keyboard.press('Control+z');await expect(page.locator('.dual-pull')).toHaveCount(1);

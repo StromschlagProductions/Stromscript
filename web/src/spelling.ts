@@ -47,7 +47,7 @@ export const attachSpellingContext = (parent:HTMLElement,pos:number) => attachCo
 function notice(text:string,error=false) {
   document.querySelector('#spelling-notice')?.remove();
   const p = el('p',document.body,text); p.id='spelling-notice'; p.className='operation-notice'; p.role=error?'alert':'status';
-  if (!error) setTimeout(()=>p.remove(),4500);
+  setTimeout(()=>p.remove(),error?12000:4500);
 }
 let attachIdea:(parent:HTMLElement,pos:number)=>void=()=>{};
 let attachNote:(parent:HTMLElement,id:string,field:HTMLTextAreaElement)=>void=()=>{};

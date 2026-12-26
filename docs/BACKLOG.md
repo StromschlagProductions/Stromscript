@@ -1,6 +1,12 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.4.3 – Hinweise sichtbar (B56), 26.12.2026
+
+**Status: umgesetzt und in diesem Branch enthalten, noch nicht veröffentlicht. Der Anwender hat am 26.12.2026 entschieden: kein eigener Lauf, geht mit der nächsten Veröffentlichung mit.** Die nächste Fassung übernimmt den Eintrag in „Was ist neu?“. Gemeldet: „Ich gehe auf Bearbeiten, klicke auf Dual Dialog, es tut sich nix.“
+
+- **B56:** Zwischen den Takes stand etwas anderes, zum Beispiel ein SFX. Der vorgesehene Hinweis lag seit V1.3 unsichtbar hinter dem Skript, ebenso die kurzen Hinweise zu Rechtschreibung und Zwischenablage. Alle erscheinen jetzt unten im Fenster. Bei Dual Dialog nennt der Hinweis, was dazwischensteht.
+
 ## V1.4.2 – Gründliche Prüfung von V1.4.1 (B51 bis B55), 26.12.2026
 
 **Status: geliefert mit V1.4.2, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `62d2f5e`, Veröffentlichungslauf 51994907211. Auftrag: „Willst du noch mal die neue App auf Funktionalität und Fehler checken?“ Prüfung in `web/tests/corrections142.spec.ts`.

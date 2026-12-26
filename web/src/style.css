@@ -621,6 +621,10 @@ dialog th {
 .project-dialog {
   min-width: min(760px, 94vw);
 }
+/* B56: short answers of a command. Without a place of their own they lay
+   behind the script and nobody ever saw them. */
+.operation-notice { position: fixed; z-index: 11001; bottom: 28px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(640px, 92vw); margin: 0; padding: 14px 20px; border: 1px solid #d9a441; border-radius: 8px; background: #262d34; color: #f2f5f7; font: calc(16px * var(--ui-scale, 1))/1.45 Inter, sans-serif; box-shadow: 0 8px 28px #000a; pointer-events: none; }
+@media print { .operation-notice { display: none; } }
 #import-notices { width: min(680px, 94vw); min-width: 0; box-sizing: border-box; }
 #import-notices li { overflow-wrap: anywhere; }
 .dialog-tabs {

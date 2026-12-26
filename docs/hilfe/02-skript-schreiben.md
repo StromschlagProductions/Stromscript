@@ -103,7 +103,7 @@ Mit **Dual Dialog** stehen zwei Takes nebeneinander. So sieht man sofort, dass b
 
 Gut zu wissen:
 
-- Es sind immer genau zwei Takes, und sie müssen direkt aufeinander folgen. Steht ein Geräusch, eine Handlung oder eine neue Szene dazwischen, sagt dir ein kurzer Hinweis, woran es liegt.
+- Es sind immer genau zwei Takes, und sie müssen direkt aufeinander folgen. Steht ein Geräusch, eine Handlung oder eine neue Szene dazwischen, sagt dir ein kurzer Hinweis unten im Fenster, was es ist. Ob dieselbe oder eine andere Rolle folgt, spielt keine Rolle.
 - Beide behalten ihre Nummer, ihre Rolle und ihre Spielanweisungen. Der Text bleibt normal bearbeitbar und gleich groß, er bricht nur früher um.
 - Fügst du später etwas dazwischen ein, stehen beide wieder untereinander. Nimmst du es heraus, sind sie wieder ein Paar.
 - Ein Paar bleibt auf einer Seite zusammen. Nur wenn es länger ist als eine ganze Seite, läuft jede Spalte für sich weiter.

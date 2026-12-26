@@ -7,7 +7,7 @@ function hint(text: string) {
   const notice = document.createElement("p");
   notice.id = "dual-notice"; notice.className = "operation-notice"; notice.role = "status"; notice.textContent = text;
   document.body.append(notice);
-  setTimeout(() => notice.remove(), 6000);
+  setTimeout(() => notice.remove(), 9000);
 }
 export function runDualDialogue(editor: Editor) {
   if (!activeEntry()) return;

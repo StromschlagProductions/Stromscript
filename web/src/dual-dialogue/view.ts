@@ -3,7 +3,7 @@ import type { Fragment, Node as PMNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { closeHistory } from "@tiptap/pm/history";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
-import { newId } from "../model";
+import { kinds, newId } from "../model";
 import { screenModes, screenProjectionKey } from "../screen-projection";
 import { dualPairs, takeEnd, type DualPair } from "./pairs";
 import "./dual.css";
@@ -174,7 +174,13 @@ export function toggleDualDialogue(editor: Editor): DualResult {
   if (role < 0) return { hint: "Setze den Cursor in den ersten der beiden Takes, in die Rolle oder den Dialog." };
   const at = (index: number) => index < doc.childCount ? doc.child(index).attrs.kind as number : undefined;
   const second = takeEnd(at, role);
-  if (at(second) !== 2) return { hint: "Direkt nach diesem Take folgt kein weiterer. Dual Dialog braucht zwei Takes ohne etwas dazwischen." };
+  if (at(second) !== 2) {
+    // Say what is in the way; the author often overlooks a single line.
+    let next = second; while (next < doc.childCount && at(next) !== 2 && at(next) !== 0) next++;
+    if (at(next) !== 2) return { hint: "In dieser Szene folgt nach diesem Take kein weiterer. Dual Dialog braucht zwei Takes direkt hintereinander." };
+    const between = [...new Set(Array.from({ length: next - second }, (_, i) => doc.child(second + i).textContent.trim() ? kinds[at(second + i)!] : "Leerzeile"))];
+    return { hint: `Zwischen diesem Take und dem nächsten steht noch etwas: ${between.join(", ")}. Dual Dialog braucht zwei Takes direkt hintereinander.` };
+  }
   if (documentPairs(doc).some(pair => pair.start === second)) return { hint: "Der nächste Take steht schon in einem Dual Dialog." };
   const modes = screenModes(state);
   if (modes && modes.slice(role, takeEnd(at, second)).some(mode => mode !== "show"))

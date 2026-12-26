@@ -1,5 +1,17 @@
 [
   {
+    "version": "V1.4.3",
+    "date": "2026-12-26",
+    "title": "Hinweise sichtbar",
+    "new": [],
+    "improved": [
+      "Geht Dual Dialog an einer Stelle nicht, nennt der Hinweis, was zwischen den beiden Takes steht, zum Beispiel ein SFX."
+    ],
+    "fixed": [
+      "Kurze Hinweise zu Dual Dialog, Rechtschreibung und Zwischenablage erscheinen unten im Fenster. Bisher lagen sie unsichtbar hinter dem Skript."
+    ]
+  },
+  {
     "version": "V1.4.2",
     "date": "2026-12-26",
     "title": "Projektsuche und Schutz deiner Skripte",
