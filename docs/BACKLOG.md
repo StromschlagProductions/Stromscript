@@ -3,7 +3,7 @@
 
 ## V1.3 – Dual Dialog (I11), Synonyme (I50), Schreibzeile in der Mitte (I15) und Notizen im PDF (I51), vorgemerkt am 25.12.2026
 
-**Status: am 25.12.2026 beauftragt, umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Alle Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.
+**Status: am 25.12.2026 beauftragt, geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`. Alle Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.
 
 - **I11 Dual Dialog:** verbindlicher Bedienablauf und Abnahme im Abschnitt I11 unten.
 - **I50 Synonyme:** eigener Abschnitt unten.
@@ -13,7 +13,7 @@
 
 ## B47 – Klicks gehen verloren, weil Listen sich neu aufbauen, 25.12.2026
 
-**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Gemeldet im Idea Lab: Ein Klick auf eine Notiz wählte sie oft erst beim dritten Versuch aus.
+**Status: geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`. Gemeldet im Idea Lab: Ein Klick auf eine Notiz wählte sie oft erst beim dritten Versuch aus.
 
 - **Ursache:** Die Drive-Anzeige meldet jede Sekunde ihren Stand. Die Notizliste wurde daraufhin jedes Mal gelöscht und neu gebaut. Fiel das zwischen Drücken und Loslassen der Maustaste, gab es den gedrückten Knopf nicht mehr und der Klick verfiel. Zusätzlich konnte nach einem Ziehvorgang der nächste Klick verschluckt werden.
 - **Auftrag des Anwenders:** das ganze Programm darauf durchsuchen. Betroffen waren außerdem nach jeder gesicherten Texteingabe: Dokument-Tabs, Solo/Mute-Zeilen, Knöpfe am aktuellen Gedanken, Ideenauswahl, Zeitleistenbalken und Szenentabelle.
@@ -24,7 +24,7 @@
 
 ## B48 – Story Forge: Ideenzeilen verschwinden beim Anklicken einer Station, 25.12.2026
 
-**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.**
+**Status: geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`.
 
 - **Ursache:** Der Klick auf eine Station blendete alle nicht zugeordneten Gedanken aus, auch die leere Eingabezeile. Gelöscht wurde nichts.
 - **Vom Anwender festgelegt:** Die Zeilen bleiben immer stehen. Die Gedanken der gewählten Station bleiben hell, andere treten zurück und bleiben bearbeitbar. Ersetzt den bisherigen Auswahlfilter aus I45.
@@ -32,7 +32,7 @@
 
 ## B49 – Drive-Verbindung und Sicherungsstand in jedem Bereich sichtbar, 25.12.2026
 
-**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.**
+**Status: geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`.
 
 - **Vom Anwender festgelegt:** Alles zu Google Drive und Sicherung steht in der linken Seitenleiste, bei eingeklappter linker Leiste oben in der Menüzeile. „✓ Drive verbunden“ ist an beiden Stellen grün. Rechts bleiben nur die Infos zum Skript.
 - Im Fokusmodus erscheinen wie bisher nur Fehler.
@@ -40,11 +40,11 @@
 
 ## B50 – Story Forge: Stationsnamen und Erklärtexte 16 Pixel, 25.12.2026
 
-**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Vorher 14 Pixel, vom Anwender als zu klein gemeldet. Gilt auch für die Zahlen hinter den Stationen; der Erklärkasten ist entsprechend höher.
+**Status: geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`. Vorher 14 Pixel, vom Anwender als zu klein gemeldet. Gilt auch für die Zahlen hinter den Stationen; der Erklärkasten ist entsprechend höher.
 
 ## I15 – Schreibzeile in der Bildschirmmitte und Rest abdunkeln, 25.12.2026
 
-**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Konkretisiert den offenen Typewriter-Modus aus I15. Vorbild sind zwei Funktionen in Fade In.
+**Status: geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`. Konkretisiert den offenen Typewriter-Modus aus I15. Vorbild sind zwei Funktionen in Fade In.
 
 - **Schreibzeile in der Mitte:** Beim Schreiben bleibt die aktuelle Zeile ungefähr in der Bildschirmmitte, das Skript wandert darunter durch.
 - **Rest abdunkeln:** Alles außer der aktuellen Stelle tritt zurück.
@@ -53,7 +53,7 @@
 
 ## I51 – Skriptnotizen auf Wunsch mit ins PDF, 25.12.2026
 
-**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Bisher erscheinen Skriptnotizen nie im PDF; das bleibt die Voreinstellung.
+**Status: geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`. Bisher erscheinen Skriptnotizen nie im PDF; das bleibt die Voreinstellung.
 
 - **Vom Anwender am 25.12.2026 bestätigt:** beim PDF-Export und beim Drucken frei wählbar. Vorschlag für die Beschriftung: „Skriptnotizen mitdrucken“. Offene Notizen stehen dann abgesetzt an ihrer Stelle im Skript, erledigte bleiben weg.
 - Notizen brauchen Platz. Seitenzahlen können deshalb vom normalen PDF abweichen; Szenen- und Take-Nummern bleiben gleich. Für den Anwender selbstverständlich und in Ordnung; kein zusätzlicher Warnhinweis nötig.
@@ -63,7 +63,7 @@
 
 ## I50 – Synonyme nachschlagen, 25.12.2026
 
-**Status: umgesetzt mit V1.3, Web/PWA; Veröffentlichung läuft.** Löst den Synonymwunsch aus I02 heraus. Grammatik- und Stilprüfung sind nicht enthalten.
+**Status: geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`. Löst den Synonymwunsch aus I02 heraus. Grammatik- und Stilprüfung sind nicht enthalten.
 
 - Vorschlag zur Bedienung: Rechtsklick auf ein Wort → **Synonyme**, Vorschläge nach Bedeutung gruppiert, ein Klick ersetzt das Wort. `Strg+Z` nimmt es zurück.
 - Angaben wie umgangssprachlich, salopp, derb oder Amtsdeutsch sichtbar lassen; sie helfen, das passende Wort für eine Figur zu finden.
