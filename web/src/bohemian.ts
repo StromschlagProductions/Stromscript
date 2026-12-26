@@ -32,6 +32,7 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
   checkbox.disabled=busy||!offered;panel.querySelector<HTMLButtonElement>('#bohemian-connect')!.disabled=busy;
   panel.querySelector<HTMLButtonElement>('#bohemian-choose')!.disabled=busy;
   const confirmed=!!offered&&remoteVerifiedKey===offered.key&&localSource?.accountId===offered.accountId&&localSource.root===offered.root;
+  document.body.dataset.bohemianOffline=String(available&&localSaved);
   const complete=available&&localSaved&&(!checkbox.checked||confirmed);
   const save=panel.querySelector<HTMLButtonElement>('#bohemian-save')!;save.disabled=busy||downloading||!available||pendingRevision===revision||complete;relabel(save,complete?'Einrichtung abgeschlossen':'Einrichtung speichern');
   const local=panel.querySelector<HTMLElement>('.bohemian-local')!;local.textContent=available?(localSaved?'Lokal geprüft und auch offline verfügbar.':'Lokal geprüft; dauerhaftes Speichern noch ausstehend.'):'Noch keine nutzbare lokale Originalschrift.';local.classList.toggle('bohemian-confirmed',available&&localSaved);

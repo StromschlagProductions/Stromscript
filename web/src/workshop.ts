@@ -303,13 +303,26 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (!document.body.classList.contains("workshop-moving") && Math.abs(main.scrollLeft - written) > 1) { pan = main.scrollLeft - center; written = main.scrollLeft; }
   }, { passive: true });
   const widths = new WeakMap<Element, number>();
+  function centerText() {
+    if (!document.body.classList.contains('fit-text') || !main.clientWidth) return false;
+    const frame = document.querySelector<HTMLElement>('#script-frame')!;
+    const rect = frame.getBoundingClientRect();
+    if (!rect.width) return false;
+    pan = 0;
+    center = written = Math.max(0, rect.left - main.getBoundingClientRect().left + main.scrollLeft + (rect.width - main.clientWidth) / 2);
+    if (Math.abs(main.scrollLeft - written) > .5) main.scrollLeft = written;
+    return true;
+  }
+  const recenter = () => { if (document.body.classList.contains('fit-text')) requestAnimationFrame(centerText); };
+  window.addEventListener('strom-layout', recenter);
+  editor.on('destroy', () => window.removeEventListener('strom-layout', recenter));
   const centering = new ResizeObserver(entries => {
     let changed = false;
     for (const entry of entries) {
       const width = entry.contentRect.width;
       if (widths.get(entry.target) !== width) { widths.set(entry.target, width); changed = true; }
     }
-    if (!changed) return;
+    if (!changed || centerText()) return;
     const maximum = Math.max(0, main.scrollWidth - main.clientWidth);
     // A phone shows the script lines from their beginning, not the paper middle.
     const text = matchMedia("(max-width: 480px)").matches ? main.querySelector<HTMLElement>(".tiptap") : null;

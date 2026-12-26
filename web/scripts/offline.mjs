@@ -23,6 +23,21 @@ async function verified(url,expected){
     throw Error('Incomplete STROMSCRIPT package');
   return response;
 }
+// Explicit, read-only snapshot of this build. Never fetch to repair a failed check.
+self.addEventListener('message', event=>{
+  const port=event.ports[0];
+  if(event.data?.type!=='strom-offline-check'||!port)return;
+  event.waitUntil((async()=>{
+    if(!ENTRIES.some(([path])=>path===event.data.entry)||!await caches.has(KEY))return port.postMessage(false);
+    const cache=await caches.open(KEY);
+    for(const [path,expected] of ENTRIES){
+      const response=await cache.match(path);
+      if(!response?.ok||hex(await crypto.subtle.digest('SHA-256',await response.arrayBuffer()))!==expected)
+        return port.postMessage(false);
+    }
+    port.postMessage(true);
+  })().catch(()=>port.postMessage(false)));
+});
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   // Verify ALL files before writing. A stale HTML response or partial deployment
   // must not install a mixed package or replace a working offline application.

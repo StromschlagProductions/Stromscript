@@ -1,3 +1,4 @@
+import { projectSearch } from './project-search';
 import { presentDialog } from "../window-frame";
 import type {Editor} from '@tiptap/core';
 import type {Ideas} from '../ideas';
@@ -82,6 +83,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   const check=(parent:HTMLElement,label:string,value:boolean,work:(v:boolean)=>void)=>{const l=add('label',parent);const c=add('input',l);c.type='checkbox';c.checked=value;l.append(document.createTextNode(label));c.onchange=()=>{if(valid()){work(c.checked);visited=false;afterReplace=undefined;notice.textContent='';schedule(0);}};return c;};
   if(which==='search'){
    const search=field(p,'Suchen nach',query,v=>query=v);search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();navigate(e.shiftKey?-1:1,false);}};
+   button(p,'Projektsuche …',()=>{close();projectSearch(editor,ideas,query);});
    const show=button(p,'Ersetzen anzeigen',()=>{showReplace=!showReplace;replaceFields.hidden=!showReplace;show.setAttribute('aria-expanded',String(showReplace));});show.setAttribute('aria-expanded',String(showReplace));
    replaceFields=add('div',p);replaceFields.hidden=!showReplace;field(replaceFields,'Ersetzen durch',replacement,v=>replacement=v);
    const l=add('label',p,'Suchen in');l.className='field';const filter=add('select',l);filter.setAttribute('aria-label','Suchen in');for(const [label,k]of [['Gesamtes Skript',null],['Dialoge',3],['Rollenzeilen',2],['Szenenüberschriften',0],['Spielanweisungen',4],['Handlung',1],['Atmo',5],['SFX',6],['Musik',7]] as const){const o=add('option',filter,label);o.value=k===null?'all':String(k);}filter.value=kind===null?'all':String(kind);filter.onchange=()=>{if(valid()){kind=filter.value==='all'?null:Number(filter.value);visited=false;afterReplace=undefined;notice.textContent='';schedule(0);}};

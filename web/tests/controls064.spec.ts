@@ -62,7 +62,7 @@ test("ein Zoom-Dropdown: alle Stufen, Gerätespeicherung, unabhängige Oberfläc
   await expect(page.locator("#zoom")).toHaveValue("150");
   await expect(page.locator("#zoom")).toHaveJSProperty("tagName", "SELECT");
   await expect(page.locator("#zoom option")).toHaveText(
-    zoomValues.map((n) => `${n} %`),
+    [...zoomValues.map((n) => `${n} %`), "Textbreite"],
   );
   await expect(
     page.locator("#zoom-in,#zoom-out,#zoom-presets,input#zoom"),

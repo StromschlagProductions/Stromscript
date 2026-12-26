@@ -219,6 +219,18 @@ export function capture(force = false) {
   entry.scroll = document.querySelector("main")!.scrollTop;
   states.set(entry.id, editor.state);
 }
+// Read back the committed document. A successful write in the past is insufficient.
+export async function localDocumentReady(entry: Entry) {
+  if (!entry || guest || saveFailed || switching || entry.closing || entry !== activeEntry()) return false;
+  capture();
+  const commit = lastCommit;
+  const manifest = await get(key);
+  if (!commit || manifest?.version !== 5 || manifest.commit !== commit || !manifest.order?.includes(entry.id)) return false;
+  const stored = await readEntry(key, entry.id) as Entry | undefined;
+  return (await get(key))?.commit === commit && !!stored && stored.id === entry.id && stored.name === entry.name &&
+    commit === lastCommit && !guest && !saveFailed && !entry.localPending && !secondary?.pending(entry.id) &&
+    activeEntry() === entry && canonical(stored.document) === canonical(entry.document);
+}
 const storedEntries = new Map<string, { document: Document; saved: Document | undefined; stamp: string;
   fields?: { savedSignature?: string; acknowledged?: string; pendingDocument?: Document } }>();
 const explicitlyDirty = new Set<string>();

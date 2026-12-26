@@ -9,12 +9,20 @@ function projection(text:string,sensitive:boolean){let value='';const starts=new
 const word=(s:string)=>/[\p{L}\p{M}\p{N}\p{Pc}]/u.test(s);
 const matchCache=new WeakMap<PMNode,{key:string;ranges:Range[]}>();
 function matches(node:PMNode,options:SearchOptions,q:string,key:string){if(!q)return [];const cached=matchCache.get(node);if(cached?.key===key)return cached.ranges;
- const text=paragraphText(node),p=projection(text,options.caseSensitive),ranges:Range[]=[];
+ const ranges = literalRanges(paragraphText(node), q, options.caseSensitive, options.wholeWords);
+ matchCache.set(node,{key,ranges});return ranges;
+}
+export function literalSearch(query:string) {
+ const q = projection(query, false).value;
+ return (text:string) => literalRanges(text, q, false, false, true)[0];
+}
+function literalRanges(text:string,q:string,sensitive:boolean,wholeWords:boolean,firstOnly=false){
+ const p=projection(text,sensitive),ranges:Range[]=[];
  // Rejected folded/word-boundary candidates may overlap a later valid start.
  if(q)for(let start=0;;){const at=p.value.indexOf(q,start);if(at<0)break;const from=p.starts.get(at),to=p.ends.get(at+q.length);start=at+q.length;if(from===undefined||to===undefined){start=at+1;continue;}
  const before=Array.from(text.slice(Math.max(0,from-2),from)).at(-1)??'',after=to<text.length?String.fromCodePoint(text.codePointAt(to)!):'';
- if(options.wholeWords&&(word(before)||word(after))){start=at+1;continue;}ranges.push({from,to});}
- matchCache.set(node,{key,ranges});return ranges;
+ if(wholeWords&&(word(before)||word(after))){start=at+1;continue;}ranges.push({from,to});if(firstOnly)break;}
+ return ranges;
 }
 const errorsCache=new WeakMap<PMNode,Array<Range&{type:'empty'|'spaces'}>>();
 function errors(node:PMNode){let cached=errorsCache.get(node);if(cached)return cached;cached=[];const text=paragraphText(node);

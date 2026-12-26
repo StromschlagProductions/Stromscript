@@ -105,7 +105,11 @@ Achte bei diesem Weg darauf, immer mit der neuesten Kopie weiterzuarbeiten. Zwei
 
 ## Situation: Offline gearbeitet {#speichern-offline}
 
-STROMSCRIPT funktioniert ohne Internet, sobald es einmal vollständig geladen wurde. Lokales Speichern, Rechtschreibung, PDF und alle Ansichten arbeiten offline.
+Vor einer Fahrt öffnest du das gewünschte Skript auf dem Gerät, das du mitnimmst. Wähle **Datei → Projekt → Offline-Bereitschaft prüfen …**. Die Prüfung gibt es auch im Drive-Fenster. Sie liest das lokale Skript zurück und prüft das App-Paket samt Wörterbüchern. Dafür braucht sie keine Internetverbindung.
+
+**Offline schreiben möglich** gilt für das geöffnete Skript in diesem Browserprofil zum Zeitpunkt der Prüfung. Die Meldung ist keine zusätzliche Sicherung. Wenn du später Browserdaten löschst, können lokale Daten und App verloren gehen. Bei fehlender Bestätigung prüfe den Speicherstatus, öffne STROMSCRIPT bei bestehender Verbindung erneut und wähle **Erneut prüfen**. Bei mehreren Skripten prüfst du jedes einzeln.
+
+Vor dem Wechsel zum Studiorechner verbindest du das Gerät wieder mit dem Internet und wartest bei einem Drive-Projekt auf die Bestätigung von Drive. Der lokale Test löst keinen Upload aus. Lokales Speichern, Rechtschreibung, PDF und alle Ansichten arbeiten offline.
 
 Ist Drive-Abgleich gewünscht, zeigt die Statuszeile während der Offline-Zeit „Drive ausstehend“ oder „Geräteabgleich ausstehend“. Dein Text ist dabei auf dem Gerät gesichert. Sobald wieder Internet da ist, gleicht STROMSCRIPT ab – bei Bedarf mit **Datei → Google Drive → Jetzt synchronisieren** anstoßen. Wechsle erst dann das Gerät, wenn „✓ Auf Drive gespeichert“ erscheint.
 

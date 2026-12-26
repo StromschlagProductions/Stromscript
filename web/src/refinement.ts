@@ -169,6 +169,11 @@ export function refine(editor: Editor, persist: () => unknown) {
   editor.on("destroy", disposeOutput);
   let zoomAnchor: ZoomAnchor | undefined;
   initializeUiScale();
+  let fitText = false;
+  const viewport = document.querySelector('main')!;
+  // Include scene and take numbers in both margins, with a little breathing room.
+  const textZoom = () => Math.min(200, Math.max(1, Math.floor(
+    100 * (viewport.clientWidth - 16) / (180 * 96 / 25.4))));
   let zoom = 150,
     profile: Profile = "classic",
     mode = "pages",
@@ -320,7 +325,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   value("format-colors").onclick = openFormatColors;
   const zoomControl = document.createElement("label");
   zoomControl.className = "zoom";
-  zoomControl.innerHTML = `<select id="zoom" aria-label="Skriptzoom" title="Skriptzoom">${zoomValues.map((n) => `<option value="${n}">${n} %</option>`).join("")}</select>`;
+  zoomControl.innerHTML = `<select id="zoom" aria-label="Skriptzoom" title="Skriptzoom">${zoomValues.map((n) => `<option value="${n}">${n} %</option>`).join("")}<option value="fit">Textbreite</option></select>`;
   tools.insertBefore(zoomControl, tools.querySelector(".toolbar-brand"));
   const commands = document.createElement("div");
   commands.className = "toolbar-commands";
@@ -386,7 +391,8 @@ export function refine(editor: Editor, persist: () => unknown) {
       "--view-zoom",
       String(zoom / 100),
     );
-    value<HTMLSelectElement>("zoom").value = String(zoom);
+    value<HTMLSelectElement>("zoom").value = fitText ? 'fit' : String(zoom);
+    document.body.classList.toggle('fit-text', fitText);
     value<HTMLSelectElement>("profile").value = profile;
     value<HTMLSelectElement>("take-position").value = takePosition;
     const viewMode = value("view-mode");
@@ -419,10 +425,11 @@ export function refine(editor: Editor, persist: () => unknown) {
       /* restricted storage */
     }
     // A phone starts with a zoom at which a whole script line fits.
-    zoom = nearestZoom(saved ?? v.zoom ?? (matchMedia("(max-width: 480px)").matches ? 75 : 150));
+    fitText = saved === "fit";
+    zoom = fitText ? textZoom() : nearestZoom(saved ?? v.zoom ?? (matchMedia("(max-width: 480px)").matches ? 75 : 150));
     if (activeEntry()) {
       try {
-        localStorage.setItem("strom-script-zoom", String(zoom));
+        localStorage.setItem("strom-script-zoom", fitText ? "fit" : String(zoom));
       } catch {
         /* view still usable */
       }
@@ -484,22 +491,35 @@ export function refine(editor: Editor, persist: () => unknown) {
     return intent ? () => acceptsIntent(intent) : undefined;
   }, () => zoom);
   editor.on("destroy", () => zoomAnchor?.dispose());
-  function changeZoom(n: number) {
-    const next = nearestZoom(n);
-    if (next === zoom) return;
+  function changeZoom(n: number, fit = false, resizing = false) {
+    const next = fit ? textZoom() : nearestZoom(n);
+    if (next === zoom && fitText === fit) return;
+    fitText = fit;
     zoomAnchor!.begin();
     zoom = next;
-    try {
-      localStorage.setItem("strom-script-zoom", String(zoom));
+    if (!resizing) try {
+      localStorage.setItem("strom-script-zoom", fit ? "fit" : String(zoom));
     } catch {
       /* view still usable */
     }
     apply(false);
     zoomAnchor!.finish();
-    settings();
+    if (!resizing) settings();
   }
-  value<HTMLSelectElement>("zoom").onchange = (e) =>
-    changeZoom(Number((e.target as HTMLSelectElement).value));
+  value<HTMLSelectElement>("zoom").onchange = (e) => {
+    const selected = (e.target as HTMLSelectElement).value;
+    changeZoom(Number(selected), selected === 'fit');
+  };
+  let resizeTimer = 0;
+  const fitObserver = new ResizeObserver(() => {
+    if (!fitText) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (fitText && viewport.clientWidth > 16) changeZoom(0, true, true);
+    }, 90);
+  });
+  fitObserver.observe(viewport);
+  editor.on('destroy', () => { fitObserver.disconnect(); clearTimeout(resizeTimer); });
   document.querySelector("main")!.addEventListener(
     "wheel",
     (e) => {

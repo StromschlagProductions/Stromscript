@@ -927,6 +927,10 @@ export async function driveManager() {
       void connectDrive();
     },
   );
+  button(actions, "Offline-Bereitschaft prüfen …", () => {
+    d.close();
+    document.getElementById("offline-check")?.click();
+  });
   button(actions, "Speicherort einrichten / ändern …", () => {
     if (!account || !session.token()) {
       showError(

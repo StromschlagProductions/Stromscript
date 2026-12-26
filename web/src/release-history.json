@@ -1,5 +1,18 @@
 [
   {
+    "version": "V1.4",
+    "date": "2026-12-26",
+    "title": "Schreibstelle, Offline-Prüfung, Textbreite und Projektsuche",
+    "new": [
+      "Alt+Z bringt dich zur letzten Schreibstelle im geöffneten Skript zurück.",
+      "Unter Datei → Projekt kannst du prüfen, ob App und Skript offline verfügbar sind.",
+      "Der Zoom Textbreite passt die Ansicht dem verfügbaren Platz an.",
+      "Über Suchen und Ersetzen erreichst du die Projektsuche für Skripttext, Skriptnotizen, Ideen und Rollen, auch über alle geöffneten Skripte hinweg."
+    ],
+    "improved": [],
+    "fixed": []
+  },
+  {
     "version": "V1.3",
     "date": "2026-12-25",
     "title": "Dual Dialog und Synonyme",

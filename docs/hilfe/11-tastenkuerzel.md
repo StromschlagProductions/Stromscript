@@ -52,7 +52,8 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 
 | Kürzel | Wirkung |
 | --- | --- |
-| `Strg+F` / `Cmd+F` | Skriptsuche öffnen |
+| `Alt+Z` | Zur letzten Schreibstelle im aktiven Skript zurück |
+| `Strg+F` / `Cmd+F` | Skriptsuche öffnen, von dort auch die Projektsuche |
 | `Strg+H` | Suche mit Ersetzen öffnen (auf dem Mac ebenfalls Control) |
 | `Enter` / `Umschalt+Enter` im Suchfeld | Nächste / vorige Fundstelle, ohne automatischen Umlauf |
 | `Escape` | Such-/Prüffenster schließen |

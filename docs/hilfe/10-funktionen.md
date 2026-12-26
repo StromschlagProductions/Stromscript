@@ -24,6 +24,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Datei → Drucken / PDF** | PDF zum Drucken, auf Wunsch mit Skriptnotizen | [PDF](#export-pdf), [Notizen](#export-notizen) |
 | **Datei → Google Drive** | Verbinden, Dokumente und Einstellungen, Jetzt synchronisieren | [Google Drive](#speichern-drive) |
 | **Datei → Google Drive → Bohemian Typewriter einrichten …** | Originalschrift einrichten; zeigt grün „✓ Bohemian Typewriter – verfügbar“, wenn sie auf diesem Gerät bereit ist | [Schrift einrichten](#ansicht-bohemian) |
+| **Datei → Projekt → Offline-Bereitschaft prüfen …** | App und aktives Skript auf diesem Gerät prüfen | [Offline](#speichern-offline) |
 | **Datei → Projekt** | Schauplätze … – Liste aller Orte aus den Szenenüberschriften | – |
 
 ### Bearbeiten
@@ -35,7 +36,8 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Bearbeiten → Ausschneiden**, **Kopieren**, **Einfügen** | Zwischenablage | [Zwischenablage](#schreiben-zwischenablage) |
 | **Bearbeiten → Im aktuellen Format einfügen** | Text ohne Formaterkennung einfügen (`Strg+Alt+V`) | [Zwischenablage](#schreiben-zwischenablage) |
 | **Bearbeiten → Dual Dialog** | Diesen Take und den nächsten nebeneinander stellen, oder wieder untereinander | [Dual Dialog](#schreiben-dual-dialog) |
-| **Bearbeiten → Suchen und Ersetzen …** | Skript durchsuchen, einzeln oder gesammelt ersetzen | [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen) |
+| **Bearbeiten → Zur letzten Schreibstelle** | Mit `Alt+Z` zum letzten Schreibort springen | [Schreibstelle](#werkzeuge-schreibstelle) |
+| **Bearbeiten → Suchen und Ersetzen …** | Skript durchsuchen, einzeln oder gesammelt ersetzen oder [Projektsuche](#werkzeuge-projektsuche) öffnen | [Suchen und Ersetzen](#werkzeuge-suchen-ersetzen) |
 | **Bearbeiten → Rechtschreibung und Wörterbuch …** | Prüfung, Wortaktionen, persönliches Wörterbuch | [Rechtschreibung](#pruefen-rechtschreibung) |
 | **Bearbeiten → Synonyme …** | Andere Wörter für das Wort am Cursor | [Synonyme](#pruefen-synonyme) |
 
@@ -44,7 +46,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
 | **Ansicht → Oberflächenskalierung** | Bedienoberfläche 85–125 %, direkte Auswahl | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
-| **Ansicht → Skriptzoom** | Skriptseite 50–200 % | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
+| **Ansicht → Skriptzoom** | Skriptseite 50–200 % oder automatische Textbreite | [Zoom und Skalierung](#ansicht-zoom-skalierung) |
 | **Ansicht → Fokusmodus** | Nur die Skriptseite (`F11`) | [Fokusmodus](#ansicht-fokus) |
 | **Ansicht → Schreibzeile in der Mitte** | Die Zeile, in der du schreibst, bleibt in der Fenstermitte | [Schreibzeile](#ansicht-schreibzeile) |
 | **Ansicht → Rest abdunkeln** | Nur der aktuelle Take oder Absatz bleibt deutlich | [Schreibzeile](#ansicht-schreibzeile) |

@@ -1,6 +1,15 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.4 – Schreibablauf, 26.12.2026
+
+- **I52** Letzte Schreibstelle pro geöffnetem Skript über Bearbeiten oder Alt+Z. Lesen, Markieren und Suchen lassen die Stelle stehen.
+- **I53** Offline-Bereitschaft auf Wunsch prüfen. App-Paket und lokaler Projektstand werden getrennt von Drive bestätigt.
+- **I54** Optionaler Skriptzoom Textbreite folgt dem Platz zwischen den Seitenleisten. PDF und Satz bleiben unverändert.
+- **I55** Projektsuche im aktuellen oder in allen geöffneten Skripten mit Bereichsauswahl für Skripttext, Skriptnotizen, Ideen und Gedanken sowie Rollen. Keine projektübergreifende Ersetzung.
+
+Web/PWA umgesetzt. Abnahme über die Web-Freigabekette, siehe [Prüfung](TESTING.md).
+
 ## V1.3 – Dual Dialog (I11), Synonyme (I50), Schreibzeile in der Mitte (I15) und Notizen im PDF (I51), vorgemerkt am 25.12.2026
 
 **Status: am 25.12.2026 beauftragt, geliefert mit [V1.3](RESULT_V13_WEB.md), Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `b659e15`. Alle Punkte gemeinsam in einer Fassung, weil jede Veröffentlichung lange dauert.

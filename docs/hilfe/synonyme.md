@@ -61,3 +61,7 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Synonym, Synonyme, Thesaurus, anderes Wort, ähnliches Wort, Wortschatz
 - Schreibzeile, Typewriter-Modus, Schreibmaschinenmodus, Bildschirmmitte, zentriert schreiben, abdunkeln, ausgrauen
 - Notizen drucken, Notizen im PDF, Skriptnotizen mitdrucken, Arbeitsfassung
+- Schreibstelle, Schreibort, zurückspringen, Alt+Z
+- Projektsuche, alle Skripte, projektweit, durchsuchen
+- Offline-Bereitschaft, Offlineprüfung, ohne Netz
+- Textbreite, automatischer Zoom, Fensterbreite

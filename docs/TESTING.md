@@ -1,5 +1,9 @@
 # Entwicklung und Prüfung – ausschließlich Web, seit 20.12.2026
 
+## I52–I55 · Schreibablauf
+
+Im Ordner `web` nach `npm run build` mit `STROM_TOOLS_BUILT=1 npx playwright test -c playwright.script-tools.config.ts script-tools-workflow.spec.ts` prüfen. Für die Veröffentlichung nutzt dieselbe Suite `STROM_TOOLS_PUBLIC` und `STROM_EXPECTED_COMMIT`. Nur synthetische Dokumente in einem isolierten Browserprofil verwenden. Die Offline-Prüfung lädt ohne Netz neu und entfernt anschließend bewusst einen lokalen Cache-Eintrag, um eine falsche Bereitschaftsmeldung auszuschließen.
+
 ## I39 · Fenster und Arbeitsansichten
 
 `cd web && npx playwright test -c playwright.windows.config.ts` prüft die tatsächlichen Fensterwege, sichere Entscheidungen, Maus/Touch und fokussierte Tastaturgeometrie, Viewport/200-%-Oberfläche, Hilfe-Maximierung/Textgröße, Zwei-Projekt-Verwaltung mit 65 synthetischen Rollen in allen drei Unterreitern, äußeren Scrollbereich, Klangflächen/Solo sowie Blau/Orange, Neustart und Datei-/Druckgrenze. Eigener Server auf 5221, keine Wiederverwendung fremder Server. `STROM_WINDOWS_BUILT=1` prüft das gebaute Paket, `STROM_WINDOWS_PUBLIC=<URL> STROM_EXPECTED_COMMIT=<SHA>` die öffentliche Fassung. `STROM_WINDOWS_SHOTS=<Pfad>` sichert die tatsächlich anzusehenden Aufnahmen. Die unveränderten fachlichen Dialog-/Wörterbuch-/Beratungsprüfungen bleiben zusätzlich bestehen.

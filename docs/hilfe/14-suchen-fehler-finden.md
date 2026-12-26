@@ -2,7 +2,7 @@
 id: skriptwerkzeuge
 titel: Suchen und Ersetzen · Fehler finden
 kurz: Skript durchsuchen, sicher ersetzen und echte Leerabsätze manuell korrigieren.
-suchbegriffe: Suchen, Finden, Lupe, Ersetzen, Alle ersetzen, Auswahl durchsuchen, Leerabsatz, Leerzeile, doppelte Leerzeichen, Formatprüfung, Fehler finden, Strg+F, Strg+H
+suchbegriffe: Projektsuche, alle Skripte, Schreibstelle, zurückspringen, Alt+Z, Suchen, Finden, Lupe, Ersetzen, Alle ersetzen, Auswahl durchsuchen, Leerabsatz, Leerzeile, doppelte Leerzeichen, Formatprüfung, Fehler finden, Strg+F, Strg+H
 ---
 
 ## Suchen und Ersetzen {#werkzeuge-suchen-ersetzen}
@@ -44,3 +44,16 @@ Strg+F (auch Cmd+F): Suchen. Strg+H (auch auf dem Mac mit Control): Suchen und E
 ## Suche während des Szenenfokus {#suchen-szenenfokus}
 
 Der Szenenfokus begrenzt die Suche und die Formatprüfung nicht. Ein bewusst gewähltes Ziel außerhalb der Szene hebt ihn auf und zeigt die Fundstelle im vollständigen Skript. „Alle ersetzen“ arbeitet im angegebenen Suchumfang und öffnet dafür die vollständige Ansicht. „Nur in markierter Auswahl“ begrenzt weiterhin auf die gesicherte Auswahl. [Szenenfokus bedienen](#ansicht-szenenfokus).
+
+## Zur letzten Schreibstelle {#werkzeuge-schreibstelle}
+
+Du hast einen Dialog geschrieben und schlägst den Anfang der Szene nach. Mit **Bearbeiten → Zur letzten Schreibstelle** oder `Alt+Z` springst du direkt zum letzten bearbeiteten Absatz und kannst weiterschreiben. Lesen, Markieren und Suchen verschieben die Marke nicht. Jedes geöffnete Skript hat in der laufenden Sitzung seine eigene Marke. Vor der ersten Bearbeitung ist der Befehl ausgegraut.
+
+## Projektsuche {#werkzeuge-projektsuche}
+
+1. Öffne mit `Strg+F` die Suche und wähle **Projektsuche …**. Ein eingegebener Suchbegriff wird übernommen.
+2. Wähle **Aktuelles Skript** oder **Alle geöffneten Skripte**. Geschlossene Dateien, Drive-Ordner und unabhängige Sammlungen im Idea Lab bleiben außen vor.
+3. Setze Häkchen bei den gewünschten Bereichen. Du kannst zum Beispiel nur in **Skriptnotizen** und **Ideen und Gedanken** nach einem Hinweis suchen. Eine mit dem Skript verknüpfte Idee erscheint nur einmal. **Rollen** umfasst Namen und Beschreibungen.
+4. Klicke einen Treffer an oder öffne den ersten mit `Enter`. Du siehst pro Absatz oder Eintrag die erste passende Stelle. Ausgeblendete Notizen öffnen sich als Gedanke in Story Forge. Für weitere Treffer wähle **Weitere Treffer**.
+
+Die Projektsuche dient zum Nachschlagen. Ersetzen bleibt auf die normale Skriptsuche beschränkt. Beim Sprung zu einem verdeckten Text kann sich die Filteransicht ändern.

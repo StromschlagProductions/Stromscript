@@ -2237,3 +2237,17 @@ body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { 
 /* I29: a visible check distinguishes view state from a plain command. */
 :is(#focus, #nav, #menu-left-sidebar)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
 :is(#focus, #nav, #menu-left-sidebar)[aria-pressed="true"]::before { visibility: visible; }
+
+body.fit-text .zoom select { width: 8em; }
+#offline-readiness { width:min(40rem,94vw); height:min(29rem,88dvh); overflow-wrap:anywhere; }
+#project-search { width:min(45rem,94vw); height:min(39rem,82dvh); }
+#project-search .window-body { display:flex; flex-direction:column; }
+#project-search .window-body > * { flex-shrink:0; }
+#project-search .search-scope, #project-search .search-filters { display:flex; flex-wrap:wrap; gap:.6em; margin:.6em 0; }
+#project-search .search-scope input { flex:1; min-width:8em; }
+#project-search .search-filters label { display:flex; gap:.3em; align-items:center; }
+#project-search .search-filters input { width:auto; }
+#project-search .search-results { overflow:auto; flex:1 1 auto; min-height:7em; }
+#project-search .search-results button { display:block; width:100%; text-align:left; white-space:normal; overflow-wrap:anywhere; height:auto; padding:.45em; }
+#project-search small { display:block; opacity:.85; }
+#project-search button[hidden] { display:none; }
