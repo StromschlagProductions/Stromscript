@@ -1,6 +1,10 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## I56 – Homepage im Hilfe-Menü, 26.12.2026
+
+**Status: vom Anwender für die nächste Veröffentlichung überlegt, noch nicht beauftragt und nicht umgesetzt.** Unter **Hilfe** kommt neben STROMSCRIPT-Hilfe, Was ist neu? und Über STROMSCRIPT ein Punkt **Homepage** dazu. Vorschlag: Er öffnet https://larseickstaedt.de/ in einem neuen Tab, das Skript bleibt offen. Name und Ziel bestätigt der Anwender vor der Umsetzung.
+
 ## V1.4.3 – Hinweise sichtbar (B56), 26.12.2026
 
 **Status: umgesetzt und in diesem Branch enthalten, noch nicht veröffentlicht. Der Anwender hat am 26.12.2026 entschieden: kein eigener Lauf, geht mit der nächsten Veröffentlichung mit.** Die nächste Fassung übernimmt den Eintrag in „Was ist neu?“. Gemeldet: „Ich gehe auf Bearbeiten, klicke auf Dual Dialog, es tut sich nix.“
