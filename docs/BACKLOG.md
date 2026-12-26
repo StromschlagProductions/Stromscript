@@ -3,7 +3,7 @@
 
 ## V1.4.2 – Gründliche Prüfung von V1.4.1 (B51 bis B55), 26.12.2026
 
-**Status: umgesetzt, vom Anwender am 26.12.2026 zur Veröffentlichung freigegeben.** Auftrag: „Willst du noch mal die neue App auf Funktionalität und Fehler checken?“ Prüfung in `web/tests/corrections142.spec.ts`.
+**Status: geliefert mit V1.4.2, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 26.12.2026.** Programmcommit `62d2f5e`, Veröffentlichungslauf 51994907211. Auftrag: „Willst du noch mal die neue App auf Funktionalität und Fehler checken?“ Prüfung in `web/tests/corrections142.spec.ts`.
 
 - **B51 Projektsuche (seit V1.4):** Die Eingabetaste sprang zum Treffer und wirkte danach noch im Skript. Der gefundene Text wurde gelöscht und der Absatz geteilt; beide Teile trugen dieselbe Kennung. Die Taste gehört jetzt nur noch der Suche, auch wenn sie vor dem ersten Treffer gedrückt wird. Geteilte Absätze erhalten in jedem Fall eigene Kennungen.
 - **B52 Alle Skripte gesperrt (Folge von B51):** Eine doppelte Kennung machte beim nächsten Start die ganze lokale Ablage unlesbar. Doppelte Kennungen werden beim Laden, Öffnen und Abgleichen einheitlich repariert. Ein unlesbares Skript wird einzeln ausgelassen, sein Datensatz bleibt unverändert liegen. Aus dem Wiederherstellungsbereich führt der nächste Start zurück, dort Geschriebenes kommt als eigener Tab mit.

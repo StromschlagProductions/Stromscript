@@ -8,7 +8,7 @@ Audio Drama Writing Studio von Stromschlag Productions.
 
 ## Aktuelle Entwicklungsgrundlage
 
-`feature/web-workplace-publication` enthält den veröffentlichten Stand **V1.3** ([Lieferbericht](docs/RESULT_V13_WEB.md)). Vor einer Aufgabe dessen aktuellen Remote-Head und Katalog lesen. `main` ist nur Startseite und Archiv eines älteren Programmstands; nicht daraus veröffentlichen und keine neueren Funktionen durch einen Rücksprung verlieren.
+`feature/web-workplace-publication` enthält den veröffentlichten Stand **V1.4.2** ([Katalog](docs/BACKLOG.md), letzter ausführlicher [Lieferbericht V1.3](docs/RESULT_V13_WEB.md)). Vor einer Aufgabe dessen aktuellen Remote-Head und Katalog lesen. `main` ist nur Startseite und Archiv eines älteren Programmstands; nicht daraus veröffentlichen und keine neueren Funktionen durch einen Rücksprung verlieren.
 
 Der Anwender hat Solo/Mute und die dunkle Chrome-App-Titelleiste praktisch bestätigt. Die Druckabnahme des Gelbtons bleibt offen. Bericht: [Rollen-Solo](docs/RESULT_20261220_ROLLEN_SOLO.md).
 
