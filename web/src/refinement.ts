@@ -29,7 +29,7 @@ import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
 import type { Profile } from "./output";
 import { capture, operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
-import { coverDesigner, reports, locations } from "./project";
+import { coverDesigner, reports } from "./project";
 import { exportFountain } from "./fountain";
 import { askPdfContent, openNotes, type PrintedNote } from "./pdf-choice";
 import { filterActive, excerptPlan, describe as describeFilter } from "./role-solo";
@@ -301,7 +301,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   });
   const extra = document.createElement("details");
   extra.innerHTML =
-    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><label>Szenenbesetzung <select id="cast-position" aria-label="Szenenbesetzung"><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><button id="locations">Schauplätze …</button><button id="format-colors">Formatfarben …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
+    '<summary>Werkzeuge</summary><button id="font-import">Bohemian Typewriter lokal laden …</button><button id="fountain-export">Fountain exportieren …</button><button id="preview">PDF-Vorschau</button><label>Szenenbesetzung <select id="cast-position" aria-label="Szenenbesetzung"><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label><button id="cover-toggle">Titelblatt im Editor ein-/ausblenden</button><button id="archive">Lokale Ablage öffnen …</button><button id="format-colors">Formatfarben …</button><label>Take-Nummern <select id="take-position"><option value="both">Beidseitig</option><option value="left">Links</option><option value="right">Rechts</option><option value="hidden">Ausgeblendet</option></select></label>';
   document.querySelector("nav")!.append(extra);
   document
     .querySelectorAll<HTMLDetailsElement>("nav > details")
@@ -321,7 +321,6 @@ export function refine(editor: Editor, persist: () => unknown) {
   runtimeComparison.textContent = "Spielzeitmodelle vergleichen …";
   runtimeComparison.onclick = () => { void import("./runtime-comparison").then(module => module.openRuntimeComparison(editor)); };
   extra.querySelector(".menu-items")!.append(runtimeComparison);
-  value("locations").onclick = () => locations(editor);
   value("format-colors").onclick = openFormatColors;
   const zoomControl = document.createElement("label");
   zoomControl.className = "zoom";

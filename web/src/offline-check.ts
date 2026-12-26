@@ -22,13 +22,11 @@ async function packageReady(signal: AbortSignal) {
   });
 }
 
-export function initializeOfflineCheck() {
+export function offlineCheckButton() {
   const button = document.createElement('button');
   button.id = 'offline-check';
   button.textContent = 'Offline-Bereitschaft prüfen …';
-  document.querySelector('#file-project-menu > .submenu-items')!.append(button);
   button.onclick = () => {
-    button.closest('details')!.open = false;
     const owner = activeEntry();
     const d = document.createElement('dialog');
     d.id = 'offline-readiness';
@@ -77,4 +75,5 @@ export function initializeOfflineCheck() {
     drive();
     void run();
   };
+  return button;
 }

@@ -1145,21 +1145,6 @@ body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="2"] {
   border-top: 1px solid #ccd2d6;
   padding-top: 8px;
 }
-.locations-dialog {
-  width: min(680px, 95vw);
-  max-height: 75vh;
-}
-.locations-dialog .table-scroll {
-  max-height: 50vh;
-}
-.locations-dialog table {
-  width: 100%;
-}
-.locations-dialog td button {
-  border: 0;
-  display: block;
-  text-align: left;
-}
 @media (max-width: 850px) {
   .management-split {
     grid-template-columns: 1fr 1fr;

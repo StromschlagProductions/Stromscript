@@ -18,14 +18,13 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Datei → Speichern unter …** | Weitere Fassung unter neuem Namen | [Speichern](#speichern-status) |
 | **Datei → Kopie herunterladen …** | Projektdatei herunterladen | [Unabhängige Sicherung](#speichern-unabhaengig) |
 | **Datei → Lokale Sicherungen …** | Automatische Sicherungen öffnen | [Sicherungen](#speichern-sicherungen) |
+| **Datei → Offline-Bereitschaft prüfen …** | App und aktives Skript auf diesem Gerät prüfen | [Offline](#speichern-offline) |
 | **Datei → Importieren** | Fade In, Fountain, Final Draft, Klartext | [Import](#export-import) |
 | **Datei → Exportieren** | PDF und Fountain | [PDF](#export-pdf), [Fountain](#export-fountain) |
 | **Datei → PDF-Vorschau** | PDF ansehen ohne Download | [PDF](#export-pdf) |
 | **Datei → Drucken / PDF** | PDF zum Drucken, auf Wunsch mit Skriptnotizen | [PDF](#export-pdf), [Notizen](#export-notizen) |
 | **Datei → Google Drive** | Verbinden, Dokumente und Einstellungen, Jetzt synchronisieren | [Google Drive](#speichern-drive) |
 | **Datei → Google Drive → Bohemian Typewriter einrichten …** | Originalschrift einrichten; zeigt grün „✓ Bohemian Typewriter – verfügbar“, wenn sie auf diesem Gerät bereit ist | [Schrift einrichten](#ansicht-bohemian) |
-| **Datei → Projekt → Offline-Bereitschaft prüfen …** | App und aktives Skript auf diesem Gerät prüfen | [Offline](#speichern-offline) |
-| **Datei → Projekt** | Schauplätze … – Liste aller Orte aus den Szenenüberschriften | – |
 
 ### Bearbeiten
 

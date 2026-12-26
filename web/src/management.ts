@@ -9,14 +9,12 @@ import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import {
   project,
-  fromEditor,
   speakers,
   newId,
   normalize,
   type Coordination,
   type RoleInfo,
 } from "./model";
-import { analyze, text } from "./production";
 import { el, button, input, area, choose, modal } from "./dialog";
 import { sortable } from "./reorder";
 function registry(editor: Editor) {
@@ -729,33 +727,4 @@ export function casting(editor: Editor, persist: () => unknown, initialTab: 0 | 
   };
   d.dataset.activeTab = String(initialTab);
   render();
-}
-export function locations(editor: Editor) {
-  const { dialog: d } = documentModal("Schauplätze", false);
-  d.classList.add("locations-dialog");
-  const filter = input(d, "Schauplätze filtern", "", () => {});
-  const t = table(d, ["Szene / Schauplatz"], "location-table");
-  const doc = fromEditor(editor.getJSON()),
-    scenes = analyze(doc).scenes;
-  const rows = scenes.map((scene) => {
-    const tr = el("tr", t.body);
-    button(el("td", tr), scene.title || "Neue Szene", () => {
-      d.close();
-      let i = 0;
-      editor.state.doc.forEach((node, pos) => {
-        if (i++ === scene.index)
-          editor
-            .chain()
-            .focus()
-            .setTextSelection(pos + 1)
-            .scrollIntoView()
-            .run();
-      });
-    });
-    return { tr, title: scene.title };
-  });
-  filter.oninput = guardDialogAction(d, () => {
-    for (const r of rows)
-      r.tr.hidden = !normalize(r.title).includes(normalize(filter.value));
-  });
 }

@@ -51,10 +51,10 @@ test('high UI scale and small touch view retain reachable header/footer without 
  if(browserName==='chromium'){await page.setViewportSize({width:1100,height:900});await page.locator('.tiptap').focus();await page.keyboard.press('Control+f');const search=dialog(page,'Suchen und Ersetzen');const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});const r=(await search.locator('.window-head').boundingBox())!,before=(await search.boundingBox())!;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+25,y:r.y+15}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r.x-125,y:r.y-85}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});expect((await search.boundingBox())!.x).toBeLessThan(before.x-50);await cdp.detach();}
 });
 
-test('runtime, locations, cover, PDF and local-backup paths use the same live frame',async({page})=>{
+test('runtime, offline check, cover, PDF and local-backup paths use the same live frame',async({page})=>{
  await start(page);const before=await json(page);
  await menu(page,'Werkzeuge','#runtime-model-comparison');let d=dialog(page,'Spielzeitmodelle vergleichen');await frame(d,true,false);await d.locator('.window-close').click();
- await menu(page,'Datei','#file-project-menu > summary');await page.locator('#locations').click();d=dialog(page,'Schauplätze');await frame(d,true,true);await d.locator('.window-close').click();
+ await menu(page,'Datei','#offline-check');d=dialog(page,'Offline-Bereitschaft');await frame(d,true,true);await d.locator('.window-close').click();
  await page.locator('#cover-editor-open').evaluate((b:HTMLButtonElement)=>b.click());d=dialog(page,'Titelblatt-Editor');await frame(d,true,true);await expect(d.locator('.cover-visual-page')).toBeVisible();await d.locator('.window-close').click();
  await menu(page,'Datei','#preview');d=page.locator('#report-dialog');await frame(d,true,true);await expect(d.locator('iframe')).toBeVisible();await shot(page,'pdf-frame');await d.locator('.window-close').click();
  await menu(page,'Datei','#local-backups');d=dialog(page,'Lokale Sicherungen');await frame(d,true,true);await expect(d.locator('.window-footer')).toBeVisible();await d.locator('.window-close').click();expect(await json(page)).toEqual(before);

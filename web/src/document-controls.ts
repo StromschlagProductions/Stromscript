@@ -16,7 +16,7 @@ export function initializeDocumentControls() {
       "bold", "italic", "underline", "undo", "redo", "casting", "reports", "search",
       "cut", "copy", "paste", "paste-current", "cover-editor-open", "cover", "cover-toggle", "fountain-export",
       "page-overview-toggle", "page-settings", "profile", "view-mode", "zoom", "take-position", "cast-position",
-      "locations", "format-colors", "spelling-learn", "spelling-next", "spelling-actions"];
+      "format-colors", "spelling-learn", "spelling-next", "spelling-actions"];
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(
       ids.map(id => `#${id},#quick-${id}`).join(",") + ',[id^="quick-align-"]',
     ).forEach(control => { control.disabled = (lab?!['undo','redo'].includes(control.id):!available) || control.dataset.busy === "true" || control.id==='cover'&&!activeEntry()?.document.project?.cover?.enabled ||

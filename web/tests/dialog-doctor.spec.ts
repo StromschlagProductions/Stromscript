@@ -130,7 +130,7 @@ test('B45: every window writes 16 px text under an 18 px title and follows the i
  test.setTimeout(120000);const d=await open(page);await d.getByRole('button',{name:'Schließen',exact:true}).click();
  for(const scale of [1,1.25]){
   await page.evaluate(value=>document.documentElement.style.setProperty('--ui-scale',String(value)),scale);
-  for(const name of ['Suchen und Ersetzen …','Fehler finden …','Dialogdoktor …','Spielzeitmodelle vergleichen …','Schreibmaschinensound …','Formatfarben …','Seitenumbrüche …','Rechtschreibung und Wörterbuch …','Schauplätze …','Speichern unter …','Über STROMSCRIPT']){
+  for(const name of ['Suchen und Ersetzen …','Fehler finden …','Dialogdoktor …','Spielzeitmodelle vergleichen …','Schreibmaschinensound …','Formatfarben …','Seitenumbrüche …','Rechtschreibung und Wörterbuch …','Offline-Bereitschaft prüfen …','Speichern unter …','Über STROMSCRIPT']){
    await page.evaluate(text=>([...document.querySelectorAll('header details button')] as HTMLButtonElement[]).find(b=>b.textContent!.trim()===text)!.click(),name);
    const box=page.locator('dialog.app-window[open]');await expect(box,name).toHaveCount(1);if(name.startsWith('Dialog'))await expect(box.locator('h3')).toBeVisible();
    const odd=await box.evaluate((el,unit)=>[...el.querySelectorAll('*')].filter(e=>e.getClientRects().length&&!e.closest('.intro-stage,option')&&([...e.childNodes].some(c=>c.nodeType===3&&c.textContent!.trim())||e.matches('select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color])'))).map(e=>[e.tagName,parseFloat(getComputedStyle(e).fontSize)/unit,e.textContent!.trim().slice(0,30)] as const).filter(([tag,size])=>Math.abs(size-(tag==='H2'?18:16))>.1),scale);

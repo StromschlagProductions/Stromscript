@@ -8,9 +8,9 @@ const fixture=()=>({format:'stromscript',version:2,documentId:id(90),blocks:[
  {id:id(5),kind:6,runs:[['SYNTHETISCHER SFX BLEIBT.',false,false]]},
  {id:id(6),kind:7,runs:[['SYNTHETISCHE MUSIK BLEIBT.',false,false]]}]});
 async function open(page:Page){await page.goto('./');await expect(page.locator('#status')).toHaveText('Lokal bereit');await page.locator('#file').setInputFiles({name:'SYNTHETISCHE-BERICHTE.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture()))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}
-test('B34 removes only Sounddesign and preserves the actual individual report contents and CSV exports',async({page})=>{
+test('B34 and I29 remove redundant entries and preserve the actual individual report contents and CSV exports',async({page})=>{
  await open(page);const before=await page.locator('.tiptap').evaluate((el:any)=>el.editor.getJSON());await page.locator('#workshop-section-5').click();const select=page.getByLabel('Bericht',{exact:true});
- const options=await select.locator('option').allTextContents();expect(options).toEqual(['Szenen','Rollen','Sprecher','Takes','Rollen-Szenen-Matrix','Finale Credits','Schauplätze','Atmo','SFX','Musik','Dialoge']);
+ const options=await select.locator('option').allTextContents();expect(options).toEqual(['Szenen','Rollen','Sprecher','Takes','Rollen-Szenen-Matrix','Finale Credits','Atmo','SFX','Musik','Dialoge']);
  const markers=['SYNTHETISCHER DIALOG BLEIBT.','SYNTHETISCHE ATMO BLEIBT.','SYNTHETISCHER SFX BLEIBT.','SYNTHETISCHE MUSIK BLEIBT.'];
  for(const [type,marker]of [['Atmo',markers[1]],['SFX',markers[2]],['Musik',markers[3]],['Dialoge',markers[0]]]){
   await select.selectOption(type);const table=page.locator('.workspace-dialog table').last();await expect(table).toContainText(marker);

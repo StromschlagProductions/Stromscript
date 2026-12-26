@@ -1,12 +1,3 @@
-import { refreshFloatingMenus } from './menus';
-
-function touchSubmenu(owner: HTMLDetailsElement) {
-  owner.querySelector('summary')!.addEventListener('click', event => {
-    event.preventDefault(); owner.open = true; refreshFloatingMenus();
-    if ((event as MouseEvent).detail === 0) owner.querySelector<HTMLElement>('button:not(:disabled),select:not(:disabled)')?.focus();
-  });
-}
-
 /** Existing commands remain the owners of their behavior. The menus use the
  * same profile selector and handlers; they do not create another project model. */
 export function distributeToolbarCommands() {
@@ -75,8 +66,5 @@ export function finalizeMenuLayout() {
     element('menu-left-sidebar').setAttribute('aria-pressed',String(document.body.classList.contains('workshop-open')));
   };
   new MutationObserver(states).observe(document.body, { attributes: true, attributeFilter: ['class'] }); states();
-  const project = document.createElement('details'); project.className = 'submenu'; project.id = 'file-project-menu';
-  project.innerHTML = '<summary>Projekt</summary><div class="submenu-items"></div>';
-  project.lastElementChild!.append(element('locations')); touchSubmenu(project); content('Datei').append(separator(), project);
   element('archive').remove();
 }

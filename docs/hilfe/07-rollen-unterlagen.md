@@ -66,13 +66,13 @@ Die Angaben zu Bewerbern und Sprechern bleiben im Projekt und erscheinen nicht i
 
 **Unterlagen & Berichte** erstellt Übersichten aus dem Skript. Oben wählst du den **Bericht**:
 
-Szenen, Rollen, Sprecher, Takes, Rollen-Szenen-Matrix, Finale Credits, Schauplätze, Atmo, SFX, Musik, Dialoge.
+Szenen, Rollen, Sprecher, Takes, Rollen-Szenen-Matrix, Finale Credits, Atmo, SFX, Musik, Dialoge.
 
 Jeder Bericht lässt sich als **CSV ↓** (für Tabellenprogramme), über **Kopieren** oder als **PDF ↓** ausgeben.
 
 Besonderheiten:
 
-- **Szenen:** „Springen“ öffnet die Szene im Skript, „Skript der Szene ↓“ erstellt ein PDF nur dieser Szene.
+- **Szenen** zeigt jede Szene mit Überschrift, Seitenumfang, Rollen und Anzahl der Takes. Auch wenn mehrere Szenen am selben Ort spielen, hat jede ihre eigene Zeile. Mit „Springen“ öffnest du die Szene im Skript. „Skript der Szene ↓“ lädt sie als eigene STROMSCRIPT-Datei herunter.
 - **Rollen:** je Rolle „Rollenskript PDF“, außerdem die Sammelausgabe (siehe unten).
 - **Sprecher:** je Sprecher „Sprecherskript PDF“ mit allen Rollen dieser Person.
 - **Atmo, SFX, Musik:** alle Klangzeilen als Liste, etwa als Arbeitsgrundlage für das Sounddesign.

@@ -417,7 +417,7 @@ test("Rollentyp ist fett und schwarz, Besetzungszeile rahmenlos und PDF hält pr
   expect(result.leaked).toBe(false);
   await shot(page, "Grossprojekt-Web", info.project.name);
 });
-test("Tatsächliche Verwaltungsansichten und alternative Schauplatzansicht", async ({
+test("Tatsächliche Verwaltungsansichten und vollständiger Szenenbericht", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -438,11 +438,12 @@ test("Tatsächliche Verwaltungsansichten und alternative Schauplatzansicht", asy
   await page.getByRole("tab", { name: "Aufnahmestand", exact: true }).click();
   await shot(page, "Koordination-Web", info.project.name);
   await backToScript(page);
-  await page.getByText("Datei", { exact: true }).click();
-  await page.locator("#file-project-menu > summary").focus();
-  await page.keyboard.press("ArrowRight");
-  await page.locator("#locations").click();
-  await expect(page.locator("#location-table tbody tr")).toHaveCount(25);
-  await page.getByLabel("Schauplätze filtern").fill("25");
-  await expect(page.locator("#location-table tbody tr:visible")).toHaveCount(1);
+  await openProductionSection(page, 5);
+  const report = page.getByLabel("Bericht", { exact: true });
+  await expect(report).toHaveValue("Szenen");
+  await expect(report.locator('option[value="Schauplätze"]')).toHaveCount(0);
+  const rows = page.locator(".workspace-dialog table tr").filter({ has: page.locator("td") });
+  await expect(rows).toHaveCount(25);
+  await expect(rows.last().locator("td").first()).toHaveText("25");
+  await expect(rows.last().getByRole("button", { name: "Springen" })).toBeVisible();
 });

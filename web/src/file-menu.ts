@@ -1,3 +1,4 @@
+import { offlineCheckButton } from "./offline-check";
 import { refreshFloatingMenus } from "./menus";
 
 /** Arrange existing command nodes; their handlers, IDs and availability stay owned
@@ -25,7 +26,7 @@ export function organizeFileMenu(menu: Element) {
   const drive = submenu("file-drive-menu", "Google Drive", [command("drive-connect"), command("drive-documents"), command("drive-sync")]);
   const groups = [
     [command("new"), command("open"), recent],
-    [command("save"), command("save-as"), command("download-copy"), command("local-backups")],
+    [command("save"), command("save-as"), command("download-copy"), command("local-backups"), offlineCheckButton()],
     [imports, exports],
     [command("preview"), command("print")],
     [drive],

@@ -19,7 +19,7 @@ import { analyze, text } from "./production";
 import { download } from "./download";
 import { el, button, input, area, choose, modal, check } from "./dialog";
 import { roleBatchPanel } from "./role-batch-panel";
-export { casting, locations } from "./management";
+export { casting } from "./management";
 function jump(editor: Editor, index: number) {
   let i = 0;
   editor.state.doc.forEach((node, pos) => {
@@ -57,7 +57,6 @@ export function reports(
       "Takes",
       "Rollen-Szenen-Matrix",
       "Finale Credits",
-      "Schauplätze",
       "Atmo",
       "SFX",
       "Musik",
@@ -115,7 +114,7 @@ export function reports(
     const roles = roleNames(doc, project.roleExtensions ?? []);
     for (const [id, r] of Object.entries(project.roles ?? {}))
       if (!roles.has(id)) roles.set(id, r.name);
-    if (type === "Szenen" || type === "Schauplätze") {
+    if (type === "Szenen") {
       rows = [
         ["Szene", "Überschrift", "Startseite / Umfang", "Rollen", "Takes"],
       ];

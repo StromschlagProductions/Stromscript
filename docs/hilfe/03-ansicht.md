@@ -209,8 +209,10 @@ Beides ist anfangs aus und gilt auf diesem Gerät für alle Projekte. Es ändert
 - **Nur Notizen** – nur die Stellen mit Notizen.
 - **Erledigte ausblenden** – als erledigt markierte Notizen verschwinden aus der Ansicht.
 
+Ein Häkchen zeigt die aktive Ansicht. Wenn du mit der Maus über **Skriptnotizen ▾** fährst, siehst du die Auswahl auch bei geschlossenem Menü. **Erledigte ausblenden** hat ein eigenes Häkchen und lässt sich unabhängig davon umschalten.
+
 Das ändert nur die Ansicht. Ins PDF kommen Notizen nur, wenn du sie beim Export ankreuzt, siehe [Skriptnotizen mitdrucken](#export-notizen). Im Fountain-Export und in der Spielzeit erscheinen sie nie.
 
 **Nur Notizen** übernimmt denselben Skriptzoom wie **Skript und Notizen**, auch unmittelbar beim Wechseln. Kästen, Text und Abstände skalieren gemeinsam; eine zusätzliche Notizzoom-Einstellung gibt es nicht.
 
-<!-- suchbegriffe: Notiz, Notizen, Hinweis, Kommentar, Anmerkung, Skriptnotiz, ausblenden, verbergen -->
+<!-- suchbegriffe: Notiz, Notizen, Hinweis, Kommentar, Anmerkung, Skriptnotiz, ausblenden, verbergen, Häkchen, Notizansicht, Nur Skript, Nur Notizen -->

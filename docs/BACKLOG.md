@@ -1,6 +1,12 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.4.1 – Dateimenü, Berichte und Notizansicht, 26.12.2026
+
+- **I29 / I53** Die Offline-Prüfung folgt direkt auf „Lokale Sicherungen …“. Google Drive schließt das Dateimenü ab. Die frühere Zuordnung unter Datei → Projekt entfällt.
+- **I29 / B34** Die separate Liste „Schauplätze“ und der gleichnamige doppelte Szenenbericht entfallen auf ausdrücklichen Wunsch. Der Bericht „Szenen“ behält die einzelnen Szenen und Takezahlen. Keine Änderung an gespeicherten Projekten oder Vorschlägen für Szenenüberschriften.
+- **I33** Unter Skriptnotizen markiert ein Häkchen die aktive Ansicht, ein weiteres den unabhängigen Filter „Erledigte ausblenden“. Der Maushinweis nennt die gewählte Ansicht.
+
 ## V1.4 – Schreibablauf, 26.12.2026
 
 - **I52** Letzte Schreibstelle pro geöffnetem Skript über Bearbeiten oder Alt+Z. Lesen, Markieren und Suchen lassen die Stelle stehen.

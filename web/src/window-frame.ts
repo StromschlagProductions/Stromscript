@@ -36,7 +36,7 @@ function mount(d: HTMLDialogElement, options: Options): Frame {
   const title = options.title ?? d.getAttribute('aria-label') ?? d.querySelector('h2')?.textContent ?? 'STROMSCRIPT';
   d.setAttribute('aria-label', title);
   const initial = d.getBoundingClientRect();
-  const resizable = options.resizable ?? (help || d.matches('.script-tool,.runtime-comparison,.consultation-dialog,.project-picker,.clipboard-dialog,.locations-dialog,.cover-editor,.drive-dialog,#spelling-settings,#report-dialog') || !!d.querySelector('textarea'));
+  const resizable = options.resizable ?? (help || d.matches('.script-tool,.runtime-comparison,.consultation-dialog,.project-picker,.clipboard-dialog,.cover-editor,.drive-dialog,#spelling-settings,#report-dialog') || !!d.querySelector('textarea'));
   const node = (tag: string, name: string) => { const el = document.createElement(tag); el.className = name; return el; };
   const head = d.querySelector<HTMLElement>(':scope > .help-head') ?? node('div', 'window-head');
   head.classList.add('window-head'); head.tabIndex = 0;

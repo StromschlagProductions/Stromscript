@@ -1,5 +1,18 @@
 [
   {
+    "version": "V1.4.1",
+    "date": "2026-12-26",
+    "title": "Dateimenü und Skriptnotizen",
+    "new": [
+      "Ein Häkchen zeigt im Menü Skriptnotizen die gewählte Ansicht. Erledigte ausblenden hat einen eigenen Haken."
+    ],
+    "improved": [
+      "Offline-Bereitschaft prüfen steht direkt unter Lokale Sicherungen. Das Dateimenü endet mit Google Drive.",
+      "Die Szenenübersicht findest du unter Unterlagen & Berichte → Szenen. Der doppelte Bericht Schauplätze und das Untermenü Datei → Projekt entfallen."
+    ],
+    "fixed": []
+  },
+  {
     "version": "V1.4",
     "date": "2026-12-26",
     "title": "Schreibstelle, Offline-Prüfung, Textbreite und Projektsuche",

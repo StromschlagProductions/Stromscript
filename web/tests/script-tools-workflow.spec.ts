@@ -51,9 +51,10 @@ test('I52 · last edit survives reading, text selection and switching scripts', 
 test('I53 · local copy and offline package have separate receipts', async ({page}) => {
   await open(page);
   await page.getByText('Datei',{exact:true}).first().click();
-  await page.locator('#file-project-menu summary').focus();
-  await page.keyboard.press('ArrowRight');
-  await page.locator('#offline-check').click();
+  await page.locator('#local-backups').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#offline-check')).toBeFocused();
+  await page.keyboard.press('Enter');
   const d = page.locator('#offline-readiness');
   await expect(d.locator('.local')).toContainText('gespeichert und lesbar', {timeout: 20000});
   await expect(d.locator('.remote')).toContainText('Drive');

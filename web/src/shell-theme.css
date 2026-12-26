@@ -127,7 +127,7 @@
   .management-dialog tr[aria-selected="true"] .secondary { color: var(--shell-text); }
   .drag-handle { color: var(--shell-blue); }
   nav .menu-items button, .floating-menu button, .context-menu button, #suggestions button,
-  .management-dialog .dialog-tabs button, .appearance-list button, .locations-dialog td button {
+  .management-dialog .dialog-tabs button, .appearance-list button {
     color: var(--shell-text); background: transparent; box-shadow: none;
   }
   nav .menu-items button:hover, .floating-menu button:hover, .floating-menu summary:hover,

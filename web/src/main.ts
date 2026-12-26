@@ -1,6 +1,5 @@
 import {initializeTypewriter} from './typewriter';
 import {scriptToolsDecorations} from './script-tools/decorations';
-import { initializeOfflineCheck } from './offline-check';
 import { initializeWritingPosition } from './writing-position';
 import {initializeScriptTools} from './script-tools/tools';
 import {initializeDialogDoctor} from './dialog-doctor/panel';
@@ -663,7 +662,6 @@ initializeWorkshop(editor, persist, (type, host) => updateRefinement?.openReport
 initializeWritingWorkspace();
 initializeSpelling(editor,ideas);
 finalizeMenuLayout();
-initializeOfflineCheck();
 initializeDualDialogue(editor);
 initializeWritingView(editor);
 initializeSynonyms(editor);

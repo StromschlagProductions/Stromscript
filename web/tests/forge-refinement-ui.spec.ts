@@ -18,6 +18,45 @@ async function actions(page:Page,n=30){
 async function shot(page:Page,path:string){await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});await page.screenshot({path});}
 const text=(b:any)=>b.runs.map((r:any)=>r[0]).join('');
 
+test('I33 · check marks follow the script view and independent done filter',async({page},info)=>{
+ await open(page);
+ const toggle=page.locator('#script-notes-toggle');
+ const menu=page.getByRole('menu',{name:'Notizansicht',exact:true});
+ const filter=menu.getByRole('menuitemcheckbox',{name:'Erledigte ausblenden',exact:true});
+ async function check(label:string,hideDone=false){
+  await expect(toggle).toHaveAttribute('title','Aktive Ansicht: '+label);
+  await toggle.click();
+  const active=menu.getByRole('menuitemradio',{name:label,exact:true});
+  await expect(active).toHaveAttribute('aria-checked','true');
+  await expect(menu.getByRole('menuitemradio',{checked:true})).toHaveCount(1);
+  await expect(active.locator('span')).toHaveText('✓');
+  await expect(active.locator('span')).toBeVisible();
+  await expect(menu.locator('[aria-checked="false"] span:visible')).toHaveCount(0);
+  await expect(filter).toHaveAttribute('aria-checked',String(hideDone));
+  await expect(filter.locator('span')).toBeVisible({visible:hideDone});
+ }
+ await check('Skript und Notizen');
+ await menu.getByRole('menuitemradio',{name:'Nur Skript',exact:true}).click();
+ await check('Nur Skript');
+ await filter.click();
+ await check('Nur Skript',true);
+ await menu.getByRole('menuitemradio',{name:'Nur Notizen',exact:true}).click();
+ await check('Nur Notizen',true);
+ await shot(page,info.outputPath('notes-views.png'));
+ await page.keyboard.press('Escape');
+ await expect(toggle).toBeFocused();
+ await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+ await page.reload();
+ await expect(page.locator('#status')).toHaveText('Lokal bereit');
+ await check('Nur Notizen',true);
+ await page.keyboard.press('Escape');
+ await page.locator('#quick-new').click();
+ await check('Skript und Notizen');
+ await page.keyboard.press('Escape');
+ await page.locator('#document-tabs').getByRole('tab',{name:/SYNTHETISCHE-NOTIZEN/}).click();
+ await check('Nur Notizen',true);
+});
+
 test('quiet notes keep exact focus geometry; three persistent projections share edits, order, scenes and done filter',async({page},info)=>{
  await open(page);const before=await saved(page),box=note(page),field=box.locator('textarea'),height=(await box.boundingBox())!.height;
  await field.click();expect((await box.boundingBox())!.height).toBe(height);await expect(box.locator('.script-note-tools')).toHaveCount(0);expect(await field.evaluate(el=>getComputedStyle(el).outlineStyle)).toBe('none');

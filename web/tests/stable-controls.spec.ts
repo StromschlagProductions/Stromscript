@@ -89,7 +89,7 @@ test('a click arrives although typed text is being saved, timed and counted mean
 test('no window exchanges its controls by itself',async({page})=>{
  test.skip(!!test.info().config.metadata.scriptToolsBuilt,'The complete audit runs on the source build in both engines.');
  await start(page);await page.setViewportSize({width:1600,height:1000});const found:string[]=[];
- for(const id of ['find-replace','find-errors','dialog-doctor','spelling-settings-open','format-colors','page-settings','cover-editor-open','runtime-model-comparison','typewriter-settings-open','program-help-open','release-history-open','about-stromscript','locations','font-import','local-backups','drive-documents','menu-pdf','preview','print','save-as','open']){
+ for(const id of ['find-replace','find-errors','dialog-doctor','spelling-settings-open','format-colors','page-settings','cover-editor-open','runtime-model-comparison','typewriter-settings-open','program-help-open','release-history-open','about-stromscript','offline-check','font-import','local-backups','drive-documents','menu-pdf','preview','print','save-as','open']){
   const opened=await page.evaluate(id=>{const b=document.getElementById(id) as HTMLButtonElement|null;if(!b||b.disabled)return false;b.click();return true;},id);if(!opened){found.push('nicht geöffnet: '+id);continue;}
   await page.waitForTimeout(1200);if(id==='find-replace')await page.getByLabel('Suchen nach',{exact:true}).fill('e');await page.waitForTimeout(400);await audit(page,'Fenster '+id,found);
   for(let i=0;i<3&&await page.locator('dialog[open]').count();i++){await page.keyboard.press('Escape');await page.waitForTimeout(150);}

@@ -129,16 +129,42 @@ export const scriptNoteLayoutKey=(view:EditorView)=>JSON.stringify(scriptNoteLay
 export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeSource){
   const view=editor.view,c=context(view);c.controllerEditor=editor;
   let estimate:number|null=null,releaseRuntime:(()=>void)|undefined,lastIdeaDoc:unknown,refreshing=false,focusEpoch=0,pending:{id:string;owner:string}|undefined;
+  const views = { combined: 'Skript und Notizen', script: 'Nur Skript', notes: 'Nur Notizen' } as const;
   const toggle=button('Skriptnotizen ▾',()=>openViews());toggle.id='script-notes-toggle';toggle.setAttribute('aria-haspopup','menu');
   document.querySelector('#zoom')?.closest('label')?.after(toggle);
   const only=document.createElement('section');only.className='script-notes-only';only.setAttribute('aria-label','Platzierte Skriptnotizen');only.hidden=true;document.querySelector('#script-frame')?.append(only);
   let onlyKey='',viewMenu:HTMLElement|undefined;let onlyBoxes:Box[]=[];
   function openViews(){
-    viewMenu?.remove();viewMenu=document.createElement('div');viewMenu.className='context-menu floating-menu';viewMenu.role='menu';viewMenu.setAttribute('aria-label','Notizansicht');
+    viewMenu?.remove();viewMenu=document.createElement('div');viewMenu.className='context-menu floating-menu note-views';viewMenu.role='menu';viewMenu.setAttribute('aria-label','Notizansicht');
     claimContextMenu(viewMenu);
     const store=currentNotes(view.state.doc),mode=noteView(store);
-    for(const [value,label] of [['combined','Skript und Notizen'],['script','Nur Skript'],['notes','Nur Notizen']] as const){const b=button(label,()=>{viewMenu?.remove();changeNotes(editor,s=>({...s,view:value,visible:value!=='script'}));ideas.markFocused('script');toggle.focus();});b.role='menuitemradio';b.setAttribute('aria-checked',String(mode===value));viewMenu.append(b);}
-    viewMenu.append(document.createElement('hr'));const done=button('Erledigte ausblenden',()=>{viewMenu?.remove();changeNotes(editor,s=>({...s,showDone:s.showDone===false}));ideas.markFocused('script');toggle.focus();});done.role='menuitemcheckbox';done.setAttribute('aria-checked',String(store?.showDone===false));viewMenu.append(done);document.body.append(viewMenu);const r=toggle.getBoundingClientRect();viewMenu.style.left=Math.max(8,Math.min(r.left,innerWidth-viewMenu.offsetWidth-8))+'px';viewMenu.style.top=r.bottom+'px';
+    for (const value of Object.keys(views) as (keyof typeof views)[]) {
+      const item = button(views[value], () => {
+        viewMenu?.remove();
+        changeNotes(editor, s => ({...s, view:value, visible:value!=='script'}));
+        ideas.markFocused('script');
+        toggle.focus();
+      });
+      item.role = 'menuitemradio';
+      item.setAttribute('aria-checked', String(mode === value));
+      viewMenu.append(item);
+    }
+    const done = button('Erledigte ausblenden', () => {
+      viewMenu?.remove();
+      changeNotes(editor, s => ({...s, showDone:s.showDone===false}));
+      ideas.markFocused('script');
+      toggle.focus();
+    });
+    done.role = 'menuitemcheckbox';
+    done.setAttribute('aria-checked', String(store?.showDone===false));
+    viewMenu.append(document.createElement('hr'), done);
+    for (const item of viewMenu.querySelectorAll('button')) {
+      const mark = document.createElement('span');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '✓';
+      item.prepend(mark);
+    }
+    document.body.append(viewMenu);const r=toggle.getBoundingClientRect();viewMenu.style.left=Math.max(8,Math.min(r.left,innerWidth-viewMenu.offsetWidth-8))+'px';viewMenu.style.top=r.bottom+'px';
     viewMenu.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();viewMenu?.remove();toggle.focus();}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const bs=[...viewMenu!.querySelectorAll('button')],at=bs.indexOf(document.activeElement as HTMLButtonElement);bs[e.key==='Home'?0:e.key==='End'?bs.length-1:(at+(e.key==='ArrowUp'?-1:1)+bs.length)%bs.length]?.focus();}};viewMenu.querySelector('button')?.focus();
   }
   const outsideViews=(e:PointerEvent)=>{if(viewMenu&&!viewMenu.contains(e.target as Node)&&e.target!==toggle){viewMenu.remove();viewMenu=undefined;}};document.addEventListener('pointerdown',outsideViews);
@@ -159,7 +185,12 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
     if(refreshing)return;refreshing=true;
     try{
       const raw=rawNotes(view.state.doc),store=currentNotes(view.state.doc);
-      toggle.disabled=!ideas.enabled()||(raw!==undefined&&!store);toggle.dataset.view=noteView(store);
+      toggle.disabled=!ideas.enabled()||(raw!==undefined&&!store);
+      const mode=noteView(store);
+      if (toggle.dataset.view !== mode) {
+        toggle.dataset.view=mode;
+        toggle.title='Aktive Ansicht: ' + views[mode];
+      }
       const changed=lastIdeaDoc!==ideas.view.state.doc;
       if(changed)c.entries=new Map(ideas.entries().map(e=>[e.id,e]));
       const planNeedsEstimate=targetSeconds(ideas.plan())===null;
