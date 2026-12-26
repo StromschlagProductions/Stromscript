@@ -90,14 +90,6 @@ jobs:
       # or weaker selection/document/scroll assertions.
       - name: Native selection baseline and Story Forge return, repeated in both engines
         run: npx playwright test tests/narrative-timeline.spec.ts --grep 'model views preserve manuscript' --repeat-each=10 --workers=1 --reporter=line,github --output=test-results/selection-preflight
-      - run: npm test -- --workers=1 --reporter=line,github
-        env:
-          STROM_SHOTS: ${{ github.workspace }}/web/previews
-          STROM_MENU_SHOTS: ${{ github.workspace }}/web/previews/menu
-          STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/web/previews/assistants
-          STROM_ROLE_SHOTS: ${{ github.workspace }}/web/previews/role-pdfs
-          STROM_SOLO_SHOTS: ${{ github.workspace }}/web/previews/role-solo
-          STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/previews/page-overview
       - name: Built offline package in Chromium and WebKit
         run: |
           node ../ci/preview/package.mjs
@@ -329,6 +321,63 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
+  # The complete source suite, unchanged in every case and limit. Both engines
+  # run beside the package checks, each in two halves; publication needs all of
+  # them. After a failure only the affected part has to run again.
+  browser-suite:
+    name: browser-suite · ${{ matrix.browser }} · ${{ matrix.part }}/2
+    if: (github.event_name != 'workflow_dispatch' || (inputs.diagnostic_run == '' && inputs.restore_from_run == '')) && !(github.event_name == 'workflow_dispatch' && inputs.finish_from_run != '')
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        part: [1, 2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: web
+    env:
+      # Synthetic key as in the pull-request checks; Google is never contacted.
+      GOOGLE_PICKER_API_KEY: AIzaSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Synthetic Drive configuration
+        run: node ../ci/configure-drive.mjs "$RUNNER_TEMP/stromscript-drive-v1.json"
+      - run: npm ci
+      - run: npm run build
+      - name: Use official Ubuntu package mirror
+        run: bash ../ci/prepare-ubuntu.sh
+      - run: npx playwright install --with-deps chromium webkit
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyMuPDF==1.26.6
+      - name: Complete browser suite · ${{ matrix.browser }} · part ${{ matrix.part }} of 2
+        run: npm test -- --project=${{ matrix.browser }} --shard=${{ matrix.part }}/2 --workers=1 --reporter=line,github --trace=retain-on-failure
+        env:
+          STROM_SHOTS: ${{ github.workspace }}/web/previews
+          STROM_MENU_SHOTS: ${{ github.workspace }}/web/previews/menu
+          STROM_ASSISTANT_SHOTS: ${{ github.workspace }}/web/previews/assistants
+          STROM_ROLE_SHOTS: ${{ github.workspace }}/web/previews/role-pdfs
+          STROM_SOLO_SHOTS: ${{ github.workspace }}/web/previews/role-solo
+          STROM_OVERVIEW_SHOTS: ${{ github.workspace }}/web/previews/page-overview
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: STROMSCRIPT-Browser-Suite-${{ matrix.browser }}-${{ matrix.part }}
+          path: |
+            web/previews/
+            web/test-results/
+          if-no-files-found: ignore
+          retention-days: 30
   # Reuse the exact original production artifact; completed gates are immutable.
   # The guard accepts only run 50824184870, program c0ded29, and three tool files.
   finish:
@@ -443,8 +492,8 @@ jobs:
         with:
           path: rollback-proof/site
   deploy:
-    if: always() && !cancelled() && !failure() && ((needs.build.result == 'success' || needs.finish.result == 'success') || needs.restore.result == 'success') && (github.event_name != 'workflow_dispatch' || !inputs.qa_only)
-    needs: [build, finish, restore, browser-all-zooms]
+    if: always() && !cancelled() && !failure() && ((needs.build.result == 'success' && needs.browser-suite.result == 'success' || needs.finish.result == 'success') || needs.restore.result == 'success') && (github.event_name != 'workflow_dispatch' || !inputs.qa_only)
+    needs: [build, browser-suite, finish, restore, browser-all-zooms]
     runs-on: ubuntu-24.04
     permissions:
       pages: write

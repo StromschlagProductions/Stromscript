@@ -52,8 +52,18 @@ def validate(root):
             branches = events.get('push', {}).get('branches', [])
             if branches != ['feature/web-workplace-publication']:
                 errors.append('web-pages.yml: unexpected publication branch')
-            if set(jobs.get('deploy', {}).get('needs', [])) != {'build', 'finish', 'restore', 'browser-all-zooms'}:
+            if set(jobs.get('deploy', {}).get('needs', [])) != {'build', 'browser-suite', 'finish', 'restore', 'browser-all-zooms'}:
                 errors.append('web-pages.yml: deployment must depend on Web qualification only')
+            # The split suite stays complete: both engines, every part, and no
+            # publication from a new build without its success.
+            suite = jobs.get('browser-suite', {})
+            matrix = suite.get('strategy', {}).get('matrix', {})
+            parts = matrix.get('part', [])
+            if matrix.get('browser') != ['chromium', 'webkit'] or parts != list(range(1, len(parts) + 1)) or not parts \
+                    or f'--shard=${{{{ matrix.part }}}}/{len(parts)}' not in str(suite.get('steps', [])):
+                errors.append('web-pages.yml: browser suite is incomplete')
+            if "needs.browser-suite.result == 'success'" not in str(jobs.get('deploy', {}).get('if', '')):
+                errors.append('web-pages.yml: deployment without complete browser suite')
             declared = set(events.get('workflow_dispatch', {}).get('inputs', {}))
             for ref in re.findall(r'inputs\.([a-zA-Z0-9_]+)', path.read_text()):
                 if ref not in declared:

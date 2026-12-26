@@ -28,6 +28,12 @@ Merge f28bb88 führt die vollständige Web-Historie in die bestehende Desktop-Hi
 
 Vor Änderungen Branches, Pull Requests und lokale Anpassungen prüfen. Gemeinsame Verträge zuerst definieren, anschließend beide Implementierungen und passende Tests ändern. Bei Layoutänderungen echte Ansichten vergleichen. Veröffentlichungen erfordern erfolgreiche Builds, Tests und Downloadprüfung. Keine endgültige Designfreigabe aus einem technischen Test ableiten.
 
+## Ablauf einer Veröffentlichung
+
+`.github/workflows/web-pages.yml` baut das Paket und prüft es im Auftrag `build`. Gleichzeitig läuft die vollständige Browserprüfung im Auftrag `browser-suite`, je Browser in zwei Hälften (vom Anwender am 26.12.2026 beauftragt). Umfang und Grenzen sind unverändert. Online geht eine Fassung nur, wenn alle Teile und alle Zoomstufen erfolgreich sind; `ci/check-web-only.py` überwacht das. Scheitert nur ein Teil ohne Programmursache, genügt „fehlgeschlagene Aufträge wiederholen“ für diesen Teil.
+
+`workflow_dispatch` mit `qa_only` prüft den Ablauf ohne Veröffentlichung.
+
 ## Erhaltener Web-Stand
 
 Das annotierte Tag archive/web-0.2 bewahrt d9d548a als benannte Referenz vor der Zusammenführung. dev/web-0.1 wird anschließend ohne erzwungenen Push auf den gemeinsamen Stand nachgeführt. Sein Name bleibt für bestehende Verweise erhalten, die Entwicklung und Veröffentlichung erfolgt auf main. Der nachgeführte Branch enthält dieselben gemeinsamen Arbeitsregeln und triggert keine unabhängige Web-Veröffentlichung mehr.
