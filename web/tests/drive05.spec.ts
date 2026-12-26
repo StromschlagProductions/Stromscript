@@ -349,6 +349,9 @@ test("Speicherortwahl verwendet den offiziellen Picker, erhält fremde Ordner un
     .getByRole("button", { name: "Aktuelles Dokument umbenennen", exact: true })
     .click({ trial: true });
   page.once("dialog", (dialog) => dialog.accept("NEUER SYNTHETISCHER NAME"));
+  // Renaming reopens this window after its upload. A click on the closing one
+  // would be lost, so wait for the element itself to be replaced.
+  const renaming = await d.elementHandle();
   await d
     .getByRole("button", { name: "Aktuelles Dokument umbenennen", exact: true })
     .click();
@@ -364,6 +367,7 @@ test("Speicherortwahl verwendet den offiziellen Picker, erhält fremde Ordner un
       .filter((f) => f.revision?.application)
       .map((f) => f.meta.parents[0]),
   ).toEqual([oldFolder, oldFolder]);
+  await expect.poll(() => renaming!.evaluate((el) => el.isConnected && (el as HTMLDialogElement).open)).toBe(false);
   d = page.getByRole("dialog", {
     name: "Google Drive – gemeinsame Dokumente",
     exact: true,
