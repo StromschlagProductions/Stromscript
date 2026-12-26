@@ -1,3 +1,4 @@
+import { relabel } from "./pointer-hold";
 import type {Editor} from '@tiptap/core';
 import {get,setMany} from 'idb-keyval';
 import {FontSlot} from './font-slot';
@@ -21,7 +22,7 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
  const current=(intent:{revision:number})=>!disposed&&intent.revision===revision;
  function render(){
   const available=!!bytes&&slot.current?.status==='loaded'&&document.fonts.has(slot.current);
-  command.textContent=available?'✓ Bohemian Typewriter – verfügbar':'Bohemian Typewriter einrichten …';command.classList.toggle('bohemian-confirmed',available);
+  relabel(command,available?'✓ Bohemian Typewriter – verfügbar':'Bohemian Typewriter einrichten …');command.classList.toggle('bohemian-confirmed',available);
   command.title=available?'Bohemian Typewriter lokal geprüft und nutzbar · Einrichtung und Drive-Bereitstellung':'Bohemian Typewriter fehlt · einmalige Einrichtung möglich';
   document.body.dataset.bohemian=available?'ready':localReading||pendingRevision===revision?'loading':'missing';
   if(!panel?.open)return;
@@ -32,9 +33,9 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
   panel.querySelector<HTMLButtonElement>('#bohemian-choose')!.disabled=busy;
   const confirmed=!!offered&&remoteVerifiedKey===offered.key&&localSource?.accountId===offered.accountId&&localSource.root===offered.root;
   const complete=available&&localSaved&&(!checkbox.checked||confirmed);
-  const save=panel.querySelector<HTMLButtonElement>('#bohemian-save')!;save.disabled=busy||downloading||!available||pendingRevision===revision||complete;save.textContent=complete?'Einrichtung abgeschlossen':'Einrichtung speichern';
+  const save=panel.querySelector<HTMLButtonElement>('#bohemian-save')!;save.disabled=busy||downloading||!available||pendingRevision===revision||complete;relabel(save,complete?'Einrichtung abgeschlossen':'Einrichtung speichern');
   const local=panel.querySelector<HTMLElement>('.bohemian-local')!;local.textContent=available?(localSaved?'Lokal geprüft und auch offline verfügbar.':'Lokal geprüft; dauerhaftes Speichern noch ausstehend.'):'Noch keine nutzbare lokale Originalschrift.';local.classList.toggle('bohemian-confirmed',available&&localSaved);
-  const state=panel.querySelector<HTMLElement>('[role=status]')!;state.textContent=message;state.classList.toggle('bohemian-confirmed',success);
+  const state=panel.querySelector<HTMLElement>('[role=status]')!;relabel(state,message);state.classList.toggle('bohemian-confirmed',success);
  }
  async function accept(value:ArrayBuffer,intent:ReturnType<typeof begin>,source?:Source,check:()=>void=()=>{},save=true){
   if(!current(intent))return false;

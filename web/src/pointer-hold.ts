@@ -32,6 +32,9 @@ export function heldBy(host: Element | undefined | null, redraw: () => void) {
   waiting.set(host, redraw); // the latest request replaces older ones
   return true;
 }
+/** Writes a label only when it differs. WebKit drops the click as well when the
+ * text of the pressed control is replaced by the very same words. */
+export function relabel(el: Element, text: string) { if (el.textContent !== text) el.textContent = text; }
 /** Puts the elements in order without detaching those already in place. */
 export function arrange(host: Element, nodes: Element[]) {
   const wanted = new Set(nodes);

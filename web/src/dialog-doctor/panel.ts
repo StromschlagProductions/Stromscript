@@ -1,4 +1,4 @@
-import { heldBy } from "../pointer-hold";
+import { heldBy, relabel } from "../pointer-hold";
 import type { Editor } from "@tiptap/core";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Transaction } from "@tiptap/pm/state";
@@ -85,7 +85,7 @@ export function initializeDialogDoctor(editor: Editor) {
     const accepted = acceptedHints(editor);
     for (const { id, label } of areas) {
       const tab = parts.tabs.get(id)!, open = result && id !== "voice" ? result.hints[id].filter(hint => !accepted.has(hint.key)).length : undefined;
-      tab.textContent = tab.dataset.label = open === undefined ? label : `${label} (${open})`;
+      relabel(tab, tab.dataset.label = open === undefined ? label : `${label} (${open})`);
       tab.setAttribute("aria-selected", String(id === area)); tab.tabIndex = id === area ? 0 : -1;
       if (id === area) parts.body.setAttribute("aria-labelledby", tab.id);
     }

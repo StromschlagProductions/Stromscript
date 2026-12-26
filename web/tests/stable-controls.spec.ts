@@ -26,9 +26,13 @@ async function watch(page:Page){await page.evaluate(()=>{
  const face=(el:Element)=>name(el)+'|'+(el.getAttribute('aria-label')??'')+'|'+(el.textContent??'').trim();
  const visible=(el:Element)=>{const b=el.getBoundingClientRect();return b.width>0&&b.height>0;};
  const before=new Map([...document.querySelectorAll(controls)].filter(visible).map(el=>[el,face(el)]));
- w.auditEnd=()=>{const now=new Map<string,Element[]>();for(const el of document.querySelectorAll(controls))if(!before.has(el)){const f=face(el);now.set(f,[...now.get(f)??[],el]);}
+ // WebKit also drops the click when only the pressed label is written again.
+ const labels=new Map<string,number>();
+ const observer=new MutationObserver(records=>{for(const r of records){const el=(r.target as Element).closest?.(controls);if(!el||!before.has(el)||!r.removedNodes.length)continue;const text=(nodes:NodeList)=>[...nodes].map(n=>n.textContent).join('');if(text(r.removedNodes)===text(r.addedNodes)&&text(r.addedNodes)){const n=name(el)+' [Beschriftung]';labels.set(n,(labels.get(n)??0)+1);}}});
+ observer.observe(document.body,{childList:true,subtree:true});w.auditStop=()=>observer.disconnect();
+ w.auditEnd=()=>{observer.disconnect();const now=new Map<string,Element[]>();for(const el of document.querySelectorAll(controls))if(!before.has(el)){const f=face(el);now.set(f,[...now.get(f)??[],el]);}
   const lost=new Map<string,number>();for(const [el,f]of before)if(!el.isConnected&&now.has(f)){const n=f.split('|')[0];lost.set(n,(lost.get(n)??0)+1);}
-  return [...lost].map(([n,count])=>`${n} (${count})`);};
+  return [...lost,...labels].map(([n,count])=>`${n} (${count})`);};
 });}
 const ended=(page:Page)=>page.evaluate(()=>(window as any).auditEnd() as string[]);
 const stimuli:Record<string,(page:Page)=>Promise<unknown>>={
@@ -85,7 +89,7 @@ test('a click arrives although typed text is being saved, timed and counted mean
 test('no window exchanges its controls by itself',async({page})=>{
  test.skip(!!test.info().config.metadata.scriptToolsBuilt,'The complete audit runs on the source build in both engines.');
  await start(page);await page.setViewportSize({width:1600,height:1000});const found:string[]=[];
- for(const id of ['find-replace','find-errors','dialog-doctor','spelling-settings-open','format-colors','page-settings','cover-editor-open','runtime-model-comparison','typewriter-settings-open','program-help-open','release-history-open','about-stromscript','locations','local-backups','drive-documents','menu-pdf','preview','print','save-as','open']){
+ for(const id of ['find-replace','find-errors','dialog-doctor','spelling-settings-open','format-colors','page-settings','cover-editor-open','runtime-model-comparison','typewriter-settings-open','program-help-open','release-history-open','about-stromscript','locations','font-import','local-backups','drive-documents','menu-pdf','preview','print','save-as','open']){
   const opened=await page.evaluate(id=>{const b=document.getElementById(id) as HTMLButtonElement|null;if(!b||b.disabled)return false;b.click();return true;},id);if(!opened){found.push('nicht geöffnet: '+id);continue;}
   await page.waitForTimeout(1200);if(id==='find-replace')await page.getByLabel('Suchen nach',{exact:true}).fill('e');await page.waitForTimeout(400);await audit(page,'Fenster '+id,found);
   for(let i=0;i<3&&await page.locator('dialog[open]').count();i++){await page.keyboard.press('Escape');await page.waitForTimeout(150);}

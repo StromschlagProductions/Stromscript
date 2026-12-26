@@ -1,3 +1,4 @@
+import { relabel } from "./pointer-hold";
 import type {Ideas} from './ideas';
 import type {NarrativeModel} from './narrative-timeline/contracts';
 import {modelStations,stationRole,modelStationKey} from './model-stations';
@@ -31,7 +32,7 @@ export function attachModelStations(section:HTMLElement,area:HTMLElement,bar:HTM
   ideas.filterStation(filter);const ordered:HTMLElement[]=[];
   const row=(id:string,label:string,count:number,station?:string)=>{
    let b=buttons.get(id);if(!b){b=button(column,'',()=>{filter=id;ideas.filterStation(filter);render();});b.className='forge-station';el('span',b);el('span',b).className='forge-station-count';buttons.set(id,b);}
-   b.dataset.station=station??id;b.setAttribute('aria-pressed',String(filter===id));b.children[0].textContent=label;b.children[1].textContent=String(count);b.onpointerenter=()=>explain(station);b.onfocus=()=>explain(station);ordered.push(b);return b;
+   b.dataset.station=station??id;b.setAttribute('aria-pressed',String(filter===id));relabel(b.children[0],label);relabel(b.children[1],String(count));b.onpointerenter=()=>explain(station);b.onfocus=()=>explain(station);ordered.push(b);return b;
   };
   row('all','Alle Gedanken',entries.filter(e=>e.text.trim()).length);row('unassigned','Noch nicht eingeordnet',entries.filter(e=>!modelRole(e.extra)&&e.text.trim()).length);
   for(const s of stations){const key=modelStationKey(m!.id,s.id,libraryId);row(key,s.name,entries.filter(e=>{const label=ideas.stationLabel(e.extra);return label?.station&&label.key===key;}).length,s.id);}

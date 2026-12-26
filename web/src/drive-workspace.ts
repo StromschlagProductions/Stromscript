@@ -1,3 +1,4 @@
+import { relabel } from "./pointer-hold";
 import {initializeBohemianDrive} from './bohemian-drive';
 import { presentDialog } from "./window-frame";
 import { labService } from './idea-lab/service';
@@ -551,7 +552,7 @@ function connectionSummary(parent: Element) {
   line.className = "drive-connection-state";
   const history = el("p", parent);
   const update = () => {
-    line.textContent = connectionText();
+    relabel(line, connectionText());
     line.classList.toggle("connected", !!session.token());
     line.classList.toggle("warning", !!session.warning);
     history.textContent =
@@ -1321,17 +1322,17 @@ export async function initializeDrive(editor: Editor) {
   indicator.setAttribute("aria-label", "Google-Drive-Synchronisationsstatus");
   window.addEventListener("strom-drive-status", () => {
     const presentation = drivePresentation();
-    indicator.textContent = presentation.text;
+    relabel(indicator, presentation.text);
     indicator.classList.toggle("confirmed", presentation.confirmed);
-    accountIndicator.textContent = accountStatus();
+    relabel(accountIndicator, accountStatus());
     accountIndicator.classList.toggle("connected", !!session.token());
     accountIndicator.classList.toggle("warning", !!session.warning);
-    document.querySelector("#drive-connect")!.textContent = session.token()
+    relabel(document.querySelector("#drive-connect")!, session.token()
       ? "Konto verwalten …"
       : hadSession
         ? "Erneut verbinden …"
-        : "Verbinden …";
-    locationIndicator.textContent = projectLocation();
+        : "Verbinden …");
+    relabel(locationIndicator, projectLocation());
     indicator.hidden = !indicator.textContent;
     indicator.classList.toggle(
       "critical",

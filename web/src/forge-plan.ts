@@ -1,4 +1,4 @@
-import { heldBy } from "./pointer-hold";
+import { heldBy, relabel } from "./pointer-hold";
 import type { Ideas } from "./ideas";
 import type { TimelineContext, TimelineView } from "./timeline/contracts";
 import type { NarrativeModel } from "./narrative-timeline/contracts";
@@ -196,7 +196,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
       if (!point.classList.contains("dragging")) point.style.left = `${percent}%`;
       point.style.top = `${row * 30}px`;
       point.classList.toggle("flip", flip);
-      label.textContent = text;
+      relabel(label, text);
       const where = describePosition(entry.at, context, targetSeconds(ideas.plan()));
       point.title = `${firstLine(entry.text, 200)} · ${where}`;
       point.setAttribute("aria-label", `Planungspunkt: ${firstLine(entry.text, 200)}. ${where}.`);
@@ -228,7 +228,7 @@ export function attachPlanLane(view: TimelineView, options: PlanOptions) {
       }
       group.entries = list;
       const more = group.button;
-      more.textContent = `+${list.length}`;
+      relabel(more, `+${list.length}`);
       more.style.left = point.style.left; more.style.top = point.style.top;
       more.setAttribute("aria-label", `${list.length} weitere Planungspunkte an dieser Stelle`);
     }
