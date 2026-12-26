@@ -155,15 +155,15 @@ test("Menüpfad folgt Maus und Tastatur; Escape, Außenklick, Befehl und abgebro
   await page.keyboard.press("Escape");
   await expect(file).not.toHaveAttribute("open", "");
   // Every nested menu path must close when a different top-level path is entered.
-  for (const [label, topIndex, next] of [["Importieren", 0, "Ansicht"], ["Exportieren", 0, "Ansicht"], ["Projekt", 0, "Ansicht"]] as const) {
-    const top = page.locator("header nav > details").nth(topIndex);
-    await top.locator(":scope > summary").click();
-    const sub = top
-      .locator("details.submenu")
-      .filter({ has: page.locator("summary", { hasText: new RegExp(`^${label}$`) }) });
+  const submenus = menu.locator(":scope > details.submenu");
+  await expect(submenus.locator(":scope > summary")).toHaveText([
+    "Letzte Projekte", "Importieren", "Exportieren", "Google Drive",
+  ]);
+  for (const sub of await submenus.all()) {
+    await file.locator(":scope > summary").click();
     await sub.locator("summary").hover();
     await expect(sub.locator(".submenu-items")).toBeVisible();
-    await page.getByText(next, { exact: true }).hover();
+    await page.getByText("Ansicht", { exact: true }).hover();
     await expect(sub.locator(".submenu-items")).not.toBeVisible();
     await page.mouse.click(1590, 990);
     await expect(page.locator("nav details[open]")).toHaveCount(0);
