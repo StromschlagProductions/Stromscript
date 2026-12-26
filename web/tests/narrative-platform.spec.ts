@@ -21,6 +21,9 @@ test("combined Timeline and models in the real platform preserve writing and pro
   await load("MODELL-PLATTFORM");
   await page.locator(".tiptap p[data-kind='3']").first().click(); await page.keyboard.press("End"); await page.keyboard.type(" MODELLPRUEFUNG");
   await page.keyboard.press("Shift+ArrowLeft"); await page.keyboard.press("Shift+ArrowLeft");
+  // The browser reports a keyboard selection asynchronously; the author's
+  // selection is the one the editor has taken over before the area changes.
+  await expect.poll(() => page.locator(".tiptap").evaluate((el: any) => { const { from, to } = el.editor.state.selection; return to - from; })).toBe(2);
   const selection = await page.evaluate(() => getSelection()?.toString());
   const manuscript = await page.locator(".tiptap").innerText();
   await open();

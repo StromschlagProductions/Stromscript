@@ -60,6 +60,9 @@ test("real scene selection, return and jump preserve writing, active selection e
   const input = page.locator(".tiptap p[data-kind='3']").nth(2);
   await input.click(); await page.keyboard.press("End"); await page.keyboard.type(" AUSWAHLTEST");
   await page.keyboard.press("Shift+ArrowLeft"); await page.keyboard.press("Shift+ArrowLeft");
+  // The browser reports a keyboard selection asynchronously; the author's
+  // selection is the one the editor has taken over before the area changes.
+  await expect.poll(() => page.locator(".tiptap").evaluate((el: any) => { const { from, to } = el.editor.state.selection; return to - from; })).toBe(2);
   const text = await page.locator(".tiptap").innerText(), selection = await page.evaluate(() => getSelection()?.toString());
   const top = await page.locator("main").evaluate((el: HTMLElement) => el.scrollTop);
   await room(page); await expect(bar(page, 20)).toHaveAttribute("data-current", "true");

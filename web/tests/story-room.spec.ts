@@ -59,6 +59,9 @@ test("Story Room opens directly in visible keyboard order; complete local help a
   await selectLayoutProfile(page, "classic"); await page.locator("#zoom").selectOption("150");
   await page.locator(".tiptap p[data-kind='3']").first().click(); await page.keyboard.press("End"); await page.keyboard.type(" STORYROOMTEST");
   await page.keyboard.press("Shift+ArrowLeft"); await page.keyboard.press("Shift+ArrowLeft");
+  // The browser reports a keyboard selection asynchronously; the author's
+  // selection is the one the editor has taken over before the area changes.
+  await expect.poll(() => page.locator(".tiptap").evaluate((el: any) => { const { from, to } = el.editor.state.selection; return el.editor.state.doc.textBetween(from, to); })).toBe("ST");
   const selection = await page.evaluate(() => getSelection()?.toString()), manuscript = await page.locator(".tiptap").innerText();
   const geometry = await page.locator("#paper").evaluate(el => ({ transform: getComputedStyle(el).transform, top: document.querySelector("main")!.scrollTop }));
   const nav = page.locator("#workshop nav button");

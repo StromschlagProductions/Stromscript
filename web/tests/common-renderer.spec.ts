@@ -34,7 +34,12 @@ test('one visible original-font DOM survives project, cursor and focus changes a
     expect(fonts).toHaveLength(4);expect(fonts.every(f=>f.status==='loaded'),JSON.stringify(fonts)).toBe(true);
     await page.screenshot({path:info.outputPath(`first-${zoom}.png`),caret:'initial'});
     for(let i=0;i<3;i++){
-      await page.locator('.tiptap').press('Control+Home');await page.keyboard.press('ArrowDown');
+      // Within a fraction of a second after a tab or zoom change a key may still
+      // meet the restored caret. Leave the script only once the editor has taken
+      // the new place over; otherwise it rightly returns to the former one.
+      const at=()=>page.locator('.tiptap').evaluate((el:any)=>el.editor.state.selection.$from.index(0));
+      await expect(async()=>{await page.locator('.tiptap').press('Control+Home');await expect.poll(at,{timeout:400}).toBe(0);}).toPass({timeout:10_000});
+      await page.keyboard.press('ArrowDown');await expect.poll(at).toBe(1);
       await page.locator('#kind').focus();await page.locator('.tiptap').focus();
       await page.getByRole('tab',{name:/ORIGINALSCHRIFT-B/}).click();
       await page.getByRole('tab',{name:/ORIGINALSCHRIFT-A/}).click();
