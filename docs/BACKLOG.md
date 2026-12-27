@@ -1728,7 +1728,7 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 - Lokales deutsches Live-, Dialog- oder Szenendiktat, vorzugsweise Whisper/whisper.cpp.
 - Direkt in das geöffnete Skript diktieren und passend formatieren.
 - Rollen aus der aktuellen Szene automatisch verfügbar machen, keine erneute Rollenanlage.
-- Rollenwechsel per Zifferntasten; **0 für Handlung/Regie**.
+- Rollenwechsel per Zifferntasten. **Korrektur des Anwenders vom 27.12.2026: „Es gibt keine Handlung im Hörspielskript.“** Die frühere Belegung „0 für Handlung/Regie“ entfällt; neben den Rollen werden Atmo, SFX und Musik diktiert. Vorschlag, noch nicht bestätigt: A für Atmo, S für SFX, M für Musik, nur im Diktiermodus.
 - Füllwort-/Versprecherbehandlung als Option, keine eigenmächtige Umformulierung.
 - Freiwilliger Modus, normale Tastatureingabe darf nicht beeinträchtigt werden.
 - Schlanke Web-Nutzung unterwegs mit demselben Dokument war ebenfalls gewünscht; lokale KI/Diktat sind dadurch keine Pflichtfunktionen des Browsers.
