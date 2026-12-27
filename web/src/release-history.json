@@ -3,12 +3,14 @@
     "version": "V1.5.2",
     "date": "2026-12-27",
     "title": "Sicherer diktieren und vollständig suchen",
-    "new": [],
+    "new": [
+      "Bei veränderten Absatzgrenzen erklärt ein Hinweis, wie du sicher im Skript zurückgehen kannst."
+    ],
     "improved": [
       "Wenn die Erkennung abbricht, weist dich STROMSCRIPT auf eine möglicherweise unvollständige Vorschau hin."
     ],
     "fixed": [
-      "Beim Zurücknehmen bleiben vorbereitete Rollenzeilen erhalten. Nach dem Zusammenfügen von Absätzen schützt ein Hinweis den vorhandenen Text vor dem Löschen.",
+      "Beim Zurücknehmen bleiben vorbereitete Rollenzeilen erhalten. Zusammengefügte Absätze mit vorhandenem Text werden vor dem Löschen geschützt.",
       "Beim schnellen Rollenwechsel kannst du die nächste Taste direkt nach dem Loslassen drücken.",
       "Nach einem Abbruch gibt STROMSCRIPT das Mikrofon auch bei verspäteter Freigabe wieder frei.",
       "Skriptsuche und Projektsuche finden Straße, STRAẞE und STRASSE bei ignorierter Groß- und Kleinschreibung."
