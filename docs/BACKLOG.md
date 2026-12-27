@@ -3,6 +3,8 @@
 
 ## V1.5.2 – Korrekturen am Diktieren und Suchen, 27.12.2026
 
+**Status: veröffentlicht und öffentlich geprüft am 27.12.2026.** [Programmcommit ad03469](https://github.com/StromschlagProductions/Stromscript/commit/ad034692826e6d9fc7ff7b28ead6b03fc57f3558) · [Veröffentlichungslauf 52162233374](https://github.com/StromschlagProductions/Stromscript/actions/runs/52162233374). Der erste Lauf stoppte vor der Veröffentlichung wegen des leeren Abschnitts „Neu“. Nach Zuordnung des Schutzhinweises bestanden die Versionskontrolle, beide Browserprüfungen, die Zoomprüfung und die öffentliche Abnahme. In den vier Browsergruppen bestanden 1.400 Fälle, 180 wurden übersprungen. Elf gezielte Prüfungen bestanden zusätzlich an einer lokalen Kopie der ausgelieferten Programmdateien. Mikrofon und Erkennung wurden simuliert. Die Seitenleistenanimation erfüllte in der Einzelprüfung bei 125 und 150 Prozent in beiden Browsern die bisherigen Vorgaben.
+
 - **B59 / I07** Minus und Strg+Z prüfen vor dem Entfernen die Absatzgrenzen. Vorbereitete Zeilen und die zugehörigen Notizpositionen werden wiederhergestellt.
 - **B60 / I07** Ein neuer Tastendruck schließt den Nachlauf des vorigen Takes sofort ab. Geprüfte Abstände 50, 150 und 240 ms.
 - **B61 / I07** Verspätete Mikrofonfreigaben nach Abbruch, Skript- oder Gerätewechsel und Neustart geben nur den veralteten Stream frei.
