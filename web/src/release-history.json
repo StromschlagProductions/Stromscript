@@ -1,5 +1,20 @@
 [
   {
+    "version": "V1.5.2",
+    "date": "2026-12-27",
+    "title": "Sicherer diktieren und vollständig suchen",
+    "new": [],
+    "improved": [
+      "Wenn die Erkennung abbricht, weist dich STROMSCRIPT auf eine möglicherweise unvollständige Vorschau hin."
+    ],
+    "fixed": [
+      "Beim Zurücknehmen bleiben vorbereitete Rollenzeilen erhalten. Nach dem Zusammenfügen von Absätzen schützt ein Hinweis den vorhandenen Text vor dem Löschen.",
+      "Beim schnellen Rollenwechsel kannst du die nächste Taste direkt nach dem Loslassen drücken.",
+      "Nach einem Abbruch gibt STROMSCRIPT das Mikrofon auch bei verspäteter Freigabe wieder frei.",
+      "Skriptsuche und Projektsuche finden Straße, STRAẞE und STRASSE bei ignorierter Groß- und Kleinschreibung."
+    ]
+  },
+  {
     "version": "V1.5.1",
     "date": "2026-12-27",
     "title": "Ganze Szenen diktieren",

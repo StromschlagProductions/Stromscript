@@ -83,32 +83,49 @@ process([i]){const c=i[0];if(c)for(const v of c){this.b[this.n++]=v;if(this.n===
 export class Microphone {
   /** The last moments before a key press, so no first word is cut off. */
   lead: Float32Array[] = [];
+  private generation = 0;
   private context?: AudioContext;
   private stream?: MediaStream;
   constructor(private heard: (part: Float32Array, peak: number) => void) {}
   async open(device?: string) {
     this.close();
+    const request = this.generation;
     const ask = (id?: string) => navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, channelCount: 1, echoCancellation: false } });
     // A remembered microphone may be unplugged today.
-    const stream = this.stream = await ask(device).catch(error => { if (device && error.name !== "NotAllowedError") return ask(); throw error; });
-    const context = this.context = new AudioContext({ sampleRate: RATE });
-    const url = URL.createObjectURL(new Blob([collector], { type: "text/javascript" }));
-    try { await context.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
-    if (this.context !== context) { stream.getTracks().forEach(t => t.stop()); return; }
-    const node = new AudioWorkletNode(context, "strom-collect", { channelCount: 1, channelCountMode: "explicit" });
-    const silent = context.createGain(); silent.gain.value = 0; node.connect(silent).connect(context.destination);
-    node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
-      let peak = 0; for (const v of data) peak = Math.max(peak, Math.abs(v));
-      this.heard(data, peak);
-      this.lead.push(data); if (this.lead.length > LEAD) this.lead.shift();
-    };
-    context.createMediaStreamSource(stream).connect(node);
-    await context.resume();
+    const stream = await ask(device).catch(error => {
+      if (request === this.generation && device && error.name !== "NotAllowedError") return ask();
+      throw error;
+    });
+    // Permission may arrive after Stop or after a newer device was selected.
+    // Only the owner of the current request may publish a stream or close it.
+    if (request !== this.generation) { stream.getTracks().forEach(track => track.stop()); return false; }
+    this.stream = stream;
+    try {
+      const context = this.context = new AudioContext({ sampleRate: RATE });
+      const url = URL.createObjectURL(new Blob([collector], { type: "text/javascript" }));
+      try { await context.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      if (request !== this.generation) return false;
+      const node = new AudioWorkletNode(context, "strom-collect", { channelCount: 1, channelCountMode: "explicit" });
+      const silent = context.createGain(); silent.gain.value = 0; node.connect(silent).connect(context.destination);
+      node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
+        if (request !== this.generation) return;
+        let peak = 0; for (const v of data) peak = Math.max(peak, Math.abs(v));
+        this.heard(data, peak);
+        this.lead.push(data); if (this.lead.length > LEAD) this.lead.shift();
+      };
+      context.createMediaStreamSource(stream).connect(node);
+      await context.resume();
+      return request === this.generation;
+    } catch (error) {
+      if (request !== this.generation) return false;
+      this.close();
+      throw error;
+    }
   }
   get device() { return this.stream?.getAudioTracks()[0]?.getSettings().deviceId; }
   async devices() { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput" && d.deviceId !== "communications"); }
   /** Really releases the microphone; the browser's recording sign goes out. */
-  close() { this.stream?.getTracks().forEach(t => t.stop()); void this.context?.close(); this.stream = undefined; this.context = undefined; this.lead = []; }
+  close() { this.generation++; this.stream?.getTracks().forEach(t => t.stop()); void this.context?.close(); this.stream = undefined; this.context = undefined; this.lead = []; }
 }
 export function joined(parts: readonly Float32Array[]) {
   const all = new Float32Array(parts.length * CHUNK);

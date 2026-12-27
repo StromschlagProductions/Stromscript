@@ -12,7 +12,7 @@ import { revealPassage } from "../script-tools/reveal";
 import { releaseZoomViewport } from "../zoom-anchor";
 import { Microphone, Recognizer, joined, modelReady, modelSize, removeModel, roomForModel, secondsOf, unsupported } from "./engine";
 import { clean, correctNames, direction, heading, knownNames } from "./names";
-import { closePlace, insertTake, liveHost, openPlace, placeOf, removeTake, roleBeforePlace, type DictatedRole } from "./position";
+import { closePlace, insertTake, liveHost, openPlace, placeOf, removeTake, roleBeforePlace, type DictatedRole, type TakeEdit } from "./position";
 import { UnknownWords } from "./unknown-words";
 import "./dictation.css";
 
@@ -28,14 +28,14 @@ const microphoneKey = "stromscript-dictation-microphone";
 interface Take {
   key: string; code?: string; order: number; speaker: DictatedRole | number; label: string;
   parts: Float32Array[]; peak: number; pressed: number; seen: number;
-  shown: string; result?: string; ended?: boolean; nodes: HTMLElement; body: HTMLElement; header?: HTMLElement;
+  shown: string; result?: string; finish?: () => void; nodes: HTMLElement; body: HTMLElement; header?: HTMLElement;
   /** Only for a direction: the take it belongs to, as soon as that one is spoken. */
   owner?: Take;
 }
 type Phase = "off" | "starting" | "on" | "ending";
 
 export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) {
-  let phase: Phase = "off", owner: Entry | undefined, active: Take | undefined, pending: Take[] = [], waiting: Take[] = [], order = 0, done: { ids: string[]; note?: string; order: number; directions: Take[] }[] = [];
+  let phase: Phase = "off", owner: Entry | undefined, active: Take | undefined, pending: Take[] = [], waiting: Take[] = [], order = 0, done: { edit?: TakeEdit; note?: string; order: number; directions: Take[] }[] = [];
   const spokenNotes = new Set<string>();
   let sceneKey = "", cast: string[] = [], follow = true, names: string[] = [], rest: ReturnType<typeof setTimeout> | undefined, side: string | undefined, sideClosed = false, focused = false;
   const casts = new WeakMap<Entry, Map<string, string[]>>();
@@ -187,7 +187,10 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
 
   /* ---------- One take ---------- */
   function begin(key: string, code?: string) {
-    if (phase !== "on" || active) return;
+    if (phase !== "on") return;
+    // The next key owns the audio immediately, even during the previous tail.
+    active?.finish?.();
+    if (active) return;
     if (!editor.isEditable) { void stop(); return; }
     leaveFields();
     const sound = fixed[key], role = sound ? undefined : allRoles().find(r => r.id === cast[Number(key) - 1]);
@@ -213,7 +216,7 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
     const take = active; if (!take) return;
     take.parts.push(part); take.peak = Math.max(take.peak, peak);
     // Words appear while speaking: recognise what is there as soon as the engine is free.
-    if (take.ended || !recognizer.idle || take.parts.length < 12 || take.parts.length - take.seen < 4 || take.peak < .01) return;
+    if (take.finish || !recognizer.idle || take.parts.length < 12 || take.parts.length - take.seen < 4 || take.peak < .01) return;
     take.seen = take.parts.length;
     recognizer.recognize(joined(take.parts), text => { if (text && take.result === undefined) write(take, spelled(take, clean(text))); });
   });
@@ -222,12 +225,25 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
     return !own ? "" : take.speaker === 0 ? heading(take.key === "I" ? "INT." : "EXT.", own) : take.speaker === 4 ? direction(own, names, unknown.known) : own;
   }
   function write(take: Take, text: string) { if (!text) return; take.shown = text; take.body.textContent = text; hold(); }
-  async function end(key: string) {
-    const take = active; if (!take || take.key !== key || take.ended) return;
-    take.ended = true; const held = performance.now() - take.pressed;
-    await new Promise(resolve => setTimeout(resolve, 250));
-    if (active !== take) return;
+  function end(key: string) {
+    const take = active;
+    if (!take || take.key !== key || take.finish) return;
+    const held = performance.now() - take.pressed;
+    return new Promise<void>(resolve => {
+      const timer = setTimeout(finish, 250);
+      function finish() {
+        clearTimeout(timer);
+        resolve();
+        if (active && active === take) finalize(active, held);
+      }
+      take.finish = finish;
+    });
+  }
+  function finalize(take: Take, held: number) {
     active = undefined;
+    // Do not feed the first speaker's last syllables to the next one.
+    microphone.lead.length = 0;
+    take.finish = undefined;
     if (held < 350 || take.peak < .01) {
       drop(take); say(held < 350 ? "Halte die Taste gedrückt, solange du sprichst." : "Es kam kein Ton an. Ist unten das richtige Mikrofon gewählt?"); return;
     }
@@ -236,7 +252,13 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
       const plain = clean(text ?? "");
       await unknown.look(take.speaker === 4 ? plain + " " + plain.toLocaleLowerCase("de") : plain, personalWords());
       if (!pending.includes(take)) return;
-      take.result = spelled(take, plain) || take.shown; take.parts = []; settle();
+      const final = spelled(take, plain);
+      if (!final && take.shown) {
+        note("Erkennung unvollständig. Bitte prüfe die übernommene Vorschau für " + take.label + ".");
+      } else if (!final && (active || phase === "ending")) {
+        note("Der Take für " + take.label + " wurde nicht erkannt. Bitte noch einmal sprechen.");
+      }
+      take.result = final || take.shown; take.parts = []; settle();
     });
   }
   function drop(take: Take, keep = false) {
@@ -255,13 +277,13 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
       if (!take.result) { message = "Das habe ich nicht verstanden. Sprich den Take bitte noch mal."; continue; }
       if (take.speaker === noteKind) {
         const note = scriptNotes.dictated(placeOf(editor.state)!, take.result);
-        if (note) { spokenNotes.add(note); done.push({ ids: [], note, order: take.order, directions: [] }); } else message = "Die Notiz konnte hier nicht angelegt werden.";
+        if (note) { spokenNotes.add(note); done.push({ note, order: take.order, directions: [] }); } else message = "Die Notiz konnte hier nicht angelegt werden.";
         continue;
       }
-      const ids = insertTake(editor, take.speaker, take.result, directions.map(other => other.result).join(", "), spokenNotes);
+      const edit = insertTake(editor, take.speaker, take.result, directions.map(other => other.result).join(", "), spokenNotes);
       for (const other of directions) other.nodes.remove();
       waiting = waiting.filter(other => !directions.includes(other));
-      if (ids) done.push({ ids, order: take.order, directions }); else message = "Der Take konnte hier nicht eingefügt werden.";
+      if (edit) done.push({ edit, order: take.order, directions }); else message = "Der Take konnte hier nicht eingefügt werden.";
     }
     learnNames(); readCast(); drawCast(); hold(); if (!active) say(message);
   }
@@ -273,7 +295,12 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
     if (last) drop(last);
     else if (direct && direct.order > (step?.order ?? 0)) { waiting.pop(); direct.nodes.remove(); }
     else if (step) {
-      done.pop(); if (step.note) scriptNotes.discard(step.note); else removeTake(editor, step.ids);
+      if (step.edit && !removeTake(editor, step.edit)) {
+        say("Die Absatzgrenzen haben sich geändert. Zum Schutz deines Textes wurde nichts gelöscht. Beende das Diktieren und nutze Strg+Z im Skript.");
+        return;
+      }
+      if (step.note) scriptNotes.discard(step.note);
+      done.pop();
       for (const take of [...step.directions].reverse()) { take.owner = undefined; take.nodes.classList.remove("joined"); liveHost.prepend(take.nodes); waiting.unshift(take); }
     }
     follow = true; hold(); say();
@@ -284,9 +311,13 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
   async function start() {
     if (phase !== "off" || !activeEntry()) return;
     if (!editor.isEditable) { note("Dieses Skript ist gerade in einem anderen Fenster offen."); return; }
+    const requested = activeEntry(), token = ++attempt;
     const reason = await unsupported();
+    if (token !== attempt || activeEntry() !== requested) return;
     if (reason) { explain(reason); return; }
-    if (await modelReady().catch(() => false)) void begins(); else explain();
+    const ready = await modelReady().catch(() => false);
+    if (token !== attempt || activeEntry() !== requested) return;
+    if (ready) void begins(); else explain();
   }
   /** Shown before anything is downloaded, and whenever dictation cannot start. */
   function explain(reason?: string) {
@@ -304,7 +335,9 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
     const state = el("p", d); state.id = "dictation-progress"; state.setAttribute("role", "status"); const progress = el("progress", d); progress.max = 100; progress.hidden = true;
     const go = button(d, "Laden und starten", async () => {
       go.disabled = true;
-      if (!await roomForModel()) { go.disabled = false; state.textContent = "Auf diesem Rechner ist dafür zu wenig Speicherplatz frei."; return; }
+      const enough = await roomForModel();
+      if (!d.open) return;
+      if (!enough) { go.disabled = false; state.textContent = "Auf diesem Rechner ist dafür zu wenig Speicherplatz frei."; return; }
       state.textContent = "Erlaube bitte das Mikrofon, wenn der Browser danach fragt.";
       const problem = await begins(p => {
         if (p === "starting") { progress.hidden = true; state.textContent = "Geladen, wird gestartet …"; return; }
@@ -323,7 +356,7 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
     if (!progress) show();
     try {
       let device: string | undefined; try { device = localStorage.getItem(microphoneKey) ?? undefined; } catch { /* the default one */ }
-      await microphone.open(device); if (mine !== attempt) { return; }
+      if (!await microphone.open(device) || mine !== attempt) return;
       await recognizer.load(progress); if (mine !== attempt) { return; }
     } catch (error) {
       if (mine !== attempt) return;
@@ -334,7 +367,7 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
       if (!progress) explain(text); return text;
     }
     if (dock.hidden) show();
-    phase = "on"; await listDevices(); void unknown.start(); readCast(); drawCast(); void drawModel(); leaveFields(); follow = true; hold(); say();
+    phase = "on"; await listDevices(); if (mine !== attempt || phase !== "on") return; void unknown.start(); readCast(); drawCast(); void drawModel(); leaveFields(); follow = true; hold(); say();
     return undefined;
   }
   /** Script visible, sidebar on "Rollen", bar below. Restored when it ends. */
@@ -355,9 +388,10 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
     devices.replaceChildren(...list.map(d => new Option(d.label || "Mikrofon", d.deviceId, false, d.deviceId === current))); devices.title = devices.selectedOptions[0]?.text ?? ""; source.hidden = !list.length;
   }
   devices.onchange = async () => {
+    if (phase !== "on") return;
     const id = devices.value; try { localStorage.setItem(microphoneKey, id); } catch { /* applies to this session */ }
     leaveFields();
-    try { await microphone.open(id); await listDevices(); say(); } catch { say("Dieses Mikrofon lässt sich nicht öffnen."); }
+    try { if (await microphone.open(id)) { await listDevices(); say(); } } catch { if (phase === "on") say("Dieses Mikrofon lässt sich nicht öffnen."); }
   };
   function cancel() { attempt++; if (phase === "starting") recognizer.dispose(); close(); }
   function close() {
@@ -370,8 +404,10 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
   async function stop() {
     if (phase === "starting") { cancel(); return; }
     if (phase !== "on") return;
+    phase = "ending";
     if (active) await end(active.key);
-    phase = "ending"; microphone.close(); say();
+    if (phase !== "ending") return;
+    microphone.close(); say();
     for (let i = 0; i < 900 && pending.length && (phase as Phase) === "ending"; i++) await new Promise(resolve => setTimeout(resolve, 100));
     if ((phase as Phase) !== "ending") return;
     const same = activeEntry() === owner, lost = pending.length, last = waiting.map(take => take.result).join(", ");

@@ -1,5 +1,6 @@
 /* I07 – the dictation place inside the script and the finished takes there. */
 import { Extension, type Editor } from "@tiptap/core";
+import type { Fragment } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { closeHistory } from "@tiptap/pm/history";
@@ -69,9 +70,16 @@ function takeEndingAt(state: EditorState, pos: number) {
 }
 export const roleBeforePlace = (state: EditorState) => { const pos = placeOf(state); return pos === undefined ? undefined : takeEndingAt(state, pos); };
 
-/** One finished take is exactly one undo step. Returns its paragraph ids. With
+export interface TakeEdit {
+  ids: string[];
+  left: string | null;
+  right: string | null;
+  replaced: Fragment;
+  anchors: Map<string, number>;
+}
+/** One finished take is exactly one undo step. With
  * a direction, the same role continues its take instead of starting a new one. */
-export function insertTake(editor: Editor, speaker: DictatedRole | number, text: string, direction?: string, spokenNotes?: ReadonlySet<string>): string[] | undefined {
+export function insertTake(editor: Editor, speaker: DictatedRole | number, text: string, direction?: string, spokenNotes?: ReadonlySet<string>): TakeEdit | undefined {
   const { state } = editor, place = placeKey.getState(state);
   if (!place || !editor.isEditable) return;
   const { paragraph } = state.schema.nodes, base = { role: null, roleKey: null, extra: null };
@@ -107,17 +115,54 @@ export function insertTake(editor: Editor, speaker: DictatedRole | number, text:
   editor.view.dispatch(closeHistory(editor.state.tr));
   const ids = nodes.map(node => node.attrs.id as string);
   let found = false; editor.state.doc.forEach(node => { if (node.attrs.id === ids[0]) found = true; });
-  return found ? ids : undefined;
+  if (!found) return;
+  // Retain only the placeholder(s) we replaced, never a project snapshot.
+  const replaced = state.doc.content.cut(from, place.pos);
+  const anchors = new Map<string, number>();
+  for (const item of notes?.items ?? []) {
+    if (item.position !== null && item.position >= from && item.position <= place.pos)
+      anchors.set(item.ideaId, item.position - from);
+  }
+  return { ids, replaced, anchors, left: state.doc.resolve(from).nodeBefore?.attrs.id ?? null,
+    right: state.doc.resolve(place.pos).nodeAfter?.attrs.id ?? null };
 }
-export function removeTake(editor: Editor, ids: readonly string[]) {
-  const ranges: [number, number][] = [];
-  editor.state.doc.forEach((node, pos) => { if (ids.includes(node.attrs.id)) ranges.push([pos, pos + node.nodeSize]); });
-  if (!ranges.length) return;
-  editor.view.dispatch(closeHistory(editor.state.tr));
-  const tr = editor.state.tr;
-  if (ranges.length === tr.doc.childCount) tr.replaceWith(0, tr.doc.content.size, tr.doc.type.schema.nodes.paragraph.create({ kind: 1, id: newId() }));
-  else for (const [from, to] of ranges.reverse()) tr.delete(from, to);
+
+export function removeTake(editor: Editor, edit: TakeEdit): boolean {
+  const { state } = editor, { doc } = state;
+  if (!editor.isEditable) return false;
+  const { ids, left, right, replaced, anchors } = edit;
+  let from = -1;
+  doc.forEach((node, pos) => { if (node.attrs.id === ids[0]) from = pos; });
+  if (from < 0 || (doc.resolve(from).nodeBefore?.attrs.id ?? null) !== left) return false;
+  // Joining paragraphs can keep the dictated ID but absorb unrelated text.
+  // Allow corrections inside the take only while both boundaries stay intact.
+  let to = from;
+  for (const id of ids) {
+    const node = doc.nodeAt(to);
+    if (!node || node.attrs.id !== id) return false;
+    to += node.nodeSize;
+  }
+  if ((doc.resolve(to).nodeAfter?.attrs.id ?? null) !== right) return false;
+  const tr = closeHistory(state.tr).replaceWith(from, to, replaced);
+  const pos = from + replaced.size;
+  if (replaced.size) {
+    tr.setSelection(TextSelection.create(tr.doc, pos - 1));
+    const notes = currentNotes(doc);
+    if (notes && anchors.size) {
+      const items = notes.items.map(item => {
+        if (item.position === null) return item;
+        const offset = anchors.get(item.ideaId);
+        const target = offset !== undefined && (item.position === from || item.position === to)
+          ? from + offset : tr.mapping.map(item.position, 1);
+        return { ...item, position: noteBoundary(tr.doc, target) };
+      });
+      tr.step(new NotesStep(rawNotes(doc), { ...notes, items }));
+    }
+  }
+  tr.setMeta(placeKey, { pos, empty: replaced.lastChild?.attrs.id }).setMeta(dictatedMeta, true);
   allowSceneDocumentEdit(tr, "dictation");
   editor.view.dispatch(tr);
+  if (editor.state.doc === doc) return false;
   editor.view.dispatch(closeHistory(editor.state.tr));
+  return true;
 }

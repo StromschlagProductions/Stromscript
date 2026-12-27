@@ -5,7 +5,7 @@ export interface SearchOptions {query:string;caseSensitive:boolean;wholeWords:bo
 const textCache=new WeakMap<PMNode,string>();
 export function paragraphText(node:PMNode):string{const cached=textCache.get(node);if(cached!==undefined)return cached;let value='';node.forEach(n=>{value+=n.isText?(n.text??''):n.type.name==='hardBreak'?'\u2028':'';});textCache.set(node,value);return value;}
 const segmenter=new Intl.Segmenter('de',{granularity:'grapheme'});
-function projection(text:string,sensitive:boolean){let value='';const starts=new Map<number,number>(),ends=new Map<number,number>();for(const g of segmenter.segment(text)){starts.set(value.length,g.index);value+=sensitive?g.segment.normalize('NFC'):g.segment.normalize('NFC').toLocaleUpperCase('de').toLocaleLowerCase('de');ends.set(value.length,g.index+g.segment.length);}return {value,starts,ends};}
+function projection(text:string,sensitive:boolean){let value='';const starts=new Map<number,number>(),ends=new Map<number,number>();for(const g of segmenter.segment(text)){starts.set(value.length,g.index);value+=sensitive?g.segment.normalize('NFC'):g.segment.normalize('NFC').replaceAll('ẞ','ß').toLocaleUpperCase('de').toLocaleLowerCase('de');ends.set(value.length,g.index+g.segment.length);}return {value,starts,ends};}
 const word=(s:string)=>/[\p{L}\p{M}\p{N}\p{Pc}]/u.test(s);
 const matchCache=new WeakMap<PMNode,{key:string;ranges:Range[]}>();
 function matches(node:PMNode,options:SearchOptions,q:string,key:string){if(!q)return [];const cached=matchCache.get(node);if(cached?.key===key)return cached.ranges;

@@ -1,6 +1,15 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.5.2 – Korrekturen am Diktieren und Suchen, 27.12.2026
+
+- **B59 / I07** Minus und Strg+Z prüfen vor dem Entfernen die Absatzgrenzen. Vorbereitete Zeilen und die zugehörigen Notizpositionen werden wiederhergestellt.
+- **B60 / I07** Ein neuer Tastendruck schließt den Nachlauf des vorigen Takes sofort ab. Geprüfte Abstände 50, 150 und 240 ms.
+- **B61 / I07** Verspätete Mikrofonfreigaben nach Abbruch, Skript- oder Gerätewechsel und Neustart geben nur den veralteten Stream frei.
+- **B62 / I07** Fällt die endgültige Erkennung aus, weist die App auf die möglicherweise unvollständige Vorschau hin.
+- **B63 / I55** Suche und Projektsuche behandeln ß, ẞ und SS bei ignorierter Großschreibung gleich. Ersetzen verwendet die ursprünglichen Textgrenzen.
+- Prüfungen mit synthetischen Daten in `web/tests/dictation.spec.ts` und `web/tests/script-tools.spec.ts`. Die Navigationsmessung bleibt unverändert. Hilfe in den Kapiteln 11, 14 und 17, Versionsanzeige und Änderungshistorie gemäß B36/I44.
+
 ## V1.5.1 – Ganze Szenen diktieren (I07), Homepage (I56), Seitenspalten (B57) und Löschton (B58), 27.12.2026
 
 **Status: geliefert mit V1.5.1, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 27.12.2026.** Programmcommit `5058e26`, Veröffentlichungslauf 52139580952. In der ersten öffentlichen Nachprüfung fehlte einmal der Ton bei einem von sieben schnell getippten Buchstaben direkt nach einem Offline-Neustart; Ursache nicht eindeutig belegt, lokal in acht Durchläufen und im zweiten öffentlichen Durchlauf nicht aufgetreten. Praktische Abnahme mit echter Stimme offen. Mit dem Anwender am 27.12.2026 Punkt für Punkt abgestimmt; Auftrag: „Ja, scheint alles rund zu sein. Dann leg bitte los.“, danach „das mit der Homepage … bau dann bitte noch ein“.

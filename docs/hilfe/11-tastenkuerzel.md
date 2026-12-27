@@ -51,7 +51,7 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 | `+` halten | Spielanweisung sprechen, danach die Rolle |
 | `A` / `S` / `M` halten | Atmo / SFX / Musik sprechen |
 | `N` halten | Skriptnotiz sprechen |
-| `−` oder `Strg+Z` | Den letzten Schritt zurücknehmen |
+| `−` oder `Strg+Z` | Den letzten Diktierschritt zurücknehmen, sofern die Absatzgrenzen noch stimmen |
 | `Leertaste` oder `Escape` | Diktieren beenden; beim Verbessern im Text: `Escape` zurück zum Diktieren |
 
 Außer `Alt+M` gelten diese Tasten nur, solange der Diktiermodus läuft. Siehe [Diktieren](#diktieren-bedienung).

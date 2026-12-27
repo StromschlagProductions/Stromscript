@@ -61,6 +61,101 @@ test('Szenenüberschrift und Spielanweisung aus gesprochenem Text', () => {
 test.describe('mit Mikrofon', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'Der Prüfbrowser hat dort weder Mikrofon noch Grafikkarte; die Absage prüft der letzte Fall.');
 
+  test('B59 · Minus schützt angefügten Alttext auch nach Speichern und Neustart', async ({page}) => {
+    await setup(page);
+    await load(page, 'GRENZE', doc([base[0], base[1], [5, 'Vorhandener Wind.'], base[2], base[3]]));
+    await at(page, 1).click(); await start(page); await speak(page, 'a', 850);
+    await at(page, 2).click(); await page.keyboard.press('End'); await page.keyboard.press('Delete');
+    const joined = await script(page);
+    expect(joined[2]).toContain('Jonas.Vorhandener Wind.');
+    await page.keyboard.press('Escape'); await page.keyboard.press('-');
+    await expect(page.locator('#dictation-status')).toContainText('nichts gelöscht');
+    await page.keyboard.press('Control+z'); expect(await script(page)).toEqual(joined);
+    await page.keyboard.press('Space'); await expect(page.locator('#dictation-bar')).toBeHidden();
+    await expect(page.locator('#status')).toHaveText('Lokal gespeichert');
+    await page.reload(); await expect(page.locator('#status')).toHaveText('Lokal bereit');
+    expect(await script(page)).toEqual(joined);
+  });
+
+  test('B59 · vorbereitete Rolle, Leerzeile und Notizpositionen bleiben beim Zurücknehmen erhalten', async ({page}) => {
+    const data = doc([base[0], base[2], [3, '']]);
+    const pos = base[0][1].length + 2;
+    Object.assign(data.project, {
+      ideas: [{ id: id(88), text: 'Vor der Rolle' }, { id: id(89), text: 'Nach der Rolle' }],
+      scriptNotes: { format: 'stromscript.script-notes', version: 1,
+        items: [{ideaId: id(88), position: pos}, {ideaId: id(89), position: pos + 6}] }
+    });
+    await setup(page); await load(page, 'VORBEREITET', data);
+    const snapshot = () => page.locator('.tiptap').evaluate((el:any) => {
+      const node = el.editor.state.doc;
+      return [node.content.toJSON(), node.attrs.native.project.scriptNotes];
+    });
+    const before = await snapshot();
+    await at(page, 2).click(); await start(page);
+    for (const key of ['-', 'Control+z']) {
+      await speak(page, '1', 850); expect(await script(page)).toHaveLength(3);
+      await page.keyboard.press(key); expect(await snapshot()).toEqual(before);
+    }
+  });
+
+  for (const delay of [50, 150, 240]) test('B60 · sofortiger Rollenwechsel nach ' + delay + ' ms', async ({page}) => {
+    await setup(page, {delay: 450}); await load(page); await at(page, 3).click(); await start(page);
+    await page.keyboard.down('1'); await page.waitForTimeout(720); await page.keyboard.up('1');
+    await page.waitForTimeout(delay); await page.keyboard.down('2');
+    await expect(page.locator('#dictation-roles [data-key="2"]')).toHaveClass(/\bon\b/);
+    await page.waitForTimeout(750); await page.keyboard.up('2'); await page.keyboard.press('Space');
+    await expect(page.locator('#dictation-bar')).toBeHidden();
+    const rows = await script(page);
+    expect(rows.slice(4,8).map(s => s.startsWith('2:') ? s : s.slice(0,2))).toEqual(['2:MIRA','3:','2:JONAS','3:']);
+    expect([...rows.slice(0,4), ...rows.slice(8)]).toEqual(lines(base));
+  });
+
+  for (const mode of ['Abbruch', 'Skriptwechsel', 'Gerätewechsel', 'Neustart']) test('B61 · späte Mikrofonfreigabe nach ' + mode, async ({page}) => {
+    await setup(page, {stored: mode !== 'Abbruch'}); await load(page, 'ALT'); await load(page, 'NEU');
+    if (mode === 'Gerätewechsel') await start(page);
+    await page.evaluate(() => {
+      const media = navigator.mediaDevices, get = media.getUserMedia.bind(media);
+      media.getUserMedia = async constraints => {
+        media.getUserMedia = get;
+        await new Promise(resolve => (window as any).grant = resolve);
+        return get(constraints);
+      };
+    });
+    if (mode === 'Gerätewechsel') await page.locator('#dictation-microphone').dispatchEvent('change');
+    else await page.keyboard.press('Alt+m');
+    if (mode === 'Abbruch') await page.locator('#dictation-load').click();
+    await page.waitForFunction(() => !!(window as any).grant);
+    if (mode === 'Skriptwechsel') await page.getByRole('tab').filter({hasText:'ALT'}).click();
+    else if (mode === 'Abbruch') await page.locator('#dictation-start .window-close').click();
+    else await page.locator('#dictation-stop').click();
+    await expect(page.locator('#dictation-bar')).toBeHidden();
+    await expect(page.locator('#dictation-start')).toHaveCount(0);
+    if (mode === 'Neustart') await start(page);
+    await page.evaluate(() => (window as any).grant());
+    const states = () => page.evaluate(() => (window as any).microphones.map((s:MediaStream) => s.getTracks()[0].readyState));
+    await expect.poll(states).toEqual(mode === 'Neustart' ? ['live','ended'] : mode === 'Gerätewechsel' ? ['ended','ended'] : ['ended']);
+    if (mode === 'Neustart') {
+      await page.locator('#dictation-stop').click(); await expect.poll(states).toEqual(['ended','ended']);
+    }
+  });
+
+  test('B62 · Vorschau bei fehlender Enderkennung sichtbar kennzeichnen', async ({page}) => {
+    await setup(page); await load(page);
+    await page.route('**/dictation/worker.js', route => route.fulfill({ contentType:'text/javascript', body:`
+      let first = true;
+      onmessage = ({data}) => {
+        if (data.type === 'load') return postMessage({type:'ready'});
+        postMessage({type:'text', id:data.id, ...(first ? {text:'Der Wind ist'} : {})});
+        first = false;
+      };` }));
+    await at(page,3).click(); await start(page); await page.keyboard.down('1');
+    await expect(page.locator('#dictation-here')).toContainText('Der Wind ist');
+    await page.keyboard.up('1'); await page.keyboard.press('Space');
+    await expect(page.locator('#dictation-bar')).toBeHidden();
+    await expect(page.locator('#dictation-notice')).toContainText('Erkennung unvollständig');
+    expect((await script(page))[5]).toBe('3:Der Wind ist');
+  });
+
   test('Takes landen an der Schreibstelle, je ein Rückgängig-Schritt, das Skript bleibt sonst gleich', async ({ page }) => {
     const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
     await setup(page); await load(page); const before = await script(page);

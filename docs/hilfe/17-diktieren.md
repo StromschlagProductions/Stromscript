@@ -2,7 +2,7 @@
 id: diktieren
 titel: Diktieren
 kurz: Taste einer Rolle halten, sprechen, loslassen – der Take steht im Skript.
-suchbegriffe: Szene diktieren, Spielanweisung diktieren, Notiz diktieren, Plus, Minus, Ziffernblock, Diktieren, Diktat, Diktiermodus, Diktierfunktion, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Whisper, Alt+M
+suchbegriffe: Rollenwechsel, Absatzgrenzen, Zurücknehmen, Mikrofonfreigabe, Erkennung unvollständig, Szene diktieren, Spielanweisung diktieren, Notiz diktieren, Plus, Minus, Ziffernblock, Diktieren, Diktat, Diktiermodus, Diktierfunktion, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Whisper, Alt+M
 ---
 
 ## So diktierst du {#diktieren-bedienung}
@@ -12,7 +12,7 @@ Setze den Cursor an die Stelle, an der es weitergehen soll, und wähle **Werkzeu
 1. Halte die Taste der Rolle gedrückt, zum Beispiel `1`.
 2. Sprich. Rollenname und Text erscheinen schon beim Sprechen an der Schreibstelle, gelb hinterlegt.
 3. Lass die Taste los. Der Take ist fertig und steht im Skript.
-4. Halte die nächste Taste und sprich weiter.
+4. Du kannst direkt nach dem Loslassen die nächste Rollentaste drücken und weitersprechen.
 
 Die Rollen liegen auf `1` bis `9`. Alles andere hat feste Tasten, auch sie hältst du beim Sprechen gedrückt:
 
@@ -61,6 +61,8 @@ Die Tastenbelegung ändert nichts an den Rollen selbst. Der **Ideenpool** bleibt
 ## Verbessern und zurücknehmen {#diktieren-verbessern}
 
 - `−`, `Strg+Z` oder **Zurücknehmen** nimmt immer nur den letzten Schritt zurück: den Take, die Szene, die Spielanweisung oder die Notiz. Hatte der Take eine Spielanweisung, wartet sie danach wieder auf eine Rolle.
+- Hattest du schon einen Rollennamen mit leerer Dialogzeile vorbereitet, bekommst du beides beim Zurücknehmen wieder.
+- Hast du Absätze verbunden oder geteilt, stoppt die Rücknahme bei geänderten Absatzgrenzen. Beende dann das Diktieren mit der Leertaste. Im Skript kannst du mit `Strg+Z` die letzten Bearbeitungen einzeln rückgängig machen. Prüfe nach jedem Schritt den Text.
 - Klicke in den Text, um etwas zu verbessern. Dann schreiben alle Tasten ganz normal. Mit `Escape` geht es zurück zum Diktieren.
 
 Rollen- und Ortsnamen aus deinem Skript gleicht STROMSCRIPT ab: Aus „Elma“ wird „Elmar“, wenn es im Skript einen ELMAR gibt. Wörter, die das Wörterbuch kennt, bleiben unverändert. Lies trotzdem noch einmal drüber, keine Spracherkennung versteht alles richtig.
@@ -77,6 +79,8 @@ Wieder loswerden: Beim Diktieren steht rechts unter **Rollen** ganz unten der Kn
 
 ## Wenn es nicht klappt {#diktieren-probleme}
 
+- **Erkennung unvollständig:** Wenn die endgültige Erkennung ausfällt, behält STROMSCRIPT die letzte Vorschau und zeigt einen Hinweis. Prüfe vor allem das Ende des Satzes und ergänze fehlende Wörter.
+- **Start abgebrochen:** Trifft die Mikrofonfreigabe erst nach dem Abbruch ein, gibt STROMSCRIPT das Mikrofon sofort wieder frei.
 - **Es kam kein Ton an:** Wähle rechts unter **Rollen** ganz unten das richtige Mikrofon. Der grüne Balken in der Leiste muss sich beim Sprechen bewegen.
 - **Das Mikrofon ist nicht freigegeben:** Klicke links neben der Adresse auf das Symbol und erlaube das Mikrofon.
 - **Es passiert nichts beim kurzen Antippen:** Die Taste muss gedrückt bleiben, solange du sprichst.

@@ -30,6 +30,7 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Fokusmodus, Vollbild, ablenkungsfrei
 
 - Suchen, Finden, Suche, Wortsuche, Textsuche
+- Eszett, scharfes S, großes Eszett
 - Ersetzen, Textersatz, Suchen und Ersetzen, Alle ersetzen
 - Fehler finden, Formatprüfung, Leerabsatz, Leerzeile, doppelte Leerzeichen, Mehrfachleerzeichen
 - Fenster verschieben, Fenster bewegen, Titelleiste, Fenstergröße, Größenanfasser, Fenster skalieren
@@ -66,5 +67,5 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Wiederherstellungsbereich, Skripte weg, Skripte verschwunden, alte Ablage nicht lesbar, beschädigt
 - Offline-Bereitschaft, Offlineprüfung, ohne Netz
 - Textbreite, automatischer Zoom, Fensterbreite
-- Diktieren, Diktat, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Whisper, Alt+M
+- Diktieren, Diktat, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Mikrofonfreigabe, Rollenwechsel, Whisper, Alt+M
 - Homepage, Internetseite, Website, larseickstaedt.de

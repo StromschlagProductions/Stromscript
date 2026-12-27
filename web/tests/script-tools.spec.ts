@@ -70,3 +70,21 @@ test('single replacement continues after the full stored scene casing expansion 
 test('saved scene selection follows an earlier sharp-s casing expansion in the same paragraph',async({page})=>{
  await open(page,{format:'stromscript',version:2,blocks:[{id:id(81),kind:0,runs:[['S S',false,false]]},{id:id(82),kind:3,runs:[['S außerhalb.',false,false]]}]});const at=await offset(page,81);await page.locator('.tiptap').evaluate((el:any,r)=>{el.editor.commands.setTextSelection(r);el.editor.view.focus();},{from:at+2,to:at+3});await page.keyboard.press('Control+f');const d=tool(page);await d.getByLabel('Suchen nach').fill('S');await d.getByLabel('Nur in markierter Auswahl').check();await count(page,1);await page.locator('.tiptap').evaluate((el:any,r)=>{el.editor.commands.setTextSelection(r);el.editor.view.focus();},{from:at,to:at+1});await page.keyboard.type('ß');await expect(page.locator('.tiptap p[data-kind="0"]')).toHaveText('SS S');await count(page,1);await d.getByRole('button',{name:'Nächste',exact:true}).click();expect(await page.locator('.tiptap').evaluate((el:any)=>el.editor.state.selection.from)).toBe(at+3);await page.locator('#quick-undo').click();await count(page,1);await page.locator('#quick-redo').click();await count(page,1);
 });
+
+test('B63 · ß, ẞ und SS in Suche, Ersetzen und Projektsuche', async ({page}) => {
+  const values = ['Straße!', 'STRAẞE!', 'STRASSE!', 'Straßenrand'];
+  await open(page, {format:'stromscript', version:2, blocks:values.map((text,i) => ({id:id(i+1),kind:1,runs:[[text,false,false]]}))});
+  const before = await json(page);
+  await search(page, 'STRAẞE', true);
+  const d = tool(page);
+  await count(page, 4);
+  await d.getByLabel('Nur ganze Wörter').check(); await count(page, 3);
+  await d.getByLabel('Groß-/Kleinschreibung beachten').check(); await count(page, 1);
+  await d.getByLabel('Groß-/Kleinschreibung beachten').uncheck(); await count(page, 3);
+  await d.getByLabel('Ersetzen durch').fill('Weg');
+  await d.getByRole('button',{name:'Alle ersetzen',exact:true}).click();
+  await expect(page.locator('.tiptap > p')).toHaveText(['Weg!', 'Weg!', 'Weg!', 'Straßenrand']);
+  await close(page); await page.locator('.tiptap').press('Control+z'); expect(await json(page)).toEqual(before);
+  await search(page,'Straße'); await tool(page).getByRole('button',{name:'Projektsuche …'}).click();
+  await expect(page.locator('#project-search mark')).toHaveText(['Straße','STRAẞE','STRASSE','Straße']);
+});

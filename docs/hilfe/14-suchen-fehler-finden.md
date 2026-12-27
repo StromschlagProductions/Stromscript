@@ -2,7 +2,7 @@
 id: skriptwerkzeuge
 titel: Suchen und Ersetzen · Fehler finden
 kurz: Skript durchsuchen, sicher ersetzen und echte Leerabsätze manuell korrigieren.
-suchbegriffe: Projektsuche, alle Skripte, Schreibstelle, zurückspringen, Alt+Z, Suchen, Finden, Lupe, Ersetzen, Alle ersetzen, Auswahl durchsuchen, Leerabsatz, Leerzeile, doppelte Leerzeichen, Formatprüfung, Fehler finden, Strg+F, Strg+H
+suchbegriffe: Eszett, scharfes S, Projektsuche, alle Skripte, Schreibstelle, zurückspringen, Alt+Z, Suchen, Finden, Lupe, Ersetzen, Alle ersetzen, Auswahl durchsuchen, Leerabsatz, Leerzeile, doppelte Leerzeichen, Formatprüfung, Fehler finden, Strg+F, Strg+H
 ---
 
 ## Suchen und Ersetzen {#werkzeuge-suchen-ersetzen}
@@ -11,7 +11,7 @@ Bearbeiten → Suchen und Ersetzen … oder Strg+H öffnet Ersetzen. Die Lupe un
 
 „Suchen in“ umfasst standardmäßig das gesamte Skript einschließlich ausgeblendeter Solo-/Mute-Inhalte. Die Elementfilter verwenden die regulären Skriptarten. Ideenpool, Skriptnotizen, Titelblatt und Verwaltungsdaten gehören nicht dazu. „Nur in markierter Auswahl“ verwendet die vor dem Öffnen gewählte Skriptauswahl und führt deren Grenzen bei Änderungen mit. Ohne geeignete Auswahl ist die Option gesperrt. Wird eine gesicherte Auswahl beim Bearbeiten ganz geleert, bleibt ihr Suchbereich leer und weitet sich nicht auf das Skript aus. Undo/Redo stellt auch den zugehörigen Bereich wieder her.
 
-Groß-/Kleinschreibung und ganze Wörter sind optional. Die normale Textsuche unterstützt Unicode und zusammengesetzte Umlaute; ohne Groß-/Kleinschreibung gilt auch ß/SS als dieselbe Namensschreibung. Ganze Wörter grenzen sich an Buchstaben, kombinierenden Zeichen, Ziffern und Unterstrichen ab. Keine regulären Ausdrücke. Treffer bleiben innerhalb eines Absatzes. Anfang und Ende werden gemeldet; es gibt keinen automatischen Umlauf.
+Groß-/Kleinschreibung und ganze Wörter sind optional. Die normale Textsuche unterstützt Unicode und zusammengesetzte Umlaute; bei ausgeschalteter Groß-/Kleinschreibung findet „Straße“ auch „STRAẞE“ und „STRASSE“. Das gilt ebenso für die Projektsuche. Ganze Wörter grenzen sich an Buchstaben, kombinierenden Zeichen, Ziffern und Unterstrichen ab. Keine regulären Ausdrücke. Treffer bleiben innerhalb eines Absatzes. Anfang und Ende werden gemeldet; es gibt keinen automatischen Umlauf.
 
 Beim gezielten Sprung in verborgene Inhalte wechselt STROMSCRIPT sichtbar zum vollständigen Skript und meldet das Aufheben von Solo/Mute beziehungsweise der reinen Notizansicht. Die Sucheingabe selbst zieht keinen Fokus ins Skript.
 
