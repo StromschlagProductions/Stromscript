@@ -71,7 +71,12 @@ async function shot(page: Page, name: string) {
 test("Hilfe menu offers the help next to the unchanged Über STROMSCRIPT", async ({ page }) => {
   await start(page);
   const owner = await menu(page, "Hilfe");
-  expect(await owner.locator(".menu-items > button").allTextContents()).toEqual(["STROMSCRIPT-Hilfe", "Was ist neu?", "Über STROMSCRIPT"]);
+  expect(await owner.locator(".menu-items > button").allTextContents()).toEqual(["STROMSCRIPT-Hilfe", "Was ist neu?", "Homepage", "Über STROMSCRIPT"]);
+  // The script stays open; the homepage gets its own tab without access to it.
+  await page.context().route("https://larseickstaedt.de/", route => route.fulfill({ contentType: "text/html", body: "Homepage" }));
+  const [homepage] = await Promise.all([page.context().waitForEvent("page"), page.locator("#homepage-open").click()]);
+  await homepage.waitForURL("https://larseickstaedt.de/"); expect(await homepage.evaluate(() => window.opener)).toBeNull(); await homepage.close();
+  await expect(owner).not.toHaveAttribute("open"); await menu(page, "Hilfe");
   await page.locator("#about-stromscript").click();
   const about = page.getByRole("dialog", { name: "Über STROMSCRIPT", exact: true });
   await expect(about).toBeVisible();

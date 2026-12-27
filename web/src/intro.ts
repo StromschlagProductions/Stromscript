@@ -82,7 +82,10 @@ export function initializeIntro() {
   });
   manual.onclick = () => { help.open = false; void import('./help/viewer').then(viewer => viewer.openProgramHelp(undefined, writingFocus)); };
   const changes=document.createElement('button');changes.id='release-history-open';changes.textContent='Was ist neu?';changes.onclick=()=>{help.open=false;void import('./release-history').then(module=>module.showReleaseHistory());};
-  help.lastElementChild!.append(manual, changes, about); document.querySelector('header nav')!.append(help);
+  const homepage = document.createElement('button'); homepage.id = 'homepage-open'; homepage.textContent = 'Homepage';
+  homepage.title = 'larseickstaedt.de in einem neuen Tab öffnen';
+  homepage.onclick = () => { help.open = false; window.open('https://larseickstaedt.de/', '_blank', 'noopener'); };
+  help.lastElementChild!.append(manual, changes, homepage, about); document.querySelector('header nav')!.append(help);
   let show = true;
   try { show = localStorage.getItem(startupKey) !== 'false'; } catch { /* Still closable without storage. */ }
   return () => { if (show) open(true); };

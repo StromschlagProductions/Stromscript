@@ -2,7 +2,7 @@
 id: diktieren
 titel: Diktieren
 kurz: Taste einer Rolle halten, sprechen, loslassen – der Take steht im Skript.
-suchbegriffe: Diktieren, Diktat, Diktiermodus, Diktierfunktion, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Whisper, Alt+M
+suchbegriffe: Szene diktieren, Spielanweisung diktieren, Notiz diktieren, Plus, Minus, Ziffernblock, Diktieren, Diktat, Diktiermodus, Diktierfunktion, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Whisper, Alt+M
 ---
 
 ## So diktierst du {#diktieren-bedienung}
@@ -14,11 +14,38 @@ Setze den Cursor an die Stelle, an der es weitergehen soll, und wähle **Werkzeu
 3. Lass die Taste los. Der Take ist fertig und steht im Skript.
 4. Halte die nächste Taste und sprich weiter.
 
-Mit `A` diktierst du eine Atmo, mit `S` ein SFX, mit `M` Musik. Du kannst die Tasten auch in der Leiste unten mit der Maus gedrückt halten. Die Taste mit dem goldenen Rand gehört der Rolle, die wahrscheinlich als Nächstes spricht. Das ist nur ein Hinweis, du kannst jede Taste nehmen.
+Die Rollen liegen auf `1` bis `9`. Alles andere hat feste Tasten, auch sie hältst du beim Sprechen gedrückt:
+
+| Taste | Was du sprichst |
+| --- | --- |
+| `I` / `E` | [Neue Szene](#diktieren-szene), innen oder außen |
+| `+` | [Spielanweisung](#diktieren-spielanweisung) |
+| `A` / `S` / `M` | Atmo / SFX / Musik |
+| `N` | [Notiz](#diktieren-notiz) |
+
+`−` antippen nimmt den letzten Schritt zurück. Ziffern, Plus und Minus gehen auf dem Ziffernblock und auf der normalen Tastatur. Du kannst die Tasten auch in der Leiste unten mit der Maus gedrückt halten. Die Taste mit dem goldenen Rand gehört der Rolle, die wahrscheinlich als Nächstes spricht. Das ist nur ein Hinweis, du kannst jede Taste nehmen.
 
 Die Schreibstelle bleibt immer auf derselben Höhe, das Skript rückt weiter. Darüber siehst du die letzten Takes, darunter den Text, der folgt. Blätterst du mit dem Mausrad weg, holt der nächste Take die Schreibstelle zurück.
 
 **Beenden** mit der `Leertaste`, mit `Escape` oder dem Knopf unten rechts. Das Mikrofon ist danach aus, der Text bleibt stehen, und du schreibst hinter dem letzten Take weiter.
+
+## Neue Szene {#diktieren-szene}
+
+Halte `I` für innen oder `E` für außen und sprich Ort und Tageszeit: „Leuchtturm, Treppenhaus, Nacht“. Daraus wird `INT. LEUCHTTURM, TREPPENHAUS - NACHT`. „Innen“ oder „außen“ musst du nicht mitsprechen. Ohne Tageszeit bleibt sie weg.
+
+Danach wählst du rechts, wer in der neuen Szene spricht.
+
+## Spielanweisung {#diktieren-spielanweisung}
+
+Halte `+` und sag, **wie** gesprochen wird, zum Beispiel „flüsternd“. Die Spielanweisung wartet an der Schreibstelle. Halte dann die Taste der Rolle und sprich den Take. Die Reihenfolge im Skript stimmt von selbst: Rolle, Spielanweisung, Dialog.
+
+**Mitten im Take:** Hat die Rolle gerade gesprochen, halte `+` („lauter“) und danach wieder dieselbe Rolle. Beides hängt dann am selben Take, der Name steht nicht noch einmal da. Nimmst du eine andere Rolle, gehört die Spielanweisung zu deren neuem Take.
+
+Beendest du das Diktieren, während eine Spielanweisung wartet, kommt sie ans Ende des letzten Takes, etwa für (lacht).
+
+## Notiz {#diktieren-notiz}
+
+Fällt dir beim Sprechen etwas ein, halte `N`. Es wird eine [Skriptnotiz](#ideen-skriptnotizen) an dieser Stelle, kein Skripttext. Sie steht als grauer Kasten im Skript, im **Ideenpool** und in **Story Forge**.
 
 ## Rollen auf die Tasten legen {#diktieren-rollen}
 
@@ -33,7 +60,7 @@ Die Tastenbelegung ändert nichts an den Rollen selbst. Der **Ideenpool** bleibt
 
 ## Verbessern und zurücknehmen {#diktieren-verbessern}
 
-- **Letzten Take zurücknehmen** oder `Strg+Z` entfernt den zuletzt diktierten Take.
+- `−`, `Strg+Z` oder **Zurücknehmen** nimmt immer nur den letzten Schritt zurück: den Take, die Szene, die Spielanweisung oder die Notiz. Hatte der Take eine Spielanweisung, wartet sie danach wieder auf eine Rolle.
 - Klicke in den Text, um etwas zu verbessern. Dann schreiben alle Tasten ganz normal. Mit `Escape` geht es zurück zum Diktieren.
 
 Rollen- und Ortsnamen aus deinem Skript gleicht STROMSCRIPT ab: Aus „Elma“ wird „Elmar“, wenn es im Skript einen ELMAR gibt. Wörter, die das Wörterbuch kennt, bleiben unverändert. Lies trotzdem noch einmal drüber, keine Spracherkennung versteht alles richtig.
@@ -42,7 +69,7 @@ Rollen- und Ortsnamen aus deinem Skript gleicht STROMSCRIPT ab: Aus „Elma“ w
 
 Beim ersten Mal wird die Spracherkennung Whisper geladen, rund 560 MB. Das passiert erst, wenn du **Laden und starten** wählst. Sie bleibt auf diesem Rechner, deshalb geht der Start danach schnell und auch ohne Internet. Deine Stimme verlässt den Rechner nicht, und es wird keine Aufnahme gespeichert.
 
-Wieder loswerden: Beim Diktieren steht rechts unten unter **Rollen** der Knopf **Whisper entfernen**. Er löscht nur die Spracherkennung, niemals deine Skripte. Lösche dafür nicht die Websitedaten im Browser, dort liegen auch deine Skripte.
+Wieder loswerden: Beim Diktieren steht rechts unter **Rollen** ganz unten der Knopf **Whisper entfernen**. Er löscht nur die Spracherkennung, niemals deine Skripte. Lösche dafür nicht die Websitedaten im Browser, dort liegen auch deine Skripte.
 
 > Diktieren braucht einen Computer mit passender Grafikkarte und einen aktuellen Browser, am besten Chrome. Auf anderen Geräten sagt STROMSCRIPT, dass es dort nicht geht. Alles andere funktioniert wie gewohnt.
 
@@ -50,6 +77,6 @@ Wieder loswerden: Beim Diktieren steht rechts unten unter **Rollen** der Knopf *
 
 ## Wenn es nicht klappt {#diktieren-probleme}
 
-- **Es kam kein Ton an:** Wähle unten in der Leiste das richtige Mikrofon. Die Auswahl erscheint, wenn mehrere angeschlossen sind. Der grüne Balken muss sich beim Sprechen bewegen.
+- **Es kam kein Ton an:** Wähle rechts unter **Rollen** ganz unten das richtige Mikrofon. Der grüne Balken in der Leiste muss sich beim Sprechen bewegen.
 - **Das Mikrofon ist nicht freigegeben:** Klicke links neben der Adresse auf das Symbol und erlaube das Mikrofon.
 - **Es passiert nichts beim kurzen Antippen:** Die Taste muss gedrückt bleiben, solange du sprichst.

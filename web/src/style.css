@@ -1896,7 +1896,7 @@ aside h2 {
   min-width: 0;
   color: #20262c;
   background: #f4f5f6;
-  font-size: calc(14px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
 }
 .navigator-status-row {
   display: flex;
@@ -2097,7 +2097,7 @@ aside {
 }
 #drive-account-status,
 #project-location {
-  font-size: calc(14px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
   color: #20262c;
 }
 #project-location {
@@ -2151,7 +2151,7 @@ aside {
 }
 #drive-account-status,
 #project-status #sync-status {
-  font-size: calc(14px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
   color: #20262c;
 }
 #drive-account-status.connected,

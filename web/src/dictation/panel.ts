@@ -11,22 +11,32 @@ import { personalWords } from "../personal-dictionary";
 import { revealPassage } from "../script-tools/reveal";
 import { releaseZoomViewport } from "../zoom-anchor";
 import { Microphone, Recognizer, joined, modelReady, modelSize, removeModel, roomForModel, secondsOf, unsupported } from "./engine";
-import { clean, correctNames, knownNames } from "./names";
-import { closePlace, insertTake, liveHost, openPlace, placeOf, removeTake, type DictatedRole } from "./position";
+import { clean, correctNames, direction, heading, knownNames } from "./names";
+import { closePlace, insertTake, liveHost, openPlace, placeOf, removeTake, roleBeforePlace, type DictatedRole } from "./position";
 import { UnknownWords } from "./unknown-words";
 import "./dictation.css";
 
-const sounds: Record<string, { label: string; kind: number }> = { A: { label: "Atmo", kind: 5 }, S: { label: "SFX", kind: 6 }, M: { label: "Musik", kind: 7 } };
+/** Everything on a fixed key: the scene, the direction for the next take, sounds. */
+const fixed: Record<string, { label: string; kind: number }> = {
+  I: { label: "Innen", kind: 0 }, E: { label: "Außen", kind: 0 }, "+": { label: "Spielanweisung", kind: 4 },
+  A: { label: "Atmo", kind: 5 }, S: { label: "SFX", kind: 6 }, M: { label: "Musik", kind: 7 }, N: { label: "Notiz", kind: -1 },
+};
+const noteKind = -1;
+/** The script notes, as far as dictation needs them. */
+export interface DictatedNotes { dictated(position: number, text: string): string | undefined; discard(id: string): void }
 const microphoneKey = "stromscript-dictation-microphone";
 interface Take {
-  key: string; speaker: DictatedRole | number; label: string;
+  key: string; code?: string; order: number; speaker: DictatedRole | number; label: string;
   parts: Float32Array[]; peak: number; pressed: number; seen: number;
-  shown: string; result?: string; ended?: boolean; nodes: HTMLElement; body: HTMLElement;
+  shown: string; result?: string; ended?: boolean; nodes: HTMLElement; body: HTMLElement; header?: HTMLElement;
+  /** Only for a direction: the take it belongs to, as soon as that one is spoken. */
+  owner?: Take;
 }
 type Phase = "off" | "starting" | "on" | "ending";
 
-export function initializeDictation(editor: Editor) {
-  let phase: Phase = "off", owner: Entry | undefined, active: Take | undefined, pending: Take[] = [], done: string[][] = [];
+export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) {
+  let phase: Phase = "off", owner: Entry | undefined, active: Take | undefined, pending: Take[] = [], waiting: Take[] = [], order = 0, done: { ids: string[]; note?: string; order: number; directions: Take[] }[] = [];
+  const spokenNotes = new Set<string>();
   let sceneKey = "", cast: string[] = [], follow = true, names: string[] = [], rest: ReturnType<typeof setTimeout> | undefined, side: string | undefined, sideClosed = false, focused = false;
   const casts = new WeakMap<Entry, Map<string, string[]>>();
   const recognizer = new Recognizer(), unknown = new UnknownWords();
@@ -81,13 +91,12 @@ export function initializeDictation(editor: Editor) {
   const lamp = el("i", line); lamp.className = "dictation-lamp";
   const level = el("span", line); level.className = "dictation-level"; level.setAttribute("aria-hidden", "true"); const bar = el("i", level);
   const status = el("span", line); status.id = "dictation-status"; status.setAttribute("role", "status");
-  const roleKeys = el("div", dock), soundKeys = el("div", dock), tools = el("div", dock);
-  roleKeys.className = soundKeys.className = "dictation-keys"; tools.className = "dictation-tools";
-  const devices = el("select", tools); devices.id = "dictation-microphone"; devices.setAttribute("aria-label", "Mikrofon"); devices.hidden = true;
-  const undo = button(tools, "Letzten Take zurücknehmen", takeBack); undo.id = "dictation-undo";
+  const sceneKeys = el("div", dock), roleKeys = el("div", dock), soundKeys = el("div", dock), tools = el("div", dock);
+  sceneKeys.className = roleKeys.className = soundKeys.className = "dictation-keys"; tools.className = "dictation-tools";
+  const undo = button(tools, "Zurücknehmen · −", takeBack); undo.id = "dictation-undo";
   const finish = button(tools, "Beenden · Leertaste", () => void stop()); finish.id = "dictation-stop";
   // The script keeps its place and the keys keep working after a click.
-  dock.addEventListener("pointerdown", event => { if (!(event.target as Element).closest("select")) event.preventDefault(); });
+  dock.addEventListener("pointerdown", event => event.preventDefault());
   const keyButtons = new Map<string, HTMLButtonElement>();
   function keyButton(parent: HTMLElement, key: string, label: string) {
     const b = el("button", parent); b.type = "button"; el("kbd", b, key); b.append(label); b.dataset.key = key; keyButtons.set(key, b);
@@ -96,7 +105,8 @@ export function initializeDictation(editor: Editor) {
     b.oncontextmenu = event => event.preventDefault();
     return b;
   }
-  for (const [key, { label }] of Object.entries(sounds)) keyButton(soundKeys, key, label);
+  for (const [key, { label, kind }] of Object.entries(fixed)) keyButton(kind ? soundKeys : sceneKeys, key, label);
+  undo.title = "Den letzten Schritt zurücknehmen: Taste − oder Strg+Z";
 
   /* ---------- Right sidebar: who is on which key ---------- */
   const panel = el("div", document.querySelector("#roles-panel")!); panel.id = "dictation-cast";
@@ -112,6 +122,8 @@ export function initializeDictation(editor: Editor) {
     const role = same(); if (!role) return;
     fresh.value = ""; if (!cast.includes(role.id)) cast.push(role.id); changedCast();
   };
+  const source = el("label", panel, "Mikrofon"); source.className = "dictation-source"; source.hidden = true;
+  const devices = el("select", source); devices.id = "dictation-microphone";
   const model = el("p", panel); model.className = "dictation-model";
   function changedCast() { keepCast(); leaveFields(); drawCast(); }
   let drawn = "";
@@ -147,10 +159,13 @@ export function initializeDictation(editor: Editor) {
   function say(text?: string) {
     const next = phase === "on" ? nextRole() : undefined;
     for (const [key, b] of keyButtons) { b.classList.toggle("next", !active && key === String((next ?? -1) + 1)); b.classList.toggle("on", active?.key === key); b.disabled = phase !== "on"; }
-    dock.classList.toggle("recording", !!active); undo.disabled = phase !== "on" || !done.length;
-    status.textContent = text ?? (phase === "starting" ? "Spracherkennung wird gestartet …" : phase === "ending" ? "Der letzte Take wird noch erkannt …" : active ? `${active.label}: Sprich, und lass die Taste danach los.`
+    dock.classList.toggle("recording", !!active); undo.disabled = phase !== "on" || !!active || !(done.length || waiting.length || pending.length);
+    const direct = !active && waiting.some(take => !take.owner);
+    caret.textContent = direct ? "Halte jetzt die Taste der Rolle" : "Hier wird diktiert";
+    status.textContent = text ?? (phase === "starting" ? "Spracherkennung wird gestartet …" : phase === "ending" ? "Der letzte Take wird noch erkannt …" : active ? `${active.label}: ${active.speaker === 0 ? "Sprich Ort und Tageszeit" : "Sprich"}, und lass die Taste danach los.`
       : inField() ? "Du verbesserst gerade Text. Mit Esc geht es zurück zum Diktieren."
-      : next === undefined ? "Wähle rechts die Rollen der Szene, oder halte A, S oder M für Atmo, SFX und Musik."
+      : direct ? "Die Spielanweisung wartet. Halte jetzt die Taste der Rolle, zu der sie gehört."
+      : next === undefined ? "Wähle rechts die Rollen der Szene, oder halte I oder E für eine neue Szene, A, S oder M für Atmo, SFX und Musik."
       : `Halte eine Taste gedrückt und sprich. Als Nächstes wahrscheinlich ${next + 1} für ${allRoles().find(role => role.id === cast[next])?.name ?? ""}.`);
   }
   function note(text: string) {
@@ -170,16 +185,26 @@ export function initializeDictation(editor: Editor) {
   main.addEventListener("wheel", browse, { passive: true }); main.addEventListener("strom-pagination", hold); window.addEventListener("resize", hold);
 
   /* ---------- One take ---------- */
-  function begin(key: string) {
+  function begin(key: string, code?: string) {
     if (phase !== "on" || active) return;
     if (!editor.isEditable) { void stop(); return; }
     leaveFields();
-    const sound = sounds[key], role = sound ? undefined : allRoles().find(r => r.id === cast[Number(key) - 1]);
+    const sound = fixed[key], role = sound ? undefined : allRoles().find(r => r.id === cast[Number(key) - 1]);
     if (!sound && !role) { say(`Auf der ${key} liegt noch niemand. Klicke rechts eine Rolle an.`); return; }
+    let joins: Take[] = [];
     const nodes = document.createElement("div"); nodes.className = "dictation-take"; caret.before(nodes);
-    if (role) { const p = el("p", nodes, role.name); p.dataset.kind = "2"; }
-    const body = el("p", nodes); body.dataset.kind = String(sound?.kind ?? 3); const wait = el("span", body, "hört zu …"); wait.className = "dictation-wait";
-    active = { key, speaker: sound?.kind ?? role!, label: sound?.label ?? role!.name, parts: [...microphone.lead], peak: 0, pressed: performance.now(), seen: 0, shown: "", nodes, body };
+    let header: HTMLElement | undefined;
+    if (role) {
+      // Waiting directions stand between the name and the words of this take.
+      const own = [...waiting, ...pending].filter(take => take.speaker === 4 && !take.owner), before = pending.filter(take => take.speaker !== 4 && take.speaker !== noteKind).at(-1)?.speaker;
+      const goesOn = !!own.length && (before === undefined ? roleBeforePlace(editor.state) : typeof before !== "number" && before.id) === role.id;
+      if (!goesOn) { header = el("div", nodes); header.className = "dictation-take"; const p = el("p", header, role.name); p.dataset.kind = "2"; (own[0]?.nodes ?? nodes).before(header); }
+      for (const part of [...own.map(take => take.nodes), nodes]) part.classList.add("joined");
+      joins = own;
+    }
+    const body = el(sound?.kind === noteKind ? "div" : "p", nodes); if (sound?.kind === noteKind) body.className = "dictation-note"; else body.dataset.kind = String(sound?.kind ?? 3); const wait = el("span", body, "hört zu …"); wait.className = "dictation-wait";
+    active = { key, code, order: ++order, header, speaker: sound?.kind ?? role!, label: sound?.label ?? role!.name, parts: [...microphone.lead], peak: 0, pressed: performance.now(), seen: 0, shown: "", nodes, body };
+    for (const take of joins) take.owner = active;
     pending.push(active); caret.hidden = true; follow = true; hold(); say();
   }
   const microphone = new Microphone((part, peak) => {
@@ -189,8 +214,12 @@ export function initializeDictation(editor: Editor) {
     // Words appear while speaking: recognise what is there as soon as the engine is free.
     if (take.ended || !recognizer.idle || take.parts.length < 12 || take.parts.length - take.seen < 4 || take.peak < .01) return;
     take.seen = take.parts.length;
-    recognizer.recognize(joined(take.parts), text => { if (text && take.result === undefined) write(take, correctNames(clean(text), names, unknown.known)); });
+    recognizer.recognize(joined(take.parts), text => { if (text && take.result === undefined) write(take, spelled(take, clean(text))); });
   });
+  function spelled(take: Take, text: string) {
+    const own = correctNames(text, names, unknown.known);
+    return !own ? "" : take.speaker === 0 ? heading(take.key === "I" ? "INT." : "EXT.", own) : take.speaker === 4 ? direction(own, names, unknown.known) : own;
+  }
   function write(take: Take, text: string) { if (!text) return; take.shown = text; take.body.textContent = text; hold(); }
   async function end(key: string) {
     const take = active; if (!take || take.key !== key || take.ended) return;
@@ -204,24 +233,51 @@ export function initializeDictation(editor: Editor) {
     say();
     recognizer.recognize(joined(take.parts), async text => {
       const plain = clean(text ?? "");
-      await unknown.look(plain, personalWords());
-      take.result = correctNames(plain, names, unknown.known) || take.shown; take.parts = []; settle();
+      await unknown.look(take.speaker === 4 ? plain + " " + plain.toLocaleLowerCase("de") : plain, personalWords());
+      if (!pending.includes(take)) return;
+      take.result = spelled(take, plain) || take.shown; take.parts = []; settle();
     });
   }
-  function drop(take: Take) { take.nodes.remove(); pending = pending.filter(other => other !== take); caret.hidden = !!active || !!pending.length; hold(); }
+  function drop(take: Take, keep = false) {
+    take.nodes.remove(); take.header?.remove(); pending = pending.filter(other => other !== take);
+    // Without its take, a direction waits for the next one.
+    if (!keep) for (const other of [...waiting, ...pending]) if (other.owner === take) { other.owner = undefined; other.nodes.classList.remove("joined"); }
+    caret.hidden = !!active || !!pending.length; hold(); }
   /** Takes enter the script in the order they were spoken. */
   function settle() {
     let message: string | undefined;
     while (pending[0]?.result !== undefined && pending[0] !== active) {
-      const take = pending[0]; drop(take);
+      const take = pending[0];
+      if (take.speaker === 4 && take.result && phase !== "off") { pending.shift(); waiting.push(take); write(take, take.result); caret.hidden = !!active || !!pending.length; continue; }
+      const directions = waiting.filter(other => other.owner === take); drop(take, !!take.result);
       if (phase === "off" || activeEntry() !== owner) continue;
       if (!take.result) { message = "Das habe ich nicht verstanden. Sprich den Take bitte noch mal."; continue; }
-      const ids = insertTake(editor, take.speaker, take.result);
-      if (ids) done.push(ids); else message = "Der Take konnte hier nicht eingefügt werden.";
+      if (take.speaker === noteKind) {
+        const note = scriptNotes.dictated(placeOf(editor.state)!, take.result);
+        if (note) { spokenNotes.add(note); done.push({ ids: [], note, order: take.order, directions: [] }); } else message = "Die Notiz konnte hier nicht angelegt werden.";
+        continue;
+      }
+      const ids = insertTake(editor, take.speaker, take.result, directions.map(other => other.result).join(", "), spokenNotes);
+      for (const other of directions) other.nodes.remove();
+      waiting = waiting.filter(other => !directions.includes(other));
+      if (ids) done.push({ ids, order: take.order, directions }); else message = "Der Take konnte hier nicht eingefügt werden.";
     }
-    readCast(); drawCast(); hold(); if (!active) say(message);
+    learnNames(); readCast(); drawCast(); hold(); if (!active) say(message);
   }
-  function takeBack() { const ids = done.pop(); if (ids && phase === "on" && !active) { removeTake(editor, ids); follow = true; hold(); } say(); }
+  /** One step back: a take still being recognised, a waiting direction, or the
+   * last finished take. Its direction then waits again. */
+  function takeBack() {
+    if (phase !== "on" || active) return;
+    const last = pending.at(-1), direct = waiting.at(-1), step = done.at(-1);
+    if (last) drop(last);
+    else if (direct && direct.order > (step?.order ?? 0)) { waiting.pop(); direct.nodes.remove(); }
+    else if (step) {
+      done.pop(); if (step.note) scriptNotes.discard(step.note); else removeTake(editor, step.ids);
+      for (const take of [...step.directions].reverse()) { take.owner = undefined; take.nodes.classList.remove("joined"); liveHost.prepend(take.nodes); waiting.unshift(take); }
+    }
+    follow = true; hold(); say();
+  }
+  function learnNames() { names = knownNames(allRoles().map(role => role.name), scriptIndex(editor.state.doc).scenes.map(scene => scene.title)); }
 
   /* ---------- Start and end ---------- */
   async function start() {
@@ -262,7 +318,7 @@ export function initializeDictation(editor: Editor) {
   let attempt = 0;
   /** Returns a sentence for the author if it did not work. */
   async function begins(progress?: Parameters<Recognizer["load"]>[0]): Promise<string | undefined> {
-    const mine = ++attempt; clearTimeout(rest); phase = "starting"; owner = activeEntry(); done = []; pending = []; sceneKey = "";
+    const mine = ++attempt; clearTimeout(rest); phase = "starting"; owner = activeEntry(); done = []; pending = []; waiting = []; spokenNotes.clear(); sceneKey = "";
     if (!progress) show();
     try {
       let device: string | undefined; try { device = localStorage.getItem(microphoneKey) ?? undefined; } catch { /* the default one */ }
@@ -287,7 +343,7 @@ export function initializeDictation(editor: Editor) {
     if (document.body.classList.contains("page-overview")) document.getElementById("page-overview-toggle")?.click();
     const { to } = editor.state.selection; revealPassage(editor, to, to);
     openPlace(editor); caret.hidden = false; liveHost.replaceChildren(caret);
-    const index = scriptIndex(editor.state.doc); names = knownNames(allRoles().map(role => role.name), index.scenes.map(scene => scene.title));
+    learnNames();
     window.dispatchEvent(new Event("strom-open-roles"));
     document.body.classList.add("dictating"); dock.hidden = false; readCast(); drawn = ""; drawCast(); measure(); leaveFields(); follow = true; hold(); say();
   }
@@ -295,7 +351,7 @@ export function initializeDictation(editor: Editor) {
   new ResizeObserver(() => { measure(); hold(); }).observe(dock);
   async function listDevices() {
     const list = await microphone.devices().catch(() => []), current = microphone.device;
-    devices.replaceChildren(...list.map(d => new Option(d.label || "Mikrofon", d.deviceId, false, d.deviceId === current))); devices.hidden = list.length < 2;
+    devices.replaceChildren(...list.map(d => new Option(d.label || "Mikrofon", d.deviceId, false, d.deviceId === current))); devices.title = devices.selectedOptions[0]?.text ?? ""; source.hidden = !list.length;
   }
   devices.onchange = async () => {
     const id = devices.value; try { localStorage.setItem(microphoneKey, id); } catch { /* applies to this session */ }
@@ -304,7 +360,7 @@ export function initializeDictation(editor: Editor) {
   };
   function cancel() { attempt++; if (phase === "starting") recognizer.dispose(); close(); }
   function close() {
-    const shown = !dock.hidden; phase = "off"; active = undefined; pending = []; microphone.close(); unknown.stop(); liveHost.replaceChildren(caret); closePlace(editor);
+    const shown = !dock.hidden; phase = "off"; active = undefined; pending = []; waiting = []; microphone.close(); unknown.stop(); liveHost.replaceChildren(caret); closePlace(editor);
     dock.hidden = true; document.body.classList.remove("dictating"); measure(); bar.style.width = "0";
     if (shown) { if (side && side !== "side-tab-roles") document.getElementById(side)?.click(); if (sideClosed) document.getElementById("navigator-toggle")?.click(); if (focused) document.body.classList.add("focus"); }
     // The model stays loaded for a quick restart, but not forever.
@@ -317,8 +373,10 @@ export function initializeDictation(editor: Editor) {
     phase = "ending"; microphone.close(); say();
     for (let i = 0; i < 900 && pending.length && (phase as Phase) === "ending"; i++) await new Promise(resolve => setTimeout(resolve, 100));
     if ((phase as Phase) !== "ending") return;
-    const same = activeEntry() === owner, lost = pending.length; close();
-    if (lost) note("Der letzte Take konnte nicht erkannt werden.");
+    const same = activeEntry() === owner, lost = pending.length, last = waiting.map(take => take.result).join(", ");
+    // "(lacht)" may also end a take; without one it has nowhere to stand.
+    const alone = !!last && !(same && roleBeforePlace(editor.state) !== undefined && insertTake(editor, 4, last)); close();
+    if (lost) note("Der letzte Take konnte nicht erkannt werden."); else if (alone) note(`Die Spielanweisung „${last}“ hatte noch keine Rolle und steht nicht im Skript.`);
     if (same) { editor.view.focus(); editor.commands.scrollIntoView(); }
   }
 
@@ -336,10 +394,12 @@ export function initializeDictation(editor: Editor) {
     if (event.ctrlKey || event.metaKey) { if (event.key.toLowerCase() === "z" && !event.shiftKey) { eat(); takeBack(); } return; }
     if (event.altKey) return;
     if (event.key === " " || event.key === "Escape") { eat(); if (!event.repeat) void stop(); return; }
-    const key = event.key.toUpperCase();
-    if (/^[1-9]$/.test(key) || Object.hasOwn(sounds, key)) { eat(); if (!event.repeat) begin(key); }
+    // The number pad counts with and without Num Lock.
+    const key = /^Numpad[1-9]$/.test(event.code) ? event.code.at(-1)! : event.key.toUpperCase();
+    if (key === "-") { eat(); if (!event.repeat) takeBack(); return; }
+    if (/^[1-9]$/.test(key) || Object.hasOwn(fixed, key)) { eat(); if (!event.repeat) begin(key, event.code); }
   };
-  const keyup = (event: KeyboardEvent) => { if (active) void end(event.key.toUpperCase()); };
+  const keyup = (event: KeyboardEvent) => { if (active?.code && active.code === event.code) void end(active.key); };
   const blurred = () => { if (active) void end(active.key); };
   window.addEventListener("keydown", keydown, true); window.addEventListener("keyup", keyup, true); window.addEventListener("blur", blurred);
   const focusChanged = () => { if (phase === "on" && !active) queueMicrotask(() => { if (phase === "on" && !active) say(); }); };
@@ -351,11 +411,11 @@ export function initializeDictation(editor: Editor) {
   command.onclick = () => { after.closest("details")!.open = false; void start(); }; after.after(command);
   const changed = () => {
     command.disabled = !activeEntry();
-    if (phase !== "off" && activeEntry() !== owner) { const spoke = !!pending.length; if (phase === "starting") cancel(); else close(); note("Diktieren ist beendet, weil du das Skript gewechselt hast." + (spoke ? " Der letzte Take wurde nicht übernommen." : "")); }
+    if (phase !== "off" && activeEntry() !== owner) { const spoke = !!pending.length || !!waiting.length; if (phase === "starting") cancel(); else close(); note("Diktieren ist beendet, weil du das Skript gewechselt hast." + (spoke ? " Der letzte Take wurde nicht übernommen." : "")); }
   };
   const area = () => { if (phase === "on" && document.body.dataset.area === "production") void stop(); };
   const replaced = () => { if (phase !== "off") cancel(); };
-  const updated = () => { if (phase === "on") { readCast(); drawCast(); } };
+  const updated = () => { if (phase === "on") { learnNames(); readCast(); drawCast(); } };
   window.addEventListener("strom-document-changed", changed); window.addEventListener("strom-workspace-area", area);
   window.addEventListener("strom-document-replaced", replaced); window.addEventListener("strom-workspace-guest", replaced); editor.on("update", updated); changed();
   editor.on("destroy", () => {

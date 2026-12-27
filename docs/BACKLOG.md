@@ -1,9 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
-## I56 – Homepage im Hilfe-Menü, 26.12.2026
+## V1.5.1 – Ganze Szenen diktieren (I07), Homepage (I56), Seitenspalten (B57) und Löschton (B58), 27.12.2026
 
-**Status: vom Anwender für die nächste Veröffentlichung überlegt, noch nicht beauftragt und nicht umgesetzt.** Unter **Hilfe** kommt neben STROMSCRIPT-Hilfe, Was ist neu? und Über STROMSCRIPT ein Punkt **Homepage** dazu. Vorschlag: Er öffnet https://larseickstaedt.de/ in einem neuen Tab, das Skript bleibt offen. Name und Ziel bestätigt der Anwender vor der Umsetzung.
+**Status: umgesetzt, Veröffentlichung läuft.** Mit dem Anwender am 27.12.2026 Punkt für Punkt abgestimmt; Auftrag: „Ja, scheint alles rund zu sein. Dann leg bitte los.“, danach „das mit der Homepage … bau dann bitte noch ein“.
+
+- **I07 Szene:** I halten für INT., E für EXT.; gesprochen werden nur Ort und Tageszeit. Eine erkannte Tageszeit am Ende steht nach dem Bindestrich.
+- **I07 Spielanweisung:** Plus halten (Ziffernblock oder Haupttastatur). Sie wartet außerhalb des Skripts auf die nächste Rolle. Spricht dieselbe Rolle weiter, bleibt es ein Take. Beim Beenden kommt eine wartende Spielanweisung ans Ende des letzten Takes. Alt beim Sprechen wurde als zu klapperig verworfen, P durch Plus ersetzt (Vorbild TalkingDraft).
+- **I07 Zurücknehmen:** Minus oder Strg+Z, immer genau ein Schritt. Die Spielanweisung eines zurückgenommenen Takes wartet danach wieder.
+- **I07 Notiz:** N halten legt eine normale Skriptnotiz an (Skript, Ideenpool, Story Forge). Die Reihenfolge zu später diktierten Takes bleibt erhalten.
+- **I07 Taste 0:** bewusst frei. „Gleiche Rollen wie in der Szene davor“ auf der 0 hat der Anwender abgelehnt; „Erzähler“ war nur eine Idee.
+- **I07 Mikrofonauswahl:** rechts unten in der Spalte Rollen statt in der unteren Leiste. Dort bleibt der Pegel. Die Umrandung der wahrscheinlich nächsten Rolle war in V1.5 nicht sichtbar und erscheint jetzt.
+- **I56 Homepage:** Hilfe → Homepage öffnet https://larseickstaedt.de/ in einem neuen Tab.
+- **B57 Schriftgrößen der Seitenspalten bei 100 %, vom Anwender festgelegt:** 14 für Reiter, Rollennamen, Kennzahlen, „mit Stichwort“, Knöpfe und S/M; 13 für Drive-/Sicherungsangaben, Infos, Hinweise und die kleinen Schalter; 12 für die Großbuchstaben-Überschriften „Rollen“ und „Geräusche und Musik“. Beim Diktieren Spalte 14, Erklärtexte 13, untere Leiste 16. Ersetzt für diese Stellen die 14 px vom 24.12.2026.
+- **B58 Schreibmaschinensound:** Rücktaste und Entf hatten keinen Klang. Jetzt ein vorhandener Anschlag, tiefer und leiser, einmal je Tastendruck und nur, wenn etwas verschwindet.
 
 ## V1.5 – Diktieren (I07) und sichtbare Hinweise (B56), 27.12.2026
 
@@ -1142,7 +1152,7 @@ Diese Punkte bleiben erhalten; die Reihenfolge ist noch keine Freigabe zur Umset
 | I04 | Fassungen und Lektorat | Benannte, durchschaltbare Fassungen eines Projekts, struktureller Vergleich und Wiederherstellung einzelner Szenen/Takes, dezente eigene Notizen und Lektoratskommentare. Details in der Rekonstruktion unten. | Separates Modul vorbereitet; Integration und gewünschter Gesamtworkflow offen. |
 | I05 | Casting und Textausgabe | Vollständiger bearbeitbarer HörTalk-Casting-Aufruf aus Vorlage als BBCode/HTML/Text, einschließlich Cover, Projektangaben, Rollen und gewählten Probedialogen; Abschluss- und Sprecheranschreiben. Bestehende Bewerber-/Castingverwaltung erhalten und ausbauen. Details unten. | Castingverwaltung vorhanden; Aufruf-/Anschreibengenerator weiterhin offen. |
 | I06 | Sprecherunterlagen, Übersichten und Produktion | Vollständige Sprecher-PDFs mit Hervorhebung (gewünscht gelb), Sammelausgabe, mehrere Rollen je Sprecher, relevante Szenen mit Kontext, Nachaufnahme-Unterlagen; Rollen-/Besetzungs-/Szenenübersichten und Berichte mit Takes, Wörtern, Seiten und Sprechzeiten. Bereits implementierte Teile verbessern; Vorhandenes und Fehlendes vor Umsetzung abgleichen. | Berichte/Verwaltung teilweise vorhanden; weitergehende PDF-/SOLO-/Batch-Wünsche abgleichen. |
-| I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, A/S/M für Atmo, SFX und Musik, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. | Web/PWA mit V1.5 umgesetzt, siehe oben; Füllwort-/Versprecherbehandlung offen. |
+| I07 | Whisper / Diktat | Optionales lokales deutsches Live-/Dialog-/Szenen-Diktat, Rollenwechsel per Zifferntasten, A/S/M für Atmo, SFX und Musik, direkte Formatierung, optionale Füllwort-/Versprecherbehandlung, keine ungefragte Umformulierung. Details unten. | Web/PWA mit V1.5 und V1.5.1 umgesetzt, siehe oben; Füllwort-/Versprecherbehandlung offen. |
 | I08 | Dramaturgie / Creative Room / Erzählmodelle | Save the Cat, Heldenreise, Drei-Akt-Struktur, Story Circle und eigene Mystery-Modelle als wählbare, optionale Hilfen. Orientierung inhaltlich und bei vorhandener Zeitbasis zeitlich; bereits geschriebenes und geplantes Material unterscheidbar. Keine verpflichtenden Karteikarten, Beats, Pop-ups oder manuellen Spannungswerte. Freies Schreiben bleibt Standard. | Fünf Modelle im Story Room von PR #17 integriert. Weiterführende Stoffarbeit und Assistenten offen. |
 | I09 | Sicherung und Austausch | Verständliche Wiederherstellung älterer Fassungen, optionale private Sicherung und verlässlicher Rückweg in andere Schreibprogramme; FDX-Export als Prüfidee aus Claudes Audit, noch keine bestätigte Produktentscheidung. | Drive/Export/Wiederherstellung vorhanden; zusätzliche Sicherungs-/Austauschwünsche getrennt offen. |
 | I10 | Seitenumbrüche | Saubere Gruppen aus Rolle, Spielanweisung und Dialog; optionale neue Seite bei Szenenbeginn. Aktuellen Funktionsstand vor Änderungen prüfen. | Grundregeln und Szenenoptionen seit 0.6 dokumentiert; erhalten und persönlich prüfen. |

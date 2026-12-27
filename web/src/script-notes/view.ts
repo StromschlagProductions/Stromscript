@@ -233,5 +233,9 @@ export function initializeScriptNotes(editor:Editor,ideas:Ideas,runtime:RuntimeS
   window.addEventListener('strom-document-changed',documentChanged);window.addEventListener('strom-add-script-note',addEvent);window.addEventListener('strom-place-script-note',placeEvent);
   window.addEventListener('pointerup',endPreview);window.addEventListener('pointercancel',endPreview);window.addEventListener('keydown',escape);
   editor.on('destroy',()=>{offIdeas();offRuntime();releaseRuntime?.();releaseDrop();toggle.remove();only.remove();viewMenu?.remove();closeNoteMenu();document.removeEventListener('pointerdown',outsideViews);editor.off('update',scriptUpdated);message.remove();line.remove();window.removeEventListener('strom-document-changed',documentChanged);window.removeEventListener('strom-add-script-note',addEvent);window.removeEventListener('strom-place-script-note',placeEvent);window.removeEventListener('pointerup',endPreview);window.removeEventListener('pointercancel',endPreview);window.removeEventListener('keydown',escape);c.observer?.disconnect();if(c.resizeFrame)cancelAnimationFrame(c.resizeFrame);c.boxes.clear();c.heights.clear();c.pendingResize.clear();contexts.delete(view);});
-  refresh();return {place:arm,focus,add(position:number){if(!ideas.enabled()||!editableNotes())return;const id=ideas.createIdea('',{category:'notiz'});if(id)finish(id,position);}};
+  refresh();return {place:arm,focus,add(position:number){if(!ideas.enabled()||!editableNotes())return;const id=ideas.createIdea('',{category:'notiz'});if(id)finish(id,position);},
+    /** A dictated note: same box and same idea, but the focus stays where it is. */
+    dictated(position:number,text:string){if(!ideas.enabled()||!editableNotes())return undefined;const id=ideas.createIdea(text,{category:'notiz'});if(!id)return undefined;
+      placeNote(editor,id,position);ideas.flush(true);ideas.markFocused('script');return id;},
+    discard(id:string){changeNotes(editor,store=>({...store,items:store.items.filter(item=>item.ideaId!==id)}));ideas.discardIdea(id);ideas.markFocused('script');}};
 }

@@ -25,6 +25,23 @@ export function clean(text: string) {
   const plain = text.replace(/\s+/g, " ").trim().replace(/^[»«„“”"\s]+|[»«„“”"\s]+$/g, "");
   return /^(untertitel|copyright|amara\.org|swr \d|zdf)\b.*$/i.test(plain) || /amara\.org|untertitel(ung)? (der|des|im|von)/i.test(plain) ? "" : plain;
 }
+/** "Flüsternd." becomes "flüsternd": a direction continues the role's line.
+ * Names and nouns keep their capital letter. */
+export function direction(text: string, names: readonly string[], unknown: ReadonlySet<string>) {
+  const plain = text.replace(/^[(\s]+|[).\s]+$/g, ""), first = plain.match(/^\p{Lu}\p{Ll}*(?!\p{L})/u)?.[0];
+  if (!first) return plain;
+  const small = first.toLocaleLowerCase("de"), noun = unknown.has(small) && !unknown.has(first);
+  return noun || names.includes(first) ? plain : small + plain.slice(first.length);
+}
+const time = "(?:vor|nach)?mittags?|mitternacht|(?:morgen|abend)?dämmerung|morgengrauen|(?:spät|früh)?abends?|morgens?|nachts?|tags?|sonnen(?:auf|unter)gang|später|kurz darauf|gleich darauf|wenig später|gleiche zeit";
+const atTheEnd = new RegExp(`^(.*?\\S)[\\s,;:.–—-]+((?:in der |im |am |bei |bei der |zur |gegen )?((?:früh|spät|tief|nächst|folgend)\\p{L}*\\s+)?(${time}))$`, "iu");
+/** "Leuchtturm, Treppenhaus, Nacht." becomes "INT. LEUCHTTURM, TREPPENHAUS - NACHT". */
+export function heading(prefix: string, text: string) {
+  const plain = text.replace(/^(?:(?:innen|außen|intern|extern|interior|exterior|int|ext)(?!\p{L})[\s.,:;–—-]*)+/iu, "").replace(/(\p{L}{3,})\.\s+(?=\p{L})/gu, "$1, ").replace(/[\s.,;:!?]+$/, "");
+  const found = plain.match(atTheEnd);
+  const place = found ? found[1] : plain, when = found && (found[3] ? found[2] : found[4]);
+  return !place ? "" : (prefix + " " + place + (when ? " - " + when : "")).toLocaleUpperCase("de");
+}
 /** `unknown` holds the words the German dictionary does not accept. A correct
  * German word is never turned into a name that merely looks similar. */
 export function correctNames(text: string, names: readonly string[], unknown: ReadonlySet<string>) {

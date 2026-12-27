@@ -1,5 +1,24 @@
 [
   {
+    "version": "V1.5.1",
+    "date": "2026-12-27",
+    "title": "Ganze Szenen diktieren",
+    "new": [
+      "Beim Diktieren legen I und E eine neue Szene an, innen oder außen. Du sprichst nur Ort und Tageszeit.",
+      "Plus halten diktiert eine Spielanweisung, danach sprichst du die Rolle. Das geht auch mitten im Take.",
+      "N halten diktiert eine Skriptnotiz. Sie steht im Skript, im Ideenpool und in Story Forge.",
+      "Hilfe → Homepage öffnet larseickstaedt.de in einem neuen Tab."
+    ],
+    "improved": [
+      "Minus nimmt beim Diktieren den letzten Schritt zurück.",
+      "Die Mikrofonauswahl steht rechts unter Rollen statt in der unteren Leiste.",
+      "Die Schriftgrößen in den Seitenspalten sind besser aufeinander abgestimmt."
+    ],
+    "fixed": [
+      "Rücktaste und Entf haben jetzt auch einen Schreibmaschinensound."
+    ]
+  },
+  {
     "version": "V1.5",
     "date": "2026-12-27",
     "title": "Diktieren",

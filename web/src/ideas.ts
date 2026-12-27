@@ -607,6 +607,14 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
       else tr=tr.insert(view.state.doc.content.size,doc.content);
       lastFocus='ideas';view.dispatch(tr);view.dispatch(closeHistory(view.state.tr));flush();return id;
     },
+    /** Takes one idea out again, as its own step of the idea history. */
+    discardIdea(id:string){
+      if(!enabled)return;
+      let at=-1;view.state.doc.forEach((node,pos)=>{if(node.attrs.id===id)at=pos;});if(at<0)return;
+      const node=view.state.doc.nodeAt(at)!,tr=closeHistory(view.state.tr);
+      if(view.state.doc.childCount===1)tr.delete(at+1,at+1+node.content.size).setNodeMarkup(at,undefined,{...node.attrs,extra:null});else tr.delete(at,at+node.nodeSize);
+      lastFocus='ideas';view.dispatch(tr);view.dispatch(closeHistory(view.state.tr));flush();
+    },
     consultationData:()=>view.state.doc.attrs.consultation as unknown,
     projectId:()=>{const id=(script.state.doc.attrs.native as Document|undefined)?.documentId;return typeof id==='string'?id:activeEntry()?.id??'';},
     /** One idea-history transaction changes text/metadata and receipts together. */

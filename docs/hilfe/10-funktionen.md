@@ -63,13 +63,14 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
 | **Werkzeuge → Dialogdoktor …** | Hinweise zu Namen, Wiederholungen, langen Reden, Erklärstellen und Sprachduktus | [Dialogdoktor](#doktor-bedienung) |
-| **Werkzeuge → Diktieren …** | Takes, Atmo, SFX und Musik ins Skript sprechen; `Alt+M` | [Diktieren](#diktieren-bedienung) |
+| **Werkzeuge → Diktieren …** | Szenen, Takes, Spielanweisungen, Atmo, SFX, Musik und Notizen ins Skript sprechen; `Alt+M` | [Diktieren](#diktieren-bedienung) |
 | **Werkzeuge → Titelblatt-Editor …** | Titelblatt gestalten, unabhängig von dessen Editoranzeige | [Titelblatt](#export-titelblatt) |
 | **Werkzeuge → Fehler finden …** | Leerabsätze und gewöhnliche Mehrfachleerzeichen manuell prüfen | [Fehler finden](#werkzeuge-fehler-finden) |
 | **Werkzeuge → Spielzeitmodelle vergleichen …** | Experimentelle Vergleichsrechnung | [Spielzeit](#pruefen-spielzeit) |
 | **Werkzeuge → Schreibmaschinensound …** | Optionaler Schreibklang mit gemeinsamer Lautstärke | [Schreibmaschinensound](#schreiben-schreibklang) |
 | **Hilfe → STROMSCRIPT-Hilfe** | Diese Hilfe | – |
 | **Hilfe → Was ist neu?** | Änderungshistorie mit Version, Datum, Neuerungen und Korrekturen | [Programmversion](#start-version) |
+| **Hilfe → Homepage** | Öffnet larseickstaedt.de in einem neuen Tab; dein Skript bleibt offen | – |
 | **Hilfe → Über STROMSCRIPT** | Startfenster mit Version und Einstieg | – |
 
 <!-- suchbegriffe: Dateimenü, Bearbeitenmenü, Ansichtmenü, Werkzeugmenü, Hilfemenü, Menüleiste, Menüpunkt -->

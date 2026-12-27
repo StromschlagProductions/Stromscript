@@ -20,7 +20,8 @@ export function initializeTypewriter(editor:Editor){
  let context:AudioContext|undefined,gain:GainNode|undefined,loading:Promise<void>|undefined,buffers:AudioBuffer[]=[],failure='',last=-1,disposed=false;
  const voices=new Set<AudioBufferSourceNode>(),lifetime=new AbortController();
  let panel:HTMLDialogElement|undefined;
- type Intent={owner:ReturnType<typeof activeEntry>;kind:'key'|'return';at:number;block:number;text:string;composition?:boolean};
+ type Stroke='key'|'return'|'erase';
+ type Intent={owner:ReturnType<typeof activeEntry>;kind:Stroke;at:number;block:number;text:string;composition?:boolean};
  let intent:Intent|undefined,compositionBase:Intent|undefined,physicalText=false,composing=false,compositionPhysical=false;
  const scriptTarget=(target:EventTarget|null)=>target instanceof Element&&editor.view.dom.contains(target)&&!target.closest('.script-note')&&target.closest('.tiptap')===editor.view.dom;
  const usable=()=>enabled&&!disposed&&!!activeEntry()&&editor.isEditable;
@@ -37,20 +38,25 @@ export function initializeTypewriter(editor:Editor){
   return loading;
  }
  function activate(){if(!enabled||disposed)return;prepare();if(context?.state==='suspended')void context.resume().catch(()=>{});}
- function play(kind:'key'|'return'){
+ function play(kind:Stroke){
   // No delayed playback or queue. Already playing samples retain their tails.
   if(!usable()||buffers.length!==7||context?.state!=='running'||!gain||voices.size>=24)return;
   let choice=6;
-  if(kind==='key'){choice=Math.floor(Math.random()*(last<0?6:5));if(last>=0&&choice>=last)choice++;last=choice;}
-  const source=context.createBufferSource();source.buffer=buffers[choice];source.connect(gain);voices.add(source);
-  source.onended=()=>{voices.delete(source);source.disconnect();};source.start();
+  if(kind!=='return'){choice=Math.floor(Math.random()*(last<0?6:5));if(last>=0&&choice>=last)choice++;last=choice;}
+  const source=context.createBufferSource();source.buffer=buffers[choice];voices.add(source);
+  // Deleting is a duller, quieter stroke of the same machine.
+  const dull=kind==='erase'?context.createGain():undefined;
+  if(dull){source.playbackRate.value=.78;dull.gain.value=.65;source.connect(dull);dull.connect(gain);}else source.connect(gain);
+  source.onended=()=>{voices.delete(source);source.disconnect();dull?.disconnect();};source.start();
  }
  function enable(value:boolean){enabled=value;intent=undefined;if(!enabled)stop();else{failure='';if(!buffers.length)loading=undefined;activate();if(gain&&context)gain.gain.setValueAtTime(volume,context.currentTime);}remember();render();}
- const makeIntent=(kind:'key'|'return'):Intent=>({kind,owner:activeEntry(),at:performance.now(),block:editor.state.selection.$from.index(0),text:editor.state.selection.$from.parent.textContent});
+ const makeIntent=(kind:Stroke):Intent=>({kind,owner:activeEntry(),at:performance.now(),block:editor.state.selection.$from.index(0),text:editor.state.selection.$from.parent.textContent});
  const down=(event:KeyboardEvent)=>{
   if(!event.isTrusted||!scriptTarget(event.target))return;
   intent=undefined;physicalText=false;if(!usable())return;activate();
   if(composing||event.isComposing){compositionPhysical=true;return;}
+  // Holding the key deletes on, but sounds once, like a held letter.
+  if((event.key==='Backspace'||event.key==='Delete')&&!event.defaultPrevented&&!event.repeat&&!event.shiftKey&&!event.altKey){intent=makeIntent('erase');return;}
   if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
   if(event.key==='Enter')intent=makeIntent('return');
   else physicalText=Array.from(event.key).length===1;
@@ -61,7 +67,7 @@ export function initializeTypewriter(editor:Editor){
   if(!event.isTrusted||!scriptTarget(event.target)||!usable()||composing||event.isComposing)return;
   if(intent?.composition&&['insertText','insertCompositionText','insertFromComposition'].includes(event.inputType))return;
   if(physicalText&&event.inputType==='insertText'&&event.data)intent=makeIntent('key');
-  else if(!['insertLineBreak','insertParagraph'].includes(event.inputType))intent=undefined;
+  else if(intent?.kind==='erase'?!event.inputType.startsWith('delete'):!['insertLineBreak','insertParagraph'].includes(event.inputType))intent=undefined;
   physicalText=false;
  },{capture:true,signal:lifetime.signal});
  editor.view.dom.addEventListener('pointerdown',event=>{if(event.isTrusted&&scriptTarget(event.target))activate();},{passive:true,signal:lifetime.signal});
