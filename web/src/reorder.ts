@@ -1,3 +1,4 @@
+import { currentNotes, NotesStep, rawNotes } from "./script-notes/positions";
 import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
 import { TextSelection } from "@tiptap/pm/state";
@@ -30,6 +31,18 @@ export function moveScene(editor: Editor, id: string, before?: string) {
     ? tr.mapping.map(target.from, -1)
     : tr.doc.content.size;
   tr.insert(destination, fragment);
+  const notes = currentNotes(editor.state.doc);
+  if (notes?.items.length) {
+    // At a heading boundary the note still belongs to the preceding scene.
+    const items = notes.items.map(note => {
+      const p = note.position;
+      if (p === null) return note;
+      const position = p > source.from && p <= source.to
+        ? destination + p - source.from : tr.mapping.map(p, -1);
+      return { ...note, position };
+    });
+    tr.step(new NotesStep(rawNotes(editor.state.doc), { ...notes, items }));
+  }
   if (focusedScene(editor.state)) {
     const relocate = (point: number) => point >= source.from && point < source.to
       ? destination + point - source.from : tr.mapping.map(point, 1);

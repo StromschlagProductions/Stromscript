@@ -1,5 +1,22 @@
 [
   {
+    "version": "V1.5.3",
+    "date": "2026-12-28",
+    "title": "Sicher schreiben, umstellen und kopieren",
+    "new": [
+      "Eine leere Solo- oder Mute-Ansicht schützt jetzt auch eine zuvor markierte, unsichtbare Zeile vor Änderungen."
+    ],
+    "improved": [
+      "Kopieren, Fett, Kursiv und Unterstreichen berücksichtigen bei Solo und Mute nur die sichtbaren Zeilen.",
+      "Wenn du eine Szene verschiebst, folgen ihr auch die dort platzierten Skriptnotizen. Rückgängig bringt beides zusammen zurück."
+    ],
+    "fixed": [
+      "Nach Enter auf einer markierten Dialogzeile holt einmal Rückgängig den vollständigen Text zurück, auch direkt nach dem Tippen.",
+      "Beim Übernehmen von Notizen und beim Diktieren in einer leeren Spielanweisung behält der bisherige Dialog seine Rolle.",
+      "Beim Öffnen einer Fountain-Datei bleiben gesprochene Sätze wie „Musik: Beethoven.“ Dialog."
+    ]
+  },
+  {
     "version": "V1.5.2",
     "date": "2026-12-27",
     "title": "Sicherer diktieren und vollständig suchen",

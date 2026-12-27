@@ -14,6 +14,8 @@ Setze den Cursor an die Stelle, an der es weitergehen soll, und wähle **Werkzeu
 3. Lass die Taste los. Der Take ist fertig und steht im Skript.
 4. Du kannst direkt nach dem Loslassen die nächste Rollentaste drücken und weitersprechen.
 
+Steht der Cursor in einer leeren Spielanweisung vor einem vorhandenen Dialog, wird der neue Take hinter dem vollständigen bisherigen Take eingefügt. Auch ein Dual Dialog bleibt zusammen.
+
 Die Rollen liegen auf `1` bis `9`. Alles andere hat feste Tasten, auch sie hältst du beim Sprechen gedrückt:
 
 | Taste | Was du sprichst |

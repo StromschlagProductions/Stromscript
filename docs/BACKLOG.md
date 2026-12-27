@@ -1,6 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
 
+## V1.5.3 – Tiefencheck von Schreiben, Filtern und Ausgabe, 28.12.2026
+
+**Stand der Korrekturen** · Die sieben Fälle aus dem Tiefencheck sind in `web/tests/regression153.spec.ts` nachgestellt.
+
+- **B64 / I26** Eine leere Filteransicht schützt verborgenen Text. Enter entfernt keine Markierung, wenn der Formatwechsel gesperrt ist.
+- **B65** Enter mit Auswahl ist ein eigener, vollständiger Rückgängig-Schritt.
+- **B66** Eine Übernahme aus den Skriptnotizen trennt keinen Take von seiner Rolle.
+- **B67 / I07** Die Diktierposition berücksichtigt vorhandene Folgezeilen auch bei leeren Spielanweisungen und beachtet Dual Dialog.
+- **B68 / I26** Kopieren und Zeichenformatierung berücksichtigen die sichtbaren Zeilen. Skriptweite Ersetzungen bleiben möglich.
+- **B69** Beim Umsortieren folgen platzierte Notizen ihrer Szene. Rückgängig und Wiederholen betreffen die Szene auch dann, wenn zuletzt der Notiztext bearbeitet wurde.
+- **B70** Fountain behält gesprochene Wörter vor dem Doppelpunkt im Dialog. Explizite Tonanweisungen bleiben erhalten.
+- **B36 / I44** Produktversion, Änderungshistorie und Hilfe in den Kapiteln 2, 3, 4, 9, 11 und 17 aktualisiert.
+
 ## V1.5.2 – Korrekturen am Diktieren und Suchen, 27.12.2026
 
 **Status: veröffentlicht und öffentlich geprüft am 27.12.2026.** [Programmcommit ad03469](https://github.com/StromschlagProductions/Stromscript/commit/ad034692826e6d9fc7ff7b28ead6b03fc57f3558) · [Veröffentlichungslauf 52162233374](https://github.com/StromschlagProductions/Stromscript/actions/runs/52162233374). Der erste Lauf stoppte vor der Veröffentlichung wegen des leeren Abschnitts „Neu“. Nach Zuordnung des Schutzhinweises bestanden die Versionskontrolle, beide Browserprüfungen, die Zoomprüfung und die öffentliche Abnahme. In den vier Browsergruppen bestanden 1.400 Fälle, 180 wurden übersprungen. Elf gezielte Prüfungen bestanden zusätzlich an einer lokalen Kopie der ausgelieferten Programmdateien. Mikrofon und Erkennung wurden simuliert. Die Seitenleistenanimation erfüllte in der Einzelprüfung bei 125 und 150 Prozent in beiden Browsern die bisherigen Vorgaben.

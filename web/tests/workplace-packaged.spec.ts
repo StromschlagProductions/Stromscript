@@ -38,7 +38,11 @@ test.beforeEach(async({request})=>{if(process.env.STROM_UPDATE_FROM)await reques
 
 test('built package: direct start, profiles, native round trip, PDF and all five models offline',async({page,context,browser,baseURL},info)=>{
   await page.addInitScript(()=>localStorage.setItem('stromscript-workshop-open','true'));
-  const unexpected:string[]=[];page.on('request',r=>{if(/11434|ollama|george|steven|tauri:\/|ipc:/.test(r.url()))unexpected.push(r.url());});
+  const unexpected:string[]=[];page.on('request',r=>{
+    const url=new URL(r.url());
+    if (r.resourceType()==='image' && url.origin===new URL(baseURL!).origin &&
+      /^\/Stromscript\/assets\/george-steven-transparent-[A-Za-z0-9_-]+\.png$/.test(url.pathname)) return;
+    if(/11434|ollama|george|steven|tauri:\/|ipc:/.test(r.url()))unexpected.push(r.url());});
   await page.goto('./');await loaded(page);await load(page);
   const badge=page.locator('#workplace-preview-label');
   if(await badge.count()) {
@@ -59,6 +63,8 @@ test('built package: direct start, profiles, native round trip, PDF and all five
   try{
     await page.reload();await loaded(page);await page.getByRole('button',{name:storyLabel(),exact:true}).click();
     await expect(page.locator('.scene-timeline')).toHaveAttribute('data-state','ready');const model=page.getByLabel('Erzählmodell',{exact:true});
+    const timeline=page.locator('.forge-compact-toggle');
+    if(await timeline.count() && await timeline.getAttribute('aria-pressed')==='false')await timeline.click();
     for(const id of ['save-cat','hero','three-act','circle','custom']){await model.selectOption(id);await expect(page.locator('.narrative-orientation')).toBeVisible();await expect(page.locator('.narrative-bands')).toBeVisible();}
     await model.selectOption('three-act');
     if(process.env.STROM_WORKPLACE_SHOTS)await page.screenshot({path:`${process.env.STROM_WORKPLACE_SHOTS}/Story-Room-${info.project.name}.png`});

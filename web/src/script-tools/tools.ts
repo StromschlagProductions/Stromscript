@@ -1,3 +1,4 @@
+import {soloKey} from '../role-solo';
 import { projectSearch } from './project-search';
 import { presentDialog } from "../window-frame";
 import type {Editor} from '@tiptap/core';
@@ -57,7 +58,7 @@ export function initializeScriptTools(editor:Editor,ideas:Ideas){
   index=target;visited=true;notice.textContent='';controls();reveal(hits[index],focus);
  }
  function erase(batch:boolean){if(!fresh()||!editor.isEditable)return;const source=editor.state.doc,targets=batch?hits.filter(h=>h.kind!==2):index>=0&&hits[index].kind!==2?[hits[index]]:[];if(!targets.length)return;
-  const skipped=batch?hits.length-targets.length:0;const tr=editor.state.tr,focus=focusedScene(editor.state);
+  const skipped=batch?hits.length-targets.length:0;const tr=editor.state.tr.setMeta(soloKey,"replace-script"),focus=focusedScene(editor.state);
   const leaveFocus=!!focus&&((batch&&!selectionOnly)||targets.some(h=>h.from<focus.start||h.to>focus.end));
   if(leaveFocus)setSceneFocus(tr,null,'Globale Ersetzung im vollständigen Skript; Szenenfokus aufgehoben.');
   for(const h of [...targets].sort((a,b)=>b.from-a.from)){const marks=source.resolve(h.from).nodeAfter?.marks??[];const nodes=replacement.split(/\r\n?|\n|\u2028|\u2029/).flatMap((text,i)=>[...(i?[editor.schema.nodes.hardBreak.create()]:[]),...(text?[editor.schema.text(text,marks)]:[])]);tr.replaceWith(h.from,h.to,Fragment.fromArray(nodes));}

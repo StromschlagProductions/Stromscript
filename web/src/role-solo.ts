@@ -1,4 +1,5 @@
 import { acousticJoin, acousticKind } from "./acoustic-role-names";
+import { focusedScene, sceneFocusKey } from "./scene-focus-state";
 import { Extension } from "@tiptap/core";
 import type { Node as PMNode, Fragment } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState, type Transaction } from "@tiptap/pm/state";
@@ -182,6 +183,25 @@ export function structureChanged(before: PMNode, after: PMNode) {
 let refusedNotice: (() => void) | undefined;
 export function onRefusedEdit(handler: () => void) { refusedNotice = handler; }
 
+export function refuseFilteredEdit() {
+  refusedNotice?.();
+  return true;
+}
+
+/** Visible text may be edited. A hidden paragraph (including an old selection
+ * in an empty projection) must never be touched by an ordinary editor command. */
+function touchesHidden(state: EditorState, after: PMNode) {
+  const before = state.doc;
+  if (before.content === after.content) return false;
+  const visibility = modes(before), scene = focusedScene(state);
+  let hidden = false;
+  before.forEach((node, _, i) => {
+    if (node !== after.child(i) &&
+        (visibility?.[i] === "hide" || (scene && (i < scene.first || i >= scene.after)))) hidden = true;
+  });
+  return hidden;
+}
+
 export const roleSolo = Extension.create({
   name: "roleSolo",
   addProseMirrorPlugins() {
@@ -201,7 +221,9 @@ export const roleSolo = Extension.create({
         // Verlaufsschritt bleiben unberührt; gesperrt wird nur neue Struktur.
         if (!tr.docChanged || !filterActive() || isHistoryTransaction(tr) || tr.getMeta("addToHistory") === false ||
           tr.getMeta(soloKey) === "allow") return true;
-        if (!structureChanged(state.doc, tr.doc)) return true;
+        if (!structureChanged(state.doc, tr.doc) &&
+            (tr.getMeta(soloKey) === "replace-script" || tr.getMeta(sceneFocusKey)?.action === "role-rename" ||
+             !touchesHidden(state, tr.doc))) return true;
         refusedNotice?.();
         return false;
       },

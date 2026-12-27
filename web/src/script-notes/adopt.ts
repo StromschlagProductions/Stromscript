@@ -2,6 +2,7 @@ import type {Editor} from '@tiptap/core';
 import type {Ideas} from '../ideas';
 import {closeHistory} from '@tiptap/pm/history';
 import {TextSelection} from '@tiptap/pm/state';
+import {outsidePair} from '../dual-dialogue/view';
 import {activeEntry} from '../workspace';
 import {newId,normalize} from '../model';
 import {uppercaseName} from '../name-case';
@@ -27,9 +28,22 @@ export function adoptNote(editor:Editor,ideas:Ideas,id:string,kind:3|5|6|7){
     nodes.push(paragraph.create({kind,id:newId()},content));
     editor.view.dispatch(closeHistory(editor.state.tr));
     const before=rawNotes(editor.state.doc),store=currentNotes(editor.state.doc)!;
-    const tr=editor.state.tr.insert(position!,nodes);
-    const next={...store,items:store.items.map(n=>({...n,...(n.position===null?{}:{position:n.ideaId===id?position!:noteBoundary(tr.doc,tr.mapping.map(n.position,1))}),...(n.ideaId===id?{done:true}:{})}))};
-    tr.step(new NotesStep(before,next));tr.setSelection(TextSelection.near(tr.doc.resolve(position!+1)));
+    // Never detach existing directions or dialogue from their original role.
+    // A note inside a take is adopted directly before that whole take.
+    const {state}=editor;
+    let at=outsidePair(state,noteBoundary(state.doc,position!));
+    const boundary=state.doc.resolve(at);
+    if([3,4].includes(boundary.nodeAfter?.attrs.kind)){
+      let start=at, previous=boundary.nodeBefore;
+      while(previous && [3,4].includes(previous.attrs.kind)){
+        start-=previous.nodeSize;
+        previous=state.doc.resolve(start).nodeBefore;
+      }
+      if(previous?.attrs.kind===2)at=start-previous.nodeSize;
+    }
+    const tr=state.tr.insert(at,nodes);
+    const next={...store,items:store.items.map(n=>({...n,...(n.position===null?{}:{position:n.ideaId===id?at:noteBoundary(tr.doc,tr.mapping.map(n.position,1))}),...(n.ideaId===id?{done:true}:{})}))};
+    tr.step(new NotesStep(before,next));tr.setSelection(TextSelection.near(tr.doc.resolve(at+1)));
     editor.view.dispatch(tr);editor.view.dispatch(closeHistory(editor.state.tr));ideas.markFocused('script');
   }
   if(kind!==3){insert();return;}

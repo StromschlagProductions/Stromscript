@@ -75,7 +75,8 @@ import {scriptNoteDecorations,initializeScriptNotes} from './script-notes/view';
 import {initializeIdeaContext} from './script-notes/idea-context';
 import { initializeIdeaConsultation } from './consultation/ui';
 import { initializeSidePanel } from "./side-plan";
-import { roleSolo } from "./role-solo";
+import { roleSolo, filterActive, refuseFilteredEdit } from "./role-solo";
+import { screenModes } from "./screen-projection";
 import { sceneFocus } from "./scene-focus";
 import { paragraphStyle } from "./paragraph-layout";
 import { showImportNotices } from "./import-notices";
@@ -207,17 +208,66 @@ function tab(backwards: boolean) {
   refresh();
   return true;
 }
+/** Keep a single selection and history step even when it spans hidden takes. */
+function formatVisible(name: "bold" | "italic" | "underline") {
+  const { state } = editor, { doc, selection: { from, to, empty } } = state;
+  if (empty || !filterActive()) return false;
+  const visible = screenModes(state)!;
+  const mark = state.schema.marks[name], ranges: [number, number][] = [];
+  doc.forEach((node, pos, i) => {
+    if (visible[i] === "hide") return;
+    const start = Math.max(from, pos+1), end = Math.min(to, pos+node.nodeSize-1);
+    if (start < end) ranges.push([start, end]);
+  });
+  if (!ranges.length) return refuseFilteredEdit();
+  const remove = ranges.every(([a,b]) => {
+    let marked = true;
+    doc.nodesBetween(a,b,node => {
+      if (node.isText && !mark.isInSet(node.marks)) marked = false;
+    });
+    return marked;
+  });
+  const tr = state.tr;
+  for (const [a,b] of ranges) {
+    if (remove) tr.removeMark(a,b,mark);
+    else tr.addMark(a,b,mark.create());
+  }
+  editor.view.dispatch(tr);
+  editor.view.focus();
+  return true;
+}
+
 const keys = Extension.create({
   name: "writingKeys",
   priority: 1000,
   addKeyboardShortcuts() {
     return {
+      "Mod-b": () => formatVisible("bold"),
+      "Mod-i": () => formatVisible("italic"),
+      "Mod-u": () => formatVisible("underline"),
       "Mod-Enter": () => insertParenthetical(editor),
       Enter: () => {
         if (editor.view.composing) return false;
         if (continueParenthetical(editor)) return true;
-        const replacingSelection = !editor.state.selection.empty;
-        if (replacingSelection) editor.commands.deleteSelection();
+        if (filterActive()) return refuseFilteredEdit();
+        if (!editor.state.selection.empty) {
+          // Delete and transition atomically. Do not merge the deletion with
+          // recently typed text or create a separate empty-format undo step.
+          const tr = closeHistory(editor.state.tr).deleteSelection();
+          const at = tr.selection.$from, kind = at.parent.attrs.kind;
+          if (!at.parent.content.size) {
+            tr.setNodeMarkup(at.before(), undefined, { ...at.parent.attrs, kind: next[kind], role: null });
+          } else {
+            const end = at.parentOffset === at.parent.content.size;
+            tr.split(at.pos, 1, [{type: at.parent.type, attrs: { ...at.parent.attrs,
+              kind: end ? next[kind] : kind, id: newId(), role: null, roleKey: null, extra: null }}]);
+          }
+          editor.view.dispatch(tr.scrollIntoView());
+          editor.view.dispatch(closeHistory(editor.state.tr));
+          dismissed = false;
+          refresh();
+          return true;
+        }
         const { $from } = editor.state.selection;
         const kind = $from.parent.attrs.kind;
         const current = editor.state.selection.$from;
@@ -518,9 +568,9 @@ function globalHistory(direction:'undo'|'redo'){
 }
 bind("undo", () => globalHistory('undo'));
 bind("redo", () => globalHistory('redo'));
-bind("bold", () => editor.chain().focus().toggleBold().run());
-bind("italic", () => editor.chain().focus().toggleItalic().run());
-bind("underline", () => editor.chain().focus().toggleUnderline().run());
+bind("bold", () => formatVisible("bold") || editor.chain().focus().toggleBold().run());
+bind("italic", () => formatVisible("italic") || editor.chain().focus().toggleItalic().run());
+bind("underline", () => formatVisible("underline") || editor.chain().focus().toggleUnderline().run());
 bind("focus", () => document.body.classList.toggle("focus"));
 bind("nav", () => document.getElementById("navigator-toggle")?.click());
 bind("print", () => window.print());
@@ -603,7 +653,7 @@ interaction(editor, type);
 const disposeSceneSort=sortable(
   document.querySelector<HTMLElement>("#scenes")!,
   "button[data-drag-id]",
-  (id, before) => moveScene(editor, id, before),
+  (id, before) => { if (moveScene(editor, id, before)) ideas?.markFocused('script'); },
 );
 editor.on("destroy",disposeSceneSort);
 editor.on("focus", () => refresh());

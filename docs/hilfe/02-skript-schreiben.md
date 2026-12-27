@@ -30,6 +30,8 @@ Importierter Text ohne eigenes Format erscheint als **Handlung**. Ältere Skript
 
 ## Tab und Enter {#schreiben-tab-enter}
 
+Wenn du Text markierst und `Enter` drückst, ersetzt der Zeilenwechsel die Auswahl. Mit einem einzigen `Strg+Z` holst du den vollständigen Text und das vorherige Format zurück.
+
 `Enter` am Ende einer Zeile führt zum naheliegenden nächsten Element. `Enter` mitten im Text teilt die Zeile und behält das Format. `Umschalt+Enter` macht nur einen Zeilenumbruch innerhalb derselben Zeile.
 
 | Du bist in … | `Enter` am Zeilenende | `Tab` |
@@ -143,7 +145,7 @@ Für eine bekannte lange Klangpassage kannst du eine Dauer angeben, etwa `Sturm 
 
 **Anspringen:** Rechts in der Seitenleiste zeigt der Reiter **Szenen** alle Szenen mit Nummer und Seitenangabe. Ein Klick springt zur Szene.
 
-**Verschieben:** Ziehe eine Szene im Reiter „Szenen“ mit der Maus an eine andere Stelle. Eine Linie zeigt, wo sie landet. Die ganze Szene wandert mit allen Zeilen; Nummern, Seiten und Takes werden neu berechnet. `Escape` bricht das Ziehen ab; `Strg+Z` macht eine Verschiebung rückgängig.
+**Verschieben:** Ziehe eine Szene im Reiter „Szenen“ mit der Maus an eine andere Stelle. Eine Linie zeigt, wo sie landet. Auch die Skriptnotizen innerhalb der Szene wandern mit. Eine Notiz direkt vor der nächsten Szenenüberschrift gehört noch zur vorherigen Szene. Nummern, Seiten und Takes werden neu berechnet. `Escape` bricht das Ziehen ab. Mit **Rückgängig** oder `Strg+Z` bringst du die Szene mitsamt ihren Notizen zurück. Der Notiztext bleibt erhalten.
 
 Die Seitenleiste blendest du mit `F6` oder **Ansicht → Rechte Seitenleiste ein-/ausblenden** aus und wieder ein.
 

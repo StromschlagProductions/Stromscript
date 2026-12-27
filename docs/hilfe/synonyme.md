@@ -22,7 +22,7 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Export, exportieren, ausgeben
 - Drive, Google, Cloud, synchronisieren, abgleichen
 - Ideenpool, Ideen, Idee, Gedanke, Gedanken, Einfall
-- Solo, Mute, stumm, ausblenden, filtern
+- Solo, Mute, stumm, ausblenden, filtern, leere Filteransicht, sichtbare Zeilen
 - Take, Takes, Takenummer
 - Besetzung, Sprecher, Sprecherin, Casting
 - Szene, Szenen, Szenenüberschrift

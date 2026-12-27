@@ -7,6 +7,8 @@ import { closeHistory } from "@tiptap/pm/history";
 import { newId, normalize } from "../model";
 import { allowSceneDocumentEdit, focusedScene, setSceneFocus } from "../scene-focus-state";
 import { NotesStep, currentNotes, noteBoundary, rawNotes } from "../script-notes/positions";
+import { documentPairs } from "../dual-dialogue/view";
+import { takeEnd } from "../dual-dialogue/pairs";
 import { dictatedMeta } from "./meta";
 
 export type DictatedRole = { id: string; name: string };
@@ -53,10 +55,16 @@ export function openPlace(editor: Editor) {
   const { state } = editor, head = state.selection.$head;
   let index = Math.min(head.index(0), state.doc.childCount - 1);
   const current = state.doc.child(index), empty = !current.textContent.trim();
-  if (!empty && [2, 3, 4].includes(current.attrs.kind)) while ([3, 4].includes(kindOf(state, index + 1)!)) index++;
+  // An empty direction or dialogue inside a take is not a free placeholder.
+  // Leave the entire existing speech (and any simultaneous partner) intact.
+  const cursor = index;
+  if ([2, 3, 4].includes(current.attrs.kind)) {
+    const pair = documentPairs(state.doc).find(p => index >= p.start && index < p.end);
+    index = (pair?.end ?? takeEnd(i => kindOf(state, i), index)) - 1;
+  }
   let pos = 0;
   for (let i = 0; i <= index; i++) pos += state.doc.child(i).nodeSize;
-  editor.view.dispatch(state.tr.setMeta(placeKey, { pos, ...(empty ? { empty: current.attrs.id } : {}) }).setMeta("addToHistory", false));
+  editor.view.dispatch(state.tr.setMeta(placeKey, { pos, ...(empty && cursor === index ? { empty: current.attrs.id } : {}) }).setMeta("addToHistory", false));
 }
 export function closePlace(editor: Editor) {
   if (!editor.isDestroyed && placeKey.getState(editor.state)) editor.view.dispatch(editor.state.tr.setMeta(placeKey, null).setMeta("addToHistory", false));

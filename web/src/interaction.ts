@@ -1,3 +1,4 @@
+import { screenModes } from "./screen-projection";
 import { presentDialog } from "./window-frame";
 import { attachSpellingContext } from "./spelling";
 import { insertParenthetical } from "./dialogue-commands";
@@ -26,10 +27,13 @@ import { runDualDialogue } from "./dual-dialogue/command";
 import { parseFountain, exportFountain, looksLikeFountain } from "./fountain";
 const mime = "application/x-stromscript-v1";
 export function selectedDocument(editor: Editor): Document {
-  const { from, to } = editor.state.selection;
-  const d = fromEditor({
-    content: editor.state.doc.cut(from, to).toJSON().content ?? [],
-  });
+  const { doc, selection: { from, to, $from } } = editor.state;
+  const visible = screenModes(editor.state);
+  const first = $from.index(0);
+  const content = doc.cut(from, to).toJSON().content ?? [];
+  const d = fromEditor({ content: visible
+    ? content.filter((_: unknown, i: number) => visible[first+i] !== "hide")
+    : content });
   return { format: "stromscript", version: 2, blocks: d.blocks };
 }
 function known(editor: Editor) {
@@ -136,15 +140,16 @@ export function interaction(editor: Editor, change: (k: number) => void) {
   const copy = (e: ClipboardEvent, cut = false) => {
     if((e.target as Element).closest?.('.script-note'))return;
     if (editor.state.selection.empty) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
     const d = selectedDocument(editor);
+    if (!d.blocks.length) return;
     e.clipboardData?.setData(mime, JSON.stringify(d));
     e.clipboardData?.setData(
       "text/plain",
       d.blocks.map((b) => b.runs.map((r) => r[0]).join("")).join("\n"),
     );
     e.clipboardData?.setData("text/html", nativeHTML(d));
-    e.preventDefault();
-    e.stopImmediatePropagation();
     if (cut) editor.chain().focus().deleteSelection().run();
   };
   dom.addEventListener("copy", (e) => copy(e), true);
@@ -221,8 +226,9 @@ export function interaction(editor: Editor, change: (k: number) => void) {
   async function copySelection(fountain = false, cut = false) {
     if (editor.state.selection.empty) return;
     const intent = operationIntent();
-    const d = selectedDocument(editor),
-      text = fountain
+    const d = selectedDocument(editor);
+    if (!d.blocks.length) return;
+    const text = fountain
         ? exportFountain(d)
         : d.blocks.map((b) => b.runs.map((r) => r[0]).join("")).join("\n");
     try {

@@ -140,6 +140,8 @@ Regeln:
 
 **Erkennbar an:** Über der Seite steht „Solo: …“ oder „Ausgeblendet: …“ mit dem Knopf „Alle zeigen“.
 
+**Markieren mit Solo und Mute.** Wenn du über ausgeblendete Passagen hinweg markierst, kopierst und formatierst du nur die sichtbaren Zeilen. Ist das Blatt leer, wähle zuerst **Alle zeigen**. Die Suche im gesamten Skript berücksichtigt weiterhin alle Zeilen.
+
 **Bearbeiten im gefilterten Zustand:** Vorhandene Sätze kannst du ändern. Neue Zeilen anlegen, Zeilen zusammenführen oder Formate wechseln geht erst wieder im vollständigen Skript; STROMSCRIPT weist darauf hin.
 
 **mit Stichwort:** Ist diese Option unten im Reiter angehakt, steht vor jedem sichtbaren Take blass die letzte Zeile der vorherigen Figur – das Stichwort, auf das die Sprecherin oder der Sprecher reagiert.

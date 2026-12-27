@@ -206,7 +206,9 @@ export function parseFountain(source: string): Document {
       blank = true;
       continue;
     }
-    if (dialogue && effect(t) === undefined) {
+    // A literal "Musik:" in a speech belongs to the speaker. Only an
+    // explicitly forced effect or a blank line ends that dialogue block.
+    if (dialogue && !(t.startsWith("!") && effect(t) !== undefined)) {
       const end = parenthetical(i);
       if (end >= 0) {
         push(4, joined(i, end).slice(1, -1).replaceAll("\n", " "));

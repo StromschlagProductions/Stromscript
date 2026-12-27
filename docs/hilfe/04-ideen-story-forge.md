@@ -116,7 +116,7 @@ Eine Notiz ist nie automatisch Skripttext. Willst du ihren Inhalt ins Skript hol
 
 1. Menü der Notiz öffnen → **Übernehmen als** → Dialog, SFX, Musik oder Atmo.
 2. Bei **Dialog** fragt STROMSCRIPT: „Welche vorhandene Rolle spricht diesen Text?“ Wähle die Rolle. Abbrechen ändert nichts.
-3. Der Text steht jetzt als echte Skriptzeile an der Stelle der Notiz. Die Notiz wird als erledigt markiert.
+3. Der Text steht jetzt als echte Skriptzeile an der Stelle der Notiz. Liegt diese mitten in einem Take oder Dual Dialog, erscheint der neue Text direkt davor. So bleibt der bisherige Dialog bei seiner Rolle. Die Notiz wird als erledigt markiert.
 
 Die übernommene Zeile ist eine Kopie. Änderst du später die Idee, bleibt der Skripttext, wie er ist. `Strg+Z` im Skript nimmt die Übernahme zurück.
 

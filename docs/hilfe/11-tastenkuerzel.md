@@ -26,12 +26,14 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 | `↑` / `↓` | Vorschlag wählen (bei offener Liste) |
 | `Escape` | Vorschlagsliste schließen |
 | `Strg+B` / `Strg+I` / `Strg+U` | Fett / Kursiv / Unterstreichen |
-| `Strg+Z` | Rückgängig |
+| `Strg+Z` | Rückgängig, auch für den gesamten Enter-Schritt bei markiertem Text |
 | `Strg+Umschalt+Z` oder `Strg+Y` | Wiederholen |
 
 <!-- suchbegriffe: Tab, Enter, Format wechseln, Element wechseln, Spielanweisung, Vorschlag -->
 
 ## Zwischenablage {#tasten-zwischenablage}
+
+Bei Solo und Mute übernehmen `Strg+C` und `Strg+Umschalt+C` nur die sichtbaren Zeilen. Das gilt auch für Fett, Kursiv und Unterstreichen.
 
 | Kürzel | Wirkung |
 | --- | --- |

@@ -82,6 +82,8 @@ Grenzen:
 
 **Datei → Exportieren → Fountain exportieren …** speichert das Skript als Fountain-Datei. Fountain ist ein offenes Textformat, das viele Drehbuchprogramme lesen. So kannst du ein Skript zum Beispiel in Fade In weiterbearbeiten, indem du dort die Fountain-Datei importierst.
 
+Beim Öffnen bleiben Sätze wie „Musik: Beethoven.“ innerhalb eines Dialogs gesprochener Text. Für eine eigenständige Musikzeile setze davor eine Leerzeile oder schreibe `!Musik: Beethoven.`.
+
 Fountain enthält nur den Skripttext mit seinen Formaten. Nicht enthalten sind: Ideen, Skriptnotizen, Planung, Besetzung, Koordination, Titelblattgestaltung, Layoutprofil und Farben.
 
 [Dual Dialog](#schreiben-dual-dialog) bleibt erhalten: Der zweite Take trägt in Fountain ein `^` hinter dem Namen. Auch beim Import aus Fountain und Final Draft wird so ein Paar erkannt. Aus Fade In übernommene Takes stehen untereinander; dort stellst du sie mit einem Klick wieder nebeneinander.
