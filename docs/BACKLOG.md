@@ -1730,6 +1730,7 @@ Rekonstruierte Nutzerwünsche und AUFTRAG_02:
 - Rollen aus der aktuellen Szene automatisch verfügbar machen, keine erneute Rollenanlage.
 - Rollenwechsel per Zifferntasten. **Korrektur des Anwenders vom 27.12.2026: „Es gibt keine Handlung im Hörspielskript.“** Die frühere Belegung „0 für Handlung/Regie“ entfällt; neben den Rollen werden Atmo, SFX und Musik diktiert. Vorschlag, noch nicht bestätigt: A für Atmo, S für SFX, M für Musik, nur im Diktiermodus.
 - Füllwort-/Versprecherbehandlung als Option, keine eigenmächtige Umformulierung.
+- **Erprobung, vom Anwender am 27.12.2026 beauftragt:** Testseite https://larseickstaedt.de/diktat-test/ (Homepage-Repository, unverlinkt), vergleicht Chromes geräteeigene Erkennung mit Whisper im Browser an denselben Aufnahmen. Taste halten und sprechen: 1 bis 3 Rollen, A Atmo, S SFX, M Musik. Ergebnis des Anwenders steht aus; STROMSCRIPT selbst ist unverändert.
 - Freiwilliger Modus, normale Tastatureingabe darf nicht beeinträchtigt werden.
 - Schlanke Web-Nutzung unterwegs mit demselben Dokument war ebenfalls gewünscht; lokale KI/Diktat sind dadurch keine Pflichtfunktionen des Browsers.
 
