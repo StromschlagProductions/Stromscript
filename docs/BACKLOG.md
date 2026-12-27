@@ -3,7 +3,7 @@
 
 ## V1.5.1 – Ganze Szenen diktieren (I07), Homepage (I56), Seitenspalten (B57) und Löschton (B58), 27.12.2026
 
-**Status: umgesetzt, Veröffentlichung läuft.** Mit dem Anwender am 27.12.2026 Punkt für Punkt abgestimmt; Auftrag: „Ja, scheint alles rund zu sein. Dann leg bitte los.“, danach „das mit der Homepage … bau dann bitte noch ein“.
+**Status: geliefert mit V1.5.1, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 27.12.2026.** Programmcommit `5058e26`, Veröffentlichungslauf 52139580952. In der ersten öffentlichen Nachprüfung fehlte einmal der Ton bei einem von sieben schnell getippten Buchstaben direkt nach einem Offline-Neustart; Ursache nicht eindeutig belegt, lokal in acht Durchläufen und im zweiten öffentlichen Durchlauf nicht aufgetreten. Praktische Abnahme mit echter Stimme offen. Mit dem Anwender am 27.12.2026 Punkt für Punkt abgestimmt; Auftrag: „Ja, scheint alles rund zu sein. Dann leg bitte los.“, danach „das mit der Homepage … bau dann bitte noch ein“.
 
 - **I07 Szene:** I halten für INT., E für EXT.; gesprochen werden nur Ort und Tageszeit. Eine erkannte Tageszeit am Ende steht nach dem Bindestrich.
 - **I07 Spielanweisung:** Plus halten (Ziffernblock oder Haupttastatur). Sie wartet außerhalb des Skripts auf die nächste Rolle. Spricht dieselbe Rolle weiter, bleibt es ein Take. Beim Beenden kommt eine wartende Spielanweisung ans Ende des letzten Takes. Alt beim Sprechen wurde als zu klapperig verworfen, P durch Plus ersetzt (Vorbild TalkingDraft).
