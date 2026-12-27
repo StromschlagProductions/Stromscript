@@ -122,12 +122,15 @@ async function openLab(page:Page){await page.locator('#workshop-section-7').clic
 // A list may be redrawn between finding and reading an element.
 const px=async(l:Locator,pseudo?:string)=>{let size=NaN;await expect.poll(async()=>{size=await l.first().evaluate((el,p)=>parseFloat(getComputedStyle(el,p).fontSize),pseudo);return Number.isFinite(size);}).toBe(true);return size;};
 
-test('small additional texts are 14 px, main texts keep their own sizes and the note uses black Courier Prime',async({page})=>{
+// B57 (27.12.2026): the author set 13 px for what only informs in passing.
+test('small additional texts are 14 px, status and info 13 px, main texts keep their own sizes and the note uses black Courier Prime',async({page})=>{
  await start(page);await load(page,'SYNTHETISCH.stromscript',fixtureFile());if(await page.locator('#navigator-toggle').getAttribute('aria-expanded')==='false')await page.locator('#navigator-toggle').click();
  const factor=async(n:number)=>{
   await page.locator('#workshop-section-0').click();await page.locator('.side-tabs > button').first().click();expect(await px(page.locator('#scenes button'),'::after')).toBeCloseTo(14*n,1);
-  for(const s of ['#project-status #status','#project-status #sync-status','#drive-account-status','#project-location','#navigator-statistics'])expect(await px(page.locator(s)),s).toBeCloseTo(14*n,1);
-  await page.locator('.side-tabs > button').nth(2).click();expect(await px(page.locator('.solo-metrics'))).toBeCloseTo(14*n,1);expect(await page.locator('.solo-metrics').evaluateAll(all=>all.every(e=>e.scrollWidth<=e.clientWidth+1))).toBe(true);
+  for(const s of ['#project-status #status','#project-status #sync-status','#drive-account-status','#project-location','#navigator-statistics','#scene-focus-toggle'])expect(await px(page.locator(s)),s).toBeCloseTo(13*n,1);
+  expect(await px(page.locator('.side-tabs > button'))).toBeCloseTo(14*n,1);
+  await page.locator('.side-tabs > button').nth(2).click();for(const [s,size] of [['.solo-name',14],['.solo-metrics',14],['.solo-s',14],['.solo-foot label',14],['#solo-show-all',14],['.solo-hint',13],['.solo-group',12]] as const)expect(await px(page.locator('#roles-panel '+s)),s).toBeCloseTo(size*n,1);
+  expect(await page.locator('.side-tabs > button,#roles-panel .solo-foot button').evaluateAll(all=>all.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent))).toEqual([]);expect(await page.locator('.solo-metrics').evaluateAll(all=>all.every(e=>e.scrollWidth<=e.clientWidth+1))).toBe(true);
   await page.locator('#side-tab-plan').click();const side=page.locator('.ideas[data-view="side"] .idea');expect(await px(side,'::after')).toBeCloseTo(14*n,1);expect(await px(side,'::before')).toBeCloseTo(14*n,1);expect(await px(side.locator('.idea-text'))).toBeCloseTo(16*n,1);
   const groups=page.getByRole('button',{name:'Nach Modellstationen',exact:true});await groups.click();expect(await px(page.locator('.idea-station-group-title'))).toBeCloseTo(14*n,1);expect(await px(page.locator('.idea-group-category'))).toBeCloseTo(14*n,1);await groups.click();
   expect(await px(page.locator('.script-note .script-note-time'))).toBeCloseTo(14,1);
