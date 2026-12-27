@@ -7,7 +7,7 @@
 
 ## V1.5 – Diktieren (I07) und sichtbare Hinweise (B56), 27.12.2026
 
-**Status: umgesetzt, Veröffentlichung läuft.** Auftrag vom 27.12.2026: „von mir aus kannst du das da sehr, sehr gerne einbauen und als 1.5 veröffentlichen. Das ist echt ein großer Zugewinn“. Prüfung in `web/tests/dictation.spec.ts` mit synthetischem Ton und ersetzter Erkennung; die echte Erkennung hat der Anwender am Studiorechner im Entwurf erprobt.
+**Status: geliefert mit V1.5, Web/PWA, veröffentlicht und öffentlich nachgeprüft am 27.12.2026.** Programmcommit `ea4ffc4`, Veröffentlichungslauf 52097909869. Offen ist die praktische Abnahme mit echter Stimme in STROMSCRIPT selbst; ohne Grafikkarte und Mikrofon lässt sie sich hier nicht prüfen. Auftrag vom 27.12.2026: „von mir aus kannst du das da sehr, sehr gerne einbauen und als 1.5 veröffentlichen. Das ist echt ein großer Zugewinn“. Prüfung in `web/tests/dictation.spec.ts` mit synthetischem Ton und ersetzter Erkennung; die echte Erkennung hat der Anwender am Studiorechner im Entwurf erprobt.
 
 - **I07 Bedienung:** Werkzeuge → Diktieren oder Alt+M. Taste halten und sprechen, loslassen beendet den Take. 1 bis 9 Rollen, A Atmo, S SFX, M Musik. Der Text erscheint schon beim Sprechen an der Schreibstelle auf fester Höhe. Beenden mit Leertaste, Esc oder Knopf; das Mikrofon wird freigegeben.
 - **I07 Rollen:** nur die Rollen des Projekts; wer in der Szene spricht, liegt von selbst auf einer Taste. Auswahl, Reihenfolge und neue Rollen im Reiter Rollen der rechten Leiste. Die Tastenbelegung wird nicht im Dokument gespeichert.
