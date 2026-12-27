@@ -23,7 +23,7 @@ Die Rollen liegen auf `1` bis `9`. Alles andere hat feste Tasten, auch sie hält
 | `A` / `S` / `M` | Atmo / SFX / Musik |
 | `N` | [Notiz](#diktieren-notiz) |
 
-`−` antippen nimmt den letzten Schritt zurück. Ziffern, Plus und Minus gehen auf dem Ziffernblock und auf der normalen Tastatur. Du kannst die Tasten auch in der Leiste unten mit der Maus gedrückt halten. Die Taste mit dem goldenen Rand gehört der Rolle, die wahrscheinlich als Nächstes spricht. Das ist nur ein Hinweis, du kannst jede Taste nehmen.
+`−` antippen nimmt den letzten Schritt zurück. Ziffern, Plus und Minus gehen auf dem Ziffernblock und auf der normalen Tastatur. In der Leiste unten stehen oben die Rollen und darunter die festen Tasten. Du kannst sie dort auch mit der Maus gedrückt halten. Die Taste mit dem goldenen Rand gehört der Rolle, die wahrscheinlich als Nächstes spricht. Das ist nur ein Hinweis, du kannst jede Taste nehmen.
 
 Die Schreibstelle bleibt immer auf derselben Höhe, das Skript rückt weiter. Darüber siehst du die letzten Takes, darunter den Text, der folgt. Blätterst du mit dem Mausrad weg, holt der nächste Take die Schreibstelle zurück.
 

@@ -66,7 +66,7 @@ test.describe('mit Mikrofon', () => {
     await setup(page); await load(page); const before = await script(page);
     await at(page, 3).click(); await start(page);
     // Behind the whole scene part the cursor stands in: after Mira's take.
-    await expect(page.locator('#dictation-bar kbd')).toHaveText(['I', 'E', '1', '2', '+', 'A', 'S', 'M', 'N']); await expect(page.locator('[data-key="1"]')).toContainText('MIRA'); await expect(page.locator('[data-key="2"]')).toContainText('JONAS'); await expect(page.locator('[data-key="2"]')).toHaveClass(/next/); await expect(page.locator('[data-key="2"]')).toHaveCSS('border-top-width', '2px');
+    await expect(page.locator('#dictation-bar kbd')).toHaveText(['1', '2', 'I', 'E', '+', 'A', 'S', 'M', 'N']); await expect(page.locator('[data-key="1"]')).toContainText('MIRA'); await expect(page.locator('[data-key="2"]')).toContainText('JONAS'); await expect(page.locator('[data-key="2"]')).toHaveClass(/next/); await expect(page.locator('[data-key="2"]')).not.toHaveCSS('box-shadow', 'none');
     await page.keyboard.down('1'); await expect(page.locator('.dictation-take [data-kind="2"]')).toHaveText('MIRA');
     await expect(page.locator('.dictation-take [data-kind="3"]')).toHaveText('Der Wind klopft nicht, Jonas.'); expect(await script(page), 'gesprochene Vorschau ist noch kein Skripttext').toEqual(before);
     await page.keyboard.up('1'); await expect(page.locator('.dictation-take')).toHaveCount(0);
@@ -174,6 +174,10 @@ test.describe('mit Mikrofon', () => {
     expect(await page.evaluate(() => [...document.querySelectorAll('#dictation-bar *, #dictation-cast *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())).map(e => parseFloat(getComputedStyle(e).fontSize)).filter(size => size < 13))).toEqual([]);
     const size = (selector: string) => page.locator(selector).first().evaluate(e => parseFloat(getComputedStyle(e).fontSize));
     expect(await Promise.all(['#dictation-status', '#dictation-bar button', '#dictation-cast h3', '.dictation-role span', '#dictation-microphone', '.dictation-source', '.dictation-model', '#dictation-remove-model'].map(size))).toEqual([16, 16, 14, 14, 14, 13, 13, 14]);
+    // Two rows at any number of roles: who speaks first, the fixed keys below.
+    for (const name of ['KAPITÄN BRANDT', 'DER ALTE MATROSE', 'FUNKERIN', 'STIMME AUS DEM RADIO', 'KIND', 'ZWEITER MATROSE', 'LEUCHTTURMWÄRTER']) { await page.locator('#dictation-new-role').fill(name); await page.keyboard.press('Enter'); }
+    const rows = await page.evaluate(() => ['#dictation-roles', '#dictation-commands'].map(row => { const list = [...document.querySelectorAll(row + ' button')].map(b => b.getBoundingClientRect()), box = document.querySelector('#dictation-bar')!.getBoundingClientRect(); return { count: list.length, tops: new Set(list.map(r => Math.round(r.top))).size, inside: list.every(r => r.right <= box.right && r.left >= box.left && r.width >= 60), top: list[0].top }; }));
+    expect(rows.map(({ count, tops, inside }) => ({ count, tops, inside }))).toEqual([{ count: 9, tops: 1, inside: true }, { count: 7, tops: 1, inside: true }]); expect(rows[0].top).toBeLessThan(rows[1].top);
     expect(await page.locator('#dictation-bar select').count()).toBe(0); await expect(page.locator('#dictation-cast #dictation-microphone')).toBeVisible();
   });
 

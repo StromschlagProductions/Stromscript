@@ -1,23 +1,31 @@
 /* I07 – Diktieren. The script keeps its paper look; only the place being
    spoken is marked, and the bar below belongs to the dark shell. */
 :root { --dictation-height: 0px; }
-#dictation-bar { position: fixed; z-index: 24; left: var(--workshop-space); right: calc(var(--navigator-width) + 6px); bottom: 0; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 10px 14px 12px; background: var(--shell, #1b2127); color: var(--shell-text, #edf1f4); border-top: 2px solid var(--shell-gold, #d9a441); font: calc(16px * var(--ui-scale, 1))/1.4 Inter, "Segoe UI", sans-serif; }
+#dictation-bar { position: fixed; z-index: 24; left: var(--workshop-space); right: calc(var(--navigator-width) + 6px); bottom: 0; box-sizing: border-box; display: grid; gap: 10px; padding: 10px 14px 12px; background: var(--shell, #1b2127); color: var(--shell-text, #edf1f4); border-top: 2px solid var(--shell-gold, #d9a441); font: calc(16px * var(--ui-scale, 1))/1.4 Inter, "Segoe UI", sans-serif; }
 #dictation-bar[hidden] { display: none; }
 body.no-nav #dictation-bar { right: 0; }
 body.focus #dictation-bar { left: 0; right: 0; }
-.dictation-line { flex: 0 0 100%; display: flex; align-items: center; gap: 12px; min-height: 1.5em; }
+.dictation-line { display: flex; align-items: center; gap: 12px; min-height: 2.8em; }
+#dictation-status { flex: 1; min-width: 0; }
 .dictation-lamp { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #5b6670; }
 #dictation-bar.recording .dictation-lamp { background: #e0594f; }
 .dictation-level { flex: none; width: 120px; height: 8px; border-radius: 4px; background: #0c1014; overflow: hidden; }
 .dictation-level i { display: block; width: 0; height: 100%; background: var(--shell-signal, #77c4a2); }
-.dictation-keys, .dictation-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.dictation-tools { margin-left: auto; }
+.dictation-keys, .dictation-tools { display: flex; gap: 8px; align-items: center; min-width: 0; min-height: 44px; }
+.dictation-tools { flex: none; }
 #dictation-bar button, #dictation-cast :is(button, select) { font: inherit; color: inherit; background: #28313a; border: 1px solid #4b5763; border-radius: 7px; }
 #dictation-bar button:hover:not(:disabled), #dictation-cast button:hover:not(:disabled) { border-color: var(--shell-gold, #d9a441); }
 #dictation-bar button:disabled, #dictation-cast button:disabled { opacity: .5; }
 #dictation-bar button { min-height: 44px; padding: 6px 14px; }
-.dictation-keys button { display: flex; align-items: center; gap: 9px; touch-action: none; user-select: none; -webkit-user-select: none; }
-#dictation-bar .dictation-keys button.next { border: 2px solid var(--shell-gold, #d9a441); }
+#dictation-bar .dictation-keys button { padding: 6px 12px 6px 9px; }
+/* In a narrow window long names give way first; short ones stay readable. */
+.dictation-keys button.long { flex-shrink: 1000; min-width: 72px; }
+.dictation-keys button:not(.long) { flex-shrink: .1; }
+#dictation-roles:has(button:nth-child(8)) { gap: 6px; }
+#dictation-bar #dictation-roles:has(button:nth-child(8)) button { gap: 6px; padding: 6px 7px 6px 6px; }
+.dictation-keys button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dictation-keys button { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#dictation-bar .dictation-keys button.next { border-color: var(--shell-gold, #d9a441); box-shadow: 0 0 0 1px var(--shell-gold, #d9a441); }
 #dictation-bar .dictation-keys button.on { border-color: #e0594f; background: #5c211d; opacity: 1; }
 :is(#dictation-bar, #dictation-cast) kbd { flex: none; display: grid; place-items: center; min-width: 28px; height: 28px; box-sizing: border-box; padding: 0 6px; border: 1px solid #66727e; border-bottom-width: 3px; border-radius: 5px; background: #11161b; color: #f2f5f7; font: 600 1em Inter, "Segoe UI", sans-serif; }
 #dictation-stop { font-weight: 600; }

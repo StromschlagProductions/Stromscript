@@ -11,6 +11,7 @@
 - **I07 Notiz:** N halten legt eine normale Skriptnotiz an (Skript, Ideenpool, Story Forge). Die Reihenfolge zu später diktierten Takes bleibt erhalten.
 - **I07 Taste 0:** bewusst frei. „Gleiche Rollen wie in der Szene davor“ auf der 0 hat der Anwender abgelehnt; „Erzähler“ war nur eine Idee.
 - **I07 Mikrofonauswahl:** rechts unten in der Spalte Rollen statt in der unteren Leiste. Dort bleibt der Pegel. Die Umrandung der wahrscheinlich nächsten Rolle war in V1.5 nicht sichtbar und erscheint jetzt.
+- **I07 Untere Leiste (Anwender, 27.12.2026, 16:27):** erste Reihe die Rollen, zweite Reihe die festen Tasten I, E, Plus, A, S, M, N. Zurücknehmen und Beenden stehen rechts in der Statuszeile. Bei neun Rollen im schmalen Fenster werden zuerst lange Namen gekürzt.
 - **I56 Homepage:** Hilfe → Homepage öffnet https://larseickstaedt.de/ in einem neuen Tab.
 - **B57 Schriftgrößen der Seitenspalten bei 100 %, vom Anwender festgelegt:** 14 für Reiter, Rollennamen, Kennzahlen, „mit Stichwort“, Knöpfe und S/M; 13 für Drive-/Sicherungsangaben, Infos, Hinweise und die kleinen Schalter; 12 für die Großbuchstaben-Überschriften „Rollen“ und „Geräusche und Musik“. Beim Diktieren Spalte 14, Erklärtexte 13, untere Leiste 16. Ersetzt für diese Stellen die 14 px vom 24.12.2026.
 - **B58 Schreibmaschinensound:** Rücktaste und Entf hatten keinen Klang. Jetzt ein vorhandener Anschlag, tiefer und leiser, einmal je Tastendruck und nur, wenn etwas verschwindet.

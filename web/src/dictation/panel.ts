@@ -91,21 +91,22 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
   const lamp = el("i", line); lamp.className = "dictation-lamp";
   const level = el("span", line); level.className = "dictation-level"; level.setAttribute("aria-hidden", "true"); const bar = el("i", level);
   const status = el("span", line); status.id = "dictation-status"; status.setAttribute("role", "status");
-  const sceneKeys = el("div", dock), roleKeys = el("div", dock), soundKeys = el("div", dock), tools = el("div", dock);
-  sceneKeys.className = roleKeys.className = soundKeys.className = "dictation-keys"; tools.className = "dictation-tools";
+  // First row: who speaks. Second row: everything on a fixed key.
+  const tools = el("div", line), roleKeys = el("div", dock), fixedKeys = el("div", dock);
+  roleKeys.className = fixedKeys.className = "dictation-keys"; roleKeys.id = "dictation-roles"; fixedKeys.id = "dictation-commands"; tools.className = "dictation-tools";
   const undo = button(tools, "Zurücknehmen · −", takeBack); undo.id = "dictation-undo";
   const finish = button(tools, "Beenden · Leertaste", () => void stop()); finish.id = "dictation-stop";
   // The script keeps its place and the keys keep working after a click.
   dock.addEventListener("pointerdown", event => event.preventDefault());
   const keyButtons = new Map<string, HTMLButtonElement>();
   function keyButton(parent: HTMLElement, key: string, label: string) {
-    const b = el("button", parent); b.type = "button"; el("kbd", b, key); b.append(label); b.dataset.key = key; keyButtons.set(key, b);
+    const b = el("button", parent); b.type = "button"; el("kbd", b, key); el("span", b, label); b.title = label; b.classList.toggle("long", label.length > 7); b.dataset.key = key; keyButtons.set(key, b);
     b.onpointerdown = event => { if (event.button) return; event.preventDefault(); b.setPointerCapture(event.pointerId); begin(key); };
     b.onpointerup = b.onpointercancel = () => void end(key);
     b.oncontextmenu = event => event.preventDefault();
     return b;
   }
-  for (const [key, { label, kind }] of Object.entries(fixed)) keyButton(kind ? soundKeys : sceneKeys, key, label);
+  for (const [key, { label }] of Object.entries(fixed)) keyButton(fixedKeys, key, label);
   undo.title = "Den letzten Schritt zurücknehmen: Taste − oder Strg+Z";
 
   /* ---------- Right sidebar: who is on which key ---------- */
