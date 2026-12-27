@@ -41,6 +41,18 @@ Auf dem Mac gilt meist `Cmd` statt `Strg`. Mit der Control-Taste (nicht `Cmd`) f
 | `Strg+Umschalt+V` | Als Fountain einfügen |
 | `Umschalt+F10` | Kontextmenü an der Cursorstelle |
 
+## Diktieren {#tasten-diktieren}
+
+| Kürzel | Wirkung |
+| --- | --- |
+| `Alt+M` | Diktieren starten oder beenden |
+| `1` bis `9` halten | Take der Rolle auf dieser Taste sprechen |
+| `A` / `S` / `M` halten | Atmo / SFX / Musik sprechen |
+| `Strg+Z` | Letzten Take zurücknehmen |
+| `Leertaste` oder `Escape` | Diktieren beenden; beim Verbessern im Text: `Escape` zurück zum Diktieren |
+
+Außer `Alt+M` gelten diese Tasten nur, solange der Diktiermodus läuft. Siehe [Diktieren](#diktieren-bedienung).
+
 ## Rechtschreibung {#tasten-rechtschreibung}
 
 | Kürzel | Wirkung |

@@ -3,6 +3,7 @@ import { activeEntry, type Entry } from './workspace';
 import { revealPassage } from './script-tools/reveal';
 import { contextViewport } from './zoom-anchor';
 import { centersWriting } from './writing-view';
+import { dictatedMeta } from './dictation/meta';
 
 /** One session bookmark per open script. Reading and cursor moves never overwrite it. */
 export function initializeWritingPosition(editor: Editor) {
@@ -15,7 +16,7 @@ export function initializeWritingPosition(editor: Editor) {
   refresh();
   editor.on('transaction', ({ transaction }) => {
     const owner = activeEntry();
-    if (!owner || !transaction.docChanged || !editor.view.hasFocus() ||
+    if (!owner || !transaction.docChanged || !editor.view.hasFocus() && !transaction.getMeta(dictatedMeta) ||
         transaction.before.content === editor.state.doc.content) return;
     const pos = editor.state.selection.$head;
     if (!pos.parent.attrs.id) return;

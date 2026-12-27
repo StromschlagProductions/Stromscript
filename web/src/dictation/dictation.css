@@ -1,0 +1,55 @@
+/* I07 – Diktieren. The script keeps its paper look; only the place being
+   spoken is marked, and the bar below belongs to the dark shell. */
+:root { --dictation-height: 0px; }
+#dictation-bar { position: fixed; z-index: 24; left: var(--workshop-space); right: calc(var(--navigator-width) + 6px); bottom: 0; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 10px 14px 12px; background: var(--shell, #1b2127); color: var(--shell-text, #edf1f4); border-top: 2px solid var(--shell-gold, #d9a441); font: calc(16px * var(--ui-scale, 1))/1.4 Inter, "Segoe UI", sans-serif; }
+#dictation-bar[hidden] { display: none; }
+body.no-nav #dictation-bar { right: 0; }
+body.focus #dictation-bar { left: 0; right: 0; }
+.dictation-line { flex: 0 0 100%; display: flex; align-items: center; gap: 12px; min-height: 1.5em; }
+.dictation-lamp { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #5b6670; }
+#dictation-bar.recording .dictation-lamp { background: #e0594f; }
+.dictation-level { flex: none; width: 120px; height: 8px; border-radius: 4px; background: #0c1014; overflow: hidden; }
+.dictation-level i { display: block; width: 0; height: 100%; background: var(--shell-signal, #77c4a2); }
+.dictation-keys, .dictation-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dictation-tools { margin-left: auto; }
+#dictation-bar :is(button, select), #dictation-cast button { font: inherit; color: inherit; background: #28313a; border: 1px solid #4b5763; border-radius: 7px; }
+#dictation-bar button:hover:not(:disabled), #dictation-cast button:hover:not(:disabled) { border-color: var(--shell-gold, #d9a441); }
+#dictation-bar button:disabled, #dictation-cast button:disabled { opacity: .5; }
+#dictation-bar button { min-height: 44px; padding: 6px 14px; }
+#dictation-bar select { min-height: 44px; max-width: 220px; padding: 6px 10px; }
+.dictation-keys button { display: flex; align-items: center; gap: 9px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dictation-keys button.next { border: 2px solid var(--shell-gold, #d9a441); }
+#dictation-bar .dictation-keys button.on { border-color: #e0594f; background: #5c211d; opacity: 1; }
+:is(#dictation-bar, #dictation-cast) kbd { flex: none; display: grid; place-items: center; min-width: 28px; height: 28px; box-sizing: border-box; padding: 0 6px; border: 1px solid #66727e; border-bottom-width: 3px; border-radius: 5px; background: #11161b; color: #f2f5f7; font: 600 1em Inter, "Segoe UI", sans-serif; }
+#dictation-stop { font-weight: 600; }
+
+/* The bar takes its room from the script, never covers it. */
+@media screen {
+  body.dictating main { bottom: var(--dictation-height); }
+  body.dictating #script-frame { margin-bottom: 45vh; }
+}
+#dictation-here { display: block; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+.dictation-take { background: #fff3cf; box-shadow: 0 0 0 5px #fff3cf; margin-top: 13.8pt; }
+.dictation-take p[data-kind]:first-child { margin-top: 0; }
+.dictation-wait { font-style: italic; opacity: .6; }
+.dictation-caret { margin: 6pt 0 10pt; border-top: 2px dashed #b58a3a; color: #7a5b1e; font: 11pt/1.8 Inter, "Segoe UI", sans-serif; text-align: center; text-indent: 0; }
+.dictation-caret[hidden] { display: none; }
+
+/* "Rollen" shows the keys while dictating, and Solo/Mute otherwise. */
+#dictation-cast { display: none; }
+body.dictating #roles-panel > :not(#dictation-cast) { display: none; }
+body.dictating #dictation-cast { display: block; overflow: auto; flex: 1; min-height: 0; padding: 12px 14px 18px; font-size: calc(16px * var(--ui-scale, 1)); line-height: 1.4; }
+#dictation-cast h3 { margin: 14px 0 6px; font-size: 1em; }
+#dictation-cast h3:first-child { margin-top: 0; }
+#dictation-cast p { margin: 0 0 10px; color: var(--shell-secondary, #aab4be); }
+.dictation-role { display: flex; align-items: center; gap: 8px; min-height: 46px; border-top: 1px solid var(--shell-line, #39434d); }
+.dictation-role span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#dictation-cast button { color: var(--shell-text, #edf1f4); min-width: 38px; min-height: 38px; padding: 4px 10px; }
+#dictation-cast button.dictation-add { display: block; width: 100%; margin-bottom: 4px; text-align: left; overflow-wrap: anywhere; }
+#dictation-new-role { box-sizing: border-box; width: 100%; min-height: 42px; margin: 8px 0 16px; padding: 8px 10px; border: 1px solid #4b5763; border-radius: 7px; background: #11161b; color: var(--shell-text, #edf1f4); font: inherit; }
+#dictation-cast .dictation-model { padding-top: 12px; border-top: 1px solid var(--shell-line, #39434d); }
+.dictation-model:empty { display: none; }
+.dictation-model button { display: block; margin-top: 8px; }
+#dictation-start progress { display: block; width: 100%; height: 12px; }
+#dictation-start progress[hidden] { display: none; }
+@media print { #dictation-bar, #dictation-here { display: none !important; } }

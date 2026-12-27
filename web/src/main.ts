@@ -3,6 +3,8 @@ import {scriptToolsDecorations} from './script-tools/decorations';
 import { initializeWritingPosition } from './writing-position';
 import {initializeScriptTools} from './script-tools/tools';
 import {initializeDialogDoctor} from './dialog-doctor/panel';
+import { initializeDictation } from './dictation/panel';
+import { dictationPlace } from './dictation/position';
 import { initializeIntro } from "./intro";
 import { finalizeMenuLayout } from "./toolbar-menus";
 import { acousticRoleDisplay } from "./acoustic-role-display";
@@ -309,6 +311,7 @@ export const editor: Editor = new Editor({
     scriptNotePositions,
     scriptNoteDecorations,
     writingView,
+    dictationPlace,
   ],
   content: {
     type: "doc",
@@ -670,6 +673,7 @@ initializeSynonyms(editor);
 initializeScriptTools(editor,ideas);
 initializeWritingPosition(editor);
 initializeDialogDoctor(editor);
+initializeDictation(editor);
 initializeTypewriter(editor);
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());

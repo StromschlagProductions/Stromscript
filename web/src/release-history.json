@@ -1,10 +1,15 @@
 [
   {
-    "version": "V1.4.3",
-    "date": "2026-12-26",
-    "title": "Hinweise sichtbar",
-    "new": [],
+    "version": "V1.5",
+    "date": "2026-12-27",
+    "title": "Diktieren",
+    "new": [
+      "Werkzeuge → Diktieren oder Alt+M: Halte die Taste einer Rolle, sprich und lass los. Der Text erscheint schon beim Sprechen an der Schreibstelle und steht danach als fertiger Take im Skript.",
+      "A diktiert Atmo, S ein SFX, M Musik. Die Rollen der Szene liegen von selbst auf den Tasten 1 bis 9, weitere wählst du rechts aus oder legst sie neu an.",
+      "Die Spracherkennung läuft auf deinem Rechner, deine Stimme verlässt ihn nicht. Beim ersten Mal werden rund 560 MB geladen; ein Knopf entfernt sie wieder. Nötig ist ein Computer mit passender Grafikkarte."
+    ],
     "improved": [
+      "Rollen- und Ortsnamen aus deinem Skript werden beim Diktieren richtig geschrieben.",
       "Geht Dual Dialog an einer Stelle nicht, nennt der Hinweis, was zwischen den beiden Takes steht, zum Beispiel ein SFX."
     ],
     "fixed": [

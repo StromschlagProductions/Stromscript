@@ -66,3 +66,4 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Wiederherstellungsbereich, Skripte weg, Skripte verschwunden, alte Ablage nicht lesbar, beschädigt
 - Offline-Bereitschaft, Offlineprüfung, ohne Netz
 - Textbreite, automatischer Zoom, Fensterbreite
+- Diktieren, Diktat, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Whisper, Alt+M
