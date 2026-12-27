@@ -1,4 +1,4 @@
-# STROMSCRIPT · V1.4.2
+# STROMSCRIPT · V1.5
 
 Audio Drama Writing Studio von Stromschlag Productions – Hörspielskripte schreiben, Rollen und Besetzung führen, Ideen sammeln, Spielzeit einschätzen und als PDF ausgeben.
 
