@@ -1,5 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## B73 / I07 – Diktieren verliert Rollentasten bei neuer Szene mit I oder E
+
+**Hohe Priorität für die nächste Fehlerkorrektur · gemeldet und in der Belegungslogik nachgestellt am 28.12.2026 · offen**
+
+1. Diktieren starten. Vor der ersten Szenenüberschrift zwei Rollen anlegen oder per Plus zuweisen. Darius liegt auf 1, Elmar auf 2.
+2. Mit I „Aufnahmestudio, abends“ diktieren. Sobald die Überschrift eingefügt ist, sind beide Tasten leer. 1 startet keinen Take für Darius.
+3. Beide Rollen wieder per Plus zuweisen. Mit E „Auf der Straße, nachts“ eine weitere Szene anlegen. Die Belegung verschwindet erneut.
+
+**Erwartet** Beim Anlegen einer Szene mit I oder E bleibt die aktuelle Belegung der Tasten 1–9 in derselben Reihenfolge bestehen, auch vor der ersten Szene und für Rollen ohne bisherigen Take. Der Autor entscheidet selbst, wann er Rollen hinzufügt, entfernt oder umsortiert. Eine Tastenzuordnung allein darf keine gesprochenen Takes oder falschen Besetzungsangaben erzeugen.
+
+**Befund** In `web/src/dictation/panel.ts` speichert `keepCast()` die Belegung pro Dokument und Szene. Nach dem Einfügen liest `readCast()` nur die gespeicherte Belegung der Zielszene und die dort bereits sprechenden Rollen. Beides ist in einer neuen Szene leer. Die Projektrollen bleiben erhalten. „Wie in der Szene davor“ erfasst nur bereits im Text vorkommende Rollen. Der isolierte Test der Belegungslogik ergab bei I und E leere Tasten, bei A, S, M und N blieb die Belegung erhalten. Ein zusätzlicher Fehler der Einfügeposition ist bisher unbestätigt.
+
+**Abnahme im Diktiermodus** In `web/tests/dictation.spec.ts` beide Reihenfolgen prüfen, auch mehrere Szenenwechsel hintereinander. Direkt nach I und E mit 1 bzw. 2 einen Take starten, auch bei noch laufender Erkennung. Rollenname, Text und Einfügeposition in der richtigen Szene prüfen. Manuelle Änderungen und die Belegung bestehender Szenen respektieren. Rückgängig, Projektwechsel, Atmo, SFX, Musik und Notiz mitprüfen.
+
 ## I29 / I59 – „Erweiterungen …“ im Menü „Werkzeuge“ immer zuletzt, 28.12.2026
 
 **Für die nächste Änderungsrunde zusammen mit I34 / B58 vorgemerkt.** „Erweiterungen …“ steht immer am unteren Ende von „Werkzeuge“. „George & Steven fragen …“ bleibt bei aktivierter Beratung als eigener Zugang erhalten und steht direkt darüber. Der bisherige Zugang in Story Forge bleibt unverändert. Bei deaktivierter Beratung entfällt der Beratungsbefehl wie bisher.
