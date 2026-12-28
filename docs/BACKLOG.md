@@ -900,17 +900,27 @@ In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewrite
 - **I42 – World Bible** als erstes zusätzliches Plugin vorgesehen. Mehrere frei benannte Welten, freiwillige Verknüpfungen zwischen Welten und freie Hintergrundtexte ohne Steckbriefpflicht. Weltwissen darf weit über die Skriptinhalte hinausgehen. Kontextübernahme, Obsidian-Import, geprüfte KI-Vorschläge und eine getrennte öffentliche Auswahl sind spätere Optionen.
 - **I43 – Serie** als möglicher eigener Zusatz. Eigenständige Folgen mit ihren jeweiligen Dramaturgien nebeneinander auf einer gemeinsamen Zeitleiste zeigen. Eine zweite, über die Folgengrenzen durchgehende Ebene macht den großen Erzählbogen sichtbar. Sprung aus der Übersicht in die passende Folge vorsehen. Keine Pflichtbewertungen der Spannung. Eine Chronologie der erzählten Ereignisse bleibt separat. Für I42 und I43 sind eigene spätere Aufträge vorgesehen.
 
-## I42 – Gemeinsame Serienbibel
+## I42 – The Archives · gemeinsames Autorenarchiv, Stand 28.12.2026
 
-**Am 23.12.2026 ausdrücklich als künftiger Aufgabenpunkt bestätigt, kein Implementierungsauftrag.** Gemeinsames Nachschlagewissen für mehrere zusammengehörende Hörspielprojekte, insbesondere die ITH-Saga. Konkretisiert die bereits erhaltenen Bibel-/Kontinuitätsziele I03/I08; getrennt von freien Stoffideen im Idea Lab (I41).
+**Erstes zusätzliches Plugin für STROMSCRIPT, bisheriger Arbeitstitel World Bible.** Grundentwurf angenommen. Am bestehenden Entwurf mit bebildertem Eintrag orientieren, keine weitere Gestaltungsrunde voraussetzen. Bezüge I03, I08, I41, I43, I59. Die Serienübersicht bleibt ein eigenes Vorhaben.
 
-- Figuren, Schauplätze, Gegenstände und festgelegte Hintergründe an einer Stelle beschreiben und aus zugeordneten Projekten erreichbar machen, ohne dieselben Angaben mehrfach pflegen zu müssen.
-- Zunächst schlankes freiwilliges Nachschlagen mit Namen, Art und freiem Text statt Pflichtfragebögen oder umfassendem Wiki. Weitergehende Verlinkung, Aliasse, automatische Erwähnungen und genaue Oberfläche noch ausarbeiten.
-- Zeit-/folgenbezogene Ergänzungen als möglicher Ausbau: unterscheiden, welche Information beziehungsweise Veränderung ab welcher Folge gilt. Eine automatische Namensnennung beweist weder Figurenwissen noch Entwicklung.
-- Bestehende Rollen-/Projektidentitäten erhalten; gleiche Namen über Projekte hinweg nicht ungeprüft zusammenführen. Private Serieninformationen nicht öffentlich übertragen.
-- Kein Pflichtbestandteil des Schreibens und keine zusätzliche dauerhaft offene Verwaltungsfläche. Speicher-, Offline-, Export- und optionalen Drive-Vertrag vor Umsetzung konkretisieren.
+### Bedienung und Gestaltung
 
-**Status:** Auf der offenen Agenda wie Dual Dialog (I11) und Diktieren (I07, beide inzwischen umgesetzt); noch keine Implementierung. Eigener späterer Fachauftrag nötig. Bezug I43.
+- Über den eigenen Plugin-Katalog installierbar und programmweit zuschaltbar. Eingebetteter Arbeitsbereich, auch ohne geöffnetes Skript nutzbar. Neue Zugänge einschließlich Kontextmenüs nur bei aktiver Erweiterung.
+- Links eine einklappbare, in der Breite anpassbare Baumansicht mit Welten, freien Kategorien, Unterkategorien und Einträgen. Sichtbarer Knopf „Neuer Eintrag“. Freitext ohne Pflichtsteckbrief. Mehrere Skripte können dieselbe Welt verwenden, unabhängige Projekte bleiben möglich.
+- Gestaltungsreferenz aus dem angenommenen Entwurf für den ersten Einbau (Startwerte, später anpassbar): dunkle Leiste #282e34, Navigation #343b43, goldbeige Kategorien und Symbole #f0c992, dezentes Grün #99d6b7, Papier #faf6ed, dunkle Schrift, grüne Textlinks #21634e. Vorhandene Größen- und Skalierungsregeln beachten. Bedienelemente in der Systemschrift, Schreiben in Courier Prime, Lesen in einer gut lesbaren Serifenschrift. Schriftwechsel rein als Ansicht, unabhängig von Inhalt, Skriptprofil und PDF.
+- „Hintergrund“ mit Titel, Lesefassung, „Bearbeiten“ und „Fertig“, einfacher Markdown-Formatierung, optionalem vergrößerbarem Bild rechts oben, Platz für Dokumente. Ohne Bild volle Textbreite. Anklickbare Textverweise, automatisch „Erwähnt in“ und Rücksprung zum Ausgangseintrag. Bewusst gesetzte Verknüpfungen auch über Weltgrenzen ermöglichen.
+- „Im Skript“ zeigt nachvollziehbare Fundstellen in zugeordneten Werken, gruppiert nach Projekt und Szene, mit Kontext und Sprung zur Stelle. Dialog, SFX, Anweisung und bloße Erwähnung unterscheiden. Ein Name im Text beweist weder Identität noch Figurenwissen. Keine automatische Zusammenführung gleichnamiger Personen oder Werke.
+- „Für die Website“ als eigenständige, zunächst leere private Entwurfsfassung mit eigener Auswahl der Materialien. Keine automatische Übernahme von Hintergrundtexten, Bildern, Rückverweisen oder Skriptstellen. Tatsächliche Veröffentlichung und KI-Auswertung sind spätere Themen.
+- Aus Skript, Story Forge und Idea Lab per „In The Archives übernehmen …“ bewusst in einen neuen oder vorhandenen Eintrag übernehmen. Quelle erhalten. Keine Abhängigkeit von eingeschalteten Core-Plugins für das Lesen vorhandener Einträge.
+
+### Technische Leitplanken für die Umsetzung
+
+- Stabile eigene Kennungen für Welten, Einträge, Medien und Verweise vorsehen. Umbenennen und Verschieben darf keine Verknüpfungen zerstören. Bei fehlender Quelle verständlichen Status anzeigen. Bestehende Projekt- und Rollenidentitäten erhalten.
+- Offline nutzbar, mit Wiederherstellung und optionalem Google-Drive-Abgleich über den Host. Sicherung einschließlich Medien und Verweisen prüfen. Markdown-Austausch mit Obsidian berücksichtigen. Keine unbemerkten Überschreibungen bei konkurrierenden Änderungen. Archivdaten auch nach Deaktivierung und Deinstallation erhalten.
+- Die Plugin-API 1 bietet einfache Formularfelder, Lesen des aktuellen Skripts, Projektliste und begrenzten lokalen JSON-Speicher. Für Baumansicht, Medien, Projektauszüge, Quellsprünge, Import und Drive die nötigen kontrollierten Hostfunktionen versioniert ergänzen. Keine privaten Zugangsdaten oder freien Netz- und DOM-Zugriffe an Plugins geben. Nur synthetische Testinhalte veröffentlichen.
+
+**Status:** Für die Umsetzung konkretisiert. Noch keine Produktlieferung. Die übrigen offenen Punkte, insbesondere I29/I59 und I34/B58, bleiben erhalten.
 
 ## I43 – Serienfunktion und optionale Serienübersicht in Story Forge
 
