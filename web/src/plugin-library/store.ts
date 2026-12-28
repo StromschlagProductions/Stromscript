@@ -14,9 +14,9 @@ async function transaction<T>(db:IDBDatabase,stores:string[],mode:IDBTransaction
  * library identities; account/root scopes never implicitly copy one another. */
 export class LibraryStore{
  private opening?:Promise<IDBDatabase>;private channel?:BroadcastChannel;readonly owner:string;
- constructor(readonly plugin:string,readonly library:string,private changed:(scope:string)=>void=()=>{}){
+ constructor(readonly plugin:string,readonly library:string,private changed:(scope:string,external:boolean)=>void=()=>{}){
   if(!validOwner(plugin,library))throw Error('Ungültiger Bibliotheksbereich.');this.owner=plugin+':'+library;
-  if(typeof BroadcastChannel!=='undefined'){this.channel=new BroadcastChannel('stromscript-plugin-libraries-v1');this.channel.onmessage=e=>{if(e.data?.owner===this.owner&&typeof e.data.scope==='string')this.changed(e.data.scope);};}
+  if(typeof BroadcastChannel!=='undefined'){this.channel=new BroadcastChannel('stromscript-plugin-libraries-v1');this.channel.onmessage=e=>{if(e.data?.owner===this.owner&&typeof e.data.scope==='string')this.changed(e.data.scope,true);};}
  }
  private database(){return this.opening??=new Promise<IDBDatabase>((resolve,reject)=>{let settled=false;const q=indexedDB.open('stromscript-plugin-libraries-v1',1);
   q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('config');d.createObjectStore('spaces',{keyPath:'key'}).createIndex('owner','owner');for(const name of ['records','history','blobs'])d.createObjectStore(name,{keyPath:['space','id']}).createIndex('space','space');d.createObjectStore('plans');};
@@ -24,7 +24,7 @@ export class LibraryStore{
   q.onerror=q.onblocked=()=>{settled=true;this.opening=undefined;reject(q.error??Error('Die Archivablage wird von einer anderen Version verwendet.'));};
  });}
  private key(scope:string){return JSON.stringify([this.owner,scope]);}
- private announce(scope:string){try{this.channel?.postMessage({owner:this.owner,scope});}catch{}queueMicrotask(()=>this.changed(scope));}
+ private announce(scope:string){try{this.channel?.postMessage({owner:this.owner,scope});}catch{}queueMicrotask(()=>this.changed(scope,false));}
  private async config(tx:IDBTransaction){const config=await request<Config|undefined>(tx.objectStore('config').get(this.owner));if(config&&(config.version!==1||typeof config.device!=='string'||typeof config.scope!=='string'||typeof config.bound!=='boolean'))throw Error('Unbekannte Archivablage. Vorhandene Daten bleiben erhalten.');return config;}
  private async metadata(tx:IDBTransaction,scope:string){const s=await request<Space|undefined>(tx.objectStore('spaces').get(this.key(scope)));if(!s||s.owner!==this.owner||!Number.isSafeInteger(s.revision)||s.revision<0)throw Error('Der Archivbereich ist nicht verfügbar. Vorhandene Daten bleiben erhalten.');return s;}
  private makeSpace(id:string,label:string,binding?:Binding):Space{return {key:this.key(id),owner:this.owner,id,label,clock:{},revision:0,pending:false,...binding?{binding}:{}};}
@@ -57,16 +57,16 @@ export class LibraryStore{
    return {record:next.records[id],space:updated};
   });this.announce(scope);return result;
  }
- async blob(scope:string,hash:string){const db=await this.database();return transaction(db,['blobs'],'readonly',async tx=>(await request<{blob:Blob}|undefined>(tx.objectStore('blobs').get([this.key(scope),hash])))?.blob);}
+ async blob(scope:string,hash:string){const db=await this.database();return transaction(db,['blobs'],'readonly',async tx=>{const row=await request<{bytes?:ArrayBuffer;mime?:string;blob?:Blob}|undefined>(tx.objectStore('blobs').get([this.key(scope),hash]));return row?.bytes?new Blob([row.bytes],{type:row.mime}):row?.blob;});}
  async import(scope:string,data:LibraryData,blobs:Map<string,Blob>){
-  validateLibrary(data,this.plugin,this.library);for(const [hash,blob]of blobs)if(await digest(new Uint8Array(await blob.arrayBuffer()))!==hash)throw Error('Eine Archivdatei hat eine ungültige Prüfsumme.');
+  validateLibrary(data,this.plugin,this.library);const binary=new Map<string,{bytes:ArrayBuffer;mime:string}>();for(const [hash,blob]of blobs){const bytes=await blob.arrayBuffer();if(await digest(new Uint8Array(bytes))!==hash)throw Error('Eine Archivdatei hat eine ungültige Prüfsumme.');binary.set(hash,{bytes,mime:blob.type});}
   const db=await this.database(),result=await transaction(db,['config','spaces','records','history','blobs'],'readwrite',async tx=>{const before=await this.read(tx,scope),next=mergeLibraries(before.data,data);
    for(const [hash,ref]of mediaHashes(next)){const blob=blobs.get(hash);if(blob&&blob.size!==ref.bytes)throw Error('Eine Archivdatei hat eine ungültige Länge.');}
-   const result=this.save(tx,before,next);for(const [id,blob]of blobs)tx.objectStore('blobs').put({space:before.space.key,id,blob});return result;
+   const result=this.save(tx,before,next);for(const [id,raw]of binary)tx.objectStore('blobs').put({space:before.space.key,id,...raw});return result;
   });this.announce(scope);return result;
  }
- async attach(scope:string,blob:Blob,action:(data:LibraryData,device:string,hash:string)=>LibraryData){const hash=await digest(new Uint8Array(await blob.arrayBuffer())),db=await this.database();
-  const result=await transaction(db,['config','spaces','records','history','blobs'],'readwrite',async tx=>{const before=await this.read(tx,scope),next=action(before.data,before.device,hash),result=this.save(tx,before,next);tx.objectStore('blobs').put({space:before.space.key,id:hash,blob});return result;});this.announce(scope);return result;
+ async attach(scope:string,blob:Blob,action:(data:LibraryData,device:string,hash:string)=>LibraryData){const bytes=await blob.arrayBuffer(),hash=await digest(new Uint8Array(bytes)),db=await this.database();
+  const result=await transaction(db,['config','spaces','records','history','blobs'],'readwrite',async tx=>{const before=await this.read(tx,scope),next=action(before.data,before.device,hash);const ref=mediaHashes(next).get(hash);if(!ref||ref.bytes!==blob.size)throw Error('Die Medienbeschreibung stimmt nicht mit der Originaldatei überein.');const result=this.save(tx,before,next);tx.objectStore('blobs').put({space:before.space.key,id:hash,bytes,mime:blob.type});return result;});this.announce(scope);return result;
  }
  /** First binding preserves the local ID for in-flight saves and creates an
   * independent, read-only snapshot including raw attachments atomically. */

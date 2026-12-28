@@ -43,7 +43,7 @@ class Live {
   }catch(error){if(m.requestId!==undefined)this.worker.postMessage({type:'event',event:{type:'response',requestId:m.requestId,ok:false,error:String(error)}});else throw error;}
  }
  private owned(entry:Contribution):OwnedContribution{return {...entry,plugin:this.record.offer.manifest.id,permissions:[...this.record.offer.manifest.permissions],active:()=>!this.dead&&!this.staging,invoke:()=>{if(!this.dead)void this.event({type:'command',id:entry.id}).catch(e=>this.fail(e));},read:key=>Object.hasOwn(this.data.values,key)?this.data.values[key]:null,write:(key,value)=>this.write(key,value)};}
- private publish(){registerContributions(this.record.offer.manifest.id,this.entries.map(c=>this.owned(c)));}
+ private publish(){const values=this.entries.map(c=>this.owned(c));registerContributions(this.record.offer.manifest.id,values);if(values.some(c=>c.view?.type==='library'&&c.permissions?.includes('library.sync')))void import('../plugin-library/service').then(m=>m.resumeLibraries(values)).catch(()=>{});}
  write(key:string,value:unknown){
   this.allowed('storage');const safe=checkedValue(key,value);
   const task=this.writes.then(async()=>{if(this.staging)this.data.values=checkedData({...this.data.values,[key]:safe});else this.data=await writeData(this.record.offer.manifest.id,key,safe);});
