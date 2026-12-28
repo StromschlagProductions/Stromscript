@@ -829,6 +829,17 @@ Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 
 
 
+## B72 – Durchgehende Unterstreichung der Szenenüberschrift, 28.12.2026
+
+**Offen. Bei der nächsten Programmänderung mitprüfen und korrigieren, auch wenn der Hauptauftrag I59 betrifft.** Bezug B38, B71 und I13.
+
+In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewriter denselben Fehler in unterschiedlicher Stärke. Teils fehlt die Linie unter dem ersten „I“ von „INT.“, teils hat sie über die ganze Überschrift verteilt zahlreiche Lücken. Die Referenz aus Fade In zeigt eine ruhige, durchgehende Linie.
+
+- Die Linie soll vom ersten bis zum letzten Zeichen jeder Titelzeile durchlaufen, auch unter breiten Buchstabenfüßen, Punkten, Umlauten und Leerzeichen. Einen kleinen, gleichmäßigen Abstand zu den Buchstaben prüfen. Szenennummer und CAST bleiben ohne Unterstreichung. Titel und Nummer behalten 14 pt, normale Stärke und dieselbe Grundlinie. Einzüge, Zeilenhöhe und Umbruch erhalten.
+- In `web/src/style.css` bei `.scene-heading-text` die automatische Aussparung durch den Browser als mögliche Ursache prüfen (`text-decoration-skip-ink: none`). Abstand bei Bedarf gezielt am Titel anpassen. Importierte Unterstreichungen, verschachtelte Textformatierungen und doppelte Linien berücksichtigen. Keine globale Änderung an Rechtschreibung oder sonstigen Unterstreichungen.
+- In KADAITCHA Compact und eigenen Profilen mit Bohemian Typewriter neue und importierte, ein- und mehrzeilige Titel prüfen. CALVARIA Classic als Gegenprobe. Editor bei 100, 125 und 150 Prozent in Chromium und WebKit sichtbar kontrollieren. Die separate PDF-Linienzeichnung in `web/src/output.ts` anhand der gerenderten Ausgabe mit dem Editor und der Fade-In-Vorlage vergleichen. Eine korrekte PDF-Ausgabe bewahren.
+- Regression mit synthetischen Beispielen wie „INT. INSTITUT – TAG“ und „INT. FLUR VOR DEM BÜRO – ABEND“ prüfen. Eine gesetzte CSS-Eigenschaft allein belegt keine lückenlose Linie. Optisch auch mit der echten lokal verfügbaren Bohemian Typewriter prüfen, sofern zugänglich. Fehlende Originalschrift oder Referenz im Prüfbericht ausdrücklich ausweisen. Keine private Schrift, Skripte oder persönlichen Screenshots ins Repository übernehmen.
+
 ## I59 – Programmweite Erweiterungsverwaltung und Plugin-Schnittstelle, 28.12.2026
 
 **Als nächster Entwicklungsschritt vorgesehen.** Die Web-App soll auf Wunsch direkt mit „Skript“ beginnen. Die Erweiterungen werden einmal für alle Projekte gewählt. Eine Zuordnung von Skripten zu einer Welt oder Serie bleibt davon unabhängig. Die Umsetzung und Veröffentlichung stehen aus.
