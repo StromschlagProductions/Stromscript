@@ -2,7 +2,7 @@
 
 ## Akute To-do-Liste für die nächste Runde
 
-**28.12.2026 · Zwei offene Verbesserungswünsche nach V1.5.3**
+**28.12.2026 · Zwei Verbesserungswünsche und eine bestätigte Layoutkorrektur nach V1.5.3**
 
 ### I57 – CALVARIA Classic · Linke Take-Nummern am Textanfang ausrichten
 
@@ -14,6 +14,15 @@
 
 - Den bestehenden Eintrag „Homepage“ unter „Hilfe“ in „STROMSCRIPT-Homepage“ umbenennen und direkt die [STROMSCRIPT-Produktseite](https://larseickstaedt.de/stromscript.html) öffnen.
 - Das Ziel aus I56 wechselt von der allgemeinen Startseite zur Produktseite. Der Link öffnet sich weiterhin in einem neuen Tab. Das geöffnete Skript bleibt im bisherigen Tab erhalten.
+
+### B71 – KADAITCHA Compact · Fettdruck aus importierten Szenenüberschriften unterdrücken (B38 / I13)
+
+**Offen für die nächste Runde · In V1.5.3 reproduziert.** Nach dem Wechsel von CALVARIA Classic auf KADAITCHA Compact bleiben zuvor fett formatierte Szenentitel im Editor ganz oder teilweise fett. Die Vorgabe aus B38 gilt unabhängig vom Ausgangsskript.
+
+- Mit eingerichteter Bohemian Typewriter die gesamte Szenenüberschrift in 14 pt, normalem Gewicht (400), Großbuchstaben und unterstrichen darstellen. Die Szenennummer bleibt in 14 pt, normal und ohne Unterstreichung an der bisherigen Stelle.
+- Die Darstellung im Profil überschreiben. Die ursprüngliche Formatierung im Dokument erhalten, damit sie nach dem Wechsel zurück wieder greift. Dialoge, Rollen und andere Formate unverändert lassen.
+- Ursache in `web/src/style.css` · Die Regel erwartet das Fettelement innerhalb von `.scene-heading-text`. Nach dem Fade-In-Import kann `strong` den Textbereich umschließen. Dann erbt der Text das Gewicht 700. Eine auf Compact-Szenentitel begrenzte Regel für beide Verschachtelungen ergab in der Browserprobe durchgehend 400.
+- Prüfung mit synthetischer Fade-In-Datei und Testschrift in Chromium · normale, fette und teilweise fette Titel vergleichen. Nummer und PDF waren bereits korrekt. Bei der Umsetzung auch Seitenübersicht, Druck, Speichern und Wiederöffnen sowie Profilwechsel in beiden Richtungen prüfen.
 
 ## V1.5.3 – Tiefencheck von Schreiben, Filtern und Ausgabe, 28.12.2026
 
