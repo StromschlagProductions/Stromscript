@@ -1,3 +1,4 @@
+import { screenGeometry } from "./screen-geometry";
 import { acousticJoin } from "./acoustic-role-names";
 import { acousticLayoutKey, acousticDisplayChanged } from "./acoustic-role-display";
 import { zoomAnchorActive } from "./zoom-anchor";
@@ -103,7 +104,7 @@ export const pagination = Extension.create({
             // it must not invalidate an unchanged paragraph layout.
             const logicalWidth = parseFloat(getComputedStyle(view.dom).width);
             const width = Number.isFinite(logicalWidth) ? logicalWidth : view.dom.getBoundingClientRect().width / scale;
-            return { width, value: [width, document.body.dataset.profile, document.body.dataset.cast, document.body.dataset.castAlignment,
+            return { width, value: [width, document.body.dataset.profile, document.body.dataset.layoutGeometry, document.body.dataset.cast, document.body.dataset.castAlignment,
               root.getPropertyValue("--heading-font"), root.getPropertyValue("--hybrid-font"), fontSignature()].join("|") };
           }
           function schedule(reuse = false) {
@@ -303,14 +304,7 @@ export const pagination = Extension.create({
               measurements.metrics = new WeakMap();
             }
             if (mirror.style.width !== width + "px") mirror.style.width = width + "px";
-            const profile =
-              studio.profiles[
-                document.body.dataset.profile === "compact"
-                  ? 1
-                  : document.body.dataset.profile === "hybrid"
-                    ? 2
-                    : 0
-              ];
+            const profile = screenGeometry();
             const mm = 96 / 25.4,
               height = 297 * mm,
               gap = 22,
@@ -401,7 +395,7 @@ export const pagination = Extension.create({
               const key = (column ? "dual:" : "") + name;
               if (!headingCache.has(key)) {
                 headingCache.set(key, continuationHeading(document.body.dataset.profile, name,
-                  column && dualBox(document.body.dataset.profile, column).width));
+                  column && dualBox(document.body.dataset.profile, column).width, profile));
               }
               return headingCache.get(key)!;
             };

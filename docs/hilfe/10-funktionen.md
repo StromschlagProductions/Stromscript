@@ -52,7 +52,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Ansicht → Rechte Seitenleiste ein-/ausblenden** | Szenen, Ideenpool, Rollen (`F6`) | [Leisten](#ansicht-leisten) |
 | **Ansicht → Linke Seitenleiste ein-/ausblenden** | Hauptnavigation mit Logo und Programmbereichen (`Umschalt+F6`) | [Leisten](#ansicht-leisten) |
 | **Ansicht → Seitenübersicht** | Größe Klein oder Groß | [Seitenübersicht](#ansicht-seitenuebersicht) |
-| **Ansicht → Layoutprofil** | Direkte Auswahl: CALVARIA Classic oder KADAITCHA Compact | [Layoutprofil](#ansicht-layout) |
+| **Ansicht → Layoutprofil** | CALVARIA Classic, KADAITCHA Compact, Custom 1, Custom 2 und Layout bearbeiten … | [Layoutprofil](#ansicht-layout) |
 | **Ansicht → Formatfarben …** | Standard, Monochrom, Custom 1, Custom 2 | [Formatfarben](#ansicht-formatfarben) |
 | **Ansicht → Take-Nummern** | Beidseitig, Links, Rechts, Ausgeblendet | [Layoutprofil](#ansicht-layout) |
 | **Ansicht → Szenenbesetzung** | CAST-Zeile unter der Überschrift: Links, Rechts, Ausgeblendet | [Szenen](#ansicht-szenen) |
@@ -70,7 +70,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Werkzeuge → Schreibmaschinensound …** | Optionaler Schreibklang mit gemeinsamer Lautstärke | [Schreibmaschinensound](#schreiben-schreibklang) |
 | **Hilfe → STROMSCRIPT-Hilfe** | Diese Hilfe | – |
 | **Hilfe → Was ist neu?** | Änderungshistorie mit Version, Datum, Neuerungen und Korrekturen | [Programmversion](#start-version) |
-| **Hilfe → Homepage** | Öffnet larseickstaedt.de in einem neuen Tab; dein Skript bleibt offen | – |
+| **Hilfe → STROMSCRIPT-Homepage** | Öffnet die Produktseite larseickstaedt.de/stromscript.html in einem neuen Tab. Dein Skript bleibt offen | – |
 | **Hilfe → Über STROMSCRIPT** | Startfenster mit Version und Einstieg | – |
 
 <!-- suchbegriffe: Dateimenü, Bearbeitenmenü, Ansichtmenü, Werkzeugmenü, Hilfemenü, Menüleiste, Menüpunkt -->

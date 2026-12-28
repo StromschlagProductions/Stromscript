@@ -59,7 +59,7 @@ export function offlineCheckButton() {
         'App-Paket nicht bestätigt. Online alle STROMSCRIPT-Fenster nach dem Speichern schließen, neu öffnen und erneut prüfen.');
       line('.local', !owner ? 'Kein Skript geöffnet.' : owner.name + (local ?
         ' · Aktueller Stand lokal gespeichert und lesbar.' : ' · Lokaler Stand nicht bestätigt. Speichern prüfen und erneut versuchen.'));
-      if (document.body.dataset.profile === 'compact' && document.body.dataset.bohemianOffline !== 'true')
+      if (document.body.dataset.sceneFont === 'bohemian' && document.body.dataset.bohemianOffline !== 'true')
         line('.font', 'Bohemian Typewriter lokal nicht bestätigt. Offline kann die Ersatzschrift erscheinen.');
       line('strong', app && local ? 'Offline schreiben möglich' : 'Offline-Bereitschaft nicht bestätigt');
       retry.disabled = false;

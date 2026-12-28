@@ -68,4 +68,5 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Offline-Bereitschaft, Offlineprüfung, ohne Netz
 - Textbreite, automatischer Zoom, Fensterbreite
 - Diktieren, Diktat, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Mikrofonfreigabe, Rollenwechsel, Whisper, Alt+M
-- Homepage, Internetseite, Website, larseickstaedt.de
+- Homepage, STROMSCRIPT-Homepage, Produktseite, Internetseite, Website, larseickstaedt.de
+- Layoutprofil, Layout bearbeiten, Custom 1, Custom 2, Dialogbreite, Dialogposition, Rollenposition, Absatzabstände

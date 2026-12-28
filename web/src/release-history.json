@@ -1,5 +1,21 @@
 [
   {
+    "version": "V1.6",
+    "date": "2026-12-28",
+    "title": "Dein eigenes Skriptlayout",
+    "new": [
+      "Unter Ansicht → Layoutprofil → Layout bearbeiten … kannst du Custom 1 und Custom 2 pro Projekt gestalten. Die Vorschau zeigt sofort, wie Rollen, Dialoge und Spielanweisungen auf der Seite stehen.",
+      "Kombiniere die Szenenschrift mit dem gewünschten Rollenschnitt, der Dialogbreite und den Absatzabständen. Beide Originalvorlagen bleiben erhalten."
+    ],
+    "improved": [
+      "In CALVARIA Classic beginnen die linken Take-Nummern an der Textkante der Szene. Die Szenennummern bleiben weiter links.",
+      "Hilfe → STROMSCRIPT-Homepage öffnet die Produktseite direkt in einem neuen Tab."
+    ],
+    "fixed": [
+      "KADAITCHA Compact zeigt Szenenüberschriften in Bohemian Typewriter auch dann in normaler Stärke, wenn sie in der importierten Datei fett waren."
+    ]
+  },
+  {
     "version": "V1.5.3",
     "date": "2026-12-28",
     "title": "Sicher schreiben, umstellen und kopieren",

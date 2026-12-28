@@ -1,3 +1,4 @@
+import { screenGeometry } from "./screen-geometry";
 import { roleFormat } from "./role-format";
 import { dualBox, type Column } from "./dual-dialogue/pairs";
 import studio from "../../shared/studio.json" with { type: "json" };
@@ -85,7 +86,7 @@ export class PagePresenter {
       }
       this.surfaceGeometry = surfaceGeometry;
     }
-    const role = roleFormat(document.body.dataset.profile);
+    const role = roleFormat(document.body.dataset.profile, screenGeometry());
     const labelKey = continuous ? "" : JSON.stringify([continuations, height, gap, top, bottom, role]);
     if (this.page.dataset.continuations !== labelKey) {
       this.page.querySelectorAll(".page-more,.page-continuation").forEach(node => node.remove());

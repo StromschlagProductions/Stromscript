@@ -1,3 +1,4 @@
+import { pageGeometry, type CustomLayout } from "./custom-layout";
 import { paragraphLayout } from "./paragraph-layout";
 import { AcousticNames, acousticKind, acousticJoin, acousticRuns, documentVocabulary } from "./acoustic-role-names";
 import { outputFontMetricRounding, lineBaselinePixels, type FontMetricRounding } from "./font-metrics";
@@ -58,6 +59,7 @@ export async function output(
     cast?: boolean;
     castAlignment?: "left" | "right";
     takePosition?: string;
+    customLayout?: CustomLayout;
     colors?: Record<string, string>;
     cover?: boolean;
     originalFonts?: import("./original-fonts").OriginalFont[];
@@ -72,7 +74,8 @@ export async function output(
     overviewChannels?: (string | null)[];
   } = {},
 ) {
-  if (profile === "compact" && headingFont) {
+  const layout = pageGeometry(profile, options.customLayout);
+  if (layout.bohemian && headingFont) {
     const f = (fontkit as any).create(new Uint8Array(headingFont));
     if (
       !/bohemian\s*typewriter/i.test(`${f.familyName} ${f.fullName}`) ||
@@ -100,12 +103,12 @@ export async function output(
     metrics[key]=(fontkit as any).create(new Uint8Array(bytes));
   }
   fonts.heading =
-    (profile === "hybrid" || profile === "compact") && headingFont
+    (profile === "hybrid" || layout.bohemian) && headingFont
       ? await pdf.embedFont(headingFont, { subset: true })
-      : profile === "compact"
+      : layout.bohemian
         ? fonts.regular
         : fonts.bold;
-  metrics.heading=headingFont?(fontkit as any).create(new Uint8Array(headingFont)):(profile==="compact"?metrics.regular:metrics.bold);
+  metrics.heading=headingFont?(fontkit as any).create(new Uint8Array(headingFont)):(layout.bohemian?metrics.regular:metrics.bold);
   // CSS uses the original face's ascent/descent in a fixed line box. Using
   // point size itself as baseline had shifted all PDF text down by ~3 pt.
   const baselineOffset=(font:string,size:number,lineHeight?:number)=>{
@@ -117,8 +120,6 @@ export async function output(
       descent=(fontMetricRounding==='ceil'?Math.ceil:Math.round)(-m.descent/m.unitsPerEm*px);
     return .75*lineBaselinePixels(ascent,descent,lineHeight===undefined?undefined:lineHeight/.75);
   };
-  const layout =
-    studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];
   const mm = 72 / 25.4,
     W = 210 * mm,
     H = 297 * mm,
@@ -141,13 +142,13 @@ export async function output(
     } else overview.marks.push({ page, channel, x: strip.x, y: top - 1.5,
       width: strip.width, height: height + 3 });
   };
-  const continuedRole = roleFormat(profile);
+  const continuedRole = roleFormat(profile, layout);
   const noteSize = 10, notePadding = 6;
   const headingCache = new Map<string, ReturnType<typeof continuationHeading>>();
   const heading = (name: string, column?: Column) => {
     const key = (column ? "dual:" : "") + name;
     if (!headingCache.has(key)) headingCache.set(key,
-      continuationHeading(profile, name, column && dualBox(profile, column).width));
+      continuationHeading(profile, name, column && dualBox(profile, column).width, layout));
     return headingCache.get(key)!;
   };
   let pairStart = { page: 0, y: top };
@@ -309,16 +310,16 @@ export async function output(
           ? layout.directionRight
           : own.indentRight;
     const size =
-      b.kind === 0 && (profile === "compact" || profile === "hybrid") ? 14 : 12;
+      b.kind === 0 && (layout.bohemian || profile === "hybrid") ? 14 : 12;
     const parts: { text: string; font: string; underline?: boolean }[] =
       (acousticKind(b.kind) ? acousticRuns(b.runs, acousticNames) : b.runs).map((run) => ({
         underline: !!run[3],
         text: [0, 2].includes(b.kind) ? run[0].toLocaleUpperCase("de") : run[0],
         font: b.kind === 2 ? continuedRole.font :
-          (profile === "hybrid" || profile === "compact") && b.kind === 0 && headingFont
+          b.kind === 0 && (layout.bohemian || (profile === "hybrid" && headingFont))
             ? "heading"
             : (run[1] ||
-              (b.kind === 0 && profile !== "compact") ||
+              (b.kind === 0 && !layout.bohemian) ||
               b.kind === 2
                 ? "bold"
                 : "") + (run[2] || b.kind === 4 ? "italic" : "") || "regular",
@@ -349,7 +350,7 @@ export async function output(
           });
       }
     }
-    const leading=b.kind===0&&profile==="compact"?16:12;
+    const leading=b.kind===0&&layout.bohemian?16:12;
     const content = lines(parts, right - left - (l + r) * mm, size);
     if (!content.length) content.push([]);
     const cast =
@@ -367,8 +368,7 @@ export async function output(
       i === 0 && !noteAtStart
         ? 0
         : (own.spaceBefore ?? (b.kind === 0 ? 2 : [1, 2, 5, 6, 7, 10].includes(b.kind) ? 1 : 0)) *
-          12 *
-          1.15;
+          layout.gap;
     return {
       b,
       i,
@@ -531,14 +531,14 @@ export async function output(
       textOffset = anchorOffset + lineText.length;
       if (first) {
         if (p.b.kind === 0) {
-          const bohemian=profile==='compact'&&!!headingFont;
+          const bohemian=layout.bohemian&&!!headingFont;
           push(left - 12 * mm, String(a.sceneNumber[p.i]), bohemian?'heading':'regular',bohemian?14:12,false,bohemian?16:12);
         }
         if (p.b.kind !== -1 && a.takeNumber[p.i]) {
           const position = p.dual ? columnNumber(p.dual.column) : options.takePosition ?? layout.takePosition;
           const inner = p.dual && dualBox(profile, p.dual.column);
           if (position === "left" || position === "both")
-            push(left + (inner?.left ?? 0) * mm - 12 * mm, String(a.takeNumber[p.i]), profile === "compact" ? "bold" : "regular");
+            push(left + (inner ? inner.left - 12 : layout.takeOffset) * mm, String(a.takeNumber[p.i]), layout.compact ? "bold" : "regular");
           if (position === "right" || position === "both")
             push(right - (inner?.right ?? 0) * mm + 3 * mm, String(a.takeNumber[p.i]));
         }

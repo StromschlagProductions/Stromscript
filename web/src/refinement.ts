@@ -27,6 +27,9 @@ import { get, set } from "idb-keyval";
 import { fromEditor, speakers, project, type Document } from "./model";
 import { analyze, words, text } from "./production";
 import studio from "../../shared/studio.json" with { type: "json" };
+import { isSlot, pageGeometry, readSlot, type Slot, type CustomLayout } from "./custom-layout";
+import { applyGeometry } from "./screen-geometry";
+import { openLayoutEditor } from "./layout-editor";
 import type { Profile } from "./output";
 import { capture, operationIntent, acceptsIntent, activeEntry, saveView, currentView, updateAuthorLayout, workspace, activate, recentEntries, reopenEntry } from "./workspace";
 import { coverDesigner, reports } from "./project";
@@ -176,6 +179,8 @@ export function refine(editor: Editor, persist: () => unknown) {
     100 * (viewport.clientWidth - 16) / (180 * 96 / 25.4))));
   let zoom = 150,
     profile: Profile = "classic",
+    selectedLayout: Profile | Slot = "classic",
+    customLayout: CustomLayout | undefined,
     mode = "pages",
     takePosition = "both",
     cast = true,
@@ -186,7 +191,7 @@ export function refine(editor: Editor, persist: () => unknown) {
   let nativeLegacyAlias:string|undefined;
   const tools = document.createElement("div");
   tools.className = "refinement";
-  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
+  tools.innerHTML = `<div class="quick-tools"></div><select id="profile" aria-label="Layoutprofil"><option value="classic">CALVARIA Classic</option><option value="compact">KADAITCHA Compact</option><option value="custom1">Custom 1</option><option value="custom2">Custom 2</option><option value="edit">Layout bearbeiten …</option></select><button id="view-mode" aria-label="Seitenansicht" aria-pressed="true" title="Seitenansicht · Strg+Alt+A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v8H5z M5 14h14v8H5z M8 5h8 M8 18h8"/></svg></button><input id="font-file" type="file" accept=".ttf,.otf" hidden><select id="heading-font" aria-label="Lokale Schrift" hidden><option value="">Courier Prime</option><option value="bohemian">Bohemian Typewriter</option></select>`;
   document.querySelector("header")!.after(tools);
   tools
     .querySelector(".quick-tools")!
@@ -375,8 +380,8 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   function apply(save = true) {
     document.body.dataset.profile = profile;
-    const geometry =
-      studio.profiles[profile === "compact" ? 1 : profile === "hybrid" ? 2 : 0];
+    const geometry = pageGeometry(profile, customLayout);
+    applyGeometry(geometry, customLayout);
     value("paper").style.paddingBottom = geometry.bottom + "mm";
     document.body.dataset.fontMissing = "false";
     editor.setEditable(!!activeEntry(), false);
@@ -392,7 +397,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     );
     value<HTMLSelectElement>("zoom").value = fitText ? 'fit' : String(zoom);
     document.body.classList.toggle('fit-text', fitText);
-    value<HTMLSelectElement>("profile").value = profile;
+    value<HTMLSelectElement>("profile").value = selectedLayout;
     value<HTMLSelectElement>("take-position").value = takePosition;
     const viewMode = value("view-mode");
     const label = mode === "pages" ? "Seitenansicht" : "Fortlaufende Ansicht";
@@ -409,7 +414,7 @@ export function refine(editor: Editor, persist: () => unknown) {
     const layout = editor.state.doc.attrs.native?.project?.layout;
     if (layout !== observedAuthorLayout) {
       observedAuthorLayout = layout;
-      observedAuthorStamp = JSON.stringify([layout?.profile, layout?.font, layout?.colors, layout?.takePosition, layout?.cast, layout?.castAlignment]);
+      observedAuthorStamp = JSON.stringify([layout?.profile, layout?.customLayouts, layout?.font, layout?.colors, layout?.takePosition, layout?.cast, layout?.castAlignment]);
     }
     return observedAuthorStamp;
   };
@@ -433,12 +438,9 @@ export function refine(editor: Editor, persist: () => unknown) {
         /* view still usable */
       }
     }
-    profile =
-      v.profile === "compact"
-        ? "compact"
-        : v.profile === "hybrid"
-          ? "hybrid"
-          : "classic";
+    selectedLayout = isSlot(v.profile) || v.profile === "compact" || v.profile === "hybrid" ? v.profile : "classic";
+    customLayout = isSlot(selectedLayout) ? readSlot(v.customLayouts, selectedLayout) : undefined;
+    profile = isSlot(selectedLayout) ? customLayout!.base : selectedLayout;
     if (
       profile === "hybrid" &&
       !value<HTMLSelectElement>("profile").querySelector('[value="hybrid"]')
@@ -477,8 +479,17 @@ export function refine(editor: Editor, persist: () => unknown) {
   }
   window.addEventListener("strom-document-changed", () => { loadView(); zoomAnchor?.activate(); });
   value<HTMLSelectElement>("profile").onchange = (e) => {
-    const selected = (e.target as HTMLSelectElement).value as Profile;
-    updateAuthorLayout({ profile: selected, takePosition: selected === "compact" ? "left" : "both" });
+    const select = e.target as HTMLSelectElement, selected = select.value;
+    if (selected === "edit") {
+      select.value = selectedLayout;
+      const menu = select.closest("details");
+      if (menu) menu.open = false;
+      if (activeEntry()) openLayoutEditor(selectedLayout, takePosition);
+    } else if (isSlot(selected)) {
+      updateAuthorLayout({ profile: selected });
+    } else if (selected === "classic" || selected === "compact") {
+      updateAuthorLayout({ profile: selected, takePosition: selected === "compact" ? "left" : "both" });
+    }
   };
   value("view-mode").onclick = () => {
     mode = mode === "pages" ? "continuous" : "pages";
@@ -558,14 +569,14 @@ export function refine(editor: Editor, persist: () => unknown) {
     .catch(() => {});
   function outputSettings() {
     return { profile, font: profile === "hybrid" ? hybridFontBytes : fontBytes,
-      options: { cast, castAlignment, takePosition, colors: { ...project.layout?.colors } } };
+      options: { cast, castAlignment, takePosition, customLayout, colors: { ...project.layout?.colors } } };
   }
   function outputRequest(
     d: Document = fromEditor(editor.getJSON()),
     highlight?: string,
     settings = outputSettings(),
   ) {
-    if(settings.profile==='compact'&&bohemian.pending)throw Error('Bohemian Typewriter wird noch geladen. Bitte kurz warten und die Ausgabe erneut starten.');
+    if((settings.options.customLayout?.bohemian ?? (settings.profile==="compact")) && bohemian.pending)throw Error('Bohemian Typewriter wird noch geladen. Bitte kurz warten und die Ausgabe erneut starten.');
     // Capture text AND all output options before the first asynchronous boundary.
     return {
       document: d, ...settings, options:{...settings.options,originalFonts:captureOutputFonts(d)},highlight,

@@ -293,3 +293,9 @@ Optional hält `project.dialogDoctor` das Format `stromscript.dialog-doctor`, Ve
 Ein optionales Feld `dual` an zwei Rollenzeilen (`kind` 2) stellt ihre Takes nebeneinander: `{ "pair": "<Kennung>", "column": 1 | 2 }`, beide mit derselben Paarkennung. Das Paar gilt nur, wenn der zweite Take unmittelbar auf den ersten folgt; ein Take ist die Rollenzeile mit den direkt anschließenden Spielanweisungen und Dialogen. Sonst werden beide untereinander dargestellt und die Felder bleiben unverändert erhalten. Reihenfolge, Take-Nummern, Rollen, Text und Spielzeit hängen nicht davon ab. Ältere Programmfassungen bewahren das Feld und zeigen beide Takes untereinander. Einzige Auswertung: `web/src/dual-dialogue/pairs.ts` für Editor, PDF und Fountain (`^` hinter dem zweiten Namen).
 
 „Schreibzeile in der Mitte“ und „Rest abdunkeln“ sind Geräteeinstellungen (`stromscript-writing-center`, `stromscript-writing-dim`) und nie Teil des Projekts. Die Auswahl „Skriptnotizen mitdrucken“ wird nicht gespeichert.
+
+## I13 · Eigene Layoutprofile ab V1.6
+
+`project.layout.profile` kennt zusätzlich `custom1` und `custom2`. Die optionalen Einstellungen stehen unter `project.layout.customLayouts` je Platz mit gleichnamigem Schlüssel. Ohne gespeicherte Werte startet Custom 1 mit Classic, Custom 2 mit Compact. Das alte Profil `hybrid` bleibt lesbar.
+
+`base` ist `classic` oder `compact`. `role`, `dialogLeft`, `width` und `directionLeft` sind Millimeter innerhalb des Satzspiegels. `roleBold`, `bohemian`, `tight` und `manual` sind Wahrheitswerte für Rollengewicht, Szenenschrift, engere Absatzabstände und individuelle Position der Spielanweisung. Ohne `manual` folgt die Spielanweisung dem Dialog. Die Auswahl der Schrift enthält keine Fontdaten. Die Leseansicht begrenzt Maße auf den verfügbaren Raum. Farben, Nummern, Textläufe und Absatzkennungen bleiben eigene Daten. Die Dateiversion bleibt 2.

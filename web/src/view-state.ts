@@ -1,7 +1,7 @@
 import type { Document } from "./model";
 import {projectNarrative,projectNarrativeId} from './narrative-timeline/library';
 
-export const authorLayoutKeys = ["profile", "font", "colors", "takePosition", "cast", "castAlignment"] as const;
+export const authorLayoutKeys = ["profile", "customLayouts", "font", "colors", "takePosition", "cast", "castAlignment"] as const;
 /** Compatibility is applied once when loading an old workspace, never by a
  * serializer or Undo. Existing author fields always win over the old cache. */
 export function restoreLegacyView(document: Document, view: Record<string, unknown>) {

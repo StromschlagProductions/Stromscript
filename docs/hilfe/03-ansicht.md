@@ -11,14 +11,25 @@ Ein **Layoutprofil** legt fest, wie Skriptseiten aussehen: Schrift, Ränder, Ein
 
 Wechseln: **Ansicht → Layoutprofil**. Die Auswahl steht direkt im Menü, als erster Eintrag nach dem Trennstrich. Zur Wahl stehen:
 
-- **CALVARIA Classic** – Rollennamen zentriert, Take-Nummern an beiden Seiten.
+- **CALVARIA Classic** – Rollennamen zur Mitte eingerückt, Take-Nummern an beiden Seiten. Die linke Take-Nummer beginnt bündig mit dem Szenentext, Atmo und SFX. Die Szenennummer steht weiter links.
 - **KADAITCHA Compact** – Rollennamen links, Dialog eingerückt, Take-Nummern links; passt mehr auf eine Seite.
+- **Custom 1** und **Custom 2** – zwei eigene Layouts pro Projekt. Custom 1 startet mit CALVARIA Classic, Custom 2 mit KADAITCHA Compact.
 
-Das Profil wird mit dem Projekt gespeichert. Unter **Datei → Google Drive → Bohemian Typewriter einrichten …** richtest du die eigene Originalschrift für KADAITCHA Compact einmal ein; [lokal und privat über Drive](#ansicht-bohemian). Sie wird nicht öffentlich verteilt und nicht ins Projekt eingebettet.
+**Ein eigenes Layout gestalten**
+
+1. Wähle **Ansicht → Layoutprofil → Layout bearbeiten …**. Wähle im Fenster Custom 1 oder Custom 2. Beim Öffnen aus einer Vorlage ist der zugehörige Platz vorausgewählt.
+2. Mit **Ausgangsprofil** übernimmst du alle Layoutwerte der gewählten Vorlage für diesen Platz. **Auf Ausgangsprofil zurücksetzen** stellt deren Werte wieder her. Beide Vorlagen bleiben unverändert.
+3. Wähle für Szenenüberschriften Courier Prime oder Bohemian Typewriter und für Rollennamen Normal oder Fett. Ziehe die Regler für Rollenposition, Dialogposition und Dialogbreite oder nutze die Pfeiltasten. Die Werte beziehen sich auf die Textfläche. Verbreiterst du den Dialog über den rechten Rand hinaus, rückt er nach links.
+4. Eine Spielanweisung folgt automatisch dem Dialog. Wähle **Individuell**, um ihren Anfang selbst zu verschieben. Mit **Kompakt** verringerst du die Absatzabstände. Die Vorschau zeigt Beispieltext.
+5. Die gewählten Werte werden direkt mit dem Projekt gespeichert. **Schließen** beendet die Bearbeitung. Wähle später im Menü das gewünschte Profil. **Rückgängig** nimmt die letzte Änderung zurück.
+
+Seitenränder und die beiden Spalten im Dual Dialog bleiben fest. Formatfarben und Take-Nummern kannst du separat wählen. Bei sehr weit links stehenden Rollen rückt die linke Nummer nach außen, damit sie den Namen nicht verdeckt.
+
+Das Profil wird mit dem Projekt gespeichert. Unter **Datei → Google Drive → Bohemian Typewriter einrichten …** richtest du die eigene Originalschrift für KADAITCHA Compact und eigene Layouts einmal ein; [lokal und privat über Drive](#ansicht-bohemian). Sie wird nicht öffentlich verteilt und nicht ins Projekt eingebettet.
 
 Wo die Take-Nummern stehen, stellst du unabhängig vom Profil unter **Ansicht → Take-Nummern** ein: Beidseitig, Links, Rechts oder Ausgeblendet.
 
-<!-- suchbegriffe: Layout, Profil, Seitenlayout, Seitenformat, Schrift, Schriftart, Courier, Ränder, Einrückung, Classic, Compact, Take-Nummer, Nummerierung -->
+<!-- suchbegriffe: Layout, Profil, Custom 1, Custom 2, Layout bearbeiten, Dialogbreite, Rollenposition, Seitenlayout, Seitenformat, Schrift, Schriftart, Courier, Ränder, Einrückung, Classic, Compact, Take-Nummer, Nummerierung -->
 
 ## Bohemian Typewriter einmalig einrichten {#ansicht-bohemian}
 
@@ -32,7 +43,7 @@ Kann das lokale Speichern nicht bestätigt werden, bleibt die geprüfte Schrift 
 
 Während des Speicherns bleibt der Knopf gesperrt. Bestätigte Zustände erscheinen fett im vorhandenen Erfolgsgrün. Lokale Verfügbarkeit und private Drive-Bestätigung werden getrennt angezeigt. Nach Abschluss ist kein weiterer Upload nötig; erst eine andere Schrift oder eine neue bewusste Bereitstellungswahl bietet erneut Speichern an. Ist die Originalschrift auf diesem Gerät tatsächlich geladen und geprüft, steht im Google-Drive-Menü grün **✓ Bohemian Typewriter – verfügbar**; der Eintrag öffnet weiterhin die Einrichtung. Eine Drive-Verbindung allein genügt dafür nicht. Schon eingerichtete Geräte brauchen keinen neuen Upload.
 
-In KADAITCHA Compact stehen Titel und Szenennummer mit verfügbarer Bohemian Typewriter beide normal in 14 Punkt auf derselben Grundlinie. Nur der Titel ist unterstrichen; die Nummer bleibt in ihrer Nummernspalte. Reguläre Skriptschrift und Take-Nummern behalten ihre Gestaltung.
+In KADAITCHA Compact und in eigenen Layouts mit dieser Szenenschrift stehen Titel und Szenennummer mit verfügbarer Bohemian Typewriter beide normal in 14 Punkt auf derselben Grundlinie. Das gilt auch bei importiertem Fettdruck. Nur der Titel ist unterstrichen, die Nummer bleibt in ihrer Nummernspalte. Reguläre Skriptschrift und Take-Nummern behalten ihre Gestaltung.
 
 Auf einem weiteren Gerät verbindest du STROMSCRIPT mit demselben Konto und Bereich. Eine vorhandene appverwaltete Schrift wird automatisch geladen, erneut geprüft und lokal gespeichert. Danach funktioniert sie auch offline und nach einem Neustart ohne Dateiauswahl. Der erste Abruf benötigt Internet und eine gültige Google-Verbindung; eine erneute Anmeldung kann erforderlich sein. Eine von Hand irgendwo in Drive abgelegte Datei ist nicht automatisch eine für STROMSCRIPT zugängliche Ressource.
 

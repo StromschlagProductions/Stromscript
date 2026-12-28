@@ -416,7 +416,7 @@ test("Hybrid-Altbestand behält seine lokal gespeicherte Schrift", async ({
   );
   await page.reload();
   await expect(page.locator("#profile")).toHaveValue("hybrid");
-  await expect(page.locator("#profile option:not([disabled])")).toHaveCount(2);
+  await expect(page.locator("#profile option:not([disabled])")).toHaveText(["CALVARIA Classic", "KADAITCHA Compact", "Custom 1", "Custom 2", "Layout bearbeiten …"]);
   await expect
     .poll(() =>
       page

@@ -224,7 +224,7 @@ body.native-shell #paper { will-change: auto; }
   contain: layout;
   --indent: 0mm;
   position: relative;
-  margin: 13.8pt 0 0;
+  margin: var(--script-gap, 13.8pt) 0 0;
   min-height: 12pt;
   line-height: 12pt;
   font-style: normal;
@@ -234,13 +234,13 @@ body.native-shell #paper { will-change: auto; }
   /* B33 stores the uppercase text. A second editable CSS transformation can
      invalidate native caret offsets after Unicode case expansion. */
   text-transform: none;
-  margin-top: 27.6pt;
+  margin-top: calc(2 * var(--script-gap, 13.8pt));
   color: var(--kind-0);
   text-decoration: none;
 }
 :is(.tiptap, .script-measure) p[data-kind="2"] {
   --indent: 63.5mm;
-  margin: 13.8pt 0 0 63.5mm;
+  margin: var(--script-gap, 13.8pt) 0 0 63.5mm;
   text-transform: none;
   color: var(--kind-2);
 }
@@ -299,7 +299,7 @@ body.native-shell #paper { will-change: auto; }
   margin-right: var(--own-right, 0);
   margin-left: var(--own-left, 0);
 }
-:is(.tiptap, .script-measure) p[data-kind="1"]:not(:first-child) { margin-top: calc(var(--space-before, 1) * 13.8pt); }
+:is(.tiptap, .script-measure) p[data-kind="1"]:not(:first-child) { margin-top: calc(var(--space-before, 1) * var(--script-gap, 13.8pt)); }
 body[data-format-colors="monochrome"] :is(.tiptap, .script-measure) p[data-kind="1"] { color: var(--kind-1, #000); }
 :is(.tiptap, .script-measure) p[data-kind="0"]::before {
   content: attr(data-number);
@@ -311,7 +311,7 @@ body[data-format-colors="monochrome"] :is(.tiptap, .script-measure) p[data-kind=
 :is(.tiptap, .script-measure) p[data-take]::before {
   content: attr(data-take);
   position: absolute;
-  left: calc(-1 * var(--indent) - 12mm);
+  left: calc(var(--take-offset, -12mm) - var(--indent));
   font-weight: normal;
 }
 :is(.tiptap, .script-measure) p[data-take]::after {
@@ -353,7 +353,7 @@ body[data-cast="hidden"] .scene-cast {
 .scene-heading-text {
   text-decoration: underline;
 }
-body[data-profile="compact"] :is(.tiptap, .script-measure) p[data-kind="0"] {
+body[data-scene-font="bohemian"] :is(.tiptap, .script-measure) p[data-kind="0"] {
   font: 14pt/16pt var(--heading-font);
   text-decoration: none;
 }
@@ -2194,8 +2194,8 @@ body[data-profile="compact"] :is(.tiptap,.script-measure) p[data-take]::before {
 
 /* Generated numbering uses the document face/size, independent of a 14-pt heading. */
 :is(.tiptap,.script-measure) p[data-number]::before {font-family:"Courier Prime";font-size:12pt;line-height:12pt;}
-body[data-profile="compact"][data-bohemian="ready"] :is(.tiptap,.script-measure) p[data-number]::before {font:normal 14pt/16pt var(--heading-font);text-decoration:none;}
-body[data-profile="compact"][data-bohemian="ready"] :is(.tiptap,.script-measure) p[data-kind="0"] .scene-heading-text :is(strong,b,em,i) {font-weight:400;font-style:normal;}
+body[data-scene-font="bohemian"][data-bohemian="ready"] :is(.tiptap,.script-measure) p[data-number]::before {font:normal 14pt/16pt var(--heading-font);text-decoration:none;}
+body[data-scene-font="bohemian"] :is(.tiptap,.script-measure) p[data-kind="0"] :is(.scene-heading-text,strong,b,em,i) {font-weight:400;font-style:normal;}
 
 /* Generated script ink follows the black document text, not shell text. */
 .page-number { color:#000000; }
@@ -2221,7 +2221,7 @@ body[data-profile="compact"][data-bohemian="ready"] :is(.tiptap,.script-measure)
 #script-frame .tiptap.ProseMirror { white-space: pre-wrap; }
 :is(.tiptap, .script-measure) p[data-acoustic-joined="true"] { margin-top: 0; }
 body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-joined { margin-top: 0; }
-body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { margin-top: 13.8pt; }
+body[data-solo="active"] :is(.tiptap, .script-measure) p.solo-sound-separated { margin-top: var(--script-gap, 13.8pt); }
 
 /* I29: a visible check distinguishes view state from a plain command. */
 :is(#focus, #nav, #menu-left-sidebar)::before { content: "✓"; display: inline-block; width: 1.2em; margin-right: 4px; visibility: hidden; }
@@ -2240,3 +2240,25 @@ body.fit-text .zoom select { width: 8em; }
 #project-search .search-results button { display:block; width:100%; text-align:left; white-space:normal; overflow-wrap:anywhere; height:auto; padding:.45em; }
 #project-search small { display:block; opacity:.85; }
 #project-search button[hidden] { display:none; }
+
+/* V1.6 – same insets in the editor and pagination mirror. Paired takes
+   retain the two fixed column boxes and their outside number gutters. */
+body[data-profile] :is(.tiptap,.script-measure) p[data-kind="2"]:not([data-dual]) {
+  --indent: var(--role-left);
+  margin-left: var(--indent);
+}
+body[data-profile] :is(.tiptap,.script-measure) p[data-kind="3"]:not([data-dual]) {
+  --indent: var(--dialog-left);
+  margin-left: var(--indent);
+  margin-right: var(--dialog-right);
+}
+body[data-profile] :is(.tiptap,.script-measure) p[data-kind="4"]:not([data-dual]) {
+  --indent: var(--direction-left);
+  margin-left: var(--indent);
+  margin-right: var(--direction-right);
+}
+body[data-profile] :is(.tiptap,.script-measure) p[data-kind="2"],
+body[data-profile] :is(.tiptap,.script-measure) p[data-kind="2"] :is(strong,b) {
+  font-weight: var(--role-weight);
+}
+:is(.tiptap,.script-measure) p[data-dual] { --take-offset: -12mm; }
