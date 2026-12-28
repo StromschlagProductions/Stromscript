@@ -17,7 +17,7 @@ export async function exportMarkdown(store:LibraryStore,scope:string){const {dat
   const attachments=[...new Set([...value(r,'materials',[]),value(r,'hero',null)].filter((x):x is string=>!!x))];for(const m of attachments){const ref=value(data.records[m],'blob',null);if(ref)text+='\n\n[['+'media/'+ref.hash+'/'+safe(value(data.records[m],'title','Datei'))+']]';}
   files[path]=strToU8('---\nstromscript_id: '+id+'\naliases: '+JSON.stringify(value(r,'aliases',[]))+'\n---\n\n# '+value(r,'title','')+'\n\n'+text);
  }
- for(const [hash,blob]of await media(store,scope,data)){const record=Object.values(data.records).find(r=>value(r,'blob',null)?.hash===hash);files['media/'+hash+'/'+safe(value(record,'title','Datei'))]=new Uint8Array(await blob.arrayBuffer());}
+ for(const [hash,blob]of await media(store,scope,data)){const bytes=new Uint8Array(await blob.arrayBuffer());for(const record of Object.values(data.records))if(value(record,'blob',null)?.hash===hash)files['media/'+hash+'/'+safe(value(record,'title','Datei'))]=bytes;}
  return new Blob([zipSync(files,{level:1}) as Uint8Array<ArrayBuffer>],{type:'application/zip'});
 }
 /** Markdown exchange creates a new world, never guesses an existing identity. */

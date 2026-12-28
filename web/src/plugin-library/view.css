@@ -7,3 +7,5 @@ body.plugin-library-active #document-tabs,body.plugin-library-active .refinement
 .plugin-library input:not([type=checkbox]),.plugin-library select,.plugin-library textarea{background:#fffdf8;color:#000}.plugin-library button{box-shadow:none}.archive-reader .archive-link{box-shadow:none}.archive-head{margin:0;width:100%;flex-shrink:0}.archive-head [role=status]{font-size:var(--archive-control-size)}body.plugin-library-active #workshop-content{overflow:hidden;padding:0}.archive-nav .pane-splitter{height:100%;top:0}
 
 .archive-nav>.pane-splitter{position:absolute;top:0;bottom:0;right:-5px;height:auto;z-index:2}.archive-nav>.pane-splitter::before{background:var(--archive-gold)}
+
+.archive-references>section{margin:0 0 24px}
