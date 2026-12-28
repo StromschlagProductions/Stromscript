@@ -2,7 +2,11 @@
 
 ## V1.6 – Eigene Layoutprofile und drei Korrekturen, 28.12.2026
 
-**Umsetzung für Web und PWA**
+**Veröffentlicht und öffentlich geprüft am 28.12.2026** · [Web-App](https://larseickstaedt.de/Stromscript/) · [Programmcommit 6b67d17](https://github.com/StromschlagProductions/Stromscript/commit/6b67d1790c09f05e2453ebb712637a990e3d010f) · [Veröffentlichungslauf 52261067207](https://github.com/StromschlagProductions/Stromscript/actions/runs/52261067207) · [Versionsangaben auf Start- und Produktseite](https://github.com/StromschlagProductions/StromschlagProductions.github.io/commit/7bd4c957d8b784f12093c5b2f6c78832be173350).
+
+Die vier Browsergruppen meldeten 1.451 bestandene und 181 übersprungene Tests. Der erste Lauf war an zwei Prüfungen der früheren Nummernposition gescheitert. Jetzt prüfen sie die genauen Koordinaten für beide Vorlagen, auch im Umbruchtest mit 80 Takes. Alle Zoomstufen, Schreibtempo, PWA-Update und Rückweg bestanden.
+
+Alle 114 öffentlichen Pfade im Offline-Verzeichnis stimmten mit den Prüfsummen des Service Workers überein. An einer lokalen Kopie der ausgelieferten Dateien bestanden 16 gezielte Tests und sechs Paketprüfungen in Chromium und WebKit. Der Wechsel von V1.5.3 erhielt offenen Text und einen wartenden Upload in beiden Browsern. Die Prüfungen verwendeten synthetische Projekte, eine Testschrift für Bohemian Typewriter und simuliertes Google Drive. Die optische Beurteilung mit der privaten Originalschrift bleibt beim Autor.
 
 - **I13 / I29** Unter Ansicht → Layoutprofil gibt es neben den unveränderlichen Vorlagen Custom 1, Custom 2 und „Layout bearbeiten …“. Änderungen gelten pro Projekt. Das Fenster zeigt eine Beispielseite und erlaubt den Wechsel der Ausgangsvorlage und das Zurücksetzen je Platz. Szenenschrift, Position und Gewicht des Rollennamens, Dialogposition und -breite, automatische oder individuelle Position der Spielanweisung und Absatzabstände sind einstellbar. Seitenränder und die beiden Spalten im Dual Dialog bleiben fest. Formatfarben und Take-Nummern behalten ihre eigenen Bedienelemente.
 - **I57** In CALVARIA Classic beginnen linke Take-Nummern an der Textkante der Szene, bei „Links“ und „Beidseitig“. Die Szenennummer bleibt weiter außen. Bei nebeneinanderstehenden Takes bleiben die Spaltenränder für die Nummern frei.
