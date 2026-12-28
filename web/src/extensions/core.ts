@@ -25,10 +25,12 @@ export const coreReady=(async()=>{
 export const coreEnabled=(id:CoreId)=>flags[id];
 export const watchCore=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 export const beforeCoreDisable=(fn:(id:CoreId)=>Promise<void>|void)=>{guards.add(fn);return()=>{guards.delete(fn);};};
+function savedFlags(){try{const s=JSON.parse(localStorage.getItem(key)??'null');if(s?.version===1&&corePlugins.every(p=>typeof s.enabled?.[p.id]==='boolean'))return Object.fromEntries(corePlugins.map(p=>[p.id,s.enabled[p.id]])) as typeof flags;}catch{}return undefined;}
+async function flushDisabling(next:typeof flags){for(const p of corePlugins)if(flags[p.id]&&!next[p.id])for(const guard of guards)await guard(p.id);}
 let changing=false;
 export async function setCore(id:CoreId,on:boolean){
- if(changing)throw Error('Eine Änderung wird noch gespeichert.');if(flags[id]===on)return;
- changing=true;try{if(!on)for(const guard of guards)await guard(id);const next={...flags,[id]:on};localStorage.setItem(key,JSON.stringify({version:1,enabled:next}));flags=next;for(const listener of listeners)listener();}finally{changing=false;}
+ if(changing)throw Error('Eine Änderung wird noch gespeichert.');
+ changing=true;try{const change=async()=>{const next={...(savedFlags()??flags),[id]:on};await flushDisabling(next);localStorage.setItem(key,JSON.stringify({version:1,enabled:next}));flags=next;for(const listener of listeners)listener();};if(navigator.locks)await navigator.locks.request('stromscript-core-plugins',change);else await change();}finally{changing=false;}
 }
 /** An owned UI/action lifetime; enabling mounts once, disabling disposes once. */
 export function coreLifetime(id:CoreId,mount:()=>void|(()=>void)){
@@ -36,7 +38,10 @@ export function coreLifetime(id:CoreId,mount:()=>void|(()=>void)){
  const update=()=>{if(coreEnabled(id)===active)return;active=coreEnabled(id);if(active)dispose=mount()||undefined;else{dispose?.();dispose=undefined;}};
  const unwatch=watchCore(update);update();return()=>{unwatch();dispose?.();};
 }
-window.addEventListener('storage',e=>{if(e.key!==key||!e.newValue)return;try{const s=JSON.parse(e.newValue);if(s.version!==1||!corePlugins.every(p=>typeof s.enabled?.[p.id]==='boolean'))return;
- // A second window must flush drafts before adopting a disabling preference.
- void(async()=>{for(const p of corePlugins)if(flags[p.id]&&!s.enabled[p.id])for(const guard of guards)await guard(p.id);flags={...s.enabled};for(const l of listeners)l();})().catch(()=>{});
-}catch{}});
+let externalChanges=Promise.resolve();
+window.addEventListener('storage',e=>{
+ if(e.key!==key||!e.newValue)return;
+ const raw=e.newValue;
+ // Serialize asynchronous draft flushes and discard superseded notifications.
+ externalChanges=externalChanges.then(async()=>{if(localStorage.getItem(key)!==raw)return;const next=savedFlags();if(!next)return;await flushDisabling(next);if(localStorage.getItem(key)!==raw)return;flags=next;for(const l of listeners)l();}).catch(error=>{window.dispatchEvent(new CustomEvent('strom-core-error',{detail:String(error)}));});
+});
