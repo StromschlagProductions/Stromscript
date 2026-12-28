@@ -18,7 +18,7 @@ suchbegriffe: Erweiterungen, Plugins, Core-Plugins, aktivieren, deaktivieren, ab
 
 Bei einer neuen Installation sind alle vier aus. Beim Update einer bestehenden Installation bleiben sie zunächst an. Du kannst jede Kombination wählen. Das Ausschalten entfernt die zugehörigen Ansichten und Aktionen. Bereits geschriebene Ideen, Modellzuordnungen und Notizen bleiben erhalten. Beim erneuten Einschalten findest du sie wieder.
 
-Wird ein geöffneter Bereich ausgeschaltet, sichert STROMSCRIPT die laufende Eingabe und wechselt zurück zum Skript. Schlägt das Sichern fehl, bleibt der Bereich erreichbar und das Fenster erklärt den Fehler. Ideenpool und Story Forge teilen weiterhin dieselben Gedanken, lassen sich aber unabhängig voneinander anzeigen. Bereits platzierte Skriptnotizen bleiben auch ohne Ideenpool im Skript sichtbar, bearbeitbar und speicherbar.
+Wird ein geöffneter Bereich ausgeschaltet, sichert STROMSCRIPT die laufende Eingabe und wechselt zurück zum Skript. Schlägt das Sichern fehl, bleibt der Bereich erreichbar und das Fenster erklärt den Fehler. Ideenpool und Story Forge teilen weiterhin dieselben Gedanken, lassen sich aber unabhängig voneinander anzeigen. Bereits platzierte Skriptnotizen bleiben auch ohne Ideenpool im Skript sichtbar, bearbeitbar und speicherbar. Die Projektsuche kann sie auch dann direkt im Skript zeigen, wenn beide Gedankenansichten ausgeschaltet sind.
 
 George und Steven im Intro und im Über-Fenster sind von diesem Schalter unabhängig. Diktieren, Schreibmaschinensound, Dialogdoktor, Suchen, Rechtschreibung, Rollen, PDF und die übrigen regulären Schreibwerkzeuge bleiben feste Programmfunktionen.
 
