@@ -829,6 +829,28 @@ Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 
 
 
+## I59 – Programmweite Erweiterungsverwaltung und Plugin-Schnittstelle, 28.12.2026
+
+**Als nächster Entwicklungsschritt vorgesehen.** Die Web-App soll auf Wunsch direkt mit „Skript“ beginnen. Die Erweiterungen werden einmal für alle Projekte gewählt. Eine Zuordnung von Skripten zu einer Welt oder Serie bleibt davon unabhängig. Die Umsetzung und Veröffentlichung stehen aus.
+
+### Erster nutzbarer Schritt
+
+- Unter **Werkzeuge → Erweiterungen …** lassen sich Idea Lab, Ideenpool, Story Forge und George & Steven einzeln schalten. Für neue Installationen starten die vier ausgeschaltet, bei bestehenden bleiben sie zum Übergang eingeschaltet. Eine getroffene Wahl bleibt bei Neustart, Projektwechsel und Update bestehen. Bei unklarer Erkennung einer bisherigen Installation vorhandene Arbeit zugänglich halten.
+- Zugehörige Navigation, Reiter, Menü- und Kontextbefehle, Tastaturzugänge und Hintergrundaktionen konsistent schalten. Bei deaktiviertem Idea Lab steht „Skript“ oben. Die KI-Beratung lässt sich vollständig aus der Bedienung nehmen. Das separat einstellbare Intro mit George und Steven bleibt davon unabhängig. Diktieren und Schreibmaschinensound bleiben reguläre Funktionen.
+- Story Forge und der rechte Ideenpool verwenden dieselben Gedanken. Beide Ansichten lassen sich unabhängig schalten. Verknüpfungen, Modellzuordnungen und bereits eingefügte Skriptnotizen erhalten. Skriptnotizen bleiben im Editor bearbeitbar. Beim Abschalten eines gerade offenen Bereichs laufende Eingaben sichern, einen sichtbaren Bereich auswählen und den Fokus sinnvoll zurückgeben. Keine verdeckten Aktionen und keine Datenlöschung durch Abschalten.
+- Abnahme mit allen 16 Schalterkombinationen, insbesondere auch bei ungesicherten Änderungen, nach Neustart und offline. Wiederaktivierung zeigt dieselben Inhalte ohne Duplikate. Schreiben, Rückgängig, Speichern, Synchronisation, Diktieren und PDF-Ausgabe mitprüfen.
+
+### Grundlage für eigene nachladbare Erweiterungen
+
+- Eine gemeinsame, dokumentierte Schnittstelle für Kennung, Version, Kompatibilität, Aktivierung, Abmeldung, Navigation, Kontextaktionen, Hilfe und abgegrenzten Datenzugriff vorsehen. Die bestehenden vier Funktionen können integriert bleiben.
+- Für spätere eigene, geprüfte Module ist ein eigener Katalog mit Installation, Updates und Deinstallation vorgesehen. Nutzerdaten getrennt von den installierten Dateien erhalten. Paketformat und Bereitstellung technisch ausarbeiten. Kein offener Marktplatz. Die Web-App muss bei nicht erreichbarem Katalog, fehlerhaftem Update oder inkompatiblem Modul schreibfähig bleiben.
+- Mit einem internen Testmodul Laden, Deaktivieren, Wiederaktivieren, Offline-Start und Fehlerfälle nachweisen. Keine sichtbaren Platzhalter für noch fehlende Erweiterungen.
+
+### Anschließende Fachthemen
+
+- **I42 – World Bible** als erstes zusätzliches Plugin vorgesehen. Mehrere frei benannte Welten, freiwillige Verknüpfungen zwischen Welten und freie Hintergrundtexte ohne Steckbriefpflicht. Weltwissen darf weit über die Skriptinhalte hinausgehen. Kontextübernahme, Obsidian-Import, geprüfte KI-Vorschläge und eine getrennte öffentliche Auswahl sind spätere Optionen.
+- **I43 – Serie** als möglicher eigener Zusatz. Eigenständige Folgen mit ihren jeweiligen Dramaturgien nebeneinander auf einer gemeinsamen Zeitleiste zeigen. Eine zweite, über die Folgengrenzen durchgehende Ebene macht den großen Erzählbogen sichtbar. Sprung aus der Übersicht in die passende Folge vorsehen. Keine Pflichtbewertungen der Spannung. Eine Chronologie der erzählten Ereignisse bleibt separat. Für I42 und I43 sind eigene spätere Aufträge vorgesehen.
+
 ## I42 – Gemeinsame Serienbibel
 
 **Am 23.12.2026 ausdrücklich als künftiger Aufgabenpunkt bestätigt, kein Implementierungsauftrag.** Gemeinsames Nachschlagewissen für mehrere zusammengehörende Hörspielprojekte, insbesondere die ITH-Saga. Konkretisiert die bereits erhaltenen Bibel-/Kontinuitätsziele I03/I08; getrennt von freien Stoffideen im Idea Lab (I41).
