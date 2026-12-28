@@ -1,7 +1,7 @@
 import {emptyLibrary,validateLibrary,canonical,mergeLibraries,writeFields,validOwner,uuid,mediaHashes,type LibraryData,type Fields,type Field,type RecordData,type History} from './model';
 import {digest} from '../extensions/package';
 export type Binding={accountId:string;root:string};
-export type Space={key:string;owner:string;id:string;label:string;clock:LibraryData['clock'];revision:number;pending:boolean;binding?:Binding;readOnly?:boolean;receipt?:string};
+export type Space={key:string;owner:string;id:string;label:string;clock:LibraryData['clock'];revision:number;pending:boolean;dataLength?:number;binding?:Binding;readOnly?:boolean;receipt?:string};
 export type Snapshot={space:Space;data:LibraryData;device:string};
 type Config={version:1;device:string;scope:string;bound:boolean};
 const request=<T>(q:IDBRequest<T>)=>new Promise<T>((resolve,reject)=>{q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error??Error('Archiv konnte nicht gelesen werden.'));});
@@ -27,7 +27,7 @@ export class LibraryStore{
  private announce(scope:string){try{this.channel?.postMessage({owner:this.owner,scope});}catch{}queueMicrotask(()=>this.changed(scope,false));}
  private async config(tx:IDBTransaction){const config=await request<Config|undefined>(tx.objectStore('config').get(this.owner));if(config&&(config.version!==1||typeof config.device!=='string'||typeof config.scope!=='string'||typeof config.bound!=='boolean'))throw Error('Unbekannte Archivablage. Vorhandene Daten bleiben erhalten.');return config;}
  private async metadata(tx:IDBTransaction,scope:string){const s=await request<Space|undefined>(tx.objectStore('spaces').get(this.key(scope)));if(!s||s.owner!==this.owner||!Number.isSafeInteger(s.revision)||s.revision<0)throw Error('Der Archivbereich ist nicht verfügbar. Vorhandene Daten bleiben erhalten.');return s;}
- private makeSpace(id:string,label:string,binding?:Binding):Space{return {key:this.key(id),owner:this.owner,id,label,clock:{},revision:0,pending:false,...binding?{binding}:{}};}
+ private makeSpace(id:string,label:string,binding?:Binding):Space{return {key:this.key(id),owner:this.owner,id,label,clock:{},revision:0,pending:false,dataLength:canonical(emptyLibrary(this.plugin,this.library)).length,...binding?{binding}:{}};}
  private async read(tx:IDBTransaction,scope:string):Promise<Snapshot>{
   const [config,space,rows,history]=await Promise.all([this.config(tx),this.metadata(tx,scope),request<{space:string;id:string;record:RecordData}[]>(tx.objectStore('records').index('space').getAll(this.key(scope))),request<{space:string;id:string;history:History}[]>(tx.objectStore('history').index('space').getAll(this.key(scope)))]);
   if(!config?.device)throw Error('Archiv wurde noch nicht geöffnet.');const data=emptyLibrary(this.plugin,this.library);data.clock=space.clock;
@@ -45,14 +45,15 @@ export class LibraryStore{
   if(canonical(before.data)===canonical(next))return before;
   for(const [id,record]of Object.entries(next.records))if(canonical(before.data.records[id]??null)!==canonical(record))tx.objectStore('records').put({space:before.space.key,id,record});
   for(const [id,history]of Object.entries(next.history))if(!before.data.history[id])tx.objectStore('history').put({space:before.space.key,id,history});
-  const space={...before.space,clock:next.clock,revision:before.space.revision+1,pending:true};tx.objectStore('spaces').put(space);return {space,data:next,device:before.device};
+  const space={...before.space,clock:next.clock,revision:before.space.revision+1,pending:true,dataLength:canonical(next).length};tx.objectStore('spaces').put(space);return {space,data:next,device:before.device};
  }
  async mutate(scope:string,action:(data:LibraryData,device:string)=>LibraryData){const db=await this.database(),result=await transaction(db,['config','spaces','records','history'],'readwrite',async tx=>{const before=await this.read(tx,scope);return this.save(tx,before,action(before.data,before.device));});this.announce(scope);return result;}
  async patch(scope:string,id:string,patch:Partial<Fields>,observed:Partial<Record<Field,string[]>>,retain=false){
+  if(retain){const s=await this.mutate(scope,(data,device)=>writeFields(data,id,patch,device,observed,true));return {record:s.data.records[id],space:s.space};}
   const db=await this.database(),result=await transaction(db,['config','spaces','records','history'],'readwrite',async tx=>{
    const [c,space,row]=await Promise.all([this.config(tx),this.metadata(tx,scope),request<{record:RecordData}|undefined>(tx.objectStore('records').get([this.key(scope),id]))]);
    if(!c||space.readOnly||!row)throw Error('Dieser Archiveintrag kann nicht bearbeitet werden.');const mini=emptyLibrary(this.plugin,this.library);mini.clock=space.clock;mini.records[id]=row.record;
-   const next=writeFields(mini,id,patch,c.device,observed,retain);validateLibrary(next);const updated={...space,clock:next.clock,revision:space.revision+1,pending:true};
+   const next=writeFields(mini,id,patch,c.device,observed);validateLibrary(next);const priorLength=space.dataLength??canonical((await this.read(tx,scope)).data).length,dataLength=priorLength+canonical(next.records[id]).length-canonical(row.record).length+canonical(next.clock).length-canonical(space.clock).length;if(dataLength>256*1024*1024)throw Error('Der Archivbestand erreicht die Speicherformatgrenze. Diese Änderung wurde nicht gespeichert; der bisherige Bestand bleibt lesbar.');const updated={...space,clock:next.clock,revision:space.revision+1,pending:true,dataLength};
    tx.objectStore('records').put({space:space.key,id,record:next.records[id]});tx.objectStore('spaces').put(updated);for(const [id,history]of Object.entries(next.history))tx.objectStore('history').put({space:space.key,id,history});
    return {record:next.records[id],space:updated};
   });this.announce(scope);return result;
@@ -72,7 +73,7 @@ export class LibraryStore{
   * independent, read-only snapshot including raw attachments atomically. */
  async connect(binding:Binding,label:string,check:()=>void){binding={accountId:binding.accountId,root:binding.root};const db=await this.database();
   const id=await transaction(db,['config','spaces','records','history','blobs'],'readwrite',async tx=>{const c=await this.config(tx);if(!c)throw Error('Archiv wurde noch nicht geöffnet.');const spaces=await request<Space[]>(tx.objectStore('spaces').index('owner').getAll(this.owner));check();let target=spaces.find(s=>!s.readOnly&&s.binding?.accountId===binding.accountId&&s.binding.root===binding.root);
-   if(!target&&!c.bound){const local=await this.read(tx,'local');check();const backup={...this.makeSpace('local-backup:'+uuid(),'Lokale Ausgangskopie'),clock:local.data.clock,readOnly:true};tx.objectStore('spaces').put(backup);
+   if(!target&&!c.bound){const local=await this.read(tx,'local');check();const backup={...this.makeSpace('local-backup:'+uuid(),'Lokale Ausgangskopie'),clock:local.data.clock,dataLength:canonical(local.data).length,readOnly:true};tx.objectStore('spaces').put(backup);
     for(const name of ['records','history','blobs'])for(const row of await request<any[]>(tx.objectStore(name).index('space').getAll(local.space.key)))tx.objectStore(name).put({...row,space:backup.key});
     target={...local.space,label,binding,pending:!!Object.keys(local.data.records).length};
    }target??=this.makeSpace('drive:'+JSON.stringify([binding.accountId,binding.root]),label,binding);check();tx.objectStore('spaces').put(target);tx.objectStore('config').put({...c,bound:true,scope:target.id},this.owner);return target.id;
