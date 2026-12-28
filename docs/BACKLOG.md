@@ -1,5 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I34 / B58 – Eigene Schreibmaschinenklänge für Sondertasten, 28.12.2026
+
+**Für die nächste Änderungsrunde vorgemerkt.** Die drei Originale liegen in Lars’ ChatGPT-Bibliothek, hochgeladen am 28.12.2026. Über die folgenden Dateinamen auffindbar. Noch keine Änderung am Programm.
+
+| Taste | Aufnahme | Dauer |
+| --- | --- | --- |
+| Leertaste | `typew-space.wav` | 163 ms |
+| Umschalt (Shift), Strg, Alt | `typew-shift.wav` | 189 ms |
+| Rücktaste (Backspace) und Entf (Del) | `typew-backspace.wav` | 248 ms |
+
+- Im Skripteditor bei aktiviertem Schreibmaschinensound den passenden Klang einmal je Anschlag spielen. Für Umschalt, Strg und Alt den Tastendruck selbst berücksichtigen. Keine Wiederholung beim Halten. Tastenkürzel müssen weiter funktionieren.
+- Bei Leerzeichen den gewöhnlichen Anschlag ersetzen. Beim tatsächlichen Löschen den bisherigen tieferen Ersatzklang aus B58 ersetzen. Normale Anschläge und Enter beibehalten.
+- Alle drei WAVs sind Stereo-PCM mit 48 kHz und 16 Bit. Die Leertaste hat rund 11 dB mehr Spitzenpegel als die beiden anderen. Beim Einbau im Schreibfluss aufeinander abstimmen und über den bestehenden Lautstärkeregler führen. Stummschaltung und Offlinebetrieb prüfen.
+
 ## V1.6 – Eigene Layoutprofile und drei Korrekturen, 28.12.2026
 
 **Veröffentlicht und öffentlich geprüft am 28.12.2026** · [Web-App](https://larseickstaedt.de/Stromscript/) · [Programmcommit 6b67d17](https://github.com/StromschlagProductions/Stromscript/commit/6b67d1790c09f05e2453ebb712637a990e3d010f) · [Veröffentlichungslauf 52261067207](https://github.com/StromschlagProductions/Stromscript/actions/runs/52261067207) · [Versionsangaben auf Start- und Produktseite](https://github.com/StromschlagProductions/StromschlagProductions.github.io/commit/7bd4c957d8b784f12093c5b2f6c78832be173350).
