@@ -1,5 +1,19 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## Akute To-do-Liste für die nächste Runde
+
+**28.12.2026 · Zwei offene Verbesserungswünsche nach V1.5.3**
+
+### I57 – CALVARIA Classic · Linke Take-Nummern am Textanfang ausrichten
+
+- Bei „nur links“ und „beidseitig“ die linke Take-Nummer so weit nach rechts rücken, dass ihre erste Ziffer exakt an der linken Textkante von Szenenüberschrift (EXT./INT.), Atmo und Soundeffekten beginnt. Die Textkante bestimmt den Einzug.
+- Die Szenennummer bleibt weiter links an ihrer bisherigen Position. So unterscheiden sich Szene und Take auf den ersten Blick. Rechte Take-Nummern, Skripttext und andere Layoutprofile bleiben unverändert.
+- In Schreibansicht und PDF mit ein- und mehrstelligen Nummern prüfen. Als Referenz dient das beschriebene Fade-In-Layout der ersten CALVARIA-Seite mit „Teufelsküche“ und dem ersten Take der Erzählerin.
+
+### I58 – Hilfe · Direkt zur STROMSCRIPT-Homepage
+
+- Den bestehenden Eintrag „Homepage“ unter „Hilfe“ in „STROMSCRIPT-Homepage“ umbenennen und direkt die [STROMSCRIPT-Produktseite](https://larseickstaedt.de/stromscript.html) öffnen.
+- Das Ziel aus I56 wechselt von der allgemeinen Startseite zur Produktseite. Der Link öffnet sich weiterhin in einem neuen Tab. Das geöffnete Skript bleibt im bisherigen Tab erhalten.
 
 ## V1.5.3 – Tiefencheck von Schreiben, Filtern und Ausgabe, 28.12.2026
 
