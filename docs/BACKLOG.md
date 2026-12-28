@@ -12,7 +12,9 @@
 
 - Im Skripteditor bei aktiviertem Schreibmaschinensound den passenden Klang einmal je Anschlag spielen. Für Umschalt, Strg und Alt den Tastendruck selbst berücksichtigen. Keine Wiederholung beim Halten. Tastenkürzel müssen weiter funktionieren.
 - Bei Leerzeichen den gewöhnlichen Anschlag ersetzen. Beim tatsächlichen Löschen den bisherigen tieferen Ersatzklang aus B58 ersetzen. Normale Anschläge und Enter beibehalten.
-- Alle drei WAVs sind Stereo-PCM mit 48 kHz und 16 Bit. Die Leertaste hat rund 11 dB mehr Spitzenpegel als die beiden anderen. Beim Einbau im Schreibfluss aufeinander abstimmen und über den bestehenden Lautstärkeregler führen. Stummschaltung und Offlinebetrieb prüfen.
+- **Pegelabgleich für den Einbau vorbereitet.** In der STROMSCRIPT-Bibliothek liegen `STROMSCRIPT_Schreibmaschinensounds_I34.zip` mit allen zehn abgestimmten WAV-Dateien (Mono, 48 kHz, 16 Bit) und `STROMSCRIPT_Tippfolge.wav` zum Vergleich. Für die nächste Runde diesen Satz verwenden. Die Tabelle nennt die ursprünglichen Uploads.
+- Die sechs Standardanschläge sind behutsam angeglichen. Der Rücklauf C bleibt unverändert. Die drei Sonderklänge sind auf die übrigen Anschläge abgestimmt, Umschalt etwas zurückhaltender für schnelle Kombinationen. Keine erneute Einzel-Normalisierung. Den bisherigen Ersatzklang für Löschen samt Tempo- und Pegelabsenkung ablösen.
+- Alle Klänge über denselben Lautstärkeregler führen. Beim Einbau schnelles Tippen, Kombinationen, Stummschaltung und Offlinebetrieb prüfen.
 
 ## V1.6 – Eigene Layoutprofile und drei Korrekturen, 28.12.2026
 
