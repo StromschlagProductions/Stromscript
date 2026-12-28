@@ -1,5 +1,33 @@
 {
   "format": "stromscript.catalog",
   "version": 1,
-  "plugins": []
+  "plugins": [
+    {
+      "manifest": {
+        "format": "stromscript.plugin",
+        "formatVersion": 1,
+        "apiVersion": 2,
+        "id": "de.stromscript.the-archives",
+        "name": "The Archives",
+        "description": "Deine Welten, Figuren und Hintergründe: privates Autorenwiki mit Bildern, Skriptfundstellen, Verknüpfungen und eigener Offline-Ablage.",
+        "icon": "▣",
+        "version": "1.0.0",
+        "host": {
+          "min": "1.8.0",
+          "maxExclusive": "2.0.0"
+        },
+        "permissions": [
+          "library",
+          "library.media",
+          "library.sync",
+          "library.capture",
+          "projects.read",
+          "projects.navigate"
+        ],
+        "main": "plugin.wasm"
+      },
+      "url": "https://raw.githubusercontent.com/StromschlagProductions/Stromscript/extensions-catalog/releases/de.stromscript.the-archives/1.0.0.stromplugin",
+      "sha256": "af633c22d07a16b252bd6ed37f69b5e8c9a31b916a76a60c71ed6e57e81ec2cd"
+    }
+  ]
 }
