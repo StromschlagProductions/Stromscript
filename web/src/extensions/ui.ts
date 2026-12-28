@@ -1,3 +1,4 @@
+import {closeHistory} from '@tiptap/pm/history';
 import type {Editor} from '@tiptap/core';
 import type {Ideas} from '../ideas';
 import {corePlugins,coreEnabled,setCore,watchCore,coreLifetime} from './core';
@@ -56,8 +57,8 @@ export function initializeExtensions(editor:Editor,ideas:Ideas){
  coreLifetime('assistants',()=>{const b=button(tools,'George & Steven fragen …',()=>askIdeas(ideas));return()=>b.remove();});
  initializeExtensionSurfaces();
  void extensionRuntime.initialize({
-  read:()=>{const d=fromEditor(editor.getJSON());return {documentId:d.documentId,blocks:d.blocks.map(({id,kind,runs})=>({id,kind,runs}))};},
+  read:()=>{const owner=activeEntry();if(!owner)return null;const d=fromEditor(editor.getJSON());return {documentId:d.documentId??owner.id,blocks:d.blocks.map(({id,kind,runs})=>({id,kind,runs}))};},
   list:()=>allProjectEntries().map(({id,name})=>({id,name})),
-  insert:async text=>{if(!activeEntry())throw Error('Zuerst ein Skript öffnen.');const doc=editor.state.doc,selection=editor.state.selection;const {dialog:d,scope}=documentModal('Plugin-Text ins Skript übernehmen',false);el('p',d,'Der folgende Text wird an der aktuellen Schreibstelle eingefügt:');const preview=el('textarea',d);preview.value=text;preview.readOnly=true;preview.setAttribute('aria-label','Plugin-Textvorschau');return new Promise<boolean>(resolve=>{let accepted=false;button(d,'Einfügen',()=>{if(scope.valid()&&editor.state.doc===doc&&editor.state.selection.eq(selection)&&editor.isEditable){editor.commands.insertContent(text.replace(/\r\n?/g,'\n').split('\n').map(line=>({type:'paragraph',content:line?[{type:'text',text:line}]:[]})));accepted=true;d.close();}else{el('p',d,'Die Schreibstelle hat sich geändert. Bitte neu anfordern.');}});d.addEventListener('close',()=>resolve(accepted),{once:true});});},
+  insert:async text=>{if(!activeEntry())throw Error('Zuerst ein Skript öffnen.');const doc=editor.state.doc,selection=editor.state.selection;const {dialog:d,scope}=documentModal('Plugin-Text ins Skript übernehmen',false);el('p',d,'Der folgende Text wird an der aktuellen Schreibstelle eingefügt:');const preview=el('textarea',d);preview.value=text;preview.readOnly=true;preview.setAttribute('aria-label','Plugin-Textvorschau');return new Promise<boolean>(resolve=>{let accepted=false;button(d,'Einfügen',()=>{if(scope.valid()&&editor.state.doc===doc&&editor.state.selection.eq(selection)&&editor.isEditable){editor.view.dispatch(closeHistory(editor.state.tr));const inserted=editor.commands.insertContent(text.replace(/\r\n?/g,'\n').split('\n').map(line=>({type:'paragraph',content:line?[{type:'text',text:line}]:[]})));editor.view.dispatch(closeHistory(editor.state.tr));if(inserted){accepted=true;d.close();}else el('p',d,'Der Text konnte an dieser Stelle nicht eingefügt werden.');}else{el('p',d,'Die Schreibstelle hat sich geändert. Bitte neu anfordern.');}});d.addEventListener('close',()=>resolve(accepted),{once:true});});},
  }).catch(e=>{extensionErrors.set('host',String(e));});
 }

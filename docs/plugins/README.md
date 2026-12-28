@@ -25,7 +25,7 @@ Modulaufrufe über `emit`:
 | `projects.list` | lokale Projektkennungen und Namen, keine Speicherbindungen | `projects.list` |
 | `project.insert` | `text`; eigene Vorschau und Bestätigung des Autors, normale Undo-Transaktion | `project.insert` |
 
-Optionales `requestId` wird in der Antwort unverändert zurückgegeben. Fehler ohne `requestId` beenden das fehlerhafte Modul. Jede privilegierte Operation prüft die Berechtigung hostseitig. `project.insert` prüft zusätzlich Dokumentinkarnation, Revision und Schreibauswahl nach der Bestätigung. Kein API-Zugriff auf Tokens, Drive-Pfade, Zugangsdaten, private Schriften, Browserablage anderer Plugins oder Projektlöschung. Keine automatische Übertragung; es gibt keinen Netzimport.
+Optionales `requestId` wird in der Antwort unverändert zurückgegeben. Hostantworten sind auf 2 MiB UTF-8 begrenzt; eine zu große Antwort liefert einen kontrollierten Fehler. Fehler ohne `requestId` beenden das fehlerhafte Modul. Jede privilegierte Operation prüft die Berechtigung hostseitig. `project.insert` prüft zusätzlich Dokumentinkarnation, Revision und Schreibauswahl nach der Bestätigung. Kein API-Zugriff auf Tokens, Drive-Pfade, Zugangsdaten, private Schriften, Browserablage anderer Plugins oder Projektlöschung. Keine automatische Übertragung; es gibt keinen Netzimport.
 
 ## Oberflächen
 

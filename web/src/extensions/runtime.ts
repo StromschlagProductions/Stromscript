@@ -37,7 +37,7 @@ class Live {
    else if(m.op==='projects.list'){this.allowed('projects.list');if(this.staging)throw Error('Projektzugriff erst nach Aktivierung.');value=host.list();}
    else if(m.op==='project.insert'){this.allowed('project.insert');if(this.staging||typeof m.text!=='string'||m.text.length>100000)throw Error('Ungültige Einfügeanfrage.');value=await host.insert(m.text);}
    else throw Error('Unbekannter Plugin-Aufruf.');
-   if(m.requestId!==undefined)this.worker.postMessage({type:'event',event:{type:'response',requestId:m.requestId,ok:true,value}});
+   if(m.requestId!==undefined){const response={type:'response',requestId:m.requestId,ok:true,value};if(new TextEncoder().encode(JSON.stringify(response)).length>2*1024*1024)throw Error('Die Antwort überschreitet die API-1-Nachrichtengrenze von 2 MiB.');this.worker.postMessage({type:'event',event:response});}
   }catch(error){if(m.requestId!==undefined)this.worker.postMessage({type:'event',event:{type:'response',requestId:m.requestId,ok:false,error:String(error)}});else throw error;}
  }
  private owned(entry:Contribution):OwnedContribution{return {...entry,plugin:this.record.offer.manifest.id,invoke:()=>{if(!this.dead)void this.event({type:'command',id:entry.id}).catch(e=>this.fail(e));},read:key=>Object.hasOwn(this.data.values,key)?this.data.values[key]:null,write:(key,value)=>this.write(key,value)};}
