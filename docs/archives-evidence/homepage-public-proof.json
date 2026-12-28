@@ -1,0 +1,28 @@
+{
+  "expectedCommit": "357ce8e0f6ffc65f7779803631ca8285da72402e",
+  "version": "1.8",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/stromscript.html",
+      "status": 200
+    },
+    {
+      "path": "/Stromscript/build-info.json",
+      "status": 200
+    }
+  ],
+  "program": {
+    "schemaVersion": 1,
+    "sourceCommit": "357ce8e0f6ffc65f7779803631ca8285da72402e",
+    "version": "1.8.0",
+    "channel": "stable",
+    "productVersion": "V1.8",
+    "mode": "production",
+    "entry": "/Stromscript/assets/main-BfxRoxKF.js"
+  },
+  "passed": true
+}

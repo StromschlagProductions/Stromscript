@@ -8,7 +8,9 @@ Audio Drama Writing Studio von Stromschlag Productions.
 
 ## Aktuelle Entwicklungsgrundlage
 
-`feature/web-workplace-publication` enthält den veröffentlichten Stand **V1.7** ([Katalog](docs/BACKLOG.md), [Lieferbericht V1.7](docs/RESULT_V17_WEB.md)). Vor einer Aufgabe dessen aktuellen Remote-Head und Katalog lesen. `main` ist nur Startseite und Archiv eines älteren Programmstands; nicht daraus veröffentlichen und keine neueren Funktionen durch einen Rücksprung verlieren.
+`feature/web-workplace-publication` enthält den veröffentlichten Stand **V1.8** ([Katalog](docs/BACKLOG.md), [Lieferbericht V1.8](docs/RESULT_V18_WEB.md)). Vor einer Aufgabe dessen aktuellen Remote-Head und Katalog lesen. `main` ist nur Startseite und Archiv eines älteren Programmstands; nicht daraus veröffentlichen und keine neueren Funktionen durch einen Rücksprung verlieren.
+
+The Archives 1.0.0 ist als freiwillige eigenständige WASM-Erweiterung über **Werkzeuge → Erweiterungen …** installierbar. Welten, Einträge und Originalmaterialien bleiben unabhängig von Skripten lokal/offline verfügbar; optionaler privater Drive-Abgleich und vollständige Sicherung gehören dazu. [Bedienung](docs/hilfe/19-the-archives.md) · [API 1 und 2](docs/plugins/README.md).
 
 Der Anwender hat Solo/Mute und die dunkle Chrome-App-Titelleiste praktisch bestätigt. Die Druckabnahme des Gelbtons bleibt offen. Bericht: [Rollen-Solo](docs/RESULT_20261220_ROLLEN_SOLO.md).
 

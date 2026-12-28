@@ -1,0 +1,20 @@
+[
+  {
+    "previous": "92db76747cd6a2ccc8427843c0505227dd7654c7",
+    "candidate": "357ce8e0f6ffc65f7779803631ca8285da72402e",
+    "waitingUpdateNoTakeover": true,
+    "existingIdeasAndUnknownFieldsPreserved": true,
+    "notesAndReceiptsPreserved": true,
+    "offlineProcessRestart": true,
+    "sharedScriptNoteAfterUpdate": true
+  },
+  {
+    "previous": "92db76747cd6a2ccc8427843c0505227dd7654c7",
+    "candidate": "357ce8e0f6ffc65f7779803631ca8285da72402e",
+    "waitingUpdateNoTakeover": true,
+    "existingIdeasAndUnknownFieldsPreserved": true,
+    "notesAndReceiptsPreserved": true,
+    "offlineProcessRestart": true,
+    "sharedScriptNoteAfterUpdate": true
+  }
+]

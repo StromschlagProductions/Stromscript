@@ -1,12 +1,14 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
-## V1.8 / I42 – The Archives und B73/I07, I34/B58, I29/I59 in Arbeit
+## V1.8 / I42 – The Archives und B73/I07, I34/B58, I29/I59 vollständig geliefert
 
-Eigener Branch `feature/archives-v1-8` auf tatsächlichem Produktstand `b8cd946`. Bibliotheks-API 2 und echtes optionales The-Archives-WASM 1.0.0 implementiert; Diktierbelegung, zehn Original-WAVs und letzte Erweiterungs-Menüposition im selben Kandidaten. Gezielte lokale Speicher-/Drive-/Bedienprüfungen bestanden; vollständige Qualifikation und gemeinsame Web/PWA-/Katalog-/Homepage-Veröffentlichung noch nicht abgeschlossen. [Aktueller Integrationsstand](COORDINATION_ARCHIVES_V18.md), [API-/Speichervertrag](plugins/LIBRARY_API2.md), [Bedienung](hilfe/19-the-archives.md). Historische Lieferungen und unabhängige Folgeideen bleiben erhalten.
+**Veröffentlicht und öffentlich nachgeprüft am 28.12.2026 (UTC).** STROMSCRIPT **V1.8**, Programmcommit `357ce8e0f6ffc65f7779803631ca8285da72402e`, [erfolgreicher serieller Veröffentlichungslauf 52398365445](https://github.com/StromschlagProductions/Stromscript/actions/runs/52398365445). The Archives **1.0.0** ist aus dem wirklichen öffentlichen Katalog installierbar; Katalogcommit `8110dbb`, Homepagecommit `b3b3f4b`. B73/I07, die zehn Original-WAVs (I34/B58) und die letzte Erweiterungs-Menüposition (I29/I59) sind enthalten. Vollständige Browsermatrix, gebautes Paket, alle Zoomstufen, V1.7-Update, 515 öffentliche Playwright-Fälle und vier zusätzliche native Chrome-/PWA-Prüfschritte erfolgreich. [Lieferbericht mit Aufnahmen und tatsächlichen Grenzen](RESULT_V18_WEB.md), [API-/Speichervertrag](plugins/LIBRARY_API2.md), [Bedienung](hilfe/19-the-archives.md). Persönliche Google-/Geräteabnahmen bleiben ausgewiesen; historische Lieferungen und unabhängige Folgeideen bleiben erhalten.
 
 ## B73 / I07 – Diktieren verliert Rollentasten bei neuer Szene mit I oder E
 
-**Hohe Priorität für die nächste Fehlerkorrektur · gemeldet und in der Belegungslogik nachgestellt am 28.12.2026 · offen**
+**Mit V1.8 vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Programm `357ce8e`, [Lieferbericht mit Prüfungen und Aufnahmen](RESULT_V18_WEB.md).
+
+Ursprünglicher Befund und Abnahmepunkte:
 
 1. Diktieren starten. Vor der ersten Szenenüberschrift zwei Rollen anlegen oder per Plus zuweisen. Darius liegt auf 1, Elmar auf 2.
 2. Mit I „Aufnahmestudio, abends“ diktieren. Sobald die Überschrift eingefügt ist, sind beide Tasten leer. 1 startet keinen Take für Darius.
@@ -20,14 +22,14 @@ Eigener Branch `feature/archives-v1-8` auf tatsächlichem Produktstand `b8cd946`
 
 ## I29 / I59 – „Erweiterungen …“ im Menü „Werkzeuge“ immer zuletzt, 28.12.2026
 
-**Für die nächste Änderungsrunde zusammen mit I34 / B58 vorgemerkt.** „Erweiterungen …“ steht immer am unteren Ende von „Werkzeuge“. „George & Steven fragen …“ bleibt bei aktivierter Beratung als eigener Zugang erhalten und steht direkt darüber. Der bisherige Zugang in Story Forge bleibt unverändert. Bei deaktivierter Beratung entfällt der Beratungsbefehl wie bisher.
+**Mit V1.8 vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Programm `357ce8e`, [Lieferbericht mit Prüfungen und Aufnahmen](RESULT_V18_WEB.md). „Erweiterungen …“ steht immer am unteren Ende von „Werkzeuge“. „George & Steven fragen …“ bleibt bei aktivierter Beratung als eigener Zugang erhalten und steht direkt darüber. Der bisherige Zugang in Story Forge bleibt unverändert. Bei deaktivierter Beratung entfällt der Beratungsbefehl wie bisher.
 
 - In V1.7 hängt `web/src/extensions/ui.ts` den Beratungsbefehl nach der Erweiterungsverwaltung an. Die Reihenfolge auch beim erneuten Aktivieren und beim Laden weiterer Plugins stabil halten.
 - Mit und ohne aktivierte Beratung, nach mehrfachem Umschalten und nach Neustart prüfen. „Erweiterungen …“ bleibt genau einmal als letzter Menüpunkt erreichbar, auch per Tastatur.
 
 ## I34 / B58 – Eigene Schreibmaschinenklänge für Sondertasten, 28.12.2026
 
-**Für die nächste Änderungsrunde vorgemerkt.** Die drei Originale liegen in Lars’ ChatGPT-Bibliothek, hochgeladen am 28.12.2026. Über die folgenden Dateinamen auffindbar. Noch keine Änderung am Programm.
+**Mit V1.8 vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Programm `357ce8e`, [Lieferbericht mit Prüfungen und Aufnahmen](RESULT_V18_WEB.md). Die zehn WAV-Dateien des abgestimmten ZIP wurden bytegleich übernommen. Die ursprünglichen Aufnahmen und Anforderungen bleiben nachfolgend dokumentiert.
 
 | Taste | Aufnahme | Dauer |
 | --- | --- | --- |
@@ -920,7 +922,9 @@ In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewrite
 
 ## I42 – The Archives · gemeinsames Autorenarchiv, Stand 28.12.2026
 
-**Erstes zusätzliches Plugin für STROMSCRIPT, bisheriger Arbeitstitel World Bible.** Grundentwurf angenommen. Am bestehenden Entwurf mit bebildertem Eintrag orientieren, keine weitere Gestaltungsrunde voraussetzen. Bezüge I03, I08, I41, I43, I59. Die Serienübersicht bleibt ein eigenes Vorhaben.
+**Mit V1.8 vollständig Web/PWA geliefert und öffentlich nachgeprüft.** Programm `357ce8e`, [Lieferbericht mit Prüfungen und Aufnahmen](RESULT_V18_WEB.md). Eigenständig installierbares The Archives 1.0.0, API 2, im beauftragten V1.0-Umfang. Weitergehende Serienübersicht und KI-Auswertung bleiben eigene Vorhaben.
+
+**Erstes zusätzliches Plugin für STROMSCRIPT, bisheriger Arbeitstitel World Bible.** Angenommener Ausgangsentwurf: Am bestehenden Entwurf mit bebildertem Eintrag orientieren, keine weitere Gestaltungsrunde voraussetzen. Bezüge I03, I08, I41, I43, I59. Die Serienübersicht bleibt ein eigenes Vorhaben.
 
 ### Bedienung und Gestaltung
 
@@ -936,7 +940,7 @@ In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewrite
 
 - Stabile eigene Kennungen für Welten, Einträge, Medien und Verweise vorsehen. Umbenennen und Verschieben darf keine Verknüpfungen zerstören. Bei fehlender Quelle verständlichen Status anzeigen. Bestehende Projekt- und Rollenidentitäten erhalten.
 - Offline nutzbar, mit Wiederherstellung und optionalem Google-Drive-Abgleich über den Host. Sicherung einschließlich Medien und Verweisen prüfen. Markdown-Austausch mit Obsidian berücksichtigen. Keine unbemerkten Überschreibungen bei konkurrierenden Änderungen. Archivdaten auch nach Deaktivierung und Deinstallation erhalten.
-- Die Plugin-API 1 bietet einfache Formularfelder, Lesen des aktuellen Skripts, Projektliste und begrenzten lokalen JSON-Speicher. Für Baumansicht, Medien, Projektauszüge, Quellsprünge, Import und Drive die nötigen kontrollierten Hostfunktionen versioniert ergänzen. Keine privaten Zugangsdaten oder freien Netz- und DOM-Zugriffe an Plugins geben. Nur synthetische Testinhalte veröffentlichen.
+- Ausgangslage V1.7: Die Plugin-API 1 bietet einfache Formularfelder, Lesen des aktuellen Skripts, Projektliste und begrenzten lokalen JSON-Speicher. Für Baumansicht, Medien, Projektauszüge, Quellsprünge, Import und Drive die nötigen kontrollierten Hostfunktionen versioniert ergänzen. Keine privaten Zugangsdaten oder freien Netz- und DOM-Zugriffe an Plugins geben. Nur synthetische Testinhalte veröffentlichen.
 
 **Status:** Für die Umsetzung konkretisiert. Noch keine Produktlieferung. **Verbindlich im selben Entwicklungsdurchgang für STROMSCRIPT V1.8 mit The Archives (I42) einplanen:** B73/I07 (hohe Priorität, Rollentasten beim Diktieren nach I und E erhalten, einschließlich der oben beschriebenen Abnahme), I29/I59 (Erweiterungen als letzter Menüpunkt) und I34/B58 (abgestimmte Schreibmaschinenklänge). B73 unabhängig vom Plugin im Diktiermodus beheben und prüfen.
 
