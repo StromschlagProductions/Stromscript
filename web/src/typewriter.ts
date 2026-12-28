@@ -8,6 +8,9 @@ import key4 from '../../assets/audio/typewriter-approved/anschlag-a-4.wav?url&no
 import key5 from '../../assets/audio/typewriter-approved/anschlag-a-5.wav?url&no-inline';
 import key6 from '../../assets/audio/typewriter-approved/anschlag-a-6.wav?url&no-inline';
 import carriage from '../../assets/audio/typewriter-approved/ruecklauf-C.wav?url&no-inline';
+import space from '../../assets/audio/typewriter-approved/typew-space.wav?url&no-inline';
+import modifier from '../../assets/audio/typewriter-approved/typew-shift.wav?url&no-inline';
+import erase from '../../assets/audio/typewriter-approved/typew-backspace.wav?url&no-inline';
 import provenance from '../../assets/audio/typewriter-approved/README.md?url&no-inline';
 import './typewriter.css';
 
@@ -20,9 +23,10 @@ export function initializeTypewriter(editor:Editor){
  let context:AudioContext|undefined,gain:GainNode|undefined,loading:Promise<void>|undefined,buffers:AudioBuffer[]=[],failure='',last=-1,disposed=false;
  const voices=new Set<AudioBufferSourceNode>(),lifetime=new AbortController();
  let panel:HTMLDialogElement|undefined;
- type Stroke='key'|'return'|'erase';
- type Intent={owner:ReturnType<typeof activeEntry>;kind:Stroke;at:number;block:number;text:string;composition?:boolean};
- let intent:Intent|undefined,compositionBase:Intent|undefined,physicalText=false,composing=false,compositionPhysical=false;
+ type Stroke='key'|'return'|'erase'|'space'|'modifier';
+ type Intent={owner:ReturnType<typeof activeEntry>;kind:Stroke;at:number;block:number;text:string;size:number;composition?:boolean};
+ let intent:Intent|undefined,compositionBase:Intent|undefined,physicalText=false,physicalSpace=false,composing=false,compositionPhysical=false;
+ const heldModifiers=new Set<string>();
  const scriptTarget=(target:EventTarget|null)=>target instanceof Element&&editor.view.dom.contains(target)&&!target.closest('.script-note')&&target.closest('.tiptap')===editor.view.dom;
  const usable=()=>enabled&&!disposed&&!!activeEntry()&&editor.isEditable;
  const render=()=>{if(!panel?.open)return;panel.querySelector<HTMLInputElement>('#typewriter-enabled')!.checked=enabled;panel.querySelector<HTMLInputElement>('#typewriter-volume')!.value=String(Math.round(volume*100));panel.querySelector('output')!.textContent=Math.round(volume*100)+' %';panel.querySelector<HTMLElement>('[role=status]')!.textContent=failure||(!enabled?'Ausgeschaltet':buffers.length?'Klänge bereit':'Klänge werden geladen …');};
@@ -32,7 +36,7 @@ export function initializeTypewriter(editor:Editor){
   if(disposed||failure)return;
   if(!loading)loading=(async()=>{
    context??=new AudioContext();if(!gain){gain=context.createGain();gain.gain.value=enabled?volume:0;gain.connect(context.destination);}
-   const decoded=await Promise.all([key1,key2,key3,key4,key5,key6,carriage].map(async url=>{const response=await fetch(url);if(!response.ok)throw Error('Klänge sind auf diesem Gerät noch nicht verfügbar.');return context!.decodeAudioData(await response.arrayBuffer());}));
+   const decoded=await Promise.all([key1,key2,key3,key4,key5,key6,carriage,space,modifier,erase].map(async url=>{const response=await fetch(url);if(!response.ok)throw Error('Klänge sind auf diesem Gerät noch nicht verfügbar.');return context!.decodeAudioData(await response.arrayBuffer());}));
    if(!disposed)buffers=decoded;
   })().catch(()=>{failure='Klänge konnten nicht geladen werden. Schreiben bleibt möglich; zum erneuten Versuch aus- und einschalten.';}).finally(render);
   return loading;
@@ -40,33 +44,36 @@ export function initializeTypewriter(editor:Editor){
  function activate(){if(!enabled||disposed)return;prepare();if(context?.state==='suspended')void context.resume().catch(()=>{});}
  function play(kind:Stroke){
   // No delayed playback or queue. Already playing samples retain their tails.
-  if(!usable()||buffers.length!==7||context?.state!=='running'||!gain||voices.size>=24)return;
-  let choice=6;
-  if(kind!=='return'){choice=Math.floor(Math.random()*(last<0?6:5));if(last>=0&&choice>=last)choice++;last=choice;}
+  if(!usable()||buffers.length!==10||context?.state!=='running'||!gain||voices.size>=24)return;
+  let choice={return:6,space:7,modifier:8,erase:9,key:0}[kind];
+  if(kind==='key'){choice=Math.floor(Math.random()*(last<0?6:5));if(last>=0&&choice>=last)choice++;last=choice;}
   const source=context.createBufferSource();source.buffer=buffers[choice];voices.add(source);
-  // Deleting is a duller, quieter stroke of the same machine.
-  const dull=kind==='erase'?context.createGain():undefined;
-  if(dull){source.playbackRate.value=.78;dull.gain.value=.65;source.connect(dull);dull.connect(gain);}else source.connect(gain);
-  source.onended=()=>{voices.delete(source);source.disconnect();dull?.disconnect();};source.start();
+  source.connect(gain);
+  source.onended=()=>{voices.delete(source);source.disconnect();};source.start();
  }
  function enable(value:boolean){enabled=value;intent=undefined;if(!enabled)stop();else{failure='';if(!buffers.length)loading=undefined;activate();if(gain&&context)gain.gain.setValueAtTime(volume,context.currentTime);}remember();render();}
- const makeIntent=(kind:Stroke):Intent=>({kind,owner:activeEntry(),at:performance.now(),block:editor.state.selection.$from.index(0),text:editor.state.selection.$from.parent.textContent});
+ const makeIntent=(kind:Stroke):Intent=>({kind,owner:activeEntry(),at:performance.now(),block:editor.state.selection.$from.index(0),text:editor.state.selection.$from.parent.textContent,size:editor.state.doc.content.size});
  const down=(event:KeyboardEvent)=>{
   if(!event.isTrusted||!scriptTarget(event.target))return;
   intent=undefined;physicalText=false;if(!usable())return;activate();
+  if(['Shift','Control','Alt'].includes(event.key)){
+   if(!event.repeat&&!heldModifiers.has(event.code)){heldModifiers.add(event.code);play('modifier');}return;
+  }
   if(composing||event.isComposing){compositionPhysical=true;return;}
   // Holding the key deletes on, but sounds once, like a held letter.
   if((event.key==='Backspace'||event.key==='Delete')&&!event.defaultPrevented&&!event.repeat&&!event.shiftKey&&!event.altKey){intent=makeIntent('erase');return;}
   if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
   if(event.key==='Enter')intent=makeIntent('return');
-  else physicalText=Array.from(event.key).length===1;
+  else {physicalText=Array.from(event.key).length===1;physicalSpace=event.key===' ';}
  };
  editor.view.dom.addEventListener('keydown',down,{capture:true,signal:lifetime.signal});
  editor.view.dom.addEventListener('keyup',()=>{physicalText=false;if(!intent?.composition)intent=undefined;},{signal:lifetime.signal});
+ window.addEventListener('keyup',event=>heldModifiers.delete(event.code),{signal:lifetime.signal});
+ window.addEventListener('blur',()=>{heldModifiers.clear();intent=undefined;physicalText=false;},{signal:lifetime.signal});
  editor.view.dom.addEventListener('beforeinput',event=>{
   if(!event.isTrusted||!scriptTarget(event.target)||!usable()||composing||event.isComposing)return;
   if(intent?.composition&&['insertText','insertCompositionText','insertFromComposition'].includes(event.inputType))return;
-  if(physicalText&&event.inputType==='insertText'&&event.data)intent=makeIntent('key');
+  if(physicalText&&event.inputType==='insertText'&&event.data)intent=makeIntent(physicalSpace?'space':'key');
   else if(intent?.kind==='erase'?!event.inputType.startsWith('delete'):!['insertLineBreak','insertParagraph'].includes(event.inputType))intent=undefined;
   physicalText=false;
  },{capture:true,signal:lifetime.signal});
@@ -90,15 +97,16 @@ export function initializeTypewriter(editor:Editor){
   if(pending.owner!==activeEntry()||performance.now()-pending.at>200){intent=undefined;return;}
   const block=editor.state.doc.maybeChild(pending.block);
   if(pending.kind==='key'&&block?.textContent===pending.text)return;
+  if(pending.kind==='erase'&&editor.state.doc.content.size>=pending.size){intent=undefined;return;}
   intent=undefined;play(pending.kind);
  };
  editor.on('update',updated);
- const changed=()=>{intent=undefined;physicalText=false;composing=false;compositionPhysical=false;compositionBase=undefined;};
+ const changed=()=>{intent=undefined;physicalText=false;physicalSpace=false;heldModifiers.clear();composing=false;compositionPhysical=false;compositionBase=undefined;};
  window.addEventListener('strom-document-changed',changed,{signal:lifetime.signal});
  function show(){
   if(panel?.open){panel.focus();return;}
   const d=panel=document.createElement('dialog');d.className='typewriter-settings';d.setAttribute('aria-label','Schreibmaschinensound');
-  d.innerHTML='<h2>Schreibmaschinensound</h2><label><input id="typewriter-enabled" type="checkbox"> Schreibmaschinensound aktivieren</label><label>Lautstärke <input id="typewriter-volume" type="range" min="0" max="100" step="1" aria-label="Lautstärke"><output></output></label><p role="status"></p><a class="typewriter-sources" target="_blank" rel="noopener noreferrer">CC0-Quellen und Bearbeitung</a><button type="button">Schließen</button>';
+  d.innerHTML='<h2>Schreibmaschinensound</h2><label><input id="typewriter-enabled" type="checkbox"> Schreibmaschinensound aktivieren</label><label>Lautstärke <input id="typewriter-volume" type="range" min="0" max="100" step="1" aria-label="Lautstärke"><output></output></label><p role="status"></p><a class="typewriter-sources" target="_blank" rel="noopener noreferrer">Quellen und Bearbeitung</a><button type="button">Schließen</button>';
   d.querySelector<HTMLAnchorElement>('a')!.href=provenance;
   const close=()=>{d.close();d.remove();if(panel===d)panel=undefined;};
   d.querySelector('button')!.onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close();});

@@ -28,15 +28,20 @@ test('approved keyboard samples really render, vary without repeats, overlap and
  await d(page).getByRole('button',{name:'Schließen',exact:true}).click();await editor(page);await page.keyboard.type('abcdef gh');await count(page,9);
  const typed=await starts(page);expect(new Set(typed.map((s:any)=>s.buffer)).size).toBeGreaterThan(1);for(let i=1;i<typed.length;i++)expect(typed[i].buffer).not.toBe(typed[i-1].buffer);expect(typed.every((s:any)=>s.rate===1&&s.when===0)).toBe(true);
  await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.energy)).toBeGreaterThan(.001);await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.peak)).toBeGreaterThan(.001);
- const silentBefore=(await starts(page)).length;
- for(const key of ['Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Control+z','Control+y'])await page.keyboard.press(key);
- await page.keyboard.insertText('Eingefügter ganzer Text bleibt stumm.');await count(page,silentBefore);
- await page.keyboard.press('Control+f');const search=page.getByRole('dialog',{name:'Suchen und Ersetzen',exact:true});await search.getByLabel('Suchen nach',{exact:true}).fill('Suchfeld bleibt stumm');await search.getByRole('button',{name:'Schließen',exact:true}).click();await count(page,silentBefore);
+ const beforeShortcuts=(await starts(page)).length;
+ for(const key of ['Delete','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])await page.keyboard.press(key);
+ await count(page,beforeShortcuts);
+ // V1.8: shortcut text stays silent; the physical Control key has its own sound.
+ await page.keyboard.press('Control+z');await count(page,beforeShortcuts+1);const control=(await starts(page)).at(-1);
+ await page.keyboard.press('Control+y');await count(page,beforeShortcuts+2);expect((await starts(page)).at(-1).buffer).toBe(control.buffer);
+ await page.keyboard.insertText('Eingefügter ganzer Text bleibt stumm.');await count(page,beforeShortcuts+2);
+ await page.keyboard.press('Control+f');const search=page.getByRole('dialog',{name:'Suchen und Ersetzen',exact:true});await search.getByLabel('Suchen nach',{exact:true}).fill('Suchfeld bleibt stumm');await search.getByRole('button',{name:'Schließen',exact:true}).click();await count(page,beforeShortcuts+3);
+ const silentBefore=beforeShortcuts+3;
  await editor(page);await page.keyboard.press('Enter');await count(page,silentBefore+1);const carriage=(await starts(page)).at(-1);expect(carriage.buffer).not.toBe(typed[0].buffer);
  await page.keyboard.down('x');await page.keyboard.down('x');await page.keyboard.down('x');await page.keyboard.up('x');await count(page,silentBefore+2);
- // Deleting sounds duller, once per press, and only when something disappears.
- await page.keyboard.down('Backspace');await page.keyboard.down('Backspace');await page.keyboard.up('Backspace');await count(page,silentBefore+3);const erased=(await starts(page)).at(-1);expect(erased.rate).toBeCloseTo(.78);expect(erased.buffer).not.toBe(carriage.buffer);
- await page.keyboard.press('ArrowLeft');await page.keyboard.press('Delete');await count(page,silentBefore+4);await page.keyboard.press('End');await page.keyboard.press('Control+Backspace');await count(page,silentBefore+5);
+ // V1.8: the supplied delete recording, unmodified and once per physical press.
+ await page.keyboard.down('Backspace');await page.keyboard.down('Backspace');await page.keyboard.up('Backspace');await count(page,silentBefore+3);const erased=(await starts(page)).at(-1);expect(erased.rate).toBe(1);expect(erased.buffer).not.toBe(carriage.buffer);
+ await page.keyboard.press('ArrowLeft');await page.keyboard.press('Delete');await count(page,silentBefore+4);await page.keyboard.press('End');await page.keyboard.press('Control+Backspace');await count(page,silentBefore+6);
  const before=(await starts(page)).length;await page.locator('.tiptap').evaluate((e:any)=>{e.dispatchEvent(new CompositionEvent('compositionstart',{data:''}));e.dispatchEvent(new InputEvent('beforeinput',{data:'Diktat',inputType:'insertText',bubbles:true}));e.editor.commands.insertContent('Programmgesteuert');e.dispatchEvent(new CompositionEvent('compositionend',{data:'Diktat'}));});await count(page,before);
  await settings(page);await d(page).getByLabel('Lautstärke',{exact:true}).fill('37');await d(page).getByLabel('Schreibmaschinensound aktivieren').uncheck();await d(page).locator('.window-head').focus();await page.screenshot({path:info.outputPath('typewriter-settings.png')});
  const captured=await page.evaluate(()=>{const p=(window as any).__typewriterCapture;return {starts:p.starts,stops:p.stops,ended:p.ended,peak:p.peak,energy:p.energy,frames:p.frames,sampleRate:p.sampleRate,pcm:p.pcm};});
@@ -71,4 +76,28 @@ test('native browser composition commits at most one audible stroke rather than 
  await expect(page.locator('.tiptap')).toContainText('ä');try{await count(page,1);}finally{const trace=await page.evaluate(()=>({events:(window as any).__imeTrace,audio:(window as any).__typewriterCapture.contexts[0]?.state}));console.log('FOUR_IME_TRACE',JSON.stringify(trace));writeFileSync(info.outputPath('ime-trace.json'),JSON.stringify(trace,null,2));}await expect.poll(()=>page.evaluate(()=>(window as any).__typewriterCapture.energy)).toBeGreaterThan(.001);
  await session.send('Input.imeSetComposition',{text:'b',selectionStart:1,selectionEnd:1});await session.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Process',windowsVirtualKeyCode:229});await session.send('Input.imeSetComposition',{text:'',selectionStart:0,selectionEnd:0});await session.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Process',windowsVirtualKeyCode:229});await expect(page.locator('.tiptap')).toHaveText('ä');await count(page,1);
  await session.detach();
+});
+
+function suppliedDuration(name:string){
+ const b=readFileSync('../assets/audio/typewriter-approved/'+name);let rate=0,channels=0,bits=0,bytes=0;
+ for(let at=12;at+8<=b.length;){const tag=b.toString('ascii',at,at+4),size=b.readUInt32LE(at+4);if(tag==='fmt '){channels=b.readUInt16LE(at+10);rate=b.readUInt32LE(at+12);bits=b.readUInt16LE(at+22);}if(tag==='data')bytes=size;at+=8+size+(size%2);}
+ return bytes/(rate*channels*bits/8);
+}
+test('V1.8 · special keys use the exact supplied recordings at original speed without repeated modifiers or empty deletes',async({page})=>{
+ await open(page);await settings(page);await d(page).getByLabel('Schreibmaschinensound aktivieren').check();await expect(d(page).locator('p[role=status]')).toHaveText('Klänge bereit');await d(page).locator('.window-close').click();await editor(page);
+ const original=await page.locator('.tiptap').evaluate((el:any)=>el.editor.state.doc.toJSON());
+ let n=0,modifierBuffer:number|undefined;
+ for(const key of ['Shift','Control','Alt']){
+  await page.keyboard.down(key);await count(page,++n);const stroke=(await starts(page)).at(-1);expect(stroke.rate).toBe(1);expect(stroke.duration).toBeCloseTo(suppliedDuration('typew-shift.wav'),4);if(modifierBuffer!==undefined)expect(stroke.buffer).toBe(modifierBuffer);modifierBuffer=stroke.buffer;
+  await page.keyboard.down(key);await page.keyboard.down(key);await count(page,n);await page.keyboard.up(key);
+ }
+ expect(await page.locator('.tiptap').evaluate((el:any)=>el.editor.state.doc.toJSON())).toEqual(original);
+ await page.keyboard.press('Delete');await count(page,n);
+ await page.keyboard.press('Space');await count(page,++n);const space=(await starts(page)).at(-1);expect(space.duration).toBeCloseTo(suppliedDuration('typew-space.wav'),4);expect(space.rate).toBe(1);expect(space.buffer).not.toBe(modifierBuffer);
+ await page.keyboard.type('x');await count(page,++n);expect((await starts(page)).at(-1).buffer).not.toBe(space.buffer);
+ await page.keyboard.press('Backspace');await count(page,++n);const erased=(await starts(page)).at(-1);expect(erased.duration).toBeCloseTo(suppliedDuration('typew-backspace.wav'),4);expect(erased.rate).toBe(1);expect(erased.buffer).not.toBe(space.buffer);expect(erased.buffer).not.toBe(modifierBuffer);
+ await page.locator('.tiptap').evaluate((el:any)=>{el.editor.commands.setTextSelection(1);el.editor.view.focus();});await page.keyboard.press('Delete');await count(page,++n);expect((await starts(page)).at(-1).buffer).toBe(erased.buffer);
+ expect(await page.locator('.tiptap').evaluate((el:any)=>el.editor.state.doc.textContent)).toBe('');
+ await page.keyboard.press('Delete');await count(page,n);
+ await settings(page);await d(page).getByLabel('Schreibmaschinensound aktivieren').uncheck();await d(page).locator('.window-close').click();await editor(page);for(const key of ['Shift','Control','Alt','Space','Backspace','Delete'])await page.keyboard.press(key);await count(page,n);
 });

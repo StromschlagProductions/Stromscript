@@ -39,6 +39,9 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
   const spokenNotes = new Set<string>();
   let sceneKey = "", cast: string[] = [], follow = true, names: string[] = [], rest: ReturnType<typeof setTimeout> | undefined, side: string | undefined, sideClosed = false, focused = false;
   const casts = new WeakMap<Entry, Map<string, string[]>>();
+  // Only the synchronous insertion of an explicitly dictated new scene inherits
+  // the current keys. Visiting an existing scene still restores its own choice.
+  let sceneInheritance: string[] | undefined;
   const recognizer = new Recognizer(), unknown = new UnknownWords();
   const main = document.querySelector<HTMLElement>("main")!;
 
@@ -69,7 +72,8 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
     sceneKey = key;
     const known = new Set(allRoles().map(role => role.id));
     const saved = owner && casts.get(owner)?.get(key);
-    cast = [...new Set([...(saved ?? []), ...inScene])].filter(id => known.has(id));
+    cast = [...new Set(saved ?? [...(sceneInheritance ?? []), ...inScene])].filter(id => known.has(id));
+    if (saved === undefined && sceneInheritance) keepCast();
   }
   function keepCast() {
     if (!owner) return;
@@ -280,7 +284,10 @@ export function initializeDictation(editor: Editor, scriptNotes: DictatedNotes) 
         if (note) { spokenNotes.add(note); done.push({ note, order: take.order, directions: [] }); } else message = "Die Notiz konnte hier nicht angelegt werden.";
         continue;
       }
-      const edit = insertTake(editor, take.speaker, take.result, directions.map(other => other.result).join(", "), spokenNotes);
+      let edit: TakeEdit | undefined;
+      sceneInheritance = take.speaker === 0 ? [...cast] : undefined;
+      try { edit = insertTake(editor, take.speaker, take.result, directions.map(other => other.result).join(", "), spokenNotes); }
+      finally { sceneInheritance = undefined; }
       for (const other of directions) other.nodes.remove();
       waiting = waiting.filter(other => !directions.includes(other));
       if (edit) done.push({ edit, order: take.order, directions }); else message = "Der Take konnte hier nicht eingefügt werden.";

@@ -15,6 +15,8 @@ export function appendExtensionContext(menu:HTMLElement,valid:()=>boolean){
 export function initializeExtensionSurfaces(){
  const tools=[...document.querySelectorAll('header nav > details')].find(d=>d.querySelector('summary')?.textContent==='Werkzeuge')!.querySelector('.menu-items')!;
  const commands=el('details',tools);commands.className='submenu';el('summary',commands,'Plugins');const menu=el('div',commands);menu.className='submenu-items';
+ const placeCommands=()=>tools.insertBefore(commands,tools.querySelector('#extensions-consultation, #extensions-open'));
+ placeCommands();
  const aside=document.querySelector<HTMLElement>('#scene-navigator')!,tabs=aside.querySelector('.side-tabs')!;
  let selected:string|undefined,dispose:(()=>void)|undefined;
  const panel=el('section',aside);panel.className='extension-sidebar';panel.hidden=true;
@@ -22,7 +24,7 @@ export function initializeExtensionSurfaces(){
  tabs.addEventListener('click',event=>{if(!(event.target as Element).closest('[data-extension-side]'))exit();});
  const render=()=>{
   const all=extensionContributions();for(const [id,d]of dialogs)if(!all.some(c=>c.plugin+':'+c.id===id))d.close();
-  menu.replaceChildren();const cs=all.filter(c=>['menu','dialog'].includes(c.kind));if(cs.length){if(!commands.isConnected)tools.append(commands);}else commands.remove();for(const c of cs)button(menu,c.label,()=>{commands.open=false;openContribution(c);});
+  menu.replaceChildren();const cs=all.filter(c=>['menu','dialog'].includes(c.kind));if(cs.length){if(!commands.isConnected)placeCommands();}else commands.remove();for(const c of cs)button(menu,c.label,()=>{commands.open=false;openContribution(c);});
   if(selected){exit();document.getElementById('side-tab-scenes')?.click();}
   tabs.querySelectorAll('[data-extension-side]').forEach(n=>n.remove());
   for(const c of all.filter(c=>c.kind==='sidebar')){

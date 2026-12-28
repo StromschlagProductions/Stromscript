@@ -54,7 +54,7 @@ export function openExtensions(){
 export function initializeExtensions(editor:Editor,ideas:Ideas){
  const tools=[...document.querySelectorAll('header nav > details')].find(d=>d.querySelector('summary')?.textContent==='Werkzeuge')!.querySelector('.menu-items')!;
  const command=button(tools,'Erweiterungen …',()=>openExtensions());command.id='extensions-open';
- coreLifetime('assistants',()=>{const b=button(tools,'George & Steven fragen …',()=>askIdeas(ideas));return()=>b.remove();});
+ coreLifetime('assistants',()=>{const b=button(tools,'George & Steven fragen …',()=>askIdeas(ideas));b.id='extensions-consultation';command.before(b);return()=>b.remove();});
  initializeExtensionSurfaces();
  void extensionRuntime.initialize({
   read:()=>{const owner=activeEntry();if(!owner)return null;const d=fromEditor(editor.getJSON());return {documentId:owner.id,blocks:d.blocks.map(({id,kind,runs})=>({id,kind,runs}))};},

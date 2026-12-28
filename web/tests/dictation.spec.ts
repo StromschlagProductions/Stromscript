@@ -61,6 +61,52 @@ test('Szenenüberschrift und Spielanweisung aus gesprochenem Text', () => {
 test.describe('mit Mikrofon', () => {
   test.skip(({ browserName }) => browserName === 'webkit', 'Der Prüfbrowser hat dort weder Mikrofon noch Grafikkarte; die Absage prüft der letzte Fall.');
 
+  for (const first of ['i', 'e']) test('B73 · Rollentasten vor dem ersten Take über neue Szenen erhalten, zuerst ' + first.toUpperCase(), async ({page}) => {
+    test.setTimeout(60000);
+    const data=doc([[1,'']]);data.project.roles={};data.project.roleOrder=[];
+    await setup(page,{delay:350,say:['Aufnahmestudio, abends.']});await load(page,'B73',data);await startEmpty(page);
+    for(const name of ['Darius','Elmar']){await page.getByLabel('Neue Rolle anlegen',{exact:true}).fill(name);await page.getByLabel('Neue Rolle anlegen',{exact:true}).press('Enter');}
+    const keys=page.locator('#dictation-roles button > span');await expect(keys).toHaveText(['DARIUS','ELMAR']);
+    expect((await script(page)).some(row=>row.startsWith('2:'))).toBe(false);
+    const roleIds=await page.locator('.tiptap').evaluate((el:any)=>Object.fromEntries(Object.entries(el.editor.state.doc.attrs.native.project.roles).map(([id,r]:any)=>[r.name,id])));
+    for(const [scene,key,name] of [[first,'1','DARIUS'],[first==='i'?'e':'i','2','ELMAR'],[first,'1','DARIUS']]){
+      await speak(page,scene,850);await expect(keys).toHaveText(['DARIUS','ELMAR']);
+      const before=await script(page);expect(before.filter(row=>row.startsWith('2:'))).toHaveLength(before.filter(row=>row.startsWith('0:')).length-1);
+      await speak(page,key,850);
+      const rows=await page.locator('.tiptap').evaluate((el:any)=>el.editor.state.doc.content.toJSON());
+      const at=rows.findLastIndex((row:any)=>row.attrs.kind===0),tail=rows.slice(at+1);
+      expect(tail.filter((row:any)=>row.attrs.kind===2).map((row:any)=>row.attrs.role)).toEqual([roleIds[name]]);
+      expect(tail.filter((row:any)=>row.attrs.kind===3)).toHaveLength(1);
+    }
+    // Taking an assigned role off a key stays an explicit choice in later scenes.
+    await page.getByRole('button',{name:'DARIUS von der Taste nehmen',exact:true}).click();await page.keyboard.press('Escape');
+    await expect(keys).toHaveText(['ELMAR']);await speak(page,'e',850);await expect(keys).toHaveText(['ELMAR']);
+    await page.keyboard.press('Space');await expect(page.locator('#dictation-bar')).toBeHidden();
+    // Starting again in an individually assigned earlier scene restores its keys.
+    await at(page,0).click();await start(page);await expect(keys).toHaveText(['DARIUS','ELMAR']);
+    await page.keyboard.press('Space');await expect(page.locator('#dictation-bar')).toBeHidden();
+    await load(page,'UNABHÄNGIG',doc([[0,'INT. ANDERES PROJEKT - TAG'],[5,'']]));await at(page,1).click();await startEmpty(page);await expect(keys).toHaveCount(0);
+  });
+
+  test('B73 · nächste Rollentaste während noch erkannter neuer Szene bleibt eindeutig',async({page})=>{
+    test.setTimeout(45000);
+    const data=doc([[1,'']]);data.project.roles={};data.project.roleOrder=[];
+    await setup(page,{delay:700,say:['Eine synthetische Aufnahme.']});await load(page,'NACHLAUF',data);await startEmpty(page);
+    for(const name of ['Darius','Elmar']){await page.getByLabel('Neue Rolle anlegen',{exact:true}).fill(name);await page.getByLabel('Neue Rolle anlegen',{exact:true}).press('Enter');}
+    for(const [scene,key,name] of [['i','1','DARIUS'],['e','2','ELMAR']]){
+      await page.keyboard.down(scene);await page.waitForTimeout(750);await page.keyboard.up(scene);await page.waitForTimeout(50);await page.keyboard.down(key);
+      await expect(page.locator(`#dictation-roles [data-key="${key}"]`)).toHaveClass(/\bon\b/);
+      await page.waitForTimeout(750);await page.keyboard.up(key);
+      await expect.poll(async()=>{const rows=await script(page);return rows.slice(rows.findLastIndex(row=>row.startsWith('0:'))+1).filter(row=>row.startsWith('2:'));}).toEqual(['2:'+name]);
+      await expect(page.locator('#dictation-roles button > span')).toHaveText(['DARIUS','ELMAR']);
+    }
+    const assigned=await page.locator('#dictation-roles button > span').allTextContents();
+    for(const key of ['a','s','m']){await speak(page,key,800);await expect(page.locator('#dictation-roles button > span')).toHaveText(assigned);}
+    await page.keyboard.down('n');await page.waitForTimeout(800);await page.keyboard.up('n');await expect(page.locator('.script-note')).toHaveCount(1);
+    await expect(page.locator('#dictation-roles button > span')).toHaveText(assigned);
+    await page.keyboard.press('-');await expect(page.locator('.script-note')).toHaveCount(0);await expect(page.locator('#dictation-roles button > span')).toHaveText(assigned);
+  });
+
   test('B59 · Minus schützt angefügten Alttext auch nach Speichern und Neustart', async ({page}) => {
     await setup(page);
     await load(page, 'GRENZE', doc([base[0], base[1], [5, 'Vorhandener Wind.'], base[2], base[3]]));
@@ -232,7 +278,7 @@ test.describe('mit Mikrofon', () => {
     await page.keyboard.press('-'); await expect.poll(() => script(page)).toEqual(second); await expect(page.locator('#dictation-status')).toContainText('wartet');
     await page.keyboard.press('NumpadSubtract'); await expect(page.locator('#dictation-here [data-kind="4"]')).toHaveCount(0); expect(await script(page)).toEqual(second);
     await page.keyboard.press('-'); await expect.poll(() => script(page)).toEqual(first); await page.keyboard.press('-'); await expect(page.locator('#dictation-undo')).toBeEnabled();
-    await speak(page, 'e'); expect((await script(page)).slice(-1)).toEqual(['0:EXT. STRAND - MORGENDÄMMERUNG']); await expect(page.locator('#dictation-status')).toContainText('Wähle rechts'); await speak(page, 'a');
+    await speak(page, 'e'); expect((await script(page)).slice(-1)).toEqual(['0:EXT. STRAND - MORGENDÄMMERUNG']); await expect(page.locator('#dictation-roles button > span')).toHaveText(['MIRA','JONAS']); await speak(page, 'a');
     await page.keyboard.press('Space'); await expect(page.locator('#dictation-bar')).toBeHidden(); expect(await script(page)).toEqual([...first, '0:EXT. STRAND - MORGENDÄMMERUNG', '5:Möwen.']);
     await page.keyboard.press('Control+z'); await page.keyboard.press('Control+z'); expect(await script(page)).toEqual(first);
   });
