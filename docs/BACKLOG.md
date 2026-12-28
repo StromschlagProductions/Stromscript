@@ -934,7 +934,7 @@ In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewrite
 - Offline nutzbar, mit Wiederherstellung und optionalem Google-Drive-Abgleich über den Host. Sicherung einschließlich Medien und Verweisen prüfen. Markdown-Austausch mit Obsidian berücksichtigen. Keine unbemerkten Überschreibungen bei konkurrierenden Änderungen. Archivdaten auch nach Deaktivierung und Deinstallation erhalten.
 - Die Plugin-API 1 bietet einfache Formularfelder, Lesen des aktuellen Skripts, Projektliste und begrenzten lokalen JSON-Speicher. Für Baumansicht, Medien, Projektauszüge, Quellsprünge, Import und Drive die nötigen kontrollierten Hostfunktionen versioniert ergänzen. Keine privaten Zugangsdaten oder freien Netz- und DOM-Zugriffe an Plugins geben. Nur synthetische Testinhalte veröffentlichen.
 
-**Status:** Für die Umsetzung konkretisiert. Noch keine Produktlieferung. Die übrigen offenen Punkte, insbesondere I29/I59 und I34/B58, bleiben erhalten.
+**Status:** Für die Umsetzung konkretisiert. Noch keine Produktlieferung. **Verbindlich im selben Entwicklungsdurchgang für STROMSCRIPT V1.8 mit The Archives (I42) einplanen:** B73/I07 (hohe Priorität, Rollentasten beim Diktieren nach I und E erhalten, einschließlich der oben beschriebenen Abnahme), I29/I59 (Erweiterungen als letzter Menüpunkt) und I34/B58 (abgestimmte Schreibmaschinenklänge). B73 unabhängig vom Plugin im Diktiermodus beheben und prüfen.
 
 ## I43 – Serienfunktion und optionale Serienübersicht in Story Forge
 
