@@ -1,5 +1,12 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I29 / I59 – „Erweiterungen …“ im Menü „Werkzeuge“ immer zuletzt, 28.12.2026
+
+**Für die nächste Änderungsrunde zusammen mit I34 / B58 vorgemerkt.** „Erweiterungen …“ steht immer am unteren Ende von „Werkzeuge“. „George & Steven fragen …“ bleibt bei aktivierter Beratung als eigener Zugang erhalten und steht direkt darüber. Der bisherige Zugang in Story Forge bleibt unverändert. Bei deaktivierter Beratung entfällt der Beratungsbefehl wie bisher.
+
+- In V1.7 hängt `web/src/extensions/ui.ts` den Beratungsbefehl nach der Erweiterungsverwaltung an. Die Reihenfolge auch beim erneuten Aktivieren und beim Laden weiterer Plugins stabil halten.
+- Mit und ohne aktivierte Beratung, nach mehrfachem Umschalten und nach Neustart prüfen. „Erweiterungen …“ bleibt genau einmal als letzter Menüpunkt erreichbar, auch per Tastatur.
+
 ## I34 / B58 – Eigene Schreibmaschinenklänge für Sondertasten, 28.12.2026
 
 **Für die nächste Änderungsrunde vorgemerkt.** Die drei Originale liegen in Lars’ ChatGPT-Bibliothek, hochgeladen am 28.12.2026. Über die folgenden Dateinamen auffindbar. Noch keine Änderung am Programm.
