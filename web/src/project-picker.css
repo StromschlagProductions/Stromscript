@@ -6,6 +6,9 @@
 .project-picker-list table { width: 100%; border-collapse: collapse; }
 .project-picker-list th { text-align: left; position: sticky; top: 0; background: #090d11; }
 .project-picker-list td { padding: 6px 10px; }
-.project-picker-list td:first-child { width: 55%; }
+.project-picker-list td:first-child { width: 32px; }
+.project-picker-list td:nth-child(2) { width: 50%; }
+.project-picker-controls input[type=checkbox],.project-picker-list input[type=checkbox] {width:18px;height:18px;}
+.project-picker-list tr[data-hidden=true] {opacity:.72;}
 .project-picker-name { display: block; width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; min-height: 32px; }
 @media (max-width: 600px) { .project-picker-list th:last-child, .project-picker-list td:last-child { display: none; } }

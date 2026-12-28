@@ -70,3 +70,6 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Diktieren, Diktat, Spracherkennung, Spracheingabe, Mikrofon, einsprechen, Mikrofonfreigabe, Rollenwechsel, Whisper, Alt+M
 - Homepage, STROMSCRIPT-Homepage, Produktseite, Internetseite, Website, larseickstaedt.de
 - Layoutprofil, Layout bearbeiten, Custom 1, Custom 2, Dialogbreite, Dialogposition, Rollenposition, Absatzabstände
+
+- Erweiterung, Erweiterungen, Plugin, Plugins, Core-Plugins, Erweiterungsverwaltung, Pluginverwaltung, aktivieren, deaktivieren, zuschalten, abschalten
+- Verlauf, Letzte Projekte, Liste leeren, Clear Recent Documents, Projektliste, Aus Liste entfernen, Ausgeblendete anzeigen, Einblenden

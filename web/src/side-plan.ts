@@ -1,3 +1,4 @@
+import {coreEnabled,watchCore} from './extensions/core';
 import type { Editor } from "@tiptap/core";
 import { shortToggle, type Ideas } from "./ideas";
 import { mountRolePanel } from "./role-solo-panel";
@@ -51,9 +52,9 @@ export function initializeSidePanel(ideas: Ideas, editor: Editor) {
     const saved = localStorage.getItem("stromscript-side-view");
     if (saved === "plan" || saved === "roles") view = saved;
   } catch { /* device preference only */ }
-  const returnToSide = () => { ideas.mount("side", list, list); toggle.render(); };
+  const returnToSide = () => { if(coreEnabled("ideas")){ideas.mount("side", list, list); toggle.render();}else ideas.park(); };
   function show(next: View, save = true) {
-    view = next;
+    view = next === "plan" && !coreEnabled("ideas") ? "scenes" : next;
     scenesTab.setAttribute("aria-pressed", String(view === "scenes"));
     planTab.setAttribute("aria-pressed", String(view === "plan"));
     rolesTab.setAttribute("aria-pressed", String(view === "roles"));
@@ -75,6 +76,8 @@ export function initializeSidePanel(ideas: Ideas, editor: Editor) {
     if (toggle?.getAttribute("aria-expanded") === "false") toggle.click();
     show("roles");
   });
+  watchCore(()=>{if(coreEnabled("ideas"))rolesTab.before(planTab);else planTab.remove();if(!coreEnabled("ideas")){if(view==="plan")show("scenes");if(!document.body.classList.contains("production-area"))ideas.park();}});
+  if(coreEnabled("ideas"))rolesTab.before(planTab);else planTab.remove();
   returnToSide();
   show(view, false);
   return { returnToSide };

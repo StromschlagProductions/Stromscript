@@ -312,3 +312,7 @@ Ein neuer Absatz nach einer importierten Zeile übernimmt deren Abstand, Einzug,
 ## V1.0 · B44 Zeilenumbruch
 
 Editor und PDF verwenden dieselben Regeln: Das Leerzeichen am Zeilenende belegt keinen Platz und erzeugt keine Zeile. Eine Zeile kann nach einem Leerzeichen sowie nach Bindestrich, Gedankenstrich oder Auslassungspunkten vor einem Buchstaben enden. Zusammenhängende Zeichen bleiben auch dann zusammen, wenn Teile davon anders ausgezeichnet sind, etwa Wort und schließende Klammer. Prüfung: `web/tests/release100.spec.ts`.
+
+## V1.7 · optionale Kreativbereiche
+
+Die vier Core-Plugins werden programmweit gewählt. Bei frischem Profil aus, bei bestehendem Profil an; spätere Wahl bleibt bestehen. Abschalten sichert laufende Entwürfe und entfernt alle Zugänge des Bereichs. Der gemeinsame Ideeneditor bleibt als Daten-/Historienmodell für Skriptnotizen verfügbar. Platzierte Notizen bleiben unabhängig bearbeitbar. Der eigentliche Skripteditor, Diktieren, Schreibklang und reguläre Werkzeuge sind fest. Szenenüberschriften verwenden `text-decoration-skip-ink: none` ausschließlich auf ihrem Titelspan; Szenennummer, 14-pt-Bohemian und Geometrie bleiben unverändert.

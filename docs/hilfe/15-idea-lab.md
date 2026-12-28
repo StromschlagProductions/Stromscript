@@ -5,6 +5,8 @@ kurz: Projektunabhängige Sammlungen und Absatznotizen, Papierkorb, Drive-Abglei
 suchbegriffe: Idea Lab, Ideenlabor, Sammlung, Sammlungen, Notizbuch, Notiztitel, Papierkorb, Projektkopie, Markdown
 ---
 
+> Falls der Bereich nicht sichtbar ist, schalte ihn unter **Werkzeuge → Erweiterungen …** ein. Bei neuen Installationen starten die vier Kreativ-Erweiterungen ausgeschaltet. Deine vorhandenen Inhalte bleiben beim Ausschalten erhalten. [Mehr zu Erweiterungen](#erweiterungen-verwalten).
+
 ## Ohne Skript Gedanken sammeln {#lab-einstieg}
 
 **Idea Lab** steht ganz oben in der linken Hauptnavigation. Du kannst es auch ohne geöffnetes Skript verwenden. Links liegen benannte Sammlungen mit ihren Notizen, rechts Titel und Text der gewählten Notiz. Die Projekt-Reiter sind hier verborgen; beim Rückwechsel zum Skript bleiben offene Projekte und Arbeitsstellen erhalten. Mit „‹“ klappt die äußere Navigation samt Markenkopf ein. Die App startet weiterhin in der bisherigen Skriptansicht.

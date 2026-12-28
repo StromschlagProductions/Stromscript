@@ -10,6 +10,7 @@ import {
   registerSaveHandler,
   reopenEntry,
   recentEntries,
+  clearProjectHistory,
   activate,
   hasUnsaved,
   type Entry,
@@ -220,7 +221,14 @@ export function initializeFileWorkflow(editor: Editor) {
         location.textContent += entry.id === workspace.active ? " · Aktiv" : " · Geöffnet";
       }
     }
+    const divider=el("hr",recentList);
+    const clear=button(recentList,"Liste leeren",()=>{
+      try{clearProjectHistory();populateRecent();refreshFloatingMenus();}catch(error){alert(String(error));}
+    });
+    clear.id="clear-recent-projects";clear.disabled=!entries.length;
+    clear.style.cssText="position:sticky;bottom:0;background:var(--shell-panel,#202830);z-index:1";
   };
+  window.addEventListener("strom-project-lists",()=>{if(recent.open)populateRecent();});
   recent.addEventListener("strom-menu-opening", populateRecent);
   recent.addEventListener("toggle", () => { if (!recent.open) recentList.replaceChildren(); });
   recentSummary.addEventListener("click", event => {

@@ -1,3 +1,4 @@
+import {appendExtensionContext} from '../extensions/surfaces';
 import { presentDialog } from "../window-frame";
 import {refreshFloatingMenus} from '../menus';
 import {claimContextMenu} from '../context-menu';
@@ -26,6 +27,7 @@ export function showNoteMenu(editor:Editor,ideas:Ideas,id:string,field:HTMLTextA
   add(menu,'Erledigte ausblenden',actions.hideDone);menu.append(document.createElement('hr'));
   const sub=document.createElement('details');sub.className='submenu';const summary=document.createElement('summary');summary.textContent='Übernehmen als';summary.role='menuitem';summary.setAttribute('aria-haspopup','menu');const items=document.createElement('div');items.className='submenu-items';items.role='menu';sub.append(summary,items);summary.onclick=event=>{event.preventDefault();sub.open=true;refreshFloatingMenus();};menu.append(sub);
   for(const [label,kind] of [['Dialog',3],['SFX',6],['Musik',7],['Atmo',5]] as const)add(items,label,()=>adoptNote(editor,ideas,id,kind));
+  appendExtensionContext(menu,valid);
   document.body.append(menu);attachNoteSpellingContext(menu,id,field);refreshFloatingMenus();menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';
   menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeNoteMenu();field.focus();}if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)||event.defaultPrevented)return;event.preventDefault();const controls=[...menu.querySelectorAll<HTMLElement>(':scope > button,:scope > section button,:scope > details > summary')],at=controls.indexOf(document.activeElement as HTMLElement);controls[event.key==='Home'?0:event.key==='End'?controls.length-1:(at+(event.key==='ArrowUp'?-1:1)+controls.length)%controls.length]?.focus();});
   menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();

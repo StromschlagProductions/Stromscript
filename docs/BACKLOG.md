@@ -831,7 +831,7 @@ Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 
 ## I60 – „Letzte Projekte“ leeren und alte Importe in „Öffnen“ aufräumen, 28.12.2026
 
-**Offen, für den nächsten Durchgang vorgemerkt.** Bezug B13, I29 und I47. Nach vielen erneuten Importen desselben Skripts sind beide Listen unübersichtlich. Gewünscht ist das Gegenstück zu „Clear Recent Documents“.
+**V1.7: in Umsetzung und Abnahme (I60).** Verlauf und tatsächliche Projektablage sind getrennt; Lieferung und öffentliche Nachprüfung werden im V1.7-Lieferbericht belegt. Bezug B13, I29 und I47. Nach vielen erneuten Importen desselben Skripts sind beide Listen unübersichtlich. Gewünscht ist das Gegenstück zu „Clear Recent Documents“.
 
 - **Datei → Letzte Projekte** erhält ganz unten nach einem Trennstrich den Befehl **„Liste leeren“**. Bei langen Listen gut erreichbar halten. Die Liste soll unmittelbar leer sein und auch nach einem Neustart leer bleiben, bis bewusst wieder Projekte geöffnet, neu angelegt oder importiert werden. Die Startansicht „Letzte Projekte“ berücksichtigt denselben Verlauf. Offene Tabs bleiben offen. Automatisches Speichern und Wiederherstellen der Sitzung füllen den Verlauf nicht erneut mit Altbeständen.
 - **Datei → Öffnen** soll das gezielte Aufräumen gleichnamiger Einträge ermöglichen. Vorschlag für die Bedienung: „Aus Liste entfernen“ für einzelne oder mehrere ausgewählte Einträge und eine Möglichkeit, ausgeblendete Projekte wieder einzublenden. Speicherort und Datum zur Unterscheidung erhalten. Keine Auswahl oder Zusammenführung allein nach Namen.
@@ -840,7 +840,7 @@ Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 
 ## B72 – Durchgehende Unterstreichung der Szenenüberschrift, 28.12.2026
 
-**Offen. Bei der nächsten Programmänderung mitprüfen und korrigieren, auch wenn der Hauptauftrag I59 betrifft.** Bezug B38, B71 und I13.
+**V1.7: gezielte Korrektur und gerenderte Abnahme in Arbeit (B72).** Bezug B38, B71 und I13.
 
 In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewriter denselben Fehler in unterschiedlicher Stärke. Teils fehlt die Linie unter dem ersten „I“ von „INT.“, teils hat sie über die ganze Überschrift verteilt zahlreiche Lücken. Die Referenz aus Fade In zeigt eine ruhige, durchgehende Linie.
 
@@ -851,7 +851,7 @@ In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewrite
 
 ## I59 – Programmweite Erweiterungsverwaltung und Plugin-Schnittstelle, 28.12.2026
 
-**Als nächster Entwicklungsschritt vorgesehen.** Die Web-App soll auf Wunsch direkt mit „Skript“ beginnen. Die Erweiterungen werden einmal für alle Projekte gewählt. Eine Zuordnung von Skripten zu einer Welt oder Serie bleibt davon unabhängig. Die Umsetzung und Veröffentlichung stehen aus.
+**V1.7: vollständiger Auftrag in Umsetzung und Abnahme (I59).** Die Web-App soll auf Wunsch direkt mit „Skript“ beginnen. Die Erweiterungen werden einmal für alle Projekte gewählt. Eine Zuordnung von Skripten zu einer Welt oder Serie bleibt davon unabhängig. Implementierung, Integration und öffentliche Nachprüfung werden im V1.7-Lieferbericht getrennt belegt.
 
 ### Erster nutzbarer Schritt
 

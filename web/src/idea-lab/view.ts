@@ -1,3 +1,4 @@
+import {coreEnabled} from '../extensions/core';
 import {heldBy} from '../pointer-hold';
 import {el,button} from '../dialog';
 import {presentDialog} from '../window-frame';
@@ -163,7 +164,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
     add('Nach oben',()=>step(kind,id,-1));add('Nach unten',()=>step(kind,id,1));
    }
    if(kind==='notes'){
-    add('In Projekt übernehmen …',async()=>{const note=structuredClone(service.note(snapshot!,id));const target=await ask('Zielprojekt','new',[['new','Neues Projekt'],...recentEntries().map(e=>[e.id,e.name] as [string,string])],'Titel und vollständiger Text werden als ein Gedanke kopiert. Die Ursprungsnotiz bleibt erhalten.');if(target!==undefined){valid(scope);await copyLabNote(ideas,note,target,()=>valid(scope));}});
+    if(coreEnabled('ideas')||coreEnabled('forge'))add('In Projekt übernehmen …',async()=>{const note=structuredClone(service.note(snapshot!,id));const target=await ask('Zielprojekt','new',[['new','Neues Projekt'],...recentEntries().map(e=>[e.id,e.name] as [string,string])],'Titel und vollständiger Text werden als ein Gedanke kopiert. Die Ursprungsnotiz bleibt erhalten.');if(target!==undefined){valid(scope);await copyLabNote(ideas,note,target,()=>valid(scope));}});
     const r=snapshot!.data.notes[id];if(r.values.length>1||r.values.some(v=>v.value.alternatives?.length))add('Konfliktfassungen',()=>versions(id));
    }else{
     add('Sammlung exportieren …',async()=>{const format=await ask('Exportformat','md',[['md','Markdown (.md)'],['txt','Klartext (.txt)']],'Textausgabe in sichtbarer Reihenfolge; kein vollständiges Backup der Verwaltungsdaten.');if(format){valid(scope);const data=(await service.store.snapshot(scope)).data,blob=new Blob([exportCollection(data,id,format==='md')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a',document.body);a.href=url;a.download=(primary(data.collections[id]).value.title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-')||'Sammlung')+'.'+format;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}});

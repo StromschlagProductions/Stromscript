@@ -1,0 +1,25 @@
+.extensions-manager {width:min(780px,calc(100vw - 24px));max-width:calc(100vw - 24px);font:calc(16px * var(--ui-scale,1))/1.5 system-ui,sans-serif;}
+.extensions-manager section[aria-label=Core-Plugins] {margin:18px 0;}
+.extension-row {display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #66746f55;}
+.extension-row > span:nth-child(2),.extension-row > div:first-child {flex:1;min-width:0;}
+.extension-row strong {display:block;font-weight:600;}
+.extension-row span span {display:block;color:#bbc8c3;font-size:.92em;}
+.extension-icon {width:32px;text-align:center;font-size:26px;}
+.extension-row input[role=switch] {appearance:none;flex:none;width:40px;height:23px;border:1px solid #8a9a94;border-radius:20px;background:#4b5752;position:relative;cursor:pointer;margin:0 6px;}
+.extension-row input[role=switch]::after {content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;background:#eef3f0;border-radius:50%;}
+.extension-row input[role=switch]:checked {background:#467d65;}
+.extension-row input[role=switch]:checked::after {left:20px;}
+.extension-row input:focus-visible {outline:2px solid #7ec6a6;outline-offset:4px;}
+.extension-controls {display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:50%;}
+.extensions-status {min-height:1.5em;overflow-wrap:anywhere;}
+.extension-view {padding:20px;max-width:100%;box-sizing:border-box;}
+.extension-view label {display:block;margin:12px 0;}
+.extension-view input:not([type=checkbox]),.extension-view textarea {display:block;width:100%;box-sizing:border-box;font:inherit;}
+.extension-view textarea {min-height:160px;}
+.extension-dialog {width:min(760px,calc(100vw - 24px));}
+.extension-dialog textarea {width:100%;min-height:200px;box-sizing:border-box;}
+.project-picker .project-selection {display:flex;gap:8px;align-items:center;}
+@media(max-width:600px){.extension-row{gap:8px;}.extension-controls{max-width:45%;}}
+
+.extension-icon svg {width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.extension-icon img {width:38px;height:28px;object-fit:contain;}

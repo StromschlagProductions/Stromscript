@@ -1,3 +1,4 @@
+import {appendExtensionContext} from '../extensions/surfaces';
 import { presentDialog } from "../window-frame";
 import type {Editor} from '@tiptap/core';
 import {TextSelection} from '@tiptap/pm/state';
@@ -101,6 +102,7 @@ export function initializeIdeaContext(editor:Editor,ideas:Ideas){
     },!!name));
     attachIdeaSpellingContext(menu,hit.pos);
     if(root.getAttribute('data-view')==='side')menu.append(button('Im Skript platzieren …',()=>{if(ideaId&&intact(owner,doc))window.dispatchEvent(new CustomEvent('strom-place-script-note',{detail:{owner,id:ideaId}}));},!!ideaId));
+    appendExtensionContext(menu,()=>intact(owner,doc));
     document.body.append(menu);refreshFloatingMenus();menu.style.left=Math.max(8,Math.min(event.clientX,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(event.clientY,innerHeight-menu.offsetHeight-8))+'px';
     menu.addEventListener('keydown',key=>{if(key.key==='Escape'){key.preventDefault();close();view.focus();return;}if(!['ArrowDown','ArrowUp','Home','End'].includes(key.key))return;
       key.preventDefault();const items=[...menu!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')],at=items.indexOf(document.activeElement as HTMLButtonElement);items[key.key==='Home'?0:key.key==='End'?items.length-1:(at+(key.key==='ArrowUp'?-1:1)+items.length)%items.length]?.focus();});

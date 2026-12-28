@@ -299,3 +299,7 @@ Ein optionales Feld `dual` an zwei Rollenzeilen (`kind` 2) stellt ihre Takes neb
 `project.layout.profile` kennt zusätzlich `custom1` und `custom2`. Die optionalen Einstellungen stehen unter `project.layout.customLayouts` je Platz mit gleichnamigem Schlüssel. Ohne gespeicherte Werte startet Custom 1 mit Classic, Custom 2 mit Compact. Das alte Profil `hybrid` bleibt lesbar.
 
 `base` ist `classic` oder `compact`. `role`, `dialogLeft`, `width` und `directionLeft` sind Millimeter innerhalb des Satzspiegels. `roleBold`, `bohemian`, `tight` und `manual` sind Wahrheitswerte für Rollengewicht, Szenenschrift, engere Absatzabstände und individuelle Position der Spielanweisung. Ohne `manual` folgt die Spielanweisung dem Dialog. Die Auswahl der Schrift enthält keine Fontdaten. Die Leseansicht begrenzt Maße auf den verfügbaren Raum. Farben, Nummern, Textläufe und Absatzkennungen bleiben eigene Daten. Die Dateiversion bleibt 2.
+
+## V1.7 · Erweiterungen und Projektlisten
+
+Keine Änderung am Projektformat (weiterhin Version 2), keine Änderung an Ideen, forgePlan, scriptNotes oder Drive-Bindungen. Core-Auswahl (`stromscript-core-plugins-v1`) und Listen (`stromscript-project-lists-v1`: Verlauf mit stabilen IDs, separate ausgeblendete Picker-IDs) liegen ausschließlich im Browserprofil. Der Session-/Autosaveweg schreibt keine neuen Verlaufseinträge. Installierte Zusatzmodule und ihre getrennten eigenen Daten verwenden eine eigene IndexedDB; [API-Vertrag](plugins/README.md). Deaktivierung und Deinstallation löschen keine Benutzerdaten.

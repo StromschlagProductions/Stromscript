@@ -1,3 +1,4 @@
+import {appendExtensionContext} from './extensions/surfaces';
 import { screenModes } from "./screen-projection";
 import { presentDialog } from "./window-frame";
 import { attachSpellingContext } from "./spelling";
@@ -366,6 +367,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     }));
     const spellingPos = editor.view.posAtCoords({ left:e.clientX, top:e.clientY });
     if (spellingPos) attachSpellingContext(context,spellingPos.pos);
+    appendExtensionContext(context,()=>activeEntry()?.id===noteOwner&&editor.state.doc===noteDocument&&editor.isEditable);
     document.body.append(context);
     refreshFloatingMenus();
     context.addEventListener("keydown", event => {

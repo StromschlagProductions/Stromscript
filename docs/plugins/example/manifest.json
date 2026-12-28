@@ -1,0 +1,18 @@
+{
+  "format": "stromscript.plugin",
+  "formatVersion": 1,
+  "apiVersion": 1,
+  "id": "de.stromscript.example",
+  "name": "Entwicklerbeispiel",
+  "description": "Lokales vollständiges Minimalbeispiel; kein Produktangebot.",
+  "icon": "◇",
+  "version": "1.0.0",
+  "host": {
+    "min": "1.7.0",
+    "maxExclusive": "2.0.0"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "main": "plugin.wasm"
+}

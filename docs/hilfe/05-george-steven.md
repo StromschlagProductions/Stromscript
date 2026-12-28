@@ -5,6 +5,8 @@ kurz: Ideen von einer KI deiner Wahl besprechen lassen – mit Auftrag, Antwort 
 suchbegriffe: George, Steven, Beratung, Berater, KI, künstliche Intelligenz, ChatGPT, Claude, Prompt, Feedback, Rückmeldung
 ---
 
+> Falls der Bereich nicht sichtbar ist, schalte ihn unter **Werkzeuge → Erweiterungen …** ein. Bei neuen Installationen starten die vier Kreativ-Erweiterungen ausgeschaltet. Deine vorhandenen Inhalte bleiben beim Ausschalten erhalten. [Mehr zu Erweiterungen](#erweiterungen-verwalten).
+
 ## Was George und Steven sind {#george-was}
 
 George und Steven sind zwei fiktive Berater in **Story Forge**. Über sie lässt du deine Ideen von einer KI deiner Wahl besprechen – zum Beispiel von einem Chat-Assistenten, den du ohnehin nutzt.

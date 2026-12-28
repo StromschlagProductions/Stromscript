@@ -1,3 +1,4 @@
+import {coreEnabled} from '../extensions/core';
 import type { Editor } from '@tiptap/core';
 import type { Ideas } from '../ideas';
 import { presentDialog } from '../window-frame';
@@ -9,7 +10,7 @@ import { revealPassage } from './reveal';
 
 type Source = 'Skripttext' | 'Skriptnotizen' | 'Ideen und Gedanken' | 'Rollen';
 type Item = { owner: Entry; source: Source; id: string; text: string };
-const sources: Source[] = ['Skripttext', 'Skriptnotizen', 'Ideen und Gedanken', 'Rollen'];
+const allSources: Source[] = ['Skripttext', 'Skriptnotizen', 'Ideen und Gedanken', 'Rollen'];
 
 function* items(owner: Entry, include: Set<Source>): Generator<Item> {
   const { blocks, project } = owner.document;
@@ -53,7 +54,7 @@ function visit(editor: Editor, ideas: Ideas, item: Item, offset: number, length:
       note.setSelectionRange(offset, offset + length);
       note.scrollIntoView({ block: 'center' });
     } else {
-      window.dispatchEvent(new Event('strom-open-forge-ideas'));
+      if(coreEnabled('forge'))window.dispatchEvent(new Event('strom-open-forge-ideas'));else if(coreEnabled('ideas')){window.dispatchEvent(new Event('strom-open-script'));document.getElementById('side-tab-plan')?.click();}else return;
       requestAnimationFrame(() => { if (activeEntry() === owner) ideas.reveal(id); });
     }
   }
@@ -72,6 +73,7 @@ export function projectSearch(editor: Editor, ideas: Ideas, initial = '') {
   const input = d.querySelector('input')!, scope = d.querySelector('select')!;
   const status = d.querySelector('p')!, list = d.querySelector<HTMLElement>('.search-results')!;
   const more = d.querySelector('button')!;
+  const sources=allSources.filter(s=>s!=="Ideen und Gedanken"||coreEnabled("ideas")||coreEnabled("forge"));
   const include = new Set(sources);
   for (const source of sources) {
     const label = document.createElement('label'), box = document.createElement('input');

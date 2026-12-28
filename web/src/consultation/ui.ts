@@ -1,3 +1,4 @@
+import {coreEnabled,coreLifetime} from '../extensions/core';
 import type {Ideas} from '../ideas';
 import type {IdeaEntry} from '../model';
 import {activeEntry,currentView,persistWorkspace} from '../workspace';
@@ -12,13 +13,14 @@ import './consultation.css';
 
 const controllers=new WeakMap<Ideas,ReturnType<typeof controller>>();
 function instance(ideas:Ideas){let c=controllers.get(ideas);if(!c){c=controller(ideas);controllers.set(ideas,c);}return c;}
-export const askIdeas=(ideas:Ideas,task:Task='discuss')=>instance(ideas).ask(task);
+export const askIdeas=(ideas:Ideas,task:Task='discuss')=>{if(coreEnabled('assistants'))instance(ideas).ask(task);};
 export function initializeIdeaConsultation(ideas:Ideas){
  const c=instance(ideas);
- window.addEventListener('strom-idea-consultation',event=>{const detail=(event as CustomEvent).detail;if(detail?.owner!==activeEntry()?.id)return;if(detail.action==='notes')c.annotations(detail.ideaId);else c.ask('discuss');});
+ coreLifetime('assistants',()=>{const handler=(event:Event)=>{const detail=(event as CustomEvent).detail;if(detail?.owner!==activeEntry()?.id)return;if(detail.action==='notes')c.annotations(detail.ideaId);else c.ask('discuss');};window.addEventListener('strom-idea-consultation',handler);return()=>{window.removeEventListener('strom-idea-consultation',handler);c.close();};});
 }
 /** Exactly the requested compact accesses, beside the existing portraits. */
 export function mountConsultationAccess(parent:HTMLElement,ideas:Ideas){
+ if(!coreEnabled('assistants'))return;
  const host=el('div',parent);host.className='consultation-access';
  button(host,'George & Steven fragen …',()=>askIdeas(ideas));
 }
@@ -33,7 +35,7 @@ function controller(ideas:Ideas){
  window.addEventListener('strom-document-replaced',close);
  function open(title:string){
   close();const owner=activeEntry(),token=++generation;
-  if(!owner||!ideas.enabled())throw Error('Bitte zuerst ein Projekt öffnen.');
+  if(!owner||!ideas.enabled()||!coreEnabled('assistants'))throw Error('Bitte zuerst ein Projekt öffnen.');
   const d=modal(title);current=d;d.classList.add('consultation-dialog');(d as any).consultationOwner=owner;
   const valid=()=>current===d&&d.isConnected&&generation===token&&activeEntry()===owner&&ideas.enabled();
   registerDialogGuard(d,valid);
@@ -229,5 +231,5 @@ function controller(ideas:Ideas){
    if(typeof origin.requestId==='string'&&known.some(r=>r.id===origin.requestId))c.action(item,'Zugehörige Notizen öffnen',()=>notebook(origin.requestId as string,origin.replyId as string));
   }
  }
- return {ask,annotations};
+ return {ask,annotations,close};
 }

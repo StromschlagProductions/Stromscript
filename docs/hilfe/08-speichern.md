@@ -203,3 +203,13 @@ Deine lokal gesicherten Projekte bleiben bei einem Update erhalten.
 ## Private Schriftressource {#speichern-schriftressource}
 
 Die eigene Bohemian Typewriter wird nicht in Skriptdateien eingebettet. [Einmalige Einrichtung und privater Drive-Abruf](#ansicht-bohemian) verwenden den appverwalteten Ordner **Schriften** im bereits gewählten privaten STROMSCRIPT-Bereich. Eine vorhandene gültige lokale Schrift bleibt auch ohne Anmeldung und offline nutzbar. Neue Geräte brauchen für den ersten Abruf Internet und die gültige Verbindung zu demselben Konto; eine Projektdatei allein überträgt die Schrift nicht.
+
+## Projektlisten aufräumen {#speichern-projektlisten}
+
+Unter **Datei → Letzte Projekte → Liste leeren** leerst du nur den Verlauf. Der Befehl bleibt am unteren Ende auch einer langen Liste erreichbar. Die Startansicht verwendet denselben Verlauf. Offene Skripte bleiben offen. Automatisches Speichern und Wiederherstellen der Sitzung füllen die geleerte Liste nicht wieder auf. Erst neu angelegte, bewusst geöffnete oder importierte Projekte kommen wieder hinzu.
+
+Im Fenster **Datei → Öffnen …** kannst du über die Kästchen einzelne oder mehrere Einträge auswählen und mit **Aus Liste entfernen** ausblenden. **Ausgeblendete anzeigen** macht sie wieder sichtbar; wähle sie dort aus und klicke **Einblenden**. Die Schaltfläche mit dem Projektnamen öffnet es weiterhin direkt. Ablage und Speicherdatum helfen, gleichnamige Projekte auseinanderzuhalten.
+
+Diese Befehle löschen keine Skripte, Browserprojekte, Drive-Dokumente, lokalen Sicherungen oder Wiederherstellungsdaten. Auch ungesicherte Projekte und Synchronisationsstände bleiben erhalten. Verlauf und ausgeblendete Einträge sind eigene Listen dieses Browserprofils.
+
+<!-- suchbegriffe: Letzte Projekte, Liste leeren, Verlauf leeren, Clear Recent Documents, Aus Liste entfernen, Ausgeblendete anzeigen, Einblenden, doppelte Namen, Projektliste bereinigen -->

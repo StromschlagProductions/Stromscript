@@ -1,3 +1,4 @@
+import {coreEnabled,watchCore} from './extensions/core';
 import { Extension, type Editor } from "@tiptap/core";
 import { EditorState, Plugin, PluginKey, TextSelection, type Transaction, type Command } from "@tiptap/pm/state";
 import { EditorView, Decoration, DecorationSet } from "@tiptap/pm/view";
@@ -481,7 +482,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
       }));
     }
     shown = where;
-    selection.host(where === "forge");
+    selection.host(where === "forge" && coreEnabled("assistants"));
     // A list filter belongs to the large planning view only; every mount starts unfiltered.
     delete root.dataset.placedFilter; delete root.dataset.categoryFilter;
     stationFilter='all';refreshStations();
@@ -546,6 +547,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   window.addEventListener("strom-document-changed", sync);
   window.addEventListener("strom-document-replaced", () => { pending = false; clearTimeout(timer); });
   sync();
+  watchCore(()=>selection.host(shown === "forge" && coreEnabled("assistants")));
   selection.mount(root,view,(action,ideaId)=>window.dispatchEvent(new CustomEvent('strom-idea-consultation',{detail:{owner:activeEntry()?.id,action,ideaId}})));
   selection.sync(owner);
   // Share the existing revision-bound result. This projection never changes
@@ -586,6 +588,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
   script.on("destroy", () => { visibility.disconnect(); listeners.delete(useRuntime); unsubscribeRuntime?.(); releaseRuntime?.();window.removeEventListener('strom-narrative-model',useRuntime); });
   return {
     view, mount, sync, flush, setShort, update, setPlan, reveal, selection,
+    park(){flush();shown=undefined;selection.host(false);root.remove();lastFocus="script";},
     filterStation(filter:string){stationFilter=filter;refreshStations();},
     projectedVisible(value:boolean){if(value!==projectedVisible){projectedVisible=value;useRuntime();}},
     stationLabel(extra:Record<string,unknown>|null){const p=stationKey.getState(view.state);return p?stationLabel(extra,p.custom,p.seconds,p.libraryId):undefined;},
@@ -643,7 +646,7 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     },
     markFocused: (target: "ideas"|"script"="ideas") => { lastFocus = target; view.dispatch(closeHistory(view.state.tr)); },
     shortView: (where: "side" | "forge") => hosts.get(where)?.short ?? where === "side",
-    focusedLast: () => lastFocus === "ideas",
+    focusedLast: () => lastFocus === "ideas" && (view.dom.isConnected && !root.closest("[hidden],[inert]") || !!document.activeElement?.closest(".script-note,.script-notes-only")),
     undo: () => { view.focus(); undo(view.state, view.dispatch); },
     /** Planning controls outside the list: same idea history, focus stays put. */
     history: (direction: "undo" | "redo") => { lastFocus = "ideas"; return (direction === "undo" ? undo : redo)(view.state, view.dispatch); },
