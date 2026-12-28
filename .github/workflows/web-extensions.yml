@@ -1,4 +1,4 @@
-name: STROMSCRIPT V1.7 Erweiterungen
+name: STROMSCRIPT Erweiterungen und The Archives
 on:
   pull_request:
     branches: [feature/web-workplace-publication]
@@ -34,6 +34,8 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - name: All 16 combinations, real WASM lifecycle, lists and rendered underline
         run: npx playwright test -c playwright.extensions.config.ts --reporter=line,github
+      - name: API 2 archives, real storage, simulated multidevice Drive and all capture sources
+        run: npx playwright test -c playwright.archives.config.ts --reporter=line,github --output=test-results/archives-development
       - run: npm run build
       - name: Built offline extensions and all existing help contracts
         env:
@@ -44,8 +46,9 @@ jobs:
         run: |
           npx playwright test -c playwright.extensions.config.ts --reporter=line,github --output=test-results/extensions-built
           npx playwright test -c playwright.help.config.ts --reporter=line,github --output=test-results/extensions-help
+          STROM_ARCHIVES_BUILT=1 npx playwright test -c playwright.archives.config.ts --reporter=line,github --output=test-results/archives-built
       - uses: actions/upload-artifact@v6
         if: always() && !cancelled()
         with:
-          name: STROMSCRIPT-V17-Extensions
+          name: STROMSCRIPT-Extensions-Archives
           path: web/test-results/

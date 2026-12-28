@@ -1,3 +1,4 @@
+import {stopLibraries} from '../plugin-library/bridge';
 import {version} from '../../package.json';
 import {catalogURL,trustedOffer,unpack,type Offer} from './package';
 import {installed,readInstalled,readData,writeData,checkedValue,checkedData,saveInstalled,commitCandidate,uninstallPackage,type Installed,type Data} from './storage';
@@ -21,7 +22,7 @@ class Live {
    else if(data.type==='error')this.fail(Error(data.message));
   };
   this.worker.onerror=()=>this.fail(Error('Die Erweiterung konnte nicht ausgeführt werden.'));
-  this.worker.postMessage({type:'start',wasm:wasm.slice().buffer,hostVersion:version});
+  this.worker.postMessage({type:'start',wasm:wasm.slice().buffer,hostVersion:version,apiVersion:record.offer.manifest.apiVersion});
  }
  private allowed(permission:string){if(!this.record.offer.manifest.permissions.includes(permission as any))throw Error('Berechtigung fehlt: '+permission);}
  private async message(m:any){
@@ -29,9 +30,10 @@ class Live {
   if(!m||typeof m.op!=='string')throw Error('Ungültiger Plugin-Aufruf.');
   try{let value:unknown;
    if(m.op==='register'){
-    const entry=m.entry as Contribution;validateContribution(entry);if(entry.view?.fields?.length)this.allowed('storage');if(!this.entries.some(c=>c.id===entry.id)&&this.entries.length>=32)throw Error('Zu viele Plugin-Einträge.');
+    const entry=m.entry as Contribution;validateContribution(entry);if(entry.view?.type==='library'||entry.action==='library.capture'){if(this.record.offer.manifest.apiVersion!==2)throw Error('Bibliotheken benötigen API 2.');this.allowed('library');if(entry.action)this.allowed('library.capture');}if(entry.view?.fields?.length)this.allowed('storage');if(!this.entries.some(c=>c.id===entry.id)&&this.entries.length>=32)throw Error('Zu viele Plugin-Einträge.');
     this.entries=this.entries.filter(c=>c.id!==entry.id);this.entries.push(structuredClone(entry));if(!this.staging)this.publish();
-   }else if(m.op==='storage.get'){this.allowed('storage');await this.writes;value=Object.hasOwn(this.data.values,m.key)?this.data.values[m.key]:null;}
+   }else if(m.op==='library.validate'){this.allowed('library');if(this.record.offer.manifest.apiVersion!==2||typeof m.library!=='string'||!/^[a-z][a-z0-9.-]{0,79}$/.test(m.library))throw Error('Ungültige Bibliothek.');value={schema:1,apiVersion:2};}
+   else if(m.op==='storage.get'){this.allowed('storage');await this.writes;value=Object.hasOwn(this.data.values,m.key)?this.data.values[m.key]:null;}
    else if(m.op==='storage.set'){this.allowed('storage');await this.write(m.key,m.value);}
    else if(m.op==='project.read'){this.allowed('project.read');if(this.staging)throw Error('Projektzugriff erst nach Aktivierung.');value=host.read();}
    else if(m.op==='projects.list'){this.allowed('projects.list');if(this.staging)throw Error('Projektzugriff erst nach Aktivierung.');value=host.list();}
@@ -40,8 +42,8 @@ class Live {
    if(m.requestId!==undefined){const response={type:'response',requestId:m.requestId,ok:true,value};if(new TextEncoder().encode(JSON.stringify(response)).length>2*1024*1024)throw Error('Die Antwort überschreitet die API-1-Nachrichtengrenze von 2 MiB.');this.worker.postMessage({type:'event',event:response});}
   }catch(error){if(m.requestId!==undefined)this.worker.postMessage({type:'event',event:{type:'response',requestId:m.requestId,ok:false,error:String(error)}});else throw error;}
  }
- private owned(entry:Contribution):OwnedContribution{return {...entry,plugin:this.record.offer.manifest.id,invoke:()=>{if(!this.dead)void this.event({type:'command',id:entry.id}).catch(e=>this.fail(e));},read:key=>Object.hasOwn(this.data.values,key)?this.data.values[key]:null,write:(key,value)=>this.write(key,value)};}
- private publish(){registerContributions(this.record.offer.manifest.id,this.entries.map(c=>this.owned(c)));}
+ private owned(entry:Contribution):OwnedContribution{return {...entry,plugin:this.record.offer.manifest.id,permissions:[...this.record.offer.manifest.permissions],active:()=>!this.dead&&!this.staging,invoke:()=>{if(!this.dead)void this.event({type:'command',id:entry.id}).catch(e=>this.fail(e));},read:key=>Object.hasOwn(this.data.values,key)?this.data.values[key]:null,write:(key,value)=>this.write(key,value)};}
+ private publish(){const values=this.entries.map(c=>this.owned(c));registerContributions(this.record.offer.manifest.id,values);if(values.some(c=>c.view?.type==='library'&&c.permissions?.includes('library.sync')))void import('../plugin-library/service').then(m=>m.resumeLibraries(values)).catch(()=>{});}
  write(key:string,value:unknown){
   this.allowed('storage');const safe=checkedValue(key,value);
   const task=this.writes.then(async()=>{if(this.staging)this.data.values=checkedData({...this.data.values,[key]:safe});else this.data=await writeData(this.record.offer.manifest.id,key,safe);});
@@ -53,7 +55,7 @@ class Live {
  fail(error:unknown){this.error=error;this.readyReject(error);for(const t of this.tickets.values()){clearTimeout(t.timer);t.reject(error);}this.tickets.clear();clearTimeout(this.timer);this.worker.terminate();this.dead=true;
   if(!this.staging){extensionErrors.set(this.record.offer.manifest.id,String(error));removeContributions(this.record.offer.manifest.id);void saveInstalled({...this.record,enabled:false}).catch(()=>{});notify();}
  }
- async stop(){if(this.dead){await this.writes;this.dispose();return;}await this.flush();if(!this.dead){await this.event({type:'deactivate'});await this.flush();}this.dispose();}
+ async stop(){if(!this.staging)await stopLibraries(this.record.offer.manifest.id);if(this.dead){await this.writes;this.dispose();return;}await this.flush();if(!this.dead){await this.event({type:'deactivate'});await this.flush();}this.dispose();}
  dispose(){clearTimeout(this.timer);for(const t of this.tickets.values()){clearTimeout(t.timer);t.reject(Error('Erweiterung beendet.'));}this.tickets.clear();this.dead=true;this.worker.terminate();if(!this.staging)removeContributions(this.record.offer.manifest.id);}
 }
 const live=new Map<string,Live>(),operations=new Map<string,AbortController>();

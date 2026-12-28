@@ -1,0 +1,23 @@
+{
+  "format": "stromscript.plugin",
+  "formatVersion": 1,
+  "apiVersion": 2,
+  "id": "de.stromscript.the-archives",
+  "name": "The Archives",
+  "description": "Deine Welten, Figuren und Hintergründe: privates Autorenwiki mit Bildern, Skriptfundstellen, Verknüpfungen und eigener Offline-Ablage.",
+  "icon": "▣",
+  "version": "1.0.0",
+  "host": {
+    "min": "1.8.0",
+    "maxExclusive": "2.0.0"
+  },
+  "permissions": [
+    "library",
+    "library.media",
+    "library.sync",
+    "library.capture",
+    "projects.read",
+    "projects.navigate"
+  ],
+  "main": "plugin.wasm"
+}

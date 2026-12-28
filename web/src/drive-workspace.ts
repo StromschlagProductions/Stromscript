@@ -1,3 +1,4 @@
+import {libraryConnection} from './plugin-library/bridge';
 import { relabel } from "./pointer-hold";
 import {initializeBohemianDrive} from './bohemian-drive';
 import { presentDialog } from "./window-frame";
@@ -1267,6 +1268,7 @@ export function projectLocation(entry: { name: string; target?: string; sharing?
 }
 export async function initializeDrive(editor: Editor) {
   instance = editor;
+  libraryConnection.connect(()=>{if(!session.token()||!account||!storage)return;const generation=session.generation,root=storage.id,accountId=account.permissionId,api=frozenApi();return {root,accountId,key:`${generation}:${accountId}:${root}`,label:account.displayName+' · '+storage.name,wire:api.pluginLibraryWire(),generateId:()=>api.generateId(),check:()=>{requireGeneration(generation);if(storage?.id!==root||account?.permissionId!==accountId)throw superseded();}};});
   labService.connect(() => {
     if (!session.token() || !account || !storage) return;
     const generation=session.generation,root=storage.id,accountId=account.permissionId,base=frozenApi(),api=labService.signal?base.withSignal(labService.signal):base;

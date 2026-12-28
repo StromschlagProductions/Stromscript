@@ -6,7 +6,7 @@ import { registerAvailabilityHandler,activeEntry,workspaceGuest } from "./worksp
 export function initializeDocumentControls() {
   document.body.dataset.workspace = "empty";
   const update=(available:boolean) => {
-    const lab=document.body.classList.contains('idea-lab-active');
+    const lab=document.body.classList.contains('idea-lab-active')||document.body.classList.contains('plugin-library-active');
     document.body.dataset.workspace = available ? "document" : "empty";
     // These act on the script itself. Elsewhere they would silently
     // change a passage the author cannot see (B43).
@@ -19,7 +19,7 @@ export function initializeDocumentControls() {
       "format-colors", "spelling-learn", "spelling-next", "spelling-actions"];
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(
       ids.map(id => `#${id},#quick-${id}`).join(",") + ',[id^="quick-align-"]',
-    ).forEach(control => { control.disabled = (lab?!['undo','redo'].includes(control.id):!available) || control.dataset.busy === "true" || control.id==='cover'&&!activeEntry()?.document.project?.cover?.enabled ||
+    ).forEach(control => { control.disabled = (document.body.classList.contains('plugin-library-active')?true:lab?!['undo','redo'].includes(control.id):!available) || control.dataset.busy === "true" || control.id==='cover'&&!activeEntry()?.document.project?.cover?.enabled ||
       hiddenScript && (control.id.startsWith("quick-align-") || scriptOnly.includes(control.id.replace(/^quick-/, ""))); });
     // While another window writes, nothing can be opened or created here.
     document.querySelectorAll<HTMLButtonElement>("#new,#quick-new,#open,#quick-open,#local-backups,#drive-documents,.import-command")

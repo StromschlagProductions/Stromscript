@@ -2,38 +2,53 @@
   "files": [
     {
       "name": "anschlag-a-1.wav",
-      "sha256": "24635a51b2d738f9c1d475fcba0bc0814b79f84538d3c5bb07a03f01ee29bdf1",
+      "sha256": "55e8301259d24db9246ba20971edf2410ee32f6f56203cb7b951440130e549e2",
       "bytes": 43244
     },
     {
       "name": "anschlag-a-2.wav",
-      "sha256": "66a846e8aab8421a1fd745a179fe4c13b971c8fda02a40a65d7e9883348ba43f",
+      "sha256": "ae2e7212bc314f259163dd5e9d73990a3366ea4308645e4867fba74ce9258554",
       "bytes": 38444
     },
     {
       "name": "anschlag-a-3.wav",
-      "sha256": "8e0693b588c2b2fb9c8cac710d7b6f561753288e1b67118e2a8993785f683016",
+      "sha256": "df7c2fb7201f3388a6d6aa224fca2a8b72ba4489530e425bd4a117d6f337dac3",
       "bytes": 42284
     },
     {
       "name": "anschlag-a-4.wav",
-      "sha256": "6318e761c856ae6125dfd0842f1ddbfcb92ffcca6f4a64451da96b5fca84ba35",
+      "sha256": "dfa8bac79d846ac8e6163eb9fafe840e98bd51ef8c53fba40e4f18e2f66a1bfa",
       "bytes": 41324
     },
     {
       "name": "anschlag-a-5.wav",
-      "sha256": "4e86881c117bc18437b68846edb757283bf0a943c94548c3c01cb6819ae1aed7",
+      "sha256": "2fda64b5f705e59f6554bb4ec024e5a6effd1f4cc8d4cc0c4e7cfd381b2ff0c2",
       "bytes": 47084
     },
     {
       "name": "anschlag-a-6.wav",
-      "sha256": "5a857c3e1472472aa1646027461afa1224c1f88ef64fef64990836ee8cc588e6",
+      "sha256": "277572a111b82e9c0e47963b79bbd240c39c0511f9121dec5917f32db1a70903",
       "bytes": 41324
     },
     {
       "name": "ruecklauf-C.wav",
       "sha256": "756a510c96cb2f75982a968912b809159b5ce23c665f5db7644e8d5ad062c61e",
       "bytes": 77236
+    },
+    {
+      "name": "typew-backspace.wav",
+      "sha256": "a2bdd49f655ed12f6d9b13f456c31b7b4864604971284ba62715d7567a5380ed",
+      "bytes": 23850
+    },
+    {
+      "name": "typew-shift.wav",
+      "sha256": "390c09e4ba086100c94ead02f92be018fc3daf27a59e84cef0335cf2ff6b7c99",
+      "bytes": 18208
+    },
+    {
+      "name": "typew-space.wav",
+      "sha256": "460a2603289317042f3617e0af07c6b9d3316a03d521cedb3d03c264a079ec45",
+      "bytes": 15708
     }
   ]
 }

@@ -102,7 +102,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     external=extensionContributions().filter(c=>c.kind==="navigation");
     nav.querySelectorAll("[data-extension-nav]").forEach(n=>n.remove());
     const added=external.map((c,i)=>{const b=button(nav,c.label,()=>select(100+i));b.dataset.extensionNav=c.plugin+":"+c.id;b.id="extension-nav-"+i;return b;});
-    navigation=[...order.filter(allowed).map(id=>buttons[id]),...added];
+    for(const [i,c]of external.entries())if(c.after==='forge'){const anchor=coreEnabled('forge')?buttons[6]:buttons[0];anchor.after(added[i]);if(c.icon==='archive'){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M4 3h16v18H4zM4 9h16M4 15h16M10 6h4m-4 6h4m-4 6h4');svg.append(path);added[i].prepend(svg);}}navigation=[...nav.querySelectorAll('button')];
   }
   nav.onkeydown = event => {
     const i = navigation.indexOf(document.activeElement as HTMLButtonElement);
@@ -140,8 +140,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (forge && index !== 6) forge.returnToSide();
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
+    nav.querySelectorAll<HTMLButtonElement>('[data-extension-nav]').forEach(b=>{const chosen=index>=100&&b.dataset.extensionNav===external[index-100]?.plugin+':'+external[index-100]?.id;b.setAttribute('aria-current',String(chosen));b.tabIndex=chosen?0:-1;});
     const producing = index !== 0 && (!!activeEntry() || index === 6 || index === 7 || index >= 100);
-    document.body.classList.toggle('idea-lab-active',index===7);
+    document.body.classList.toggle('idea-lab-active',index===7);document.body.classList.toggle('plugin-library-active',index>=100&&external[index-100]?.view?.type==='library');
     document.body.dataset.area=producing?'production':'script';
     window.dispatchEvent(new Event('strom-workspace-area'));
     if (producing && !main.inert) rememberZoomViewport(editor.view.dom);
@@ -280,9 +281,9 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   }
   window.addEventListener("strom-document-changed", () => {
     const next = activeEntry();
-    if (next !== owner) { owner = next; if(selected!==7)select(selected, undefined, false, true); }
+    if (next !== owner) { owner = next; if(selected!==7&&!(selected>=100&&external[selected-100]?.view?.type==='library'))select(selected, undefined, false, true); }
   });
-  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6 && selected !== 7) select(selected, undefined, false, true); });
+  window.addEventListener("strom-document-replaced", () => { if (selected && selected !== 6 && selected !== 7 && !(selected>=100&&external[selected-100]?.view?.type==='library')) select(selected, undefined, false, true); });
   window.addEventListener("strom-close-resumed", () => {
     // Closing a project first releases its author forms. If the save question
     // is cancelled (or saving fails), the same project/area is still active.

@@ -390,6 +390,8 @@ export function recentEntries(): (Entry | EntryHeader)[] {
 }
 export function clearProjectHistory(){clearRecentProjects(allProjectEntries().map(e=>e.id));}
 function remember(id:string){try{rememberProject(id,allProjectEntries().map(e=>e.id));}catch{window.dispatchEvent(new CustomEvent('strom-list-error',{detail:'Projekt geöffnet. Der Verlauf konnte nicht gespeichert werden.'}));}}
+/** Read-only source access: does not open tabs, remember projects or bind an editor. */
+export async function inspectEntry(id:string){if(!allProjectEntries().some(e=>e.id===id))return;const entry=workspace.documents[id]??await readEntry(key,id) as Entry|undefined;if(!entry||entry.id!==id)return;return {id:entry.id,name:entry.name,document:validate(structuredClone(entry.document))};}
 export async function loadEntry(id: string, wanted: () => void = () => {}): Promise<Entry | undefined> {
   if (guest) throw guestError();
   const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;

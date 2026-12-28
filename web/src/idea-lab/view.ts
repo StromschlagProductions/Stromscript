@@ -1,3 +1,4 @@
+import {appendExtensionContext} from '../extensions/surfaces';
 import {coreEnabled} from '../extensions/core';
 import {heldBy} from '../pointer-hold';
 import {el,button} from '../dialog';
@@ -172,6 +173,7 @@ export function mountLab(host:HTMLElement,ideas:Ideas){
    }
    if(!snapshot!.space.readOnly)add(kind==='notes'?'Löschen':'Sammlung löschen',async()=>{const result=await ask(kind==='notes'?'Notiz löschen':'Sammlung löschen','cancel',[['cancel','Abbrechen'],['delete','In den Papierkorb verschieben']],kind==='notes'?'Die Notiz bleibt wiederherstellbar.':`${noteIds(snapshot!.data,id).length} Notizen gehören zur Sammlung. Sammlung und Inhalt bleiben gemeinsam wiederherstellbar.`);if(result==='delete'){valid(scope);await change((data,device)=>kind==='notes'?deleteNote(data,id,device):deleteCollection(data,id,device));}});
   }
+  if(kind==='notes'&&!inTrash)appendExtensionContext(popup,()=>!disposed&&scope===snapshot?.space.id,()=>{const note=service.note(snapshot!,id),text=selectedNote===id&&body.selectionStart!==body.selectionEnd?body.value.slice(body.selectionStart,body.selectionEnd):note.text;return {text,title:note.title||text.slice(0,100)||'Notiz',source:{kind:'lab',name:'Idea Lab · '+note.title,scope,noteId:id,excerpt:text}};});
   const rect=anchor.getBoundingClientRect();popup.style.left=Math.max(4,Math.min(x??rect.left,innerWidth-popup.offsetWidth-8))+'px';popup.style.top=Math.max(4,Math.min(y??rect.bottom,innerHeight-popup.offsetHeight-8))+'px';popup.querySelector('button')?.focus();
  }
  async function versions(id:string){

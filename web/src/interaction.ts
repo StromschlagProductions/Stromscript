@@ -367,7 +367,7 @@ export function interaction(editor: Editor, change: (k: number) => void) {
     }));
     const spellingPos = editor.view.posAtCoords({ left:e.clientX, top:e.clientY });
     if (spellingPos) attachSpellingContext(context,spellingPos.pos);
-    appendExtensionContext(context,()=>activeEntry()?.id===noteOwner&&editor.state.doc===noteDocument&&editor.isEditable);
+    appendExtensionContext(context,()=>activeEntry()?.id===noteOwner&&editor.state.doc===noteDocument&&editor.isEditable,()=>{const selection=editor.state.selection,at=editor.state.doc.resolve(notePos??selection.head),text=selection.empty?at.parent.textContent:editor.state.doc.textBetween(selection.from,selection.to,'\n'),block=selection.empty?at.parent.attrs.id:selection.$from.parent.attrs.id;return {text,title:text.trim().split('\n')[0].slice(0,100)||'Skriptauszug',source:{kind:'script',name:activeEntry()?.name??'Skript',projectId:noteOwner,blockId:block,excerpt:text}};});
     document.body.append(context);
     refreshFloatingMenus();
     context.addEventListener("keydown", event => {

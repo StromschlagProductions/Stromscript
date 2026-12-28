@@ -24,7 +24,7 @@ George und Steven im Intro und im Über-Fenster sind von diesem Schalter unabhä
 
 ## Zusätzliche eigene Plugins {#erweiterungen-installieren}
 
-In der Verwaltung sucht **Nach Aktualisierungen suchen** im eigenen STROMSCRIPT-Katalog. Angeboten werden ausschließlich eigene geprüfte Erweiterungen. Solange es keine zusätzlichen Angebote gibt, erscheinen keine leeren Rubriken und keine Testprodukte.
+In der Verwaltung sucht **Nach Aktualisierungen suchen** im eigenen STROMSCRIPT-Katalog. Angeboten werden ausschließlich eigene geprüfte Erweiterungen. The Archives ist die erste optionale eigenständig installierbare Erweiterung. [So beginnst du dein Autorenwiki](#archives-installieren). Es erscheinen keine internen Testprodukte.
 
 Bei vorhandenen Angeboten steht unter **Weitere Plugins** der Befehl **Installieren**. Vor der Installation zeigt ein Fenster, welche Berechtigungen das Plugin benötigt. Bestätige die Installation dort. Unter **Installierte Plugins** kannst du es ein- und ausschalten, seine angebotenen Einstellungen oder Hilfe öffnen, aktualisieren oder deinstallieren.
 
@@ -33,3 +33,5 @@ Deaktivierung und Deinstallation behalten seine eigenen Benutzerdaten. Installie
 Plugins erhalten keinen direkten Zugriff auf Google-Zugangsdaten. Skriptzugriff muss ausdrücklich als Berechtigung ausgewiesen sein; Textübernahmen verlangen zusätzlich deine Bestätigung im Skript. Es gibt keinen öffentlichen Community-Marktplatz und keinen beliebigen Paket-Upload.
 
 <!-- suchbegriffe: Pluginverwaltung, Erweiterungsverwaltung, Core-Plugin, Core Plugins, Idea Lab ausschalten, Ideenpool ausblenden, Story Forge deaktivieren, George Steven abschalten, aktivieren, nachladen, Erweiterungskatalog, Daten behalten -->
+
+Die Verwaltung steht im Menü Werkzeuge immer ganz unten. Bei aktivierter Beratung steht **George & Steven fragen …** direkt darüber. Der bestehende Beratungszugang innerhalb von Story Forge bleibt erhalten.

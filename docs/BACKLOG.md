@@ -1,5 +1,9 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## V1.8 / I42 – The Archives und B73/I07, I34/B58, I29/I59 in Arbeit
+
+Eigener Branch `feature/archives-v1-8` auf tatsächlichem Produktstand `b8cd946`. Bibliotheks-API 2 und echtes optionales The-Archives-WASM 1.0.0 implementiert; Diktierbelegung, zehn Original-WAVs und letzte Erweiterungs-Menüposition im selben Kandidaten. Gezielte lokale Speicher-/Drive-/Bedienprüfungen bestanden; vollständige Qualifikation und gemeinsame Web/PWA-/Katalog-/Homepage-Veröffentlichung noch nicht abgeschlossen. [Aktueller Integrationsstand](COORDINATION_ARCHIVES_V18.md), [API-/Speichervertrag](plugins/LIBRARY_API2.md), [Bedienung](hilfe/19-the-archives.md). Historische Lieferungen und unabhängige Folgeideen bleiben erhalten.
+
 ## B73 / I07 – Diktieren verliert Rollentasten bei neuer Szene mit I oder E
 
 **Hohe Priorität für die nächste Fehlerkorrektur · gemeldet und in der Belegungslogik nachgestellt am 28.12.2026 · offen**

@@ -124,7 +124,7 @@ export class DriveApi {
       );
     return r.user;
   }
-  private async list(q: string) {
+  private async list(q: string, extraFields = "") {
     const files: any[] = [];
     let pageToken = "";
     const seen = new Set<string>();
@@ -135,7 +135,7 @@ export class DriveApi {
         includeItemsFromAllDrives: "true",
         supportsAllDrives: "true",
         pageSize: "1000",
-        fields: `nextPageToken,files(${fields})`,
+        fields: `nextPageToken,files(${fields}${extraFields ? "," + extraFields : ""})`,
       });
       if (pageToken) args.set("pageToken", pageToken);
       const response = await (await this.request(api + "files?" + args)).json();
@@ -167,14 +167,14 @@ export class DriveApi {
         : "");
     return (await this.list(q)).map(infoFromFile);
   }
-  async file(id: string): Promise<any | undefined> {
+  async file(id: string, extraFields = ""): Promise<any | undefined> {
     if (!/^[a-zA-Z0-9_-]+$/.test(id))
       throw new DriveError("invalid", "Ungültige Drive-ID.");
     try {
       return await (
         await this.request(
           api +
-            `files/${id}?supportsAllDrives=true&fields=${encodeURIComponent(fields)}`,
+            `files/${id}?supportsAllDrives=true&fields=${encodeURIComponent(fields + (extraFields ? "," + extraFields : ""))}`,
         )
       ).json();
     } catch (e) {
@@ -796,6 +796,7 @@ export class DriveApi {
     return {id:confirmed.id,folderId:confirmed.folderId,digest};
   }
 
+  pluginLibraryWire(){const extra='shared,driveId,sha256Checksum';return {request:(url:string,init?:RequestInit)=>this.request(url,init),list:(q:string)=>this.list(q,extra),file:(id:string)=>this.file(id,extra),checkFolder:async(id:string)=>{const f=await this.file(id,extra);if(!f||f.trashed||f.mimeType!=='application/vnd.google-apps.folder'||f.capabilities?.canAddChildren!==true||f.shared!==false||f.driveId)throw new DriveError('permission','Der Archivabgleich benötigt einen privaten, beschreibbaren STROMSCRIPT-Speicherordner.');return f;},createMetadata:(meta:any)=>this.createMetadata(meta)};}
   ideaLab(root:string,accountId:string,checkIdle:()=>void=()=>{}){
     return new LabDrive({request:(url,init)=>this.request(url,init),list:q=>this.list(q),file:id=>this.file(id),checkFolder:id=>this.checkFolder(id),createMetadata:meta=>this.createMetadata(meta)},{root,accountId},checkIdle);
   }

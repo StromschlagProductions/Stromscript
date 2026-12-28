@@ -1,5 +1,22 @@
 [
   {
+    "version": "V1.8",
+    "date": "2026-12-28",
+    "title": "The Archives – ein Ort für deine Welten",
+    "new": [
+      "The Archives 1.0.0 lässt sich unter Werkzeuge → Erweiterungen … optional installieren: Welten, freie Kategorien, Hintergrundtexte, Bilder und PDF-Materialien mit eigener Offline-Ablage.",
+      "Verknüpfe Einträge als persönliches Wiki, finde Rückverweise und Fundstellen in bewusst zugeordneten Skripten. Übernimm Text aus Skript, Idea Lab und Story Forge, ohne die Quelle zu verändern.",
+      "Eine getrennte, zunächst leere Website-Fassung bleibt privat. Vollständige Sicherungen enthalten sämtliche Originaldateien; Markdown dient dem Austausch mit Obsidian. Google Drive ist optional."
+    ],
+    "improved": [
+      "Erweiterungen … steht dauerhaft am Ende von Werkzeuge, direkt unter der eingeschalteten George-&-Steven-Beratung.",
+      "Zehn abgestimmte Originalaufnahmen: eigene Klänge für Leertaste, Umschalt/Strg/Alt und tatsächliches Löschen. Alle laufen in Originalgeschwindigkeit über den gemeinsamen Lautstärkeregler."
+    ],
+    "fixed": [
+      "Beim Diktieren neuer Innen- und Außenszenen bleibt die gewählte Rollentastenbelegung erhalten, auch vor der ersten Szene und ohne bisherige Takes. Individuelle bestehende Szenenbelegungen werden respektiert."
+    ]
+  },
+  {
     "version": "V1.7",
     "date": "2026-12-28",
     "title": "Deine Werkzeuge, deine Arbeitsumgebung",
