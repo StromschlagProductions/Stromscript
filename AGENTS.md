@@ -83,3 +83,9 @@ Der Anwender beschreibt das gewünschte Verhalten; die vollständige technische 
 - Beobachtung, Hypothese, gemessenen Befund und fertig integrierte Korrektur auseinanderhalten. Ein grüner Test ersetzt keine sichtbare Umsetzung oder persönliche Gestaltungsabnahme. Ergebnisgrenzen nicht allein durch wiederholte Formulierung zu bewiesenen Ursachen oder Unmöglichkeiten machen.
 - Aktuelle ausdrückliche Freigaben und Lieferziele prüfen, statt Einschränkungen wie „keine Web-Veröffentlichung“ ungeprüft aus jedem alten Auftrag weiterzukopieren. Bereitstellung, Merge und Produktfreigabe getrennt benennen.
 - Kein Hintergrundarbeiten oder automatisches Erreichen anderer Chats behaupten. Laufende externe Sitzungen müssen Änderungen tatsächlich einlesen. Keine erfundenen Fertigzeiten oder zugesagte Fehlerfreiheit; geschätzte Zeiten und tatsächlich abgeschlossene Ergebnisse klar unterscheiden.
+
+## Erweiterungen ab V1.7 (I59)
+
+Vor Pluginarbeit [docs/plugins/README.md](docs/plugins/README.md) lesen. Zusätzliche eigene Module verwenden die versionierte WASM-/Manifest-Schnittstelle, deklarative Hostoberflächen und getrennten eigenen Speicher. Keine beliebigen Skripte, DOM-/Credential-/Netzimporte, Community-Kataloge oder Testangebote in der Produktion. Der Branch `extensions-catalog` dient ausschließlich eigenen geprüften unveränderlichen Releasepaketen und ihrem Katalog; kein zweiter Web-Publisher. Änderungen am Host weiterhin regulär vollständig Web/PWA liefern.
+
+Die vier Core-Schalter sind programmweit; gemeinsame Projektideen und platzierte Skriptnotizen bleiben Hostdaten. Jeder neue Zugang muss dieselbe Lebenszeit respektieren. Diktieren und Schreibmaschinensound bleiben feste Funktionen. Vor Lieferung alle 16 Kombinationen und echte Paket-/Offline-/Rollbackwege prüfen. Projektverlauf und Picker-Ausblendungen sind Geräte-Metadaten, niemals eine Berechtigung zur Projektlöschung.

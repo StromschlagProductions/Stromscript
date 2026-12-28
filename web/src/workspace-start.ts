@@ -54,6 +54,6 @@ export function initializeWorkspaceStart() {
     });
     go.className = "start-primary";
   }
-  for (const event of ["strom-document-changed", "strom-workspace-guest", "strom-saved"]) window.addEventListener(event, draw);
+  for (const event of ["strom-document-changed", "strom-workspace-guest", "strom-saved", "strom-project-lists"]) window.addEventListener(event, draw);
   draw();
 }

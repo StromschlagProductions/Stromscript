@@ -19,6 +19,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 | **Datei → Kopie herunterladen …** | Projektdatei herunterladen | [Unabhängige Sicherung](#speichern-unabhaengig) |
 | **Datei → Lokale Sicherungen …** | Automatische Sicherungen öffnen | [Sicherungen](#speichern-sicherungen) |
 | **Datei → Offline-Bereitschaft prüfen …** | App und aktives Skript auf diesem Gerät prüfen | [Offline](#speichern-offline) |
+| **Datei → Letzte Projekte → Liste leeren** | Verlauf bereinigen; Projekte bleiben erhalten | [Projektlisten](#speichern-projektlisten) |
 | **Datei → Importieren** | Fade In, Fountain, Final Draft, Klartext | [Import](#export-import) |
 | **Datei → Exportieren** | PDF und Fountain | [PDF](#export-pdf), [Fountain](#export-fountain) |
 | **Datei → PDF-Vorschau** | PDF ansehen ohne Download | [PDF](#export-pdf) |
@@ -62,6 +63,7 @@ suchbegriffe: Menü, Menüs, Funktion, Funktionen, wo finde ich, Werkzeugleiste,
 
 | Eintrag | Wirkung | Mehr |
 | --- | --- | --- |
+| **Werkzeuge → Erweiterungen …** | Programmweit zusätzliche Werkzeuge wählen; eigene Plugins verwalten | [Erweiterungen](#erweiterungen-verwalten) |
 | **Werkzeuge → Dialogdoktor …** | Hinweise zu Namen, Wiederholungen, langen Reden, Erklärstellen und Sprachduktus | [Dialogdoktor](#doktor-bedienung) |
 | **Werkzeuge → Diktieren …** | Szenen, Takes, Spielanweisungen, Atmo, SFX, Musik und Notizen ins Skript sprechen; `Alt+M` | [Diktieren](#diktieren-bedienung) |
 | **Werkzeuge → Titelblatt-Editor …** | Titelblatt gestalten, unabhängig von dessen Editoranzeige | [Titelblatt](#export-titelblatt) |

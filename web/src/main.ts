@@ -1,3 +1,6 @@
+import {flushDocumentControls} from './edit-leases';
+import {coreReady,beforeCoreDisable} from './extensions/core';
+import {initializeExtensions} from './extensions/ui';
 import {initializeTypewriter} from './typewriter';
 import {scriptToolsDecorations} from './script-tools/decorations';
 import { initializeWritingPosition } from './writing-position';
@@ -331,6 +334,7 @@ const keys = Extension.create({
     };
   },
 });
+await coreReady;
 export const editor: Editor = new Editor({
   editable: false,
   element: document.querySelector("#paper")!,
@@ -725,6 +729,8 @@ initializeWritingPosition(editor);
 initializeDialogDoctor(editor);
 initializeDictation(editor,scriptNotes);
 initializeTypewriter(editor);
+initializeExtensions(editor,ideas);
+beforeCoreDisable(async()=>{ flushDocumentControls(); ideas?.flush(); await persistWorkspace(false); });
 updateRefinement?.();
 window.addEventListener("pagehide", () => capture());
 refreshDocumentAvailability();

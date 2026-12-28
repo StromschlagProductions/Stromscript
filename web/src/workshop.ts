@@ -1,3 +1,5 @@
+import {coreEnabled,watchCore} from './extensions/core';
+import {extensionContributions,watchContributions,mountExtensionView,type OwnedContribution} from './extensions/registry';
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport, restoreZoomViewport } from "./zoom-anchor";
 import { createNarrativeComponent } from "./narrative-timeline/view";
 import type { Editor } from "@tiptap/core";
@@ -90,7 +92,18 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     return b;
   });
   nav.replaceChildren(...order.map(id => buttons[id]));
-  const navigation = order.map(id => buttons[id]);
+  let navigation = order.map(id => buttons[id]);
+  let external:OwnedContribution[]=[];
+  const allowed=(index:number)=>index===7?coreEnabled("idea-lab"):index===6?coreEnabled("forge"):index<100||!!external[index-100];
+  function updateNavigation(){
+    if(!allowed(selected)||selected>=100)select(0);
+    for(const id of order)buttons[id].hidden=false;
+    nav.replaceChildren(...order.filter(allowed).map(id=>buttons[id]));
+    external=extensionContributions().filter(c=>c.kind==="navigation");
+    nav.querySelectorAll("[data-extension-nav]").forEach(n=>n.remove());
+    const added=external.map((c,i)=>{const b=button(nav,c.label,()=>select(100+i));b.dataset.extensionNav=c.plugin+":"+c.id;b.id="extension-nav-"+i;return b;});
+    navigation=[...order.filter(allowed).map(id=>buttons[id]),...added];
+  }
   nav.onkeydown = event => {
     const i = navigation.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0 || !["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
@@ -115,6 +128,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     });
   }
   function select(index: number, sceneId?: string, focusIdeas = false, retainManagementTab = false) {
+    if(!allowed(index))return;
     const priorTab = content.querySelector<HTMLDialogElement>(".management-dialog")?.dataset.activeTab;
     if (priorTab !== undefined) managementTab = Number(priorTab) as 0 | 1 | 2;
     const token = ++generation;
@@ -126,7 +140,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     if (forge && index !== 6) forge.returnToSide();
     content.replaceChildren(); selected = index;
     buttons.forEach((b, i) => { b.setAttribute("aria-current", String(i === selected)); b.tabIndex = i === selected ? 0 : -1; });
-    const producing = index !== 0 && (!!activeEntry() || index === 6 || index === 7);
+    const producing = index !== 0 && (!!activeEntry() || index === 6 || index === 7 || index >= 100);
     document.body.classList.toggle('idea-lab-active',index===7);
     document.body.dataset.area=producing?'production':'script';
     window.dispatchEvent(new Event('strom-workspace-area'));
@@ -141,7 +155,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
       else { preserveScroll(() => editor.view.focus()); restoreZoomViewport(editor.view.dom); }
       return;
     }
-    content.setAttribute("aria-labelledby", buttons[index].id);
+    content.setAttribute("aria-labelledby", index>=100?"extension-nav-"+(index-100):buttons[index].id);
     if (open && innerWidth <= 700) setOpen(false, true);
     if (index <= 3) {
       // Explicit navigation keeps its established Roles entry. Only project
@@ -154,6 +168,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     else if (index === 4) castingText(editor, persist, content);
     else if (index === 6 && forge) storyForge(token, focusIdeas);
     else if (index === 7 && forge) cleanup.push(mountLab(content,forge.ideas));
+    else if(index>=100){const c=external[index-100];if(c){cleanup.push(mountExtensionView(content,c));c.invoke();}}
     const dialog = content.querySelector("dialog");
 
     // The existing dialog's title is contextual when embedded in this area.
@@ -166,8 +181,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     const root = el("div", content); root.className = "forge"; root.dataset.view = "common";
     const head = el("div", root); head.className = "forge-head"; head.setAttribute("role", "group"); head.setAttribute("aria-label", "Story Forge");
     const headMain = el("div", head); headMain.className = "forge-head-main";
-    showStoryPortraits(head);
-    mountConsultationAccess(head,ideas);
+    if(coreEnabled("assistants")){showStoryPortraits(head);mountConsultationAccess(head,ideas);}
     const entry = activeEntry();
     let model: NarrativeModel | undefined;
     try { const preferences = readPreferences(currentView().narrativeTimeline); model = getModel(preferences.modelId, preferences.custom); } catch { model = undefined; }
@@ -281,6 +295,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   });
   // "In Planung zeigen" from the script sidebar: the large timeline with that thought.
   window.addEventListener("strom-open-forge-plan", event => {
+    if(!coreEnabled("forge"))return;
     const request=(event as CustomEvent<string|{id:string;place?:boolean;owner?:string}>).detail;
     if(request&&typeof request!=='string'&&request.owner!==activeEntry()?.id)return;
     const id=typeof request==='string'?request:request?.id;
@@ -336,6 +351,8 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   centering.observe(main); centering.observe(document.querySelector("#script-frame")!);
   editor.on("destroy", () => { timeline?.dispose(); centering.disconnect(); clearTimeout(motionEnd); divider.dispose(); });
   window.addEventListener('strom-toggle-left-sidebar',()=>{if(!document.querySelector('dialog:modal'))setOpen(!open,true,false);});
+  watchCore(()=>{updateNavigation();if(selected===6)select(6);});
+  watchContributions(updateNavigation);updateNavigation();
   setOpen(open);
   buttons[0].setAttribute("aria-current", "true"); buttons.slice(1).forEach(b => b.tabIndex = -1);
 }

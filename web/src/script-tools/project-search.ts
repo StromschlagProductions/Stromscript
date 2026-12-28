@@ -1,15 +1,17 @@
+import {coreEnabled} from '../extensions/core';
 import type { Editor } from '@tiptap/core';
 import type { Ideas } from '../ideas';
 import { presentDialog } from '../window-frame';
 import { literalSearch } from './scan';
 import { activate, activeEntry, capture, type Entry, workspace } from '../workspace';
 import { knownNotes } from '../script-notes/data';
+import {currentNotes,changeNotes} from '../script-notes/positions';
 import { alignSceneViewport } from '../zoom-anchor';
 import { revealPassage } from './reveal';
 
 type Source = 'Skripttext' | 'Skriptnotizen' | 'Ideen und Gedanken' | 'Rollen';
 type Item = { owner: Entry; source: Source; id: string; text: string };
-const sources: Source[] = ['Skripttext', 'Skriptnotizen', 'Ideen und Gedanken', 'Rollen'];
+const allSources: Source[] = ['Skripttext', 'Skriptnotizen', 'Ideen und Gedanken', 'Rollen'];
 
 function* items(owner: Entry, include: Set<Source>): Generator<Item> {
   const { blocks, project } = owner.document;
@@ -53,7 +55,14 @@ function visit(editor: Editor, ideas: Ideas, item: Item, offset: number, length:
       note.setSelectionRange(offset, offset + length);
       note.scrollIntoView({ block: 'center' });
     } else {
-      window.dispatchEvent(new Event('strom-open-forge-ideas'));
+      // Placed notes remain a host feature even when both thought-list UIs are off.
+      const placed=source==='Skriptnotizen'?currentNotes(editor.state.doc)?.items.find(n=>n.ideaId===id&&n.position!==null):undefined;
+      if(placed&&!coreEnabled('forge')&&!coreEnabled('ideas')){
+        changeNotes(editor,s=>({...s,view:'combined',visible:true,showDone:true}));
+        const at=Math.max(1,Math.min(editor.state.doc.content.size-1,placed.position!));revealPassage(editor,at,at);
+        requestAnimationFrame(()=>{if(activeEntry()!==owner)return;const field=document.querySelector<HTMLTextAreaElement>('.script-note[data-idea-id="'+CSS.escape(id)+'"] .script-note-text');if(field){field.focus();field.setSelectionRange(offset,offset+length);field.scrollIntoView({block:'center'});}});return;
+      }
+      if(coreEnabled('forge'))window.dispatchEvent(new Event('strom-open-forge-ideas'));else if(coreEnabled('ideas')){window.dispatchEvent(new Event('strom-open-script'));document.getElementById('side-tab-plan')?.click();}else return;
       requestAnimationFrame(() => { if (activeEntry() === owner) ideas.reveal(id); });
     }
   }
@@ -72,6 +81,7 @@ export function projectSearch(editor: Editor, ideas: Ideas, initial = '') {
   const input = d.querySelector('input')!, scope = d.querySelector('select')!;
   const status = d.querySelector('p')!, list = d.querySelector<HTMLElement>('.search-results')!;
   const more = d.querySelector('button')!;
+  const sources=allSources.filter(s=>s!=="Ideen und Gedanken"||coreEnabled("ideas")||coreEnabled("forge"));
   const include = new Set(sources);
   for (const source of sources) {
     const label = document.createElement('label'), box = document.createElement('input');

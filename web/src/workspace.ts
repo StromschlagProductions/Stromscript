@@ -1,3 +1,4 @@
+import {recentProjectIds,rememberProject,clearRecentProjects} from "./project-lists";
 import { arrange } from "./pointer-hold";
 import { presentDialog } from "./window-frame";
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport } from "./zoom-anchor";
@@ -380,9 +381,15 @@ function releaseClosed(id: string) {
   captures.delete(entry); signatures.delete(entry);
   states.delete(id); sessions.release(id);
 }
-export function recentEntries(): (Entry | EntryHeader)[] {
+export function allProjectEntries(): (Entry | EntryHeader)[] {
   return [...Object.values(workspace.closed ?? {}), ...Object.values(workspace.documents)];
 }
+export function recentEntries(): (Entry | EntryHeader)[] {
+  const all=allProjectEntries(),ids=recentProjectIds(all.map(e=>e.id));
+  return all.filter(e=>ids.has(e.id));
+}
+export function clearProjectHistory(){clearRecentProjects(allProjectEntries().map(e=>e.id));}
+function remember(id:string){try{rememberProject(id,allProjectEntries().map(e=>e.id));}catch{window.dispatchEvent(new CustomEvent('strom-list-error',{detail:'Projekt geöffnet. Der Verlauf konnte nicht gespeichert werden.'}));}}
 export async function loadEntry(id: string, wanted: () => void = () => {}): Promise<Entry | undefined> {
   if (guest) throw guestError();
   const loaded = workspace.documents[id] ?? await readEntry(key, id) as Entry | undefined;
@@ -391,6 +398,7 @@ export async function loadEntry(id: string, wanted: () => void = () => {}): Prom
   repairEntry(loaded);
   validate(loaded.document);
   workspace.documents[id] = loaded;
+  remember(id);
   // Both callers are explicit open operations. Register the lifetime before
   // yielding back: a concurrent recovery must not release this newly loaded tab.
   if (!workspace.order.includes(id)) workspace.order.push(id);
@@ -488,6 +496,7 @@ export function addDocument(doc?: Document, name = "Unbenannt") {
     changed: !!doc,
   };
   workspace.order.push(id);
+  remember(id);
   activate(id);
 }
 let saveHandler: (entry: Entry) => Promise<boolean> = async () => false;

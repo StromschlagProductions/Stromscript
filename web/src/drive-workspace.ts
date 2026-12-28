@@ -1269,7 +1269,7 @@ export async function initializeDrive(editor: Editor) {
   instance = editor;
   labService.connect(() => {
     if (!session.token() || !account || !storage) return;
-    const generation=session.generation,root=storage.id,accountId=account.permissionId,api=frozenApi();
+    const generation=session.generation,root=storage.id,accountId=account.permissionId,base=frozenApi(),api=labService.signal?base.withSignal(labService.signal):base;
     return {root,accountId,key:`${generation}:${accountId}:${root}`,label:account.displayName+' · '+storage.name,
       drive:api.ideaLab(root,accountId,()=>labService.checkIdle()),generateId:()=>api.generateId(),check:()=>{
         requireGeneration(generation);if(storage?.id!==root||account?.permissionId!==accountId)throw superseded();

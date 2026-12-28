@@ -1,3 +1,4 @@
+import {coreEnabled,coreLifetime,beforeCoreDisable} from '../extensions/core';
 import {LabStore,type LabSnapshot} from './store';
 import {LabSync,type LabConnection} from './sync';
 import {dotKey,primary,type Note} from './model';
@@ -14,7 +15,9 @@ class LabService {
  private provider:()=>LabConnection|undefined=()=>undefined;
  private timer?:ReturnType<typeof setTimeout>;private busy=false;private activity=0;
  private bindingKey?:string;private installed=false;
+ private controller?:AbortController;
  activeScope?:string;
+ get signal(){return this.controller?.signal;}
  readonly statuses=new Map<string,{busy?:boolean;error?:string}>();
  connectionError?:{key:string;error:string};
  ready(){return this.initialized??=this.store.initialize().then(snapshot=>{this.activeScope=snapshot.space.id;return snapshot;});}
@@ -60,29 +63,37 @@ class LabService {
   this.provider=provider;
   if(!this.installed){
    this.installed=true;
+   beforeCoreDisable(async id=>{if(id==='idea-lab')await this.flush(undefined,true);});
+   coreLifetime('idea-lab',()=>{
+   const controller=this.controller=new AbortController(),signal=controller.signal;
    // The Drive area repeats its status every second. Only a different one is
    // news; the regular check below covers everything else.
    let reported:string|undefined;
    window.addEventListener('strom-drive-status',event=>{
     const status=JSON.stringify([(event as CustomEvent).detail??null,this.connection()?.key??null]);
     if(status===reported)return;reported=status;this.emit();this.schedule(100);
+   },{signal});
+   window.addEventListener('online',()=>this.schedule(100),{signal});window.addEventListener('focus',()=>this.schedule(200),{signal});
+   document.querySelector('main')?.addEventListener('input',()=>{this.activity=Date.now();},{capture:true,signal});
+   document.querySelector('main')?.addEventListener('keydown',event=>{if(!['Control','Shift','Alt','Meta'].includes(event.key))this.activity=Date.now();},{capture:true,signal});
+   window.addEventListener('beforeunload',event=>{if(this.localPending()){event.preventDefault();event.returnValue='';}},{signal});
+   const interval=setInterval(()=>{if(!document.hidden)this.schedule(100);},30000);
+   this.schedule(100);
+   return()=>{controller.abort();clearInterval(interval);clearTimeout(this.timer);this.statuses.clear();};
    });
-   window.addEventListener('online',()=>this.schedule(100));window.addEventListener('focus',()=>this.schedule(200));
-   document.querySelector('main')?.addEventListener('input',()=>{this.activity=Date.now();},{capture:true});
-   document.querySelector('main')?.addEventListener('keydown',event=>{if(!['Control','Shift','Alt','Meta'].includes(event.key))this.activity=Date.now();},{capture:true});
-   window.addEventListener('beforeunload',event=>{if(this.localPending()){event.preventDefault();event.returnValue='';}});
-   setInterval(()=>{if(!document.hidden)this.schedule(100);},30000);
   }
   this.schedule(100);
  }
- connection(){try{return this.provider();}catch{return undefined;}}
- checkIdle(){if(Date.now()-this.activity<2000)throw new ScriptActive('Abgleich wartet auf eine Schreibpause.');}
- schedule(delay=1200){clearTimeout(this.timer);this.timer=setTimeout(()=>void this.tick(),delay);}
+ connection(){if(!coreEnabled('idea-lab'))return;try{return this.provider();}catch{return undefined;}}
+ checkIdle(){if(!coreEnabled('idea-lab')||this.signal?.aborted)throw Error('Idea Lab ist deaktiviert.');if(Date.now()-this.activity<2000)throw new ScriptActive('Abgleich wartet auf eine Schreibpause.');}
+ schedule(delay=1200){clearTimeout(this.timer);if(!coreEnabled('idea-lab'))return;this.timer=setTimeout(()=>void this.tick(),delay);}
  async tick(){
+  if(!coreEnabled('idea-lab'))return;
   if(this.busy){this.schedule(1000);return;}
   if(Date.now()-this.activity<2000){this.schedule(2100);return;}
   const connection=this.connection();if(!connection||!navigator.onLine){this.emit();return;}
-  const c:LabConnection={...connection,check:()=>{connection.check();this.checkIdle();}};
+  const signal=this.signal;
+  const c:LabConnection={...connection,check:()=>{if(signal!==this.signal||signal?.aborted)throw Error('Idea-Lab-Sitzung beendet.');connection.check();this.checkIdle();}};
   this.busy=true;let scope:string|undefined;
   this.connectionError=undefined;
   try{

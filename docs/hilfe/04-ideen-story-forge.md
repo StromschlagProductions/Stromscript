@@ -5,6 +5,8 @@ kurz: Gedanken sammeln, ordnen, zeitlich planen und als Skriptnotizen ins Skript
 suchbegriffe: Idee, Ideen, Gedanke, Einfall, Planung, Plot, Handlung, Story, Brainstorming
 ---
 
+> Falls der Bereich nicht sichtbar ist, schalte ihn unter **Werkzeuge → Erweiterungen …** ein. Bei neuen Installationen starten die vier Kreativ-Erweiterungen ausgeschaltet. Deine vorhandenen Inhalte bleiben beim Ausschalten erhalten. [Mehr zu Erweiterungen](#erweiterungen-verwalten).
+
 ## Ideen sammeln {#ideen-sammeln}
 
 Der **Ideenpool** ist eine einfache Liste für Gedanken zu deinem Skript: Einfälle, Szenenideen, offene Fragen, Klangideen. Jeder Eintrag ist ein Gedanke.
