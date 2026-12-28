@@ -42,7 +42,7 @@ test("empty and closed projects are represented directly; reopened identity and 
   panel = await recent(page); await expect(panel.getByRole("button", { name: /GESICHERTE FASSUNG/ })).toHaveAttribute("data-entry-id", id!);
   await panel.getByRole("button", { name: /GESICHERTE FASSUNG/ }).click();
   await expect(page.locator(".tiptap")).toHaveText("SYNTHETISCHE FASSUNG"); await expect(page.getByRole("tab")).toHaveCount(1);
-  await expect(page.locator(".recent-projects-list button")).toHaveCount(0);
+  await expect(page.locator(".recent-projects-list [data-entry-id]")).toHaveCount(0);
 });
 test("submenu keyboard entry and viewport edges retain all long names and vertical scrolling at UI 100/150/200", async ({ page }) => {
   await start(page);
@@ -59,7 +59,8 @@ test("submenu keyboard entry and viewport edges retain all long names and vertic
     expect(box!.x + box!.width).toBeLessThanOrEqual(width - 7); expect(box!.y + box!.height).toBeLessThanOrEqual(height - 7);
     expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(panel.locator(".recent-project-name").filter({ hasText: long.trim() })).toHaveText(long.trim());
-    await page.keyboard.press("End"); await expect(panel.getByRole("button").last()).toBeFocused();
+    await page.keyboard.press("End"); await expect(panel.getByRole("button",{name:"Liste leeren",exact:true})).toBeFocused();
+    await page.keyboard.press("ArrowUp"); await expect(panel.locator("[data-entry-id]").last()).toBeFocused();
     const scrolling = await panel.evaluate(el => ({ top: el.scrollTop, needed: el.scrollHeight > el.clientHeight }));
     if (scrolling.needed) expect(scrolling.top).toBeGreaterThan(0);
     await page.keyboard.press("Home"); await expect(panel.getByRole("button").first()).toBeFocused();
@@ -72,7 +73,7 @@ test("retired submenu actions cannot open old entries after list release", async
   const panel = await recent(page);
   await panel.getByRole("button", { name: /ERSTES PROJEKT/ }).evaluate(element => { (window as any).retiredRecent = element; });
   await panel.getByRole("button").first().focus(); await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
-  await expect(page.locator(".recent-projects-list button")).toHaveCount(0);
+  await expect(page.locator(".recent-projects-list [data-entry-id]")).toHaveCount(0);
   await page.evaluate(() => (window as any).retiredRecent.click());
   await expect(page.getByRole("tab", { selected: true })).toContainText("AKTUELLES PROJEKT");
 });
