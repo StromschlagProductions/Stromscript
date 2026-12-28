@@ -829,6 +829,15 @@ Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 
 
 
+## I60 – „Letzte Projekte“ leeren und alte Importe in „Öffnen“ aufräumen, 28.12.2026
+
+**Offen, für den nächsten Durchgang vorgemerkt.** Bezug B13, I29 und I47. Nach vielen erneuten Importen desselben Skripts sind beide Listen unübersichtlich. Gewünscht ist das Gegenstück zu „Clear Recent Documents“.
+
+- **Datei → Letzte Projekte** erhält ganz unten nach einem Trennstrich den Befehl **„Liste leeren“**. Bei langen Listen gut erreichbar halten. Die Liste soll unmittelbar leer sein und auch nach einem Neustart leer bleiben, bis bewusst wieder Projekte geöffnet, neu angelegt oder importiert werden. Die Startansicht „Letzte Projekte“ berücksichtigt denselben Verlauf. Offene Tabs bleiben offen. Automatisches Speichern und Wiederherstellen der Sitzung füllen den Verlauf nicht erneut mit Altbeständen.
+- **Datei → Öffnen** soll das gezielte Aufräumen gleichnamiger Einträge ermöglichen. Vorschlag für die Bedienung: „Aus Liste entfernen“ für einzelne oder mehrere ausgewählte Einträge und eine Möglichkeit, ausgeblendete Projekte wieder einzublenden. Speicherort und Datum zur Unterscheidung erhalten. Keine Auswahl oder Zusammenführung allein nach Namen.
+- **Nur die Anzeige aufräumen.** Kein Löschen von Skripten, lokalen Browserständen, Dateien, Drive-Dokumenten oder Sicherungen. Keine Änderung an der Synchronisation. Auch nur im Browser vorhandene Projekte bleiben erreichbar. Das Leeren des Verlaufs lässt die vollständige Projektliste unter „Öffnen“ zugänglich.
+- Derzeit liefert `recentEntries()` in `web/src/workspace.ts` offene und geschlossene Projekte. `file-workflow.ts` und `workspace-start.ts` nutzen diese Daten für den Verlauf, `project-picker.ts` ergänzt Drive-Projekte. Verlauf und Anzeige von der eigentlichen Projektablage trennen. Mit mehreren gleichnamigen Importen, lokalen und Drive-Projekten, offenem ungesicherten Text, Neustart und erneutem Öffnen prüfen.
+
 ## B72 – Durchgehende Unterstreichung der Szenenüberschrift, 28.12.2026
 
 **Offen. Bei der nächsten Programmänderung mitprüfen und korrigieren, auch wenn der Hauptauftrag I59 betrifft.** Bezug B38, B71 und I13.
