@@ -95,8 +95,9 @@ test("Studio Grey Vergleich und korrigierte Ausgabe", async ({
   const take1 = result.filter((p: any) => p.text === "1" && p.y > 150);
   expect(take1).toHaveLength(2);
   expect(take1[0].y).toBe(take1[1].y);
-  expect(take1[0].x).toBeLessThan(80);
-  expect(take1[1].x).toBeGreaterThan(500);
+  const classic = studio.profiles[0];
+  expect(take1[0].x).toBeCloseTo((classic.left * 72) / 25.4, 4);
+  expect(take1[1].x).toBeCloseTo(((210 - classic.right + 3) * 72) / 25.4, 4);
   const cast = result.filter(
     (p: any) => p.text === "MARA," || p.text === "MARA, JONAS",
   );

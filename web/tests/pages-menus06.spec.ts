@@ -184,10 +184,13 @@ test("Rolle, Nummer, Spielanweisung und zwei Dialogzeilen bleiben zusammen; Zoom
         (p: any) =>
           p.text === String(i) &&
           p.page === role.page &&
-          p.y === role.y &&
-          (p.x < (29.9 * 72) / 25.4 || p.x > ((210 - 29.9) * 72) / 25.4),
+          p.y === role.y,
       );
       expect(numbers.length).toBe(profile === "classic" ? 2 : 1);
+      // I57: only Classic uses the text edge. Compact keeps its number gutter.
+      const mm = 72 / 25.4;
+      expect(numbers[0].x).toBeCloseTo((profile === "classic" ? 29.9 : 17.9) * mm, 4);
+      if (profile === "classic") expect(numbers[1].x).toBeCloseTo((210 - 29.9 + 3) * mm, 4);
     }
   }
 });
