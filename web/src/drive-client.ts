@@ -796,6 +796,7 @@ export class DriveApi {
     return {id:confirmed.id,folderId:confirmed.folderId,digest};
   }
 
+  pluginLibraryWire(){return {request:(url:string,init?:RequestInit)=>this.request(url,init),list:(q:string)=>this.list(q),file:(id:string)=>this.file(id),checkFolder:(id:string)=>this.checkFolder(id),createMetadata:(meta:any)=>this.createMetadata(meta)};}
   ideaLab(root:string,accountId:string,checkIdle:()=>void=()=>{}){
     return new LabDrive({request:(url,init)=>this.request(url,init),list:q=>this.list(q),file:id=>this.file(id),checkFolder:id=>this.checkFolder(id),createMetadata:meta=>this.createMetadata(meta)},{root,accountId},checkIdle);
   }

@@ -35,7 +35,7 @@ Die Schreibstelle bleibt immer auf derselben Höhe, das Skript rückt weiter. Da
 
 Halte `I` für innen oder `E` für außen und sprich Ort und Tageszeit: „Leuchtturm, Treppenhaus, Nacht“. Daraus wird `INT. LEUCHTTURM, TREPPENHAUS - NACHT`. „Innen“ oder „außen“ musst du nicht mitsprechen. Ohne Tageszeit bleibt sie weg.
 
-Danach wählst du rechts, wer in der neuen Szene spricht.
+Deine aktuelle Belegung der Rollentasten bleibt in der neuen Szene erhalten, auch wenn du die Rollen schon vor der ersten Szene angelegt hast und sie noch keinen Take gesprochen haben. Du kannst direkt mit Taste 1 bis 9 weitersprechen. Bereits vorhandene individuelle Szenenbelegungen bleiben erhalten; rechts kannst du Rollen bewusst hinzufügen, entfernen oder umsortieren. Zwischen unabhängigen Projekten wird keine Belegung übertragen.
 
 ## Spielanweisung {#diktieren-spielanweisung}
 

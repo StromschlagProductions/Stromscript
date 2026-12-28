@@ -1,0 +1,13 @@
+export type Descriptor={id:string;title:string};
+export type Project={id:string;name:string;blocks:{id:string;kind:number;role?:string;text:string}[]};
+export type Capture={text:string;title:string;source:import('./model').Source};
+export type Adapter={projects:()=>{id:string;name:string}[];read:(id:string)=>Promise<Project|undefined>;jump:(project:string,block:string,valid:()=>boolean)=>Promise<boolean>};
+let adapter:Adapter={projects:()=>[],read:async()=>undefined,jump:async()=>false};
+export const libraryProjects={connect(value:Adapter){adapter=value;},list:()=>adapter.projects(),read:(id:string)=>adapter.read(id),jump:(project:string,block:string,valid:()=>boolean=()=>true)=>adapter.jump(project,block,valid)};
+export type Wire={request:(url:string,options?:RequestInit)=>Promise<Response>;list:(query:string)=>Promise<any[]>;file:(id:string)=>Promise<any>;checkFolder:(id:string)=>Promise<any>;createMetadata:(meta:any)=>Promise<any>};
+export type Connection={accountId:string;root:string;key:string;label:string;wire:Wire;generateId:()=>Promise<string>;check:()=>void};
+let provider:()=>Connection|undefined=()=>undefined;
+const listeners=new Set<(plugin:string)=>Promise<void>>();
+export const libraryConnection={connect(fn:()=>Connection|undefined){provider=fn;},current:()=>provider()};
+export const watchLibraryStop=(fn:(plugin:string)=>Promise<void>)=>{listeners.add(fn);return()=>listeners.delete(fn);};
+export const stopLibraries=async(plugin:string)=>{for(const fn of listeners)await fn(plugin);};

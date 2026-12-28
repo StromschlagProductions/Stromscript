@@ -7,10 +7,10 @@ export function openContribution(c:OwnedContribution){
  if(!c.view&&c.kind!=='help')return;
  const key=c.plugin+':'+c.id;dialogs.get(key)?.close();const d=modal(c.label);d.classList.add('extension-dialog');dialogs.set(key,d);mountExtensionView(d,c);if(c.body)el('p',d,c.body);d.addEventListener('close',()=>dialogs.delete(key),{once:true});
 }
-export function appendExtensionContext(menu:HTMLElement,valid:()=>boolean){
- const items=extensionContributions().filter(c=>c.kind==='context');if(!items.length)return;
+export function appendExtensionContext(menu:HTMLElement,valid:()=>boolean,source?:()=>import('../plugin-library/bridge').Capture|undefined){
+ const items=extensionContributions().filter(c=>c.kind==='context'&&(!c.action||!!source));if(!items.length)return;
  menu.append(document.createElement('hr'));
- for(const c of items){const b=button(menu,c.label,()=>{if(valid()&&extensionContributions().includes(c)){menu.remove();openContribution(c);}});b.role='menuitem';}
+ for(const c of items){const b=button(menu,c.label,()=>{if(valid()&&extensionContributions().includes(c)){const capture=source?.();menu.remove();if(c.action==='library.capture'&&capture)void import('../plugin-library/view').then(m=>m.captureIntoLibrary(c,capture)).catch(e=>{const d=modal('Archivübernahme nicht abgeschlossen');el('p',d,String(e));});else openContribution(c);}});b.role='menuitem';}
 }
 export function initializeExtensionSurfaces(){
  const tools=[...document.querySelectorAll('header nav > details')].find(d=>d.querySelector('summary')?.textContent==='Werkzeuge')!.querySelector('.menu-items')!;

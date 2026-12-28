@@ -564,6 +564,7 @@ function bind(id: string, fn: () => void) {
 }
 // Undo/redo act on the editor used last: script and plan never undo each other.
 function globalHistory(direction:'undo'|'redo'){
+  if(document.body.classList.contains('plugin-library-active')){const active=document.activeElement;if(active instanceof HTMLInputElement||active instanceof HTMLTextAreaElement){active.focus({preventScroll:true});document.execCommand(direction);}return;}
   if(labHistory(direction))return;
   if(ideas?.focusedLast()){ideas[direction]();return;}
   // This plain EditorView has no React render to wait for. A deferred Tiptap

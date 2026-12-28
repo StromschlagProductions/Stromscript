@@ -1,4 +1,6 @@
-# STROMSCRIPT Plugin API 1 · V1.7
+# STROMSCRIPT Plugin API 1 und 2 · V1.8
+
+API 1 bleibt kompatibel. API 2 ergänzt den [kontrollierten Bibliotheksarbeitsbereich](LIBRARY_API2.md) mit eigener Blob-Ablage, privatem optionalem Drive-Abgleich, Kontextkopien und tatsächlichen Skriptfundstellen. Das erste produktive eigenständige Modul liegt unter [`plugins/the-archives/`](../../plugins/the-archives/); der Host enthält keine Freischaltung anhand seiner Plugin-ID. Die folgenden API-1-Verträge und Grenzen bleiben erhalten.
 
 Der Host ist die Web-App/PWA. Zusätzliche Plugins sind eigene, geprüfte **WebAssembly-Module** mit deklarativer Oberfläche. Heruntergeladenes JavaScript, HTML, CSS, WASI, Netz- und Dateisystemimporte sind ausgeschlossen. Dies ist kein Community-Marktplatz. Die vier vorhandenen Core-Plugins bleiben integrierte TypeScript-Funktionen; ihre Lebenszeit steuert `web/src/extensions/core.ts`. Gemeinsame Projektideen und platzierte Skriptnotizen gehören weiterhin dem Host.
 

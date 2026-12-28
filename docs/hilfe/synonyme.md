@@ -73,3 +73,8 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 
 - Erweiterung, Erweiterungen, Plugin, Plugins, Core-Plugins, Erweiterungsverwaltung, Pluginverwaltung, aktivieren, deaktivieren, zuschalten, abschalten
 - Verlauf, Letzte Projekte, Liste leeren, Clear Recent Documents, Projektliste, Aus Liste entfernen, Ausgeblendete anzeigen, Einblenden
+
+## The Archives
+
+- Archiv, Archive, Weltenverwaltung, Weltbibel, Serienbibel, World Bible, Autorenwiki, Hintergrundwissen, Obsidian
+- Wiki-Link, Rückverweis, Erwähnt in, Hintergrund, Im Skript, Für die Website, spoilerfrei, Hauptbild, Anhänge, Archiv sichern

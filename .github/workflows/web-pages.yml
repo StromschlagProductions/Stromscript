@@ -231,6 +231,11 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ github.sha }}
           STROM_EXTENSIONS_SHOTS: ${{ github.workspace }}/web/test-results/idea-package-built/extensions-shots
         run: npx playwright test -c playwright.extensions.config.ts --reporter=line,github --output=test-results/idea-package-built/extensions-results
+      - name: The Archives actual WASM package, private library and offline lifecycle in both engines
+        env:
+          STROM_ARCHIVES_BUILT: '1'
+          STROM_EXPECTED_COMMIT: ${{ github.sha }}
+        run: npx playwright test -c playwright.archives.config.ts --reporter=line,github --output=test-results/idea-package-built/archives
       - name: Post-0.7 refinements in both production engines
         env:
           STROM_POST_BUILT: '1'
@@ -667,6 +672,12 @@ jobs:
           STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
           STROM_EXTENSIONS_SHOTS: ${{ github.workspace }}/web/public-check/extensions/shots
         run: npx playwright test -c playwright.extensions.config.ts --reporter=line,github --output=public-check/extensions/results
+      - name: The Archives install from the actual public catalog and offline private archive in both engines
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
+        env:
+          STROM_ARCHIVES_PUBLIC: https://larseickstaedt.de/Stromscript/
+          STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}
+        run: npx playwright test -c playwright.archives.config.ts --reporter=line,github --output=public-check/archives
       - name: Post-0.7 refinements at the actual public program in both engines
         if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:

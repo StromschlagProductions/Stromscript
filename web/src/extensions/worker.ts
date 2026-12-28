@@ -14,7 +14,7 @@ scope.onmessage=async({data})=>{try{
   memory=new WebAssembly.Memory({initial:16,maximum:256});
   instance=await WebAssembly.instantiate(module,{stromscript:{memory,emit:(ptr:number,length:number)=>{if(++emitted>128)throw Error('Zu viele Plugin-Nachrichten in einem Befehl.');if(!Number.isInteger(ptr)||!Number.isInteger(length)||ptr<0||length<0||length>65536||ptr+length>memory.buffer.byteLength)throw Error('Ungültige Plugin-Nachricht.');scope.postMessage({type:'emit',message:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(memory.buffer,ptr,length)))});}}});
   if(instance.exports.memory!==memory||typeof instance.exports.allocate!=='function'||typeof instance.exports.handle!=='function')throw Error('Plugin-ABI ist unvollständig.');
-  deliver({type:'activate',apiVersion:1,hostVersion:data.hostVersion});scope.postMessage({type:'ready'});
+  deliver({type:'activate',apiVersion:data.apiVersion,hostVersion:data.hostVersion});scope.postMessage({type:'ready'});
  }else if(data.type==='event'){deliver(data.event);scope.postMessage({type:'handled',ticket:data.ticket});}
  }catch(error){scope.postMessage({type:'error',message:String(error)});}};
 export {};
