@@ -661,6 +661,7 @@ jobs:
           STROM_IDEA_SHOTS: ${{ github.workspace }}/web/public-check/idea-package/shots
         run: npx playwright test -c playwright.idea-package.config.ts --reporter=line,github --output=public-check/idea-package/results
       - name: V1.7 extensions, lists and rendered underline at the actual public program
+        if: (needs.build.result == 'success' || needs.finish.result == 'success')
         env:
           STROM_EXTENSIONS_PUBLIC: https://larseickstaedt.de/Stromscript/
           STROM_EXPECTED_COMMIT: ${{ (needs.build.outputs.source || needs.finish.outputs.source) }}

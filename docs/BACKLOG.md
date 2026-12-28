@@ -16,6 +16,12 @@
 - Die sechs Standardanschläge sind behutsam angeglichen. Der Rücklauf C bleibt unverändert. Die drei Sonderklänge sind auf die übrigen Anschläge abgestimmt, Umschalt etwas zurückhaltender für schnelle Kombinationen. Keine erneute Einzel-Normalisierung. Den bisherigen Ersatzklang für Löschen samt Tempo- und Pegelabsenkung ablösen.
 - Alle Klänge über denselben Lautstärkeregler führen. Beim Einbau schnelles Tippen, Kombinationen, Stummschaltung und Offlinebetrieb prüfen.
 
+## V1.7 – Erweiterungen, Projektlisten und Szenenunterstreichung, 28.12.2026
+
+**Veröffentlicht und öffentlich geprüft am 28.12.2026** · [Web-App](https://larseickstaedt.de/Stromscript/) · [Programmcommit 92db767](https://github.com/StromschlagProductions/Stromscript/commit/92db76747cd6a2ccc8427843c0505227dd7654c7) · [Veröffentlichungslauf 52320194533](https://github.com/StromschlagProductions/Stromscript/actions/runs/52320194533) · [Lieferbericht](RESULT_V17_WEB.md).
+
+I59, I60 und B72 sind geliefert. Alle 16 Core-Kombinationen sowie Paket-, Listen- und Darstellungsfälle bestanden in beiden Engines, offline und öffentlich; die installierte Chrome-PWA ist mit nativen Eingaben geprüft. Eigener Katalog und `.stromplugin`-Entwicklung: [Plugin-Dokumentation](plugins/README.md). Die privaten Originalschrift-/Gerätegrenzen und einzelne nicht ursächlich geklärte, anschließend unverändert bestandene CI-Ausfälle sind im Lieferbericht ausgewiesen. Start- und Produktseite tragen ebenfalls Version 1.7.
+
 ## V1.6 – Eigene Layoutprofile und drei Korrekturen, 28.12.2026
 
 **Veröffentlicht und öffentlich geprüft am 28.12.2026** · [Web-App](https://larseickstaedt.de/Stromscript/) · [Programmcommit 6b67d17](https://github.com/StromschlagProductions/Stromscript/commit/6b67d1790c09f05e2453ebb712637a990e3d010f) · [Veröffentlichungslauf 52261067207](https://github.com/StromschlagProductions/Stromscript/actions/runs/52261067207) · [Versionsangaben auf Start- und Produktseite](https://github.com/StromschlagProductions/StromschlagProductions.github.io/commit/7bd4c957d8b784f12093c5b2f6c78832be173350).
@@ -847,7 +853,7 @@ Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 
 ## I60 – „Letzte Projekte“ leeren und alte Importe in „Öffnen“ aufräumen, 28.12.2026
 
-**V1.7: in Umsetzung und Abnahme (I60).** Verlauf und tatsächliche Projektablage sind getrennt; Lieferung und öffentliche Nachprüfung werden im V1.7-Lieferbericht belegt. Bezug B13, I29 und I47. Nach vielen erneuten Importen desselben Skripts sind beide Listen unübersichtlich. Gewünscht ist das Gegenstück zu „Clear Recent Documents“.
+**Erledigt in V1.7 (I60), veröffentlicht und öffentlich geprüft am 28.12.2026.** Verlauf und tatsächliche Projektablage sind getrennt. Leeren, Mehrfachauswahl sowie Aus- und Wiedereinblenden erhalten alle Projekte. Nachweise: [Lieferbericht V1.7](RESULT_V17_WEB.md). Bezug B13, I29 und I47. Nach vielen erneuten Importen desselben Skripts sind beide Listen unübersichtlich. Gewünscht ist das Gegenstück zu „Clear Recent Documents“.
 
 - **Datei → Letzte Projekte** erhält ganz unten nach einem Trennstrich den Befehl **„Liste leeren“**. Bei langen Listen gut erreichbar halten. Die Liste soll unmittelbar leer sein und auch nach einem Neustart leer bleiben, bis bewusst wieder Projekte geöffnet, neu angelegt oder importiert werden. Die Startansicht „Letzte Projekte“ berücksichtigt denselben Verlauf. Offene Tabs bleiben offen. Automatisches Speichern und Wiederherstellen der Sitzung füllen den Verlauf nicht erneut mit Altbeständen.
 - **Datei → Öffnen** soll das gezielte Aufräumen gleichnamiger Einträge ermöglichen. Vorschlag für die Bedienung: „Aus Liste entfernen“ für einzelne oder mehrere ausgewählte Einträge und eine Möglichkeit, ausgeblendete Projekte wieder einzublenden. Speicherort und Datum zur Unterscheidung erhalten. Keine Auswahl oder Zusammenführung allein nach Namen.
@@ -856,7 +862,7 @@ Bezug I08/I23/I24; getrennt vom freien Idea Lab I41.
 
 ## B72 – Durchgehende Unterstreichung der Szenenüberschrift, 28.12.2026
 
-**V1.7: gezielte Korrektur und gerenderte Abnahme in Arbeit (B72).** Bezug B38, B71 und I13.
+**Erledigt in V1.7 (B72), veröffentlicht und öffentlich geprüft am 28.12.2026.** Durchgehende Unterstreichung mit gerenderten Pixel-/PDF-Prüfungen in Chromium und WebKit. Die private Originalschrift stand nicht zur Verfügung; die synthetischen Nachweise und optische Prüfgrenze stehen im [Lieferbericht V1.7](RESULT_V17_WEB.md). Bezug B38, B71 und I13.
 
 In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewriter denselben Fehler in unterschiedlicher Stärke. Teils fehlt die Linie unter dem ersten „I“ von „INT.“, teils hat sie über die ganze Überschrift verteilt zahlreiche Lücken. Die Referenz aus Fade In zeigt eine ruhige, durchgehende Linie.
 
@@ -867,7 +873,7 @@ In V1.6 zeigen zwei Bildschirmfotos aus KADAITCHA Compact mit Bohemian Typewrite
 
 ## I59 – Programmweite Erweiterungsverwaltung und Plugin-Schnittstelle, 28.12.2026
 
-**V1.7: vollständiger Auftrag in Umsetzung und Abnahme (I59).** Die Web-App soll auf Wunsch direkt mit „Skript“ beginnen. Die Erweiterungen werden einmal für alle Projekte gewählt. Eine Zuordnung von Skripten zu einer Welt oder Serie bleibt davon unabhängig. Implementierung, Integration und öffentliche Nachprüfung werden im V1.7-Lieferbericht getrennt belegt.
+**Erledigt in V1.7 (I59), veröffentlicht und öffentlich geprüft am 28.12.2026.** Vier unabhängige Core-Schalter und Plugin-API 1 mit eigenem Katalog, WASM-Paketen, kontrollierten Projektrechten und getrenntem Speicher. Alle 16 Kombinationen und der interne Paketlebenszyklus sind auch öffentlich geprüft. [Lieferbericht V1.7](RESULT_V17_WEB.md), [Entwicklerdokumentation](plugins/README.md). Die Web-App soll auf Wunsch direkt mit „Skript“ beginnen. Die Erweiterungen werden einmal für alle Projekte gewählt. Eine Zuordnung von Skripten zu einer Welt oder Serie bleibt davon unabhängig. Implementierung, Integration und öffentliche Nachprüfung sind im V1.7-Lieferbericht getrennt belegt.
 
 ### Erster nutzbarer Schritt
 
