@@ -3,7 +3,13 @@
 
 ## V1.5.3 – Tiefencheck von Schreiben, Filtern und Ausgabe, 28.12.2026
 
-**Stand der Korrekturen** · Die sieben Fälle aus dem Tiefencheck sind in `web/tests/regression153.spec.ts` nachgestellt.
+**Veröffentlicht und öffentlich geprüft am 28.12.2026** · [Web-App](https://larseickstaedt.de/Stromscript/) · [Programmcommit baab539](https://github.com/StromschlagProductions/Stromscript/commit/baab539a4099db56e5768a39b49a9e115d718942) · [Veröffentlichungslauf 52191519297](https://github.com/StromschlagProductions/Stromscript/actions/runs/52191519297).
+
+Die vier Browsergruppen meldeten 1.441 bestandene und 181 übersprungene Tests. Die sieben Fälle aus dem Tiefencheck sind in `web/tests/regression153.spec.ts` nachgestellt. Die Prüfungen für Zoom, Schreibgeschwindigkeit, PWA-Update und Rückweg bestanden.
+
+Alle 114 öffentlichen Pfade im Offline-Verzeichnis stimmten mit den Prüfsummen des Service Workers überein. An einer lokalen Kopie der ausgelieferten Dateien bestanden 53 gezielte Tests und sechs Paketprüfungen in Chromium und WebKit. Der Wechsel von V1.5.2 erhielt offenen Text und einen wartenden Upload in beiden Browsern. Die Prüfungen verwendeten synthetische Projekte und simulierten Google Drive sowie die Mikrofoneingabe und Erkennung. Der simulierte Diktierfall lief nur in Chromium.
+
+In einem zusätzlichen lokalen WebKit-Lauf verdeckte der schließbare Update-Hinweis die Aktion „Erledigte ausblenden“. Der Test bestand bei drei direkten Wiederholungen, im vorgesehenen Notizentest und mit dem öffentlichen Paket. Die Ursache des einmaligen Hinweises blieb offen.
 
 - **B64 / I26** Eine leere Filteransicht schützt verborgenen Text. Enter entfernt keine Markierung, wenn der Formatwechsel gesperrt ist.
 - **B65** Enter mit Auswahl ist ein eigener, vollständiger Rückgängig-Schritt.
