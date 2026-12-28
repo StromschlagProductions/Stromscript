@@ -13,7 +13,8 @@
       "Die Hilfe erklärt Erweiterungen, Datenaufbewahrung und das Aufräumen der Projektlisten."
     ],
     "fixed": [
-      "Die Unterstreichung von Szenenüberschriften läuft durchgehend unter allen Buchstaben. Schriftstärke, Grundlinie und Seitengeometrie bleiben erhalten."
+      "Die Unterstreichung von Szenenüberschriften läuft durchgehend unter allen Buchstaben. Schriftstärke, Grundlinie und Seitengeometrie bleiben erhalten.",
+      "Rückgängig und Wiederholen behalten bei platzierten Skriptnotizen die eigene Historie, auch wenn Ideenpool und Story Forge ausgeschaltet sind."
     ]
   },
   {

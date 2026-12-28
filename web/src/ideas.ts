@@ -646,11 +646,12 @@ export function initializeIdeas(script: Editor, runtime?: RuntimeSource) {
     },
     markFocused: (target: "ideas"|"script"="ideas") => { lastFocus = target; view.dispatch(closeHistory(view.state.tr)); },
     shortView: (where: "side" | "forge") => hosts.get(where)?.short ?? where === "side",
-    focusedLast: () => lastFocus === "ideas" && (view.dom.isConnected && !root.closest("[hidden],[inert]") || !!document.activeElement?.closest(".script-note,.script-notes-only")),
-    undo: () => { view.focus(); undo(view.state, view.dispatch); },
+    // The common model also owns placed-note history while its list UI is parked.
+    focusedLast: () => lastFocus === "ideas",
+    undo: () => { if(view.dom.isConnected&&!root.closest("[hidden],[inert]"))view.focus(); undo(view.state, view.dispatch); },
     /** Planning controls outside the list: same idea history, focus stays put. */
     history: (direction: "undo" | "redo") => { lastFocus = "ideas"; return (direction === "undo" ? undo : redo)(view.state, view.dispatch); },
-    redo: () => { view.focus(); redo(view.state, view.dispatch); },
+    redo: () => { if(view.dom.isConnected&&!root.closest("[hidden],[inert]"))view.focus(); redo(view.state, view.dispatch); },
   };
 }
 
