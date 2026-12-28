@@ -352,6 +352,7 @@ body[data-cast="hidden"] .scene-cast {
 }
 .scene-heading-text {
   text-decoration-skip-ink: none;
+  text-underline-offset: 0.1em;
   text-decoration: underline;
 }
 body[data-scene-font="bohemian"] :is(.tiptap, .script-measure) p[data-kind="0"] {

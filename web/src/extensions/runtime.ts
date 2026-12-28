@@ -29,7 +29,7 @@ class Live {
   if(!m||typeof m.op!=='string')throw Error('Ungültiger Plugin-Aufruf.');
   try{let value:unknown;
    if(m.op==='register'){
-    const entry=m.entry as Contribution;validateContribution(entry);if(!this.entries.some(c=>c.id===entry.id)&&this.entries.length>=32)throw Error('Zu viele Plugin-Einträge.');
+    const entry=m.entry as Contribution;validateContribution(entry);if(entry.view?.fields?.length)this.allowed('storage');if(!this.entries.some(c=>c.id===entry.id)&&this.entries.length>=32)throw Error('Zu viele Plugin-Einträge.');
     this.entries=this.entries.filter(c=>c.id!==entry.id);this.entries.push(structuredClone(entry));if(!this.staging)this.publish();
    }else if(m.op==='storage.get'){this.allowed('storage');await this.writes;value=Object.hasOwn(this.data.values,m.key)?this.data.values[m.key]:null;}
    else if(m.op==='storage.set'){this.allowed('storage');await this.write(m.key,m.value);}

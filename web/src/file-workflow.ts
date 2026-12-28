@@ -191,18 +191,19 @@ export function initializeFileWorkflow(editor: Editor) {
   recentList.className = "submenu-items recent-projects-list";
   recentList.setAttribute("role", "group");
   recentList.setAttribute("aria-label", "Letzte Projekte");
+  const recentRows=el("div",recentList);
   const populateRecent = () => {
-    recentList.replaceChildren();
+    recentRows.replaceChildren();
     const entries = recentEntries().reverse();
     if (!entries.length) {
-      const empty = button(recentList, "Keine letzten Projekte", () => {});
+      const empty = button(recentRows, "Keine letzten Projekte", () => {});
       empty.disabled = true;
     }
     for (const entry of entries) {
       // Capture the stable entry ID. A later tab or array order never chooses
       // the target; existing reopen/Drive paths retain their safety barriers.
       const id = entry.id, driveDocumentId = entry.drive?.documentId, discarded = !!entry.discarded;
-      const item = button(recentList, "", () => {
+      const item = button(recentRows, "", () => {
         if (!item.isConnected) return;
         if (driveDocumentId && discarded)
           void openDriveProject(driveDocumentId).catch(error => alert(String(error)));
@@ -221,16 +222,17 @@ export function initializeFileWorkflow(editor: Editor) {
         location.textContent += entry.id === workspace.active ? " · Aktiv" : " · Geöffnet";
       }
     }
-    const divider=el("hr",recentList);
-    const clear=button(recentList,"Liste leeren",()=>{
-      try{clearProjectHistory();populateRecent();refreshFloatingMenus();}catch(error){alert(String(error));}
-    });
-    clear.id="clear-recent-projects";clear.disabled=!entries.length;
-    clear.style.cssText="position:sticky;bottom:0;background:var(--shell-panel,#202830);z-index:1";
+    clear.disabled=!entries.length;
   };
-  window.addEventListener("strom-project-lists",()=>{if(recent.open)populateRecent();});
+  el("hr",recentList);
+  const clear=button(recentList,"Liste leeren",()=>{
+    try{clearProjectHistory();populateRecent();refreshFloatingMenus();}catch(error){alert(String(error));}
+  });
+  clear.id="clear-recent-projects";clear.disabled=!recentEntries().length;
+  clear.style.cssText="position:sticky;bottom:0;background:var(--shell-panel,#202830);z-index:1";
+  window.addEventListener("strom-project-lists",()=>{clear.disabled=!recentEntries().length;if(recent.open)populateRecent();});
   recent.addEventListener("strom-menu-opening", populateRecent);
-  recent.addEventListener("toggle", () => { if (!recent.open) recentList.replaceChildren(); });
+  recent.addEventListener("toggle", () => { if (!recent.open) recentRows.replaceChildren(); });
   recentSummary.addEventListener("click", event => {
     // Hover already opens a desktop submenu; its ensuing click must not close
     // it again through the native details toggle.
