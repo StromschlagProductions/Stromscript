@@ -1,5 +1,14 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I42 – Verständliche Tooltips in The Archives · 29.12.2026
+
+**Offen · nächste Überarbeitung.** Beim Überfahren mit der Maus und beim Tastaturfokus kurze deutsche Hinweise anzeigen. In der Kopfzeile sind die drei Symbole bisher nur über ihre zugänglichen Namen erklärt.
+
+- ☰ je nach Zustand „Archivnavigation ausblenden“ oder „Archivnavigation einblenden“.
+- ← „Zurück zum zuvor besuchten Eintrag“ und → „Vorwärts zum nächsten besuchten Eintrag“. Bei verfügbarem Ziel möglichst dessen Titel nennen. Die Pfeile folgen dem Besuchsverlauf im Archiv.
+- Weitere unbeschriftete oder mehrdeutige Bedienelemente im Archiv prüfen, besonders in der Baumansicht. Bei „Neuer Eintrag“ die Zielwelt bzw. Kategorie im Hinweis nennen.
+- Bei der Gelegenheit programmweit nach vergleichbaren Symbolen ohne verständliche Hinweise sehen. Bestehende Tooltips beibehalten, doppelte Hinweise vermeiden. Zugängliche Namen erhalten.
+
 ## V1.8 / I42 – The Archives und B73/I07, I34/B58, I29/I59 vollständig geliefert
 
 **Veröffentlicht und öffentlich nachgeprüft am 28.12.2026 (UTC).** STROMSCRIPT **V1.8**, Programmcommit `357ce8e0f6ffc65f7779803631ca8285da72402e`, [erfolgreicher serieller Veröffentlichungslauf 52398365445](https://github.com/StromschlagProductions/Stromscript/actions/runs/52398365445). The Archives **1.0.0** ist aus dem wirklichen öffentlichen Katalog installierbar; Katalogcommit `8110dbb`, Homepagecommit `b3b3f4b`. B73/I07, die zehn Original-WAVs (I34/B58) und die letzte Erweiterungs-Menüposition (I29/I59) sind enthalten. Vollständige Browsermatrix, gebautes Paket, alle Zoomstufen, V1.7-Update, 515 öffentliche Playwright-Fälle und vier zusätzliche native Chrome-/PWA-Prüfschritte erfolgreich. [Lieferbericht mit Aufnahmen und tatsächlichen Grenzen](RESULT_V18_WEB.md), [API-/Speichervertrag](plugins/LIBRARY_API2.md), [Bedienung](hilfe/19-the-archives.md). Persönliche Google-/Geräteabnahmen bleiben ausgewiesen; historische Lieferungen und unabhängige Folgeideen bleiben erhalten.
