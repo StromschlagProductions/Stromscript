@@ -1,5 +1,13 @@
 # STROMSCRIPT – Produktkatalog und Sammelliste
 
+## I42 – Ordner, Einträge und Schreibbereich in The Archives erkennbar machen · 29.12.2026
+
+**Offen · Bedienbefund zur V1.0.** Welt, Kategorie und Eintrag sind auf den ersten Blick schwer zu unterscheiden. Die leere Leseansicht lässt offen, wo der Text geschrieben wird. Die wichtigsten Aktionen müssen auch ohne Hover verständlich sein.
+
+- Welt, aufklappbare Ordner und Dokumente durch klar unterscheidbare Symbole, Schriftgewicht, Einrückung und dezente Baumlinien unterscheiden. Lose Einträge auf Weltebene von Ordnerinhalten absetzen. Aktuellen Pfad und Ablageziel für neue Einträge anzeigen.
+- Beim Ziehen „in diesen Ordner“ durch hervorgehobenen Ordner und „vor diesem Element“ durch Einfügelinie unterscheiden. Die aktuelle Unterscheidung nach oberer und unterer Zeilenhälfte ist kaum erkennbar.
+- Vorschlag zur Abstimmung: In leeren Einträgen direkt anklickbare Schreibaufforderung mit Fokus ins Textfeld. Bei gefüllten Einträgen Lesen und Bearbeiten klar unterscheiden. Materialien optisch nachordnen, doppelten Speicherstatus vermeiden.
+
 ## I42 – Verständliche Tooltips in The Archives · 29.12.2026
 
 **Offen · nächste Überarbeitung.** Beim Überfahren mit der Maus und beim Tastaturfokus kurze deutsche Hinweise anzeigen. In der Kopfzeile sind die drei Symbole bisher nur über ihre zugänglichen Namen erklärt.
