@@ -2,6 +2,8 @@
 
 ## I42 – Ordner, Einträge und Schreibbereich in The Archives erkennbar machen · 29.12.2026
 
+**Vorgabe zur Archivseitenleiste vom 29.12.2026.** Als direkte Referenz die linke Sammlungs- und Notizspalte im Idea Lab verwenden (`web/src/idea-lab/view.css`). Bei 100 % Oberflächenskalierung durchgehend mindestens 16 px für Weltwahl, Suche, Beschriftungen, Aktionen, Kategorien und Einträge statt bislang 14 px. Mit der Oberflächenskalierung mitgehen. Kategorien wie Sammlungen mit Gewicht 600 und goldbeigem Ordnersymbol (#D6BD8E), Einträge normal in #E1E5E8 mit Dokumentensymbol (#B7C0C6). Referenzgrößen 18 px für SVG-Symbole, 24 px Einzug je Ebene und mindestens 34 px Zeilenhöhe. Auswahl klar erkennbar halten. Bei schmaler Spalte, langen Namen und Unterordnern Umbruch und Erreichbarkeit prüfen. Lesefassung und Schreibtext bleiben unverändert.
+
 **Offen · Bedienbefund zur V1.0.** Welt, Kategorie und Eintrag sind auf den ersten Blick schwer zu unterscheiden. Die leere Leseansicht lässt offen, wo der Text geschrieben wird. Die wichtigsten Aktionen müssen auch ohne Hover verständlich sein.
 
 - Welt, aufklappbare Ordner und Dokumente durch klar unterscheidbare Symbole, Schriftgewicht, Einrückung und dezente Baumlinien unterscheiden. Lose Einträge auf Weltebene von Ordnerinhalten absetzen. Aktuellen Pfad und Ablageziel für neue Einträge anzeigen.
