@@ -10,6 +10,7 @@ import {backup,restore,exportMarkdown,importMarkdown,download} from './exchange'
 import {libraryProjects,libraryConnection,type Capture} from './bridge';
 import {references} from './projects';
 import {LibrarySync} from './sync';
+import {suggest} from './assistant';
 import './view.css';
 type Option=[string,string];
 export function ask(title:string,initial='',options?:Option[],hint?:string){const d=modal(title);if(hint)el('p',d,hint);const control=el(options?'select':'input',d);control.setAttribute('aria-label',title);if(control instanceof HTMLSelectElement)for(const [id,label]of options!)control.add(new Option(label,id));control.value=initial;const status=el('p',d);status.role='status';let result:string|undefined;
@@ -19,6 +20,7 @@ const path=(data:LibraryData,id:string)=>ancestors(data,id).reverse().map(x=>val
 const destinations=(data:LibraryData):Option[]=>Object.keys(data.records).filter(id=>['world','category'].includes(kind(data.records[id]))&&!deleted(data,id)).map(id=>[id,path(data,id)]);
 function fileInput(accept:string,fn:(file:File)=>Promise<unknown>,fail:(e:unknown)=>void){const input=document.createElement('input');input.type='file';input.accept=accept;input.onchange=()=>{const f=input.files?.[0];if(f)void fn(f).catch(fail);};input.click();}
 export function mountLibrary(host:HTMLElement,c:OwnedContribution){
+ let suggestion:HTMLDialogElement|undefined;
  const descriptor=c.view!.library!,service=libraryService(c.plugin,descriptor),allowed=(permission:string)=>c.permissions?.includes(permission)??false;
  const root=el('section',host);root.className='plugin-library';root.setAttribute('aria-label',descriptor.title);const head=el('div',root);head.className='archive-head';
  const collapse=button(head,'☰',()=>{collapsed=!collapsed;root.classList.toggle('archive-collapsed',collapsed);remember();});collapse.setAttribute('aria-label','Archivnavigation ein- oder ausklappen');
@@ -81,6 +83,18 @@ export function mountLibrary(host:HTMLElement,c:OwnedContribution){
   if(tab==='Im Skript'){renderReferences(pane,id);return;}
   const website=tab==='Für die Website',textKey=website?'websiteText':'text',linksKey=website?'websiteLinks':'links',materialsKey=website?'websiteMaterials':'materials',heroKey=website?'websiteHero':'hero';
   const bar=el('div',pane);bar.className='archive-edit-bar';button(bar,editing?'Fertig':'Bearbeiten',()=>void perform(async()=>{await service.flush();editing=!editing;paneKey='';renderPane();}));const save=el('span',bar,service.error||service.status);save.role='status';save.className='archive-save-status';
+  if(!website&&!editing&&allowed('projects.read'))button(bar,'Aus Skript ergänzen …',()=>{
+   const owner=worldOf(d,id)!,scope=service.snapshot!.space.id,original=value(r,'title','');
+   const valid=(project:string,s=data())=>alive&&selected===id&&service.snapshot?.space.id===scope&&!!s.records[id]&&!deleted(s,id)&&worldOf(s,id)===owner&&value(s.records[id],'title','')===original&&value(s.records[owner],'projects',[]).some(p=>p.id===project);
+   suggestion=suggest(original,value(r,'aliases',[]),value(d.records[owner],'projects',[]),project=>valid(project),async(addition,project)=>{
+    await service.action((state,device)=>{
+     if(!valid(project,state)||(state.records[id].fields.text?.values.length??0)>1)throw Error('Zuordnung oder Hintergrund hat sich geändert. Bitte Eintrag prüfen.');
+     const entry=state.records[id],before=value(entry,'text',''),text=before+(before?'\n\n':'')+addition;
+     return writeFields(state,id,{text,links:bindLinks(state,id,text,value(entry,'links',[]))},device,observed(entry));
+    });
+    paneKey='';renderPane();
+   });
+  });
   if(website)el('p',pane,'Privater Website-Entwurf · eigener Text und bewusst ausgewählte Materialien. Es wird nichts veröffentlicht.');
   if(editing){const body=el('textarea',pane);body.className='archive-writing';body.setAttribute('aria-label',website?'Website-Text':'Hintergrundtext');body.placeholder=website?'Eine eigene spoilerfreie Fassung schreiben …':'Hier beginnt die Geschichte …';body.value=service.pendingValue(id,textKey)??value(r,textKey,'');body.oninput=()=>{try{service.edit(id,{[textKey]:body.value},lease);}catch(e){status.textContent=String(e);}};
    const link=()=>{const start=body.selectionStart,end=body.selectionEnd,selection=body.value.slice(start,end);if(!selection)return;void perform(async()=>{const scope=service.snapshot!.space.id,options:Option[]=[['new','Neuen Eintrag anlegen'],...entries(data()).filter(x=>x!==id).map(x=>[x,path(data(),x)] as Option)];let target=await ask('Mit Archiveintrag verknüpfen','new',options);if(!target||!alive||scope!==service.snapshot?.space.id||selected!==id||!body.isConnected)return;if(target==='new'){await service.action((data,device)=>{const made=createRecord(data,device,'entry',selection,worldOf(data,id)!);target=made.id;return made.data;});}const token=target+'|'+selection;body.setRangeText('[['+token+']]',start,end,'select');service.edit(id,{[textKey]:body.value,[linksKey]:bindLinks(data(),id,body.value,value(data().records[id],linksKey,[]))},lease);body.focus();});};
@@ -106,7 +120,7 @@ export function mountLibrary(host:HTMLElement,c:OwnedContribution){
  function render(){if(!alive||!service.snapshot)return;status.textContent=service.error||service.status;retry.hidden=!service.error;back.disabled=cursor<=0;forward.disabled=cursor<0||cursor>=history.length-1;if(heldBy(root,render)){clearTimeout(renderTimer);renderTimer=setTimeout(render,70);return;}if(!treeKey||treeRevision!==service.structure){renderTree();treeRevision=service.structure;}renderPane();}
  const unwatch=service.subscribe(render);pane.addEventListener('focusout',()=>{setTimeout(render,0);});void service.open().then(()=>{if(!alive||!c.active?.())return;if(service.snapshot!.space.binding&&allowed('library.sync')){sync=service.sync??new LibrarySync(service);sync.start();}render();}).catch(e=>status.textContent=String(e));
  const pointer=(e:PointerEvent)=>{if(menu&&!menu.contains(e.target as Node))closeMenu();};document.addEventListener('pointerdown',pointer);const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')closeMenu();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();void perform(()=>service.flush());}};root.addEventListener('keydown',escape);
- return()=>{alive=false;refsTicket++;closeMenu();clearTimeout(renderTimer);clearTimeout(searchTimer);unwatch();observer.disconnect();divider.dispose();cleanupUrls();document.removeEventListener('pointerdown',pointer);void service.flush().catch(()=>{});root.remove();};
+ return()=>{alive=false;suggestion?.close();refsTicket++;closeMenu();clearTimeout(renderTimer);clearTimeout(searchTimer);unwatch();observer.disconnect();divider.dispose();cleanupUrls();document.removeEventListener('pointerdown',pointer);void service.flush().catch(()=>{});root.remove();};
 }
 /** Host-mediated capture: immutable source copy, explicit destination and
  * append-only updates. No module can silently overwrite a project or entry. */

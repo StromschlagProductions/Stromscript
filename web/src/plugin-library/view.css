@@ -12,3 +12,11 @@ body.plugin-library-active #document-tabs,body.plugin-library-active .refinement
 
 /* Native WebKit selects otherwise inherit the surrounding dark chrome. */
 .plugin-library select{color-scheme:light}
+
+dialog.app-window.archive-suggest{width:min(50rem,94vw);height:min(49rem,90dvh)}
+.archive-suggest .window-footer button[hidden]{display:none!important}
+.archive-suggest section{border-top:1px solid #83838366;padding:1em 0}
+.archive-suggest textarea,.archive-suggest progress{display:block;width:100%;margin:.55em 0}
+.archive-suggest textarea{font:1.1em/1.45 "Courier Prime",monospace;color:#111;background:#faf5eb;padding:.65em;resize:vertical}
+.archive-suggest details{overflow-wrap:anywhere}
+.archive-suggest [hidden]{display:none}
