@@ -52,19 +52,30 @@ test('large archive search keeps all records reachable and typing does not rebui
 
 test('Local suggestions require a click, preserve author text, reject unknown sources and release Gemma',async({page},info)=>{
  const calls:string[]=[];
- await page.route('http://127.0.0.1:11439/api/**',async route=>{
-  const op=route.request().url().split('/').pop()!;
+ // As in pluginTransport, WebKit can bypass page.route after a service worker takes control.
+ // Intercept only the fixed local inference origin, including on public verification runs.
+ await page.exposeFunction('__localArchiveFixture',(op:string,body:any)=>{
   calls.push(op);
   if(op==='chat'){
-   const body=route.request().postDataJSON();
    expect(body.model).toBe('gemma4:12b');
    const lines=JSON.parse(body.messages[1].content).Zeilen;
    const line=lines.find((l:any)=>l.kind===3);
    expect(line.speaker).toBe('NORA');
    const abschnitte=[{text:'Ein lokaler Vorschlag.',quellen:[line.id]},{text:'Zweiter Absatz.',quellen:[line.id]},{text:'Unbelegt',quellen:[9999]}];
-   await route.fulfill({json:{message:{content:JSON.stringify({abschnitte})}}});return;
+   return {message:{content:JSON.stringify({abschnitte})}};
   }
-  await route.fulfill({json:op==='tags'?{models:[{name:'gemma4:12b'}]}:{}});
+  if(op==='generate')expect(body.keep_alive).toBe(0);
+  return op==='tags'?{models:[{name:'gemma4:12b'}]}:{};
+ });
+ await page.addInitScript(()=>{
+  const real=window.fetch.bind(window),base='http://127.0.0.1:11439/api/';
+  window.fetch=async(input,init)=>{
+   const url=input instanceof Request?input.url:String(input);
+   if(!url.startsWith(base))return real(input,init);
+   init?.signal?.throwIfAborted();
+   const data=await (window as any).__localArchiveFixture(url.slice(base.length),init?.body?JSON.parse(String(init.body)):null);
+   return Response.json(data);
+  };
  });
  await install(page,!!info.config.metadata.archivesPublic);const root=page.locator('.plugin-library');await root.getByRole('button',{name:'+ Welt',exact:true}).click();await ask(page,'Neue Welt','Lumen-Reihe');await root.getByRole('button',{name:'+ Neuer Eintrag',exact:true}).click();await ask(page,'Neuer Eintrag','Nora');await root.getByLabel('Hintergrundtext',{exact:true}).fill('Privater Anfang bleibt vollständig.');await root.getByRole('button',{name:'Fertig',exact:true}).click();
  const id=(n:number)=>`68000000-0000-4000-8000-${String(n).padStart(12,'0')}`;for(const [part,title]of [[1,'Lumen Teil Eins'],[2,'Lumen Teil Zwei']] as const){const blocks=[{id:id(part*10),kind:0,runs:[['INT. ARCHIV – ABEND',false,false]]},{id:id(part*10+1),kind:2,role:id(99),runs:[['NORA',false,false]]},{id:id(part*10+2),kind:3,runs:[['Das Sonnenrad liegt im Turm. Ein Feler.',false,false]]},{id:id(part*10+3),kind:6,runs:[['NORAS SCHRITTE, NORA ÖFFNET DIE TÜR.',false,false]]}];const data={format:'stromscript',version:2,blocks,project:{ideas:[{id:id(part*10+4),text:'Ein vollständiger Forge-Gedanke.\nMit zweiter Zeile.'}]}};await page.locator('#file').setInputFiles({name:title+'.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}
