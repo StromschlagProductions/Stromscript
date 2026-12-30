@@ -54,6 +54,10 @@ export function suggest(title:string,aliases:string[],projects:{name:string,id:s
  const run=button(d,'Vorschlag erstellen',()=>void start());
  const stop=button(d,'Abbrechen',()=>current?.abort());stop.hidden=true;
  const apply=button(d,'Auswahl anhängen',()=>void accept());apply.hidden=true;
+ queueMicrotask(()=>{
+  const footer=d.querySelector('.window-footer');
+  if(footer)footer.prepend(run,stop,apply);
+ });
  d.addEventListener('close',()=>current?.abort(),{once:true});
  function show(x:Proposal){
   const item=el('section',output),label=el('label',item),check=el('input',label);check.type='checkbox';check.checked=true;
