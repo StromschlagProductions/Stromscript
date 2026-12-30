@@ -2,7 +2,7 @@
 id: the-archives
 titel: The Archives – deine Welten
 kurz: Ein privates Autorenwiki mit Figuren, Orten, Bildern und Verknüpfungen, unabhängig von einem einzelnen Skript.
-suchbegriffe: The Archives, Archiv, Weltenverwaltung, Autorenwiki, Serienbibel, Welt, Kategorien, Hintergrund, Website, Obsidian, Wiki, Rückverweise, Bilder, PDF, Anhänge, synchronisieren
+suchbegriffe: Gemma, Ollama, Aus Skript ergänzen, The Archives, Archiv, Weltenverwaltung, Autorenwiki, Serienbibel, Welt, Kategorien, Hintergrund, Website, Obsidian, Wiki, Rückverweise, Bilder, PDF, Anhänge, synchronisieren
 ---
 
 ## Installieren und öffnen {#archives-installieren}
@@ -45,6 +45,14 @@ Fundstellen suchen nach Eintragstitel und den freiwilligen **Alternativen Namen*
 
 **Zur Skriptstelle** öffnet das tatsächliche Projekt und springt zum noch vorhandenen Absatz. Fehlt das Projekt oder wurde die Stelle entfernt, erscheint ein Hinweis. Das Archiv verändert beim Suchen keinen Skripttext.
 
+### Mit lokalem Gemma aus einem Skript ergänzen
+
+Unter **Hintergrund → Aus Skript ergänzen …** liest STROMSCRIPT auf deinen Klick die Szenen mit dem Eintragsnamen oder einem alternativen Namen. Bei einem zugeordneten Skript startet die Analyse direkt. Bei mehreren wählst du eines aus. Ohne Zuordnung öffne zuerst **Im Skript → Skripte dieser Welt zuordnen …**. Indirekte Erwähnungen können fehlen.
+
+Voraussetzung ist ein lokaler Ollama-Server mit Gemma 4 12B auf 127.0.0.1, Port 11439. Starte ihn vor der Analyse. Für die veröffentlichte App gilt OLLAMA_HOST=127.0.0.1:11439, OLLAMA_ORIGINS=https://larseickstaedt.de und OLLAMA_NO_CLOUD=1. Erlaube bei Bedarf den lokalen Netzwerkzugriff im Browser. Das Archiv funktioniert auch ohne KI.
+
+Öffne **Skriptstellen anzeigen** und prüfe besonders, wer spricht und was nur vermutet wird. Du kannst jeden Absatz bearbeiten und abwählen. **Auswahl anhängen** ergänzt den Hintergrund. Bei aktivierter Synchronisierung gelten dafür die normalen Archiveinstellungen. Die Website-Fassung bleibt unberührt. Beim Schließen gehen unübernommene Vorschläge verloren. STROMSCRIPT fordert nach dem Lauf die Entladung des Modells an.
+
 ## Gedanken und Text übernehmen {#archives-uebernehmen}
 
 Bei aktivierter Erweiterung erscheint **In The Archives übernehmen …** im Skript-Kontextmenü, im Idea-Lab-Notizmenü und im Ideenpool von Story Forge. Markierungen übernehmen den ausgewählten Text; ohne Markierung wird der entsprechende Absatz, die Notiz oder der Gedanke kopiert.
@@ -72,4 +80,4 @@ Der Abgleich arbeitet in Schreibpausen und kann über **Jetzt abgleichen** ausdr
 
 > Lokaler Browserspeicher ist kein unabhängiges Backup. Lösche zum Beheben eines Problems keine STROMSCRIPT-Websitedaten. Ein ausgeschaltetes oder offline gebliebenes Gerät kann seine neueren Änderungen noch nicht an andere Geräte übertragen.
 
-<!-- suchbegriffe: Archiveintrag, World Bible, Weltbibel, Figurenwiki, Hörspielreihe, Hintergrundwissen, spoilerfrei, Materialien, Hauptbild, Originaldatei, Mention, Erwähnt in, Quellsprung, Archiv sichern, Wiederherstellen, Google Drive, getrenntes Konto -->
+<!-- suchbegriffe: Gemma, Ollama, Aus Skript ergänzen, Archiveintrag, World Bible, Weltbibel, Figurenwiki, Hörspielreihe, Hintergrundwissen, spoilerfrei, Materialien, Hauptbild, Originaldatei, Mention, Erwähnt in, Quellsprung, Archiv sichern, Wiederherstellen, Google Drive, getrenntes Konto -->

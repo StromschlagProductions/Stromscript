@@ -49,3 +49,39 @@ test('large archive search keeps all records reachable and typing does not rebui
  await page.evaluate(()=>{const w=window as any;w.archiveReads=0;w.archiveKeyFrames=[];const getAll=IDBIndex.prototype.getAll;IDBIndex.prototype.getAll=function(...args:any[]){if(this.objectStore.name==='records')w.archiveReads++;return getAll.apply(this,args as any);};document.addEventListener('keydown',e=>{if((e.target as Element).matches('.archive-writing')){const at=performance.now();requestAnimationFrame(()=>w.archiveKeyFrames.push(performance.now()-at));}},true);w.archiveRow=document.querySelector('.archive-row');});
  await field.pressSequentially('Fluessig schreiben.',{delay:25});await expect(root.locator('.archive-save-status')).toHaveText('Lokal gespeichert');await page.waitForTimeout(300);const proof=await page.evaluate(()=>{const w=window as any;return {reads:w.archiveReads,frames:w.archiveKeyFrames,rowRetained:w.archiveRow===document.querySelector('.archive-row'),focused:document.activeElement?.classList.contains('archive-writing')};});expect(proof.reads).toBe(0);expect(proof.rowRetained&&proof.focused).toBe(true);expect(Math.max(...proof.frames)).toBeLessThan(200);await expect(field).toHaveValue('Fluessig schreiben.');await page.evaluate(async()=>{const m=await import('/Stromscript/src/plugin-library/model.ts' as string),{LibraryStore}=await import('/Stromscript/src/plugin-library/store.ts' as string),store=new LibraryStore('de.stromscript.the-archives','worlds'),s=await store.initialize(),id=Object.keys(s.data.records).find(id=>m.value(s.data.records[id],'title','')==='Archivnotiz 4999')!;(window as any).archiveField=document.querySelector('.archive-writing');await store.patch(s.space.id,id,{text:'Unbekannte andere Fassung'},m.observed(s.data.records[id]));await store.close();});await expect.poll(()=>page.evaluate(async()=>{const {libraryService}=await import('/Stromscript/src/plugin-library/service.ts' as string),s=libraryService('de.stromscript.the-archives',{id:'worlds',title:'The Archives'}).snapshot!;return Object.values(s.data.records).some((r:any)=>r.fields.text?.values.some((v:any)=>v.value==='Unbekannte andere Fassung'));})).toBe(true);await expect(field).toHaveValue('Fluessig schreiben.');expect(await field.evaluate(el=>el===(window as any).archiveField)).toBe(true);await field.press('End');await field.pressSequentially(' Fortgesetzt.',{delay:25});await expect(root.locator('.archive-save-status')).toHaveText('Lokal gespeichert');const preserved=await page.evaluate(async()=>{const m=await import('/Stromscript/src/plugin-library/model.ts' as string),{LibraryStore}=await import('/Stromscript/src/plugin-library/store.ts' as string),store=new LibraryStore('de.stromscript.the-archives','worlds'),s=await store.initialize(),r=Object.values(s.data.records).find((r:any)=>m.value(r,'title','')==='Archivnotiz 4999') as any;await store.close();return r.fields.text.values.map((v:any)=>v.value).sort();});expect(preserved).toEqual(['Fluessig schreiben. Fortgesetzt.','Unbekannte andere Fassung']);await root.getByRole('button',{name:'Fertig',exact:true}).click();await root.getByRole('button',{name:'Konfliktfassungen ansehen (1)',exact:true}).click();const conflicts=page.getByRole('dialog',{name:'Erhaltene Archivfassungen',exact:true});await expect(conflicts).toContainText('Fluessig schreiben. Fortgesetzt.');await expect(conflicts).toContainText('Unbekannte andere Fassung');
 });
+
+test('Local suggestions require a click, preserve author text, reject unknown sources and release Gemma',async({page},info)=>{
+ const calls:string[]=[];
+ await page.route('http://127.0.0.1:11439/api/**',async route=>{
+  const op=route.request().url().split('/').pop()!;
+  calls.push(op);
+  if(op==='chat'){
+   const body=route.request().postDataJSON();
+   expect(body.model).toBe('gemma4:12b');
+   const lines=JSON.parse(body.messages[1].content).Zeilen;
+   const line=lines.find((l:any)=>l.kind===3);
+   expect(line.speaker).toBe('NORA');
+   const abschnitte=[{text:'Ein lokaler Vorschlag.',quellen:[line.id]},{text:'Zweiter Absatz.',quellen:[line.id]},{text:'Unbelegt',quellen:[9999]}];
+   await route.fulfill({json:{message:{content:JSON.stringify({abschnitte})}}});return;
+  }
+  await route.fulfill({json:op==='tags'?{models:[{name:'gemma4:12b'}]}:{}});
+ });
+ await install(page,!!info.config.metadata.archivesPublic);const root=page.locator('.plugin-library');await root.getByRole('button',{name:'+ Welt',exact:true}).click();await ask(page,'Neue Welt','Lumen-Reihe');await root.getByRole('button',{name:'+ Neuer Eintrag',exact:true}).click();await ask(page,'Neuer Eintrag','Nora');await root.getByLabel('Hintergrundtext',{exact:true}).fill('Privater Anfang bleibt vollständig.');await root.getByRole('button',{name:'Fertig',exact:true}).click();
+ const id=(n:number)=>`68000000-0000-4000-8000-${String(n).padStart(12,'0')}`;for(const [part,title]of [[1,'Lumen Teil Eins'],[2,'Lumen Teil Zwei']] as const){const blocks=[{id:id(part*10),kind:0,runs:[['INT. ARCHIV – ABEND',false,false]]},{id:id(part*10+1),kind:2,role:id(99),runs:[['NORA',false,false]]},{id:id(part*10+2),kind:3,runs:[['Das Sonnenrad liegt im Turm. Ein Feler.',false,false]]},{id:id(part*10+3),kind:6,runs:[['NORAS SCHRITTE, NORA ÖFFNET DIE TÜR.',false,false]]}];const data={format:'stromscript',version:2,blocks,project:{ideas:[{id:id(part*10+4),text:'Ein vollständiger Forge-Gedanke.\nMit zweiter Zeile.'}]}};await page.locator('#file').setInputFiles({name:title+'.stromscript',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await expect(page.locator('#status')).toHaveText('Lokal gespeichert');}
+ await page.locator('[data-extension-nav="de.stromscript.the-archives:workspace"]').click();await root.locator('.archive-tree-title').filter({hasText:/^Nora$/}).click();
+ await root.getByRole('tab',{name:'Im Skript',exact:true}).click();await root.getByRole('button',{name:'Skripte dieser Welt zuordnen …',exact:true}).click();const assignment=page.getByRole('dialog',{name:'Skripte bewusst zuordnen',exact:true});for(const checkbox of await assignment.getByRole('checkbox').all())await checkbox.check();await assignment.getByRole('button',{name:'Übernehmen',exact:true}).click();
+ await root.getByRole('tab',{name:'Hintergrund',exact:true}).click();
+ expect(calls).toEqual([]);
+ await root.getByText('Aus Skript ergänzen …',{exact:true}).click();
+ const dlg=page.getByRole('dialog',{name:'Aus Skript ergänzen'});
+ await dlg.getByText('Vorschlag erstellen').click();
+ await expect(dlg.getByText('Auswahl anhängen',{exact:true})).toBeVisible();
+ expect(calls).toEqual(['tags','chat','generate']);
+ await expect(dlg.locator('textarea')).toHaveCount(2);
+ await dlg.locator('textarea').first().fill('Redigierter Absatz.');
+ await dlg.getByRole('checkbox').last().uncheck();
+ await dlg.getByText('Auswahl anhängen',{exact:true}).click();
+ await expect(root).toContainText('Privater Anfang bleibt vollständig.');
+ await expect(root).toContainText('Redigierter Absatz.');
+ await expect(root).not.toContainText('Zweiter Absatz.');
+});
