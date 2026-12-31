@@ -10,7 +10,7 @@ import {initializeExtensionSurfaces,openContribution} from './surfaces';
 import {validateManifest,compareVersion,type Offer} from './package';
 import {el,button} from '../dialog';
 import {presentDialog} from '../window-frame';
-import {activeEntry,allProjectEntries,inspectEntry,loadEntry,activate} from '../workspace';
+import {workspace,activeEntry,allProjectEntries,inspectEntry,loadEntry,activate} from '../workspace';
 import {documentModal} from '../document-dialog';
 import {fromEditor} from '../model';
 import {askIdeas} from '../consultation/ui';
@@ -54,7 +54,10 @@ export function openExtensions(){
  presentDialog(d,{resizable:true,remember:'extensions'});void render();void catalog();close.focus();
 }
 export function initializeExtensions(editor:Editor,ideas:Ideas){
- libraryProjects.connect({projects:()=>allProjectEntries().map(({id,name})=>({id,name})),read:async id=>{const e=await inspectEntry(id);if(!e)return;const d=activeEntry()?.id===id?fromEditor(editor.getJSON()):e.document;return {id:e.id,name:e.name,blocks:d.blocks.map(b=>({id:b.id,kind:b.kind,role:b.role,text:b.runs.map(r=>r[0]).join('')}))};},jump:async(id,block,valid)=>{if(!valid()||!allProjectEntries().some(e=>e.id===id))return false;await loadEntry(id,()=>{if(!valid())throw Error('Der Quellsprung wurde durch einen Ansichtswechsel beendet.');});if(!valid())return false;activate(id);window.dispatchEvent(new Event('strom-open-script'));let at:number|undefined;editor.state.doc.forEach((n,pos)=>{if(n.attrs.id===block)at=pos+1;});if(at===undefined)return false;const tr=editor.state.tr;if(focusedScene(editor.state))setSceneFocus(tr,null,'Vollständiges Skript für Archivfundstelle angezeigt.');editor.view.dispatch(tr);editor.commands.setTextSelection(at);editor.commands.focus();editor.commands.scrollIntoView();return true;}});
+ libraryProjects.connect({projects:()=>workspace.order.map((id,index)=>{
+  const e=workspace.documents[id];
+  return {id,name:e.name,active:id===workspace.active,position:index+1,place:e.drive?'Google Drive':e.file?'Lokale Datei':'Auf diesem Gerät',savedAt:e.savedAt};
+ }),read:async id=>{const e=await inspectEntry(id);if(!e)return;const d=activeEntry()?.id===id?fromEditor(editor.getJSON()):e.document;return {id:e.id,name:e.name,blocks:d.blocks.map(b=>({id:b.id,kind:b.kind,role:b.role,text:b.runs.map(r=>r[0]).join('')}))};},jump:async(id,block,valid)=>{if(!valid()||!allProjectEntries().some(e=>e.id===id))return false;await loadEntry(id,()=>{if(!valid())throw Error('Der Quellsprung wurde durch einen Ansichtswechsel beendet.');});if(!valid())return false;activate(id);window.dispatchEvent(new Event('strom-open-script'));let at:number|undefined;editor.state.doc.forEach((n,pos)=>{if(n.attrs.id===block)at=pos+1;});if(at===undefined)return false;const tr=editor.state.tr;if(focusedScene(editor.state))setSceneFocus(tr,null,'Vollständiges Skript für Archivfundstelle angezeigt.');editor.view.dispatch(tr);editor.commands.setTextSelection(at);editor.commands.focus();editor.commands.scrollIntoView();return true;}});
  const tools=[...document.querySelectorAll('header nav > details')].find(d=>d.querySelector('summary')?.textContent==='Werkzeuge')!.querySelector('.menu-items')!;
  const command=button(tools,'Erweiterungen …',()=>openExtensions());command.id='extensions-open';
  coreLifetime('assistants',()=>{const b=button(tools,'George & Steven fragen …',()=>askIdeas(ideas));b.id='extensions-consultation';command.before(b);return()=>b.remove();});

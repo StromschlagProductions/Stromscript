@@ -13,10 +13,19 @@ body.plugin-library-active #document-tabs,body.plugin-library-active .refinement
 /* Native WebKit selects otherwise inherit the surrounding dark chrome. */
 .plugin-library select{color-scheme:light}
 
-dialog.app-window.archive-suggest{width:min(50rem,94vw);height:min(49rem,90dvh)}
+dialog.app-window.archive-suggest{width:min(50rem,94vw);height:fit-content;max-height:min(49rem,90dvh)}
 .archive-suggest .window-footer button[hidden]{display:none!important}
 .archive-suggest section{border-top:1px solid #83838366;padding:1em 0}
 .archive-suggest textarea,.archive-suggest progress{display:block;width:100%;margin:.55em 0}
 .archive-suggest textarea{font:1.1em/1.45 "Courier Prime",monospace;color:#111;background:#faf5eb;padding:.65em;resize:vertical}
 .archive-suggest details{overflow-wrap:anywhere}
 .archive-suggest [hidden]{display:none}
+.archive-sources label{display:flex;align-items:center;gap:.8em;border-bottom:1px solid #ffffff24;padding:.75em .25em;cursor:pointer;flex-wrap:wrap}
+.archive-sources label:hover{background:#ffffff0a}
+.archive-sources input{accent-color:#99d6b7;width:1.1em;height:1.1em}
+.archive-source-title{flex:1;min-width:9em;overflow-wrap:anywhere}
+.archive-sources label small{font-size:.92em;color:#d4dce1}
+.archive-sources .archive-source-title small,.archive-suggest .archive-ready{color:#99d6b7;font-weight:600}
+.archive-sources .archive-source-title small{margin-left:1em}
+.archive-suggest [role=status] button{margin-right:.7em}
+.archive-suggest .window-body [hidden]{display:none!important}

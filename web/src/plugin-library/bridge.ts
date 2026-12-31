@@ -1,7 +1,8 @@
 export type Descriptor={id:string;title:string};
 export type Project={id:string;name:string;blocks:{id:string;kind:number;role?:string;text:string}[]};
 export type Capture={text:string;title:string;source:import('./model').Source};
-export type Adapter={projects:()=>{id:string;name:string}[];read:(id:string)=>Promise<Project|undefined>;jump:(project:string,block:string,valid:()=>boolean)=>Promise<boolean>};
+export type OpenScript={id:string;name:string;active:boolean;position:number;place:string;savedAt?:string};
+export type Adapter={projects:()=>OpenScript[];read:(id:string)=>Promise<Project|undefined>;jump:(project:string,block:string,valid:()=>boolean)=>Promise<boolean>};
 let adapter:Adapter={projects:()=>[],read:async()=>undefined,jump:async()=>false};
 export const libraryProjects={connect(value:Adapter){adapter=value;},list:()=>adapter.projects(),read:(id:string)=>adapter.read(id),jump:(project:string,block:string,valid:()=>boolean=()=>true)=>adapter.jump(project,block,valid)};
 export type Wire={request:(url:string,options?:RequestInit)=>Promise<Response>;list:(query:string)=>Promise<any[]>;file:(id:string)=>Promise<any>;checkFolder:(id:string)=>Promise<any>;createMetadata:(meta:any)=>Promise<any>};

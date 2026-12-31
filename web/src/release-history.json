@@ -1,5 +1,13 @@
 [
   {
+    "version": "V1.8.2",
+    "date": "2026-12-31",
+    "title": "The Archives – direkt zum Artikel",
+    "new": [],
+    "improved": ["Hintergrund und Website-Fassung sind die beiden Artikelansichten. Die lange Fundstellenliste entfällt.", "Mit KI ergänzen zeigt die geöffneten Skripte und die Verfügbarkeit von Gemma. Wähle eine oder mehrere Folgen direkt aus. Quellen bleiben bis zum Aufklappen verborgen."],
+    "fixed": []
+  },
+  {
     "version": "V1.8.1",
     "date": "2026-12-30",
     "title": "Archivtexte aus dem Skript ergänzen",
