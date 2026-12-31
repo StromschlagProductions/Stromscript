@@ -77,4 +77,4 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 ## The Archives
 
 - Archiv, Archive, Weltenverwaltung, Weltbibel, Serienbibel, World Bible, Autorenwiki, Hintergrundwissen, Obsidian
-- Wiki-Link, Rückverweis, Erwähnt in, Hintergrund, Im Skript, Für die Website, spoilerfrei, Hauptbild, Anhänge, Archiv sichern
+- Wiki-Link, Rückverweis, Erwähnt in, Hintergrund, Mit KI ergänzen, Für die Website, spoilerfrei, Hauptbild, Anhänge, Archiv sichern
