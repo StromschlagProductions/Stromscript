@@ -1,5 +1,13 @@
 [
   {
+    "version": "V1.8.3",
+    "date": "2027-01-01",
+    "title": "Die linke Seitenleiste selbst sortieren",
+    "new": ["Ziehe die Arbeitsbereiche links in deine Reihenfolge oder verschiebe einen fokussierten Eintrag mit Alt und den Pfeiltasten nach oben oder unten."],
+    "improved": ["Weniger Hintergrundarbeit bei unverändertem Drive-Status. Bei noch offenem Speicherziel weist die Anzeige auf Strg+S hin.", "Beim raschen Neuladen im selben Tab können noch ausstehende Skripteingaben aus einer vorübergehenden Kopie wiederhergestellt werden."],
+    "fixed": ["Die Offline-Prüfung erkennt eine lokal geladene Bohemian Typewriter auch nach dem Neustart bei geschlossenem Einrichtungsfenster."]
+  },
+  {
     "version": "V1.8.2",
     "date": "2026-12-31",
     "title": "The Archives – direkt zum Artikel",

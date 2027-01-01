@@ -110,7 +110,9 @@ export const driveStatus = () => drivePresentation().text;
 function dirty(entry: Entry) {
   return !!entry.drive && entrySignature(entry) !== entry.drive.acknowledged;
 }
+let displayedConnection=false;
 function state() {
+  displayedConnection=!!session.token();
   const open = new Set(workspace?.order ?? []);
   for (const map of [retryAt, messages]) for (const id of map.keys()) if (!open.has(id)) map.delete(id);
   for (const set of [blocked, verified, deferred]) for (const id of set) if (!open.has(id)) set.delete(id);
@@ -1338,7 +1340,9 @@ export async function initializeDrive(editor: Editor) {
       : hadSession
         ? "Erneut verbinden …"
         : "Verbinden …");
-    relabel(locationIndicator, projectLocation());
+    const current=activeEntry();
+    const choose=current&&!current.target&&!current.drive&&!current.file&&current.sharing!=="shared"&&current.changed&&!current.localPending;
+    relabel(locationIndicator,projectLocation()+(choose?" · Strg+S zum Festlegen":""));
     indicator.hidden = !indicator.textContent;
     indicator.classList.toggle(
       "critical",
@@ -1361,7 +1365,8 @@ export async function initializeDrive(editor: Editor) {
   // The protected native grant may resume after offline startup without a popup.
   void restoreNativeSession();
   setInterval(() => {
-    if (!document.hidden) state();
+    // Events handle edits, login and sync. Token expiry alone has no event.
+    if (!document.hidden && displayedConnection!==!!session.token()) state();
   }, 1000);
   setInterval(() => {
     if (!document.hidden) void restoreNativeSession().then(() => syncAll());

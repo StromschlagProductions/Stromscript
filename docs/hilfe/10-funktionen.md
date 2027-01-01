@@ -94,6 +94,8 @@ Von links nach rechts (die Beschriftung erscheint, wenn du mit der Maus auf eine
 
 ## Bereiche und Seitenleisten {#funktionen-bereiche}
 
+Die [linke Seitenleiste](#ansicht-leisten) kannst du durch Ziehen oder mit `Alt+↑` und `Alt+↓` umsortieren.
+
 | Bereich | Wofür | Mehr |
 | --- | --- | --- |
 | Skript | Schreiben | [Skript schreiben](#schreiben-elemente) |

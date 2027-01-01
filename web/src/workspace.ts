@@ -343,6 +343,8 @@ function prepareCommit() {
       // Entries outside order are retained on disk, not as active object graphs.
       for (const id of Object.keys(workspace.documents)) if (!workspace.order.includes(id)) releaseClosed(id);
       status.textContent = activeEntry()?.localPending ? "Ungesicherte Änderungen" : "Lokal gespeichert";
+      status.setAttribute("title",activeEntry()?.localPending ? "Lokale Sicherung läuft" :
+        activeEntry() && hasUnsaved() ? "Im Browser gesichert. Das Speicherziel oder der Abgleich ist noch offen." : "Der aktuelle Stand ist lokal gesichert.");
       window.dispatchEvent(new CustomEvent("strom-saved", { detail: { pending: Object.values(workspace.documents).some(entry => entry.localPending) } }));
       drawTabs();
     } catch (error) {
@@ -750,8 +752,10 @@ export async function initializeWorkspace(
     granted: () => { taking = takeStoredWorkspace(); },
     lost: () => void rescueFromConflict(),
   });
-  if (writes) await loadStoredWorkspace();
+  const reload = readReloadDraft();
+  if (writes) await loadStoredWorkspace(reload);
   else enterGuest("other-window");
+  if(reload)clearReloadDraft(reload);
   window.addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || !workspace.order.length) return;
     if (
@@ -840,7 +844,50 @@ async function leaveRecovery(saved: any): Promise<string[]> {
   }
   return brought;
 }
-async function loadStoredWorkspace() {
+// Last chance during a reload. Never use a tab draft as a Drive/file receipt,
+// across workspaces, after a handover, or over a newer durable commit.
+const reloadKey="stromscript-tab-reload-v1";
+export function stageReloadDraft() {
+  const entry=activeEntry();
+  if(guest||switching||!entry?.localPending||entry.closing||entry.discarded||!lastCommit)return;
+  try {
+    capture();
+    const value=JSON.stringify({key,commit:lastCommit,id:entry.id,doc:entry.document,selection:entry.selection,at:Date.now()});
+    if(value.length>4_000_000)return;
+    sessionStorage.setItem(reloadKey,value);
+    // If navigation was cancelled, expire the temporary copy in this tab.
+    setTimeout(()=>clearReloadDraft(value),120000);
+  } catch { /* Storage restrictions: the existing leave warning still applies. */ }
+}
+function clearReloadDraft(value:string) {
+  try { if(sessionStorage.getItem(reloadKey)===value)sessionStorage.removeItem(reloadKey); } catch {}
+}
+function readReloadDraft():string|undefined {
+  try {
+    const raw=sessionStorage.getItem(reloadKey);
+    const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+    if(raw&&navigation?.type==='reload')return raw;
+    if(raw)clearReloadDraft(raw);
+  }catch { /* The regular recovery store remains authoritative. */ }
+}
+function restoreDraft(raw:string):boolean {
+  try {
+    const d=JSON.parse(raw),entry=activeEntry(),age=Date.now()-d.at;
+    if(!entry||!lastCommit||d.key!==key||d.id!==entry.id||d.commit!==lastCommit||
+       !Number.isFinite(age)||age<0||age>120000||entry.discarded||entry.closing)return false;
+    const doc=validate(d.doc);
+    if(entry.document.documentId!==doc.documentId)return false;
+    entry.document=doc;
+    entry.changed=true;
+    entry.localPending=true;
+    const sel=d.selection;
+    entry.selection=Number.isSafeInteger(sel?.anchor)&&Number.isSafeInteger(sel?.head)&&sel.anchor>0&&sel.head>0
+      ? {anchor:sel.anchor,head:sel.head}:undefined;
+    explicitlyDirty.add(entry.id);
+    return true;
+  }catch{return false;}
+}
+async function loadStoredWorkspace(reload?:string) {
   key = localStorage.getItem("stromscript-workspace-key") || mainKey;
   let saved: any, unreadable: string[] = [], brought: string[] | undefined;
   if (key.startsWith(recoveryPrefix)) {
@@ -885,6 +932,7 @@ async function loadStoredWorkspace() {
   }
   if (!workspace.split && !(await get(`stromscript-workspace-before-i21:${key}`)))
     await set(`stromscript-workspace-before-i21:${key}`, structuredClone(workspace));
+  const restored=!!(reload&&!brought&&restoreDraft(reload));
   if (activeEntry()) {
     prepareView(activeEntry());
     refreshDocumentAvailability();
@@ -903,7 +951,7 @@ async function loadStoredWorkspace() {
   } else deactivate();
   drawTabs();
   window.dispatchEvent(new Event("strom-document-changed"));
-  if (!workspace.split) await persistWorkspace(false);
+  if (!workspace.split || restored) await persistWorkspace(false);
   else for (const entry of Object.values(workspace.documents))
     storedEntries.set(entry.id, { document: entry.document, saved: entry.savedDocument, stamp: recordStamp(entry) });
   if (brought) {

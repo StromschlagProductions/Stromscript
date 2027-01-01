@@ -23,8 +23,13 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
  function render(){
   const available=!!bytes&&slot.current?.status==='loaded'&&document.fonts.has(slot.current);
   relabel(command,available?'✓ Bohemian Typewriter – verfügbar':'Bohemian Typewriter einrichten …');command.classList.toggle('bohemian-confirmed',available);
-  command.title=available?'Bohemian Typewriter lokal geprüft und nutzbar · Einrichtung und Drive-Bereitstellung':'Bohemian Typewriter fehlt · einmalige Einrichtung möglich';
-  document.body.dataset.bohemian=available?'ready':localReading||pendingRevision===revision?'loading':'missing';
+  const title=available?'Bohemian Typewriter lokal geprüft und nutzbar · Einrichtung und Drive-Bereitstellung':'Bohemian Typewriter fehlt · einmalige Einrichtung möglich';
+  if(command.title!==title)command.title=title;
+  const data=document.body.dataset;
+  const phase=available?'ready':localReading||pendingRevision===revision?'loading':'missing';
+  if(data.bohemian!==phase)data.bohemian=phase;
+  const offline=String(available&&localSaved);
+  if(data.bohemianOffline!==offline)data.bohemianOffline=offline;
   if(!panel?.open)return;
   const connection=fontConnection(),checkbox=panel.querySelector<HTMLInputElement>('#bohemian-drive-choice')!;
   if(connection?.key!==offered?.key){checkbox.checked=false;offered=connection;}
@@ -32,7 +37,6 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
   checkbox.disabled=busy||!offered;panel.querySelector<HTMLButtonElement>('#bohemian-connect')!.disabled=busy;
   panel.querySelector<HTMLButtonElement>('#bohemian-choose')!.disabled=busy;
   const confirmed=!!offered&&remoteVerifiedKey===offered.key&&localSource?.accountId===offered.accountId&&localSource.root===offered.root;
-  document.body.dataset.bohemianOffline=String(available&&localSaved);
   const complete=available&&localSaved&&(!checkbox.checked||confirmed);
   const save=panel.querySelector<HTMLButtonElement>('#bohemian-save')!;save.disabled=busy||downloading||!available||pendingRevision===revision||complete;relabel(save,complete?'Einrichtung abgeschlossen':'Einrichtung speichern');
   const local=panel.querySelector<HTMLElement>('.bohemian-local')!;local.textContent=available?(localSaved?'Lokal geprüft und auch offline verfügbar.':'Lokal geprüft; dauerhaftes Speichern noch ausstehend.'):'Noch keine nutzbare lokale Originalschrift.';local.classList.toggle('bohemian-confirmed',available&&localSaved);
@@ -124,7 +128,7 @@ export function initializeBohemian(editor:Editor,onLoaded:(bytes:ArrayBuffer)=>v
   document.body.append(d);presentDialog(d,{resizable:false});render();void refresh(true);
  }
  command.onclick=show;
- const statusChanged=()=>{const key=fontConnection()?.key;if(downloadLife&&key!==remoteKey)downloadLife.abort();if(uploadLife&&key!==offered?.key)uploadLife.abort();render();void refresh();};
+ const statusChanged=()=>{const key=fontConnection()?.key;if(downloadLife&&key!==remoteKey)downloadLife.abort();if(uploadLife&&key!==offered?.key)uploadLife.abort();void refresh();};
  for(const name of ['strom-drive-status','strom-font-drive-ready','online','focus'])window.addEventListener(name,statusChanged,{signal:life.signal});
  editor.on('destroy',()=>{disposed=true;life.abort();uploadLife?.abort();downloadLife?.abort();panel?.close();panel?.remove();slot.dispose();});
  render();return {ready,get pending(){return localReading||pendingRevision===revision||(!bytes&&downloading);}};
