@@ -37,6 +37,7 @@ import {
   addDocument,
   activeEntry,
   capture,
+  stageReloadDraft,
   recoveryWorkspace,
   takeStartNotice,
   markWorkspaceChanged,
@@ -642,6 +643,7 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("beforeunload", (e) => {
   if (dirty && !isNative) {
+    stageReloadDraft();
     e.preventDefault();
     e.returnValue = "";
   }

@@ -1,3 +1,4 @@
+import { sortableNavigation } from "./navigation-order";
 import {coreEnabled,watchCore} from './extensions/core';
 import {extensionContributions,watchContributions,mountExtensionView,type OwnedContribution} from './extensions/registry';
 import { zoomRevision, zoomAnchorActive, rememberZoomViewport, restoreZoomViewport } from "./zoom-anchor";
@@ -93,6 +94,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
   });
   nav.replaceChildren(...order.map(id => buttons[id]));
   let navigation = order.map(id => buttons[id]);
+  const sortNavigation=sortableNavigation(nav,navigation,rows=>{navigation=rows;});
   let external:OwnedContribution[]=[];
   const allowed=(index:number)=>index===7?coreEnabled("idea-lab"):index===6?coreEnabled("forge"):index<100||!!external[index-100];
   function updateNavigation(){
@@ -102,7 +104,7 @@ export function initializeWorkshop(editor: Editor, persist: () => unknown, openR
     external=extensionContributions().filter(c=>c.kind==="navigation");
     nav.querySelectorAll("[data-extension-nav]").forEach(n=>n.remove());
     const added=external.map((c,i)=>{const b=button(nav,c.label,()=>select(100+i));b.dataset.extensionNav=c.plugin+":"+c.id;b.id="extension-nav-"+i;return b;});
-    for(const [i,c]of external.entries())if(c.after==='forge'){const anchor=coreEnabled('forge')?buttons[6]:buttons[0];anchor.after(added[i]);if(c.icon==='archive'){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M4 3h16v18H4zM4 9h16M4 15h16M10 6h4m-4 6h4m-4 6h4');svg.append(path);added[i].prepend(svg);}}navigation=[...nav.querySelectorAll('button')];
+    for(const [i,c]of external.entries())if(c.after==='forge'){const anchor=coreEnabled('forge')?buttons[6]:buttons[0];anchor.after(added[i]);if(c.icon==='archive'){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M4 3h16v18H4zM4 9h16M4 15h16M10 6h4m-4 6h4m-4 6h4');svg.append(path);added[i].prepend(svg);}}sortNavigation();
   }
   nav.onkeydown = event => {
     const i = navigation.indexOf(document.activeElement as HTMLButtonElement);

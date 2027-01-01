@@ -48,7 +48,7 @@ kurz: Wird nicht angezeigt. Jede Zeile ist eine Gruppe; die Suche nach einem Wor
 - Gruppierung, nach Modellstationen, aufklappbare Gruppen
 
 - Titelblatt-Editor, Titelblatt gestalten, Deckblatt gestalten, Titelblatt anzeigen, Cover ausblenden
-- Linke Seitenleiste, Hauptnavigation, Umschalt+F6, Shift+F6, Projektbereiche
+- Linke Seitenleiste, Hauptnavigation, Umschalt+F6, Shift+F6, Projektbereiche, Menüeinträge verschieben, Seitenleiste sortieren, Reihenfolge ändern
 - Trenner, Trennlinie, Spaltenbreite, Leistenbreite, Breite ändern, breiter, schmaler, Splitter
 
 - Dialogdoktor, Dialog prüfen, Dialogcheck, Dialogprüfung, Dialoganalyse, Stilprüfung, Stilanalyse

@@ -82,6 +82,7 @@ Außer `Alt+M` gelten diese Tasten nur, solange der Diktiermodus läuft. Siehe [
 | `Strg+S` | Speichern |
 | `Strg+N` | Neues Dokument (in der installierten App) |
 | `Umschalt+F6` | Linke Hauptnavigation ein-/ausblenden |
+| `Alt+↑` / `Alt+↓` | In der linken Hauptnavigation den fokussierten Eintrag nach oben oder unten verschieben |
 | `F6` | Rechte Seitenleiste ein-/ausblenden |
 | `F11` | Fokusmodus |
 | `Strg+Alt+A` | Seitenansicht / fortlaufende Ansicht |

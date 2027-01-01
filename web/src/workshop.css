@@ -85,3 +85,8 @@ body.focus #workshop, body.focus #workshop-heading { display: none; }
   body main, body.no-nav main { width: 100%; }
   aside { box-shadow: -6px 0 18px #00000066; }
 }
+#workshop nav button { position:relative; user-select:none; -webkit-user-select:none; }
+#workshop nav button > svg { touch-action:none; }
+#workshop nav button.nav-moving { opacity:.58; cursor:grabbing; }
+#workshop nav button[data-nav-drop]::after { content:""; position:absolute; pointer-events:none; left:8px; right:8px; height:3px; background:#99d6b7; border-radius:2px; top:0; }
+#workshop nav button[data-nav-drop="after"]::after { top:auto; bottom:0; }

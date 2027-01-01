@@ -19,6 +19,10 @@ Eine heruntergeladene Datei ist eine **Kopie** zum Zeitpunkt des Herunterladens.
 
 ## Speichern und automatisches Sichern {#speichern-status}
 
+**Lokal gespeichert** bestätigt die Sicherung im Browser. Falls noch kein Speicherziel gewählt ist, legst du es mit `Strg+S` fest. Für einen Gerätewechsel warte zusätzlich auf die Drive-Bestätigung.
+
+Bei einer Browserwarnung vor dem Verlassen am besten abbrechen und die Sicherung abwarten. Für schnelles Neuladen kann STROMSCRIPT letzte Eingaben des aktiven Skripts im Sitzungsspeicher des Tabs vormerken. Beim Neuladen übernimmt es die Kopie nur innerhalb von zwei Minuten und bei unverändertem Speicherstand. Danach wird die Kopie beim Start entfernt. Bei großen Skripten, gesperrtem Speicher oder einem Absturz kann diese zusätzliche Sicherung ausfallen.
+
 **Während du schreibst,** hält STROMSCRIPT jede Änderung laufend im Browser fest – auch bei einem neuen, noch unbenannten Dokument. Schließt du versehentlich den Tab, ist der Text beim nächsten Öffnen wieder da. Ein Dokument mit ungespeicherten Änderungen trägt im Tab einen Punkt, etwa „Unbenannt •“.
 
 **Speichern (`Strg+S` oder Datei → Speichern)** macht daraus ein benanntes Projekt:
